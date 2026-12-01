@@ -6,10 +6,10 @@
  *   callPlay: run/pass              → T1-17 coach AI offense (§11.2)
  *   callPlay: 4th down, two-point,
  *     kneel, spike, onside          → T1-19 situation tables (§11.5)
- *   pickPassCall (which pass play / defensive call) → T1-17, T1-18 (§11.2–11.3)
- *   (pass resolution is real since T1-10, screens and play-action since T1-11; scramble yards: T1-13)
- *   resolve kicks, PAT, two-point   → T1-14 (§8)
+ *   pickPassCall, pickRunCall, pickTwoPointCall (which play / defensive call) → T1-17, T1-18
+ *   kickoffStrategy (deep or landing zone) → T1-19 (§8.1)
  *   penalties                       → T1-15 (§9)
+ * Resolution is real: passes since T1-10, runs since T1-13, kicks and two-point tries since T1-14.
  *
  * These numbers are deliberately NOT in balance.json (allowed for this placeholder only).
  * Randomness only from the 'sim' stream passed in.
@@ -17,16 +17,10 @@
  */
 import type { ContentPack, DefCall, OffPlay, RuleSet } from '@etoile/content';
 import type { Rng } from '../rng/index.ts';
-import {
-  GOAL10,
-  TENTHS,
-  opp,
-  type GameState,
-  type PlayOutcome,
-  type Tempo,
-} from '../state/index.ts';
+import { TENTHS, opp, type GameState, type PlayOutcome, type Tempo } from '../state/index.ts';
 import type { PassAnalysis } from '../resolve/pass/pass.ts';
 import type { RunAnalysis } from '../resolve/run/run.ts';
+import type { KickAnalysis } from '../resolve/kick/kick.ts';
 import type { PlayKind, ResultType } from './types.ts';
 
 // ---------------------------------------------------------------- placeholder numbers
@@ -34,25 +28,7 @@ import type { PlayKind, ResultType } from './types.ts';
 const P = {
   passRate: { base: 0.55, longThird: 0.8, longSecond: 0.65, short: 0.35, hurry: 0.85, milk: 0.3 },
   penalty: { offensePreSnap: 0.025, defenseHolding: 0.015 },
-  punt: {
-    grossMean: 45,
-    grossSd: 4.5,
-    fairCatch: 0.35,
-    returnMean: 9,
-    returnSd: 5,
-    muff: 0.01,
-    breakaway: 0.02,
-  },
-  kickoff: {
-    touchback: 0.3,
-    short: 0.03,
-    returnMean: 28,
-    returnSd: 7,
-    returnTd: 0.004,
-    onsideRecovery: 0.1,
-  },
-  freeKickReturnMean: 33,
-  pat: { kick: 0.94, twoPoint: 0.48 },
+  kickoffDeep: 0.25,
   /** FG make rate by kick distance (yd): 25 → 98%, 35 → 92%, 45 → 82%, 52 → 68% (docs/03 §8.3). */
   fg: [
     [25, 0.98],
@@ -64,15 +40,6 @@ const P = {
   ] as const,
   /** Two-point tries in the 4th quarter by the margin after the touchdown (docs/03 §11.5). */
   twoPointMargins: [-2, -5, -10, -13, 1, 5, 12],
-  seconds: {
-    run: [4, 6],
-    complete: [5, 8],
-    incomplete: [4, 6],
-    sack: [4, 6],
-    punt: [8, 11],
-    fg: [4, 5],
-    kickReturn: [6, 10],
-  },
 } as const;
 
 // ---------------------------------------------------------------- helpers
@@ -83,8 +50,6 @@ const lead = (gs: GameState) => gs.score[gs.possession] - gs.score[opp(gs.posses
 const lateHalf = (gs: GameState) => gs.period === 2 || gs.period >= 4;
 const lateGame = (gs: GameState) => gs.period >= 4;
 const tenths = (y: number) => Math.round(y * TENTHS);
-const secs = (rng: Rng, range: readonly [number, number], extra = 0) =>
-  Math.max(1, rng.int(range[0], range[1]) + Math.round(extra));
 
 /** Placeholder FG make rate for a kick from the line of scrimmage `ballOn` (yards). */
 export function fgChance(ballOn: number, rules: RuleSet): number {
@@ -195,6 +160,8 @@ export interface Resolved {
   readonly pass?: PassAnalysis;
   /** Run analysis (run plays only, T1-13). */
   readonly run?: RunAnalysis;
+  /** Kick analysis (kicks only, T1-14). */
+  readonly kick?: KickAnalysis;
 }
 
 /** PLACEHOLDER (T1-15): a pre-snap or holding penalty on a run or pass. */
@@ -250,101 +217,32 @@ export function pickPassCall(content: ContentPack, rng: Rng): { play: OffPlay; c
   return { play, call };
 }
 
-function punt(gs: GameState, rng: Rng): Resolved {
-  const p = P.punt;
-  const seconds = secs(rng, P.seconds.punt);
-  const land10 = gs.ballOn10 + tenths(rng.normal(p.grossMean, p.grossSd));
-  if (land10 >= GOAL10)
-    return {
-      outcome: { type: 'PUNT', result: 'TOUCHBACK', seconds },
-      type: 'PUNT_TOUCHBACK',
-      yards: 0,
-    };
-  if (rng.chance(p.muff)) {
-    return {
-      outcome: { type: 'PUNT', result: 'KICKING_RECOVERS', end10: land10, seconds },
-      type: 'PUNT_MUFF',
-      yards: 0,
-    };
-  }
-  let ret = rng.chance(p.fairCatch) ? 0 : Math.max(0, rng.normal(p.returnMean, p.returnSd));
-  if (rng.chance(p.breakaway)) ret += rng.exponential(25);
-  const end10 = land10 - tenths(ret);
-  return { outcome: { type: 'PUNT', result: 'RETURN', end10, seconds }, type: 'PUNT', yards: 0 };
+/** PLACEHOLDER (T1-19): deep kickoffs 25% of the time, else the landing zone (docs/03 §8.1). */
+export function kickoffStrategy(rng: Rng): 'LANDING' | 'DEEP' {
+  return rng.chance(P.kickoffDeep) ? 'DEEP' : 'LANDING';
 }
 
-function kickoff(kind: PlayKind, rng: Rng): Resolved {
-  const k = P.kickoff;
-  const seconds = secs(rng, P.seconds.kickReturn);
-  if (kind === 'ONSIDE_KICK') {
-    if (rng.chance(k.onsideRecovery)) {
-      return {
-        outcome: { type: 'KICKOFF', result: 'ONSIDE_RECOVERED', end10: tenths(46), seconds: 2 },
-        type: 'ONSIDE_RECOVERED',
-        yards: 0,
-      };
-    }
-    return {
-      outcome: { type: 'KICKOFF', result: 'RETURN', end10: tenths(54), seconds: 2 },
-      type: 'ONSIDE_FAILED',
-      yards: 0,
-    };
-  }
-  if (kind === 'FREE_KICK') {
-    const end = Math.round(Math.min(99, Math.max(1, rng.normal(P.freeKickReturnMean, 7))));
-    return {
-      outcome: { type: 'KICKOFF', result: 'RETURN', end10: tenths(end), seconds },
-      type: 'KICK_RETURN',
-      yards: end,
-    };
-  }
-  if (rng.chance(k.touchback))
-    return { outcome: { type: 'KICKOFF', result: 'TOUCHBACK' }, type: 'KICK_TOUCHBACK', yards: 0 };
-  if (rng.chance(k.short))
-    return { outcome: { type: 'KICKOFF', result: 'SHORT' }, type: 'KICK_SHORT', yards: 0 };
-  const end = rng.chance(k.returnTd)
-    ? 100
-    : Math.round(Math.min(99, Math.max(1, rng.normal(k.returnMean, k.returnSd))));
-  return {
-    outcome: { type: 'KICKOFF', result: 'RETURN', end10: tenths(end), seconds },
-    type: 'KICK_RETURN',
-    yards: end,
-  };
+/**
+ * PLACEHOLDER (T1-17, T1-19): a two-point play (docs/03 §8.4) — half runs, half passes, from the
+ * goal-line and short-yardage plays (no sneak) and the quick passes; any defensive call.
+ */
+export function pickTwoPointCall(content: ContentPack, rng: Rng): { play: OffPlay; call: DefCall } {
+  const push = (p: OffPlay) =>
+    content.runConcepts.find((c) => c.id === p.run?.concept)?.scheme === 'PUSH';
+  const tagged = (p: OffPlay) => p.aiTags.includes('goalLine') || p.aiTags.includes('shortYardage');
+  const runs = content.offPlays.filter((p) => p.kind === 'RUN' && tagged(p) && !push(p));
+  const passes = content.offPlays.filter(
+    (p) => p.kind === 'PASS' && (tagged(p) || p.family === 'QUICK'),
+  );
+  const pool = rng.chance(0.5) ? runs : passes;
+  const play = pool[rng.int(0, pool.length - 1)]!;
+  const call = content.defCalls[rng.int(0, content.defCalls.length - 1)]!;
+  return { play, call };
 }
 
-/** PLACEHOLDER (T1-06 … T1-15). The outcome of the called play. */
-export function resolvePlay(kind: PlayKind, gs: GameState, rules: RuleSet, rng: Rng): Resolved {
+/** The outcome of a kneel-down or a spike (other plays are resolved in match.ts). */
+export function resolvePlay(kind: PlayKind): Resolved {
   switch (kind) {
-    case 'RUN':
-      throw new Error('runs are resolved by resolveRun (match.ts)');
-    case 'PASS':
-      throw new Error('passes are resolved by resolvePass (match.ts)');
-    case 'PUNT':
-      return punt(gs, rng);
-    case 'FIELD_GOAL': {
-      const good = rng.chance(fgChance(yards(gs), rules));
-      return {
-        outcome: { type: 'FIELD_GOAL', good, seconds: secs(rng, P.seconds.fg) },
-        type: good ? 'FG_GOOD' : 'FG_MISS',
-        yards: 0,
-      };
-    }
-    case 'PAT_KICK': {
-      const good = rng.chance(P.pat.kick);
-      return {
-        outcome: { type: 'PAT', attempt: 'KICK', good },
-        type: good ? 'PAT_GOOD' : 'PAT_MISS',
-        yards: 0,
-      };
-    }
-    case 'TWO_POINT': {
-      const good = rng.chance(P.pat.twoPoint);
-      return {
-        outcome: { type: 'PAT', attempt: 'TWO_POINT', good },
-        type: good ? 'TWO_POINT_GOOD' : 'TWO_POINT_MISS',
-        yards: 0,
-      };
-    }
     case 'KNEEL':
       return {
         outcome: { type: 'SCRIMMAGE', yards10: -TENTHS, seconds: 1 },
@@ -357,9 +255,7 @@ export function resolvePlay(kind: PlayKind, gs: GameState, rules: RuleSet, rng: 
         type: 'SPIKE',
         yards: 0,
       };
-    case 'KICKOFF':
-    case 'ONSIDE_KICK':
-    case 'FREE_KICK':
-      return kickoff(kind, rng);
+    default:
+      throw new Error(`${kind} is resolved in match.ts`);
   }
 }

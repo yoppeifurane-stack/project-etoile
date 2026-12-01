@@ -10,6 +10,9 @@
 import { join } from 'node:path';
 import { loadContent } from '../packages/content/src/index.ts';
 import {
+  addKickPlay,
+  emptyKickDiagnostics,
+  formatKickDiagnostics,
   addPassAnalysis,
   addRunAnalysis,
   emptyPassDiagnostics,
@@ -57,6 +60,7 @@ const t = {
 };
 const diag = emptyPassDiagnostics();
 const runDiag = emptyRunDiagnostics();
+const kickDiag = emptyKickDiagnostics();
 for (let i = 0; i < n; i++) {
   const r = simulateMatch({
     seed: seed0 + BigInt(i),
@@ -102,6 +106,7 @@ for (let i = 0; i < n; i++) {
     }
     if (p.result.pass) addPassAnalysis(diag, p.result.pass);
     if (p.result.run) addRunAnalysis(runDiag, p.result.run);
+    addKickPlay(kickDiag, p);
   }
 }
 const team = 2 * n;
@@ -126,7 +131,7 @@ const rows: [string, string, string][] = [
   ['overtime %', ((100 * t.ot) / n).toFixed(1), '4–7'],
 ];
 console.log(
-  `${n} matches, standard rosters (seeds ${seed0}–${seed0 + BigInt(n - 1)}); kicks, penalties and play calling are placeholders\n`,
+  `${n} matches, standard rosters (seeds ${seed0}–${seed0 + BigInt(n - 1)}); penalties and play calling are placeholders\n`,
 );
 console.log(`${'KPI'.padEnd(26)}${'measured'.padStart(10)}  target (docs/03 §14.1)`);
 for (const [k, v, target] of rows) console.log(`${k.padEnd(26)}${v.padStart(10)}  ${target}`);
@@ -134,3 +139,5 @@ console.log('\npass diagnostics:');
 for (const line of formatPassDiagnostics(diag)) console.log(`  ${line}`);
 console.log('\nrun diagnostics (designed runs; scrambles are counted as rushes above):');
 for (const line of formatRunDiagnostics(runDiag)) console.log(`  ${line}`);
+console.log('\nkick diagnostics:');
+for (const line of formatKickDiagnostics(kickDiag)) console.log(`  ${line}`);

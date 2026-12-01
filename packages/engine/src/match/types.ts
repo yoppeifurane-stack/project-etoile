@@ -6,6 +6,7 @@ import type { BalanceConfig, Commentary, ContentPack, RuleSet } from '@etoile/co
 import type { AbilityTrigger, ModifierProvider } from '../abilities/index.ts';
 import type { PassAnalysis } from '../resolve/pass/pass.ts';
 import type { RunAnalysis } from '../resolve/run/run.ts';
+import type { KickAnalysis } from '../resolve/kick/kick.ts';
 import type { GameState, TeamSide, Winner } from '../state/index.ts';
 import type { TeamSnapshot } from '../team/types.ts';
 
@@ -59,6 +60,7 @@ export type ResultType =
   | 'PUNT'
   | 'PUNT_TOUCHBACK'
   | 'PUNT_MUFF'
+  | 'PUNT_BLOCKED'
   | 'FG_GOOD'
   | 'FG_MISS'
   | 'PAT_GOOD'
@@ -104,6 +106,8 @@ export interface PlayRecord {
     readonly pass?: PassAnalysis;
     /** Run analysis: numbers, lane, yards to contact, broken tackles, fumble (T1-13). */
     readonly run?: RunAnalysis;
+    /** Kick analysis: punt gross/net, kickoff start, returns, blocks, kick distance (T1-14). */
+    readonly kick?: KickAnalysis;
   };
   /** Score after the play. */
   readonly score: Readonly<Record<TeamSide, number>>;

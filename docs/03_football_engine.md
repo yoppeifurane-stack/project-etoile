@@ -347,7 +347,7 @@ function simulatePlay(gs: GameState, ctx: MatchContext, rng: Rng): PlayRecord {
 }
 ```
 
-**T1-03 時点**：`step()` は「テンポとプレーの選択 → `beforeSnap` → 解決 → `afterPlay` → 記録・実況」の順に1回のスナップ（またはキック）を進める。プレーの選択と解決は仮の実装（`packages/engine/src/match/placeholder.ts`）で、T1-06〜T1-19 で上の流れの各関数に置き換える。**T1-10 からパスの解決は本物**（`resolvePass`：§6.2〜6.9）。**T1-13 からランの解決も本物**（`resolveRun`：§7。仮のコーチがランプレーと守備コールを均等に選ぶ。QBスニークは残り1yd以下のときだけ）。パスを選んだときは、仮のコーチがパスプレー（T1-11 からスクリーンも含む）と守備コールを全部の中から均等に選ぶ（T1-17・T1-18 で置き換え）。ランとキックはまだ仮。仮の数字は差し替えで消すため `balance.json` に入れない（この仮実装に限った例外）。
+**T1-03 時点**：`step()` は「テンポとプレーの選択 → `beforeSnap` → 解決 → `afterPlay` → 記録・実況」の順に1回のスナップ（またはキック）を進める。プレーの選択と解決は仮の実装（`packages/engine/src/match/placeholder.ts`）で、T1-06〜T1-19 で上の流れの各関数に置き換える。**T1-10 からパスの解決は本物**（`resolvePass`：§6.2〜6.9）。**T1-13 からランの解決も本物**（`resolveRun`：§7。仮のコーチがランプレーと守備コールを均等に選ぶ。QBスニークは残り1yd以下のときだけ）。**T1-14 からキックと2ポイントも本物**（§8。何を蹴るか・深く蹴るかの判断は T1-19 まで仮）。パスを選んだときは、仮のコーチがパスプレー（T1-11 からスクリーンも含む）と守備コールを全部の中から均等に選ぶ（T1-17・T1-18 で置き換え）。ランとキックはまだ仮。仮の数字は差し替えで消すため `balance.json` に入れない（この仮実装に限った例外）。
 
 ### 5.2 実効能力値（Effective Attribute）
 
@@ -1099,10 +1099,17 @@ if (kick === 'LANDING') {
 - `RET = 0.4*SPD + 0.3*ELU + 0.3*BCV`（リターナー）、`COV` = カバーユニット（控えのLB/S/CB/WR上位10人）の `0.5*TAK + 0.3*SPD + 0.2*PUR` 平均。
 - ブレイクアウェイ 3%（追加 Exp(25)）、リターンTD 約0.4%。
 
+**実装（T1-14）**：`packages/engine/src/resolve/kick/kick.ts`（`resolveKickoff`）。「深く蹴るか」は T1-19 まで仮のコーチが 25% で選ぶ（K の能力による変動は T1-19）。
+- リターナーはデプスチャートの `KR`（パントは `PR`）の1番手。COV は LB・S・CB・WR のうち、控え（どのスロットでも1番手でない選手）を先に、カバー能力の高い順に10人の平均（`coverRating`）。
+- ランディングゾーン手前：`clamp(kickoff.shortBase − shortK × (KAC − 70), shortMin, shortMax)`（2.5%、1〜4%）→ `rules.kickoff.shortSpot`。判定 `kickoffShort`。
+- 深いキック：届く確率のロジット `kickoff.deepBase` ＋ `deepK` ×（KPW − 70）（約80%）→ タッチバック（`rules.kickoff.touchbackSpot`）。判定 `kickoffDeep`。届かなければランディングと同じ。
+- 式の 22・0.12・7・5・4・3%・Exp(25) は `kickoff.returnMean`・`returnK`・`returnSd`・`catchMean`・`catchSd`・`breakaway`・`breakawayMean`。所要時間は `playTime.kickReturn`（6〜10秒、§10.1）。
+- **セーフティの後のフリーキック**（§8 に記述がないので追加）：自陣 `rules.safetyFreeKickSpot`（20）からのパントとして解決（ブロック・ピンなし、フェアキャッチ・ダウン・リターンあり）。
+
 ### 8.2 パント
 
 ```ts
-const gross = rng.normal(45 + 0.15*(eff(P,'KPW') - 70), 4.5);
+const gross = rng.normal(47 + 0.15*(eff(P,'KPW') - 70), 4.5);   // 47 は T1-14 で 45 から変更
 const hang  = 4.3 + 0.012*(eff(P,'KPW') - 70) + rng.normal(0, 0.3);
 if (gs.ballOn >= 55) {                                       // 相手陣：ピン（コフィンコーナー）狙い
   const target = (100 - gs.ballOn) - 8;
@@ -1114,27 +1121,42 @@ const pFair = 0.35 + 0.08*(hang - 4.3) + (pinned ? 0.3 : 0);
 ```
 目標：ネット平均 約41〜43yd。
 
+**実装（T1-14）**：`resolvePunt`。係数は `balance.json` の `punt.*`（上の式の数字すべて）。
+- ブロック（`punt.block` 0.3%）：受ける側が、蹴った地点から `punt.blockBack`（8yd）手前で攻撃権。結果の種類 `PUNT_BLOCKED`。
+- ピン：ボールが自陣から数えて `punt.pinFrom`（55）以上のとき。通常のパントでもエンドゾーンに届けばタッチバック。
+- 落下の後：マフ（1%、蹴った側が落下地点で確保）→ フェアキャッチ（判定 `puntFairCatch`）→ **ダウン・アウトオブバウンズ**（`punt.noReturn` 40%。T1-14 で追加）→ リターン。所要時間は `playTime.punt`（8〜11秒）。
+- **T1-14 の変更**（`docs/calibration/T1-14.md`）：飛距離の基準 `punt.grossBase` 45 → 47（今の NFL の平均グロス約47yd）。リターンされないパント（ダウン・アウトオブバウンズ）の割合 `punt.noReturn` を追加。これがないとネットが約37yd にとどまった。
+
 ### 8.3 フィールドゴール／PAT
 
 ```ts
 const D = (100 - gs.ballOn) + 17;                            // キック距離
 const range = 40 + 0.25 * eff(K,'KPW');                      // KPW70→57.5yd、99→64.75yd
-const slope = 0.123 * (1 - 0.006*(eff(K,'KPW') - 75));
-let logit = 3.9 - slope*(D - 25) + 0.05*(eff(K,'KAC') - 75);
+const slope = 0.123 * (1 - 0.006*(eff(K,'KPW') - 70));        // 基準 70（T1-14 で 75 から変更、fg.center）
+let logit = 3.9 - slope*(D - 25) + 0.05*(eff(K,'KAC') - 70);
 if (D > range) logit -= 0.5 * (D - range);                   // 射程外は急減
-if (clutchSituation(gs)) logit -= 0.4 * (1 - eff(K,'CMP')/100);   // 第4Q残り2分・3点差以内など
+if (clutchSituation(gs)) logit -= 0.4 * (1 - eff(K,'CMP')/100);   // 重圧の場面は §5.2 の定義（isClutch）
 // ブロック 1%
 ```
-平均的なキッカー（KAC75・KPW75）：25yd 98%、35yd 92%、45yd 82%、52yd 68%、PAT（33yd）約95%。
+平均的なキッカー（KAC70・KPW70）：25yd 98%、35yd 93%、45yd 81%、52yd 64%、PAT（32yd）約95%（ブロック前の値）。
+
+**実装（T1-14）**：`resolveFieldGoal`・`resolvePatKick`。係数は `fg.*`（`base`・`slope`・`rangeBase`・`rangeK`・`slopeKpwK`・`center`・`kacK`・`outOfRangeK`・`clutchPen`・`block`）。判定 `fieldGoal`（寄与 `distance`・`accuracy`・`range`・`clutch`）。距離は `(100 − ボールの位置) + rules.fieldGoal.snapDepth（7） + 10`。PAT は `rules.pat.kickSpot`（15）から32yd。ブロックは失敗として扱う。所要時間は `playTime.fieldGoal`（4〜5秒）。
+- **T1-14 の変更**：能力の基準 `fg.center` を 75 → 70 にした。標準ロースター（全能力70）を「平均的なキッカー」にそろえ、他の式と同じ基準にするため。これで FG 成功率 80.0% → 83.4%（目標 82〜88%）。表の値も式に合わせて直した（52yd は、もとの表の68%と式の64%がずれていた）。
+
 
 ### 8.4 2ポイントコンバージョン
 
 2ヤード地点からの通常プレー（ゴールライン用のプレー群）。目標成功率 約45〜50%。
 選択はコーチAIの2ポイント表（§11.5）に従う。
 
+**実装（T1-14）**：2yd 地点の「4th & 2」として、本物のラン・パスの解決（§6・§7）で決める。タッチダウンなら成功、ターンオーバーは失敗（守備のリターンによる2点はまだない）。プレーは仮のコーチが、`aiTags` に `goalLine`・`shortYardage` の付いたプレー（スニークを除く）と系統 `QUICK` のパスから、ランとパスを半々で選ぶ。
+- **申し送り**：成功率は約66%で目標より高い。エンジンに「ゴール前ではフィールドが狭い」扱い（空中距離の上限、守備の密度、深いルートの扱い）がないため。別のタスク（`09` の T1-14b）で扱う。
+
 ### 8.5 オンサイドキック
 
 宣言時、成功率は 通常約10%（不意打ちは不可能な設定：宣言すると相手も備える）。コーチAIは「第4Q、2ポゼッション以内で負けている、残り時間が少ない」場合のみ選択。
+
+**実装（T1-14）**：`resolveOnside`。ロジット `onside.base`（−2.2、約10%）＋ `onside.k` ×（KAC − 70）。判定 `onside`。成功ならキックオフ地点の10yd 先で蹴った側が確保、失敗なら受ける側がそこから攻撃。能力は `KICK`（K・P、`ADD_LOGIT` の `fieldGoal`・`kickoffShort`・`kickoffDeep`・`onside`・`puntFairCatch`）と `RETURN`（リターナー、`ADD_ATTR`）のフック。
 
 ---
 
@@ -1179,9 +1201,9 @@ const p = base * Math.exp(-0.03 * (eff(ol,'DSC') - 70)) * settings.penaltyRate;
 | パス成功 | 3.5 ＋ 空中時間 ＋ 0.15×YAC |
 | パス失敗 | 4〜6 |
 | サック | 4〜6 |
-| パント | 8〜11 |
-| キックオフ（リターン） | 6〜10（タッチバック 0） |
-| FG/PAT | 4〜5 |
+| パント | 8〜11（`playTime.punt`） |
+| キックオフ（リターン） | 6〜10（タッチバック 0）（`playTime.kickReturn`、オンサイドは `playTime.onside` 2秒） |
+| FG/PAT | 4〜5（`playTime.fieldGoal`。PATは時計を使わない） |
 
 ### 10.2 次のスナップまで（時計が動いている場合）
 
@@ -1387,7 +1409,7 @@ interface PlayRecord {
 
 **T1-03 時点の最小版**（`packages/engine/src/match/types.ts`）：`no`・`period`・`clock`（スナップ時）・`offense`・`down`・`distance`・`ballOn`（整数ヤード）・`kind`（プレーの種類：RUN／PASS／PUNT／FIELD_GOAL／KICKOFF／PAT_KICK／TWO_POINT など）・`result`（`type`・`yards`・`firstDown`・`score`・`scoringTeam`・`points`・`turnover`）・`score`（プレー後のスコア）・`abilities`（T1-05：発動した能力の選手ID・能力ID・フック。表示用の文 `effectText` は T1-21／Phase 2）・`text`・`isKeyPlay`。`kind`・`scoringTeam`・`points`・`score` は上の定義にない追加項目。`offCall`/`defCall`（T1-17/18）、`players`（T1-06〜）、`keyFactors`/`probabilities`（T1-04）、`epa`（T1-25）はそれぞれのタスクで足す。
 
-**パスの分析項目（T1-10c、T1-11 で追加）**：パスのプレーは `result.pass`（`PassAnalysis`）を持つ。`sepCatch`（ボールが届いたときの分離。投げなかったら無し）・`pressured`（プレッシャーが来たか）・`pressureResult`（プレッシャー時の結果：ポケット内で動いて投げた／急いで投げた／脱出／投げ捨て／サック／つぶされながら）・`intSource`（INT の出どころ：`WILD` 大きく外れた球／`CONTESTED` 競り合い）。T1-13 から、ランのプレーは `result.run`（`RunAnalysis`：数的優位、未ブロックの人数、選んだレーン、ybc、ペネトレーション、かわしたタックル数、ブレイクアウェイ、ファンブル（LOST／KEPT）、スニークの成否）を持つ。T1-11 から `paBites`（PA で食いついた人数。PA のプレーだけ）と `screen`（投げたスクリーンのブロッカー・近くの守備者・フリーの人数）も持つ。記録するだけで、試合の結果は変えない。`pnpm matchup` と `pnpm calibrate` がこれを集計して表示する（`packages/engine/src/analysis/pass-diagnostics.ts`）。
+**パスの分析項目（T1-10c、T1-11 で追加）**：パスのプレーは `result.pass`（`PassAnalysis`）を持つ。`sepCatch`（ボールが届いたときの分離。投げなかったら無し）・`pressured`（プレッシャーが来たか）・`pressureResult`（プレッシャー時の結果：ポケット内で動いて投げた／急いで投げた／脱出／投げ捨て／サック／つぶされながら）・`intSource`（INT の出どころ：`WILD` 大きく外れた球／`CONTESTED` 競り合い）。T1-14 から、キックは `result.kick`（`KickAnalysis`：パントのグロス・ネット、キックオフの開始位置、リターンのヤード、フェアキャッチ、ダウン、ピン、ブロック、リターンTD、FG の距離）を持つ。T1-13 から、ランのプレーは `result.run`（`RunAnalysis`：数的優位、未ブロックの人数、選んだレーン、ybc、ペネトレーション、かわしたタックル数、ブレイクアウェイ、ファンブル（LOST／KEPT）、スニークの成否）を持つ。T1-11 から `paBites`（PA で食いついた人数。PA のプレーだけ）と `screen`（投げたスクリーンのブロッカー・近くの守備者・フリーの人数）も持つ。記録するだけで、試合の結果は変えない。`pnpm matchup` と `pnpm calibrate` がこれを集計して表示する（`packages/engine/src/analysis/pass-diagnostics.ts`）。
 
 ### 13.2 「なぜ？」パネル
 
@@ -1524,7 +1546,8 @@ interface PlayRecord {
                 "goodSituation": 0.3, "badSituation": -0.4, "zoneRespLoss": 0.5, "manSepBonus": 1.0 },
   "screen":   { "blockBase": 1.5, "blockK": 0.04, "catchSep": 3.0, "contactYards": 0.0, "openGain": 3.5, "maxTacklers": 3 },
   "playTime": { "complete": 3.5, "yacK": 0.15, "incomplete": { "min": 4, "max": 6 }, "sack": { "min": 4, "max": 6 },
-                "run": { "min": 4, "max": 6 }, "runK": 0.1 },
+                "run": { "min": 4, "max": 6 }, "runK": 0.1, "punt": { "min": 8, "max": 11 }, "kickReturn": { "min": 6, "max": 10 },
+                "fieldGoal": { "min": 4, "max": 5 }, "onside": 2 },
   "runBlock": { "base": 0.35, "k": 0.05, "doubleTeam": 0.9, "climbBase": 0.85, "climbK": 0.04, "drawMax": 0.6 },
   "run":      { "ybcBase": -0.4, "ybcK": 2.0, "visionDiv": 40, "unblockedPen": 1.2, "accK": 0.03, "ybcSd": 1.0,
                 "level2Gain": 2.5, "level3Gain": 4, "minYbc": -1, "penMinYbc": -5, "blockWin": 0.6, "blockLoss": 0.9,
@@ -1534,9 +1557,16 @@ interface PlayRecord {
   "sneak":    { "base": 1.39, "k": 0.04, "extraMean": 0.7 },
   "scramble": { "base": 6, "spyPen": 2, "containK": 1, "edgeCount": 2, "spdK": 0.05, "sd": 3, "oob": 0.3 },
   "fumble":   { "base": -5.0, "k_car": 0.05, "k_hit": 0.03, "gang": 0.3, "defenseRecovery": 0.5, "returnMean": 2, "returnTd": 0.05 },
-  "fg":       { "base": 3.9, "slope": 0.123, "rangeBase": 40, "rangeK": 0.25 },
-  "punt":     { "grossBase": 45, "grossK": 0.15, "sigma": 4.5 },
-  "kickoff":  { "returnMean": 22, "returnK": 0.12 },
+  "fg":       { "base": 3.9, "slope": 0.123, "rangeBase": 40, "rangeK": 0.25, "slopeKpwK": 0.006, "center": 70, "kacK": 0.05,
+                "outOfRangeK": 0.5, "clutchPen": 0.4, "block": 0.01 },
+  "punt":     { "grossBase": 47, "grossK": 0.15, "sigma": 4.5, "hangBase": 4.3, "hangK": 0.012, "hangSd": 0.3,
+                "pinFrom": 55, "pinShort": 8, "pinSdBase": 5, "pinSdK": 0.03, "fairBase": 0.35, "fairHangK": 0.08, "fairPinned": 0.3,
+                "returnBase": 9, "returnK": 0.1, "returnHangK": 2, "returnSd": 5, "breakaway": 0.02, "breakawayMean": 25,
+                "muff": 0.01, "noReturn": 0.4, "block": 0.003, "blockBack": 8 },
+  "kickoff":  { "returnMean": 22, "returnK": 0.12, "returnSd": 7, "catchMean": 5, "catchSd": 4, "catchMax": 20,
+                "shortBase": 0.025, "shortK": 0.001, "shortMin": 0.01, "shortMax": 0.04, "deepBase": 1.4, "deepK": 0.05,
+                "breakaway": 0.03, "breakawayMean": 25 },
+  "onside":   { "base": -2.2, "k": 0.02 },
   "injury":   { "base": 0.006 },
   "penalty":  { "holdingLostBadly": 0.18, "holdingBase": 0.004 },
   "ai":       { "k_match": 0.02, "repeatPenalty": 0.6 },
@@ -1562,6 +1592,7 @@ interface PlayRecord {
   - `screen.blockBase`（1.5）・`blockK`（0.04）：スクリーンのブロックのロジット（IMB − BSH）。`screen.catchSep`（3.0）：捕球判定に使う分離。`screen.contactYards`（0.0）：フリーの守備者がいるときの最初の前進の平均。`screen.openGain`（3.5）：全員をブロックできたときの上乗せ。`screen.maxTacklers`（3）：タックルの試行の最大数。
 - **T1-12 で追加した係数**：`runBlock.climbBase`（0.85、約70%）・`climbK`（0.04）：ゾーンのダブルチームから第2レベルへのクライムのロジット（§7.3）。`runBlock.drawMax`（0.6）：ドローで DL へのブロックに足す最大のロジット（× 守備のパス予想、§11.4）。
 - **T1-13 で追加・変更した係数**（意味は §6.7・§7.4〜7.8 の実装メモ、経緯は `docs/calibration/T1-13.md`）：`run.*` の追加分（`accK`・`ybcSd`・`level2Gain`・`level3Gain`・`minYbc`・`penMinYbc`・`blockWin`・`blockLoss`・`laneRadius`・`fitRadius`・`fitCenter`・`fitScale`・`cutbackBonus`・`overflowGap`・`penBase`・`penK`・`rallyRadius`・`rallyBase`・`rallyK`・`outsideLane`・`oobOutside`・`oobInside`）、`run.ybcBase` 1.2 → −0.4、`sneak.*`、`scramble.*`、`fumble.gang`・`defenseRecovery`・`returnMean`・`returnTd`、`fumble.base` −4.8 → −5.0、`playTime.run`・`runK`。
+- **T1-14 で追加・変更した係数**（意味は §8 の実装メモ、経緯は `docs/calibration/T1-14.md`）：`fg` の `slopeKpwK`・`center`（70）・`kacK`・`outOfRangeK`・`clutchPen`・`block`、`punt` の追加分（`grossBase` 45 → 47、`noReturn` を含む）、`kickoff` の追加分、`onside`、`playTime.punt`・`kickReturn`・`fieldGoal`・`onside`。
 - `balance.json` は Zod スキーマで検証してから読み込む（`packages/content` の `BalanceSchema`。未知のキーはエラー。係数を足すときはスキーマと本節を同時に更新する）。
 - キックオフのタッチバック位置（35）・ランディングゾーン手前の位置（40）は係数ではなくルールなので `rules.json`（§2.4）に置く。
 - 設定画面の「難易度」「負傷頻度」「反則頻度」はこの値に倍率を掛ける。

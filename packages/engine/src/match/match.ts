@@ -30,11 +30,23 @@ import { passAnalysis, resolvePass, type PassResultType } from '../resolve/pass/
 import { runSetupRate, type RunForSetup } from '../resolve/pass/play-action.ts';
 import { resolveRun, runAnalysis } from '../resolve/run/run.ts';
 import {
+  resolveFieldGoal,
+  resolveFreeKick,
+  resolveKickoff,
+  resolveOnside,
+  resolvePatKick,
+  resolvePunt,
+  type KickInput,
+} from '../resolve/kick/kick.ts';
+import { GOAL10 } from '../state/index.ts';
+import {
   callPlay,
   chooseTempo,
   penaltyOrNull,
+  kickoffStrategy,
   pickPassCall,
   pickRunCall,
+  pickTwoPointCall,
   resolvePlay,
   type Resolved,
 } from './placeholder.ts';
@@ -118,6 +130,7 @@ function record(
       ...(res.qbHit ? { qbHit: true } : {}),
       ...(res.pass ? { pass: res.pass } : {}),
       ...(res.run ? { run: res.run } : {}),
+      ...(res.kick ? { kick: res.kick } : {}),
     },
     score: after.score,
     abilities,
@@ -279,6 +292,79 @@ export function createMatch(setup: MatchSetup): MatchSim {
     return { outcome: r.outcome, type: r.type, yards: r.yards, run: runAnalysis(r) };
   }
 
+  /** Kicks (§8, T1-14); the kicking team has the ball. */
+  function kickPlay(kind: PlayKind, state: GameState): Resolved {
+    const input: KickInput = {
+      kicking: state.possession === 'HOME' ? setup.home : setup.away,
+      receiving: state.possession === 'HOME' ? setup.away : setup.home,
+      state,
+      balance: setup.balance,
+      rules: setup.rules,
+      rng: sim,
+      situation: {
+        offenseHome: state.possession === 'HOME',
+        clutch: isClutch(state, setup.balance),
+        ...(setup.options.neutralSite ? { neutral: true } : {}),
+      },
+      abilities: provider,
+    };
+    const r =
+      kind === 'KICKOFF'
+        ? resolveKickoff({ ...input, strategy: kickoffStrategy(sim) })
+        : kind === 'ONSIDE_KICK'
+          ? resolveOnside(input)
+          : kind === 'FREE_KICK'
+            ? resolveFreeKick(input)
+            : kind === 'PUNT'
+              ? resolvePunt(input)
+              : kind === 'FIELD_GOAL'
+                ? resolveFieldGoal(input)
+                : kind === 'PAT_KICK'
+                  ? resolvePatKick(input)
+                  : null;
+    if (!r) throw new Error(`${kind} is not a kick`);
+    return { outcome: r.outcome, type: r.type, yards: r.yards, kick: r.kick };
+  }
+
+  /**
+   * Two-point try (§8.4, T1-14): a real play from the 2 (as 4th & goal); good on a touchdown.
+   * A turnover is a failed try (no defensive return yet).
+   */
+  function twoPointPlay(state: GameState): Resolved {
+    const spot10 = setup.rules.pat.twoPointSpot * TENTHS;
+    const scrimmage: GameState = {
+      ...state,
+      phase: 'SCRIMMAGE',
+      ballOn10: GOAL10 - spot10,
+      down: 4,
+      distance10: spot10,
+    };
+    const { play, call } = pickTwoPointCall(setup.content, sim);
+    const common = {
+      offenseTeam: state.possession === 'HOME' ? setup.home : setup.away,
+      defenseTeam: state.possession === 'HOME' ? setup.away : setup.home,
+      play,
+      call,
+      content: setup.content,
+      state: scrimmage,
+      balance: setup.balance,
+      rng: sim,
+      situation: {
+        offenseHome: state.possession === 'HOME',
+        clutch: isClutch(state, setup.balance),
+        ...(setup.options.neutralSite ? { neutral: true } : {}),
+      },
+      abilities: provider,
+    };
+    const o = play.kind === 'RUN' ? resolveRun(common).outcome : resolvePass(common).outcome;
+    const good = o.type === 'SCRIMMAGE' && !o.incomplete && o.yards10 >= spot10;
+    return {
+      outcome: { type: 'PAT', attempt: 'TWO_POINT', good },
+      type: good ? 'TWO_POINT_GOOD' : 'TWO_POINT_MISS',
+      yards: 0,
+    };
+  }
+
   /**
    * Break hooks (GAME_START, HALF_START for the 2nd half and overtime, DRIVE_START at a drive's
    * first snap) and PLAY_START, before the play is called. @see docs/03 §5.1, §5.4
@@ -319,7 +405,11 @@ export function createMatch(setup: MatchSetup): MatchSim {
             ? passPlay(atSnap)
             : kind === 'RUN'
               ? runPlay(atSnap)
-              : resolvePlay(kind, atSnap, setup.rules, sim);
+              : kind === 'TWO_POINT'
+                ? twoPointPlay(atSnap)
+                : kind === 'KNEEL' || kind === 'SPIKE'
+                  ? resolvePlay(kind)
+                  : kickPlay(kind, atSnap);
         const next = afterPlay(atSnap, res.outcome, m, sim);
         const facts = record(atSnap, next, kind, res, m, triggersOf(fired));
         const play: PlayRecord = { ...facts, text: playText(facts, setup.commentary, talk) };

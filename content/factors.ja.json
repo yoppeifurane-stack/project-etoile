@@ -41,6 +41,14 @@
     "fumble.carry": "ボール保持",
     "fumble.hit": "ヒットの強さ",
     "fumble.gang": "複数人のタックル",
-    "sneak.push": "押す力 対 受ける力"
+    "sneak.push": "押す力 対 受ける力",
+    "fieldGoal.distance": "距離",
+    "fieldGoal.accuracy": "キックの精度",
+    "fieldGoal.range": "射程外",
+    "fieldGoal.clutch": "重圧の場面",
+    "kickoffShort.accuracy": "キックの精度",
+    "kickoffDeep.power": "キック力",
+    "onside.accuracy": "キックの精度",
+    "puntFairCatch.hangTime": "滞空時間とピン"
   }
 }

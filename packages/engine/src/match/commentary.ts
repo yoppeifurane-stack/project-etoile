@@ -24,6 +24,7 @@ const RESULT_KEYS: readonly ResultType[] = [
   'PUNT',
   'PUNT_TOUCHBACK',
   'PUNT_MUFF',
+  'PUNT_BLOCKED',
   'FG_GOOD',
   'FG_MISS',
   'PAT_GOOD',

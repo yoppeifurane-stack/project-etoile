@@ -235,7 +235,20 @@
       "min": 4,
       "max": 6
     },
-    "runK": 0.1
+    "runK": 0.1,
+    "punt": {
+      "min": 8,
+      "max": 11
+    },
+    "kickReturn": {
+      "min": 6,
+      "max": 10
+    },
+    "fieldGoal": {
+      "min": 4,
+      "max": 5
+    },
+    "onside": 2
   },
   "runBlock": {
     "base": 0.35,
@@ -300,16 +313,58 @@
     "base": 3.9,
     "slope": 0.123,
     "rangeBase": 40,
-    "rangeK": 0.25
+    "rangeK": 0.25,
+    "slopeKpwK": 0.006,
+    "center": 70,
+    "kacK": 0.05,
+    "outOfRangeK": 0.5,
+    "clutchPen": 0.4,
+    "block": 0.01
   },
   "punt": {
-    "grossBase": 45,
+    "grossBase": 47,
     "grossK": 0.15,
-    "sigma": 4.5
+    "sigma": 4.5,
+    "hangBase": 4.3,
+    "hangK": 0.012,
+    "hangSd": 0.3,
+    "pinFrom": 55,
+    "pinShort": 8,
+    "pinSdBase": 5,
+    "pinSdK": 0.03,
+    "fairBase": 0.35,
+    "fairHangK": 0.08,
+    "fairPinned": 0.3,
+    "returnBase": 9,
+    "returnK": 0.1,
+    "returnHangK": 2,
+    "returnSd": 5,
+    "breakaway": 0.02,
+    "breakawayMean": 25,
+    "muff": 0.01,
+    "noReturn": 0.4,
+    "block": 0.003,
+    "blockBack": 8
   },
   "kickoff": {
     "returnMean": 22,
-    "returnK": 0.12
+    "returnK": 0.12,
+    "returnSd": 7,
+    "catchMean": 5,
+    "catchSd": 4,
+    "catchMax": 20,
+    "shortBase": 0.025,
+    "shortK": 0.001,
+    "shortMin": 0.01,
+    "shortMax": 0.04,
+    "deepBase": 1.4,
+    "deepK": 0.05,
+    "breakaway": 0.03,
+    "breakawayMean": 25
+  },
+  "onside": {
+    "base": -2.2,
+    "k": 0.02
   },
   "injury": {
     "base": 0.006

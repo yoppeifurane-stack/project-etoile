@@ -21,6 +21,8 @@ describe('pnpm calibrate', () => {
     assert.match(res.stdout, /pressure: \d/);
     assert.match(res.stdout, /interceptions: \d+/);
     assert.match(res.stdout, /runs: \d+ \| yards to first contact/);
+    assert.match(res.stdout, /punts: \d+ \| gross/);
+    assert.match(res.stdout, /two-point: /);
   });
 
   it('is the same for the same seed', () => {

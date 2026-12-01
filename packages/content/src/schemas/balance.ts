@@ -235,6 +235,11 @@ export const BalanceSchema = z.strictObject({
     /** Runs: seconds + runK × yards gained (T1-13). */
     run: intRange(1, 20),
     runK: C,
+    /** Punts, kick returns, field goals; onside kicks in whole seconds (T1-14, §10.1). */
+    punt: intRange(1, 20),
+    kickReturn: intRange(1, 20),
+    fieldGoal: intRange(1, 20),
+    onside: z.number().int().min(0).max(20),
   }),
   /** Run blocking (docs/03 §7.2–7.3). */
   runBlock: z.strictObject({
@@ -318,10 +323,78 @@ export const BalanceSchema = z.strictObject({
     /** Share of defensive recoveries returned for a touchdown. */
     returnTd: z.number().finite().min(0).max(1),
   }),
-  fg: z.strictObject({ base: C, slope: C, rangeBase: C, rangeK: C }),
-  punt: z.strictObject({ grossBase: C, grossK: C, sigma: Sigma }),
-  /** Kickoff spots are rules (rules.json `kickoff`), not coefficients. */
-  kickoff: z.strictObject({ returnMean: C, returnK: C }),
+  /** Field goals and PATs (docs/03 §8.3). */
+  fg: z.strictObject({
+    base: C,
+    slope: C,
+    rangeBase: C,
+    rangeK: C,
+    /** slope × (1 − slopeKpwK × (KPW − center)); accuracy kacK × (KAC − center). T1-14. */
+    slopeKpwK: C,
+    center: C,
+    kacK: C,
+    /** Logit per yard beyond the range. */
+    outOfRangeK: C,
+    /** Clutch: −clutchPen × (1 − CMP / 100). */
+    clutchPen: C,
+    block: z.number().finite().min(0).max(1),
+  }),
+  /** Punts (docs/03 §8.2). */
+  punt: z.strictObject({
+    grossBase: C,
+    grossK: C,
+    sigma: Sigma,
+    /** Hang time: hangBase + hangK × (KPW − 70) + N(0, hangSd). T1-14. */
+    hangBase: C,
+    hangK: C,
+    hangSd: Sigma,
+    /** Pin attempts from the ball on this yard line (own frame) or beyond: aim pinShort yards short of the goal line. */
+    pinFrom: C,
+    pinShort: C,
+    /** Pin landing spread: pinSdBase − pinSdK × (KAC − 70). */
+    pinSdBase: C,
+    pinSdK: C,
+    /** Fair catch probability: fairBase + fairHangK × (hang − hangBase) + fairPinned if pinned. */
+    fairBase: C,
+    fairHangK: C,
+    fairPinned: C,
+    /** Return: returnBase + returnK × (RET − COV) − returnHangK × (hang − hangBase), sd returnSd. */
+    returnBase: C,
+    returnK: C,
+    returnHangK: C,
+    returnSd: Sigma,
+    breakaway: z.number().finite().min(0).max(1),
+    breakawayMean: C,
+    muff: z.number().finite().min(0).max(1),
+    /** Not fair-caught and not returned (downed, out of bounds): share of the rest. T1-14. */
+    noReturn: z.number().finite().min(0).max(1),
+    block: z.number().finite().min(0).max(1),
+    /** A blocked punt: the receiving team takes over this many yards behind the snap. */
+    blockBack: C,
+  }),
+  /** Kickoffs (docs/03 §8.1). Kickoff spots are rules (rules.json `kickoff`), not coefficients. */
+  kickoff: z.strictObject({
+    returnMean: C,
+    returnK: C,
+    /** T1-14 */
+    returnSd: Sigma,
+    /** Catch spot in the landing zone: N(catchMean, catchSd) clamped to 0 … catchMax. */
+    catchMean: C,
+    catchSd: Sigma,
+    catchMax: C,
+    /** Short of the landing zone: clamp(shortBase − shortK × (KAC − 70), shortMin, shortMax). */
+    shortBase: C,
+    shortK: C,
+    shortMin: C,
+    shortMax: C,
+    /** A deep kick reaches the end zone: deepBase + deepK × (KPW − 70) (logit). */
+    deepBase: C,
+    deepK: C,
+    breakaway: z.number().finite().min(0).max(1),
+    breakawayMean: C,
+  }),
+  /** Declared onside kick (docs/03 §8.5): base + k × (KAC − 70) (logit). */
+  onside: z.strictObject({ base: C, k: C }),
   injury: z.strictObject({ base: C }),
   penalty: z.strictObject({ holdingLostBadly: C, holdingBase: C }),
   ai: z.strictObject({ k_match: C, repeatPenalty: C }),
