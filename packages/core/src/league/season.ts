@@ -59,7 +59,9 @@ export interface SeasonSetup {
 export function runSeason(setup: SeasonSetup): SeasonResult {
   const { content: c, seed } = setup;
   const teams = c.league.teams;
-  const rosters = new Map(teams.map((t) => [t.id, leagueRoster(t, hash64(seed, 'roster', t.id))]));
+  const rosters = new Map(
+    teams.map((t) => [t.id, leagueRoster(t, hash64(seed, 'roster', t.id), c.positions)]),
+  );
   /** Games still to miss, by player. */
   const out = new Map<PlayerId, number>();
   const injuries: SeasonInjury[] = [];

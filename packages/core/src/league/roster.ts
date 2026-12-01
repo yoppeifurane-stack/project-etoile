@@ -1,11 +1,13 @@
 /**
  * The simple league roster (T1-26): the standard roster's 45 players and depth chart, with the
  * team's level, position-group offsets and backups below the starters, plus per-player and
- * per-attribute noise from the seed. The coaches and game plans come from content/league.json.
+ * per-attribute noise from the seed, and (T2-03) the starting proficiency at every position. The
+ * coaches and game plans come from content/league.json.
  * Player generation proper (templates, OVR, abilities, profiles) is T2-11.
  * @see docs/09_roadmap.md T1-26, docs/02_gdd.md §2.1
  */
-import type { LeagueTeam, RosterGroup } from '@etoile/content';
+import type { LeagueTeam, Positions, RosterGroup } from '@etoile/content';
+import { initialProficiency } from '../players/positions.ts';
 import {
   ATTR_CODES,
   createRng,
@@ -32,7 +34,7 @@ const PLAYER_SD = 2.5;
 const ATTR_SD = 4;
 
 /** The team's roster for a season. @see docs/09 T1-26 */
-export function leagueRoster(team: LeagueTeam, seed: bigint): TeamSnapshot {
+export function leagueRoster(team: LeagueTeam, seed: bigint, positions?: Positions): TeamSnapshot {
   const base = standardTeam(team.id);
   const rng = createRng(seed, `roster-${team.id}`);
   const starters = new Set(
@@ -51,7 +53,12 @@ export function leagueRoster(team: LeagueTeam, seed: bigint): TeamSnapshot {
         Math.min(99, Math.max(40, Math.round(level + rng.normal(0, ATTR_SD)))),
       ]),
     ) as typeof p.attrs;
-    return { ...p, attrs };
+    // Proficiency elsewhere from the table of docs/04 §5.2 (T2-03); without it only the natural position.
+    return {
+      ...p,
+      attrs,
+      ...(positions ? { fit: initialProficiency(p.position, positions, rng) } : {}),
+    };
   });
   const r = team.coach;
   return {

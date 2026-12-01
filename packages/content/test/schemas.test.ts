@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import type { z } from 'zod';
 import {
   ArchetypesSchema,
+  PositionsSchema,
   SchemesSchema,
   EpTableSchema,
   POSITIONS,
@@ -654,5 +655,21 @@ describe('ArchetypesSchema and SchemesSchema (docs/04 §6, T2-02)', () => {
     invalid(SchemesSchema, { ...schemeBase, relevance: { HAIL: { QB: { SAC: 1 } } } }, [
       'relevance',
     ]);
+  });
+});
+
+describe('PositionsSchema (docs/04 §5, T2-03)', () => {
+  const example = (own = 100) => ({
+    version: '0.1.0',
+    proficiency: Object.fromEntries(POSITIONS.map((p) => [p, { [p]: p === 'OT' ? own : 100 }])),
+    blank: { min: 0, max: 15 },
+    qbFromOthers: 0,
+    qbToOthers: 10,
+    convert: { weekly: 5, bonusMax: 2, capAboveInitial: 50 },
+  });
+
+  it('every natural position at 100', () => {
+    valid(PositionsSchema, example());
+    invalid(PositionsSchema, example(90), ['proficiency', 'OT', 'OT']);
   });
 });

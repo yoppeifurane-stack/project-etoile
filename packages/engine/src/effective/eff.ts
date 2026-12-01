@@ -34,6 +34,11 @@ export interface EffHooks {
 
 const NO_HOOKS: EffHooks = {};
 
+/** The position-fit modifier: −positionFitK × (100 − proficiency) (−6 at 50). @see docs/04 §5.1 */
+export function positionFitPenalty(proficiency: number, balance: BalanceConfig): number {
+  return balance.eff.positionFitK * (proficiency - 100);
+}
+
 /**
  * Effective value of `attr` for `p` (clamped to `eff.min`–`eff.max`, 1–110). The player part
  * (rating, condition, scheme, chemistry, abilities, position fit) is moved toward
@@ -60,7 +65,7 @@ export function eff(
   talent += hooks.scheme?.(p, attr) ?? 0;
   if (ctx.partner && hooks.chemistry) talent += hooks.chemistry(p, ctx.partner, attr);
   talent += hooks.abilities?.(p, attr, ctx) ?? 0;
-  if (ctx.playingAs && !physical) talent -= e.positionFitK * (100 - (p.fit[ctx.playingAs] ?? 0));
+  if (ctx.playingAs && !physical) talent += positionFitPenalty(p.fit[ctx.playingAs] ?? 0, balance);
   let v = e.ratingCenter + e.spread * (talent - e.ratingCenter);
   // The situation.
   if (physical) v -= f.physK * Math.max(0, f.physThreshold - energy);

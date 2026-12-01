@@ -907,6 +907,7 @@ SQLiteのWALモードでは、ATTACHした複数DBにまたがるトランザク
 | `content/ratings.json` | 表示ステータス・OVRの重み・ランク（S〜G）・★ランク（T2-01。`RatingsSchema`、`04` §1・§3・§4） | |
 | `content/archetypes.json` | プレースタイルのテンプレート（T2-02。`ArchetypesSchema`、`04` §6.1） | |
 | `content/schemes.json` | スキーム適合度：系統 × ポジション群の関係する能力、usage を測る状況と人員（T2-02。`SchemesSchema`、`04` §6.2） | |
+| `content/positions.json` | ポジション適性の初期値とコンバート練習（T2-03。`PositionsSchema`、`04` §5） | |
 | `content/league.json` | リーグ：地区とチーム（仮称、`02` §2.1）、簡易ロスター生成の傾向（水準・ポジション群の補正・控えとの差）、コーチ評価、ゲームプラン（T1-26。`LeagueSchema`） | |
 
 JSONはリポジトリ直下の `content/` に置く（表のパスはここからの相対）。スキーマは `packages/content/src/schemas/`（Zod）にあり、型（`z.infer`）も同じ場所から公開する。

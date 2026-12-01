@@ -78,5 +78,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 1 | T1-26 リーグ（8チーム・2地区）の簡易ロスターと、ヘッドレスのシーズン（日程・順位・プレーオフ、`pnpm season`） | ✅ |
 | Phase 2 | T2-01 表示ステータス・OVR・ランク（S〜G）・★ランク | ✅ |
 | Phase 2 | T2-02 プレースタイル（アーキタイプ）判定・スキーム適合度 | ✅ |
+| Phase 2 | T2-03 ポジション適性（初期値・コンバート練習）とペナルティ | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

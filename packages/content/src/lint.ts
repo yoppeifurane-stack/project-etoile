@@ -19,6 +19,7 @@ import {
   type Archetypes,
   type Schemes,
 } from './schemas/archetypes.ts';
+import { PositionsSchema, type Positions } from './schemas/positions.ts';
 import { CoveragesFileSchema, type CoveragesFile } from './schemas/coverage.ts';
 import { FormationSchema, type Formation } from './schemas/formation.ts';
 import { FrontsFileSchema, type FrontsFile } from './schemas/front.ts';
@@ -50,6 +51,7 @@ const SINGLE_FILES = {
   'ratings.json': RatingsSchema,
   'archetypes.json': ArchetypesSchema,
   'schemes.json': SchemesSchema,
+  'positions.json': PositionsSchema,
 } as const;
 type SingleName = keyof typeof SINGLE_FILES;
 
@@ -206,6 +208,8 @@ export interface LoadedContent {
   /** Play styles and the scheme fit (T2-02). */
   readonly archetypes: Archetypes;
   readonly schemes: Schemes;
+  /** Position proficiency and conversion (T2-03). */
+  readonly positions: Positions;
 }
 
 /**
@@ -321,6 +325,7 @@ function analyze(files: readonly ContentFile[]): {
     ratings: parsed.single['ratings.json'] as Ratings,
     archetypes: parsed.single['archetypes.json'] as Archetypes,
     schemes: parsed.single['schemes.json'] as Schemes,
+    positions: parsed.single['positions.json'] as Positions,
   };
   return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack)], loaded };
 }
