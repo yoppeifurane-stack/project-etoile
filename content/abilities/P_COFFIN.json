@@ -1,0 +1,32 @@
+{
+  "id": "P_COFFIN",
+  "name": "Coffin Corner",
+  "nameJa": "棺桶コーナー",
+  "description": "ゴール前ぎりぎりにパントを落とす。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["P"],
+  "hooks": ["KICK"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "KAC",
+      "value": 8
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "puntFairCatch",
+      "value": 0.3
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["KAC"],
+  "ui": {
+    "icon": "coffin",
+    "logTemplate": "{player}のパントがゴール前で止まった"
+  },
+  "mvp": true,
+  "appliesTo": ["KICK"]
+}

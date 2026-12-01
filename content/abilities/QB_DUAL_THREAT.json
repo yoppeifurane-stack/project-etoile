@@ -1,0 +1,41 @@
+{
+  "id": "QB_DUAL_THREAT",
+  "name": "Dual Threat",
+  "nameJa": "二刀流",
+  "description": "スクランブルで走っても脅威になる。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["QB"],
+  "hooks": ["CONTACT"],
+  "conditions": [
+    {
+      "type": "ON_RUN"
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "SPD",
+      "value": 6
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "ELU",
+      "value": 6
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["SPD", "ELU"],
+  "ui": {
+    "icon": "run",
+    "logTemplate": "{player}が自ら走った"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "effect": "QBスパイ"
+    }
+  ]
+}

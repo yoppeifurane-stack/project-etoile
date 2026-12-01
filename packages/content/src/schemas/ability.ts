@@ -20,7 +20,7 @@ const Attr = z.string().regex(/^[A-Z]{3}$/, 'attribute codes are three capital l
 export const LOGIT_CHECKS = [
   'blitzRead', 'catch', 'climb', 'coverageRead', 'escape', 'fumble', 'passDefense', 'penetration',
   'pickup', 'playActionBite', 'pocketMove', 'rally', 'release', 'runBlock', 'sackFinish',
-  'screenBlock', 'sneak', 'strip', 'tackle',
+  'screenBlock', 'sneak', 'strip', 'tackle', 'interception',
   // Kicks (T2-05).
   'fieldGoal', 'kickoffDeep', 'kickoffShort', 'onside', 'puntFairCatch',
 ] as const; // prettier-ignore
@@ -60,7 +60,13 @@ export const AbilityEffectSchema = z
     z.strictObject({ op: z.literal('GRANT_OPTION'), option: IdSchema }),
     z.strictObject({ op: z.literal('TRIGGER_EVENT'), event: z.enum(['BREAKAWAY', 'STRIP']) }),
   ])
-  .and(z.object({ hook: AbilityHookSchema.optional() }));
+  .and(
+    z.object({
+      hook: AbilityHookSchema.optional(),
+      /** TEAM: the effect is for every teammate on the field (one holder per team counts, T2-06). */
+      to: z.literal('TEAM').optional(),
+    }),
+  );
 
 /** The condition vocabulary (docs/04 §7.3). */
 const BaseConditionSchema = z.discriminatedUnion('type', [
@@ -92,6 +98,8 @@ const BaseConditionSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('TARGETED') }),
   z.strictObject({ type: z.literal('CHEM_GTE'), value: z.number().min(0).max(100) }),
   z.strictObject({ type: z.literal('TEAMMATE_HAS_ABILITY'), ability: IdSchema }),
+  /** An opponent on the field holds the ability (counters, T2-06). */
+  z.strictObject({ type: z.literal('OPPONENT_HAS_ABILITY'), ability: IdSchema }),
 ]);
 
 /** A condition, or NOT one (T2-05: "without pressure", "not on the run"). */

@@ -1,0 +1,32 @@
+{
+  "id": "QB_GUNSLINGER",
+  "name": "Gunslinger",
+  "nameJa": "強気の配球",
+  "description": "狭い窓にも迷わず投げ込む（インターセプトも増える両刃）。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": ["QB"],
+  "hooks": ["QB_READ"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "SET_POLICY",
+      "policy": "GUNSLINGER"
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["DEC"],
+  "ui": {
+    "icon": "pistol",
+    "logTemplate": "{player}が強気に投げ込んだ"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "ability": "CB_BALL_HAWK",
+      "effect": "嗅覚"
+    }
+  ]
+}

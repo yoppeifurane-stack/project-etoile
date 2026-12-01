@@ -1,0 +1,42 @@
+{
+  "id": "TE_SEAM_BUSTER",
+  "name": "Seam Buster",
+  "nameJa": "シーム破り",
+  "description": "縦の継ぎ目に入り込み、深い守備の目を逃れる。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["TE"],
+  "hooks": ["ROUTE_SEP"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "SHIFT_ATTENTION",
+      "target": "SELF",
+      "value": -0.25
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "MRR",
+      "value": 4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "DRR",
+      "value": 4
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["MRR", "DRR"],
+  "ui": {
+    "icon": "split",
+    "logTemplate": "{player}がシームを割った"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "effect": "ツーハイ"
+    }
+  ]
+}

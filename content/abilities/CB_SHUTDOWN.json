@@ -1,0 +1,35 @@
+{
+  "id": "CB_SHUTDOWN",
+  "name": "Shutdown Corner",
+  "nameJa": "封殺",
+  "description": "担当レシーバーに張り付き、離させない。",
+  "rarity": "ELITE",
+  "category": "POSITIVE",
+  "positions": ["CB"],
+  "hooks": ["ROUTE_SEP"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_SEP",
+      "value": -0.4
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["MCV", "SPD"],
+  "ui": {
+    "icon": "lock",
+    "logTemplate": "{player}が相手をシャットアウト"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "ability": "WR_ROUTE_TECH",
+      "effect": "職人ルート"
+    },
+    {
+      "effect": "ラブ（メッシュ）"
+    }
+  ]
+}

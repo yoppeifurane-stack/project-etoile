@@ -5,6 +5,7 @@
  * @see docs/05_balance.md §5, docs/03_football_engine.md §6.11
  */
 import type { BalanceConfig, ContentPack, EpTable, RuleSet } from '@etoile/content';
+import type { ModifierProvider } from '../abilities/hooks.ts';
 import { stateValue } from '../situation/ep.ts';
 import { advanceState } from '../state/advance.ts';
 import type { PlayOutcome } from '../state/outcome.ts';
@@ -32,6 +33,8 @@ export interface MatchupInput {
   /** With the rules, EPA per play is measured (T1-25); with the table, by the measured EP. */
   readonly rules?: RuleSet;
   readonly epTable?: EpTable;
+  /** Abilities of the players (T2-06; for the A/B tests of T2-10). Default: none. */
+  readonly abilities?: ModifierProvider;
 }
 
 /** EPA of one play to the offense: the worth after minus before (§11.6). */
@@ -109,6 +112,7 @@ export function passMatchup(input: MatchupInput): MatchupStats {
       rng,
       situation,
       ...(hot ? { hotRoute: hot } : {}),
+      ...(input.abilities ? { abilities: input.abilities } : {}),
     });
     yards += r.yards;
     points += epa(input, r.outcome);
@@ -174,6 +178,7 @@ export function runMatchup(input: MatchupInput): RunMatchupStats {
       balance: input.balance,
       rng: createRng(input.seed, `run-matchup-${i}`),
       situation: { offenseHome: false, clutch: false, neutral: true },
+      ...(input.abilities ? { abilities: input.abilities } : {}),
     });
     yards += r.yards;
     points += epa(input, r.outcome);

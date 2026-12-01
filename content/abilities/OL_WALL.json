@@ -1,0 +1,43 @@
+{
+  "id": "OL_WALL",
+  "name": "The Wall",
+  "nameJa": "鉄壁",
+  "description": "1対1のパスブロックで決して崩れない。",
+  "rarity": "ELITE",
+  "category": "POSITIVE",
+  "positions": ["OT", "OG", "C"],
+  "hooks": ["PASS_RUSH"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_TIME",
+      "target": "BLOCK_HOLD",
+      "seconds": 0.4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "PBP",
+      "value": 4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "PBF",
+      "value": 4
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["PBP", "PBF"],
+  "ui": {
+    "icon": "shield",
+    "logTemplate": "{player}が鉄壁のブロック"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "ability": "DL_SACK_QUEEN",
+      "effect": "サック女王"
+    }
+  ]
+}

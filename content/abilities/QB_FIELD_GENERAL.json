@@ -1,0 +1,46 @@
+{
+  "id": "QB_FIELD_GENERAL",
+  "name": "Field General",
+  "nameJa": "司令塔",
+  "description": "守備の配置を読み、プレー前に最適な選択へ切り替える。",
+  "rarity": "ELITE",
+  "category": "POSITIVE",
+  "positions": ["QB"],
+  "hooks": ["PRE_SNAP_READ"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "coverageRead",
+      "value": 1.2
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "blitzRead",
+      "value": 1.0
+    },
+    {
+      "op": "GRANT_OPTION",
+      "option": "AUDIBLE"
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["AWR", "RDP"],
+  "ui": {
+    "icon": "crown",
+    "logTemplate": "{player}がカバレッジを見抜いた"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS", "RUN"],
+  "counters": [
+    {
+      "tag": "DISGUISE",
+      "effect": "カバレッジの偽装"
+    },
+    {
+      "ability": "S_DISGUISE",
+      "effect": "偽装の達人"
+    }
+  ]
+}

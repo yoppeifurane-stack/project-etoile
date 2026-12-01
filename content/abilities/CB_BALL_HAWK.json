@@ -1,0 +1,33 @@
+{
+  "id": "CB_BALL_HAWK",
+  "name": "Ball Hawk",
+  "nameJa": "嗅覚",
+  "description": "ボールへの嗅覚でインターセプトを奪う。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["CB", "S"],
+  "hooks": ["CATCH"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "interception",
+      "value": 0.5
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["BSK"],
+  "ui": {
+    "icon": "hawk",
+    "logTemplate": "{player}がボールを奪った"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "ability": "WR_SURE_HANDS",
+      "effect": "吸着ハンド"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "WR_DEEP_THREAT",
+  "name": "Deep Threat",
+  "nameJa": "深淵の脅威",
+  "description": "縦の脅威でセーフティを引き付け、味方の中距離を空ける。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["WR", "TE"],
+  "hooks": ["ROUTE_SEP"],
+  "conditions": [
+    {
+      "type": "NOT",
+      "condition": {
+        "type": "OPPONENT_HAS_ABILITY",
+        "ability": "S_CENTER_FIELDER"
+      }
+    }
+  ],
+  "effects": [
+    {
+      "op": "SHIFT_ATTENTION",
+      "target": "SELF",
+      "value": 0.33
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "DRR",
+      "value": 4
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["DRR", "SPD"],
+  "ui": {
+    "icon": "abyss",
+    "logTemplate": "{player}が深いゾーンを引き付けた"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "ability": "S_CENTER_FIELDER",
+      "effect": "注意移動を無効化"
+    },
+    {
+      "effect": "Cover 4"
+    }
+  ]
+}

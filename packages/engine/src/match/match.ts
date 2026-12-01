@@ -6,6 +6,7 @@
  */
 import {
   NO_ABILITIES,
+  attrBonus,
   createAbilityProvider,
   collectModifiers,
   triggersOf,
@@ -814,7 +815,22 @@ export function createMatch(setup: MatchSetup): MatchSim {
           const p = everyone.get(id);
           if (!p || seen.has(id) || injured.has(id) || rate <= 0) continue;
           seen.add(id);
-          if (sim.next() < injuryChance(p, energy.get(id) ?? 100, setup.balance, rate)) {
+          // INJURY abilities (GEN_IRON, T2-06): ADD_ATTR on INJ, which the chance reads as is.
+          const injMods = collectModifiers(
+            provider,
+            { hook: 'INJURY', state: atSnap, involved: [id], energy },
+            sim,
+          );
+          const tough = injMods.length
+            ? {
+                ...p,
+                attrs: {
+                  ...p.attrs,
+                  INJ: p.attrs.INJ + attrBonus(injMods, id, 'INJ', setup.balance),
+                },
+              }
+            : p;
+          if (sim.next() < injuryChance(tough, energy.get(id) ?? 100, setup.balance, rate)) {
             const weeks = injuryWeeks(sim, setup.balance);
             injured.add(id);
             hurt.push({ playerId: id, weeks });

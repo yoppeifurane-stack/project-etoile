@@ -5,7 +5,13 @@
  * @see docs/03_football_engine.md §6.6, §6.7
  */
 import type { BalanceConfig, OffPlay, OffSlot, Route } from '@etoile/content';
-import { addAbilityLogits, rerollMode, rollCheck, timeBonus } from '../../abilities/apply.ts';
+import {
+  activePolicies,
+  addAbilityLogits,
+  rerollMode,
+  rollCheck,
+  timeBonus,
+} from '../../abilities/apply.ts';
 import { FactorLog, Prob } from '../../prob/prob.ts';
 import { clamp, logit } from '../../rng/dmath.ts';
 import type { Down } from '../../state/game-state.ts';
@@ -190,7 +196,8 @@ function readOrder(input: DropbackInput): Read[] {
       down: input.down,
       distance: input.distance,
       aggression: input.aggression ?? 0,
-      gunslinger: input.gunslinger ?? false,
+      // SET_POLICY GUNSLINGER (QB_GUNSLINGER, T2-06) works like the plan's gunslinger.
+      gunslinger: (input.gunslinger ?? false) || activePolicies(input.mods).includes('GUNSLINGER'),
       balance: input.balance,
     });
     return { run, route, thr };

@@ -1,0 +1,42 @@
+{
+  "id": "RB_WORKHORSE",
+  "name": "Workhorse",
+  "nameJa": "鉄人",
+  "description": "試合終盤になっても当たり負けしない。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["RB", "FB"],
+  "hooks": ["CONTACT", "YAC"],
+  "conditions": [
+    {
+      "type": "PERIOD",
+      "periods": [4, 5, 6]
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "BTK",
+      "value": 4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "ELU",
+      "value": 4
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["STA", "BTK"],
+  "ui": {
+    "icon": "gear",
+    "logTemplate": "{player}は終盤でも衰えない"
+  },
+  "mvp": true,
+  "appliesTo": ["RUN", "PASS"],
+  "counters": [
+    {
+      "effect": "大量リード"
+    }
+  ]
+}

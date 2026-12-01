@@ -1,0 +1,42 @@
+{
+  "id": "GEN_FAST_LEARNER",
+  "name": "Fast Learner",
+  "nameJa": "吸収力",
+  "description": "練習の経験値と戦術理解度の上昇が速い（試合外の効果）。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": [
+    "QB",
+    "RB",
+    "FB",
+    "WR",
+    "TE",
+    "OT",
+    "OG",
+    "C",
+    "DE",
+    "DT",
+    "OLB",
+    "ILB",
+    "CB",
+    "S",
+    "K",
+    "P"
+  ],
+  "hooks": ["GAME_START"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "GRANT_OPTION",
+      "option": "FAST_LEARNER"
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["AWR"],
+  "ui": {
+    "icon": "book",
+    "logTemplate": "{player}は覚えが早い"
+  },
+  "mvp": true
+}

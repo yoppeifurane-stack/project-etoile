@@ -422,7 +422,14 @@ function resolvePassPlay(
         SC.base -
         (spy ? SC.spyPen : 0) -
         SC.containK * Math.max(0, edges - SC.edgeCount) +
-        SC.spdK * (effOf({ ...base, mods: [] }, qb, 'QB', true)('SPD') - 70);
+        SC.spdK *
+          (effOf(
+            { ...base, mods: collectFor({ involved: [qb.id], facts: { onRun: true } }, 'CONTACT') },
+            qb,
+            'QB',
+            true,
+          )('SPD') -
+            70);
       const gain = Math.max(0, rng.normal(mean, SC.sd));
       const yards10 = Math.min(Math.round(gain * TENTHS), GOAL10 - state.ballOn10);
       const touchdown = yards10 >= GOAL10 - state.ballOn10;

@@ -1,0 +1,50 @@
+{
+  "id": "LB_GREEN_DOT",
+  "name": "Green Dot",
+  "nameJa": "守備の司令塔",
+  "description": "守備全体を指揮し、読みを鋭くする。",
+  "rarity": "ELITE",
+  "category": "POSITIVE",
+  "positions": ["OLB", "ILB"],
+  "hooks": ["PRE_SNAP_READ", "ROUTE_SEP", "RUN_LANE"],
+  "conditions": [
+    {
+      "type": "ON_FIELD"
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "PRC",
+      "value": 4,
+      "to": "TEAM"
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "playActionBite",
+      "value": -0.5,
+      "hook": "ROUTE_SEP"
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "coverageRead",
+      "value": -0.3,
+      "hook": "PRE_SNAP_READ"
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["PRC", "AWR"],
+  "ui": {
+    "icon": "headset",
+    "logTemplate": "{player}が守備を整えた"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS", "RUN"],
+  "counters": [
+    {
+      "ability": "QB_MAESTRO",
+      "effect": "盤上の支配者"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "GEN_IRON",
+  "name": "Iron Body",
+  "nameJa": "鉄の体",
+  "description": "けがをしにくい。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": [
+    "QB",
+    "RB",
+    "FB",
+    "WR",
+    "TE",
+    "OT",
+    "OG",
+    "C",
+    "DE",
+    "DT",
+    "OLB",
+    "ILB",
+    "CB",
+    "S",
+    "K",
+    "P"
+  ],
+  "hooks": ["INJURY"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "INJ",
+      "value": 15
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["INJ"],
+  "ui": {
+    "icon": "iron",
+    "logTemplate": "{player}は頑丈だ"
+  },
+  "mvp": true
+}

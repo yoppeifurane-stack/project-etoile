@@ -1,0 +1,39 @@
+{
+  "id": "DL_EDGE_THREAT",
+  "name": "Edge Threat",
+  "nameJa": "刃のエッジ",
+  "description": "外からの圧力で、TE/RBのチップを強制する。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["DE", "OLB"],
+  "hooks": ["PASS_RUSH"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "FORCE_ASSIGNMENT",
+      "rule": "CHIP"
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "FMV",
+      "value": 5
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["FMV", "SPD"],
+  "ui": {
+    "icon": "blade",
+    "logTemplate": "{player}にチップが必要だ"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "effect": "MAX保護"
+    },
+    {
+      "effect": "クイックパス"
+    }
+  ]
+}

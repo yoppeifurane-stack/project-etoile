@@ -128,6 +128,13 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
       case 'CHEM_GTE':
         // Chemistry comes with T2-09; until then the condition never holds.
         return false;
+      case 'OPPONENT_HAS_ABILITY':
+        return Object.keys(ctx.lineup ?? {}).some(
+          (id) =>
+            sideOf.get(id) !== undefined &&
+            sideOf.get(id) !== h.side &&
+            (has.get(id)?.has(c.ability) ?? false),
+        );
       case 'TEAMMATE_HAS_ABILITY':
         return Object.keys(ctx.lineup ?? {}).some(
           (id) =>
@@ -147,17 +154,17 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
   return {
     collect(ctx: HookContext, rng: Rng): readonly ActiveModifier[] {
       const out: ActiveModifier[] = [];
+      /** Team-wide abilities already counted at this hook, by side (one holder per team). */
+      const teamDone = new Set<string>();
       for (const h of holders) {
         const a = h.ability;
         if (!a.hooks.includes(ctx.hook)) continue;
-        if (
-          ctx.involved
-            ? !ctx.involved.includes(h.playerId)
-            : ctx.lineup
-              ? !(h.playerId in ctx.lineup)
-              : false
-        )
+        // A team-wide ability needs its holder on the field, whoever the check is about.
+        const team = a.effects.some((e) => e.to === 'TEAM');
+        const present = ctx.lineup ? h.playerId in ctx.lineup : true;
+        if (team ? !present : ctx.involved ? !ctx.involved.includes(h.playerId) : !present)
           continue;
+        if (team && teamDone.has(`${h.side}\u0000${a.id}`)) continue;
         if (isPhysicalAbility(a) && (ctx.energy?.get(h.playerId) ?? 100) < PHYSICAL_ENERGY)
           continue;
         if (!a.conditions.every((c) => condition(c, h, ctx))) continue;
@@ -185,16 +192,16 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
             driveKey: ctx.state.driveNo,
           });
         }
+        if (team) teamDone.add(`${h.side}\u0000${a.id}`);
+        const mates = Object.keys(ctx.lineup ?? { [h.playerId]: '' })
+          .filter((id) => sideOf.get(id) === h.side)
+          .sort();
         for (const e of a.effects) {
           if (e.hook !== undefined && e.hook !== ctx.hook) continue;
-          const { hook: _h, ...modifier } = e;
+          const { hook: _h, to, ...modifier } = e;
           void _h;
-          out.push({
-            playerId: h.playerId,
-            abilityId: a.id,
-            hook: ctx.hook,
-            modifier: modifier as Modifier,
-          });
+          for (const playerId of to === 'TEAM' ? mates : [h.playerId])
+            out.push({ playerId, abilityId: a.id, hook: ctx.hook, modifier: modifier as Modifier });
         }
       }
       return out;

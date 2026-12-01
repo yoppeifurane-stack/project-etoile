@@ -112,10 +112,10 @@
 | T2-02 | アーキタイプ判定・スキーム適合度（`content/archetypes.json`・`schemes.json`、`core/players`。usage はコーチAIから測る） | `04` §6 |
 | T2-03 | ポジション適性とペナルティ（`content/positions.json`、初期適性・コンバート練習。ペナルティはエンジンの `positionFitPenalty`） | `04` §5 |
 | T2-04 | 能力スキーマ・読み込み・条件評価・発動確率・回数制限・エネルギー50未満の身体系の規則、能力の窓口（`createAbilityProvider`）、挙動型オペレーション（REROLL・SHIFT_ATTENTION・FORCE_ASSIGNMENT・TRIGGER_EVENT）の中身（`04` §7.3.1） | `04` §7, `03` §5.4 |
-| T2-05 | MVP能力 第1弾：数値型のU/R（31種。表しきれない8種は T2-08 へ、`04` §8.13） | `04` §8 |
-| T2-06 | MVP能力 第2弾：挙動型のR/E（約15種：Deep Threat、Edge Threat、Shutdown、Center Fielder、Field General など） | `04` §8 |
+| T2-05 | MVP能力 第1弾：数値型のU/R（31種、`04` §8.13） | `04` §8 |
+| T2-06 | MVP能力 第2弾：挙動型のR/E と T2-05 で表せなかった8種（16種。チーム全体への効果、相手の能力の条件、`GUNSLINGER`・`BLOCK_HOLD`・`INJURY`、`04` §8.14） | `04` §8 |
 | T2-07 | レジェンダリー3種（Maestro・Takeover・Sack Queen）と回数制限 | `04` §8.12 |
-| T2-08 | 残りのMVP能力（T2-05 から回した8種を含む、`04` §8.13）、赤能力4種、コンボ3種 | `04` §9〜10 |
+| T2-08 | 赤能力4種、コンボ3種（MVPの正能力は T2-06 までにそろった） | `04` §9〜10 |
 | T2-09 | 連携（ペア値・成長・効果） | `04` §11 |
 | T2-10 | `tools/ability-ab` と能力価値レポート → 調整 | `05` §4 |
 | T2-11 | 選手生成（テンプレート→能力値→OVR合わせ→能力付与→プロフィール） | `04` §12.1, `05` §7 |

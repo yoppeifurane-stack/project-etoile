@@ -216,7 +216,8 @@ export function rushWinTime(
     R.minWin,
     R.maxWin,
   );
-  return win + (doubled ? R.doubleTeamBonus : 0);
+  // ADD_TIME BLOCK_HOLD (OL_WALL, T2-06): the blocker holds longer.
+  return win + (doubled ? R.doubleTeamBonus : 0) + timeBonus(ctx.mods, 'BLOCK_HOLD', blocker.id);
 }
 
 export interface RushInput extends ProtectionScene {

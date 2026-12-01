@@ -1,0 +1,39 @@
+{
+  "id": "S_CENTER_FIELDER",
+  "name": "Center Fielder",
+  "nameJa": "中堅の番人",
+  "description": "深い中央を広く守り、縦のパスを許さない。",
+  "rarity": "ELITE",
+  "category": "POSITIVE",
+  "positions": ["S"],
+  "hooks": ["ROUTE_SEP"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "SHIFT_ATTENTION",
+      "target": "DEEP",
+      "value": 0.5
+    },
+    {
+      "op": "ADD_SEP",
+      "value": -0.3
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["ZCV", "SPD"],
+  "ui": {
+    "icon": "eye",
+    "logTemplate": "{player}が深い中央を支配する"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "effect": "フラッド"
+    },
+    {
+      "effect": "シーム2本"
+    }
+  ]
+}
