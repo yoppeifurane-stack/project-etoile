@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { z } from 'zod';
 import {
+  AbilitySchema,
   ArchetypesSchema,
   PositionsSchema,
   SchemesSchema,
@@ -671,5 +672,45 @@ describe('PositionsSchema (docs/04 §5, T2-03)', () => {
   it('every natural position at 100', () => {
     valid(PositionsSchema, example());
     invalid(PositionsSchema, example(90), ['proficiency', 'OT', 'OT']);
+  });
+});
+
+describe('AbilitySchema (docs/04 §7.3, T2-04)', () => {
+  const example = () => ({
+    id: 'QB_FIELD_GENERAL',
+    name: 'Field General',
+    nameJa: '司令塔',
+    description: '守備の配置を読み、プレー前に最適な選択へ切り替える。',
+    rarity: 'ELITE',
+    category: 'POSITIVE',
+    positions: ['QB'],
+    hooks: ['PRE_SNAP_READ'],
+    conditions: [{ type: 'ON_FIELD' }, { type: 'DOWN_IN', downs: [3, 4] }],
+    effects: [
+      { op: 'ADD_LOGIT', check: 'coverageRead', value: 1.2 },
+      { op: 'GRANT_OPTION', option: 'AUDIBLE_AUTHORITY', hook: 'PRE_SNAP_READ' },
+    ],
+    procChance: 1,
+    limits: null,
+    relatedAttrs: ['AWR', 'RDP'],
+    ui: { icon: 'crown', logTemplate: '{player}がカバレッジを見抜いた' },
+  });
+
+  it('accepts the example of docs/04 §7.3', () => valid(AbilitySchema, example()));
+
+  it('rejects unknown hooks, operations, checks and conditions', () => {
+    invalid(AbilitySchema, { ...example(), hooks: ['NOWHERE'] }, ['hooks', 0]);
+    invalid(AbilitySchema, { ...example(), effects: [{ op: 'TELEPORT' }] }, ['effects', 0, 'op']);
+    invalid(
+      AbilitySchema,
+      { ...example(), effects: [{ op: 'ADD_LOGIT', check: 'teleport', value: 1 }] },
+      ['effects', 0, 'check'],
+    );
+    invalid(AbilitySchema, { ...example(), conditions: [{ type: 'FULL_MOON' }] }, [
+      'conditions',
+      0,
+      'type',
+    ]);
+    invalid(AbilitySchema, { ...example(), procChance: 1.5 }, ['procChance']);
   });
 });

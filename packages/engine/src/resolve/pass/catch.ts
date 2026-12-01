@@ -2,7 +2,7 @@
  * What happens at the catch point: interception, incompletion, pass breakup, catch or drop.
  * @see docs/03_football_engine.md §6.8.4
  */
-import { addAbilityLogits } from '../../abilities/apply.ts';
+import { addAbilityLogits, rerollMode, rollCheck } from '../../abilities/apply.ts';
 import { FactorLog, Prob } from '../../prob/prob.ts';
 import { clamp, logit } from '../../rng/dmath.ts';
 import type { PlayerSnapshot, Slot } from '../../team/types.ts';
@@ -76,6 +76,7 @@ export function resolveCatch(input: CatchInput): CatchResult {
     c = c.add('catch.contested', -C.contestPen + C.k_cit * (w('CIT') - 70));
   c = addAbilityLogits(c, input.mods, 'catch', balance);
   if (input.flog) c.record(input.flog);
-  if (rng.next() < c.value) return 'COMPLETE';
+  // REROLL on the catch (T2-04): a second draw only when one is active.
+  if (rollCheck(rng, c.value, rerollMode(input.mods, 'catch'))) return 'COMPLETE';
   return q >= C.dropQ ? 'DROP' : 'INCOMPLETE';
 }

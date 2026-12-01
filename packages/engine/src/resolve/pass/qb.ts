@@ -5,7 +5,7 @@
  * @see docs/03_football_engine.md §6.6, §6.7
  */
 import type { BalanceConfig, OffPlay, OffSlot, Route } from '@etoile/content';
-import { addAbilityLogits, timeBonus } from '../../abilities/apply.ts';
+import { addAbilityLogits, rerollMode, rollCheck, timeBonus } from '../../abilities/apply.ts';
 import { FactorLog, Prob } from '../../prob/prob.ts';
 import { clamp, logit } from '../../rng/dmath.ts';
 import type { Down } from '../../state/game-state.ts';
@@ -273,7 +273,8 @@ function onPressure(
     'sackFinish.matchup',
     SK.finishK * (d('TAK') - (0.5 * q('STR') + 0.5 * q('ELU'))),
   );
-  finish = addAbilityLogits(finish, mods, 'sackFinish', balance);
+  const pair = [pressurer.id, qb.id];
+  finish = addAbilityLogits(finish, mods, 'sackFinish', balance, pair);
   if (input.flog) finish.record(input.flog);
   if (rng.next() >= finish.value) return { kind: 'HIT_THROW', t };
 
@@ -283,9 +284,9 @@ function onPressure(
   let strip = Prob.logit('strip', ST.base)
     .add('strip.hit', ST.k_hit * (d('HIT') - 70))
     .add('strip.carry', -ST.k_car * (q('CAR') - 70));
-  strip = addAbilityLogits(strip, mods, 'strip', balance);
+  strip = addAbilityLogits(strip, mods, 'strip', balance, pair);
   if (input.flog) strip.record(input.flog);
-  const stripped = rng.next() < strip.value;
+  const stripped = rollCheck(rng, strip.value, rerollMode(mods, 'strip', pair));
   const defenseRecovers = stripped && rng.next() < ST.defenseRecovery;
   return { kind: 'SACK', t, yards, strip: stripped, defenseRecovers };
 }

@@ -8,7 +8,13 @@
  */
 import type { ContentPack, DefCall, DefSlot, OffPlay, OffSlot, Route } from '@etoile/content';
 import { collectModifiers } from '../../abilities/apply.ts';
-import { NO_ABILITIES, type HookId, type ModifierProvider } from '../../abilities/hooks.ts';
+import {
+  NO_ABILITIES,
+  type HookContext,
+  type HookFacts,
+  type HookId,
+  type ModifierProvider,
+} from '../../abilities/hooks.ts';
 import { FactorLog } from '../../prob/prob.ts';
 import type { Rng } from '../../rng/index.ts';
 import { GOAL10, TENTHS, type GameState } from '../../state/game-state.ts';
@@ -151,7 +157,15 @@ export function resolvePass(input: PassInput): PassResult {
       situation: input.situation,
       mods: collectModifiers(
         input.abilities ?? NO_ABILITIES,
-        { hook: 'PENALTY', state: input.state },
+        {
+          hook: 'PENALTY',
+          state: input.state,
+          lineup: Object.fromEntries(
+            [...Object.entries(scene.offense ?? {}), ...Object.entries(scene.defense ?? {})].map(
+              ([slot, p]) => [p!.id, slot as Slot],
+            ),
+          ),
+        },
         input.rng,
       ),
       penaltyRate: pen.rate,
@@ -197,8 +211,21 @@ function resolvePassPlay(
   scene.defense = defense;
   const alignment = formation.variants[play.personnel]!;
   const provider = input.abilities ?? NO_ABILITIES;
-  const collect = (...hooks: HookId[]) =>
-    hooks.flatMap((hook) => collectModifiers(provider, { hook, state }, rng));
+  // What the abilities see at every hook of the play (T2-04): the lineup and energy.
+  const lineupIds: Record<PlayerId, Slot> = Object.fromEntries(
+    [...Object.entries(offense), ...Object.entries(defense)].map(([slot, p]) => [
+      p!.id,
+      slot as Slot,
+    ]),
+  );
+  const scene0: Omit<HookContext, 'hook'> = {
+    state,
+    lineup: lineupIds,
+    ...(situation.energy ? { energy: situation.energy } : {}),
+  };
+  const collectFor = (extra: Partial<HookContext>, ...hooks: HookId[]) =>
+    hooks.flatMap((hook) => collectModifiers(provider, { hook, ...scene0, ...extra }, rng));
+  const collect = (...hooks: HookId[]) => collectFor({}, ...hooks);
   const base = { balance, rng, situation, ...(input.flog ? { flog: input.flog } : {}) };
   const qb = offense.QB!;
 
@@ -302,7 +329,11 @@ function resolvePassPlay(
       routes: content.routes,
       target,
     });
-    const throwCtx = { ...base, mods: collect('THROW') };
+    const facts = { routeClass: route.class, target: receiver.id, hurried, onRun: false };
+    const throwCtx = {
+      ...base,
+      mods: collectFor({ involved: [qb.id, receiver.id], facts }, 'THROW'),
+    };
     const air = route.depth;
     const at = airTime(air, ballSpeed(qb, throwCtx), balance);
     const q = ballQuality({
@@ -317,7 +348,7 @@ function resolvePassPlay(
     // Nobody can play the ball on a screen: no pass defense, no interception.
     const catchResult = resolveCatch({
       ...base,
-      mods: collect('CATCH'),
+      mods: collectFor({ involved: [receiver.id], facts }, 'CATCH'),
       q,
       sepCatch: S.catchSep,
       receiver,
@@ -328,17 +359,22 @@ function resolvePassPlay(
     const detail = { rush, coverage, dropback, ...pa, air, q, catchResult, screen };
     if (catchResult !== 'COMPLETE') return incomplete('INCOMPLETE', detail);
     const free = screen.unblocked.length > 0;
+    const screenTacklers = [...screen.unblocked, ...screen.pursuit]
+      .slice(0, S.maxTacklers)
+      .map((slot) => ({ player: defense[slot]!, slot }));
     const yac = yacChain({
       ...base,
-      mods: collect('YAC', 'CONTACT'),
+      mods: collectFor(
+        { involved: [receiver.id, ...screenTacklers.map((t) => t.player.id)], facts },
+        'YAC',
+        'CONTACT',
+      ),
       carrier: receiver,
       carrierSlot: target,
       sepCatch: S.catchSep,
       q,
       route,
-      tacklers: [...screen.unblocked, ...screen.pursuit]
-        .slice(0, S.maxTacklers)
-        .map((slot) => ({ player: defense[slot]!, slot })),
+      tacklers: screenTacklers,
       initialMean: free ? S.contactYards : balance.yac.baseScale * route.yacBase + S.openGain,
     });
     return completed(route, air, at, yac, { ...detail, yac });
@@ -413,7 +449,17 @@ function resolvePassPlay(
   const run = coverage.runs.find((r) => r.slot === dropback.target)!;
   const route = content.routes.find((r) => r.id === run.routeId)!;
   const receiver = offense[run.slot]!;
-  const throwCtx = { ...base, mods: collect('THROW') };
+  const facts: HookFacts = {
+    routeClass: route.class,
+    ...(run.coverage === 'OPEN' ? {} : { coverage: run.coverage }),
+    target: receiver.id,
+    hurried: dropback.hurried,
+    onRun: dropback.onRun,
+  };
+  const throwCtx = {
+    ...base,
+    mods: collectFor({ involved: [qb.id, receiver.id], facts }, 'THROW'),
+  };
   const q0 = effOf(throwCtx, qb, 'QB', true);
   // The end line caps the throw; a compressed field leaves less room to get open (§6.12).
   const air = Math.min(
@@ -457,7 +503,10 @@ function resolvePassPlay(
   });
   const catchResult = resolveCatch({
     ...base,
-    mods: collect('CATCH'),
+    mods: collectFor(
+      { involved: [receiver.id, ...(defender ? [defender.id] : [])], facts },
+      'CATCH',
+    ),
     q,
     sepCatch,
     receiver,
@@ -479,15 +528,20 @@ function resolvePassPlay(
   }
   if (catchResult !== 'COMPLETE') return incomplete('INCOMPLETE', detail);
 
+  const passTacklers = tacklers(run, input, defense);
   const yac = yacChain({
     ...base,
-    mods: collect('YAC', 'CONTACT'),
+    mods: collectFor(
+      { involved: [receiver.id, ...passTacklers.map((t) => t.player.id)], facts },
+      'YAC',
+      'CONTACT',
+    ),
     carrier: receiver,
     carrierSlot: run.slot,
     sepCatch,
     q,
     route,
-    tacklers: tacklers(run, input, defense),
+    tacklers: passTacklers,
   });
   return completed(route, air, at, yac, { ...detail, yac });
 

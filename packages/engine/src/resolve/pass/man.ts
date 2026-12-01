@@ -12,7 +12,7 @@ import type {
   OffSlot,
   Route,
 } from '@etoile/content';
-import { addAbilityLogits, separationBonus } from '../../abilities/apply.ts';
+import { addAbilityLogits, rerollMode, rollCheck, separationBonus } from '../../abilities/apply.ts';
 import { FactorLog, Prob } from '../../prob/prob.ts';
 import { clamp } from '../../rng/dmath.ts';
 import { SLOT_POSITION, type PlayerId, type PlayerSnapshot, type Slot } from '../../team/types.ts';
@@ -135,9 +135,10 @@ export function releaseCheck(
   const r = effOf(ctx, receiver, receiverSlot, true);
   const d = effOf(ctx, defender, defenderSlot, false);
   let prob = Prob.logit('release', B.base).add('release.matchup', B.k * (r('RLS') - d('PRS')));
-  prob = addAbilityLogits(prob, ctx.mods, 'release', ctx.balance);
+  const pair = [receiver.id, defender.id];
+  prob = addAbilityLogits(prob, ctx.mods, 'release', ctx.balance, pair);
   if (ctx.flog) prob.record(ctx.flog);
-  return { win: ctx.rng.next() < prob.value, prob };
+  return { win: rollCheck(ctx.rng, prob.value, rerollMode(ctx.mods, 'release', pair)), prob };
 }
 
 /** Deep help from a zone defender over the top (DEEP routes) or a robber (INTER routes). */

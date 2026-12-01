@@ -4,10 +4,11 @@
  * @see docs/03_football_engine.md §4.2, §6.5
  */
 import type { Alignment, DefCall, DefSlot, OffSlot, RoleTemplate, Route } from '@etoile/content';
-import { separationBonus } from '../../abilities/apply.ts';
+import { attentionShift, separationBonus } from '../../abilities/apply.ts';
+import type { ActiveModifier } from '../../abilities/hooks.ts';
 import { clamp } from '../../rng/dmath.ts';
 import type { Lineup } from '../../team/lineup.ts';
-import { SLOT_POSITION, type PlayerSnapshot, type Slot } from '../../team/types.ts';
+import { SLOT_POSITION, type PlayerId, type PlayerSnapshot, type Slot } from '../../team/types.ts';
 import type { ResolveContext, RouteRun } from './man.ts';
 import { effOf } from './rush.ts';
 
@@ -120,26 +121,50 @@ export interface ZoneTarget {
   readonly slot: OffSlot | string;
   readonly cell: Cell;
   readonly readyTime: number;
+  /** For SHIFT_ATTENTION (T2-04): who runs it and the route's class. */
+  readonly playerId?: PlayerId;
+  readonly routeClass?: string;
+}
+
+/**
+ * Attention weight of `target` for `d` (T2-04): 1 + SHIFT_ATTENTION SELF of the receiver (a decoy
+ * draws eyes) + the defender's SHIFT_ATTENTION toward the route's class (SHORT, INTER, DEEP);
+ * at least 0.1. 1 without abilities.
+ */
+export function attentionWeight(
+  d: { readonly player?: PlayerSnapshot },
+  t: ZoneTarget,
+  mods: readonly ActiveModifier[] | undefined,
+): number {
+  if (!mods || mods.length === 0) return 1;
+  let w = 1;
+  if (t.playerId) w += attentionShift(mods, t.playerId, 'SELF');
+  if (d.player && t.routeClass) w += attentionShift(mods, d.player.id, t.routeClass);
+  return Math.max(0.1, w);
 }
 
 /**
  * The share of `d`'s attention `target` gets: 1 / k, where k receivers (target included) are in
  * d's area (responsibility ≥ zone.areaThreshold) within zone.flowWindow seconds of each other;
- * 1 when the target is not in the area. @see docs/03 §6.5.3
+ * 1 when the target is not in the area. With SHIFT_ATTENTION (T2-04) the share is the target's
+ * weight over the weights of those k receivers. @see docs/03 §6.5.3
  */
 export function attentionShare(
-  d: { readonly resp: ReadonlyMap<Cell, number> },
+  d: { readonly resp: ReadonlyMap<Cell, number>; readonly player?: PlayerSnapshot },
   target: ZoneTarget,
   all: readonly ZoneTarget[],
   balance: ResolveContext['balance'],
+  mods?: readonly ActiveModifier[],
 ): number {
   const Z = balance.zone;
   const inArea = (t: ZoneTarget) => (d.resp.get(t.cell) ?? 0) >= Z.areaThreshold;
   if (!inArea(target)) return 1;
-  const k = all.filter(
+  const peers = all.filter(
     (t) => inArea(t) && Math.abs(t.readyTime - target.readyTime) <= Z.flowWindow,
-  ).length;
-  return 1 / Math.max(1, k);
+  );
+  if (!mods || mods.length === 0) return 1 / Math.max(1, peers.length);
+  const total = peers.reduce((s, t) => s + attentionWeight(d, t, mods), 0);
+  return total > 0 ? attentionWeight(d, target, mods) / total : 1;
 }
 
 export interface ZoneLoad {
@@ -166,7 +191,7 @@ export function zoneLoad(
     const resp = d.resp.get(target.cell) ?? 0;
     if (resp <= 0) continue;
     near.push(d);
-    const share = attentionShare(d, target, all, ctx.balance);
+    const share = attentionShare(d, target, all, ctx.balance, ctx.mods);
     const att = share + (1 - share) * patternMatch(d.player, d.slot, ctx);
     const part = resp * att * zoneQuality(d.player, d.slot, ctx);
     load += part;

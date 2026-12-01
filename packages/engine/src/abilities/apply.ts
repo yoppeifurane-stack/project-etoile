@@ -39,19 +39,22 @@ function ofOp<O extends Modifier['op']>(mods: readonly ActiveModifier[], op: O):
 
 /**
  * ADD_LOGIT: each ability is its own contribution `ability:<ID>`; the running total on `check`
- * stays within ± `abilities.maxLogitPerCheck` (later abilities in id order are cut).
+ * stays within ± `abilities.maxLogitPerCheck` (later abilities in id order are cut). With
+ * `playerIds`, only those players' abilities count (a check between two players, T2-04).
  */
 export function addAbilityLogits(
   p: Prob,
   mods: readonly ActiveModifier[],
   check: string,
   balance: BalanceConfig,
+  playerIds?: readonly PlayerId[],
 ): Prob {
   const cap = balance.abilities.maxLogitPerCheck;
   let total = 0;
   let out = p;
   for (const m of ofOp(mods, 'ADD_LOGIT')) {
     if (m.modifier.check !== check) continue;
+    if (playerIds && !playerIds.includes(m.playerId)) continue;
     const next = clamp(total + m.modifier.value, -cap, cap);
     const applied = next - total;
     total = next;
@@ -132,4 +135,74 @@ export function triggersOf(mods: readonly ActiveModifier[]): AbilityTrigger[] {
     out.push({ playerId: m.playerId, abilityId: m.abilityId, hook: m.hook });
   }
   return out;
+}
+
+/**
+ * REROLL on `check` (docs/03 §5.4, T2-04): the net mode of the active rerolls (advantages minus
+ * disadvantages), or null. TRIGGER_EVENT STRIP counts as an advantage on `strip` and `fumble`.
+ */
+export function rerollMode(
+  mods: readonly ActiveModifier[],
+  check: string,
+  playerIds?: readonly PlayerId[],
+): 'ADVANTAGE' | 'DISADVANTAGE' | null {
+  let net = 0;
+  for (const m of sortModifiers(mods)) {
+    if (playerIds && !playerIds.includes(m.playerId)) continue;
+    const x = m.modifier;
+    if (x.op === 'REROLL' && x.check === check) net += x.mode === 'ADVANTAGE' ? 1 : -1;
+    if (
+      x.op === 'TRIGGER_EVENT' &&
+      x.event === 'STRIP' &&
+      (check === 'strip' || check === 'fumble')
+    )
+      net++;
+  }
+  return net > 0 ? 'ADVANTAGE' : net < 0 ? 'DISADVANTAGE' : null;
+}
+
+/**
+ * A yes/no check with chance `p` and an optional reroll: with advantage a miss draws again (yes
+ * if either draw says yes), with disadvantage a yes draws again (yes only if both do). The second
+ * draw happens only then, so a check without rerolls uses the rng exactly as before.
+ */
+export function rollCheck(rng: Rng, p: number, mode: 'ADVANTAGE' | 'DISADVANTAGE' | null): boolean {
+  const first = rng.next() < p;
+  if (mode === 'ADVANTAGE' && !first) return rng.next() < p;
+  if (mode === 'DISADVANTAGE' && first) return rng.next() < p;
+  return first;
+}
+
+/** SHIFT_ATTENTION total of one player for one target (SELF, SHORT, INTER, DEEP). */
+export function attentionShift(
+  mods: readonly ActiveModifier[],
+  playerId: PlayerId,
+  target: string,
+): number {
+  let sum = 0;
+  for (const m of ofOp(mods, 'SHIFT_ATTENTION'))
+    if (m.playerId === playerId && m.modifier.target === target) sum += m.modifier.value;
+  return sum;
+}
+
+/** FORCE_ASSIGNMENT: whether `playerId` has the rule (e.g. CHIP) active. */
+export function hasForcedAssignment(
+  mods: readonly ActiveModifier[],
+  playerId: PlayerId,
+  rule: string,
+): boolean {
+  return ofOp(mods, 'FORCE_ASSIGNMENT').some(
+    (m) => m.playerId === playerId && m.modifier.rule === rule,
+  );
+}
+
+/** TRIGGER_EVENT: whether `playerId` has the event (e.g. BREAKAWAY) active. */
+export function hasEvent(
+  mods: readonly ActiveModifier[],
+  playerId: PlayerId,
+  event: string,
+): boolean {
+  return ofOp(mods, 'TRIGGER_EVENT').some(
+    (m) => m.playerId === playerId && m.modifier.event === event,
+  );
 }

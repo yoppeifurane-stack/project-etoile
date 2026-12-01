@@ -440,7 +440,8 @@ const caught = rng.next() < p.value;                  // p.value = 1/(1+exp(-Σ)
 - 修正子は常に「選手ID → 能力ID」の順に並べてから適用する（窓口が返す順番に結果が左右されない）。
 - `ADD_LOGIT` は能力ごとに `ability:<能力ID>` という寄与として `Prob` に足す（`FactorLog` に能力名が残る）。同じ判定への合計は ±`balance.abilities.maxLogitPerCheck`（1.0）で止める。
 - `ADD_ATTR` は `eff()` の差し込み口（`effHooksFrom`）から、その選手の能力だけを足す。選手・能力値ごとの合計は ±`balance.abilities.maxAttrBonus`（15）で止める。
-- `ADD_SEP`・`ADD_TIME` は対象ごとの合計、`SET_POLICY`・`GRANT_OPTION` は一覧（重複なし・並び順固定）を返す。`REROLL`・`SHIFT_ATTENTION`・`FORCE_ASSIGNMENT`・`TRIGGER_EVENT` は型だけ用意し、使い方は各解決のタスクで決める。
+- `ADD_SEP`・`ADD_TIME` は対象ごとの合計、`SET_POLICY`・`GRANT_OPTION` は一覧（重複なし・並び順固定）を返す。`REROLL`・`SHIFT_ATTENTION`・`FORCE_ASSIGNMENT`・`TRIGGER_EVENT` の中身は T2-04（`04` §7.3.1）。
+- **T2-04**：能力の窓口 `createAbilityProvider`（`abilities/provider.ts`）。フックの場面（`HookContext`）に、判定に加わる選手（`involved`）・出場中の選手（`lineup`）・エネルギー・プレーの事実（ルートのクラス、マン／ゾーン、急がされた投球、走りながら、投げた相手）を渡す。条件・回数・発動確率・身体系の規則は `04` §7.3.1。
 - 試合の流れからは、区切り（`GAME_START`、後半と延長の開始の `HALF_START`、ドライブ最初のスナップの `DRIVE_START`）と毎プレーの `PLAY_START` を呼ぶ。プレーの中のフック（`THROW` など）は T1-06 以降、各解決を作るときにその場所から呼ぶ。
 - 発動した能力は `PlayRecord.abilities`（選手ID・能力ID・フック）と `MatchResult.abilityTriggers`（＋プレー番号）に記録する。
 

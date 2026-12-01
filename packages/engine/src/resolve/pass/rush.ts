@@ -4,7 +4,12 @@
  * @see docs/03_football_engine.md §6.2
  */
 import type { BalanceConfig, DefCall, DefSlot, Front, OffPlay, OffSlot } from '@etoile/content';
-import { addAbilityLogits, effHooksFrom, timeBonus } from '../../abilities/apply.ts';
+import {
+  addAbilityLogits,
+  effHooksFrom,
+  hasForcedAssignment,
+  timeBonus,
+} from '../../abilities/apply.ts';
 import type { ActiveModifier } from '../../abilities/hooks.ts';
 import { eff, type EffContext } from '../../effective/eff.ts';
 import { FactorLog, Prob } from '../../prob/prob.ts';
@@ -32,6 +37,8 @@ export interface ProtectionScene {
   readonly play: OffPlay;
   readonly call: DefCall;
   readonly front: Front;
+  /** PASS_RUSH modifiers, for FORCE_ASSIGNMENT CHIP (T2-04). */
+  readonly mods?: readonly ActiveModifier[];
 }
 
 export interface Protection {
@@ -133,6 +140,14 @@ export function assignProtection(scene: ProtectionScene): Protection {
     const back = backs.shift();
     if (back) pickups.push({ rusher, back });
     else unblocked.push(rusher);
+  }
+  // FORCE_ASSIGNMENT CHIP (T2-04): a back who stayed in and has nobody to pick up helps on that
+  // rusher (a double team), in front order.
+  for (const rusher of rushers) {
+    const blockers = assigned.get(rusher);
+    if (!blockers || backs.length === 0) continue;
+    if (!hasForcedAssignment(scene.mods ?? [], defense[rusher]!.id, 'CHIP')) continue;
+    blockers.push(backs.shift()!);
   }
 
   return {

@@ -1,0 +1,202 @@
+/**
+ * The ability provider (T2-04): runs content/abilities for the players of one match. At each hook
+ * it returns the modifiers of the abilities that fire: the holder takes part (involved, else on
+ * the field), every condition holds, a physical ability needs energy 50 or more, the uses left
+ * (per game / half / drive) allow it, and the proc chance draws a yes. Make one per match (it
+ * counts uses). Conditions are checked before any draw, and a chance of 1 draws nothing, so a
+ * match whose players hold no ability that can fire is unchanged.
+ * @see docs/04_players_abilities.md §7.3, docs/03_football_engine.md §5.4
+ */
+import type { AbilityCondition, AbilityDef, BalanceConfig } from '@etoile/content';
+import { isClutch } from '../effective/eff.ts';
+import type { Rng } from '../rng/index.ts';
+import { timeSituation } from '../situation/classify.ts';
+import { TENTHS, type TeamSide } from '../state/game-state.ts';
+import { PHYSICAL_ATTRS, type AttrCode } from '../team/attrs.ts';
+import type { PlayerId, TeamSnapshot } from '../team/types.ts';
+import type { ActiveModifier, HookContext, Modifier, ModifierProvider } from './hooks.ts';
+
+/** Energy under which physical abilities do not fire (docs/04 §7.3). */
+const PHYSICAL_ENERGY = 50;
+
+export interface AbilityProviderInput {
+  readonly abilities: readonly AbilityDef[];
+  readonly home: TeamSnapshot;
+  readonly away: TeamSnapshot;
+  readonly balance: BalanceConfig;
+  readonly playoff?: boolean;
+}
+
+/** A physical ability: one of its related attributes is physical (docs/04 §2.0). */
+export function isPhysicalAbility(a: AbilityDef): boolean {
+  return a.relatedAttrs.some((x) => PHYSICAL_ATTRS.has(x as AttrCode));
+}
+
+interface Holder {
+  readonly playerId: PlayerId;
+  readonly side: TeamSide;
+  readonly ability: AbilityDef;
+}
+
+/** The provider for one match. @see docs/04 §7.3 */
+export function createAbilityProvider(input: AbilityProviderInput): ModifierProvider {
+  const byId = new Map(input.abilities.map((a) => [a.id, a]));
+  const holders: Holder[] = [];
+  const has = new Map<PlayerId, Set<string>>();
+  for (const [side, team] of [
+    ['HOME', input.home],
+    ['AWAY', input.away],
+  ] as const)
+    for (const p of team.players) {
+      has.set(p.id, new Set(p.abilities));
+      for (const id of [...p.abilities].sort()) {
+        const ability = byId.get(id);
+        if (ability) holders.push({ playerId: p.id, side, ability });
+      }
+    }
+  holders.sort((a, b) =>
+    a.playerId < b.playerId
+      ? -1
+      : a.playerId > b.playerId
+        ? 1
+        : a.ability.id < b.ability.id
+          ? -1
+          : 1,
+  );
+  const sideOf = new Map(holders.map((h) => [h.playerId, h.side]));
+  for (const [side, team] of [
+    ['HOME', input.home],
+    ['AWAY', input.away],
+  ] as const)
+    for (const p of team.players) sideOf.set(p.id, side);
+  /** Uses by holder and ability: game total, and the half / drive they were last counted in. */
+  const uses = new Map<
+    string,
+    { game: number; half: number; halfKey: number; drive: number; driveKey: number }
+  >();
+  /** The plays an ability already counted a use on (one use per play). */
+  const counted = new Set<string>();
+
+  const condition = (c: AbilityCondition, h: Holder, ctx: HookContext): boolean => {
+    const gs = ctx.state;
+    const margin = gs.score[h.side] - gs.score[h.side === 'HOME' ? 'AWAY' : 'HOME'];
+    const ballOn = gs.ballOn10 / TENTHS;
+    switch (c.type) {
+      case 'ON_FIELD':
+        return ctx.lineup !== undefined && h.playerId in ctx.lineup;
+      case 'DOWN_IN':
+        return c.downs.includes(gs.down);
+      case 'DISTANCE_GTE':
+        return gs.distance10 >= c.yards * TENTHS;
+      case 'FIELD_ZONE':
+        return c.zone === 'OWN_DEEP'
+          ? ballOn <= 20
+          : c.zone === 'MIDFIELD'
+            ? ballOn > 20 && ballOn < 80
+            : c.zone === 'RED_ZONE'
+              ? ballOn >= 80
+              : ballOn >= 95;
+      case 'CLUTCH':
+        return isClutch(gs, input.balance);
+      case 'PLAYOFF':
+        return input.playoff === true;
+      case 'PERIOD':
+        return c.periods.includes(gs.period);
+      case 'TRAILING':
+        return margin < 0;
+      case 'LEADING':
+        return margin > 0;
+      case 'TWO_MIN':
+        return timeSituation(gs) === 'TWO_MIN';
+      case 'ROUTE_CLASS':
+        return ctx.facts?.routeClass !== undefined && c.classes.includes(ctx.facts.routeClass);
+      case 'COVERAGE_TYPE':
+        return ctx.facts?.coverage === c.coverage;
+      case 'ALIGNED': {
+        const slot = ctx.lineup?.[h.playerId];
+        return slot !== undefined && c.slots.includes(slot);
+      }
+      case 'ENERGY_GTE':
+        return (ctx.energy?.get(h.playerId) ?? 100) >= c.value;
+      case 'HURRIED':
+        return ctx.facts?.hurried === true;
+      case 'ON_RUN':
+        return ctx.facts?.onRun === true;
+      case 'TARGETED':
+        return ctx.facts?.target === h.playerId;
+      case 'CHEM_GTE':
+        // Chemistry comes with T2-09; until then the condition never holds.
+        return false;
+      case 'TEAMMATE_HAS_ABILITY':
+        return Object.keys(ctx.lineup ?? {}).some(
+          (id) =>
+            id !== h.playerId &&
+            sideOf.get(id) === h.side &&
+            (has.get(id)?.has(c.ability) ?? false),
+        );
+    }
+  };
+
+  const half = (period: number) => (period <= 2 ? 1 : period <= 4 ? 2 : period);
+  const playKey = (ctx: HookContext) => {
+    const g = ctx.state;
+    return `${g.period}|${g.clock}|${g.driveNo}|${g.ballOn10}|${g.down}|${g.distance10}|${g.score.HOME}|${g.score.AWAY}|${g.phase}`;
+  };
+
+  return {
+    collect(ctx: HookContext, rng: Rng): readonly ActiveModifier[] {
+      const out: ActiveModifier[] = [];
+      for (const h of holders) {
+        const a = h.ability;
+        if (!a.hooks.includes(ctx.hook)) continue;
+        if (
+          ctx.involved
+            ? !ctx.involved.includes(h.playerId)
+            : ctx.lineup
+              ? !(h.playerId in ctx.lineup)
+              : false
+        )
+          continue;
+        if (isPhysicalAbility(a) && (ctx.energy?.get(h.playerId) ?? 100) < PHYSICAL_ENERGY)
+          continue;
+        if (!a.conditions.every((c) => condition(c, h, ctx))) continue;
+        const key = `${h.playerId}\u0000${a.id}`;
+        const u = uses.get(key) ?? { game: 0, half: 0, halfKey: -1, drive: 0, driveKey: -1 };
+        const hk = half(ctx.state.period);
+        const halfUsed = u.halfKey === hk ? u.half : 0;
+        const driveUsed = u.driveKey === ctx.state.driveNo ? u.drive : 0;
+        const L = a.limits;
+        const play = `${key}\u0000${playKey(ctx)}`;
+        const already = counted.has(play);
+        if (L && !already) {
+          if (L.perGame !== undefined && u.game >= L.perGame) continue;
+          if (L.perHalf !== undefined && halfUsed >= L.perHalf) continue;
+          if (L.perDrive !== undefined && driveUsed >= L.perDrive) continue;
+        }
+        if (a.procChance < 1 && !(rng.next() < a.procChance)) continue;
+        if (L && !already) {
+          counted.add(play);
+          uses.set(key, {
+            game: u.game + 1,
+            half: halfUsed + 1,
+            halfKey: hk,
+            drive: driveUsed + 1,
+            driveKey: ctx.state.driveNo,
+          });
+        }
+        for (const e of a.effects) {
+          if (e.hook !== undefined && e.hook !== ctx.hook) continue;
+          const { hook: _h, ...modifier } = e;
+          void _h;
+          out.push({
+            playerId: h.playerId,
+            abilityId: a.id,
+            hook: ctx.hook,
+            modifier: modifier as Modifier,
+          });
+        }
+      }
+      return out;
+    },
+  };
+}

@@ -1,12 +1,13 @@
 /**
- * Ability hook points and the modifier vocabulary.
- * The abilities (JSON, conditions, proc chance, limits) are Phase 2 (T2-04); this is the frame.
+ * Ability hook points, the modifier vocabulary and what a hook tells the abilities about the
+ * moment (who takes part, the lineup, energy, facts of the play). The abilities themselves are
+ * content/abilities, run by createAbilityProvider (T2-04).
  * @see docs/03_football_engine.md §5.4, docs/04_players_abilities.md §7.3
  */
 import type { Rng } from '../rng/index.ts';
 import type { GameState } from '../state/index.ts';
 import type { AttrCode } from '../team/attrs.ts';
-import type { PlayerId } from '../team/types.ts';
+import type { PlayerId, Slot } from '../team/types.ts';
 
 /** Where abilities can step in. @see docs/03 §5.4 */
 export const HOOK_IDS = [
@@ -44,13 +45,30 @@ export interface ActiveModifier {
   readonly modifier: Modifier;
 }
 
+/** Facts of the play a condition can ask about (docs/04 §7.3). */
+export interface HookFacts {
+  readonly routeClass?: 'SHORT' | 'INTER' | 'DEEP' | 'SCREEN';
+  readonly coverage?: 'MAN' | 'ZONE';
+  readonly hurried?: boolean;
+  readonly onRun?: boolean;
+  /** The receiver the ball goes to. */
+  readonly target?: PlayerId;
+}
+
 /**
- * The situation at a hook. Later tasks add who is involved (passer, target, rusher …) as their
- * resolvers start calling the hooks.
+ * The situation at a hook. `involved`: the players taking part in the check (only their
+ * abilities fire); without it, everybody on the field (`lineup`), or every holder when the
+ * lineup is not known (the match's GAME_START … PLAY_START hooks). @see docs/04 §7.3
  */
 export interface HookContext {
   readonly hook: HookId;
   readonly state: GameState;
+  readonly involved?: readonly PlayerId[];
+  /** Both teams' players on the field, by slot. */
+  readonly lineup?: Readonly<Record<PlayerId, Slot>>;
+  /** In-game energy by player (missing = 100). */
+  readonly energy?: ReadonlyMap<PlayerId, number>;
+  readonly facts?: HookFacts;
 }
 
 /**

@@ -6,11 +6,13 @@
  */
 import {
   NO_ABILITIES,
+  createAbilityProvider,
   collectModifiers,
   triggersOf,
   type AbilityTrigger,
   type ActiveModifier,
   type HookId,
+  type ModifierProvider,
 } from '../abilities/index.ts';
 import { createRng, formatSeed, hash64 } from '../rng/index.ts';
 import {
@@ -308,7 +310,28 @@ export function createMatch(setup: MatchSetup): MatchSim {
   const memories = { HOME: emptyOffenseMemory(), AWAY: emptyOffenseMemory() };
   /** Each defense's memory of the other offense (§11.4). */
   const defenseMemories = { HOME: emptyDefenseMemory(), AWAY: emptyDefenseMemory() };
-  const provider = setup.abilities ?? NO_ABILITIES;
+  // Abilities (T2-04): the given provider, else one made from the ability definitions (fresh for
+  // this match, it counts uses), else none.
+  const given =
+    setup.abilities ??
+    (setup.abilityDefs
+      ? createAbilityProvider({
+          abilities: setup.abilityDefs,
+          home: setup.home,
+          away: setup.away,
+          balance: setup.balance,
+          playoff: setup.options.playoff,
+        })
+      : NO_ABILITIES);
+  /** Every modifier the resolvers collected during the current play (recorded as triggers). */
+  let inPlay: ActiveModifier[] = [];
+  const provider: ModifierProvider = {
+    collect(ctx, rng) {
+      const mods = given.collect(ctx, rng);
+      if (mods.length) inPlay.push(...mods);
+      return mods;
+    },
+  };
   let started = false;
   let lastHalf = 0;
   let lastDrive = -1;
@@ -700,7 +723,8 @@ export function createMatch(setup: MatchSetup): MatchSim {
    */
   function startHooks(state: GameState): ActiveModifier[] {
     const fired: ActiveModifier[] = [];
-    const fire = (hook: HookId) => fired.push(...collectModifiers(provider, { hook, state }, sim));
+    const fire = (hook: HookId) =>
+      fired.push(...collectModifiers(provider, { hook, state, energy }, sim));
     if (!started) {
       started = true;
       fire('GAME_START');
@@ -734,6 +758,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
           gs = atSnap; // the period ran out before the snap
           continue;
         }
+        inPlay = [];
         const fired = startHooks(atSnap);
         const call: CallKind = callKind({
           state: atSnap,
@@ -803,7 +828,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
           kind,
           kneeler ? { ...res, players: { carrier: kneeler } } : res,
           m,
-          triggersOf(fired),
+          triggersOf([...fired, ...inPlay]),
           flog,
         );
         const facts = {

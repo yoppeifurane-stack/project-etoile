@@ -20,5 +20,6 @@ export * from './schemas/league.ts';
 export * from './schemas/ratings.ts';
 export * from './schemas/archetypes.ts';
 export * from './schemas/positions.ts';
+export * from './schemas/ability.ts';
 export * from './refs.ts';
 export * from './lint.ts';

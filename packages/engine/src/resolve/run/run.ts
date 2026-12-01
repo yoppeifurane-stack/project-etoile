@@ -5,8 +5,19 @@
  * @see docs/03_football_engine.md §7
  */
 import type { ContentPack, DefCall, DefSlot, OffPlay, OffSlot, RunConcept } from '@etoile/content';
-import { addAbilityLogits, collectModifiers } from '../../abilities/apply.ts';
-import { NO_ABILITIES, type HookId, type ModifierProvider } from '../../abilities/hooks.ts';
+import {
+  addAbilityLogits,
+  collectModifiers,
+  hasEvent,
+  rerollMode,
+  rollCheck,
+} from '../../abilities/apply.ts';
+import {
+  NO_ABILITIES,
+  type HookContext,
+  type HookId,
+  type ModifierProvider,
+} from '../../abilities/hooks.ts';
 import { FactorLog, Prob } from '../../prob/prob.ts';
 import { clamp } from '../../rng/dmath.ts';
 import type { Rng } from '../../rng/index.ts';
@@ -126,7 +137,7 @@ interface Level {
 
 /** The run play, then the live-ball fouls when asked for (§9). @see docs/03 §7 */
 export function resolveRun(input: RunInput): RunResult {
-  const scene: { offense?: Lineup } = {};
+  const scene: { offense?: Lineup; lineup?: Record<PlayerId, Slot> } = {};
   const r = resolveRunPlay(input, scene);
   const pen = input.penalties;
   const b = r.detail.blocking;
@@ -138,7 +149,7 @@ export function resolveRun(input: RunInput): RunResult {
       situation: input.situation,
       mods: collectModifiers(
         input.abilities ?? NO_ABILITIES,
-        { hook: 'PENALTY', state: input.state },
+        { hook: 'PENALTY', state: input.state, ...(scene.lineup ? { lineup: scene.lineup } : {}) },
         input.rng,
       ),
       penaltyRate: pen.rate,
@@ -151,7 +162,10 @@ export function resolveRun(input: RunInput): RunResult {
 }
 
 /** Random draws in the order of §7.2–7.7. */
-function resolveRunPlay(input: RunInput, scene: { offense?: Lineup }): RunResult {
+function resolveRunPlay(
+  input: RunInput,
+  scene: { offense?: Lineup; lineup?: Record<PlayerId, Slot> },
+): RunResult {
   const { play, call, content, state, balance, rng } = input;
   const R = balance.run;
   const T = balance.tackle;
@@ -166,8 +180,22 @@ function resolveRunPlay(input: RunInput, scene: { offense?: Lineup }): RunResult
   const defense = lineup(input.defenseTeam, defenseSlots(front));
   const alignment = formation.variants[play.personnel]!;
   const provider = input.abilities ?? NO_ABILITIES;
-  const collect = (...hooks: HookId[]) =>
-    hooks.flatMap((hook) => collectModifiers(provider, { hook, state }, rng));
+  // What the abilities see at every hook of the play (T2-04): the lineup and energy.
+  const lineupIds: Record<PlayerId, Slot> = Object.fromEntries(
+    [...Object.entries(offense), ...Object.entries(defense)].map(([slot, p]) => [
+      p!.id,
+      slot as Slot,
+    ]),
+  );
+  scene.lineup = lineupIds;
+  const scene0: Omit<HookContext, 'hook'> = {
+    state,
+    lineup: lineupIds,
+    ...(input.situation.energy ? { energy: input.situation.energy } : {}),
+  };
+  const collectFor = (extra: Partial<HookContext>, ...hooks: HookId[]) =>
+    hooks.flatMap((hook) => collectModifiers(provider, { hook, ...scene0, ...extra }, rng));
+  const collect = (...hooks: HookId[]) => collectFor({}, ...hooks);
   const base = {
     balance,
     rng,
@@ -199,7 +227,7 @@ function resolveRunPlay(input: RunInput, scene: { offense?: Lineup }): RunResult
   if (concept.scheme === 'PUSH') return sneak();
 
   // Lanes and the runner's choice (§7.4–7.5).
-  const laneCtx = { ...base, mods: collect('RUN_LANE') };
+  const laneCtx = { ...base, mods: collectFor({ involved: [carrier.id] }, 'RUN_LANE') };
   // A compressed field near the goal line crowds every lane (§6.12).
   const crowd = balance.goalLine.lanePen * fieldCompression(state.ballOn10, balance);
   const lanes = laneScores(blocking, concept, defense, laneCtx).map((l) => ({
@@ -299,10 +327,11 @@ function resolveRunPlay(input: RunInput, scene: { offense?: Lineup }): RunResult
     const defR = 0.7 * d('TAK') + 0.3 * (truck ? d('STR') : d('AGI'));
     let p = Prob.logit('tackle', T.base).add('tackle.matchup', T.k * (defR - offR));
     if (gang) p = p.add('tackle.rally', T.rally);
-    p = addAbilityLogits(p, contactMods, 'tackle', balance);
+    const pair = [carrier.id, tk.id];
+    p = addAbilityLogits(p, contactMods, 'tackle', balance, pair);
     if (input.flog) p.record(input.flog);
     contacts.push(tk.id);
-    const tackled = rng.next() < p.value;
+    const tackled = rollCheck(rng, p.value, rerollMode(contactMods, 'tackle', pair));
     fumble = fumbleCheck({
       ...ctx,
       carrier,
@@ -322,6 +351,8 @@ function resolveRunPlay(input: RunInput, scene: { offense?: Lineup }): RunResult
     }
     yards += rng.normal(T.missGain, T.missSd);
     missed++;
+    // TRIGGER_EVENT BREAKAWAY (T2-04): beating a tackle, the carrier is gone.
+    if (hasEvent(contactMods, carrier.id, 'BREAKAWAY')) break;
   }
   if (breakaway) yards += rng.exponential(T.breakawayMean + T.breakawaySpdK * (c('SPD') - 70));
 

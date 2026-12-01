@@ -127,6 +127,8 @@ export function resolveCoverage(input: CoverageInput): CoverageResult {
     slot,
     cell: catchCell(alignment[slot] ?? 'MD', routeOf(slot)),
     readyTime: routeOf(slot).readyTime,
+    routeClass: routeOf(slot).class,
+    ...(offense[slot] ? { playerId: offense[slot]!.id } : {}),
   }));
   const bitten = input.bitten ?? [];
   const zones = afterBites(zoneDefenders(call, input.roles, defense), bitten, balance);

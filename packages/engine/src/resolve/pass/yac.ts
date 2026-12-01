@@ -5,7 +5,7 @@
  * @see docs/03_football_engine.md §6.9
  */
 import type { Route } from '@etoile/content';
-import { addAbilityLogits } from '../../abilities/apply.ts';
+import { addAbilityLogits, hasEvent, rerollMode, rollCheck } from '../../abilities/apply.ts';
 import { FactorLog, Prob } from '../../prob/prob.ts';
 import type { PlayerId, PlayerSnapshot, Slot } from '../../team/types.ts';
 import type { ResolveContext } from './man.ts';
@@ -70,10 +70,11 @@ export function yacChain(input: YacInput): YacResult {
     const offR = truck ? 0.6 * c('BTK') + 0.4 * c('STR') : 0.6 * c('ELU') + 0.4 * c('AGI');
     const defR = 0.7 * d('TAK') + 0.3 * (truck ? d('STR') : d('AGI'));
     let p = Prob.logit('tackle', T.base).add('tackle.matchup', T.k * (defR - offR));
-    p = addAbilityLogits(p, input.mods, 'tackle', balance);
+    const pair = [input.carrier.id, tk.player.id];
+    p = addAbilityLogits(p, input.mods, 'tackle', balance, pair);
     if (input.flog) p.record(input.flog);
     contacts.push(tk.player.id);
-    const tackled = rng.next() < p.value;
+    const tackled = rollCheck(rng, p.value, rerollMode(input.mods, 'tackle', pair));
     const fumble = fumbleCheck({
       ...input,
       carrier: input.carrier,
@@ -90,6 +91,8 @@ export function yacChain(input: YacInput): YacResult {
     }
     yards += rng.normal(T.missGain, T.missSd);
     missed++;
+    // TRIGGER_EVENT BREAKAWAY (T2-04): beating a tackle, the carrier is gone.
+    if (hasEvent(input.mods, input.carrier.id, 'BREAKAWAY')) break;
   }
   yards += rng.exponential(T.breakawayMean + T.breakawaySpdK * (c('SPD') - 70));
   return { yards, tacklerId: null, missed, breakaway: true, contacts };

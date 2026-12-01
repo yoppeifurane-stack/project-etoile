@@ -11,12 +11,14 @@ import { NO_ABILITIES, type ActiveModifier, type ModifierProvider } from '../../
 import { FactorLog, Prob } from '../../prob/prob.ts';
 import type { Rng } from '../../rng/index.ts';
 import type { GameState } from '../../state/game-state.ts';
-import { lineup, offenseSlots } from '../../team/lineup.ts';
-import { SLOT_POSITION, type Slot, type TeamSnapshot } from '../../team/types.ts';
+import { defenseSlots, lineup, offenseSlots } from '../../team/lineup.ts';
+import { SLOT_POSITION, type PlayerId, type Slot, type TeamSnapshot } from '../../team/types.ts';
 import { effOf, type RushSituation } from '../pass/rush.ts';
 
 export interface PreSnapReadInput {
   readonly offenseTeam: TeamSnapshot;
+  /** The defense, for its players' abilities at PRE_SNAP_READ (T2-04). */
+  readonly defenseTeam?: TeamSnapshot;
   readonly play: OffPlay;
   readonly call: DefCall;
   readonly content: ContentPack;
@@ -132,8 +134,27 @@ export function readDefense(input: PreSnapReadInput): PreSnapRead {
   const formation = content.formations.find((f) => f.id === play.formation)!;
   const offense = lineup(input.offenseTeam, offenseSlots(formation, play.personnel));
   const provider = input.abilities ?? NO_ABILITIES;
+  // Both lineups take part (T2-04): the quarterback's read and the defenders' disguise.
+  const front = content.fronts.find((f) => f.id === call.front);
+  const defense = front && input.defenseTeam ? lineup(input.defenseTeam, defenseSlots(front)) : {};
+  const lineupIds: Record<PlayerId, Slot> = Object.fromEntries(
+    [...Object.entries(offense), ...Object.entries(defense)].map(([slot, p]) => [
+      p!.id,
+      slot as Slot,
+    ]),
+  );
+  const energy = input.situation.energy;
   const mods = [
-    ...collectModifiers(provider, { hook: 'PRE_SNAP_READ', state: input.state }, rng),
+    ...collectModifiers(
+      provider,
+      {
+        hook: 'PRE_SNAP_READ',
+        state: input.state,
+        lineup: lineupIds,
+        ...(energy ? { energy } : {}),
+      },
+      rng,
+    ),
     ...(input.mods ?? []),
   ];
   const ctx = { balance, rng, situation: input.situation, mods };

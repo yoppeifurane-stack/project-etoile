@@ -5,7 +5,12 @@
  * @see docs/03_football_engine.md §8
  */
 import type { BalanceConfig, RuleSet } from '@etoile/content';
-import { addAbilityLogits, collectModifiers } from '../../abilities/apply.ts';
+import {
+  addAbilityLogits,
+  collectModifiers,
+  rerollMode,
+  rollCheck,
+} from '../../abilities/apply.ts';
 import { NO_ABILITIES, type HookId, type ModifierProvider } from '../../abilities/hooks.ts';
 import { isClutch } from '../../effective/eff.ts';
 import { FactorLog, Prob } from '../../prob/prob.ts';
@@ -14,7 +19,7 @@ import type { Rng } from '../../rng/index.ts';
 import { GOAL10, TENTHS, type GameState } from '../../state/game-state.ts';
 import type { PlayOutcome } from '../../state/outcome.ts';
 import { lineup } from '../../team/lineup.ts';
-import type { PlayerSnapshot, Slot, TeamSnapshot } from '../../team/types.ts';
+import type { PlayerId, PlayerSnapshot, Slot, TeamSnapshot } from '../../team/types.ts';
 import type { ResolveContext } from '../pass/man.ts';
 import { effOf, type RushSituation } from '../pass/rush.ts';
 
@@ -79,8 +84,27 @@ const COVER_POSITIONS: ReadonlySet<string> = new Set(['OLB', 'ILB', 'S', 'CB', '
 /** Context and hook collection for one kick. */
 function setup(input: KickInput) {
   const provider = input.abilities ?? NO_ABILITIES;
+  // Only the kickers' (KICK) and the returners' (RETURN) abilities take part (T2-04).
+  const first = (t: TeamSnapshot, slots: readonly Slot[]) =>
+    slots.map((s) => t.depth[s]?.[0]).filter((x): x is PlayerId => x !== undefined);
+  const involved: Partial<Record<HookId, PlayerId[]>> = {
+    KICK: first(input.kicking, ['K', 'P']),
+    RETURN: first(input.receiving, ['KR', 'PR']),
+  };
+  const energy = input.situation.energy;
   const collect = (...hooks: HookId[]) =>
-    hooks.flatMap((hook) => collectModifiers(provider, { hook, state: input.state }, input.rng));
+    hooks.flatMap((hook) =>
+      collectModifiers(
+        provider,
+        {
+          hook,
+          state: input.state,
+          involved: involved[hook] ?? [],
+          ...(energy ? { energy } : {}),
+        },
+        input.rng,
+      ),
+    );
   const base = {
     balance: input.balance,
     rng: input.rng,
@@ -414,7 +438,8 @@ export function resolveFieldGoal(input: KickInput): KickResult {
   const distance = 100 - state.ballOn10 / TENTHS + rules.fieldGoal.snapDepth + 10;
   const seconds = rng.int(balance.playTime.fieldGoal.min, balance.playTime.fieldGoal.max);
   const blocked = rng.chance(balance.fg.block);
-  const good = !blocked && rng.next() < kickChance(input, distance, ctx);
+  const good =
+    !blocked && rollCheck(rng, kickChance(input, distance, ctx), rerollMode(ctx.mods, 'fieldGoal'));
   return {
     outcome: { type: 'FIELD_GOAL', good, seconds },
     type: good ? 'FG_GOOD' : 'FG_MISS',
@@ -430,7 +455,8 @@ export function resolvePatKick(input: KickInput): KickResult {
   const ctx = { ...base, mods: collect('KICK') };
   const distance = rules.pat.kickSpot + rules.fieldGoal.snapDepth + 10;
   const blocked = rng.chance(balance.fg.block);
-  const good = !blocked && rng.next() < kickChance(input, distance, ctx);
+  const good =
+    !blocked && rollCheck(rng, kickChance(input, distance, ctx), rerollMode(ctx.mods, 'fieldGoal'));
   return {
     outcome: { type: 'PAT', attempt: 'KICK', good },
     type: good ? 'PAT_GOOD' : 'PAT_MISS',

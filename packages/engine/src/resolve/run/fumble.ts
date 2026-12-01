@@ -3,7 +3,7 @@
  * defense's return.
  * @see docs/03_football_engine.md §7.7
  */
-import { addAbilityLogits } from '../../abilities/apply.ts';
+import { addAbilityLogits, rerollMode, rollCheck } from '../../abilities/apply.ts';
 import { FactorLog, Prob } from '../../prob/prob.ts';
 import type { PlayerId, PlayerSnapshot, Slot } from '../../team/types.ts';
 import type { ResolveContext } from '../pass/man.ts';
@@ -44,9 +44,10 @@ export function fumbleCheck(input: FumbleInput): FumbleResult | null {
     .add('fumble.carry', -F.k_car * (c('CAR') - 70))
     .add('fumble.hit', F.k_hit * (d('HIT') - 70));
   if (input.gang) p = p.add('fumble.gang', F.gang);
-  p = addAbilityLogits(p, input.mods, 'fumble', balance);
+  const pair = [input.carrier.id, input.tackler.id];
+  p = addAbilityLogits(p, input.mods, 'fumble', balance, pair);
   if (input.flog) p.record(input.flog);
-  if (rng.next() >= p.value) return null;
+  if (!rollCheck(rng, p.value, rerollMode(input.mods, 'fumble', pair))) return null;
   const defenseRecovers = rng.next() < F.defenseRecovery;
   if (!defenseRecovers)
     return { tackler: input.tackler.id, defenseRecovers, returnYards: 0, touchdown: false };

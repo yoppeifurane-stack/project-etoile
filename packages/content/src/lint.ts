@@ -20,6 +20,7 @@ import {
   type Schemes,
 } from './schemas/archetypes.ts';
 import { PositionsSchema, type Positions } from './schemas/positions.ts';
+import { AbilitySchema, type AbilityDef } from './schemas/ability.ts';
 import { CoveragesFileSchema, type CoveragesFile } from './schemas/coverage.ts';
 import { FormationSchema, type Formation } from './schemas/formation.ts';
 import { FrontsFileSchema, type FrontsFile } from './schemas/front.ts';
@@ -60,6 +61,7 @@ const ITEM_DIRS = {
   formations: FormationSchema,
   'plays/offense': OffPlaySchema,
   'plays/defense': DefCallSchema,
+  abilities: AbilitySchema,
 } as const;
 type ItemDir = keyof typeof ITEM_DIRS;
 
@@ -68,6 +70,7 @@ const NAMESPACE: Record<ItemDir, string> = {
   formations: 'formations',
   'plays/offense': 'plays',
   'plays/defense': 'plays',
+  abilities: 'abilities',
 };
 
 /** Formats a Zod issue path like `routes[0].depth`. */
@@ -210,6 +213,8 @@ export interface LoadedContent {
   readonly schemes: Schemes;
   /** Position proficiency and conversion (T2-03). */
   readonly positions: Positions;
+  /** Special abilities, one file each (T2-04). */
+  readonly abilities: readonly AbilityDef[];
 }
 
 /**
@@ -236,7 +241,7 @@ function analyze(files: readonly ContentFile[]): {
     out.push({ severity: 'error', file, where, message });
   const parsed: Parsed = {
     single: {},
-    items: { formations: [], 'plays/offense': [], 'plays/defense': [] },
+    items: { formations: [], 'plays/offense': [], 'plays/defense': [], abilities: [] },
   };
 
   for (const f of [...files].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))) {
@@ -326,6 +331,7 @@ function analyze(files: readonly ContentFile[]): {
     archetypes: parsed.single['archetypes.json'] as Archetypes,
     schemes: parsed.single['schemes.json'] as Schemes,
     positions: parsed.single['positions.json'] as Positions,
+    abilities: items<AbilityDef>('abilities'),
   };
   return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack)], loaded };
 }

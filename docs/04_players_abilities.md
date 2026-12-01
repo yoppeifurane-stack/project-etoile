@@ -369,8 +369,8 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
   "hooks": ["PRE_SNAP_READ"],
   "conditions": [{ "type": "ON_FIELD" }],
   "effects": [
-    { "op": "ADD_LOGIT", "check": "COVERAGE_ID", "value": 1.2 },
-    { "op": "ADD_LOGIT", "check": "BLITZ_ID", "value": 1.0 },
+    { "op": "ADD_LOGIT", "check": "coverageRead", "value": 1.2 },
+    { "op": "ADD_LOGIT", "check": "blitzRead", "value": 1.0 },
     { "op": "GRANT_OPTION", "option": "AUDIBLE_AUTHORITY" }
   ],
   "procChance": 1.0,
@@ -391,6 +391,19 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 - 条件（`conditions`）の語彙：`ON_FIELD`, `DOWN_IN`, `DISTANCE_GTE`, `FIELD_ZONE`, `CLUTCH`, `PLAYOFF`, `PERIOD`, `TRAILING`, `LEADING`, `TWO_MIN`, `ROUTE_CLASS`, `COVERAGE_TYPE`(MAN/ZONE), `ALIGNED`, `ENERGY_GTE`, `HURRIED`, `ON_RUN`, `TARGETED`, `CHEM_GTE`, `TEAMMATE_HAS_ABILITY`。
 - 共通ルール：**エネルギー50未満では身体系の能力（スピード・ラッシュ・突破系）は発動しない**。
 - 同じ効果が重なる場合、同一 `check` への加算は合計で上限（ロジット ±1.0、ADD_ATTR ±15。マイナス側も同じ幅で止める。`balance.json` の `abilities`）。上限で止めるときは「選手ID → 能力ID」の順に足して、あふれた分を切る（`03` §5.4）。
+
+#### 7.3.1 実装メモ（T2-04）
+
+- **スキーマ**：`content/abilities/<ID>.json`（`AbilitySchema`、1能力1ファイル）。`check` はエンジンの `Prob` の名前（`catch`・`tackle`・`coverageRead`（上の例の旧 `COVERAGE_ID`）・`blitzRead`（旧 `BLITZ_ID`）など）で、`ADD_LOGIT` は19種、`REROLL` は6種（`catch`・`tackle`・`strip`・`fumble`・`release`・`fieldGoal`）に限る。効果に `hook` を付けると、その能力のフックのうちそこだけで効く。
+- **窓口**：エンジンの `createAbilityProvider`（1試合に1つ。回数を数える）。`MatchSetup.abilityDefs` を渡すと試合が自分で作る。発動の順番：①保持者がそのフックの判定に加わっている（`involved`。なければ出場中、出場が分からない区切りのフックでは保持者全員）②条件をすべて満たす ③**身体系の能力**（`relatedAttrs` に身体系 `SPD ACC AGI STR JMP STA INJ` を含む）はエネルギー50未満なら発動しない ④回数制限（試合・前後半・ドライブ。同じプレーの中では1回と数える）⑤発動確率（1なら乱数を使わない）。①〜④は乱数の前に判定するので、発動しえない能力は試合に影響しない。
+- **判定に加わる選手**：投球は QB と受け手、捕球は受け手と守備者、YAC・コンタクトはボール保持者とタックラー、ランの穴選びはボール保持者、キックはK・P、リターンはKR・PR。2人の判定（タックル・ファンブル・リリース・ストリップ・サックの仕上げ）の `ADD_LOGIT` はその2人の能力だけを数える。
+- **条件**：`FIELD_ZONE` は攻撃側のボール位置で OWN_DEEP（20以下）・MIDFIELD・RED_ZONE（80以上）・GOAL_LINE（95以上）。`TRAILING`・`LEADING` は保持者のチームの点差。`CHEM_GTE` は連携（T2-09）までは常に偽。`ON_FIELD`・`ALIGNED`・`TEAMMATE_HAS_ABILITY` は出場（ラインナップ）が分かるフックでだけ真になりうる。
+- **挙動型のオペレーション**（語彙）：
+  - `REROLL(check, ADVANTAGE|DISADVANTAGE)`：有利は外れたらもう一度（どちらかで成功）、不利は当たったらもう一度（両方で成功）。有利と不利は打ち消し合う。
+  - `SHIFT_ATTENTION(SELF|SHORT|INTER|DEEP, v)`：ゾーンの注意配分（`03` §6.5.3）の重み。SELF は受け手の能力で、その受け手への注意の重みが 1＋v（おとり）。SHORT・INTER・DEEP は守備者の能力で、そのクラスのルートへの注意の重みが 1＋v。
+  - `FORCE_ASSIGNMENT(CHIP)`：ラッシャーの能力。残っていて拾う相手のいない RB・TE が、そのラッシャーへのダブルチームに加わる。
+  - `TRIGGER_EVENT(BREAKAWAY|STRIP)`：BREAKAWAY はボール保持者の能力で、タックルを1つかわせばそこでブレイクアウェイ。STRIP はタックラー・ラッシャーの能力で、ストリップ・ファンブルの判定が有利（`REROLL` と同じ）。
+- 発動した能力は、区切りのフックに加えて、そのプレーの解決の中で集めた分も `PlayRecord.abilities`・`MatchResult.abilityTriggers` に残る。
 
 ---
 

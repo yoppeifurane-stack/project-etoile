@@ -94,6 +94,7 @@ export function runSeason(setup: SeasonSetup): SeasonResult {
       commentary: c.commentary,
       content: c.pack,
       epTable: c.epTable,
+      abilityDefs: c.abilities,
       home: available(home),
       away: available(away),
       options: { playoff, ...(neutral ? { neutralSite: true } : {}) },
