@@ -18,11 +18,32 @@ importers:
         specifier: ~6.0.3
         version: 6.0.3
 
+  apps/cli:
+    dependencies:
+      '@etoile/content':
+        specifier: workspace:*
+        version: link:../../packages/content
+      '@etoile/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@etoile/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
+
   packages/content:
     dependencies:
       zod:
         specifier: 4.6.7
         version: 4.6.7
+
+  packages/core:
+    dependencies:
+      '@etoile/content':
+        specifier: workspace:*
+        version: link:../content
+      '@etoile/engine':
+        specifier: workspace:*
+        version: link:../engine
 
   packages/engine:
     devDependencies:

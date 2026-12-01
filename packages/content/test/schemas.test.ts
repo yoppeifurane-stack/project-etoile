@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import type { z } from 'zod';
 import {
   EpTableSchema,
+  LeagueSchema,
   BalanceSchema,
   CoveragesFileSchema,
   DefCallSchema,
@@ -522,5 +523,45 @@ describe('EpTableSchema (docs/03 §11.6, T1-25)', () => {
     invalid(EpTableSchema, u, ['ep', 2, 1]);
     invalid(EpTableSchema, { ...example(), distanceBuckets: [10, 3, 99] }, ['distanceBuckets', 1]);
     invalid(EpTableSchema, { ...example(), puntEnd: [50] }, ['puntEnd']);
+  });
+});
+
+describe('LeagueSchema (docs/02 §2.1, T1-26)', () => {
+  const team = (id: string, division: string) => ({
+    id,
+    name: `Team ${id}`,
+    division,
+    roster: { level: 70, groups: { QB: 2 }, depthGap: 6 },
+    coach: 50,
+    plan: {
+      passRatio: 50,
+      deepShots: 'STANDARD',
+      aggression: 'STANDARD',
+      blitzRate: 0.2,
+      coverageLean: 'BALANCED',
+      baseFront: 'BASE_43',
+    },
+  });
+  const league = (teams: object[]) => ({
+    version: '0.1.0',
+    name: 'L',
+    divisions: ['EAST', 'WEST'],
+    teams,
+  });
+
+  it('accepts teams in known divisions', () =>
+    valid(LeagueSchema, league([team('AAA', 'EAST'), team('BBB', 'WEST')])));
+
+  it('rejects duplicate ids, unknown divisions, odd team counts and bad ids', () => {
+    invalid(LeagueSchema, league([team('AAA', 'EAST'), team('AAA', 'WEST')]), ['teams', 1, 'id']);
+    invalid(LeagueSchema, league([team('AAA', 'EAST'), team('BBB', 'NORTH')]), [
+      'teams',
+      1,
+      'division',
+    ]);
+    invalid(LeagueSchema, league([team('AAA', 'EAST'), team('BBB', 'WEST'), team('CCC', 'WEST')]), [
+      'teams',
+    ]);
+    invalid(LeagueSchema, league([team('aa', 'EAST'), team('BBB', 'WEST')]), ['teams', 0, 'id']);
   });
 });

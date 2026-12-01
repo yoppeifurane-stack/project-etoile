@@ -1,0 +1,14 @@
+{
+  "name": "@etoile/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Game core — league, teams, players, weeks; pure TypeScript (docs/07_tech_architecture.md §3)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@etoile/content": "workspace:*",
+    "@etoile/engine": "workspace:*"
+  }
+}

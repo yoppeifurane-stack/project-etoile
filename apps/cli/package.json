@@ -1,0 +1,12 @@
+{
+  "name": "@etoile/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Headless command line: run a season of the league (docs/09_roadmap.md T1-26)",
+  "dependencies": {
+    "@etoile/content": "workspace:*",
+    "@etoile/core": "workspace:*",
+    "@etoile/engine": "workspace:*"
+  }
+}

@@ -83,6 +83,7 @@ project-etoile/
 │  ├─ content/                   # Zodスキーマ＋型＋読み込み（JSON本体はルートの content/）
 │  └─ persistence/               # ⑨ SQLスキーマ・マイグレーション（SQLファイル）・TSのリポジトリ実装（SQL実行器IF経由）
 ├─ apps/
+│  ├─ cli/                       # ヘッドレスのシーズン実行（`pnpm season`、T1-26。Node）
 │  └─ desktop/                   # ⑧ Tauri 2アプリ
 │      ├─ src/                   #    React UI（Vite）＋ Web Worker（core/engineを実行）
 │      └─ src-tauri/             #    Rust：SQL実行器・ファイル・画像処理・独自プロトコル

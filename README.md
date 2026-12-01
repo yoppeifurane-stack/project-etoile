@@ -31,6 +31,7 @@ pnpm calibrate          # 標準ロースター同士で2,000試合 → §14.1 �
 pnpm strength-curve     # チーム総合力の差ごとの勝率（§14.2 の目標と比較）→ reports/strength-curve.html
 pnpm sensitivity <key>  # balance.json の係数を±10%動かしたときのKPI変化（例：fg.center）
 pnpm ep-table           # 期待得点表を1万試合から作り直す → content/ep_table.json
+pnpm season [--seed 1]  # リーグの1シーズン（週ごとの結果・順位・プレーオフ・リーダー）。--seasons N で N シーズンの集計
 pnpm golden:update      # エンジン版数を上げたあと、黄金テスト20試合の checksum を更新
 pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が一致するか
 ```
@@ -74,5 +75,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 1 | T1-23 検証ツール（calibrate・matchup のレポート、strength-curve、sensitivity）→ `docs/calibration/T1-23.md` | ✅ |
 | Phase 1 | T1-24 キャリブレーション（能力差の幅、ゴール前の狭いフィールド、KPI 19/20、戦力差の勝率曲線）→ `docs/calibration/T1-24.md` | ✅ |
 | Phase 1 | T1-25 期待得点表（`pnpm ep-table`）と、4th down・反則受諾の判断、matchup を EPA に → `docs/calibration/T1-25.md` | ✅ |
+| Phase 1 | T1-26 リーグ（8チーム・2地区）の簡易ロスターと、ヘッドレスのシーズン（日程・順位・プレーオフ、`pnpm season`） | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

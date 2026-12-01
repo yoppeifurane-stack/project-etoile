@@ -1,0 +1,26 @@
+/**
+ * `pnpm season` runs a whole season from the command line (T1-26).
+ */
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { join } from 'node:path';
+
+const root = new URL('../../../', import.meta.url).pathname;
+const run = (args: string[]) =>
+  spawnSync(process.execPath, [join(root, 'apps', 'cli', 'src', 'season.ts'), ...args], {
+    cwd: root,
+    encoding: 'utf8',
+  });
+
+describe('pnpm season', () => {
+  it('prints the weeks, the standings, the playoffs and the champion', () => {
+    const res = run(['--seed', '3']);
+    assert.equal(res.status, 0, res.stderr);
+    assert.match(res.stdout, /^Week 14$/m);
+    assert.match(res.stdout, /^EAST$/m);
+    assert.match(res.stdout, /Semifinal/);
+    assert.match(res.stdout, /Étoile Bowl/);
+    assert.match(res.stdout, /^Champion: [A-Z][\w ]+ \([A-Z]{3}\)$/m);
+  });
+});

@@ -1,0 +1,127 @@
+{
+  "version": "0.1.0",
+  "name": "ÉTOILE LEAGUE",
+  "divisions": ["EAST", "WEST"],
+  "teams": [
+    {
+      "id": "NYV",
+      "name": "New York Valkyries",
+      "division": "EAST",
+      "roster": { "level": 74, "groups": { "QB": 3, "OL": 1 }, "depthGap": 6 },
+      "coach": 60,
+      "plan": {
+        "passRatio": 52,
+        "deepShots": "STANDARD",
+        "aggression": "STANDARD",
+        "blitzRate": 0.22,
+        "coverageLean": "BALANCED",
+        "baseFront": "BASE_43"
+      }
+    },
+    {
+      "id": "BOS",
+      "name": "Boston Queens",
+      "division": "EAST",
+      "roster": { "level": 71, "groups": { "DB": 3, "LB": 2, "QB": -2 }, "depthGap": 6 },
+      "coach": 55,
+      "plan": {
+        "passRatio": 47,
+        "deepShots": "LOW",
+        "aggression": "CAUTIOUS",
+        "blitzRate": 0.1,
+        "coverageLean": "ZONE",
+        "baseFront": "BASE_43"
+      }
+    },
+    {
+      "id": "MIA",
+      "name": "Miami Mirage",
+      "division": "EAST",
+      "roster": { "level": 70, "groups": { "WR": 4, "QB": 1, "OL": -2, "DL": -1 }, "depthGap": 7 },
+      "coach": 50,
+      "plan": {
+        "passRatio": 62,
+        "deepShots": "HIGH",
+        "aggression": "STANDARD",
+        "blitzRate": 0.22,
+        "coverageLean": "BALANCED",
+        "baseFront": "BASE_43"
+      }
+    },
+    {
+      "id": "CHI",
+      "name": "Chicago Ravens",
+      "division": "EAST",
+      "roster": { "level": 70, "groups": { "OL": 4, "RB": 3, "WR": -2 }, "depthGap": 6 },
+      "coach": 50,
+      "plan": {
+        "passRatio": 40,
+        "deepShots": "LOW",
+        "aggression": "STANDARD",
+        "blitzRate": 0.22,
+        "coverageLean": "BALANCED",
+        "baseFront": "BASE_34"
+      }
+    },
+    {
+      "id": "LAS",
+      "name": "Los Angeles Sirens",
+      "division": "WEST",
+      "roster": { "level": 72, "groups": { "QB": 4, "WR": 3, "DL": -1 }, "depthGap": 8 },
+      "coach": 55,
+      "plan": {
+        "passRatio": 57,
+        "deepShots": "HIGH",
+        "aggression": "AGGRESSIVE",
+        "blitzRate": 0.22,
+        "coverageLean": "BALANCED",
+        "baseFront": "BASE_43"
+      }
+    },
+    {
+      "id": "DAL",
+      "name": "Dallas Outlaws",
+      "division": "WEST",
+      "roster": { "level": 71, "groups": {}, "depthGap": 6 },
+      "coach": 50,
+      "plan": {
+        "passRatio": 50,
+        "deepShots": "STANDARD",
+        "aggression": "STANDARD",
+        "blitzRate": 0.22,
+        "coverageLean": "BALANCED",
+        "baseFront": "BASE_43"
+      }
+    },
+    {
+      "id": "SEA",
+      "name": "Seattle Tempest",
+      "division": "WEST",
+      "roster": { "level": 67, "groups": { "QB": -2 }, "depthGap": 4 },
+      "coach": 45,
+      "plan": {
+        "passRatio": 50,
+        "deepShots": "STANDARD",
+        "aggression": "AGGRESSIVE",
+        "blitzRate": 0.22,
+        "coverageLean": "BALANCED",
+        "baseFront": "BASE_43"
+      }
+    },
+    {
+      "id": "LVJ",
+      "name": "Las Vegas Jackpots",
+      "division": "WEST",
+      "roster": { "level": 70, "groups": { "DL": 3, "LB": 3, "DB": -1 }, "depthGap": 6 },
+      "coach": 50,
+      "plan": {
+        "passRatio": 50,
+        "deepShots": "STANDARD",
+        "aggression": "STANDARD",
+        "blitzRate": 0.42,
+        "coverageLean": "MAN",
+        "baseFront": "BASE_34"
+      }
+    }
+  ]
+}
