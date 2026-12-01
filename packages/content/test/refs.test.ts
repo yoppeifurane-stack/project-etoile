@@ -9,6 +9,8 @@ import {
   RoutesFileSchema,
   RunConceptsFileSchema,
   checkContentRefs,
+  findUnusedContent,
+  type RefIssue,
   type ContentPack,
 } from '../src/index.ts';
 import {
@@ -66,6 +68,10 @@ function pack(
   };
 }
 
+/** One line per issue: `file where: message`. */
+const lines = (issues: RefIssue[]) => issues.map((i) => `${i.file} ${i.where}: ${i.message}`);
+const refs = (p: ContentPack) => lines(checkContentRefs(p));
+
 const iz = (): Record<string, unknown> => ({
   ...insideZoneExample(),
   formation: 'SHOTGUN',
@@ -74,13 +80,13 @@ const iz = (): Record<string, unknown> => ({
 
 describe('checkContentRefs', () => {
   it('reports nothing for consistent content', () => {
-    assert.deepEqual(checkContentRefs(pack([quickSlant(), iz()])), []);
+    assert.deepEqual(refs(pack([quickSlant(), iz()])), []);
   });
 
   it('finds unknown formations, personnel, routes and slots', () => {
     const s = quickSlant();
     const routes = s.routes as Record<string, unknown>;
-    const problems = checkContentRefs(
+    const problems = refs(
       pack(
         [
           { ...s, id: 'A', formation: 'NOPE' },
@@ -97,30 +103,30 @@ describe('checkContentRefs', () => {
       ),
     );
     assert.equal(problems.length, 4, problems.join('\n'));
-    assert.match(problems[0]!, /plays\/offense\/A: unknown formation/);
-    assert.match(problems[1]!, /B: .*no 12 personnel/);
-    assert.match(problems[2]!, /C: unknown route "NOPE"/);
-    assert.match(problems[3]!, /D: SR is not in SHOTGUN/);
+    assert.match(problems[0]!, /^plays\/offense\/A\.json formation: unknown formation "NOPE"/);
+    assert.match(problems[1]!, /^plays\/offense\/B\.json personnel: .*no 12 personnel/);
+    assert.match(problems[2]!, /^plays\/offense\/C\.json routes\.X\.route: unknown route "NOPE"/);
+    assert.match(problems[3]!, /^plays\/offense\/D\.json routes\.SR: SR is not in SHOTGUN/);
   });
 
   it('ties SCREEN to a screen route and DRAW to the DRAW concept', () => {
     const s = quickSlant();
     const noScreen = { ...(s.routes as object), RB: { route: 'SLANT' } };
-    const problems = checkContentRefs(
+    const problems = refs(
       pack([
         { ...s, id: 'A', family: 'SCREEN', routes: noScreen },
         { ...iz(), id: 'B', family: 'DRAW' },
       ]),
     );
     assert.equal(problems.length, 2, problems.join('\n'));
-    assert.match(problems[0]!, /A: SCREEN family needs/);
-    assert.match(problems[1]!, /B: the DRAW family and the DRAW concept/);
+    assert.match(problems[0]!, /A\.json family: SCREEN family needs/);
+    assert.match(problems[1]!, /B\.json run\.concept: the DRAW family and the DRAW concept/);
   });
 
   it('checks defensive calls against the front and the coverage', () => {
     const d = defCallExample();
     const a = d.assignments;
-    const problems = checkContentRefs(
+    const problems = refs(
       pack(
         [quickSlant()],
         [
@@ -139,15 +145,25 @@ describe('checkContentRefs', () => {
       ),
     );
     const text = problems.join('\n');
-    assert.match(text, /defense\/A: unknown front/);
-    assert.match(text, /defense\/B: coverage C3 needs CF \(R\)/);
-    assert.match(text, /defense\/B: extra roles HK:R only fit man coverages/);
-    assert.match(text, /defense\/C: 5 rushers, C3 expects 4–4/);
-    assert.match(text, /defense\/E: C3 is a zone coverage, no MAN/);
+    assert.match(text, /defense\/A\.json front: unknown front/);
+    assert.match(text, /defense\/B\.json assignments: coverage C3 needs CF \(R\)/);
+    assert.match(text, /defense\/B\.json assignments: extra roles HK:R only fit man coverages/);
+    assert.match(text, /defense\/C\.json assignments: 5 rushers, C3 expects 4–4/);
+    assert.match(text, /defense\/E\.json assignments\.OLB_R: C3 is a zone coverage, no MAN/);
   });
 
-  it('reports duplicate play ids', () => {
-    const problems = checkContentRefs(pack([quickSlant(), quickSlant()]));
-    assert.deepEqual(problems, ['plays/offense: duplicate id "SG_SLANT"']);
+  it('lists unused library items as warnings', () => {
+    // quickSlant uses SLANT, GO, BUBBLE; no run play, so IZ and COUNTER are unused.
+    const unused = lines(findUnusedContent(pack([quickSlant()])));
+    assert.ok(
+      unused.includes('run_concepts.json concepts[0]: IZ is not used by any play'),
+      unused.join('\n'),
+    );
+    assert.ok(unused.includes('run_concepts.json concepts[1]: COUNTER is not used by any play'));
+    assert.ok(unused.includes('formations/I_FORM.json id: I_FORM is not used by any play'));
+    assert.ok(
+      unused.every((u) => !u.includes('SLANT') && !u.includes('BASE_43') && !u.includes(' C3 ')),
+    );
+    assert.ok(findUnusedContent(pack([quickSlant()])).every((i) => i.severity === 'warning'));
   });
 });

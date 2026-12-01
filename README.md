@@ -20,10 +20,11 @@
 
 ```bash
 pnpm install
-pnpm check              # 禁止API検査 → 型チェック → テスト
+pnpm check              # 禁止API検査 → 型チェック → コンテンツ検査 → テスト
 pnpm test               # node:test
 pnpm typecheck
 pnpm check:forbidden
+pnpm content:lint       # content/ のJSON検査（スキーマ・ファイル名・ID重複・相互参照・未使用）
 pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が一致するか
 ```
 
@@ -37,7 +38,7 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 0 | T0-04 コンテンツのZodスキーマ | ✅ |
 | Phase 0 | T0-05 MVPコンテンツ①（フォーメーション・守備フロント・ルート・カバレッジ・ランコンセプト） | ✅ |
 | Phase 0 | T0-06 MVPコンテンツ②（攻撃プレー・守備コール） | ✅ |
-| Phase 0 | T0-07 content-lint | ⬜ |
+| Phase 0 | T0-07 content-lint | ✅ |
 | Phase 0 | T0-08 ADR-001（技術スタック） | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

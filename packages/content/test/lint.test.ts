@@ -1,0 +1,163 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+import { lintContent, type ContentFile, type LintIssue } from '../src/index.ts';
+
+const contentDir = new URL('../../../content/', import.meta.url).pathname;
+
+/** The real content as `{ path, text }`, paths relative to content/ with `/`. */
+function realFiles(): ContentFile[] {
+  const out: ContentFile[] = [];
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir).sort()) {
+      const p = join(dir, name);
+      if (statSync(p).isDirectory()) walk(p);
+      else if (name.endsWith('.json')) {
+        out.push({
+          path: relative(contentDir, p).split(sep).join('/'),
+          text: readFileSync(p, 'utf8'),
+        });
+      }
+    }
+  };
+  walk(contentDir);
+  return out;
+}
+
+/** Real content with one file replaced (or added / removed when `text` is null). */
+function withFile(
+  path: string,
+  edit: ((json: Record<string, unknown>) => unknown) | string | null,
+): ContentFile[] {
+  const files = realFiles().filter((f) => f.path !== path);
+  if (edit === null) return files;
+  if (typeof edit === 'string') return [...files, { path, text: edit }];
+  const original = realFiles().find((f) => f.path === path);
+  assert.ok(original, `no such file ${path}`);
+  const json = JSON.parse(original.text) as Record<string, unknown>;
+  return [...files, { path, text: JSON.stringify(edit(json) ?? json) }];
+}
+
+const errors = (issues: LintIssue[]) => issues.filter((i) => i.severity === 'error');
+const show = (issues: LintIssue[]) =>
+  issues.map((i) => `${i.file} ${i.where}: ${i.message}`).join('\n');
+
+function expectError(issues: LintIssue[], file: string, where: string, message: RegExp): void {
+  const hit = errors(issues).some(
+    (i) => i.file === file && i.where === where && message.test(i.message),
+  );
+  assert.ok(hit, `expected ${file} ${where}: ${message}\ngot:\n${show(issues)}`);
+}
+
+describe('lintContent on the real content', () => {
+  it('has no errors', () => {
+    const issues = lintContent(realFiles());
+    assert.deepEqual(errors(issues), [], show(issues));
+  });
+
+  it('warns about the library items no play uses yet', () => {
+    const warnings = lintContent(realFiles())
+      .filter((i) => i.severity === 'warning')
+      .map((i) => i.message);
+    for (const id of ['QUICK_OUT', 'WHEEL', 'MH', 'SPY']) {
+      assert.ok(
+        warnings.some((m) => m.startsWith(`${id} `)),
+        `${id}: ${warnings.join(', ')}`,
+      );
+    }
+  });
+});
+
+describe('lintContent on broken content', () => {
+  it('reports JSON syntax errors with the line', () => {
+    const issues = lintContent(
+      withFile('routes.json', '{\n  "version": "0.1.0",\n  "routes": [,]\n}'),
+    );
+    expectError(issues, 'routes.json', '(json)', /line 3/);
+  });
+
+  it('reports schema errors with the path inside the file', () => {
+    const issues = lintContent(
+      withFile('routes.json', (j) => {
+        const routes = j.routes as Record<string, unknown>[];
+        routes[0]!.depth = 'two';
+        delete routes[1]!.readyTime;
+      }),
+    );
+    expectError(issues, 'routes.json', 'routes[0].depth', /expected number/);
+    expectError(issues, 'routes.json', 'routes[1].readyTime', /expected number/);
+  });
+
+  it('reports unknown keys (typos)', () => {
+    const issues = lintContent(
+      withFile('balance.json', (j) => {
+        (j.zone as Record<string, unknown>).Z00 = 1;
+      }),
+    );
+    expectError(issues, 'balance.json', 'zone', /Z00/);
+  });
+
+  it('reports a reference to a route that does not exist', () => {
+    const issues = lintContent(
+      withFile('plays/offense/SG_MESH.json', (j) => {
+        (j.routes as Record<string, { route: string }>).SL!.route = 'DRAGG';
+      }),
+    );
+    expectError(issues, 'plays/offense/SG_MESH.json', 'routes.SL.route', /unknown route "DRAGG"/);
+  });
+
+  it('reports a file name that does not match the id', () => {
+    const issues = lintContent(
+      withFile('plays/offense/SG_MESH.json', (j) => {
+        j.id = 'SG_MESH_2';
+      }),
+    );
+    expectError(issues, 'plays/offense/SG_MESH.json', 'id', /file name/);
+  });
+
+  it('reports the same id in two files, also across offense and defense', () => {
+    const mesh = realFiles().find((f) => f.path === 'plays/offense/SG_MESH.json')!;
+    const dup = lintContent([
+      ...realFiles(),
+      { path: 'plays/offense/SG_MESH_COPY.json', text: mesh.text },
+    ]);
+    expectError(
+      dup,
+      'plays/offense/SG_MESH_COPY.json',
+      'id',
+      /also used by plays\/offense\/SG_MESH\.json/,
+    );
+
+    const asDefenseId = JSON.stringify({ ...JSON.parse(mesh.text), id: 'BASE43_C3' });
+    const cross = lintContent([
+      ...realFiles(),
+      { path: 'plays/offense/BASE43_C3.json', text: asDefenseId },
+    ]);
+    expectError(
+      cross,
+      'plays/offense/BASE43_C3.json',
+      'id',
+      /also used by plays\/defense\/BASE43_C3\.json/,
+    );
+  });
+
+  it('reports files in places that have no schema, and missing required files', () => {
+    const stray = lintContent(withFile('formation/I_FORM.json', '{}'));
+    expectError(stray, 'formation/I_FORM.json', '(file)', /no schema/);
+    const missing = lintContent(withFile('rules.json', null));
+    expectError(missing, 'rules.json', '(file)', /missing/);
+  });
+
+  it('skips the cross-file checks while a file fails its schema', () => {
+    const issues = lintContent(
+      withFile('formations/TRIPS.json', (j) => {
+        j.qb = 'UNDER';
+      }),
+    );
+    expectError(issues, 'formations/TRIPS.json', 'qb', /Invalid option/);
+    // TRIPS plays would otherwise all report "unknown formation".
+    assert.ok(!issues.some((i) => i.message.includes('unknown formation')), show(issues));
+    assert.ok(issues.some((i) => i.severity === 'warning' && i.message.includes('skipped')));
+  });
+});

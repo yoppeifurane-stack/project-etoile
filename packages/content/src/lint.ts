@@ -1,0 +1,256 @@
+/**
+ * The whole content check behind `pnpm content:lint`: JSON syntax, the schema for each file's
+ * location, file name = id, duplicate ids across files, missing / unknown files, then the
+ * cross-file checks and unused items. Pure (no file system): tools/content-lint.ts reads the
+ * files and prints the result.
+ * @see docs/08_data_model.md §12
+ */
+import type { z } from 'zod';
+import { checkContentRefs, findUnusedContent, type ContentPack, type RefIssue } from './refs.ts';
+import { BalanceSchema } from './schemas/balance.ts';
+import { CoveragesFileSchema, type CoveragesFile } from './schemas/coverage.ts';
+import { FormationSchema, type Formation } from './schemas/formation.ts';
+import { FrontsFileSchema, type FrontsFile } from './schemas/front.ts';
+import { DefCallSchema, OffPlaySchema, type DefCall, type OffPlay } from './schemas/play.ts';
+import { RoutesFileSchema, type RoutesFile } from './schemas/route.ts';
+import { RuleSetSchema } from './schemas/rules.ts';
+import { RunConceptsFileSchema, type RunConceptsFile } from './schemas/run-concept.ts';
+
+/** A content file: path relative to content/ with `/` separators, and its text. */
+export interface ContentFile {
+  path: string;
+  text: string;
+}
+
+export type LintIssue = RefIssue;
+
+/** Files that must exist exactly once. */
+const SINGLE_FILES = {
+  'rules.json': RuleSetSchema,
+  'balance.json': BalanceSchema,
+  'fronts.json': FrontsFileSchema,
+  'routes.json': RoutesFileSchema,
+  'coverages.json': CoveragesFileSchema,
+  'run_concepts.json': RunConceptsFileSchema,
+} as const;
+type SingleName = keyof typeof SINGLE_FILES;
+
+/** Folders of one-item-per-file content, `<folder>/<id>.json`. */
+const ITEM_DIRS = {
+  formations: FormationSchema,
+  'plays/offense': OffPlaySchema,
+  'plays/defense': DefCallSchema,
+} as const;
+type ItemDir = keyof typeof ITEM_DIRS;
+
+/** Id namespaces: offensive and defensive plays share one (team playbooks, docs/08 §8). */
+const NAMESPACE: Record<ItemDir, string> = {
+  formations: 'formations',
+  'plays/offense': 'plays',
+  'plays/defense': 'plays',
+};
+
+/** Formats a Zod issue path like `routes[0].depth`. */
+function formatPath(path: readonly PropertyKey[]): string {
+  let s = '';
+  for (const p of path) s += typeof p === 'number' ? `[${p}]` : s ? `.${String(p)}` : String(p);
+  return s || '(root)';
+}
+
+/** Line and column (1-based) of a character offset. */
+function lineCol(text: string, pos: number): string {
+  const before = text.slice(0, pos);
+  const line = before.split('\n').length;
+  return `line ${line}, column ${pos - before.lastIndexOf('\n')}`;
+}
+
+/**
+ * Offset of the first JSON syntax error (JSON.parse messages do not always carry one).
+ * A minimal recursive-descent scanner; only called once JSON.parse has failed.
+ */
+function syntaxErrorAt(text: string): number {
+  let i = 0;
+  const ws = () => {
+    while (i < text.length && ' \t\n\r'.includes(text[i]!)) i++;
+  };
+  const fail = (): never => {
+    throw i;
+  };
+  const lit = (word: string) => {
+    if (text.startsWith(word, i)) i += word.length;
+    else fail();
+  };
+  const str = () => {
+    if (text[i] !== '"') fail();
+    i++;
+    while (i < text.length && text[i] !== '"') {
+      if (text[i] === '\\') i++;
+      else if (text.charCodeAt(i) < 0x20) fail();
+      i++;
+    }
+    if (i >= text.length) fail();
+    i++;
+  };
+  const num = () => {
+    const m = /^-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?/.exec(text.slice(i));
+    if (!m) fail();
+    i += m![0].length;
+  };
+  const value = (): void => {
+    ws();
+    const c = text[i];
+    if (c === '{') {
+      i++;
+      ws();
+      if (text[i] === '}') {
+        i++;
+        return;
+      }
+      for (;;) {
+        ws();
+        str();
+        ws();
+        if (text[i] !== ':') fail();
+        i++;
+        value();
+        ws();
+        if (text[i] === ',') i++;
+        else if (text[i] === '}') {
+          i++;
+          return;
+        } else fail();
+      }
+    } else if (c === '[') {
+      i++;
+      ws();
+      if (text[i] === ']') {
+        i++;
+        return;
+      }
+      for (;;) {
+        value();
+        ws();
+        if (text[i] === ',') i++;
+        else if (text[i] === ']') {
+          i++;
+          return;
+        } else fail();
+      }
+    } else if (c === '"') str();
+    else if (c === 't') lit('true');
+    else if (c === 'f') lit('false');
+    else if (c === 'n') lit('null');
+    else num();
+  };
+  try {
+    value();
+    ws();
+    return i < text.length ? i : text.length;
+  } catch (pos) {
+    return typeof pos === 'number' ? pos : 0;
+  }
+}
+
+interface Parsed {
+  single: Partial<Record<SingleName, unknown>>;
+  items: Record<ItemDir, { path: string; data: { id: string } }[]>;
+}
+
+function classify(path: string): { single: SingleName } | { dir: ItemDir } | null {
+  if (path in SINGLE_FILES) return { single: path as SingleName };
+  const slash = path.lastIndexOf('/');
+  const dir = path.slice(0, slash);
+  if (slash > 0 && dir in ITEM_DIRS && path.endsWith('.json')) return { dir: dir as ItemDir };
+  return null;
+}
+
+/**
+ * Checks the whole content folder. Errors fail the lint; warnings are shown only.
+ * @see docs/08 §12
+ */
+export function lintContent(files: readonly ContentFile[]): LintIssue[] {
+  const out: LintIssue[] = [];
+  const error = (file: string, where: string, message: string) =>
+    out.push({ severity: 'error', file, where, message });
+  const parsed: Parsed = {
+    single: {},
+    items: { formations: [], 'plays/offense': [], 'plays/defense': [] },
+  };
+
+  for (const f of [...files].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))) {
+    const kind = classify(f.path);
+    if (!kind) {
+      const places = [
+        ...Object.keys(SINGLE_FILES),
+        ...Object.keys(ITEM_DIRS).map((d) => `${d}/*.json`),
+      ];
+      error(
+        f.path,
+        '(file)',
+        `no schema for this location (expected one of: ${places.join(', ')})`,
+      );
+      continue;
+    }
+    let json: unknown;
+    try {
+      json = JSON.parse(f.text);
+    } catch {
+      error(f.path, '(json)', `invalid JSON at ${lineCol(f.text, syntaxErrorAt(f.text))}`);
+      continue;
+    }
+    const schema: z.ZodType = 'single' in kind ? SINGLE_FILES[kind.single] : ITEM_DIRS[kind.dir];
+    const r = schema.safeParse(json);
+    if (!r.success) {
+      for (const issue of r.error.issues) error(f.path, formatPath(issue.path), issue.message);
+      continue;
+    }
+    if ('single' in kind) parsed.single[kind.single] = r.data;
+    else parsed.items[kind.dir].push({ path: f.path, data: r.data as { id: string } });
+  }
+
+  for (const name of Object.keys(SINGLE_FILES) as SingleName[]) {
+    if (!files.some((f) => f.path === name)) error(name, '(file)', 'missing required file');
+  }
+
+  // File name = id, and ids unique per namespace across files.
+  const owners = new Map<string, string>();
+  for (const dir of Object.keys(ITEM_DIRS) as ItemDir[]) {
+    for (const { path, data } of parsed.items[dir]) {
+      const stem = path.slice(dir.length + 1, -'.json'.length);
+      if (stem !== data.id)
+        error(path, 'id', `id "${data.id}" does not match the file name "${stem}.json"`);
+    }
+  }
+  for (const dir of (Object.keys(ITEM_DIRS) as ItemDir[]).sort()) {
+    for (const { path, data } of parsed.items[dir]) {
+      const key = `${NAMESPACE[dir]}:${data.id}`;
+      const owner = owners.get(key);
+      if (owner) error(path, 'id', `id "${data.id}" is also used by ${owner}`);
+      else owners.set(key, path);
+    }
+  }
+
+  if (out.length > 0) {
+    out.push({
+      severity: 'warning',
+      file: '(content)',
+      where: '(cross-file)',
+      message: 'cross-file checks skipped until the errors above are fixed',
+    });
+    return out;
+  }
+
+  const coverages = parsed.single['coverages.json'] as CoveragesFile;
+  const items = <T>(dir: ItemDir) => parsed.items[dir].map((i) => i.data as T);
+  const pack: ContentPack = {
+    formations: items<Formation>('formations'),
+    fronts: (parsed.single['fronts.json'] as FrontsFile).fronts,
+    routes: (parsed.single['routes.json'] as RoutesFile).routes,
+    roles: coverages.roles,
+    coverages: coverages.coverages,
+    runConcepts: (parsed.single['run_concepts.json'] as RunConceptsFile).concepts,
+    offPlays: items<OffPlay>('plays/offense'),
+    defCalls: items<DefCall>('plays/defense'),
+  };
+  return [...checkContentRefs(pack), ...findUnusedContent(pack)];
+}
