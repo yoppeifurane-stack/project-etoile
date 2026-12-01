@@ -14,7 +14,13 @@ import { timeSituation } from '../situation/classify.ts';
 import { TENTHS, type TeamSide } from '../state/game-state.ts';
 import { PHYSICAL_ATTRS, type AttrCode } from '../team/attrs.ts';
 import type { PlayerId, TeamSnapshot } from '../team/types.ts';
-import type { ActiveModifier, HookContext, Modifier, ModifierProvider } from './hooks.ts';
+import type {
+  ActiveModifier,
+  HookContext,
+  Modifier,
+  ModifierProvider,
+  ObservedPlay,
+} from './hooks.ts';
 
 /** Energy under which physical abilities do not fire (docs/04 §7.3). */
 const PHYSICAL_ENERGY = 50;
@@ -79,6 +85,7 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
 
   const condition = (c: AbilityCondition, h: Holder, ctx: HookContext): boolean => {
     if (c.type === 'NOT') return !condition(c.condition, h, ctx);
+    if (c.type === 'ANY') return c.conditions.some((x) => condition(x, h, ctx));
     const gs = ctx.state;
     const margin = gs.score[h.side] - gs.score[h.side === 'HOME' ? 'AWAY' : 'HOME'];
     const ballOn = gs.ballOn10 / TENTHS;
@@ -151,6 +158,37 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
     return `${g.period}|${g.clock}|${g.driveNo}|${g.ballOn10}|${g.down}|${g.distance10}|${g.score.HOME}|${g.score.AWAY}|${g.phase}`;
   };
 
+  type Limits = NonNullable<AbilityDef['limits']>;
+  /** Whether `limits` still allow a use under `key` on this play. */
+  const allowed = (key: string, limits: Limits | null | undefined, ctx: HookContext): boolean => {
+    if (!limits || counted.has(`${key}\u0000${playKey(ctx)}`)) return true;
+    const u = uses.get(key) ?? { game: 0, half: 0, halfKey: -1, drive: 0, driveKey: -1 };
+    const halfUsed = u.halfKey === half(ctx.state.period) ? u.half : 0;
+    const driveUsed = u.driveKey === ctx.state.driveNo ? u.drive : 0;
+    if (limits.perGame !== undefined && u.game >= limits.perGame) return false;
+    if (limits.perHalf !== undefined && halfUsed >= limits.perHalf) return false;
+    if (limits.perDrive !== undefined && driveUsed >= limits.perDrive) return false;
+    return true;
+  };
+  /** Counts one use under `key` (once per play). */
+  const use = (key: string, limits: Limits | null | undefined, ctx: HookContext): void => {
+    const play = `${key}\u0000${playKey(ctx)}`;
+    if (!limits || counted.has(play)) return;
+    counted.add(play);
+    const u = uses.get(key) ?? { game: 0, half: 0, halfKey: -1, drive: 0, driveKey: -1 };
+    const hk = half(ctx.state.period);
+    uses.set(key, {
+      game: u.game + 1,
+      half: (u.halfKey === hk ? u.half : 0) + 1,
+      halfKey: hk,
+      drive: (u.driveKey === ctx.state.driveNo ? u.drive : 0) + 1,
+      driveKey: ctx.state.driveNo,
+    });
+  };
+  /** Holders whose growing effects have fired, and the catches they made since (T2-07). */
+  const growing = new Set<PlayerId>();
+  const catches = new Map<PlayerId, number>();
+
   return {
     collect(ctx: HookContext, rng: Rng): readonly ActiveModifier[] {
       const out: ActiveModifier[] = [];
@@ -169,42 +207,45 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
           continue;
         if (!a.conditions.every((c) => condition(c, h, ctx))) continue;
         const key = `${h.playerId}\u0000${a.id}`;
-        const u = uses.get(key) ?? { game: 0, half: 0, halfKey: -1, drive: 0, driveKey: -1 };
-        const hk = half(ctx.state.period);
-        const halfUsed = u.halfKey === hk ? u.half : 0;
-        const driveUsed = u.driveKey === ctx.state.driveNo ? u.drive : 0;
-        const L = a.limits;
-        const play = `${key}\u0000${playKey(ctx)}`;
-        const already = counted.has(play);
-        if (L && !already) {
-          if (L.perGame !== undefined && u.game >= L.perGame) continue;
-          if (L.perHalf !== undefined && halfUsed >= L.perHalf) continue;
-          if (L.perDrive !== undefined && driveUsed >= L.perDrive) continue;
-        }
+        if (!allowed(key, a.limits, ctx)) continue;
+        // The effects that can apply now (their own hook, conditions and uses, T2-07).
+        const effects = a.effects
+          .map((e, i) => ({ e, key: `${key}\u0000${i}` }))
+          .filter(
+            ({ e, key: ek }) =>
+              (e.hook === undefined || e.hook === ctx.hook) &&
+              (e.when ?? []).every((c) => condition(c, h, ctx)) &&
+              allowed(ek, e.limits, ctx),
+          );
+        if (effects.length === 0) continue;
         if (a.procChance < 1 && !(rng.next() < a.procChance)) continue;
-        if (L && !already) {
-          counted.add(play);
-          uses.set(key, {
-            game: u.game + 1,
-            half: halfUsed + 1,
-            halfKey: hk,
-            drive: driveUsed + 1,
-            driveKey: ctx.state.driveNo,
-          });
-        }
+        use(key, a.limits, ctx);
         if (team) teamDone.add(`${h.side}\u0000${a.id}`);
         const mates = Object.keys(ctx.lineup ?? { [h.playerId]: '' })
           .filter((id) => sideOf.get(id) === h.side)
           .sort();
-        for (const e of a.effects) {
-          if (e.hook !== undefined && e.hook !== ctx.hook) continue;
-          const { hook: _h, to, ...modifier } = e;
+        for (const { e, key: ek } of effects) {
+          use(ek, e.limits, ctx);
+          const { hook: _h, to, when: _w, limits: _l, grow, ...modifier } = e;
           void _h;
+          void _w;
+          void _l;
+          let m = modifier as Modifier;
+          if (grow) {
+            growing.add(h.playerId);
+            const extra = Math.min(grow.max, grow.onCatch * (catches.get(h.playerId) ?? 0));
+            if ('value' in m) m = { ...m, value: m.value + extra } as Modifier;
+          }
           for (const playerId of to === 'TEAM' ? mates : [h.playerId])
-            out.push({ playerId, abilityId: a.id, hook: ctx.hook, modifier: modifier as Modifier });
+            out.push({ playerId, abilityId: a.id, hook: ctx.hook, modifier: m });
         }
       }
       return out;
+    },
+    observe(play: ObservedPlay): void {
+      const t = play.players.target;
+      if (t && play.result.type === 'COMPLETE' && growing.has(t))
+        catches.set(t, (catches.get(t) ?? 0) + 1);
     },
   };
 }

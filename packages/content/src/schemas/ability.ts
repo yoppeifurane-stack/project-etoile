@@ -34,40 +34,6 @@ export const REROLL_CHECKS = [
   'fieldGoal',
 ] as const;
 
-/** What an ability does (docs/03 §5.4); `hook` limits an effect to one of the ability's hooks. */
-export const AbilityEffectSchema = z
-  .discriminatedUnion('op', [
-    z.strictObject({ op: z.literal('ADD_ATTR'), attr: Attr, value: z.number().finite() }),
-    z.strictObject({
-      op: z.literal('ADD_LOGIT'),
-      check: z.enum(LOGIT_CHECKS),
-      value: z.number().finite(),
-    }),
-    z.strictObject({ op: z.literal('ADD_SEP'), value: z.number().finite() }),
-    z.strictObject({ op: z.literal('ADD_TIME'), target: IdSchema, seconds: z.number().finite() }),
-    z.strictObject({ op: z.literal('SET_POLICY'), policy: IdSchema }),
-    z.strictObject({
-      op: z.literal('REROLL'),
-      check: z.enum(REROLL_CHECKS),
-      mode: z.enum(['ADVANTAGE', 'DISADVANTAGE']),
-    }),
-    z.strictObject({
-      op: z.literal('SHIFT_ATTENTION'),
-      target: z.enum(['SELF', 'SHORT', 'INTER', 'DEEP']),
-      value: z.number().finite(),
-    }),
-    z.strictObject({ op: z.literal('FORCE_ASSIGNMENT'), rule: z.enum(['CHIP']) }),
-    z.strictObject({ op: z.literal('GRANT_OPTION'), option: IdSchema }),
-    z.strictObject({ op: z.literal('TRIGGER_EVENT'), event: z.enum(['BREAKAWAY', 'STRIP']) }),
-  ])
-  .and(
-    z.object({
-      hook: AbilityHookSchema.optional(),
-      /** TEAM: the effect is for every teammate on the field (one holder per team counts, T2-06). */
-      to: z.literal('TEAM').optional(),
-    }),
-  );
-
 /** The condition vocabulary (docs/04 §7.3). */
 const BaseConditionSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('ON_FIELD') }),
@@ -102,11 +68,65 @@ const BaseConditionSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('OPPONENT_HAS_ABILITY'), ability: IdSchema }),
 ]);
 
-/** A condition, or NOT one (T2-05: "without pressure", "not on the run"). */
+/**
+ * A condition, NOT one (T2-05: "without pressure", "not on the run"), or ANY of several (T2-07:
+ * "3rd down or trailing").
+ */
 export const AbilityConditionSchema = z.union([
   BaseConditionSchema,
   z.strictObject({ type: z.literal('NOT'), condition: BaseConditionSchema }),
+  z.strictObject({ type: z.literal('ANY'), conditions: z.array(BaseConditionSchema).min(1) }),
 ]);
+
+/** Uses per game / half / drive. */
+const LimitsSchema = z.strictObject({
+  perGame: z.number().int().positive().optional(),
+  perHalf: z.number().int().positive().optional(),
+  perDrive: z.number().int().positive().optional(),
+});
+
+/** What an ability does (docs/03 §5.4); `hook` limits an effect to one of the ability's hooks. */
+export const AbilityEffectSchema = z
+  .discriminatedUnion('op', [
+    z.strictObject({ op: z.literal('ADD_ATTR'), attr: Attr, value: z.number().finite() }),
+    z.strictObject({
+      op: z.literal('ADD_LOGIT'),
+      check: z.enum(LOGIT_CHECKS),
+      value: z.number().finite(),
+    }),
+    z.strictObject({ op: z.literal('ADD_SEP'), value: z.number().finite() }),
+    z.strictObject({ op: z.literal('ADD_TIME'), target: IdSchema, seconds: z.number().finite() }),
+    z.strictObject({ op: z.literal('SET_POLICY'), policy: IdSchema }),
+    z.strictObject({
+      op: z.literal('REROLL'),
+      check: z.enum(REROLL_CHECKS),
+      mode: z.enum(['ADVANTAGE', 'DISADVANTAGE']),
+    }),
+    z.strictObject({
+      op: z.literal('SHIFT_ATTENTION'),
+      target: z.enum(['SELF', 'SHORT', 'INTER', 'DEEP']),
+      value: z.number().finite(),
+    }),
+    z.strictObject({ op: z.literal('FORCE_ASSIGNMENT'), rule: z.enum(['CHIP']) }),
+    z.strictObject({ op: z.literal('GRANT_OPTION'), option: IdSchema }),
+    z.strictObject({
+      op: z.literal('TRIGGER_EVENT'),
+      event: z.enum(['BREAKAWAY', 'STRIP', 'SURE_WIN']),
+    }),
+  ])
+  .and(
+    z.object({
+      hook: AbilityHookSchema.optional(),
+      /** TEAM: the effect is for every teammate on the field (one holder per team counts, T2-06). */
+      to: z.literal('TEAM').optional(),
+      /** Extra conditions of this effect alone (T2-07). */
+      when: z.array(AbilityConditionSchema).optional(),
+      /** Uses of this effect alone (T2-07: Maestro's certain read once a drive). */
+      limits: LimitsSchema.optional(),
+      /** The value grows by `onCatch` for each catch the holder makes, up to `max` (T2-07: Takeover). */
+      grow: z.strictObject({ onCatch: z.number().finite(), max: z.number().finite() }).optional(),
+    }),
+  );
 
 export const RARITIES = ['UNCOMMON', 'RARE', 'ELITE', 'LEGENDARY', 'NEGATIVE'] as const;
 
@@ -124,13 +144,7 @@ export const AbilitySchema = z.strictObject({
   /** Chance to fire when the conditions hold (1 = always, no random draw). */
   procChance: z.number().min(0).max(1),
   /** Uses per game / half / drive (null = no limit). */
-  limits: z
-    .strictObject({
-      perGame: z.number().int().positive().optional(),
-      perHalf: z.number().int().positive().optional(),
-      perDrive: z.number().int().positive().optional(),
-    })
-    .nullable(),
+  limits: LimitsSchema.nullable(),
   /** The attributes the ability is about; a physical one makes it a physical ability (energy rule). */
   relatedAttrs: z.array(Attr),
   appliesTo: z.array(z.enum(['PASS', 'RUN', 'KICK'])).optional(),

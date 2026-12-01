@@ -82,5 +82,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 2 | T2-04 特殊能力の仕組み（スキーマ・条件・発動確率・回数制限・挙動型オペレーション） | ✅ |
 | Phase 2 | T2-05 MVP能力 第1弾（数値型 U/R 31種） | ✅ |
 | Phase 2 | T2-06 MVP能力 第2弾（挙動型など16種。正能力47種がそろう） | ✅ |
+| Phase 2 | T2-07 レジェンダリー3種（盤上の支配者・独壇場・サック女王）、実況の金色演出。MVP 50種がそろう | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

@@ -7,6 +7,7 @@ import type { BalanceConfig, DefCall, DefSlot, Front, OffPlay, OffSlot } from '@
 import {
   addAbilityLogits,
   effHooksFrom,
+  hasEvent,
   hasForcedAssignment,
   timeBonus,
 } from '../../abilities/apply.ts';
@@ -216,6 +217,8 @@ export function rushWinTime(
     R.minWin,
     R.maxWin,
   );
+  // TRIGGER_EVENT SURE_WIN (DL_SACK_QUEEN, T2-07): one-on-one, the rusher wins as fast as anyone can.
+  if (!doubled && hasEvent(ctx.mods, rusher.id, 'SURE_WIN')) return R.minWin;
   // ADD_TIME BLOCK_HOLD (OL_WALL, T2-06): the blocker holds longer.
   return win + (doubled ? R.doubleTeamBonus : 0) + timeBonus(ctx.mods, 'BLOCK_HOLD', blocker.id);
 }

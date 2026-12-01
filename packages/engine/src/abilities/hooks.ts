@@ -78,6 +78,14 @@ export interface HookContext {
  */
 export interface ModifierProvider {
   collect(ctx: HookContext, rng: Rng): readonly ActiveModifier[];
+  /** Told every play once it is over (T2-07: effects that grow with catches). */
+  observe?(play: ObservedPlay): void;
+}
+
+/** What a provider learns about a finished play. */
+export interface ObservedPlay {
+  readonly result: { readonly type: string };
+  readonly players: { readonly target?: PlayerId };
 }
 
 /** No abilities at all (the default). */

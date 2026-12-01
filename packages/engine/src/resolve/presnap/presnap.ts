@@ -172,7 +172,8 @@ export function readDefense(input: PreSnapReadInput): PreSnapRead {
     );
   p = addAbilityLogits(p, mods, 'coverageRead', balance);
   if (input.flog) p.record(input.flog);
-  const readCorrect = rng.next() < p.value;
+  // GRANT_OPTION CERTAIN_READ (QB_MAESTRO, T2-07): the coverage is read for sure (no draw).
+  const readCorrect = grantedOptions(mods).includes('CERTAIN_READ') || rng.next() < p.value;
   const perceived = readCorrect ? coverage.id : shown;
 
   let blitzRead: boolean | null = null;

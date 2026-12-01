@@ -79,11 +79,15 @@
       "{down_dist}、{field_pos}。{formation}から。",
       "{field_pos}から、{down_dist}。"
     ],
-    "ABILITY": ["【{ability}】発動！"],
+    "ABILITY": ["【{ability}】発動！", "{holder}の【{ability}】！"],
     "RUN_NO_GAIN": [
       "{carrier}は{tackler}に止められ、ゲインなし。",
       "{carrier}のラン、ゲインなし。",
       "{team}のランはゲインなし。"
+    ],
+    "ABILITY_LEGENDARY": [
+      "★金色の輝き★ {holder}の【{ability}】が発動！",
+      "★伝説の瞬間★ {holder}、【{ability}】！"
     ]
   }
 }

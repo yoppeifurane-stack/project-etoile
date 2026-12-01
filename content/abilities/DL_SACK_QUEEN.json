@@ -1,0 +1,89 @@
+{
+  "id": "DL_SACK_QUEEN",
+  "name": "Sack Queen",
+  "nameJa": "サック女王",
+  "description": "3rd downか負けている時、1ハーフに1度、ラッシュで必ず勝つ。",
+  "rarity": "LEGENDARY",
+  "category": "POSITIVE",
+  "positions": ["DE", "DT", "OLB"],
+  "hooks": ["PASS_RUSH"],
+  "conditions": [
+    {
+      "type": "ANY",
+      "conditions": [
+        {
+          "type": "DOWN_IN",
+          "downs": [3]
+        },
+        {
+          "type": "TRAILING"
+        }
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_TIME",
+      "target": "RUSH_WIN",
+      "seconds": -0.6
+    },
+    {
+      "op": "TRIGGER_EVENT",
+      "event": "SURE_WIN",
+      "when": [
+        {
+          "type": "NOT",
+          "condition": {
+            "type": "OPPONENT_HAS_ABILITY",
+            "ability": "OL_WALL"
+          }
+        }
+      ]
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "PMV",
+      "value": 12,
+      "when": [
+        {
+          "type": "OPPONENT_HAS_ABILITY",
+          "ability": "OL_WALL"
+        }
+      ]
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "FMV",
+      "value": 12,
+      "when": [
+        {
+          "type": "OPPONENT_HAS_ABILITY",
+          "ability": "OL_WALL"
+        }
+      ]
+    }
+  ],
+  "procChance": 1,
+  "limits": {
+    "perHalf": 1
+  },
+  "relatedAttrs": ["FMV", "PMV", "ACC"],
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "effect": "クイックパス"
+    },
+    {
+      "effect": "MAX保護"
+    },
+    {
+      "ability": "OL_WALL",
+      "effect": "必ず勝つ → エッジ+12"
+    }
+  ],
+  "ui": {
+    "icon": "crown",
+    "logTemplate": "{player}がQBに襲いかかる"
+  },
+  "mvp": true
+}

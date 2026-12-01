@@ -39,7 +39,7 @@ const RESULT_KEYS: readonly ResultType[] = [
   'PENALTY_DEFENSE',
   'PENALTY_OFFSETTING',
 ];
-const EXTRA_KEYS = ['SNAP', 'ABILITY', 'RUN_NO_GAIN'] as const;
+const EXTRA_KEYS = ['SNAP', 'ABILITY', 'ABILITY_LEGENDARY', 'RUN_NO_GAIN'] as const;
 const SUFFIX_KEYS = [
   'FIRST_DOWN',
   'TOUCHDOWN',
@@ -55,6 +55,8 @@ export const COMMENTARY_KEYS: readonly string[] = [...RESULT_KEYS, ...SUFFIX_KEY
 export interface CommentaryNames {
   player(id: string): string;
   formation(id: string): string;
+  /** An ability's display name and whether it is Legendary (T2-07); unknown → its id. */
+  ability?(id: string): { readonly name: string; readonly legendary: boolean } | undefined;
 }
 
 /** A player's display name: the roster name, else the id without the team prefix. */
@@ -128,7 +130,21 @@ export function playText(
           ? 'FIRST_DOWN'
           : null;
   const lead = play.offCall ? pick('SNAP') : '';
-  const abilities = play.abilities.map((a) => pick('ABILITY', { ability: a.abilityId })).join('');
+  // Each ability that fired, once; Legendaries get their own line (gold, T2-07).
+  const seen = new Set<string>();
+  const abilities = play.abilities
+    .filter((a) => {
+      const k = `${a.playerId}\u0000${a.abilityId}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    })
+    .map((a) => {
+      const info = names.ability?.(a.abilityId);
+      const vars = { ability: info?.name ?? a.abilityId, holder: names.player(a.playerId) };
+      return pick(info?.legendary ? 'ABILITY_LEGENDARY' : 'ABILITY', vars);
+    })
+    .join('');
   const key =
     play.result.type === 'RUN' && play.result.yards === 0 ? 'RUN_NO_GAIN' : play.result.type;
   return abilities + lead + pick(key) + (suffix ? pick(suffix) : '');

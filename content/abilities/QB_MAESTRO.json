@@ -1,0 +1,72 @@
+{
+  "id": "QB_MAESTRO",
+  "name": "Maestro",
+  "nameJa": "盤上の支配者",
+  "description": "司令塔の力に加え、1ドライブに1度、守備のカバレッジを確実に見抜いて最善のプレーに変える。",
+  "rarity": "LEGENDARY",
+  "category": "POSITIVE",
+  "positions": ["QB"],
+  "hooks": ["PRE_SNAP_READ", "QB_READ"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "coverageRead",
+      "value": 1.2,
+      "hook": "PRE_SNAP_READ"
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "blitzRead",
+      "value": 1.0,
+      "hook": "PRE_SNAP_READ"
+    },
+    {
+      "op": "GRANT_OPTION",
+      "option": "AUDIBLE",
+      "hook": "PRE_SNAP_READ"
+    },
+    {
+      "op": "GRANT_OPTION",
+      "option": "CERTAIN_READ",
+      "hook": "PRE_SNAP_READ",
+      "when": [
+        {
+          "type": "NOT",
+          "condition": {
+            "type": "OPPONENT_HAS_ABILITY",
+            "ability": "S_DISGUISE"
+          }
+        }
+      ],
+      "limits": {
+        "perDrive": 1
+      }
+    },
+    {
+      "op": "ADD_TIME",
+      "target": "READ_TIME",
+      "seconds": -0.1,
+      "hook": "QB_READ"
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["AWR", "RDP", "DEC"],
+  "appliesTo": ["PASS", "RUN"],
+  "counters": [
+    {
+      "ability": "S_DISGUISE",
+      "effect": "確定読みを無効化"
+    },
+    {
+      "tag": "DISGUISE",
+      "effect": "カバレッジの偽装"
+    }
+  ],
+  "ui": {
+    "icon": "crown",
+    "logTemplate": "{player}が盤面を支配した"
+  },
+  "mvp": true
+}

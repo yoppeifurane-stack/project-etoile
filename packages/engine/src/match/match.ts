@@ -304,6 +304,10 @@ export function createMatch(setup: MatchSetup): MatchSim {
   const names: CommentaryNames = {
     player: (id) => everyone.get(id)?.name ?? fallbackName(id),
     formation: (id) => setup.content.formations.find((f) => f.id === id)?.nameJa ?? id,
+    ability: (id) => {
+      const a = setup.abilityDefs?.find((x) => x.id === id);
+      return a ? { name: a.nameJa, legendary: a.rarity === 'LEGENDARY' } : undefined;
+    },
   };
   /** Contributions of this play's checks (records only, no draws: docs/03 §13.2). */
   let flog = new FactorLog();
@@ -333,6 +337,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
       return mods;
     },
   };
+  const observe = (play: PlayRecord) => given.observe?.(play);
   let started = false;
   let lastHalf = 0;
   let lastDrive = -1;
@@ -417,9 +422,22 @@ export function createMatch(setup: MatchSetup): MatchSim {
   function scrimmagePlay(state: GameState, hailMary = false): Resolved {
     const offense = current[state.possession];
     const memory = memories[state.possession];
+    // PLAY_CALL (T2-07): players granted FEATURED are featured in the plan for this call.
+    const calling = collectModifiers(provider, { hook: 'PLAY_CALL', state, energy }, sim);
+    const featured = calling
+      .filter((m) => m.modifier.op === 'GRANT_OPTION' && m.modifier.option === 'FEATURED')
+      .map((m) => m.playerId)
+      .filter((id) => offense.players.some((p) => p.id === id));
+    const plan = offense.plan ?? DEFAULT_OFFENSE_PLAN;
+    const caller: TeamSnapshot = featured.length
+      ? {
+          ...offense,
+          plan: { ...plan, featured: [...new Set([...featured, ...plan.featured])].slice(0, 2) },
+        }
+      : offense;
     const play = callOffense({
       state,
-      team: offense,
+      team: caller,
       content: setup.content,
       balance: setup.balance,
       rng: sim,
@@ -854,6 +872,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
         };
         const play: PlayRecord = { ...facts, text: playText(facts, setup.commentary, talk, names) };
         plays.push(play);
+        observe(play);
         gs = next;
         return play;
       }

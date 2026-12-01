@@ -1,0 +1,57 @@
+{
+  "id": "WR_TAKEOVER",
+  "name": "Takeover",
+  "nameJa": "独壇場",
+  "description": "後半、同点か負けている時に試合を支配する。捕球するたびにさらに乗ってくる。",
+  "rarity": "LEGENDARY",
+  "category": "POSITIVE",
+  "positions": ["WR"],
+  "hooks": ["ROUTE_SEP", "PLAY_CALL"],
+  "conditions": [
+    {
+      "type": "PERIOD",
+      "periods": [3, 4, 5, 6]
+    },
+    {
+      "type": "NOT",
+      "condition": {
+        "type": "LEADING"
+      }
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_SEP",
+      "value": 0.6,
+      "hook": "ROUTE_SEP",
+      "grow": {
+        "onCatch": 0.1,
+        "max": 0.5
+      }
+    },
+    {
+      "op": "GRANT_OPTION",
+      "option": "FEATURED",
+      "hook": "PLAY_CALL"
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["SRR", "CTH", "CMP"],
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "ability": "CB_SHUTDOWN",
+      "effect": "シャドー"
+    },
+    {
+      "tag": "2-Man",
+      "effect": "効果半減（未実装）"
+    }
+  ],
+  "ui": {
+    "icon": "flame",
+    "logTemplate": "{player}の独壇場だ"
+  },
+  "mvp": true
+}
