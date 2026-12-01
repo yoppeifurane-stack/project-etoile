@@ -26,8 +26,10 @@ pnpm typecheck
 pnpm check:forbidden
 pnpm content:lint       # content/ のJSON検査（スキーマ・ファイル名・ID重複・相互参照・未使用）
 pnpm sim:demo [seed]    # 1試合をターミナルに表示（実況・チーム集計・個人の成績上位）
-pnpm matchup            # パス（スクリーン・PAを含む）とランのプレー × 守備コールの暫定matchup（ヤード／プレー）
-pnpm calibrate          # 標準ロースター同士で2,000試合 → §14.1 のKPIとパス・ラン・キック・反則の分析（最小版。--n 回数、--seed 最初のシード）
+pnpm matchup            # パス（スクリーン・PAを含む）とランのプレー × 守備コールのmatchup（ヤード／プレー）→ reports/matchup.html
+pnpm calibrate          # 標準ロースター同士で2,000試合 → §14.1 のKPI（レンジ判定）とパス・ラン・キック・反則の分析 → reports/*.md・.csv
+pnpm strength-curve     # チーム総合力の差ごとの勝率（§14.2 の目標と比較）→ reports/strength-curve.html
+pnpm sensitivity <key>  # balance.json の係数を±10%動かしたときのKPI変化（例：fg.center）
 pnpm golden:update      # エンジン版数を上げたあと、黄金テスト20試合の checksum を更新
 pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が一致するか
 ```
@@ -68,5 +70,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 1 | T1-20 試合内の疲労・交代・負傷 → `docs/calibration/T1-20.md` | ✅ |
 | Phase 1 | T1-21 プレーの記録（コール・選手・寄与要因）・統計・実況（選手名・状況）・キープレー | ✅ |
 | Phase 1 | T1-22 黄金テスト（固定20試合・エンジン版数）・不変条件のプロパティテスト | ✅ |
+| Phase 1 | T1-23 検証ツール（calibrate・matchup のレポート、strength-curve、sensitivity）→ `docs/calibration/T1-23.md` | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

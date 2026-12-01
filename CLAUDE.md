@@ -66,6 +66,8 @@ pnpm check:forbidden    # engine内の禁止API（Math.random, Date, Math.exp �
 pnpm content:lint       # コンテンツJSONのスキーマ・相互参照チェック
 pnpm calibrate          # 2,000試合のKPIレポート
 pnpm matchup            # 戦術相性の行列
+pnpm strength-curve     # 戦力差ごとの勝率曲線
+pnpm sensitivity <key>  # 係数±10%のKPI感度
 pnpm ability-ab <id>    # 能力のA/Bテスト
 pnpm league-sim --seasons 30
 pnpm tauri dev          # デスクトップアプリ（Phase 3〜）

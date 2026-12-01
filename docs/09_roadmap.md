@@ -86,8 +86,8 @@
 | T1-20 | 疲労・交代・負傷（ローテーション方針、負傷の設定倍率を含む）。記録は `docs/calibration/T1-20.md` | `03` §11.8, §12 |
 | T1-21 | PlayRecord・統計・実況テンプレート（別乱数ストリーム）・キープレー判定（`MatchResult.stats`、`pnpm calibrate` にレッドゾーンTD率を追加） | `03` §13 |
 | T1-22 | 黄金テスト（20試合・`ENGINE_VERSION`・`pnpm golden:update`）・不変条件テスト（fast-check の代わりに依存なしの自作 `forAll`） | `03` §14.3 |
-| T1-23 | 検証ツール：calibrate / matchup / strength-curve / sensitivity（calibrate の最小版（§14.1 のKPI表とパスの分析）は T1-10c で作成済み。T1-23 で仕上げる） | `05` §2 |
-| T1-24 | キャリブレーション（KPIをレンジ内に）→ `docs/calibration/` に記録 | `03` §14.4 |
+| T1-23 | 検証ツール：calibrate（レンジ判定・Markdown/CSV）／matchup（HTMLヒートマップ・支配戦略）／strength-curve（TSI の暫定版）／sensitivity。記録は `docs/calibration/T1-23.md` | `05` §2 |
+| T1-24 | キャリブレーション（KPIをレンジ内に）→ `docs/calibration/` に記録。**T1-23 で発見**：能力値の差が効きすぎる（全能力値 +1 で勝率約66%、+3 で約94%。§14.2 の目標は +3 で57〜60%）。戦力差の勝率曲線（`pnpm strength-curve`）も目標に入れる | `03` §14.2・14.4 |
 | T1-25 | EP表の生成と、AI判断（4th down・反則受諾）への組み込み | `03` §11.6 |
 | T1-26 | リーグ用の簡易ロスター生成（標準ロースターは T1-04 で作成済み）＋ヘッドレスのシーズンCLI（日程・順位・プレーオフ） | `02` §5 |
 
