@@ -732,7 +732,15 @@ function throwThreshold(qb, r, ctx): number {
 ```
 
 - **誤判断が自然にINTを生む**：知覚ノイズが大きい（RDP・AWRが低い）QBは、実際には閉じている窓に投げる。
-- 3rd downでは「線を越えるルート」を優先する。
+- 3rd downでは「線を越えるルート」を優先する（4th down も同じ）。
+
+**実装（T1-09）**：`packages/engine/src/resolve/pass/qb.ts`
+- 読む順番：ホットルート（T1-16）→ `play.progression`。ルートを走っていない選手（ブロックに残った選手・スクリーン）は飛ばす。
+- 「最後の読み」＝読む順番の最後。「チェックダウン」＝バック（RB・FB）の SHORT ルート、または `CHECK`。
+- 攻撃性（ゲームプラン、T1-17）とガンスリンガー（アーキタイプ、T2-02）は引数で受け取り、既定は 0・いいえ。
+- 係数は `balance.json` の `qb`（`readTimeCenter` 50、`noiseBase`・`noiseK`、`aggressionK`、`gunslingerBonus`、`thirdDownPenalty`、`checkdownBonus`）。重み（0.6 RDP＋0.4 AWR）は式の定義としてコードに書く。
+- 全員を読み終えて誰も空いていなければ（`NO_ONE_OPEN`）、QBはボールを持ったままプレッシャーを待ち、来た時点で §6.7 に入る（カバレッジ・サック）。
+- 能力：`QB_READ` の `ADD_TIME(READ_TIME)` は読み時間、`ADD_TIME(HURRY_WINDOW)` はプレッシャー判定の猶予（−なら長く粘れる）。
 
 ### 6.7 プレッシャー時の処理
 
@@ -756,6 +764,15 @@ function onPressure(qb, read, pressurer, ctx, rng) {
 ```
 
 - **ストリップサック**：`logit = -2.6 + 0.04*(eff(r,'HIT')-70) - 0.04*(eff(qb,'CAR')-70)` → 約7%。ボールは守備側55%でリカバー。
+
+**実装（T1-09）**：`packages/engine/src/resolve/pass/qb.ts` の `resolveDropback`
+- a) の `read.bestSeen` は、プレッシャーまでに読んだ受け手の「見えた分離」の最大。まだ誰も読んでいなければ a) はない。急いで投げる基準の緩み 0.5 は `qb.pressureThrowSlack`。
+- b) 脱出の後：脱出した時点から受け手の分離は `sep.driftScramble`（+0.4yd/秒）で広がる（スクランブル・ドリル）。延長が終わった時点で、投げる基準を超えて空いている受け手がいれば、いちばん空いている相手に移動しながら投げる（`onRun`。投球は TOR を使う：T1-10）。いなければスクランブルで走る（ヤードは T1-13）。
+- c) 投げ捨ての確率は、`Prob` で記録するためロジットに直して使う（0%はロジットにできないので下限0.1%）。
+- 係数は `balance.json` の `escape`（`base`・`k_mob`・`k_pkt`・`extraMin`・`extraMax`）、`throwAway`（`center`・`k`・`min`・`max`）、`sack`（`mean`・`sd`・`min`・`max`）、`strip`（`base`・`k_hit`・`k_car`・`defenseRecovery`）。`mobility`・`pursuit` の重みは式の定義としてコードに書く。
+- 判定は `Prob` で記録（`escape`・`throwAway`・`strip`）。能力 `PRESSURE` の `ADD_LOGIT(escape)`・`ADD_LOGIT(strip)` が効く。
+- 乱数の順番：読みごとの知覚ノイズ → 脱出 → 延長時間 → 投げ捨て → サックのヤード → ストリップ → リカバー。
+- **キャリブレーション（T1-24）への申し送り**：標準ロースター同士で、スマッシュ vs Cover 3 のサック率が約32%、Four Verticals vs Cover 4 が約25%（NFLの平均は約6.5%）。進行順の最初が深いルート（準備2.5秒）だと、4人ラッシュの到達（約3.0秒）の0.4秒前までに1人しか読めないため。進行順・読み時間・猶予・プレッシャー時の分岐の見直しが必要。
 - **スクランブル走**：前方レーン（ラッシュの封じ込め＝`contain`の守備者数とSPYの有無）でヤードを決め、§7.6のコンタクト連鎖へ。QBは自動でスライディングする（追加ヤード0、負傷率低）。
 
 ### 6.8 投球と捕球
@@ -1381,7 +1398,13 @@ interface PlayRecord {
   "zone":     { "Z0": 3.0, "Z1": 2.0, "k_rr": 0.04, "k_awr": 0.03, "maxLoad": 1.6, "flowWindow": 0.8,
                 "areaThreshold": 0.5, "qualityBase": 0.6, "qualityK": 0.004, "patternCenter": 50, "patternScale": 100, "patternMax": 0.49 },
   "sep":      { "sigma": 0.55, "driftShortMan": -0.4, "driftDeepK": 0.05, "driftDeepCap": 1.5, "driftZone": -0.6, "driftScramble": 0.4 },
-  "qb":       { "thrBase": 1.2, "hurryWindow": 0.4, "readTimeBase": 0.62, "readTimeK": 0.004 },
+  "qb":       { "thrBase": 1.2, "hurryWindow": 0.4, "readTimeBase": 0.62, "readTimeK": 0.004, "readTimeCenter": 50,
+                "noiseBase": 0.2, "noiseK": 0.012, "aggressionK": 0.4, "gunslingerBonus": 0.2, "thirdDownPenalty": 0.6,
+                "checkdownBonus": 0.3, "pressureThrowSlack": 0.5 },
+  "escape":   { "base": -0.9, "k_mob": 0.05, "k_pkt": 0.02, "extraMin": 0.8, "extraMax": 1.5 },
+  "throwAway": { "center": 40, "k": 0.6, "min": 0.001, "max": 0.45 },
+  "sack":     { "mean": -7, "sd": 2, "min": -15, "max": -1 },
+  "strip":    { "base": -2.6, "k_hit": 0.04, "k_car": 0.04, "defenseRecovery": 0.55 },
   "throw":    { "qMeanBase": 0.35, "qMeanK": 0.012, "qSigma": 0.30, "hurryPen": 14, "movePen": 10 },
   "catch":    { "base": 1.7, "k_cth": 0.035, "k_q": 2.0, "contestPen": 0.5, "k_cit": 0.03 },
   "pd":       { "base": -0.6, "k_sep": 1.1, "k_bsk": 0.03, "k_q": 1.2, "intBase": 0.14 },

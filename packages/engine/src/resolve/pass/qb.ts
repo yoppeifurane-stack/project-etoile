@@ -1,0 +1,261 @@
+/**
+ * The quarterback's dropback: reading the progression, and what he does when the pressure comes
+ * (hurried throw, escape, throw-away, sack, strip). Returns the decision; the throw and catch
+ * are T1-10, scramble yards T1-13.
+ * @see docs/03_football_engine.md §6.6, §6.7
+ */
+import type { BalanceConfig, OffPlay, OffSlot, Route } from '@etoile/content';
+import { addAbilityLogits, timeBonus } from '../../abilities/apply.ts';
+import { FactorLog, Prob } from '../../prob/prob.ts';
+import { clamp, logit } from '../../rng/dmath.ts';
+import type { Down } from '../../state/game-state.ts';
+import type { Lineup } from '../../team/lineup.ts';
+import type { PlayerId, PlayerSnapshot, Slot } from '../../team/types.ts';
+import type { CoveredRun } from './coverage.ts';
+import { separationAt, type ResolveContext } from './man.ts';
+import { effOf } from './rush.ts';
+
+const BACKS: ReadonlySet<OffSlot> = new Set(['RB', 'FB']);
+
+/** Seconds per read: readTimeBase − readTimeK × (RDP − center), plus READ_TIME abilities. @see §6.6 */
+export function readTime(qb: PlayerSnapshot, ctx: ResolveContext): number {
+  const Q = ctx.balance.qb;
+  const rdp = effOf(ctx, qb, 'QB', true)('RDP');
+  return (
+    Q.readTimeBase -
+    Q.readTimeK * (rdp - Q.readTimeCenter) +
+    timeBonus(ctx.mods, 'READ_TIME', qb.id)
+  );
+}
+
+/** SD of the separation the quarterback sees: noiseBase + noiseK × (100 − (0.6 RDP + 0.4 AWR)). @see §6.6 */
+export function perceptionNoise(qb: PlayerSnapshot, ctx: ResolveContext): number {
+  const Q = ctx.balance.qb;
+  const e = effOf(ctx, qb, 'QB', true);
+  return Q.noiseBase + Q.noiseK * (100 - (0.6 * e('RDP') + 0.4 * e('AWR')));
+}
+
+export interface ThresholdInput {
+  readonly route: Route;
+  readonly slot: OffSlot;
+  readonly isLast: boolean;
+  readonly down: Down | number;
+  /** Yards to go. */
+  readonly distance: number;
+  /** Game-plan aggression −1 … +1 (T1-17; 0 = standard). */
+  readonly aggression: number;
+  /** Gunslinger archetype (T2-02). */
+  readonly gunslinger: boolean;
+  readonly balance: BalanceConfig;
+}
+
+/**
+ * Separation the quarterback wants before throwing. On 3rd and 4th down a route short of the
+ * line waits (unless it is the last read); a check-down (a back's short route or CHECK) is
+ * thrown with less. @see docs/03 §6.6
+ */
+export function throwThreshold(t: ThresholdInput): number {
+  const Q = t.balance.qb;
+  let thr = Q.thrBase - Q.aggressionK * t.aggression;
+  if (t.gunslinger) thr -= Q.gunslingerBonus;
+  if (t.down >= 3 && t.route.depth < t.distance && !t.isLast) thr += Q.thirdDownPenalty;
+  const checkdown = t.route.id === 'CHECK' || (BACKS.has(t.slot) && t.route.class === 'SHORT');
+  if (checkdown) thr -= Q.checkdownBonus;
+  return thr;
+}
+
+export interface DropbackInput extends ResolveContext {
+  readonly qb: PlayerSnapshot;
+  readonly offense: Lineup;
+  readonly defense: Lineup;
+  readonly play: OffPlay;
+  /** Route runners with their separation (T1-08). */
+  readonly runs: readonly CoveredRun[];
+  readonly routes: readonly Route[];
+  /** From the rush (T1-06). */
+  readonly rush: {
+    readonly tPressure: number;
+    readonly pressurer: PlayerId;
+    readonly dropTime: number;
+  };
+  readonly down: Down | number;
+  readonly distance: number;
+  readonly aggression?: number;
+  readonly gunslinger?: boolean;
+  /** Hot route read first (T1-16). */
+  readonly hotRoute?: OffSlot;
+  readonly flog?: FactorLog;
+}
+
+export type DropbackResult =
+  | {
+      readonly kind: 'THROW';
+      readonly target: OffSlot;
+      /** Seconds after the snap. */
+      readonly t: number;
+      /** Separation when the ball leaves. */
+      readonly trueSep: number;
+      /** What the quarterback saw (null on the run: he throws to whoever is open). */
+      readonly seenSep: number | null;
+      readonly hurried: boolean;
+      readonly onRun: boolean;
+    }
+  | { readonly kind: 'THROW_AWAY'; readonly t: number }
+  | {
+      readonly kind: 'SACK';
+      readonly t: number;
+      /** Whole yards, negative. */
+      readonly yards: number;
+      readonly strip: boolean;
+      readonly defenseRecovers: boolean;
+    }
+  | { readonly kind: 'SCRAMBLE'; readonly t: number; readonly extra: number };
+
+interface Read {
+  readonly run: CoveredRun;
+  readonly route: Route;
+  readonly thr: number;
+}
+
+/** The read order: the hot route first, then the progression, only players running a route. */
+function readOrder(input: DropbackInput): Read[] {
+  const bySlot = new Map(input.runs.map((r) => [r.slot, r]));
+  const routeById = new Map(input.routes.map((r) => [r.id, r]));
+  const slots = [...(input.hotRoute ? [input.hotRoute] : []), ...(input.play.progression ?? [])];
+  const order = [...new Set(slots)].filter((s) => bySlot.has(s));
+  return order.map((slot, i) => {
+    const run = bySlot.get(slot)!;
+    const route = routeById.get(run.routeId);
+    if (!route) throw new Error(`unknown route ${run.routeId}`);
+    const thr = throwThreshold({
+      route,
+      slot,
+      isLast: i === order.length - 1,
+      down: input.down,
+      distance: input.distance,
+      aggression: input.aggression ?? 0,
+      gunslinger: input.gunslinger ?? false,
+      balance: input.balance,
+    });
+    return { run, route, thr };
+  });
+}
+
+function slotOf(lineupOf: Lineup, id: PlayerId): Slot {
+  const entry = Object.entries(lineupOf).find(([, p]) => p?.id === id);
+  if (!entry) throw new Error(`${id} is not on the field`);
+  return entry[0] as Slot;
+}
+
+/**
+ * Pressure has come at `t` (§6.7): a) hurried throw to the best receiver seen if nearly open;
+ * b) escape → throw on the run to the most open receiver (scramble drill) or scramble;
+ * c) throw-away; d) sack, with a strip check.
+ */
+function onPressure(
+  input: DropbackInput,
+  t: number,
+  best: { read: Read; seen: number } | null,
+  reads: Read[],
+): DropbackResult {
+  const { balance, rng, qb, mods } = input;
+  const Q = balance.qb;
+  if (best && best.seen >= best.read.thr - Q.pressureThrowSlack) {
+    const trueSep = separationAt(best.read.run, t);
+    return {
+      kind: 'THROW',
+      target: best.read.run.slot,
+      t,
+      trueSep,
+      seenSep: best.seen,
+      hurried: true,
+      onRun: false,
+    };
+  }
+
+  const pressurer = input.defense[slotOf(input.defense, input.rush.pressurer)]!;
+  const q = effOf(input, qb, 'QB', true);
+  const d = effOf(input, pressurer, slotOf(input.defense, pressurer.id), false);
+  const mobility = 0.35 * q('SPD') + 0.25 * q('AGI') + 0.2 * q('ACC') + 0.2 * q('ELU');
+  const pursuit = 0.5 * d('PUR') + 0.3 * d('SPD') + 0.2 * d('TAK');
+  const E = balance.escape;
+  let esc = Prob.logit('escape', E.base)
+    .add('escape.mobility', E.k_mob * (mobility - pursuit))
+    .add('escape.pocket', E.k_pkt * (q('PKT') - 70));
+  esc = addAbilityLogits(esc, mods, 'escape', balance);
+  if (input.flog) esc.record(input.flog);
+  if (rng.next() < esc.value) {
+    const extra = rng.uniform(E.extraMin, E.extraMax);
+    const tEnd = t + extra;
+    let open: { read: Read; sep: number } | null = null;
+    for (const r of reads) {
+      const sep = separationAt(r.run, t) + balance.sep.driftScramble * extra; // coverage breaks down
+      if (sep >= r.thr && (!open || sep > open.sep)) open = { read: r, sep };
+    }
+    if (open)
+      return {
+        kind: 'THROW',
+        target: open.read.run.slot,
+        t: tEnd,
+        trueSep: open.sep,
+        seenSep: null,
+        hurried: false,
+        onRun: true,
+      };
+    return { kind: 'SCRAMBLE', t, extra };
+  }
+
+  const T = balance.throwAway;
+  const p = clamp(((q('DEC') - T.center) / 100) * T.k, T.min, T.max);
+  const away = Prob.logit('throwAway', 0).add('throwAway.decision', logit(p));
+  if (input.flog) away.record(input.flog);
+  if (rng.next() < away.value) return { kind: 'THROW_AWAY', t };
+
+  const S = balance.sack;
+  const yards = Math.round(clamp(rng.normal(S.mean, S.sd), S.min, S.max));
+  const ST = balance.strip;
+  let strip = Prob.logit('strip', ST.base)
+    .add('strip.hit', ST.k_hit * (d('HIT') - 70))
+    .add('strip.carry', -ST.k_car * (q('CAR') - 70));
+  strip = addAbilityLogits(strip, mods, 'strip', balance);
+  if (input.flog) strip.record(input.flog);
+  const stripped = rng.next() < strip.value;
+  const defenseRecovers = stripped && rng.next() < ST.defenseRecovery;
+  return { kind: 'SACK', t, yards, strip: stripped, defenseRecovers };
+}
+
+/**
+ * One dropback. Random draws: perception noise per read, then (under pressure) escape, extra
+ * time, throw-away, sack yards, strip, recovery. With nobody open the quarterback holds the ball
+ * until the pressure comes. @see docs/03 §6.6, §6.7
+ */
+export function resolveDropback(input: DropbackInput): DropbackResult {
+  const { qb, rng, balance, mods } = input;
+  const hurryAt =
+    input.rush.tPressure - (balance.qb.hurryWindow + timeBonus(mods, 'HURRY_WINDOW', qb.id));
+  const rt = readTime(qb, input);
+  const sigma = perceptionNoise(qb, input);
+  const reads = readOrder(input);
+
+  let t = input.rush.dropTime;
+  let best: { read: Read; seen: number } | null = null;
+  for (const read of reads) {
+    t = Math.max(t, read.run.readyTime);
+    if (t >= hurryAt) return onPressure(input, t, best, reads);
+    const trueSep = separationAt(read.run, t);
+    const seen = trueSep + rng.normal(0, sigma);
+    if (seen >= read.thr)
+      return {
+        kind: 'THROW',
+        target: read.run.slot,
+        t,
+        trueSep,
+        seenSep: seen,
+        hurried: false,
+        onRun: false,
+      };
+    if (!best || seen > best.seen) best = { read, seen };
+    t += rt;
+  }
+  return onPressure(input, Math.max(t, hurryAt), best, reads);
+}

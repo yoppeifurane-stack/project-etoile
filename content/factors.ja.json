@@ -14,6 +14,11 @@
     "catch.contested": "競り合い",
     "pickup.awareness": "ブリッツの察知",
     "pickup.blocking": "パスブロック",
-    "release.matchup": "リリース対プレス"
+    "release.matchup": "リリース対プレス",
+    "escape.mobility": "機動力 対 追走",
+    "escape.pocket": "ポケット感覚",
+    "throwAway.decision": "判断力",
+    "strip.hit": "ヒットの強さ",
+    "strip.carry": "ボール保持"
   }
 }

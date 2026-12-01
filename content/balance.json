@@ -76,7 +76,40 @@
     "thrBase": 1.2,
     "hurryWindow": 0.4,
     "readTimeBase": 0.62,
-    "readTimeK": 0.004
+    "readTimeK": 0.004,
+    "readTimeCenter": 50,
+    "noiseBase": 0.2,
+    "noiseK": 0.012,
+    "aggressionK": 0.4,
+    "gunslingerBonus": 0.2,
+    "thirdDownPenalty": 0.6,
+    "checkdownBonus": 0.3,
+    "pressureThrowSlack": 0.5
+  },
+  "escape": {
+    "base": -0.9,
+    "k_mob": 0.05,
+    "k_pkt": 0.02,
+    "extraMin": 0.8,
+    "extraMax": 1.5
+  },
+  "throwAway": {
+    "center": 40,
+    "k": 0.6,
+    "min": 0.001,
+    "max": 0.45
+  },
+  "sack": {
+    "mean": -7,
+    "sd": 2,
+    "min": -15,
+    "max": -1
+  },
+  "strip": {
+    "base": -2.6,
+    "k_hit": 0.04,
+    "k_car": 0.04,
+    "defenseRecovery": 0.55
   },
   "throw": {
     "qMeanBase": 0.35,
