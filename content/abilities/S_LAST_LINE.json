@@ -1,0 +1,32 @@
+{
+  "id": "S_LAST_LINE",
+  "name": "Last Line",
+  "nameJa": "最後の砦",
+  "description": "最後のタックラーとして確実に止める。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": ["S", "CB"],
+  "hooks": ["CONTACT", "YAC"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "tackle",
+      "value": 0.5
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["TAK", "PUR"],
+  "ui": {
+    "icon": "castle",
+    "logTemplate": "{player}が最後に止めた"
+  },
+  "mvp": true,
+  "appliesTo": ["RUN", "PASS"],
+  "counters": [
+    {
+      "effect": "一発屋"
+    }
+  ]
+}

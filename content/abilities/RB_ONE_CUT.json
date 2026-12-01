@@ -1,0 +1,32 @@
+{
+  "id": "RB_ONE_CUT",
+  "name": "One-Cut",
+  "nameJa": "一閃",
+  "description": "穴を見極めて迷わず切り込む。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": ["RB", "FB"],
+  "hooks": ["RUN_LANE"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "BCV",
+      "value": 9
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["BCV"],
+  "ui": {
+    "icon": "scissors",
+    "logTemplate": "{player}が一瞬で穴を見つけた"
+  },
+  "mvp": true,
+  "appliesTo": ["RUN"],
+  "counters": [
+    {
+      "effect": "規律ある守備"
+    }
+  ]
+}

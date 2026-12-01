@@ -1,0 +1,53 @@
+{
+  "id": "QB_PRECISION",
+  "name": "Precision Pass",
+  "nameJa": "精密射撃",
+  "description": "プレッシャーがなく、ポケットの中から投げると短・中距離の精度が上がる。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["QB"],
+  "hooks": ["THROW"],
+  "conditions": [
+    {
+      "type": "NOT",
+      "condition": {
+        "type": "HURRIED"
+      }
+    },
+    {
+      "type": "NOT",
+      "condition": {
+        "type": "ON_RUN"
+      }
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "SAC",
+      "value": 6
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "MAC",
+      "value": 6
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["SAC", "MAC"],
+  "ui": {
+    "icon": "target",
+    "logTemplate": "{player}の精密なパス"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "effect": "プレッシャー（即時無効）"
+    },
+    {
+      "effect": "ブリッツ"
+    }
+  ]
+}

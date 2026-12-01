@@ -1,0 +1,32 @@
+{
+  "id": "RB_ELUSIVE",
+  "name": "Elusive Back",
+  "nameJa": "幻影",
+  "description": "タックラーの手をかわすのがうまい。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["RB", "FB"],
+  "hooks": ["CONTACT", "YAC"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "ELU",
+      "value": 10
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["ELU", "AGI"],
+  "ui": {
+    "icon": "ghost",
+    "logTemplate": "{player}がタックルをかわした"
+  },
+  "mvp": true,
+  "appliesTo": ["RUN", "PASS"],
+  "counters": [
+    {
+      "effect": "追走の強い守備"
+    }
+  ]
+}

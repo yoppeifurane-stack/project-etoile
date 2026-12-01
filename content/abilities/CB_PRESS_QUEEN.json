@@ -1,0 +1,32 @@
+{
+  "id": "CB_PRESS_QUEEN",
+  "name": "Press Queen",
+  "nameJa": "プレスの女王",
+  "description": "スクリメージ線でレシーバーを止める。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["CB"],
+  "hooks": ["ROUTE_SEP"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "PRS",
+      "value": 8
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["PRS", "STR"],
+  "ui": {
+    "icon": "hand",
+    "logTemplate": "{player}のプレスでリリースが遅れた"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "effect": "職人ルート"
+    }
+  ]
+}

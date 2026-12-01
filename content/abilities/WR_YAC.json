@@ -1,0 +1,32 @@
+{
+  "id": "WR_YAC",
+  "name": "YAC Monster",
+  "nameJa": "捕って走る",
+  "description": "捕球後のタックルをかわして前進する。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["WR", "TE", "RB"],
+  "hooks": ["YAC"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "tackle",
+      "value": -0.5
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["ELU", "BTK"],
+  "ui": {
+    "icon": "run",
+    "logTemplate": "{player}が捕ってから走る"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "effect": "最後の砦"
+    }
+  ]
+}

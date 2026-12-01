@@ -1,0 +1,40 @@
+{
+  "id": "LB_BLITZER",
+  "name": "Blitz Specialist",
+  "nameJa": "ブリッツ職人",
+  "description": "ブリッツでブロッカーを外し、速く到達する。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["OLB", "ILB", "S", "CB"],
+  "hooks": ["PASS_RUSH"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "pickup",
+      "value": -0.8
+    },
+    {
+      "op": "ADD_TIME",
+      "target": "RUSH_WIN",
+      "seconds": -0.15
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["ACC", "PMV"],
+  "ui": {
+    "icon": "arrow",
+    "logTemplate": "{player}のブリッツ"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "effect": "ブロックの番人"
+    },
+    {
+      "effect": "スクリーン"
+    }
+  ]
+}

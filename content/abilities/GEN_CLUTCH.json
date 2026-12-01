@@ -1,0 +1,96 @@
+{
+  "id": "GEN_CLUTCH",
+  "name": "Clutch",
+  "nameJa": "勝負強さ",
+  "description": "終盤の接戦（クラッチ）で判断力・冷静さが上がる。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": [
+    "QB",
+    "RB",
+    "FB",
+    "WR",
+    "TE",
+    "OT",
+    "OG",
+    "C",
+    "DE",
+    "DT",
+    "OLB",
+    "ILB",
+    "CB",
+    "S",
+    "K",
+    "P"
+  ],
+  "hooks": [
+    "PRE_SNAP_READ",
+    "PASS_RUSH",
+    "ROUTE_SEP",
+    "QB_READ",
+    "PRESSURE",
+    "THROW",
+    "CATCH",
+    "YAC",
+    "CONTACT",
+    "RUN_BLOCK",
+    "RUN_LANE",
+    "FUMBLE",
+    "KICK"
+  ],
+  "conditions": [
+    {
+      "type": "CLUTCH"
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "AWR",
+      "value": 5
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "PRC",
+      "value": 5
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "CMP",
+      "value": 5
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "DSC",
+      "value": 5
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "DEC",
+      "value": 5
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "RDP",
+      "value": 5
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "PKT",
+      "value": 5
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "BCV",
+      "value": 5
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["CMP"],
+  "ui": {
+    "icon": "star",
+    "logTemplate": "{player}が勝負どころで輝く"
+  },
+  "mvp": true
+}

@@ -1,0 +1,37 @@
+{
+  "id": "WR_RED_ZONE",
+  "name": "Red Zone Threat",
+  "nameJa": "決め手",
+  "description": "ゴール前の競り合いで強い。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": ["WR", "TE"],
+  "hooks": ["CATCH"],
+  "conditions": [
+    {
+      "type": "FIELD_ZONE",
+      "zone": "RED_ZONE"
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "CIT",
+      "value": 6
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["CIT", "JMP"],
+  "ui": {
+    "icon": "flag",
+    "logTemplate": "{player}がゴール前で競り勝った"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "effect": "2-Man"
+    }
+  ]
+}

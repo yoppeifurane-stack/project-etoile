@@ -1,0 +1,37 @@
+{
+  "id": "LB_COVERAGE",
+  "name": "Coverage Backer",
+  "nameJa": "カバーLB",
+  "description": "RB・TEのカバーに強い。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["OLB", "ILB"],
+  "hooks": ["ROUTE_SEP"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "MCV",
+      "value": 6
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "ZCV",
+      "value": 6
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["MCV", "ZCV"],
+  "ui": {
+    "icon": "eye",
+    "logTemplate": "{player}がぴったりカバー"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "effect": "ミスマッチTE"
+    }
+  ]
+}

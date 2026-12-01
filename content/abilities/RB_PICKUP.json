@@ -1,0 +1,32 @@
+{
+  "id": "RB_PICKUP",
+  "name": "Blitz Pickup",
+  "nameJa": "ブロックの番人",
+  "description": "保護に残ったとき、ブリッツをしっかり拾う。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": ["RB", "FB"],
+  "hooks": ["PASS_RUSH"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "pickup",
+      "value": 1.0
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["PBP", "AWR"],
+  "ui": {
+    "icon": "shield",
+    "logTemplate": "{player}がブリッツを止めた"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "effect": "ブリッツ職人"
+    }
+  ]
+}

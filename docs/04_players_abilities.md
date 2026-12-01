@@ -576,6 +576,18 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 
 ---
 
+### 8.13 実装メモ（T2-05：数値型の U/R）
+
+`content/abilities/` に MVP の数値型 Uncommon／Rare 31種を入れた。表の効果を今あるオペレーションで表し、表せない部分は次のように近づけた（初期値。T2-10 の A/B テストで調整する）。
+
+- **`ADD_ATTR` は能力差の幅（`eff.spread` 0.13、`03` §5.2）の中に入る**ので、実効値への効果は「値 × 0.13」。能力値1点の価値は OVR1点と同じ尺度になる（`05` §4.1 の OVR換算値はこの尺度で測る）。数値型の能力は小さめに効く。
+- 条件に **`NOT`**（ある条件を満たさない）を加えた：精密射撃の「プレッシャーなし・ポケット内」＝ NOT HURRIED かつ NOT ON_RUN。
+- `ADD_LOGIT` の対象にキックの判定（`fieldGoal`・`kickoffDeep`・`kickoffShort`・`onside`・`puntFairCatch`）を加えた。
+- 近似：豪腕の「空中15yd以上」→ ROUTE_CLASS INTER・DEEP。早撃ちの「猶予 −0.2s」→ `ADD_TIME HURRY_WINDOW −0.2`。職人ルートの分離 → `ADD_SEP +0.4`（マン・ゾーンとも。ルートの種類は分離の場面では分からない）。吸着ハンド → 捕球の有利振り直し（TARGETED）＋ CIT +5。一閃 → BCV +9（レーン選択のノイズ ×0.7 相当）。捕って走る → タックル −0.5（YAC）。大砲キック「射程 +5yd」→ 敵陣20ydより手前の FG でロジット +0.6（射程は能力差の幅の中なので KPW では届かない）。氷の脚 → clutch の FG でロジット +0.4。プレスの女王 → PRS +8（リリース判定はカバレッジの中なので ROUTE_SEP のフック）。勝負強さ → clutch で精神系8種 +5（判定のある全フック）。
+- 効果の一部（豪腕の分離 +0.1、重戦車の倒れ込み +0.8yd、職人ルートのゾーンでの AWR ×2、一閃のカットバック +0.3、捕って走るの YAC 基準 +1、レッドゾーンの配球重み、第六のOLのチップ、ブリッツ職人のフリー時の到達、脱出芸の延長 +0.3s）は入れていない。
+- **T2-08 に回したもの**（今の仕組みでは表せない）：QB_GUNSLINGER（投げる閾値）、QB_DUAL_THREAT（スクランブルのレーン）、RB_WORKHORSE（キャリー数）、CB_BALL_HAWK（INT確率）、P_COFFIN（ピンの誤差）、GEN_IRON（負傷率）、GEN_LEADER（味方への効果）、GEN_FAST_LEARNER（試合外）。
+- ランの解決で、ボール保持者の能力値をその場面の修正子（RUN_LANE、CONTACT）で読むように直した（それまではプレー開始時の修正子なしの値だった）。
+
 ## 9. 赤（マイナス）能力【提案 D-05】
 
 | ID | 名称 | 対象 | 効果 | 克服方法の例 |

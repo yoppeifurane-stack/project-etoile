@@ -1,0 +1,38 @@
+{
+  "id": "S_ENFORCER",
+  "name": "Enforcer",
+  "nameJa": "番犬",
+  "description": "強いヒットと、競り合いでの邪魔。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["S", "CB"],
+  "hooks": ["CONTACT", "YAC", "CATCH"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "HIT",
+      "value": 8
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "catch",
+      "value": -0.3,
+      "hook": "CATCH"
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["HIT"],
+  "ui": {
+    "icon": "dog",
+    "logTemplate": "{player}が受け手に襲いかかった"
+  },
+  "mvp": true,
+  "appliesTo": ["RUN", "PASS"],
+  "counters": [
+    {
+      "effect": "魔法の手"
+    }
+  ]
+}

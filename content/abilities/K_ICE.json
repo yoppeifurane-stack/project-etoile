@@ -1,0 +1,31 @@
+{
+  "id": "K_ICE",
+  "name": "Ice Veins",
+  "nameJa": "氷の脚",
+  "description": "重圧のかかる場面でも外さない。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["K"],
+  "hooks": ["KICK"],
+  "conditions": [
+    {
+      "type": "CLUTCH"
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "fieldGoal",
+      "value": 0.4
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["CMP", "KAC"],
+  "ui": {
+    "icon": "snowflake",
+    "logTemplate": "{player}は動じない"
+  },
+  "mvp": true,
+  "appliesTo": ["KICK"]
+}

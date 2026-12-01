@@ -1,0 +1,32 @@
+{
+  "id": "RB_BULLDOZER",
+  "name": "Bulldozer",
+  "nameJa": "重戦車",
+  "description": "接触で押し込む力が強く、タックルを跳ね返す。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["RB", "FB"],
+  "hooks": ["CONTACT", "YAC"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "BTK",
+      "value": 8
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["BTK", "STR"],
+  "ui": {
+    "icon": "tank",
+    "logTemplate": "{player}がタックルを跳ね飛ばした"
+  },
+  "mvp": true,
+  "appliesTo": ["RUN", "PASS"],
+  "counters": [
+    {
+      "effect": "ギャングタックル"
+    }
+  ]
+}

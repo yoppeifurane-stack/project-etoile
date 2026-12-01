@@ -78,6 +78,7 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
   const counted = new Set<string>();
 
   const condition = (c: AbilityCondition, h: Holder, ctx: HookContext): boolean => {
+    if (c.type === 'NOT') return !condition(c.condition, h, ctx);
     const gs = ctx.state;
     const margin = gs.score[h.side] - gs.score[h.side === 'HOME' ? 'AWAY' : 'HOME'];
     const ballOn = gs.ballOn10 / TENTHS;

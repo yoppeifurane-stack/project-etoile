@@ -80,5 +80,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 2 | T2-02 プレースタイル（アーキタイプ）判定・スキーム適合度 | ✅ |
 | Phase 2 | T2-03 ポジション適性（初期値・コンバート練習）とペナルティ | ✅ |
 | Phase 2 | T2-04 特殊能力の仕組み（スキーマ・条件・発動確率・回数制限・挙動型オペレーション） | ✅ |
+| Phase 2 | T2-05 MVP能力 第1弾（数値型 U/R 31種） | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

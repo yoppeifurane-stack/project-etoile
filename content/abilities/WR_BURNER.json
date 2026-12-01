@@ -1,0 +1,32 @@
+{
+  "id": "WR_BURNER",
+  "name": "Burner",
+  "nameJa": "光速",
+  "description": "トップスピードで縦に抜ける。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": ["WR"],
+  "hooks": ["ROUTE_SEP"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "SPD",
+      "value": 4
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["SPD"],
+  "ui": {
+    "icon": "flash",
+    "logTemplate": "{player}が縦に抜けた"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "effect": "深いヘルプ"
+    }
+  ]
+}

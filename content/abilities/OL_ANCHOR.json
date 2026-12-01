@@ -1,0 +1,32 @@
+{
+  "id": "OL_ANCHOR",
+  "name": "Anchor",
+  "nameJa": "錨",
+  "description": "パワーラッシュを受け止める。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["OT", "OG", "C"],
+  "hooks": ["PASS_RUSH"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "PBP",
+      "value": 8
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["PBP", "STR"],
+  "ui": {
+    "icon": "anchor",
+    "logTemplate": "{player}が一歩も引かない"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "effect": "フィネス型ラッシャー"
+    }
+  ]
+}

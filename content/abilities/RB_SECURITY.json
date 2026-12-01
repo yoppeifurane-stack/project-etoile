@@ -1,0 +1,27 @@
+{
+  "id": "RB_SECURITY",
+  "name": "Ball Security",
+  "nameJa": "確保の鬼",
+  "description": "ボールをしっかり抱え、ファンブルしにくい。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": ["RB", "FB"],
+  "hooks": ["CONTACT", "FUMBLE", "YAC"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "fumble",
+      "value": -0.8
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["CAR"],
+  "ui": {
+    "icon": "lock",
+    "logTemplate": "{player}はボールを離さない"
+  },
+  "mvp": true,
+  "appliesTo": ["RUN", "PASS"]
+}

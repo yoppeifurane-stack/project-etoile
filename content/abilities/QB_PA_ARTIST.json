@@ -1,0 +1,32 @@
+{
+  "id": "QB_PA_ARTIST",
+  "name": "Play-Action Artist",
+  "nameJa": "偽装の名手",
+  "description": "プレーアクションのフェイクがうまく、守備が食いつきやすい。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["QB"],
+  "hooks": ["ROUTE_SEP"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "playActionBite",
+      "value": 0.8
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["PAC"],
+  "ui": {
+    "icon": "mask",
+    "logTemplate": "{player}のフェイクに守備が食いついた"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "effect": "ランを読む守備"
+    }
+  ]
+}

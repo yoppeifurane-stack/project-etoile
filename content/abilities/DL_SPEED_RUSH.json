@@ -1,0 +1,40 @@
+{
+  "id": "DL_SPEED_RUSH",
+  "name": "Speed Rush",
+  "nameJa": "疾風ラッシュ",
+  "description": "外側を速さで回り込む。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["DE", "DT", "OLB"],
+  "hooks": ["PASS_RUSH"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "FMV",
+      "value": 6
+    },
+    {
+      "op": "ADD_TIME",
+      "target": "RUSH_WIN",
+      "seconds": -0.15
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["FMV", "ACC"],
+  "ui": {
+    "icon": "wind",
+    "logTemplate": "{player}が外から一気に迫る"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "effect": "鏡の足捌き"
+    },
+    {
+      "effect": "ドロー"
+    }
+  ]
+}

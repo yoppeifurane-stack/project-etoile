@@ -21,6 +21,8 @@ export const LOGIT_CHECKS = [
   'blitzRead', 'catch', 'climb', 'coverageRead', 'escape', 'fumble', 'passDefense', 'penetration',
   'pickup', 'playActionBite', 'pocketMove', 'rally', 'release', 'runBlock', 'sackFinish',
   'screenBlock', 'sneak', 'strip', 'tackle',
+  // Kicks (T2-05).
+  'fieldGoal', 'kickoffDeep', 'kickoffShort', 'onside', 'puntFairCatch',
 ] as const; // prettier-ignore
 /** Checks REROLL can redo (T2-04). */
 export const REROLL_CHECKS = [
@@ -61,7 +63,7 @@ export const AbilityEffectSchema = z
   .and(z.object({ hook: AbilityHookSchema.optional() }));
 
 /** The condition vocabulary (docs/04 §7.3). */
-export const AbilityConditionSchema = z.discriminatedUnion('type', [
+const BaseConditionSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('ON_FIELD') }),
   z.strictObject({
     type: z.literal('DOWN_IN'),
@@ -90,6 +92,12 @@ export const AbilityConditionSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('TARGETED') }),
   z.strictObject({ type: z.literal('CHEM_GTE'), value: z.number().min(0).max(100) }),
   z.strictObject({ type: z.literal('TEAMMATE_HAS_ABILITY'), ability: IdSchema }),
+]);
+
+/** A condition, or NOT one (T2-05: "without pressure", "not on the run"). */
+export const AbilityConditionSchema = z.union([
+  BaseConditionSchema,
+  z.strictObject({ type: z.literal('NOT'), condition: BaseConditionSchema }),
 ]);
 
 export const RARITIES = ['UNCOMMON', 'RARE', 'ELITE', 'LEGENDARY', 'NEGATIVE'] as const;

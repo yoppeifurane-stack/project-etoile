@@ -1,0 +1,37 @@
+{
+  "id": "QB_CANNON",
+  "name": "Cannon Arm",
+  "nameJa": "豪腕",
+  "description": "中距離から深いパスで、肩の強さが射程と球速に表れる。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["QB"],
+  "hooks": ["THROW"],
+  "conditions": [
+    {
+      "type": "ROUTE_CLASS",
+      "classes": ["INTER", "DEEP"]
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "THP",
+      "value": 8
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["THP"],
+  "ui": {
+    "icon": "rocket",
+    "logTemplate": "{player}の豪腕から放たれたボール"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "effect": "ツーハイ守備の深いヘルプ"
+    }
+  ]
+}

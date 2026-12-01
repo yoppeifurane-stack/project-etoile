@@ -706,11 +706,15 @@ describe('AbilitySchema (docs/04 §7.3, T2-04)', () => {
       { ...example(), effects: [{ op: 'ADD_LOGIT', check: 'teleport', value: 1 }] },
       ['effects', 0, 'check'],
     );
+    // A condition is one of the vocabulary or NOT one: an unknown type fails the whole union.
     invalid(AbilitySchema, { ...example(), conditions: [{ type: 'FULL_MOON' }] }, [
       'conditions',
       0,
-      'type',
     ]);
+    valid(AbilitySchema, {
+      ...example(),
+      conditions: [{ type: 'NOT', condition: { type: 'HURRIED' } }],
+    });
     invalid(AbilitySchema, { ...example(), procChance: 1.5 }, ['procChance']);
   });
 });

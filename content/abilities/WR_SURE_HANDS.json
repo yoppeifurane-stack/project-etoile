@@ -1,0 +1,41 @@
+{
+  "id": "WR_SURE_HANDS",
+  "name": "Sure Hands",
+  "nameJa": "吸着ハンド",
+  "description": "手に当たったボールは離さない。競り合いにも強い。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["WR", "TE", "RB"],
+  "hooks": ["CATCH"],
+  "conditions": [
+    {
+      "type": "TARGETED"
+    }
+  ],
+  "effects": [
+    {
+      "op": "REROLL",
+      "check": "catch",
+      "mode": "ADVANTAGE"
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "CIT",
+      "value": 5
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["CTH", "CIT"],
+  "ui": {
+    "icon": "magnet",
+    "logTemplate": "{player}が確実にキャッチ"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "effect": "番犬セーフティ"
+    }
+  ]
+}

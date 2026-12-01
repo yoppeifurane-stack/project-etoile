@@ -1,0 +1,37 @@
+{
+  "id": "LB_THUMPER",
+  "name": "Thumper",
+  "nameJa": "破壊のタックル",
+  "description": "強烈なヒットでボールをこぼさせる。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["OLB", "ILB", "S"],
+  "hooks": ["CONTACT", "YAC", "FUMBLE"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "HIT",
+      "value": 8
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "fumble",
+      "value": 0.5
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["HIT", "TAK"],
+  "ui": {
+    "icon": "hammer",
+    "logTemplate": "{player}の強烈なヒット"
+  },
+  "mvp": true,
+  "appliesTo": ["RUN", "PASS"],
+  "counters": [
+    {
+      "effect": "確保の鬼"
+    }
+  ]
+}

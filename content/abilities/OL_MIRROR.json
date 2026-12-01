@@ -1,0 +1,32 @@
+{
+  "id": "OL_MIRROR",
+  "name": "Mirror Feet",
+  "nameJa": "鏡の足捌き",
+  "description": "技のラッシュに足で付いていく。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["OT", "OG", "C"],
+  "hooks": ["PASS_RUSH"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "PBF",
+      "value": 8
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["PBF", "AGI"],
+  "ui": {
+    "icon": "mirror",
+    "logTemplate": "{player}がラッシャーを封じた"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "effect": "パワー型ラッシャー"
+    }
+  ]
+}

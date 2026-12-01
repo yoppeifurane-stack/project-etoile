@@ -1,0 +1,32 @@
+{
+  "id": "QB_ESCAPE",
+  "name": "Escape Artist",
+  "nameJa": "脱出芸",
+  "description": "プレッシャーを受けてもポケットから抜け出しやすい。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["QB"],
+  "hooks": ["PRESSURE"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "escape",
+      "value": 1.0
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["AGI", "PKT"],
+  "ui": {
+    "icon": "wind",
+    "logTemplate": "{player}がプレッシャーをすり抜けた"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "effect": "QBスパイ"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "QB_QUICK_RELEASE",
+  "name": "Quick Release",
+  "nameJa": "早撃ち",
+  "description": "ラッシャーが迫ってもぎりぎりまで落ち着いて投げられる（急がされる時間が短い）。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["QB"],
+  "hooks": ["QB_READ"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_TIME",
+      "target": "HURRY_WINDOW",
+      "seconds": -0.2
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["TUP"],
+  "ui": {
+    "icon": "bolt",
+    "logTemplate": "{player}の早いリリース"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "effect": "フリーラッシャー"
+    }
+  ]
+}

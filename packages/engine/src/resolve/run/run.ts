@@ -228,20 +228,22 @@ function resolveRunPlay(
 
   // Lanes and the runner's choice (§7.4–7.5).
   const laneCtx = { ...base, mods: collectFor({ involved: [carrier.id] }, 'RUN_LANE') };
+  // The carrier as the abilities of each step see him (T2-05): RUN_LANE, then CONTACT.
+  const lc = effOf(laneCtx, carrier, carrierSlot, true);
   // A compressed field near the goal line crowds every lane (§6.12).
   const crowd = balance.goalLine.lanePen * fieldCompression(state.ballOn10, balance);
   const lanes = laneScores(blocking, concept, defense, laneCtx).map((l) => ({
     ...l,
     quality: l.quality - crowd,
   }));
-  const sigmaV = (100 - c('BCV')) / R.visionDiv;
+  const sigmaV = (100 - lc('BCV')) / R.visionDiv;
   let chosen = lanes[0]!;
   let best = -Infinity;
   for (const l of lanes) {
     const seen = l.quality + rng.normal(0, sigmaV);
     if (seen > best) [best, chosen] = [seen, l];
   }
-  let ybc = R.ybcBase + R.ybcK * chosen.quality + R.accK * (c('ACC') - 70) + rng.normal(0, R.ybcSd);
+  let ybc = R.ybcBase + R.ybcK * chosen.quality + R.accK * (lc('ACC') - 70) + rng.normal(0, R.ybcSd);
 
   // Penetration: a lost block on a lineman near the lane, by the defender's ACC.
   const lost = new Set(blocking.blocks.filter((b) => !b.won).map((b) => b.defender));
@@ -250,6 +252,7 @@ function resolveRunPlay(
     Math.abs(a.pos - chosen.pos) - Math.abs(b.pos - chosen.pos);
   const contactMods = collect('CONTACT', 'FUMBLE');
   const ctx = { ...base, mods: contactMods };
+  const cc = effOf(ctx, carrier, carrierSlot, true);
   const penCandidate = blocking.box
     .filter((d) => d.level === 1 && lost.has(d.slot) && near(d, R.fitRadius))
     .sort(byLane)[0];
@@ -322,8 +325,8 @@ function resolveRunPlay(
       if (input.flog) p.record(input.flog);
       gang = rng.next() < p.value;
     }
-    const truck = c('BTK') >= c('ELU');
-    const offR = truck ? 0.6 * c('BTK') + 0.4 * c('STR') : 0.6 * c('ELU') + 0.4 * c('AGI');
+    const truck = cc('BTK') >= cc('ELU');
+    const offR = truck ? 0.6 * cc('BTK') + 0.4 * cc('STR') : 0.6 * cc('ELU') + 0.4 * cc('AGI');
     const defR = 0.7 * d('TAK') + 0.3 * (truck ? d('STR') : d('AGI'));
     let p = Prob.logit('tackle', T.base).add('tackle.matchup', T.k * (defR - offR));
     if (gang) p = p.add('tackle.rally', T.rally);
@@ -345,7 +348,7 @@ function resolveRunPlay(
       break;
     }
     if (tackled) {
-      yards += Math.max(0, rng.normal(T.fallBase + T.fallK * (c('STR') - d('STR')), T.fallSd));
+      yards += Math.max(0, rng.normal(T.fallBase + T.fallK * (cc('STR') - d('STR')), T.fallSd));
       breakaway = false;
       break;
     }
@@ -354,7 +357,7 @@ function resolveRunPlay(
     // TRIGGER_EVENT BREAKAWAY (T2-04): beating a tackle, the carrier is gone.
     if (hasEvent(contactMods, carrier.id, 'BREAKAWAY')) break;
   }
-  if (breakaway) yards += rng.exponential(T.breakawayMean + T.breakawaySpdK * (c('SPD') - 70));
+  if (breakaway) yards += rng.exponential(T.breakawayMean + T.breakawaySpdK * (cc('SPD') - 70));
 
   const yards10 = Math.min(Math.round(yards * TENTHS), toGoal);
   const whole = Math.round(yards10 / TENTHS);

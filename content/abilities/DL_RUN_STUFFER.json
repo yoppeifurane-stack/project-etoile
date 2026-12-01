@@ -1,0 +1,35 @@
+{
+  "id": "DL_RUN_STUFFER",
+  "name": "Run Stuffer",
+  "nameJa": "ランの壁",
+  "description": "ブロックを外してランを止める。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": ["DE", "DT", "OLB", "ILB"],
+  "hooks": ["RUN_BLOCK"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "BSH",
+      "value": 6
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["BSH", "STR"],
+  "ui": {
+    "icon": "wall",
+    "logTemplate": "{player}がブロックを外した"
+  },
+  "mvp": true,
+  "appliesTo": ["RUN"],
+  "counters": [
+    {
+      "effect": "パス"
+    },
+    {
+      "effect": "カウンター"
+    }
+  ]
+}

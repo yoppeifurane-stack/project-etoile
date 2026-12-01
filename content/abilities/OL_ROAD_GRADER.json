@@ -1,0 +1,32 @@
+{
+  "id": "OL_ROAD_GRADER",
+  "name": "Road Grader",
+  "nameJa": "地ならし",
+  "description": "ランブロックで相手を押し下げる。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["OT", "OG", "C"],
+  "hooks": ["RUN_BLOCK"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "RBP",
+      "value": 8
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["RBP", "STR"],
+  "ui": {
+    "icon": "bulldozer",
+    "logTemplate": "{player}が守備を押し下げた"
+  },
+  "mvp": true,
+  "appliesTo": ["RUN"],
+  "counters": [
+    {
+      "effect": "ランストッパー"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "TE_INLINE",
+  "name": "Inline Blocker",
+  "nameJa": "第六のOL",
+  "description": "ランブロックでOL並みに押し込む。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["TE", "FB"],
+  "hooks": ["RUN_BLOCK"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "RBP",
+      "value": 6
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "RBF",
+      "value": 6
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["RBP", "RBF"],
+  "ui": {
+    "icon": "wall",
+    "logTemplate": "{player}のブロックが穴を開けた"
+  },
+  "mvp": true,
+  "appliesTo": ["RUN"]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "DL_BULL_RUSH",
+  "name": "Bull Rush",
+  "nameJa": "猛牛",
+  "description": "力でブロッカーを押し込む。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["DE", "DT", "OLB"],
+  "hooks": ["PASS_RUSH"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "PMV",
+      "value": 6
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["PMV", "STR"],
+  "ui": {
+    "icon": "bull",
+    "logTemplate": "{player}がブロッカーを押し込んだ"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "effect": "錨"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "K_BIG_LEG",
+  "name": "Big Leg",
+  "nameJa": "大砲キック",
+  "description": "長いフィールドゴールも届く。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["K"],
+  "hooks": ["KICK"],
+  "conditions": [
+    {
+      "type": "FIELD_ZONE",
+      "zone": "MIDFIELD"
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "fieldGoal",
+      "value": 0.6
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["KPW"],
+  "ui": {
+    "icon": "cannon",
+    "logTemplate": "{player}の大砲キック"
+  },
+  "mvp": true,
+  "appliesTo": ["KICK"]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "WR_ROUTE_TECH",
+  "name": "Route Technician",
+  "nameJa": "職人ルート",
+  "description": "正確なルートでカバーから離れる。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": ["WR", "TE"],
+  "hooks": ["ROUTE_SEP"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_SEP",
+      "value": 0.4
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["SRR", "MRR"],
+  "ui": {
+    "icon": "compass",
+    "logTemplate": "{player}の鋭いルート"
+  },
+  "mvp": true,
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "effect": "封殺コーナー"
+    }
+  ]
+}
