@@ -123,6 +123,8 @@ NFL 2026年規則を参考に、以下を独自リーグ規則として固定す
 | ハッシュマーク | 左右の位置は追跡しない（サイドは「強側／弱側」のみ） |
 | 反則の罰則地点 | すべて前のプレーの開始地点から（ゴールまでの半分を上限）。DPIだけは反則地点（エンドゾーン内なら1ヤード地点）。攻撃側の反則はダウンのやり直し（ロス・オブ・ダウンなし）。守備側の反則は、ラインに届くか自動ファーストダウンならファーストダウン。エンドゾーン内の攻撃側反則によるセーフティは扱わない |
 | リターンの終わり | キックオフ・パントのリターンが受ける側の自陣エンドゾーン内で終わったらタッチバック（勢いの規則は扱わない） |
+| 時計の単位 | 整数秒。プレーの所要秒数も整数に丸めて渡す |
+| 延長の細部 | 試合を決めるTD（後攻のTDで逆転、サドンデスのTD）の後はPATなしで終了（先攻のTDの後はPATあり）。プレーオフで延長が次のピリオドに続くときは攻撃権・ダウンを引き継ぎ、タイムアウトは延長開始時に各2回にするだけで途中で戻さない。延長に2ミニッツ・ウォーニングはない。延長中のアウトオブバウンズは第4Qと同じく残り5:00以下で完全停止 |
 
 ### 2.3 省略するルール
 
@@ -172,7 +174,11 @@ interface GameState {
   score: { HOME: number; AWAY: number };
   timeouts: { HOME: number; AWAY: number };
   phase: 'KICKOFF' | 'SCRIMMAGE' | 'PAT' | 'FREE_KICK' | 'END';
-  otState?: { firstPossessionTeam: TeamSide; possessionsDone: Record<TeamSide, number> };  // T1-02で追加
+  clockStatus: 'STOPPED' | 'RUNNING' | 'RESTART_ON_READY';  // 次のスナップまでの時計（§10.3）
+  openingKicker: TeamSide;            // 最初のキックオフを蹴った側（後半は相手が蹴る）
+  untimedDown: boolean;               // 時間切れのプレーで守備反則 → 時間なしの1プレーが残っている
+  otState?: { firstPossession: TeamSide; possessionsDone: Record<TeamSide, number>; suddenDeath: boolean };
+  result?: TeamSide | 'TIE';          // phase = END のとき
   twoMinuteWarningDone: { 2: boolean; 4: boolean };
   driveNo: number; playNo: number;
   fatigue: Record<PlayerId, number>;  // 0〜100（試合内エネルギー）。T1-20で追加
@@ -451,7 +457,7 @@ function resolvePreSnap(gs, offCall, defCall, off, def, rng, flog): PreSnapResul
 | 10 | キックオフ | §8.1の地点から受ける側が1st & 10 |
 | 11 | 反則 | プレスナップ反則はダウンをやり直す（距離のみ変化）。罰則はゴールまでの距離の半分を超えない（ハーフ・ディスタンス）。守備反則の一部は自動ファーストダウン。ピリオド終了時のプレーで守備反則があれば時間なしで1プレー追加 |
 | 12 | ピリオド終了 | `clock ≤ 0` でピリオド終了。第2Q終了 → ハーフタイム（後半のキックオフは前半に受けた側が蹴る）。第4Q終了時に同点 → 延長 |
-| 13 | 2ミニッツ・ウォーニング | 時計が2:00を跨いだプレーの後に停止 |
+| 13 | 2ミニッツ・ウォーニング | スナップ前の経過で2:00を跨ぐなら2:00で停止。プレー中に跨いだらプレーの後に停止（各ハーフ1回） |
 | 14 | 延長 | コイントス（試合シードの乱数）→ 受ける側が先攻。両チームが1回ずつ攻撃権を終えるまで続行（最初の攻撃権中に守備側が得点したら即終了）。以降は先に得点した側の勝ち。レギュラーシーズンは10分経過で引き分け、プレーオフは15分ピリオドを繰り返す |
 
 ---
@@ -1008,7 +1014,16 @@ const p = base * Math.exp(-0.03 * (eff(ol,'DSC') - 70)) * settings.penaltyRate;
 
 アウトオブバウンズ（第2Q残り2:00以前・第4Q残り5:00以前）：時計は準備完了で再開 → `経過 = テンポ値 - 8秒`。
 
-### 10.3 目標
+### 10.3 実装（`packages/engine/src/state/clock.ts`）
+
+- `beforeSnap(状態, テンポ, ルール, rng)`：時計が動いていればテンポの秒数（`balance.clock`）を減らす。`RESTART_ON_READY` なら `oobRestartDiscount` 秒少なく、止まっていれば0秒。ここで時間切れならプレーなしでピリオド終了。
+- `afterPlay(状態, 結果, ルール, rng)`：`advanceState`（§5.6 の1〜11）→ プレーの所要秒数（`PlayOutcome.seconds`）を減らす → 時計の状態を決める → 2ミニッツ・ウォーニング → 延長の判定 → ピリオド終了。
+- 時計が止まる：パス失敗・スパイク（`incomplete`）、得点、攻守交代、キック、反則、タイムアウト。アウトオブバウンズ（`outOfBounds`）は `rules.outOfBoundsFullStop` の時間帯だけ止まり、それ以外は `RESTART_ON_READY`。
+- PATと時間なしの1プレーは時間を使わない。
+- `callTimeout(状態, チーム)`：時計を止めて回数を1減らす（いつ使うかは §11.5、T1-19）。
+- 延長のコイントスは試合の乱数（`coinToss(rng)`）。
+
+### 10.4 目標
 
 1試合あたりスクリメージプレー 約124〜132（チームあたり約62〜66）。
 
@@ -1305,7 +1320,8 @@ interface PlayRecord {
   "injury":   { "base": 0.006 },
   "penalty":  { "holdingLostBadly": 0.18, "holdingBase": 0.004 },
   "ai":       { "k_match": 0.02, "repeatPenalty": 0.6 },
-  "fatigue":  { "physK": 0.35, "mentalK": 0.15, "sidelineRecovery": 2.5, "halftime": 25 }
+  "fatigue":  { "physK": 0.35, "mentalK": 0.15, "sidelineRecovery": 2.5, "halftime": 25 },
+  "clock":    { "hurry": { "min": 12, "max": 16 }, "normal": { "min": 28, "max": 36 }, "milk": { "min": 37, "max": 40 }, "oobRestartDiscount": 8 }
 }
 ```
 - `balance.json` は Zod スキーマで検証してから読み込む（`packages/content` の `BalanceSchema`。未知のキーはエラー。係数を足すときはスキーマと本節を同時に更新する）。

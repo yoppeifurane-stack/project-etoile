@@ -28,6 +28,12 @@ export function balanceExample() {
     penalty: { holdingLostBadly: 0.18, holdingBase: 0.004 },
     ai: { k_match: 0.02, repeatPenalty: 0.6 },
     fatigue: { physK: 0.35, mentalK: 0.15, sidelineRecovery: 2.5, halftime: 25 },
+    clock: {
+      hurry: { min: 12, max: 16 },
+      normal: { min: 28, max: 36 },
+      milk: { min: 37, max: 40 },
+      oobRestartDiscount: 8,
+    },
   };
 }
 

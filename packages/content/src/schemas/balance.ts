@@ -4,7 +4,7 @@
  * @see docs/03_football_engine.md §15
  */
 import { z } from 'zod';
-import { VersionSchema } from './common.ts';
+import { VersionSchema, intRange } from './common.ts';
 
 /** Any finite coefficient (may be negative, e.g. drifts and logit bases). */
 const C = z.number().finite();
@@ -34,6 +34,14 @@ export const BalanceSchema = z.strictObject({
   penalty: z.strictObject({ holdingLostBadly: C, holdingBase: C }),
   ai: z.strictObject({ k_match: C, repeatPenalty: C }),
   fatigue: z.strictObject({ physK: C, mentalK: C, sidelineRecovery: C, halftime: C }),
+  /** Whole seconds run off before the snap while the clock runs, per tempo. @see docs/03 §10.2 */
+  clock: z.strictObject({
+    hurry: intRange(1, 40),
+    normal: intRange(1, 40),
+    milk: intRange(1, 40),
+    /** Seconds fewer when the clock restarts on the ready signal (early out of bounds). */
+    oobRestartDiscount: z.number().int().min(0).max(40),
+  }),
 });
 
 export type BalanceConfig = z.infer<typeof BalanceSchema>;

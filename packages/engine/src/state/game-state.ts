@@ -18,6 +18,25 @@ export const opp = (side: TeamSide): TeamSide => (side === 'HOME' ? 'AWAY' : 'HO
 export type Phase = 'KICKOFF' | 'SCRIMMAGE' | 'PAT' | 'FREE_KICK' | 'END';
 export type Down = 1 | 2 | 3 | 4;
 
+/**
+ * The clock until the next snap. STOPPED: starts at the snap. RUNNING: runs the tempo time.
+ * RESTART_ON_READY: early out of bounds, runs the tempo time minus the ready discount.
+ * @see docs/03 §2.1, §10.2
+ */
+export type ClockStatus = 'STOPPED' | 'RUNNING' | 'RESTART_ON_READY';
+
+/** Overtime bookkeeping. @see docs/03 §5.6 row 14 */
+export interface OvertimeState {
+  /** The team that won the toss and received first. */
+  readonly firstPossession: TeamSide;
+  /** Finished possessions per team (a possession ends with a score, a change of possession or a safety). */
+  readonly possessionsDone: Readonly<Record<TeamSide, number>>;
+  /** Both teams have had the ball and the score was tied: the next score wins. */
+  readonly suddenDeath: boolean;
+}
+
+export type MatchResult = TeamSide | 'TIE';
+
 /** Tenths of a yard per yard. */
 export const TENTHS = 10;
 /** The opponent's goal line in tenths. */
@@ -26,13 +45,14 @@ export const GOAL10 = 100 * TENTHS;
 export const FIRST_DOWN10 = 10 * TENTHS;
 
 /**
- * @see docs/03 §3.1. Added by later tasks: `otState` (T1-02), `fatigue` (T1-20), `memory` (T1-18).
+ * @see docs/03 §3.1. Added by later tasks: `fatigue` (T1-20), `memory` (T1-18).
  */
 export interface GameState {
   /** 1–4 regulation, 5+ overtime. */
   readonly period: number;
-  /** Seconds left in the period. Unchanged by advanceState (clock is T1-02). */
+  /** Whole seconds left in the period. advanceState leaves it alone; beforeSnap / afterPlay run it. */
   readonly clock: number;
+  readonly clockStatus: ClockStatus;
   readonly possession: TeamSide;
   /** Ball position from the possessing team's own goal line, tenths of a yard (0–1000). */
   readonly ballOn10: number;
@@ -43,6 +63,13 @@ export interface GameState {
   readonly timeouts: Readonly<Record<TeamSide, number>>;
   readonly phase: Phase;
   readonly twoMinuteWarningDone: Readonly<{ 2: boolean; 4: boolean }>;
+  /** The team that kicked the opening kickoff (the other team kicks off the second half). */
+  readonly openingKicker: TeamSide;
+  /** One untimed down is owed (defensive foul on a play that ran out the period). */
+  readonly untimedDown: boolean;
+  readonly otState?: OvertimeState;
+  /** Set when `phase` is END. */
+  readonly result?: MatchResult;
   /** Possession series number (increments when a new series starts after a change of possession). */
   readonly driveNo: number;
   readonly playNo: number;
@@ -56,6 +83,7 @@ export function initialState(rules: RuleSet, kickingTeam: TeamSide): GameState {
   return {
     period: 1,
     clock: rules.game.periodSeconds,
+    clockStatus: 'STOPPED',
     possession: kickingTeam,
     ballOn10: rules.kickoff.spot * TENTHS,
     down: 1,
@@ -64,6 +92,8 @@ export function initialState(rules: RuleSet, kickingTeam: TeamSide): GameState {
     timeouts: { HOME: rules.timeouts.perHalf, AWAY: rules.timeouts.perHalf },
     phase: 'KICKOFF',
     twoMinuteWarningDone: { 2: false, 4: false },
+    openingKicker: kickingTeam,
+    untimedDown: false,
     driveNo: 0,
     playNo: 0,
   };
