@@ -274,7 +274,10 @@ NFL表記：1桁目＝RB数、2桁目＝TE数。WRは残り。
  BF     バックフィールド（スクリーン、スイング）
 ```
 
-- 各ルートは「キャッチ地点のセル」を持つ（`アライメント列 ＋ ルートの横移動量`、深さ帯はルートの深さから決定）。
+- 各ルートは「キャッチ地点のセル」を持つ（`アライメント列 ＋ ルートの横移動量`、深さ帯はルートの**分類**から決定：SHORT → S、INTER → I、DEEP → D、SCREEN → BF。深さ18ydのシーム・コーナーも D とし、§6.11 のとおり深い守備の範囲に入る）。
+  - 立ち位置の列：`WL`・`SL`・`MD`・`SR`・`WR` はそのまま、インラインTE は左なら `SL`・右なら `SR`、バックフィールドは `MD`。
+  - 横移動：「内へ」「外へ」は列数だけ（範囲があれば少ない方、指定がなければ1列）、「反対側へ」（CROSS）は左右反転、「中央」は `MD`。中央の列から「外へ」は右側へ。端の列で止まる。
+  - 実装は `packages/engine/src/resolve/pass/zone.ts` の `catchCell`。
 - 各ゾーン守備者は、カバレッジ・テンプレート（§6.5.1）により**セルごとの責任度（0〜1）**を持つ。
 - 「同じ守備者の責任範囲に複数のレシーバーが入る」＝フラッド／ハイロー。これが相性の源泉になる。
 
@@ -659,11 +662,14 @@ deepHelp = route.class==='DEEP' ? 0.8 * resp(helper, cell) * zoneQuality(helper)
 ある守備者 `d` の責任範囲（責任度0.5以上のセル）に、**同じ時間帯（readyTimeの差が0.8s以内）にk人のレシーバー**が入るとき：
 
 ```ts
-attention(d, r) = (resp(d, cell(r)) / k);                       // 分散
+attention(d, r) = 1 / k;                                        // 分散（範囲外なら1）
 attention'(d, r) = attention + (1 - attention) * patternMatch(d); // 優れた守備者は分散を緩和
 patternMatch(d) = clamp(((eff(d,'ZCV') + eff(d,'PRC'))/2 - 50) / 100, 0, 0.49);
 zoneQuality(d) = 0.6 + 0.004 * eff(d,'ZCV');                    // ZCV50→0.8、99→約1.0
 ```
+- 責任度は §6.5.4 の重さの式で1回だけ掛ける（`attention` には含めない）。
+- 責任範囲のしきい値（0.5）と式の数字は `balance.json` の `zone`（`areaThreshold`・`qualityBase`・`qualityK`・`patternCenter`・`patternScale`・`patternMax`、時間帯は `flowWindow`）。
+- 中央（M）に置いた役割は、`S`／`S_FAR`、`W`／`W_FAR` を左右両方の列に当てる（§6.5.1）。
 
 #### 6.5.4 ゾーン分離の式
 
@@ -681,7 +687,18 @@ function zoneSeparation(wr, route, ctx): number {
   return s;
 }
 ```
-時間経過：`drift = -0.6 yd/s`（ゾーンが寄ってくる）。ただしQBがポケット外でプレーを延長した場合は `+0.4 yd/s`（カバレッジの崩壊＝スクランブル・ドリル）。
+時間経過：`drift = -0.6 yd/s`（ゾーンが寄ってくる）。ただしQBがポケット外でプレーを延長した場合は `+0.4 yd/s`（カバレッジの崩壊＝スクランブル・ドリル。T1-09 で扱う）。
+
+- `nearDefenders` は、そのマスの責任度が0より大きいゾーンの守備者。いなければ PRC 70 を基準にする。能力 `ADD_SEP` は受け手と `nearDefenders` の分を足す。
+
+#### 6.5.5 マンとゾーンをまとめる（T1-08、`packages/engine/src/resolve/pass/coverage.ts`）
+
+`resolveCoverage` が、ルートを走る全員の分離を出す（スロット順、乱数も同じ順）。
+- ゾーンのカバレッジ：全員ゾーンの分離（§6.5.4）。
+- マンのカバレッジ：マンの分離（§6.4）。深いルートには深いゾーンの守備者のうち「責任度×ゾーンの質」が最大の1人が深いヘルプ、中距離のルートには下のゾーンの守備者（ロバー）の最大の1人がロバーのヘルプ。
+- マンで誰も付いていない受け手：そのマスに責任度のあるゾーンの守備者がいればゾーンの分離、いなければ `man.uncovered`（6.0yd）。
+- スクリーン分類のルートは分離を出さず、別に返す（§6.10.2、T1-11）。
+- 中立地（`neutral`）ではどちらにもホームの利をつけない。
 
 ### 6.6 QBの読み（プログレッション）
 
@@ -1361,7 +1378,8 @@ interface PlayRecord {
   "drop":     { "SG_QUICK": 0.9, "SG_3": 1.4, "SG_5": 1.9, "UC_3": 1.3, "UC_5": 1.9, "UC_7": 2.5, "PA_UC": 2.4, "PA_SG": 2.0, "BOOT": 2.2 },
   "release":  { "base": 0.3, "k": 0.06, "winBonus": 0.5, "lossPenalty": 0.9, "lossDelay": 0.3, "offCushionShort": 0.3 },
   "man":      { "k_rr": 0.07, "k_spd": 0.05, "k_quick": 0.02, "rubBonus": 0.8, "deepHelp": 0.8, "robberHelp": 0.5, "uncovered": 6.0 },
-  "zone":     { "Z0": 3.0, "Z1": 2.0, "k_rr": 0.04, "k_awr": 0.03, "maxLoad": 1.6, "flowWindow": 0.8 },
+  "zone":     { "Z0": 3.0, "Z1": 2.0, "k_rr": 0.04, "k_awr": 0.03, "maxLoad": 1.6, "flowWindow": 0.8,
+                "areaThreshold": 0.5, "qualityBase": 0.6, "qualityK": 0.004, "patternCenter": 50, "patternScale": 100, "patternMax": 0.49 },
   "sep":      { "sigma": 0.55, "driftShortMan": -0.4, "driftDeepK": 0.05, "driftDeepCap": 1.5, "driftZone": -0.6, "driftScramble": 0.4 },
   "qb":       { "thrBase": 1.2, "hurryWindow": 0.4, "readTimeBase": 0.62, "readTimeK": 0.004 },
   "throw":    { "qMeanBase": 0.35, "qMeanK": 0.012, "qSigma": 0.30, "hurryPen": 14, "movePen": 10 },

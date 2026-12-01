@@ -62,7 +62,21 @@ export const BalanceSchema = z.strictObject({
     robberHelp: C,
     uncovered: C,
   }),
-  zone: z.strictObject({ Z0: C, Z1: C, k_rr: C, k_awr: C, maxLoad: C, flowWindow: C }),
+  /** Zone separation and attention (docs/03 §6.5.3–6.5.4). */
+  zone: z.strictObject({
+    Z0: C,
+    Z1: C,
+    k_rr: C,
+    k_awr: C,
+    maxLoad: C,
+    flowWindow: C,
+    areaThreshold: C,
+    qualityBase: C,
+    qualityK: C,
+    patternCenter: C,
+    patternScale: C,
+    patternMax: C,
+  }),
   sep: z.strictObject({
     sigma: Sigma,
     driftShortMan: C,

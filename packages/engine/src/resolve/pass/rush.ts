@@ -150,6 +150,8 @@ export function assignProtection(scene: ProtectionScene): Protection {
 export interface RushSituation {
   readonly offenseHome: boolean;
   readonly clutch: boolean;
+  /** Neutral site: nobody gets the home-field bonus (docs/03 §1.1 options.neutralSite). */
+  readonly neutral?: boolean;
 }
 
 export interface RushContext {
@@ -163,7 +165,7 @@ export interface RushContext {
 /** Reads `p`'s effective attributes in this situation (offense = the player's side has the ball). */
 export function effOf(ctx: RushContext, p: PlayerSnapshot, slot: Slot, offense: boolean) {
   const situation: EffContext = {
-    homeField: offense === ctx.situation.offenseHome,
+    homeField: !ctx.situation.neutral && offense === ctx.situation.offenseHome,
     clutch: ctx.situation.clutch,
     ...(SLOT_POSITION[slot] ? { playingAs: SLOT_POSITION[slot] } : {}),
   };
