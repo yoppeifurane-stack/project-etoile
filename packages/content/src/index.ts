@@ -18,5 +18,6 @@ export * from './schemas/factors.ts';
 export * from './schemas/ep-table.ts';
 export * from './schemas/league.ts';
 export * from './schemas/ratings.ts';
+export * from './schemas/archetypes.ts';
 export * from './refs.ts';
 export * from './lint.ts';

@@ -1,0 +1,330 @@
+{
+  "version": "0.1.0",
+  "fitScale": 10,
+  "samples": 200,
+  "situations": [
+    {
+      "down": 1,
+      "toGo": 10,
+      "ballOn": 25,
+      "weight": 0.35
+    },
+    {
+      "down": 2,
+      "toGo": 7,
+      "ballOn": 35,
+      "weight": 0.15
+    },
+    {
+      "down": 2,
+      "toGo": 3,
+      "ballOn": 50,
+      "weight": 0.1
+    },
+    {
+      "down": 3,
+      "toGo": 2,
+      "ballOn": 45,
+      "weight": 0.08
+    },
+    {
+      "down": 3,
+      "toGo": 7,
+      "ballOn": 50,
+      "weight": 0.12
+    },
+    {
+      "down": 3,
+      "toGo": 12,
+      "ballOn": 40,
+      "weight": 0.05
+    },
+    {
+      "down": 1,
+      "toGo": 10,
+      "ballOn": 85,
+      "weight": 0.15
+    }
+  ],
+  "personnel": [
+    {
+      "personnel": "11",
+      "weight": 0.7
+    },
+    {
+      "personnel": "12",
+      "weight": 0.2
+    },
+    {
+      "personnel": "21",
+      "weight": 0.1
+    }
+  ],
+  "relevance": {
+    "QUICK": {
+      "QB": {
+        "SAC": 0.5,
+        "DEC": 0.3,
+        "RDP": 0.2
+      },
+      "RB": {
+        "CTH": 0.5,
+        "SRR": 0.3,
+        "ELU": 0.2
+      },
+      "WR": {
+        "SRR": 0.4,
+        "CTH": 0.3,
+        "ELU": 0.3
+      },
+      "TE": {
+        "CTH": 0.5,
+        "SRR": 0.5
+      },
+      "OL": {
+        "PBP": 0.5,
+        "PBF": 0.5
+      }
+    },
+    "INTERMEDIATE": {
+      "QB": {
+        "MAC": 0.5,
+        "RDP": 0.3,
+        "PKT": 0.2
+      },
+      "RB": {
+        "PBP": 0.5,
+        "PBF": 0.5
+      },
+      "WR": {
+        "MRR": 0.4,
+        "CTH": 0.3,
+        "CIT": 0.3
+      },
+      "TE": {
+        "MRR": 0.4,
+        "CTH": 0.3,
+        "CIT": 0.3
+      },
+      "OL": {
+        "PBP": 0.5,
+        "PBF": 0.5
+      }
+    },
+    "DEEP_SHOT": {
+      "QB": {
+        "THP": 0.4,
+        "DAC": 0.4,
+        "PKT": 0.2
+      },
+      "RB": {
+        "PBP": 0.5,
+        "PBF": 0.5
+      },
+      "WR": {
+        "SPD": 0.4,
+        "DRR": 0.3,
+        "CIT": 0.3
+      },
+      "TE": {
+        "SPD": 0.5,
+        "CIT": 0.5
+      },
+      "OL": {
+        "PBF": 0.5,
+        "PBP": 0.3,
+        "STA": 0.2
+      }
+    },
+    "PLAY_ACTION": {
+      "QB": {
+        "PAC": 0.4,
+        "DAC": 0.3,
+        "TOR": 0.3
+      },
+      "RB": {
+        "PBP": 0.5,
+        "BCV": 0.5
+      },
+      "WR": {
+        "DRR": 0.4,
+        "SPD": 0.3,
+        "MRR": 0.3
+      },
+      "TE": {
+        "MRR": 0.4,
+        "RBF": 0.3,
+        "CTH": 0.3
+      },
+      "OL": {
+        "RBF": 0.4,
+        "PBF": 0.4,
+        "AGI": 0.2
+      }
+    },
+    "SCREEN": {
+      "QB": {
+        "SAC": 0.5,
+        "TUP": 0.5
+      },
+      "RB": {
+        "CTH": 0.4,
+        "ELU": 0.3,
+        "BCV": 0.3
+      },
+      "WR": {
+        "ELU": 0.4,
+        "BTK": 0.3,
+        "RBF": 0.3
+      },
+      "TE": {
+        "RBF": 0.5,
+        "CTH": 0.5
+      },
+      "OL": {
+        "AGI": 0.4,
+        "RBF": 0.4,
+        "SPD": 0.2
+      }
+    },
+    "RUN_INSIDE": {
+      "QB": {
+        "AWR": 0.5,
+        "PAC": 0.5
+      },
+      "RB": {
+        "BTK": 0.4,
+        "STR": 0.3,
+        "BCV": 0.3
+      },
+      "WR": {
+        "RBP": 0.5,
+        "STR": 0.5
+      },
+      "TE": {
+        "RBP": 0.6,
+        "STR": 0.4
+      },
+      "OL": {
+        "RBP": 0.5,
+        "STR": 0.3,
+        "IMB": 0.2
+      }
+    },
+    "RUN_OUTSIDE": {
+      "QB": {
+        "AWR": 0.5,
+        "PAC": 0.5
+      },
+      "RB": {
+        "SPD": 0.4,
+        "ELU": 0.3,
+        "BCV": 0.3
+      },
+      "WR": {
+        "RBF": 0.6,
+        "AGI": 0.4
+      },
+      "TE": {
+        "RBF": 0.6,
+        "AGI": 0.4
+      },
+      "OL": {
+        "RBF": 0.5,
+        "AGI": 0.3,
+        "ACC": 0.2
+      }
+    },
+    "DRAW": {
+      "QB": {
+        "AWR": 0.5,
+        "PAC": 0.5
+      },
+      "RB": {
+        "BCV": 0.5,
+        "ACC": 0.3,
+        "ELU": 0.2
+      },
+      "WR": {
+        "RBF": 0.5,
+        "RBP": 0.5
+      },
+      "TE": {
+        "RBF": 0.5,
+        "PBP": 0.5
+      },
+      "OL": {
+        "PBF": 0.4,
+        "RBF": 0.4,
+        "AWR": 0.2
+      }
+    },
+    "BLITZ": {
+      "DL": {
+        "FMV": 0.4,
+        "PMV": 0.3,
+        "ACC": 0.3
+      },
+      "LB": {
+        "PMV": 0.3,
+        "FMV": 0.3,
+        "ACC": 0.2,
+        "SPD": 0.2
+      },
+      "CB": {
+        "MCV": 0.5,
+        "PRS": 0.3,
+        "SPD": 0.2
+      },
+      "S": {
+        "MCV": 0.4,
+        "SPD": 0.3,
+        "HIT": 0.3
+      }
+    },
+    "MAN": {
+      "DL": {
+        "PMV": 0.4,
+        "FMV": 0.4,
+        "STR": 0.2
+      },
+      "LB": {
+        "MCV": 0.5,
+        "SPD": 0.3,
+        "TAK": 0.2
+      },
+      "CB": {
+        "MCV": 0.5,
+        "PRS": 0.3,
+        "SPD": 0.2
+      },
+      "S": {
+        "MCV": 0.5,
+        "SPD": 0.3,
+        "BSK": 0.2
+      }
+    },
+    "ZONE": {
+      "DL": {
+        "BSH": 0.4,
+        "STR": 0.3,
+        "PRC": 0.3
+      },
+      "LB": {
+        "ZCV": 0.5,
+        "PRC": 0.3,
+        "TAK": 0.2
+      },
+      "CB": {
+        "ZCV": 0.5,
+        "BSK": 0.3,
+        "PRC": 0.2
+      },
+      "S": {
+        "ZCV": 0.4,
+        "PRC": 0.3,
+        "PUR": 0.3
+      }
+    }
+  }
+}

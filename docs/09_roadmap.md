@@ -109,7 +109,7 @@
 | ID | タスク | 参照 |
 |---|---|---|
 | T2-01 | 表示ステータス・OVR・ランク・★ランク（`content/ratings.json`、`core/players/ratings.ts`。TSI とシーズンの順位表で使用） | `04` §3〜4 |
-| T2-02 | アーキタイプ判定・スキーム適合度 | `04` §6 |
+| T2-02 | アーキタイプ判定・スキーム適合度（`content/archetypes.json`・`schemes.json`、`core/players`。usage はコーチAIから測る） | `04` §6 |
 | T2-03 | ポジション適性とペナルティ | `04` §5 |
 | T2-04 | 能力スキーマ・読み込み・条件評価・発動確率・回数制限・エネルギー50未満の身体系の規則、能力の窓口（T1-05の `ModifierProvider`）の実装、挙動型オペレーション（REROLL・SHIFT_ATTENTION・FORCE_ASSIGNMENT・TRIGGER_EVENT）の中身 | `04` §7, `03` §5.4 |
 | T2-05 | MVP能力 第1弾：数値型のU/R（約20種） | `04` §8 |

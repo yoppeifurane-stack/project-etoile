@@ -2,6 +2,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { z } from 'zod';
 import {
+  ArchetypesSchema,
+  SchemesSchema,
   EpTableSchema,
   POSITIONS,
   RatingsSchema,
@@ -611,5 +613,46 @@ describe('RatingsSchema (docs/04 §3–4, T2-01)', () => {
       ['ranks'],
     );
     invalid(RatingsSchema, { ...example(), stars: [{ stars: 5, min: 85 }] }, ['stars']);
+  });
+});
+
+describe('ArchetypesSchema and SchemesSchema (docs/04 §6, T2-02)', () => {
+  const arch = (neutral: string) => ({
+    version: '0.1.0',
+    neutralRms: 2.5,
+    groups: {
+      QB: {
+        neutral,
+        archetypes: [{ id: 'QB_POCKET', ja: 'パス特化型', template: { ACCURACY: 1 } }],
+      },
+    },
+  });
+
+  it('the neutral style must be one of the group', () => {
+    valid(ArchetypesSchema, arch('QB_POCKET'));
+    invalid(ArchetypesSchema, arch('QB_OTHER'), ['groups', 'QB', 'neutral']);
+  });
+
+  const schemeBase = {
+    version: '0.1.0',
+    fitScale: 5,
+    samples: 10,
+    situations: [{ down: 1, toGo: 10, ballOn: 25, weight: 1 }],
+    personnel: [{ personnel: '11', weight: 1 }],
+  };
+
+  it('scheme relevance: known families, weights adding up to 1', () => {
+    valid(SchemesSchema, {
+      ...schemeBase,
+      relevance: { QUICK: { QB: { SAC: 1 } }, BLITZ: { DL: { FMV: 0.5, PMV: 0.5 } } },
+    });
+    invalid(SchemesSchema, { ...schemeBase, relevance: { QUICK: { QB: { SAC: 0.5 } } } }, [
+      'relevance',
+      'QUICK',
+      'QB',
+    ]);
+    invalid(SchemesSchema, { ...schemeBase, relevance: { HAIL: { QB: { SAC: 1 } } } }, [
+      'relevance',
+    ]);
   });
 });

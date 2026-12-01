@@ -13,6 +13,12 @@ import { FactorLabelsSchema, type FactorLabels } from './schemas/factors.ts';
 import { EpTableSchema, type EpTable } from './schemas/ep-table.ts';
 import { LeagueSchema, type League } from './schemas/league.ts';
 import { RatingsSchema, type Ratings } from './schemas/ratings.ts';
+import {
+  ArchetypesSchema,
+  SchemesSchema,
+  type Archetypes,
+  type Schemes,
+} from './schemas/archetypes.ts';
 import { CoveragesFileSchema, type CoveragesFile } from './schemas/coverage.ts';
 import { FormationSchema, type Formation } from './schemas/formation.ts';
 import { FrontsFileSchema, type FrontsFile } from './schemas/front.ts';
@@ -42,6 +48,8 @@ const SINGLE_FILES = {
   'ep_table.json': EpTableSchema,
   'league.json': LeagueSchema,
   'ratings.json': RatingsSchema,
+  'archetypes.json': ArchetypesSchema,
+  'schemes.json': SchemesSchema,
 } as const;
 type SingleName = keyof typeof SINGLE_FILES;
 
@@ -195,6 +203,9 @@ export interface LoadedContent {
   readonly league: League;
   /** Display stats, OVR, ranks and ★ ranks (T2-01). */
   readonly ratings: Ratings;
+  /** Play styles and the scheme fit (T2-02). */
+  readonly archetypes: Archetypes;
+  readonly schemes: Schemes;
 }
 
 /**
@@ -308,6 +319,8 @@ function analyze(files: readonly ContentFile[]): {
     epTable: parsed.single['ep_table.json'] as EpTable,
     league: parsed.single['league.json'] as League,
     ratings: parsed.single['ratings.json'] as Ratings,
+    archetypes: parsed.single['archetypes.json'] as Archetypes,
+    schemes: parsed.single['schemes.json'] as Schemes,
   };
   return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack)], loaded };
 }

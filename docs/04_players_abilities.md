@@ -308,6 +308,15 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 - **隠れたボーナスではない**（エンジンへの追加補正なし）。「同じOVRでもこのチームではこちらが活躍しそう」を判断するための予測指標。
 - 例：Air Raid寄りのプレーブックでは、OVR85の機動力型QBより OVR82のロングパス型QB の方が適合度が高く表示される。
 
+### 6.3 実装メモ（T2-02）
+
+- **プレースタイル**（`content/archetypes.json`、`core/players/archetype.ts` の `archetype`）：表示ステータス6種を選手自身の平均からの差にしたベクトルと、各スタイルのテンプレート（相対値）のコサイン類似度が最大のもの。表示ステータスだけでは区別できない特徴（ロングパス型の深いパスの精度 `DAC`、ワークホースの `STA`、スロットWRの `SRR`、スロットCBの `AGI`、ロードグレーダーとゾーンブロッカーの `RBP`・`RBF`）は内部能力をテンプレートに直接書く。表示ステータスのばらつき（平均からの差の二乗平均の平方根）が `neutralRms`（2.5）未満なら、グループの中立スタイル（QB_BALANCED・RB_WORKHORSE・WR_ROUTE_RUNNER・TE_HYBRID・OL_ZONE・DL_RUN_STUFFER・LB_MIKE・CB_ZONE・S_HYBRID・K_ACCURATE）。テンプレートの値は【提案】の初期値。K と P はどちらも `K_POWER`・`K_ACCURATE`。
+- **スキーム適合度**（`content/schemes.json`、`core/players/scheme-fit.ts` の `schemeUsage`・`schemeFit`）：
+  - usage：そのチームのコーチAI（`callOffense`・`callDefense`）に、代表的な7つの状況（スナップの割合で重み付け）で各200回コールさせた割合。守備は相手の人員（11・12・21）ごとに、ブリッツ（BLITZ）、ブリッツなしのマン（MAN）、ゾーン（ZONE）の3系統。シード固定なので同じチームなら同じ値。
+  - relevance：系統 × ポジション群ごとに、効く内部能力の重み（合計1.00、【提案】の初期値）。K・P はなし（適合度なし）。
+  - 適合度 = clamp(round(50 ＋ `fitScale`（10）×（チームの usage での価値 − 既定のゲームプランでの価値）), 0, 100)、価値 = Σ usage × Σ 重み × 能力値（その選手に関係する系統だけで usage を正規化）。**比べる相手は「既定のゲームプランのチーム」**にした。OVR と比べると、全体に能力の高い選手ほど不利に見えるため（全能力88のQBは、どのスキームでも50）。
+  - 「理由」として系統ごとの寄与（usage の差 ×（その系統の価値 − 既定での価値））を大きい順に返す。合計は価値の差に一致する。
+
 ---
 
 ## 7. 特殊能力システム

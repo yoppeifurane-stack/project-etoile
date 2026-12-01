@@ -1,0 +1,395 @@
+{
+  "version": "0.1.0",
+  "neutralRms": 2.5,
+  "groups": {
+    "QB": {
+      "neutral": "QB_BALANCED",
+      "archetypes": [
+        {
+          "id": "QB_POCKET",
+          "ja": "パス特化型",
+          "template": {
+            "ACCURACY": 1,
+            "POISE": 1,
+            "MOBILITY": -1
+          }
+        },
+        {
+          "id": "QB_GUNSLINGER",
+          "ja": "ロングパス型",
+          "template": {
+            "ARM": 1,
+            "DAC": 0.8,
+            "MOBILITY": -0.3
+          }
+        },
+        {
+          "id": "QB_FIELD_GENERAL",
+          "ja": "判断力型",
+          "template": {
+            "VISION": 1,
+            "AWARENESS": 1,
+            "ARM": -0.4
+          }
+        },
+        {
+          "id": "QB_SCRAMBLER",
+          "ja": "機動力型",
+          "template": {
+            "MOBILITY": 1.5,
+            "POISE": -0.3,
+            "ACCURACY": -0.3
+          }
+        },
+        {
+          "id": "QB_BALANCED",
+          "ja": "バランス型",
+          "template": {}
+        }
+      ]
+    },
+    "RB": {
+      "neutral": "RB_WORKHORSE",
+      "archetypes": [
+        {
+          "id": "RB_POWER",
+          "ja": "パワーバック",
+          "template": {
+            "POWER": 1,
+            "ELUSIVE": -0.5,
+            "SPEED": -0.3
+          }
+        },
+        {
+          "id": "RB_ELUSIVE",
+          "ja": "エルーシブバック",
+          "template": {
+            "ELUSIVE": 1,
+            "SPEED": 0.8,
+            "POWER": -0.5
+          }
+        },
+        {
+          "id": "RB_RECEIVING",
+          "ja": "レシービングバック",
+          "template": {
+            "HANDS": 1.2,
+            "POWER": -0.4
+          }
+        },
+        {
+          "id": "RB_WORKHORSE",
+          "ja": "ワークホース",
+          "template": {
+            "STA": 1,
+            "SECURITY": 0.5
+          }
+        }
+      ]
+    },
+    "WR": {
+      "neutral": "WR_ROUTE_RUNNER",
+      "archetypes": [
+        {
+          "id": "WR_SPEED_STAR",
+          "ja": "Speed Star",
+          "template": {
+            "SPEED": 1.3,
+            "ROUTE": -0.3,
+            "CONTEST": -0.3
+          }
+        },
+        {
+          "id": "WR_POSSESSION",
+          "ja": "Possession Receiver",
+          "template": {
+            "CATCH": 1,
+            "ROUTE": 0.8,
+            "SPEED": -0.5
+          }
+        },
+        {
+          "id": "WR_POWER",
+          "ja": "Power Receiver",
+          "template": {
+            "CONTEST": 1,
+            "RELEASE": 0.8,
+            "SPEED": -0.4
+          }
+        },
+        {
+          "id": "WR_ROUTE_RUNNER",
+          "ja": "Tactical Route Runner",
+          "template": {
+            "ROUTE": 1,
+            "RELEASE": 1,
+            "CONTEST": -0.3
+          }
+        },
+        {
+          "id": "WR_SLOT",
+          "ja": "Slot Weapon",
+          "template": {
+            "RAC": 1,
+            "SRR": 0.8,
+            "CONTEST": -0.6
+          }
+        }
+      ]
+    },
+    "TE": {
+      "neutral": "TE_HYBRID",
+      "archetypes": [
+        {
+          "id": "TE_BLOCKING",
+          "ja": "ブロッキングTE",
+          "template": {
+            "BLOCK": 1.2,
+            "ROUTE": -0.4,
+            "SPEED": -0.4
+          }
+        },
+        {
+          "id": "TE_RECEIVING",
+          "ja": "レシービングTE",
+          "template": {
+            "CATCH": 1,
+            "ROUTE": 1,
+            "BLOCK": -0.6
+          }
+        },
+        {
+          "id": "TE_VERTICAL",
+          "ja": "バーティカルTE",
+          "template": {
+            "SPEED": 1,
+            "CONTEST": 1,
+            "BLOCK": -0.5
+          }
+        },
+        {
+          "id": "TE_HYBRID",
+          "ja": "ハイブリッド",
+          "template": {}
+        }
+      ]
+    },
+    "OL": {
+      "neutral": "OL_ZONE",
+      "archetypes": [
+        {
+          "id": "OL_PASS_PRO",
+          "ja": "パスプロテクター",
+          "template": {
+            "PASS_PRO": 1,
+            "FOOTWORK": 0.8,
+            "STRENGTH": -0.3
+          }
+        },
+        {
+          "id": "OL_ROAD_GRADER",
+          "ja": "ロードグレーダー",
+          "template": {
+            "RBP": 1,
+            "STRENGTH": 1,
+            "FOOTWORK": -0.5
+          }
+        },
+        {
+          "id": "OL_ZONE",
+          "ja": "ゾーンブロッカー",
+          "template": {
+            "RBF": 1,
+            "FOOTWORK": 1,
+            "STRENGTH": -0.4
+          }
+        }
+      ]
+    },
+    "DL": {
+      "neutral": "DL_RUN_STUFFER",
+      "archetypes": [
+        {
+          "id": "DL_SPEED_RUSHER",
+          "ja": "スピードラッシャー",
+          "template": {
+            "FINESSE_RUSH": 1,
+            "BURST": 1,
+            "STRENGTH": -0.5
+          }
+        },
+        {
+          "id": "DL_POWER_RUSHER",
+          "ja": "パワーラッシャー",
+          "template": {
+            "POWER_RUSH": 1,
+            "STRENGTH": 0.8,
+            "BURST": -0.3
+          }
+        },
+        {
+          "id": "DL_RUN_STUFFER",
+          "ja": "ランストッパー",
+          "template": {
+            "RUN_STOP": 1,
+            "STRENGTH": 0.8,
+            "FINESSE_RUSH": -0.5
+          }
+        },
+        {
+          "id": "DL_DISRUPTOR",
+          "ja": "インテリア・ディスラプター",
+          "template": {
+            "BURST": 1,
+            "POWER_RUSH": 1,
+            "RUN_STOP": -0.3
+          }
+        }
+      ]
+    },
+    "LB": {
+      "neutral": "LB_MIKE",
+      "archetypes": [
+        {
+          "id": "LB_RUN_STOPPER",
+          "ja": "ランストッパー",
+          "template": {
+            "RUN_STOP": 1,
+            "TACKLE": 1,
+            "COVERAGE": -0.5
+          }
+        },
+        {
+          "id": "LB_COVERAGE",
+          "ja": "カバーLB",
+          "template": {
+            "COVERAGE": 1,
+            "RANGE": 1,
+            "RUN_STOP": -0.5
+          }
+        },
+        {
+          "id": "LB_EDGE",
+          "ja": "エッジLB",
+          "template": {
+            "PASS_RUSH": 1.3,
+            "COVERAGE": -0.5
+          }
+        },
+        {
+          "id": "LB_MIKE",
+          "ja": "フィールドジェネラル",
+          "template": {
+            "IQ": 1,
+            "TACKLE": 0.8
+          }
+        }
+      ]
+    },
+    "CB": {
+      "neutral": "CB_ZONE",
+      "archetypes": [
+        {
+          "id": "CB_MAN",
+          "ja": "マン・ロックダウン",
+          "template": {
+            "MAN": 1,
+            "PRESS": 1,
+            "ZONE": -0.4
+          }
+        },
+        {
+          "id": "CB_ZONE",
+          "ja": "ゾーンホーク",
+          "template": {
+            "ZONE": 1,
+            "BALL_SKILLS": 1,
+            "PRESS": -0.4
+          }
+        },
+        {
+          "id": "CB_SLOT",
+          "ja": "スロット専門",
+          "template": {
+            "AGI": 1,
+            "TACKLE": 0.8,
+            "SPEED": -0.3
+          }
+        }
+      ]
+    },
+    "S": {
+      "neutral": "S_HYBRID",
+      "archetypes": [
+        {
+          "id": "S_CENTER_FIELD",
+          "ja": "センターフィールダー",
+          "template": {
+            "RANGE": 1,
+            "ZONE": 1,
+            "TACKLE": -0.4
+          }
+        },
+        {
+          "id": "S_BOX",
+          "ja": "ボックスセーフティ",
+          "template": {
+            "TACKLE": 1,
+            "IQ": 1,
+            "RANGE": -0.4
+          }
+        },
+        {
+          "id": "S_HYBRID",
+          "ja": "ハイブリッド",
+          "template": {
+            "MAN": 1,
+            "ZONE": 0.6
+          }
+        }
+      ]
+    },
+    "K": {
+      "neutral": "K_ACCURATE",
+      "archetypes": [
+        {
+          "id": "K_POWER",
+          "ja": "パワー型",
+          "template": {
+            "KICK_POWER": 1,
+            "KICK_ACCURACY": -0.5
+          }
+        },
+        {
+          "id": "K_ACCURATE",
+          "ja": "精度型",
+          "template": {
+            "KICK_ACCURACY": 1,
+            "KICK_POWER": -0.5
+          }
+        }
+      ]
+    },
+    "P": {
+      "neutral": "K_ACCURATE",
+      "archetypes": [
+        {
+          "id": "K_POWER",
+          "ja": "パワー型",
+          "template": {
+            "PUNT_POWER": 1,
+            "PUNT_ACCURACY": -0.5
+          }
+        },
+        {
+          "id": "K_ACCURATE",
+          "ja": "精度型",
+          "template": {
+            "PUNT_ACCURACY": 1,
+            "PUNT_POWER": -0.5
+          }
+        }
+      ]
+    }
+  }
+}
