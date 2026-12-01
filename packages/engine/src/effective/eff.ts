@@ -35,7 +35,10 @@ export interface EffHooks {
 const NO_HOOKS: EffHooks = {};
 
 /**
- * Effective value of `attr` for `p` (clamped to `eff.min`–`eff.max`, 1–110).
+ * Effective value of `attr` for `p` (clamped to `eff.min`–`eff.max`, 1–110). The player part
+ * (rating, condition, scheme, chemistry, abilities, position fit) is moved toward
+ * `eff.ratingCenter` by `eff.spread`; the situation (fatigue, home field, clutch) is then added
+ * at full size.
  * @see docs/03 §5.2
  */
 export function eff(
@@ -51,16 +54,19 @@ export function eff(
   const physical = isPhysical(attr);
   const energy = ctx.energy ?? 100;
 
-  let v = p.attrs[attr];
-  v += e.condition[p.condition];
+  // The player.
+  let talent = p.attrs[attr];
+  talent += e.condition[p.condition];
+  talent += hooks.scheme?.(p, attr) ?? 0;
+  if (ctx.partner && hooks.chemistry) talent += hooks.chemistry(p, ctx.partner, attr);
+  talent += hooks.abilities?.(p, attr, ctx) ?? 0;
+  if (ctx.playingAs && !physical) talent -= e.positionFitK * (100 - (p.fit[ctx.playingAs] ?? 0));
+  let v = e.ratingCenter + e.spread * (talent - e.ratingCenter);
+  // The situation.
   if (physical) v -= f.physK * Math.max(0, f.physThreshold - energy);
   if (mental) v -= f.mentalK * Math.max(0, f.mentalThreshold - energy);
   if (mental && ctx.homeField) v += e.homeMental;
   if (mental && ctx.clutch) v += e.clutch.k * (p.attrs.CMP - e.clutch.center);
-  v += hooks.scheme?.(p, attr) ?? 0;
-  if (ctx.partner && hooks.chemistry) v += hooks.chemistry(p, ctx.partner, attr);
-  v += hooks.abilities?.(p, attr, ctx) ?? 0;
-  if (ctx.playingAs && !physical) v -= e.positionFitK * (100 - (p.fit[ctx.playingAs] ?? 0));
   return dmath.clamp(v, e.min, e.max);
 }
 

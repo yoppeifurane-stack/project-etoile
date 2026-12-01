@@ -17,9 +17,9 @@ import {
   strongSide,
   type RunBlockInput,
 } from '../../src/index.ts';
-import { content } from '../support/content.ts';
+import { formulaContent } from '../support/content.ts';
 
-const { pack, balance } = content();
+const { pack, balance } = formulaContent();
 const play = (id: string) => pack.offPlays.find((p) => p.id === id)!;
 const call = (id: string) => pack.defCalls.find((c) => c.id === id)!;
 const formation = (id: string) => pack.formations.find((f) => f.id === id)!;

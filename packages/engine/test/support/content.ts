@@ -28,3 +28,21 @@ export function content(): LoadedContent {
   cached ??= loadContent(files());
   return cached;
 }
+
+let formula: LoadedContent | null = null;
+
+/**
+ * The content with the talent spread switched off (`eff.spread` 1, docs/03 §5.2): for unit tests
+ * that check a resolution formula `k × (rating difference)` against raw ratings. Match-level
+ * tests and the golden matches use `content()`.
+ */
+export function formulaContent(): LoadedContent {
+  const c = content();
+  formula ??= { ...c, balance: { ...c.balance, eff: { ...c.balance.eff, spread: 1 } } };
+  return formula;
+}
+
+/** The balance with the talent spread switched off (see `formulaContent`). */
+export function noSpread<B extends { eff: { spread: number } }>(balance: B): B {
+  return { ...balance, eff: { ...balance.eff, spread: 1 } };
+}

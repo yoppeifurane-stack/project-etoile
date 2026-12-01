@@ -15,6 +15,7 @@ import {
   type BalanceConfig,
   type OffSlot,
 } from '@etoile/content';
+import { noSpread } from '../support/content.ts';
 import {
   FactorLog,
   createRng,
@@ -39,7 +40,7 @@ import {
 
 const read = (file: string): unknown =>
   JSON.parse(readFileSync(new URL(`../../../../content/${file}`, import.meta.url), 'utf8'));
-const balance: BalanceConfig = BalanceSchema.parse(read('balance.json'));
+const balance: BalanceConfig = noSpread(BalanceSchema.parse(read('balance.json')));
 const routes = RoutesFileSchema.parse(read('routes.json')).routes;
 const { roles } = CoveragesFileSchema.parse(read('coverages.json'));
 const fronts = FrontsFileSchema.parse(read('fronts.json')).fronts;

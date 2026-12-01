@@ -20,9 +20,9 @@ import {
   type PassFoulScene,
   type PreSnapInput,
 } from '../../src/index.ts';
-import { content } from '../support/content.ts';
+import { formulaContent } from '../support/content.ts';
 
-const { pack, balance, rules } = content();
+const { pack, balance, rules } = formulaContent();
 const P = balance.penalty;
 const home = standardTeam('HOME');
 const away = standardTeam('AWAY');

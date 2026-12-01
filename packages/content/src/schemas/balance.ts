@@ -655,6 +655,13 @@ export const BalanceSchema = z.strictObject({
       maxMargin: z.number().int().min(0),
     }),
     positionFitK: C,
+    /**
+     * Talent spread (T1-24): the player part of the value (rating, condition, position fit,
+     * scheme, chemistry, abilities) is moved toward `ratingCenter` by this factor; the
+     * situation (fatigue, home field, clutch) is added at full size. @see docs/03 §5.2
+     */
+    spread: z.number().positive().max(1),
+    ratingCenter: C,
     min: C,
     max: C,
   }),

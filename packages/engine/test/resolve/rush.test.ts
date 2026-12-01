@@ -15,6 +15,7 @@ import {
   type Front,
   type OffPlay,
 } from '@etoile/content';
+import { noSpread } from '../support/content.ts';
 import {
   FactorLog,
   assignProtection,
@@ -34,7 +35,7 @@ import {
 
 const read = (file: string): unknown =>
   JSON.parse(readFileSync(new URL(`../../../../content/${file}`, import.meta.url), 'utf8'));
-const balance: BalanceConfig = BalanceSchema.parse(read('balance.json'));
+const balance: BalanceConfig = noSpread(BalanceSchema.parse(read('balance.json')));
 const fronts = FrontsFileSchema.parse(read('fronts.json')).fronts;
 const front = (id: string): Front => fronts.find((f) => f.id === id)!;
 const play = (id: string): OffPlay => OffPlaySchema.parse(read(`plays/offense/${id}.json`));

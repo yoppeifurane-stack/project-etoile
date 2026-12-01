@@ -874,6 +874,8 @@
       "maxMargin": 8
     },
     "positionFitK": 0.12,
+    "spread": 0.13,
+    "ratingCenter": 70,
     "min": 1,
     "max": 110
   },

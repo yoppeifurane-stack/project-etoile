@@ -355,20 +355,24 @@ function simulatePlay(gs: GameState, ctx: MatchContext, rng: Rng): PlayRecord {
 
 ```ts
 function eff(p: Player, attr: Attr, ctx: CheckContext): number {
-  let v = p.attrs[attr];
-  v += CONDITION_MOD[p.condition];                 // 絶好調+4 / 好調+2 / 普通0 / 不調-2 / 絶不調-4
+  // 選手の部分
+  let t = p.attrs[attr];
+  t += CONDITION_MOD[p.condition];                 // 絶好調+4 / 好調+2 / 普通0 / 不調-2 / 絶不調-4
+  t += schemeFamiliarityMod(p.team, attr);         // 戦術理解度 -3〜+3（`02` §9.5）
+  t += chemistryMod(p, ctx.partner, attr);         // ペア判定のみ。最大+5（`04` §11）
+  t += abilityMods(p, attr, ctx);                  // 能力の ADD_ATTR 修正子
+  t += positionFitMod(p, ctx.slot);                // 本職外スロットは -3〜-12（`04` §5）
+  let v = 70 + SPREAD * (t - 70);                  // 能力差の幅（T1-24。SPREAD = 0.13）
+  // 場面の部分（縮めない）
   v -= fatiguePenalty(p, attr, ctx.energy);        // §12.1
   v += ctx.homeField && isMental(attr) ? 1 : 0;    // ホームの利（精神系+1）
   v += ctx.clutch && isMental(attr) ? 0.06 * (p.attrs.CMP - 70) : 0;  // clutch＝第4Q残り5:00以内かつ8点差以内、または延長（CMP99→+1.7）
-  v += schemeFamiliarityMod(p.team, attr);         // 戦術理解度 -3〜+3（`02` §9.5）
-  v += chemistryMod(p, ctx.partner, attr);         // ペア判定のみ。最大+5（`04` §11）
-  v += abilityMods(p, attr, ctx);                  // 能力の ADD_ATTR 修正子
-  v += positionFitMod(p, ctx.slot);                // 本職外スロットは -3〜-12（`04` §5）
   return clamp(v, 1, 110);                         // 能力込みで99超えを許す（上限110）
 }
 ```
 
-- 実装は `packages/engine/src/effective/eff.ts`。係数は `balance.json` の `eff`（調子の補正、ホーム、clutch、適性、下限・上限）と `fatigue`（疲労の係数としきい値）。
+- 実装は `packages/engine/src/effective/eff.ts`。係数は `balance.json` の `eff`（調子の補正、ホーム、clutch、適性、能力差の幅、下限・上限）と `fatigue`（疲労の係数としきい値）。
+- **能力差の幅（`eff.spread`、T1-24）**：選手の部分（素の能力値・調子・適性・戦術理解度・連携・能力）を `eff.ratingCenter`（70）に向けて `spread` 倍に縮め、その後に場面の部分（疲労・ホーム・clutch）をそのままの大きさで足す。各判定の係数（`k × (eff − 70)`）は1人対1人の差を表すが、試合では22人×約130プレーの差が積み重なるため、そのままでは全能力 +3 のチームが94%勝っていた（`docs/calibration/T1-23.md`）。§14.2 の勝率曲線に合わせて 0.13 にした（`docs/calibration/T1-24.md`）。全能力70・普通の選手は spread に関係なく変わらない。各判定の式をテストするときは spread 1 の balance を使う（`test/support/content.ts` の `formulaContent`・`noSpread`）。
 - clutch の場面は `isClutch(gs)`：第4Q残り `eff.clutch.secondsLeft`（300秒）以内かつ点差 `eff.clutch.maxMargin`（8）以内、または延長。
 - ポジション適性の補正は技術系・精神系だけにかけ、身体系（`04` §2.0）にはかけない（`04` §5.1）。適性の表にないポジションは適性0。
 - 戦術理解度・連携・特殊能力は差し込み口（`EffHooks`）だけ用意し、今は0。連携は相手（`partner`）がいる判定だけ。
@@ -1674,7 +1678,7 @@ interface PlayRecord {
                 "subThreshold": { "DL": 75, "RB": 70, "LB": 60, "CB": 60, "S": 60, "WR": 58, "TE": 58, "OL": 40, "QB": 40 },
                 "rotationShift": { "STARS": -15, "STANDARD": 0, "ROTATE": 10 }, "returnMargin": 10 },
   "eff":      { "condition": { "GREAT": 4, "GOOD": 2, "NORMAL": 0, "POOR": -2, "AWFUL": -4 }, "homeMental": 1,
-                "clutch": { "k": 0.06, "center": 70, "secondsLeft": 300, "maxMargin": 8 }, "positionFitK": 0.12, "min": 1, "max": 110 },
+                "clutch": { "k": 0.06, "center": 70, "secondsLeft": 300, "maxMargin": 8 }, "positionFitK": 0.12, "spread": 0.13, "ratingCenter": 70, "min": 1, "max": 110 },
   "abilities": { "maxLogitPerCheck": 1.0, "maxAttrBonus": 15 },
   "clock":    { "hurry": { "min": 12, "max": 16 }, "normal": { "min": 28, "max": 36 }, "milk": { "min": 37, "max": 40 }, "oobRestartDiscount": 8 }
 }

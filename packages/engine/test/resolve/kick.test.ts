@@ -21,9 +21,9 @@ import {
   type KickInput,
   type TeamSnapshot,
 } from '../../src/index.ts';
-import { content } from '../support/content.ts';
+import { formulaContent } from '../support/content.ts';
 
-const { balance, rules } = content();
+const { balance, rules } = formulaContent();
 const home = standardTeam('HOME');
 const away = standardTeam('AWAY');
 const F = balance.fg;

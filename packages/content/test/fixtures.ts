@@ -643,6 +643,8 @@ export function balanceExample() {
       homeMental: 1,
       clutch: { k: 0.06, center: 70, secondsLeft: 300, maxMargin: 8 },
       positionFitK: 0.12,
+      spread: 1,
+      ratingCenter: 70,
       min: 1,
       max: 110,
     },

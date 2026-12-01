@@ -6,6 +6,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BalanceSchema, RuleSetSchema, type BalanceConfig } from '@etoile/content';
+import { noSpread } from '../support/content.ts';
 import {
   HOOK_IDS,
   MODIFIER_OPS,
@@ -31,7 +32,7 @@ import {
 
 const read = (file: string): unknown =>
   JSON.parse(readFileSync(new URL(`../../../../content/${file}`, import.meta.url), 'utf8'));
-const balance: BalanceConfig = BalanceSchema.parse(read('balance.json'));
+const balance: BalanceConfig = noSpread(BalanceSchema.parse(read('balance.json')));
 const rules = RuleSetSchema.parse(read('rules.json'));
 const gs = initialState(rules, 'HOME');
 const close = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-12, `${a} ≈ ${b}`);
