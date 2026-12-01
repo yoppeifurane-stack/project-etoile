@@ -18,9 +18,15 @@ const RULES: { pattern: RegExp; reason: string }[] = [
       /\bMath\.(exp|expm1|log|log1p|log2|log10|pow|sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|asinh|acosh|atanh|cbrt|hypot)\b/,
     reason: 'implementation-approximated; use dmath',
   },
-  { pattern: /\*\*/, reason: 'exponent operator is implementation-approximated; multiply or use dmath' },
+  {
+    pattern: /\*\*/,
+    reason: 'exponent operator is implementation-approximated; multiply or use dmath',
+  },
   { pattern: /\bDate\b/, reason: 'no wall-clock time in deterministic code' },
-  { pattern: /\b(performance|crypto|process|window|document|globalThis)\b/, reason: 'no host APIs' },
+  {
+    pattern: /\b(performance|crypto|process|window|document|globalThis)\b/,
+    reason: 'no host APIs',
+  },
   { pattern: /\brequire\(|from ['"]node:/, reason: 'no Node APIs' },
 ];
 

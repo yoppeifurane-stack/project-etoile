@@ -50,6 +50,7 @@ function kpis(balance: BalanceConfig): KpiRow[] {
         rules: c.rules,
         balance,
         commentary: c.commentary,
+        epTable: c.epTable,
         content: c.pack,
         home: standardTeam('HOME'),
         away: standardTeam('AWAY'),

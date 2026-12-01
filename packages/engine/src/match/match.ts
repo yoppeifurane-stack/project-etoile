@@ -364,7 +364,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
     fouls: readonly Foul[] | undefined,
   ): Resolved {
     if (!fouls?.length) return played;
-    const e = enforce(state, played.outcome, fouls, setup.rules, setup.balance);
+    const e = enforce(state, played.outcome, fouls, setup.rules, setup.balance, setup.epTable);
     const seconds = 'seconds' in played.outcome ? (played.outcome.seconds ?? 0) : 0;
     const accepted = e.kind === 'ACCEPTED' ? e.foul : null;
     const penalties = fouls.map((f) => penaltyRecord(f, f === accepted));
@@ -742,6 +742,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
           rules: setup.rules,
           balance: setup.balance,
           rng: sim,
+          ...(setup.epTable ? { epTable: setup.epTable } : {}),
         });
         const res =
           call === 'SNAP' || call === 'HAIL_MARY'
@@ -767,7 +768,8 @@ export function createMatch(setup: MatchSetup): MatchSim {
           rememberResult(
             memories[side],
             res.family,
-            stateValue(next, side, setup.balance) - stateValue(atSnap, side, setup.balance),
+            stateValue(next, side, setup.balance, setup.epTable) -
+              stateValue(atSnap, side, setup.balance, setup.epTable),
           );
         }
         // Energy (§12.1): players on the field pay, everybody else recovers.

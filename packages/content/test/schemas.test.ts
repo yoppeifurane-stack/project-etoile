@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { z } from 'zod';
 import {
+  EpTableSchema,
   BalanceSchema,
   CoveragesFileSchema,
   DefCallSchema,
@@ -490,5 +491,36 @@ describe('DefCallSchema (docs/08 §12, docs/03 §6.2.1)', () => {
     const d = defCallExample();
     const { SS: _ss, ...ten } = d.assignments;
     invalid(DefCallSchema, { ...d, assignments: ten }, ['assignments']);
+  });
+});
+
+describe('EpTableSchema (docs/03 §11.6, T1-25)', () => {
+  const example = () => ({
+    engineVersion: '0.5.0',
+    matches: 10,
+    seed: '1',
+    ballOnStep: 50,
+    distanceBuckets: [3, 10, 99],
+    ep: [1, 2, 3, 4].map(() => [
+      [0, -0.5, -1],
+      [3, 2.5, 2],
+    ]),
+    kickoff: 0.6,
+    pat: 0.95,
+    conversion: [0.7, 0.55, 0.3],
+    puntEnd: [50, 80],
+  });
+
+  it('accepts a complete table', () => valid(EpTableSchema, example()));
+
+  it('rejects rows or cells that do not match the buckets', () => {
+    const t = example();
+    t.ep[0]!.pop();
+    invalid(EpTableSchema, t, ['ep', 0]);
+    const u = example();
+    u.ep[2]![1]!.pop();
+    invalid(EpTableSchema, u, ['ep', 2, 1]);
+    invalid(EpTableSchema, { ...example(), distanceBuckets: [10, 3, 99] }, ['distanceBuckets', 1]);
+    invalid(EpTableSchema, { ...example(), puntEnd: [50] }, ['puntEnd']);
   });
 });

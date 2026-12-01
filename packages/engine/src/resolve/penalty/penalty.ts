@@ -9,6 +9,7 @@ import type {
   ContentPack,
   DefCall,
   DefSlot,
+  EpTable,
   OffPlay,
   OffSlot,
   RuleSet,
@@ -367,13 +368,14 @@ export function enforce(
   fouls: readonly Foul[],
   rules: RuleSet,
   balance: BalanceConfig,
+  table?: EpTable,
 ): Enforcement {
   if (fouls.length === 0) return { kind: 'PLAY' };
   const byOffense = fouls.some((f) => f.by === 'OFFENSE');
   const byDefense = fouls.some((f) => f.by === 'DEFENSE');
   if (byOffense && byDefense) return { kind: 'OFFSETTING' };
   const victim: TeamSide = byOffense ? opp(gs.possession) : gs.possession;
-  const worth = (o: PlayOutcome) => stateValue(advanceState(gs, o, rules), victim, balance);
+  const worth = (o: PlayOutcome) => stateValue(advanceState(gs, o, rules), victim, balance, table);
   let best: Foul | null = null;
   let bestValue = -Infinity;
   for (const f of fouls) {

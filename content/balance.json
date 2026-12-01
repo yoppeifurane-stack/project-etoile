@@ -435,7 +435,9 @@
     "downK": 0.35,
     "distanceK": 0.04,
     "patValue": 0.95,
-    "kickoffStart": 25
+    "kickoffStart": 25,
+    "conversion": [0.7, 0.6, 0.55, 0.5, 0.45, 0.42, 0.38, 0.35, 0.32, 0.25],
+    "puntNet": 40
   },
   "presnap": {
     "idBase": -0.2,
@@ -781,18 +783,9 @@
     "leanBoost": 1.3,
     "disguiseBase": 0.15,
     "disguiseK": 0.004,
-    "fourthDown": {
-      "rows": [29, 44, 59, 67, 99],
-      "table": [
-        ["PUNT", "PUNT", "PUNT", "PUNT"],
-        ["GO", "PUNT", "PUNT", "PUNT"],
-        ["GO", "GO", "PUNT", "PUNT"],
-        ["GO", "GO", "GO", "FG_OR_PUNT"],
-        ["GO", "GO", "FG", "FG"]
-      ]
-    },
+    "goBias": { "CAUTIOUS": -1.8, "STANDARD": -1.2, "AGGRESSIVE": -0.6 },
+    "leadingGoBias": -0.5,
     "fgMinChance": 0.55,
-    "goalLineGoDistance": 3,
     "cautiousBase": 0.25,
     "cautiousK": 0.003,
     "secondsPerPossession": 150,

@@ -27,6 +27,7 @@ const sim = createMatch({
   rules: content.rules,
   balance: content.balance,
   commentary: content.commentary,
+  epTable: content.epTable,
   content: content.pack,
   home: standardTeam('HOME'),
   away: standardTeam('AWAY'),

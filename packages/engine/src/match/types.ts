@@ -2,7 +2,7 @@
  * Inputs and outputs of a match (minimal versions; later tasks add fields).
  * @see docs/03_football_engine.md §1.1, §13.1
  */
-import type { BalanceConfig, Commentary, ContentPack, RuleSet } from '@etoile/content';
+import type { BalanceConfig, Commentary, ContentPack, EpTable, RuleSet } from '@etoile/content';
 import type { AbilityTrigger, ModifierProvider } from '../abilities/index.ts';
 import type { PassAnalysis } from '../resolve/pass/pass.ts';
 import type { RunAnalysis } from '../resolve/run/run.ts';
@@ -43,6 +43,12 @@ export interface MatchSetup {
   };
   /** Special abilities (T2-04 reads them from content/abilities). Default: none. @see docs/03 §5.4 */
   readonly abilities?: ModifierProvider;
+  /**
+   * The measured expected points table (content/ep_table.json, T1-25) for the coaches' decisions
+   * (penalties, 4th down, the worth of a play). Default: the approximation of `balance.ep`.
+   * @see docs/03 §11.6
+   */
+  readonly epTable?: EpTable;
 }
 
 /** A foul on a play (docs/03 §9). */

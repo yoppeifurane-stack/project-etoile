@@ -132,6 +132,7 @@ export function goldenChecksums(): Record<string, string> {
       balance: c.balance,
       commentary,
       content: c.pack,
+      epTable: c.epTable,
       home: g.home,
       away: g.away,
       options: g.options,

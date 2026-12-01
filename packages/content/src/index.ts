@@ -15,5 +15,6 @@ export * from './schemas/front.ts';
 export * from './schemas/play.ts';
 export * from './schemas/commentary.ts';
 export * from './schemas/factors.ts';
+export * from './schemas/ep-table.ts';
 export * from './refs.ts';
 export * from './lint.ts';

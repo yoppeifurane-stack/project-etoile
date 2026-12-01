@@ -490,6 +490,10 @@ export const BalanceSchema = z.strictObject({
     patValue: C,
     /** Where the receiving team starts after a kickoff (for the value of kicking off). */
     kickoffStart: C,
+    /** 3rd/4th down conversion by yards to go (1, 2, …; the last: that and longer), without a table. */
+    conversion: z.array(z.number().min(0).max(1)).min(1),
+    /** Net punt yards, without a table. */
+    puntNet: C,
   }),
   /** Coach AI (docs/03 §11). Offensive play calling: T1-17. */
   ai: z.strictObject({
@@ -544,16 +548,13 @@ export const BalanceSchema = z.strictObject({
     disguiseBase: C,
     disguiseK: C,
     /**
-     * Game management (T1-19, §11.5). 4th down: rows = the highest ball-on yard line of each row,
-     * table = decisions for 4th & 1 / 2 / 3–4 / 5+ (GO, PUNT, FG, FG_OR_PUNT = FG at fgMinChance).
+     * Game management (T1-19, §11.5). 4th down (T1-25): the choice with the highest expected
+     * worth; going for it gets goBias by the plan's aggression and leadingGoBias when leading in
+     * the 4th quarter (points of EP).
      */
-    fourthDown: z.strictObject({
-      rows: z.array(z.number().int().min(1).max(99)).min(1),
-      table: z.array(z.array(z.enum(['GO', 'PUNT', 'FG', 'FG_OR_PUNT'])).length(4)).min(1),
-    }),
+    goBias: z.strictObject({ CAUTIOUS: C, STANDARD: C, AGGRESSIVE: C }),
+    leadingGoBias: C,
     fgMinChance: z.number().finite().min(0).max(1),
-    /** Inside the 5 the offense goes for it up to this many yards. */
-    goalLineGoDistance: C,
     /** A low gameManagement deviates one step cautious: max(0, cautiousBase − cautiousK × GM). */
     cautiousBase: C,
     cautiousK: C,

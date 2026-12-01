@@ -10,6 +10,7 @@ import { checkContentRefs, findUnusedContent, type ContentPack, type RefIssue } 
 import { BalanceSchema, type BalanceConfig } from './schemas/balance.ts';
 import { CommentarySchema, type Commentary } from './schemas/commentary.ts';
 import { FactorLabelsSchema, type FactorLabels } from './schemas/factors.ts';
+import { EpTableSchema, type EpTable } from './schemas/ep-table.ts';
 import { CoveragesFileSchema, type CoveragesFile } from './schemas/coverage.ts';
 import { FormationSchema, type Formation } from './schemas/formation.ts';
 import { FrontsFileSchema, type FrontsFile } from './schemas/front.ts';
@@ -36,6 +37,7 @@ const SINGLE_FILES = {
   'run_concepts.json': RunConceptsFileSchema,
   'commentary.ja.json': CommentarySchema,
   'factors.ja.json': FactorLabelsSchema,
+  'ep_table.json': EpTableSchema,
 } as const;
 type SingleName = keyof typeof SINGLE_FILES;
 
@@ -183,6 +185,8 @@ export interface LoadedContent {
   readonly balance: BalanceConfig;
   readonly commentary: Commentary;
   readonly factors: FactorLabels;
+  /** The measured expected points table (T1-25, `pnpm ep-table`). */
+  readonly epTable: EpTable;
 }
 
 /**
@@ -293,6 +297,7 @@ function analyze(files: readonly ContentFile[]): {
     balance: parsed.single['balance.json'] as BalanceConfig,
     commentary: parsed.single['commentary.ja.json'] as Commentary,
     factors: parsed.single['factors.ja.json'] as FactorLabels,
+    epTable: parsed.single['ep_table.json'] as EpTable,
   };
   return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack)], loaded };
 }

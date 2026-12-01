@@ -40,12 +40,15 @@ const runDiag = emptyRunDiagnostics();
 const kickDiag = emptyKickDiagnostics();
 /** Fouls by kind: [accepted, declined or offset]. */
 const fouls = new Map<string, [number, number]>();
+/** 4th downs: went for it, converted, punted, field goals (T1-25). */
+const fourth = { go: 0, conv: 0, punt: 0, fg: 0 };
 for (let i = 0; i < n; i++) {
   const r = simulateMatch({
     seed: seed0 + BigInt(i),
     rules: c.rules,
     balance: c.balance,
     commentary: c.commentary,
+    epTable: c.epTable,
     content: c.pack,
     home: standardTeam('HOME'),
     away: standardTeam('AWAY'),
@@ -56,6 +59,13 @@ for (let i = 0; i < n; i++) {
     if (p.result.pass) addPassAnalysis(diag, p.result.pass);
     if (p.result.run) addRunAnalysis(runDiag, p.result.run);
     addKickPlay(kickDiag, p);
+    if (p.down === 4 && !p.result.type.startsWith('PENALTY')) {
+      if (p.kind === 'RUN' || p.kind === 'PASS') {
+        fourth.go++;
+        if (p.result.firstDown || p.result.score === 'TOUCHDOWN') fourth.conv++;
+      } else if (p.kind === 'PUNT') fourth.punt++;
+      else if (p.kind === 'FIELD_GOAL') fourth.fg++;
+    }
     for (const f of p.result.penalties ?? []) {
       const k = fouls.get(f.kind) ?? [0, 0];
       k[f.accepted ? 0 : 1]++;
@@ -81,6 +91,10 @@ console.log('\nrun diagnostics (designed runs; scrambles are counted as rushes a
 for (const line of formatRunDiagnostics(runDiag)) console.log(`  ${line}`);
 console.log('\nkick diagnostics:');
 for (const line of formatKickDiagnostics(kickDiag)) console.log(`  ${line}`);
+const all4 = fourth.go + fourth.punt + fourth.fg;
+console.log(
+  `\n4th downs: ${all4} | go ${((100 * fourth.go) / all4).toFixed(1)}% (converted ${((100 * fourth.conv) / Math.max(1, fourth.go)).toFixed(1)}%) | punt ${((100 * fourth.punt) / all4).toFixed(1)}% | field goal ${((100 * fourth.fg) / all4).toFixed(1)}%`,
+);
 console.log('\npenalties per team per game (accepted / declined or offset):');
 for (const [kind, [a, d]] of [...fouls].sort((x, y) => y[1][0] - x[1][0]))
   console.log(

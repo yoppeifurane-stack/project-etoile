@@ -5,3 +5,4 @@ export * from './kick-diagnostics.ts';
 export * from './box-score.ts';
 export * from './kpi.ts';
 export * from './strength.ts';
+export * from './ep-table.ts';

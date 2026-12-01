@@ -903,7 +903,7 @@ SQLiteのWALモードでは、ATTACHした複数DBにまたがるトランザク
 | `content/commentary.ja.json` | 実況テンプレート | `CommentarySchema` |
 | `content/factors.ja.json` | 確率の寄与キー（`03` §5.3）の表示名 | `FactorLabelsSchema` |
 | `content/glossary.ja.json` | 用語集 | |
-| `content/ep_table.json` | 期待得点表（Phase 1後半に生成） | |
+| `content/ep_table.json` | 期待得点表（`pnpm ep-table` で生成、T1-25。`EpTableSchema`、`03` §11.6） | |
 
 JSONはリポジトリ直下の `content/` に置く（表のパスはここからの相対）。スキーマは `packages/content/src/schemas/`（Zod）にあり、型（`z.infer`）も同じ場所から公開する。
 - 未知のキーはエラーにする（打ち間違いの検出）。項目を足すときはスキーマと設計書を同時に更新する。

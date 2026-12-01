@@ -17,6 +17,7 @@
     "calibrate": "node tools/calibrate.ts",
     "strength-curve": "node tools/strength-curve.ts",
     "sensitivity": "node tools/sensitivity.ts",
+    "ep-table": "node tools/ep-table.ts",
     "check:golden-jsc": "node tools/golden-cross-engine.ts",
     "golden:update": "node tools/golden-update.ts",
     "check": "pnpm check:forbidden && pnpm typecheck && pnpm content:lint && pnpm test",

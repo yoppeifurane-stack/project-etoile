@@ -1232,7 +1232,7 @@ const p = base * Math.exp(-0.03 * (eff(ol,'DSC') - 70)) * settings.penaltyRate;
 コーチAIは「反則を受諾した場合の状態」と「プレー結果を採用した場合の状態」を簡易期待得点（§11.6）で比較し、有利な方を選ぶ。ゴール前の罰則は「ゴールまでの半分」ルール。
 
 **実装（T1-15）**：`enforce`。両方の候補を `advanceState` で進め、「点差＋期待得点」（`stateValue`、`packages/engine/src/situation/ep.ts`）を、反則されたチームの視点で比べる。攻撃権を持つチームは +EP、持たないチームは −EP、PAT 前は `ep.patValue`（0.95）、キックオフ前は受ける側の自陣 `ep.kickoffStart`（25）の EP の逆。両チームが反則したら**オフセット**（ダウンのやり直し、結果の種類 `PENALTY_OFFSETTING`）。同じチームが2つ以上なら、相手にとって最も有利な1つ。コーチの `discipline`（§11.7）と HC の試合管理（ディレイ）は T1-17〜19。
-- **申し送り**：近似式の EP は「4th down ＝ パントになる」を評価しないので、3rd down でロスした後の攻撃のホールディングでも、守備は受諾を選ぶことがある（実際は辞退してパントさせる）。`tools/ep-table` の実測の表で直す。
+- **申し送り（T1-25 で解決）**：近似式の EP は「4th down ＝ パントになる」を評価しないので、3rd down でロスした後の攻撃のホールディングでも、守備は受諾を選ぶことがあった。実測の表（§11.6）は 4th down の価値を含むので、辞退してパントさせる判断ができる。
 
 ---
 
@@ -1364,19 +1364,21 @@ function callDefense(gs, sit, visible /*人員・フォーメーション*/, pla
 
 ### 11.5 状況判断表
 
-#### 4thダウン判断（攻撃性「標準」）
+#### 4thダウン判断（T1-25 で期待得点による判断に変更）
 
-| ボール位置（自陣ゴールから） | 4th&1 | 4th&2 | 4th&3〜4 | 4th&5+ |
-|---|---|---|---|---|
-| 1〜29（自陣深く） | パント | パント | パント | パント |
-| 30〜44 | GO | パント | パント | パント |
-| 45〜59（中盤） | GO | GO | パント | パント |
-| 60〜67（FG圏外の敵陣） | GO | GO | GO（4まで） | FG成功率55%以上ならFG、それ以外はピン・パント |
-| 68〜99（FG圏） | GO | GO（ゴール前5yd内は3まで） | FG | FG |
+GO・パント・FG それぞれの結果をルールどおりに進めた状態の価値（§11.6 の `stateValue`、実測のEP表）の期待値を比べ、最も大きいものを選ぶ。
 
-- 攻撃性「強気」は1段階、「慎重」は逆に1段階ずらす。
-- 第4Q：負けていて残り時間で必要ポゼッション数が足りないなら強制的にGO。リード時は慎重寄り。
-- コーチの `gameManagement` が低いと、この表からランダムに慎重側へ外れる（10〜25%）。
+```
+GO   = p × V(マーカーちょうどで更新) + (1 − p) × V(ダウン更新失敗＝攻守交代)    p = 3rd/4th down の更新率（EP表の conversion、ヤード別）
+FG   = q × V(成功) + (1 − q) × V(失敗)                                       q = fieldGoalChance（§8.3）
+PUNT = V(パントの平均的な落ち着き先)                                           EP表の puntEnd（ボール位置別）
+GO には攻撃性ごとの偏り ai.goBias（慎重 −1.8／標準 −1.2／強気 −0.6、EPの点）、第4Qのリード時は ai.leadingGoBias（−0.5）を足す
+```
+
+- 標準の偏り（−1.2）は、実際のコーチが期待値の計算より保守的であることを表す。4th down で GO を選ぶ割合が NFL 並み（約18%、チームあたり1試合約1.3回）になるように合わせた（`docs/calibration/T1-25.md`）。
+- 第4Q：負けていて残り時間で必要ポゼッション数が足りないなら強制的にGO（3点差以内でFGの見込みが十分ならFG）。
+- コーチの `gameManagement` が低いと、GO の判断をランダムに蹴る側へ変える（10〜25%）。
+- T1-19 の表（ボール位置×距離）は廃止した。EP表がないとき（テストなど）は近似式と `ep.conversion`・`ep.puntNet` で同じ計算をする。
 
 #### 2ポイント判断（第4Q、TD直後の点差 → 試行）
 
@@ -1394,7 +1396,7 @@ function callDefense(gs, sit, visible /*人員・フォーメーション*/, pla
 - **タイムアウト（守備側）**：負けている、または同点で相手が時計を流している第4Q残り2:30以内に使う。
 
 **実装（T1-19）**：`packages/engine/src/coach/management.ts`（`chooseTempo`・`callKind`・`fourthDownCall`・`twoPointGo`・`canKneelOut`・`kickoffStrategy`・`timeoutCall`）。経緯は `docs/calibration/T1-19.md`。表と係数は `balance.ai`。これで仮の実装（`placeholder.ts`）はすべて置き換わった（残った kneel・spike の結果と `Resolved` の型は `match/resolved.ts`）。
-- **4th down**：上の表を `ai.fourthDown`（行＝その行の最大のボール位置、列＝4th & 1／2／3〜4／5+、値は GO・PUNT・FG・FG_OR_PUNT）として持つ。FG_OR_PUNT は FG の成功見込み（§8.3 の式。`fieldGoalChance`）が `ai.fgMinChance`（0.55）以上なら FG。ゴール前5yd 以内は `ai.goalLineGoDistance`（3）yd まで GO。攻撃性「強気」は列を1つ短い側へ、「慎重」と第4Qのリード時は1つ長い側へずらす。第4Qで負けていて、必要なポゼッション数（点差 ÷ `ai.pointsPerPossession` 8 を切り上げ）が残りのポゼッション数（残り秒 ÷ `ai.secondsPerPossession` 150）を超えるなら GO（3点差以内で FG の見込みが `fgMinChance` 以上なら FG）。gameManagement が低いと、GO の判断を確率 max(0, `ai.cautiousBase` − `ai.cautiousK` × GM)（GM 50 で10%、0 で25%）で1段階慎重にする。
+- **4th down**（T1-25 で期待得点の比較に変更）：`fourthDownValues` が GO・PUNT・FIELD_GOAL の期待値を、`fourthDownCall` がその比較と偏り（`ai.goBias`・`ai.leadingGoBias`）で判断する。第4Qで負けていて、必要なポゼッション数（点差 ÷ `ai.pointsPerPossession` 8 を切り上げ）が残りのポゼッション数（残り秒 ÷ `ai.secondsPerPossession` 150）を超えるなら GO（3点差以内で FG の見込みが `ai.fgMinChance` 0.55 以上なら FG）。gameManagement が低いと、GO の判断を確率 max(0, `ai.cautiousBase` − `ai.cautiousK` × GM)（GM 50 で10%、0 で25%）でパントかFGのうち価値の高い方に変える。
 - **2ポイント**：表の点差を `ai.twoPointMargins` に持つ。第4Q（延長を含む）だけ。攻撃性「強気」は、成功率の見込み `ai.twoPointEstimate`（0.48）が50%を超えるときも試行（今の値では起きない）。プレーはコーチ（§11.2）が「4th & 2、2yd 地点」として選ぶ。
 - **テンポ**：2ミニッツ・負けていて残りわずか → `HURRY`、4ミニッツ → `MILK`、それ以外はプランのテンポ（`OffensePlan.tempo`：Slow → MILK、Normal、Hurry）。サイドライン系のルートを含むプレーは、2ミニッツで × `ai.sidelineTwoMin`（1.6）、4ミニッツで × `ai.sidelineFourMin`（0.5）。ランの減り方は §11.2 の `TIME_FIT`。
 - **ニール**：第4Q以降でリードしていて、残り秒 ≤（4 − ダウン ＋ 時計が動いていれば1 − 相手のタイムアウト）× `ai.kneelSeconds`（40）。
@@ -1404,14 +1406,20 @@ function callDefense(gs, sit, visible /*人員・フォーメーション*/, pla
 - **オンサイド**（§8.5）：第4Q、残り `ai.onsideSeconds`（180）秒以下、1〜`ai.onsideMaxDeficit`（16）点差の負け。
 - **深いキックオフ**（§8.1）：`ai.deepKickBase`（0.25）＋ `ai.deepKickK`（0.01）×（K の KPW − 70）。
 
-### 11.6 簡易期待得点（EP）
+### 11.6 期待得点（EP）
 
-AIの判断用。初期は近似式、後にエンジン自身のシミュレーションで表を生成して置き換える。
+AIの判断用（反則の受諾 §9.3、4th down §11.5、試合中の学習 §11.4）。**T1-25 から、エンジン自身の試合で測った表を使う。**
+
+- **表**（`content/ep_table.json`、`pnpm ep-table` で生成）：標準ロースター同士の1万試合で、各スナップ（ダウン × ボール位置5yd刻み × 残り距離の区分 1／2／3／4／5〜6／7〜8／9〜10／11〜13／14〜17／18+）について、**同じ前後半のうちの次の得点**の値を平均する。攻撃側の得点は＋、相手の得点は−、TDはトライの得点を含む、得点なしで前後半が終われば0。ほかに、キックオフ後の受ける側のEP（`kickoff`）、トライの平均得点（`pat`）、3rd/4th down の更新率（ヤード別、`conversion`）、パントの落ち着き先（ボール位置別、`puntEnd`）。
+- サンプルの少ないセルは近似式へ寄せる：（合計 ＋ 30 × 近似値）÷（件数 ＋ 30）。表を引くときはボール位置について区分の中心どうしで線形補間する。
+- 表を作る試合のコーチも、そのときの表で判断する。最初は近似式から始め（`--approx`）、もう一度作り直して落ち着かせる（T1-25 は 3,000 試合 → 10,000 試合の2回）。エンジンの挙動を大きく変えたら作り直す。
+- 表がないとき（判定式のテストなど）は近似式：
 
 ```ts
-EP(ballOn, down, distance) ≈ -1.5 + 0.075*ballOn - 0.35*(down - 1) - 0.04*(distance - 10)   // 近似（要置換）
+EP(ballOn, down, distance) ≈ -1.5 + 0.075*ballOn - 0.35*(down - 1) - 0.04*(distance - 10)   // balance.ep
 ```
-T1-15 で近似式を `expectedPoints`・`stateValue`（`packages/engine/src/situation/ep.ts`、係数は `balance.ep`）として実装（反則の受諾判断で使用）。`tools/ep-table` で1万試合を回し、`(ballOn, down, distanceBucket)` の実測EP表を生成して `content/ep_table.json` に保存する（Phase 1後半）。
+
+- 実装：`packages/engine/src/situation/ep.ts`（`expectedPoints`・`stateValue`。最後の引数に表）、`analysis/ep-table.ts`（測定）、`tools/ep-table.ts`。試合には `MatchSetup.epTable` で渡す。
 
 ### 11.7 コーチ能力とエンジンの対応
 
@@ -1672,7 +1680,8 @@ interface PlayRecord {
                 "holdSep": 2.5, "dpi": 0.45, "dpiSepMax": 1.5, "opi": 0.08, "roughing": 0.031 },
   "presnap":  { "idBase": -0.2, "idAwrK": 0.06, "idRdpK": 0.03, "disguisePen": 1.0, "disguiseCoachK": 0.01, "blitzIdBase": 0.0,
                 "blitzIdK": 0.05, "hotPickupBonus": 0.5, "audibleMinAwr": 65, "audibleBoxMargin": 2 },
-  "ep":       { "base": -1.5, "ballOnK": 0.075, "downK": 0.35, "distanceK": 0.04, "patValue": 0.95, "kickoffStart": 25 },
+  "ep":       { "base": -1.5, "ballOnK": 0.075, "downK": 0.35, "distanceK": 0.04, "patValue": 0.95, "kickoffStart": 25,
+                "conversion": [0.7, 0.6, 0.55, 0.5, 0.45, 0.42, 0.38, 0.35, 0.32, 0.25], "puntNet": 40 },
   "ai":       { "k_match": 0.02, "repeatPenalty": 0.6, "matchScale": 25, "matchNoise": 20, "tendencyPrior": 4, "epaPrior": 5,
                 "adaptK": 1, "tempBase": 1.3, "tempK": 0.008, "fitPower": 1.8, "passBias": 0.7, "featuredBonus": 1.25,
                 "deepBias": { "LOW": 0.6, "STANDARD": 1, "HIGH": 1.5 },
@@ -1680,8 +1689,8 @@ interface PlayRecord {
                 "coverageFit": { /* カバレッジ × ダウン距離 */ }, "blitzSit": { /* ダウン距離 */ }, "passPrior": { /* ダウン距離 */ },
                 "passPriorN": 6, "pPassNoise": 0.15, "singleHighBoost": 1.5, "singleHighBelow": 0.4, "leanBoost": 1.3,
                 "disguiseBase": 0.15, "disguiseK": 0.004,
-                "fourthDown": { "rows": [29, 44, 59, 67, 99], "table": [ /* §11.5 の表 */ ] }, "fgMinChance": 0.55,
-                "goalLineGoDistance": 3, "cautiousBase": 0.25, "cautiousK": 0.003, "secondsPerPossession": 150,
+                "goBias": { "CAUTIOUS": -1.8, "STANDARD": -1.2, "AGGRESSIVE": -0.6 }, "leadingGoBias": -0.5, "fgMinChance": 0.55,
+                "cautiousBase": 0.25, "cautiousK": 0.003, "secondsPerPossession": 150,
                 "pointsPerPossession": 8, "twoPointMargins": [-2, -5, -10, -13, 1, 5, 12], "twoPointEstimate": 0.48,
                 "deepKickBase": 0.25, "deepKickK": 0.01, "onsideSeconds": 180, "onsideMaxDeficit": 16,
                 "sidelineTwoMin": 1.6, "sidelineFourMin": 0.5, "defenseTimeoutSeconds": 150, "offenseTimeoutSeconds": 120,

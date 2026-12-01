@@ -60,6 +60,7 @@ for (const diff of diffs) {
       rules: c.rules,
       balance: c.balance,
       commentary: c.commentary,
+      epTable: c.epTable,
       content: c.pack,
       home,
       away,
