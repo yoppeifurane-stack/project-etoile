@@ -17,5 +17,6 @@ export * from './schemas/commentary.ts';
 export * from './schemas/factors.ts';
 export * from './schemas/ep-table.ts';
 export * from './schemas/league.ts';
+export * from './schemas/ratings.ts';
 export * from './refs.ts';
 export * from './lint.ts';

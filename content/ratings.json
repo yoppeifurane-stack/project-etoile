@@ -1,0 +1,788 @@
+{
+  "version": "0.1.0",
+  "displayGroup": {
+    "QB": "QB",
+    "RB": "RB",
+    "FB": "RB",
+    "WR": "WR",
+    "TE": "TE",
+    "OT": "OL",
+    "OG": "OL",
+    "C": "OL",
+    "DE": "DL",
+    "DT": "DL",
+    "OLB": "LB",
+    "ILB": "LB",
+    "CB": "CB",
+    "S": "S",
+    "K": "K",
+    "P": "P"
+  },
+  "displayStats": {
+    "QB": [
+      {
+        "key": "ARM",
+        "ja": "肩力",
+        "weights": {
+          "THP": 1.0
+        }
+      },
+      {
+        "key": "ACCURACY",
+        "ja": "精度",
+        "weights": {
+          "SAC": 0.4,
+          "MAC": 0.35,
+          "DAC": 0.25
+        }
+      },
+      {
+        "key": "VISION",
+        "ja": "視野",
+        "weights": {
+          "RDP": 0.55,
+          "DEC": 0.45
+        }
+      },
+      {
+        "key": "AWARENESS",
+        "ja": "状況判断",
+        "weights": {
+          "AWR": 0.5,
+          "PAC": 0.3,
+          "DSC": 0.2
+        }
+      },
+      {
+        "key": "POISE",
+        "ja": "冷静さ",
+        "weights": {
+          "TUP": 0.45,
+          "PKT": 0.35,
+          "CMP": 0.2
+        }
+      },
+      {
+        "key": "MOBILITY",
+        "ja": "機動力",
+        "weights": {
+          "SPD": 0.3,
+          "ACC": 0.2,
+          "AGI": 0.2,
+          "TOR": 0.3
+        }
+      }
+    ],
+    "RB": [
+      {
+        "key": "SPEED",
+        "ja": "速さ",
+        "weights": {
+          "SPD": 0.6,
+          "ACC": 0.4
+        }
+      },
+      {
+        "key": "POWER",
+        "ja": "突破",
+        "weights": {
+          "BTK": 0.6,
+          "STR": 0.4
+        }
+      },
+      {
+        "key": "ELUSIVE",
+        "ja": "回避",
+        "weights": {
+          "ELU": 0.6,
+          "AGI": 0.4
+        }
+      },
+      {
+        "key": "VISION",
+        "ja": "視野",
+        "weights": {
+          "BCV": 0.8,
+          "AWR": 0.2
+        }
+      },
+      {
+        "key": "HANDS",
+        "ja": "捕球",
+        "weights": {
+          "CTH": 0.5,
+          "SRR": 0.5
+        }
+      },
+      {
+        "key": "SECURITY",
+        "ja": "保持",
+        "weights": {
+          "CAR": 1.0
+        }
+      }
+    ],
+    "WR": [
+      {
+        "key": "CATCH",
+        "ja": "捕球",
+        "weights": {
+          "CTH": 0.75,
+          "CIT": 0.25
+        }
+      },
+      {
+        "key": "SPEED",
+        "ja": "速さ",
+        "weights": {
+          "SPD": 0.65,
+          "ACC": 0.35
+        }
+      },
+      {
+        "key": "ROUTE",
+        "ja": "ルート",
+        "weights": {
+          "SRR": 0.3,
+          "MRR": 0.3,
+          "DRR": 0.25,
+          "AWR": 0.15
+        }
+      },
+      {
+        "key": "RELEASE",
+        "ja": "リリース",
+        "weights": {
+          "RLS": 0.75,
+          "STR": 0.25
+        }
+      },
+      {
+        "key": "CONTEST",
+        "ja": "競り合い",
+        "weights": {
+          "CIT": 0.55,
+          "JMP": 0.45
+        }
+      },
+      {
+        "key": "RAC",
+        "ja": "捕球後",
+        "weights": {
+          "ELU": 0.4,
+          "BTK": 0.3,
+          "BCV": 0.3
+        }
+      }
+    ],
+    "TE": [
+      {
+        "key": "BLOCK",
+        "ja": "ブロック",
+        "weights": {
+          "RBP": 0.4,
+          "RBF": 0.3,
+          "PBP": 0.3
+        }
+      },
+      {
+        "key": "CATCH",
+        "ja": "捕球",
+        "weights": {
+          "CTH": 0.7,
+          "CIT": 0.3
+        }
+      },
+      {
+        "key": "ROUTE",
+        "ja": "ルート",
+        "weights": {
+          "SRR": 0.5,
+          "MRR": 0.5
+        }
+      },
+      {
+        "key": "SPEED",
+        "ja": "速さ",
+        "weights": {
+          "SPD": 0.6,
+          "ACC": 0.4
+        }
+      },
+      {
+        "key": "POWER",
+        "ja": "突破",
+        "weights": {
+          "BTK": 0.5,
+          "STR": 0.5
+        }
+      },
+      {
+        "key": "CONTEST",
+        "ja": "競り合い",
+        "weights": {
+          "CIT": 0.5,
+          "JMP": 0.5
+        }
+      }
+    ],
+    "OL": [
+      {
+        "key": "PASS_PRO",
+        "ja": "パス保護",
+        "weights": {
+          "PBP": 0.5,
+          "PBF": 0.5
+        }
+      },
+      {
+        "key": "RUN_BLOCK",
+        "ja": "ラン",
+        "weights": {
+          "RBP": 0.4,
+          "RBF": 0.4,
+          "IMB": 0.2
+        }
+      },
+      {
+        "key": "STRENGTH",
+        "ja": "パワー",
+        "weights": {
+          "STR": 1.0
+        }
+      },
+      {
+        "key": "FOOTWORK",
+        "ja": "足さばき",
+        "weights": {
+          "AGI": 0.5,
+          "ACC": 0.5
+        }
+      },
+      {
+        "key": "AWARENESS",
+        "ja": "判断",
+        "weights": {
+          "AWR": 1.0
+        }
+      },
+      {
+        "key": "DISCIPLINE",
+        "ja": "規律",
+        "weights": {
+          "DSC": 1.0
+        }
+      }
+    ],
+    "DL": [
+      {
+        "key": "POWER_RUSH",
+        "ja": "力のラッシュ",
+        "weights": {
+          "PMV": 0.7,
+          "STR": 0.3
+        }
+      },
+      {
+        "key": "FINESSE_RUSH",
+        "ja": "技のラッシュ",
+        "weights": {
+          "FMV": 0.7,
+          "AGI": 0.3
+        }
+      },
+      {
+        "key": "RUN_STOP",
+        "ja": "ラン阻止",
+        "weights": {
+          "BSH": 0.6,
+          "PRC": 0.2,
+          "TAK": 0.2
+        }
+      },
+      {
+        "key": "STRENGTH",
+        "ja": "パワー",
+        "weights": {
+          "STR": 1.0
+        }
+      },
+      {
+        "key": "BURST",
+        "ja": "瞬発",
+        "weights": {
+          "ACC": 0.6,
+          "SPD": 0.4
+        }
+      },
+      {
+        "key": "TACKLE",
+        "ja": "タックル",
+        "weights": {
+          "TAK": 0.7,
+          "PUR": 0.3
+        }
+      }
+    ],
+    "LB": [
+      {
+        "key": "TACKLE",
+        "ja": "タックル",
+        "weights": {
+          "TAK": 0.6,
+          "HIT": 0.4
+        }
+      },
+      {
+        "key": "RUN_STOP",
+        "ja": "ラン阻止",
+        "weights": {
+          "BSH": 0.5,
+          "PRC": 0.5
+        }
+      },
+      {
+        "key": "COVERAGE",
+        "ja": "カバー",
+        "weights": {
+          "ZCV": 0.6,
+          "MCV": 0.4
+        }
+      },
+      {
+        "key": "PASS_RUSH",
+        "ja": "ラッシュ",
+        "weights": {
+          "PMV": 0.5,
+          "FMV": 0.5
+        }
+      },
+      {
+        "key": "RANGE",
+        "ja": "守備範囲",
+        "weights": {
+          "SPD": 0.4,
+          "PUR": 0.3,
+          "ACC": 0.3
+        }
+      },
+      {
+        "key": "IQ",
+        "ja": "読み",
+        "weights": {
+          "PRC": 0.6,
+          "AWR": 0.4
+        }
+      }
+    ],
+    "CB": [
+      {
+        "key": "MAN",
+        "ja": "マン",
+        "weights": {
+          "MCV": 1.0
+        }
+      },
+      {
+        "key": "ZONE",
+        "ja": "ゾーン",
+        "weights": {
+          "ZCV": 1.0
+        }
+      },
+      {
+        "key": "PRESS",
+        "ja": "プレス",
+        "weights": {
+          "PRS": 1.0
+        }
+      },
+      {
+        "key": "SPEED",
+        "ja": "速さ",
+        "weights": {
+          "SPD": 0.6,
+          "ACC": 0.4
+        }
+      },
+      {
+        "key": "BALL_SKILLS",
+        "ja": "奪取",
+        "weights": {
+          "BSK": 0.6,
+          "JMP": 0.4
+        }
+      },
+      {
+        "key": "TACKLE",
+        "ja": "タックル",
+        "weights": {
+          "TAK": 0.7,
+          "PUR": 0.3
+        }
+      }
+    ],
+    "S": [
+      {
+        "key": "ZONE",
+        "ja": "ゾーン",
+        "weights": {
+          "ZCV": 1.0
+        }
+      },
+      {
+        "key": "MAN",
+        "ja": "マン",
+        "weights": {
+          "MCV": 1.0
+        }
+      },
+      {
+        "key": "RANGE",
+        "ja": "守備範囲",
+        "weights": {
+          "SPD": 0.5,
+          "PUR": 0.5
+        }
+      },
+      {
+        "key": "BALL_SKILLS",
+        "ja": "奪取",
+        "weights": {
+          "BSK": 0.6,
+          "JMP": 0.4
+        }
+      },
+      {
+        "key": "TACKLE",
+        "ja": "タックル",
+        "weights": {
+          "TAK": 0.6,
+          "HIT": 0.4
+        }
+      },
+      {
+        "key": "IQ",
+        "ja": "読み",
+        "weights": {
+          "PRC": 0.6,
+          "AWR": 0.4
+        }
+      }
+    ],
+    "K": [
+      {
+        "key": "KICK_POWER",
+        "ja": "キック力",
+        "weights": {
+          "KPW": 1.0
+        }
+      },
+      {
+        "key": "KICK_ACCURACY",
+        "ja": "キック精度",
+        "weights": {
+          "KAC": 1.0
+        }
+      },
+      {
+        "key": "COMPOSURE",
+        "ja": "平常心",
+        "weights": {
+          "CMP": 1.0
+        }
+      }
+    ],
+    "P": [
+      {
+        "key": "PUNT_POWER",
+        "ja": "パント力",
+        "weights": {
+          "KPW": 1.0
+        }
+      },
+      {
+        "key": "PUNT_ACCURACY",
+        "ja": "パント精度",
+        "weights": {
+          "KAC": 1.0
+        }
+      },
+      {
+        "key": "COMPOSURE",
+        "ja": "平常心",
+        "weights": {
+          "CMP": 1.0
+        }
+      }
+    ]
+  },
+  "ovrGroup": {
+    "QB": "QB",
+    "RB": "RB",
+    "FB": "RB",
+    "WR": "WR",
+    "TE": "TE",
+    "OT": "OT",
+    "OG": "OG",
+    "C": "C",
+    "DE": "DE",
+    "DT": "DT",
+    "OLB": "LB",
+    "ILB": "LB",
+    "CB": "CB",
+    "S": "S",
+    "K": "K",
+    "P": "P"
+  },
+  "ovrWeights": {
+    "QB": {
+      "SAC": 0.12,
+      "MAC": 0.12,
+      "DEC": 0.12,
+      "RDP": 0.11,
+      "THP": 0.1,
+      "TUP": 0.09,
+      "DAC": 0.08,
+      "AWR": 0.08,
+      "PKT": 0.06,
+      "TOR": 0.04,
+      "PAC": 0.02,
+      "SPD": 0.02,
+      "CMP": 0.02,
+      "AGI": 0.01,
+      "CAR": 0.01
+    },
+    "RB": {
+      "SPD": 0.14,
+      "BCV": 0.14,
+      "ELU": 0.12,
+      "BTK": 0.12,
+      "ACC": 0.1,
+      "CAR": 0.1,
+      "AGI": 0.08,
+      "STR": 0.05,
+      "CTH": 0.05,
+      "SRR": 0.03,
+      "PBP": 0.02,
+      "AWR": 0.02,
+      "STA": 0.02,
+      "PBF": 0.01
+    },
+    "WR": {
+      "CTH": 0.15,
+      "SPD": 0.13,
+      "SRR": 0.1,
+      "MRR": 0.1,
+      "DRR": 0.09,
+      "ACC": 0.07,
+      "CIT": 0.07,
+      "RLS": 0.07,
+      "AGI": 0.05,
+      "AWR": 0.05,
+      "ELU": 0.04,
+      "JMP": 0.03,
+      "BTK": 0.02,
+      "STR": 0.02,
+      "CAR": 0.01
+    },
+    "TE": {
+      "CTH": 0.12,
+      "RBP": 0.1,
+      "SPD": 0.08,
+      "RBF": 0.08,
+      "CIT": 0.07,
+      "SRR": 0.07,
+      "MRR": 0.07,
+      "STR": 0.07,
+      "PBP": 0.06,
+      "AWR": 0.06,
+      "BTK": 0.05,
+      "ACC": 0.04,
+      "PBF": 0.04,
+      "JMP": 0.03,
+      "IMB": 0.03,
+      "AGI": 0.03
+    },
+    "OT": {
+      "PBF": 0.19,
+      "PBP": 0.17,
+      "RBP": 0.13,
+      "RBF": 0.13,
+      "STR": 0.12,
+      "AGI": 0.07,
+      "AWR": 0.07,
+      "ACC": 0.04,
+      "DSC": 0.04,
+      "IMB": 0.02,
+      "STA": 0.02
+    },
+    "OG": {
+      "RBP": 0.18,
+      "PBP": 0.17,
+      "STR": 0.15,
+      "PBF": 0.12,
+      "RBF": 0.12,
+      "AWR": 0.07,
+      "IMB": 0.06,
+      "AGI": 0.04,
+      "DSC": 0.04,
+      "ACC": 0.03,
+      "STA": 0.02
+    },
+    "C": {
+      "PBP": 0.16,
+      "RBP": 0.15,
+      "RBF": 0.14,
+      "PBF": 0.13,
+      "STR": 0.13,
+      "AWR": 0.12,
+      "DSC": 0.05,
+      "AGI": 0.04,
+      "ACC": 0.03,
+      "IMB": 0.03,
+      "STA": 0.02
+    },
+    "DE": {
+      "FMV": 0.17,
+      "PMV": 0.15,
+      "BSH": 0.1,
+      "SPD": 0.1,
+      "ACC": 0.1,
+      "STR": 0.08,
+      "TAK": 0.08,
+      "PUR": 0.06,
+      "PRC": 0.06,
+      "AGI": 0.04,
+      "HIT": 0.03,
+      "STA": 0.03
+    },
+    "DT": {
+      "PMV": 0.17,
+      "BSH": 0.17,
+      "STR": 0.15,
+      "FMV": 0.1,
+      "TAK": 0.09,
+      "PRC": 0.08,
+      "ACC": 0.07,
+      "PUR": 0.05,
+      "SPD": 0.03,
+      "AGI": 0.03,
+      "HIT": 0.03,
+      "STA": 0.03
+    },
+    "LB": {
+      "TAK": 0.14,
+      "PRC": 0.13,
+      "PUR": 0.1,
+      "BSH": 0.1,
+      "ZCV": 0.1,
+      "SPD": 0.08,
+      "MCV": 0.06,
+      "HIT": 0.05,
+      "ACC": 0.05,
+      "AGI": 0.04,
+      "STR": 0.04,
+      "PMV": 0.03,
+      "FMV": 0.03,
+      "AWR": 0.03,
+      "STA": 0.02
+    },
+    "CB": {
+      "MCV": 0.17,
+      "ZCV": 0.14,
+      "SPD": 0.14,
+      "BSK": 0.09,
+      "ACC": 0.08,
+      "AGI": 0.08,
+      "PRS": 0.07,
+      "TAK": 0.06,
+      "PRC": 0.06,
+      "JMP": 0.04,
+      "PUR": 0.03,
+      "AWR": 0.02,
+      "STA": 0.02
+    },
+    "S": {
+      "ZCV": 0.16,
+      "PRC": 0.12,
+      "SPD": 0.11,
+      "TAK": 0.11,
+      "PUR": 0.1,
+      "BSK": 0.09,
+      "MCV": 0.08,
+      "ACC": 0.05,
+      "HIT": 0.05,
+      "AGI": 0.04,
+      "AWR": 0.04,
+      "JMP": 0.03,
+      "STA": 0.02
+    },
+    "K": {
+      "KAC": 0.5,
+      "KPW": 0.4,
+      "CMP": 0.1
+    },
+    "P": {
+      "KPW": 0.5,
+      "KAC": 0.4,
+      "CMP": 0.1
+    }
+  },
+  "ranks": [
+    {
+      "rank": "S",
+      "min": 90
+    },
+    {
+      "rank": "A",
+      "min": 80
+    },
+    {
+      "rank": "B",
+      "min": 70
+    },
+    {
+      "rank": "C",
+      "min": 60
+    },
+    {
+      "rank": "D",
+      "min": 50
+    },
+    {
+      "rank": "E",
+      "min": 40
+    },
+    {
+      "rank": "F",
+      "min": 30
+    },
+    {
+      "rank": "G",
+      "min": 1
+    }
+  ],
+  "stars": [
+    {
+      "stars": 5,
+      "min": 85
+    },
+    {
+      "stars": 4,
+      "min": 75
+    },
+    {
+      "stars": 3,
+      "min": 65
+    },
+    {
+      "stars": 2,
+      "min": 55
+    },
+    {
+      "stars": 1,
+      "min": 1
+    }
+  ]
+}

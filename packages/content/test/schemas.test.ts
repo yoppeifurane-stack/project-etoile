@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import type { z } from 'zod';
 import {
   EpTableSchema,
+  POSITIONS,
+  RatingsSchema,
   LeagueSchema,
   BalanceSchema,
   CoveragesFileSchema,
@@ -563,5 +565,51 @@ describe('LeagueSchema (docs/02 §2.1, T1-26)', () => {
       'teams',
     ]);
     invalid(LeagueSchema, league([team('aa', 'EAST'), team('BBB', 'WEST')]), ['teams', 0, 'id']);
+  });
+});
+
+describe('RatingsSchema (docs/04 §3–4, T2-01)', () => {
+  const example = () => ({
+    version: '0.1.0',
+    displayGroup: Object.fromEntries(POSITIONS.map((p) => [p, 'QB'])),
+    displayStats: { QB: [{ key: 'ARM', ja: '肩力', weights: { THP: 1 } }] },
+    ovrGroup: Object.fromEntries(POSITIONS.map((p) => [p, 'QB'])),
+    ovrWeights: { QB: { SAC: 0.5, THP: 0.5 } },
+    ranks: [
+      { rank: 'S', min: 90 },
+      { rank: 'G', min: 1 },
+    ],
+    stars: [
+      { stars: 5, min: 85 },
+      { stars: 1, min: 1 },
+    ],
+  });
+
+  it('accepts weights adding up to 1 and known groups', () => valid(RatingsSchema, example()));
+
+  it('rejects weights not adding up to 1, unknown groups and unordered bands', () => {
+    invalid(RatingsSchema, { ...example(), ovrWeights: { QB: { SAC: 0.5, THP: 0.4 } } }, [
+      'ovrWeights',
+      'QB',
+    ]);
+    invalid(RatingsSchema, { ...example(), ovrGroup: { ...example().ovrGroup, QB: 'XX' } }, [
+      'ovrGroup',
+      'QB',
+    ]);
+    const { K: _k, ...noKicker } = example().displayGroup;
+    void _k;
+    invalid(RatingsSchema, { ...example(), displayGroup: noKicker }, ['displayGroup', 'K']);
+    invalid(
+      RatingsSchema,
+      {
+        ...example(),
+        ranks: [
+          { rank: 'G', min: 1 },
+          { rank: 'S', min: 90 },
+        ],
+      },
+      ['ranks'],
+    );
+    invalid(RatingsSchema, { ...example(), stars: [{ stars: 5, min: 85 }] }, ['stars']);
   });
 });

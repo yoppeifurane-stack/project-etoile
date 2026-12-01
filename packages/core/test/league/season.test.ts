@@ -3,23 +3,10 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
-import { loadContent, type ContentFile } from '@etoile/content';
 import { runSeason } from '../../src/index.ts';
+import { content } from '../support/content.ts';
 
-const dir = new URL('../../../../content/', import.meta.url).pathname;
-const files: ContentFile[] = [];
-const walk = (d: string) => {
-  for (const name of readdirSync(d).sort()) {
-    const p = join(d, name);
-    if (statSync(p).isDirectory()) walk(p);
-    else if (name.endsWith('.json'))
-      files.push({ path: relative(dir, p).split(sep).join('/'), text: readFileSync(p, 'utf8') });
-  }
-};
-walk(dir);
-const c = loadContent(files);
+const c = content();
 const season = runSeason({ content: c, seed: 2026n });
 
 describe('a season (docs/02 §5)', () => {

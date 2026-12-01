@@ -1,8 +1,8 @@
 /**
  * Team Strength Index (TSI) for tests and the pre-match comparison; the engine never reads it.
- * Until the display OVR exists (T2-01, docs/04 §4), a player's OVR is the mean of his 48
- * attributes (`provisionalOvr`); it equals the real OVR whenever all attributes are equal,
- * which is the case for the shifted rosters of `pnpm strength-curve`.
+ * The display OVR lives in core (T2-01, docs/04 §4) and is passed in by the callers (tools,
+ * the CLI); without it a player's OVR is the mean of his 48 attributes (`provisionalOvr`), which
+ * equals the real OVR whenever all attributes are equal.
  * @see docs/05_balance.md §3, docs/03_football_engine.md §14.2
  */
 import { ATTR_CODES } from '../team/attrs.ts';

@@ -1,4 +1,6 @@
 /**
- * Game core (docs/07 §3.1): the league so far (T1-26). Players, teams, weeks, economy come later.
+ * Game core (docs/07 §3.1): the league (T1-26) and player ratings (T2-01). Teams, weeks, economy
+ * come later.
  */
 export * from './league/index.ts';
+export * from './players/index.ts';

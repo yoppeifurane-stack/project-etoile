@@ -8,8 +8,8 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { loadContent, type ContentFile } from '@etoile/content';
-import { runSeason, type SeasonGame, type SeasonResult } from '@etoile/core';
-import { parseSeed, type PlayerStats } from '@etoile/engine';
+import { ovr, runSeason, type SeasonGame, type SeasonResult } from '@etoile/core';
+import { parseSeed, teamStrength, type PlayerStats } from '@etoile/engine';
 
 const root = new URL('../../../', import.meta.url).pathname;
 const contentDir = join(root, 'content');
@@ -41,6 +41,9 @@ const quiet = argv.includes('--quiet') || seasons > 1;
 
 const teams = new Map(content.league.teams.map((t) => [t.id, t]));
 const name = (id: string) => `${teams.get(id)!.name} (${id})`;
+/** Team Strength Index with the display OVR (docs/05 §3, T2-01). */
+const tsi = (s: SeasonResult, id: string) =>
+  teamStrength(s.rosters.get(id)!, (p) => ovr(p, content.ratings));
 const line = (g: SeasonGame) =>
   `${g.home} ${String(g.homeScore).padStart(2)} - ${String(g.awayScore).padEnd(2)} ${g.away}${g.match.overtime ? '  (OT)' : ''}`;
 
@@ -55,11 +58,11 @@ function printSeason(s: SeasonResult, seed: bigint): void {
   for (const division of content.league.divisions) {
     console.log(`\n${division}`);
     console.log(
-      `  ${'team'.padEnd(28)}${'W'.padStart(3)}${'L'.padStart(3)}${'T'.padStart(3)}${'PF'.padStart(6)}${'PA'.padStart(6)}   div`,
+      `  ${'team'.padEnd(28)}${'W'.padStart(3)}${'L'.padStart(3)}${'T'.padStart(3)}${'PF'.padStart(6)}${'PA'.padStart(6)}   div${'TSI'.padStart(8)}`,
     );
     for (const r of s.standings.filter((x) => x.division === division))
       console.log(
-        `  ${name(r.team).padEnd(28)}${String(r.wins).padStart(3)}${String(r.losses).padStart(3)}${String(r.ties).padStart(3)}${String(r.pointsFor).padStart(6)}${String(r.pointsAgainst).padStart(6)}   ${r.divWins}-${r.divLosses}${r.divTies ? `-${r.divTies}` : ''}`,
+        `  ${name(r.team).padEnd(28)}${String(r.wins).padStart(3)}${String(r.losses).padStart(3)}${String(r.ties).padStart(3)}${String(r.pointsFor).padStart(6)}${String(r.pointsAgainst).padStart(6)}   ${`${r.divWins}-${r.divLosses}${r.divTies ? `-${r.divTies}` : ''}`.padEnd(5)}${tsi(s, r.team).toFixed(1).padStart(6)}`,
       );
   }
   console.log(`\nPlayoffs  seeds: ${s.seeds.map((t, i) => `${i + 1} ${t}`).join(', ')}`);

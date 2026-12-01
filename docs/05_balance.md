@@ -30,7 +30,7 @@
 | `pnpm sensitivity <key> …` | `balance.json` の係数（`fg.center`、`injury.severity.0.share` のような点区切りのパス。複数可）を±10%動かしたときのKPI変化。共通乱数法（§2.2）。「per range」＝変化量÷目標レンジの幅。影響の大きい順に並べる（ホーム勝率・延長発生率は1試合1つの結果でレンジが狭く、ノイズが大きいので順位付けから除く）。`--n`（既定400）`--pct` `--seed` `--out` | ターミナル、`reports/sensitivity.md`（感度表、T1-23） |
 
 - 出力先は既定で `reports/`（git の管理外）。KPIの集計とレンジは `packages/engine/src/analysis/kpi.ts`（`calibrate` と `sensitivity` で共有）、TSI は `analysis/strength.ts`。
-- **TSI の暫定版（T1-23）**：表示用OVR（`04` §4、T2-01）ができるまで、選手のOVRは48能力値の平均で代用する。全能力値が同じ選手では本来のOVRと一致するので、`strength-curve` の結果は T2-01 の後も変わらない。各グループの「先発」はデプスチャートの先頭（攻撃は基本隊形、守備は4-3。WRは X・Z・SL、LBは OLB_L・MLB・OLB_R、CBは CB1〜3）。
+- **TSI のOVR**：T2-01 から、ツール（`strength-curve`）と CLI（`pnpm season` の順位表）は表示用OVR（`04` §4、core の `ovr`）で TSI を計算する。エンジン単体（`teamStrength` の既定）は48能力値の平均で代用するが、全能力値が同じ選手では一致する。各グループの「先発」はデプスチャートの先頭（攻撃は基本隊形、守備は4-3。WRは X・Z・SL、LBは OLB_L・MLB・OLB_R、CBは CB1〜3）。
 
 ### 2.2 共通乱数法（分散を減らす）
 

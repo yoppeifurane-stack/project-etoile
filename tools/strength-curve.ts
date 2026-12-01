@@ -16,6 +16,7 @@ import {
   STRENGTH_TARGETS,
   teamStrength,
 } from '../packages/engine/src/index.ts';
+import { ovr } from '../packages/core/src/index.ts';
 import { arg, intArg } from './lib/cli.ts';
 import { readContentDir } from './lib/content-files.ts';
 import { htmlPage, lineChartSvg, mdTable, writeReports } from './lib/report.ts';
@@ -23,6 +24,8 @@ import { htmlPage, lineChartSvg, mdTable, writeReports } from './lib/report.ts';
 const root = new URL('..', import.meta.url).pathname;
 const c = loadContent(readContentDir(join(root, 'content')));
 const n = intArg('n', 400);
+/** The display OVR (T2-01) for the TSI. */
+const byOvr = (p: Parameters<typeof ovr>[0]) => ovr(p, c.ratings);
 const seed0 = BigInt(arg('seed', '90000'));
 const out = arg('out', join(root, 'reports'));
 const diffs = arg('diffs', STRENGTH_TARGETS.map((t) => t.diff).join(','))
@@ -52,7 +55,7 @@ for (const diff of diffs) {
     const home = strongHome ? shiftedTeam(standardTeam('HOME'), diff) : standardTeam('HOME');
     const away = strongHome ? standardTeam('AWAY') : shiftedTeam(standardTeam('AWAY'), diff);
     if (i === 0) {
-      tsi = Math.abs(teamStrength(home) - teamStrength(away));
+      tsi = Math.abs(teamStrength(home, byOvr) - teamStrength(away, byOvr));
       if (Math.abs(tsi - diff) > 1e-9) throw new Error(`TSI difference ${tsi} is not ${diff}`);
     }
     const r = simulateMatch({

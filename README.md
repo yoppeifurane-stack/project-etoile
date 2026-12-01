@@ -76,5 +76,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 1 | T1-24 キャリブレーション（能力差の幅、ゴール前の狭いフィールド、KPI 19/20、戦力差の勝率曲線）→ `docs/calibration/T1-24.md` | ✅ |
 | Phase 1 | T1-25 期待得点表（`pnpm ep-table`）と、4th down・反則受諾の判断、matchup を EPA に → `docs/calibration/T1-25.md` | ✅ |
 | Phase 1 | T1-26 リーグ（8チーム・2地区）の簡易ロスターと、ヘッドレスのシーズン（日程・順位・プレーオフ、`pnpm season`） | ✅ |
+| Phase 2 | T2-01 表示ステータス・OVR・ランク（S〜G）・★ランク | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

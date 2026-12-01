@@ -12,6 +12,7 @@ import { CommentarySchema, type Commentary } from './schemas/commentary.ts';
 import { FactorLabelsSchema, type FactorLabels } from './schemas/factors.ts';
 import { EpTableSchema, type EpTable } from './schemas/ep-table.ts';
 import { LeagueSchema, type League } from './schemas/league.ts';
+import { RatingsSchema, type Ratings } from './schemas/ratings.ts';
 import { CoveragesFileSchema, type CoveragesFile } from './schemas/coverage.ts';
 import { FormationSchema, type Formation } from './schemas/formation.ts';
 import { FrontsFileSchema, type FrontsFile } from './schemas/front.ts';
@@ -40,6 +41,7 @@ const SINGLE_FILES = {
   'factors.ja.json': FactorLabelsSchema,
   'ep_table.json': EpTableSchema,
   'league.json': LeagueSchema,
+  'ratings.json': RatingsSchema,
 } as const;
 type SingleName = keyof typeof SINGLE_FILES;
 
@@ -191,6 +193,8 @@ export interface LoadedContent {
   readonly epTable: EpTable;
   /** Divisions and teams (T1-26). */
   readonly league: League;
+  /** Display stats, OVR, ranks and ★ ranks (T2-01). */
+  readonly ratings: Ratings;
 }
 
 /**
@@ -303,6 +307,7 @@ function analyze(files: readonly ContentFile[]): {
     factors: parsed.single['factors.ja.json'] as FactorLabels,
     epTable: parsed.single['ep_table.json'] as EpTable,
     league: parsed.single['league.json'] as League,
+    ratings: parsed.single['ratings.json'] as Ratings,
   };
   return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack)], loaded };
 }

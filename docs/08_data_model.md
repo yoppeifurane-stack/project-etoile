@@ -904,6 +904,7 @@ SQLiteのWALモードでは、ATTACHした複数DBにまたがるトランザク
 | `content/factors.ja.json` | 確率の寄与キー（`03` §5.3）の表示名 | `FactorLabelsSchema` |
 | `content/glossary.ja.json` | 用語集 | |
 | `content/ep_table.json` | 期待得点表（`pnpm ep-table` で生成、T1-25。`EpTableSchema`、`03` §11.6） | |
+| `content/ratings.json` | 表示ステータス・OVRの重み・ランク（S〜G）・★ランク（T2-01。`RatingsSchema`、`04` §1・§3・§4） | |
 | `content/league.json` | リーグ：地区とチーム（仮称、`02` §2.1）、簡易ロスター生成の傾向（水準・ポジション群の補正・控えとの差）、コーチ評価、ゲームプラン（T1-26。`LeagueSchema`） | |
 
 JSONはリポジトリ直下の `content/` に置く（表のパスはここからの相対）。スキーマは `packages/content/src/schemas/`（Zod）にあり、型（`z.infer`）も同じ場所から公開する。
