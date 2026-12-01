@@ -99,11 +99,16 @@ export const BalanceSchema = z.strictObject({
     thirdDownPenalty: C,
     checkdownBonus: C,
     pressureThrowSlack: C,
+    anticipationBase: C,
+    anticipationK: C,
+    anticipationMax: C,
   }),
+  /** Moving in the pocket when the first pressure comes (docs/03 §6.7 step 0, T1-10b). */
+  pocket: z.strictObject({ edgeBase: C, insideBase: C, k_pkt: C, edgeGain: C, insideGain: C }),
   /** Under pressure (docs/03 §6.7). */
   escape: z.strictObject({ base: C, k_mob: C, k_pkt: C, extraMin: C, extraMax: C }),
   throwAway: z.strictObject({ center: C, k: C, min: C, max: C }),
-  sack: z.strictObject({ mean: C, sd: Sigma, min: C, max: C }),
+  sack: z.strictObject({ mean: C, sd: Sigma, min: C, max: C, finishBase: C, finishK: C }),
   strip: z.strictObject({ base: C, k_hit: C, k_car: C, defenseRecovery: C }),
   /** Range, ball speed, air time, separation at the catch (docs/03 §6.8.1–6.8.2). */
   air: z.strictObject({

@@ -679,7 +679,7 @@ function zoneSeparation(wr, route, ctx): number {
   let load = 0;
   for (const d of ctx.zoneDefenders) load += resp(d, cell) * attention'(d, wr) * zoneQuality(d);
   load = Math.min(load, 1.6);
-  let s = B.zone.Z0 /*3.0*/ - B.zone.Z1 /*2.0*/ * load;  // load 0（穴）→3.0yd、1.0→1.0yd、1.5→0yd
+  let s = B.zone.Z0 /*2.3*/ - B.zone.Z1 /*1.4*/ * load;  // load 0（穴）→2.3yd、1.0→0.9yd、1.6→0.06yd（T1-10b で 3.0／2.0 から変更。Z1 は初期値1.6から調整）
   s += B.zone.k_rr  * (routeRunning(wr, route.class) - 70);          // 0.04
   s += B.zone.k_awr * (eff(wr,'AWR') - avgPRC(ctx.nearDefenders));   // 0.03（空きスペースを見つける）
   s += route.zoneBonus;
@@ -710,9 +710,9 @@ function qbRead(qb, play, recvs, tPressure, ctx, rng): ReadResult {
   const order = ctx.hotRoute ? [ctx.hotRoute, ...play.progression] : play.progression;
   for (let i = 0; i < order.length; i++) {
     const r = order[i];
-    t = Math.max(t, r.route.readyTime);
-    if (t >= tPressure - B.qb.hurryWindow /*0.4*/) return { kind: 'PRESSURED', t };
-    const trueSep = r.sepAt(t);
+    t = Math.max(t, r.route.readyTime - anticipation(qb, r));     // 先読み（T1-10b）
+    if (t >= tPressure - B.qb.hurryWindow /*0.4*/) return { kind: 'PRESSURED', t };  // → まずポケット内の移動（§6.7）
+    const trueSep = r.sepAt(Math.max(t, r.route.readyTime));      // 分離はボールが届く（受け手が曲がった）時点の値
     const seen    = trueSep + rng.normal(0, sigmaP);
     const thr     = throwThreshold(qb, r, ctx);                    // 下記
     if (seen >= thr) return { kind: 'THROW', target: r, t, trueSep };
@@ -742,12 +742,30 @@ function throwThreshold(qb, r, ctx): number {
 - 全員を読み終えて誰も空いていなければ（`NO_ONE_OPEN`）、QBはボールを持ったままプレッシャーを待ち、来た時点で §6.7 に入る（カバレッジ・サック）。
 - 能力：`QB_READ` の `ADD_TIME(READ_TIME)` は読み時間、`ADD_TIME(HURRY_WINDOW)` はプレッシャー判定の猶予（−なら長く粘れる）。
 
+**先読み（T1-10b）**：QBは受け手のルートが曲がり終わる少し前から読み始められる。
+```ts
+anticipation(qb, r) = clamp(0.10 + 0.004 * (eff(qb,'AWR') - 70) + chemistryAnticipation(qb, r), 0, 0.35);  // 秒
+```
+- 係数は `qb.anticipationBase`（0.10）・`qb.anticipationK`（0.004）・`qb.anticipationMax`（0.35）。下限は0。
+- 読み始め（＝その読みの時刻 `t`）は `readyTime − anticipation` まで早まる。分離は `readyTime` の値（ボールが届くのは受け手が曲がったとき）を使い、投げる時刻は読みの時刻 `t`。空中時間はそこから数える。
+- QBがすでに `readyTime` より後にいる読み（前の読みで時間を使った場合）では、先読みは効かない。
+- `chemistryAnticipation` は連携（T2-09）の差し込み口：受け手ごとに先読みに足す秒数を返す関数。今は0。足した後も 0〜0.35秒に収める。
+
 ### 6.7 プレッシャー時の処理
 
 ```ts
+// 0) ポケット内の移動（T1-10b、1プレーに1回、最初にプレッシャーが来たとき）
+//    最初に届いたラッシャーが外側（エッジ）なら一歩前へ、内側なら横へ。
+const edge = isEdge(pressurer.slot);                 // DE_L/R・OLB_L/R・CB → 外側、それ以外 → 内側
+const pMove = sigmoid((edge ? B.pocket.edgeBase /*0.0*/ : B.pocket.insideBase /*-1.0*/) + B.pocket.k_pkt /*0.04*/ * (eff(qb,'PKT') - 70));
+if (rng.next() < pMove) {
+  tPressure = Math.min(tPressure + (edge ? B.pocket.edgeGain /*0.4*/ : B.pocket.insideGain /*0.25*/), secondArrival);
+  // 読みを続ける（§6.6 の続きから）。次にプレッシャーが来たら onPressure へ
+}
+
 function onPressure(qb, read, pressurer, ctx, rng) {
-  // a) 開いている相手がいれば、プレッシャー下で投げる
-  if (read.bestSeen >= throwThreshold(qb, read.best, ctx) - 0.5) return throwBall(read.best, { hurried: true });
+  // a) 開いている相手がいれば、プレッシャー下で投げる（余裕 0.8、T1-10b で 0.5 から変更）
+  if (read.bestSeen >= throwThreshold(qb, read.best, ctx) - B.qb.pressureThrowSlack /*0.8*/) return throwBall(read.best, { hurried: true });
   // b) 脱出判定
   const escLogit = B.esc.base /*-0.9*/ + 0.05*(mobility(qb) - pursuit(pressurer)) + 0.02*(eff(qb,'PKT')-70);
   if (rng.next() < sigmoid(escLogit)) {
@@ -757,13 +775,22 @@ function onPressure(qb, read, pressurer, ctx, rng) {
   // c) 投げ捨て（判断力が高いほど選ぶ）
   const pThrowAway = clamp((eff(qb,'DEC') - 40) / 100 * 0.6, 0, 0.45);
   if (rng.next() < pThrowAway) return incompleteThrowAway();
-  // d) サック
+  // d) サックの仕上げ（T1-10b）：ラッシャーがQBを倒しきれるか
+  const pFinish = sigmoid(B.sack.finishBase /*0.4*/ + B.sack.finishK /*0.04*/ * (eff(pressurer,'TAK') - (0.5*eff(qb,'STR') + 0.5*eff(qb,'ELU'))));
+  if (rng.next() >= pFinish) return hitThrow();       // つぶされながらの投げ：パス失敗、QBヒットとして記録
   return sack({ yards: clamp(rng.normal(-7, 2), -15, -1), stripCheck: true });
 }
 // mobility = 0.35*SPD + 0.25*AGI + 0.2*ACC + 0.2*ELU ／ pursuit = 0.5*PUR + 0.3*SPD + 0.2*TAK
 ```
 
-- **ストリップサック**：`logit = -2.6 + 0.04*(eff(r,'HIT')-70) - 0.04*(eff(qb,'CAR')-70)` → 約7%。ボールは守備側55%でリカバー。
+- **ストリップサック**：`logit = -2.6 + 0.04*(eff(r,'HIT')-70) - 0.04*(eff(qb,'CAR')-70)` → 約7%。ボールは守備側55%でリカバー。倒しきったサックだけで判定する。
+
+**T1-10b の補足**
+- 外側（エッジ）のラッシャー：スロットが `DE_L`・`DE_R`・`OLB_L`・`OLB_R`・`CB1〜4`。内側：`DT_L`・`DT_R`・`NT`・`DL_L`・`DL_R`・`ILB_L`・`ILB_R`・`MLB`・`FS`・`SS`。
+- ポケット内の移動に成功したときの新しいプレッシャー到着は「最初の到着＋稼げる秒数」と「2人目のラッシャーの到着（＋ポケット感覚の補正）」の早い方。2人目がいなければ、そのまま足す。
+- つぶされながらの投げ：パス失敗（INTにはならない）、所要4〜6秒。プレーの記録 `result.qbHit` とチームの集計 `qbHitsTaken` に残す（個人の統計は T1-21）。
+- 判定は `Prob` で記録：`pocketMove`（寄与 `pocketMove.pocket`）、`sackFinish`（寄与 `sackFinish.matchup`）。
+- 乱数の順番：読みごとの知覚ノイズ →（最初のプレッシャーで）ポケット内の移動 → … → 脱出 → 延長時間 → 投げ捨て → サックの仕上げ → サックのヤード → ストリップ → リカバー。
 
 **実装（T1-09）**：`packages/engine/src/resolve/pass/qb.ts` の `resolveDropback`
 - a) の `read.bestSeen` は、プレッシャーまでに読んだ受け手の「見えた分離」の最大。まだ誰も読んでいなければ a) はない。急いで投げる基準の緩み 0.5 は `qb.pressureThrowSlack`。
@@ -840,7 +867,7 @@ function resolveCatch(q, sepCatch, wr, d, rng, flog): CatchOutcome {
 
 ```ts
 function yacChain(carrier, catchCtx, defenders, rng): YacResult {
-  let yards = Math.max(0, rng.normal(route.yacBase + 0.9*Math.max(0, sepCatch - 0.5) + (q >= 0.55 ? 1.0 : 0), 1.5));
+  let yards = Math.max(0, rng.normal(route.yacBase + 0.6*Math.max(0, sepCatch - 0.5) + (q >= 0.55 ? 1.0 : 0), 1.5));  // 0.6 は T1-10b で 0.9 から変更（yac.sepK）
   const levels = buildTacklers(catchCtx, defenders);  // 第1：担当/最寄り、第2：追走LB/S、第3：最後尾
   for (const tk of levels) {
     const move = eff(carrier,'BTK') >= eff(carrier,'ELU') ? 'TRUCK' : 'JUKE';
@@ -1406,15 +1433,16 @@ interface PlayRecord {
   "drop":     { "SG_QUICK": 0.9, "SG_3": 1.4, "SG_5": 1.9, "UC_3": 1.3, "UC_5": 1.9, "UC_7": 2.5, "PA_UC": 2.4, "PA_SG": 2.0, "BOOT": 2.2 },
   "release":  { "base": 0.3, "k": 0.06, "winBonus": 0.5, "lossPenalty": 0.9, "lossDelay": 0.3, "offCushionShort": 0.3 },
   "man":      { "k_rr": 0.07, "k_spd": 0.05, "k_quick": 0.02, "rubBonus": 0.8, "deepHelp": 0.8, "robberHelp": 0.5, "uncovered": 6.0 },
-  "zone":     { "Z0": 3.0, "Z1": 2.0, "k_rr": 0.04, "k_awr": 0.03, "maxLoad": 1.6, "flowWindow": 0.8,
+  "zone":     { "Z0": 2.3, "Z1": 1.4, "k_rr": 0.04, "k_awr": 0.03, "maxLoad": 1.6, "flowWindow": 0.8,
                 "areaThreshold": 0.5, "qualityBase": 0.6, "qualityK": 0.004, "patternCenter": 50, "patternScale": 100, "patternMax": 0.49 },
   "sep":      { "sigma": 0.55, "driftShortMan": -0.4, "driftDeepK": 0.05, "driftDeepCap": 1.5, "driftZone": -0.6, "driftScramble": 0.4 },
   "qb":       { "thrBase": 1.2, "hurryWindow": 0.4, "readTimeBase": 0.62, "readTimeK": 0.004, "readTimeCenter": 50,
                 "noiseBase": 0.2, "noiseK": 0.012, "aggressionK": 0.4, "gunslingerBonus": 0.2, "thirdDownPenalty": 0.6,
-                "checkdownBonus": 0.3, "pressureThrowSlack": 0.5 },
+                "checkdownBonus": 0.3, "pressureThrowSlack": 0.8, "anticipationBase": 0.10, "anticipationK": 0.004, "anticipationMax": 0.35 },
+  "pocket":   { "edgeBase": 0.0, "insideBase": -1.0, "k_pkt": 0.04, "edgeGain": 0.4, "insideGain": 0.25 },
   "escape":   { "base": -0.9, "k_mob": 0.05, "k_pkt": 0.02, "extraMin": 0.8, "extraMax": 1.5 },
   "throwAway": { "center": 40, "k": 0.6, "min": 0.001, "max": 0.45 },
-  "sack":     { "mean": -7, "sd": 2, "min": -15, "max": -1 },
+  "sack":     { "mean": -7, "sd": 2, "min": -15, "max": -1, "finishBase": 0.4, "finishK": 0.04 },
   "strip":    { "base": -2.6, "k_hit": 0.04, "k_car": 0.04, "defenseRecovery": 0.55 },
   "air":      { "maxAirBase": 35, "maxAirK": 0.33, "speedBase": 17, "speedK": 0.12, "base": 0.25, "noise": 1, "goSepFull": 3,
                 "longThrowStart": 40, "longThrowPen": 0.5, "longThrowThpScale": 120, "armK": 0.01,
@@ -1424,7 +1452,7 @@ interface PlayRecord {
                 "dropQ": 0.15, "perfectQ": 0.55, "contestSep": 1.0, "wildIntBase": 0.06, "wildIntK": 0.10, "wildSepRef": 1.5 },
   "pd":       { "base": -0.6, "k_sep": 1.1, "k_bsk": 0.03, "k_q": 1.2, "intBase": 0.14, "sepRef": 1.5, "intK": 0.004,
                 "intBskCenter": 60, "intQK": 0.25, "intQRef": 0.15 },
-  "yac":      { "sepK": 0.9, "sepFloor": 0.5, "perfectBonus": 1.0, "sd": 1.5, "sidelineOob": 0.45, "sidelineOobTwoMin": 0.75 },
+  "yac":      { "sepK": 0.6, "sepFloor": 0.5, "perfectBonus": 1.0, "sd": 1.5, "sidelineOob": 0.45, "sidelineOobTwoMin": 0.75 },
   "tackle":   { "base": 1.1, "k": 0.045, "rally": 0.4, "missGain": 4, "missSd": 2, "fallBase": 1.2, "fallK": 0.03, "fallSd": 0.8,
                 "breakawayMean": 12, "breakawaySpdK": 0.2 },
   "pass":     { "intReturnMean": 7 },
@@ -1445,6 +1473,12 @@ interface PlayRecord {
   "clock":    { "hurry": { "min": 12, "max": 16 }, "normal": { "min": 28, "max": 36 }, "milk": { "min": 37, "max": 40 }, "oobRestartDiscount": 8 }
 }
 ```
+- **T1-10b で追加・変更した係数**：
+  - `qb.anticipationBase`・`anticipationK`・`anticipationMax`：先読みの秒数＝基準＋係数×(AWR−70)、0〜上限（§6.6）。
+  - `qb.pressureThrowSlack`：迫られても投げる余裕。投げる基準からこの分だけ下でも急いで投げる（0.5 → 0.8、§6.7 a）。
+  - `pocket.edgeBase`・`insideBase`・`k_pkt`：ポケット内の移動の成功ロジット（外側／内側の基準＋係数×(PKT−70)）。`pocket.edgeGain`・`insideGain`：成功で稼げる秒数（§6.7 の 0)）。
+  - `sack.finishBase`・`finishK`：ラッシャーがQBを倒しきるロジット＝基準＋係数×(TAK − (0.5 STR＋0.5 ELU))（§6.7 d）。
+  - `zone.Z0`・`zone.Z1`：ゾーンの基準分離と重さの効き（3.0 → 2.3、2.0 → 1.4。Z1 は設計の初期値1.6から1.4へ調整。経緯は `docs/calibration/T1-10b.md`、§6.5.4）。`yac.sepK`：YACで分離に掛ける係数（0.9 → 0.6、§6.9）。
 - `balance.json` は Zod スキーマで検証してから読み込む（`packages/content` の `BalanceSchema`。未知のキーはエラー。係数を足すときはスキーマと本節を同時に更新する）。
 - キックオフのタッチバック位置（35）・ランディングゾーン手前の位置（40）は係数ではなくルールなので `rules.json`（§2.4）に置く。
 - 設定画面の「難易度」「負傷頻度」「反則頻度」はこの値に倍率を掛ける。

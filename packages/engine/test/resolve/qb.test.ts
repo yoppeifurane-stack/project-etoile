@@ -22,6 +22,7 @@ import {
   dmath,
   lineup,
   offenseSlots,
+  anticipation,
   perceptionNoise,
   readTime,
   resolveCoverage,
@@ -82,6 +83,12 @@ function run(slot: OffSlot, sepReady: number, drift = balance.sep.driftShortMan)
     help: 0,
   };
 }
+
+/** Balance without pocket movement (for tests about other stages). */
+const noPocket: BalanceConfig = {
+  ...balance,
+  pocket: { ...balance.pocket, edgeBase: -50, insideBase: -50 },
+};
 
 const runs = (seps: Partial<Record<OffSlot, number>>) =>
   (['RB', 'X', 'Z', 'SL', 'Y'] as const).map((s) => run(s, seps[s] ?? -5));
@@ -162,7 +169,14 @@ describe('the progression (§6.6)', () => {
     assert.equal(r.kind, 'THROW');
     if (r.kind !== 'THROW') return;
     assert.equal(r.target, 'SL');
-    close(r.t, routes.find((x) => x.id === 'CORNER')!.readyTime, 1e-12, 'waits for the corner');
+    const corner = routes.find((x) => x.id === 'CORNER')!.readyTime;
+    close(
+      r.t,
+      corner - balance.qb.anticipationBase,
+      1e-12,
+      'reads the corner just before the break',
+    );
+    close(r.trueSep, 4, 1e-12, 'separation when the receiver breaks');
     assert.equal(r.hurried, false);
     assert.equal(r.onRun, false);
   });
@@ -171,7 +185,7 @@ describe('the progression (§6.6)', () => {
     const r = resolveDropback(input({ runs: runs({ Z: 6 }) }));
     assert.ok(r.kind === 'THROW' && r.target === 'Z');
     const rt = 0.62 - 0.004 * 20;
-    close(r.t, 2.5 + 3 * rt, 1e-9, 'SL, X, Y, then Z');
+    close(r.t, 2.5 - balance.qb.anticipationBase + 3 * rt, 1e-9, 'SL, X, Y, then Z');
     const hot = resolveDropback(input({ runs: runs({ RB: 6, Z: 6 }), hotRoute: 'RB' }));
     assert.ok(hot.kind === 'THROW' && hot.target === 'RB');
   });
@@ -291,7 +305,8 @@ describe('under pressure (§6.7)', () => {
         ),
       );
     const checks = new Set(log.entries.map((e) => e.check));
-    for (const c of ['escape', 'throwAway', 'strip']) assert.ok(checks.has(c), c);
+    for (const c of ['pocketMove', 'escape', 'throwAway', 'sackFinish', 'strip'])
+      assert.ok(checks.has(c), c);
   });
 });
 
@@ -304,9 +319,11 @@ describe('abilities (QB_READ, PRESSURE)', () => {
   });
 
   it('a shorter hurry window lets the quarterback finish one more read', () => {
+    // No pocket movement here, so only the hurry window decides.
     const late = {
       runs: runs({ RB: 6 }),
-      rush: { tPressure: 5.0, pressurer: 'AWAY-DE1', dropTime: 1.4 },
+      rush: { tPressure: 4.9, pressurer: 'AWAY-DE1', dropTime: 1.4 },
+      balance: noPocket,
     };
     const clean = (r: DropbackResult) =>
       r.kind === 'THROW' && r.target === 'RB' && !r.hurried && !r.onRun;
@@ -404,5 +421,111 @@ describe('reproducibility', () => {
         resolveDropback(input(o, BigInt(i))),
       );
     }
+  });
+});
+
+describe('T1-10b: anticipation (§6.6)', () => {
+  const ctx = { balance, rng: createRng(1n, 'x'), situation, mods: [] as ActiveModifier[] };
+
+  it('0.10 s at AWR 70, more with awareness, within 0 and 0.35 s', () => {
+    close(anticipation(qb, 'HOME-WR1', ctx), 0.1, 1e-12);
+    close(anticipation(rated(qb, { AWR: 99 }), 'HOME-WR1', ctx), 0.1 + 0.004 * 29, 1e-12);
+    assert.equal(anticipation(rated(qb, { AWR: 1 }), 'HOME-WR1', ctx), 0);
+    close(
+      anticipation(qb, 'HOME-WR1', ctx, () => 0.5),
+      balance.qb.anticipationMax,
+      1e-12,
+      'chemistry hook, capped',
+    );
+  });
+
+  it('the chemistry hook makes that receiver readable earlier', () => {
+    const plain = resolveDropback(input({ runs: runs({ SL: 4 }) }));
+    const chem = resolveDropback(
+      input({
+        runs: runs({ SL: 4 }),
+        anticipationBonus: (id) => (id === offense.SL!.id ? 0.15 : 0),
+      }),
+    );
+    close(plain.t - chem.t, 0.15, 1e-12);
+  });
+});
+
+describe('T1-10b: moving in the pocket (§6.7 step 0)', () => {
+  const xOpen = { runs: runs({ X: 6 }) };
+  /** The X read at 2.94 s comes after the hurry point; a successful move buys the time to make it. */
+  const clean = (r: DropbackResult) =>
+    r.kind === 'THROW' && r.target === 'X' && !r.hurried && !r.onRun;
+
+  it('edge pressure: step up with sigmoid(edgeBase + k (PKT - 70)), +0.4 s', () => {
+    const rs = many({ ...xOpen, rush: { tPressure: 3.1, pressurer: 'AWAY-DE1', dropTime: 1.4 } });
+    close(share(rs, clean), dmath.sigmoid(balance.pocket.edgeBase), 0.03);
+  });
+
+  it('inside pressure: slide with sigmoid(insideBase + …), +0.25 s', () => {
+    const rs = many({ ...xOpen, rush: { tPressure: 3.1, pressurer: 'AWAY-DT1', dropTime: 1.4 } });
+    close(share(rs, clean), dmath.sigmoid(balance.pocket.insideBase), 0.03);
+    const tight = many({
+      ...xOpen,
+      rush: { tPressure: 2.95, pressurer: 'AWAY-DT1', dropTime: 1.4 },
+    });
+    assert.equal(share(tight, clean), 0, '+0.25 s is not enough from 2.95 s');
+  });
+
+  it('pocket presence helps', () => {
+    const o = { ...xOpen, rush: { tPressure: 3.1, pressurer: 'AWAY-DE1', dropTime: 1.4 } };
+    assert.ok(
+      share(many({ ...o, qb: rated(qb, { PKT: 95 }) }), clean) > share(many(o), clean) + 0.15,
+    );
+  });
+
+  it('a second rusher right behind limits the time gained', () => {
+    const rushers = [
+      { slot: 'DE_L' as const, playerId: 'AWAY-DE1', arrival: 3.1 },
+      { slot: 'DT_L' as const, playerId: 'AWAY-DT1', arrival: 3.2 },
+    ];
+    const rs = many({
+      ...xOpen,
+      rush: { tPressure: 3.1, pressurer: 'AWAY-DE1', dropTime: 1.4, rushers },
+    });
+    assert.equal(
+      share(rs, clean),
+      0,
+      'new pressure 3.2 → hurry at 2.8, X read at 2.94 is still pressured',
+    );
+  });
+
+  it('happens at most once per play', () => {
+    for (let i = 0; i < 300; i++) {
+      const log = new FactorLog();
+      resolveDropback(
+        input(
+          { flog: log, rush: { tPressure: 2.0, pressurer: 'AWAY-DE1', dropTime: 1.4 } },
+          BigInt(i),
+        ),
+      );
+      assert.ok(log.entries.filter((e) => e.check === 'pocketMove').length <= 1);
+    }
+  });
+});
+
+describe('T1-10b: finishing the sack (§6.7 d)', () => {
+  const swarmed = {
+    rush: { tPressure: 1.6, pressurer: 'AWAY-DE1', dropTime: 1.4 },
+    balance: noPocket,
+  };
+  const finished = (rs: DropbackResult[]) => {
+    const s = rs.filter((r) => r.kind === 'SACK').length;
+    const h = rs.filter((r) => r.kind === 'HIT_THROW').length;
+    return s / (s + h);
+  };
+
+  it('the rusher brings the quarterback down with sigmoid(finishBase + k (TAK − (STR + ELU) / 2))', () => {
+    close(finished(many(swarmed, 4000)), dmath.sigmoid(balance.sack.finishBase), 0.03);
+  });
+
+  it('a strong, elusive quarterback survives more, as a throw while being hit', () => {
+    const tough = finished(many({ ...swarmed, qb: rated(qb, { STR: 95, ELU: 95 }) }, 4000));
+    assert.ok(tough < finished(many(swarmed, 4000)) - 0.15);
   });
 });

@@ -24,6 +24,8 @@
     "passDefense.ballSkills": "ボールスキル 対 捕球",
     "passDefense.ballQuality": "投球の質",
     "interception.chance": "インターセプトの機会",
-    "tackle.matchup": "タックル 対 突破"
+    "tackle.matchup": "タックル 対 突破",
+    "pocketMove.pocket": "ポケット感覚",
+    "sackFinish.matchup": "タックル 対 QBの強さ"
   }
 }

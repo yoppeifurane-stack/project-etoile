@@ -51,8 +51,8 @@
     "uncovered": 6.0
   },
   "zone": {
-    "Z0": 3.0,
-    "Z1": 2.0,
+    "Z0": 2.3,
+    "Z1": 1.4,
     "k_rr": 0.04,
     "k_awr": 0.03,
     "maxLoad": 1.6,
@@ -84,7 +84,17 @@
     "gunslingerBonus": 0.2,
     "thirdDownPenalty": 0.6,
     "checkdownBonus": 0.3,
-    "pressureThrowSlack": 0.5
+    "pressureThrowSlack": 0.8,
+    "anticipationBase": 0.1,
+    "anticipationK": 0.004,
+    "anticipationMax": 0.35
+  },
+  "pocket": {
+    "edgeBase": 0.0,
+    "insideBase": -1.0,
+    "k_pkt": 0.04,
+    "edgeGain": 0.4,
+    "insideGain": 0.25
   },
   "escape": {
     "base": -0.9,
@@ -103,7 +113,9 @@
     "mean": -7,
     "sd": 2,
     "min": -15,
-    "max": -1
+    "max": -1,
+    "finishBase": 0.4,
+    "finishK": 0.04
   },
   "strip": {
     "base": -2.6,
@@ -164,7 +176,7 @@
     "intQRef": 0.15
   },
   "yac": {
-    "sepK": 0.9,
+    "sepK": 0.6,
     "sepFloor": 0.5,
     "perfectBonus": 1.0,
     "sd": 1.5,

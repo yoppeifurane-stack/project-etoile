@@ -52,6 +52,8 @@ export interface PassResult {
   readonly type: PassResultType;
   /** Net gain for the record, whole yards. */
   readonly yards: number;
+  /** The quarterback was hit while throwing (not brought down). */
+  readonly qbHit: boolean;
   readonly detail: {
     readonly rush: RushResult;
     readonly coverage: CoverageResult;
@@ -158,7 +160,14 @@ export function resolvePass(input: PassInput): PassResult {
     play,
     runs: coverage.runs,
     routes: content.routes,
-    rush,
+    rush: {
+      ...rush,
+      rushers: rush.rushers.map((r) => ({
+        slot: r.slot,
+        playerId: r.playerId,
+        arrival: r.arrival,
+      })),
+    },
     down,
     distance,
     ...(input.aggression !== undefined ? { aggression: input.aggression } : {}),
@@ -174,6 +183,7 @@ export function resolvePass(input: PassInput): PassResult {
     outcome: { type: 'SCRIMMAGE', yards10: 0, incomplete: true, seconds: secs(T.incomplete) },
     type,
     yards: 0,
+    qbHit: false,
     detail: { rush, coverage, dropback, ...extra },
   });
 
@@ -193,6 +203,7 @@ export function resolvePass(input: PassInput): PassResult {
           outcome,
           type: 'FUMBLE',
           yards: dropback.yards,
+          qbHit: false,
           detail: { rush, coverage, dropback },
         };
       }
@@ -200,11 +211,14 @@ export function resolvePass(input: PassInput): PassResult {
         outcome: { type: 'SCRIMMAGE', yards10, seconds },
         type: 'SACK',
         yards: dropback.yards,
+        qbHit: false,
         detail: { rush, coverage, dropback },
       };
     }
     case 'THROW_AWAY':
       return incomplete('INCOMPLETE');
+    case 'HIT_THROW':
+      return { ...incomplete('INCOMPLETE'), qbHit: true };
     case 'SCRAMBLE': {
       const gain = rng.normal(PLACEHOLDER_SCRAMBLE.mean, PLACEHOLDER_SCRAMBLE.sd);
       const yards10 = Math.min(Math.round(gain * TENTHS), GOAL10 - state.ballOn10);
@@ -217,6 +231,7 @@ export function resolvePass(input: PassInput): PassResult {
         outcome,
         type: 'SCRAMBLE',
         yards: Math.round(yards10 / TENTHS),
+        qbHit: false,
         detail: { rush, coverage, dropback },
       };
     }
@@ -277,7 +292,7 @@ export function resolvePass(input: PassInput): PassResult {
       return10: Math.round(rng.exponential(balance.pass.intReturnMean) * TENTHS),
       seconds: secs(T.incomplete),
     };
-    return { outcome, type: 'INTERCEPTION', yards: 0, detail };
+    return { outcome, type: 'INTERCEPTION', yards: 0, qbHit: false, detail };
   }
   if (catchResult !== 'COMPLETE') return incomplete('INCOMPLETE', detail);
 
@@ -304,6 +319,7 @@ export function resolvePass(input: PassInput): PassResult {
     outcome: { type: 'SCRIMMAGE', yards10, seconds, outOfBounds },
     type: 'COMPLETE',
     yards: Math.round(yards10 / TENTHS),
+    qbHit: false,
     detail: { ...detail, yac },
   };
 }

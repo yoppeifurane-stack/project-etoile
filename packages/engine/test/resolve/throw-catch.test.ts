@@ -292,7 +292,7 @@ describe('yards after the catch and the tackle chain (§6.9)', () => {
     mean(Array.from({ length: n }, (_, i) => chain(over, BigInt(i)).yards));
 
   it('more separation and a perfect ball mean more yards', () => {
-    assert.ok(avg({ sepCatch: 4 }) > avg({ sepCatch: 1 }) + 2);
+    assert.ok(avg({ sepCatch: 4 }) > avg({ sepCatch: 1 }) + 1.5);
     assert.ok(avg({ q: 0.8 }) > avg({ q: 0.35 }) + 0.5);
   });
 

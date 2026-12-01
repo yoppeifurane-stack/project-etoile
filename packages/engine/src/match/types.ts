@@ -96,6 +96,8 @@ export interface PlayRecord {
     readonly scoringTeam?: TeamSide;
     readonly points?: number;
     readonly turnover?: 'INTERCEPTION' | 'FUMBLE' | 'DOWNS';
+    /** The quarterback was hit while throwing (not a sack). */
+    readonly qbHit?: boolean;
   };
   /** Score after the play. */
   readonly score: Readonly<Record<TeamSide, number>>;
@@ -124,6 +126,8 @@ export interface TeamBox {
   fieldGoalAttempts: number;
   fieldGoalsMade: number;
   penalties: number;
+  /** Times the quarterback was hit while throwing (sacks not included). */
+  qbHitsTaken: number;
 }
 
 /**

@@ -28,6 +28,29 @@ export function readTime(qb: PlayerSnapshot, ctx: ResolveContext): number {
   );
 }
 
+/**
+ * How early the quarterback can start reading a route before it breaks:
+ * clamp(anticipationBase + anticipationK × (AWR − 70) + chemistry bonus, 0, anticipationMax).
+ * @see §6.6 (T1-10b)
+ */
+export function anticipation(
+  qb: PlayerSnapshot,
+  receiverId: PlayerId,
+  ctx: ResolveContext,
+  bonus?: (receiverId: PlayerId) => number,
+): number {
+  const Q = ctx.balance.qb;
+  const awr = effOf(ctx, qb, 'QB', true)('AWR');
+  return clamp(
+    Q.anticipationBase + Q.anticipationK * (awr - 70) + (bonus?.(receiverId) ?? 0),
+    0,
+    Q.anticipationMax,
+  );
+}
+
+/** Edge rushers come from outside the tackles (§6.7 step 0, T1-10b). */
+const isEdge = (slot: Slot) => /^(DE_|OLB_|CB)/.test(slot);
+
 /** SD of the separation the quarterback sees: noiseBase + noiseK × (100 − (0.6 RDP + 0.4 AWR)). @see §6.6 */
 export function perceptionNoise(qb: PlayerSnapshot, ctx: ResolveContext): number {
   const Q = ctx.balance.qb;
@@ -77,6 +100,12 @@ export interface DropbackInput extends ResolveContext {
     readonly tPressure: number;
     readonly pressurer: PlayerId;
     readonly dropTime: number;
+    /** Every rusher's arrival (to cap the time a pocket move buys by the next rusher). */
+    readonly rushers?: readonly {
+      readonly slot: Slot;
+      readonly playerId: PlayerId;
+      readonly arrival: number;
+    }[];
   };
   readonly down: Down | number;
   readonly distance: number;
@@ -84,6 +113,8 @@ export interface DropbackInput extends ResolveContext {
   readonly gunslinger?: boolean;
   /** Hot route read first (T1-16). */
   readonly hotRoute?: OffSlot;
+  /** Extra anticipation per receiver, seconds (chemistry, T2-09; default 0). */
+  readonly anticipationBonus?: (receiverId: PlayerId) => number;
   readonly flog?: FactorLog;
 }
 
@@ -101,6 +132,8 @@ export type DropbackResult =
       readonly onRun: boolean;
     }
   | { readonly kind: 'THROW_AWAY'; readonly t: number }
+  /** Not brought down: thrown while being hit, incomplete (a QB hit). */
+  | { readonly kind: 'HIT_THROW'; readonly t: number }
   | {
       readonly kind: 'SACK';
       readonly t: number;
@@ -211,6 +244,16 @@ function onPressure(
   if (input.flog) away.record(input.flog);
   if (rng.next() < away.value) return { kind: 'THROW_AWAY', t };
 
+  // d) Finishing the sack (T1-10b): can the rusher bring the quarterback down?
+  const SK = balance.sack;
+  let finish = Prob.logit('sackFinish', SK.finishBase).add(
+    'sackFinish.matchup',
+    SK.finishK * (d('TAK') - (0.5 * q('STR') + 0.5 * q('ELU'))),
+  );
+  finish = addAbilityLogits(finish, mods, 'sackFinish', balance);
+  if (input.flog) finish.record(input.flog);
+  if (rng.next() >= finish.value) return { kind: 'HIT_THROW', t };
+
   const S = balance.sack;
   const yards = Math.round(clamp(rng.normal(S.mean, S.sd), S.min, S.max));
   const ST = balance.strip;
@@ -231,20 +274,50 @@ function onPressure(
  */
 export function resolveDropback(input: DropbackInput): DropbackResult {
   const { qb, rng, balance, mods } = input;
-  const hurryAt =
-    input.rush.tPressure - (balance.qb.hurryWindow + timeBonus(mods, 'HURRY_WINDOW', qb.id));
+  const hurryWindow = balance.qb.hurryWindow + timeBonus(mods, 'HURRY_WINDOW', qb.id);
+  let tPressure = input.rush.tPressure;
+  const hurryAt = () => tPressure - hurryWindow;
   const rt = readTime(qb, input);
   const sigma = perceptionNoise(qb, input);
   const reads = readOrder(input);
+  let moved = false;
+
+  /** The first time the pressure comes, try to move in the pocket (once per play). */
+  const pocketMove = (): boolean => {
+    if (moved) return false;
+    moved = true;
+    const P = balance.pocket;
+    const pressurerSlot =
+      input.rush.rushers?.find((r) => r.playerId === input.rush.pressurer)?.slot ??
+      slotOf(input.defense, input.rush.pressurer);
+    const edge = isEdge(pressurerSlot);
+    const pkt = effOf(input, qb, 'QB', true)('PKT');
+    let prob = Prob.logit('pocketMove', edge ? P.edgeBase : P.insideBase).add(
+      'pocketMove.pocket',
+      P.k_pkt * (pkt - 70),
+    );
+    prob = addAbilityLogits(prob, mods, 'pocketMove', balance);
+    if (input.flog) prob.record(input.flog);
+    if (rng.next() >= prob.value) return false;
+    // The next rusher still comes: never later than the second arrival (with the same pocket offset).
+    const arrivals = (input.rush.rushers ?? []).map((r) => r.arrival).sort((a, b) => a - b);
+    const offset = arrivals.length ? input.rush.tPressure - arrivals[0]! : 0;
+    const next = arrivals.length > 1 ? arrivals[1]! + offset : Infinity;
+    tPressure = Math.min(tPressure + (edge ? P.edgeGain : P.insideGain), next);
+    return true;
+  };
 
   let t = input.rush.dropTime;
   let best: { read: Read; seen: number } | null = null;
   for (const read of reads) {
-    t = Math.max(t, read.run.readyTime);
-    if (t >= hurryAt) return onPressure(input, t, best, reads);
-    const trueSep = separationAt(read.run, t);
+    const early = anticipation(qb, read.run.receiverId, input, input.anticipationBonus);
+    t = Math.max(t, read.run.readyTime - early);
+    if (t >= hurryAt() && !(pocketMove() && t < hurryAt()))
+      return onPressure(input, t, best, reads);
+    // The ball arrives when the receiver breaks: separation at the ready time at the earliest.
+    const trueSep = separationAt(read.run, Math.max(t, read.run.readyTime));
     const seen = trueSep + rng.normal(0, sigma);
-    if (seen >= read.thr)
+    if (seen >= read.thr) {
       return {
         kind: 'THROW',
         target: read.run.slot,
@@ -254,8 +327,12 @@ export function resolveDropback(input: DropbackInput): DropbackResult {
         hurried: false,
         onRun: false,
       };
+    }
     if (!best || seen > best.seen) best = { read, seen };
     t += rt;
   }
-  return onPressure(input, Math.max(t, hurryAt), best, reads);
+  // Nobody open: hold the ball until the pressure comes (a pocket move can delay it once).
+  if (t < hurryAt()) t = hurryAt();
+  if (pocketMove()) t = Math.max(t, hurryAt());
+  return onPressure(input, t, best, reads);
 }

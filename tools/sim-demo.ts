@@ -68,6 +68,7 @@ const rows: [string, (b: TeamBox) => string][] = [
   ['first downs', (b) => String(b.firstDowns)],
   ['passing', (b) => `${b.completions}/${b.passAttempts}, ${b.passYards} yd`],
   ['sacked', (b) => String(b.sacked)],
+  ['QB hits', (b) => String(b.qbHitsTaken)],
   ['interceptions', (b) => String(b.interceptionsThrown)],
   ['rushing', (b) => `${b.rushes} for ${b.rushYards} yd`],
   ['fumbles lost', (b) => String(b.fumblesLost)],

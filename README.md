@@ -52,5 +52,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 1 | T1-08 キャッチ地点・ゾーンの責任度・注意配分・ゾーン分離、マンとゾーンのまとめ | ✅ |
 | Phase 1 | T1-09 QBの読み・投げる基準・プレッシャー処理（急いで投げる／脱出／投げ捨て／サック／ストリップ） | ✅ |
 | Phase 1 | T1-10 投球・捕球判定・YAC・タックル連鎖、パスの解決を試合に組み込み、暫定matchup | ✅ |
+| Phase 1 | T1-10b パス解決の見直し（先読み・ポケット内の移動・サックの仕上げ・ゾーンの抑制）→ `docs/calibration/T1-10b.md` | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

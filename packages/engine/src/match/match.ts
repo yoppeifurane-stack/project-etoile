@@ -112,6 +112,7 @@ function record(
         ? { score: scoreType(before, scorer, points, kind), scoringTeam: scorer, points }
         : {}),
       ...(turnover ? { turnover } : {}),
+      ...(res.qbHit ? { qbHit: true } : {}),
     },
     score: after.score,
     abilities,
@@ -138,6 +139,7 @@ const emptyBox = (): TeamBox => ({
   fieldGoalAttempts: 0,
   fieldGoalsMade: 0,
   penalties: 0,
+  qbHitsTaken: 0,
 });
 
 function teamBox(plays: readonly PlayRecord[]): Record<TeamSide, TeamBox> {
@@ -162,6 +164,7 @@ function teamBox(plays: readonly PlayRecord[]): Record<TeamSide, TeamBox> {
     if (p.kind === 'PUNT') b.punts++;
     if (p.kind === 'FIELD_GOAL') b.fieldGoalAttempts++;
     if (t === 'FG_GOOD') b.fieldGoalsMade++;
+    if (p.result.qbHit) b.qbHitsTaken++;
     if (t === 'PENALTY_OFFENSE') b.penalties++;
     if (t === 'PENALTY_DEFENSE') box[p.offense === 'HOME' ? 'AWAY' : 'HOME'].penalties++;
   }
@@ -220,7 +223,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
     });
     const type: ResultType =
       r.type === 'SCRAMBLE' ? (r.yards < 0 ? 'RUN_LOSS' : 'RUN') : PASS_RESULT[r.type];
-    return { outcome: r.outcome, type, yards: r.yards };
+    return { outcome: r.outcome, type, yards: r.yards, ...(r.qbHit ? { qbHit: true } : {}) };
   }
 
   /**

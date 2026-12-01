@@ -189,6 +189,8 @@ export interface Resolved {
   readonly type: ResultType;
   /** Gain for the record (whole yards); kick results use the start spot. */
   readonly yards: number;
+  /** The quarterback was hit while throwing (T1-10b). */
+  readonly qbHit?: boolean;
 }
 
 /** PLACEHOLDER (T1-15): a pre-snap or holding penalty on a run or pass. */
