@@ -309,6 +309,9 @@ export function runBlocking(input: RunBlockInput): RunBlocking {
     const expect = input.passExpectation ?? 0;
     if (concept.scheme === 'DELAY' && d.level === 1 && expect > 0)
       p = p.add('runBlock.draw', R.drawMax * expect);
+    // A defense that expects a run plays it downhill; one that expects a pass rushes upfield.
+    if (input.passExpectation !== undefined)
+      p = p.add('runBlock.read', R.expectK * (input.passExpectation - R.expectCenter));
     p = addAbilityLogits(p, input.mods, 'runBlock', balance);
     if (input.flog) p.record(input.flog);
     blocks.push({

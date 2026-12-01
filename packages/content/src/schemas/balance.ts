@@ -271,6 +271,9 @@ export const BalanceSchema = z.strictObject({
     climbBase: C,
     /** Per point of (0.5 RBF + 0.5 AWR − 70). */
     climbK: C,
+    /** The defense's read: expectK × (pass expectation − expectCenter) on every block (T1-24). */
+    expectK: C,
+    expectCenter: C,
     /** Draw: logit on blocks against defensive linemen at full pass expectation. */
     drawMax: C,
   }),
@@ -664,6 +667,19 @@ export const BalanceSchema = z.strictObject({
     ratingCenter: C,
     min: C,
     max: C,
+  }),
+  /**
+   * The compressed field near the goal line (T1-14b). Compression = max(0, 1 − room / roomFull),
+   * room = yards from the line of scrimmage to the end line. @see docs/03 §6.12
+   */
+  goalLine: z.strictObject({
+    roomFull: z.number().positive(),
+    /** Yards of separation at the catch lost at full compression. */
+    sepPen: z.number().min(0),
+    /** Lane quality lost at full compression (a crowded box). */
+    lanePen: z.number().min(0),
+    /** A throw lands at least this many yards inside the end line. */
+    endLineMargin: z.number().min(0),
   }),
   /** Ability modifiers stacking on the same check / attribute are capped at ± these. @see docs/04 §7.3 */
   abilities: z.strictObject({

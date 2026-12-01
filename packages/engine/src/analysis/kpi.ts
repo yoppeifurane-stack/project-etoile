@@ -77,7 +77,12 @@ export function addMatchKpis(t: KpiTotals, r: MatchResult): void {
   for (const p of r.plays) {
     if ((p.result.type === 'RUN' || p.result.type === 'RUN_LOSS') && p.result.yards >= 10)
       t.runs10++;
-    if (p.down === 3 && (p.kind === 'RUN' || p.kind === 'PASS')) {
+    // As in the box score: snaps wiped out by a foul are not attempts (docs/03 §13.4).
+    if (
+      p.down === 3 &&
+      (p.kind === 'RUN' || p.kind === 'PASS') &&
+      !p.result.type.startsWith('PENALTY')
+    ) {
       t.third++;
       if (p.result.firstDown || p.result.score === 'TOUCHDOWN') t.thirdConv++;
     }

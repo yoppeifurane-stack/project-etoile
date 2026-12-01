@@ -789,7 +789,7 @@ function onPressure(qb, read, pressurer, ctx, rng) {
   const pThrowAway = clamp((eff(qb,'DEC') - 40) / 100 * 0.6, 0, 0.45);
   if (rng.next() < pThrowAway) return incompleteThrowAway();
   // d) サックの仕上げ（T1-10b）：ラッシャーがQBを倒しきれるか
-  const pFinish = sigmoid(B.sack.finishBase /*0.4*/ + B.sack.finishK /*0.04*/ * (eff(pressurer,'TAK') - (0.5*eff(qb,'STR') + 0.5*eff(qb,'ELU'))));
+  const pFinish = sigmoid(B.sack.finishBase /*1.0（T1-24 で 0.4 から）*/ + B.sack.finishK /*0.04*/ * (eff(pressurer,'TAK') - (0.5*eff(qb,'STR') + 0.5*eff(qb,'ELU'))));
   if (rng.next() >= pFinish) return hitThrow();       // つぶされながらの投げ：パス失敗、QBヒットとして記録
   return sack({ yards: clamp(rng.normal(-7, 2), -15, -1), stripCheck: true });
 }
@@ -827,7 +827,7 @@ const speed    = 17 + 0.12 * eff(qb,'THP');                 // yd/s（THP70→25
 const airTime  = 0.25 + airYards / speed;
 ```
 - コーチAIは `airYards > maxAir` となるプレーを選ばない（ロングパス不能なQBのプレーブックは自然に短くなる）。
-- 空中距離が `air.longThrowStart`（10yd）を超える投球は、超えた分だけ精度に `-air.longThrowPen/yd × (1 - THP/120)`（6.0/yd。T1-10c で「40yd超から 0.5/yd」を、深いパスが少しずつ難しくなる形に変更。経緯は `docs/calibration/T1-10c.md`）。
+- 空中距離が `air.longThrowStart`（10yd）を超える投球は、超えた分だけ精度に `-air.longThrowPen/yd × (1 - THP/120)`（8.0/yd。T1-10c で「40yd超から 0.5/yd」を、深いパスが少しずつ難しくなる形に変更し、T1-24 で 6.0 → 8.0。経緯は `docs/calibration/T1-10c.md`・`T1-24.md`）。
 - GO のように捕球の深さに範囲があるルートは、投げる時点の分離が大きいほど遠くへ投げる：分離0で範囲の最小、`air.goSepFull`（3yd）以上で最大、その間は比例。ばらつきは他のルートと同じ。空中距離は射程（`maxAir`）を超えない。
 
 #### 6.8.2 着弾時の分離
@@ -844,7 +844,7 @@ const airTime  = 0.25 + airYards / speed;
 let A = eff(qb, accAttr(airYards));               // <10: SAC、10〜19: MAC、20+: DAC
 if (hurried) A -= 14 * (1 - eff(qb,'TUP') / 120);
 if (onRun)   A -= 10 * (1 - eff(qb,'TOR') / 120);
-if (airYards > 10) A -= 6.0 * (airYards - 10) * (1 - eff(qb,'THP') / 120);  // air.longThrowStart・longThrowPen（T1-10c）
+if (airYards > 10) A -= 8.0 * (airYards - 10) * (1 - eff(qb,'THP') / 120);  // air.longThrowStart・longThrowPen（T1-10c）
 A += 0.06 * chemistry(qb, wr);                    // 連携0〜100 → 最大+6
 A += abilityMods;
 const q = rng.normal(0.35 + 0.012 * (A - 70), 0.30);
@@ -893,7 +893,7 @@ function yacChain(carrier, catchCtx, defenders, rng): YacResult {
     const defR = 0.7*eff(tk,'TAK') + 0.3*(move === 'TRUCK' ? eff(tk,'STR') : eff(tk,'AGI'));
     const tLogit = B.tackle.base /*1.1*/ + B.tackle.k /*0.045*/ * (defR - offR) + tk.rallyBonus;
     if (rng.next() < sigmoid(tLogit)) {
-      yards += Math.max(0, rng.normal(1.2 + 0.03*(eff(carrier,'STR') - eff(tk,'STR')), 0.8)); // 倒れ込み
+      yards += Math.max(0, rng.normal(0.6 + 0.03*(eff(carrier,'STR') - eff(tk,'STR')), 0.8)); // 倒れ込み（tackle.fallBase。T1-24 で 1.2 → 0.6）
       return { yards, tackler: tk, missed: count };
     }
     yards += rng.normal(4, 2);  // かわして前進
@@ -964,6 +964,21 @@ const biteLogit = 0.2 + 0.04*(eff(qb,'PAC') - eff(d,'PRC')) + 2.0*(runSetup - 0.
 
 > これらは**コード中に相性表として書かない**。§14.4の「相性テスト」で、各組み合わせのEPA/プレーが期待方向に出ることを検証する。
 
+### 6.12 ゴール前の狭いフィールド（T1-14b、T1-24 で実装）
+
+ゴールラインに近づくと、エンドラインまでの奥行きが短くなり、守備は狭い範囲を守ればよくなる。これを1つの量で表す。
+
+```
+room        = (100 − ボール位置) + 10        // スクリメージラインからエンドラインまで（yd）
+compression = max(0, 1 − room / goalLine.roomFull)   // roomFull 30：レッドゾーンの奥（20yd線より内側）から効く。1yd線で 0.63
+```
+
+- **投球の上限**：空中距離は `room − goalLine.endLineMargin`（1）まで（エンドラインを越えては投げられない）。
+- **パスの分離**：着弾時の分離から `goalLine.sepPen`（3.5yd）× compression を引く（守る範囲が狭い）。1yd線で約 −2.2yd、10yd線で約 −1.2yd。
+- **ランのレーン**：すべてのレーンの質から `goalLine.lanePen`（2.0）× compression を引く（ボックスが詰まる）。レーンの選択は変わらず、獲得距離が減る。
+- 実装は `packages/engine/src/situation/field.ts`（`fieldCompression`・`endLineAir`）、`resolve/pass/pass.ts`、`resolve/run/run.ts`。開けたフィールド（compression 0）では何も変わらない。
+- 調整の目標はレッドゾーンTD率（§14.1、52〜62%）と2ポイント成功率（約45〜50%）。
+
 ---
 
 ## 7. ランプレーの解決
@@ -1013,7 +1028,7 @@ DRAWは「守備がパスを予想している度合い（§11.4のDC推定）×
   2. GAP スキーム：`pullers`（POA と反対側の G・T）がもとの担当を離れてリードブロッカーになる。もとの担当の DL は、いちばん近い空いているラインのブロッカーへ。いなければ未ブロック。
   3. ZONE スキーム：空いているラインのブロッカーが、POA に近い順に、隣（1.5以内）の DL へダブルチーム。そのあと `climb` 判定でクライム：`runBlock.climbBase` ＋ `runBlock.climbK` ×（0.5 RBF ＋ 0.5 AWR − 70）。目標は、まだ誰も向かっていない第2レベルのうち POA に最も近い守備者。成功なら1対1のブロック、失敗ならその守備者は次の手順へ残る。
   4. 残りの守備者を POA に近い順に：リードブロッカー（プルした選手、次に FB）、いなければいちばん近い空いているラインのブロッカー。それでも残れば未ブロック（U）。
-- **ブロック戦**：割り当ての順に1回ずつ判定（`runBlock`：寄与 `matchup`・`doubleTeam`・`draw`）。DELAY（ドロー）は ZONE の式、リードとクライムは `0.6 IMB + 0.4 RBP`、ダブルチームは先のブロッカーの値に `runBlock.doubleTeam`。ドローの加点は `runBlock.drawMax` × `passExpectation`（0〜1、DL へのブロックだけ。値は T1-18 の §11.4 から。今は既定値0）。PUSH（QBスニーク）はブロック戦をせず §7.8（T1-13）。
+- **ブロック戦**：割り当ての順に1回ずつ判定（`runBlock`：寄与 `matchup`・`doubleTeam`・`draw`）。DELAY（ドロー）は ZONE の式、リードとクライムは `0.6 IMB + 0.4 RBP`、ダブルチームは先のブロッカーの値に `runBlock.doubleTeam`。ドローの加点は `runBlock.drawMax` × `passExpectation`（0〜1、DL へのブロックだけ。値は守備コーチAIのパス予想 §11.4。試合からの受け渡しは T1-24 で接続）。**守備の読み**（T1-24）：すべてのブロックに `runBlock.expectK`（1.0）×（`passExpectation` − `runBlock.expectCenter`（0.5））を足す（寄与 `runBlock.read`）。ランを予想した守備は下がらずに詰め、パスを予想した守備は上へ流れる。予想が渡されないとき（matchup など）は足さない。PUSH（QBスニーク）はブロック戦をせず §7.8（T1-13）。
 - 能力：`RUN_BLOCK` フックの `ADD_LOGIT`（`runBlock`・`climb`）。乱数はクライムの判定（ダブルチームの順）、続いてブロック戦（割り当ての順）。
 
 ### 7.4 レーンの質
@@ -1059,7 +1074,7 @@ if (penetration && ybc < -0.5) ybc = Math.max(ybc, -5);     // TFL（ロス）
 **実装（T1-13）**：
 - 式の 1.2・2.0・0.03・1.0 は `run.ybcBase`・`ybcK`・`accK`・`ybcSd`。**`ybcBase` は −0.4**（下の「空いているレベル」を足した分とキャリブレーションで 1.2 から変更。`docs/calibration/T1-13.md`）。
 - ペネトレーション：選んだレーンから `run.fitRadius` 以内で、ブロックに勝った DL（いちばん近い1人）について判定 `penetration` = `run.penBase` ＋ `run.penK` ×（ACC − 70）。成功ならその守備者が最初のタックラーで、ybc は `run.penMinYbc`（−5）〜0。なければ ybc の最低は `run.minYbc`（−1）。
-- **空いているレベル（T1-13 で追加、設計者の確認済み）**：最初のコンタクトの前に、レーンの第1レベルに誰もいなければ `run.level2Gain`（2.5yd）、第2レベルにもいなければさらに `run.level3Gain`（4yd）を足す。§7.4 のブロックの寄与は平均するとほぼ0（勝率約59%で +0.6／−0.9）なので、これがないとボックスの人数がヤードにほとんど効かないため。
+- **空いているレベル（T1-13 で追加、設計者の確認済み）**：最初のコンタクトの前に、レーンの第1レベルに誰もいなければ `run.level2Gain`（2.5yd）、第2レベルにもいなければさらに `run.level3Gain`（6yd。T1-24 で 4 から）を足す。§7.4 のブロックの寄与は平均するとほぼ0（勝率約59%で +0.6／−0.9）なので、これがないとボックスの人数がヤードにほとんど効かないため。
 
 ### 7.6 コンタクト連鎖
 
@@ -1611,18 +1626,18 @@ interface PlayRecord {
   "pocket":   { "edgeBase": 0.0, "insideBase": -1.0, "k_pkt": 0.04, "edgeGain": 0.4, "insideGain": 0.25 },
   "escape":   { "base": -0.9, "k_mob": 0.05, "k_pkt": 0.02, "extraMin": 0.8, "extraMax": 1.5 },
   "throwAway": { "center": 40, "k": 0.6, "min": 0.001, "max": 0.45 },
-  "sack":     { "mean": -7, "sd": 2, "min": -15, "max": -1, "finishBase": 0.4, "finishK": 0.04 },
+  "sack":     { "mean": -7, "sd": 2, "min": -15, "max": -1, "finishBase": 1.0, "finishK": 0.04 },
   "strip":    { "base": -2.6, "k_hit": 0.04, "k_car": 0.04, "defenseRecovery": 0.55 },
   "air":      { "maxAirBase": 35, "maxAirK": 0.33, "speedBase": 17, "speedK": 0.12, "base": 0.25, "noise": 1, "goSepFull": 3,
-                "longThrowStart": 10, "longThrowPen": 6.0, "longThrowThpScale": 120, "armK": 0.01,
+                "longThrowStart": 10, "longThrowPen": 8.0, "longThrowThpScale": 120, "armK": 0.01,
                 "closeBase": 0.9, "closeK": 0.006, "closeCenter": 50 },
   "throw":    { "qMeanBase": 0.35, "qMeanK": 0.012, "qSigma": 0.30, "hurryPen": 14, "movePen": 10, "attrScale": 120, "chemistryK": 0.06 },
   "catch":    { "base": 1.7, "k_cth": 0.035, "k_q": 2.0, "contestPen": 0.5, "k_cit": 0.03, "qCenter": 0.35, "wildQ": -0.25,
                 "dropQ": 0.15, "perfectQ": 0.55, "contestSep": 1.0, "wildIntBase": 0.06, "wildIntK": 0.10, "wildSepRef": 1.5 },
-  "pd":       { "base": -0.6, "k_sep": 1.1, "k_bsk": 0.03, "k_q": 1.2, "intBase": 0.14, "sepRef": 1.5, "intK": 0.004,
+  "pd":       { "base": -0.6, "k_sep": 1.1, "k_bsk": 0.03, "k_q": 1.2, "intBase": 0.09, "sepRef": 1.5, "intK": 0.004,
                 "intBskCenter": 60, "intQK": 0.25, "intQRef": 0.15 },
   "yac":      { "baseScale": 0.6, "sepK": 0.6, "sepFloor": 2.1, "perfectBonus": 1.0, "sd": 1.5, "sidelineOob": 0.45, "sidelineOobTwoMin": 0.75 },
-  "tackle":   { "base": 1.1, "k": 0.045, "rally": 0.4, "missGain": 4, "missSd": 2, "fallBase": 1.2, "fallK": 0.03, "fallSd": 0.8,
+  "tackle":   { "base": 1.1, "k": 0.045, "rally": 0.4, "missGain": 4, "missSd": 2, "fallBase": 0.6, "fallK": 0.03, "fallSd": 0.8,
                 "breakawayMean": 12, "breakawaySpdK": 0.2 },
   "pass":     { "intReturnMean": 7 },
   "pa":       { "biteBase": 0.2, "k_fake": 0.04, "k_runSetup": 2.0, "runSetupCenter": 0.45, "runSetupPrior": 8,
@@ -1631,9 +1646,9 @@ interface PlayRecord {
   "playTime": { "complete": 3.5, "yacK": 0.15, "incomplete": { "min": 4, "max": 6 }, "sack": { "min": 4, "max": 6 },
                 "run": { "min": 4, "max": 6 }, "runK": 0.1, "punt": { "min": 8, "max": 11 }, "kickReturn": { "min": 6, "max": 10 },
                 "fieldGoal": { "min": 4, "max": 5 }, "onside": 2 },
-  "runBlock": { "base": 0.35, "k": 0.05, "doubleTeam": 0.9, "climbBase": 0.85, "climbK": 0.04, "drawMax": 0.6 },
+  "runBlock": { "base": 0.35, "k": 0.05, "doubleTeam": 0.9, "climbBase": 0.85, "climbK": 0.04, "drawMax": 0.6, "expectK": 1.0, "expectCenter": 0.5 },
   "run":      { "ybcBase": -0.4, "ybcK": 2.0, "visionDiv": 40, "unblockedPen": 1.2, "accK": 0.03, "ybcSd": 1.0,
-                "level2Gain": 2.5, "level3Gain": 4, "minYbc": -1, "penMinYbc": -5, "blockWin": 0.6, "blockLoss": 0.9,
+                "level2Gain": 2.5, "level3Gain": 6, "minYbc": -1, "penMinYbc": -5, "blockWin": 0.6, "blockLoss": 0.9,
                 "laneRadius": 2, "fitRadius": 1, "fitCenter": 40, "fitScale": 50, "cutbackBonus": 0.5, "overflowGap": 10,
                 "penBase": -0.4, "penK": 0.05, "rallyRadius": 1.5, "rallyBase": 0.0, "rallyK": 0.04,
                 "outsideLane": 3, "oobOutside": 0.25, "oobInside": 0.03 },
@@ -1679,6 +1694,7 @@ interface PlayRecord {
                 "rotationShift": { "STARS": -15, "STANDARD": 0, "ROTATE": 10 }, "returnMargin": 10 },
   "eff":      { "condition": { "GREAT": 4, "GOOD": 2, "NORMAL": 0, "POOR": -2, "AWFUL": -4 }, "homeMental": 1,
                 "clutch": { "k": 0.06, "center": 70, "secondsLeft": 300, "maxMargin": 8 }, "positionFitK": 0.12, "spread": 0.13, "ratingCenter": 70, "min": 1, "max": 110 },
+  "goalLine": { "roomFull": 30, "sepPen": 3.5, "lanePen": 2.0, "endLineMargin": 1 },
   "abilities": { "maxLogitPerCheck": 1.0, "maxAttrBonus": 15 },
   "clock":    { "hurry": { "min": 12, "max": 16 }, "normal": { "min": 28, "max": 36 }, "milk": { "min": 37, "max": 40 }, "oobRestartDiscount": 8 }
 }
@@ -1692,11 +1708,12 @@ interface PlayRecord {
 - **T1-10c で追加・変更した係数**（経緯は `docs/calibration/T1-10c.md`）：
   - `sep.catchOffset`：着弾時の分離に足す共通の値（1.6yd、§6.8.2）。`sep.catchSpread`：着弾時の分離に足す正規分布のばらつきの標準偏差（1.4yd。0 なら乱数を使わない）。
   - `yac.baseScale`：YAC の平均（ルートの基準＋分離＋完璧な球）に掛ける倍率（0.6、§6.9）。`yac.sepFloor`：YAC が分離に反応し始める基準（0.5 → 2.1。物差しをずらした分だけ上げた）。
-  - `air.longThrowStart`・`longThrowPen`：深いパスの精度の低下を、空中距離10ydを超えた分に 6.0/yd ずつかける（40yd・0.5/yd から変更、§6.8.3）。
+  - `air.longThrowStart`・`longThrowPen`：深いパスの精度の低下を、空中距離10ydを超えた分に 8.0/yd ずつかける（T1-24 で 6.0 から）（40yd・0.5/yd から変更、§6.8.3）。
 - **T1-11 で追加した係数**（経緯は `docs/calibration/T1-11.md`）：
   - `pa.biteBase`（0.2）・`k_fake`（0.04）・`k_runSetup`（2.0）・`runSetupCenter`（0.45）・`goodSituation`（+0.3）・`badSituation`（−0.4）：§6.10.1 の食いつきのロジット。`pa.runSetupPrior`（8）：ランの成功率を中心へ引き寄せる仮のラン回数。`pa.zoneRespLoss`（0.5）：食いついたゾーンの守備者が背後のマスで失う責任度の割合。`pa.manSepBonus`（1.0）：食いついたマンの守備者が許す分離。
   - `screen.blockBase`（1.5）・`blockK`（0.04）：スクリーンのブロックのロジット（IMB − BSH）。`screen.catchSep`（3.0）：捕球判定に使う分離。`screen.contactYards`（0.0）：フリーの守備者がいるときの最初の前進の平均。`screen.openGain`（3.5）：全員をブロックできたときの上乗せ。`screen.maxTacklers`（3）：タックルの試行の最大数。
 - **T1-12 で追加した係数**：`runBlock.climbBase`（0.85、約70%）・`climbK`（0.04）：ゾーンのダブルチームから第2レベルへのクライムのロジット（§7.3）。`runBlock.drawMax`（0.6）：ドローで DL へのブロックに足す最大のロジット（× 守備のパス予想、§11.4）。
+- **T1-24 で追加・変更した係数**（経緯は `docs/calibration/T1-24.md`）：`eff.spread`（0.13）・`eff.ratingCenter`（70）、`goalLine.*`（§6.12）、`runBlock.expectK`（1.0）・`expectCenter`（0.5）、`sack.finishBase` 0.4 → 1.0、`tackle.fallBase` 1.2 → 0.6、`air.longThrowPen` 6.0 → 8.0、`pd.intBase` 0.14 → 0.09、`run.level3Gain` 4 → 6。
 - **T1-13 で追加・変更した係数**（意味は §6.7・§7.4〜7.8 の実装メモ、経緯は `docs/calibration/T1-13.md`）：`run.*` の追加分（`accK`・`ybcSd`・`level2Gain`・`level3Gain`・`minYbc`・`penMinYbc`・`blockWin`・`blockLoss`・`laneRadius`・`fitRadius`・`fitCenter`・`fitScale`・`cutbackBonus`・`overflowGap`・`penBase`・`penK`・`rallyRadius`・`rallyBase`・`rallyK`・`outsideLane`・`oobOutside`・`oobInside`）、`run.ybcBase` 1.2 → −0.4、`sneak.*`、`scramble.*`、`fumble.gang`・`defenseRecovery`・`returnMean`・`returnTd`、`fumble.base` −4.8 → −5.0、`playTime.run`・`runK`。
 - **T1-14 で追加・変更した係数**（意味は §8 の実装メモ、経緯は `docs/calibration/T1-14.md`）：`fg` の `slopeKpwK`・`center`（70）・`kacK`・`outOfRangeK`・`clutchPen`・`block`、`punt` の追加分（`grossBase` 45 → 47、`noReturn` を含む）、`kickoff` の追加分、`onside`、`playTime.punt`・`kickReturn`・`fieldGoal`・`onside`。
 - **T1-15 で追加・変更した係数**（意味は §9 の実装メモ、経緯は `docs/calibration/T1-15.md`）：`penalty` の追加分（種類ごとの基準・`lostBadlyTime`・`disciplineK`・`crowd`・`hardCountK`・`holdSep`・`dpiSepMax`）、`holdingLostBadly` 0.18 → 0.04、`holdingBase` 0.004 → 0.0025。`ep`（§11.6 の近似式の係数）。罰則のヤードは `rules.json` の `penalties`。

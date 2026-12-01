@@ -71,5 +71,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 1 | T1-21 プレーの記録（コール・選手・寄与要因）・統計・実況（選手名・状況）・キープレー | ✅ |
 | Phase 1 | T1-22 黄金テスト（固定20試合・エンジン版数）・不変条件のプロパティテスト | ✅ |
 | Phase 1 | T1-23 検証ツール（calibrate・matchup のレポート、strength-curve、sensitivity）→ `docs/calibration/T1-23.md` | ✅ |
+| Phase 1 | T1-24 キャリブレーション（能力差の幅、ゴール前の狭いフィールド、KPI 19/20、戦力差の勝率曲線）→ `docs/calibration/T1-24.md` | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

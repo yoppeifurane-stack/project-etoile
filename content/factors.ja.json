@@ -34,6 +34,7 @@
     "runBlock.matchup": "ブロック 対 ブロック外し",
     "runBlock.doubleTeam": "ダブルチーム",
     "runBlock.draw": "パスへの備え（ドロー）",
+    "runBlock.read": "守備の読み（ランへの備え）",
     "climb.skill": "ブロックの技と状況把握",
     "penetration.quickness": "守備者の加速",
     "rally.pursuit": "追走",

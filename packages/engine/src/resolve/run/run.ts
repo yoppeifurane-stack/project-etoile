@@ -11,6 +11,7 @@ import { FactorLog, Prob } from '../../prob/prob.ts';
 import { clamp } from '../../rng/dmath.ts';
 import type { Rng } from '../../rng/index.ts';
 import { GOAL10, TENTHS, type GameState } from '../../state/game-state.ts';
+import { fieldCompression } from '../../situation/field.ts';
 import type { PlayOutcome } from '../../state/outcome.ts';
 import { defenseSlots, lineup, offenseSlots, type Lineup } from '../../team/lineup.ts';
 import type { PlayerId, PlayerSnapshot, Slot, TeamSnapshot } from '../../team/types.ts';
@@ -199,7 +200,12 @@ function resolveRunPlay(input: RunInput, scene: { offense?: Lineup }): RunResult
 
   // Lanes and the runner's choice (§7.4–7.5).
   const laneCtx = { ...base, mods: collect('RUN_LANE') };
-  const lanes = laneScores(blocking, concept, defense, laneCtx);
+  // A compressed field near the goal line crowds every lane (§6.12).
+  const crowd = balance.goalLine.lanePen * fieldCompression(state.ballOn10, balance);
+  const lanes = laneScores(blocking, concept, defense, laneCtx).map((l) => ({
+    ...l,
+    quality: l.quality - crowd,
+  }));
   const sigmaV = (100 - c('BCV')) / R.visionDiv;
   let chosen = lanes[0]!;
   let best = -Infinity;

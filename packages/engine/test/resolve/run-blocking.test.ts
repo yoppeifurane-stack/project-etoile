@@ -269,6 +269,20 @@ describe('block battles (docs/03 §7.3)', () => {
     assert.ok(!none.entries.some((e) => e.factors.some((f) => f.key === 'runBlock.draw')));
   });
 
+  it('the defense read: expectK × (pass expectation − expectCenter) on every block; none without one', () => {
+    const log = new FactorLog();
+    const r = block('I_FORM_POWER', 'BASE43_C3', 2n, { flog: log, passExpectation: 0.2 });
+    const battles = log.entries.filter((e) => e.check === 'runBlock');
+    assert.equal(battles.length, r.blocks.length);
+    for (const b of battles) {
+      const read = b.factors.find((f) => f.key === 'runBlock.read');
+      assert.ok(read && Math.abs(read.logit - B.expectK * (0.2 - B.expectCenter)) < 1e-12);
+    }
+    const none = new FactorLog();
+    block('I_FORM_POWER', 'BASE43_C3', 2n, { flog: none });
+    assert.ok(!none.entries.some((e) => e.factors.some((f) => f.key === 'runBlock.read')));
+  });
+
   it('the same seed gives the same blocking', () => {
     assert.deepEqual(
       block('I_FORM_POWER', 'BASE43_C3', 9n),

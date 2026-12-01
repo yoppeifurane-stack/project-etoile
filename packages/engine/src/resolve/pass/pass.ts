@@ -12,6 +12,7 @@ import { NO_ABILITIES, type HookId, type ModifierProvider } from '../../abilitie
 import { FactorLog } from '../../prob/prob.ts';
 import type { Rng } from '../../rng/index.ts';
 import { GOAL10, TENTHS, type GameState } from '../../state/game-state.ts';
+import { endLineAir, fieldCompression } from '../../situation/field.ts';
 import type { PlayOutcome } from '../../state/outcome.ts';
 import { defenseSlots, lineup, offenseSlots, type Lineup } from '../../team/lineup.ts';
 import type { PlayerId, Slot, TeamSnapshot } from '../../team/types.ts';
@@ -414,7 +415,13 @@ function resolvePassPlay(
   const receiver = offense[run.slot]!;
   const throwCtx = { ...base, mods: collect('THROW') };
   const q0 = effOf(throwCtx, qb, 'QB', true);
-  const air = Math.min(airYards(route, dropback.trueSep, rng, balance), maxAir(qb, throwCtx));
+  // The end line caps the throw; a compressed field leaves less room to get open (§6.12).
+  const air = Math.min(
+    airYards(route, dropback.trueSep, rng, balance),
+    maxAir(qb, throwCtx),
+    endLineAir(state.ballOn10, balance),
+  );
+  const squeeze = balance.goalLine.sepPen * fieldCompression(state.ballOn10, balance);
   const at = airTime(air, ballSpeed(qb, throwCtx), balance);
   const defenderSlot = run.defenderId ? (slotOf(defense, run.defenderId) as DefSlot) : null;
   const defender = defenderSlot ? defense[defenderSlot]! : null;
@@ -437,7 +444,8 @@ function resolvePassPlay(
     }) +
     // How the coverage and the ball meet at the catch point varies more than the route alone shows
     // (T1-10c); no draw when the spread is 0.
-    (spread > 0 ? rng.normal(0, spread) : 0);
+    (spread > 0 ? rng.normal(0, spread) : 0) -
+    squeeze;
   const q = ballQuality({
     ...throwCtx,
     qb,

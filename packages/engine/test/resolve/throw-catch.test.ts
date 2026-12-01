@@ -257,7 +257,11 @@ describe('catch decision tree (§6.8.4)', () => {
     const tight = outcomes(0.35, 0.5);
     const pd = dmath.sigmoid(-0.6 + 1.1);
     close(tight.PASS_DEFENSED + tight.INT, pd, 0.02);
-    close(tight.INT / (tight.PASS_DEFENSED + tight.INT), 0.14 + 0.004 * 10, 0.03);
+    close(
+      tight.INT / (tight.PASS_DEFENSED + tight.INT),
+      balance.pd.intBase + balance.pd.intK * 10,
+      0.03,
+    );
     const hawk = outcomes(0.35, 0.5, { defender: rated(cb, { BSK: 95 }) });
     assert.ok(hawk.INT > tight.INT + 0.02);
   });

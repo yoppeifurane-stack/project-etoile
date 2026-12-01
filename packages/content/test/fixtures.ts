@@ -212,6 +212,8 @@ export function balanceExample() {
       climbBase: 0.85,
       climbK: 0.04,
       drawMax: 0.6,
+      expectK: 1.0,
+      expectCenter: 0.5,
     },
     run: {
       ybcBase: 0.2,
@@ -648,6 +650,7 @@ export function balanceExample() {
       min: 1,
       max: 110,
     },
+    goalLine: { roomFull: 30, sepPen: 1.5, lanePen: 1.0, endLineMargin: 1 },
     abilities: { maxLogitPerCheck: 1.0, maxAttrBonus: 15 },
     clock: {
       hurry: { min: 12, max: 16 },

@@ -116,7 +116,7 @@
     "sd": 2,
     "min": -15,
     "max": -1,
-    "finishBase": 0.4,
+    "finishBase": 1.0,
     "finishK": 0.04
   },
   "strip": {
@@ -134,7 +134,7 @@
     "noise": 1,
     "goSepFull": 3,
     "longThrowStart": 10,
-    "longThrowPen": 6.0,
+    "longThrowPen": 8.0,
     "longThrowThpScale": 120,
     "armK": 0.01,
     "closeBase": 0.9,
@@ -170,7 +170,7 @@
     "k_sep": 1.1,
     "k_bsk": 0.03,
     "k_q": 1.2,
-    "intBase": 0.14,
+    "intBase": 0.09,
     "sepRef": 1.5,
     "intK": 0.004,
     "intBskCenter": 60,
@@ -192,7 +192,7 @@
     "rally": 0.4,
     "missGain": 4,
     "missSd": 2,
-    "fallBase": 1.2,
+    "fallBase": 0.6,
     "fallK": 0.03,
     "fallSd": 0.8,
     "breakawayMean": 12,
@@ -256,7 +256,9 @@
     "doubleTeam": 0.9,
     "climbBase": 0.85,
     "climbK": 0.04,
-    "drawMax": 0.6
+    "drawMax": 0.6,
+    "expectK": 1.0,
+    "expectCenter": 0.5
   },
   "run": {
     "ybcBase": -0.4,
@@ -266,7 +268,7 @@
     "accK": 0.03,
     "ybcSd": 1.0,
     "level2Gain": 2.5,
-    "level3Gain": 4,
+    "level3Gain": 6,
     "minYbc": -1,
     "penMinYbc": -5,
     "blockWin": 0.6,
@@ -879,6 +881,7 @@
     "min": 1,
     "max": 110
   },
+  "goalLine": { "roomFull": 30, "sepPen": 3.5, "lanePen": 2.0, "endLineMargin": 1 },
   "abilities": {
     "maxLogitPerCheck": 1.0,
     "maxAttrBonus": 15

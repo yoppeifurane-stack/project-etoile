@@ -435,7 +435,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
     const res =
       read.play.kind === 'PASS'
         ? passPlay(state, read.play, called.call, read.hotRoute)
-        : runPlay(state, read.play, called.call);
+        : runPlay(state, read.play, called.call, d.pPass);
     const formation = setup.content.formations.find((f) => f.id === read.play.formation)!;
     const front = setup.content.fronts.find((f) => f.id === called.call.front)!;
     const onField = [
@@ -547,11 +547,17 @@ export function createMatch(setup: MatchSetup): MatchSim {
   }
 
   /** A run play (§7, T1-13). */
-  function runPlay(state: GameState, play: OffPlay, call: DefCall): Resolved {
+  function runPlay(
+    state: GameState,
+    play: OffPlay,
+    call: DefCall,
+    passExpectation: number,
+  ): Resolved {
     const r = resolveRun({
       ...snap(state),
       play,
       call,
+      passExpectation,
       penalties: { rules: setup.rules, rate: penaltyRate() },
     });
     const carrier = current[state.possession].depth[play.run!.carrier]?.[0];
