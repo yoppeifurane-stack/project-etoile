@@ -56,5 +56,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 1 | T1-10b パス解決の見直し（先読み・ポケット内の移動・サックの仕上げ・ゾーンの抑制）→ `docs/calibration/T1-10b.md` | ✅ |
 | Phase 1 | T1-10c パスの分離の物差しの点検（NFL Next Gen Stats）と Cover 4 の中央の穴、最小版 `pnpm calibrate` → `docs/calibration/T1-10c.md` | ✅ |
 | Phase 1 | T1-11 プレーアクション（食いつき判定）・スクリーン（ブロッカー vs 近くの守備者）→ `docs/calibration/T1-11.md` | ✅ |
+| Phase 1 | T1-12 ランのボックス人数・ブロック割当・ブロック戦（試合のランは T1-13 まで仮） | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

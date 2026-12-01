@@ -30,6 +30,10 @@
     "playActionBite.fake": "フェイク 対 プレー認識",
     "playActionBite.runSetup": "この試合のランの出来",
     "playActionBite.situation": "ダウンと距離",
-    "screenBlock.matchup": "ブロック 対 ブロック外し"
+    "screenBlock.matchup": "ブロック 対 ブロック外し",
+    "runBlock.matchup": "ブロック 対 ブロック外し",
+    "runBlock.doubleTeam": "ダブルチーム",
+    "runBlock.draw": "パスへの備え（ドロー）",
+    "climb.skill": "ブロックの技と状況把握"
   }
 }

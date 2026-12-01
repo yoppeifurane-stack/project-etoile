@@ -235,7 +235,10 @@
   "runBlock": {
     "base": 0.35,
     "k": 0.05,
-    "doubleTeam": 0.9
+    "doubleTeam": 0.9,
+    "climbBase": 0.85,
+    "climbK": 0.04,
+    "drawMax": 0.6
   },
   "run": {
     "ybcBase": 1.2,

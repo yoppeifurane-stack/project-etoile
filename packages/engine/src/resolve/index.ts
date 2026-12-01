@@ -9,3 +9,4 @@ export * from './pass/yac.ts';
 export * from './pass/play-action.ts';
 export * from './pass/screen.ts';
 export * from './pass/pass.ts';
+export * from './run/blocking.ts';

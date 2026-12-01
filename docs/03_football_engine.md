@@ -250,7 +250,7 @@ NFL表記：1桁目＝RB数、2桁目＝TE数。WRは残り。
 | `DIME` | — | DE_L | — | DT_L | MLB | DT_R | DE_R | — |
 | `GOAL_LINE_D` | DE_L | ILB_L | DL_L | DT_L | DT_R | DL_R | ILB_R | DE_R |
 
-- 「—」の穴は、シングルハイで下がるSSや、CB／Sのフォースが受け持つ（エンジン側で割り当て。Phase 1）。
+- 「—」の穴は、シングルハイで下がるSSや、CB／Sのフォースが受け持つ（エンジン側で割り当て。T1-12 で、ボックスに入ったランフィットのない守備者が強い側の外側から順に埋める形にした。§7.3 の実装メモ）。
 - 3-4のDE（DE_L/DE_R）はDT寄りなので、ポジションはDTとして扱う。
 - **Cover 4** のセーフティは「遅れて入るランフィッター」として第2レベルで参加（ボックスには数えないが、アレー（Cゾーン外側）のタックル判定に参加）。
 
@@ -410,7 +410,7 @@ const caught = rng.next() < p.value;                  // p.value = 1/(1+exp(-Σ)
 | `THROW` | 投球 | 精度・射程・球速 |
 | `CATCH` | 捕球・競り合い | PD、INT、捕球 |
 | `YAC` / `CONTACT` | タックル連鎖 | タックル成功率、ブレイクアウェイ |
-| `RUN_BLOCK` / `RUN_LANE` | ラン | ブロック勝率、穴の質、穴選択。スクリーンのブロック（`screenBlock`、T1-11）も `RUN_BLOCK` |
+| `RUN_BLOCK` / `RUN_LANE` | ラン | ブロック勝率（`runBlock`）、クライム（`climb`、T1-12）、穴の質、穴選択。スクリーンのブロック（`screenBlock`、T1-11）も `RUN_BLOCK` |
 | `FUMBLE` | ボール保持 | ファンブル率、リカバー |
 | `KICK` / `RETURN` | 特殊チーム | 成功率、飛距離、リターン |
 | `PENALTY` | 反則判定 | 反則率 |
@@ -990,6 +990,19 @@ const pWin = sigmoid(B.runBlock.base /*0.35*/ + B.runBlock.k /*0.05*/ * (blk - s
 ```
 DRAWは「守備がパスを予想している度合い（§11.4のDC推定）× DLの上方向への勢い」で、ブロック勝率に最大 `+0.6` ロジット。
 
+**実装（T1-12）**：`packages/engine/src/resolve/run/blocking.ts`（`runBlocking`）。ヤード（レーン・RB・コンタクト）は T1-13 なので、試合のランはまだ仮の実装。
+- **強い側**：インラインTEの多い側。同じ数（またはTEなし）なら右（§4.3）。
+- **位置**：穴を左から −4〜+4（L-EDGE −4 … L-A −1 ｜ R-A +1 … R-EDGE +4）。OL は穴の間（LT −2.5、LG −1.5、C 0、RG +1.5、RT +2.5）、インラインTEは ±3.5（同じ側の2人目は ±4.5）。狙う地点（POA）はコンセプトの `targetGaps` の平均。
+- **ブロッカー**：OL5人＋インラインTE＋ボールを持たないFB。WR はボックスのブロックに数えない（外側は第3レベル、T1-13）。
+- **ボックス**：フロントの `inBox`＋シングルハイ（`SINGLE_HIGH`）か Cover 0（`ZERO`）なら SS（役割にかかわらず）＋ボックスの外からのラッシャー。ランフィットのない守備者（SS・外からのラッシャー）は、フロントで「—」の穴を強い側の外側から順に埋める（空きがなければ強い側の EDGE）。DL（DE・DT）が第1レベル、他は第2レベル。
+- **割り当て**：
+  1. DL を左から順に、いちばん近い空いている OL・TE に1人ずつ（同じ距離なら中央に近いブロッカー）。
+  2. GAP スキーム：`pullers`（POA と反対側の G・T）がもとの担当を離れてリードブロッカーになる。もとの担当の DL は、いちばん近い空いているラインのブロッカーへ。いなければ未ブロック。
+  3. ZONE スキーム：空いているラインのブロッカーが、POA に近い順に、隣（1.5以内）の DL へダブルチーム。そのあと `climb` 判定でクライム：`runBlock.climbBase` ＋ `runBlock.climbK` ×（0.5 RBF ＋ 0.5 AWR − 70）。目標は、まだ誰も向かっていない第2レベルのうち POA に最も近い守備者。成功なら1対1のブロック、失敗ならその守備者は次の手順へ残る。
+  4. 残りの守備者を POA に近い順に：リードブロッカー（プルした選手、次に FB）、いなければいちばん近い空いているラインのブロッカー。それでも残れば未ブロック（U）。
+- **ブロック戦**：割り当ての順に1回ずつ判定（`runBlock`：寄与 `matchup`・`doubleTeam`・`draw`）。DELAY（ドロー）は ZONE の式、リードとクライムは `0.6 IMB + 0.4 RBP`、ダブルチームは先のブロッカーの値に `runBlock.doubleTeam`。ドローの加点は `runBlock.drawMax` × `passExpectation`（0〜1、DL へのブロックだけ。値は T1-18 の §11.4 から。今は既定値0）。PUSH（QBスニーク）はブロック戦をせず §7.8（T1-13）。
+- 能力：`RUN_BLOCK` フックの `ADD_LOGIT`（`runBlock`・`climb`）。乱数はクライムの判定（ダブルチームの順）、続いてブロック戦（割り当ての順）。
+
 ### 7.4 レーンの質
 
 各ランに3本の候補レーン：**主レーン（狙い穴）／バウンス（外へ1つ）／カットバック（逆側へ2つ）**。
@@ -1486,7 +1499,7 @@ interface PlayRecord {
                 "goodSituation": 0.3, "badSituation": -0.4, "zoneRespLoss": 0.5, "manSepBonus": 1.0 },
   "screen":   { "blockBase": 1.5, "blockK": 0.04, "catchSep": 3.0, "contactYards": 0.0, "openGain": 3.5, "maxTacklers": 3 },
   "playTime": { "complete": 3.5, "yacK": 0.15, "incomplete": { "min": 4, "max": 6 }, "sack": { "min": 4, "max": 6 } },
-  "runBlock": { "base": 0.35, "k": 0.05, "doubleTeam": 0.9 },
+  "runBlock": { "base": 0.35, "k": 0.05, "doubleTeam": 0.9, "climbBase": 0.85, "climbK": 0.04, "drawMax": 0.6 },
   "run":      { "ybcBase": 1.2, "ybcK": 2.0, "visionDiv": 40, "unblockedPen": 1.2 },
   "fumble":   { "base": -4.8, "k_car": 0.05, "k_hit": 0.03 },
   "fg":       { "base": 3.9, "slope": 0.123, "rangeBase": 40, "rangeK": 0.25 },
@@ -1515,6 +1528,7 @@ interface PlayRecord {
 - **T1-11 で追加した係数**（経緯は `docs/calibration/T1-11.md`）：
   - `pa.biteBase`（0.2）・`k_fake`（0.04）・`k_runSetup`（2.0）・`runSetupCenter`（0.45）・`goodSituation`（+0.3）・`badSituation`（−0.4）：§6.10.1 の食いつきのロジット。`pa.runSetupPrior`（8）：ランの成功率を中心へ引き寄せる仮のラン回数。`pa.zoneRespLoss`（0.5）：食いついたゾーンの守備者が背後のマスで失う責任度の割合。`pa.manSepBonus`（1.0）：食いついたマンの守備者が許す分離。
   - `screen.blockBase`（1.5）・`blockK`（0.04）：スクリーンのブロックのロジット（IMB − BSH）。`screen.catchSep`（3.0）：捕球判定に使う分離。`screen.contactYards`（0.0）：フリーの守備者がいるときの最初の前進の平均。`screen.openGain`（3.5）：全員をブロックできたときの上乗せ。`screen.maxTacklers`（3）：タックルの試行の最大数。
+- **T1-12 で追加した係数**：`runBlock.climbBase`（0.85、約70%）・`climbK`（0.04）：ゾーンのダブルチームから第2レベルへのクライムのロジット（§7.3）。`runBlock.drawMax`（0.6）：ドローで DL へのブロックに足す最大のロジット（× 守備のパス予想、§11.4）。
 - `balance.json` は Zod スキーマで検証してから読み込む（`packages/content` の `BalanceSchema`。未知のキーはエラー。係数を足すときはスキーマと本節を同時に更新する）。
 - キックオフのタッチバック位置（35）・ランディングゾーン手前の位置（40）は係数ではなくルールなので `rules.json`（§2.4）に置く。
 - 設定画面の「難易度」「負傷頻度」「反則頻度」はこの値に倍率を掛ける。

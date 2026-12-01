@@ -233,7 +233,18 @@ export const BalanceSchema = z.strictObject({
     incomplete: intRange(1, 20),
     sack: intRange(1, 20),
   }),
-  runBlock: z.strictObject({ base: C, k: C, doubleTeam: C }),
+  /** Run blocking (docs/03 §7.2–7.3). */
+  runBlock: z.strictObject({
+    base: C,
+    k: C,
+    doubleTeam: C,
+    /** Zone double team: a lineman climbs to the second level (T1-12). */
+    climbBase: C,
+    /** Per point of (0.5 RBF + 0.5 AWR − 70). */
+    climbK: C,
+    /** Draw: logit on blocks against defensive linemen at full pass expectation. */
+    drawMax: C,
+  }),
   run: z.strictObject({ ybcBase: C, ybcK: C, visionDiv: C, unblockedPen: C }),
   fumble: z.strictObject({ base: C, k_car: C, k_hit: C }),
   fg: z.strictObject({ base: C, slope: C, rangeBase: C, rangeK: C }),
