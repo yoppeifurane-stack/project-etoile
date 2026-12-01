@@ -126,6 +126,32 @@ NFL 2026年規則を参考に、以下を独自リーグ規則として固定す
 
 チャレンジ・ビデオ判定、ファーストダウンでの時計停止（大学ルール）、フェアキャッチ・キック、コイントス後の選択の細部（AIが「後攻を選ぶ」を基本とする）、個人ファウルの退場。
 
+### 2.4 `rules.json` の構造
+
+§2.1 の数値を `content/rules.json` に置く（`packages/content` の `RuleSetSchema` で検証）。位置はすべて「ゴールラインからのヤード」。
+
+```jsonc
+{
+  "version": "0.1.0",
+  "game":     { "periods": 4, "periodSeconds": 900 },
+  "downs":    { "count": 4, "toGain": 10 },
+  "scoring":  { "touchdown": 6, "patKick": 1, "twoPoint": 2, "fieldGoal": 3, "safety": 2 },
+  "pat":      { "kickSpot": 15, "twoPointSpot": 2 },                   // 守備側ゴールから
+  "kickoff":  { "spot": 35, "touchbackSpot": 35, "landingZoneDepth": 20, "shortSpot": 40, "onsideAnytime": true },
+  "safetyFreeKickSpot": 20,
+  "punt":     { "touchbackSpot": 20, "fairCatch": true },
+  "turnoverTouchbackSpot": 20,
+  "timeouts": { "perHalf": 3, "perOvertime": 2 },
+  "twoMinuteWarning": { "seconds": 120, "periods": [2, 4] },
+  "playClock": { "normal": 40, "afterStoppage": 25 },
+  "outOfBoundsFullStop": [ { "period": 2, "underSeconds": 120 }, { "period": 4, "underSeconds": 300 } ],
+  "overtime": {
+    "regular": { "periodSeconds": 600, "maxPeriods": 1, "guaranteePossession": true, "tiesAllowed": true },
+    "playoff": { "periodSeconds": 900, "guaranteePossession": true, "tiesAllowed": false }   // 決着まで繰り返す
+  }
+}
+```
+
 ---
 
 ## 3. 試合状態とポジション・人員
@@ -185,7 +211,7 @@ NFL表記：1桁目＝RB数、2桁目＝TE数。WRは残り。
 | `EMPTY` | Empty | 10 / 00 | ショットガン | × | ◎ | 守備を横に広げ、ブリッツを読みやすい。保護が5人だけで、読み違えると即サック |
 | `GOAL_LINE` | Goal Line | 22 / 13 | センター下 | ◎（短） | PA | 1〜2ヤード専用 |
 
-選手配置スロット：`QB, RB, FB, X(左ワイド), Z(右ワイド), SL(左スロット), SR(右スロット), Y(TE1), Y2(TE2), LT, LG, C, RG, RT`。
+選手配置スロット：`QB, RB, FB, X(左ワイド), Z(右ワイド), SL(左スロット), SR(右スロット), S3(5人目のレシーバー：人員00のみ。左右どちらの列にも置ける), Y(TE1), Y2(TE2), LT, LG, C, RG, RT`。
 
 ### 3.5 守備フロント（MVP 5種）
 
@@ -1238,14 +1264,15 @@ interface PlayRecord {
   "fumble":   { "base": -4.8, "k_car": 0.05, "k_hit": 0.03 },
   "fg":       { "base": 3.9, "slope": 0.123, "rangeBase": 40, "rangeK": 0.25 },
   "punt":     { "grossBase": 45, "grossK": 0.15, "sigma": 4.5 },
-  "kickoff":  { "touchbackSpot": 35, "shortSpot": 40, "returnMean": 22, "returnK": 0.12 },
+  "kickoff":  { "returnMean": 22, "returnK": 0.12 },
   "injury":   { "base": 0.006 },
   "penalty":  { "holdingLostBadly": 0.18, "holdingBase": 0.004 },
   "ai":       { "k_match": 0.02, "repeatPenalty": 0.6 },
   "fatigue":  { "physK": 0.35, "mentalK": 0.15, "sidelineRecovery": 2.5, "halftime": 25 }
 }
 ```
-- `balance.json` は Zod スキーマで検証してから読み込む。
+- `balance.json` は Zod スキーマで検証してから読み込む（`packages/content` の `BalanceSchema`。未知のキーはエラー。係数を足すときはスキーマと本節を同時に更新する）。
+- キックオフのタッチバック位置（35）・ランディングゾーン手前の位置（40）は係数ではなくルールなので `rules.json`（§2.4）に置く。
 - 設定画面の「難易度」「負傷頻度」「反則頻度」はこの値に倍率を掛ける。
 
 ---

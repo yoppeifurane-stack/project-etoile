@@ -1,0 +1,15 @@
+/**
+ * @etoile/content — Zod schemas for the bundled content JSON, and the types inferred from them.
+ * The engine imports only the types; validation runs where the JSON is loaded.
+ *
+ * @see docs/08_data_model.md §12
+ */
+export * from './schemas/common.ts';
+export * from './schemas/rules.ts';
+export * from './schemas/balance.ts';
+export * from './schemas/formation.ts';
+export * from './schemas/route.ts';
+export * from './schemas/coverage.ts';
+export * from './schemas/run-concept.ts';
+export * from './schemas/front.ts';
+export * from './schemas/play.ts';

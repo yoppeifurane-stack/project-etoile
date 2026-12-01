@@ -34,7 +34,7 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 0 | T0-01 モノレポ初期化 | ✅ |
 | Phase 0 | T0-02 PCG32・ストリーム・シード派生 | ✅ |
 | Phase 0 | T0-03 dmath（決定論的な exp / log / 正規乱数 / 指数乱数） | ✅ |
-| Phase 0 | T0-04 コンテンツのZodスキーマ | ⬜ |
+| Phase 0 | T0-04 コンテンツのZodスキーマ | ✅ |
 | Phase 0 | T0-05〜06 MVPコンテンツJSON | ⬜ |
 | Phase 0 | T0-07 content-lint | ⬜ |
 | Phase 0 | T0-08 ADR-001（技術スタック） | ✅ |

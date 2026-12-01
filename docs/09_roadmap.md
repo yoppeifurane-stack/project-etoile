@@ -39,8 +39,8 @@
 | T0-01 | pnpmモノレポ初期化（TS strict＋`erasableSyntaxOnly`、`node:test`、engine内の禁止API検査スクリプト、Prettier） | `07` §3〜5 |
 | T0-02 | PCG32＋ストリーム分割＋シード派生（hash64）＋テスト | `03` §1.3 |
 | T0-03 | dmath（exp/log/正規乱数/指数乱数）＋テスト | `07` §5 |
-| T0-04 | Zodスキーマ：rules / balance / formations / routes / coverages / run_concepts / plays（攻守） | `08` §12 |
-| T0-05 | MVPコンテンツJSONの作成（フォーメーション・ルート・カバレッジ・ランコンセプト） | `03` §3〜7 |
+| T0-04 | Zodスキーマ：rules / balance / formations / fronts / routes / coverages / run_concepts / plays（攻守） | `08` §12 |
+| T0-05 | MVPコンテンツJSONの作成（フォーメーション・守備フロント・ルート・カバレッジ・ランコンセプト） | `03` §3〜7 |
 | T0-06 | MVPコンテンツJSONの作成（攻撃プレー約36・守備コール約20） | `03` §16 |
 | T0-07 | `tools/content-lint`（スキーマ検証＋相互参照チェック） | `08` §12 |
 | T0-08 | ADR-001（技術スタック）を記録 | `07` §2 |

@@ -1,0 +1,13 @@
+{
+  "name": "@etoile/content",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Content JSON schemas (Zod) and inferred types (docs/08_data_model.md §12)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}

@@ -1,0 +1,39 @@
+/**
+ * `content/balance.json` — engine coefficients. The shape is exactly docs/03 §15;
+ * adding a coefficient means updating this schema and §15 together.
+ * @see docs/03_football_engine.md §15
+ */
+import { z } from 'zod';
+import { VersionSchema } from './common.ts';
+
+/** Any finite coefficient (may be negative, e.g. drifts and logit bases). */
+const C = z.number().finite();
+/** Standard deviations must be positive. */
+const Sigma = z.number().finite().positive();
+
+export const BalanceSchema = z.strictObject({
+  version: VersionSchema,
+  rush: z.strictObject({ base: C, k: C, sigma: Sigma, doubleTeamBonus: C, freeRusherBase: C }),
+  release: z.strictObject({ base: C, k: C, winBonus: C, lossPenalty: C, lossDelay: C }),
+  man: z.strictObject({ k_rr: C, k_spd: C, k_quick: C, rubBonus: C, deepHelp: C }),
+  zone: z.strictObject({ Z0: C, Z1: C, k_rr: C, k_awr: C, maxLoad: C, flowWindow: C }),
+  sep: z.strictObject({ sigma: Sigma, driftShortMan: C, driftZone: C, driftScramble: C }),
+  qb: z.strictObject({ thrBase: C, hurryWindow: C, readTimeBase: C, readTimeK: C }),
+  throw: z.strictObject({ qMeanBase: C, qMeanK: C, qSigma: Sigma, hurryPen: C, movePen: C }),
+  catch: z.strictObject({ base: C, k_cth: C, k_q: C, contestPen: C, k_cit: C }),
+  pd: z.strictObject({ base: C, k_sep: C, k_bsk: C, k_q: C, intBase: C }),
+  tackle: z.strictObject({ base: C, k: C, rally: C, missGain: C, breakawayMean: C }),
+  runBlock: z.strictObject({ base: C, k: C, doubleTeam: C }),
+  run: z.strictObject({ ybcBase: C, ybcK: C, visionDiv: C, unblockedPen: C }),
+  fumble: z.strictObject({ base: C, k_car: C, k_hit: C }),
+  fg: z.strictObject({ base: C, slope: C, rangeBase: C, rangeK: C }),
+  punt: z.strictObject({ grossBase: C, grossK: C, sigma: Sigma }),
+  /** Kickoff spots are rules (rules.json `kickoff`), not coefficients. */
+  kickoff: z.strictObject({ returnMean: C, returnK: C }),
+  injury: z.strictObject({ base: C }),
+  penalty: z.strictObject({ holdingLostBadly: C, holdingBase: C }),
+  ai: z.strictObject({ k_match: C, repeatPenalty: C }),
+  fatigue: z.strictObject({ physK: C, mentalK: C, sidelineRecovery: C, halftime: C }),
+});
+
+export type BalanceConfig = z.infer<typeof BalanceSchema>;

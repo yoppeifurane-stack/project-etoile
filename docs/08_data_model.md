@@ -551,7 +551,7 @@ CREATE TABLE draft_board (
 ```sql
 CREATE TABLE depth_charts (
   team_id   INTEGER NOT NULL REFERENCES teams(team_id),
-  slot      TEXT    NOT NULL,               -- QB, RB, FB, X, Z, SL, SR, Y, Y2, LT..RT, DE_L.., CB1.., K, P, KR, PR
+  slot      TEXT    NOT NULL,               -- QB, RB, FB, X, Z, SL, SR, S3, Y, Y2, LT..RT, DE_L.., CB1.., K, P, KR, PR
   depth     INTEGER NOT NULL,               -- 1 = 先発
   player_id INTEGER NOT NULL REFERENCES players(player_id),
   PRIMARY KEY (team_id, slot, depth)
@@ -886,7 +886,8 @@ SQLiteのWALモードでは、ATTACHした複数DBにまたがるトランザク
 | `content/routes.json` | ルート・ライブラリ（`03` §6.1） | `RouteSchema` |
 | `content/plays/offense/*.json` | 攻撃プレー（`03` §16の例） | `OffPlaySchema` |
 | `content/plays/defense/*.json` | 守備コール（フロント・カバレッジ・役割割当・ラッシャー） | `DefCallSchema` |
-| `content/coverages.json` | ゾーン役割とセル責任度（`03` §6.5.1） | `CoverageSchema` |
+| `content/fronts.json` | 守備フロント（11スロット・ボックス所属・ランフィットのギャップ。`03` §3.5, §7.2） | `FrontSchema` |
+| `content/coverages.json` | ゾーン役割とセル責任度（`03` §6.5.1） | `CoverageSchema`（ファイル全体は `CoveragesFileSchema`） |
 | `content/run_concepts.json` | ランコンセプト（狙い穴・スキーム・レーン基準値） | `RunConceptSchema` |
 | `content/abilities/*.json` | 特殊能力（`04` §7.3） | `AbilitySchema` |
 | `content/combos.json` | コンボ（`04` §10） | `ComboSchema` |
@@ -903,7 +904,12 @@ SQLiteのWALモードでは、ATTACHした複数DBにまたがるトランザク
 | `content/glossary.ja.json` | 用語集 | |
 | `content/ep_table.json` | 期待得点表（Phase 1後半に生成） | |
 
-`tools/content-lint` で全JSONをスキーマ検証し、相互参照（存在しないルートID、能力IDなど）を検出する。
+スキーマは `packages/content/src/schemas/`（Zod）にあり、型（`z.infer`）も同じ場所から公開する。
+- 未知のキーはエラーにする（打ち間違いの検出）。項目を足すときはスキーマと設計書を同時に更新する。
+- 1ファイルにまとめる `rules` `balance` `routes` `coverages` `run_concepts` `fronts` は `version` を持つ。1プレー1ファイルのものは持たない。
+- 1つのファイル内で閉じる整合性（ID重複、人員とスロット数、プレーの進行順にルートがあるか、ラッシャー3〜7人など）はスキーマで検査する。
+
+`tools/content-lint` で全JSONをスキーマ検証し、相互参照（存在しないルートID、能力IDなど）を検出する。（ファイルをまたぐ参照はスキーマではなくこちらで検査する）
 
 ---
 
