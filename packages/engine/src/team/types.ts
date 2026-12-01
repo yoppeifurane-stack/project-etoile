@@ -46,6 +46,8 @@ export const SLOT_POSITION: Readonly<Record<Slot, Position | null>> = {
  */
 export interface PlayerSnapshot {
   readonly id: PlayerId;
+  /** Display name (roster generation, T1-26 / T2-11). Commentary falls back to the id. */
+  readonly name?: string;
   readonly position: Position;
   /** Internal ratings 1–99. */
   readonly attrs: Attrs;

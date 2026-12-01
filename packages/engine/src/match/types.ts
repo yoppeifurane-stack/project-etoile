@@ -10,6 +10,7 @@ import type { KickAnalysis } from '../resolve/kick/kick.ts';
 import type { FoulKind } from '../resolve/penalty/penalty.ts';
 import type { PlayerId } from '../team/types.ts';
 import type { OffSlot } from '@etoile/content';
+import type { BoxScore } from '../analysis/box-score.ts';
 import type { GameState, TeamSide, Winner } from '../state/index.ts';
 import type { TeamSnapshot } from '../team/types.ts';
 
@@ -132,6 +133,27 @@ export interface PlayRecord {
   readonly ballOn: number;
   /** Everyone on the field for a run or pass (T1-20). */
   readonly participants?: readonly PlayerId[];
+  /** The offense's drive number (T1-21). */
+  readonly drive: number;
+  /** Runs and passes: the call (`play` = called, `audibled` = what it changed to). T1-21. */
+  readonly offCall?: {
+    readonly formation: string;
+    readonly play: string;
+    readonly audibled?: string;
+  };
+  readonly defCall?: {
+    readonly front: string;
+    readonly coverage: string;
+    readonly blitz?: string;
+    /** The coverage shown when disguised. */
+    readonly disguisedAs?: string;
+  };
+  /** Who did what (T1-21). */
+  readonly players: PlayPlayers;
+  /** The biggest contributions to the play's checks (at most 5, by size). T1-21. */
+  readonly keyFactors: readonly { readonly key: string; readonly logit: number }[];
+  /** The last value of every check made on the play (check name → probability). T1-21. */
+  readonly probabilities: Readonly<Record<string, number>>;
   readonly kind: PlayKind;
   readonly result: {
     readonly type: ResultType;
@@ -163,8 +185,25 @@ export interface PlayRecord {
   readonly abilities: readonly AbilityTrigger[];
   /** Play-by-play (ja), from the commentary stream. */
   readonly text: string;
-  /** Big play, turnover, score or 4th-down try. */
+  /** Big play, turnover, score, ability activation or 4th-down try. */
   readonly isKeyPlay: boolean;
+}
+
+/** The players of a play (docs/03 §13.1). */
+export interface PlayPlayers {
+  readonly passer?: PlayerId;
+  readonly target?: PlayerId;
+  readonly carrier?: PlayerId;
+  /** Who made the tackle (and assists); sacks list the sacker. */
+  readonly tacklers: readonly PlayerId[];
+  readonly pressurer?: PlayerId;
+  /** The defender on the target (coverage). */
+  readonly defender?: PlayerId;
+  readonly interceptor?: PlayerId;
+  /** Forced a fumble (the tackler at the fumble). */
+  readonly forcedFumble?: PlayerId;
+  readonly kicker?: PlayerId;
+  readonly returner?: PlayerId;
 }
 
 /** Team totals (minimal). Later: full team and player statistics (T1-21, docs/03 §13.4). */
@@ -206,6 +245,8 @@ export interface MatchResult {
   readonly endEnergy: Readonly<Record<PlayerId, number>>;
   /** Injuries in the match (T1-20). */
   readonly injuries: readonly InjuryRecord[];
+  /** Individual and team statistics from the plays (docs/03 §13.4, T1-21). */
+  readonly stats: BoxScore;
 }
 
 export interface MatchSim {

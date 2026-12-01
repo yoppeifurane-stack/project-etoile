@@ -78,4 +78,52 @@ const rows: [string, (b: TeamBox) => string][] = [
 console.log(`${''.padEnd(15)}${'HOME'.padEnd(18)}AWAY`);
 for (const [label, f] of rows)
   console.log(`${label.padEnd(15)}${f(r.box.HOME).padEnd(18)}${f(r.box.AWAY)}`);
+// Leaders and team numbers from the statistics (docs/03 §13.4).
+const st = r.stats;
+const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+console.log(
+  `${'3rd down'.padEnd(15)}${`${st.teams.HOME.thirdDown.conv}/${st.teams.HOME.thirdDown.att}`.padEnd(18)}${st.teams.AWAY.thirdDown.conv}/${st.teams.AWAY.thirdDown.att}`,
+);
+console.log(
+  `${'red zone TD'.padEnd(15)}${`${st.teams.HOME.redZone.td}/${st.teams.HOME.redZone.trips}`.padEnd(18)}${st.teams.AWAY.redZone.td}/${st.teams.AWAY.redZone.trips}`,
+);
+console.log(
+  `${'possession'.padEnd(15)}${fmt(st.teams.HOME.possessionSeconds).padEnd(18)}${fmt(st.teams.AWAY.possessionSeconds)}`,
+);
+const leader = (
+  label: string,
+  key: (x: (typeof st.players)[string]) => number,
+  show: (id: string, x: (typeof st.players)[string]) => string,
+) => {
+  const best = Object.entries(st.players).sort((a, b) => key(b[1]) - key(a[1]))[0];
+  if (best && key(best[1]) > 0) console.log(`${label.padEnd(15)}${show(best[0], best[1])}`);
+};
+console.log('');
+leader(
+  'passing',
+  (x) => x.passing.yards,
+  (id, x) =>
+    `${id} ${x.passing.comp}/${x.passing.att}, ${x.passing.yards} yd, ${x.passing.td} TD, ${x.passing.int} INT, rating ${x.passing.rating.toFixed(1)}`,
+);
+leader(
+  'rushing',
+  (x) => x.rushing.yards,
+  (id, x) =>
+    `${id} ${x.rushing.att} for ${x.rushing.yards} yd, ${x.rushing.td} TD (long ${x.rushing.long})`,
+);
+leader(
+  'receiving',
+  (x) => x.receiving.yards,
+  (id, x) =>
+    `${id} ${x.receiving.rec} rec (${x.receiving.targets} tgt), ${x.receiving.yards} yd, YAC ${x.receiving.yac}`,
+);
+leader(
+  'tackles',
+  (x) => x.defense.tackles,
+  (id, x) => `${id} ${x.defense.tackles} (sacks ${x.defense.sacks}, TFL ${x.defense.tfl})`,
+);
+if (r.injuries.length)
+  console.log(
+    `injuries       ${r.injuries.map((i) => `${i.playerId} (${i.weeks} wk)`).join(', ')}`,
+  );
 console.log(`\nchecksum ${r.checksum}`);

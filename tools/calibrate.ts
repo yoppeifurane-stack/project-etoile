@@ -55,6 +55,8 @@ const t = {
   turnovers: 0,
   penalties: 0,
   injuries: 0,
+  rzTrips: 0,
+  rzTd: 0,
   ot: 0,
   homeWins: 0,
   decided: 0,
@@ -77,6 +79,10 @@ for (let i = 0; i < n; i++) {
   });
   t.points += r.finalScore.home + r.finalScore.away;
   t.injuries += r.injuries.length;
+  for (const side of ['HOME', 'AWAY'] as const) {
+    t.rzTrips += r.stats.teams[side].redZone.trips;
+    t.rzTd += r.stats.teams[side].redZone.td;
+  }
   if (r.overtime) t.ot++;
   if (r.winner !== 'TIE') {
     t.decided++;
@@ -131,6 +137,7 @@ const rows: [string, string, string][] = [
   ['yards / carry', (t.rushYds / t.rushes).toFixed(2), '4.1–4.6'],
   ['runs of 10+ yd %', ((100 * t.runs10) / t.rushes).toFixed(1), '9–13'],
   ['3rd down conversion %', ((100 * t.thirdConv) / t.third).toFixed(1), '37–42'],
+  ['red zone TD %', ((100 * t.rzTd) / t.rzTrips).toFixed(1), '52–62'],
   ['FG %', ((100 * t.fgm) / t.fga).toFixed(1), '82–88'],
   ['PAT %', ((100 * t.patGood) / t.pat).toFixed(1), '93–97'],
   ['punts', (t.punts / team).toFixed(2), '3.5–4.8'],

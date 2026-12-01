@@ -25,7 +25,7 @@ import {
   type MatchRules,
   type TeamSide,
 } from '../state/index.ts';
-import { checkCommentary, playText } from './commentary.ts';
+import { checkCommentary, fallbackName, playText, type CommentaryNames } from './commentary.ts';
 import { isClutch } from '../effective/eff.ts';
 import { passAnalysis, resolvePass, type PassResultType } from '../resolve/pass/pass.ts';
 import { runSetupRate, type RunForSetup } from '../resolve/pass/play-action.ts';
@@ -67,6 +67,8 @@ import {
 import { defenseSlots, lineup, offenseSlots } from '../team/lineup.ts';
 import type { DefCall, OffPlay, OffSlot } from '@etoile/content';
 import { resolvePlay, type Resolved } from './resolved.ts';
+import { FactorLog } from '../prob/prob.ts';
+import { boxScore } from '../analysis/box-score.ts';
 import {
   callKind,
   chooseTempo,
@@ -116,6 +118,7 @@ function record(
   res: Resolved,
   m: MatchRules,
   abilities: readonly AbilityTrigger[],
+  flog: FactorLog,
 ): Omit<PlayRecord, 'text'> {
   const moved = advanceState(before, res.outcome, m.rules); // position/possession without the clock
   const scorer = SIDES.find((s) => after.score[s] > before.score[s]);
@@ -146,7 +149,12 @@ function record(
     down: before.down,
     distance: Math.ceil(before.distance10 / TENTHS),
     ballOn: Math.round(before.ballOn10 / TENTHS),
+    drive: before.driveNo,
     kind,
+    ...(res.calls ? { offCall: res.calls.offCall, defCall: res.calls.defCall } : {}),
+    players: { ...res.players, tacklers: res.players?.tacklers ?? [] },
+    keyFactors: flog.top(5).map((f) => ({ key: f.key, logit: f.logit })),
+    probabilities: Object.fromEntries(flog.entries.map((e) => [e.check, e.value])),
     result: {
       type: res.type,
       yards: res.yards,
@@ -168,6 +176,7 @@ function record(
       points > 0 ||
       turnover !== undefined ||
       big ||
+      abilities.length > 0 ||
       (snap && before.down === 4 && SNAP_KINDS.includes(kind)),
   };
 }
@@ -283,6 +292,13 @@ export function createMatch(setup: MatchSetup): MatchSim {
     current = { HOME: now('HOME'), AWAY: now('AWAY') };
   };
   const team = (side: TeamSide) => current[side];
+  /** Display names for commentary (docs/03 §13.3). */
+  const names: CommentaryNames = {
+    player: (id) => everyone.get(id)?.name ?? fallbackName(id),
+    formation: (id) => setup.content.formations.find((f) => f.id === id)?.nameJa ?? id,
+  };
+  /** Contributions of this play's checks (records only, no draws: docs/03 §13.2). */
+  let flog = new FactorLog();
   /** Each offense's memory of this match (coach AI, §11.4). */
   const memories = { HOME: emptyOffenseMemory(), AWAY: emptyOffenseMemory() };
   /** Each defense's memory of the other offense (§11.4). */
@@ -312,6 +328,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
         ...(setup.options.neutralSite ? { neutral: true } : {}),
       },
       abilities: provider,
+      flog,
     };
   }
 
@@ -420,6 +437,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
       ...Object.values(lineup(offense, offenseSlots(formation, read.play.personnel))),
       ...Object.values(lineup(current[defending], defenseSlots(front))),
     ].map((p) => p!.id);
+    const coverage = setup.content.coverages.find((c) => c.id === called.call.coverage);
     return {
       ...res,
       presnap,
@@ -427,6 +445,19 @@ export function createMatch(setup: MatchSetup): MatchSim {
       family: read.play.family,
       personnel: read.play.personnel,
       ...(res.wear ? { wear: { ...res.wear, onField } } : {}),
+      calls: {
+        offCall: {
+          formation: called.play.formation,
+          play: called.play.id,
+          ...(read.audible ? { audibled: read.audible } : {}),
+        },
+        defCall: {
+          front: called.call.front,
+          coverage: called.call.coverage,
+          ...(called.call.blitz ? { blitz: called.call.blitz } : {}),
+          ...(read.disguised && coverage ? { disguisedAs: coverage.disguiseAs } : {}),
+        },
+      },
     };
   }
 
@@ -469,6 +500,31 @@ export function createMatch(setup: MatchSetup): MatchSim {
     const screenTarget = target && !carrierId ? off.depth[target]?.[0] : undefined;
     for (const t of r.detail.yac?.contacts ?? [])
       if (carrierId ?? screenTarget) contacts.push([(carrierId ?? screenTarget)!, t]);
+    const runOfTarget = target ? r.detail.coverage.runs.find((x) => x.slot === target) : undefined;
+    const sacked = d.kind === 'SACK';
+    const yacTackler = r.detail.yac?.tacklerId ?? undefined;
+    const players = {
+      ...(qbId ? { passer: qbId } : {}),
+      ...((carrierId ?? screenTarget) ? { target: (carrierId ?? screenTarget)! } : {}),
+      ...(r.type === 'SCRAMBLE' && qbId ? { carrier: qbId } : {}),
+      ...(d.pressured || sacked || d.kind === 'HIT_THROW'
+        ? { pressurer: r.detail.rush.pressurer }
+        : {}),
+      ...(runOfTarget?.defenderId ? { defender: runOfTarget.defenderId } : {}),
+      ...(r.type === 'INTERCEPTION' && runOfTarget?.defenderId
+        ? { interceptor: runOfTarget.defenderId }
+        : {}),
+      tacklers: sacked
+        ? [r.detail.rush.pressurer]
+        : r.type === 'COMPLETE' && yacTackler && !r.detail.yac?.fumble
+          ? [yacTackler]
+          : [],
+      ...(r.detail.yac?.fumble
+        ? { forcedFumble: r.detail.yac.fumble.tackler }
+        : d.kind === 'SACK' && d.strip
+          ? { forcedFumble: r.detail.rush.pressurer }
+          : {}),
+    };
     return settle(
       state,
       {
@@ -479,6 +535,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
         pass: passAnalysis(r, setup.balance),
         wear: { heavy },
         contacts,
+        players,
       },
       r.fouls,
     );
@@ -506,6 +563,14 @@ export function createMatch(setup: MatchSetup): MatchSim {
         run: runAnalysis(r),
         wear: { heavy },
         contacts,
+        players: {
+          ...(carrier ? { carrier } : {}),
+          tacklers:
+            r.detail.fumble || r.detail.breakaway || !r.detail.contacts?.length
+              ? []
+              : [r.detail.contacts.at(-1)!],
+          ...(r.detail.fumble ? { forcedFumble: r.detail.fumble.tackler } : {}),
+        },
       },
       r.fouls,
     );
@@ -527,6 +592,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
         ...(setup.options.neutralSite ? { neutral: true } : {}),
       },
       abilities: provider,
+      flog,
     };
     const r =
       kind === 'KICKOFF'
@@ -543,7 +609,20 @@ export function createMatch(setup: MatchSetup): MatchSim {
                   ? resolvePatKick(input)
                   : null;
     if (!r) throw new Error(`${kind} is not a kick`);
-    return { outcome: r.outcome, type: r.type, yards: r.yards, kick: r.kick };
+    const kickerSlot = kind === 'PUNT' || kind === 'FREE_KICK' ? 'P' : 'K';
+    const kicker = input.kicking.depth[kickerSlot]?.[0];
+    const returner =
+      input.receiving.depth[kind === 'PUNT' || kind === 'FREE_KICK' ? 'PR' : 'KR']?.[0];
+    return {
+      outcome: r.outcome,
+      type: r.type,
+      yards: r.yards,
+      kick: r.kick,
+      players: {
+        ...(kicker ? { kicker } : {}),
+        ...(returner && r.kick.returnYards !== undefined ? { returner } : {}),
+      },
+    };
   }
 
   /**
@@ -634,6 +713,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
       for (;;) {
         if (gs.phase === 'END') return null;
         refreshTeams();
+        flog = new FactorLog();
         // A timeout before the next snap stops the clock (§11.5).
         const timeout = timeoutCall(gs, setup.balance);
         if (timeout) gs = callTimeout(gs, timeout);
@@ -703,13 +783,22 @@ export function createMatch(setup: MatchSetup): MatchSim {
             injuries.push({ playNo: atSnap.playNo + 1, playerId: id, weeks });
           }
         }
-        const facts0 = record(atSnap, next, kind, res, m, triggersOf(fired));
+        const kneeler = kind === 'KNEEL' ? current[atSnap.possession].depth.QB?.[0] : undefined;
+        const facts0 = record(
+          atSnap,
+          next,
+          kind,
+          kneeler ? { ...res, players: { carrier: kneeler } } : res,
+          m,
+          triggersOf(fired),
+          flog,
+        );
         const facts = {
           ...facts0,
           ...(onField.size ? { participants: [...onField] } : {}),
           result: { ...facts0.result, ...(hurt.length ? { injuries: hurt } : {}) },
         };
-        const play: PlayRecord = { ...facts, text: playText(facts, setup.commentary, talk) };
+        const play: PlayRecord = { ...facts, text: playText(facts, setup.commentary, talk, names) };
         plays.push(play);
         gs = next;
         return play;
@@ -731,6 +820,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
         box: teamBox(plays),
         abilityTriggers: plays.flatMap((p) => p.abilities.map((a) => ({ playNo: p.no, ...a }))),
         checksum: checksum(plays, gs),
+        stats: boxScore(plays),
         endEnergy: Object.fromEntries(
           [...everyone.keys()].map((id) => [id, energy.get(id) ?? 100]),
         ),

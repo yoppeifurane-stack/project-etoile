@@ -9,7 +9,14 @@ import { TENTHS, type PlayOutcome } from '../state/index.ts';
 import type { PassAnalysis } from '../resolve/pass/pass.ts';
 import type { RunAnalysis } from '../resolve/run/run.ts';
 import type { KickAnalysis } from '../resolve/kick/kick.ts';
-import type { PenaltyRecord, PlayKind, PreSnapRecord, ResultType } from './types.ts';
+import type {
+  PenaltyRecord,
+  PlayKind,
+  PlayPlayers,
+  PlayRecord,
+  PreSnapRecord,
+  ResultType,
+} from './types.ts';
 import type { HeavyCost } from '../team/fatigue.ts';
 import type { PlayerId } from '../team/types.ts';
 
@@ -40,6 +47,13 @@ export interface Resolved {
   readonly wear?: {
     readonly heavy: Readonly<Record<PlayerId, HeavyCost>>;
     readonly onField?: readonly PlayerId[];
+  };
+  /** Who did what (T1-21). */
+  readonly players?: Omit<PlayPlayers, 'tacklers'> & { readonly tacklers?: readonly PlayerId[] };
+  /** The calls of a run or pass (T1-21). */
+  readonly calls?: {
+    readonly offCall: NonNullable<PlayRecord['offCall']>;
+    readonly defCall: NonNullable<PlayRecord['defCall']>;
   };
   /** Pairs of players in contact (injury checks, T1-20). */
   readonly contacts?: readonly (readonly [PlayerId, PlayerId])[];

@@ -25,7 +25,7 @@ pnpm test               # node:test
 pnpm typecheck
 pnpm check:forbidden
 pnpm content:lint       # content/ のJSON検査（スキーマ・ファイル名・ID重複・相互参照・未使用）
-pnpm sim:demo [seed]    # 1試合をターミナルに表示（解決もコールもすべて本物）
+pnpm sim:demo [seed]    # 1試合をターミナルに表示（実況・チーム集計・個人の成績上位）
 pnpm matchup            # パス（スクリーン・PAを含む）とランのプレー × 守備コールの暫定matchup（ヤード／プレー）
 pnpm calibrate          # 標準ロースター同士で2,000試合 → §14.1 のKPIとパス・ラン・キック・反則の分析（最小版。--n 回数、--seed 最初のシード）
 pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が一致するか
@@ -65,5 +65,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 1 | T1-18 コーチAI：守備のコール・相手の傾向の学習 → `docs/calibration/T1-18.md` | ✅ |
 | Phase 1 | T1-19 コーチAI：4th down・2ポイント・テンポ・タイムアウト・オンサイド → `docs/calibration/T1-19.md` | ✅ |
 | Phase 1 | T1-20 試合内の疲労・交代・負傷 → `docs/calibration/T1-20.md` | ✅ |
+| Phase 1 | T1-21 プレーの記録（コール・選手・寄与要因）・統計・実況（選手名・状況）・キープレー | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

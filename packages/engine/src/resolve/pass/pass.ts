@@ -540,6 +540,10 @@ export interface PassAnalysis {
   readonly intSource?:
     'WILD' | 'CONTESTED'; /** How many defenders bit on the fake (play-action only, T1-11). */
   readonly paBites?: number;
+  /** The catch decision (thrown balls), air yards and yards after the catch (T1-21 statistics). */
+  readonly catchResult?: CatchResult;
+  readonly air?: number;
+  readonly yac?: number;
   /** Blockers, nearby defenders and the free ones (screens thrown, T1-11). */
   readonly screen?: {
     readonly blockers: number;
@@ -563,6 +567,9 @@ export function passAnalysis(r: PassResult, balance: PassInput['balance']): Pass
     ...(r.detail.sepCatch !== undefined ? { sepCatch: r.detail.sepCatch } : {}),
     pressured: d.pressured,
     ...(pressureResult ? { pressureResult } : {}),
+    ...(r.detail.catchResult ? { catchResult: r.detail.catchResult } : {}),
+    ...(r.detail.air !== undefined ? { air: r.detail.air } : {}),
+    ...(r.detail.yac ? { yac: r.detail.yac.yards } : {}),
     ...(r.detail.paBites ? { paBites: r.detail.paBites.length } : {}),
     ...(r.detail.screen
       ? {

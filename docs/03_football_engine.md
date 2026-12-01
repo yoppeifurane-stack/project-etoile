@@ -1476,6 +1476,14 @@ interface PlayRecord {
 
 **T1-03 時点の最小版**（`packages/engine/src/match/types.ts`）：`no`・`period`・`clock`（スナップ時）・`offense`・`down`・`distance`・`ballOn`（整数ヤード）・`kind`（プレーの種類：RUN／PASS／PUNT／FIELD_GOAL／KICKOFF／PAT_KICK／TWO_POINT など）・`result`（`type`・`yards`・`firstDown`・`score`・`scoringTeam`・`points`・`turnover`）・`score`（プレー後のスコア）・`abilities`（T1-05：発動した能力の選手ID・能力ID・フック。表示用の文 `effectText` は T1-21／Phase 2）・`text`・`isKeyPlay`。`kind`・`scoringTeam`・`points`・`score` は上の定義にない追加項目。`offCall`/`defCall`（T1-17/18）、`players`（T1-06〜）、`keyFactors`/`probabilities`（T1-04）、`epa`（T1-25）はそれぞれのタスクで足す。
 
+**実装（T1-21）**：上の定義のうち `epa`（T1-25）以外をそろえた。
+- `drive`（攻撃側のドライブ番号）。
+- `offCall`・`defCall`：ラン・パスのコール。`offCall.play` はコールしたプレー、`audibled` はオーディブルで変えた先。`defCall.disguisedAs` は偽装で見せたカバレッジ。
+- `players`：`passer`・`target`・`carrier`・`tacklers`（タックルを決めた選手。サックはサックした選手）・`pressurer`・`defender`（ターゲットの担当）・`interceptor`・`forcedFumble`・`kicker`・`returner`。
+- `keyFactors`：そのプレーのすべての判定の寄与のうち、大きさの上位5つ（`key`・`logit`）。表示名は `factors.ja.json`（UI が `factorLabel` で引く）。`probabilities`：判定ごとの最後の確率（例 `catch`・`sackFinish`・`fieldGoal`）。1プレーに1つの `FactorLog` を試合が作って全部の解決に渡す。記録するだけで乱数を使わないので、試合の結果は変わらない（同じシードの KPI が完全に一致することを確認）。
+- `isKeyPlay`：得点・ターンオーバー・20yd 以上のラン・パス・4th down のラン・パス・**能力の発動**。
+- `abilities` の表示用の文（`effectText`）は能力の内容とともに Phase 2。
+
 **パスの分析項目（T1-10c、T1-11 で追加）**：パスのプレーは `result.pass`（`PassAnalysis`）を持つ。`sepCatch`（ボールが届いたときの分離。投げなかったら無し）・`pressured`（プレッシャーが来たか）・`pressureResult`（プレッシャー時の結果：ポケット内で動いて投げた／急いで投げた／脱出／投げ捨て／サック／つぶされながら）・`intSource`（INT の出どころ：`WILD` 大きく外れた球／`CONTESTED` 競り合い）。T1-16 から、ラン・パスのプレーは `result.presnap`（§5.5 の実装メモ）を持ち、オーディブルでランとパスが入れ替わったら `kind` は実際に行ったほう。T1-15 から、反則のあったプレーは `result.penalties`（種類・反則したチーム・選手・受諾したか）を持つ。受諾した反則があれば結果の種類は `PENALTY_OFFENSE`／`PENALTY_DEFENSE`、オフセットは `PENALTY_OFFSETTING`、辞退ならプレーの結果のまま。T1-14 から、キックは `result.kick`（`KickAnalysis`：パントのグロス・ネット、キックオフの開始位置、リターンのヤード、フェアキャッチ、ダウン、ピン、ブロック、リターンTD、FG の距離）を持つ。T1-13 から、ランのプレーは `result.run`（`RunAnalysis`：数的優位、未ブロックの人数、選んだレーン、ybc、ペネトレーション、かわしたタックル数、ブレイクアウェイ、ファンブル（LOST／KEPT）、スニークの成否）を持つ。T1-11 から `paBites`（PA で食いついた人数。PA のプレーだけ）と `screen`（投げたスクリーンのブロッカー・近くの守備者・フリーの人数）も持つ。記録するだけで、試合の結果は変えない。`pnpm matchup` と `pnpm calibrate` がこれを集計して表示する（`packages/engine/src/analysis/pass-diagnostics.ts`）。
 
 ### 13.2 「なぜ？」パネル
@@ -1502,11 +1510,13 @@ interface PlayRecord {
 
 - 辞書は `content/commentary.ja.json`（`CommentarySchema`：チーム名と、テンプレートのキー → 言い回しの一覧）。変数は `{team}`（攻撃側）・`{opp}`・`{yards}`・`{scorer}`。エンジンが使うキーは `COMMENTARY_KEYS`（`packages/engine/src/match/commentary.ts`）で、欠けていれば試合開始時にエラー。
 - T1-03 では結果の種類ごとの短い文＋「ファーストダウン！」「タッチダウン！」などの後置きだけ。本格的な実況（選手名・ルート名・能力の発動）は T1-21。
+- **実装（T1-21）**：ラン・パスの前に導入（キー `SNAP`：`{down_dist}`「2nd & 7」、`{field_pos}`「自陣25」／「敵陣30」、`{formation}` はフォーメーションの日本語名）。結果の文で使える変数は `{qb}`・`{target}`・`{carrier}`・`{tackler}`・`{defender}`・`{interceptor}`・`{pressurer}`・`{kicker}`・`{returner}`。能力の発動は先頭に `ABILITY`（`{ability}`）。ゲインなしのランは `RUN_NO_GAIN`。そのプレーで分からない変数を含む言い回しは選ばず、選手名を使える言い回しがあればそれを優先する。選手名は `PlayerSnapshot.name`（ロースター生成で付く。今はなければ ID からチームの部分を除いたもの、例 `QB1`）。ルート名を使う実況は、ターゲットのルートを記録してから（今後）。
 
 ### 13.4 統計項目
 
 - 個人：パス（試投・成功・ヤード・TD・INT・サック被・レーティング）、ラン（回数・ヤード・TD・ファンブル・ブロークンタックル）、レシーブ（ターゲット・捕球・ヤード・YAC・TD・ドロップ）、守備（タックル・TFL・サック・QBヒット・INT・PD・FF・FR）、キック（FG/PAT 試行・成功・距離別）、パント、リターン。
 - チーム：得点、総ヤード、ファーストダウン、3rd down成功率、レッドゾーンTD率、ボール保持時間、反則、ターンオーバー。
+- **実装（T1-21）**：`packages/engine/src/analysis/box-score.ts`（`boxScore`）がプレーの記録から計算し、`MatchResult.stats` に入る。個人はパス（試投・成功・ヤード・TD・INT・サック被・NFL のパサーレーティング）、ラン（回数・ヤード・TD・ファンブルロスト・かわしたタックル・最長。スクランブルとニールを含む）、レシーブ（ターゲット・捕球・ヤード・YAC・TD・ドロップ）、守備（タックル・TFL・サック・QBヒット・INT・PD・FF）、キック（FG 試行・成功・距離別、PAT）、パント（回数・グロス・ネット）、リターン。チームは得点・総ヤード（パス − サックのロス ＋ ラン）・ファーストダウン・3rd down・レッドゾーン（敵陣20yd 以内にスナップがあったドライブと、その TD）・ボール保持時間（スナップから次のスナップまで。キックオフは受ける側）・受諾された反則・ターンオーバー。ファンブルリカバー（FR）と個人の反則は今後。
 - 分析（上級者向け）：EPA/プレー、成功率、プレッシャー率、平均分離（着弾時。T1-10c で `PlayRecord.result.pass` から集計できるようになった）、平均ラッシュ勝利時間、カバレッジ別被成績、能力発動回数と効果量。
 
 ---

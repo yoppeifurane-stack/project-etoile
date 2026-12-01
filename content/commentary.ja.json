@@ -1,6 +1,9 @@
 {
   "version": "0.1.0",
-  "teams": { "HOME": "ホーム", "AWAY": "アウェイ" },
+  "teams": {
+    "HOME": "ホーム",
+    "AWAY": "アウェイ"
+  },
   "templates": {
     "KICK_TOUCHBACK": [
       "{team}のキックはエンドゾーンへ。タッチバック。",
@@ -8,42 +11,60 @@
     ],
     "KICK_SHORT": ["{team}のキックは短い！ {opp}は好位置から。"],
     "KICK_RETURN": [
+      "{returner}がリターン、{yards}ヤード地点まで。",
       "{opp}がリターン。{yards}ヤード地点まで。",
       "{opp}のリターンは{yards}ヤード地点で止められる。"
     ],
     "ONSIDE_RECOVERED": ["オンサイドキック！ {team}が確保！"],
     "ONSIDE_FAILED": ["オンサイドキックは{opp}が確保。"],
     "RUN": [
-      "{team}のラン、{yards}ヤード。",
-      "{team}、中央を突いて{yards}ヤード。",
-      "{team}のランは{yards}ヤードの前進。"
+      "{carrier}のラン、{yards}ヤード。",
+      "{carrier}が中央を突いて{yards}ヤード。{tackler}が止める。",
+      "{carrier}が走って{yards}ヤードの前進。",
+      "{team}のラン、{yards}ヤード。"
     ],
-    "RUN_LOSS": ["{team}のランは止められて{yards}ヤードのロス。"],
-    "COMPLETE": ["{team}のパス成功、{yards}ヤード。", "{team}、パスを通して{yards}ヤード。"],
-    "INCOMPLETE": ["{team}のパスは失敗。", "{team}のパス、届かず。"],
+    "RUN_LOSS": [
+      "{carrier}は{tackler}に捕まり{yards}ヤードのロス。",
+      "{carrier}のランは止められて{yards}ヤードのロス。",
+      "{team}のランは止められて{yards}ヤードのロス。"
+    ],
+    "COMPLETE": [
+      "{qb}から{target}へパス成功、{yards}ヤード。",
+      "{qb}が{target}に通した！ {yards}ヤード。",
+      "{target}がキャッチ、{yards}ヤード。{tackler}がタックル。",
+      "{team}のパス成功、{yards}ヤード。"
+    ],
+    "INCOMPLETE": [
+      "{qb}から{target}へのパスは失敗。",
+      "{qb}のパス、{target}には届かず。",
+      "{defender}がよく守り、{target}へのパスは失敗。",
+      "{team}のパスは失敗。"
+    ],
     "SACK": [
-      "サック！ {team}は{yards}ヤードのロス。",
-      "{opp}がQBを捕まえた！ {yards}ヤードのロス。"
+      "サック！ {pressurer}が{qb}を倒して{yards}ヤードのロス。",
+      "{pressurer}のサック！ {yards}ヤードのロス。",
+      "サック！ {team}は{yards}ヤードのロス。"
     ],
     "INTERCEPTION": [
-      "インターセプト！ {opp}がボールを奪った！",
-      "{team}のパスを{opp}がインターセプト！"
+      "インターセプト！ {interceptor}が{qb}のパスを奪った！",
+      "{qb}のパスを{interceptor}がインターセプト！",
+      "インターセプト！ {opp}がボールを奪った！"
     ],
     "FUMBLE": ["ファンブル！ {opp}がリカバー！"],
-    "PUNT": ["{team}がパント。", "{team}のパント、相手陣へ。"],
+    "PUNT": ["{kicker}がパント。", "{kicker}のパント、{returner}が受ける。", "{team}がパント。"],
     "PUNT_TOUCHBACK": ["{team}のパントはエンドゾーンへ。タッチバック。"],
     "PUNT_MUFF": ["{opp}がパントをマフ！ {team}が確保！"],
     "PUNT_BLOCKED": [
       "{team}のパントがブロックされた！",
       "パントブロック！ {opp}が好位置で攻撃権。"
     ],
-    "FG_GOOD": ["{team}のフィールドゴール、成功！", "{team}、フィールドゴールを決めた！"],
-    "FG_MISS": ["{team}のフィールドゴールは外れた。"],
+    "FG_GOOD": ["{kicker}のフィールドゴール、成功！", "{team}のフィールドゴール、成功！"],
+    "FG_MISS": ["{kicker}のフィールドゴールは外れた。", "{team}のフィールドゴールは外れた。"],
     "PAT_GOOD": ["{team}のPATは成功。"],
     "PAT_MISS": ["{team}のPATは失敗！"],
     "TWO_POINT_GOOD": ["{team}の2ポイントコンバージョン、成功！"],
     "TWO_POINT_MISS": ["{team}の2ポイントコンバージョンは失敗。"],
-    "KNEEL": ["{team}はニーリングで時計を進める。"],
+    "KNEEL": ["{carrier}がニーリング。時計を進める。", "{team}はニーリングで時計を進める。"],
     "SPIKE": ["{team}はスパイクで時計を止める。"],
     "PENALTY_OFFENSE": ["反則、{team}。{yards}ヤードの罰退。"],
     "PENALTY_DEFENSE": ["反則、{opp}。{team}に{yards}ヤード。"],
@@ -52,6 +73,17 @@
     "TOUCHDOWN": ["タッチダウン！", "タッチダウン、{scorer}！"],
     "SAFETY": ["セーフティ！ {scorer}に2点。"],
     "DEFENSIVE_TWO_POINT": ["{scorer}が返して2点！"],
-    "TURNOVER_ON_DOWNS": ["ターンオーバー・オン・ダウンズ。"]
+    "TURNOVER_ON_DOWNS": ["ターンオーバー・オン・ダウンズ。"],
+    "SNAP": [
+      "{down_dist}、{field_pos}。",
+      "{down_dist}、{field_pos}。{formation}から。",
+      "{field_pos}から、{down_dist}。"
+    ],
+    "ABILITY": ["【{ability}】発動！"],
+    "RUN_NO_GAIN": [
+      "{carrier}は{tackler}に止められ、ゲインなし。",
+      "{carrier}のラン、ゲインなし。",
+      "{team}のランはゲインなし。"
+    ]
   }
 }
