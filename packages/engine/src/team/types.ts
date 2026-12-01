@@ -75,6 +75,8 @@ export interface OffensePlan {
   readonly featured: readonly PlayerId[];
   /** QB discretion: LOW = no audibles, HIGH = audibles one man earlier against a loaded box. */
   readonly qbDiscretion: 'LOW' | 'STANDARD' | 'HIGH';
+  /** Tempo outside the two- and four-minute situations (T1-19). */
+  readonly tempo: 'SLOW' | 'NORMAL' | 'HURRY';
 }
 
 /** The defensive part of the game plan (docs/02 §9.4). T1-18. */
@@ -108,6 +110,7 @@ export const DEFAULT_OFFENSE_PLAN: OffensePlan = {
   aggression: 'STANDARD',
   featured: [],
   qbDiscretion: 'STANDARD',
+  tempo: 'NORMAL',
 };
 
 /**

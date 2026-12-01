@@ -347,7 +347,7 @@ function simulatePlay(gs: GameState, ctx: MatchContext, rng: Rng): PlayRecord {
 }
 ```
 
-**T1-03 時点**：`step()` は「テンポとプレーの選択 → `beforeSnap` → 解決 → `afterPlay` → 記録・実況」の順に1回のスナップ（またはキック）を進める。プレーの選択と解決は仮の実装（`packages/engine/src/match/placeholder.ts`）で、T1-06〜T1-19 で上の流れの各関数に置き換える。**T1-10 からパスの解決は本物**（`resolvePass`：§6.2〜6.9）。**T1-13 からランの解決も本物**（`resolveRun`：§7。仮のコーチがランプレーと守備コールを均等に選ぶ。QBスニークは残り1yd以下のときだけ）。**T1-14 からキックと2ポイントも本物**（§8。何を蹴るか・深く蹴るかの判断は T1-19 まで仮）。**T1-15 から反則も本物**（§9）。**T1-16 からプレスナップの読み・ホットルート・オーディブルも入る**（§5.5）。**T1-17 から攻撃のプレー選択はコーチAI**（§11.2、`callOffense`）。仮のコーチのラン/パスの割合は廃止した。**T1-18 から守備のコールもコーチAI**（§11.3、`callDefense`）。パスを選んだときは、仮のコーチがパスプレー（T1-11 からスクリーンも含む）と守備コールを全部の中から均等に選ぶ（T1-17・T1-18 で置き換え）。ランとキックはまだ仮。仮の数字は差し替えで消すため `balance.json` に入れない（この仮実装に限った例外）。
+**T1-03 時点**：`step()` は「テンポとプレーの選択 → `beforeSnap` → 解決 → `afterPlay` → 記録・実況」の順に1回のスナップ（またはキック）を進める。プレーの選択と解決は仮の実装（`packages/engine/src/match/placeholder.ts`）で、T1-06〜T1-19 で上の流れの各関数に置き換える。**T1-10 からパスの解決は本物**（`resolvePass`：§6.2〜6.9）。**T1-13 からランの解決も本物**（`resolveRun`：§7。仮のコーチがランプレーと守備コールを均等に選ぶ。QBスニークは残り1yd以下のときだけ）。**T1-14 からキックと2ポイントも本物**（§8。何を蹴るか・深く蹴るかの判断は T1-19 まで仮）。**T1-15 から反則も本物**（§9）。**T1-16 からプレスナップの読み・ホットルート・オーディブルも入る**（§5.5）。**T1-17 から攻撃のプレー選択はコーチAI**（§11.2、`callOffense`）。仮のコーチのラン/パスの割合は廃止した。**T1-18 から守備のコールもコーチAI**（§11.3、`callDefense`）。**T1-19 からテンポ・4th down・キックの判断・タイムアウトもコーチAI**（§11.5）で、仮の実装はなくなった。パスを選んだときは、仮のコーチがパスプレー（T1-11 からスクリーンも含む）と守備コールを全部の中から均等に選ぶ（T1-17・T1-18 で置き換え）。ランとキックはまだ仮。仮の数字は差し替えで消すため `balance.json` に入れない（この仮実装に限った例外）。
 
 ### 5.2 実効能力値（Effective Attribute）
 
@@ -1374,6 +1374,17 @@ function callDefense(gs, sit, visible /*人員・フォーメーション*/, pla
 - **4ミニッツ**：`MILK`、ラン×1.6、サイドライン系×0.5。相手のタイムアウト数と残り時間で**ニーリング可能**ならニール。
 - **タイムアウト（守備側）**：負けている、または同点で相手が時計を流している第4Q残り2:30以内に使う。
 
+**実装（T1-19）**：`packages/engine/src/coach/management.ts`（`chooseTempo`・`callKind`・`fourthDownCall`・`twoPointGo`・`canKneelOut`・`kickoffStrategy`・`timeoutCall`）。経緯は `docs/calibration/T1-19.md`。表と係数は `balance.ai`。これで仮の実装（`placeholder.ts`）はすべて置き換わった（残った kneel・spike の結果と `Resolved` の型は `match/resolved.ts`）。
+- **4th down**：上の表を `ai.fourthDown`（行＝その行の最大のボール位置、列＝4th & 1／2／3〜4／5+、値は GO・PUNT・FG・FG_OR_PUNT）として持つ。FG_OR_PUNT は FG の成功見込み（§8.3 の式。`fieldGoalChance`）が `ai.fgMinChance`（0.55）以上なら FG。ゴール前5yd 以内は `ai.goalLineGoDistance`（3）yd まで GO。攻撃性「強気」は列を1つ短い側へ、「慎重」と第4Qのリード時は1つ長い側へずらす。第4Qで負けていて、必要なポゼッション数（点差 ÷ `ai.pointsPerPossession` 8 を切り上げ）が残りのポゼッション数（残り秒 ÷ `ai.secondsPerPossession` 150）を超えるなら GO（3点差以内で FG の見込みが `fgMinChance` 以上なら FG）。gameManagement が低いと、GO の判断を確率 max(0, `ai.cautiousBase` − `ai.cautiousK` × GM)（GM 50 で10%、0 で25%）で1段階慎重にする。
+- **2ポイント**：表の点差を `ai.twoPointMargins` に持つ。第4Q（延長を含む）だけ。攻撃性「強気」は、成功率の見込み `ai.twoPointEstimate`（0.48）が50%を超えるときも試行（今の値では起きない）。プレーはコーチ（§11.2）が「4th & 2、2yd 地点」として選ぶ。
+- **テンポ**：2ミニッツ・負けていて残りわずか → `HURRY`、4ミニッツ → `MILK`、それ以外はプランのテンポ（`OffensePlan.tempo`：Slow → MILK、Normal、Hurry）。サイドライン系のルートを含むプレーは、2ミニッツで × `ai.sidelineTwoMin`（1.6）、4ミニッツで × `ai.sidelineFourMin`（0.5）。ランの減り方は §11.2 の `TIME_FIT`。
+- **ニール**：第4Q以降でリードしていて、残り秒 ≤（4 − ダウン ＋ 時計が動いていれば1 − 相手のタイムアウト）× `ai.kneelSeconds`（40）。
+- **スパイク**：HURRY、時計が動いている、残り `ai.spikeSeconds`（40）秒以下で `lastPlaySeconds` より多い、4th down でない、タイムアウトがない。
+- **最後のプレー**（前後半の残り `ai.lastPlaySeconds` 8秒以下）：第2Q、または第4Qで同点〜3点差の負けなら、FG の見込みが `ai.lastKickMinChance`（0.3）以上で FG。それ以外で第2Q、または第4Qで負け・同点なら、敵陣45yd 以内（ボール位置 `ai.hailMaryFrom` 55 以上）でヘイルメリー（系統 `DEEP_SHOT` だけからコーチが選ぶ）。
+- **タイムアウト**（次のスナップの前、時計が動いているとき）：守備は第4Q残り `ai.defenseTimeoutSeconds`（150）秒以内で負けか同点のとき。攻撃は前後半の残り `ai.offenseTimeoutSeconds`（120）秒以内で負けか同点のとき（2ミニッツのドリル。§11.5 にない攻撃側のタイムアウトを追加）。
+- **オンサイド**（§8.5）：第4Q、残り `ai.onsideSeconds`（180）秒以下、1〜`ai.onsideMaxDeficit`（16）点差の負け。
+- **深いキックオフ**（§8.1）：`ai.deepKickBase`（0.25）＋ `ai.deepKickK`（0.01）×（K の KPW − 70）。
+
 ### 11.6 簡易期待得点（EP）
 
 AIの判断用。初期は近似式、後にエンジン自身のシミュレーションで表を生成して置き換える。
@@ -1626,7 +1637,13 @@ interface PlayRecord {
                 "situationFit": { /* 系統 × ダウン距離（4_X を除く9列） */ }, "fieldFit": { /* 系統 × 6 */ }, "timeFit": { /* 系統 × 4 */ },
                 "coverageFit": { /* カバレッジ × ダウン距離 */ }, "blitzSit": { /* ダウン距離 */ }, "passPrior": { /* ダウン距離 */ },
                 "passPriorN": 6, "pPassNoise": 0.15, "singleHighBoost": 1.5, "singleHighBelow": 0.4, "leanBoost": 1.3,
-                "disguiseBase": 0.15, "disguiseK": 0.004 },
+                "disguiseBase": 0.15, "disguiseK": 0.004,
+                "fourthDown": { "rows": [29, 44, 59, 67, 99], "table": [ /* §11.5 の表 */ ] }, "fgMinChance": 0.55,
+                "goalLineGoDistance": 3, "cautiousBase": 0.25, "cautiousK": 0.003, "secondsPerPossession": 150,
+                "pointsPerPossession": 8, "twoPointMargins": [-2, -5, -10, -13, 1, 5, 12], "twoPointEstimate": 0.48,
+                "deepKickBase": 0.25, "deepKickK": 0.01, "onsideSeconds": 180, "onsideMaxDeficit": 16,
+                "sidelineTwoMin": 1.6, "sidelineFourMin": 0.5, "defenseTimeoutSeconds": 150, "offenseTimeoutSeconds": 120,
+                "spikeSeconds": 40, "lastPlaySeconds": 8, "lastKickMinChance": 0.3, "hailMaryFrom": 55, "kneelSeconds": 40 },
   "fatigue":  { "physK": 0.35, "mentalK": 0.15, "physThreshold": 70, "mentalThreshold": 60, "sidelineRecovery": 2.5, "halftime": 25 },
   "eff":      { "condition": { "GREAT": 4, "GOOD": 2, "NORMAL": 0, "POOR": -2, "AWFUL": -4 }, "homeMental": 1,
                 "clutch": { "k": 0.06, "center": 70, "secondsLeft": 300, "maxMargin": 8 }, "positionFitK": 0.12, "min": 1, "max": 110 },
@@ -1652,6 +1669,7 @@ interface PlayRecord {
 - **T1-14 で追加・変更した係数**（意味は §8 の実装メモ、経緯は `docs/calibration/T1-14.md`）：`fg` の `slopeKpwK`・`center`（70）・`kacK`・`outOfRangeK`・`clutchPen`・`block`、`punt` の追加分（`grossBase` 45 → 47、`noReturn` を含む）、`kickoff` の追加分、`onside`、`playTime.punt`・`kickReturn`・`fieldGoal`・`onside`。
 - **T1-15 で追加・変更した係数**（意味は §9 の実装メモ、経緯は `docs/calibration/T1-15.md`）：`penalty` の追加分（種類ごとの基準・`lostBadlyTime`・`disciplineK`・`crowd`・`hardCountK`・`holdSep`・`dpiSepMax`）、`holdingLostBadly` 0.18 → 0.04、`holdingBase` 0.004 → 0.0025。`ep`（§11.6 の近似式の係数）。罰則のヤードは `rules.json` の `penalties`。
 - **T1-16 で追加した係数**：`presnap`（§5.5 の式の数字と、`hotPickupBonus`・`audibleMinAwr`・`audibleBoxMargin`）。カバレッジの `disguiseAs` は `coverages.json`（コンテンツ）。
+- **T1-19 で追加した係数**：`ai` の試合運びの項目（§11.5 の実装メモ）。
 - **T1-18 で追加した係数**：`ai.coverageFit`・`blitzSit`・`passPrior`（新しい表）、`passPriorN`・`pPassNoise`・`singleHighBoost`・`singleHighBelow`・`leanBoost`・`disguiseBase`・`disguiseK`（§11.3・11.4 の実装メモ）。
 - **T1-17 で追加した係数**：`ai` の追加分（§11.2 の実装メモ）。`situationFit` は §11.2 の表＋`1_LONG`・`2_MED` の列、`fieldFit`・`timeFit` は新しい表。`fitPower`・`passBias` はキャリブレーションの値。
 - `balance.json` は Zod スキーマで検証してから読み込む（`packages/content` の `BalanceSchema`。未知のキーはエラー。係数を足すときはスキーマと本節を同時に更新する）。

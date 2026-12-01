@@ -77,6 +77,8 @@ export interface CallOffenseInput {
   readonly balance: BalanceConfig;
   readonly rng: Rng;
   readonly memory: OffenseMemory;
+  /** Only this family (a Hail Mary is a DEEP_SHOT, T1-19). */
+  readonly onlyFamily?: PlayFamily;
 }
 
 /**
@@ -106,6 +108,7 @@ export function offenseCandidates(input: CallOffenseInput, qb: PlayerSnapshot): 
   return content.offPlays
     .filter((p) => {
       if (p.kind !== 'RUN' && p.kind !== 'PASS') return false;
+      if (input.onlyFamily && p.family !== input.onlyFamily) return false;
       if (p.formation === 'GOAL_LINE' && ballOn < 95 && toGo > 1) return false;
       const concept = p.run && content.runConcepts.find((c) => c.id === p.run!.concept);
       if (concept?.scheme === 'PUSH' && toGo > 1) return false;
@@ -184,11 +187,33 @@ export function playWeights(
     let repeat = 1;
     for (const x of memory.recent) if (x === fam) repeat *= A.repeatPenalty;
     const matchup = exp(A.k_match * est);
-    const weight = p.baseWeight * situation * field * time * plan_ * matchup * adapt * repeat;
+    // Clock offense (§11.5, T1-19): sideline routes ×sidelineTwoMin in the two-minute offense,
+    // ×sidelineFourMin in the four-minute offense.
+    const sideline = Object.values(p.routes ?? {}).some(
+      (a) => input.content.routes.find((r) => r.id === a.route)?.sideline,
+    );
+    const clock =
+      sideline && sit.time === 'TWO_MIN'
+        ? A.sidelineTwoMin
+        : sideline && sit.time === 'FOUR_MIN'
+          ? A.sidelineFourMin
+          : 1;
+    const weight =
+      p.baseWeight * situation * field * time * plan_ * matchup * adapt * repeat * clock;
     return {
       play: p,
       weight,
-      parts: { base: p.baseWeight, situation, field, time, plan: plan_, matchup, adapt, repeat },
+      parts: {
+        base: p.baseWeight,
+        situation,
+        field,
+        time,
+        plan: plan_,
+        matchup,
+        adapt,
+        repeat,
+        clock,
+      },
     };
   });
 }

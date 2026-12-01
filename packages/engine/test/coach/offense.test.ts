@@ -147,6 +147,7 @@ describe('the call (docs/03 §11.2)', () => {
         aggression: 'STANDARD',
         featured: [],
         qbDiscretion: 'STANDARD',
+        tempo: 'NORMAL',
       },
     } as TeamSnapshot;
     const runny = { ...home, plan: { ...passy.plan!, passRatio: 30 } } as TeamSnapshot;

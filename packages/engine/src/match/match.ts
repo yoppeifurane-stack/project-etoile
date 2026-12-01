@@ -1,7 +1,7 @@
 /**
  * The match entry points: createMatch (step by step) and simulateMatch (all at once).
  * One step = one snap or kick: tempo and call → time before the snap → resolution → afterPlay
- * → record and text. Play calling and resolution are PLACEHOLDERS for now (placeholder.ts).
+ * → record and text. Calls come from the coach AI (coach/), plays from the resolvers (resolve/).
  * @see docs/03_football_engine.md §1.1–1.3, §5.1
  */
 import {
@@ -18,6 +18,7 @@ import {
   advanceState,
   afterPlay,
   beforeSnap,
+  callTimeout,
   coinToss,
   initialState,
   type GameState,
@@ -51,14 +52,14 @@ import { callDefense, emptyDefenseMemory, rememberOffense } from '../coach/defen
 import { stateValue } from '../situation/ep.ts';
 import { DEFAULT_COACH, DEFAULT_OFFENSE_PLAN } from '../team/types.ts';
 import type { DefCall, OffPlay, OffSlot } from '@etoile/content';
+import { resolvePlay, type Resolved } from './resolved.ts';
 import {
-  callPlay,
+  callKind,
   chooseTempo,
   kickoffStrategy,
-  pickTwoPointPlay,
-  resolvePlay,
-  type Resolved,
-} from './placeholder.ts';
+  timeoutCall,
+  type CallKind,
+} from '../coach/management.ts';
 import type {
   MatchResult,
   MatchSetup,
@@ -246,6 +247,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
   // The toss winner defers (docs/03 §2.3), so the winner kicks off first.
   let gs = initialState(setup.rules, coinToss(sim));
   const plays: PlayRecord[] = [];
+  const team = (side: TeamSide) => (side === 'HOME' ? setup.home : setup.away);
   /** Each offense's memory of this match (coach AI, §11.4). */
   const memories = { HOME: emptyOffenseMemory(), AWAY: emptyOffenseMemory() };
   /** Each defense's memory of the other offense (§11.4). */
@@ -330,7 +332,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
    * A run or a pass (§5.5, §6, §7): the placeholder call, pre-snap fouls, the pre-snap reads
    * (disguise, coverage and blitz reads, hot route, audible), then the play that runs.
    */
-  function scrimmagePlay(state: GameState): Resolved {
+  function scrimmagePlay(state: GameState, hailMary = false): Resolved {
     const offense = state.possession === 'HOME' ? setup.home : setup.away;
     const memory = memories[state.possession];
     const play = callOffense({
@@ -340,6 +342,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
       balance: setup.balance,
       rng: sim,
       memory,
+      ...(hailMary ? { onlyFamily: 'DEEP_SHOT' as const } : {}),
     });
     const defending = state.possession === 'HOME' ? 'AWAY' : 'HOME';
     const d = callDefense({
@@ -448,7 +451,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
     };
     const r =
       kind === 'KICKOFF'
-        ? resolveKickoff({ ...input, strategy: kickoffStrategy(sim) })
+        ? resolveKickoff({ ...input, strategy: kickoffStrategy(input.kicking, setup.balance, sim) })
         : kind === 'ONSIDE_KICK'
           ? resolveOnside(input)
           : kind === 'FREE_KICK'
@@ -477,7 +480,15 @@ export function createMatch(setup: MatchSetup): MatchSim {
       down: 4,
       distance10: spot10,
     };
-    const play = pickTwoPointPlay(setup.content, sim);
+    // The coach calls it as 4th & goal from the 2 (§8.4, T1-19).
+    const play = callOffense({
+      state: scrimmage,
+      team: state.possession === 'HOME' ? setup.home : setup.away,
+      content: setup.content,
+      balance: setup.balance,
+      rng: sim,
+      memory: memories[state.possession],
+    });
     const defending = state.possession === 'HOME' ? 'AWAY' : 'HOME';
     const { call } = callDefense({
       state: scrimmage,
@@ -540,23 +551,34 @@ export function createMatch(setup: MatchSetup): MatchSim {
     step(): PlayRecord | null {
       for (;;) {
         if (gs.phase === 'END') return null;
-        const tempo = chooseTempo(gs);
+        // A timeout before the next snap stops the clock (§11.5).
+        const timeout = timeoutCall(gs, setup.balance);
+        if (timeout) gs = callTimeout(gs, timeout);
+        const tempo = chooseTempo(gs, team(gs.possession));
         const atSnap = beforeSnap(gs, tempo, m, sim);
         if (atSnap.phase === 'END' || atSnap.period !== gs.period) {
           gs = atSnap; // the period ran out before the snap
           continue;
         }
         const fired = startHooks(atSnap);
-        const call = callPlay(atSnap, tempo, setup.rules);
+        const call: CallKind = callKind({
+          state: atSnap,
+          offense: team(atSnap.possession),
+          defense: team(atSnap.possession === 'HOME' ? 'AWAY' : 'HOME'),
+          rules: setup.rules,
+          balance: setup.balance,
+          rng: sim,
+        });
         const res =
-          call === 'SNAP'
-            ? scrimmagePlay(atSnap)
+          call === 'SNAP' || call === 'HAIL_MARY'
+            ? scrimmagePlay(atSnap, call === 'HAIL_MARY')
             : call === 'TWO_POINT'
               ? twoPointPlay(atSnap)
               : call === 'KNEEL' || call === 'SPIKE'
                 ? resolvePlay(call)
                 : kickPlay(call, atSnap);
-        const kind: PlayKind = res.kind ?? (call === 'SNAP' ? 'RUN' : call);
+        const kind: PlayKind =
+          res.kind ?? (call === 'SNAP' ? 'RUN' : call === 'HAIL_MARY' ? 'PASS' : call);
         const next = afterPlay(atSnap, res.outcome, m, sim);
         if (res.personnel && (kind === 'RUN' || kind === 'PASS'))
           rememberOffense(

@@ -1,7 +1,7 @@
 /**
  * Special teams: kickoffs (landing zone or deep), onside kicks, free kicks after a safety,
  * punts (with pins, fair catches, returns, muffs and blocks), field goals and PAT kicks.
- * Who decides to kick what is the coach (placeholder until T1-19).
+ * Who decides to kick what is the coach (coach/management.ts, T1-19).
  * @see docs/03_football_engine.md §8
  */
 import type { BalanceConfig, RuleSet } from '@etoile/content';
@@ -394,6 +394,16 @@ function kickChance(
   if (isClutch(input.state, input.balance))
     factors.push(['fieldGoal.clutch', -F.clutchPen * (1 - e('CMP') / 100)]);
   return prob('fieldGoal', F.base, factors, ctx);
+}
+
+/**
+ * The kicking team's chance on a field goal from the current line of scrimmage, for decisions
+ * (4th down, last seconds; T1-19). No draws, no record.
+ */
+export function fieldGoalChance(input: Omit<KickInput, 'flog' | 'abilities'>): number {
+  const distance = 100 - input.state.ballOn10 / TENTHS + input.rules.fieldGoal.snapDepth + 10;
+  const ctx = { balance: input.balance, rng: input.rng, situation: input.situation, mods: [] };
+  return kickChance({ ...input }, distance, ctx);
 }
 
 /** Field goal from the line of scrimmage: distance = (100 − ball on) + snapDepth + 10. */

@@ -24,7 +24,7 @@ export interface PreSnapReadInput {
   readonly balance: BalanceConfig;
   readonly rng: Rng;
   readonly situation: RushSituation;
-  /** The defense disguises its coverage (coach AI T1-18; placeholder until then). */
+  /** The defense disguises its coverage (the coach AI decides, T1-18). */
   readonly disguised: boolean;
   /** The defensive coordinator's play-calling, 0–100 (coaches T1-17; default 50). */
   readonly defPlaycalling?: number;

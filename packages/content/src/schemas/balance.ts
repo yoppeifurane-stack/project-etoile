@@ -524,6 +524,46 @@ export const BalanceSchema = z.strictObject({
     /** Disguise chance: disguiseBase + disguiseK × defPlaycalling. */
     disguiseBase: C,
     disguiseK: C,
+    /**
+     * Game management (T1-19, §11.5). 4th down: rows = the highest ball-on yard line of each row,
+     * table = decisions for 4th & 1 / 2 / 3–4 / 5+ (GO, PUNT, FG, FG_OR_PUNT = FG at fgMinChance).
+     */
+    fourthDown: z.strictObject({
+      rows: z.array(z.number().int().min(1).max(99)).min(1),
+      table: z.array(z.array(z.enum(['GO', 'PUNT', 'FG', 'FG_OR_PUNT'])).length(4)).min(1),
+    }),
+    fgMinChance: z.number().finite().min(0).max(1),
+    /** Inside the 5 the offense goes for it up to this many yards. */
+    goalLineGoDistance: C,
+    /** A low gameManagement deviates one step cautious: max(0, cautiousBase − cautiousK × GM). */
+    cautiousBase: C,
+    cautiousK: C,
+    /** Possessions left ≈ clock / secondsPerPossession; needed = deficit / pointsPerPossession. */
+    secondsPerPossession: C,
+    pointsPerPossession: C,
+    /** 4th-quarter margins after a touchdown that go for two; the league success estimate. */
+    twoPointMargins: z.array(z.number().int()),
+    twoPointEstimate: z.number().finite().min(0).max(1),
+    /** Deep kickoff share: deepKickBase + deepKickK × (KPW − 70). */
+    deepKickBase: C,
+    deepKickK: C,
+    /** Onside: 4th quarter, at most onsideSeconds left, behind by 1 … onsideMaxDeficit. */
+    onsideSeconds: C,
+    onsideMaxDeficit: C,
+    /** Plays with a sideline route in the two-minute / four-minute offense. */
+    sidelineTwoMin: C,
+    sidelineFourMin: C,
+    /** Timeouts: the defense in the last defenseTimeoutSeconds of the 4th; the offense in its two-minute drill. */
+    defenseTimeoutSeconds: C,
+    offenseTimeoutSeconds: C,
+    /** Spike with the clock running and no timeouts at spikeSeconds or less. */
+    spikeSeconds: C,
+    /** At lastPlaySeconds or less: a field goal at lastKickMinChance, else a Hail Mary from hailMaryFrom. */
+    lastPlaySeconds: C,
+    lastKickMinChance: z.number().finite().min(0).max(1),
+    hailMaryFrom: C,
+    /** Seconds a kneel-down runs off. */
+    kneelSeconds: C,
     /** Plays whose first read is a featured player. */
     featuredBonus: C,
     /** DEEP_SHOT weight by the plan's deep-shot frequency. */

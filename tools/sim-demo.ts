@@ -1,7 +1,6 @@
 /**
  * Plays one match in the terminal, one line per play, then the team totals.
- * Passes (T1-10), runs (T1-13), kicks (T1-14) and penalties (T1-15) are real; play calling is still a placeholder
- * (packages/engine/src/match/placeholder.ts). Both teams are the standard roster.
+ * Every play is resolved for real and called by the coach AI (T1-17 to T1-19). Both teams are the standard roster.
  * @see docs/03_football_engine.md §1.1, §13.3
  * Usage: pnpm sim:demo [seed] [--playoff]   (seed: decimal 64-bit, default 1)
  */
