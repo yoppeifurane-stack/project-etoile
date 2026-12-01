@@ -4,6 +4,14 @@
  * → record and text. Play calling and resolution are PLACEHOLDERS for now (placeholder.ts).
  * @see docs/03_football_engine.md §1.1–1.3, §5.1
  */
+import {
+  NO_ABILITIES,
+  collectModifiers,
+  triggersOf,
+  type AbilityTrigger,
+  type ActiveModifier,
+  type HookId,
+} from '../abilities/index.ts';
 import { createRng, formatSeed, hash64 } from '../rng/index.ts';
 import {
   TENTHS,
@@ -46,6 +54,7 @@ function record(
   kind: PlayKind,
   res: Resolved,
   m: MatchRules,
+  abilities: readonly AbilityTrigger[],
 ): Omit<PlayRecord, 'text'> {
   const moved = advanceState(before, res.outcome, m.rules); // position/possession without the clock
   const scorer = SIDES.find((s) => after.score[s] > before.score[s]);
@@ -87,6 +96,7 @@ function record(
       ...(turnover ? { turnover } : {}),
     },
     score: after.score,
+    abilities,
     isKeyPlay:
       points > 0 ||
       turnover !== undefined ||
@@ -161,6 +171,33 @@ export function createMatch(setup: MatchSetup): MatchSim {
   // The toss winner defers (docs/03 §2.3), so the winner kicks off first.
   let gs = initialState(setup.rules, coinToss(sim));
   const plays: PlayRecord[] = [];
+  const provider = setup.abilities ?? NO_ABILITIES;
+  let started = false;
+  let lastHalf = 0;
+  let lastDrive = -1;
+
+  /**
+   * Break hooks (GAME_START, HALF_START for the 2nd half and overtime, DRIVE_START at a drive's
+   * first snap) and PLAY_START, before the play is called. @see docs/03 §5.1, §5.4
+   */
+  function startHooks(state: GameState): ActiveModifier[] {
+    const fired: ActiveModifier[] = [];
+    const fire = (hook: HookId) => fired.push(...collectModifiers(provider, { hook, state }, sim));
+    if (!started) {
+      started = true;
+      fire('GAME_START');
+    }
+    if ((state.period === 3 || state.period === 5) && lastHalf !== state.period) {
+      lastHalf = state.period;
+      fire('HALF_START');
+    }
+    if (state.phase === 'SCRIMMAGE' && state.driveNo !== lastDrive) {
+      lastDrive = state.driveNo;
+      fire('DRIVE_START');
+    }
+    fire('PLAY_START');
+    return fired;
+  }
 
   return {
     step(): PlayRecord | null {
@@ -172,10 +209,11 @@ export function createMatch(setup: MatchSetup): MatchSim {
           gs = atSnap; // the period ran out before the snap
           continue;
         }
+        const fired = startHooks(atSnap);
         const kind = callPlay(atSnap, tempo, setup.rules, sim);
         const res = resolvePlay(kind, atSnap, setup.rules, sim);
         const next = afterPlay(atSnap, res.outcome, m, sim);
-        const facts = record(atSnap, next, kind, res, m);
+        const facts = record(atSnap, next, kind, res, m, triggersOf(fired));
         const play: PlayRecord = { ...facts, text: playText(facts, setup.commentary, talk) };
         plays.push(play);
         gs = next;
@@ -196,6 +234,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
         overtime: gs.period > 4,
         plays: [...plays],
         box: teamBox(plays),
+        abilityTriggers: plays.flatMap((p) => p.abilities.map((a) => ({ playNo: p.no, ...a }))),
         checksum: checksum(plays, gs),
       };
     },

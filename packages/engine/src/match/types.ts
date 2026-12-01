@@ -3,6 +3,7 @@
  * @see docs/03_football_engine.md §1.1, §13.1
  */
 import type { BalanceConfig, Commentary, RuleSet } from '@etoile/content';
+import type { AbilityTrigger, ModifierProvider } from '../abilities/index.ts';
 import type { GameState, TeamSide, Winner } from '../state/index.ts';
 
 /**
@@ -16,6 +17,8 @@ export interface MatchSetup {
   readonly balance: BalanceConfig;
   readonly commentary: Commentary;
   readonly options: { readonly playoff: boolean };
+  /** Special abilities (T2-04 reads them from content/abilities). Default: none. @see docs/03 §5.4 */
+  readonly abilities?: ModifierProvider;
 }
 
 /** What was called. */
@@ -66,7 +69,7 @@ export type ScoreType =
 /**
  * One play for display and statistics (minimal). Positions in whole yards.
  * Later: offCall/defCall (T1-17/18), players (T1-06+), keyFactors/probabilities (T1-04),
- * abilities (T2), epa (T1-25). @see docs/03 §13.1
+ * ability effect texts (T1-21 / Phase 2), epa (T1-25). @see docs/03 §13.1
  */
 export interface PlayRecord {
   readonly no: number;
@@ -91,6 +94,8 @@ export interface PlayRecord {
   };
   /** Score after the play. */
   readonly score: Readonly<Record<TeamSide, number>>;
+  /** Abilities that fired for this play (including the break hooks just before it). */
+  readonly abilities: readonly AbilityTrigger[];
   /** Play-by-play (ja), from the commentary stream. */
   readonly text: string;
   /** Big play, turnover, score or 4th-down try. */
@@ -117,8 +122,8 @@ export interface TeamBox {
 }
 
 /**
- * The finished match (minimal). Later: drives, player box score, injuries, fatigue, chemistry,
- * ability triggers. @see docs/03 §1.1
+ * The finished match (minimal). Later: drives, player box score, injuries, fatigue, chemistry.
+ * @see docs/03 §1.1
  */
 export interface MatchResult {
   readonly finalScore: { readonly home: number; readonly away: number };
@@ -126,6 +131,8 @@ export interface MatchResult {
   readonly overtime: boolean;
   readonly plays: readonly PlayRecord[];
   readonly box: Readonly<Record<TeamSide, TeamBox>>;
+  /** Every ability that fired, with the play it belongs to. */
+  readonly abilityTriggers: readonly (AbilityTrigger & { readonly playNo: number })[];
   /** Hash of the play facts (text excluded), for reproducibility checks. */
   readonly checksum: string;
 }

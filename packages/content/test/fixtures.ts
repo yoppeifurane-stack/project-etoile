@@ -43,6 +43,7 @@ export function balanceExample() {
       min: 1,
       max: 110,
     },
+    abilities: { maxLogitPerCheck: 1.0, maxAttrBonus: 15 },
     clock: {
       hurry: { min: 12, max: 16 },
       normal: { min: 28, max: 36 },

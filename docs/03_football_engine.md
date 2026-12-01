@@ -67,7 +67,7 @@ function simulateMatch(setup: MatchSetup): MatchResult; // 一括実行
 - エンジンは **DOM・Node・DB・時計（Date）・Math.random に一切依存しない**。
 - UIの試合観戦は `step()` を呼んで1プレーずつ表示するだけ。表示速度はUI側の責務。
 - 他チーム同士の試合も同じエンジンで完全にシミュレートする（簡易計算で代替しない）。
-- 実装は `packages/engine/src/match/`（T1-03で最小版）。今の `MatchSetup` は `seed`・`rules`・`balance`・`commentary`（実況辞書）・`options.playoff` だけで、`engineVersion`・`content`・`home`/`away` はチームと選手を試合に入れるタスク（T1-06〜）で足す。`TeamSnapshot`・`PlayerSnapshot` の最小版は T1-04 で用意済み（`packages/engine/src/team/`：選手のID・本職ポジション・48種の能力値・調子・ポジション適性・特殊能力ID、チームの選手一覧とスロットごとのデプスチャート）。ゲームプラン・コーチ・連携値は各タスクで足す。テストと開発用に、全能力70の「標準ロースター」（`standardTeam`）がある。今の `MatchResult` は `finalScore`・`winner`・`overtime`・`plays`・`box`（チーム集計の最小版）・`checksum`。`drives`・`injuries`・`endFatigue`・`chemistryExposure`・`abilityTriggers` は各タスクで足す。
+- 実装は `packages/engine/src/match/`（T1-03で最小版）。今の `MatchSetup` は `seed`・`rules`・`balance`・`commentary`（実況辞書）・`options.playoff` だけで、`engineVersion`・`content`・`home`/`away` はチームと選手を試合に入れるタスク（T1-06〜）で足す。`TeamSnapshot`・`PlayerSnapshot` の最小版は T1-04 で用意済み（`packages/engine/src/team/`：選手のID・本職ポジション・48種の能力値・調子・ポジション適性・特殊能力ID、チームの選手一覧とスロットごとのデプスチャート）。ゲームプラン・コーチ・連携値は各タスクで足す。テストと開発用に、全能力70の「標準ロースター」（`standardTeam`）がある。今の `MatchResult` は `finalScore`・`winner`・`overtime`・`plays`・`box`（チーム集計の最小版）・`checksum`。`abilityTriggers` は T1-05 で追加（`MatchSetup.abilities` に能力の窓口を渡す。既定は能力なし）。`drives`・`injuries`・`endFatigue`・`chemistryExposure` は各タスクで足す。
 - 試合開始のコイントスは `'sim'` ストリームで行い、勝った側は後攻を選ぶ（§2.3）ので最初に蹴る。
 
 ### 1.2 実行単位
@@ -396,6 +396,7 @@ const caught = rng.next() < p.value;                  // p.value = 1/(1+exp(-Σ)
 | フックID | タイミング | 主な用途 |
 |---|---|---|
 | `GAME_START` / `HALF_START` / `DRIVE_START` | 区切り | 一定時間有効な効果の開始 |
+| `PLAY_START` | 毎プレーの開始（プレー選択の前） | 状況で切り替わる効果の判定 |
 | `PLAY_CALL` | コーチがプレーを選ぶ時 | 選択重みの変更（例：主力への配球増） |
 | `PRE_SNAP_READ` | プレスナップ | カバレッジ識別、偽装、オーディブル |
 | `PASS_RUSH` | ラッシュ勝利時間の算出 | 勝利時間の短縮・延長、追加ブロッカーの強制 |
@@ -426,6 +427,15 @@ const caught = rng.next() < p.value;                  // p.value = 1/(1+exp(-Σ)
 | `FORCE_ASSIGNMENT(rule)` | 割り当ての強制 | エッジラッシャーに TE/RB のチップを強制 |
 | `GRANT_OPTION(option)` | 選択肢の追加 | プレスナップのオーディブル権 |
 | `TRIGGER_EVENT(event)` | 特殊イベント | ブレイクアウェイ確定、ストリップ試行 |
+
+**実装（T1-05：枠組み）**：`packages/engine/src/abilities/`
+- `ModifierProvider.collect(フックの場面, rng)` が「そのフックで有効な修正子」を返す。既定は能力なし（`NO_ABILITIES`）で、乱数を使わない。能力JSONの読み込み・発動条件・発動確率・回数制限・「エネルギー50未満では身体系の能力は発動しない」は T2-04 で窓口の中に実装する。
+- 修正子は常に「選手ID → 能力ID」の順に並べてから適用する（窓口が返す順番に結果が左右されない）。
+- `ADD_LOGIT` は能力ごとに `ability:<能力ID>` という寄与として `Prob` に足す（`FactorLog` に能力名が残る）。同じ判定への合計は ±`balance.abilities.maxLogitPerCheck`（1.0）で止める。
+- `ADD_ATTR` は `eff()` の差し込み口（`effHooksFrom`）から、その選手の能力だけを足す。選手・能力値ごとの合計は ±`balance.abilities.maxAttrBonus`（15）で止める。
+- `ADD_SEP`・`ADD_TIME` は対象ごとの合計、`SET_POLICY`・`GRANT_OPTION` は一覧（重複なし・並び順固定）を返す。`REROLL`・`SHIFT_ATTENTION`・`FORCE_ASSIGNMENT`・`TRIGGER_EVENT` は型だけ用意し、使い方は各解決のタスクで決める。
+- 試合の流れからは、区切り（`GAME_START`、後半と延長の開始の `HALF_START`、ドライブ最初のスナップの `DRIVE_START`）と毎プレーの `PLAY_START` を呼ぶ。プレーの中のフック（`THROW` など）は T1-06 以降、各解決を作るときにその場所から呼ぶ。
+- 発動した能力は `PlayRecord.abilities`（選手ID・能力ID・フック）と `MatchResult.abilityTriggers`（＋プレー番号）に記録する。
 
 ### 5.5 プレスナップ（偽装・読み・オーディブル）
 
@@ -1215,7 +1225,7 @@ interface PlayRecord {
 }
 ```
 
-**T1-03 時点の最小版**（`packages/engine/src/match/types.ts`）：`no`・`period`・`clock`（スナップ時）・`offense`・`down`・`distance`・`ballOn`（整数ヤード）・`kind`（プレーの種類：RUN／PASS／PUNT／FIELD_GOAL／KICKOFF／PAT_KICK／TWO_POINT など）・`result`（`type`・`yards`・`firstDown`・`score`・`scoringTeam`・`points`・`turnover`）・`score`（プレー後のスコア）・`text`・`isKeyPlay`。`kind`・`scoringTeam`・`points`・`score` は上の定義にない追加項目。`offCall`/`defCall`（T1-17/18）、`players`（T1-06〜）、`keyFactors`/`probabilities`（T1-04）、`abilities`（Phase 2）、`epa`（T1-25）はそれぞれのタスクで足す。
+**T1-03 時点の最小版**（`packages/engine/src/match/types.ts`）：`no`・`period`・`clock`（スナップ時）・`offense`・`down`・`distance`・`ballOn`（整数ヤード）・`kind`（プレーの種類：RUN／PASS／PUNT／FIELD_GOAL／KICKOFF／PAT_KICK／TWO_POINT など）・`result`（`type`・`yards`・`firstDown`・`score`・`scoringTeam`・`points`・`turnover`）・`score`（プレー後のスコア）・`abilities`（T1-05：発動した能力の選手ID・能力ID・フック。表示用の文 `effectText` は T1-21／Phase 2）・`text`・`isKeyPlay`。`kind`・`scoringTeam`・`points`・`score` は上の定義にない追加項目。`offCall`/`defCall`（T1-17/18）、`players`（T1-06〜）、`keyFactors`/`probabilities`（T1-04）、`epa`（T1-25）はそれぞれのタスクで足す。
 
 ### 13.2 「なぜ？」パネル
 
@@ -1339,6 +1349,7 @@ interface PlayRecord {
   "fatigue":  { "physK": 0.35, "mentalK": 0.15, "physThreshold": 70, "mentalThreshold": 60, "sidelineRecovery": 2.5, "halftime": 25 },
   "eff":      { "condition": { "GREAT": 4, "GOOD": 2, "NORMAL": 0, "POOR": -2, "AWFUL": -4 }, "homeMental": 1,
                 "clutch": { "k": 0.06, "center": 70, "secondsLeft": 300, "maxMargin": 8 }, "positionFitK": 0.12, "min": 1, "max": 110 },
+  "abilities": { "maxLogitPerCheck": 1.0, "maxAttrBonus": 15 },
   "clock":    { "hurry": { "min": 12, "max": 16 }, "normal": { "min": 28, "max": 36 }, "milk": { "min": 37, "max": 40 }, "oobRestartDiscount": 8 }
 }
 ```

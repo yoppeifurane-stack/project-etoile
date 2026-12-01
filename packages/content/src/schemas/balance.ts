@@ -57,6 +57,11 @@ export const BalanceSchema = z.strictObject({
     min: C,
     max: C,
   }),
+  /** Ability modifiers stacking on the same check / attribute are capped at ± these. @see docs/04 §7.3 */
+  abilities: z.strictObject({
+    maxLogitPerCheck: z.number().positive(),
+    maxAttrBonus: z.number().positive(),
+  }),
   /** Whole seconds run off before the snap while the clock runs, per tempo. @see docs/03 §10.2 */
   clock: z.strictObject({
     hurry: intRange(1, 40),

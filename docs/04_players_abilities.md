@@ -365,7 +365,7 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 
 - 条件（`conditions`）の語彙：`ON_FIELD`, `DOWN_IN`, `DISTANCE_GTE`, `FIELD_ZONE`, `CLUTCH`, `PLAYOFF`, `PERIOD`, `TRAILING`, `LEADING`, `TWO_MIN`, `ROUTE_CLASS`, `COVERAGE_TYPE`(MAN/ZONE), `ALIGNED`, `ENERGY_GTE`, `HURRIED`, `ON_RUN`, `TARGETED`, `CHEM_GTE`, `TEAMMATE_HAS_ABILITY`。
 - 共通ルール：**エネルギー50未満では身体系の能力（スピード・ラッシュ・突破系）は発動しない**。
-- 同じ効果が重なる場合、同一 `check` への加算は合計で上限（ロジット +1.0、ADD_ATTR +15）。
+- 同じ効果が重なる場合、同一 `check` への加算は合計で上限（ロジット ±1.0、ADD_ATTR ±15。マイナス側も同じ幅で止める。`balance.json` の `abilities`）。上限で止めるときは「選手ID → 能力ID」の順に足して、あふれた分を切る（`03` §5.4）。
 
 ---
 

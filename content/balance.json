@@ -138,6 +138,10 @@
     "min": 1,
     "max": 110
   },
+  "abilities": {
+    "maxLogitPerCheck": 1.0,
+    "maxAttrBonus": 15
+  },
   "clock": {
     "hurry": {
       "min": 12,
