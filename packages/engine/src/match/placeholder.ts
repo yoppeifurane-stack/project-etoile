@@ -8,7 +8,7 @@
  *     kneel, spike, onside          → T1-19 situation tables (§11.5)
  *   resolve RUN                     → T1-12, T1-13 (§7)
  *   pickPassCall (which pass play / defensive call) → T1-17, T1-18 (§11.2–11.3)
- *   (pass resolution is real since T1-10; screens and play action: T1-11; scramble yards: T1-13)
+ *   (pass resolution is real since T1-10, screens and play-action since T1-11; scramble yards: T1-13)
  *   resolve kicks, PAT, two-point   → T1-14 (§8)
  *   penalties                       → T1-15 (§9)
  *
@@ -250,7 +250,7 @@ function run(gs: GameState, rng: Rng): Resolved {
  * content. Screens wait for T1-11.
  */
 export function pickPassCall(content: ContentPack, rng: Rng): { play: OffPlay; call: DefCall } {
-  const plays = content.offPlays.filter((p) => p.kind === 'PASS' && p.family !== 'SCREEN');
+  const plays = content.offPlays.filter((p) => p.kind === 'PASS');
   const play = plays[rng.int(0, plays.length - 1)]!;
   const call = content.defCalls[rng.int(0, content.defCalls.length - 1)]!;
   return { play, call };

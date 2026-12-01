@@ -44,9 +44,7 @@ const DEFAULT_CALLS = [
   'NICKEL_FZ3',
 ];
 const calls = arg('calls', '') === 'all' ? pack.defCalls.map((c) => c.id) : DEFAULT_CALLS;
-const plays = pack.offPlays
-  .filter((p) => p.kind === 'PASS' && p.family !== 'SCREEN')
-  .map((p) => p.id);
+const plays = pack.offPlays.filter((p) => p.kind === 'PASS').map((p) => p.id);
 
 const state: GameState = {
   ...initialState(rules, 'AWAY'),

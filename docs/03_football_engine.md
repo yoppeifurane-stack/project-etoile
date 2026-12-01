@@ -347,7 +347,7 @@ function simulatePlay(gs: GameState, ctx: MatchContext, rng: Rng): PlayRecord {
 }
 ```
 
-**T1-03 時点**：`step()` は「テンポとプレーの選択 → `beforeSnap` → 解決 → `afterPlay` → 記録・実況」の順に1回のスナップ（またはキック）を進める。プレーの選択と解決は仮の実装（`packages/engine/src/match/placeholder.ts`）で、T1-06〜T1-19 で上の流れの各関数に置き換える。**T1-10 からパスの解決は本物**（`resolvePass`：§6.2〜6.9）。パスを選んだときは、仮のコーチがパスプレー（スクリーンは T1-11 まで除く）と守備コールを全部の中から均等に選ぶ（T1-17・T1-18 で置き換え）。ランとキックはまだ仮。仮の数字は差し替えで消すため `balance.json` に入れない（この仮実装に限った例外）。
+**T1-03 時点**：`step()` は「テンポとプレーの選択 → `beforeSnap` → 解決 → `afterPlay` → 記録・実況」の順に1回のスナップ（またはキック）を進める。プレーの選択と解決は仮の実装（`packages/engine/src/match/placeholder.ts`）で、T1-06〜T1-19 で上の流れの各関数に置き換える。**T1-10 からパスの解決は本物**（`resolvePass`：§6.2〜6.9）。パスを選んだときは、仮のコーチがパスプレー（T1-11 からスクリーンも含む）と守備コールを全部の中から均等に選ぶ（T1-17・T1-18 で置き換え）。ランとキックはまだ仮。仮の数字は差し替えで消すため `balance.json` に入れない（この仮実装に限った例外）。
 
 ### 5.2 実効能力値（Effective Attribute）
 
@@ -404,13 +404,13 @@ const caught = rng.next() < p.value;                  // p.value = 1/(1+exp(-Σ)
 | `PRE_SNAP_READ` | プレスナップ | カバレッジ識別、偽装、オーディブル |
 | `PASS_RUSH` | ラッシュ勝利時間の算出 | 勝利時間の短縮・延長、追加ブロッカーの強制 |
 | `RELEASE` | プレス対決 | リリース勝敗 |
-| `ROUTE_SEP` | 分離の算出 | 分離ヤードの加減、注意配分の移動 |
+| `ROUTE_SEP` | 分離の算出 | 分離ヤードの加減、注意配分の移動、PAの食いつき（`playActionBite`、T1-11） |
 | `QB_READ` | QBの読み | 知覚ノイズ・読み時間・閾値の変更 |
 | `PRESSURE` | プレッシャー到達時 | 脱出、投げ捨て、強行パス |
 | `THROW` | 投球 | 精度・射程・球速 |
 | `CATCH` | 捕球・競り合い | PD、INT、捕球 |
 | `YAC` / `CONTACT` | タックル連鎖 | タックル成功率、ブレイクアウェイ |
-| `RUN_BLOCK` / `RUN_LANE` | ラン | ブロック勝率、穴の質、穴選択 |
+| `RUN_BLOCK` / `RUN_LANE` | ラン | ブロック勝率、穴の質、穴選択。スクリーンのブロック（`screenBlock`、T1-11）も `RUN_BLOCK` |
 | `FUMBLE` | ボール保持 | ファンブル率、リカバー |
 | `KICK` / `RETURN` | 特殊チーム | 成功率、飛距離、リターン |
 | `PENALTY` | 反則判定 | 反則率 |
@@ -514,7 +514,7 @@ function resolvePreSnap(gs, offCall, defCall, off, def, rng, flog): PreSnapResul
 
 - 準備時間（readyTime）：スナップからそのルートが「投げられる状態」になるまで。
 - `GO` のキャッチ地点は 25〜40yd（QBの射程と分離で決まる）。
-- スクリーン系は分離ではなく「ブロッカー数 vs 近くの守備者数」で解決（§6.10.2）。
+- スクリーン系は分離ではなく「ブロッカー数 vs 近くの守備者数」で解決（§6.10.2）。スクリーンのルートは、ブロックに出る OL の人数 `screenOl` を持つ（BUBBLE 0、SCREEN 3。T1-11）。
 
 ### 6.2 プロテクションとパスラッシュ
 
@@ -698,6 +698,7 @@ function zoneSeparation(wr, route, ctx): number {
 - マンのカバレッジ：マンの分離（§6.4）。深いルートには深いゾーンの守備者のうち「責任度×ゾーンの質」が最大の1人が深いヘルプ、中距離のルートには下のゾーンの守備者（ロバー）の最大の1人がロバーのヘルプ。
 - マンで誰も付いていない受け手：そのマスに責任度のあるゾーンの守備者がいればゾーンの分離、いなければ `man.uncovered`（6.0yd）。
 - スクリーン分類のルートは分離を出さず、別に返す（§6.10.2、T1-11）。
+- プレーアクションで食いついた守備者（`bitten`）は、ゾーンなら背後のマスの責任度が減り、マンなら担当の分離が増える（§6.10.1、T1-11）。
 - 中立地（`neutral`）ではどちらにもホームの利をつけない。
 
 ### 6.6 QBの読み（プログレッション）
@@ -910,11 +911,28 @@ const biteLogit = 0.2 + 0.04*(eff(qb,'PAC') - eff(d,'PRC')) + 2.0*(runSetup - 0.
 食いついた守備者は0.6秒前進し、その間ゾーン責任が無効（＝背後の窓が開く）。マンなら担当に対する分離 `+1.0yd`。
 **「ランが出ているほどPAが効く」が仕組みから生まれる。**
 
+**実装（T1-11）**：`packages/engine/src/resolve/pass/play-action.ts`。系統 `PLAY_ACTION` のプレーだけ、カバレッジの計算の前に判定する。
+- 判定するのは、ラッシュしない LB（OLB・ILB）と S。スロット順に1人1回の乱数。
+- `runSetup`：この試合の攻撃側のランの成功率。成功は「1st down で距離の40%以上、2nd で60%以上、3rd・4th は更新」。反則のプレーは除く。序盤に1〜2回のランで大きく揺れないよう、`pa.runSetupPrior`（8）回分の `pa.runSetupCenter`（0.45）を足して平均する：`(成功数 ＋ 8 × 0.45) ÷ (回数 ＋ 8)`。
+- ダウン距離は §11.1 の分類（`packages/engine/src/situation/down-distance.ts`）で、`1_10`・`2_SHORT` なら `pa.goodSituation`（+0.3）、それ以外は `pa.badSituation`（−0.4）。式の `SECOND_SHORT`・`FIRST_10` は §11.1 の表記に合わせた。
+- 判定 `playActionBite`（寄与 `fake`・`runSetup`・`situation`）。能力は `ROUTE_SEP` フックの `ADD_LOGIT`（`playActionBite`）。
+- 「0.6秒前進し、その間ゾーン責任が無効」は、今のゾーンの計算（時間を追わない）に合わせて次のように置き換えた：食いついたゾーンの守備者は、背後のマス（中距離 I・深い D）の責任度が `pa.zoneRespLoss`（0.5）の割合だけ減る。短いマス（S）はそのまま。マンなら担当の受け手の分離に `pa.manSepBonus`（+1.0yd）。
+- 測定（`docs/calibration/T1-11.md`）：matchup の PA のプレーは、食いつきを入れる前より1プレーあたり平均 +0.5yd（中立のランの出来）。ランの成功率 0.2 → 0.7 で、PA の前進はさらに +0.1〜0.6yd（食いつく人数が約2.0 → 2.9人）。
+
 #### 6.10.2 スクリーン
 
 - 指定レシーバー（RB/WR）にボールが渡った時点で、「ブロッカー数（OL2〜3人＋WR）vs 近傍守備者数」を比較。
 - ブリッツで突っ込んだ守備者・深いゾーンの守備者は近傍から除外 → **ブリッツにはスクリーンが効く**。
 - 近傍守備者がブロッカーより多いと、ほぼ獲得0〜2yd。
+
+**実装（T1-11）**：`packages/engine/src/resolve/pass/screen.ts`（`screenBlocks`）と `pass.ts`。経緯と測定は `docs/calibration/T1-11.md`。
+- **投げる時点**：進行順の最初がスクリーン分類のルートなら、QBは準備ができた時点（`max(ドロップ, readyTime)`）で必ずスクリーンへ投げる。準備の前にプレッシャー（§6.7 の「急ぐ点」）が来たら、ドロップの後であればその時点で**急いで投げる**（スクリーンを最初から組み込まれたホットルートとして扱う。精度は TUP の急ぎの減点）。ドロップの途中で来たら通常のプレッシャー処理（§6.7）。進行順の最初でないスクリーンは読まない。
+- **側**：受け手の並び（`WL`・`SL`・`INLINE_L` は左、`SR`・`WR`・`INLINE_R` は右、`MD`・`BF` は中央）。
+- **ブロッカー**：同じ側の他のルートランナー（中央のスクリーンにはいない）、続いてルートの `screenOl` 人の OL（`routes.json`。BUBBLE 0、SCREEN 3。左なら LT から、右なら RT から、中央は C・LG・RG の順）。
+- **近くの守備者**：ラッシュしない、深いゾーンでもない守備者のうち、①その側の短いマス（左 `WL-S`・`SL-S`、右 `SR-S`・`WR-S`、中央 `SL-S`・`MD-S`・`SR-S`）に責任のある下のゾーン、②受け手か同じ側のルートランナーをマンで見ている守備者、③中央のスクリーンではスパイ。危険な順（受け手のマンが先、次にその側の責任度の合計の大きい順、同じならスロット順）に並べる。
+- **ブロック**：ブロッカーを順に近くの守備者へ1対1で当てる。`screenBlock` = `screen.blockBase` ＋ `screen.blockK` ×（IMB − BSH）＋ 能力（`RUN_BLOCK` フックの `ADD_LOGIT`）。外された守備者と、ブロッカーより多い分の守備者が「フリー」。
+- **捕球**：空中距離はルートの深さ（後ろ）。ボールの質は §6.8.3。誰もボールに絡めないので、パスカットとINTはない（分離は `screen.catchSep` として捕球判定に使う）。後ろへのパスを落としたときも「パス失敗」とする（実際のルールではバブルの落球はファンブルになりうるが、今は単純化）。
+- **捕球後**：§6.9 のタックル連鎖。最初のタックラーはフリーの守備者（危険な順）、続いてラッシュしなかった他の守備者（下の守備者、最後に深いゾーン）。合わせて最大 `screen.maxTacklers` 人。最初の前進の平均は、フリーがいれば `screen.contactYards`、いなければ `yac.baseScale × ルートのYAC基準 ＋ screen.openGain`。
 
 ### 6.11 相性が仕組みから生まれる例（検証用の期待値）
 
@@ -925,7 +943,7 @@ const biteLogit = 0.2 + 0.04*(eff(qb,'PAC') - eff(d,'PRC')) + 2.0*(runSetup - 0.
 | Flood（Flat/Out/Go 3段） | Cover 3 | 同じ側の3深度に3人。CFとD3が分散 |
 | Mesh（交差ドラッグ） | Cover 1 / Cover 0 | マン時のみ `rubBonus` が加算 |
 | Slant/Hitch のクイック | Cover 0 / ブリッツ | 準備時間が短く、フリーラッシャー到達（約1.8s）より先に投げられる |
-| Screen | ブリッツ全般 | 近傍守備者の減少 |
+| Screen | ブリッツ全般 | 近傍守備者の減少（T1-11 の測定ではまだ出ていない。`docs/calibration/T1-11.md` §5） |
 | Inside Zone / Power | Nickel・Dime（軽いボックス） | ボックス人数 < ブロッカー数で、未ブロック守備者が発生しない |
 | Outside Zone | 遅いLB・Cover 2（CBがフォース） | 横の追走判定（PUR・SPD）とエッジの封じ込め |
 | Draw | パスラッシュ中心の守備（3rd&long、Nickel/Dime） | DLが上方へ流れる状態でブロック勝率が上がる |
@@ -1164,6 +1182,8 @@ GM（プレイヤー）は方針・プレーブック・起用を決め、試合
 | フィールド | `BACKED_UP(自陣1-10)`, `OWN(11-40)`, `MID(41-60)`, `FRINGE(敵陣39-21)`, `RED(20-6)`, `GOAL(5-1)` |
 | 時間・点差 | `NORMAL`, `TWO_MIN`（前後半残り2:00以内で、追う／同点）, `FOUR_MIN`（第4Q残り5:00以内でリード）, `DESPERATION`（第4Q残り3:00以内で2ポゼッション差以上の負け） |
 
+- ダウン距離の分類は T1-11 で先に作成（`packages/engine/src/situation/down-distance.ts`、PA の判定で使う）。1st down で10yd以下（ゴール前・反則の後）は `1_10`。フィールドと時間・点差は T1-17。
+
 ### 11.2 攻撃のプレー選択
 
 ```ts
@@ -1329,7 +1349,7 @@ interface PlayRecord {
 
 **T1-03 時点の最小版**（`packages/engine/src/match/types.ts`）：`no`・`period`・`clock`（スナップ時）・`offense`・`down`・`distance`・`ballOn`（整数ヤード）・`kind`（プレーの種類：RUN／PASS／PUNT／FIELD_GOAL／KICKOFF／PAT_KICK／TWO_POINT など）・`result`（`type`・`yards`・`firstDown`・`score`・`scoringTeam`・`points`・`turnover`）・`score`（プレー後のスコア）・`abilities`（T1-05：発動した能力の選手ID・能力ID・フック。表示用の文 `effectText` は T1-21／Phase 2）・`text`・`isKeyPlay`。`kind`・`scoringTeam`・`points`・`score` は上の定義にない追加項目。`offCall`/`defCall`（T1-17/18）、`players`（T1-06〜）、`keyFactors`/`probabilities`（T1-04）、`epa`（T1-25）はそれぞれのタスクで足す。
 
-**パスの分析項目（T1-10c）**：パスのプレーは `result.pass`（`PassAnalysis`）を持つ。`sepCatch`（ボールが届いたときの分離。投げなかったら無し）・`pressured`（プレッシャーが来たか）・`pressureResult`（プレッシャー時の結果：ポケット内で動いて投げた／急いで投げた／脱出／投げ捨て／サック／つぶされながら）・`intSource`（INT の出どころ：`WILD` 大きく外れた球／`CONTESTED` 競り合い）。記録するだけで、試合の結果は変えない。`pnpm matchup` と `pnpm calibrate` がこれを集計して表示する（`packages/engine/src/analysis/pass-diagnostics.ts`）。
+**パスの分析項目（T1-10c、T1-11 で追加）**：パスのプレーは `result.pass`（`PassAnalysis`）を持つ。`sepCatch`（ボールが届いたときの分離。投げなかったら無し）・`pressured`（プレッシャーが来たか）・`pressureResult`（プレッシャー時の結果：ポケット内で動いて投げた／急いで投げた／脱出／投げ捨て／サック／つぶされながら）・`intSource`（INT の出どころ：`WILD` 大きく外れた球／`CONTESTED` 競り合い）。T1-11 から `paBites`（PA で食いついた人数。PA のプレーだけ）と `screen`（投げたスクリーンのブロッカー・近くの守備者・フリーの人数）も持つ。記録するだけで、試合の結果は変えない。`pnpm matchup` と `pnpm calibrate` がこれを集計して表示する（`packages/engine/src/analysis/pass-diagnostics.ts`）。
 
 ### 13.2 「なぜ？」パネル
 
@@ -1462,6 +1482,9 @@ interface PlayRecord {
   "tackle":   { "base": 1.1, "k": 0.045, "rally": 0.4, "missGain": 4, "missSd": 2, "fallBase": 1.2, "fallK": 0.03, "fallSd": 0.8,
                 "breakawayMean": 12, "breakawaySpdK": 0.2 },
   "pass":     { "intReturnMean": 7 },
+  "pa":       { "biteBase": 0.2, "k_fake": 0.04, "k_runSetup": 2.0, "runSetupCenter": 0.45, "runSetupPrior": 8,
+                "goodSituation": 0.3, "badSituation": -0.4, "zoneRespLoss": 0.5, "manSepBonus": 1.0 },
+  "screen":   { "blockBase": 1.5, "blockK": 0.04, "catchSep": 3.0, "contactYards": 0.0, "openGain": 3.5, "maxTacklers": 3 },
   "playTime": { "complete": 3.5, "yacK": 0.15, "incomplete": { "min": 4, "max": 6 }, "sack": { "min": 4, "max": 6 } },
   "runBlock": { "base": 0.35, "k": 0.05, "doubleTeam": 0.9 },
   "run":      { "ybcBase": 1.2, "ybcK": 2.0, "visionDiv": 40, "unblockedPen": 1.2 },
@@ -1489,6 +1512,9 @@ interface PlayRecord {
   - `sep.catchOffset`：着弾時の分離に足す共通の値（1.6yd、§6.8.2）。`sep.catchSpread`：着弾時の分離に足す正規分布のばらつきの標準偏差（1.4yd。0 なら乱数を使わない）。
   - `yac.baseScale`：YAC の平均（ルートの基準＋分離＋完璧な球）に掛ける倍率（0.6、§6.9）。`yac.sepFloor`：YAC が分離に反応し始める基準（0.5 → 2.1。物差しをずらした分だけ上げた）。
   - `air.longThrowStart`・`longThrowPen`：深いパスの精度の低下を、空中距離10ydを超えた分に 6.0/yd ずつかける（40yd・0.5/yd から変更、§6.8.3）。
+- **T1-11 で追加した係数**（経緯は `docs/calibration/T1-11.md`）：
+  - `pa.biteBase`（0.2）・`k_fake`（0.04）・`k_runSetup`（2.0）・`runSetupCenter`（0.45）・`goodSituation`（+0.3）・`badSituation`（−0.4）：§6.10.1 の食いつきのロジット。`pa.runSetupPrior`（8）：ランの成功率を中心へ引き寄せる仮のラン回数。`pa.zoneRespLoss`（0.5）：食いついたゾーンの守備者が背後のマスで失う責任度の割合。`pa.manSepBonus`（1.0）：食いついたマンの守備者が許す分離。
+  - `screen.blockBase`（1.5）・`blockK`（0.04）：スクリーンのブロックのロジット（IMB − BSH）。`screen.catchSep`（3.0）：捕球判定に使う分離。`screen.contactYards`（0.0）：フリーの守備者がいるときの最初の前進の平均。`screen.openGain`（3.5）：全員をブロックできたときの上乗せ。`screen.maxTacklers`（3）：タックルの試行の最大数。
 - `balance.json` は Zod スキーマで検証してから読み込む（`packages/content` の `BalanceSchema`。未知のキーはエラー。係数を足すときはスキーマと本節を同時に更新する）。
 - キックオフのタッチバック位置（35）・ランディングゾーン手前の位置（40）は係数ではなくルールなので `rules.json`（§2.4）に置く。
 - 設定画面の「難易度」「負傷頻度」「反則頻度」はこの値に倍率を掛ける。

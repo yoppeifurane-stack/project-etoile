@@ -33,7 +33,8 @@
       "baseMan": null,
       "zoneBonus": null,
       "yacBase": 5.0,
-      "sideline": true
+      "sideline": true,
+      "screenOl": 0
     },
     {
       "id": "SLANT",
@@ -321,7 +322,8 @@
       "baseMan": null,
       "zoneBonus": null,
       "yacBase": 6.0,
-      "sideline": false
+      "sideline": false,
+      "screenOl": 3
     }
   ]
 }

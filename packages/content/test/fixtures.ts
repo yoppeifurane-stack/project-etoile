@@ -174,6 +174,25 @@ export function balanceExample() {
       breakawaySpdK: 0.2,
     },
     pass: { intReturnMean: 7 },
+    pa: {
+      biteBase: 0.2,
+      k_fake: 0.04,
+      k_runSetup: 2.0,
+      runSetupCenter: 0.45,
+      runSetupPrior: 8,
+      goodSituation: 0.3,
+      badSituation: -0.4,
+      zoneRespLoss: 0.5,
+      manSepBonus: 1.0,
+    },
+    screen: {
+      blockBase: 1.5,
+      blockK: 0.04,
+      catchSep: 3.0,
+      contactYards: 0.0,
+      openGain: 3.5,
+      maxTacklers: 3,
+    },
     playTime: {
       complete: 3.5,
       yacK: 0.15,
@@ -357,6 +376,7 @@ export function routesExample() {
         zoneBonus: null,
         yacBase: 5.0,
         sideline: true,
+        screenOl: 0,
       },
     ],
   };

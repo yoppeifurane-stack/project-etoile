@@ -24,6 +24,8 @@ export interface YacInput extends ResolveContext {
   readonly route: Route;
   /** Level 1, 2, 3 (docs/03 §6.9). */
   readonly tacklers: readonly Tackler[];
+  /** Mean yards before the first tackler, instead of the separation formula (screens, §6.10.2). */
+  readonly initialMean?: number;
   readonly flog?: FactorLog;
 }
 
@@ -49,10 +51,11 @@ export function yacChain(input: YacInput): YacResult {
   const c = effOf(input, input.carrier, input.carrierSlot, true);
   // The run after the catch before anyone arrives, scaled by yac.baseScale (T1-10c).
   const mean =
+    input.initialMean ??
     Y.baseScale *
-    (input.route.yacBase +
-      Y.sepK * Math.max(0, input.sepCatch - Y.sepFloor) +
-      (input.q >= balance.catch.perfectQ ? Y.perfectBonus : 0));
+      (input.route.yacBase +
+        Y.sepK * Math.max(0, input.sepCatch - Y.sepFloor) +
+        (input.q >= balance.catch.perfectQ ? Y.perfectBonus : 0));
   let yards = Math.max(0, rng.normal(mean, Y.sd));
   const contacts: PlayerId[] = [];
   let missed = 0;

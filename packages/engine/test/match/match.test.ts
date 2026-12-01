@@ -9,6 +9,7 @@ import { BalanceSchema, CommentarySchema, RuleSetSchema, type Commentary } from 
 import {
   COMMENTARY_KEYS,
   createMatch,
+  runsOf,
   simulateMatch,
   standardTeam,
   type GameState,
@@ -37,6 +38,30 @@ const setup = (seed: bigint, over: Partial<MatchSetup> = {}): MatchSetup => ({
 
 /** Everything about a play except its text. */
 const facts = (plays: readonly PlayRecord[]) => plays.map(({ text: _t, ...rest }) => rest);
+
+describe('play-action run setup from this match (docs/03 §6.10.1, T1-11)', () => {
+  it('takes only the offense’s own run plays, without penalties', () => {
+    const plays = simulateMatch(setup(5n)).plays;
+    const home = runsOf(plays, 'HOME');
+    const want = plays.filter(
+      (p) => p.offense === 'HOME' && p.kind === 'RUN' && !p.result.type.startsWith('PENALTY'),
+    );
+    assert.ok(home.length > 10);
+    assert.equal(home.length, want.length);
+    assert.deepEqual(home[0], {
+      down: want[0]!.down,
+      distance: want[0]!.distance,
+      yards: want[0]!.result.yards,
+      firstDown: want[0]!.result.firstDown,
+    });
+  });
+
+  it('play-action and screen plays are called and recorded in matches', () => {
+    const plays = simulateMatch(setup(6n)).plays;
+    assert.ok(plays.some((p) => p.result.pass?.paBites !== undefined));
+    assert.ok(plays.some((p) => p.result.pass?.screen !== undefined));
+  });
+});
 
 const N = 1000;
 

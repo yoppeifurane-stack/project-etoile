@@ -193,6 +193,39 @@ export const BalanceSchema = z.strictObject({
     breakawaySpdK: C,
   }),
   pass: z.strictObject({ intReturnMean: C }),
+  /** Play-action: run-fake bite of linebackers and safeties (docs/03 §6.10.1, T1-11). */
+  pa: z.strictObject({
+    biteBase: C,
+    /** Per point of PAC − PRC. */
+    k_fake: C,
+    /** Per unit of (run success rate − runSetupCenter). */
+    k_runSetup: C,
+    runSetupCenter: z.number().finite().min(0).max(1),
+    /** Pseudo-runs at runSetupCenter added to this game's runs (shrinks early-game swings). */
+    runSetupPrior: z.number().finite().min(0),
+    /** Logit on 1_10 and 2_SHORT (docs/03 §11.1). */
+    goodSituation: C,
+    /** Logit on every other down and distance. */
+    badSituation: C,
+    /** Share of a bitten zone defender's responsibility lost on the cells behind him (I, D). */
+    zoneRespLoss: z.number().finite().min(0).max(1),
+    /** Yards of separation a bitten man defender gives up. */
+    manSepBonus: C,
+  }),
+  /** Screens: blockers against nearby defenders (docs/03 §6.10.2, T1-11). */
+  screen: z.strictObject({
+    /** Block check logit: blockBase + blockK × (IMB − BSH). */
+    blockBase: C,
+    blockK: C,
+    /** Separation used for the catch check (nobody can play the ball). */
+    catchSep: C,
+    /** Mean yards before the first tackle when a nearby defender is free. */
+    contactYards: C,
+    /** Yards added to the route's YAC base when every nearby defender is blocked. */
+    openGain: C,
+    /** Tackle attempts before a breakaway (levels, docs/03 §6.9). */
+    maxTacklers: z.number().int().min(1).max(5),
+  }),
   /** Seconds from the snap to the whistle (docs/03 §10.1). */
   playTime: z.strictObject({
     complete: C,

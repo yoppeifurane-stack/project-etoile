@@ -5,7 +5,16 @@
  * meets the nearby zone defenders, or is wide open.
  * @see docs/03_football_engine.md §6.4, §6.5
  */
-import type { Alignment, DefCall, OffPlay, OffSlot, RoleTemplate, Route } from '@etoile/content';
+import type {
+  Alignment,
+  BalanceConfig,
+  DefCall,
+  DefSlot,
+  OffPlay,
+  OffSlot,
+  RoleTemplate,
+  Route,
+} from '@etoile/content';
 import type { FactorLog } from '../../prob/prob.ts';
 import type { Lineup } from '../../team/lineup.ts';
 import {
@@ -37,6 +46,8 @@ export interface CoverageInput extends ResolveContext {
   readonly call: DefCall;
   readonly roles: readonly RoleTemplate[];
   readonly routes: readonly Route[];
+  /** Defenders who bit on a play-action fake (docs/03 §6.10.1, T1-11). */
+  readonly bitten?: readonly DefSlot[];
   readonly flog?: FactorLog;
 }
 
@@ -55,6 +66,25 @@ export interface CoverageResult {
   readonly runs: readonly CoveredRun[];
   /** Screen routes: resolved by blockers vs nearby defenders (docs/03 §6.10.2, T1-11). */
   readonly screens: readonly OffSlot[];
+}
+
+/**
+ * Play-action (§6.10.1): a bitten zone defender steps up, so his responsibility for the cells
+ * behind him (I and D) drops by `pa.zoneRespLoss`; the short cells stay his.
+ */
+export function afterBites(
+  zones: readonly ZoneDefender[],
+  bitten: readonly DefSlot[],
+  balance: BalanceConfig,
+): ZoneDefender[] {
+  const keep = 1 - balance.pa.zoneRespLoss;
+  return zones.map((z) => {
+    if (!bitten.includes(z.slot)) return z;
+    const resp = new Map<Cell, number>();
+    for (const [cell, r] of z.resp)
+      resp.set(cell, cell.endsWith('-I') || cell.endsWith('-D') ? r * keep : r);
+    return { ...z, resp };
+  });
 }
 
 /** The helper with the biggest resp × quality on the cell, among `kind` defenders. */
@@ -98,7 +128,8 @@ export function resolveCoverage(input: CoverageInput): CoverageResult {
     cell: catchCell(alignment[slot] ?? 'MD', routeOf(slot)),
     readyTime: routeOf(slot).readyTime,
   }));
-  const zones = zoneDefenders(call, input.roles, defense);
+  const bitten = input.bitten ?? [];
+  const zones = afterBites(zoneDefenders(call, input.roles, defense), bitten, balance);
   const man = matchMan({ alignment, play, call });
   const rub = hasRub(play, input.routes);
 
@@ -132,7 +163,17 @@ export function resolveCoverage(input: CoverageInput): CoverageResult {
         rub,
         ...(help ? { help } : {}),
       });
-      return { ...run, slot, cell: t.cell, coverage: 'MAN' as const, load: null, help: helpYards };
+      // Play-action (§6.10.1): a bitten man defender is a step behind for the whole route.
+      const sepReady = run.sepReady + (bitten.includes(pair.defender) ? balance.pa.manSepBonus : 0);
+      return {
+        ...run,
+        sepReady,
+        slot,
+        cell: t.cell,
+        coverage: 'MAN' as const,
+        load: null,
+        help: helpYards,
+      };
     }
 
     const zl = zoneLoad(t, targets, zones, input);

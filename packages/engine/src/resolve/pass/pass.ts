@@ -1,10 +1,12 @@
 /**
  * A whole pass play: rush (§6.2) → coverage (§6.4–6.5) → the quarterback's read and pressure
  * (§6.6–6.7) → throw (§6.8.1–6.8.3) → catch (§6.8.4) → yards after the catch (§6.9), turned into
- * a PlayOutcome. Ability hooks are collected at each stage. Screens and play-action are T1-11.
+ * a PlayOutcome. Ability hooks are collected at each stage. Play-action bites come before the
+ * coverage (§6.10.1); a screen is thrown when ready and resolved by blockers vs nearby defenders
+ * (§6.10.2).
  * @see docs/03_football_engine.md §6
  */
-import type { ContentPack, DefCall, DefSlot, OffPlay } from '@etoile/content';
+import type { ContentPack, DefCall, DefSlot, OffPlay, OffSlot, Route } from '@etoile/content';
 import { collectModifiers } from '../../abilities/apply.ts';
 import { NO_ABILITIES, type HookId, type ModifierProvider } from '../../abilities/hooks.ts';
 import { FactorLog } from '../../prob/prob.ts';
@@ -20,6 +22,9 @@ import { resolveDropback, type DropbackResult } from './qb.ts';
 import { effOf, resolveRush, type RushResult, type RushSituation } from './rush.ts';
 import { airTime, airYards, ballQuality, ballSpeed, maxAir, sepAtCatch } from './throw.ts';
 import { yacChain, type Tackler, type YacResult } from './yac.ts';
+import { downDistance } from '../../situation/down-distance.ts';
+import { playActionBites } from './play-action.ts';
+import { screenBlocks, type ScreenSetup } from './screen.ts';
 import { zoneDefenders } from './zone.ts';
 
 /**
@@ -41,6 +46,11 @@ export interface PassInput {
   readonly abilities?: ModifierProvider;
   readonly aggression?: number;
   readonly gunslinger?: boolean;
+  /**
+   * The offense's run success rate this match for play-action (runSetupRate, §6.10.1);
+   * default `pa.runSetupCenter`.
+   */
+  readonly runSetup?: number;
   readonly flog?: FactorLog;
 }
 
@@ -63,6 +73,10 @@ export interface PassResult {
     readonly sepCatch?: number;
     readonly catchResult?: CatchResult;
     readonly yac?: YacResult;
+    /** Defenders who bit on the play-action fake (play-action only). */
+    readonly paBites?: readonly DefSlot[];
+    /** Blockers and nearby defenders (screens thrown). */
+    readonly screen?: ScreenSetup;
   };
 }
 
@@ -138,9 +152,24 @@ export function resolvePass(input: PassInput): PassResult {
     call,
     front,
   });
+  const sepMods = collect('ROUTE_SEP');
+  const down = state.down;
+  const distance = Math.ceil(state.distance10 / TENTHS);
+  const paBites =
+    play.family === 'PLAY_ACTION'
+      ? playActionBites({
+          ...base,
+          mods: sepMods,
+          qb,
+          defense,
+          call,
+          downDistance: downDistance(down, distance),
+          runSetup: input.runSetup ?? balance.pa.runSetupCenter,
+        })
+      : undefined;
   const coverage = resolveCoverage({
     ...base,
-    mods: collect('ROUTE_SEP'),
+    mods: sepMods,
     offense,
     defense,
     alignment,
@@ -148,9 +177,13 @@ export function resolvePass(input: PassInput): PassResult {
     call,
     roles: content.roles,
     routes: content.routes,
+    ...(paBites ? { bitten: paBites } : {}),
   });
-  const down = state.down;
-  const distance = Math.ceil(state.distance10 / TENTHS);
+  const first = play.progression?.[0];
+  const screenSlot = first && coverage.screens.includes(first) ? first : undefined;
+  const screenRoute = screenSlot
+    ? content.routes.find((r) => r.id === play.routes?.[screenSlot]?.route)
+    : undefined;
   const dropback = resolveDropback({
     ...base,
     mods: collect('QB_READ', 'PRESSURE'),
@@ -170,9 +203,13 @@ export function resolvePass(input: PassInput): PassResult {
     },
     down,
     distance,
+    ...(screenSlot && screenRoute
+      ? { screen: { slot: screenSlot, readyTime: screenRoute.readyTime } }
+      : {}),
     ...(input.aggression !== undefined ? { aggression: input.aggression } : {}),
     ...(input.gunslinger !== undefined ? { gunslinger: input.gunslinger } : {}),
   });
+  const pa = paBites ? { paBites } : {};
   const T = balance.playTime;
   const secs = (r: { min: number; max: number }, extra = 0) =>
     Math.max(1, rng.int(r.min, r.max) + Math.round(extra));
@@ -184,8 +221,67 @@ export function resolvePass(input: PassInput): PassResult {
     type,
     yards: 0,
     qbHit: false,
-    detail: { rush, coverage, dropback, ...extra },
+    detail: { rush, coverage, dropback, ...pa, ...extra },
   });
+
+  /** A screen thrown (§6.10.2): blocks, then the usual catch and tackle chain. */
+  function screenPass(target: OffSlot, hurried: boolean): PassResult {
+    const S = balance.screen;
+    const route = screenRoute!;
+    const receiver = offense[target]!;
+    const screen = screenBlocks({
+      ...base,
+      mods: collect('RUN_BLOCK'),
+      offense,
+      defense,
+      alignment,
+      play,
+      call,
+      roles: content.roles,
+      routes: content.routes,
+      target,
+    });
+    const throwCtx = { ...base, mods: collect('THROW') };
+    const air = route.depth;
+    const at = airTime(air, ballSpeed(qb, throwCtx), balance);
+    const q = ballQuality({
+      ...throwCtx,
+      qb,
+      receiver,
+      air,
+      hurried,
+      onRun: false,
+      chemistry: 0,
+    });
+    // Nobody can play the ball on a screen: no pass defense, no interception.
+    const catchResult = resolveCatch({
+      ...base,
+      mods: collect('CATCH'),
+      q,
+      sepCatch: S.catchSep,
+      receiver,
+      receiverSlot: target,
+      defender: null,
+      defenderSlot: null,
+    });
+    const detail = { rush, coverage, dropback, ...pa, air, q, catchResult, screen };
+    if (catchResult !== 'COMPLETE') return incomplete('INCOMPLETE', detail);
+    const free = screen.unblocked.length > 0;
+    const yac = yacChain({
+      ...base,
+      mods: collect('YAC', 'CONTACT'),
+      carrier: receiver,
+      carrierSlot: target,
+      sepCatch: S.catchSep,
+      q,
+      route,
+      tacklers: [...screen.unblocked, ...screen.pursuit]
+        .slice(0, S.maxTacklers)
+        .map((slot) => ({ player: defense[slot]!, slot })),
+      initialMean: free ? S.contactYards : balance.yac.baseScale * route.yacBase + S.openGain,
+    });
+    return completed(route, air, at, yac, { ...detail, yac });
+  }
 
   switch (dropback.kind) {
     case 'SACK': {
@@ -204,7 +300,7 @@ export function resolvePass(input: PassInput): PassResult {
           type: 'FUMBLE',
           yards: dropback.yards,
           qbHit: false,
-          detail: { rush, coverage, dropback },
+          detail: { rush, coverage, dropback, ...pa },
         };
       }
       return {
@@ -212,7 +308,7 @@ export function resolvePass(input: PassInput): PassResult {
         type: 'SACK',
         yards: dropback.yards,
         qbHit: false,
-        detail: { rush, coverage, dropback },
+        detail: { rush, coverage, dropback, ...pa },
       };
     }
     case 'THROW_AWAY':
@@ -232,9 +328,11 @@ export function resolvePass(input: PassInput): PassResult {
         type: 'SCRAMBLE',
         yards: Math.round(yards10 / TENTHS),
         qbHit: false,
-        detail: { rush, coverage, dropback },
+        detail: { rush, coverage, dropback, ...pa },
       };
     }
+    case 'SCREEN':
+      return screenPass(dropback.target, dropback.hurried);
     case 'THROW':
       break;
   }
@@ -287,7 +385,7 @@ export function resolvePass(input: PassInput): PassResult {
     defender,
     defenderSlot,
   });
-  const detail = { rush, coverage, dropback, air, q, sepCatch, catchResult };
+  const detail = { rush, coverage, dropback, ...pa, air, q, sepCatch, catchResult };
 
   if (catchResult === 'INT') {
     const outcome: PlayOutcome = {
@@ -311,22 +409,33 @@ export function resolvePass(input: PassInput): PassResult {
     route,
     tacklers: tacklers(run, input, defense),
   });
-  const gain = air + yac.yards;
-  const yards10 = Math.min(Math.round(gain * TENTHS), GOAL10 - state.ballOn10);
-  const twoMinute = (state.period === 2 || state.period >= 4) && state.clock <= 120;
-  const touchdown = yards10 >= GOAL10 - state.ballOn10;
-  const outOfBounds =
-    route.sideline &&
-    !touchdown &&
-    rng.chance(twoMinute ? balance.yac.sidelineOobTwoMin : balance.yac.sidelineOob);
-  const seconds = Math.max(1, Math.round(T.complete + at + T.yacK * yac.yards));
-  return {
-    outcome: { type: 'SCRIMMAGE', yards10, seconds, outOfBounds },
-    type: 'COMPLETE',
-    yards: Math.round(yards10 / TENTHS),
-    qbHit: false,
-    detail: { ...detail, yac },
-  };
+  return completed(route, air, at, yac, { ...detail, yac });
+
+  /** A completed pass: the gain, out of bounds near the sideline, the clock. */
+  function completed(
+    route: Route,
+    air: number,
+    at: number,
+    yac: YacResult,
+    detail: PassResult['detail'],
+  ): PassResult {
+    const gain = air + yac.yards;
+    const yards10 = Math.min(Math.round(gain * TENTHS), GOAL10 - state.ballOn10);
+    const twoMinute = (state.period === 2 || state.period >= 4) && state.clock <= 120;
+    const touchdown = yards10 >= GOAL10 - state.ballOn10;
+    const outOfBounds =
+      route.sideline &&
+      !touchdown &&
+      rng.chance(twoMinute ? balance.yac.sidelineOobTwoMin : balance.yac.sidelineOob);
+    const seconds = Math.max(1, Math.round(T.complete + at + T.yacK * yac.yards));
+    return {
+      outcome: { type: 'SCRIMMAGE', yards10, seconds, outOfBounds },
+      type: 'COMPLETE',
+      yards: Math.round(yards10 / TENTHS),
+      qbHit: false,
+      detail,
+    };
+  }
 }
 
 /** What a pressured dropback ended in (T1-10c analysis). */
@@ -343,7 +452,15 @@ export interface PassAnalysis {
   readonly pressured: boolean;
   readonly pressureResult?: PressureResult;
   /** Where an interception came from: a wild throw or a contested ball. */
-  readonly intSource?: 'WILD' | 'CONTESTED';
+  readonly intSource?:
+    'WILD' | 'CONTESTED'; /** How many defenders bit on the fake (play-action only, T1-11). */
+  readonly paBites?: number;
+  /** Blockers, nearby defenders and the free ones (screens thrown, T1-11). */
+  readonly screen?: {
+    readonly blockers: number;
+    readonly near: number;
+    readonly unblocked: number;
+  };
 }
 
 /** The analysis of one pass play. */
@@ -351,8 +468,9 @@ export function passAnalysis(r: PassResult, balance: PassInput['balance']): Pass
   const d = r.detail.dropback;
   let pressureResult: PressureResult | undefined;
   if (d.pressured) {
-    if (d.kind === 'THROW')
-      pressureResult = d.onRun ? 'ESCAPE' : d.hurried ? 'HURRIED_THROW' : 'POCKET_THROW';
+    if (d.kind === 'THROW' || d.kind === 'SCREEN')
+      pressureResult =
+        d.kind === 'THROW' && d.onRun ? 'ESCAPE' : d.hurried ? 'HURRIED_THROW' : 'POCKET_THROW';
     else if (d.kind === 'SCRAMBLE') pressureResult = 'ESCAPE';
     else pressureResult = d.kind;
   }
@@ -360,6 +478,16 @@ export function passAnalysis(r: PassResult, balance: PassInput['balance']): Pass
     ...(r.detail.sepCatch !== undefined ? { sepCatch: r.detail.sepCatch } : {}),
     pressured: d.pressured,
     ...(pressureResult ? { pressureResult } : {}),
+    ...(r.detail.paBites ? { paBites: r.detail.paBites.length } : {}),
+    ...(r.detail.screen
+      ? {
+          screen: {
+            blockers: r.detail.screen.blockers.length,
+            near: r.detail.screen.near.length,
+            unblocked: r.detail.screen.unblocked.length,
+          },
+        }
+      : {}),
     ...(r.type === 'INTERCEPTION'
       ? {
           intSource: r.detail.q! < balance.catch.wildQ ? ('WILD' as const) : ('CONTESTED' as const),

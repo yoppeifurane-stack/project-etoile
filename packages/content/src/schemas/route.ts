@@ -45,9 +45,18 @@ export const RouteSchema = z
     isRub: z.boolean().optional(),
     /** Catch depth range when it is decided at throw time (e.g. GO 25–40). */
     catchDepth: intRange(0, 70).optional(),
+    /** Screens only: how many linemen release to block for the screen (docs/03 §6.10.2, T1-11). */
+    screenOl: z.number().int().min(0).max(5).optional(),
   })
   .superRefine((r, ctx) => {
     const screen = r.class === 'SCREEN';
+    if (screen !== (r.screenOl !== undefined)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: screen ? 'screenOl is required for screens' : 'screenOl is for screens only',
+        path: ['screenOl'],
+      });
+    }
     for (const key of ['baseMan', 'zoneBonus'] as const) {
       if (screen !== (r[key] === null)) {
         ctx.addIssue({

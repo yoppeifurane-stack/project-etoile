@@ -27,6 +27,7 @@ import {
 import { checkCommentary, playText } from './commentary.ts';
 import { isClutch } from '../effective/eff.ts';
 import { passAnalysis, resolvePass, type PassResultType } from '../resolve/pass/pass.ts';
+import { runSetupRate, type RunForSetup } from '../resolve/pass/play-action.ts';
 import {
   callPlay,
   chooseTempo,
@@ -143,6 +144,23 @@ const emptyBox = (): TeamBox => ({
   qbHitsTaken: 0,
 });
 
+/**
+ * The offense's runs so far this match (penalties excluded), for the play-action run setup.
+ * @see docs/03 §6.10.1
+ */
+export function runsOf(plays: readonly PlayRecord[], offense: TeamSide): RunForSetup[] {
+  return plays
+    .filter(
+      (p) => p.offense === offense && p.kind === 'RUN' && !p.result.type.startsWith('PENALTY'),
+    )
+    .map((p) => ({
+      down: p.down,
+      distance: p.distance,
+      yards: p.result.yards,
+      firstDown: p.result.firstDown,
+    }));
+}
+
 function teamBox(plays: readonly PlayRecord[]): Record<TeamSide, TeamBox> {
   const box = { HOME: emptyBox(), AWAY: emptyBox() };
   for (const p of plays) {
@@ -221,6 +239,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
         ...(setup.options.neutralSite ? { neutral: true } : {}),
       },
       abilities: provider,
+      runSetup: runSetupRate(runsOf(plays, state.possession), setup.balance),
     });
     const type: ResultType =
       r.type === 'SCRAMBLE' ? (r.yards < 0 ? 'RUN_LOSS' : 'RUN') : PASS_RESULT[r.type];

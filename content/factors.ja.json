@@ -26,6 +26,10 @@
     "interception.chance": "インターセプトの機会",
     "tackle.matchup": "タックル 対 突破",
     "pocketMove.pocket": "ポケット感覚",
-    "sackFinish.matchup": "タックル 対 QBの強さ"
+    "sackFinish.matchup": "タックル 対 QBの強さ",
+    "playActionBite.fake": "フェイク 対 プレー認識",
+    "playActionBite.runSetup": "この試合のランの出来",
+    "playActionBite.situation": "ダウンと距離",
+    "screenBlock.matchup": "ブロック 対 ブロック外し"
   }
 }

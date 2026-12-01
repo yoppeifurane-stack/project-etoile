@@ -111,6 +111,11 @@ export interface DropbackInput extends ResolveContext {
   readonly distance: number;
   readonly aggression?: number;
   readonly gunslinger?: boolean;
+  /**
+   * A screen first in the progression (§6.10.2, T1-11): thrown when it is ready; if the pressure
+   * comes first, thrown hurried at that moment (after the drop).
+   */
+  readonly screen?: { readonly slot: OffSlot; readonly readyTime: number };
   /** Hot route read first (T1-16). */
   readonly hotRoute?: OffSlot;
   /** Extra anticipation per receiver, seconds (chemistry, T2-09; default 0). */
@@ -140,6 +145,14 @@ export type DropbackAction =
       readonly seenSep: number | null;
       readonly hurried: boolean;
       readonly onRun: boolean;
+    }
+  /** The screen is thrown (no separation: blockers vs nearby defenders, §6.10.2). */
+  | {
+      readonly kind: 'SCREEN';
+      readonly target: OffSlot;
+      readonly t: number;
+      /** Thrown early because the pressure came first (accuracy penalty, §6.8.3). */
+      readonly hurried: boolean;
     }
   | { readonly kind: 'THROW_AWAY'; readonly t: number }
   /** Not brought down: thrown while being hit, incomplete (a QB hit). */
@@ -324,6 +337,18 @@ export function resolveDropback(input: DropbackInput): DropbackResult {
 
   let t = input.rush.dropTime;
   let best: { read: Read; seen: number } | null = null;
+  if (input.screen) {
+    // The screen is the play's built-in answer to pressure (like a hot route): if the pressure
+    // comes before it is ready, it is thrown hurried at that moment, once the drop is done.
+    const ready = Math.max(t, input.screen.readyTime);
+    const screen = input.screen.slot;
+    if (ready < hurryAt())
+      return done({ kind: 'SCREEN', target: screen, t: ready, hurried: false });
+    pressured = true;
+    if (hurryAt() >= t)
+      return done({ kind: 'SCREEN', target: screen, t: hurryAt(), hurried: true });
+    return done(onPressure(input, t, null, reads));
+  }
   for (const read of reads) {
     const early = anticipation(qb, read.run.receiverId, input, input.anticipationBonus);
     t = Math.max(t, read.run.readyTime - early);

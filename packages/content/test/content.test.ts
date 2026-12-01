@@ -134,6 +134,17 @@ describe('content/routes.json (docs/03 §6.1)', () => {
     const go = routes.find((r) => r.id === 'GO');
     assert.deepEqual(go?.catchDepth, { min: 25, max: 40 });
   });
+
+  it('bubble screens are blocked by receivers only; the RB screen by 3 linemen (T1-11)', () => {
+    const { routes } = load(RoutesFileSchema, 'routes.json');
+    assert.deepEqual(
+      routes.filter((r) => r.class === 'SCREEN').map((r) => [r.id, r.screenOl]),
+      [
+        ['BUBBLE', 0],
+        ['SCREEN', 3],
+      ],
+    );
+  });
 });
 
 describe('content/coverages.json (docs/03 §6.5)', () => {

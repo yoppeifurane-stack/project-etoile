@@ -13,6 +13,7 @@ export * from './prob/index.ts';
 export * from './abilities/index.ts';
 export * from './resolve/index.ts';
 export * from './analysis/index.ts';
+export * from './situation/index.ts';
 
 /** Bumped whenever simulation results may change (golden tests must be regenerated). */
 export const ENGINE_VERSION = '0.1.0';

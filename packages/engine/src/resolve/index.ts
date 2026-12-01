@@ -6,4 +6,6 @@ export * from './pass/qb.ts';
 export * from './pass/throw.ts';
 export * from './pass/catch.ts';
 export * from './pass/yac.ts';
+export * from './pass/play-action.ts';
+export * from './pass/screen.ts';
 export * from './pass/pass.ts';

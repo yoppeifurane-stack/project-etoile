@@ -183,6 +183,18 @@ describe('RoutesFileSchema (docs/03 §6.1)', () => {
     ]);
   });
 
+  it('screens say how many linemen block; other routes do not (T1-11)', () => {
+    const r = routesExample();
+    const [slant, go, bubble] = r.routes;
+    const { screenOl: _omit, ...noOl } = bubble!;
+    invalid(RoutesFileSchema, { ...r, routes: [slant, go, noOl] }, ['routes', 2, 'screenOl']);
+    invalid(RoutesFileSchema, { ...r, routes: [{ ...slant, screenOl: 2 }, go, bubble] }, [
+      'routes',
+      0,
+      'screenOl',
+    ]);
+  });
+
   it('rejects bad lateral moves and catch depth ranges', () => {
     const r = routesExample();
     const [slant, go, bubble] = r.routes;
