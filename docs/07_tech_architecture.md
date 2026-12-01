@@ -1,0 +1,265 @@
+# 07 技術アーキテクチャ
+
+> 【確定 2026-12-01】技術スタックは **Tauri 2＋React＋TypeScript＋SQLite**（D-07）。§2は判断時の比較の記録として残す。
+> 【重要な希望】外部APIの利用料金を避ける。ローカル・オフラインで主要機能が動く。外部AI APIを必須にしない。
+
+---
+
+## 1. ゲームの性質から導いた技術要件
+
+| # | 要件 | 理由 |
+|---|---|---|
+| R1 | UI（表・フォーム・グラフ・ドラッグ）の実装が容易 | 画面の大半は管理画面。3D表現は不要 |
+| R2 | ヘッドレスで大量の試合を高速に回せる | キャリブレーション（数千試合）、AI同士の試合、長期シミュレーション |
+| R3 | 決定論（同じシード→同じ結果）をMac/Windowsで保証 | 再現性・黄金テスト |
+| R4 | 大量の構造化データを扱える | 400人規模の選手、年間7,000超のプレー記録、数十年の歴史 |
+| R5 | ローカル保存・オフライン | 要望 |
+| R6 | Mac（M4）とWindows（3060 Ti）の両方で開発・実行 | 所有環境 |
+| R7 | Claude Codeでの開発と相性が良い | テキストで完結するコード・設定・テスト。GUIエディタ依存が少ない |
+| R8 | 2D表現（カード、立ち絵、簡単なアニメーション） | キャラクターと試合の図解 |
+| R9 | 将来のスマホ展開の余地 | 学習コンパニオン（D-08） |
+
+---
+
+## 2. 候補の比較
+
+評価：◎ 非常に良い ／ ○ 良い ／ △ 課題あり ／ × 不向き
+
+| 観点 | Electron＋React＋TS | Tauri 2＋React＋TS | Godot 4（GDScript/C#） | Unity（C#） |
+|---|---|---|---|---|
+| 2D/3D表現 | ○（2DはCanvas/SVG/CSSで十分、3Dは不要） | ○ | ◎ | ◎ |
+| UIの実装容易性 | ◎（Web技術。表・フォームが圧倒的に楽） | ◎ | △（Controlノードで可能だが、大量の表・フォームは手間） | △ |
+| 大量データ管理 | ◎（SQLite＋同期API） | ○（SQLiteはプラグイン経由・非同期IPC） | △（SQLiteはアドオン） | ○ |
+| 長期シミュレーション性能 | ○（V8で十分高速。1試合 数ms〜数十ms見込み） | ○ | ○ | ◎ |
+| ローカル保存・オフライン | ◎ | ◎ | ◎ | ◎ |
+| Mac/Windows開発・実行 | ◎ | ◎ | ◎ | ○ |
+| 決定論（R3） | ◎（両OSで同じV8） | △（MacはWebKit、WindowsはChromium系で、Math関数の結果が微小に異なりうる） | ○ | ○ |
+| ビルド・配布 | ○（サイズ大：100MB超） | ◎（小さい） | ◎ | ○ |
+| Claude Codeとの相性 | ◎（TS/React/テストはAI支援の最も得意な領域。全てテキスト） | ○（Rust部分が増えると難度上昇） | ○（.tscnはテキストだがレイアウト調整はエディタ前提） | △（シーン・プレハブがエディタ依存） |
+| 開発・保守コスト | ◎（ユーザーに既存経験あり） | ○ | ○ | △ |
+| スマホ展開（R9） | △（別途Capacitor等） | ○（iOS/Android対応） | ○ | ○ |
+
+**決定（2026-12-01）：Tauri 2＋React＋TypeScript＋SQLite。**（比較時の推奨はElectronだったが、ユーザーがTauriを選択）
+
+Tauriを選んだことによる設計上の帰結：
+
+| 課題 | 対応 |
+|---|---|
+| MacはWKWebView（JavaScriptCore）、WindowsはWebView2（V8）で、JSエンジンが異なる | エンジン内の数学は自前の `dmath` を**必須**とし、黄金テストをV8（Node）とJavaScriptCore（BunまたはPlaywrightのWebKit）の両方で実行する（§5） |
+| Rustが加わる | **Rust側は薄く保つ**：SQLの実行、ファイル操作、画像の縮小・変換、独自プロトコル、ダイアログだけ。ゲームのロジックはすべてTypeScript（§3.3） |
+| SQLiteをWebViewから直接使えない | Rust側に汎用の「SQL実行器」コマンドを置き、TS側のリポジトリ実装から呼ぶ。テスト・ツールではNode 22の `node:sqlite` で同じインターフェースを実装する |
+| TauriのWebDriverテスト（tauri-driver）はmacOS非対応 | UIのE2EはViteの開発サーバーに対してPlaywrightで実行（IPCはモック）。Windowsでの実機E2Eは任意 |
+| 利点 | 配布物が小さい。将来の学習用スマホコンパニオン（D-08）をTauriのモバイル対応で作れる |
+
+- エンジンとゲームロジックは**UIフレームワークに依存しない純粋なTypeScriptパッケージ**のまま。Nodeでヘッドレス実行でき、キャリブレーションや長期シミュレーションはこれまでどおり。
+
+---
+
+## 3. 構成
+
+### 3.1 リポジトリ構成（pnpm workspaces のモノレポ）
+
+```
+project-etoile/
+├─ CLAUDE.md                     # Claude Code向けの開発ルール
+├─ docs/                         # 本設計書一式、ADR、キャリブレーション記録
+├─ packages/
+│  ├─ engine/                    # ② Football Simulation Engine（純TS・依存なし）
+│  │   ├─ src/rng/               # PCG32、決定論的数学（§5）
+│  │   ├─ src/state/             # GameState、ルール、時計
+│  │   ├─ src/resolve/           # pass/ run/ special/ penalty/
+│  │   ├─ src/ai/                # コーチAI
+│  │   ├─ src/abilities/         # フック・修正子パイプライン
+│  │   └─ src/record/            # PlayRecord、統計、実況テキスト
+│  ├─ core/                      # ① Game Core（純TS）
+│  │   ├─ src/players/           # ③ 選手（生成・成長・加齢）
+│  │   ├─ src/characters/        # ③ キャラクター
+│  │   ├─ src/team/              # ④ ロースター・デプス・プラン・練習
+│  │   ├─ src/league/            # ⑤ 日程・順位・プレーオフ・表彰・ドラフト・FA・トレード・AI GM
+│  │   ├─ src/development/       # ⑥ 練習・成長
+│  │   ├─ src/economy/           # ⑦ 財務・契約・施設
+│  │   └─ src/week/              # 週進行のオーケストレーション（リポジトリIF経由で保存）
+│  ├─ learning/                  # ⑥ SRS・採点・報酬（純TS）
+│  ├─ content/                   # JSONコンテンツ＋Zodスキーマ＋読み込み
+│  └─ persistence/               # ⑨ SQLスキーマ・マイグレーション（SQLファイル）・TSのリポジトリ実装（SQL実行器IF経由）
+├─ apps/
+│  └─ desktop/                   # ⑧ Tauri 2アプリ
+│      ├─ src/                   #    React UI（Vite）＋ Web Worker（core/engineを実行）
+│      └─ src-tauri/             #    Rust：SQL実行器・ファイル・画像処理・独自プロトコル
+├─ tools/                        # calibrate / matchup / ability-ab / league-sim / sensitivity / ep-table / content-lint
+└─ assets/                       # 画像・音声（Git LFS）
+```
+
+### 3.2 依存関係のルール
+
+```
+apps/desktop ──▶ core ──▶ engine ──▶ content(型のみ)
+      │            │
+      └──▶ persistence ──▶ core（リポジトリIFの実装）
+tools ──▶ core / engine / content
+learning ──▶ （依存なし）
+```
+- `engine` は他のどのパッケージにも依存しない（コンテンツは型と、呼び出し側から渡されるデータとして受け取る）。
+- `core` はDBを直接触らない。リポジトリのインターフェースを定義し、`persistence` が実装する。
+- ブリーフ §15.4 の9領域は上記の①〜⑨に対応。
+
+### 3.3 プロセス構成（Tauri 2）
+
+| 層 | 役割 |
+|---|---|
+| WebView（UIスレッド） | React UI。Workerとの中継、Tauri IPC（`invoke`）の呼び出し |
+| Web Worker | `core`・`engine`・`learning` を実行（週進行、全試合のシミュレーション、成長、AI GM）。UIを固めない |
+| Rust（Tauriコア） | SQLite実行器（rusqlite、バッチを1トランザクションで実行）、セーブファイルの管理・バックアップ、画像の縮小・変換（imageクレート）、独自プロトコル `etoile-art://`、ファイル選択ダイアログ |
+
+- Web WorkerからTauriのIPCは直接呼べない前提で、**UIスレッドが中継**する（Phase 3の最初に要検証）。
+- DBへの書き込みは、週進行の結果をWorker内で溜めて**1回のバッチ（1トランザクション）**で送る。IPCの往復を1週あたり数回に抑える。
+- 自チームの試合：Workerが前半をシミュレートし `PlayRecord` を渡す → UIがアニメーション表示 → ハーフタイムで一時停止 → 修正したプランで後半をシミュレート（`createMatch/step` API）。
+- 他チームの試合：一括シミュレートして結果だけ保存。
+
+```ts
+// packages/persistence が依存する唯一のDBインターフェース
+interface SqlExecutor {
+  query<T>(sql: string, params?: unknown[]): Promise<T[]>;
+  execBatch(statements: { sql: string; params?: unknown[] }[]): Promise<void>; // 1トランザクション
+}
+// 実装：TauriSqlExecutor（invoke('db_query' / 'db_exec_batch')）／ NodeSqliteExecutor（node:sqlite。テスト・ツール用）
+```
+
+---
+
+## 4. 主要ライブラリ（候補）
+
+| 用途 | 候補 | 備考 |
+|---|---|---|
+| 言語 | TypeScript（strict） | |
+| パッケージ管理 | pnpm workspaces | |
+| UI | React＋Vite | |
+| 状態管理（UI） | Zustand | ゲーム状態の正はDB。UIはキャッシュのみ |
+| 表 | TanStack Table（仮想スクロール） | ロースター、選手検索 |
+| グラフ | Recharts または visx | |
+| スタイル | Tailwind CSS または CSS Modules | |
+| アプリ基盤 | Tauri 2（プラグイン：dialog、fs） | Rust側は薄く保つ |
+| DB（アプリ） | rusqlite（SQLite同梱ビルド）を自前コマンドで公開 | 代案：tauri-plugin-sql |
+| DB（テスト・ツール） | `node:sqlite`（Node 22の組み込み） | 依存パッケージ不要 |
+| クエリ | 素のSQL＋型付きリポジトリ（必要ならKysely） | マイグレーションはSQLファイル |
+| 画像処理 | imageクレート（Rust） | 縮小・切り抜き・WebP変換（`11` §7.2） |
+| TypeScriptの実行 | Node 22.18以降の型除去（`.ts` を直接実行） | `erasableSyntaxOnly`（enum・namespace・引数プロパティ禁止）、import は `.ts` 拡張子付き |
+| データ検証 | Zod | コンテンツJSON・balance.json・セーブの読み込み時 |
+| SRS | ts-fsrs（FSRSのTypeScript実装） | オープンソース。ライセンスは採用時に確認 |
+| テスト | 純TSパッケージは `node:test`（依存なし）＋fast-check、UIはVitest、E2EはPlaywright（Vite開発サーバー＋IPCモック） | |
+| 多言語 | i18next | 日本語を基本、英語は将来 |
+| 配布 | `tauri build` | Mac（.app／dmg）、Windows（NSIS／MSI） |
+| 音声生成（開発時のみ） | オフラインのニューラルTTS（例：Piper） | ビルド時に音声ファイルを生成して同梱。音声モデルごとのライセンスを要確認（D-11） |
+
+> 具体的なバージョンは Phase 0 で最新の安定版を確認して固定する。
+
+---
+
+## 5. 決定論の実装方針
+
+1. **乱数**：PCG32を自前実装（`packages/engine/src/rng`）。`Math.random` は使用禁止（lintで検出）。
+2. **数学関数**：`Math.exp / log / pow / sin / cos` の結果はJSエンジン間で最終桁が異なりうる。TauriではMac（JavaScriptCore）とWindows（V8）でエンジンが違うため、**エンジン内では自前の `dmath`（exp/log/正規乱数/指数乱数）を必ず使う**。四則演算と `Math.sqrt`・`Math.floor`・`Math.abs`・`Math.min/max`・`Math.imul` はIEEE 754・仕様で結果が決まっているので使ってよい。
+3. **反復順序**：`Object.keys` や `Map` の列挙順に依存しない。選手リストは常にID順で処理。
+4. **時刻**：エンジン内で `Date` を使わない。
+5. **浮動小数の記録**：統計の集計はプレーごとの整数ヤードで行う。
+6. **検証**：黄金テストを V8（Node）と JavaScriptCore（Bun、またはPlaywrightのWebKitでエンジンを実行）の両方で回し、checksumの一致を確認する。加えてMac・Windowsの実機アプリでも確認（Phase 1・Phase 3の完了条件）。
+
+---
+
+## 6. データ保存
+
+| データ | 保存先 | 理由 |
+|---|---|---|
+| ゲームの進行（選手・試合・契約…） | セーブスロットごとのSQLite（`saves/<slot>.etoile`） | トランザクション、検索、長期記録 |
+| 学習データ（カード・復習履歴・ポイント財布） | 共通の `learning.db`【提案 D-16】 | 学習成果はゲームのやり直しで消さない |
+| ゲームコンテンツ（フォーメーション、プレー、ルート、能力、名前、語彙） | アプリ同梱のJSON（読み取り専用） | Claude Codeで編集・レビューしやすい。版数管理 |
+| ユーザーがインポートした画像 | `<ユーザーデータ>/art/`（原本・縮小版）と共通の `art.db` | セーブ間で共有。リポジトリ・配布物には含めない（`11` §7） |
+| 設定 | `settings.json` | |
+| 画像・音声 | アプリ同梱ファイル | |
+
+詳細なテーブル設計は `08`。
+
+---
+
+## 7. アセット管理
+
+| 種類 | 形式 | 方針 |
+|---|---|---|
+| 自チーム・固有キャラの画像 | ユーザーがインポート（PNG/JPEG/WebP）→ 表示用にWebPへ縮小 | 同梱しない。ユーザーデータ扱い（`11`） |
+| 自動生成肖像 | レイヤー分けしたSVGパーツ（同梱） | 顔型・目・眉・口・髪（前後）・肌色・ユニフォームを合成。チームカラーは色置換（`11` §6） |
+| UIアイコン・能力アイコン | SVG | |
+| チームロゴ | SVG | 独自デザイン（実在チームのロゴは使わない） |
+| 音声（語彙・例文） | Opus/OGG | ビルド時生成。`audio/fr/<itemId>.ogg` |
+| ライセンス台帳 | `assets/LICENSES.md` | 素材ごとの出所・ライセンス・クレジットを記録 |
+
+- バイナリは Git LFS で管理。
+- アート制作の方式は決定済み（D-10）：自チーム等はユーザーが画像生成AIで作成してインポート、他チームは自動生成。詳細は `11`。
+
+---
+
+## 8. ビルド・配布
+
+- 開発：`pnpm tauri dev`（Viteのホットリロード＋Rustの再ビルド）。
+- 必要な環境：Rust（rustup）。Mac：Xcode Command Line Tools。Windows：Microsoft C++ Build Tools と WebView2（Windows 11は標準搭載）。
+- 配布：`pnpm tauri build` で Mac（Apple Silicon）とWindowsのインストーラ。個人利用ならコード署名は任意。
+- 自動アップデートは不要（オフライン前提）。
+- CI（任意）：GitHub Actions でエンジンの単体テスト・黄金テストを macOS と Windows のランナーで実行（決定論の確認）。
+
+---
+
+## 9. テスト戦略
+
+| 層 | ツール | 内容 |
+|---|---|---|
+| エンジン | `node:test`＋fast-check | 単体・ルールシナリオ・不変条件・黄金テスト（`03` §14.3）。黄金テストはJavaScriptCoreでも実行 |
+| コア | `node:test` | 成長、契約、ドラフト、AI GM、日程、順位、財務の単体テスト。週進行の統合テスト（メモリ上のリポジトリ） |
+| 学習 | `node:test` | 採点、FSRS連携、報酬計算、日次上限、日付の巻き戻し |
+| 永続化 | `node:test`＋`node:sqlite`（一時DB）、Rust側は `cargo test` | マイグレーション、往復（保存→読込で同一）、SQL実行器 |
+| UI | Vitest（部品）、Playwright（Vite開発サーバー＋IPCモック） | 主要動線：ニューゲーム→1週進行→試合観戦→セーブ→ロード |
+| バランス | tools/ | `05` §2 のレポート（CIではなく手動・夜間） |
+
+---
+
+## 10. パフォーマンス目標
+
+| 項目 | 目標（M4、ヘッドレス） |
+|---|---|
+| 1試合のシミュレーション | 50ms未満（目安：10〜20ms） |
+| 週進行（4試合＋成長＋AI GM＋保存） | 1秒未満 |
+| 1シーズン全体（ヘッドレス） | 3秒未満 |
+| キャリブレーション2,000試合 | 2分未満 |
+| アプリ起動 | 3秒未満 |
+| ロースター表（46行）の再描画 | 16ms未満 |
+| セーブファイル（30シーズン後） | 300MB未満（古いプレー記録の間引き、`08` §13.3） |
+
+Windows（3060 Ti機）でも同等の目標を満たすことを確認する（CPU依存。GPUは不要）。
+
+---
+
+## 11. オフラインとコスト
+
+- 実行時のネットワーク通信は**一切なし**。外部APIに依存しない。
+- 開発時に、語彙の日本語訳や例文の下書き、名前リスト、イベント文の下書きなどにAIを使うことはできるが、**生成物はレビューしてJSONとして同梱**し、実行時には使わない。
+- 音声は開発時にオフラインTTSで生成。
+
+---
+
+## 12. Claude Codeとの協働方針
+
+- リポジトリ直下の `CLAUDE.md` に開発ルールを集約（作成済み）。
+- **設計書（docs/）が仕様の正**。実装で仕様を変えるときは、同じ変更で設計書を更新する。
+- 1タスク＝1セッションで完結する粒度（`09`）。各タスクは「読むべき設計書の節」「テスト」「完了条件」を持つ。
+- テストを先に書く（特にエンジン）。
+- 大きな判断はADR（`docs/adr/ADR-xxx.md`）に残す。
+
+---
+
+## 13. 将来の拡張
+
+| 拡張 | 方針 |
+|---|---|
+| 学習コンパニオン（スマホ） | 学習だけを行う軽量アプリ（Tauri 2のモバイル対応で `learning` パッケージを再利用）。学習履歴とポイントを**ファイル（QRコードまたはiCloud Drive等の共有フォルダ）で同期**し、サーバー費用ゼロを維持（D-08） |
+| 試合の2Dアニメーション | プレー定義とゾーン情報から図解アニメーションを再構成（`06` §5.3） |
+| 別の基盤への移行 | `engine`・`core`・`learning` はそのまま。SQL実行器とIPC層だけ差し替え |
+| リーグ拡張（12〜16チーム） | `leagues`・`divisions` テーブルと日程生成を一般化済み（`08`） |
+| 天候・スタジアム | 風（深いパス・キック）、ドーム、天然芝（負傷率） |

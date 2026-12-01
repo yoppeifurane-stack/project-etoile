@@ -1,0 +1,966 @@
+# 08 データベース・データ構造設計
+
+> SQLite。アプリではRust（rusqlite）が実行し、TS側は `SqlExecutor` インターフェース経由で使う（`07` §3.3）。テスト・ツールでは `node:sqlite`。型はSQLiteの型（INTEGER/REAL/TEXT/BLOB）。
+> 【仮決定】ゲーム進行は**セーブスロットごとのDB**、学習は**共通の `learning.db`**、ゲームコンテンツは**同梱JSON**。
+
+---
+
+## 1. 設計方針
+
+| 方針 | 内容 |
+|---|---|
+| ID | 進行データは `INTEGER PRIMARY KEY`。コンテンツ参照（能力・プレー・フォーメーション・衣装・イベント）は安定した文字列コード（例：`QB_FIELD_GENERAL`） |
+| ゲーム内時間 | `season_id` ＋ `turn_index`（シーズン内の通し番号0〜24）＋ `turn_code`（`O1`〜`PO2`）で表す。実時間は学習DBのみ |
+| JSON列 | 構造が変わりやすい・検索しない値（ゲームプラン、寄与要因、推定値の幅）はJSON文字列。検索・集計する値は列にする |
+| 正規化の程度 | 能力値は48列の横持ち（頻繁に全件読むため）。統計は列で持ち集計を速く |
+| 整合性 | `PRAGMA foreign_keys = ON`。週進行は1トランザクション |
+| コンテンツと進行の分離 | 能力定義・プレー定義はDBに入れない（JSONを版数付きで同梱）。DBはIDで参照するだけ |
+| ユーザー画像 | 画像の台帳は全セーブ共通の `art.db`、選手とスロットの対応は各セーブのDB（`player_appearance`, `player_visual`, `player_visual_slots`）。定義は `11` §7.3 |
+
+---
+
+## 2. 全体像（主要な関連）
+
+```
+leagues ─< divisions ─< teams ─< players ─1 player_attributes
+                          │        ├─< player_abilities >─ (content: abilities)
+                          │        ├─< contracts
+                          │        ├─< chemistry（ペア）
+                          │        ├─1 characters ─1 character_relationships
+                          │        │              ├─< character_costumes >─ (content: costumes)
+                          │        │              └─< character_event_log >─ (content: events)
+                          │        └─< match_player_stats / player_season_stats / injuries / awards
+                          ├─< staff
+                          ├─< depth_charts / team_playbooks >─ (content: plays) / gameplans / training_plans
+                          ├─< finance_ledger / facilities
+                          └─< team_seasons
+seasons ─< matches ─< match_plays / match_drives / match_team_stats / match_player_stats
+seasons ─< draft_picks / awards / records
+```
+
+---
+
+## 3. メタ・リーグ・チーム
+
+```sql
+CREATE TABLE save_meta (
+  id               INTEGER PRIMARY KEY CHECK (id = 1),
+  schema_version   INTEGER NOT NULL,
+  content_version  TEXT    NOT NULL,
+  engine_version   TEXT    NOT NULL,
+  balance_version  TEXT    NOT NULL,
+  master_seed      TEXT    NOT NULL,          -- 64bitを10進文字列で
+  user_team_id     INTEGER NOT NULL REFERENCES teams(team_id),
+  current_season_id INTEGER NOT NULL REFERENCES seasons(season_id),
+  turn_index       INTEGER NOT NULL,          -- 0..24
+  turn_code        TEXT    NOT NULL,          -- 'O1'..'O8','P1','W1'..'W14','PO1','PO2'
+  turn_stage       TEXT    NOT NULL,          -- 'PREP','PRE_MATCH','POST_MATCH'
+  difficulty       TEXT    NOT NULL,
+  ironman          INTEGER NOT NULL DEFAULT 0,
+  settings_json    TEXT    NOT NULL,
+  created_at       TEXT    NOT NULL,
+  updated_at       TEXT    NOT NULL
+);
+
+CREATE TABLE leagues (
+  league_id   INTEGER PRIMARY KEY,
+  name        TEXT NOT NULL,
+  short_name  TEXT NOT NULL,
+  founded_year INTEGER NOT NULL
+);
+
+CREATE TABLE divisions (
+  division_id INTEGER PRIMARY KEY,
+  league_id   INTEGER NOT NULL REFERENCES leagues(league_id),
+  name        TEXT NOT NULL
+);
+
+CREATE TABLE teams (
+  team_id          INTEGER PRIMARY KEY,
+  league_id        INTEGER NOT NULL REFERENCES leagues(league_id),
+  division_id      INTEGER NOT NULL REFERENCES divisions(division_id),
+  city             TEXT NOT NULL,
+  nickname         TEXT NOT NULL,
+  abbr             TEXT NOT NULL UNIQUE,
+  color_primary    TEXT NOT NULL,
+  color_secondary  TEXT NOT NULL,
+  logo_asset       TEXT,
+  is_user          INTEGER NOT NULL DEFAULT 0,
+  ai_mode          TEXT NOT NULL DEFAULT 'BALANCED',  -- CONTEND / BALANCED / REBUILD
+  market_size      INTEGER NOT NULL,                  -- 1..5
+  popularity       INTEGER NOT NULL,                  -- 0..100
+  cash_m           REAL    NOT NULL,
+  offense_identity TEXT    NOT NULL,
+  defense_identity TEXT    NOT NULL,
+  scheme_fam_off   REAL    NOT NULL DEFAULT 50,
+  scheme_fam_def   REAL    NOT NULL DEFAULT 50,
+  stadium_capacity INTEGER NOT NULL
+);
+
+CREATE TABLE seasons (
+  season_id         INTEGER PRIMARY KEY,
+  league_id         INTEGER NOT NULL REFERENCES leagues(league_id),
+  year              INTEGER NOT NULL,
+  salary_cap_m      REAL    NOT NULL,
+  cap_floor_m       REAL    NOT NULL,
+  champion_team_id  INTEGER REFERENCES teams(team_id),
+  runner_up_team_id INTEGER REFERENCES teams(team_id),
+  summary_ja        TEXT,
+  UNIQUE (league_id, year)
+);
+```
+
+---
+
+## 4. 選手・能力値・特殊能力・連携
+
+```sql
+CREATE TABLE players (
+  player_id        INTEGER PRIMARY KEY,
+  first_name       TEXT NOT NULL,
+  last_name        TEXT NOT NULL,
+  birth_year       INTEGER NOT NULL,          -- 年齢 = season.year - birth_year
+  hometown         TEXT,
+  region           TEXT NOT NULL,             -- 'US','FR','BE','QC',...
+  native_lang      TEXT NOT NULL DEFAULT 'en',
+  height_cm        INTEGER NOT NULL,
+  weight_kg        INTEGER NOT NULL,
+  handedness       TEXT NOT NULL DEFAULT 'R',
+  position         TEXT NOT NULL,             -- QB,RB,FB,WR,TE,OT,OG,C,DE,DT,LB,CB,S,K,P
+  archetype        TEXT NOT NULL,             -- 判定結果のキャッシュ（04 §6.1）
+  status           TEXT NOT NULL,             -- ACTIVE / PRACTICE / FA / PROSPECT / RETIRED / STAFF
+  team_id          INTEGER REFERENCES teams(team_id),
+  jersey_no        INTEGER,
+  growth_type      TEXT NOT NULL,             -- EARLY / NORMAL / LATE / LASTING（隠し）
+  potential_grade  TEXT NOT NULL,             -- S..E（隠し・真値）
+  personality      TEXT NOT NULL,
+  condition        INTEGER NOT NULL DEFAULT 3,  -- 1..5
+  season_fatigue   REAL    NOT NULL DEFAULT 0,
+  morale           INTEGER NOT NULL DEFAULT 60,
+  popularity       INTEGER NOT NULL DEFAULT 10,
+  is_unique        INTEGER NOT NULL DEFAULT 0,
+  draft_season_id  INTEGER REFERENCES seasons(season_id),
+  draft_round      INTEGER,
+  draft_pick       INTEGER,
+  draft_team_id    INTEGER REFERENCES teams(team_id),
+  created_season_id INTEGER REFERENCES seasons(season_id),
+  retired_season_id INTEGER REFERENCES seasons(season_id),
+  portrait_seed    INTEGER NOT NULL,          -- 自動生成肖像の再現用
+  portrait_json    TEXT                       -- パーツ選択（固有キャラはNULLで art_key を使う）
+);
+CREATE INDEX idx_players_team_status ON players(team_id, status);
+CREATE INDEX idx_players_status_pos  ON players(status, position);
+
+-- 内部詳細能力48種（04 §2）。横持ち。
+CREATE TABLE player_attributes (
+  player_id INTEGER PRIMARY KEY REFERENCES players(player_id) ON DELETE CASCADE,
+  SPD INTEGER NOT NULL, ACC INTEGER NOT NULL, AGI INTEGER NOT NULL, STR INTEGER NOT NULL,
+  JMP INTEGER NOT NULL, STA INTEGER NOT NULL, INJ INTEGER NOT NULL,
+  AWR INTEGER NOT NULL, PRC INTEGER NOT NULL, CMP INTEGER NOT NULL, DSC INTEGER NOT NULL,
+  BCV INTEGER NOT NULL, ELU INTEGER NOT NULL, BTK INTEGER NOT NULL, CAR INTEGER NOT NULL,
+  CTH INTEGER NOT NULL, CIT INTEGER NOT NULL, SRR INTEGER NOT NULL, MRR INTEGER NOT NULL,
+  DRR INTEGER NOT NULL, RLS INTEGER NOT NULL,
+  THP INTEGER NOT NULL, SAC INTEGER NOT NULL, MAC INTEGER NOT NULL, DAC INTEGER NOT NULL,
+  TUP INTEGER NOT NULL, TOR INTEGER NOT NULL, PAC INTEGER NOT NULL, PKT INTEGER NOT NULL,
+  DEC INTEGER NOT NULL, RDP INTEGER NOT NULL,
+  PBP INTEGER NOT NULL, PBF INTEGER NOT NULL, RBP INTEGER NOT NULL, RBF INTEGER NOT NULL, IMB INTEGER NOT NULL,
+  TAK INTEGER NOT NULL, HIT INTEGER NOT NULL, PUR INTEGER NOT NULL, BSH INTEGER NOT NULL,
+  PMV INTEGER NOT NULL, FMV INTEGER NOT NULL, MCV INTEGER NOT NULL, ZCV INTEGER NOT NULL,
+  PRS INTEGER NOT NULL, BSK INTEGER NOT NULL,
+  KPW INTEGER NOT NULL, KAC INTEGER NOT NULL,
+  ovr INTEGER NOT NULL,                     -- キャッシュ（ポジションのOVR式で再計算）
+  updated_turn_index INTEGER NOT NULL
+);
+
+-- 潜在上限（隠し）と経験値
+CREATE TABLE player_attribute_caps (
+  player_id INTEGER PRIMARY KEY REFERENCES players(player_id) ON DELETE CASCADE,
+  caps_json TEXT NOT NULL                  -- {"SPD":88,"ACC":90,...}
+);
+CREATE TABLE player_attribute_exp (
+  player_id INTEGER PRIMARY KEY REFERENCES players(player_id) ON DELETE CASCADE,
+  exp_json  TEXT NOT NULL                  -- {"SPD":43.5,...}
+);
+
+CREATE TABLE player_position_fit (
+  player_id   INTEGER NOT NULL REFERENCES players(player_id) ON DELETE CASCADE,
+  position    TEXT    NOT NULL,
+  proficiency INTEGER NOT NULL,             -- 0..100
+  PRIMARY KEY (player_id, position)
+);
+
+-- 能力値の推移（O1とレギュラーシーズン終了時のスナップショット）
+CREATE TABLE player_attribute_history (
+  player_id  INTEGER NOT NULL REFERENCES players(player_id) ON DELETE CASCADE,
+  season_id  INTEGER NOT NULL REFERENCES seasons(season_id),
+  turn_code  TEXT    NOT NULL,
+  attrs_json TEXT    NOT NULL,
+  ovr        INTEGER NOT NULL,
+  PRIMARY KEY (player_id, season_id, turn_code)
+);
+
+-- 保持している特殊能力（定義は content/abilities/*.json）
+CREATE TABLE player_abilities (
+  player_id         INTEGER NOT NULL REFERENCES players(player_id) ON DELETE CASCADE,
+  ability_id        TEXT    NOT NULL,
+  slot              INTEGER NOT NULL,       -- 正能力 1..5、赤能力 101..103
+  acquired_season_id INTEGER REFERENCES seasons(season_id),
+  acquired_via      TEXT    NOT NULL,       -- INITIAL/INSPIRATION/COACH/EVENT/UPGRADE/AWAKENING/INHERIT
+  PRIMARY KEY (player_id, ability_id)
+);
+
+-- 閃き・昇格・覚醒の条件の進捗
+CREATE TABLE ability_progress (
+  player_id     INTEGER NOT NULL REFERENCES players(player_id) ON DELETE CASCADE,
+  ability_id    TEXT    NOT NULL,
+  progress_json TEXT    NOT NULL,
+  PRIMARY KEY (player_id, ability_id)
+);
+
+-- 能力の発動記録（シーズン集計。バランス分析とUI表示）
+CREATE TABLE ability_trigger_stats (
+  season_id  INTEGER NOT NULL REFERENCES seasons(season_id),
+  player_id  INTEGER NOT NULL REFERENCES players(player_id),
+  ability_id TEXT    NOT NULL,
+  triggers   INTEGER NOT NULL DEFAULT 0,
+  logit_sum  REAL    NOT NULL DEFAULT 0,
+  epa_sum    REAL    NOT NULL DEFAULT 0,
+  PRIMARY KEY (season_id, player_id, ability_id)
+);
+
+-- 選手間連携（04 §11）
+CREATE TABLE chemistry (
+  player_a_id INTEGER NOT NULL REFERENCES players(player_id) ON DELETE CASCADE,
+  player_b_id INTEGER NOT NULL REFERENCES players(player_id) ON DELETE CASCADE,
+  kind        TEXT    NOT NULL,             -- PASS / OL / DL / LB / DB
+  value       REAL    NOT NULL,             -- 0..100
+  updated_turn_index INTEGER NOT NULL,
+  CHECK (player_a_id < player_b_id),
+  PRIMARY KEY (player_a_id, player_b_id, kind)
+);
+```
+
+**ルール**：スカウト情報（他球団からの見え方）は `scouting_knowledge`（§7）にあり、`players` の隠し列（growth_type, potential_grade, caps）はUIへ直接渡さない。UI用のDTOは「チームごとの知識レベル」でフィルタして生成する。
+
+---
+
+## 5. 試合・プレー・統計
+
+```sql
+CREATE TABLE matches (
+  match_id        INTEGER PRIMARY KEY,
+  season_id       INTEGER NOT NULL REFERENCES seasons(season_id),
+  turn_code       TEXT    NOT NULL,
+  kind            TEXT    NOT NULL,         -- PRESEASON / REGULAR / PLAYOFF / FINAL
+  home_team_id    INTEGER NOT NULL REFERENCES teams(team_id),
+  away_team_id    INTEGER NOT NULL REFERENCES teams(team_id),
+  neutral         INTEGER NOT NULL DEFAULT 0,
+  status          TEXT    NOT NULL,         -- SCHEDULED / IN_PROGRESS / FINAL
+  seed            TEXT    NOT NULL,
+  engine_version  TEXT,
+  content_version TEXT,
+  balance_version TEXT,
+  home_score      INTEGER,
+  away_score      INTEGER,
+  overtime        INTEGER,
+  result_checksum TEXT,
+  halftime_state_json TEXT                  -- 自チーム試合のハーフタイム一時停止用
+);
+CREATE INDEX idx_matches_season_turn ON matches(season_id, turn_code);
+
+-- 再現用の入力スナップショット（当シーズン分のみ保持）
+CREATE TABLE match_setup_snapshots (
+  match_id   INTEGER PRIMARY KEY REFERENCES matches(match_id) ON DELETE CASCADE,
+  setup_blob BLOB NOT NULL                  -- MatchSetup をJSON→圧縮
+);
+
+-- 表示・分析用の全プレー記録（03 §13.1）
+CREATE TABLE match_plays (
+  match_id        INTEGER NOT NULL REFERENCES matches(match_id) ON DELETE CASCADE,
+  play_no         INTEGER NOT NULL,
+  period          INTEGER NOT NULL,
+  clock_sec       INTEGER NOT NULL,
+  offense_team_id INTEGER NOT NULL REFERENCES teams(team_id),
+  down            INTEGER,
+  distance        INTEGER,
+  ball_on         INTEGER NOT NULL,
+  off_formation   TEXT,
+  off_play        TEXT,
+  audible_play    TEXT,
+  def_front       TEXT,
+  def_coverage    TEXT,
+  def_blitz       TEXT,
+  disguised_as    TEXT,
+  result_type     TEXT    NOT NULL,         -- RUN/PASS_CMP/PASS_INC/SACK/INT/FUMBLE/PUNT/FG/XP/2PT/KICKOFF/PENALTY/KNEEL/SPIKE
+  yards           INTEGER NOT NULL DEFAULT 0,
+  first_down      INTEGER NOT NULL DEFAULT 0,
+  score_type      TEXT,
+  turnover_type   TEXT,
+  passer_id       INTEGER, target_id INTEGER, carrier_id INTEGER,
+  defender_id     INTEGER, pressurer_id INTEGER,
+  tacklers_json   TEXT,
+  key_factors_json TEXT,                    -- [{"label":"分離","logit":0.9},...]
+  probs_json      TEXT,
+  abilities_json  TEXT,
+  epa             REAL,
+  text_ja         TEXT    NOT NULL,
+  is_key          INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (match_id, play_no)
+);
+
+CREATE TABLE match_drives (
+  match_id      INTEGER NOT NULL REFERENCES matches(match_id) ON DELETE CASCADE,
+  drive_no      INTEGER NOT NULL,
+  team_id       INTEGER NOT NULL REFERENCES teams(team_id),
+  start_ball_on INTEGER NOT NULL,
+  start_period  INTEGER NOT NULL,
+  start_clock   INTEGER NOT NULL,
+  plays         INTEGER NOT NULL,
+  yards         INTEGER NOT NULL,
+  time_sec      INTEGER NOT NULL,
+  result        TEXT    NOT NULL,           -- TD/FG/PUNT/TO/DOWNS/END_HALF/SAFETY/MISSED_FG
+  PRIMARY KEY (match_id, drive_no)
+);
+
+CREATE TABLE match_team_stats (
+  match_id INTEGER NOT NULL REFERENCES matches(match_id) ON DELETE CASCADE,
+  team_id  INTEGER NOT NULL REFERENCES teams(team_id),
+  points INTEGER, first_downs INTEGER, plays INTEGER, total_yards INTEGER,
+  pass_yards INTEGER, rush_yards INTEGER, third_att INTEGER, third_conv INTEGER,
+  fourth_att INTEGER, fourth_conv INTEGER, rz_att INTEGER, rz_td INTEGER,
+  turnovers INTEGER, penalties INTEGER, penalty_yards INTEGER, top_sec INTEGER,
+  sacks_allowed INTEGER, epa_total REAL,
+  PRIMARY KEY (match_id, team_id)
+);
+
+CREATE TABLE match_player_stats (
+  match_id  INTEGER NOT NULL REFERENCES matches(match_id) ON DELETE CASCADE,
+  player_id INTEGER NOT NULL REFERENCES players(player_id),
+  team_id   INTEGER NOT NULL REFERENCES teams(team_id),
+  snaps_off INTEGER DEFAULT 0, snaps_def INTEGER DEFAULT 0, snaps_st INTEGER DEFAULT 0,
+  pass_att INTEGER DEFAULT 0, pass_cmp INTEGER DEFAULT 0, pass_yds INTEGER DEFAULT 0,
+  pass_td INTEGER DEFAULT 0, pass_int INTEGER DEFAULT 0, sacked INTEGER DEFAULT 0,
+  rush_att INTEGER DEFAULT 0, rush_yds INTEGER DEFAULT 0, rush_td INTEGER DEFAULT 0,
+  fumbles INTEGER DEFAULT 0, fumbles_lost INTEGER DEFAULT 0, broken_tackles INTEGER DEFAULT 0,
+  targets INTEGER DEFAULT 0, rec INTEGER DEFAULT 0, rec_yds INTEGER DEFAULT 0,
+  rec_td INTEGER DEFAULT 0, yac INTEGER DEFAULT 0, drops INTEGER DEFAULT 0,
+  tackles INTEGER DEFAULT 0, tfl INTEGER DEFAULT 0, sacks REAL DEFAULT 0, qb_hits INTEGER DEFAULT 0,
+  ints INTEGER DEFAULT 0, pd INTEGER DEFAULT 0, ff INTEGER DEFAULT 0, fr INTEGER DEFAULT 0,
+  def_td INTEGER DEFAULT 0, pressures INTEGER DEFAULT 0, missed_tackles INTEGER DEFAULT 0,
+  fg_att INTEGER DEFAULT 0, fg_made INTEGER DEFAULT 0, fg_long INTEGER DEFAULT 0,
+  xp_att INTEGER DEFAULT 0, xp_made INTEGER DEFAULT 0,
+  punts INTEGER DEFAULT 0, punt_yds INTEGER DEFAULT 0,
+  kr INTEGER DEFAULT 0, kr_yds INTEGER DEFAULT 0, pr INTEGER DEFAULT 0, pr_yds INTEGER DEFAULT 0,
+  penalties INTEGER DEFAULT 0, epa REAL DEFAULT 0,
+  PRIMARY KEY (match_id, player_id)
+);
+CREATE INDEX idx_mps_player ON match_player_stats(player_id);
+
+CREATE TABLE injuries (
+  injury_id         INTEGER PRIMARY KEY,
+  player_id         INTEGER NOT NULL REFERENCES players(player_id),
+  match_id          INTEGER REFERENCES matches(match_id),
+  season_id         INTEGER NOT NULL REFERENCES seasons(season_id),
+  turn_index        INTEGER NOT NULL,
+  body_part         TEXT    NOT NULL,
+  severity          TEXT    NOT NULL,       -- MINOR / SHORT / MID / LONG / SEASON
+  weeks_out         INTEGER NOT NULL,
+  return_turn_index INTEGER NOT NULL,       -- シーズンを跨ぐ場合は翌シーズンの通し番号に換算
+  resolved          INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX idx_injuries_active ON injuries(resolved, player_id);
+```
+
+### 5.1 集計テーブル（試合ごとに増分更新）
+
+```sql
+CREATE TABLE player_season_stats (
+  player_id INTEGER NOT NULL REFERENCES players(player_id),
+  season_id INTEGER NOT NULL REFERENCES seasons(season_id),
+  team_id   INTEGER NOT NULL REFERENCES teams(team_id),
+  games INTEGER DEFAULT 0, starts INTEGER DEFAULT 0,
+  -- match_player_stats と同じ統計列（省略）
+  PRIMARY KEY (player_id, season_id, team_id)
+);
+
+CREATE TABLE team_seasons (            -- シーズン中は順位表を兼ねる
+  team_id    INTEGER NOT NULL REFERENCES teams(team_id),
+  season_id  INTEGER NOT NULL REFERENCES seasons(season_id),
+  wins INTEGER DEFAULT 0, losses INTEGER DEFAULT 0, ties INTEGER DEFAULT 0,
+  pf INTEGER DEFAULT 0, pa INTEGER DEFAULT 0,
+  div_wins INTEGER DEFAULT 0, div_losses INTEGER DEFAULT 0, div_ties INTEGER DEFAULT 0,
+  streak INTEGER DEFAULT 0,
+  seed INTEGER, playoff_result TEXT,
+  payroll_m REAL, revenue_m REAL, expenses_m REAL, profit_m REAL, tsi_avg REAL,
+  PRIMARY KEY (team_id, season_id)
+);
+```
+
+---
+
+## 6. 契約・取引・スタッフ
+
+```sql
+CREATE TABLE contracts (
+  contract_id      INTEGER PRIMARY KEY,
+  player_id        INTEGER NOT NULL REFERENCES players(player_id),
+  team_id          INTEGER NOT NULL REFERENCES teams(team_id),
+  type             TEXT    NOT NULL,        -- ROOKIE / STANDARD / MINIMUM
+  start_season_id  INTEGER NOT NULL REFERENCES seasons(season_id),
+  years            INTEGER NOT NULL,
+  salary_m         REAL    NOT NULL,        -- 年額（MVPは毎年一定）
+  guarantee_pct    INTEGER NOT NULL,
+  option_year      INTEGER NOT NULL DEFAULT 0,
+  status           TEXT    NOT NULL,        -- ACTIVE / EXPIRED / RELEASED / TRADED
+  signed_turn_index INTEGER NOT NULL
+);
+CREATE UNIQUE INDEX uq_active_contract ON contracts(player_id) WHERE status = 'ACTIVE';
+
+CREATE TABLE dead_cap (
+  entry_id  INTEGER PRIMARY KEY,
+  team_id   INTEGER NOT NULL REFERENCES teams(team_id),
+  season_id INTEGER NOT NULL REFERENCES seasons(season_id),
+  player_id INTEGER NOT NULL REFERENCES players(player_id),
+  amount_m  REAL    NOT NULL,
+  reason    TEXT    NOT NULL
+);
+
+CREATE TABLE negotiations (
+  negotiation_id INTEGER PRIMARY KEY,
+  player_id      INTEGER NOT NULL REFERENCES players(player_id),
+  team_id        INTEGER NOT NULL REFERENCES teams(team_id),
+  kind           TEXT    NOT NULL,          -- RESIGN / FA
+  season_id      INTEGER NOT NULL REFERENCES seasons(season_id),
+  turn_index     INTEGER NOT NULL,
+  round          INTEGER NOT NULL DEFAULT 0,
+  ask_json       TEXT    NOT NULL,
+  last_offer_json TEXT,
+  status         TEXT    NOT NULL           -- OPEN / ACCEPTED / REJECTED / EXPIRED
+);
+
+CREATE TABLE fa_offers (
+  offer_id      INTEGER PRIMARY KEY,
+  player_id     INTEGER NOT NULL REFERENCES players(player_id),
+  team_id       INTEGER NOT NULL REFERENCES teams(team_id),
+  season_id     INTEGER NOT NULL REFERENCES seasons(season_id),
+  turn_code     TEXT    NOT NULL,
+  salary_m      REAL    NOT NULL,
+  years         INTEGER NOT NULL,
+  guarantee_pct INTEGER NOT NULL,
+  score         REAL,                       -- 選手側の評価（02 §7.4）
+  status        TEXT    NOT NULL            -- PENDING / WON / LOST / WITHDRAWN
+);
+
+CREATE TABLE trades (
+  trade_id     INTEGER PRIMARY KEY,
+  season_id    INTEGER NOT NULL REFERENCES seasons(season_id),
+  turn_index   INTEGER NOT NULL,
+  team_a_id    INTEGER NOT NULL REFERENCES teams(team_id),
+  team_b_id    INTEGER NOT NULL REFERENCES teams(team_id),
+  proposed_by  INTEGER NOT NULL REFERENCES teams(team_id),
+  status       TEXT    NOT NULL,            -- PROPOSED / ACCEPTED / REJECTED / COUNTERED / EXPIRED
+  ai_eval_json TEXT
+);
+CREATE TABLE trade_assets (
+  asset_id   INTEGER PRIMARY KEY,
+  trade_id   INTEGER NOT NULL REFERENCES trades(trade_id) ON DELETE CASCADE,
+  side       TEXT    NOT NULL,              -- A / B（Aが渡す側）
+  asset_type TEXT    NOT NULL,              -- PLAYER / PICK
+  player_id  INTEGER REFERENCES players(player_id),
+  pick_id    INTEGER REFERENCES draft_picks(pick_id)
+);
+
+CREATE TABLE transactions (               -- 全移動の監査ログ
+  txn_id     INTEGER PRIMARY KEY,
+  season_id  INTEGER NOT NULL REFERENCES seasons(season_id),
+  turn_index INTEGER NOT NULL,
+  type       TEXT    NOT NULL,              -- DRAFT/SIGN/RELEASE/TRADE/RETIRE/PROMOTE/CONVERT/TO_STAFF
+  player_id  INTEGER REFERENCES players(player_id),
+  team_from  INTEGER REFERENCES teams(team_id),
+  team_to    INTEGER REFERENCES teams(team_id),
+  details_json TEXT
+);
+
+CREATE TABLE staff (
+  staff_id         INTEGER PRIMARY KEY,
+  first_name       TEXT NOT NULL,
+  last_name        TEXT NOT NULL,
+  birth_year       INTEGER NOT NULL,
+  role             TEXT NOT NULL,           -- HC/OC/DC/POS_QBWR/POS_RBTE/POS_OL/POS_DLLB/POS_DB/PHYSICAL/SCOUT/ANALYST
+  team_id          INTEGER REFERENCES teams(team_id),
+  former_player_id INTEGER REFERENCES players(player_id),
+  ratings_json     TEXT NOT NULL,           -- {"offPlaycalling":72,"defPlaycalling":60,"adaptability":..,"gameManagement":..,
+                                            --  "discipline":..,"development":..,"scouting":{"QB":80,...},"regions":["FR","QC"]}
+  teachable_json   TEXT NOT NULL DEFAULT '[]',  -- 伝授可能な能力ID（継承版を含む）
+  personality      TEXT NOT NULL,
+  salary_m         REAL NOT NULL,
+  contract_years   INTEGER NOT NULL,
+  contract_start_season_id INTEGER REFERENCES seasons(season_id),
+  status           TEXT NOT NULL            -- EMPLOYED / AVAILABLE / RETIRED
+);
+```
+
+---
+
+## 7. スカウト・ドラフト
+
+```sql
+CREATE TABLE scout_assignments (
+  staff_id     INTEGER NOT NULL REFERENCES staff(staff_id),
+  season_id    INTEGER NOT NULL REFERENCES seasons(season_id),
+  target_type  TEXT    NOT NULL,            -- POSITION / REGION / PLAYER
+  target_value TEXT    NOT NULL,
+  PRIMARY KEY (staff_id, season_id)
+);
+
+-- チームごとの「その選手について知っていること」（02 §7.2）
+CREATE TABLE scouting_knowledge (
+  team_id   INTEGER NOT NULL REFERENCES teams(team_id),
+  player_id INTEGER NOT NULL REFERENCES players(player_id) ON DELETE CASCADE,
+  level     INTEGER NOT NULL DEFAULT 0,     -- 0..3
+  points    REAL    NOT NULL DEFAULT 0,     -- 次レベルまでの蓄積
+  est_json  TEXT,                           -- {"ovr":[61,69],"attrs":{"SPD":[80,90],...},"growth":"LATE?"}
+  revealed_abilities_json TEXT,             -- 判明した能力ID、色のみ判明のスロット
+  updated_turn_index INTEGER NOT NULL,
+  PRIMARY KEY (team_id, player_id)
+);
+
+CREATE TABLE draft_picks (
+  pick_id          INTEGER PRIMARY KEY,
+  season_id        INTEGER NOT NULL REFERENCES seasons(season_id),
+  round            INTEGER NOT NULL,
+  pick_no          INTEGER,                 -- 順位確定まではNULL
+  original_team_id INTEGER NOT NULL REFERENCES teams(team_id),
+  current_team_id  INTEGER NOT NULL REFERENCES teams(team_id),
+  player_id        INTEGER REFERENCES players(player_id)
+);
+
+CREATE TABLE draft_board (
+  team_id   INTEGER NOT NULL REFERENCES teams(team_id),
+  season_id INTEGER NOT NULL REFERENCES seasons(season_id),
+  player_id INTEGER NOT NULL REFERENCES players(player_id),
+  rank      INTEGER NOT NULL,
+  PRIMARY KEY (team_id, season_id, player_id)
+);
+```
+
+---
+
+## 8. 戦術・練習・財務・施設
+
+```sql
+CREATE TABLE depth_charts (
+  team_id   INTEGER NOT NULL REFERENCES teams(team_id),
+  slot      TEXT    NOT NULL,               -- QB, RB, FB, X, Z, SL, SR, Y, Y2, LT..RT, DE_L.., CB1.., K, P, KR, PR
+  depth     INTEGER NOT NULL,               -- 1 = 先発
+  player_id INTEGER NOT NULL REFERENCES players(player_id),
+  PRIMARY KEY (team_id, slot, depth)
+);
+
+-- フォーメーション・プレー・守備コールの定義は content/ のJSON。DBは採用と重みだけ。
+CREATE TABLE team_playbooks (
+  team_id INTEGER NOT NULL REFERENCES teams(team_id),
+  side    TEXT    NOT NULL,                 -- OFF / DEF
+  play_id TEXT    NOT NULL,
+  enabled INTEGER NOT NULL DEFAULT 1,
+  weight  INTEGER NOT NULL DEFAULT 3,       -- 1..5
+  PRIMARY KEY (team_id, side, play_id)
+);
+
+CREATE TABLE gameplans (
+  gameplan_id      INTEGER PRIMARY KEY,
+  team_id          INTEGER NOT NULL REFERENCES teams(team_id),
+  match_id         INTEGER REFERENCES matches(match_id),       -- NULL = 既定プラン
+  opponent_team_id INTEGER REFERENCES teams(team_id),          -- 対戦相手別の保存プラン
+  plan_json        TEXT    NOT NULL,        -- 02 §9.4 の全項目
+  updated_turn_index INTEGER NOT NULL
+);
+
+CREATE TABLE training_plans (
+  team_id          INTEGER NOT NULL REFERENCES teams(team_id),
+  season_id        INTEGER NOT NULL REFERENCES seasons(season_id),
+  turn_index       INTEGER NOT NULL,
+  intensity        TEXT    NOT NULL,        -- LIGHT / NORMAL / HARD
+  focus            TEXT    NOT NULL,
+  unit_drills_json TEXT    NOT NULL,
+  auto             INTEGER NOT NULL DEFAULT 1,
+  PRIMARY KEY (team_id, season_id, turn_index)
+);
+
+CREATE TABLE player_training (
+  player_id INTEGER PRIMARY KEY REFERENCES players(player_id) ON DELETE CASCADE,
+  menu      TEXT    NOT NULL,               -- ACCURACY / ROUTE / ... / CONVERT:<pos> / OVERCOME:<abilityId> / REST
+  auto      INTEGER NOT NULL DEFAULT 1
+);
+
+-- 学習ポイントのゲーム内での使用記録（学習DBの財布と照合）
+CREATE TABLE learning_spends (
+  spend_id    INTEGER PRIMARY KEY,
+  ref         TEXT    NOT NULL UNIQUE,      -- 学習DB側の wallet_ledger.ref と一致（冪等性キー）
+  team_id     INTEGER NOT NULL REFERENCES teams(team_id),
+  season_id   INTEGER NOT NULL REFERENCES seasons(season_id),
+  turn_index  INTEGER NOT NULL,
+  point_type  TEXT    NOT NULL,             -- IT / TD / MP
+  amount      REAL    NOT NULL,
+  action      TEXT    NOT NULL,             -- SPECIAL_TRAINING / CHEMISTRY / FAMILIARITY / SCOUT / RUSH_BUILD / ...
+  target_json TEXT    NOT NULL,
+  status      TEXT    NOT NULL              -- PENDING / APPLIED
+);
+
+CREATE TABLE finance_ledger (
+  entry_id   INTEGER PRIMARY KEY,
+  team_id    INTEGER NOT NULL REFERENCES teams(team_id),
+  season_id  INTEGER NOT NULL REFERENCES seasons(season_id),
+  turn_index INTEGER NOT NULL,
+  category   TEXT    NOT NULL,              -- MEDIA/TICKETS/SPONSOR/MERCH/PRIZE/SALARY/STAFF/FACILITY_UPKEEP/SCOUTING/STADIUM/CONSTRUCTION/LOAN_INTEREST/CAP_FLOOR_FINE
+  amount_m   REAL    NOT NULL,              -- 収入は正、支出は負
+  memo       TEXT
+);
+CREATE INDEX idx_ledger_team_season ON finance_ledger(team_id, season_id);
+
+CREATE TABLE facilities (
+  team_id             INTEGER NOT NULL REFERENCES teams(team_id),
+  kind                TEXT    NOT NULL,     -- TRAINING / MEDICAL / ANALYTICS / STADIUM / ACADEMY
+  level               INTEGER NOT NULL,
+  upgrading_to        INTEGER,
+  complete_turn_index INTEGER,              -- シーズン跨ぎは通し番号で
+  PRIMARY KEY (team_id, kind)
+);
+
+CREATE TABLE loans (
+  team_id   INTEGER PRIMARY KEY REFERENCES teams(team_id),
+  balance_m REAL NOT NULL,
+  rate      REAL NOT NULL
+);
+```
+
+---
+
+## 9. キャラクター
+
+競技系のテーブルからは参照しない（`02` §11.6）。
+
+```sql
+CREATE TABLE characters (
+  character_id   INTEGER PRIMARY KEY,
+  player_id      INTEGER UNIQUE REFERENCES players(player_id),
+  staff_id       INTEGER UNIQUE REFERENCES staff(staff_id),   -- 引退後スタッフになった場合も継続
+  content_key    TEXT UNIQUE,               -- 固有キャラのコンテンツID（例 'char_sophie'）。自動生成はNULL
+  is_unique      INTEGER NOT NULL DEFAULT 0,
+  nickname       TEXT,
+  birthday_md    TEXT,                      -- 'MM-DD'
+  personality    TEXT NOT NULL,
+  hobbies_json   TEXT,
+  likes_json     TEXT,
+  dislikes_json  TEXT,
+  bio_ja         TEXT,
+  goal_ja        TEXT,
+  speech_json    TEXT,                      -- 口癖・台詞テンプレート
+  art_key        TEXT                       -- 固有キャラの画像セットID
+);
+
+CREATE TABLE character_relationships (
+  character_id         INTEGER PRIMARY KEY REFERENCES characters(character_id) ON DELETE CASCADE,
+  affinity_points      INTEGER NOT NULL DEFAULT 0,
+  level                INTEGER NOT NULL DEFAULT 1,      -- 1..5
+  talks_this_week      INTEGER NOT NULL DEFAULT 0,
+  last_talk_turn_index INTEGER,
+  flags_json           TEXT NOT NULL DEFAULT '{}'       -- ストーリー分岐・断った選択など
+);
+
+-- 衣装の定義は content/costumes/*.json
+CREATE TABLE character_costumes (
+  character_id        INTEGER NOT NULL REFERENCES characters(character_id) ON DELETE CASCADE,
+  costume_id          TEXT    NOT NULL,
+  unlocked_turn_index INTEGER NOT NULL,
+  equipped            INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (character_id, costume_id)
+);
+
+-- イベントの定義は content/events/**/*.json（条件・台詞・選択肢・報酬）
+CREATE TABLE character_event_log (
+  log_id       INTEGER PRIMARY KEY,
+  character_id INTEGER NOT NULL REFERENCES characters(character_id) ON DELETE CASCADE,
+  event_id     TEXT    NOT NULL,
+  season_id    INTEGER NOT NULL REFERENCES seasons(season_id),
+  turn_index   INTEGER NOT NULL,
+  choices_json TEXT,
+  outcome_json TEXT,
+  UNIQUE (character_id, event_id)          -- 各イベントは1回（回想は閲覧のみ）
+);
+```
+
+---
+
+## 10. 表彰・記録・ニュース
+
+```sql
+CREATE TABLE awards (
+  award_id  INTEGER PRIMARY KEY,
+  season_id INTEGER NOT NULL REFERENCES seasons(season_id),
+  type      TEXT    NOT NULL,               -- MVP/OPOY/DPOY/ROY/COMEBACK/COACH/BOWL_MVP/ALL_LEAGUE_1/ALL_LEAGUE_2/POW_OFF/POW_DEF/LEADER_*
+  week_no   INTEGER,                        -- 週間賞のみ
+  rank      INTEGER NOT NULL DEFAULT 1,
+  player_id INTEGER REFERENCES players(player_id),
+  team_id   INTEGER REFERENCES teams(team_id),
+  staff_id  INTEGER REFERENCES staff(staff_id),
+  value_json TEXT
+);
+
+CREATE TABLE records (                    -- 記録の変遷も残す（is_current で現記録）
+  record_id  INTEGER PRIMARY KEY,
+  scope      TEXT    NOT NULL,              -- GAME / SEASON / CAREER
+  entity     TEXT    NOT NULL,              -- PLAYER / TEAM
+  team_scope INTEGER REFERENCES teams(team_id), -- NULL=リーグ記録、値あり=球団記録
+  stat_key   TEXT    NOT NULL,
+  value      REAL    NOT NULL,
+  player_id  INTEGER REFERENCES players(player_id),
+  team_id    INTEGER REFERENCES teams(team_id),
+  season_id  INTEGER REFERENCES seasons(season_id),
+  match_id   INTEGER REFERENCES matches(match_id),
+  set_turn_index INTEGER NOT NULL,
+  is_current INTEGER NOT NULL DEFAULT 1
+);
+CREATE INDEX idx_records_current ON records(scope, entity, team_scope, stat_key, is_current);
+
+CREATE TABLE hall_of_fame (
+  player_id          INTEGER PRIMARY KEY REFERENCES players(player_id),
+  inducted_season_id INTEGER NOT NULL REFERENCES seasons(season_id),
+  career_value       REAL    NOT NULL,
+  primary_team_id    INTEGER REFERENCES teams(team_id)
+);
+
+CREATE TABLE retired_numbers (
+  team_id   INTEGER NOT NULL REFERENCES teams(team_id),
+  jersey_no INTEGER NOT NULL,
+  player_id INTEGER NOT NULL REFERENCES players(player_id),
+  season_id INTEGER NOT NULL REFERENCES seasons(season_id),
+  PRIMARY KEY (team_id, jersey_no)
+);
+
+CREATE TABLE news (
+  news_id    INTEGER PRIMARY KEY,
+  season_id  INTEGER NOT NULL REFERENCES seasons(season_id),
+  turn_index INTEGER NOT NULL,
+  kind       TEXT    NOT NULL,
+  importance INTEGER NOT NULL,              -- 1..3
+  title_ja   TEXT    NOT NULL,
+  body_ja    TEXT,
+  refs_json  TEXT,
+  is_read    INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE inbox (
+  message_id   INTEGER PRIMARY KEY,
+  season_id    INTEGER NOT NULL REFERENCES seasons(season_id),
+  turn_index   INTEGER NOT NULL,
+  kind         TEXT    NOT NULL,            -- INJURY/TRADE_OFFER/CONTRACT/ABILITY/RECORD/CHAR_EVENT/LEARNING
+  payload_json TEXT    NOT NULL,
+  status       TEXT    NOT NULL,            -- UNREAD/READ/ACTIONED/EXPIRED
+  expires_turn_index INTEGER
+);
+```
+
+---
+
+## 11. 学習DB（learning.db、全セーブ共通）
+
+```sql
+CREATE TABLE vocab_decks (
+  deck_id      TEXT PRIMARY KEY,            -- 'core_a1','core_a2','sports','user_xxx'
+  name         TEXT NOT NULL,
+  source       TEXT NOT NULL,               -- BUILTIN / USER
+  enabled      INTEGER NOT NULL DEFAULT 1,
+  new_per_day  INTEGER NOT NULL DEFAULT 15
+);
+
+CREATE TABLE vocab_items (
+  item_id       TEXT PRIMARY KEY,
+  deck_id       TEXT NOT NULL REFERENCES vocab_decks(deck_id),
+  lemma         TEXT NOT NULL,
+  pos           TEXT NOT NULL,              -- n / v / adj / adv / ...
+  gender        TEXT,                       -- m / f（名詞のみ）
+  plural        TEXT,
+  ipa           TEXT,
+  meanings_ja_json TEXT NOT NULL,
+  example_fr    TEXT,
+  example_ja    TEXT,
+  cefr          TEXT,                       -- A1..C2
+  freq_rank     INTEGER,
+  audio_path    TEXT,
+  tags_json     TEXT,
+  source        TEXT,                       -- 出典
+  license       TEXT                        -- ライセンス表記
+);
+
+CREATE TABLE vocab_cards (                 -- 1語×形式ごとに1枚（02 §10.3）
+  card_id        INTEGER PRIMARY KEY,
+  item_id        TEXT    NOT NULL REFERENCES vocab_items(item_id) ON DELETE CASCADE,
+  mode           TEXT    NOT NULL,          -- RECOG / RECALL / LISTEN / DICTATION / SOUND / GENDER / CONTEXT
+  due            TEXT    NOT NULL,          -- ISO8601
+  stability      REAL    NOT NULL,
+  difficulty     REAL    NOT NULL,
+  elapsed_days   INTEGER NOT NULL,
+  scheduled_days INTEGER NOT NULL,
+  reps           INTEGER NOT NULL,
+  lapses         INTEGER NOT NULL,
+  state          INTEGER NOT NULL,          -- FSRSの状態（New/Learning/Review/Relearning）
+  last_review    TEXT,
+  suspended      INTEGER NOT NULL DEFAULT 0,
+  UNIQUE (item_id, mode)
+);
+CREATE INDEX idx_cards_due ON vocab_cards(due) WHERE suspended = 0;
+
+CREATE TABLE review_logs (
+  log_id        INTEGER PRIMARY KEY,
+  card_id       INTEGER NOT NULL REFERENCES vocab_cards(card_id) ON DELETE CASCADE,
+  reviewed_at   TEXT    NOT NULL,
+  local_date    TEXT    NOT NULL,           -- 'YYYY-MM-DD'（日次上限の判定）
+  mode          TEXT    NOT NULL,
+  correct       INTEGER NOT NULL,
+  accent_only_error INTEGER NOT NULL DEFAULT 0,
+  answer_text   TEXT,
+  response_ms   INTEGER NOT NULL,
+  rating        INTEGER NOT NULL,           -- 1 Again / 2 Hard / 3 Good / 4 Easy
+  was_due       INTEGER NOT NULL,
+  was_new       INTEGER NOT NULL,
+  points        REAL    NOT NULL,
+  point_type    TEXT                        -- IT / TD / MP / NULL（0ポイント時）
+);
+CREATE INDEX idx_reviews_date ON review_logs(local_date);
+
+CREATE TABLE daily_learning (
+  local_date        TEXT PRIMARY KEY,
+  points_it         REAL NOT NULL DEFAULT 0,
+  points_td         REAL NOT NULL DEFAULT 0,
+  points_mp         REAL NOT NULL DEFAULT 0,
+  reviews           INTEGER NOT NULL DEFAULT 0,
+  new_cards         INTEGER NOT NULL DEFAULT 0,
+  rested_bonus_left REAL NOT NULL DEFAULT 0
+);
+
+CREATE TABLE wallet (
+  point_type      TEXT PRIMARY KEY,         -- IT / TD / MP / ETOILE
+  balance         REAL NOT NULL DEFAULT 0,
+  lifetime_earned REAL NOT NULL DEFAULT 0
+);
+
+CREATE TABLE wallet_ledger (
+  entry_id   INTEGER PRIMARY KEY,
+  at         TEXT    NOT NULL,
+  point_type TEXT    NOT NULL,
+  delta      REAL    NOT NULL,
+  reason     TEXT    NOT NULL,              -- EARN / SPEND / EXCHANGE / OVERFLOW
+  save_slot  TEXT,
+  ref        TEXT    UNIQUE,                -- 使用時はセーブ側 learning_spends.ref と一致
+  status     TEXT    NOT NULL DEFAULT 'CONFIRMED'  -- PENDING / CONFIRMED / CANCELLED
+);
+
+CREATE TABLE learning_profile (
+  id                    INTEGER PRIMARY KEY CHECK (id = 1),
+  placement_level       TEXT,
+  partner_character_key TEXT,               -- 固有キャラの content_key（セーブを跨ぐため）
+  max_seen_date         TEXT,               -- 日付巻き戻し対策（05 §8.2）
+  settings_json         TEXT NOT NULL
+);
+```
+
+### 11.1 2つのDBにまたがる使用処理
+
+SQLiteのWALモードでは、ATTACHした複数DBにまたがるトランザクションの原子性が保証されない。そこで**冪等な2段階処理**にする：
+
+1. 学習DB：`wallet_ledger` に `PENDING` で減算を記録（`ref` を発行）、`wallet.balance` を減らす。
+2. セーブDB：`learning_spends` に同じ `ref` で記録し、効果を適用（`APPLIED`）。
+3. 学習DB：`wallet_ledger` を `CONFIRMED` に更新。
+4. 起動時の照合：`PENDING` のまま残った `ref` について、セーブ側に `APPLIED` があれば `CONFIRMED`、なければ `CANCELLED` にして残高を戻す。
+
+---
+
+## 12. コンテンツJSON（同梱・読み取り専用）
+
+| パス | 内容 | スキーマ |
+|---|---|---|
+| `content/rules.json` | ルールセット（`03` §2） | `RuleSetSchema` |
+| `content/balance.json` | エンジン係数（`03` §15） | `BalanceSchema` |
+| `content/formations/*.json` | フォーメーション（スロット・アライメント列） | `FormationSchema` |
+| `content/routes.json` | ルート・ライブラリ（`03` §6.1） | `RouteSchema` |
+| `content/plays/offense/*.json` | 攻撃プレー（`03` §16の例） | `OffPlaySchema` |
+| `content/plays/defense/*.json` | 守備コール（フロント・カバレッジ・役割割当・ラッシャー） | `DefCallSchema` |
+| `content/coverages.json` | ゾーン役割とセル責任度（`03` §6.5.1） | `CoverageSchema` |
+| `content/run_concepts.json` | ランコンセプト（狙い穴・スキーム・レーン基準値） | `RunConceptSchema` |
+| `content/abilities/*.json` | 特殊能力（`04` §7.3） | `AbilitySchema` |
+| `content/combos.json` | コンボ（`04` §10） | `ComboSchema` |
+| `content/archetypes.json` | アーキタイプのテンプレート | `ArchetypeSchema` |
+| `content/ovr_weights.json` | OVRの重み（`04` §4.1） | |
+| `content/display_stats.json` | 表示ステータスの式（`04` §3） | |
+| `content/names/*.json` | 名前リスト（地域別） | |
+| `content/teams.json` | 初期8チーム | |
+| `content/characters/*.json` | 固有キャラクター（プロフィール、初期能力、ストーリーのID） | `CharacterSchema` |
+| `content/events/**/*.json` | イベント（条件・台詞・選択肢・報酬） | `EventSchema` |
+| `content/costumes/*.json` | 衣装 | `CostumeSchema` |
+| `content/vocab/*.json` | 内蔵語彙デッキ（初回起動時に learning.db へ投入） | `VocabItemSchema` |
+| `content/commentary.ja.json` | 実況テンプレート | |
+| `content/glossary.ja.json` | 用語集 | |
+| `content/ep_table.json` | 期待得点表（Phase 1後半に生成） | |
+
+`tools/content-lint` で全JSONをスキーマ検証し、相互参照（存在しないルートID、能力IDなど）を検出する。
+
+---
+
+## 13. データ更新の仕組み
+
+### 13.1 週進行（`core/week`）
+
+```
+advanceTurn():
+  BEGIN
+  1. 週頭処理：負傷の回復、施設の完成、契約・スタッフ契約の満了（O2）、ローンの利息
+  2. フェーズ固有処理：O1（表彰・引退・加齢・能力喪失・殿堂）、O3/O4（FA決着）、O6（ドラフト）、O8（ロースター確定）…
+  3. AI GMの行動：ロースター整理、FAオファー、トレード提案（期限まで）
+  4. 練習の適用：経験値 → 能力値の上昇 → OVRの再計算 → アーキタイプ再判定
+  5. 試合（自チームの試合は PRE_MATCH で一旦コミットし、観戦後に POST_MATCH で再開）
+       各試合：MatchSetupを構築 → エンジン実行 → matches / match_plays / match_drives / match_*_stats を挿入
+              → team_seasons・player_season_stats を増分更新 → injuries 挿入 → chemistry 更新
+              → ability_trigger_stats 更新 → 人気・士気の更新
+  6. 試合後処理：閃き判定、調子の遷移、蓄積疲労、記録の判定（records）、週間賞
+  7. 財務：finance_ledger に記帳、teams.cash_m を更新
+  8. ニュース・受信箱・キャラクターイベントのキュー
+  9. save_meta.turn_index を進める
+  COMMIT
+  → 自動セーブ（ファイルのバックアップAPIでコピー）
+```
+
+### 13.2 集計の方針
+
+- 試合ごとに `player_season_stats` と `team_seasons` を**増分更新**（毎回全件集計しない）。
+- 通算成績はビュー（`player_season_stats` の合計）で算出。重い場合はシーズン終了時に `player_career_stats` を物化。
+- 不整合の検出：シーズン終了時に「試合単位の合計＝シーズン集計」を検証し、ずれたら再集計（デバッグビルドのみ警告）。
+
+### 13.3 再現性のためのデータ
+
+| 保存するもの | 期間 |
+|---|---|
+| `matches.seed / engine_version / balance_version / content_version` | 永久 |
+| `match_setup_snapshots`（入力） | 当シーズンのみ（シーズン終了時に削除） |
+| `match_plays`（表示用の記録） | 直近3シーズンは全件。それ以前は「プレーオフ・決勝・自チームの試合」は全件、他は `is_key=1` のみ |
+
+---
+
+## 14. データ量の見積もり
+
+| データ | 1シーズン | 30シーズン（間引き後） |
+|---|---|---|
+| match_plays | 約59試合×150行＝約9,000行（約5MB） | 約60MB |
+| match_player_stats | 約59×90＝約5,300行 | 約30MB |
+| players（引退者含む） | +約110人/年 | 約3,500人 |
+| その他 | 数MB | 数十MB |
+| 合計 | — | 150〜250MB |
+
+---
+
+## 15. マイグレーション
+
+- `PRAGMA user_version` でスキーマ版数を管理。`packages/persistence/migrations/NNNN_description.ts` を順に適用。
+- 適用前に自動バックアップ（`<slot>.etoile.pre-NNNN.bak`）。
+- コンテンツ版数の変更（能力の削除・改名）は `content/migrations.json` の対応表（旧ID→新ID／削除時の代替）で、`player_abilities` などを更新。
+- エンジン版数が変わっても過去の `match_plays` は表示用にそのまま使える（再計算はしない）。

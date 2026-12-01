@@ -1,0 +1,1291 @@
+# 03 フットボール試合エンジン詳細仕様
+
+> 本作の中核。**最優先で実装・検証する。**
+> すべての係数は `balance.json`（§15）に外出しし、コード中に直書きしない。本書の数値は**初期値（要キャリブレーション）**。
+
+---
+
+## 0. 設計目標と非目標
+
+### 0.1 目標
+
+| # | 目標 | 判定方法 |
+|---|---|---|
+| G1 | 1プレーごとに、攻撃側・守備側の**個々の選手の役割と対決**から結果が決まる | 各プレーのログに関与選手と対決結果が残る |
+| G2 | 結果の統計分布が現実のフットボールに近い | §14 のKPIがレンジ内に収まる |
+| G3 | 戦術の相性が**仕組みから自然に生じる**（固定の相性表を持たない） | §6.11 の期待相性テストを満たす |
+| G4 | 特殊能力が**挙動**を変える | 能力ON/OFFのA/B試行で、対象プレーの挙動分布が変わる |
+| G5 | 結果に理由がある（説明可能） | 主要確率の寄与要因がログに残り、UIで表示できる |
+| G6 | 同じシードと入力から同じ結果が出る | 黄金テスト（§14.3）が一致 |
+| G7 | 高速：1試合 < 50ms、1シーズン全試合 < 3秒（ヘッドレス・M4） | ベンチマーク |
+| G8 | 調整可能：係数を変えればKPIが予測可能な方向に動く | 感度分析レポート |
+
+### 0.2 非目標（意図的にやらないこと）
+
+- 22人の座標・物理シミュレーション（調整パラメータが爆発し、個人開発で納得感ある結果に収束させるのが極めて困難なため）。
+- プレイヤーによるリアルタイム操作。
+- 実在のNFLルールの完全再現（チャレンジ／リプレー、細かな反則の全種類など）。
+- 3D表示。試合表示はテキスト実況＋2Dのフィールド図（§13、`06`）。
+
+---
+
+## 1. エンジンの全体構造
+
+### 1.1 入出力（純粋関数）
+
+```ts
+// packages/engine の公開API（概念）
+interface MatchSetup {
+  seed: bigint;                 // 64bit。セーブのマスターシードから派生（§1.3）
+  engineVersion: string;        // 例 "0.4.0"。再現性の鍵
+  rules: RuleSet;               // §2
+  balance: BalanceConfig;       // §15
+  content: ContentPack;         // フォーメーション、プレー、ルート、能力定義（JSON）
+  home: TeamSnapshot;           // 選手（実効化前の能力）、デプスチャート、ゲームプラン、コーチ、連携値
+  away: TeamSnapshot;
+  options: { neutralSite: boolean; playoff: boolean };
+}
+
+interface MatchResult {
+  finalScore: { home: number; away: number };
+  overtime: boolean;
+  plays: PlayRecord[];          // 表示・分析用の全プレー記録（§13）
+  drives: DriveRecord[];
+  box: BoxScore;                // チーム・個人統計
+  injuries: InjuryEvent[];
+  endFatigue: Record<PlayerId, number>;
+  chemistryExposure: PairSnapCount[];   // 連携成長用：一緒に出場したスナップ数
+  abilityTriggers: AbilityTriggerRecord[];
+  checksum: string;             // 結果のハッシュ（黄金テスト用）
+}
+
+function createMatch(setup: MatchSetup): MatchSim;   // ステップ実行用
+interface MatchSim { step(): PlayRecord | null; state(): GameState; result(): MatchResult; }
+function simulateMatch(setup: MatchSetup): MatchResult; // 一括実行
+```
+
+- エンジンは **DOM・Node・DB・時計（Date）・Math.random に一切依存しない**。
+- UIの試合観戦は `step()` を呼んで1プレーずつ表示するだけ。表示速度はUI側の責務。
+- 他チーム同士の試合も同じエンジンで完全にシミュレートする（簡易計算で代替しない）。
+
+### 1.2 実行単位
+
+```
+Match
+ └ Half (1,2) / Overtime
+    └ Drive（攻撃権の連続）
+       └ Play（スナップ1回、またはキック1回）
+          └ Phase（段階：プレスナップ → スナップ → ブロック/ラッシュ → ルート → 判断 → 実行 → コンタクト → プレー後）
+```
+
+### 1.3 乱数と再現性
+
+- 乱数生成器：**PCG32**（または xoshiro128\*\*）を自前実装。シード化・ストリーム分割が容易で、言語間でも同一結果を再現できる。
+- 試合シード：`matchSeed = hash64(saveMasterSeed, seasonNo, weekNo, matchIndex)`。他の試合の進行順に影響されない。
+- すべての乱数は `rng` を引数で明示的に渡す。乱数の消費順序はコードの実行順で固定。
+- 再現には **シード＋エンジン版数＋入力スナップショット（ロースター・プラン）** が必要。エンジン更新後は過去試合を再計算できなくなるため、表示用の `PlayRecord` は別途保存する（`08` §5）。
+
+---
+
+## 2. ルールセット【仮決定】
+
+NFL 2026年規則を参考に、以下を独自リーグ規則として固定する。
+
+### 2.1 採用するルール
+
+| 項目 | 本作の規則 |
+|---|---|
+| 試合時間 | 15分×4クォーター。ハーフタイムあり |
+| 攻撃 | 4ダウンで10ヤード。ゴール前10ヤード以内は「Goal to go」 |
+| 得点 | TD 6、PAT（キック）1、2ポイントコンバージョン 2、FG 3、セーフティ 2 |
+| PAT | キックはレシーブ側15ヤード地点からのスナップ（33ヤードのキック）。2ポイントは2ヤード地点から |
+| キックオフ | 蹴る側35ヤード地点から。ダイナミック・キックオフを抽象化：**エンドゾーンに入ればタッチバックで35ヤード地点**、ランディングゾーン（ゴールライン〜20ヤード）に落ちれば必ずリターン、ランディングゾーン手前に落ちたら40ヤード地点 |
+| セーフティ後のフリーキック | 20ヤード地点から |
+| オンサイドキック | 宣言すれば試合中いつでも可（2026年NFL規則準拠）。成功率は低い（§8.5） |
+| パント | タッチバックは20ヤード地点。フェアキャッチあり |
+| インターセプト／ファンブルのエンドゾーンでのタッチバック | 20ヤード地点 |
+| タイムアウト | 各ハーフ3回。延長は各2回 |
+| 2ミニッツ・ウォーニング | 第2Q・第4Qの残り2:00で時計停止 |
+| プレークロック | 40秒（タイムアウト・反則等の後は25秒） |
+| 時計停止 | パス失敗、アウトオブバウンズ（第2Q残り2:00以降と第4Q残り5:00以降のみ完全停止。それ以外は審判の準備完了で再開）、得点、攻守交代、タイムアウト、反則（簡略化：次のスナップで再開） |
+| 延長（レギュラーシーズン） | 10分1ピリオド。**両チームに最低1回の攻撃権を保証**（最初の攻撃権中に守備側が得点した場合を除く）。その後はサドンデス。10分で決着しなければ引き分け |
+| 延長（プレーオフ） | 15分ピリオドを決着まで繰り返す。両チームに攻撃権保証。引き分けなし |
+| 反則 | 主要8種（§9） |
+
+### 2.2 簡略化するルール
+
+| 項目 | 簡略化の内容 |
+|---|---|
+| ロングスナッパー | 専任ポジションなし。スナップ精度はチーム定数（失敗率0.3%） |
+| キックオフのセットアップ配置 | 個別配置はせず、リターン側・カバー側のユニット能力で解決 |
+| 反則の受諾判断 | コーチAIが期待値で自動判断（§9.3） |
+| 時計の秒単位処理 | 1プレーの所要時間と次スナップまでの経過をモデル化（§10） |
+| ハッシュマーク | 左右の位置は追跡しない（サイドは「強側／弱側」のみ） |
+
+### 2.3 省略するルール
+
+チャレンジ・ビデオ判定、ファーストダウンでの時計停止（大学ルール）、フェアキャッチ・キック、コイントス後の選択の細部（AIが「後攻を選ぶ」を基本とする）、個人ファウルの退場。
+
+---
+
+## 3. 試合状態とポジション・人員
+
+### 3.1 GameState
+
+```ts
+interface GameState {
+  period: 1 | 2 | 3 | 4 | 5 | 6;       // 5以降は延長
+  clock: number;                      // そのピリオドの残り秒
+  possession: TeamSide;               // 'HOME' | 'AWAY'
+  ballOn: number;                     // 攻撃側自陣ゴールからの距離 0〜100（50=中央）
+  down: 1 | 2 | 3 | 4;
+  distance: number;                   // 1st downまでの残りヤード（Goal to goなら 100-ballOn）
+  score: { HOME: number; AWAY: number };
+  timeouts: { HOME: number; AWAY: number };
+  phase: 'KICKOFF' | 'SCRIMMAGE' | 'PAT' | 'FREE_KICK' | 'END';
+  otState?: { firstPossessionTeam: TeamSide; possessionsDone: Record<TeamSide, number> };
+  twoMinuteWarningDone: { 2: boolean; 4: boolean };
+  driveNo: number; playNo: number;
+  fatigue: Record<PlayerId, number>;  // 0〜100（試合内エネルギー）
+  memory: { HOME: CoachMemory; AWAY: CoachMemory };  // 試合中の傾向学習（§11.4）
+}
+```
+
+### 3.2 ポジション
+
+| 区分 | ポジション（コード） |
+|---|---|
+| 攻撃 | QB、RB、FB（RBが兼任可）、WR、TE、OL（LT/LG/C/RG/RT はスロット。選手のポジションは OT / OG / C） |
+| 守備 | DE（エッジ）、DT、LB（MLB/OLB スロット）、CB、S（FS/SS スロット） |
+| 特殊 | K、P、リターナー（WR/RB/CBから指名） |
+
+### 3.3 人員グループ（Personnel）
+
+NFL表記：1桁目＝RB数、2桁目＝TE数。WRは残り。
+
+| コード | RB | TE | WR | 用途 |
+|---|---|---|---|---|
+| 11 | 1 | 1 | 3 | 標準（最頻） |
+| 12 | 1 | 2 | 2 | ラン・PA重視 |
+| 21 | 2 | 1 | 2 | Iフォーム（FBあり） |
+| 10 | 1 | 0 | 4 | パス特化 |
+| 22 | 2 | 2 | 1 | ショートヤーデージ |
+| 13 | 1 | 3 | 1 | ゴールライン |
+| 00 | 0 | 0 | 5 | エンプティ |
+
+### 3.4 攻撃フォーメーション（MVP 7種）
+
+| コード | 名称 | 人員 | QB位置 | ラン | パス | 特徴・弱点 |
+|---|---|---|---|---|---|---|
+| `I_FORM` | I-Formation | 21 | センター下 | ◎ | △ | FBのリードブロック。PAの効果大。パスの出口が少なく、ブリッツ時のホットが乏しい |
+| `SINGLEBACK` | Singleback | 12 / 11 | センター下 | ○ | ○ | バランス型。相手に読まれにくい |
+| `SHOTGUN` | Shotgun Doubles | 11 | ショットガン | △ | ◎ | ドロップ時間が短く視野が広い。ランはボックスが軽い時に限り有効 |
+| `PISTOL` | Pistol | 11 | 4yd後方 | ○ | ○ | ランとパスの中間。オプション系の拡張余地 |
+| `TRIPS` | Shotgun Trips | 11 | ショットガン | △ | ◎ | 片側に3人で守備のゾーンを過負荷にする。逆サイドのXが孤立（1対1） |
+| `EMPTY` | Empty | 10 / 00 | ショットガン | × | ◎ | 守備を横に広げ、ブリッツを読みやすい。保護が5人だけで、読み違えると即サック |
+| `GOAL_LINE` | Goal Line | 22 / 13 | センター下 | ◎（短） | PA | 1〜2ヤード専用 |
+
+選手配置スロット：`QB, RB, FB, X(左ワイド), Z(右ワイド), SL(左スロット), SR(右スロット), Y(TE1), Y2(TE2), LT, LG, C, RG, RT`。
+
+### 3.5 守備フロント（MVP 5種）
+
+| コード | 名称 | 構成 | 基本ボックス人数 | 想定する相手人員 |
+|---|---|---|---|---|
+| `BASE_43` | 4-3 | DE2 DT2 LB3 CB2 S2 | 7 | 21 / 12 |
+| `BASE_34` | 3-4 | DE2(=DT寄り) NT1 OLB2 ILB2 CB2 S2 | 7 | 21 / 12 |
+| `NICKEL` | Nickel 4-2-5 | DL4 LB2 CB3 S2 | 6 | 11 |
+| `DIME` | Dime 4-1-6 | DL4 LB1 CB4 S2 | 5 | 10 / 00 |
+| `GOAL_LINE_D` | Goal Line 6-2 | DL6 LB2 CB2 S1 | 8〜9 | 22 / 13 |
+
+- **シングルハイ**（Cover 1 / Cover 3 / Cover 0）ではSSがボックスに下がり **+1人**。
+- **Cover 4** のセーフティは「遅れて入るランフィッター」として第2レベルで参加（ボックスには数えないが、アレー（Cゾーン外側）のタックル判定に参加）。
+
+---
+
+## 4. 抽象空間モデル
+
+### 4.1 縦方向
+
+`ballOn`（0〜100）で管理。獲得ヤードは小数で計算し、記録時に整数へ丸める（統計は整数、内部位置は0.1ヤード単位）。
+
+### 4.2 パス・ゾーングリッド（5列×3深度＋バックフィールド）
+
+```
+          WL        SL        MD        SR        WR
+       (外側)   (スロット)  (中央)   (スロット)   (外側)
+ D 20+  WL-D      SL-D      MD-D      SR-D      WR-D
+ I10-19 WL-I      SL-I      MD-I      SR-I      WR-I
+ S 0-9  WL-S      SL-S      MD-S      SR-S      WR-S
+ ────────────────── LOS（スクリメージライン）──────────────────
+ BF     バックフィールド（スクリーン、スイング）
+```
+
+- 各ルートは「キャッチ地点のセル」を持つ（`アライメント列 ＋ ルートの横移動量`、深さ帯はルートの深さから決定）。
+- 各ゾーン守備者は、カバレッジ・テンプレート（§6.5.1）により**セルごとの責任度（0〜1）**を持つ。
+- 「同じ守備者の責任範囲に複数のレシーバーが入る」＝フラッド／ハイロー。これが相性の源泉になる。
+
+### 4.3 ラン・ギャップ（8穴）
+
+```
+ [L-EDGE] [L-C] [L-B] [L-A] | [R-A] [R-B] [R-C] [R-EDGE]
+           LT    LG    C   C    RG    RT   (TE)
+```
+- 強側（Strong side）＝インラインTEがいる側。TEがいなければ右を強側とする。
+- 守備者はフロント・テンプレートでギャップ担当（Run fit）を割り当てられる（§7.2）。
+
+---
+
+## 5. 1プレーの処理
+
+### 5.1 全体フロー（疑似コード）
+
+```ts
+function simulatePlay(gs: GameState, ctx: MatchContext, rng: Rng): PlayRecord {
+  const flog = new FactorLog();              // 寄与要因の記録（乱数は消費しない）
+  const sit  = classifySituation(gs);        // ダウン距離バケット、フィールドゾーン、時間帯（§11.1）
+  fireHooks('PLAY_START', ctx, gs);
+
+  // 1) 特殊局面
+  if (gs.phase === 'KICKOFF' || gs.phase === 'FREE_KICK') return resolveKickoff(gs, ctx, rng, flog);
+  if (gs.phase === 'PAT') return resolvePat(gs, ctx, rng, flog);
+
+  // 2) プレーコール（コーチAI）
+  const offCall = ctx.coach[gs.possession].callOffense(gs, sit, rng);          // §11.2 / hook PLAY_CALL
+  const defCall = ctx.coach[opp(gs.possession)].callDefense(gs, sit, offCall.visible, rng); // §11.3
+
+  // 3) 出場選手の決定（デプスチャート＋疲労交代＋負傷）
+  const off = ctx.lineup(gs.possession, offCall, gs.fatigue);
+  const def = ctx.lineup(opp(gs.possession), defCall, gs.fatigue);
+
+  // 4) プレスナップ（偽装・読み・オーディブル・ホットルート・プレスナップ反則）
+  const pre = resolvePreSnap(gs, offCall, defCall, off, def, rng, flog);        // hook PRE_SNAP_READ
+  if (pre.deadBall) return finalize(gs, pre.record, ctx);
+
+  // 5) 本体の解決
+  let out: PlayOutcome;
+  switch (pre.offCall.kind) {
+    case 'PASS':  out = resolvePass(gs, pre, off, def, ctx, rng, flog); break; // §6
+    case 'RUN':   out = resolveRun(gs, pre, off, def, ctx, rng, flog);  break; // §7
+    case 'PUNT':  out = resolvePunt(gs, off, def, ctx, rng, flog);      break; // §8.2
+    case 'FG':    out = resolveFieldGoal(gs, off, def, ctx, rng, flog); break; // §8.3
+    case 'KNEEL': out = kneel(gs); break;
+    case 'SPIKE': out = spike(gs); break;
+  }
+
+  // 6) ライブボール反則 → 受諾判断
+  out = resolveLiveBallPenalties(gs, out, off, def, ctx, rng, flog);           // §9
+
+  // 7) 負傷・疲労
+  out.injuries = rollInjuries(out.contacts, gs, ctx, rng);                     // §12.3
+  applyFatigue(gs, off, def, out, ctx);                                        // §12.1
+
+  // 8) 時計
+  const clockUse = computeClock(gs, out, ctx.tempo, rng);                       // §10
+
+  // 9) 状態更新（ダウン・距離・得点・攻守交代・タッチバック・セーフティ）
+  const next = advanceState(gs, out, clockUse);
+
+  // 10) 記録（統計・実況テキスト・寄与要因・能力発動）
+  return finalize(next, buildRecord(gs, pre, out, flog), ctx);
+}
+```
+
+### 5.2 実効能力値（Effective Attribute）
+
+試合内のあらゆる判定は、内部能力値（1〜99）をこのパイプラインで変換した**実効値**を使う。
+
+```ts
+function eff(p: Player, attr: Attr, ctx: CheckContext): number {
+  let v = p.attrs[attr];
+  v += CONDITION_MOD[p.condition];                 // 絶好調+4 / 好調+2 / 普通0 / 不調-2 / 絶不調-4
+  v -= fatiguePenalty(p, attr, ctx.energy);        // §12.1
+  v += ctx.homeField && isMental(attr) ? 1 : 0;    // ホームの利（精神系+1）
+  v += ctx.clutch && isMental(attr) ? 0.06 * (p.attrs.CMP - 70) : 0;  // clutch＝第4Q残り5:00以内かつ8点差以内、または延長（CMP99→+1.7）
+  v += schemeFamiliarityMod(p.team, attr);         // 戦術理解度 -3〜+3（`02` §9.5）
+  v += chemistryMod(p, ctx.partner, attr);         // ペア判定のみ。最大+5（`04` §11）
+  v += abilityMods(p, attr, ctx);                  // 能力の ADD_ATTR 修正子
+  v += positionFitMod(p, ctx.slot);                // 本職外スロットは -3〜-12（`04` §5）
+  return clamp(v, 1, 110);                         // 能力込みで99超えを許す（上限110）
+}
+```
+
+### 5.3 確率の組み立て方（ロジット加算＋寄与記録）
+
+すべての主要確率は「基準ロジット＋寄与項の和」で作り、各項を記録する。
+
+```ts
+const p = Prob.logit('CATCH', B.catch.base)          // 基準
+  .add('受け手の捕球', B.catch.k_cth * (eff(wr,'CTH') - 70))
+  .add('投球の質',     B.catch.k_q   * (q - 0.35))
+  .add('競り合い',     contested ? -B.catch.contestPen + B.catch.k_cit*(eff(wr,'CIT')-70) : 0)
+  .add('能力:Sure Hands', abilityLogit)               // 能力は必ず名前付きで加算
+  .record(flog);                                      // 寄与要因をログへ
+const caught = rng.next() < p.value;                  // p.value = 1/(1+exp(-Σ))
+```
+
+- 係数は `balance.json` のキー（例：`catch.k_cth`）で参照。
+- `FactorLog` は「そのプレーの決定的な判定」で寄与の大きい順に3〜5項をUIへ渡す（§13.2）。
+
+### 5.4 能力フック点と修正子
+
+特殊能力（`04` §7）はエンジンの以下のフック点に登録され、条件を満たすと修正子を適用する。
+
+| フックID | タイミング | 主な用途 |
+|---|---|---|
+| `GAME_START` / `HALF_START` / `DRIVE_START` | 区切り | 一定時間有効な効果の開始 |
+| `PLAY_CALL` | コーチがプレーを選ぶ時 | 選択重みの変更（例：主力への配球増） |
+| `PRE_SNAP_READ` | プレスナップ | カバレッジ識別、偽装、オーディブル |
+| `PASS_RUSH` | ラッシュ勝利時間の算出 | 勝利時間の短縮・延長、追加ブロッカーの強制 |
+| `RELEASE` | プレス対決 | リリース勝敗 |
+| `ROUTE_SEP` | 分離の算出 | 分離ヤードの加減、注意配分の移動 |
+| `QB_READ` | QBの読み | 知覚ノイズ・読み時間・閾値の変更 |
+| `PRESSURE` | プレッシャー到達時 | 脱出、投げ捨て、強行パス |
+| `THROW` | 投球 | 精度・射程・球速 |
+| `CATCH` | 捕球・競り合い | PD、INT、捕球 |
+| `YAC` / `CONTACT` | タックル連鎖 | タックル成功率、ブレイクアウェイ |
+| `RUN_BLOCK` / `RUN_LANE` | ラン | ブロック勝率、穴の質、穴選択 |
+| `FUMBLE` | ボール保持 | ファンブル率、リカバー |
+| `KICK` / `RETURN` | 特殊チーム | 成功率、飛距離、リターン |
+| `PENALTY` | 反則判定 | 反則率 |
+| `FATIGUE` / `INJURY` | プレー後 | 消耗・回復・負傷率 |
+
+修正子の種類（能力定義のJSONで使う語彙）：
+
+| オペレーション | 意味 | 例 |
+|---|---|---|
+| `ADD_ATTR(attr, v)` | 実効能力値に加算 | `DAC +8` |
+| `ADD_LOGIT(check, v)` | 特定判定のロジットに加算 | `CATCH +0.4` |
+| `ADD_SEP(v)` | 分離ヤードに加算 | `+0.6yd` |
+| `ADD_TIME(target, s)` | 時間の加減 | ラッシュ勝利 `-0.3s`、ポケット `+0.5s` |
+| `SET_POLICY(policy)` | 判断方針の変更 | QBが投げ捨てを優先、RBがカットバックを優先 |
+| `REROLL(check, mode)` | 判定の振り直し（有利／不利） | 捕球判定を有利で振り直し |
+| `SHIFT_ATTENTION(target, v)` | 守備の注意配分を移動 | セーフティを深いレシーバーへ引き寄せる |
+| `FORCE_ASSIGNMENT(rule)` | 割り当ての強制 | エッジラッシャーに TE/RB のチップを強制 |
+| `GRANT_OPTION(option)` | 選択肢の追加 | プレスナップのオーディブル権 |
+| `TRIGGER_EVENT(event)` | 特殊イベント | ブレイクアウェイ確定、ストリップ試行 |
+
+### 5.5 プレスナップ（偽装・読み・オーディブル）
+
+```ts
+function resolvePreSnap(gs, offCall, defCall, off, def, rng, flog): PreSnapResult {
+  // 1) プレスナップ反則（False Start / Offside / Delay of Game）→ 発生したらデッドボール
+  // 2) 守備の見た目：偽装していれば shownCoverage ≠ actualCoverage（シングルハイ⇔ツーハイの入れ替え）
+  // 3) QBのカバレッジ識別
+  const idLogit = -0.2 + 0.06*(eff(qb,'AWR') - 70) + 0.03*(eff(qb,'RDP') - 70)
+                - (defCall.disguise ? 1.0 + 0.01*(defCoach.defPlaycalling - 50) : 0);
+  const readCorrect = rng.next() < sigmoid(idLogit);
+  const perceived = readCorrect ? defCall.actual : defCall.shown;
+  // 4) ブリッツ識別 → ホットルート設定（進行順の先頭に最速ルートを差し込み、プロテクションをブリッツ側へスライド）
+  if (defCall.blitz && rng.next() < sigmoid(0.05*(eff(qb,'AWR') - 70))) setHotRoute(); // ピックアップ+0.5ロジット
+  // 5) オーディブル：QBのAWR≥65（または能力で権限付与）かつ、プランの「QB裁量」が許す場合
+  //    コーチ知識表（play.aiTags の badVs）で「認識した守備」に対して悪いプレーなら、同フォーメーションのチェック候補へ変更
+  //    例：ランなのに8人ボックスで数的不利 → クイックパスへ、ディープショットなのに2-Man → ドラッグへ
+  return { offCall: maybeAudibled, defCall, perceived, hotRoute, deadBall: false };
+}
+```
+
+- 識別を誤ると、QBは「見えたカバレッジ」に合わせたホットルートやオーディブルをしてしまう（偽装が報われる）。
+- オーディブルの判断材料（`aiTags`）はコーチの知識であり、**プレー結果の計算には使わない**。結果はあくまで §6〜7 の仕組みで決まる。
+
+### 5.6 状態更新のルール（advanceState）
+
+1プレーの結果（反則適用後）から次の状態を作る。ここはNFL規則に沿って曖昧さなく実装し、ルールテスト（§14.3）で全項目を検証する。
+
+| # | 状況 | 処理 |
+|---|---|---|
+| 1 | 前進 | `newBallOn = ballOn + yards`（内部は0.1yd単位、記録は整数） |
+| 2 | タッチダウン | `newBallOn ≥ 100` → 攻撃側+6 → `phase = PAT` |
+| 3 | ファーストダウン | `newBallOn ≥ ballOn + distance` → `down = 1`、`distance = min(10, 100 - newBallOn)`（ゴール前10yd以内は Goal to go） |
+| 4 | ダウン消化 | 到達しなければ `down + 1`、`distance -= yards`。4thダウンで未到達 → ターンオーバー・オン・ダウンズ（相手ボール、位置 `100 - newBallOn`） |
+| 5 | セーフティ | 攻撃側が自陣エンドゾーン内でダウン（サック・タックル・エンドゾーンからのアウトオブバウンズ）→ 守備側+2 → 失点側が自陣20ydからフリーキック |
+| 6 | インターセプト／ファンブルロスト | リターン後の地点で攻守交代（新攻撃側から見て `100 - spot`）。リターンTDなら守備側の得点→ `PAT`。自陣エンドゾーン内で確保して出られなければタッチバック（20yd） |
+| 7 | パント | 着地・リターン後の地点で攻守交代。エンドゾーン到達はタッチバック（20yd）。リターン側のマフを蹴る側が確保したら蹴る側のファーストダウン |
+| 8 | FG | 成功 → +3 → 得点側がキックオフ。失敗 → 相手ボール：キック地点（LOS+7yd）と自陣20ydのうち相手に有利な方 |
+| 9 | PAT | キック成功 +1、2ポイント成功 +2。PAT中に守備側がボールを奪ってエンドゾーンまで返したら守備側 +2。終了後キックオフ |
+| 10 | キックオフ | §8.1の地点から受ける側が1st & 10 |
+| 11 | 反則 | プレスナップ反則はダウンをやり直す（距離のみ変化）。罰則はゴールまでの距離の半分を超えない（ハーフ・ディスタンス）。守備反則の一部は自動ファーストダウン。ピリオド終了時のプレーで守備反則があれば時間なしで1プレー追加 |
+| 12 | ピリオド終了 | `clock ≤ 0` でピリオド終了。第2Q終了 → ハーフタイム（後半のキックオフは前半に受けた側が蹴る）。第4Q終了時に同点 → 延長 |
+| 13 | 2ミニッツ・ウォーニング | 時計が2:00を跨いだプレーの後に停止 |
+| 14 | 延長 | コイントス（試合シードの乱数）→ 受ける側が先攻。両チームが1回ずつ攻撃権を終えるまで続行（最初の攻撃権中に守備側が得点したら即終了）。以降は先に得点した側の勝ち。レギュラーシーズンは10分経過で引き分け、プレーオフは15分ピリオドを繰り返す |
+
+---
+
+## 6. パスプレーの解決
+
+### 6.1 ルート・ライブラリ（MVP 18種）
+
+| コード | 名称 | 深さ(yd) | 準備時間(s) | 横移動 | 分類 | 対マン基準分離(yd) | 対ゾーン補正 | YAC基準(yd) | サイドライン |
+|---|---|---|---|---|---|---|---|---|---|
+| `FLAT` | フラット | 2 | 0.9 | 外へ2列 | SHORT | 2.0 | 0 | 3.5 | ○ |
+| `BUBBLE` | バブルスクリーン | -1 | 0.6 | 外へ | SCREEN | — | — | 5.0 | ○ |
+| `SLANT` | スラント | 5 | 1.0 | 内へ1列 | SHORT | 1.3 | 0 | 4.5 | |
+| `QUICK_OUT` | クイックアウト | 5 | 1.1 | 外へ1列 | SHORT | 1.1 | 0 | 1.5 | ○ |
+| `HITCH` | ヒッチ | 6 | 1.2 | なし | SHORT | 1.2 | +0.2 | 2.0 | |
+| `STICK` | スティック | 6 | 1.3 | なし | SHORT | 1.2 | +0.3 | 2.5 | |
+| `DRAG` | ドラッグ | 4 | 1.6 | 内へ2〜3列 | SHORT | 1.4 | 0 | 4.5 | |
+| `CHECK` | チェックダウン(RB) | 3 | 1.8 | 中央 | SHORT | 1.8 | +0.2 | 4.0 | |
+| `CURL` | カール | 11 | 1.9 | なし | INTER | 1.1 | +0.3 | 2.0 | |
+| `OUT` | アウト | 12 | 1.9 | 外へ1列 | INTER | 1.0 | 0 | 1.5 | ○ |
+| `DIG` | ディグ | 14 | 2.3 | 内へ2列 | INTER | 1.1 | +0.1 | 3.0 | |
+| `CROSS` | クロス | 15 | 2.6 | 反対側へ | INTER | 1.3 | 0 | 4.0 | |
+| `COMEBACK` | カムバック | 15 | 2.4 | 外へ | INTER | 1.3 | 0 | 1.0 | ○ |
+| `SEAM` | シーム | 18 | 2.0 | なし | DEEP | 0.8 | 0 | 4.0 | |
+| `CORNER` | コーナー | 18 | 2.5 | 外へ1列 | DEEP | 1.1 | 0 | 2.5 | ○ |
+| `POST` | ポスト | 20 | 2.5 | 内へ1列 | DEEP | 1.0 | 0 | 4.0 | |
+| `WHEEL` | ホイール(RB/TE) | 20 | 2.5 | 外へ | DEEP | 1.5 | -0.2 | 4.0 | ○ |
+| `GO` | ゴー／フェード | 30 | 2.4 | なし | DEEP | 0.6 | -0.3 | 3.0 | |
+| `SCREEN` | RBスクリーン | -2 | 1.9 | BF | SCREEN | — | — | 6.0 | |
+
+- 準備時間（readyTime）：スナップからそのルートが「投げられる状態」になるまで。
+- `GO` のキャッチ地点は 25〜40yd（QBの射程と分離で決まる）。
+- スクリーン系は分離ではなく「ブロッカー数 vs 近くの守備者数」で解決（§6.10.2）。
+
+### 6.2 プロテクションとパスラッシュ
+
+#### 6.2.1 割り当て
+
+1. 守備コールからラッシャー集合 `R`（3〜7人）を決める。ブリッツャーはスナップ時に判明する。
+2. プロテクション方式（プレー定義）：`FIVE`（OLのみ）、`SLIDE_6`（RBが残る。ブリッツがなければRBはチェックリリース）、`MAX_7`（TE＋RB）。
+3. OLはDLを優先して担当。RB/TEは「ブリッツピックアップ判定」で追加ラッシャーを担当：
+   `pickupLogit = 0.8 + 0.05*(eff(rb,'AWR')-70) + 0.04*(passBlock(rb)-70)`。失敗するとそのブリッツャーはフリー。
+4. `|R| > ブロッカー数` なら、**フリーラッシャー**が発生。
+
+#### 6.2.2 1対1のラッシュ勝利時間
+
+ラッシャーはパワー系とフィネス系のうち、相手ブロッカーに対して有利な方を選ぶ。
+
+```ts
+const powerEdge   = (0.7*eff(r,'PMV') + 0.3*eff(r,'STR')) - (0.7*eff(b,'PBP') + 0.3*eff(b,'STR'));
+const finesseEdge = (0.6*eff(r,'FMV') + 0.2*eff(r,'ACC') + 0.2*eff(r,'AGI'))
+                  - (0.7*eff(b,'PBF') + 0.3*eff(b,'AGI'));
+const edge = Math.max(powerEdge, finesseEdge);           // 選んだ方の差
+const mu = B.rush.base - B.rush.k * edge;                // 初期値 base=2.9s, k=0.045 s/pt
+let winTime = clamp(rng.normal(mu, B.rush.sigma /*0.55*/), 0.9, 7.0);
+if (doubleTeamed) winTime += B.rush.doubleTeamBonus;     // +1.0s
+const arrival = winTime + travelTime(r);                 // 0.4〜0.7s（ACC・SPDが高いほど短い）
+```
+
+- **フリーラッシャー**：`arrival = 1.6 + rng.uniform(0, 0.4) - 0.005*(eff(r,'SPD')-70)`。
+- **ポケット・プレゼンス**：QBのプレッシャー到達時刻に `+0.008*(eff(qb,'PKT')-70)` 秒（ステップアップ・スライド）。
+- プレッシャー到達時刻 `tPressure = min(arrival)`。到達したラッシャーを `pressurer` とする。
+
+#### 6.2.3 ドロップバック時間
+
+| ドロップ | 時間(s) | 備考 |
+|---|---|---|
+| `SG_QUICK`（ショットガン・クイック） | 0.9 | スラント・バブル等 |
+| `SG_3` | 1.4 | |
+| `SG_5` | 1.9 | |
+| `UC_3`（センター下3歩） | 1.3 | |
+| `UC_5` | 1.9 | |
+| `UC_7` | 2.5 | 深いパス用 |
+| `PA_UC`（PAフェイク込み） | 2.4 | 守備のバイト判定（§6.10.1）あり |
+| `PA_SG` | 2.0 | |
+| `BOOT`（ブーツレッグ） | 2.2 | 移動しながら投げる（TOR使用）。逆サイドのラッシュは遅れる（+0.6s） |
+
+### 6.3 リリース（プレス対決）
+
+プレスマン時のみ：
+
+```ts
+const pWin = sigmoid(B.release.base /*0.3*/ + B.release.k /*0.06*/ * (eff(wr,'RLS') - eff(cb,'PRS')));
+if (rng.next() < pWin) { sep += 0.5; }                     // リリース勝ち
+else { sep -= 0.9; route.readyTime += 0.3; }               // 押し出されてタイミングが遅れる
+```
+オフマン（クッションあり）：SHORT分類のルートに `+0.3yd`。
+
+### 6.4 マンカバレッジでの分離
+
+```ts
+function manSeparation(wr, db, route, ctx): number {
+  const rr = routeRunning(wr, route.class);                // SHORT:SRR, INTER:MRR, DEEP:DRR
+  let s = route.baseMan;
+  s += B.man.k_rr * (rr - eff(db,'MCV'));                  // 0.07 yd/pt
+  if (route.class === 'DEEP') s += B.man.k_spd * (eff(wr,'SPD') - eff(db,'SPD'));   // 0.05
+  else s += B.man.k_quick * (quick(wr) - quick(db));       // 0.02, quick=(ACC+AGI)/2
+  s += releaseResult;                                      // §6.3
+  if (route.isRub && ctx.concept.hasRub) s += B.man.rubBonus;   // メッシュ等：+0.8
+  s -= deepHelp(route, ctx);                               // 下記
+  s += rng.normal(0, B.sep.sigma /*0.55*/);
+  return s;
+}
+// 深いヘルプ：Cover 1 のFS、2-Man の2人のセーフティなど
+deepHelp = route.class==='DEEP' ? 0.8 * resp(helper, cell) * zoneQuality(helper)
+         : (route.class==='INTER' && robber) ? 0.5 * resp(robber, cell) * zoneQuality(robber) : 0;
+```
+
+時間経過：`sep(t) = sep_ready + drift*(t - readyTime)`。
+- SHORT/INTER：`drift = -0.4 yd/s`（守備が追いつく）
+- DEEP：`drift = 0.05*(SPD差)` yd/s、±1.5yd で頭打ち（速い方が離していく）
+
+### 6.5 ゾーンカバレッジでの分離
+
+#### 6.5.1 ゾーン役割テンプレート（セル責任度）
+
+| 役割 | 主なセル（責任度） |
+|---|---|
+| `D3`（外側ディープ1/3） | 同側W-D 1.0、同側S-D 0.5、同側W-I 0.4 |
+| `D3M`（中央ディープ1/3） | MD-D 1.0、SL-D 0.5、SR-D 0.5 |
+| `D2`（ディープ1/2） | 同側S-D 1.0、同側W-D 0.8、MD-D 0.5、同側W-I 0.3 |
+| `D4`（外側クォーター） | 同側W-D 1.0、同側W-I 0.6、同側S-D 0.3 |
+| `D4i`（内側クォーター） | 同側S-D 1.0、同側S-I 0.6、MD-D 0.6 |
+| `CS`（Cover 2 のスクワットCB） | 同側W-S 1.0、同側W-I 0.5 |
+| `CF`（カール・フラット） | 同側W-S 1.0、同側S-S 0.6、同側S-I 0.5 |
+| `HK`（フック・カール） | MD-S 1.0、同側S-S 0.5、MD-I 0.6、同側S-I 0.4 |
+| `MH`（ミドル・ホール：Tampa 2のMike） | MD-I 1.0、MD-S 0.6、MD-D 0.4 |
+| `ROB`（ロバー） | MD-I 1.0、SL-I 0.4、SR-I 0.4 |
+| `MAN(target)` | 対象レシーバーに追従（セル責任なし） |
+| `RUSH` / `SPY` | ラッシュ／QBスパイ（スクランブル抑止） |
+
+#### 6.5.2 カバレッジ一覧（MVP）
+
+| コード | 名称 | 深い守備 | 下の守備 | 典型ラッシュ | 強い相手 | 弱い相手（仕組みから） |
+|---|---|---|---|---|---|---|
+| `C0` | Cover 0 | なし | 全員マン | 6〜7 | ショートパス、ラン | スクリーン、深いパス、ホットルート |
+| `C1` | Cover 1 | FS `D3M` | マン＋（ロバーまたは追加ラッシュ） | 5 | ラン、ショート | ラブ（メッシュ）、ダブルムーブ |
+| `C2` | Cover 2 | `D2`×2 | `CS`×2 `HK`×2〜3 | 4 | ショート外側、深い外側 | シーム中央、スマッシュ（コーナー）、ラン |
+| `C3` | Cover 3 | `D3`×2 `D3M` | `CF`×2 `HK`×2 | 4 | ラン、深い外側 | フラッド、4本縦、カール・フラット |
+| `C4` | Cover 4 | `D4`×2 `D4i`×2 | `CF`×2 `HK` | 4 | 深いパス、ラン（セーフティが速く入る） | 下のハイロー、フラット、外へのラン |
+| `C2M` | 2-Man | `D2`×2 | 全員マン | 4 | 深いパス、3rd&long | QBスクランブル、ドラッグ、ラン |
+| `FZ3` | Fire Zone | `D3`×2 `D3M` | `CF`×2 `HK`（3人） | 5 | 3rd&medium、ショート | ホットが通ればビッグゲイン |
+
+#### 6.5.3 注意配分（フラッドの表現）
+
+ある守備者 `d` の責任範囲（責任度0.5以上のセル）に、**同じ時間帯（readyTimeの差が0.8s以内）にk人のレシーバー**が入るとき：
+
+```ts
+attention(d, r) = (resp(d, cell(r)) / k);                       // 分散
+attention'(d, r) = attention + (1 - attention) * patternMatch(d); // 優れた守備者は分散を緩和
+patternMatch(d) = clamp(((eff(d,'ZCV') + eff(d,'PRC'))/2 - 50) / 100, 0, 0.49);
+zoneQuality(d) = 0.6 + 0.004 * eff(d,'ZCV');                    // ZCV50→0.8、99→約1.0
+```
+
+#### 6.5.4 ゾーン分離の式
+
+```ts
+function zoneSeparation(wr, route, ctx): number {
+  const cell = route.catchCell;
+  let load = 0;
+  for (const d of ctx.zoneDefenders) load += resp(d, cell) * attention'(d, wr) * zoneQuality(d);
+  load = Math.min(load, 1.6);
+  let s = B.zone.Z0 /*3.0*/ - B.zone.Z1 /*2.0*/ * load;  // load 0（穴）→3.0yd、1.0→1.0yd、1.5→0yd
+  s += B.zone.k_rr  * (routeRunning(wr, route.class) - 70);          // 0.04
+  s += B.zone.k_awr * (eff(wr,'AWR') - avgPRC(ctx.nearDefenders));   // 0.03（空きスペースを見つける）
+  s += route.zoneBonus;
+  s += rng.normal(0, B.sep.sigma);
+  return s;
+}
+```
+時間経過：`drift = -0.6 yd/s`（ゾーンが寄ってくる）。ただしQBがポケット外でプレーを延長した場合は `+0.4 yd/s`（カバレッジの崩壊＝スクランブル・ドリル）。
+
+### 6.6 QBの読み（プログレッション）
+
+```ts
+function qbRead(qb, play, recvs, tPressure, ctx, rng): ReadResult {
+  let t = play.dropTime;
+  const readTime = 0.62 - 0.004 * (eff(qb,'RDP') - 50);          // RDP50→0.62s、99→0.42s
+  const sigmaP   = 0.2 + 0.012 * (100 - (0.6*eff(qb,'RDP') + 0.4*eff(qb,'AWR'))); // 知覚ノイズ
+  const order = ctx.hotRoute ? [ctx.hotRoute, ...play.progression] : play.progression;
+  for (let i = 0; i < order.length; i++) {
+    const r = order[i];
+    t = Math.max(t, r.route.readyTime);
+    if (t >= tPressure - B.qb.hurryWindow /*0.4*/) return { kind: 'PRESSURED', t };
+    const trueSep = r.sepAt(t);
+    const seen    = trueSep + rng.normal(0, sigmaP);
+    const thr     = throwThreshold(qb, r, ctx);                    // 下記
+    if (seen >= thr) return { kind: 'THROW', target: r, t, trueSep };
+    t += readTime;
+  }
+  return { kind: 'NO_ONE_OPEN', t };
+}
+
+function throwThreshold(qb, r, ctx): number {
+  let thr = B.qb.thrBase;                                         // 1.2yd
+  thr -= 0.4 * ctx.aggression;                                    // ゲームプランの攻撃性 -1〜+1
+  thr -= archetype(qb) === 'GUNSLINGER' ? 0.2 : 0;
+  if (ctx.sit.isThirdDown && r.route.depth < ctx.gs.distance && !r.isLastRead) thr += 0.6; // 1st down線を越えない相手は後回し
+  if (r.isCheckdown) thr -= 0.3;                                  // チェックダウンは妥協して投げる
+  return thr;
+}
+```
+
+- **誤判断が自然にINTを生む**：知覚ノイズが大きい（RDP・AWRが低い）QBは、実際には閉じている窓に投げる。
+- 3rd downでは「線を越えるルート」を優先する。
+
+### 6.7 プレッシャー時の処理
+
+```ts
+function onPressure(qb, read, pressurer, ctx, rng) {
+  // a) 開いている相手がいれば、プレッシャー下で投げる
+  if (read.bestSeen >= throwThreshold(qb, read.best, ctx) - 0.5) return throwBall(read.best, { hurried: true });
+  // b) 脱出判定
+  const escLogit = B.esc.base /*-0.9*/ + 0.05*(mobility(qb) - pursuit(pressurer)) + 0.02*(eff(qb,'PKT')-70);
+  if (rng.next() < sigmoid(escLogit)) {
+    // ポケット外へ：0.8〜1.5秒延長。スクランブル走か、移動しながらのパス（TOR）
+    return extendPlay(qb, { onRun: true, extraTime: rng.uniform(0.8, 1.5) });
+  }
+  // c) 投げ捨て（判断力が高いほど選ぶ）
+  const pThrowAway = clamp((eff(qb,'DEC') - 40) / 100 * 0.6, 0, 0.45);
+  if (rng.next() < pThrowAway) return incompleteThrowAway();
+  // d) サック
+  return sack({ yards: clamp(rng.normal(-7, 2), -15, -1), stripCheck: true });
+}
+// mobility = 0.35*SPD + 0.25*AGI + 0.2*ACC + 0.2*ELU ／ pursuit = 0.5*PUR + 0.3*SPD + 0.2*TAK
+```
+
+- **ストリップサック**：`logit = -2.6 + 0.04*(eff(r,'HIT')-70) - 0.04*(eff(qb,'CAR')-70)` → 約7%。ボールは守備側55%でリカバー。
+- **スクランブル走**：前方レーン（ラッシュの封じ込め＝`contain`の守備者数とSPYの有無）でヤードを決め、§7.6のコンタクト連鎖へ。QBは自動でスライディングする（追加ヤード0、負傷率低）。
+
+### 6.8 投球と捕球
+
+#### 6.8.1 射程・球速・空中時間
+
+```ts
+const maxAir   = 35 + 0.33 * eff(qb,'THP');                 // THP70→58yd、90→64.7yd
+const airYards = route.depth + rng.normal(0, 1);            // GOは 25〜40 の範囲で分離に応じて
+const speed    = 17 + 0.12 * eff(qb,'THP');                 // yd/s（THP70→25.4）
+const airTime  = 0.25 + airYards / speed;
+```
+- コーチAIは `airYards > maxAir` となるプレーを選ばない（ロングパス不能なQBのプレーブックは自然に短くなる）。
+- 40yd超の投球は精度に `-0.5/yd × (1 - THP/120)`。
+
+#### 6.8.2 着弾時の分離
+
+- マン：`sepCatch = sep(tThrow + airTime)`（深いルートは速い方が離す）。
+- ゾーン：`sepCatch = sepThrow - airTime * (0.9 + 0.006*(eff(d,'PRC')-50))`（ボールを見て寄る）。
+- 強肩補正：INTER/DEEPで `sepCatch += 0.1 * (eff(qb,'THP') - 70) / 10`（窓が閉じる前に届く）。
+
+#### 6.8.3 ボールの質（プレースメント）
+
+```ts
+let A = eff(qb, accAttr(airYards));               // <10: SAC、10〜19: MAC、20+: DAC
+if (hurried) A -= 14 * (1 - eff(qb,'TUP') / 120);
+if (onRun)   A -= 10 * (1 - eff(qb,'TOR') / 120);
+A += 0.06 * chemistry(qb, wr);                    // 連携0〜100 → 最大+6
+A += abilityMods;
+const q = rng.normal(0.35 + 0.012 * (A - 70), 0.30);
+// q < -0.25: 捕球不能 / -0.25〜0.15: 難しい / 0.15〜0.55: 捕球可能 / 0.55以上: 完璧（YAC+）
+```
+
+#### 6.8.4 結果の判定木
+
+```ts
+function resolveCatch(q, sepCatch, wr, d, rng, flog): CatchOutcome {
+  if (q < -0.25) {                                   // 大きく外れた
+    const pInt = 0.06 + 0.10 * Math.max(0, 1.5 - sepCatch);
+    return rng.next() < pInt ? 'INT' : 'INCOMPLETE';
+  }
+  if (sepCatch < 1.5) {                              // 守備者がボールに絡める距離
+    const pdLogit = -0.6 + 1.1*(1.5 - sepCatch) + 0.03*(eff(d,'BSK') - eff(wr,'CTH')) - 1.2*(q - 0.35);
+    if (rng.next() < sigmoid(pdLogit)) {
+      const pInt = 0.14 + 0.004*(eff(d,'BSK') - 60) + 0.25*Math.max(0, 0.15 - q);
+      return rng.next() < pInt ? 'INT' : 'PASS_DEFENSED';
+    }
+  }
+  let cLogit = 1.7 + 0.035*(eff(wr,'CTH') - 70) + 2.0*(q - 0.35);
+  if (sepCatch < 1.0) cLogit += -0.5 + 0.03*(eff(wr,'CIT') - 70);   // 競り合い捕球
+  if (rng.next() < sigmoid(cLogit)) return 'COMPLETE';
+  return q >= 0.15 ? 'DROP' : 'INCOMPLETE';
+}
+```
+`d` は、マンなら担当守備者、ゾーンなら `resp × attention` が最大の守備者。
+
+### 6.9 YACとタックル連鎖
+
+```ts
+function yacChain(carrier, catchCtx, defenders, rng): YacResult {
+  let yards = Math.max(0, rng.normal(route.yacBase + 0.9*Math.max(0, sepCatch - 0.5) + (q >= 0.55 ? 1.0 : 0), 1.5));
+  const levels = buildTacklers(catchCtx, defenders);  // 第1：担当/最寄り、第2：追走LB/S、第3：最後尾
+  for (const tk of levels) {
+    const move = eff(carrier,'BTK') >= eff(carrier,'ELU') ? 'TRUCK' : 'JUKE';
+    const offR = move === 'TRUCK' ? 0.6*eff(carrier,'BTK') + 0.4*eff(carrier,'STR')
+                                  : 0.6*eff(carrier,'ELU') + 0.4*eff(carrier,'AGI');
+    const defR = 0.7*eff(tk,'TAK') + 0.3*(move === 'TRUCK' ? eff(tk,'STR') : eff(tk,'AGI'));
+    const tLogit = B.tackle.base /*1.1*/ + B.tackle.k /*0.045*/ * (defR - offR) + tk.rallyBonus;
+    if (rng.next() < sigmoid(tLogit)) {
+      yards += Math.max(0, rng.normal(1.2 + 0.03*(eff(carrier,'STR') - eff(tk,'STR')), 0.8)); // 倒れ込み
+      return { yards, tackler: tk, missed: count };
+    }
+    yards += rng.normal(4, 2);  // かわして前進
+    count++;
+  }
+  // 全レベル突破：ブレイクアウェイ
+  yards += rng.exponential(12 + 0.2*(eff(carrier,'SPD') - 70));
+  return { yards, breakaway: true, missed: count };   // 残り距離を超えればTD
+}
+```
+- サイドライン系ルートは捕球後に `P(OOB)=0.45`（2ミニッツ時は0.75）で時計停止を狙う。
+- タックルの各試行は `contacts` に記録され、負傷判定（§12.3）とファンブル判定（§7.7）に使われる。
+
+### 6.10 プレーアクションとスクリーン
+
+#### 6.10.1 プレーアクション（PA）
+
+```ts
+// 守備LB・Sごとに「ランフェイクに食いつく」判定
+const runSetup = ctx.memory.ownRunSuccessRate;   // この試合の自チームのラン成功率（0〜1）
+const biteLogit = 0.2 + 0.04*(eff(qb,'PAC') - eff(d,'PRC')) + 2.0*(runSetup - 0.45)
+                + (ctx.sit.downDist === 'SECOND_SHORT' || ctx.sit.downDist === 'FIRST_10' ? 0.3 : -0.4);
+```
+食いついた守備者は0.6秒前進し、その間ゾーン責任が無効（＝背後の窓が開く）。マンなら担当に対する分離 `+1.0yd`。
+**「ランが出ているほどPAが効く」が仕組みから生まれる。**
+
+#### 6.10.2 スクリーン
+
+- 指定レシーバー（RB/WR）にボールが渡った時点で、「ブロッカー数（OL2〜3人＋WR）vs 近傍守備者数」を比較。
+- ブリッツで突っ込んだ守備者・深いゾーンの守備者は近傍から除外 → **ブリッツにはスクリーンが効く**。
+- 近傍守備者がブロッカーより多いと、ほぼ獲得0〜2yd。
+
+### 6.11 相性が仕組みから生まれる例（検証用の期待値）
+
+| 攻撃コンセプト | 苦手にする守備 | 生まれる理由（エンジン内の仕組み） |
+|---|---|---|
+| Four Verticals | Cover 3 | 深い4本 vs 深い守備3人。D3Mの責任範囲（SL-D/SR-D）に2人入り、注意が分散 |
+| Smash（Hitch＋Corner） | Cover 2 | CSのCBが同時にW-S（ヒッチ）とW-I〜D（コーナー）を見る位置になり分散。D2はコーナーまで遠い |
+| Flood（Flat/Out/Go 3段） | Cover 3 | 同じ側の3深度に3人。CFとD3が分散 |
+| Mesh（交差ドラッグ） | Cover 1 / Cover 0 | マン時のみ `rubBonus` が加算 |
+| Slant/Hitch のクイック | Cover 0 / ブリッツ | 準備時間が短く、フリーラッシャー到達（約1.8s）より先に投げられる |
+| Screen | ブリッツ全般 | 近傍守備者の減少 |
+| Inside Zone / Power | Nickel・Dime（軽いボックス） | ボックス人数 < ブロッカー数で、未ブロック守備者が発生しない |
+| Outside Zone | 遅いLB・Cover 2（CBがフォース） | 横の追走判定（PUR・SPD）とエッジの封じ込め |
+| Draw | パスラッシュ中心の守備（3rd&long、Nickel/Dime） | DLが上方へ流れる状態でブロック勝率が上がる |
+| PA Deep Shot | 単純なCover 3／ボックスを厚くした守備 | バイト判定（ランが出ているほど高い） |
+
+> これらは**コード中に相性表として書かない**。§14.4の「相性テスト」で、各組み合わせのEPA/プレーが期待方向に出ることを検証する。
+
+---
+
+## 7. ランプレーの解決
+
+### 7.1 ランコンセプト（MVP 7種）
+
+| コード | 名称 | 狙い穴 | スキーム | 特徴 |
+|---|---|---|---|---|
+| `IZ` | Inside Zone | A/B | ZONE | カットバックあり。万能 |
+| `OZ` | Outside Zone | C/EDGE | ZONE | 横に流してから縦。バウンス・カットバックあり。速いLBに弱い |
+| `POWER` | Power | 強側B | GAP | 逆サイドのガードがプル、FB/TEがリード。ボックスを力で押す |
+| `COUNTER` | Counter | 弱側B/C | GAP | ガード＋タックルがプル。流れの速いLB（PRC低）に効く |
+| `DRAW` | Draw | A | DELAY | パスに見せる。パスラッシュ中心の守備に効く |
+| `TOSS` | Toss / Sweep | EDGE | REACH | スピード勝負。CB/Sのフォースとエッジ封じ込めが鍵 |
+| `SNEAK` | QB Sneak | A | PUSH | 1ヤード専用 |
+
+### 7.2 ボックス人数と数的優位
+
+```ts
+const blockers = 5 + inlineTEs + (fb ? 1 : 0);                       // QBはオプション時のみ
+const box = frontBox(defCall.front) + (singleHigh(defCall.coverage) ? 1 : 0) + boxBlitzers;
+const numbers = blockers - box;    // +なら攻撃有利、-なら未ブロック守備者が存在
+```
+- 割り当て：ブロッカーはDLを優先し、次にポイント・オブ・アタック（POA）に近いLBから担当。余った守備者は**未ブロック（U）**。
+- ゾーンスキームでは、DLへのダブルチームから1人がLBへ「クライム」できる（OLの RBF と AWR で判定）。
+
+### 7.3 ブロック戦
+
+```ts
+// 各ブロック対決の勝敗
+const blk  = scheme === 'ZONE' ? 0.6*eff(b,'RBF') + 0.4*eff(b,'RBP')
+           : scheme === 'GAP'  ? 0.7*eff(b,'RBP') + 0.3*eff(b,'RBF')
+           : /*REACH*/           0.5*eff(b,'RBF') + 0.3*eff(b,'AGI') + 0.2*eff(b,'RBP');
+const shed = 0.5*eff(d,'BSH') + 0.3*eff(d,'STR') + 0.2*eff(d,'PRC');
+const pWin = sigmoid(B.runBlock.base /*0.35*/ + B.runBlock.k /*0.05*/ * (blk - shed) + (doubled ? 0.9 : 0));
+// プル・リードブロックは IMB を使う： blk = 0.6*IMB + 0.4*RBP
+```
+DRAWは「守備がパスを予想している度合い（§11.4のDC推定）× DLの上方向への勢い」で、ブロック勝率に最大 `+0.6` ロジット。
+
+### 7.4 レーンの質
+
+各ランに3本の候補レーン：**主レーン（狙い穴）／バウンス（外へ1つ）／カットバック（逆側へ2つ）**。
+
+```ts
+L(lane) = conceptBase[concept][lane]                        // 例 IZ: 主0.3, バウンス-0.2, カットバック0.0
+        + Σ_{lane近傍のブロック} (won ? +0.6 : -0.9) * w     // 近さで重み
+        - (U が lane にフィット ? 1.2 * fitQuality(U) : 0)   // fitQuality = (PRC+PUR)/2 を0〜1に
+        + (cutback && 逆側守備者の追走過多 ? 0.5 : 0)          // PURが高くPRCが低い守備は流れすぎる
+```
+
+### 7.5 RBのレーン選択とファーストコンタクトまで
+
+```ts
+const sigmaV = (100 - eff(rb,'BCV')) / 40;                  // ビジョンが高いほど正確
+const chosen = argmax(lanes, l => L(l) + rng.normal(0, sigmaV));
+let ybc = 1.2 + 2.0 * L(chosen) + 0.03*(eff(rb,'ACC') - 70) + rng.normal(0, 1.0);
+if (penetration && ybc < -0.5) ybc = Math.max(ybc, -5);     // TFL（ロス）
+```
+- **ペネトレーション**：POAのブロックが敗北し、その守備者のACCが高いとき、RBがLOSに着く前に接触。
+
+### 7.6 コンタクト連鎖
+
+§6.9と同じタックル連鎖を、第1レベル（DL/未ブロック守備者）→第2（LB/SS）→第3（S/CB）で適用。
+- 同じレベルに2人目の守備者が届けば `rallyBonus = +0.4`（PURが高い守備ほど届く）。
+- 第3レベル突破でブレイクアウェイ（指数分布、平均12＋SPD補正）。
+
+### 7.7 ファンブル
+
+各キャリー・各捕球後のコンタクトごとに：
+```ts
+const fLogit = -4.8 - 0.05*(eff(carrier,'CAR') - 70) + 0.03*(eff(tackler,'HIT') - 70) + (gangTackle ? 0.3 : 0);
+// 平均約0.8%。リカバー：守備50%（サック時55%）。リターンは小さく、5%で守備TD
+```
+
+### 7.8 QBスニーク
+
+`push = (OLの平均RBP＋QBのSTR)` vs `(DLの平均STR＋BSH)`。1ヤード成功率の目標は約80%。
+
+---
+
+## 8. 特殊チーム
+
+### 8.1 キックオフ
+
+```ts
+// コーチAIが選ぶ：DEEP（タッチバック狙い→相手35）／LANDING（リターンさせる）
+const kick = coach.kickoffStrategy(gs);                    // 通常 LANDING 75% / DEEP 25%（K能力で変動）
+if (kick === 'LANDING') {
+  if (rng.next() < shortChance(K)) return spot(40);        // ランディングゾーン手前 → 40yd地点。KAC低いほど高い（約1〜4%）
+  const catchSpot = clamp(rng.normal(5, 4), 0, 20);        // 自陣0〜20で捕球
+  const ret = returnYards(returner, coverUnit, rng);       // μ = 22 + 0.12*(RET - COV)、σ=7
+  return spot(catchSpot + ret);                            // 平均スタートは約28〜30yd
+}
+// DEEP：KPWで到達判定。エンドゾーン到達ならタッチバック35、届かなければLANDINGと同様
+```
+- `RET = 0.4*SPD + 0.3*ELU + 0.3*BCV`（リターナー）、`COV` = カバーユニット（控えのLB/S/CB/WR上位10人）の `0.5*TAK + 0.3*SPD + 0.2*PUR` 平均。
+- ブレイクアウェイ 3%（追加 Exp(25)）、リターンTD 約0.4%。
+
+### 8.2 パント
+
+```ts
+const gross = rng.normal(45 + 0.15*(eff(P,'KPW') - 70), 4.5);
+const hang  = 4.3 + 0.012*(eff(P,'KPW') - 70) + rng.normal(0, 0.3);
+if (gs.ballOn >= 55) {                                       // 相手陣：ピン（コフィンコーナー）狙い
+  const target = (100 - gs.ballOn) - 8;
+  const landing = target + rng.normal(0, 5 - 0.03*(eff(P,'KAC') - 70));
+  // エンドゾーン到達 → タッチバック20
+}
+const pFair = 0.35 + 0.08*(hang - 4.3) + (pinned ? 0.3 : 0);
+// リターン：μ = 9 + 0.1*(RET - COV) - 2*(hang - 4.3)、σ=5、ブレイクアウェイ2%、マフ1%、ブロック0.3%
+```
+目標：ネット平均 約41〜43yd。
+
+### 8.3 フィールドゴール／PAT
+
+```ts
+const D = (100 - gs.ballOn) + 17;                            // キック距離
+const range = 40 + 0.25 * eff(K,'KPW');                      // KPW70→57.5yd、99→64.75yd
+const slope = 0.123 * (1 - 0.006*(eff(K,'KPW') - 75));
+let logit = 3.9 - slope*(D - 25) + 0.05*(eff(K,'KAC') - 75);
+if (D > range) logit -= 0.5 * (D - range);                   // 射程外は急減
+if (clutchSituation(gs)) logit -= 0.4 * (1 - eff(K,'CMP')/100);   // 第4Q残り2分・3点差以内など
+// ブロック 1%
+```
+平均的なキッカー（KAC75・KPW75）：25yd 98%、35yd 92%、45yd 82%、52yd 68%、PAT（33yd）約95%。
+
+### 8.4 2ポイントコンバージョン
+
+2ヤード地点からの通常プレー（ゴールライン用のプレー群）。目標成功率 約45〜50%。
+選択はコーチAIの2ポイント表（§11.5）に従う。
+
+### 8.5 オンサイドキック
+
+宣言時、成功率は 通常約10%（不意打ちは不可能な設定：宣言すると相手も備える）。コーチAIは「第4Q、2ポゼッション以内で負けている、残り時間が少ない」場合のみ選択。
+
+---
+
+## 9. 反則
+
+### 9.1 対象（MVP 8種）
+
+| 反則 | 種別 | 罰則 | 主な発生要因 |
+|---|---|---|---|
+| False Start | 攻撃・プレスナップ | 5yd | OL/TEのDSC、アウェイの観客 |
+| Offside / Encroachment | 守備・プレスナップ | 5yd | DLのDSC、相手のハードカウント |
+| Delay of Game | 攻撃・プレスナップ | 5yd | テンポ、HCの試合管理能力 |
+| Offensive Holding | 攻撃・ライブ | 10yd | **ブロックで大きく負けた時**に急増 |
+| Defensive Holding | 守備・ライブ | 5yd＋自動1st | マンで大きく負けたDB |
+| Defensive Pass Interference | 守備・ライブ | 反則地点＋自動1st | 深いパスで後ろから追う守備者 |
+| Offensive Pass Interference | 攻撃・ライブ | 10yd | 競り合い時の受け手 |
+| Roughing the Passer | 守備・ライブ | 15yd＋自動1st | 投球直後のヒット |
+
+### 9.2 発生確率
+
+```ts
+// 例：オフェンシブ・ホールディング
+const lostBadly = (rushWinTime < 1.5) || (runBlockLost && atPOA);
+const base = lostBadly ? 0.18 : 0.004;
+const p = base * Math.exp(-0.03 * (eff(ol,'DSC') - 70)) * settings.penaltyRate;
+```
+目標：受諾された反則 チームあたり1試合 約5〜6回。
+
+### 9.3 受諾判断
+
+コーチAIは「反則を受諾した場合の状態」と「プレー結果を採用した場合の状態」を簡易期待得点（§11.6）で比較し、有利な方を選ぶ。ゴール前の罰則は「ゴールまでの半分」ルール。
+
+---
+
+## 10. 時計管理
+
+### 10.1 プレー所要時間（スナップ〜笛）
+
+| 結果 | 秒 |
+|---|---|
+| ラン | 4〜6 ＋ 0.1×獲得ヤード |
+| パス成功 | 3.5 ＋ 空中時間 ＋ 0.15×YAC |
+| パス失敗 | 4〜6 |
+| サック | 4〜6 |
+| パント | 8〜11 |
+| キックオフ（リターン） | 6〜10（タッチバック 0） |
+| FG/PAT | 4〜5 |
+
+### 10.2 次のスナップまで（時計が動いている場合）
+
+| テンポ | 経過秒 |
+|---|---|
+| `HURRY`（2ミニッツ） | 12〜16 |
+| `NORMAL` | 28〜36 |
+| `MILK`（逃げ切り） | 37〜40 |
+
+アウトオブバウンズ（第2Q残り2:00以前・第4Q残り5:00以前）：時計は準備完了で再開 → `経過 = テンポ値 - 8秒`。
+
+### 10.3 目標
+
+1試合あたりスクリメージプレー 約124〜132（チームあたり約62〜66）。
+
+---
+
+## 11. コーチAI（プレーコール）
+
+GM（プレイヤー）は方針・プレーブック・起用を決め、試合中のコールはコーチが行う。コーチ能力が「選択の質」に効く。
+
+### 11.1 状況分類
+
+| 軸 | バケット |
+|---|---|
+| ダウン距離 | `1_10`, `1_LONG`, `2_SHORT(1-3)`, `2_MED(4-6)`, `2_LONG(7+)`, `3_SHORT(1-2)`, `3_MED(3-6)`, `3_LONG(7-12)`, `3_XLONG(13+)`, `4_X` |
+| フィールド | `BACKED_UP(自陣1-10)`, `OWN(11-40)`, `MID(41-60)`, `FRINGE(敵陣39-21)`, `RED(20-6)`, `GOAL(5-1)` |
+| 時間・点差 | `NORMAL`, `TWO_MIN`（前後半残り2:00以内で、追う／同点）, `FOUR_MIN`（第4Q残り5:00以内でリード）, `DESPERATION`（第4Q残り3:00以内で2ポゼッション差以上の負け） |
+
+### 11.2 攻撃のプレー選択
+
+```ts
+function callOffense(gs, sit, team, opp, plan, memory, coach, rng): OffCall {
+  const cands = team.playbook.filter(p => legal(p, gs) && personnelAvailable(p) && withinRange(p, qb));
+  const w = cands.map(p => {
+    let x = p.baseWeight;                                  // プレーブック上の重み（GMが1〜5で設定）
+    x *= SITUATION_FIT[p.family][sit.downDist] * FIELD_FIT[p.family][sit.field] * TIME_FIT[p.family][sit.time];
+    x *= planBias(p, plan);                                // ラン/パス比、深いパス頻度、注目選手
+    x *= Math.exp(B.ai.k_match * estMatchup(p, team, opp, coach));   // 推定マッチアップ（コーチの分析力でノイズ）
+    x *= Math.exp(coach.adaptability * shrunkEPA(memory.own[p.family]));  // この試合で効いた系統を増やす
+    x *= repeatPenalty(p, memory.recentCalls);             // 直近3プレーの同系統 ×0.6/回
+    return x;
+  });
+  const temperature = 1.3 - 0.008 * coach.offPlaycalling;  // 能力が高いほど良い手を選ぶ
+  return weightedSample(cands, w.map(x => Math.pow(x, 1/temperature)), rng);
+}
+```
+
+`SITUATION_FIT`（抜粋・初期値）：
+
+| 系統 | 1_10 | 2_SHORT | 2_LONG | 3_SHORT | 3_MED | 3_LONG | 3_XLONG |
+|---|---|---|---|---|---|---|---|
+| RUN_INSIDE | 1.0 | 1.4 | 0.6 | 1.5 | 0.5 | 0.2 | 0.25（ドロー的に） |
+| RUN_OUTSIDE | 1.0 | 1.0 | 0.6 | 0.8 | 0.4 | 0.2 | 0.2 |
+| QUICK | 0.8 | 0.9 | 1.0 | 1.0 | 1.4 | 0.8 | 0.5 |
+| INTERMEDIATE | 1.0 | 0.9 | 1.3 | 0.6 | 1.2 | 1.4 | 1.0 |
+| DEEP_SHOT | 0.9 | 1.4 | 0.8 | 0.4 | 0.6 | 1.0 | 1.2 |
+| SCREEN | 0.7 | 0.5 | 1.3 | 0.2 | 0.6 | 1.0 | 1.4 |
+| PLAY_ACTION | 1.3 | 1.5 | 0.5 | 0.6 | 0.3 | 0.2 | 0.1 |
+| DRAW | 0.5 | 0.5 | 1.1 | 0.3 | 0.6 | 0.9 | 1.3 |
+
+### 11.3 守備のコール
+
+```ts
+function callDefense(gs, sit, visible /*人員・フォーメーション*/, plan, memory, coach, rng): DefCall {
+  const front = chooseFront(visible.personnel, plan, sit);         // 11→Nickel、10→Dime、21/12→Base、GOAL→GL
+  const pPass = memory.estimatePassProb(sit, visible);             // この試合の相手傾向（ベータ事前分布で縮約）
+  const coverW = COVERAGE_FIT[sit.downDist] × planPref(plan) × (pPass < 0.4 ? singleHighBoost : 1);
+  const blitz  = rng.next() < plan.blitzRate * BLITZ_SIT[sit.downDist] * coach.aggression;
+  const call   = sampleCall(front, coverW, blitz, rng);
+  call.disguise = rng.next() < 0.15 + 0.004 * coach.defPlaycalling; // 偽装：プレスナップの見た目を別カバレッジに
+  return call;
+}
+```
+
+### 11.4 試合中の学習（傾向の読み合い）
+
+- **守備側**：相手の「状況×人員×フォーメーション」ごとのラン/パス回数と、ターゲット分布を記録。`pPass` 推定に使い、ボックス人数・カバレッジ選択を傾ける。
+- **攻撃側**：自チームのプレー系統ごとのEPAを記録（`shrunkEPA` は試行回数で縮約）。効いている系統を増やすが、`repeatPenalty` と守備の学習があるので**同じ手は効かなくなっていく**。
+- コーチの `adaptability` が学習の強さ、`defPlaycalling` が傾向推定の精度を決める。
+- ハーフタイムに双方が一度だけ大きく再評価（`memory` の重み付けを更新）。
+
+### 11.5 状況判断表
+
+#### 4thダウン判断（攻撃性「標準」）
+
+| ボール位置（自陣ゴールから） | 4th&1 | 4th&2 | 4th&3〜4 | 4th&5+ |
+|---|---|---|---|---|
+| 1〜29（自陣深く） | パント | パント | パント | パント |
+| 30〜44 | GO | パント | パント | パント |
+| 45〜59（中盤） | GO | GO | パント | パント |
+| 60〜67（FG圏外の敵陣） | GO | GO | GO（4まで） | FG成功率55%以上ならFG、それ以外はピン・パント |
+| 68〜99（FG圏） | GO | GO（ゴール前5yd内は3まで） | FG | FG |
+
+- 攻撃性「強気」は1段階、「慎重」は逆に1段階ずらす。
+- 第4Q：負けていて残り時間で必要ポゼッション数が足りないなら強制的にGO。リード時は慎重寄り。
+- コーチの `gameManagement` が低いと、この表からランダムに慎重側へ外れる（10〜25%）。
+
+#### 2ポイント判断（第4Q、TD直後の点差 → 試行）
+
+| TD後の点差（自チーム視点） | 判断 |
+|---|---|
+| -2, -5, -10, -13 | 2ポイント |
+| +1, +5, +12 | 2ポイント |
+| その他 | PAT |
+（第4Q以外は基本PAT。攻撃性「強気」ではゴール前の2ポイント成功率推定が50%超なら試行）
+
+#### 時計戦術
+
+- **2ミニッツ**：`HURRY`、サイドライン系ルートの重み×1.6、ラン×0.3、時計が動いていてタイムアウトがない残り0:40以下はスパイク、残り8秒以下でFG圏ならFG、圏外なら敵陣45以内でヘイルメリー。
+- **4ミニッツ**：`MILK`、ラン×1.6、サイドライン系×0.5。相手のタイムアウト数と残り時間で**ニーリング可能**ならニール。
+- **タイムアウト（守備側）**：負けている、または同点で相手が時計を流している第4Q残り2:30以内に使う。
+
+### 11.6 簡易期待得点（EP）
+
+AIの判断用。初期は近似式、後にエンジン自身のシミュレーションで表を生成して置き換える。
+
+```ts
+EP(ballOn, down, distance) ≈ -1.5 + 0.075*ballOn - 0.35*(down - 1) - 0.04*(distance - 10)   // 近似（要置換）
+```
+`tools/ep-table` で1万試合を回し、`(ballOn, down, distanceBucket)` の実測EP表を生成して `content/ep_table.json` に保存する（Phase 1後半）。
+
+### 11.7 コーチ能力とエンジンの対応
+
+| コーチ能力 | 効果 |
+|---|---|
+| `offPlaycalling` | 攻撃コールの温度（良い手を選ぶ確率）、推定マッチアップの精度 |
+| `defPlaycalling` | 守備コールの温度、偽装率、相手傾向推定の精度 |
+| `adaptability` | 試合中の学習の強さ、ハーフタイム修正の大きさ |
+| `gameManagement` | 4th down・2ポイント・時計・タイムアウトの合理性 |
+| `development` | 練習での成長率（`02` §6） |
+| `discipline` | チーム全体の反則率 -0〜20% |
+| ポジションコーチ（OL/QB/DB等） | 担当ユニットの戦術理解度上昇と、能力伝授（`04` §10） |
+
+### 11.8 交代・ローテーション
+
+- 疲労しきい値（試合内エネルギー）以下で次の選手に交代。初期しきい値：DL 75、RB 70、LB/S/CB 60、WR/TE 58、OL・QB 40（ほぼ交代しない）。
+- GMは「ローテーション方針」（主力固定／標準／積極的に回す）をユニットごとに設定できる。
+- 負傷者は即交代。デプスチャートに控えがいなければポジション適性の近い選手を自動配置（`04` §5の適性ペナルティあり）。
+
+---
+
+## 12. 疲労・コンディション・負傷（試合内）
+
+### 12.1 試合内エネルギー
+
+```ts
+cost = BASE_COST[slot][playType] * (1.3 - eff(p,'STA')/200);  // STA99→×0.805、50→×1.05
+// BASE_COST例：DL 1.6（パスラッシュ2.0）、LB 1.2、CB 1.1（深いカバー1.6）、S 1.0、WR 1.0（深いルート1.6）、
+//              RB 1.4（キャリー2.2）、TE 1.1、OL 0.8、QB 0.4（スクランブル1.5）
+recovery_per_play_on_sideline = 2.5 * (0.5 + eff(p,'STA')/200);
+halftime = +25;
+fatiguePenalty(p, attr, E) = isPhysical(attr) ? 0.35*max(0, 70 - E) : isMental(attr) ? 0.15*max(0, 60 - E) : 0;
+```
+長いドライブを許した守備は疲れる（＝ボール保持時間の意味が生まれる）。
+
+### 12.2 コンディション（調子）
+
+試合の外で週ごとに変動する5段階（`02` §6.4）。試合内では §5.2 の通り実効値に加算。
+
+### 12.3 負傷
+
+```ts
+// 各コンタクト（タックル、サック、ブロック、競り合い）に関与した選手ごと
+const p = B.injury.base /*0.006*/ * (1.6 - eff(pl,'INJ')/100)
+        * (E < 70 ? 1 + (70 - E)/40 : 1) * settings.injuryRate;
+// 重症度：軽傷（その試合は退場・翌週出場可）55% / 1〜2週 25% / 3〜5週 12% / 6〜10週 6% / シーズン終了 2%
+```
+目標：チームあたり1試合 約0.9件、うち複数週欠場 約0.4件。
+
+---
+
+## 13. 統計・ログ・説明可能性
+
+### 13.1 PlayRecord
+
+```ts
+interface PlayRecord {
+  no: number; period: number; clock: number; offense: TeamSide;
+  down: number; distance: number; ballOn: number;
+  offCall: { formation: string; play: string; audibled?: string };
+  defCall: { front: string; coverage: string; blitz?: string; disguisedAs?: string };
+  result: { type: ResultType; yards: number; firstDown: boolean; score?: ScoreType; turnover?: TurnoverType };
+  players: { passer?: PlayerId; target?: PlayerId; carrier?: PlayerId; tacklers: PlayerId[]; pressurer?: PlayerId; defender?: PlayerId };
+  keyFactors: Factor[];            // 寄与上位（例：{label:'分離', logit:+0.9}）
+  probabilities: Record<string, number>;  // 例：{ CATCH: 0.71, SACK: 0.12 }
+  abilities: { playerId: PlayerId; abilityId: string; effectText: string }[];
+  epa: number; text: string;       // 実況テキスト（ja）
+  isKeyPlay: boolean;              // ビッグプレー・ターンオーバー・得点・能力発動・4th down
+}
+```
+
+### 13.2 「なぜ？」パネル
+
+決定的な判定（例：捕球、サック、タックル、FG）の寄与要因上位3〜5項を表示：
+
+```
+パス成功（成功確率 71%）
+  ＋ 分離 1.8yd（Cover 3 のフラット担当が2人を見ていた）  +0.9
+  ＋ 精度（MAC 84）                                       +0.4
+  － プレッシャー（DE カミーユのスピードラッシュ）         -0.6
+  ＋ 【紫】Sure Hands                                     +0.3
+```
+
+### 13.3 実況テキスト
+
+テンプレート＋変数。結果種別ごとに複数バリエーションを用意し乱数で選ぶ（実況用乱数は**別ストリーム**にして、文言を変えても試合結果が変わらないようにする）。
+
+```
+{down_dist}、{field_pos}。{formation}から{qb}がドロップバック…
+{target}へ{route_ja}！ {yards}ヤード獲得、ファーストダウン！
+【金】Field General 発動 ― {qb}がCover 0を見抜き、ホットルートへ変更！
+```
+
+### 13.4 統計項目
+
+- 個人：パス（試投・成功・ヤード・TD・INT・サック被・レーティング）、ラン（回数・ヤード・TD・ファンブル・ブロークンタックル）、レシーブ（ターゲット・捕球・ヤード・YAC・TD・ドロップ）、守備（タックル・TFL・サック・QBヒット・INT・PD・FF・FR）、キック（FG/PAT 試行・成功・距離別）、パント、リターン。
+- チーム：得点、総ヤード、ファーストダウン、3rd down成功率、レッドゾーンTD率、ボール保持時間、反則、ターンオーバー。
+- 分析（上級者向け）：EPA/プレー、成功率、プレッシャー率、平均分離、平均ラッシュ勝利時間、カバレッジ別被成績、能力発動回数と効果量。
+
+---
+
+## 14. 検証とキャリブレーション
+
+### 14.1 KPI目標（リーグ平均・チームあたり1試合）
+
+近年のNFL平均（概数）を参考にした目標レンジ。完全一致は不要だが、外れたら係数を調整する。
+
+| KPI | 目標レンジ |
+|---|---|
+| 得点 | 20〜24 |
+| スクリメージプレー数 | 60〜67 |
+| パス試投 | 32〜36 |
+| パス成功率 | 62〜67% |
+| ヤード／試投 | 6.5〜7.4 |
+| サック率（ドロップバックあたり） | 5.5〜8% |
+| INT率（試投あたり） | 1.8〜2.8% |
+| ラン回数 | 25〜29 |
+| ヤード／キャリー | 4.1〜4.6 |
+| ラン10yd以上の割合 | 9〜13% |
+| 3rd down成功率 | 37〜42% |
+| レッドゾーンTD率 | 52〜62% |
+| FG成功率 | 82〜88% |
+| PAT成功率 | 93〜97% |
+| パント数 | 3.5〜4.8 |
+| ターンオーバー | 1.1〜1.6 |
+| 受諾反則 | 4.5〜6.5 |
+| 負傷（全重症度） | 0.7〜1.2 |
+| ホーム勝率 | 53〜57% |
+| 延長発生率 | 4〜7% |
+
+### 14.2 戦力差と勝率の目標
+
+`チーム総合力`（`05` §3）の差 → ホーム中立の勝率：
+
+| 差 | 0 | +3 | +6 | +10 | +15 |
+|---|---|---|---|---|---|
+| 勝率 | 50% | 57〜60% | 64〜68% | 73〜78% | 82〜88% |
+
+「弱者が勝つ」余地を残す（フットボールらしい番狂わせ）。
+
+### 14.3 テストの種類
+
+| 種類 | 内容 | 実行タイミング |
+|---|---|---|
+| 単体テスト | 各解決関数（分離、ラッシュ、捕球、タックル、FG…）を固定乱数で検証 | 毎コミット |
+| ルールテスト | シナリオ：自陣エンドゾーンでのタックル→セーフティ、キックオフのタッチバック35、2ミニッツ・ウォーニング、延長の攻撃権保証、反則の半分ルール、ゴール前の距離表記 など40件以上 | 毎コミット |
+| 不変条件（プロパティテスト） | 時計が負にならない、ダウンは1〜4、得点＝得点プレーの合計、出場11人、ボール位置0〜100、同一シード同一結果 | 毎コミット |
+| 黄金テスト | 固定シード20試合の `checksum` が一致。意図した変更時のみ更新し、エンジン版数を上げる | 毎コミット |
+| 統計キャリブレーション | 2,000試合を回して §14.1 のKPIをレンジ判定 | `pnpm calibrate`（ローカル・夜間） |
+| 相性テスト | §6.11 の各組み合わせで、攻撃コンセプト×守備コールを固定して1,000プレーずつ実行、EPA/プレーの大小関係を検証 | `pnpm calibrate` |
+| 能力価値テスト | 能力ON/OFFで2,000試合のA/B比較（`05` §4） | 能力追加時 |
+| 性能テスト | 1試合・1シーズンの処理時間 | 毎リリース |
+
+### 14.4 キャリブレーション手順
+
+1. 標準ロスター（全員OVR約70、能力なし）の2チームで2,000試合 → KPI出力。
+2. ずれたKPIを、影響の大きい係数から1つずつ調整（感度表を `tools/sensitivity` で自動生成）。
+3. 戦力差テスト → 勝率曲線。
+4. 相性テスト → 期待方向に出ない組み合わせは、仕組み（責任度・ボックス人数など）を見直す。**相性表を直接書いて合わせない。**
+5. 結果を `docs/calibration/YYYY-MM-DD.md` に記録。
+
+---
+
+## 15. 設定ファイル（balance.json）の構造
+
+```jsonc
+{
+  "version": "0.1.0",
+  "rush":     { "base": 2.9, "k": 0.045, "sigma": 0.55, "doubleTeamBonus": 1.0, "freeRusherBase": 1.6 },
+  "release":  { "base": 0.3, "k": 0.06, "winBonus": 0.5, "lossPenalty": 0.9, "lossDelay": 0.3 },
+  "man":      { "k_rr": 0.07, "k_spd": 0.05, "k_quick": 0.02, "rubBonus": 0.8, "deepHelp": 0.8 },
+  "zone":     { "Z0": 3.0, "Z1": 2.0, "k_rr": 0.04, "k_awr": 0.03, "maxLoad": 1.6, "flowWindow": 0.8 },
+  "sep":      { "sigma": 0.55, "driftShortMan": -0.4, "driftZone": -0.6, "driftScramble": 0.4 },
+  "qb":       { "thrBase": 1.2, "hurryWindow": 0.4, "readTimeBase": 0.62, "readTimeK": 0.004 },
+  "throw":    { "qMeanBase": 0.35, "qMeanK": 0.012, "qSigma": 0.30, "hurryPen": 14, "movePen": 10 },
+  "catch":    { "base": 1.7, "k_cth": 0.035, "k_q": 2.0, "contestPen": 0.5, "k_cit": 0.03 },
+  "pd":       { "base": -0.6, "k_sep": 1.1, "k_bsk": 0.03, "k_q": 1.2, "intBase": 0.14 },
+  "tackle":   { "base": 1.1, "k": 0.045, "rally": 0.4, "missGain": 4, "breakawayMean": 12 },
+  "runBlock": { "base": 0.35, "k": 0.05, "doubleTeam": 0.9 },
+  "run":      { "ybcBase": 1.2, "ybcK": 2.0, "visionDiv": 40, "unblockedPen": 1.2 },
+  "fumble":   { "base": -4.8, "k_car": 0.05, "k_hit": 0.03 },
+  "fg":       { "base": 3.9, "slope": 0.123, "rangeBase": 40, "rangeK": 0.25 },
+  "punt":     { "grossBase": 45, "grossK": 0.15, "sigma": 4.5 },
+  "kickoff":  { "touchbackSpot": 35, "shortSpot": 40, "returnMean": 22, "returnK": 0.12 },
+  "injury":   { "base": 0.006 },
+  "penalty":  { "holdingLostBadly": 0.18, "holdingBase": 0.004 },
+  "ai":       { "k_match": 0.02, "repeatPenalty": 0.6 },
+  "fatigue":  { "physK": 0.35, "mentalK": 0.15, "sidelineRecovery": 2.5, "halftime": 25 }
+}
+```
+- `balance.json` は Zod スキーマで検証してから読み込む。
+- 設定画面の「難易度」「負傷頻度」「反則頻度」はこの値に倍率を掛ける。
+
+---
+
+## 16. 初期実装範囲（MVPコンテンツ量）
+
+| 項目 | MVP（Phase 1〜2） | 完成版目標 |
+|---|---|---|
+| フォーメーション | 7 | 12〜15 |
+| ルート | 18 | 25 |
+| ランコンセプト | 7 | 10〜12（オプション系含む） |
+| 攻撃プレー（フォーメーション×コンセプト） | 約36 | 約90 |
+| 守備フロント | 5 | 7 |
+| カバレッジ | 7 | 10（Tampa 2、Cover 6、Cover 2 Robberなど） |
+| 守備コール（フロント×カバレッジ×ブリッツ） | 約20 | 約45 |
+| 反則 | 8 | 12 |
+
+プレー定義の例（`content/plays/offense/SG_DBL_SMASH.json`）：
+
+```json
+{
+  "id": "SG_DBL_SMASH",
+  "name": "Smash",
+  "nameJa": "スマッシュ",
+  "formation": "SHOTGUN",
+  "personnel": "11",
+  "kind": "PASS",
+  "family": "INTERMEDIATE",
+  "drop": "SG_3",
+  "protection": "SLIDE_6",
+  "routes": {
+    "X":  { "route": "HITCH" },
+    "SL": { "route": "CORNER" },
+    "Y":  { "route": "CORNER" },
+    "Z":  { "route": "HITCH" },
+    "RB": { "route": "CHECK", "blitzCheck": true }
+  },
+  "progression": ["SL", "X", "Y", "Z", "RB"],
+  "aiTags": ["vsCover2", "3rdMedium"],
+  "baseWeight": 3
+}
+```
+`aiTags` はコーチAIのヒューリスティック（オーディブル候補の選定など）専用で、**解決計算には使わない**。
