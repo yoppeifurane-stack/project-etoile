@@ -13,6 +13,7 @@
     "check:forbidden": "node tools/check-forbidden.ts",
     "content:lint": "node tools/content-lint.ts",
     "sim:demo": "node tools/sim-demo.ts",
+    "matchup": "node tools/matchup.ts",
     "check:golden-jsc": "node tools/golden-cross-engine.ts",
     "check": "pnpm check:forbidden && pnpm typecheck && pnpm content:lint && pnpm test",
     "format": "prettier --write ."

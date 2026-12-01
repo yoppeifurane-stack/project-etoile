@@ -1,0 +1,22 @@
+/**
+ * Runs `tools/matchup.ts` as a command with a small sample.
+ */
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { join } from 'node:path';
+
+const root = new URL('../../', import.meta.url).pathname;
+
+describe('pnpm matchup', () => {
+  it('prints a matrix of pass concepts by defensive calls', () => {
+    const res = spawnSync(process.execPath, [join(root, 'tools', 'matchup.ts'), '--n', '20'], {
+      cwd: root,
+      encoding: 'utf8',
+    });
+    assert.equal(res.status, 0, res.stderr);
+    assert.match(res.stdout, /C3/);
+    assert.match(res.stdout, /^SG_DBL_SMASH\s+-?\d/m);
+    assert.match(res.stdout, /^SG_FOUR_VERTS\s+-?\d/m);
+  });
+});

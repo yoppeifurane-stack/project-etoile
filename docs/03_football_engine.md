@@ -67,7 +67,7 @@ function simulateMatch(setup: MatchSetup): MatchResult; // 一括実行
 - エンジンは **DOM・Node・DB・時計（Date）・Math.random に一切依存しない**。
 - UIの試合観戦は `step()` を呼んで1プレーずつ表示するだけ。表示速度はUI側の責務。
 - 他チーム同士の試合も同じエンジンで完全にシミュレートする（簡易計算で代替しない）。
-- 実装は `packages/engine/src/match/`（T1-03で最小版）。今の `MatchSetup` は `seed`・`rules`・`balance`・`commentary`（実況辞書）・`options.playoff` だけで、`engineVersion`・`content`・`home`/`away` はチームと選手を試合に入れるタスク（T1-06〜）で足す。`TeamSnapshot`・`PlayerSnapshot` の最小版は T1-04 で用意済み（`packages/engine/src/team/`：選手のID・本職ポジション・48種の能力値・調子・ポジション適性・特殊能力ID、チームの選手一覧とスロットごとのデプスチャート）。ゲームプラン・コーチ・連携値は各タスクで足す。テストと開発用に、全能力70の「標準ロースター」（`standardTeam`）がある。今の `MatchResult` は `finalScore`・`winner`・`overtime`・`plays`・`box`（チーム集計の最小版）・`checksum`。`abilityTriggers` は T1-05 で追加（`MatchSetup.abilities` に能力の窓口を渡す。既定は能力なし）。`drives`・`injuries`・`endFatigue`・`chemistryExposure` は各タスクで足す。
+- 実装は `packages/engine/src/match/`（T1-03で最小版）。今の `MatchSetup` は `seed`・`rules`・`balance`・`commentary`（実況辞書）・`content`（フォーメーション・プレー・守備コール・フロント・役割・ルート・ランコンセプト。T1-10）・`home`/`away`（T1-10）・`options`（`playoff`・`neutralSite`）・`abilities`。`engineVersion` は黄金テスト（T1-22）で足す。`TeamSnapshot`・`PlayerSnapshot` の最小版は T1-04 で用意済み（`packages/engine/src/team/`：選手のID・本職ポジション・48種の能力値・調子・ポジション適性・特殊能力ID、チームの選手一覧とスロットごとのデプスチャート）。ゲームプラン・コーチ・連携値は各タスクで足す。テストと開発用に、全能力70の「標準ロースター」（`standardTeam`）がある。今の `MatchResult` は `finalScore`・`winner`・`overtime`・`plays`・`box`（チーム集計の最小版）・`checksum`。`abilityTriggers` は T1-05 で追加（`MatchSetup.abilities` に能力の窓口を渡す。既定は能力なし）。`drives`・`injuries`・`endFatigue`・`chemistryExposure` は各タスクで足す。
 - 試合開始のコイントスは `'sim'` ストリームで行い、勝った側は後攻を選ぶ（§2.3）ので最初に蹴る。
 
 ### 1.2 実行単位
@@ -347,7 +347,7 @@ function simulatePlay(gs: GameState, ctx: MatchContext, rng: Rng): PlayRecord {
 }
 ```
 
-**T1-03 時点**：`step()` は「テンポとプレーの選択 → `beforeSnap` → 解決 → `afterPlay` → 記録・実況」の順に1回のスナップ（またはキック）を進める。プレーの選択と解決は仮の実装（`packages/engine/src/match/placeholder.ts`）で、T1-06〜T1-19 で上の流れの各関数に置き換える。仮の数字は差し替えで消すため `balance.json` に入れない（この仮実装に限った例外）。
+**T1-03 時点**：`step()` は「テンポとプレーの選択 → `beforeSnap` → 解決 → `afterPlay` → 記録・実況」の順に1回のスナップ（またはキック）を進める。プレーの選択と解決は仮の実装（`packages/engine/src/match/placeholder.ts`）で、T1-06〜T1-19 で上の流れの各関数に置き換える。**T1-10 からパスの解決は本物**（`resolvePass`：§6.2〜6.9）。パスを選んだときは、仮のコーチがパスプレー（スクリーンは T1-11 まで除く）と守備コールを全部の中から均等に選ぶ（T1-17・T1-18 で置き換え）。ランとキックはまだ仮。仮の数字は差し替えで消すため `balance.json` に入れない（この仮実装に限った例外）。
 
 ### 5.2 実効能力値（Effective Attribute）
 
@@ -787,12 +787,14 @@ const airTime  = 0.25 + airYards / speed;
 ```
 - コーチAIは `airYards > maxAir` となるプレーを選ばない（ロングパス不能なQBのプレーブックは自然に短くなる）。
 - 40yd超の投球は精度に `-0.5/yd × (1 - THP/120)`。
+- GO のように捕球の深さに範囲があるルートは、投げる時点の分離が大きいほど遠くへ投げる：分離0で範囲の最小、`air.goSepFull`（3yd）以上で最大、その間は比例。ばらつきは他のルートと同じ。空中距離は射程（`maxAir`）を超えない。
 
 #### 6.8.2 着弾時の分離
 
 - マン：`sepCatch = sep(tThrow + airTime)`（深いルートは速い方が離す）。
 - ゾーン：`sepCatch = sepThrow - airTime * (0.9 + 0.006*(eff(d,'PRC')-50))`（ボールを見て寄る）。
 - 強肩補正：INTER/DEEPで `sepCatch += 0.1 * (eff(qb,'THP') - 70) / 10`（窓が閉じる前に届く）。
+- ゾーンで寄ってくる守備者は、そのルートの主な守備者（§6.5.5 の `defenderId`）。マンで誰も付いていない受け手（`OPEN`）には寄る人がいない。移動しながらの投球（§6.7 b）は、空中の間もスクランブル・ドリル（`sep.driftScramble`）が続く。
 
 #### 6.8.3 ボールの質（プレースメント）
 
@@ -827,7 +829,12 @@ function resolveCatch(q, sepCatch, wr, d, rng, flog): CatchOutcome {
   return q >= 0.15 ? 'DROP' : 'INCOMPLETE';
 }
 ```
-`d` は、マンなら担当守備者、ゾーンなら `resp × attention` が最大の守備者。
+`d` は、マンなら担当守備者、ゾーンなら `resp × attention` が最大の守備者。誰もいなければ（`OPEN`）INT とパスカットはない。
+
+**実装（T1-10）**：`packages/engine/src/resolve/pass/`（`throw.ts`・`catch.ts`・`yac.ts`、全体は `pass.ts` の `resolvePass`）
+- 判定は `Prob` で記録：`passDefense`（寄与 `passDefense.separation`・`ballSkills`・`ballQuality`）、`interception`（`interception.chance`。割合の式はロジットに直す）、`catch`（`catch.receiver`・`ballQuality`・`contested`）、`tackle`（`tackle.matchup`）。能力は `THROW`（ADD_ATTR がボールの質に）、`CATCH`（`ADD_LOGIT` の `catch`・`passDefense`・`interception`）、`YAC`・`CONTACT`（`tackle`）。
+- インターセプトのリターンは平均 `pass.intReturnMean`（7yd）の指数分布。地点は捕球地点（LOS＋空中距離）。
+- 係数は `balance.json` の `air`・`throw`・`catch`・`pd`・`yac`・`tackle`・`pass`・`playTime`。式の重み（0.6×BTK＋0.4×STR など）はコードに書く。
 
 ### 6.9 YACとタックル連鎖
 
@@ -855,6 +862,10 @@ function yacChain(carrier, catchCtx, defenders, rng): YacResult {
 ```
 - サイドライン系ルートは捕球後に `P(OOB)=0.45`（2ミニッツ時は0.75）で時計停止を狙う。
 - タックルの各試行は `contacts` に記録され、負傷判定（§12.3）とファンブル判定（§7.7）に使われる。
+- **タックラーの3段階**（T1-10）：第1＝担当の守備者（マン）／主な守備者（ゾーン）、第2＝ラッシュしていないLB・Sのうちそのマスの責任度が最大の1人、第3＝深いゾーンの守備者（いなければ残りのDB）。同じ選手は2回出ない。「2人目が届けば +0.4」（rally）と、捕球後のコンタクトでのファンブルは、ランと共通の T1-13 で入れる。
+- サイドラインに出る確率は、2ミニッツ（第2Q・第4Q以降の残り2:00以内）なら `yac.sidelineOobTwoMin`、それ以外は `yac.sidelineOob`。TD になったプレーは出ない。
+- 所要秒数（§10.1）：成功は `3.5 ＋ 空中時間 ＋ 0.15×YAC`、失敗・投げ捨て・INT は4〜6秒、サックは4〜6秒（`playTime`）。スクランブルの走るヤードは T1-13 まで仮（平均4yd）。
+- 最初の測定結果は `docs/calibration/T1-10-provisional.md`。
 
 ### 6.10 プレーアクションとスクリーン
 
@@ -1405,10 +1416,19 @@ interface PlayRecord {
   "throwAway": { "center": 40, "k": 0.6, "min": 0.001, "max": 0.45 },
   "sack":     { "mean": -7, "sd": 2, "min": -15, "max": -1 },
   "strip":    { "base": -2.6, "k_hit": 0.04, "k_car": 0.04, "defenseRecovery": 0.55 },
-  "throw":    { "qMeanBase": 0.35, "qMeanK": 0.012, "qSigma": 0.30, "hurryPen": 14, "movePen": 10 },
-  "catch":    { "base": 1.7, "k_cth": 0.035, "k_q": 2.0, "contestPen": 0.5, "k_cit": 0.03 },
-  "pd":       { "base": -0.6, "k_sep": 1.1, "k_bsk": 0.03, "k_q": 1.2, "intBase": 0.14 },
-  "tackle":   { "base": 1.1, "k": 0.045, "rally": 0.4, "missGain": 4, "breakawayMean": 12 },
+  "air":      { "maxAirBase": 35, "maxAirK": 0.33, "speedBase": 17, "speedK": 0.12, "base": 0.25, "noise": 1, "goSepFull": 3,
+                "longThrowStart": 40, "longThrowPen": 0.5, "longThrowThpScale": 120, "armK": 0.01,
+                "closeBase": 0.9, "closeK": 0.006, "closeCenter": 50 },
+  "throw":    { "qMeanBase": 0.35, "qMeanK": 0.012, "qSigma": 0.30, "hurryPen": 14, "movePen": 10, "attrScale": 120, "chemistryK": 0.06 },
+  "catch":    { "base": 1.7, "k_cth": 0.035, "k_q": 2.0, "contestPen": 0.5, "k_cit": 0.03, "qCenter": 0.35, "wildQ": -0.25,
+                "dropQ": 0.15, "perfectQ": 0.55, "contestSep": 1.0, "wildIntBase": 0.06, "wildIntK": 0.10, "wildSepRef": 1.5 },
+  "pd":       { "base": -0.6, "k_sep": 1.1, "k_bsk": 0.03, "k_q": 1.2, "intBase": 0.14, "sepRef": 1.5, "intK": 0.004,
+                "intBskCenter": 60, "intQK": 0.25, "intQRef": 0.15 },
+  "yac":      { "sepK": 0.9, "sepFloor": 0.5, "perfectBonus": 1.0, "sd": 1.5, "sidelineOob": 0.45, "sidelineOobTwoMin": 0.75 },
+  "tackle":   { "base": 1.1, "k": 0.045, "rally": 0.4, "missGain": 4, "missSd": 2, "fallBase": 1.2, "fallK": 0.03, "fallSd": 0.8,
+                "breakawayMean": 12, "breakawaySpdK": 0.2 },
+  "pass":     { "intReturnMean": 7 },
+  "playTime": { "complete": 3.5, "yacK": 0.15, "incomplete": { "min": 4, "max": 6 }, "sack": { "min": 4, "max": 6 } },
   "runBlock": { "base": 0.35, "k": 0.05, "doubleTeam": 0.9 },
   "run":      { "ybcBase": 1.2, "ybcK": 2.0, "visionDiv": 40, "unblockedPen": 1.2 },
   "fumble":   { "base": -4.8, "k_car": 0.05, "k_hit": 0.03 },

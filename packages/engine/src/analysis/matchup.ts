@@ -1,0 +1,90 @@
+/**
+ * Provisional matchup measurement (T1-10): one pass concept against one defensive call, many
+ * snaps from a fixed situation, summarised by yards per play and success rate. EPA per play
+ * replaces yards once the expected-points table exists (T1-25); the full tool with the HTML
+ * heat map is T1-23.
+ * @see docs/05_balance.md §5, docs/03_football_engine.md §6.11
+ */
+import type { BalanceConfig, ContentPack } from '@etoile/content';
+import { createRng } from '../rng/index.ts';
+import { resolvePass } from '../resolve/pass/pass.ts';
+import type { GameState } from '../state/game-state.ts';
+import type { TeamSnapshot } from '../team/types.ts';
+
+export interface MatchupInput {
+  readonly content: ContentPack;
+  readonly balance: BalanceConfig;
+  readonly offense: TeamSnapshot;
+  readonly defense: TeamSnapshot;
+  readonly playId: string;
+  readonly callId: string;
+  /** Snaps to simulate. */
+  readonly n: number;
+  readonly seed: bigint;
+  /** The situation (default: 1st & 10 on the own 25, 1st quarter). */
+  readonly state: GameState;
+}
+
+export interface MatchupStats {
+  readonly playId: string;
+  readonly callId: string;
+  readonly n: number;
+  readonly yardsPerPlay: number;
+  /** Success: 40% of the distance on 1st down, 60% on 2nd, all of it on 3rd and 4th. */
+  readonly successRate: number;
+  readonly completionRate: number;
+  readonly sackRate: number;
+  readonly interceptionRate: number;
+}
+
+/**
+ * Simulates `n` snaps of one pass play against one call (each snap its own rng stream from the
+ * seed, so pairs are comparable). @see docs/05 §5
+ */
+export function passMatchup(input: MatchupInput): MatchupStats {
+  const play = input.content.offPlays.find((p) => p.id === input.playId);
+  const call = input.content.defCalls.find((c) => c.id === input.callId);
+  if (!play || play.kind !== 'PASS') throw new Error(`${input.playId} is not a pass play`);
+  if (!call) throw new Error(`unknown defensive call ${input.callId}`);
+  const need = { 1: 0.4, 2: 0.6, 3: 1, 4: 1 }[input.state.down];
+  let yards = 0;
+  let success = 0;
+  let attempts = 0;
+  let completions = 0;
+  let sacks = 0;
+  let ints = 0;
+  for (let i = 0; i < input.n; i++) {
+    const r = resolvePass({
+      offenseTeam: input.offense,
+      defenseTeam: input.defense,
+      play,
+      call,
+      content: input.content,
+      state: input.state,
+      balance: input.balance,
+      rng: createRng(input.seed, `matchup-${i}`),
+      situation: { offenseHome: false, clutch: false, neutral: true },
+    });
+    yards += r.yards;
+    if (
+      r.type !== 'INTERCEPTION' &&
+      r.type !== 'FUMBLE' &&
+      r.yards * 10 >= need * input.state.distance10
+    )
+      success++;
+    if (r.type === 'COMPLETE' || r.type === 'INCOMPLETE' || r.type === 'INTERCEPTION') attempts++;
+    if (r.type === 'COMPLETE') completions++;
+    if (r.type === 'SACK' || (r.type === 'FUMBLE' && r.detail.dropback.kind === 'SACK')) sacks++;
+    if (r.type === 'INTERCEPTION') ints++;
+  }
+  return {
+    playId: input.playId,
+    callId: input.callId,
+    n: input.n,
+    yardsPerPlay: yards / input.n,
+    successRate: success / input.n,
+    completionRate: attempts ? completions / attempts : 0,
+    sackRate: sacks / input.n,
+    interceptionRate: attempts ? ints / attempts : 0,
+  };
+}

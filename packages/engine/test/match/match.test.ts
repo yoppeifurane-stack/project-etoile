@@ -10,10 +10,12 @@ import {
   COMMENTARY_KEYS,
   createMatch,
   simulateMatch,
+  standardTeam,
   type GameState,
   type MatchSetup,
   type PlayRecord,
 } from '../../src/index.ts';
+import { content } from '../support/content.ts';
 
 const read = (file: string): unknown =>
   JSON.parse(readFileSync(new URL(`../../../../content/${file}`, import.meta.url), 'utf8'));
@@ -26,6 +28,9 @@ const setup = (seed: bigint, over: Partial<MatchSetup> = {}): MatchSetup => ({
   rules,
   balance,
   commentary,
+  content: content().pack,
+  home: standardTeam('HOME'),
+  away: standardTeam('AWAY'),
   options: { playoff: false },
   ...over,
 });

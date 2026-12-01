@@ -25,7 +25,8 @@ pnpm test               # node:test
 pnpm typecheck
 pnpm check:forbidden
 pnpm content:lint       # content/ のJSON検査（スキーマ・ファイル名・ID重複・相互参照・未使用）
-pnpm sim:demo [seed]    # 1試合をターミナルに表示（今はプレーの中身が仮の確率）
+pnpm sim:demo [seed]    # 1試合をターミナルに表示（パスは本物の解決、ラン・キック・プレー選択は仮）
+pnpm matchup            # パスのコンセプト × 守備コールの暫定matchup（ヤード／プレー）
 pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が一致するか
 ```
 
@@ -50,5 +51,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 1 | T1-07 マンの割り当て・リリース・マン分離・時間変化 | ✅ |
 | Phase 1 | T1-08 キャッチ地点・ゾーンの責任度・注意配分・ゾーン分離、マンとゾーンのまとめ | ✅ |
 | Phase 1 | T1-09 QBの読み・投げる基準・プレッシャー処理（急いで投げる／脱出／投げ捨て／サック／ストリップ） | ✅ |
+| Phase 1 | T1-10 投球・捕球判定・YAC・タックル連鎖、パスの解決を試合に組み込み、暫定matchup | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

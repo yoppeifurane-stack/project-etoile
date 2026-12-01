@@ -910,7 +910,7 @@ JSONはリポジトリ直下の `content/` に置く（表のパスはここか�
 - 1ファイルにまとめる `rules` `balance` `routes` `coverages` `run_concepts` `fronts` は `version` を持つ。1プレー1ファイルのものは持たない。
 - 1つのファイル内で閉じる整合性（ID重複、人員とスロット数、プレーの進行順にルートがあるか、ラッシャー3〜7人など）はスキーマで検査する。
 
-`pnpm content:lint`（`tools/content-lint.ts`）で `content/` の全JSONを検査し、問題を「ファイル・ファイル内の場所・理由」で表示する。`pnpm check` にも含まれる。検査の本体は `packages/content` の `lintContent`（ファイルを読まない純粋関数）。
+`pnpm content:lint`（`tools/content-lint.ts`）で `content/` の全JSONを検査し、問題を「ファイル・ファイル内の場所・理由」で表示する。`pnpm check` にも含まれる。検査の本体は `packages/content` の `lintContent`（ファイルを読まない純粋関数）。ツールとテストは、同じ検査を通してエラーがなければ中身を返す `loadContent()` で読み込む。
 
 | 検査 | 重さ |
 |---|---|

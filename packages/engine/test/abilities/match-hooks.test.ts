@@ -9,11 +9,13 @@ import {
   NO_ABILITIES,
   createMatch,
   simulateMatch,
+  standardTeam,
   type HookContext,
   type HookId,
   type MatchSetup,
   type ModifierProvider,
 } from '../../src/index.ts';
+import { content } from '../support/content.ts';
 
 const read = (file: string): unknown =>
   JSON.parse(readFileSync(new URL(`../../../../content/${file}`, import.meta.url), 'utf8'));
@@ -22,6 +24,9 @@ const base = {
   balance: BalanceSchema.parse(read('balance.json')),
   commentary: CommentarySchema.parse(read('commentary.ja.json')),
   options: { playoff: false },
+  content: content().pack,
+  home: standardTeam('HOME'),
+  away: standardTeam('AWAY'),
 };
 const setup = (seed: bigint, abilities?: ModifierProvider): MatchSetup => ({
   ...base,

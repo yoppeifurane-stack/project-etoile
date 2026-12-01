@@ -7,7 +7,8 @@
  *   callPlay: 4th down, two-point,
  *     kneel, spike, onside          → T1-19 situation tables (§11.5)
  *   resolve RUN                     → T1-12, T1-13 (§7)
- *   resolve PASS                    → T1-06 … T1-11 (§6)
+ *   pickPassCall (which pass play / defensive call) → T1-17, T1-18 (§11.2–11.3)
+ *   (pass resolution is real since T1-10; screens and play action: T1-11; scramble yards: T1-13)
  *   resolve kicks, PAT, two-point   → T1-14 (§8)
  *   penalties                       → T1-15 (§9)
  *
@@ -15,7 +16,7 @@
  * Randomness only from the 'sim' stream passed in.
  * @see docs/09_roadmap.md T1-03
  */
-import type { RuleSet } from '@etoile/content';
+import type { ContentPack, DefCall, OffPlay, RuleSet } from '@etoile/content';
 import type { Rng } from '../rng/index.ts';
 import {
   GOAL10,
@@ -32,18 +33,6 @@ import type { PlayKind, ResultType } from './types.ts';
 const P = {
   passRate: { base: 0.55, longThird: 0.8, longSecond: 0.65, short: 0.35, hurry: 0.85, milk: 0.3 },
   run: { mean: 3.4, sd: 3.6, bigChance: 0.1, bigMean: 10, fumbleLost: 0.005, outOfBounds: 0.08 },
-  pass: {
-    sack: 0.065,
-    interception: 0.023,
-    completion: 0.64, // of the passes that are neither sacks nor interceptions (≈ 0.64 overall)
-    airMean: 6,
-    airSd: 5,
-    yacMean: 4.5,
-    sackMean: 6.5,
-    outOfBounds: 0.15,
-    intDepthMean: 13,
-    intReturnMean: 7,
-  },
   penalty: { offensePreSnap: 0.025, defenseHolding: 0.015 },
   punt: {
     grossMean: 45,
@@ -202,7 +191,8 @@ export interface Resolved {
   readonly yards: number;
 }
 
-function penaltyOrNull(rng: Rng): Resolved | null {
+/** PLACEHOLDER (T1-15): a pre-snap or holding penalty on a run or pass. */
+export function penaltyOrNull(rng: Rng): Resolved | null {
   if (rng.chance(P.penalty.offensePreSnap)) {
     return {
       outcome: { type: 'PENALTY', by: 'OFFENSE', yards10: tenths(5) },
@@ -250,53 +240,15 @@ function run(gs: GameState, rng: Rng): Resolved {
   };
 }
 
-function pass(gs: GameState, rng: Rng): Resolved {
-  const p = P.pass;
-  if (rng.chance(p.sack)) {
-    const loss10 = tenths(Math.max(1, rng.normal(p.sackMean, 2)));
-    return {
-      outcome: { type: 'SCRIMMAGE', yards10: -loss10, seconds: secs(rng, P.seconds.sack) },
-      type: 'SACK',
-      yards: -Math.round(loss10 / TENTHS),
-    };
-  }
-  if (rng.chance(p.interception)) {
-    const at10 = gs.ballOn10 + tenths(Math.max(0, rng.normal(p.intDepthMean, 7)));
-    const return10 = tenths(rng.exponential(p.intReturnMean));
-    const outcome: PlayOutcome = {
-      type: 'TURNOVER',
-      kind: 'INTERCEPTION',
-      at10,
-      return10,
-      seconds: secs(rng, P.seconds.complete),
-    };
-    return { outcome, type: 'INTERCEPTION', yards: 0 };
-  }
-  if (rng.chance(p.completion)) {
-    const gain = rng.normal(p.airMean, p.airSd) + rng.exponential(p.yacMean);
-    const gain10 = Math.min(tenths(gain), GOAL10 - gs.ballOn10);
-    const outOfBounds = rng.chance(p.outOfBounds);
-    return {
-      outcome: {
-        type: 'SCRIMMAGE',
-        yards10: gain10,
-        seconds: secs(rng, P.seconds.complete, 0.1 * gain),
-        outOfBounds,
-      },
-      type: 'COMPLETE',
-      yards: Math.round(gain10 / TENTHS),
-    };
-  }
-  return {
-    outcome: {
-      type: 'SCRIMMAGE',
-      yards10: 0,
-      seconds: secs(rng, P.seconds.incomplete),
-      incomplete: true,
-    },
-    type: 'INCOMPLETE',
-    yards: 0,
-  };
+/**
+ * PLACEHOLDER (T1-17, T1-18): a pass play and a defensive call, each chosen evenly from the
+ * content. Screens wait for T1-11.
+ */
+export function pickPassCall(content: ContentPack, rng: Rng): { play: OffPlay; call: DefCall } {
+  const plays = content.offPlays.filter((p) => p.kind === 'PASS' && p.family !== 'SCREEN');
+  const play = plays[rng.int(0, plays.length - 1)]!;
+  const call = content.defCalls[rng.int(0, content.defCalls.length - 1)]!;
+  return { play, call };
 }
 
 function punt(gs: GameState, rng: Rng): Resolved {
@@ -363,7 +315,7 @@ function kickoff(kind: PlayKind, rng: Rng): Resolved {
 
 /** PLACEHOLDER (T1-06 … T1-15). The outcome of the called play. */
 export function resolvePlay(kind: PlayKind, gs: GameState, rules: RuleSet, rng: Rng): Resolved {
-  if (kind === 'RUN' || kind === 'PASS') {
+  if (kind === 'RUN') {
     const foul = penaltyOrNull(rng);
     if (foul) return foul;
   }
@@ -371,7 +323,7 @@ export function resolvePlay(kind: PlayKind, gs: GameState, rules: RuleSet, rng: 
     case 'RUN':
       return run(gs, rng);
     case 'PASS':
-      return pass(gs, rng);
+      throw new Error('passes are resolved by resolvePass (match.ts)');
     case 'PUNT':
       return punt(gs, rng);
     case 'FIELD_GOAL': {

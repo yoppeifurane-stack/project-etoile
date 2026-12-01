@@ -1,0 +1,309 @@
+/**
+ * A whole pass play: rush (§6.2) → coverage (§6.4–6.5) → the quarterback's read and pressure
+ * (§6.6–6.7) → throw (§6.8.1–6.8.3) → catch (§6.8.4) → yards after the catch (§6.9), turned into
+ * a PlayOutcome. Ability hooks are collected at each stage. Screens and play-action are T1-11.
+ * @see docs/03_football_engine.md §6
+ */
+import type { ContentPack, DefCall, DefSlot, OffPlay } from '@etoile/content';
+import { collectModifiers } from '../../abilities/apply.ts';
+import { NO_ABILITIES, type HookId, type ModifierProvider } from '../../abilities/hooks.ts';
+import { FactorLog } from '../../prob/prob.ts';
+import type { Rng } from '../../rng/index.ts';
+import { GOAL10, TENTHS, type GameState } from '../../state/game-state.ts';
+import type { PlayOutcome } from '../../state/outcome.ts';
+import { defenseSlots, lineup, offenseSlots, type Lineup } from '../../team/lineup.ts';
+import type { PlayerId, Slot, TeamSnapshot } from '../../team/types.ts';
+import { resolveCatch, type CatchResult } from './catch.ts';
+import { resolveCoverage, type CoveredRun, type CoverageResult } from './coverage.ts';
+import { separationAt } from './man.ts';
+import { resolveDropback, type DropbackResult } from './qb.ts';
+import { effOf, resolveRush, type RushResult, type RushSituation } from './rush.ts';
+import { airTime, airYards, ballQuality, ballSpeed, maxAir, sepAtCatch } from './throw.ts';
+import { yacChain, type Tackler, type YacResult } from './yac.ts';
+import { zoneDefenders } from './zone.ts';
+
+/**
+ * PLACEHOLDER (replaced by the scramble lanes of T1-13): yards a scrambling quarterback gains.
+ * Not in balance.json, like the other placeholders (docs/09 T1-03).
+ */
+const PLACEHOLDER_SCRAMBLE = { mean: 4, sd: 3 } as const;
+
+export interface PassInput {
+  readonly offenseTeam: TeamSnapshot;
+  readonly defenseTeam: TeamSnapshot;
+  readonly play: OffPlay;
+  readonly call: DefCall;
+  readonly content: ContentPack;
+  readonly state: GameState;
+  readonly balance: Parameters<typeof resolveRush>[0]['balance'];
+  readonly rng: Rng;
+  readonly situation: RushSituation;
+  readonly abilities?: ModifierProvider;
+  readonly aggression?: number;
+  readonly gunslinger?: boolean;
+  readonly flog?: FactorLog;
+}
+
+export type PassResultType =
+  'COMPLETE' | 'INCOMPLETE' | 'INTERCEPTION' | 'SACK' | 'FUMBLE' | 'SCRAMBLE';
+
+export interface PassResult {
+  readonly outcome: PlayOutcome;
+  readonly type: PassResultType;
+  /** Net gain for the record, whole yards. */
+  readonly yards: number;
+  readonly detail: {
+    readonly rush: RushResult;
+    readonly coverage: CoverageResult;
+    readonly dropback: DropbackResult;
+    readonly air?: number;
+    readonly q?: number;
+    readonly sepCatch?: number;
+    readonly catchResult?: CatchResult;
+    readonly yac?: YacResult;
+  };
+}
+
+function slotOf(l: Lineup, id: PlayerId): Slot {
+  const e = Object.entries(l).find(([, p]) => p?.id === id);
+  if (!e) throw new Error(`${id} is not on the field`);
+  return e[0] as Slot;
+}
+
+/**
+ * Tacklers after the catch (§6.9): 1) the covering / primary defender; 2) the linebacker or
+ * safety (not rushing) with the most responsibility for the catch cell; 3) the deepest zone
+ * defender, else another defensive back. Each player at most once.
+ */
+function tacklers(run: CoveredRun, input: PassInput, defense: Lineup): Tackler[] {
+  const rushing = new Set(
+    Object.entries(input.call.assignments)
+      .filter(([, a]) => a?.role === 'RUSH')
+      .map(([s]) => s),
+  );
+  const zones = zoneDefenders(input.call, input.content.roles, defense);
+  const used = new Set<string>();
+  const out: Tackler[] = [];
+  const add = (slot: Slot) => {
+    const p = defense[slot];
+    if (!p || used.has(p.id)) return;
+    used.add(p.id);
+    out.push({ player: p, slot });
+  };
+  if (run.defenderId) add(slotOf(defense, run.defenderId));
+  const free = (Object.keys(defense) as Slot[]).filter(
+    (s) => !rushing.has(s) && !used.has(defense[s]!.id),
+  );
+
+  const second = free
+    .filter((s) => ['OLB', 'ILB', 'S'].includes(defense[s]!.position))
+    .map((s) => ({ s, resp: zones.find((z) => z.slot === s)?.resp.get(run.cell) ?? 0 }))
+    .sort((a, b) => b.resp - a.resp)[0];
+  if (second) add(second.s);
+
+  const deep = zones.find((z) => z.kind === 'DEEP_ZONE' && !used.has(z.player.id));
+  if (deep) add(deep.slot);
+  else {
+    const db = free.find(
+      (s) => !used.has(defense[s]!.id) && ['CB', 'S'].includes(defense[s]!.position),
+    );
+    if (db) add(db);
+  }
+  return out;
+}
+
+/** The pass play. @see docs/03 §6 */
+export function resolvePass(input: PassInput): PassResult {
+  const { play, call, content, state, balance, rng, situation } = input;
+  const formation = content.formations.find((f) => f.id === play.formation);
+  const front = content.fronts.find((f) => f.id === call.front);
+  if (!formation || !front) throw new Error(`${play.id} / ${call.id}: unknown formation or front`);
+  const offense = lineup(input.offenseTeam, offenseSlots(formation, play.personnel));
+  const defense = lineup(input.defenseTeam, defenseSlots(front));
+  const alignment = formation.variants[play.personnel]!;
+  const provider = input.abilities ?? NO_ABILITIES;
+  const collect = (...hooks: HookId[]) =>
+    hooks.flatMap((hook) => collectModifiers(provider, { hook, state }, rng));
+  const base = { balance, rng, situation, ...(input.flog ? { flog: input.flog } : {}) };
+  const qb = offense.QB!;
+
+  const rush = resolveRush({
+    ...base,
+    mods: collect('PASS_RUSH'),
+    offense,
+    defense,
+    play,
+    call,
+    front,
+  });
+  const coverage = resolveCoverage({
+    ...base,
+    mods: collect('ROUTE_SEP'),
+    offense,
+    defense,
+    alignment,
+    play,
+    call,
+    roles: content.roles,
+    routes: content.routes,
+  });
+  const down = state.down;
+  const distance = Math.ceil(state.distance10 / TENTHS);
+  const dropback = resolveDropback({
+    ...base,
+    mods: collect('QB_READ', 'PRESSURE'),
+    qb,
+    offense,
+    defense,
+    play,
+    runs: coverage.runs,
+    routes: content.routes,
+    rush,
+    down,
+    distance,
+    ...(input.aggression !== undefined ? { aggression: input.aggression } : {}),
+    ...(input.gunslinger !== undefined ? { gunslinger: input.gunslinger } : {}),
+  });
+  const T = balance.playTime;
+  const secs = (r: { min: number; max: number }, extra = 0) =>
+    Math.max(1, rng.int(r.min, r.max) + Math.round(extra));
+  const incomplete = (
+    type: PassResultType,
+    extra: Partial<PassResult['detail']> = {},
+  ): PassResult => ({
+    outcome: { type: 'SCRIMMAGE', yards10: 0, incomplete: true, seconds: secs(T.incomplete) },
+    type,
+    yards: 0,
+    detail: { rush, coverage, dropback, ...extra },
+  });
+
+  switch (dropback.kind) {
+    case 'SACK': {
+      const yards10 = dropback.yards * TENTHS;
+      const seconds = secs(T.sack);
+      if (dropback.strip && dropback.defenseRecovers) {
+        const outcome: PlayOutcome = {
+          type: 'TURNOVER',
+          kind: 'FUMBLE',
+          at10: state.ballOn10 + yards10,
+          return10: 0,
+          seconds,
+        };
+        return {
+          outcome,
+          type: 'FUMBLE',
+          yards: dropback.yards,
+          detail: { rush, coverage, dropback },
+        };
+      }
+      return {
+        outcome: { type: 'SCRIMMAGE', yards10, seconds },
+        type: 'SACK',
+        yards: dropback.yards,
+        detail: { rush, coverage, dropback },
+      };
+    }
+    case 'THROW_AWAY':
+      return incomplete('INCOMPLETE');
+    case 'SCRAMBLE': {
+      const gain = rng.normal(PLACEHOLDER_SCRAMBLE.mean, PLACEHOLDER_SCRAMBLE.sd);
+      const yards10 = Math.min(Math.round(gain * TENTHS), GOAL10 - state.ballOn10);
+      const outcome: PlayOutcome = {
+        type: 'SCRIMMAGE',
+        yards10,
+        seconds: secs(T.sack, 0.1 * Math.max(0, gain)),
+      };
+      return {
+        outcome,
+        type: 'SCRAMBLE',
+        yards: Math.round(yards10 / TENTHS),
+        detail: { rush, coverage, dropback },
+      };
+    }
+    case 'THROW':
+      break;
+  }
+
+  const run = coverage.runs.find((r) => r.slot === dropback.target)!;
+  const route = content.routes.find((r) => r.id === run.routeId)!;
+  const receiver = offense[run.slot]!;
+  const throwCtx = { ...base, mods: collect('THROW') };
+  const q0 = effOf(throwCtx, qb, 'QB', true);
+  const air = Math.min(airYards(route, dropback.trueSep, rng, balance), maxAir(qb, throwCtx));
+  const at = airTime(air, ballSpeed(qb, throwCtx), balance);
+  const defenderSlot = run.defenderId ? (slotOf(defense, run.defenderId) as DefSlot) : null;
+  const defender = defenderSlot ? defense[defenderSlot]! : null;
+  const closer =
+    run.coverage === 'ZONE' && defender && defenderSlot
+      ? effOf(throwCtx, defender, defenderSlot, false)('PRC')
+      : null;
+  const sepCatch = sepAtCatch({
+    sepThrow: dropback.trueSep,
+    airTime: at,
+    routeClass: route.class,
+    coverage: run.coverage,
+    manChange: separationAt(run, dropback.t + at) - separationAt(run, dropback.t),
+    closer,
+    thp: q0('THP'),
+    onRun: dropback.onRun,
+    balance,
+  });
+  const q = ballQuality({
+    ...throwCtx,
+    qb,
+    receiver,
+    air,
+    hurried: dropback.hurried,
+    onRun: dropback.onRun,
+    chemistry: 0,
+  });
+  const catchResult = resolveCatch({
+    ...base,
+    mods: collect('CATCH'),
+    q,
+    sepCatch,
+    receiver,
+    receiverSlot: run.slot,
+    defender,
+    defenderSlot,
+  });
+  const detail = { rush, coverage, dropback, air, q, sepCatch, catchResult };
+
+  if (catchResult === 'INT') {
+    const outcome: PlayOutcome = {
+      type: 'TURNOVER',
+      kind: 'INTERCEPTION',
+      at10: state.ballOn10 + Math.round(air * TENTHS),
+      return10: Math.round(rng.exponential(balance.pass.intReturnMean) * TENTHS),
+      seconds: secs(T.incomplete),
+    };
+    return { outcome, type: 'INTERCEPTION', yards: 0, detail };
+  }
+  if (catchResult !== 'COMPLETE') return incomplete('INCOMPLETE', detail);
+
+  const yac = yacChain({
+    ...base,
+    mods: collect('YAC', 'CONTACT'),
+    carrier: receiver,
+    carrierSlot: run.slot,
+    sepCatch,
+    q,
+    route,
+    tacklers: tacklers(run, input, defense),
+  });
+  const gain = air + yac.yards;
+  const yards10 = Math.min(Math.round(gain * TENTHS), GOAL10 - state.ballOn10);
+  const twoMinute = (state.period === 2 || state.period >= 4) && state.clock <= 120;
+  const touchdown = yards10 >= GOAL10 - state.ballOn10;
+  const outOfBounds =
+    route.sideline &&
+    !touchdown &&
+    rng.chance(twoMinute ? balance.yac.sidelineOobTwoMin : balance.yac.sidelineOob);
+  const seconds = Math.max(1, Math.round(T.complete + at + T.yacK * yac.yards));
+  return {
+    outcome: { type: 'SCRIMMAGE', yards10, seconds, outOfBounds },
+    type: 'COMPLETE',
+    yards: Math.round(yards10 / TENTHS),
+    detail: { ...detail, yac },
+  };
+}

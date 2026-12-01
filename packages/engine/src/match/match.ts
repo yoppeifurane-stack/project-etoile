@@ -25,18 +25,36 @@ import {
   type TeamSide,
 } from '../state/index.ts';
 import { checkCommentary, playText } from './commentary.ts';
-import { callPlay, chooseTempo, resolvePlay, type Resolved } from './placeholder.ts';
+import { isClutch } from '../effective/eff.ts';
+import { resolvePass, type PassResultType } from '../resolve/pass/pass.ts';
+import {
+  callPlay,
+  chooseTempo,
+  penaltyOrNull,
+  pickPassCall,
+  resolvePlay,
+  type Resolved,
+} from './placeholder.ts';
 import type {
   MatchResult,
   MatchSetup,
   MatchSim,
   PlayKind,
   PlayRecord,
+  ResultType,
   ScoreType,
   TeamBox,
 } from './types.ts';
 
 const SIDES: readonly TeamSide[] = ['HOME', 'AWAY'];
+
+const PASS_RESULT: Readonly<Record<Exclude<PassResultType, 'SCRAMBLE'>, ResultType>> = {
+  COMPLETE: 'COMPLETE',
+  INCOMPLETE: 'INCOMPLETE',
+  INTERCEPTION: 'INTERCEPTION',
+  SACK: 'SACK',
+  FUMBLE: 'FUMBLE',
+};
 const SNAP_KINDS: readonly PlayKind[] = ['RUN', 'PASS', 'KNEEL', 'SPIKE'];
 
 function scoreType(before: GameState, side: TeamSide, points: number, kind: PlayKind): ScoreType {
@@ -177,6 +195,35 @@ export function createMatch(setup: MatchSetup): MatchSim {
   let lastDrive = -1;
 
   /**
+   * A pass: the placeholder penalty check and play choice (T1-15, T1-17/18), then the real
+   * resolution (docs/03 §6). Scrambles are recorded as quarterback runs.
+   */
+  function passPlay(state: GameState): Resolved {
+    const foul = penaltyOrNull(sim);
+    if (foul) return foul;
+    const { play, call } = pickPassCall(setup.content, sim);
+    const r = resolvePass({
+      offenseTeam: state.possession === 'HOME' ? setup.home : setup.away,
+      defenseTeam: state.possession === 'HOME' ? setup.away : setup.home,
+      play,
+      call,
+      content: setup.content,
+      state,
+      balance: setup.balance,
+      rng: sim,
+      situation: {
+        offenseHome: state.possession === 'HOME',
+        clutch: isClutch(state, setup.balance),
+        ...(setup.options.neutralSite ? { neutral: true } : {}),
+      },
+      abilities: provider,
+    });
+    const type: ResultType =
+      r.type === 'SCRAMBLE' ? (r.yards < 0 ? 'RUN_LOSS' : 'RUN') : PASS_RESULT[r.type];
+    return { outcome: r.outcome, type, yards: r.yards };
+  }
+
+  /**
    * Break hooks (GAME_START, HALF_START for the 2nd half and overtime, DRIVE_START at a drive's
    * first snap) and PLAY_START, before the play is called. @see docs/03 §5.1, §5.4
    */
@@ -211,7 +258,8 @@ export function createMatch(setup: MatchSetup): MatchSim {
         }
         const fired = startHooks(atSnap);
         const kind = callPlay(atSnap, tempo, setup.rules, sim);
-        const res = resolvePlay(kind, atSnap, setup.rules, sim);
+        const res =
+          kind === 'PASS' ? passPlay(atSnap) : resolvePlay(kind, atSnap, setup.rules, sim);
         const next = afterPlay(atSnap, res.outcome, m, sim);
         const facts = record(atSnap, next, kind, res, m, triggersOf(fired));
         const play: PlayRecord = { ...facts, text: playText(facts, setup.commentary, talk) };

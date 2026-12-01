@@ -7,15 +7,15 @@
  */
 import type { z } from 'zod';
 import { checkContentRefs, findUnusedContent, type ContentPack, type RefIssue } from './refs.ts';
-import { BalanceSchema } from './schemas/balance.ts';
-import { CommentarySchema } from './schemas/commentary.ts';
-import { FactorLabelsSchema } from './schemas/factors.ts';
+import { BalanceSchema, type BalanceConfig } from './schemas/balance.ts';
+import { CommentarySchema, type Commentary } from './schemas/commentary.ts';
+import { FactorLabelsSchema, type FactorLabels } from './schemas/factors.ts';
 import { CoveragesFileSchema, type CoveragesFile } from './schemas/coverage.ts';
 import { FormationSchema, type Formation } from './schemas/formation.ts';
 import { FrontsFileSchema, type FrontsFile } from './schemas/front.ts';
 import { DefCallSchema, OffPlaySchema, type DefCall, type OffPlay } from './schemas/play.ts';
 import { RoutesFileSchema, type RoutesFile } from './schemas/route.ts';
-import { RuleSetSchema } from './schemas/rules.ts';
+import { RuleSetSchema, type RuleSet } from './schemas/rules.ts';
 import { RunConceptsFileSchema, type RunConceptsFile } from './schemas/run-concept.ts';
 
 /** A content file: path relative to content/ with `/` separators, and its text. */
@@ -173,6 +173,37 @@ function classify(path: string): { single: SingleName } | { dir: ItemDir } | nul
  * @see docs/08 §12
  */
 export function lintContent(files: readonly ContentFile[]): LintIssue[] {
+  return analyze(files).issues;
+}
+
+/** Everything a match needs from content/, parsed and checked. */
+export interface LoadedContent {
+  readonly pack: ContentPack;
+  readonly rules: RuleSet;
+  readonly balance: BalanceConfig;
+  readonly commentary: Commentary;
+  readonly factors: FactorLabels;
+}
+
+/**
+ * Parses the content folder, throwing when content-lint finds an error (warnings are fine).
+ * Used by tools and tests; the app loads content the same way.
+ * @see docs/08 §12
+ */
+export function loadContent(files: readonly ContentFile[]): LoadedContent {
+  const { issues, loaded } = analyze(files);
+  const errors = issues.filter((i) => i.severity === 'error');
+  if (errors.length > 0 || !loaded) {
+    const shown = errors.slice(0, 10).map((i) => `${i.file} ${i.where}: ${i.message}`);
+    throw new Error(`content has errors (run pnpm content:lint):\n${shown.join('\n')}`);
+  }
+  return loaded;
+}
+
+function analyze(files: readonly ContentFile[]): {
+  issues: LintIssue[];
+  loaded: LoadedContent | null;
+} {
   const out: LintIssue[] = [];
   const error = (file: string, where: string, message: string) =>
     out.push({ severity: 'error', file, where, message });
@@ -241,7 +272,7 @@ export function lintContent(files: readonly ContentFile[]): LintIssue[] {
       where: '(cross-file)',
       message: 'cross-file checks skipped until the errors above are fixed',
     });
-    return out;
+    return { issues: out, loaded: null };
   }
 
   const coverages = parsed.single['coverages.json'] as CoveragesFile;
@@ -256,5 +287,12 @@ export function lintContent(files: readonly ContentFile[]): LintIssue[] {
     offPlays: items<OffPlay>('plays/offense'),
     defCalls: items<DefCall>('plays/defense'),
   };
-  return [...checkContentRefs(pack), ...findUnusedContent(pack)];
+  const loaded: LoadedContent = {
+    pack,
+    rules: parsed.single['rules.json'] as RuleSet,
+    balance: parsed.single['balance.json'] as BalanceConfig,
+    commentary: parsed.single['commentary.ja.json'] as Commentary,
+    factors: parsed.single['factors.ja.json'] as FactorLabels,
+  };
+  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack)], loaded };
 }

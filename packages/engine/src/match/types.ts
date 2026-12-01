@@ -2,13 +2,14 @@
  * Inputs and outputs of a match (minimal versions; later tasks add fields).
  * @see docs/03_football_engine.md §1.1, §13.1
  */
-import type { BalanceConfig, Commentary, RuleSet } from '@etoile/content';
+import type { BalanceConfig, Commentary, ContentPack, RuleSet } from '@etoile/content';
 import type { AbilityTrigger, ModifierProvider } from '../abilities/index.ts';
 import type { GameState, TeamSide, Winner } from '../state/index.ts';
+import type { TeamSnapshot } from '../team/types.ts';
 
 /**
- * Everything a match needs. Later: engineVersion check, content pack, team snapshots (players,
- * depth charts, plans, coaches) — T1-04 onward. @see docs/03 §1.1
+ * Everything a match needs. Later: engineVersion check, game plans, coaches (T1-17 onward).
+ * @see docs/03 §1.1
  */
 export interface MatchSetup {
   /** 64-bit match seed (docs/03 §1.3). Streams: 'sim' for the match, 'commentary' for wording. */
@@ -16,7 +17,11 @@ export interface MatchSetup {
   readonly rules: RuleSet;
   readonly balance: BalanceConfig;
   readonly commentary: Commentary;
-  readonly options: { readonly playoff: boolean };
+  /** Formations, plays, calls, fronts, roles, routes, run concepts (content/, checked). */
+  readonly content: ContentPack;
+  readonly home: TeamSnapshot;
+  readonly away: TeamSnapshot;
+  readonly options: { readonly playoff: boolean; readonly neutralSite?: boolean };
   /** Special abilities (T2-04 reads them from content/abilities). Default: none. @see docs/03 §5.4 */
   readonly abilities?: ModifierProvider;
 }

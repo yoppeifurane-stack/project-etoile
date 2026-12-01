@@ -1,22 +1,23 @@
 /**
  * Plays one match in the terminal, one line per play, then the team totals.
- * Play calling and results are PLACEHOLDERS until T1-06 … T1-19 (packages/engine/src/match/placeholder.ts).
+ * Passes are resolved for real (T1-10); play calling, runs and kicks are still placeholders
+ * (packages/engine/src/match/placeholder.ts). Both teams are the standard roster.
  * @see docs/03_football_engine.md §1.1, §13.3
  * Usage: pnpm sim:demo [seed] [--playoff]   (seed: decimal 64-bit, default 1)
  */
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { BalanceSchema, CommentarySchema, RuleSetSchema } from '../packages/content/src/index.ts';
+import { loadContent } from '../packages/content/src/index.ts';
+import { readContentDir } from './lib/content-files.ts';
 import {
   createMatch,
   parseSeed,
+  standardTeam,
   type PlayRecord,
   type TeamBox,
 } from '../packages/engine/src/index.ts';
 
 const root = new URL('..', import.meta.url).pathname;
-const read = (file: string): unknown =>
-  JSON.parse(readFileSync(join(root, 'content', file), 'utf8'));
+const content = loadContent(readContentDir(join(root, 'content')));
 
 const args = process.argv.slice(2);
 const seedArg = args.find((a) => !a.startsWith('--')) ?? '1';
@@ -24,9 +25,12 @@ const playoff = args.includes('--playoff');
 
 const sim = createMatch({
   seed: parseSeed(seedArg),
-  rules: RuleSetSchema.parse(read('rules.json')),
-  balance: BalanceSchema.parse(read('balance.json')),
-  commentary: CommentarySchema.parse(read('commentary.ja.json')),
+  rules: content.rules,
+  balance: content.balance,
+  commentary: content.commentary,
+  content: content.pack,
+  home: standardTeam('HOME'),
+  away: standardTeam('AWAY'),
   options: { playoff },
 });
 

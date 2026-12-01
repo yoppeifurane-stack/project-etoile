@@ -19,6 +19,11 @@
     "escape.pocket": "ポケット感覚",
     "throwAway.decision": "判断力",
     "strip.hit": "ヒットの強さ",
-    "strip.carry": "ボール保持"
+    "strip.carry": "ボール保持",
+    "passDefense.separation": "分離",
+    "passDefense.ballSkills": "ボールスキル 対 捕球",
+    "passDefense.ballQuality": "投球の質",
+    "interception.chance": "インターセプトの機会",
+    "tackle.matchup": "タックル 対 突破"
   }
 }

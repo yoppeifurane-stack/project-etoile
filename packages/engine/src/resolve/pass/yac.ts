@@ -1,0 +1,76 @@
+/**
+ * Yards after the catch and the tackle chain: each tackler in turn tries to bring the carrier
+ * down; a miss adds yards; beating them all is a breakaway. Fumbles on contact and the rally
+ * bonus come with the run game (T1-13); contacts are recorded for them and for injuries.
+ * @see docs/03_football_engine.md §6.9
+ */
+import type { Route } from '@etoile/content';
+import { addAbilityLogits } from '../../abilities/apply.ts';
+import { FactorLog, Prob } from '../../prob/prob.ts';
+import type { PlayerId, PlayerSnapshot, Slot } from '../../team/types.ts';
+import type { ResolveContext } from './man.ts';
+import { effOf } from './rush.ts';
+
+export interface Tackler {
+  readonly player: PlayerSnapshot;
+  readonly slot: Slot;
+}
+
+export interface YacInput extends ResolveContext {
+  readonly carrier: PlayerSnapshot;
+  readonly carrierSlot: Slot;
+  readonly sepCatch: number;
+  readonly q: number;
+  readonly route: Route;
+  /** Level 1, 2, 3 (docs/03 §6.9). */
+  readonly tacklers: readonly Tackler[];
+  readonly flog?: FactorLog;
+}
+
+export interface YacResult {
+  /** Yards after the catch (not rounded). */
+  readonly yards: number;
+  /** Who made the tackle (null on a breakaway). */
+  readonly tacklerId: PlayerId | null;
+  readonly missed: number;
+  readonly breakaway: boolean;
+  /** Every tackle attempt, in order (for fumbles and injuries later). */
+  readonly contacts: readonly PlayerId[];
+}
+
+/**
+ * The run after the catch. Random draws: initial yards, then per tackler the tackle check and
+ * either the fall-forward or the gain after the miss; finally the breakaway. @see §6.9
+ */
+export function yacChain(input: YacInput): YacResult {
+  const { rng, balance } = input;
+  const Y = balance.yac;
+  const T = balance.tackle;
+  const c = effOf(input, input.carrier, input.carrierSlot, true);
+  const mean =
+    input.route.yacBase +
+    Y.sepK * Math.max(0, input.sepCatch - Y.sepFloor) +
+    (input.q >= balance.catch.perfectQ ? Y.perfectBonus : 0);
+  let yards = Math.max(0, rng.normal(mean, Y.sd));
+  const contacts: PlayerId[] = [];
+  let missed = 0;
+
+  for (const tk of input.tacklers) {
+    const d = effOf(input, tk.player, tk.slot, false);
+    const truck = c('BTK') >= c('ELU');
+    const offR = truck ? 0.6 * c('BTK') + 0.4 * c('STR') : 0.6 * c('ELU') + 0.4 * c('AGI');
+    const defR = 0.7 * d('TAK') + 0.3 * (truck ? d('STR') : d('AGI'));
+    let p = Prob.logit('tackle', T.base).add('tackle.matchup', T.k * (defR - offR));
+    p = addAbilityLogits(p, input.mods, 'tackle', balance);
+    if (input.flog) p.record(input.flog);
+    contacts.push(tk.player.id);
+    if (rng.next() < p.value) {
+      yards += Math.max(0, rng.normal(T.fallBase + T.fallK * (c('STR') - d('STR')), T.fallSd));
+      return { yards, tacklerId: tk.player.id, missed, breakaway: false, contacts };
+    }
+    yards += rng.normal(T.missGain, T.missSd);
+    missed++;
+  }
+  yards += rng.exponential(T.breakawayMean + T.breakawaySpdK * (c('SPD') - 70));
+  return { yards, tacklerId: null, missed, breakaway: true, contacts };
+}

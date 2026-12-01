@@ -3,3 +3,7 @@ export * from './pass/man.ts';
 export * from './pass/zone.ts';
 export * from './pass/coverage.ts';
 export * from './pass/qb.ts';
+export * from './pass/throw.ts';
+export * from './pass/catch.ts';
+export * from './pass/yac.ts';
+export * from './pass/pass.ts';
