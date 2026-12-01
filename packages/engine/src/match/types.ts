@@ -9,6 +9,7 @@ import type { RunAnalysis } from '../resolve/run/run.ts';
 import type { KickAnalysis } from '../resolve/kick/kick.ts';
 import type { FoulKind } from '../resolve/penalty/penalty.ts';
 import type { PlayerId } from '../team/types.ts';
+import type { OffSlot } from '@etoile/content';
 import type { GameState, TeamSide, Winner } from '../state/index.ts';
 import type { TeamSnapshot } from '../team/types.ts';
 
@@ -43,6 +44,18 @@ export interface PenaltyRecord {
   /** Null for a team foul (delay of game). */
   readonly playerId: PlayerId | null;
   readonly accepted: boolean;
+}
+
+/** The pre-snap reads of a run or pass (docs/03 §5.5, T1-16). */
+export interface PreSnapRecord {
+  readonly disguised: boolean;
+  /** The quarterback read the coverage right. */
+  readonly readCorrect: boolean;
+  /** Against a blitz: read or not. */
+  readonly blitzRead?: boolean;
+  readonly hotRoute?: OffSlot;
+  /** The play called and the play checked to. */
+  readonly audible?: { readonly from: string; readonly to: string };
 }
 
 /** What was called. */
@@ -127,6 +140,8 @@ export interface PlayRecord {
     readonly kick?: KickAnalysis;
     /** Fouls on the play, accepted or declined (T1-15). */
     readonly penalties?: readonly PenaltyRecord[];
+    /** Pre-snap reads of runs and passes (T1-16). */
+    readonly presnap?: PreSnapRecord;
   };
   /** Score after the play. */
   readonly score: Readonly<Record<TeamSide, number>>;

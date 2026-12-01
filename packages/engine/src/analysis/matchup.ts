@@ -8,6 +8,7 @@
 import type { BalanceConfig, ContentPack } from '@etoile/content';
 import { createRng } from '../rng/index.ts';
 import { passAnalysis, resolvePass } from '../resolve/pass/pass.ts';
+import { hotRouteFor, readDefense } from '../resolve/presnap/presnap.ts';
 import { resolveRun, runAnalysis } from '../resolve/run/run.ts';
 import { addRunAnalysis, emptyRunDiagnostics, type RunDiagnostics } from './run-diagnostics.ts';
 import { addPassAnalysis, emptyPassDiagnostics, type PassDiagnostics } from './pass-diagnostics.ts';
@@ -59,7 +60,25 @@ export function passMatchup(input: MatchupInput): MatchupStats {
   let sacks = 0;
   let ints = 0;
   const diagnostics = emptyPassDiagnostics();
+  const situation = { offenseHome: false, clutch: false, neutral: true };
   for (let i = 0; i < input.n; i++) {
+    const rng = createRng(input.seed, `matchup-${i}`);
+    // Blitz read and hot route (§5.5, T1-16); no disguise and no audible (the cell keeps its play).
+    const read =
+      call.blitz !== undefined
+        ? readDefense({
+            offenseTeam: input.offense,
+            play,
+            call,
+            content: input.content,
+            state: input.state,
+            balance: input.balance,
+            rng,
+            situation,
+            disguised: false,
+          })
+        : null;
+    const hot = read?.blitzRead ? hotRouteFor(play, call, input.content.routes) : null;
     const r = resolvePass({
       offenseTeam: input.offense,
       defenseTeam: input.defense,
@@ -68,8 +87,9 @@ export function passMatchup(input: MatchupInput): MatchupStats {
       content: input.content,
       state: input.state,
       balance: input.balance,
-      rng: createRng(input.seed, `matchup-${i}`),
-      situation: { offenseHome: false, clutch: false, neutral: true },
+      rng,
+      situation,
+      ...(hot ? { hotRoute: hot } : {}),
     });
     yards += r.yards;
     addPassAnalysis(diagnostics, passAnalysis(r, input.balance));

@@ -239,6 +239,21 @@ describe('RoutesFileSchema (docs/03 §6.1)', () => {
 describe('CoveragesFileSchema (docs/03 §6.5)', () => {
   it('accepts role templates and Cover 3', () => valid(CoveragesFileSchema, coveragesExample()));
 
+  it('a coverage disguises as another existing coverage (T1-16)', () => {
+    const c = coveragesExample();
+    const [c3, c0] = c.coverages;
+    invalid(CoveragesFileSchema, { ...c, coverages: [{ ...c3!, disguiseAs: 'C3' }, c0] }, [
+      'coverages',
+      0,
+      'disguiseAs',
+    ]);
+    invalid(CoveragesFileSchema, { ...c, coverages: [{ ...c3!, disguiseAs: 'NOPE' }, c0] }, [
+      'coverages',
+      0,
+      'disguiseAs',
+    ]);
+  });
+
   it('rejects responsibilities outside 0..1', () => {
     const c = coveragesExample();
     const [d3, ...rest] = c.roles;

@@ -324,6 +324,18 @@ export function balanceExample() {
       opi: 0.05,
       roughing: 0.025,
     },
+    presnap: {
+      idBase: -0.2,
+      idAwrK: 0.06,
+      idRdpK: 0.03,
+      disguisePen: 1.0,
+      disguiseCoachK: 0.01,
+      blitzIdBase: 0.0,
+      blitzIdK: 0.05,
+      hotPickupBonus: 0.5,
+      audibleMinAwr: 65,
+      audibleBoxMargin: 2,
+    },
     ep: {
       base: -1.5,
       ballOnK: 0.075,
@@ -573,6 +585,7 @@ export function coveragesExample() {
         shell: 'SINGLE_HIGH',
         under: 'ZONE',
         typicalRush: { min: 4, max: 4 },
+        disguiseAs: 'C0',
         zones: [
           { role: 'D3', side: 'L' },
           { role: 'D3M', side: 'M' },
@@ -582,6 +595,16 @@ export function coveragesExample() {
           { role: 'HK', side: 'L' },
           { role: 'HK', side: 'R' },
         ],
+      },
+      {
+        id: 'C0',
+        name: 'Cover 0',
+        nameJa: 'カバー0',
+        shell: 'ZERO',
+        under: 'MAN',
+        typicalRush: { min: 6, max: 7 },
+        zones: [],
+        disguiseAs: 'C3',
       },
     ],
   };

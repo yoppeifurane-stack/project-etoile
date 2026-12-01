@@ -67,6 +67,11 @@
     "defensiveHolding.rate": "反則頻度の設定",
     "passInterference.rate": "反則頻度の設定",
     "offensivePassInterference.rate": "反則頻度の設定",
-    "roughingThePasser.rate": "反則頻度の設定"
+    "roughingThePasser.rate": "反則頻度の設定",
+    "coverageRead.awareness": "状況把握",
+    "coverageRead.reading": "読みの速さ",
+    "coverageRead.disguise": "守備の偽装",
+    "blitzRead.awareness": "状況把握",
+    "pickup.hotRead": "ブリッツの読み（スライド）"
   }
 }

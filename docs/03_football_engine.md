@@ -347,7 +347,7 @@ function simulatePlay(gs: GameState, ctx: MatchContext, rng: Rng): PlayRecord {
 }
 ```
 
-**T1-03 時点**：`step()` は「テンポとプレーの選択 → `beforeSnap` → 解決 → `afterPlay` → 記録・実況」の順に1回のスナップ（またはキック）を進める。プレーの選択と解決は仮の実装（`packages/engine/src/match/placeholder.ts`）で、T1-06〜T1-19 で上の流れの各関数に置き換える。**T1-10 からパスの解決は本物**（`resolvePass`：§6.2〜6.9）。**T1-13 からランの解決も本物**（`resolveRun`：§7。仮のコーチがランプレーと守備コールを均等に選ぶ。QBスニークは残り1yd以下のときだけ）。**T1-14 からキックと2ポイントも本物**（§8。何を蹴るか・深く蹴るかの判断は T1-19 まで仮）。**T1-15 から反則も本物**（§9）。パスを選んだときは、仮のコーチがパスプレー（T1-11 からスクリーンも含む）と守備コールを全部の中から均等に選ぶ（T1-17・T1-18 で置き換え）。ランとキックはまだ仮。仮の数字は差し替えで消すため `balance.json` に入れない（この仮実装に限った例外）。
+**T1-03 時点**：`step()` は「テンポとプレーの選択 → `beforeSnap` → 解決 → `afterPlay` → 記録・実況」の順に1回のスナップ（またはキック）を進める。プレーの選択と解決は仮の実装（`packages/engine/src/match/placeholder.ts`）で、T1-06〜T1-19 で上の流れの各関数に置き換える。**T1-10 からパスの解決は本物**（`resolvePass`：§6.2〜6.9）。**T1-13 からランの解決も本物**（`resolveRun`：§7。仮のコーチがランプレーと守備コールを均等に選ぶ。QBスニークは残り1yd以下のときだけ）。**T1-14 からキックと2ポイントも本物**（§8。何を蹴るか・深く蹴るかの判断は T1-19 まで仮）。**T1-15 から反則も本物**（§9）。**T1-16 からプレスナップの読み・ホットルート・オーディブルも入る**（§5.5）。オーディブルでランからパスへの変更が増えるので、T1-17 までは仮のコーチのパスの割合を下げて釣り合いを取っている（`placeholder.ts`）。パスを選んだときは、仮のコーチがパスプレー（T1-11 からスクリーンも含む）と守備コールを全部の中から均等に選ぶ（T1-17・T1-18 で置き換え）。ランとキックはまだ仮。仮の数字は差し替えで消すため `balance.json` に入れない（この仮実装に限った例外）。
 
 ### 5.2 実効能力値（Effective Attribute）
 
@@ -462,6 +462,14 @@ function resolvePreSnap(gs, offCall, defCall, off, def, rng, flog): PreSnapResul
 
 - 識別を誤ると、QBは「見えたカバレッジ」に合わせたホットルートやオーディブルをしてしまう（偽装が報われる）。
 - オーディブルの判断材料（`aiTags`）はコーチの知識であり、**プレー結果の計算には使わない**。結果はあくまで §6〜7 の仕組みで決まる。
+
+**実装（T1-16）**：`packages/engine/src/resolve/presnap/presnap.ts`（`readDefense`・`hotRouteFor`・`audibleFor`）。1) のプレスナップ反則は T1-15（`penalty.ts`）で、その後に 2)〜5) を行う。経緯は `docs/calibration/T1-16.md`。係数は `balance.presnap`。
+- **偽装**：カバレッジごとの「見せる形」を `content/coverages.json` の `disguiseAs` に持つ（シングルハイ ⇔ ツーハイ：C3 → C4、C4 → C3、C2 → C3、C1・C0 → C2M、C2M → C1、FZ3 → C2）。偽装するかは守備のコーチ（T1-18）。それまでは仮のコーチが20%の確率で偽装する。DC の `defPlaycalling` は T1-17 まで50。
+- **カバレッジの識別**：判定 `coverageRead`（寄与 `awareness`・`reading`・`disguise`）。読み違えると「見せた形」を信じる（偽装していなければ見せた形＝実際なので影響はない）。識別の結果を使うのは今はオーディブルだけ。
+- **ブリッツの識別**：`blitz` ラベルのある守備コールのときだけ判定 `blitzRead`（`presnap.blitzIdBase` ＋ `blitzIdK` ×（AWR − 70））。読めたら、**ホットルート**（ルートを走る選手のうち、スクリーンとブロックに残るチェックを除いて準備時間が最も短い人。同じならスロット順）を進行順の先頭に入れ、ピックアップの判定に `presnap.hotPickupBonus`（+0.5）。プロテクションの実際のスライド（担当の付け替え）はしない。
+- **オーディブル**：QB の AWR が `presnap.audibleMinAwr`（65）以上か、能力の `GRANT_OPTION('AUDIBLE')` があるとき。悪いプレー＝「`badVs<カバレッジ>` のタグが、認識したカバレッジに当たる」か「ランで、見えているボックス（フロントの人数＋シングルハイ・Cover 0 の見た目なら1）がブロッカーより `presnap.audibleBoxMargin`（2）人以上多い」。変更先は同じフォーメーション・人員のプレーで、`vs<カバレッジ>`（ボックスなら `vsLoadedBox`）のタグがあるもの、なければ系統 `QUICK` のパス。なければ変えない。ランからパスに変わったら、記録のプレーの種類も変わる。
+- 能力：`PRE_SNAP_READ` フック（`ADD_LOGIT` の `coverageRead`・`blitzRead`、`GRANT_OPTION('AUDIBLE')`）。
+- 記録：`PlayRecord.result.presnap`（偽装したか、正しく読んだか、ブリッツを読んだか、ホットルート、オーディブルの元と先）。
 
 ### 5.6 状態更新のルール（advanceState）
 
@@ -736,7 +744,7 @@ function throwThreshold(qb, r, ctx): number {
 - 3rd downでは「線を越えるルート」を優先する（4th down も同じ）。
 
 **実装（T1-09）**：`packages/engine/src/resolve/pass/qb.ts`
-- 読む順番：ホットルート（T1-16）→ `play.progression`。ルートを走っていない選手（ブロックに残った選手・スクリーン）は飛ばす。
+- 読む順番：ホットルート（T1-16 で実装、§5.5）→ `play.progression`。ルートを走っていない選手（ブロックに残った選手・スクリーン）は飛ばす。
 - 「最後の読み」＝読む順番の最後。「チェックダウン」＝バック（RB・FB）の SHORT ルート、または `CHECK`。
 - 攻撃性（ゲームプラン、T1-17）とガンスリンガー（アーキタイプ、T2-02）は引数で受け取り、既定は 0・いいえ。
 - 係数は `balance.json` の `qb`（`readTimeCenter` 50、`noiseBase`・`noiseK`、`aggressionK`、`gunslingerBonus`、`thirdDownPenalty`、`checkdownBonus`）。重み（0.6 RDP＋0.4 AWR）は式の定義としてコードに書く。
@@ -1427,7 +1435,7 @@ interface PlayRecord {
 
 **T1-03 時点の最小版**（`packages/engine/src/match/types.ts`）：`no`・`period`・`clock`（スナップ時）・`offense`・`down`・`distance`・`ballOn`（整数ヤード）・`kind`（プレーの種類：RUN／PASS／PUNT／FIELD_GOAL／KICKOFF／PAT_KICK／TWO_POINT など）・`result`（`type`・`yards`・`firstDown`・`score`・`scoringTeam`・`points`・`turnover`）・`score`（プレー後のスコア）・`abilities`（T1-05：発動した能力の選手ID・能力ID・フック。表示用の文 `effectText` は T1-21／Phase 2）・`text`・`isKeyPlay`。`kind`・`scoringTeam`・`points`・`score` は上の定義にない追加項目。`offCall`/`defCall`（T1-17/18）、`players`（T1-06〜）、`keyFactors`/`probabilities`（T1-04）、`epa`（T1-25）はそれぞれのタスクで足す。
 
-**パスの分析項目（T1-10c、T1-11 で追加）**：パスのプレーは `result.pass`（`PassAnalysis`）を持つ。`sepCatch`（ボールが届いたときの分離。投げなかったら無し）・`pressured`（プレッシャーが来たか）・`pressureResult`（プレッシャー時の結果：ポケット内で動いて投げた／急いで投げた／脱出／投げ捨て／サック／つぶされながら）・`intSource`（INT の出どころ：`WILD` 大きく外れた球／`CONTESTED` 競り合い）。T1-15 から、反則のあったプレーは `result.penalties`（種類・反則したチーム・選手・受諾したか）を持つ。受諾した反則があれば結果の種類は `PENALTY_OFFENSE`／`PENALTY_DEFENSE`、オフセットは `PENALTY_OFFSETTING`、辞退ならプレーの結果のまま。T1-14 から、キックは `result.kick`（`KickAnalysis`：パントのグロス・ネット、キックオフの開始位置、リターンのヤード、フェアキャッチ、ダウン、ピン、ブロック、リターンTD、FG の距離）を持つ。T1-13 から、ランのプレーは `result.run`（`RunAnalysis`：数的優位、未ブロックの人数、選んだレーン、ybc、ペネトレーション、かわしたタックル数、ブレイクアウェイ、ファンブル（LOST／KEPT）、スニークの成否）を持つ。T1-11 から `paBites`（PA で食いついた人数。PA のプレーだけ）と `screen`（投げたスクリーンのブロッカー・近くの守備者・フリーの人数）も持つ。記録するだけで、試合の結果は変えない。`pnpm matchup` と `pnpm calibrate` がこれを集計して表示する（`packages/engine/src/analysis/pass-diagnostics.ts`）。
+**パスの分析項目（T1-10c、T1-11 で追加）**：パスのプレーは `result.pass`（`PassAnalysis`）を持つ。`sepCatch`（ボールが届いたときの分離。投げなかったら無し）・`pressured`（プレッシャーが来たか）・`pressureResult`（プレッシャー時の結果：ポケット内で動いて投げた／急いで投げた／脱出／投げ捨て／サック／つぶされながら）・`intSource`（INT の出どころ：`WILD` 大きく外れた球／`CONTESTED` 競り合い）。T1-16 から、ラン・パスのプレーは `result.presnap`（§5.5 の実装メモ）を持ち、オーディブルでランとパスが入れ替わったら `kind` は実際に行ったほう。T1-15 から、反則のあったプレーは `result.penalties`（種類・反則したチーム・選手・受諾したか）を持つ。受諾した反則があれば結果の種類は `PENALTY_OFFENSE`／`PENALTY_DEFENSE`、オフセットは `PENALTY_OFFSETTING`、辞退ならプレーの結果のまま。T1-14 から、キックは `result.kick`（`KickAnalysis`：パントのグロス・ネット、キックオフの開始位置、リターンのヤード、フェアキャッチ、ダウン、ピン、ブロック、リターンTD、FG の距離）を持つ。T1-13 から、ランのプレーは `result.run`（`RunAnalysis`：数的優位、未ブロックの人数、選んだレーン、ybc、ペネトレーション、かわしたタックル数、ブレイクアウェイ、ファンブル（LOST／KEPT）、スニークの成否）を持つ。T1-11 から `paBites`（PA で食いついた人数。PA のプレーだけ）と `screen`（投げたスクリーンのブロッカー・近くの守備者・フリーの人数）も持つ。記録するだけで、試合の結果は変えない。`pnpm matchup` と `pnpm calibrate` がこれを集計して表示する（`packages/engine/src/analysis/pass-diagnostics.ts`）。
 
 ### 13.2 「なぜ？」パネル
 
@@ -1589,6 +1597,8 @@ interface PlayRecord {
   "penalty":  { "holdingLostBadly": 0.04, "holdingBase": 0.0025, "lostBadlyTime": 1.5, "disciplineK": 0.03, "crowd": 0.25,
                 "hardCountK": 0.01, "falseStart": 0.0024, "offside": 0.0026, "delayOfGame": 0.005, "defensiveHolding": 0.04,
                 "holdSep": 2.5, "dpi": 0.45, "dpiSepMax": 1.5, "opi": 0.08, "roughing": 0.031 },
+  "presnap":  { "idBase": -0.2, "idAwrK": 0.06, "idRdpK": 0.03, "disguisePen": 1.0, "disguiseCoachK": 0.01, "blitzIdBase": 0.0,
+                "blitzIdK": 0.05, "hotPickupBonus": 0.5, "audibleMinAwr": 65, "audibleBoxMargin": 2 },
   "ep":       { "base": -1.5, "ballOnK": 0.075, "downK": 0.35, "distanceK": 0.04, "patValue": 0.95, "kickoffStart": 25 },
   "ai":       { "k_match": 0.02, "repeatPenalty": 0.6 },
   "fatigue":  { "physK": 0.35, "mentalK": 0.15, "physThreshold": 70, "mentalThreshold": 60, "sidelineRecovery": 2.5, "halftime": 25 },
@@ -1615,6 +1625,7 @@ interface PlayRecord {
 - **T1-13 で追加・変更した係数**（意味は §6.7・§7.4〜7.8 の実装メモ、経緯は `docs/calibration/T1-13.md`）：`run.*` の追加分（`accK`・`ybcSd`・`level2Gain`・`level3Gain`・`minYbc`・`penMinYbc`・`blockWin`・`blockLoss`・`laneRadius`・`fitRadius`・`fitCenter`・`fitScale`・`cutbackBonus`・`overflowGap`・`penBase`・`penK`・`rallyRadius`・`rallyBase`・`rallyK`・`outsideLane`・`oobOutside`・`oobInside`）、`run.ybcBase` 1.2 → −0.4、`sneak.*`、`scramble.*`、`fumble.gang`・`defenseRecovery`・`returnMean`・`returnTd`、`fumble.base` −4.8 → −5.0、`playTime.run`・`runK`。
 - **T1-14 で追加・変更した係数**（意味は §8 の実装メモ、経緯は `docs/calibration/T1-14.md`）：`fg` の `slopeKpwK`・`center`（70）・`kacK`・`outOfRangeK`・`clutchPen`・`block`、`punt` の追加分（`grossBase` 45 → 47、`noReturn` を含む）、`kickoff` の追加分、`onside`、`playTime.punt`・`kickReturn`・`fieldGoal`・`onside`。
 - **T1-15 で追加・変更した係数**（意味は §9 の実装メモ、経緯は `docs/calibration/T1-15.md`）：`penalty` の追加分（種類ごとの基準・`lostBadlyTime`・`disciplineK`・`crowd`・`hardCountK`・`holdSep`・`dpiSepMax`）、`holdingLostBadly` 0.18 → 0.04、`holdingBase` 0.004 → 0.0025。`ep`（§11.6 の近似式の係数）。罰則のヤードは `rules.json` の `penalties`。
+- **T1-16 で追加した係数**：`presnap`（§5.5 の式の数字と、`hotPickupBonus`・`audibleMinAwr`・`audibleBoxMargin`）。カバレッジの `disguiseAs` は `coverages.json`（コンテンツ）。
 - `balance.json` は Zod スキーマで検証してから読み込む（`packages/content` の `BalanceSchema`。未知のキーはエラー。係数を足すときはスキーマと本節を同時に更新する）。
 - キックオフのタッチバック位置（35）・ランディングゾーン手前の位置（40）は係数ではなくルールなので `rules.json`（§2.4）に置く。
 - 設定画面の「難易度」「負傷頻度」「反則頻度」はこの値に倍率を掛ける。

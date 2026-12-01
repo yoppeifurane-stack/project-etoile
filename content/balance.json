@@ -394,6 +394,18 @@
     "patValue": 0.95,
     "kickoffStart": 25
   },
+  "presnap": {
+    "idBase": -0.2,
+    "idAwrK": 0.06,
+    "idRdpK": 0.03,
+    "disguisePen": 1.0,
+    "disguiseCoachK": 0.01,
+    "blitzIdBase": 0.0,
+    "blitzIdK": 0.05,
+    "hotPickupBonus": 0.5,
+    "audibleMinAwr": 65,
+    "audibleBoxMargin": 2
+  },
   "ai": {
     "k_match": 0.02,
     "repeatPenalty": 0.6

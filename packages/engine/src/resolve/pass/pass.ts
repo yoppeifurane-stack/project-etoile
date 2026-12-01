@@ -52,6 +52,8 @@ export interface PassInput {
   readonly runSetup?: number;
   /** Live-ball fouls (§9, T1-15): checked only when given (matches; not matchups). */
   readonly penalties?: { readonly rules: RuleSet; readonly rate: number };
+  /** Hot route from a read blitz (§5.5, T1-16): read first; the protection slides. */
+  readonly hotRoute?: OffSlot;
   readonly flog?: FactorLog;
 }
 
@@ -202,6 +204,7 @@ function resolvePassPlay(
   const rush = resolveRush({
     ...base,
     mods: collect('PASS_RUSH'),
+    ...(input.hotRoute ? { hotRead: true } : {}),
     offense,
     defense,
     play,
@@ -262,6 +265,7 @@ function resolvePassPlay(
     ...(screenSlot && screenRoute
       ? { screen: { slot: screenSlot, readyTime: screenRoute.readyTime } }
       : {}),
+    ...(input.hotRoute ? { hotRoute: input.hotRoute } : {}),
     ...(input.aggression !== undefined ? { aggression: input.aggression } : {}),
     ...(input.gunslinger !== undefined ? { gunslinger: input.gunslinger } : {}),
   });

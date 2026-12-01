@@ -424,6 +424,25 @@ export const BalanceSchema = z.strictObject({
     /** A quarterback hit while throwing, or a hurried throw. */
     roughing: z.number().finite().min(0).max(1),
   }),
+  /** Pre-snap reads (docs/03 §5.5, T1-16). */
+  presnap: z.strictObject({
+    /** Coverage read: idBase + idAwrK (AWR − 70) + idRdpK (RDP − 70) − disguise. */
+    idBase: C,
+    idAwrK: C,
+    idRdpK: C,
+    /** Disguise: −(disguisePen + disguiseCoachK × (defPlaycalling − 50)). */
+    disguisePen: C,
+    disguiseCoachK: C,
+    /** Blitz read: blitzIdBase + blitzIdK × (AWR − 70). */
+    blitzIdBase: C,
+    blitzIdK: C,
+    /** Pickup logit when the blitz was read (protection slides). */
+    hotPickupBonus: C,
+    /** Lowest AWR allowed to audible (an ability can grant it). */
+    audibleMinAwr: C,
+    /** A run checks out when the shown box exceeds its blockers by this many or more. */
+    audibleBoxMargin: C,
+  }),
   /** Simplified expected points for decisions (docs/03 §11.6). T1-15. */
   ep: z.strictObject({
     base: C,

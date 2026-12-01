@@ -40,10 +40,12 @@ import {
 } from '../resolve/kick/kick.ts';
 import { GOAL10 } from '../state/index.ts';
 import { enforce, preSnapFoul, type Foul } from '../resolve/penalty/penalty.ts';
-import type { DefCall, OffPlay } from '@etoile/content';
+import { readDefense } from '../resolve/presnap/presnap.ts';
+import type { DefCall, OffPlay, OffSlot } from '@etoile/content';
 import {
   callPlay,
   chooseTempo,
+  defenseDisguises,
   kickoffStrategy,
   pickPassCall,
   pickRunCall,
@@ -134,6 +136,7 @@ function record(
       ...(res.run ? { run: res.run } : {}),
       ...(res.kick ? { kick: res.kick } : {}),
       ...(res.penalties ? { penalties: res.penalties } : {}),
+      ...(res.presnap ? { presnap: res.presnap } : {}),
     },
     score: after.score,
     abilities,
@@ -311,16 +314,48 @@ export function createMatch(setup: MatchSetup): MatchSim {
     };
   }
 
-  function passPlay(state: GameState): Resolved {
-    const { play, call } = pickPassCall(setup.content, sim);
-    const foul = preSnap(state, play, call);
+  /**
+   * A run or a pass (§5.5, §6, §7): the placeholder call, pre-snap fouls, the pre-snap reads
+   * (disguise, coverage and blitz reads, hot route, audible), then the play that runs.
+   */
+  function scrimmagePlay(kind: 'RUN' | 'PASS', state: GameState): Resolved {
+    const called =
+      kind === 'PASS' ? pickPassCall(setup.content, sim) : pickRunCall(setup.content, state, sim);
+    const foul = preSnap(state, called.play, called.call);
     if (foul) return foul;
+    const read = readDefense({
+      ...snap(state),
+      play: called.play,
+      call: called.call,
+      disguised: defenseDisguises(sim),
+    });
+    const presnap = {
+      disguised: read.disguised,
+      readCorrect: read.readCorrect,
+      ...(read.blitzRead !== null ? { blitzRead: read.blitzRead } : {}),
+      ...(read.hotRoute ? { hotRoute: read.hotRoute } : {}),
+      ...(read.audible ? { audible: { from: called.play.id, to: read.audible } } : {}),
+    };
+    const res =
+      read.play.kind === 'PASS'
+        ? passPlay(state, read.play, called.call, read.hotRoute)
+        : runPlay(state, read.play, called.call);
+    return { ...res, presnap, ...(read.play.kind !== kind ? { kind: read.play.kind } : {}) };
+  }
+
+  function passPlay(
+    state: GameState,
+    play: OffPlay,
+    call: DefCall,
+    hotRoute: OffSlot | null,
+  ): Resolved {
     const r = resolvePass({
       ...snap(state),
       play,
       call,
       runSetup: runSetupRate(runsOf(plays, state.possession), setup.balance),
       penalties: { rules: setup.rules, rate: penaltyRate() },
+      ...(hotRoute ? { hotRoute } : {}),
     });
     const type: ResultType =
       r.type === 'SCRAMBLE' ? (r.yards < 0 ? 'RUN_LOSS' : 'RUN') : PASS_RESULT[r.type];
@@ -337,11 +372,8 @@ export function createMatch(setup: MatchSetup): MatchSim {
     );
   }
 
-  /** A run play (§7, T1-13): placeholder play calling, real resolution and penalties. */
-  function runPlay(state: GameState): Resolved {
-    const { play, call } = pickRunCall(setup.content, state, sim);
-    const foul = preSnap(state, play, call);
-    if (foul) return foul;
+  /** A run play (§7, T1-13). */
+  function runPlay(state: GameState, play: OffPlay, call: DefCall): Resolved {
     const r = resolveRun({
       ...snap(state),
       play,
@@ -464,17 +496,15 @@ export function createMatch(setup: MatchSetup): MatchSim {
         const fired = startHooks(atSnap);
         const kind = callPlay(atSnap, tempo, setup.rules, sim);
         const res =
-          kind === 'PASS'
-            ? passPlay(atSnap)
-            : kind === 'RUN'
-              ? runPlay(atSnap)
-              : kind === 'TWO_POINT'
-                ? twoPointPlay(atSnap)
-                : kind === 'KNEEL' || kind === 'SPIKE'
-                  ? resolvePlay(kind)
-                  : kickPlay(kind, atSnap);
+          kind === 'PASS' || kind === 'RUN'
+            ? scrimmagePlay(kind, atSnap)
+            : kind === 'TWO_POINT'
+              ? twoPointPlay(atSnap)
+              : kind === 'KNEEL' || kind === 'SPIKE'
+                ? resolvePlay(kind)
+                : kickPlay(kind, atSnap);
         const next = afterPlay(atSnap, res.outcome, m, sim);
-        const facts = record(atSnap, next, kind, res, m, triggersOf(fired));
+        const facts = record(atSnap, next, res.kind ?? kind, res, m, triggersOf(fired));
         const play: PlayRecord = { ...facts, text: playText(facts, setup.commentary, talk) };
         plays.push(play);
         gs = next;

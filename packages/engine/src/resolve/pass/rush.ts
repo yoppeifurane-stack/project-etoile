@@ -205,6 +205,8 @@ export interface RushInput extends ProtectionScene {
   readonly rng: Rng;
   readonly situation: RushSituation;
   readonly mods?: readonly ActiveModifier[];
+  /** The quarterback read the blitz: the protection slides (+presnap.hotPickupBonus on pickups, T1-16). */
+  readonly hotRead?: boolean;
   readonly flog?: FactorLog;
 }
 
@@ -267,6 +269,7 @@ export function resolveRush(input: RushInput): RushResult {
       let prob = Prob.logit('pickup', P.base)
         .add('pickup.awareness', P.k_awr * (bk('AWR') - 70))
         .add('pickup.blocking', P.k_block * ((bk('PBP') + bk('PBF')) / 2 - 70));
+      if (input.hotRead) prob = prob.add('pickup.hotRead', balance.presnap.hotPickupBonus);
       prob = addAbilityLogits(prob, ctx.mods, 'pickup', balance);
       if (input.flog) prob.record(input.flog);
       if (rng.next() < prob.value) blockerSlots = [pickup.back];

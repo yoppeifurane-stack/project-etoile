@@ -8,6 +8,7 @@
  *     kneel, spike, onside          → T1-19 situation tables (§11.5)
  *   pickPassCall, pickRunCall, pickTwoPointCall (which play / defensive call) → T1-17, T1-18
  *   kickoffStrategy (deep or landing zone) → T1-19 (§8.1)
+ *   defenseDisguises (disguise rate)  → T1-18 (§11.3)
  * Resolution is real: passes since T1-10, runs since T1-13, kicks and two-point tries since T1-14.
  *
  * These numbers are deliberately NOT in balance.json (allowed for this placeholder only).
@@ -20,14 +21,16 @@ import { TENTHS, opp, type GameState, type PlayOutcome, type Tempo } from '../st
 import type { PassAnalysis } from '../resolve/pass/pass.ts';
 import type { RunAnalysis } from '../resolve/run/run.ts';
 import type { KickAnalysis } from '../resolve/kick/kick.ts';
-import type { PenaltyRecord } from './types.ts';
+import type { PenaltyRecord, PreSnapRecord } from './types.ts';
 import type { PlayKind, ResultType } from './types.ts';
 
 // ---------------------------------------------------------------- placeholder numbers
 
 const P = {
-  passRate: { base: 0.55, longThird: 0.8, longSecond: 0.65, short: 0.35, hurry: 0.85, milk: 0.3 },
+  passRate: { base: 0.38, longThird: 0.8, longSecond: 0.65, short: 0.25, hurry: 0.85, milk: 0.3 },
   kickoffDeep: 0.25,
+  /** Share of defensive calls disguised (docs/03 §5.5). */
+  disguise: 0.2,
   /** FG make rate by kick distance (yd): 25 → 98%, 35 → 92%, 45 → 82%, 52 → 68% (docs/03 §8.3). */
   fg: [
     [25, 0.98],
@@ -163,6 +166,10 @@ export interface Resolved {
   readonly kick?: KickAnalysis;
   /** Fouls on the play (T1-15). */
   readonly penalties?: readonly PenaltyRecord[];
+  /** Pre-snap reads (T1-16). */
+  readonly presnap?: PreSnapRecord;
+  /** The play that ran when an audible changed run ↔ pass (T1-16). */
+  readonly kind?: PlayKind;
 }
 
 /**
@@ -194,6 +201,11 @@ export function pickPassCall(content: ContentPack, rng: Rng): { play: OffPlay; c
   const play = plays[rng.int(0, plays.length - 1)]!;
   const call = content.defCalls[rng.int(0, content.defCalls.length - 1)]!;
   return { play, call };
+}
+
+/** PLACEHOLDER (T1-18): the defense disguises its coverage on 20% of snaps (docs/03 §5.5). */
+export function defenseDisguises(rng: Rng): boolean {
+  return rng.chance(P.disguise);
 }
 
 /** PLACEHOLDER (T1-19): deep kickoffs 25% of the time, else the landing zone (docs/03 §8.1). */

@@ -60,5 +60,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 1 | T1-13 ランの解決（レーン・RBの選択・コンタクト連鎖・ファンブル・スニーク・スクランブル走）→ `docs/calibration/T1-13.md` | ✅ |
 | Phase 1 | T1-14 特殊チーム（キックオフ・パント・FG/PAT・2ポイント・オンサイド・フリーキック）→ `docs/calibration/T1-14.md` | ✅ |
 | Phase 1 | T1-15 反則8種（プレスナップ・プレー中）と受諾判断 → `docs/calibration/T1-15.md` | ✅ |
+| Phase 1 | T1-16 プレスナップ（偽装・カバレッジとブリッツの識別・ホットルート・オーディブル）→ `docs/calibration/T1-16.md` | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

@@ -261,7 +261,8 @@
         "min": 6,
         "max": 7
       },
-      "zones": []
+      "zones": [],
+      "disguiseAs": "C2M"
     },
     {
       "id": "C1",
@@ -278,7 +279,8 @@
           "role": "D3M",
           "side": "M"
         }
-      ]
+      ],
+      "disguiseAs": "C2M"
     },
     {
       "id": "C2",
@@ -319,7 +321,8 @@
           "role": "HK",
           "side": "R"
         }
-      ]
+      ],
+      "disguiseAs": "C3"
     },
     {
       "id": "C3",
@@ -360,7 +363,8 @@
           "role": "HK",
           "side": "R"
         }
-      ]
+      ],
+      "disguiseAs": "C4"
     },
     {
       "id": "C4",
@@ -401,7 +405,8 @@
           "role": "HK",
           "side": "M"
         }
-      ]
+      ],
+      "disguiseAs": "C3"
     },
     {
       "id": "C2M",
@@ -422,7 +427,8 @@
           "role": "D2",
           "side": "R"
         }
-      ]
+      ],
+      "disguiseAs": "C1"
     },
     {
       "id": "FZ3",
@@ -459,7 +465,8 @@
           "role": "HK",
           "side": "M"
         }
-      ]
+      ],
+      "disguiseAs": "C2"
     }
   ]
 }

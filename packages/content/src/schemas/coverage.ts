@@ -65,6 +65,8 @@ export const CoverageSchema = z.strictObject({
   typicalRush: intRange(3, 7),
   /** The zone roles this coverage uses (deep and underneath). */
   zones: z.array(z.strictObject({ role: IdSchema, side: FieldSideSchema })),
+  /** The coverage it looks like when disguised (another coverage id). @see docs/03 §5.5, T1-16 */
+  disguiseAs: IdSchema,
 });
 
 export type Coverage = z.infer<typeof CoverageSchema>;
@@ -91,7 +93,14 @@ export const CoveragesFileSchema = z
         });
       }
     }
+    const ids = new Set(f.coverages.map((c) => c.id));
     f.coverages.forEach((c, ci) => {
+      if (!ids.has(c.disguiseAs) || c.disguiseAs === c.id)
+        ctx.addIssue({
+          code: 'custom',
+          message: `disguiseAs must be another coverage ("${c.disguiseAs}")`,
+          path: ['coverages', ci, 'disguiseAs'],
+        });
       c.zones.forEach((z, zi) => {
         const kind = kinds.get(z.role);
         if (kind === undefined || !isZone(kind)) {
