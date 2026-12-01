@@ -31,6 +31,15 @@
     "missMinSpot": 20
   },
   "safetyFreeKickSpot": 20,
+  "penalties": {
+    "falseStart": 5,
+    "offside": 5,
+    "delayOfGame": 5,
+    "offensiveHolding": 10,
+    "defensiveHolding": 5,
+    "offensivePassInterference": 10,
+    "roughingThePasser": 15
+  },
   "punt": {
     "touchbackSpot": 20,
     "fairCatch": true

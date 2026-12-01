@@ -23,6 +23,7 @@ describe('pnpm calibrate', () => {
     assert.match(res.stdout, /runs: \d+ \| yards to first contact/);
     assert.match(res.stdout, /punts: \d+ \| gross/);
     assert.match(res.stdout, /two-point: /);
+    assert.match(res.stdout, /penalties per team per game/);
   });
 
   it('is the same for the same seed', () => {

@@ -396,7 +396,45 @@ export const BalanceSchema = z.strictObject({
   /** Declared onside kick (docs/03 §8.5): base + k × (KAC − 70) (logit). */
   onside: z.strictObject({ base: C, k: C }),
   injury: z.strictObject({ base: C }),
-  penalty: z.strictObject({ holdingLostBadly: C, holdingBase: C }),
+  /**
+   * Penalties (docs/03 §9). Base chances per player (or per team for delay of game); logit +
+   * discipline −disciplineK × (DSC − 70), away crowd (false starts), hard count (offside).
+   */
+  penalty: z.strictObject({
+    /** Offensive holding: a blocker who lost badly (rush win under lostBadlyTime s, or a lost run block at the point of attack). */
+    holdingLostBadly: z.number().finite().min(0).max(1),
+    holdingBase: z.number().finite().min(0).max(1),
+    lostBadlyTime: C,
+    disciplineK: C,
+    /** Logit on false starts by the away offense (not at a neutral site). */
+    crowd: C,
+    /** Logit per point of the quarterback's AWR − 70 on offside (hard count). */
+    hardCountK: C,
+    falseStart: z.number().finite().min(0).max(1),
+    offside: z.number().finite().min(0).max(1),
+    delayOfGame: z.number().finite().min(0).max(1),
+    /** A man defender who lost the release or gave up holdSep yards at the ready time. */
+    defensiveHolding: z.number().finite().min(0).max(1),
+    holdSep: C,
+    /** A thrown deep pass with separation 0 … dpiSepMax at the catch. */
+    dpi: z.number().finite().min(0).max(1),
+    dpiSepMax: C,
+    /** A contested catch (separation under catch.contestSep). */
+    opi: z.number().finite().min(0).max(1),
+    /** A quarterback hit while throwing, or a hurried throw. */
+    roughing: z.number().finite().min(0).max(1),
+  }),
+  /** Simplified expected points for decisions (docs/03 §11.6). T1-15. */
+  ep: z.strictObject({
+    base: C,
+    ballOnK: C,
+    downK: C,
+    distanceK: C,
+    /** Value of having a PAT to try. */
+    patValue: C,
+    /** Where the receiving team starts after a kickoff (for the value of kicking off). */
+    kickoffStart: C,
+  }),
   ai: z.strictObject({ k_match: C, repeatPenalty: C }),
   /** In-game energy (docs/03 §12.1); the penalty starts below the thresholds. */
   fatigue: z.strictObject({

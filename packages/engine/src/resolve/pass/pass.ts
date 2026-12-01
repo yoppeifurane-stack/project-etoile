@@ -25,6 +25,8 @@ import { yacChain, type Tackler, type YacResult } from './yac.ts';
 import { downDistance } from '../../situation/down-distance.ts';
 import { playActionBites } from './play-action.ts';
 import { screenBlocks, type ScreenSetup } from './screen.ts';
+import { passFouls, type Foul } from '../penalty/penalty.ts';
+import type { RuleSet } from '@etoile/content';
 import { zoneDefenders } from './zone.ts';
 
 /** Edge rushers come from outside the tackles (as in the pocket move, §6.7). */
@@ -48,6 +50,8 @@ export interface PassInput {
    * default `pa.runSetupCenter`.
    */
   readonly runSetup?: number;
+  /** Live-ball fouls (§9, T1-15): checked only when given (matches; not matchups). */
+  readonly penalties?: { readonly rules: RuleSet; readonly rate: number };
   readonly flog?: FactorLog;
 }
 
@@ -61,6 +65,8 @@ export interface PassResult {
   readonly yards: number;
   /** The quarterback was hit while throwing (not brought down). */
   readonly qbHit: boolean;
+  /** Live-ball fouls on the play (only with `PassInput.penalties`; §9). */
+  readonly fouls?: readonly Foul[];
   readonly detail: {
     readonly rush: RushResult;
     readonly coverage: CoverageResult;
@@ -125,14 +131,67 @@ function tacklers(run: CoveredRun, input: PassInput, defense: Lineup): Tackler[]
   return out;
 }
 
-/** The pass play. @see docs/03 §6 */
+/** The pass play, then the live-ball fouls when asked for (§9). @see docs/03 §6 */
 export function resolvePass(input: PassInput): PassResult {
+  const scene: { offense?: Lineup; defense?: Lineup } = {};
+  const r = resolvePassPlay(input, scene);
+  const pen = input.penalties;
+  if (!pen) return r;
+  const d = r.detail;
+  const db = d.dropback;
+  const run = db.kind === 'THROW' ? d.coverage.runs.find((x) => x.slot === db.target) : undefined;
+  const route = run ? input.content.routes.find((x) => x.id === run.routeId) : undefined;
+  const fouls = passFouls(
+    {
+      balance: input.balance,
+      rng: input.rng,
+      situation: input.situation,
+      mods: collectModifiers(
+        input.abilities ?? NO_ABILITIES,
+        { hook: 'PENALTY', state: input.state },
+        input.rng,
+      ),
+      penaltyRate: pen.rate,
+      ...(input.flog ? { flog: input.flog } : {}),
+    },
+    {
+      offense: scene.offense!,
+      defense: scene.defense!,
+      rushers: d.rush.rushers,
+      runs: d.coverage.runs,
+      pressurer: d.rush.pressurer,
+      hitOrHurried:
+        d.dropback.kind === 'HIT_THROW' || (d.dropback.kind === 'THROW' && d.dropback.hurried),
+      ...(run && route && d.sepCatch !== undefined && d.air !== undefined
+        ? {
+            thrown: {
+              receiverId: run.receiverId,
+              defenderId: run.defenderId,
+              deep: route.class === 'DEEP',
+              sepCatch: d.sepCatch,
+              air: d.air,
+            },
+          }
+        : {}),
+      ballOn10: input.state.ballOn10,
+    },
+    pen.rules,
+  );
+  return fouls.length ? { ...r, fouls } : r;
+}
+
+function resolvePassPlay(
+  input: PassInput,
+  scene: { offense?: Lineup; defense?: Lineup },
+): PassResult {
   const { play, call, content, state, balance, rng, situation } = input;
   const formation = content.formations.find((f) => f.id === play.formation);
   const front = content.fronts.find((f) => f.id === call.front);
   if (!formation || !front) throw new Error(`${play.id} / ${call.id}: unknown formation or front`);
   const offense = lineup(input.offenseTeam, offenseSlots(formation, play.personnel));
   const defense = lineup(input.defenseTeam, defenseSlots(front));
+  scene.offense = offense;
+  scene.defense = defense;
   const alignment = formation.variants[play.personnel]!;
   const provider = input.abilities ?? NO_ABILITIES;
   const collect = (...hooks: HookId[]) =>

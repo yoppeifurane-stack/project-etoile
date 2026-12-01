@@ -47,6 +47,7 @@
     "SPIKE": ["{team}はスパイクで時計を止める。"],
     "PENALTY_OFFENSE": ["反則、{team}。{yards}ヤードの罰退。"],
     "PENALTY_DEFENSE": ["反則、{opp}。{team}に{yards}ヤード。"],
+    "PENALTY_OFFSETTING": ["両チームの反則が相殺。ダウンのやり直し。"],
     "FIRST_DOWN": ["ファーストダウン！"],
     "TOUCHDOWN": ["タッチダウン！", "タッチダウン、{scorer}！"],
     "SAFETY": ["セーフティ！ {scorer}に2点。"],

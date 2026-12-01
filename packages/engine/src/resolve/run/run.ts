@@ -19,6 +19,8 @@ import { effOf, type RushSituation } from '../pass/rush.ts';
 import { zoneDefenders } from '../pass/zone.ts';
 import { runBlocking, type BoxDefender, type RunBlocking } from './blocking.ts';
 import { fumbleCheck, type FumbleResult } from './fumble.ts';
+import { runFouls, type Foul } from '../penalty/penalty.ts';
+import type { RuleSet } from '@etoile/content';
 
 export type LaneId = 'MAIN' | 'BOUNCE' | 'CUTBACK';
 
@@ -42,6 +44,8 @@ export interface RunInput {
   readonly abilities?: ModifierProvider;
   /** How much the defense expects a pass, 0–1 (draws; T1-18). */
   readonly passExpectation?: number;
+  /** Live-ball fouls (§9, T1-15): checked only when given (matches; not matchups). */
+  readonly penalties?: { readonly rules: RuleSet; readonly rate: number };
   readonly flog?: FactorLog;
 }
 
@@ -53,6 +57,8 @@ export interface RunResult {
   readonly type: RunResultType;
   /** Net gain for the record, whole yards. */
   readonly yards: number;
+  /** Live-ball fouls on the play (only with `RunInput.penalties`; §9). */
+  readonly fouls?: readonly Foul[];
   readonly detail: {
     readonly blocking?: RunBlocking;
     readonly lanes?: readonly LaneScore[];
@@ -117,8 +123,34 @@ interface Level {
   readonly rally: DefSlot | null;
 }
 
-/** The run play. Random draws in the order of §7.2–7.7. @see docs/03 §7 */
+/** The run play, then the live-ball fouls when asked for (§9). @see docs/03 §7 */
 export function resolveRun(input: RunInput): RunResult {
+  const scene: { offense?: Lineup } = {};
+  const r = resolveRunPlay(input, scene);
+  const pen = input.penalties;
+  const b = r.detail.blocking;
+  if (!pen || !b || r.detail.sneak) return r;
+  const fouls = runFouls(
+    {
+      balance: input.balance,
+      rng: input.rng,
+      situation: input.situation,
+      mods: collectModifiers(
+        input.abilities ?? NO_ABILITIES,
+        { hook: 'PENALTY', state: input.state },
+        input.rng,
+      ),
+      penaltyRate: pen.rate,
+      ...(input.flog ? { flog: input.flog } : {}),
+    },
+    { offense: scene.offense!, poa: b.poa, blocks: b.blocks },
+    pen.rules,
+  );
+  return fouls.length ? { ...r, fouls } : r;
+}
+
+/** Random draws in the order of §7.2–7.7. */
+function resolveRunPlay(input: RunInput, scene: { offense?: Lineup }): RunResult {
   const { play, call, content, state, balance, rng } = input;
   const R = balance.run;
   const T = balance.tackle;
@@ -129,6 +161,7 @@ export function resolveRun(input: RunInput): RunResult {
   if (!formation || !front || !coverage || !concept || !play.run)
     throw new Error(`${play.id} / ${call.id}: not a run play against a known call`);
   const offense = lineup(input.offenseTeam, offenseSlots(formation, play.personnel));
+  scene.offense = offense;
   const defense = lineup(input.defenseTeam, defenseSlots(front));
   const alignment = formation.variants[play.personnel]!;
   const provider = input.abilities ?? NO_ABILITIES;

@@ -7,6 +7,8 @@ import type { AbilityTrigger, ModifierProvider } from '../abilities/index.ts';
 import type { PassAnalysis } from '../resolve/pass/pass.ts';
 import type { RunAnalysis } from '../resolve/run/run.ts';
 import type { KickAnalysis } from '../resolve/kick/kick.ts';
+import type { FoulKind } from '../resolve/penalty/penalty.ts';
+import type { PlayerId } from '../team/types.ts';
 import type { GameState, TeamSide, Winner } from '../state/index.ts';
 import type { TeamSnapshot } from '../team/types.ts';
 
@@ -24,9 +26,23 @@ export interface MatchSetup {
   readonly content: ContentPack;
   readonly home: TeamSnapshot;
   readonly away: TeamSnapshot;
-  readonly options: { readonly playoff: boolean; readonly neutralSite?: boolean };
+  readonly options: {
+    readonly playoff: boolean;
+    readonly neutralSite?: boolean;
+    /** Settings: penalty frequency multiplier (docs/03 §15; default 1). */
+    readonly penaltyRate?: number;
+  };
   /** Special abilities (T2-04 reads them from content/abilities). Default: none. @see docs/03 §5.4 */
   readonly abilities?: ModifierProvider;
+}
+
+/** A foul on a play (docs/03 §9). */
+export interface PenaltyRecord {
+  readonly kind: FoulKind;
+  readonly by: 'OFFENSE' | 'DEFENSE';
+  /** Null for a team foul (delay of game). */
+  readonly playerId: PlayerId | null;
+  readonly accepted: boolean;
 }
 
 /** What was called. */
@@ -70,7 +86,8 @@ export type ResultType =
   | 'KNEEL'
   | 'SPIKE'
   | 'PENALTY_OFFENSE'
-  | 'PENALTY_DEFENSE';
+  | 'PENALTY_DEFENSE'
+  | 'PENALTY_OFFSETTING';
 
 export type ScoreType =
   'TOUCHDOWN' | 'FIELD_GOAL' | 'SAFETY' | 'PAT' | 'TWO_POINT' | 'DEFENSIVE_TWO_POINT';
@@ -108,6 +125,8 @@ export interface PlayRecord {
     readonly run?: RunAnalysis;
     /** Kick analysis: punt gross/net, kickoff start, returns, blocks, kick distance (T1-14). */
     readonly kick?: KickAnalysis;
+    /** Fouls on the play, accepted or declined (T1-15). */
+    readonly penalties?: readonly PenaltyRecord[];
   };
   /** Score after the play. */
   readonly score: Readonly<Record<TeamSide, number>>;

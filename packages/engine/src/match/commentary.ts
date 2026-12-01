@@ -35,6 +35,7 @@ const RESULT_KEYS: readonly ResultType[] = [
   'SPIKE',
   'PENALTY_OFFENSE',
   'PENALTY_DEFENSE',
+  'PENALTY_OFFSETTING',
 ];
 const SUFFIX_KEYS = [
   'FIRST_DOWN',

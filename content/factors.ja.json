@@ -49,6 +49,24 @@
     "kickoffShort.accuracy": "キックの精度",
     "kickoffDeep.power": "キック力",
     "onside.accuracy": "キックの精度",
-    "puntFairCatch.hangTime": "滞空時間とピン"
+    "puntFairCatch.hangTime": "滞空時間とピン",
+    "falseStart.discipline": "規律",
+    "offside.discipline": "規律",
+    "delayOfGame.discipline": "規律",
+    "offensiveHolding.discipline": "規律",
+    "defensiveHolding.discipline": "規律",
+    "passInterference.discipline": "規律",
+    "offensivePassInterference.discipline": "規律",
+    "roughingThePasser.discipline": "規律",
+    "falseStart.crowd": "アウェイの観客",
+    "offside.hardCount": "ハードカウント",
+    "falseStart.rate": "反則頻度の設定",
+    "offside.rate": "反則頻度の設定",
+    "delayOfGame.rate": "反則頻度の設定",
+    "offensiveHolding.rate": "反則頻度の設定",
+    "defensiveHolding.rate": "反則頻度の設定",
+    "passInterference.rate": "反則頻度の設定",
+    "offensivePassInterference.rate": "反則頻度の設定",
+    "roughingThePasser.rate": "反則頻度の設定"
   }
 }

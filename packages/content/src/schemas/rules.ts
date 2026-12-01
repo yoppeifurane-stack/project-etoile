@@ -39,6 +39,16 @@ export const RuleSetSchema = z.strictObject({
   fieldGoal: z.strictObject({ snapDepth: z.number().int().min(1).max(15), missMinSpot: Spot }),
   /** Kicking team's own yard line. A touchback on this kick uses `kickoff.touchbackSpot`. */
   safetyFreeKickSpot: Spot,
+  /** Penalty yardage by foul, from the previous spot (docs/03 §9.1, T1-15). DPI is a spot foul. */
+  penalties: z.strictObject({
+    falseStart: z.number().int().min(0).max(30),
+    offside: z.number().int().min(0).max(30),
+    delayOfGame: z.number().int().min(0).max(30),
+    offensiveHolding: z.number().int().min(0).max(30),
+    defensiveHolding: z.number().int().min(0).max(30),
+    offensivePassInterference: z.number().int().min(0).max(30),
+    roughingThePasser: z.number().int().min(0).max(30),
+  }),
   punt: z.strictObject({ touchbackSpot: Spot, fairCatch: z.boolean() }),
   turnoverTouchbackSpot: Spot,
   timeouts: z.strictObject({

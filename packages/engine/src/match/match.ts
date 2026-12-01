@@ -39,10 +39,11 @@ import {
   type KickInput,
 } from '../resolve/kick/kick.ts';
 import { GOAL10 } from '../state/index.ts';
+import { enforce, preSnapFoul, type Foul } from '../resolve/penalty/penalty.ts';
+import type { DefCall, OffPlay } from '@etoile/content';
 import {
   callPlay,
   chooseTempo,
-  penaltyOrNull,
   kickoffStrategy,
   pickPassCall,
   pickRunCall,
@@ -55,6 +56,7 @@ import type {
   MatchSetup,
   MatchSim,
   PlayKind,
+  PenaltyRecord,
   PlayRecord,
   ResultType,
   ScoreType,
@@ -131,6 +133,7 @@ function record(
       ...(res.pass ? { pass: res.pass } : {}),
       ...(res.run ? { run: res.run } : {}),
       ...(res.kick ? { kick: res.kick } : {}),
+      ...(res.penalties ? { penalties: res.penalties } : {}),
     },
     score: after.score,
     abilities,
@@ -175,6 +178,11 @@ export function runsOf(plays: readonly PlayRecord[], offense: TeamSide): RunForS
       yards: p.result.yards,
       firstDown: p.result.firstDown,
     }));
+}
+
+/** A foul as the play record keeps it. */
+function penaltyRecord(f: Foul, accepted: boolean): PenaltyRecord {
+  return { kind: f.kind, by: f.by, playerId: f.playerId, accepted };
 }
 
 function teamBox(plays: readonly PlayRecord[]): Record<TeamSide, TeamBox> {
@@ -236,15 +244,11 @@ export function createMatch(setup: MatchSetup): MatchSim {
    * A pass: the placeholder penalty check and play choice (T1-15, T1-17/18), then the real
    * resolution (docs/03 §6). Scrambles are recorded as quarterback runs.
    */
-  function passPlay(state: GameState): Resolved {
-    const foul = penaltyOrNull(sim);
-    if (foul) return foul;
-    const { play, call } = pickPassCall(setup.content, sim);
-    const r = resolvePass({
+  /** Teams and the situation for a snap (the offense has the ball). */
+  function snap(state: GameState) {
+    return {
       offenseTeam: state.possession === 'HOME' ? setup.home : setup.away,
       defenseTeam: state.possession === 'HOME' ? setup.away : setup.home,
-      play,
-      call,
       content: setup.content,
       state,
       balance: setup.balance,
@@ -255,41 +259,100 @@ export function createMatch(setup: MatchSetup): MatchSim {
         ...(setup.options.neutralSite ? { neutral: true } : {}),
       },
       abilities: provider,
-      runSetup: runSetupRate(runsOf(plays, state.possession), setup.balance),
-    });
-    const type: ResultType =
-      r.type === 'SCRAMBLE' ? (r.yards < 0 ? 'RUN_LOSS' : 'RUN') : PASS_RESULT[r.type];
-    return {
-      outcome: r.outcome,
-      type,
-      yards: r.yards,
-      ...(r.qbHit ? { qbHit: true } : {}),
-      pass: passAnalysis(r, setup.balance),
     };
   }
 
-  /** A run play (§7, T1-13): placeholder penalties and play calling, real resolution. */
-  function runPlay(state: GameState): Resolved {
-    const foul = penaltyOrNull(sim);
-    if (foul) return foul;
-    const { play, call } = pickRunCall(setup.content, state, sim);
-    const r = resolveRun({
-      offenseTeam: state.possession === 'HOME' ? setup.home : setup.away,
-      defenseTeam: state.possession === 'HOME' ? setup.away : setup.home,
+  const penaltyRate = () => setup.options.penaltyRate ?? 1;
+
+  /** A pre-snap foul ends the play before it starts (§9, T1-15). */
+  function preSnap(state: GameState, play: OffPlay, call: DefCall): Resolved | null {
+    const foul = preSnapFoul({
+      ...snap(state),
       play,
       call,
-      content: setup.content,
-      state,
-      balance: setup.balance,
-      rng: sim,
-      situation: {
-        offenseHome: state.possession === 'HOME',
-        clutch: isClutch(state, setup.balance),
-        ...(setup.options.neutralSite ? { neutral: true } : {}),
-      },
-      abilities: provider,
+      rules: setup.rules,
+      penaltyRate: penaltyRate(),
     });
-    return { outcome: r.outcome, type: r.type, yards: r.yards, run: runAnalysis(r) };
+    if (!foul) return null;
+    return {
+      outcome: { ...foul.outcome, seconds: 0 },
+      type: foul.by === 'OFFENSE' ? 'PENALTY_OFFENSE' : 'PENALTY_DEFENSE',
+      yards: Math.round(foul.outcome.yards10 / TENTHS),
+      penalties: [penaltyRecord(foul, true)],
+    };
+  }
+
+  /** The play, or the foul the other team takes instead (§9.3). */
+  function settle(
+    state: GameState,
+    played: Resolved,
+    fouls: readonly Foul[] | undefined,
+  ): Resolved {
+    if (!fouls?.length) return played;
+    const e = enforce(state, played.outcome, fouls, setup.rules, setup.balance);
+    const seconds = 'seconds' in played.outcome ? (played.outcome.seconds ?? 0) : 0;
+    const accepted = e.kind === 'ACCEPTED' ? e.foul : null;
+    const penalties = fouls.map((f) => penaltyRecord(f, f === accepted));
+    if (e.kind === 'PLAY') return { ...played, penalties };
+    if (e.kind === 'OFFSETTING')
+      return {
+        ...played,
+        outcome: { type: 'PENALTY', by: 'OFFENSE', yards10: 0, seconds },
+        type: 'PENALTY_OFFSETTING',
+        yards: 0,
+        penalties,
+      };
+    return {
+      ...played,
+      outcome: { ...e.foul.outcome, seconds },
+      type: e.foul.by === 'OFFENSE' ? 'PENALTY_OFFENSE' : 'PENALTY_DEFENSE',
+      yards: Math.round(e.foul.outcome.yards10 / TENTHS),
+      penalties,
+    };
+  }
+
+  function passPlay(state: GameState): Resolved {
+    const { play, call } = pickPassCall(setup.content, sim);
+    const foul = preSnap(state, play, call);
+    if (foul) return foul;
+    const r = resolvePass({
+      ...snap(state),
+      play,
+      call,
+      runSetup: runSetupRate(runsOf(plays, state.possession), setup.balance),
+      penalties: { rules: setup.rules, rate: penaltyRate() },
+    });
+    const type: ResultType =
+      r.type === 'SCRAMBLE' ? (r.yards < 0 ? 'RUN_LOSS' : 'RUN') : PASS_RESULT[r.type];
+    return settle(
+      state,
+      {
+        outcome: r.outcome,
+        type,
+        yards: r.yards,
+        ...(r.qbHit ? { qbHit: true } : {}),
+        pass: passAnalysis(r, setup.balance),
+      },
+      r.fouls,
+    );
+  }
+
+  /** A run play (§7, T1-13): placeholder play calling, real resolution and penalties. */
+  function runPlay(state: GameState): Resolved {
+    const { play, call } = pickRunCall(setup.content, state, sim);
+    const foul = preSnap(state, play, call);
+    if (foul) return foul;
+    const r = resolveRun({
+      ...snap(state),
+      play,
+      call,
+      penalties: { rules: setup.rules, rate: penaltyRate() },
+    });
+    return settle(
+      state,
+      { outcome: r.outcome, type: r.type, yards: r.yards, run: runAnalysis(r) },
+      r.fouls,
+    );
   }
 
   /** Kicks (§8, T1-14); the kicking team has the ball. */

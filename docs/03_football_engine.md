@@ -123,7 +123,7 @@ NFL 2026年規則を参考に、以下を独自リーグ規則として固定す
 | 反則の受諾判断 | コーチAIが期待値で自動判断（§9.3） |
 | 時計の秒単位処理 | 1プレーの所要時間と次スナップまでの経過をモデル化（§10） |
 | ハッシュマーク | 左右の位置は追跡しない（サイドは「強側／弱側」のみ） |
-| 反則の罰則地点 | すべて前のプレーの開始地点から（ゴールまでの半分を上限）。DPIだけは反則地点（エンドゾーン内なら1ヤード地点）。攻撃側の反則はダウンのやり直し（ロス・オブ・ダウンなし）。守備側の反則は、ラインに届くか自動ファーストダウンならファーストダウン。エンドゾーン内の攻撃側反則によるセーフティは扱わない |
+| 反則の罰則地点 | すべて前のプレーの開始地点から（ゴールまでの半分を上限）。DPIだけは反則地点（エンドゾーン内なら1ヤード地点）。攻撃側の反則はダウンのやり直し（ロス・オブ・ダウンなし）。守備側の反則は、ラインに届くか自動ファーストダウンならファーストダウン。エンドゾーン内の攻撃側反則によるセーフティは扱わない。両チームの反則はオフセット（ダウンのやり直し）。罰則のヤードは `rules.json` の `penalties`（T1-15） |
 | リターンの終わり | キックオフ・パントのリターンが受ける側の自陣エンドゾーン内で終わったらタッチバック（勢いの規則は扱わない） |
 | 時計の単位 | 整数秒。プレーの所要秒数も整数に丸めて渡す |
 | 延長の細部 | 試合を決めるTD（後攻のTDで逆転、サドンデスのTD）の後はPATなしで終了（先攻のTDの後はPATあり）。プレーオフで延長が次のピリオドに続くときは攻撃権・ダウンを引き継ぎ、タイムアウトは延長開始時に各2回にするだけで途中で戻さない。延長に2ミニッツ・ウォーニングはない。延長中のアウトオブバウンズは第4Qと同じく残り5:00以下で完全停止 |
@@ -347,7 +347,7 @@ function simulatePlay(gs: GameState, ctx: MatchContext, rng: Rng): PlayRecord {
 }
 ```
 
-**T1-03 時点**：`step()` は「テンポとプレーの選択 → `beforeSnap` → 解決 → `afterPlay` → 記録・実況」の順に1回のスナップ（またはキック）を進める。プレーの選択と解決は仮の実装（`packages/engine/src/match/placeholder.ts`）で、T1-06〜T1-19 で上の流れの各関数に置き換える。**T1-10 からパスの解決は本物**（`resolvePass`：§6.2〜6.9）。**T1-13 からランの解決も本物**（`resolveRun`：§7。仮のコーチがランプレーと守備コールを均等に選ぶ。QBスニークは残り1yd以下のときだけ）。**T1-14 からキックと2ポイントも本物**（§8。何を蹴るか・深く蹴るかの判断は T1-19 まで仮）。パスを選んだときは、仮のコーチがパスプレー（T1-11 からスクリーンも含む）と守備コールを全部の中から均等に選ぶ（T1-17・T1-18 で置き換え）。ランとキックはまだ仮。仮の数字は差し替えで消すため `balance.json` に入れない（この仮実装に限った例外）。
+**T1-03 時点**：`step()` は「テンポとプレーの選択 → `beforeSnap` → 解決 → `afterPlay` → 記録・実況」の順に1回のスナップ（またはキック）を進める。プレーの選択と解決は仮の実装（`packages/engine/src/match/placeholder.ts`）で、T1-06〜T1-19 で上の流れの各関数に置き換える。**T1-10 からパスの解決は本物**（`resolvePass`：§6.2〜6.9）。**T1-13 からランの解決も本物**（`resolveRun`：§7。仮のコーチがランプレーと守備コールを均等に選ぶ。QBスニークは残り1yd以下のときだけ）。**T1-14 からキックと2ポイントも本物**（§8。何を蹴るか・深く蹴るかの判断は T1-19 まで仮）。**T1-15 から反則も本物**（§9）。パスを選んだときは、仮のコーチがパスプレー（T1-11 からスクリーンも含む）と守備コールを全部の中から均等に選ぶ（T1-17・T1-18 で置き換え）。ランとキックはまだ仮。仮の数字は差し替えで消すため `balance.json` に入れない（この仮実装に限った例外）。
 
 ### 5.2 実効能力値（Effective Attribute）
 
@@ -1185,9 +1185,27 @@ const p = base * Math.exp(-0.03 * (eff(ol,'DSC') - 70)) * settings.penaltyRate;
 ```
 目標：受諾された反則 チームあたり1試合 約5〜6回。
 
+**実装（T1-15）**：`packages/engine/src/resolve/penalty/penalty.ts`。経緯は `docs/calibration/T1-15.md`。
+- **目標の考え方（設計者の確認済み）**：MVP の8種だけだと NFL ではチームあたり約4回。8種の発生率をそろって約1.4倍にして5〜6回に合わせ、種類ごとの比率は NFL に合わせる。
+- **式の形**：上の「基準 × exp(−0.03 ×（DSC − 70））× 設定」を、ロジットの足し算（`Prob`）に置き換えた：`logit(基準) − penalty.disciplineK ×（DSC − 70）＋ 追加の寄与 ＋ ln(設定の倍率)`。確率が小さいのでほぼ同じ値。判定は選手ごと（誰の反則か記録する）。設定の倍率は試合の設定 `options.penaltyRate`（既定1、0で反則なし）。
+- **プレスナップ**（ラン・パスの前。起きたらプレーなし、0秒）：フォルススタート（OL・インラインTE、スロット順。アウェイの攻撃なら `penalty.crowd`、中立地は除く）→ オフサイド（DL。ハードカウント `penalty.hardCountK` ×（QBのAWR − 70））→ ディレイ・オブ・ゲーム（チーム）。最初の1つで終わる。
+- **プレー中**（プレーの後に判定。プレーの所要時間を使う）：
+  - オフェンシブ・ホールディング：パスはブロックされたラッシャーごとに、勝利時間 < `penalty.lostBadlyTime`（1.5秒）なら `holdingLostBadly`、それ以外は `holdingBase`。ランはブロックごとに、POA から1以内で負けたブロックなら `holdingLostBadly`。
+  - ディフェンシブ・ホールディング：マンの守備者のうち、リリースに負けたか、準備時点の分離が `penalty.holdSep`（2.5yd）以上の人。
+  - DPI：深いルート（DEEP）への投球で、着弾時の分離が 0〜`penalty.dpiSepMax`（1.5yd）、担当の守備者がいるとき。反則地点（投げた地点＋空中距離、エンドゾーン内なら1yd 地点）＋自動ファーストダウン。
+  - OPI：競り合いの捕球（分離が `catch.contestSep` 未満）の受け手。
+  - ラフィング・ザ・パサー：QB がつぶされながら投げた（HIT_THROW）か、急いで投げたとき。最初に届いたラッシャー。
+  - キック・スクリーンのブロック・2ポイントでは判定しない。
+- 罰則のヤードは `rules.json` の `penalties`（フォルススタート・オフサイド・ディレイ 5、ホールディング（攻撃）10、ホールディング（守備）5＋自動1st、OPI 10、ラフィング 15＋自動1st）。
+- **T1-15 の変更**：`penalty.holdingLostBadly` 0.18 → **0.04**、`holdingBase` 0.004 → **0.0025**。ランでは POA 付近のブロックの約4割が負けるので、0.18 だとホールディングがチームあたり約4.7回になった。
+- 能力：`PENALTY` フックの `ADD_LOGIT`（判定名 `falseStart`・`offside`・`delayOfGame`・`offensiveHolding`・`defensiveHolding`・`passInterference`・`offensivePassInterference`・`roughingThePasser`）。
+
 ### 9.3 受諾判断
 
 コーチAIは「反則を受諾した場合の状態」と「プレー結果を採用した場合の状態」を簡易期待得点（§11.6）で比較し、有利な方を選ぶ。ゴール前の罰則は「ゴールまでの半分」ルール。
+
+**実装（T1-15）**：`enforce`。両方の候補を `advanceState` で進め、「点差＋期待得点」（`stateValue`、`packages/engine/src/situation/ep.ts`）を、反則されたチームの視点で比べる。攻撃権を持つチームは +EP、持たないチームは −EP、PAT 前は `ep.patValue`（0.95）、キックオフ前は受ける側の自陣 `ep.kickoffStart`（25）の EP の逆。両チームが反則したら**オフセット**（ダウンのやり直し、結果の種類 `PENALTY_OFFSETTING`）。同じチームが2つ以上なら、相手にとって最も有利な1つ。コーチの `discipline`（§11.7）と HC の試合管理（ディレイ）は T1-17〜19。
+- **申し送り**：近似式の EP は「4th down ＝ パントになる」を評価しないので、3rd down でロスした後の攻撃のホールディングでも、守備は受諾を選ぶことがある（実際は辞退してパントさせる）。`tools/ep-table` の実測の表で直す。
 
 ---
 
@@ -1335,7 +1353,7 @@ AIの判断用。初期は近似式、後にエンジン自身のシミュレー
 ```ts
 EP(ballOn, down, distance) ≈ -1.5 + 0.075*ballOn - 0.35*(down - 1) - 0.04*(distance - 10)   // 近似（要置換）
 ```
-`tools/ep-table` で1万試合を回し、`(ballOn, down, distanceBucket)` の実測EP表を生成して `content/ep_table.json` に保存する（Phase 1後半）。
+T1-15 で近似式を `expectedPoints`・`stateValue`（`packages/engine/src/situation/ep.ts`、係数は `balance.ep`）として実装（反則の受諾判断で使用）。`tools/ep-table` で1万試合を回し、`(ballOn, down, distanceBucket)` の実測EP表を生成して `content/ep_table.json` に保存する（Phase 1後半）。
 
 ### 11.7 コーチ能力とエンジンの対応
 
@@ -1409,7 +1427,7 @@ interface PlayRecord {
 
 **T1-03 時点の最小版**（`packages/engine/src/match/types.ts`）：`no`・`period`・`clock`（スナップ時）・`offense`・`down`・`distance`・`ballOn`（整数ヤード）・`kind`（プレーの種類：RUN／PASS／PUNT／FIELD_GOAL／KICKOFF／PAT_KICK／TWO_POINT など）・`result`（`type`・`yards`・`firstDown`・`score`・`scoringTeam`・`points`・`turnover`）・`score`（プレー後のスコア）・`abilities`（T1-05：発動した能力の選手ID・能力ID・フック。表示用の文 `effectText` は T1-21／Phase 2）・`text`・`isKeyPlay`。`kind`・`scoringTeam`・`points`・`score` は上の定義にない追加項目。`offCall`/`defCall`（T1-17/18）、`players`（T1-06〜）、`keyFactors`/`probabilities`（T1-04）、`epa`（T1-25）はそれぞれのタスクで足す。
 
-**パスの分析項目（T1-10c、T1-11 で追加）**：パスのプレーは `result.pass`（`PassAnalysis`）を持つ。`sepCatch`（ボールが届いたときの分離。投げなかったら無し）・`pressured`（プレッシャーが来たか）・`pressureResult`（プレッシャー時の結果：ポケット内で動いて投げた／急いで投げた／脱出／投げ捨て／サック／つぶされながら）・`intSource`（INT の出どころ：`WILD` 大きく外れた球／`CONTESTED` 競り合い）。T1-14 から、キックは `result.kick`（`KickAnalysis`：パントのグロス・ネット、キックオフの開始位置、リターンのヤード、フェアキャッチ、ダウン、ピン、ブロック、リターンTD、FG の距離）を持つ。T1-13 から、ランのプレーは `result.run`（`RunAnalysis`：数的優位、未ブロックの人数、選んだレーン、ybc、ペネトレーション、かわしたタックル数、ブレイクアウェイ、ファンブル（LOST／KEPT）、スニークの成否）を持つ。T1-11 から `paBites`（PA で食いついた人数。PA のプレーだけ）と `screen`（投げたスクリーンのブロッカー・近くの守備者・フリーの人数）も持つ。記録するだけで、試合の結果は変えない。`pnpm matchup` と `pnpm calibrate` がこれを集計して表示する（`packages/engine/src/analysis/pass-diagnostics.ts`）。
+**パスの分析項目（T1-10c、T1-11 で追加）**：パスのプレーは `result.pass`（`PassAnalysis`）を持つ。`sepCatch`（ボールが届いたときの分離。投げなかったら無し）・`pressured`（プレッシャーが来たか）・`pressureResult`（プレッシャー時の結果：ポケット内で動いて投げた／急いで投げた／脱出／投げ捨て／サック／つぶされながら）・`intSource`（INT の出どころ：`WILD` 大きく外れた球／`CONTESTED` 競り合い）。T1-15 から、反則のあったプレーは `result.penalties`（種類・反則したチーム・選手・受諾したか）を持つ。受諾した反則があれば結果の種類は `PENALTY_OFFENSE`／`PENALTY_DEFENSE`、オフセットは `PENALTY_OFFSETTING`、辞退ならプレーの結果のまま。T1-14 から、キックは `result.kick`（`KickAnalysis`：パントのグロス・ネット、キックオフの開始位置、リターンのヤード、フェアキャッチ、ダウン、ピン、ブロック、リターンTD、FG の距離）を持つ。T1-13 から、ランのプレーは `result.run`（`RunAnalysis`：数的優位、未ブロックの人数、選んだレーン、ybc、ペネトレーション、かわしたタックル数、ブレイクアウェイ、ファンブル（LOST／KEPT）、スニークの成否）を持つ。T1-11 から `paBites`（PA で食いついた人数。PA のプレーだけ）と `screen`（投げたスクリーンのブロッカー・近くの守備者・フリーの人数）も持つ。記録するだけで、試合の結果は変えない。`pnpm matchup` と `pnpm calibrate` がこれを集計して表示する（`packages/engine/src/analysis/pass-diagnostics.ts`）。
 
 ### 13.2 「なぜ？」パネル
 
@@ -1568,7 +1586,10 @@ interface PlayRecord {
                 "breakaway": 0.03, "breakawayMean": 25 },
   "onside":   { "base": -2.2, "k": 0.02 },
   "injury":   { "base": 0.006 },
-  "penalty":  { "holdingLostBadly": 0.18, "holdingBase": 0.004 },
+  "penalty":  { "holdingLostBadly": 0.04, "holdingBase": 0.0025, "lostBadlyTime": 1.5, "disciplineK": 0.03, "crowd": 0.25,
+                "hardCountK": 0.01, "falseStart": 0.0024, "offside": 0.0026, "delayOfGame": 0.005, "defensiveHolding": 0.04,
+                "holdSep": 2.5, "dpi": 0.45, "dpiSepMax": 1.5, "opi": 0.08, "roughing": 0.031 },
+  "ep":       { "base": -1.5, "ballOnK": 0.075, "downK": 0.35, "distanceK": 0.04, "patValue": 0.95, "kickoffStart": 25 },
   "ai":       { "k_match": 0.02, "repeatPenalty": 0.6 },
   "fatigue":  { "physK": 0.35, "mentalK": 0.15, "physThreshold": 70, "mentalThreshold": 60, "sidelineRecovery": 2.5, "halftime": 25 },
   "eff":      { "condition": { "GREAT": 4, "GOOD": 2, "NORMAL": 0, "POOR": -2, "AWFUL": -4 }, "homeMental": 1,
@@ -1593,6 +1614,7 @@ interface PlayRecord {
 - **T1-12 で追加した係数**：`runBlock.climbBase`（0.85、約70%）・`climbK`（0.04）：ゾーンのダブルチームから第2レベルへのクライムのロジット（§7.3）。`runBlock.drawMax`（0.6）：ドローで DL へのブロックに足す最大のロジット（× 守備のパス予想、§11.4）。
 - **T1-13 で追加・変更した係数**（意味は §6.7・§7.4〜7.8 の実装メモ、経緯は `docs/calibration/T1-13.md`）：`run.*` の追加分（`accK`・`ybcSd`・`level2Gain`・`level3Gain`・`minYbc`・`penMinYbc`・`blockWin`・`blockLoss`・`laneRadius`・`fitRadius`・`fitCenter`・`fitScale`・`cutbackBonus`・`overflowGap`・`penBase`・`penK`・`rallyRadius`・`rallyBase`・`rallyK`・`outsideLane`・`oobOutside`・`oobInside`）、`run.ybcBase` 1.2 → −0.4、`sneak.*`、`scramble.*`、`fumble.gang`・`defenseRecovery`・`returnMean`・`returnTd`、`fumble.base` −4.8 → −5.0、`playTime.run`・`runK`。
 - **T1-14 で追加・変更した係数**（意味は §8 の実装メモ、経緯は `docs/calibration/T1-14.md`）：`fg` の `slopeKpwK`・`center`（70）・`kacK`・`outOfRangeK`・`clutchPen`・`block`、`punt` の追加分（`grossBase` 45 → 47、`noReturn` を含む）、`kickoff` の追加分、`onside`、`playTime.punt`・`kickReturn`・`fieldGoal`・`onside`。
+- **T1-15 で追加・変更した係数**（意味は §9 の実装メモ、経緯は `docs/calibration/T1-15.md`）：`penalty` の追加分（種類ごとの基準・`lostBadlyTime`・`disciplineK`・`crowd`・`hardCountK`・`holdSep`・`dpiSepMax`）、`holdingLostBadly` 0.18 → 0.04、`holdingBase` 0.004 → 0.0025。`ep`（§11.6 の近似式の係数）。罰則のヤードは `rules.json` の `penalties`。
 - `balance.json` は Zod スキーマで検証してから読み込む（`packages/content` の `BalanceSchema`。未知のキーはエラー。係数を足すときはスキーマと本節を同時に更新する）。
 - キックオフのタッチバック位置（35）・ランディングゾーン手前の位置（40）は係数ではなくルールなので `rules.json`（§2.4）に置く。
 - 設定画面の「難易度」「負傷頻度」「反則頻度」はこの値に倍率を掛ける。

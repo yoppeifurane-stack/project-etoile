@@ -25,9 +25,9 @@ pnpm test               # node:test
 pnpm typecheck
 pnpm check:forbidden
 pnpm content:lint       # content/ のJSON検査（スキーマ・ファイル名・ID重複・相互参照・未使用）
-pnpm sim:demo [seed]    # 1試合をターミナルに表示（パス・ラン・キックは本物の解決、反則とプレー選択は仮）
+pnpm sim:demo [seed]    # 1試合をターミナルに表示（パス・ラン・キック・反則は本物、プレー選択は仮）
 pnpm matchup            # パス（スクリーン・PAを含む）とランのプレー × 守備コールの暫定matchup（ヤード／プレー）
-pnpm calibrate          # 標準ロースター同士で2,000試合 → §14.1 のKPIとパス・ラン・キックの分析（最小版。--n 回数、--seed 最初のシード）
+pnpm calibrate          # 標準ロースター同士で2,000試合 → §14.1 のKPIとパス・ラン・キック・反則の分析（最小版。--n 回数、--seed 最初のシード）
 pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が一致するか
 ```
 
@@ -59,5 +59,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 1 | T1-12 ランのボックス人数・ブロック割当・ブロック戦（試合のランは T1-13 まで仮） | ✅ |
 | Phase 1 | T1-13 ランの解決（レーン・RBの選択・コンタクト連鎖・ファンブル・スニーク・スクランブル走）→ `docs/calibration/T1-13.md` | ✅ |
 | Phase 1 | T1-14 特殊チーム（キックオフ・パント・FG/PAT・2ポイント・オンサイド・フリーキック）→ `docs/calibration/T1-14.md` | ✅ |
+| Phase 1 | T1-15 反則8種（プレスナップ・プレー中）と受諾判断 → `docs/calibration/T1-15.md` | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

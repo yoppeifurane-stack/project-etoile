@@ -63,6 +63,32 @@ describe('play-action run setup from this match (docs/03 §6.10.1, T1-11)', () =
   });
 });
 
+describe('penalties in matches (docs/03 §9, T1-15)', () => {
+  it('fouls are recorded; accepted ones replace the play, declined ones leave it', () => {
+    let accepted = 0;
+    let declined = 0;
+    for (let seed = 20n; seed < 30n; seed++) {
+      for (const p of simulateMatch(setup(seed)).plays) {
+        for (const f of p.result.penalties ?? []) {
+          if (f.accepted) {
+            accepted++;
+            assert.ok(p.result.type.startsWith('PENALTY'), p.result.type);
+          } else declined++;
+        }
+        if (p.result.type === 'PENALTY_OFFENSE' || p.result.type === 'PENALTY_DEFENSE')
+          assert.ok(p.result.penalties?.some((f) => f.accepted));
+      }
+    }
+    assert.ok(accepted > 50, `accepted ${accepted}`);
+    assert.ok(declined > 0, `declined ${declined}`);
+  });
+
+  it('the settings can switch penalties off', () => {
+    const r = simulateMatch(setup(21n, { options: { playoff: false, penaltyRate: 0 } }));
+    assert.ok(r.plays.every((p) => !p.result.penalties));
+  });
+});
+
 const N = 1000;
 
 describe('reproducibility (§1.3)', () => {

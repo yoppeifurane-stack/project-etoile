@@ -8,7 +8,6 @@
  *     kneel, spike, onside          → T1-19 situation tables (§11.5)
  *   pickPassCall, pickRunCall, pickTwoPointCall (which play / defensive call) → T1-17, T1-18
  *   kickoffStrategy (deep or landing zone) → T1-19 (§8.1)
- *   penalties                       → T1-15 (§9)
  * Resolution is real: passes since T1-10, runs since T1-13, kicks and two-point tries since T1-14.
  *
  * These numbers are deliberately NOT in balance.json (allowed for this placeholder only).
@@ -21,13 +20,13 @@ import { TENTHS, opp, type GameState, type PlayOutcome, type Tempo } from '../st
 import type { PassAnalysis } from '../resolve/pass/pass.ts';
 import type { RunAnalysis } from '../resolve/run/run.ts';
 import type { KickAnalysis } from '../resolve/kick/kick.ts';
+import type { PenaltyRecord } from './types.ts';
 import type { PlayKind, ResultType } from './types.ts';
 
 // ---------------------------------------------------------------- placeholder numbers
 
 const P = {
   passRate: { base: 0.55, longThird: 0.8, longSecond: 0.65, short: 0.35, hurry: 0.85, milk: 0.3 },
-  penalty: { offensePreSnap: 0.025, defenseHolding: 0.015 },
   kickoffDeep: 0.25,
   /** FG make rate by kick distance (yd): 25 → 98%, 35 → 92%, 45 → 82%, 52 → 68% (docs/03 §8.3). */
   fg: [
@@ -162,28 +161,8 @@ export interface Resolved {
   readonly run?: RunAnalysis;
   /** Kick analysis (kicks only, T1-14). */
   readonly kick?: KickAnalysis;
-}
-
-/** PLACEHOLDER (T1-15): a pre-snap or holding penalty on a run or pass. */
-export function penaltyOrNull(rng: Rng): Resolved | null {
-  if (rng.chance(P.penalty.offensePreSnap)) {
-    return {
-      outcome: { type: 'PENALTY', by: 'OFFENSE', yards10: tenths(5) },
-      type: 'PENALTY_OFFENSE',
-      yards: 5,
-    };
-  }
-  if (rng.chance(P.penalty.defenseHolding)) {
-    const outcome: PlayOutcome = {
-      type: 'PENALTY',
-      by: 'DEFENSE',
-      yards10: tenths(5),
-      autoFirstDown: true,
-      seconds: 6,
-    };
-    return { outcome, type: 'PENALTY_DEFENSE', yards: 5 };
-  }
-  return null;
+  /** Fouls on the play (T1-15). */
+  readonly penalties?: readonly PenaltyRecord[];
 }
 
 /**

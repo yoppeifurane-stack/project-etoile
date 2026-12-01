@@ -13,3 +13,4 @@ export * from './run/blocking.ts';
 export * from './run/fumble.ts';
 export * from './run/run.ts';
 export * from './kick/kick.ts';
+export * from './penalty/penalty.ts';
