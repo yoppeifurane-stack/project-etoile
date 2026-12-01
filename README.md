@@ -25,9 +25,9 @@ pnpm test               # node:test
 pnpm typecheck
 pnpm check:forbidden
 pnpm content:lint       # content/ のJSON検査（スキーマ・ファイル名・ID重複・相互参照・未使用）
-pnpm sim:demo [seed]    # 1試合をターミナルに表示（パスは本物の解決、ラン・キック・プレー選択は仮）
-pnpm matchup            # パスのコンセプト（スクリーン・PAを含む）× 守備コールの暫定matchup（ヤード／プレー）
-pnpm calibrate          # 標準ロースター同士で2,000試合 → §14.1 のKPIとパスの分析（最小版。--n 回数、--seed 最初のシード）
+pnpm sim:demo [seed]    # 1試合をターミナルに表示（パスとランは本物の解決、キック・反則・プレー選択は仮）
+pnpm matchup            # パス（スクリーン・PAを含む）とランのプレー × 守備コールの暫定matchup（ヤード／プレー）
+pnpm calibrate          # 標準ロースター同士で2,000試合 → §14.1 のKPIとパス・ランの分析（最小版。--n 回数、--seed 最初のシード）
 pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が一致するか
 ```
 
@@ -57,5 +57,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 1 | T1-10c パスの分離の物差しの点検（NFL Next Gen Stats）と Cover 4 の中央の穴、最小版 `pnpm calibrate` → `docs/calibration/T1-10c.md` | ✅ |
 | Phase 1 | T1-11 プレーアクション（食いつき判定）・スクリーン（ブロッカー vs 近くの守備者）→ `docs/calibration/T1-11.md` | ✅ |
 | Phase 1 | T1-12 ランのボックス人数・ブロック割当・ブロック戦（試合のランは T1-13 まで仮） | ✅ |
+| Phase 1 | T1-13 ランの解決（レーン・RBの選択・コンタクト連鎖・ファンブル・スニーク・スクランブル走）→ `docs/calibration/T1-13.md` | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

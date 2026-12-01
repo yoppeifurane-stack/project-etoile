@@ -5,7 +5,7 @@
  * the full tool with the HTML heat map is T1-23.
  * @see docs/05_balance.md §5, docs/03_football_engine.md §6.11
  * Ends with the pass diagnostics of all cells together (separation at the catch, pressure,
- * interception sources: T1-10c).
+ * interception sources: T1-10c). Then the same table for run plays (T1-13) with their diagnostics.
  * Usage: pnpm matchup [--n 1000] [--calls all] [--mark 0.5] [--seed 1]
  */
 import { join } from 'node:path';
@@ -15,7 +15,11 @@ import {
   formatPassDiagnostics,
   initialState,
   mergePassDiagnostics,
+  mergeRunDiagnostics,
+  emptyRunDiagnostics,
+  formatRunDiagnostics,
   passMatchup,
+  runMatchup,
   standardTeam,
   type GameState,
 } from '../packages/engine/src/index.ts';
@@ -62,7 +66,8 @@ const short = (id: string) =>
     .replace(/^NICKEL_/, '')
     .replace(/_BLITZ$/, 'B')
     .replace(/_ROBBER$/, 'R');
-const width = Math.max(...plays.map((p) => p.length)) + 2;
+const runPlays = pack.offPlays.filter((p) => p.kind === 'RUN').map((p) => p.id);
+const width = Math.max(...[...plays, ...runPlays].map((p) => p.length)) + 2;
 console.log(
   `yards per play, ${n} snaps each, 1st & 10 on the own 25 (+/- = ${mark} yd above/below the row average)\n`,
 );
@@ -93,3 +98,31 @@ for (const playId of plays) {
 
 console.log('\nall cells together:');
 for (const line of formatPassDiagnostics(all)) console.log(`  ${line}`);
+
+console.log(`\nrun plays: yards per play, ${n} snaps each`);
+console.log(`${''.padEnd(width)}${calls.map((c) => short(c).padStart(9)).join('')}      avg`);
+const runs = emptyRunDiagnostics();
+for (const playId of runPlays) {
+  const ypp = calls.map((callId) => {
+    const stats = runMatchup({
+      content: pack,
+      balance,
+      offense: home,
+      defense: away,
+      playId,
+      callId,
+      n,
+      seed,
+      state,
+    });
+    mergeRunDiagnostics(runs, stats.diagnostics);
+    return stats.yardsPerPlay;
+  });
+  const avg = ypp.reduce((a, b) => a + b, 0) / ypp.length;
+  const cells = ypp.map((y) =>
+    `${y.toFixed(1)}${y >= avg + mark ? '+' : y <= avg - mark ? '-' : ' '}`.padStart(9),
+  );
+  console.log(`${playId.padEnd(width)}${cells.join('')}${avg.toFixed(1).padStart(9)}`);
+}
+console.log('\nall run cells together:');
+for (const line of formatRunDiagnostics(runs)) console.log(`  ${line}`);

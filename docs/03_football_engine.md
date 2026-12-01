@@ -347,7 +347,7 @@ function simulatePlay(gs: GameState, ctx: MatchContext, rng: Rng): PlayRecord {
 }
 ```
 
-**T1-03 時点**：`step()` は「テンポとプレーの選択 → `beforeSnap` → 解決 → `afterPlay` → 記録・実況」の順に1回のスナップ（またはキック）を進める。プレーの選択と解決は仮の実装（`packages/engine/src/match/placeholder.ts`）で、T1-06〜T1-19 で上の流れの各関数に置き換える。**T1-10 からパスの解決は本物**（`resolvePass`：§6.2〜6.9）。パスを選んだときは、仮のコーチがパスプレー（T1-11 からスクリーンも含む）と守備コールを全部の中から均等に選ぶ（T1-17・T1-18 で置き換え）。ランとキックはまだ仮。仮の数字は差し替えで消すため `balance.json` に入れない（この仮実装に限った例外）。
+**T1-03 時点**：`step()` は「テンポとプレーの選択 → `beforeSnap` → 解決 → `afterPlay` → 記録・実況」の順に1回のスナップ（またはキック）を進める。プレーの選択と解決は仮の実装（`packages/engine/src/match/placeholder.ts`）で、T1-06〜T1-19 で上の流れの各関数に置き換える。**T1-10 からパスの解決は本物**（`resolvePass`：§6.2〜6.9）。**T1-13 からランの解決も本物**（`resolveRun`：§7。仮のコーチがランプレーと守備コールを均等に選ぶ。QBスニークは残り1yd以下のときだけ）。パスを選んだときは、仮のコーチがパスプレー（T1-11 からスクリーンも含む）と守備コールを全部の中から均等に選ぶ（T1-17・T1-18 で置き換え）。ランとキックはまだ仮。仮の数字は差し替えで消すため `balance.json` に入れない（この仮実装に限った例外）。
 
 ### 5.2 実効能力値（Effective Attribute）
 
@@ -802,6 +802,7 @@ function onPressure(qb, read, pressurer, ctx, rng) {
 - 乱数の順番：読みごとの知覚ノイズ → 脱出 → 延長時間 → 投げ捨て → サックのヤード → ストリップ → リカバー。
 - **キャリブレーション（T1-24）への申し送り**：標準ロースター同士で、スマッシュ vs Cover 3 のサック率が約32%、Four Verticals vs Cover 4 が約25%（NFLの平均は約6.5%）。進行順の最初が深いルート（準備2.5秒）だと、4人ラッシュの到達（約3.0秒）の0.4秒前までに1人しか読めないため。進行順・読み時間・猶予・プレッシャー時の分岐の見直しが必要。
 - **スクランブル走**：前方レーン（ラッシュの封じ込め＝`contain`の守備者数とSPYの有無）でヤードを決め、§7.6のコンタクト連鎖へ。QBは自動でスライディングする（追加ヤード0、負傷率低）。
+  - **実装（T1-13）**：ヤード ~ N(`scramble.base` − SPYがいれば `spyPen` − `containK` ×（エッジのラッシャー数 − `edgeCount`、0以上）＋ `spdK` ×（QBのSPD − 70）, `scramble.sd`)、0未満は0。QBは最初のコンタクトでスライディングするので、タックル連鎖とファンブルはない。`scramble.oob` でアウトオブバウンズ。所要時間はランと同じ（§10.1）。
 
 ### 6.8 投球と捕球
 
@@ -895,7 +896,7 @@ function yacChain(carrier, catchCtx, defenders, rng): YacResult {
 - タックルの各試行は `contacts` に記録され、負傷判定（§12.3）とファンブル判定（§7.7）に使われる。
 - **タックラーの3段階**（T1-10）：第1＝担当の守備者（マン）／主な守備者（ゾーン）、第2＝ラッシュしていないLB・Sのうちそのマスの責任度が最大の1人、第3＝深いゾーンの守備者（いなければ残りのDB）。同じ選手は2回出ない。「2人目が届けば +0.4」（rally）と、捕球後のコンタクトでのファンブルは、ランと共通の T1-13 で入れる。
 - サイドラインに出る確率は、2ミニッツ（第2Q・第4Q以降の残り2:00以内）なら `yac.sidelineOobTwoMin`、それ以外は `yac.sidelineOob`。TD になったプレーは出ない。
-- 所要秒数（§10.1）：成功は `3.5 ＋ 空中時間 ＋ 0.15×YAC`、失敗・投げ捨て・INT は4〜6秒、サックは4〜6秒（`playTime`）。スクランブルの走るヤードは T1-13 まで仮（平均4yd）。
+- 所要秒数（§10.1）：成功は `3.5 ＋ 空中時間 ＋ 0.15×YAC`、失敗・投げ捨て・INT は4〜6秒、サックは4〜6秒（`playTime`）。スクランブルの走るヤードは §6.7（T1-13）。
 - 最初の測定結果は `docs/calibration/T1-10-provisional.md`。
 
 ### 6.10 プレーアクションとスクリーン
@@ -1026,6 +1027,13 @@ L(lane) = conceptBase[concept][lane]                        // 下表（content/
 | TOSS | 0.2 | 0.0 | -0.5 |
 | SNEAK | 0.4 | -1.0 | -1.0 |
 
+**実装（T1-13）**：`packages/engine/src/resolve/run/run.ts`（`laneScores`・`resolveRun`）。
+- レーンの位置：主 = POA（§7.3 の実装メモ）、バウンス = POA から外へ1、カットバック = POA から逆側へ2。
+- 近さの重み：`w = max(0, 1 − 距離 / run.laneRadius（2）)`。ブロックの勝ち `run.blockWin`（+0.6）、負け `run.blockLoss`（0.9 を引く）。ダブルチームは1回と数える。
+- 未ブロックの守備者は、レーンから `run.fitRadius`（1）以内なら「フィット」：`run.unblockedPen`（1.2）× `fitQuality`、`fitQuality = clamp(((PRC+PUR)/2 − run.fitCenter（40）) / run.fitScale（50）, 0, 1)`。
+- カットバックの加点（`run.cutbackBonus` 0.5）：POA と逆側の第2レベルに、PUR − PRC ≥ `run.overflowGap`（10）の守備者がいるとき。
+- 能力：`RUN_LANE` フックは場所だけ用意（今は使う修正子なし）。
+
 ### 7.5 RBのレーン選択とファーストコンタクトまで
 
 ```ts
@@ -1036,11 +1044,24 @@ if (penetration && ybc < -0.5) ybc = Math.max(ybc, -5);     // TFL（ロス）
 ```
 - **ペネトレーション**：POAのブロックが敗北し、その守備者のACCが高いとき、RBがLOSに着く前に接触。
 
+**実装（T1-13）**：
+- 式の 1.2・2.0・0.03・1.0 は `run.ybcBase`・`ybcK`・`accK`・`ybcSd`。**`ybcBase` は −0.4**（下の「空いているレベル」を足した分とキャリブレーションで 1.2 から変更。`docs/calibration/T1-13.md`）。
+- ペネトレーション：選んだレーンから `run.fitRadius` 以内で、ブロックに勝った DL（いちばん近い1人）について判定 `penetration` = `run.penBase` ＋ `run.penK` ×（ACC − 70）。成功ならその守備者が最初のタックラーで、ybc は `run.penMinYbc`（−5）〜0。なければ ybc の最低は `run.minYbc`（−1）。
+- **空いているレベル（T1-13 で追加、設計者の確認済み）**：最初のコンタクトの前に、レーンの第1レベルに誰もいなければ `run.level2Gain`（2.5yd）、第2レベルにもいなければさらに `run.level3Gain`（4yd）を足す。§7.4 のブロックの寄与は平均するとほぼ0（勝率約59%で +0.6／−0.9）なので、これがないとボックスの人数がヤードにほとんど効かないため。
+
 ### 7.6 コンタクト連鎖
 
 §6.9と同じタックル連鎖を、第1レベル（DL/未ブロック守備者）→第2（LB/SS）→第3（S/CB）で適用。
 - 同じレベルに2人目の守備者が届けば `rallyBonus = +0.4`（PURが高い守備ほど届く）。
 - 第3レベル突破でブレイクアウェイ（指数分布、平均12＋SPD補正）。
+
+**実装（T1-13）**：
+- 「フリー」の守備者 = 未ブロック＋ブロックに勝った守備者。
+- 第1レベル：ペネトレーションした守備者、またはレーンから `run.fitRadius` 以内のフリーの守備者（近い順）。第2レベル：フリーの第2レベルの守備者（近い順）と、Cover 4 のボックス外のセーフティ（§3.5 の「遅れて入るランフィッター」）。第3レベル：深いゾーンのセーフティ、いなければボックス外の S、次に CB。誰もいないレベルは飛ばす。
+- rally：同じレベルにもう1人、レーンから `run.rallyRadius`（1.5）以内のフリーの守備者がいれば判定 `rally` = `run.rallyBase` ＋ `run.rallyK` ×（PUR − 70）。届けばタックルに `tackle.rally`（+0.4）、ファンブルに `fumble.gang`（+0.3）。
+- タックル・倒れ込み・かわした後の前進・ブレイクアウェイの式は §6.9 と同じ（`tackle.*`）。
+- アウトオブバウンズ（設計書にないので追加）：|レーンの位置| ≥ `run.outsideLane`（3）なら `run.oobOutside`（25%）、それ以外は `run.oobInside`（3%）。
+- 能力：`CONTACT` フック（`tackle`・`rally`・`penetration` の `ADD_LOGIT`）。
 
 ### 7.7 ファンブル
 
@@ -1050,9 +1071,13 @@ const fLogit = -4.8 - 0.05*(eff(carrier,'CAR') - 70) + 0.03*(eff(tackler,'HIT') 
 // 平均約0.8%。リカバー：守備50%（サック時55%）。リターンは小さく、5%で守備TD
 ```
 
+**実装（T1-13）**：`packages/engine/src/resolve/run/fumble.ts`（`fumbleCheck`）。ランのコンタクトごと、と**パスの捕球後（§6.9 の YAC）のコンタクトごと**に判定（`fumble`：寄与 `carry`・`hit`・`gang`）。`fumble.base` はキャリブレーションで −4.8 → **−5.0**（1キャリーあたり約0.8%）。リカバーは守備 `fumble.defenseRecovery`（50%）、守備のリターンは平均 `fumble.returnMean`（2yd）の指数分布、`fumble.returnTd`（5%）で守備TD。攻撃側がリカバーしたら、その地点でプレー終了（記録はラン／パス成功のまま）。能力：`FUMBLE` フックの `ADD_LOGIT(fumble)`。
+
 ### 7.8 QBスニーク
 
 `push = (OLの平均RBP＋QBのSTR)` vs `(DLの平均STR＋BSH)`。1ヤード成功率の目標は約80%。
+
+**実装（T1-13）**：`sneak` = `sneak.base`（1.39 = 約80%）＋ `sneak.k`（0.04）×（OLのRBPの平均＋QBのSTR −（DLのSTRの平均＋BSHの平均））。成功なら 1 ＋ Exp(`sneak.extraMean` 0.7) yd、失敗は0yd。ブロック戦・コンタクト・ファンブルはない。
 
 ---
 
@@ -1150,7 +1175,7 @@ const p = base * Math.exp(-0.03 * (eff(ol,'DSC') - 70)) * settings.penaltyRate;
 
 | 結果 | 秒 |
 |---|---|
-| ラン | 4〜6 ＋ 0.1×獲得ヤード |
+| ラン | 4〜6 ＋ 0.1×獲得ヤード（`playTime.run`・`runK`。T1-13） |
 | パス成功 | 3.5 ＋ 空中時間 ＋ 0.15×YAC |
 | パス失敗 | 4〜6 |
 | サック | 4〜6 |
@@ -1362,7 +1387,7 @@ interface PlayRecord {
 
 **T1-03 時点の最小版**（`packages/engine/src/match/types.ts`）：`no`・`period`・`clock`（スナップ時）・`offense`・`down`・`distance`・`ballOn`（整数ヤード）・`kind`（プレーの種類：RUN／PASS／PUNT／FIELD_GOAL／KICKOFF／PAT_KICK／TWO_POINT など）・`result`（`type`・`yards`・`firstDown`・`score`・`scoringTeam`・`points`・`turnover`）・`score`（プレー後のスコア）・`abilities`（T1-05：発動した能力の選手ID・能力ID・フック。表示用の文 `effectText` は T1-21／Phase 2）・`text`・`isKeyPlay`。`kind`・`scoringTeam`・`points`・`score` は上の定義にない追加項目。`offCall`/`defCall`（T1-17/18）、`players`（T1-06〜）、`keyFactors`/`probabilities`（T1-04）、`epa`（T1-25）はそれぞれのタスクで足す。
 
-**パスの分析項目（T1-10c、T1-11 で追加）**：パスのプレーは `result.pass`（`PassAnalysis`）を持つ。`sepCatch`（ボールが届いたときの分離。投げなかったら無し）・`pressured`（プレッシャーが来たか）・`pressureResult`（プレッシャー時の結果：ポケット内で動いて投げた／急いで投げた／脱出／投げ捨て／サック／つぶされながら）・`intSource`（INT の出どころ：`WILD` 大きく外れた球／`CONTESTED` 競り合い）。T1-11 から `paBites`（PA で食いついた人数。PA のプレーだけ）と `screen`（投げたスクリーンのブロッカー・近くの守備者・フリーの人数）も持つ。記録するだけで、試合の結果は変えない。`pnpm matchup` と `pnpm calibrate` がこれを集計して表示する（`packages/engine/src/analysis/pass-diagnostics.ts`）。
+**パスの分析項目（T1-10c、T1-11 で追加）**：パスのプレーは `result.pass`（`PassAnalysis`）を持つ。`sepCatch`（ボールが届いたときの分離。投げなかったら無し）・`pressured`（プレッシャーが来たか）・`pressureResult`（プレッシャー時の結果：ポケット内で動いて投げた／急いで投げた／脱出／投げ捨て／サック／つぶされながら）・`intSource`（INT の出どころ：`WILD` 大きく外れた球／`CONTESTED` 競り合い）。T1-13 から、ランのプレーは `result.run`（`RunAnalysis`：数的優位、未ブロックの人数、選んだレーン、ybc、ペネトレーション、かわしたタックル数、ブレイクアウェイ、ファンブル（LOST／KEPT）、スニークの成否）を持つ。T1-11 から `paBites`（PA で食いついた人数。PA のプレーだけ）と `screen`（投げたスクリーンのブロッカー・近くの守備者・フリーの人数）も持つ。記録するだけで、試合の結果は変えない。`pnpm matchup` と `pnpm calibrate` がこれを集計して表示する（`packages/engine/src/analysis/pass-diagnostics.ts`）。
 
 ### 13.2 「なぜ？」パネル
 
@@ -1498,10 +1523,17 @@ interface PlayRecord {
   "pa":       { "biteBase": 0.2, "k_fake": 0.04, "k_runSetup": 2.0, "runSetupCenter": 0.45, "runSetupPrior": 8,
                 "goodSituation": 0.3, "badSituation": -0.4, "zoneRespLoss": 0.5, "manSepBonus": 1.0 },
   "screen":   { "blockBase": 1.5, "blockK": 0.04, "catchSep": 3.0, "contactYards": 0.0, "openGain": 3.5, "maxTacklers": 3 },
-  "playTime": { "complete": 3.5, "yacK": 0.15, "incomplete": { "min": 4, "max": 6 }, "sack": { "min": 4, "max": 6 } },
+  "playTime": { "complete": 3.5, "yacK": 0.15, "incomplete": { "min": 4, "max": 6 }, "sack": { "min": 4, "max": 6 },
+                "run": { "min": 4, "max": 6 }, "runK": 0.1 },
   "runBlock": { "base": 0.35, "k": 0.05, "doubleTeam": 0.9, "climbBase": 0.85, "climbK": 0.04, "drawMax": 0.6 },
-  "run":      { "ybcBase": 1.2, "ybcK": 2.0, "visionDiv": 40, "unblockedPen": 1.2 },
-  "fumble":   { "base": -4.8, "k_car": 0.05, "k_hit": 0.03 },
+  "run":      { "ybcBase": -0.4, "ybcK": 2.0, "visionDiv": 40, "unblockedPen": 1.2, "accK": 0.03, "ybcSd": 1.0,
+                "level2Gain": 2.5, "level3Gain": 4, "minYbc": -1, "penMinYbc": -5, "blockWin": 0.6, "blockLoss": 0.9,
+                "laneRadius": 2, "fitRadius": 1, "fitCenter": 40, "fitScale": 50, "cutbackBonus": 0.5, "overflowGap": 10,
+                "penBase": -0.4, "penK": 0.05, "rallyRadius": 1.5, "rallyBase": 0.0, "rallyK": 0.04,
+                "outsideLane": 3, "oobOutside": 0.25, "oobInside": 0.03 },
+  "sneak":    { "base": 1.39, "k": 0.04, "extraMean": 0.7 },
+  "scramble": { "base": 6, "spyPen": 2, "containK": 1, "edgeCount": 2, "spdK": 0.05, "sd": 3, "oob": 0.3 },
+  "fumble":   { "base": -5.0, "k_car": 0.05, "k_hit": 0.03, "gang": 0.3, "defenseRecovery": 0.5, "returnMean": 2, "returnTd": 0.05 },
   "fg":       { "base": 3.9, "slope": 0.123, "rangeBase": 40, "rangeK": 0.25 },
   "punt":     { "grossBase": 45, "grossK": 0.15, "sigma": 4.5 },
   "kickoff":  { "returnMean": 22, "returnK": 0.12 },
@@ -1529,6 +1561,7 @@ interface PlayRecord {
   - `pa.biteBase`（0.2）・`k_fake`（0.04）・`k_runSetup`（2.0）・`runSetupCenter`（0.45）・`goodSituation`（+0.3）・`badSituation`（−0.4）：§6.10.1 の食いつきのロジット。`pa.runSetupPrior`（8）：ランの成功率を中心へ引き寄せる仮のラン回数。`pa.zoneRespLoss`（0.5）：食いついたゾーンの守備者が背後のマスで失う責任度の割合。`pa.manSepBonus`（1.0）：食いついたマンの守備者が許す分離。
   - `screen.blockBase`（1.5）・`blockK`（0.04）：スクリーンのブロックのロジット（IMB − BSH）。`screen.catchSep`（3.0）：捕球判定に使う分離。`screen.contactYards`（0.0）：フリーの守備者がいるときの最初の前進の平均。`screen.openGain`（3.5）：全員をブロックできたときの上乗せ。`screen.maxTacklers`（3）：タックルの試行の最大数。
 - **T1-12 で追加した係数**：`runBlock.climbBase`（0.85、約70%）・`climbK`（0.04）：ゾーンのダブルチームから第2レベルへのクライムのロジット（§7.3）。`runBlock.drawMax`（0.6）：ドローで DL へのブロックに足す最大のロジット（× 守備のパス予想、§11.4）。
+- **T1-13 で追加・変更した係数**（意味は §6.7・§7.4〜7.8 の実装メモ、経緯は `docs/calibration/T1-13.md`）：`run.*` の追加分（`accK`・`ybcSd`・`level2Gain`・`level3Gain`・`minYbc`・`penMinYbc`・`blockWin`・`blockLoss`・`laneRadius`・`fitRadius`・`fitCenter`・`fitScale`・`cutbackBonus`・`overflowGap`・`penBase`・`penK`・`rallyRadius`・`rallyBase`・`rallyK`・`outsideLane`・`oobOutside`・`oobInside`）、`run.ybcBase` 1.2 → −0.4、`sneak.*`、`scramble.*`、`fumble.gang`・`defenseRecovery`・`returnMean`・`returnTd`、`fumble.base` −4.8 → −5.0、`playTime.run`・`runK`。
 - `balance.json` は Zod スキーマで検証してから読み込む（`packages/content` の `BalanceSchema`。未知のキーはエラー。係数を足すときはスキーマと本節を同時に更新する）。
 - キックオフのタッチバック位置（35）・ランディングゾーン手前の位置（40）は係数ではなくルールなので `rules.json`（§2.4）に置く。
 - 設定画面の「難易度」「負傷頻度」「反則頻度」はこの値に倍率を掛ける。

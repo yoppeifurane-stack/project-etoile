@@ -5,6 +5,7 @@
 import type { BalanceConfig, Commentary, ContentPack, RuleSet } from '@etoile/content';
 import type { AbilityTrigger, ModifierProvider } from '../abilities/index.ts';
 import type { PassAnalysis } from '../resolve/pass/pass.ts';
+import type { RunAnalysis } from '../resolve/run/run.ts';
 import type { GameState, TeamSide, Winner } from '../state/index.ts';
 import type { TeamSnapshot } from '../team/types.ts';
 
@@ -101,6 +102,8 @@ export interface PlayRecord {
     readonly qbHit?: boolean;
     /** Pass analysis: separation at the catch, pressure, interception source (T1-10c, docs/03 §13.4). */
     readonly pass?: PassAnalysis;
+    /** Run analysis: numbers, lane, yards to contact, broken tackles, fumble (T1-13). */
+    readonly run?: RunAnalysis;
   };
   /** Score after the play. */
   readonly score: Readonly<Record<TeamSide, number>>;

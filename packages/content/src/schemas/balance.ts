@@ -232,6 +232,9 @@ export const BalanceSchema = z.strictObject({
     yacK: C,
     incomplete: intRange(1, 20),
     sack: intRange(1, 20),
+    /** Runs: seconds + runK × yards gained (T1-13). */
+    run: intRange(1, 20),
+    runK: C,
   }),
   /** Run blocking (docs/03 §7.2–7.3). */
   runBlock: z.strictObject({
@@ -245,8 +248,76 @@ export const BalanceSchema = z.strictObject({
     /** Draw: logit on blocks against defensive linemen at full pass expectation. */
     drawMax: C,
   }),
-  run: z.strictObject({ ybcBase: C, ybcK: C, visionDiv: C, unblockedPen: C }),
-  fumble: z.strictObject({ base: C, k_car: C, k_hit: C }),
+  /** Lanes, the runner and contact (docs/03 §7.4–7.6). */
+  run: z.strictObject({
+    ybcBase: C,
+    ybcK: C,
+    visionDiv: C,
+    unblockedPen: C,
+    /** Yards to first contact per point of ACC − 70, and their spread (T1-13). */
+    accK: C,
+    ybcSd: Sigma,
+    /**
+     * Yards added before the first contact when nobody is at the lane on the first level
+     * (level2Gain) and also on the second (level3Gain). T1-13.
+     */
+    level2Gain: C,
+    level3Gain: C,
+    /** Lowest yards to first contact without / with penetration. */
+    minYbc: C,
+    penMinYbc: C,
+    /** Lane quality per nearby block: + blockWin if won, − blockLoss if lost (× closeness). */
+    blockWin: C,
+    blockLoss: C,
+    /** Blocks within this many gaps of a lane count (weight 1 − d / laneRadius). */
+    laneRadius: C,
+    /** An unblocked defender within this many gaps fits the lane. */
+    fitRadius: C,
+    /** fitQuality = clamp(((PRC + PUR) / 2 − fitCenter) / fitScale, 0, 1). */
+    fitCenter: C,
+    fitScale: C,
+    /** Cutback bonus when a backside linebacker over-pursues (PUR − PRC ≥ overflowGap). */
+    cutbackBonus: C,
+    overflowGap: C,
+    /** Penetration: penBase + penK × (ACC − 70), for a lost block on a lineman near the lane. */
+    penBase: C,
+    penK: C,
+    /** A second defender this close at the same level may rally: rallyBase + rallyK × (PUR − 70). */
+    rallyRadius: C,
+    rallyBase: C,
+    rallyK: C,
+    /** Lanes at |position| ≥ outsideLane end out of bounds with oobOutside, others oobInside. */
+    outsideLane: C,
+    oobOutside: z.number().finite().min(0).max(1),
+    oobInside: z.number().finite().min(0).max(1),
+  }),
+  /** QB sneak (docs/03 §7.8): base + k × (push − hold); success gains 1 + Exp(extraMean). */
+  sneak: z.strictObject({ base: C, k: C, extraMean: C }),
+  /**
+   * Scramble runs (docs/03 §6.7): yards ~ N(base − spyPen [spy] − containK × extra edge rushers
+   * beyond edgeCount + spdK × (SPD − 70), sd); the quarterback slides at first contact.
+   */
+  scramble: z.strictObject({
+    base: C,
+    spyPen: C,
+    containK: C,
+    edgeCount: C,
+    spdK: C,
+    sd: Sigma,
+    oob: z.number().finite().min(0).max(1),
+  }),
+  /** Fumbles per contact and what follows (docs/03 §7.7). */
+  fumble: z.strictObject({
+    base: C,
+    k_car: C,
+    k_hit: C,
+    /** Logit when a second tackler rallied (gang tackle). */
+    gang: C,
+    defenseRecovery: z.number().finite().min(0).max(1),
+    returnMean: C,
+    /** Share of defensive recoveries returned for a touchdown. */
+    returnTd: z.number().finite().min(0).max(1),
+  }),
   fg: z.strictObject({ base: C, slope: C, rangeBase: C, rangeK: C }),
   punt: z.strictObject({ grossBase: C, grossK: C, sigma: Sigma }),
   /** Kickoff spots are rules (rules.json `kickoff`), not coefficients. */

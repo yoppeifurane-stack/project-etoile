@@ -1,8 +1,9 @@
 /**
  * Minimal calibration report (T1-10c; completed in T1-23): plays N matches between standard
  * rosters and prints the KPIs of docs/03 §14.1 that can be measured now, next to their target
- * ranges, plus the pass diagnostics (separation at the catch, pressure, interception sources).
- * Play calling, runs and kicks are still placeholders, so several KPIs are for reference only.
+ * ranges, plus the pass diagnostics (separation at the catch, pressure, interception sources)
+ * and the run diagnostics (T1-13). Play calling, kicks and penalties are still placeholders, so
+ * several KPIs are for reference only.
  * @see docs/03_football_engine.md §14.1, docs/05_balance.md §2, docs/calibration/
  * Usage: pnpm calibrate [--n 2000] [--seed 70000]
  */
@@ -10,8 +11,11 @@ import { join } from 'node:path';
 import { loadContent } from '../packages/content/src/index.ts';
 import {
   addPassAnalysis,
+  addRunAnalysis,
   emptyPassDiagnostics,
+  emptyRunDiagnostics,
   formatPassDiagnostics,
+  formatRunDiagnostics,
   simulateMatch,
   standardTeam,
 } from '../packages/engine/src/index.ts';
@@ -52,6 +56,7 @@ const t = {
   decided: 0,
 };
 const diag = emptyPassDiagnostics();
+const runDiag = emptyRunDiagnostics();
 for (let i = 0; i < n; i++) {
   const r = simulateMatch({
     seed: seed0 + BigInt(i),
@@ -96,6 +101,7 @@ for (let i = 0; i < n; i++) {
       if (p.result.type === 'PAT_GOOD') t.patGood++;
     }
     if (p.result.pass) addPassAnalysis(diag, p.result.pass);
+    if (p.result.run) addRunAnalysis(runDiag, p.result.run);
   }
 }
 const team = 2 * n;
@@ -120,9 +126,11 @@ const rows: [string, string, string][] = [
   ['overtime %', ((100 * t.ot) / n).toFixed(1), '4–7'],
 ];
 console.log(
-  `${n} matches, standard rosters (seeds ${seed0}–${seed0 + BigInt(n - 1)}); runs, kicks and play calling are placeholders\n`,
+  `${n} matches, standard rosters (seeds ${seed0}–${seed0 + BigInt(n - 1)}); kicks, penalties and play calling are placeholders\n`,
 );
 console.log(`${'KPI'.padEnd(26)}${'measured'.padStart(10)}  target (docs/03 §14.1)`);
 for (const [k, v, target] of rows) console.log(`${k.padEnd(26)}${v.padStart(10)}  ${target}`);
 console.log('\npass diagnostics:');
 for (const line of formatPassDiagnostics(diag)) console.log(`  ${line}`);
+console.log('\nrun diagnostics (designed runs; scrambles are counted as rushes above):');
+for (const line of formatRunDiagnostics(runDiag)) console.log(`  ${line}`);

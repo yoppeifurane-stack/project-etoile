@@ -8,6 +8,8 @@
 import type { BalanceConfig, ContentPack } from '@etoile/content';
 import { createRng } from '../rng/index.ts';
 import { passAnalysis, resolvePass } from '../resolve/pass/pass.ts';
+import { resolveRun, runAnalysis } from '../resolve/run/run.ts';
+import { addRunAnalysis, emptyRunDiagnostics, type RunDiagnostics } from './run-diagnostics.ts';
 import { addPassAnalysis, emptyPassDiagnostics, type PassDiagnostics } from './pass-diagnostics.ts';
 import type { GameState } from '../state/game-state.ts';
 import type { TeamSnapshot } from '../team/types.ts';
@@ -91,6 +93,56 @@ export function passMatchup(input: MatchupInput): MatchupStats {
     completionRate: attempts ? completions / attempts : 0,
     sackRate: sacks / input.n,
     interceptionRate: attempts ? ints / attempts : 0,
+    diagnostics,
+  };
+}
+
+export interface RunMatchupStats {
+  readonly playId: string;
+  readonly callId: string;
+  readonly n: number;
+  readonly yardsPerPlay: number;
+  readonly successRate: number;
+  /** Share of runs of 10+ yards. */
+  readonly tenPlusRate: number;
+  readonly diagnostics: RunDiagnostics;
+}
+
+/** Like passMatchup, for one run play against one call (T1-13). @see docs/05 §5, docs/03 §6.11 */
+export function runMatchup(input: MatchupInput): RunMatchupStats {
+  const play = input.content.offPlays.find((p) => p.id === input.playId);
+  const call = input.content.defCalls.find((c) => c.id === input.callId);
+  if (!play || play.kind !== 'RUN') throw new Error(`${input.playId} is not a run play`);
+  if (!call) throw new Error(`unknown defensive call ${input.callId}`);
+  const need = { 1: 0.4, 2: 0.6, 3: 1, 4: 1 }[input.state.down];
+  let yards = 0;
+  let success = 0;
+  let ten = 0;
+  const diagnostics = emptyRunDiagnostics();
+  for (let i = 0; i < input.n; i++) {
+    const r = resolveRun({
+      offenseTeam: input.offense,
+      defenseTeam: input.defense,
+      play,
+      call,
+      content: input.content,
+      state: input.state,
+      balance: input.balance,
+      rng: createRng(input.seed, `run-matchup-${i}`),
+      situation: { offenseHome: false, clutch: false, neutral: true },
+    });
+    yards += r.yards;
+    if (r.yards >= 10) ten++;
+    addRunAnalysis(diagnostics, runAnalysis(r));
+    if (r.type !== 'FUMBLE' && r.yards * 10 >= need * input.state.distance10) success++;
+  }
+  return {
+    playId: input.playId,
+    callId: input.callId,
+    n: input.n,
+    yardsPerPlay: yards / input.n,
+    successRate: success / input.n,
+    tenPlusRate: ten / input.n,
     diagnostics,
   };
 }

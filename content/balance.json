@@ -230,7 +230,12 @@
     "sack": {
       "min": 4,
       "max": 6
-    }
+    },
+    "run": {
+      "min": 4,
+      "max": 6
+    },
+    "runK": 0.1
   },
   "runBlock": {
     "base": 0.35,
@@ -241,15 +246,55 @@
     "drawMax": 0.6
   },
   "run": {
-    "ybcBase": 1.2,
+    "ybcBase": -0.4,
     "ybcK": 2.0,
     "visionDiv": 40,
-    "unblockedPen": 1.2
+    "unblockedPen": 1.2,
+    "accK": 0.03,
+    "ybcSd": 1.0,
+    "level2Gain": 2.5,
+    "level3Gain": 4,
+    "minYbc": -1,
+    "penMinYbc": -5,
+    "blockWin": 0.6,
+    "blockLoss": 0.9,
+    "laneRadius": 2,
+    "fitRadius": 1,
+    "fitCenter": 40,
+    "fitScale": 50,
+    "cutbackBonus": 0.5,
+    "overflowGap": 10,
+    "penBase": -0.4,
+    "penK": 0.05,
+    "rallyRadius": 1.5,
+    "rallyBase": 0.0,
+    "rallyK": 0.04,
+    "outsideLane": 3,
+    "oobOutside": 0.25,
+    "oobInside": 0.03
+  },
+  "sneak": {
+    "base": 1.39,
+    "k": 0.04,
+    "extraMean": 0.7
+  },
+  "scramble": {
+    "base": 6,
+    "spyPen": 2,
+    "containK": 1,
+    "edgeCount": 2,
+    "spdK": 0.05,
+    "sd": 3,
+    "oob": 0.3
   },
   "fumble": {
-    "base": -4.8,
+    "base": -5.0,
     "k_car": 0.05,
-    "k_hit": 0.03
+    "k_hit": 0.03,
+    "gang": 0.3,
+    "defenseRecovery": 0.5,
+    "returnMean": 2,
+    "returnTd": 0.05
   },
   "fg": {
     "base": 3.9,

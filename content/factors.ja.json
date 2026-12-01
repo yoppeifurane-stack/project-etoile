@@ -34,6 +34,13 @@
     "runBlock.matchup": "ブロック 対 ブロック外し",
     "runBlock.doubleTeam": "ダブルチーム",
     "runBlock.draw": "パスへの備え（ドロー）",
-    "climb.skill": "ブロックの技と状況把握"
+    "climb.skill": "ブロックの技と状況把握",
+    "penetration.quickness": "守備者の加速",
+    "rally.pursuit": "追走",
+    "tackle.rally": "2人目の到達",
+    "fumble.carry": "ボール保持",
+    "fumble.hit": "ヒットの強さ",
+    "fumble.gang": "複数人のタックル",
+    "sneak.push": "押す力 対 受ける力"
   }
 }

@@ -28,11 +28,13 @@ import { checkCommentary, playText } from './commentary.ts';
 import { isClutch } from '../effective/eff.ts';
 import { passAnalysis, resolvePass, type PassResultType } from '../resolve/pass/pass.ts';
 import { runSetupRate, type RunForSetup } from '../resolve/pass/play-action.ts';
+import { resolveRun, runAnalysis } from '../resolve/run/run.ts';
 import {
   callPlay,
   chooseTempo,
   penaltyOrNull,
   pickPassCall,
+  pickRunCall,
   resolvePlay,
   type Resolved,
 } from './placeholder.ts';
@@ -115,6 +117,7 @@ function record(
       ...(turnover ? { turnover } : {}),
       ...(res.qbHit ? { qbHit: true } : {}),
       ...(res.pass ? { pass: res.pass } : {}),
+      ...(res.run ? { run: res.run } : {}),
     },
     score: after.score,
     abilities,
@@ -252,6 +255,30 @@ export function createMatch(setup: MatchSetup): MatchSim {
     };
   }
 
+  /** A run play (§7, T1-13): placeholder penalties and play calling, real resolution. */
+  function runPlay(state: GameState): Resolved {
+    const foul = penaltyOrNull(sim);
+    if (foul) return foul;
+    const { play, call } = pickRunCall(setup.content, state, sim);
+    const r = resolveRun({
+      offenseTeam: state.possession === 'HOME' ? setup.home : setup.away,
+      defenseTeam: state.possession === 'HOME' ? setup.away : setup.home,
+      play,
+      call,
+      content: setup.content,
+      state,
+      balance: setup.balance,
+      rng: sim,
+      situation: {
+        offenseHome: state.possession === 'HOME',
+        clutch: isClutch(state, setup.balance),
+        ...(setup.options.neutralSite ? { neutral: true } : {}),
+      },
+      abilities: provider,
+    });
+    return { outcome: r.outcome, type: r.type, yards: r.yards, run: runAnalysis(r) };
+  }
+
   /**
    * Break hooks (GAME_START, HALF_START for the 2nd half and overtime, DRIVE_START at a drive's
    * first snap) and PLAY_START, before the play is called. @see docs/03 §5.1, §5.4
@@ -288,7 +315,11 @@ export function createMatch(setup: MatchSetup): MatchSim {
         const fired = startHooks(atSnap);
         const kind = callPlay(atSnap, tempo, setup.rules, sim);
         const res =
-          kind === 'PASS' ? passPlay(atSnap) : resolvePlay(kind, atSnap, setup.rules, sim);
+          kind === 'PASS'
+            ? passPlay(atSnap)
+            : kind === 'RUN'
+              ? runPlay(atSnap)
+              : resolvePlay(kind, atSnap, setup.rules, sim);
         const next = afterPlay(atSnap, res.outcome, m, sim);
         const facts = record(atSnap, next, kind, res, m, triggersOf(fired));
         const play: PlayRecord = { ...facts, text: playText(facts, setup.commentary, talk) };

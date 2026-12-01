@@ -27,11 +27,8 @@ import { playActionBites } from './play-action.ts';
 import { screenBlocks, type ScreenSetup } from './screen.ts';
 import { zoneDefenders } from './zone.ts';
 
-/**
- * PLACEHOLDER (replaced by the scramble lanes of T1-13): yards a scrambling quarterback gains.
- * Not in balance.json, like the other placeholders (docs/09 T1-03).
- */
-const PLACEHOLDER_SCRAMBLE = { mean: 4, sd: 3 } as const;
+/** Edge rushers come from outside the tackles (as in the pocket move, §6.7). */
+const isEdgeRusher = (slot: string) => /^(DE_|OLB_|CB)/.test(slot);
 
 export interface PassInput {
   readonly offenseTeam: TeamSnapshot;
@@ -316,12 +313,24 @@ export function resolvePass(input: PassInput): PassResult {
     case 'HIT_THROW':
       return { ...incomplete('INCOMPLETE'), qbHit: true };
     case 'SCRAMBLE': {
-      const gain = rng.normal(PLACEHOLDER_SCRAMBLE.mean, PLACEHOLDER_SCRAMBLE.sd);
+      // Scramble run (§6.7, T1-13): the lane ahead is narrowed by a spy and by edge rushers
+      // beyond the usual two; the quarterback slides at the first contact (no fumble).
+      const SC = balance.scramble;
+      const spy = Object.values(call.assignments).some((a) => a?.role === 'SPY');
+      const edges = rush.rushers.filter((r) => isEdgeRusher(r.slot)).length;
+      const mean =
+        SC.base -
+        (spy ? SC.spyPen : 0) -
+        SC.containK * Math.max(0, edges - SC.edgeCount) +
+        SC.spdK * (effOf({ ...base, mods: [] }, qb, 'QB', true)('SPD') - 70);
+      const gain = Math.max(0, rng.normal(mean, SC.sd));
       const yards10 = Math.min(Math.round(gain * TENTHS), GOAL10 - state.ballOn10);
+      const touchdown = yards10 >= GOAL10 - state.ballOn10;
       const outcome: PlayOutcome = {
         type: 'SCRIMMAGE',
         yards10,
-        seconds: secs(T.sack, 0.1 * Math.max(0, gain)),
+        seconds: secs(T.run, T.runK * gain),
+        outOfBounds: !touchdown && rng.chance(SC.oob),
       };
       return {
         outcome,
@@ -421,11 +430,24 @@ export function resolvePass(input: PassInput): PassResult {
   ): PassResult {
     const gain = air + yac.yards;
     const yards10 = Math.min(Math.round(gain * TENTHS), GOAL10 - state.ballOn10);
+    if (yac.fumble?.defenseRecovers) {
+      // Fumble after the catch, recovered by the defense (§7.7).
+      const at10 = state.ballOn10 + yards10;
+      const outcome: PlayOutcome = {
+        type: 'TURNOVER',
+        kind: 'FUMBLE',
+        at10,
+        return10: yac.fumble.touchdown ? at10 : Math.round(yac.fumble.returnYards * TENTHS),
+        seconds: Math.max(1, Math.round(T.complete + at + T.yacK * Math.max(0, yac.yards))),
+      };
+      return { outcome, type: 'FUMBLE', yards: Math.round(yards10 / TENTHS), qbHit: false, detail };
+    }
     const twoMinute = (state.period === 2 || state.period >= 4) && state.clock <= 120;
     const touchdown = yards10 >= GOAL10 - state.ballOn10;
     const outOfBounds =
       route.sideline &&
       !touchdown &&
+      !yac.fumble &&
       rng.chance(twoMinute ? balance.yac.sidelineOobTwoMin : balance.yac.sidelineOob);
     const seconds = Math.max(1, Math.round(T.complete + at + T.yacK * yac.yards));
     return {

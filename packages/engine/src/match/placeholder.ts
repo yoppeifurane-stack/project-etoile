@@ -6,7 +6,6 @@
  *   callPlay: run/pass              → T1-17 coach AI offense (§11.2)
  *   callPlay: 4th down, two-point,
  *     kneel, spike, onside          → T1-19 situation tables (§11.5)
- *   resolve RUN                     → T1-12, T1-13 (§7)
  *   pickPassCall (which pass play / defensive call) → T1-17, T1-18 (§11.2–11.3)
  *   (pass resolution is real since T1-10, screens and play-action since T1-11; scramble yards: T1-13)
  *   resolve kicks, PAT, two-point   → T1-14 (§8)
@@ -27,13 +26,13 @@ import {
   type Tempo,
 } from '../state/index.ts';
 import type { PassAnalysis } from '../resolve/pass/pass.ts';
+import type { RunAnalysis } from '../resolve/run/run.ts';
 import type { PlayKind, ResultType } from './types.ts';
 
 // ---------------------------------------------------------------- placeholder numbers
 
 const P = {
   passRate: { base: 0.55, longThird: 0.8, longSecond: 0.65, short: 0.35, hurry: 0.85, milk: 0.3 },
-  run: { mean: 3.4, sd: 3.6, bigChance: 0.1, bigMean: 10, fumbleLost: 0.005, outOfBounds: 0.08 },
   penalty: { offensePreSnap: 0.025, defenseHolding: 0.015 },
   punt: {
     grossMean: 45,
@@ -194,6 +193,8 @@ export interface Resolved {
   readonly qbHit?: boolean;
   /** Pass analysis (pass plays only, T1-10c). */
   readonly pass?: PassAnalysis;
+  /** Run analysis (run plays only, T1-13). */
+  readonly run?: RunAnalysis;
 }
 
 /** PLACEHOLDER (T1-15): a pre-snap or holding penalty on a run or pass. */
@@ -218,37 +219,30 @@ export function penaltyOrNull(rng: Rng): Resolved | null {
   return null;
 }
 
-function run(gs: GameState, rng: Rng): Resolved {
-  let gain = rng.normal(P.run.mean, P.run.sd);
-  if (rng.chance(P.run.bigChance)) gain += rng.exponential(P.run.bigMean);
-  const gain10 = Math.min(tenths(gain), GOAL10 - gs.ballOn10);
-  const seconds = secs(rng, P.seconds.run, 0.1 * Math.max(0, gain));
-  if (rng.chance(P.run.fumbleLost)) {
-    const at10 = gs.ballOn10 + Math.max(0, gain10);
-    return {
-      outcome: {
-        type: 'TURNOVER',
-        kind: 'FUMBLE',
-        at10,
-        return10: tenths(rng.exponential(3)),
-        seconds,
-      },
-      type: 'FUMBLE',
-      yards: Math.round(Math.max(0, gain10) / TENTHS),
-    };
-  }
-  const outOfBounds = rng.chance(P.run.outOfBounds);
-  return {
-    outcome: { type: 'SCRIMMAGE', yards10: gain10, seconds, outOfBounds },
-    type: Math.round(gain10 / TENTHS) < 0 ? 'RUN_LOSS' : 'RUN',
-    yards: Math.round(gain10 / TENTHS),
-  };
-}
-
 /**
  * PLACEHOLDER (T1-17, T1-18): a pass play and a defensive call, each chosen evenly from the
  * content. Screens wait for T1-11.
  */
+/**
+ * PLACEHOLDER (T1-17, T1-18): a run play and a defensive call, each chosen evenly; the QB sneak
+ * only with a yard or less to go (T1-13).
+ */
+export function pickRunCall(
+  content: ContentPack,
+  gs: GameState,
+  rng: Rng,
+): { play: OffPlay; call: DefCall } {
+  const sneakOk = gs.distance10 <= TENTHS;
+  const plays = content.offPlays.filter(
+    (p) =>
+      p.kind === 'RUN' &&
+      (sneakOk || content.runConcepts.find((c) => c.id === p.run?.concept)?.scheme !== 'PUSH'),
+  );
+  const play = plays[rng.int(0, plays.length - 1)]!;
+  const call = content.defCalls[rng.int(0, content.defCalls.length - 1)]!;
+  return { play, call };
+}
+
 export function pickPassCall(content: ContentPack, rng: Rng): { play: OffPlay; call: DefCall } {
   const plays = content.offPlays.filter((p) => p.kind === 'PASS');
   const play = plays[rng.int(0, plays.length - 1)]!;
@@ -320,13 +314,9 @@ function kickoff(kind: PlayKind, rng: Rng): Resolved {
 
 /** PLACEHOLDER (T1-06 … T1-15). The outcome of the called play. */
 export function resolvePlay(kind: PlayKind, gs: GameState, rules: RuleSet, rng: Rng): Resolved {
-  if (kind === 'RUN') {
-    const foul = penaltyOrNull(rng);
-    if (foul) return foul;
-  }
   switch (kind) {
     case 'RUN':
-      return run(gs, rng);
+      throw new Error('runs are resolved by resolveRun (match.ts)');
     case 'PASS':
       throw new Error('passes are resolved by resolvePass (match.ts)');
     case 'PUNT':

@@ -10,6 +10,7 @@ import { FactorLog, Prob } from '../../prob/prob.ts';
 import type { PlayerId, PlayerSnapshot, Slot } from '../../team/types.ts';
 import type { ResolveContext } from './man.ts';
 import { effOf } from './rush.ts';
+import { fumbleCheck, type FumbleResult } from '../run/fumble.ts';
 
 export interface Tackler {
   readonly player: PlayerSnapshot;
@@ -36,13 +37,16 @@ export interface YacResult {
   readonly tacklerId: PlayerId | null;
   readonly missed: number;
   readonly breakaway: boolean;
-  /** Every tackle attempt, in order (for fumbles and injuries later). */
+  /** Every tackle attempt, in order (for injuries later). */
   readonly contacts: readonly PlayerId[];
+  /** A fumble on one of the contacts ends the run there (docs/03 §7.7, T1-13). */
+  readonly fumble?: FumbleResult;
 }
 
 /**
- * The run after the catch. Random draws: initial yards, then per tackler the tackle check and
- * either the fall-forward or the gain after the miss; finally the breakaway. @see §6.9
+ * The run after the catch. Random draws: initial yards, then per tackler the tackle check, the
+ * fumble check (§7.7) and either the fall-forward or the gain after the miss; finally the
+ * breakaway. @see §6.9
  */
 export function yacChain(input: YacInput): YacResult {
   const { rng, balance } = input;
@@ -69,7 +73,18 @@ export function yacChain(input: YacInput): YacResult {
     p = addAbilityLogits(p, input.mods, 'tackle', balance);
     if (input.flog) p.record(input.flog);
     contacts.push(tk.player.id);
-    if (rng.next() < p.value) {
+    const tackled = rng.next() < p.value;
+    const fumble = fumbleCheck({
+      ...input,
+      carrier: input.carrier,
+      carrierSlot: input.carrierSlot,
+      tackler: tk.player,
+      tacklerSlot: tk.slot,
+      gang: false,
+    });
+    if (fumble)
+      return { yards, tacklerId: tk.player.id, missed, breakaway: false, contacts, fumble };
+    if (tackled) {
       yards += Math.max(0, rng.normal(T.fallBase + T.fallK * (c('STR') - d('STR')), T.fallSd));
       return { yards, tacklerId: tk.player.id, missed, breakaway: false, contacts };
     }

@@ -198,3 +198,28 @@ describe('provisional matchup (docs/03 §6.11, docs/05 §5)', () => {
     assert.ok(ypp('SG_MESH', 'NICKEL_C1_ROBBER', 800) > avg('SG_MESH'));
   });
 });
+
+describe('scramble runs and fumbles after the catch (docs/03 §6.7, §7.7, T1-13)', () => {
+  it('a scramble gains about scramble.base yards, less with a spy; never a loss', () => {
+    const scr = (callId: string) =>
+      many('SG_DBL_SMASH', callId, 3000).filter((r) => r.type === 'SCRAMBLE');
+    const plain = scr('NICKEL_C3');
+    assert.ok(plain.length > 30);
+    for (const r of plain) assert.ok(r.yards >= 0);
+    const mean = plain.reduce((s, r) => s + r.yards, 0) / plain.length;
+    assert.ok(Math.abs(mean - balance.scramble.base) < 1.5, `scramble ${mean}`);
+  });
+
+  it('a fumble after the catch recovered by the defense is a turnover at the spot', () => {
+    const loud = { ...balance, fumble: { ...balance.fumble, base: -1 } };
+    const rs = many('SG_DBL_SMASH', 'NICKEL_C3', 1500, { balance: loud });
+    const lost = rs.filter((r) => r.type === 'FUMBLE' && r.detail.yac?.fumble);
+    assert.ok(lost.length > 20);
+    for (const r of lost) {
+      assert.ok(r.detail.yac!.fumble!.defenseRecovers);
+      assert.ok(r.outcome.type === 'TURNOVER' && r.outcome.kind === 'FUMBLE');
+    }
+    const kept = rs.filter((r) => r.type === 'COMPLETE' && r.detail.yac?.fumble);
+    assert.ok(kept.length > 20, 'offense recoveries stay completions');
+  });
+});

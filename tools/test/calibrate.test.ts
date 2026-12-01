@@ -20,6 +20,7 @@ describe('pnpm calibrate', () => {
     assert.match(res.stdout, /separation at the catch: mean \d/);
     assert.match(res.stdout, /pressure: \d/);
     assert.match(res.stdout, /interceptions: \d+/);
+    assert.match(res.stdout, /runs: \d+ \| yards to first contact/);
   });
 
   it('is the same for the same seed', () => {
