@@ -13,7 +13,38 @@ const Sigma = z.number().finite().positive();
 
 export const BalanceSchema = z.strictObject({
   version: VersionSchema,
-  rush: z.strictObject({ base: C, k: C, sigma: Sigma, doubleTeamBonus: C, freeRusherBase: C }),
+  /** Pass rush (docs/03 §6.2.2). */
+  rush: z.strictObject({
+    base: C,
+    k: C,
+    sigma: Sigma,
+    minWin: C,
+    maxWin: C,
+    doubleTeamBonus: C,
+    travelBase: C,
+    travelK: C,
+    travelMin: C,
+    travelMax: C,
+    freeRusherBase: C,
+    freeRusherSpread: C,
+    freeRusherSpdK: C,
+    pocketK: C,
+    bootBacksideDelay: C,
+  }),
+  /** Blitz pickup by a back or tight end (docs/03 §6.2.1). */
+  pickup: z.strictObject({ base: C, k_awr: C, k_block: C }),
+  /** Dropback seconds (docs/03 §6.2.3). */
+  drop: z.strictObject({
+    SG_QUICK: C,
+    SG_3: C,
+    SG_5: C,
+    UC_3: C,
+    UC_5: C,
+    UC_7: C,
+    PA_UC: C,
+    PA_SG: C,
+    BOOT: C,
+  }),
   release: z.strictObject({ base: C, k: C, winBonus: C, lossPenalty: C, lossDelay: C }),
   man: z.strictObject({ k_rr: C, k_spd: C, k_quick: C, rubBonus: C, deepHelp: C }),
   zone: z.strictObject({ Z0: C, Z1: C, k_rr: C, k_awr: C, maxLoad: C, flowWindow: C }),

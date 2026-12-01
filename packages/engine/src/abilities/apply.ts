@@ -88,11 +88,17 @@ export function separationBonus(mods: readonly ActiveModifier[], playerId?: Play
   return sum;
 }
 
-/** ADD_TIME total (seconds) for a target such as `RUSH_WIN` or `POCKET`. */
-export function timeBonus(mods: readonly ActiveModifier[], target: string): number {
+/** ADD_TIME total (seconds) for a target such as `RUSH_WIN` or `POCKET`, optionally only one player's. */
+export function timeBonus(
+  mods: readonly ActiveModifier[],
+  target: string,
+  playerId?: PlayerId,
+): number {
   let sum = 0;
-  for (const m of ofOp(mods, 'ADD_TIME'))
-    if (m.modifier.target === target) sum += m.modifier.seconds;
+  for (const m of ofOp(mods, 'ADD_TIME')) {
+    if (m.modifier.target === target && (playerId === undefined || m.playerId === playerId))
+      sum += m.modifier.seconds;
+  }
   return sum;
 }
 

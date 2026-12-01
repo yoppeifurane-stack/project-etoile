@@ -4,8 +4,34 @@
     "base": 2.9,
     "k": 0.045,
     "sigma": 0.55,
+    "minWin": 0.9,
+    "maxWin": 7.0,
     "doubleTeamBonus": 1.0,
-    "freeRusherBase": 1.6
+    "travelBase": 0.55,
+    "travelK": 0.003,
+    "travelMin": 0.4,
+    "travelMax": 0.7,
+    "freeRusherBase": 1.6,
+    "freeRusherSpread": 0.4,
+    "freeRusherSpdK": 0.005,
+    "pocketK": 0.008,
+    "bootBacksideDelay": 0.6
+  },
+  "pickup": {
+    "base": 0.8,
+    "k_awr": 0.05,
+    "k_block": 0.04
+  },
+  "drop": {
+    "SG_QUICK": 0.9,
+    "SG_3": 1.4,
+    "SG_5": 1.9,
+    "UC_3": 1.3,
+    "UC_5": 1.9,
+    "UC_7": 2.5,
+    "PA_UC": 2.4,
+    "PA_SG": 2.0,
+    "BOOT": 2.2
   },
   "release": {
     "base": 0.3,

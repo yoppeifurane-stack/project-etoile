@@ -11,6 +11,8 @@
     "eff.ability": "特殊能力",
     "catch.receiver": "受け手の捕球",
     "catch.ballQuality": "投球の質",
-    "catch.contested": "競り合い"
+    "catch.contested": "競り合い",
+    "pickup.awareness": "ブリッツの察知",
+    "pickup.blocking": "パスブロック"
   }
 }

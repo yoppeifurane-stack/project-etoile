@@ -523,6 +523,16 @@ function resolvePreSnap(gs, offCall, defCall, off, def, rng, flog): PreSnapResul
    `pickupLogit = 0.8 + 0.05*(eff(rb,'AWR')-70) + 0.04*(passBlock(rb)-70)`。失敗するとそのブリッツャーはフリー。
 4. `|R| > ブロッカー数` なら、**フリーラッシャー**が発生。
 
+**割り当ての手順**（T1-06、`packages/engine/src/resolve/pass/rush.ts` の `assignProtection`。乱数なし）
+1. ラッシャーはフロントの並び（ラインは左から右）で扱う。DLのラッシャー（フロントで DE/DT のスロット）をOLに割り当てる：DL 5人以上 → LT・LG・C・RG・RT が左から順に1人ずつ（6人目以降のDLは次の手順へ）、4人 → LT・LG・RG・RT、3人 → LT・C・RT、2人 → LG・RG、1人 → C。
+2. DL以外のラッシャー（と余ったDL）は、スロット名の左右（`_L` は左端から、`_R` は右端から、どちらでもなければ C・LG・RG・LT・RT の順）で空いているOLが担当する。
+3. それでも空いたOLは、隣のOLの相手（まだ2人がかりでない方）を2人がかりにする。手ごわい方（能力値からの有利さ。同じなら左）を選ぶ。
+4. 余ったラッシャーは、ブロックに残った選手（ルートなし、またはブリッツ時の `blitzCheck`）が左から順にピックアップ判定で担当する。失敗するか担当がいなければフリー。ブリッツでないときの `blitzCheck` はルートに出る。
+5. ブロックに残った選手は余ったラッシャーを拾うだけで、2人がかりには加わらない（`MAX_7` が4人ラッシュに対して `SLIDE_6` より有利にならない点は、キャリブレーションで見直す）。
+
+- `passBlock(rb)` は PBP と PBF の平均。ピックアップの係数は `balance.json` の `pickup`（`base`・`k_awr`・`k_block`）。判定は `Prob`（`pickup`、寄与 `pickup.awareness`・`pickup.blocking`）で記録する。
+- 出場選手は `lineup()`（`packages/engine/src/team/lineup.ts`）：スロットごとにデプスチャートの先頭から、まだ出ていない選手を置く（疲労・負傷の交代は T1-20）。
+
 #### 6.2.2 1対1のラッシュ勝利時間
 
 ラッシャーはパワー系とフィネス系のうち、相手ブロッカーに対して有利な方を選ぶ。
@@ -538,8 +548,11 @@ if (doubleTeamed) winTime += B.rush.doubleTeamBonus;     // +1.0s
 const arrival = winTime + travelTime(r);                 // 0.4〜0.7s（ACC・SPDが高いほど短い）
 ```
 
-- **フリーラッシャー**：`arrival = 1.6 + rng.uniform(0, 0.4) - 0.005*(eff(r,'SPD')-70)`。
-- **ポケット・プレゼンス**：QBのプレッシャー到達時刻に `+0.008*(eff(qb,'PKT')-70)` 秒（ステップアップ・スライド）。
+- 勝利時間は `rush.minWin`〜`rush.maxWin`（0.9〜7.0秒）に収め、能力 `ADD_TIME(RUSH_WIN)` はそのラッシャーの勝利時間に足す。
+- `travelTime(r) = clamp(0.55 - 0.003*((eff(r,'ACC')+eff(r,'SPD'))/2 - 70), 0.4, 0.7)`（`rush.travelBase`・`travelK`・`travelMin`・`travelMax`）。
+- **フリーラッシャー**：`arrival = 1.6 + rng.uniform(0, 0.4) - 0.005*(eff(r,'SPD')-70)`（`rush.freeRusherBase`・`freeRusherSpread`・`freeRusherSpdK`）。
+- **ポケット・プレゼンス**：QBのプレッシャー到達時刻に `+0.008*(eff(qb,'PKT')-70)` 秒（ステップアップ・スライド。`rush.pocketK`）。能力 `ADD_TIME(POCKET)` もここに足す。
+- 乱数はラッシャーをフロントの並びで1人ずつ、ピックアップ判定 → 勝利時間（フリーならフリーの到達時間）の順に使う。
 - プレッシャー到達時刻 `tPressure = min(arrival)`。到達したラッシャーを `pressurer` とする。
 
 #### 6.2.3 ドロップバック時間
@@ -555,6 +568,8 @@ const arrival = winTime + travelTime(r);                 // 0.4〜0.7s（ACC・S
 | `PA_UC`（PAフェイク込み） | 2.4 | 守備のバイト判定（§6.10.1）あり |
 | `PA_SG` | 2.0 | |
 | `BOOT`（ブーツレッグ） | 2.2 | 移動しながら投げる（TOR使用）。逆サイドのラッシュは遅れる（+0.6s） |
+
+ドロップの時間は `balance.json` の `drop`、ブーツレッグの遅れは `rush.bootBacksideDelay`。ブーツレッグは右へ動くものとし、`_L` のラッシャーを逆サイドとする。
 
 ### 6.3 リリース（プレス対決）
 
@@ -1327,7 +1342,11 @@ interface PlayRecord {
 ```jsonc
 {
   "version": "0.1.0",
-  "rush":     { "base": 2.9, "k": 0.045, "sigma": 0.55, "doubleTeamBonus": 1.0, "freeRusherBase": 1.6 },
+  "rush":     { "base": 2.9, "k": 0.045, "sigma": 0.55, "minWin": 0.9, "maxWin": 7.0, "doubleTeamBonus": 1.0,
+                "travelBase": 0.55, "travelK": 0.003, "travelMin": 0.4, "travelMax": 0.7,
+                "freeRusherBase": 1.6, "freeRusherSpread": 0.4, "freeRusherSpdK": 0.005, "pocketK": 0.008, "bootBacksideDelay": 0.6 },
+  "pickup":   { "base": 0.8, "k_awr": 0.05, "k_block": 0.04 },
+  "drop":     { "SG_QUICK": 0.9, "SG_3": 1.4, "SG_5": 1.9, "UC_3": 1.3, "UC_5": 1.9, "UC_7": 2.5, "PA_UC": 2.4, "PA_SG": 2.0, "BOOT": 2.2 },
   "release":  { "base": 0.3, "k": 0.06, "winBonus": 0.5, "lossPenalty": 0.9, "lossDelay": 0.3 },
   "man":      { "k_rr": 0.07, "k_spd": 0.05, "k_quick": 0.02, "rubBonus": 0.8, "deepHelp": 0.8 },
   "zone":     { "Z0": 3.0, "Z1": 2.0, "k_rr": 0.04, "k_awr": 0.03, "maxLoad": 1.6, "flowWindow": 0.8 },
