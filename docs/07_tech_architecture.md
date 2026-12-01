@@ -80,12 +80,13 @@ project-etoile/
 │  │   ├─ src/economy/           # ⑦ 財務・契約・施設
 │  │   └─ src/week/              # 週進行のオーケストレーション（リポジトリIF経由で保存）
 │  ├─ learning/                  # ⑥ SRS・採点・報酬（純TS）
-│  ├─ content/                   # JSONコンテンツ＋Zodスキーマ＋読み込み
+│  ├─ content/                   # Zodスキーマ＋型＋読み込み（JSON本体はルートの content/）
 │  └─ persistence/               # ⑨ SQLスキーマ・マイグレーション（SQLファイル）・TSのリポジトリ実装（SQL実行器IF経由）
 ├─ apps/
 │  └─ desktop/                   # ⑧ Tauri 2アプリ
 │      ├─ src/                   #    React UI（Vite）＋ Web Worker（core/engineを実行）
 │      └─ src-tauri/             #    Rust：SQL実行器・ファイル・画像処理・独自プロトコル
+├─ content/                      # 同梱コンテンツJSON（`08` §12）
 ├─ tools/                        # calibrate / matchup / ability-ab / league-sim / sensitivity / ep-table / content-lint
 └─ assets/                       # 画像・音声（Git LFS）
 ```

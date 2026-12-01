@@ -1,0 +1,460 @@
+{
+  "version": "0.1.0",
+  "roles": [
+    {
+      "id": "D3",
+      "nameJa": "外側ディープ1/3",
+      "kind": "DEEP_ZONE",
+      "cells": [
+        {
+          "col": "W",
+          "depth": "D",
+          "resp": 1.0
+        },
+        {
+          "col": "S",
+          "depth": "D",
+          "resp": 0.5
+        },
+        {
+          "col": "W",
+          "depth": "I",
+          "resp": 0.4
+        }
+      ]
+    },
+    {
+      "id": "D3M",
+      "nameJa": "中央ディープ1/3",
+      "kind": "DEEP_ZONE",
+      "cells": [
+        {
+          "col": "MD",
+          "depth": "D",
+          "resp": 1.0
+        },
+        {
+          "col": "S",
+          "depth": "D",
+          "resp": 0.5
+        },
+        {
+          "col": "S_FAR",
+          "depth": "D",
+          "resp": 0.5
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "nameJa": "ディープ1/2",
+      "kind": "DEEP_ZONE",
+      "cells": [
+        {
+          "col": "S",
+          "depth": "D",
+          "resp": 1.0
+        },
+        {
+          "col": "W",
+          "depth": "D",
+          "resp": 0.8
+        },
+        {
+          "col": "MD",
+          "depth": "D",
+          "resp": 0.5
+        },
+        {
+          "col": "W",
+          "depth": "I",
+          "resp": 0.3
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "nameJa": "外側クォーター",
+      "kind": "DEEP_ZONE",
+      "cells": [
+        {
+          "col": "W",
+          "depth": "D",
+          "resp": 1.0
+        },
+        {
+          "col": "W",
+          "depth": "I",
+          "resp": 0.6
+        },
+        {
+          "col": "S",
+          "depth": "D",
+          "resp": 0.3
+        }
+      ]
+    },
+    {
+      "id": "D4i",
+      "nameJa": "内側クォーター",
+      "kind": "DEEP_ZONE",
+      "cells": [
+        {
+          "col": "S",
+          "depth": "D",
+          "resp": 1.0
+        },
+        {
+          "col": "S",
+          "depth": "I",
+          "resp": 0.6
+        },
+        {
+          "col": "MD",
+          "depth": "D",
+          "resp": 0.6
+        }
+      ]
+    },
+    {
+      "id": "CS",
+      "nameJa": "スクワットCB",
+      "kind": "UNDER_ZONE",
+      "cells": [
+        {
+          "col": "W",
+          "depth": "S",
+          "resp": 1.0
+        },
+        {
+          "col": "W",
+          "depth": "I",
+          "resp": 0.5
+        }
+      ]
+    },
+    {
+      "id": "CF",
+      "nameJa": "カール・フラット",
+      "kind": "UNDER_ZONE",
+      "cells": [
+        {
+          "col": "W",
+          "depth": "S",
+          "resp": 1.0
+        },
+        {
+          "col": "S",
+          "depth": "S",
+          "resp": 0.6
+        },
+        {
+          "col": "S",
+          "depth": "I",
+          "resp": 0.5
+        }
+      ]
+    },
+    {
+      "id": "HK",
+      "nameJa": "フック・カール",
+      "kind": "UNDER_ZONE",
+      "cells": [
+        {
+          "col": "MD",
+          "depth": "S",
+          "resp": 1.0
+        },
+        {
+          "col": "S",
+          "depth": "S",
+          "resp": 0.5
+        },
+        {
+          "col": "MD",
+          "depth": "I",
+          "resp": 0.6
+        },
+        {
+          "col": "S",
+          "depth": "I",
+          "resp": 0.4
+        }
+      ]
+    },
+    {
+      "id": "MH",
+      "nameJa": "ミドル・ホール",
+      "kind": "UNDER_ZONE",
+      "cells": [
+        {
+          "col": "MD",
+          "depth": "I",
+          "resp": 1.0
+        },
+        {
+          "col": "MD",
+          "depth": "S",
+          "resp": 0.6
+        },
+        {
+          "col": "MD",
+          "depth": "D",
+          "resp": 0.4
+        }
+      ]
+    },
+    {
+      "id": "ROB",
+      "nameJa": "ロバー",
+      "kind": "UNDER_ZONE",
+      "cells": [
+        {
+          "col": "MD",
+          "depth": "I",
+          "resp": 1.0
+        },
+        {
+          "col": "S",
+          "depth": "I",
+          "resp": 0.4
+        },
+        {
+          "col": "S_FAR",
+          "depth": "I",
+          "resp": 0.4
+        }
+      ]
+    },
+    {
+      "id": "MAN",
+      "nameJa": "マン",
+      "kind": "MAN",
+      "cells": []
+    },
+    {
+      "id": "RUSH",
+      "nameJa": "ラッシュ",
+      "kind": "RUSH",
+      "cells": []
+    },
+    {
+      "id": "SPY",
+      "nameJa": "QBスパイ",
+      "kind": "SPY",
+      "cells": []
+    }
+  ],
+  "coverages": [
+    {
+      "id": "C0",
+      "name": "Cover 0",
+      "nameJa": "カバー0",
+      "shell": "ZERO",
+      "under": "MAN",
+      "typicalRush": {
+        "min": 6,
+        "max": 7
+      },
+      "zones": []
+    },
+    {
+      "id": "C1",
+      "name": "Cover 1",
+      "nameJa": "カバー1",
+      "shell": "SINGLE_HIGH",
+      "under": "MAN",
+      "typicalRush": {
+        "min": 5,
+        "max": 5
+      },
+      "zones": [
+        {
+          "role": "D3M",
+          "side": "M"
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "name": "Cover 2",
+      "nameJa": "カバー2",
+      "shell": "TWO_HIGH",
+      "under": "ZONE",
+      "typicalRush": {
+        "min": 4,
+        "max": 4
+      },
+      "zones": [
+        {
+          "role": "D2",
+          "side": "L"
+        },
+        {
+          "role": "D2",
+          "side": "R"
+        },
+        {
+          "role": "CS",
+          "side": "L"
+        },
+        {
+          "role": "CS",
+          "side": "R"
+        },
+        {
+          "role": "HK",
+          "side": "L"
+        },
+        {
+          "role": "HK",
+          "side": "M"
+        },
+        {
+          "role": "HK",
+          "side": "R"
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "name": "Cover 3",
+      "nameJa": "カバー3",
+      "shell": "SINGLE_HIGH",
+      "under": "ZONE",
+      "typicalRush": {
+        "min": 4,
+        "max": 4
+      },
+      "zones": [
+        {
+          "role": "D3",
+          "side": "L"
+        },
+        {
+          "role": "D3M",
+          "side": "M"
+        },
+        {
+          "role": "D3",
+          "side": "R"
+        },
+        {
+          "role": "CF",
+          "side": "L"
+        },
+        {
+          "role": "CF",
+          "side": "R"
+        },
+        {
+          "role": "HK",
+          "side": "L"
+        },
+        {
+          "role": "HK",
+          "side": "R"
+        }
+      ]
+    },
+    {
+      "id": "C4",
+      "name": "Cover 4",
+      "nameJa": "カバー4",
+      "shell": "TWO_HIGH",
+      "under": "ZONE",
+      "typicalRush": {
+        "min": 4,
+        "max": 4
+      },
+      "zones": [
+        {
+          "role": "D4",
+          "side": "L"
+        },
+        {
+          "role": "D4i",
+          "side": "L"
+        },
+        {
+          "role": "D4i",
+          "side": "R"
+        },
+        {
+          "role": "D4",
+          "side": "R"
+        },
+        {
+          "role": "CF",
+          "side": "L"
+        },
+        {
+          "role": "CF",
+          "side": "R"
+        },
+        {
+          "role": "HK",
+          "side": "M"
+        }
+      ]
+    },
+    {
+      "id": "C2M",
+      "name": "2-Man",
+      "nameJa": "2マン",
+      "shell": "TWO_HIGH",
+      "under": "MAN",
+      "typicalRush": {
+        "min": 4,
+        "max": 4
+      },
+      "zones": [
+        {
+          "role": "D2",
+          "side": "L"
+        },
+        {
+          "role": "D2",
+          "side": "R"
+        }
+      ]
+    },
+    {
+      "id": "FZ3",
+      "name": "Fire Zone",
+      "nameJa": "ファイアーゾーン",
+      "shell": "SINGLE_HIGH",
+      "under": "ZONE",
+      "typicalRush": {
+        "min": 5,
+        "max": 5
+      },
+      "zones": [
+        {
+          "role": "D3",
+          "side": "L"
+        },
+        {
+          "role": "D3M",
+          "side": "M"
+        },
+        {
+          "role": "D3",
+          "side": "R"
+        },
+        {
+          "role": "CF",
+          "side": "L"
+        },
+        {
+          "role": "CF",
+          "side": "R"
+        },
+        {
+          "role": "HK",
+          "side": "M"
+        }
+      ]
+    }
+  ]
+}

@@ -136,6 +136,19 @@ describe('FormationSchema (docs/03 §3.3–3.4)', () => {
     });
   });
 
+  it('accepts Goal Line with 13 personnel using the third TE slot Y3', () => {
+    const ol = { LT: 'OL', LG: 'OL', C: 'OL', RG: 'OL', RT: 'OL' };
+    valid(FormationSchema, {
+      id: 'GOAL_LINE',
+      name: 'Goal Line',
+      nameJa: 'ゴールライン',
+      qb: 'UNDER_CENTER',
+      variants: {
+        '13': { QB: 'BF', RB: 'BF', Y: 'INLINE_R', Y2: 'INLINE_L', Y3: 'INLINE_R', X: 'WL', ...ol },
+      },
+    });
+  });
+
   it('rejects S3 when the personnel has fewer than five receivers', () => {
     const f = shotgunExample();
     const { Y: _y, ...rest } = f.variants['11'];

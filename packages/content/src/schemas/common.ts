@@ -32,7 +32,7 @@ export function personnelCounts(p: Personnel): { rb: number; te: number; wr: num
   return { rb, te, wr: 5 - rb - te };
 }
 
-/** Offensive player slots. S3 = fifth receiver (00 personnel). @see docs/03 §3.4 */
+/** Offensive player slots. S3 = fifth receiver (00), Y3 = third TE (13). @see docs/03 §3.4 */
 export const OFF_SLOTS = [
   'QB',
   'RB',
@@ -44,6 +44,7 @@ export const OFF_SLOTS = [
   'S3',
   'Y',
   'Y2',
+  'Y3',
   'LT',
   'LG',
   'C',
@@ -55,7 +56,7 @@ export type OffSlot = z.infer<typeof OffSlotSchema>;
 
 export const OL_SLOTS: readonly OffSlot[] = ['LT', 'LG', 'C', 'RG', 'RT'];
 export const RB_SLOTS: readonly OffSlot[] = ['RB', 'FB'];
-export const TE_SLOTS: readonly OffSlot[] = ['Y', 'Y2'];
+export const TE_SLOTS: readonly OffSlot[] = ['Y', 'Y2', 'Y3'];
 export const WR_SLOTS: readonly OffSlot[] = ['X', 'Z', 'SL', 'SR', 'S3'];
 
 /**

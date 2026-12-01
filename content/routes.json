@@ -1,0 +1,327 @@
+{
+  "version": "0.1.0",
+  "routes": [
+    {
+      "id": "FLAT",
+      "name": "Flat",
+      "nameJa": "フラット",
+      "depth": 2,
+      "readyTime": 0.9,
+      "lateral": {
+        "dir": "OUT",
+        "cols": {
+          "min": 2,
+          "max": 2
+        }
+      },
+      "class": "SHORT",
+      "baseMan": 2.0,
+      "zoneBonus": 0,
+      "yacBase": 3.5,
+      "sideline": true
+    },
+    {
+      "id": "BUBBLE",
+      "name": "Bubble Screen",
+      "nameJa": "バブルスクリーン",
+      "depth": -1,
+      "readyTime": 0.6,
+      "lateral": {
+        "dir": "OUT"
+      },
+      "class": "SCREEN",
+      "baseMan": null,
+      "zoneBonus": null,
+      "yacBase": 5.0,
+      "sideline": true
+    },
+    {
+      "id": "SLANT",
+      "name": "Slant",
+      "nameJa": "スラント",
+      "depth": 5,
+      "readyTime": 1.0,
+      "lateral": {
+        "dir": "IN",
+        "cols": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      "class": "SHORT",
+      "baseMan": 1.3,
+      "zoneBonus": 0,
+      "yacBase": 4.5,
+      "sideline": false
+    },
+    {
+      "id": "QUICK_OUT",
+      "name": "Quick Out",
+      "nameJa": "クイックアウト",
+      "depth": 5,
+      "readyTime": 1.1,
+      "lateral": {
+        "dir": "OUT",
+        "cols": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      "class": "SHORT",
+      "baseMan": 1.1,
+      "zoneBonus": 0,
+      "yacBase": 1.5,
+      "sideline": true
+    },
+    {
+      "id": "HITCH",
+      "name": "Hitch",
+      "nameJa": "ヒッチ",
+      "depth": 6,
+      "readyTime": 1.2,
+      "lateral": {
+        "dir": "NONE"
+      },
+      "class": "SHORT",
+      "baseMan": 1.2,
+      "zoneBonus": 0.2,
+      "yacBase": 2.0,
+      "sideline": false
+    },
+    {
+      "id": "STICK",
+      "name": "Stick",
+      "nameJa": "スティック",
+      "depth": 6,
+      "readyTime": 1.3,
+      "lateral": {
+        "dir": "NONE"
+      },
+      "class": "SHORT",
+      "baseMan": 1.2,
+      "zoneBonus": 0.3,
+      "yacBase": 2.5,
+      "sideline": false
+    },
+    {
+      "id": "DRAG",
+      "name": "Drag",
+      "nameJa": "ドラッグ",
+      "depth": 4,
+      "readyTime": 1.6,
+      "lateral": {
+        "dir": "IN",
+        "cols": {
+          "min": 2,
+          "max": 3
+        }
+      },
+      "class": "SHORT",
+      "baseMan": 1.4,
+      "zoneBonus": 0,
+      "yacBase": 4.5,
+      "sideline": false,
+      "isRub": true
+    },
+    {
+      "id": "CHECK",
+      "name": "Check-down",
+      "nameJa": "チェックダウン",
+      "depth": 3,
+      "readyTime": 1.8,
+      "lateral": {
+        "dir": "MIDDLE"
+      },
+      "class": "SHORT",
+      "baseMan": 1.8,
+      "zoneBonus": 0.2,
+      "yacBase": 4.0,
+      "sideline": false
+    },
+    {
+      "id": "CURL",
+      "name": "Curl",
+      "nameJa": "カール",
+      "depth": 11,
+      "readyTime": 1.9,
+      "lateral": {
+        "dir": "NONE"
+      },
+      "class": "INTER",
+      "baseMan": 1.1,
+      "zoneBonus": 0.3,
+      "yacBase": 2.0,
+      "sideline": false
+    },
+    {
+      "id": "OUT",
+      "name": "Out",
+      "nameJa": "アウト",
+      "depth": 12,
+      "readyTime": 1.9,
+      "lateral": {
+        "dir": "OUT",
+        "cols": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      "class": "INTER",
+      "baseMan": 1.0,
+      "zoneBonus": 0,
+      "yacBase": 1.5,
+      "sideline": true
+    },
+    {
+      "id": "DIG",
+      "name": "Dig",
+      "nameJa": "ディグ",
+      "depth": 14,
+      "readyTime": 2.3,
+      "lateral": {
+        "dir": "IN",
+        "cols": {
+          "min": 2,
+          "max": 2
+        }
+      },
+      "class": "INTER",
+      "baseMan": 1.1,
+      "zoneBonus": 0.1,
+      "yacBase": 3.0,
+      "sideline": false
+    },
+    {
+      "id": "CROSS",
+      "name": "Cross",
+      "nameJa": "クロス",
+      "depth": 15,
+      "readyTime": 2.6,
+      "lateral": {
+        "dir": "CROSS"
+      },
+      "class": "INTER",
+      "baseMan": 1.3,
+      "zoneBonus": 0,
+      "yacBase": 4.0,
+      "sideline": false
+    },
+    {
+      "id": "COMEBACK",
+      "name": "Comeback",
+      "nameJa": "カムバック",
+      "depth": 15,
+      "readyTime": 2.4,
+      "lateral": {
+        "dir": "OUT"
+      },
+      "class": "INTER",
+      "baseMan": 1.3,
+      "zoneBonus": 0,
+      "yacBase": 1.0,
+      "sideline": true
+    },
+    {
+      "id": "SEAM",
+      "name": "Seam",
+      "nameJa": "シーム",
+      "depth": 18,
+      "readyTime": 2.0,
+      "lateral": {
+        "dir": "NONE"
+      },
+      "class": "DEEP",
+      "baseMan": 0.8,
+      "zoneBonus": 0,
+      "yacBase": 4.0,
+      "sideline": false
+    },
+    {
+      "id": "CORNER",
+      "name": "Corner",
+      "nameJa": "コーナー",
+      "depth": 18,
+      "readyTime": 2.5,
+      "lateral": {
+        "dir": "OUT",
+        "cols": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      "class": "DEEP",
+      "baseMan": 1.1,
+      "zoneBonus": 0,
+      "yacBase": 2.5,
+      "sideline": true
+    },
+    {
+      "id": "POST",
+      "name": "Post",
+      "nameJa": "ポスト",
+      "depth": 20,
+      "readyTime": 2.5,
+      "lateral": {
+        "dir": "IN",
+        "cols": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      "class": "DEEP",
+      "baseMan": 1.0,
+      "zoneBonus": 0,
+      "yacBase": 4.0,
+      "sideline": false
+    },
+    {
+      "id": "WHEEL",
+      "name": "Wheel",
+      "nameJa": "ホイール",
+      "depth": 20,
+      "readyTime": 2.5,
+      "lateral": {
+        "dir": "OUT"
+      },
+      "class": "DEEP",
+      "baseMan": 1.5,
+      "zoneBonus": -0.2,
+      "yacBase": 4.0,
+      "sideline": true
+    },
+    {
+      "id": "GO",
+      "name": "Go / Fade",
+      "nameJa": "ゴー／フェード",
+      "depth": 30,
+      "readyTime": 2.4,
+      "lateral": {
+        "dir": "NONE"
+      },
+      "class": "DEEP",
+      "baseMan": 0.6,
+      "zoneBonus": -0.3,
+      "yacBase": 3.0,
+      "sideline": false,
+      "catchDepth": {
+        "min": 25,
+        "max": 40
+      }
+    },
+    {
+      "id": "SCREEN",
+      "name": "RB Screen",
+      "nameJa": "RBスクリーン",
+      "depth": -2,
+      "readyTime": 1.9,
+      "lateral": {
+        "dir": "BF"
+      },
+      "class": "SCREEN",
+      "baseMan": null,
+      "zoneBonus": null,
+      "yacBase": 6.0,
+      "sideline": false
+    }
+  ]
+}

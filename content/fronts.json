@@ -1,0 +1,457 @@
+{
+  "version": "0.1.0",
+  "fronts": [
+    {
+      "id": "BASE_43",
+      "name": "4-3",
+      "nameJa": "4-3",
+      "box": 7,
+      "expectsPersonnel": ["21", "12"],
+      "slots": [
+        {
+          "slot": "DE_L",
+          "position": "DE",
+          "inBox": true,
+          "fit": {
+            "side": "WEAK",
+            "gap": "C"
+          }
+        },
+        {
+          "slot": "DT_L",
+          "position": "DT",
+          "inBox": true,
+          "fit": {
+            "side": "WEAK",
+            "gap": "A"
+          }
+        },
+        {
+          "slot": "DT_R",
+          "position": "DT",
+          "inBox": true,
+          "fit": {
+            "side": "STRONG",
+            "gap": "B"
+          }
+        },
+        {
+          "slot": "DE_R",
+          "position": "DE",
+          "inBox": true,
+          "fit": {
+            "side": "STRONG",
+            "gap": "C"
+          }
+        },
+        {
+          "slot": "OLB_L",
+          "position": "LB",
+          "inBox": true,
+          "fit": {
+            "side": "WEAK",
+            "gap": "B"
+          }
+        },
+        {
+          "slot": "MLB",
+          "position": "LB",
+          "inBox": true,
+          "fit": {
+            "side": "STRONG",
+            "gap": "A"
+          }
+        },
+        {
+          "slot": "OLB_R",
+          "position": "LB",
+          "inBox": true,
+          "fit": {
+            "side": "STRONG",
+            "gap": "EDGE"
+          }
+        },
+        {
+          "slot": "CB1",
+          "position": "CB",
+          "inBox": false
+        },
+        {
+          "slot": "CB2",
+          "position": "CB",
+          "inBox": false
+        },
+        {
+          "slot": "FS",
+          "position": "S",
+          "inBox": false
+        },
+        {
+          "slot": "SS",
+          "position": "S",
+          "inBox": false
+        }
+      ]
+    },
+    {
+      "id": "BASE_34",
+      "name": "3-4",
+      "nameJa": "3-4",
+      "box": 7,
+      "expectsPersonnel": ["21", "12"],
+      "slots": [
+        {
+          "slot": "DE_L",
+          "position": "DT",
+          "inBox": true,
+          "fit": {
+            "side": "WEAK",
+            "gap": "B"
+          }
+        },
+        {
+          "slot": "NT",
+          "position": "DT",
+          "inBox": true,
+          "fit": {
+            "side": "WEAK",
+            "gap": "A"
+          }
+        },
+        {
+          "slot": "DE_R",
+          "position": "DT",
+          "inBox": true,
+          "fit": {
+            "side": "STRONG",
+            "gap": "B"
+          }
+        },
+        {
+          "slot": "OLB_L",
+          "position": "LB",
+          "inBox": true,
+          "fit": {
+            "side": "WEAK",
+            "gap": "EDGE"
+          }
+        },
+        {
+          "slot": "ILB_L",
+          "position": "LB",
+          "inBox": true,
+          "fit": {
+            "side": "STRONG",
+            "gap": "A"
+          }
+        },
+        {
+          "slot": "ILB_R",
+          "position": "LB",
+          "inBox": true,
+          "fit": {
+            "side": "STRONG",
+            "gap": "C"
+          }
+        },
+        {
+          "slot": "OLB_R",
+          "position": "LB",
+          "inBox": true,
+          "fit": {
+            "side": "STRONG",
+            "gap": "EDGE"
+          }
+        },
+        {
+          "slot": "CB1",
+          "position": "CB",
+          "inBox": false
+        },
+        {
+          "slot": "CB2",
+          "position": "CB",
+          "inBox": false
+        },
+        {
+          "slot": "FS",
+          "position": "S",
+          "inBox": false
+        },
+        {
+          "slot": "SS",
+          "position": "S",
+          "inBox": false
+        }
+      ]
+    },
+    {
+      "id": "NICKEL",
+      "name": "Nickel 4-2-5",
+      "nameJa": "ニッケル 4-2-5",
+      "box": 6,
+      "expectsPersonnel": ["11"],
+      "slots": [
+        {
+          "slot": "DE_L",
+          "position": "DE",
+          "inBox": true,
+          "fit": {
+            "side": "WEAK",
+            "gap": "C"
+          }
+        },
+        {
+          "slot": "DT_L",
+          "position": "DT",
+          "inBox": true,
+          "fit": {
+            "side": "WEAK",
+            "gap": "A"
+          }
+        },
+        {
+          "slot": "DT_R",
+          "position": "DT",
+          "inBox": true,
+          "fit": {
+            "side": "STRONG",
+            "gap": "B"
+          }
+        },
+        {
+          "slot": "DE_R",
+          "position": "DE",
+          "inBox": true,
+          "fit": {
+            "side": "STRONG",
+            "gap": "C"
+          }
+        },
+        {
+          "slot": "ILB_L",
+          "position": "LB",
+          "inBox": true,
+          "fit": {
+            "side": "WEAK",
+            "gap": "B"
+          }
+        },
+        {
+          "slot": "ILB_R",
+          "position": "LB",
+          "inBox": true,
+          "fit": {
+            "side": "STRONG",
+            "gap": "A"
+          }
+        },
+        {
+          "slot": "CB1",
+          "position": "CB",
+          "inBox": false
+        },
+        {
+          "slot": "CB2",
+          "position": "CB",
+          "inBox": false
+        },
+        {
+          "slot": "CB3",
+          "position": "CB",
+          "inBox": false
+        },
+        {
+          "slot": "FS",
+          "position": "S",
+          "inBox": false
+        },
+        {
+          "slot": "SS",
+          "position": "S",
+          "inBox": false
+        }
+      ]
+    },
+    {
+      "id": "DIME",
+      "name": "Dime 4-1-6",
+      "nameJa": "ダイム 4-1-6",
+      "box": 5,
+      "expectsPersonnel": ["10", "00"],
+      "slots": [
+        {
+          "slot": "DE_L",
+          "position": "DE",
+          "inBox": true,
+          "fit": {
+            "side": "WEAK",
+            "gap": "C"
+          }
+        },
+        {
+          "slot": "DT_L",
+          "position": "DT",
+          "inBox": true,
+          "fit": {
+            "side": "WEAK",
+            "gap": "A"
+          }
+        },
+        {
+          "slot": "DT_R",
+          "position": "DT",
+          "inBox": true,
+          "fit": {
+            "side": "STRONG",
+            "gap": "B"
+          }
+        },
+        {
+          "slot": "DE_R",
+          "position": "DE",
+          "inBox": true,
+          "fit": {
+            "side": "STRONG",
+            "gap": "C"
+          }
+        },
+        {
+          "slot": "MLB",
+          "position": "LB",
+          "inBox": true,
+          "fit": {
+            "side": "STRONG",
+            "gap": "A"
+          }
+        },
+        {
+          "slot": "CB1",
+          "position": "CB",
+          "inBox": false
+        },
+        {
+          "slot": "CB2",
+          "position": "CB",
+          "inBox": false
+        },
+        {
+          "slot": "CB3",
+          "position": "CB",
+          "inBox": false
+        },
+        {
+          "slot": "CB4",
+          "position": "CB",
+          "inBox": false
+        },
+        {
+          "slot": "FS",
+          "position": "S",
+          "inBox": false
+        },
+        {
+          "slot": "SS",
+          "position": "S",
+          "inBox": false
+        }
+      ]
+    },
+    {
+      "id": "GOAL_LINE_D",
+      "name": "Goal Line 6-2",
+      "nameJa": "ゴールライン 6-2",
+      "box": 8,
+      "expectsPersonnel": ["22", "13"],
+      "slots": [
+        {
+          "slot": "DE_L",
+          "position": "DE",
+          "inBox": true,
+          "fit": {
+            "side": "WEAK",
+            "gap": "EDGE"
+          }
+        },
+        {
+          "slot": "DL_L",
+          "position": "DT",
+          "inBox": true,
+          "fit": {
+            "side": "WEAK",
+            "gap": "B"
+          }
+        },
+        {
+          "slot": "DT_L",
+          "position": "DT",
+          "inBox": true,
+          "fit": {
+            "side": "WEAK",
+            "gap": "A"
+          }
+        },
+        {
+          "slot": "DT_R",
+          "position": "DT",
+          "inBox": true,
+          "fit": {
+            "side": "STRONG",
+            "gap": "A"
+          }
+        },
+        {
+          "slot": "DL_R",
+          "position": "DT",
+          "inBox": true,
+          "fit": {
+            "side": "STRONG",
+            "gap": "B"
+          }
+        },
+        {
+          "slot": "DE_R",
+          "position": "DE",
+          "inBox": true,
+          "fit": {
+            "side": "STRONG",
+            "gap": "EDGE"
+          }
+        },
+        {
+          "slot": "ILB_L",
+          "position": "LB",
+          "inBox": true,
+          "fit": {
+            "side": "WEAK",
+            "gap": "C"
+          }
+        },
+        {
+          "slot": "ILB_R",
+          "position": "LB",
+          "inBox": true,
+          "fit": {
+            "side": "STRONG",
+            "gap": "C"
+          }
+        },
+        {
+          "slot": "CB1",
+          "position": "CB",
+          "inBox": false
+        },
+        {
+          "slot": "CB2",
+          "position": "CB",
+          "inBox": false
+        },
+        {
+          "slot": "SS",
+          "position": "S",
+          "inBox": false
+        }
+      ]
+    }
+  ]
+}

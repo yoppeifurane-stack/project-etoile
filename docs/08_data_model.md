@@ -551,7 +551,7 @@ CREATE TABLE draft_board (
 ```sql
 CREATE TABLE depth_charts (
   team_id   INTEGER NOT NULL REFERENCES teams(team_id),
-  slot      TEXT    NOT NULL,               -- QB, RB, FB, X, Z, SL, SR, S3, Y, Y2, LT..RT, DE_L.., CB1.., K, P, KR, PR
+  slot      TEXT    NOT NULL,               -- QB, RB, FB, X, Z, SL, SR, S3, Y, Y2, Y3, LT..RT, DE_L.., CB1.., K, P, KR, PR
   depth     INTEGER NOT NULL,               -- 1 = 先発
   player_id INTEGER NOT NULL REFERENCES players(player_id),
   PRIMARY KEY (team_id, slot, depth)
@@ -904,7 +904,7 @@ SQLiteのWALモードでは、ATTACHした複数DBにまたがるトランザク
 | `content/glossary.ja.json` | 用語集 | |
 | `content/ep_table.json` | 期待得点表（Phase 1後半に生成） | |
 
-スキーマは `packages/content/src/schemas/`（Zod）にあり、型（`z.infer`）も同じ場所から公開する。
+JSONはリポジトリ直下の `content/` に置く（表のパスはここからの相対）。スキーマは `packages/content/src/schemas/`（Zod）にあり、型（`z.infer`）も同じ場所から公開する。
 - 未知のキーはエラーにする（打ち間違いの検出）。項目を足すときはスキーマと設計書を同時に更新する。
 - 1ファイルにまとめる `rules` `balance` `routes` `coverages` `run_concepts` `fronts` は `version` を持つ。1プレー1ファイルのものは持たない。
 - 1つのファイル内で閉じる整合性（ID重複、人員とスロット数、プレーの進行順にルートがあるか、ラッシャー3〜7人など）はスキーマで検査する。

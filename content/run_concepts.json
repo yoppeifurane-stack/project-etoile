@@ -1,0 +1,146 @@
+{
+  "version": "0.1.0",
+  "concepts": [
+    {
+      "id": "IZ",
+      "name": "Inside Zone",
+      "nameJa": "インサイドゾーン",
+      "scheme": "ZONE",
+      "targetGaps": [
+        {
+          "side": "STRONG",
+          "gap": "A"
+        },
+        {
+          "side": "STRONG",
+          "gap": "B"
+        }
+      ],
+      "laneBase": {
+        "main": 0.3,
+        "bounce": -0.2,
+        "cutback": 0.0
+      }
+    },
+    {
+      "id": "OZ",
+      "name": "Outside Zone",
+      "nameJa": "アウトサイドゾーン",
+      "scheme": "ZONE",
+      "targetGaps": [
+        {
+          "side": "STRONG",
+          "gap": "C"
+        },
+        {
+          "side": "STRONG",
+          "gap": "EDGE"
+        }
+      ],
+      "laneBase": {
+        "main": 0.2,
+        "bounce": 0.1,
+        "cutback": 0.0
+      }
+    },
+    {
+      "id": "POWER",
+      "name": "Power",
+      "nameJa": "パワー",
+      "scheme": "GAP",
+      "targetGaps": [
+        {
+          "side": "STRONG",
+          "gap": "B"
+        }
+      ],
+      "laneBase": {
+        "main": 0.35,
+        "bounce": -0.3,
+        "cutback": -0.4
+      },
+      "pullers": ["BACKSIDE_G"]
+    },
+    {
+      "id": "COUNTER",
+      "name": "Counter",
+      "nameJa": "カウンター",
+      "scheme": "GAP",
+      "targetGaps": [
+        {
+          "side": "WEAK",
+          "gap": "B"
+        },
+        {
+          "side": "WEAK",
+          "gap": "C"
+        }
+      ],
+      "laneBase": {
+        "main": 0.3,
+        "bounce": -0.2,
+        "cutback": -0.4
+      },
+      "pullers": ["BACKSIDE_G", "BACKSIDE_T"]
+    },
+    {
+      "id": "DRAW",
+      "name": "Draw",
+      "nameJa": "ドロー",
+      "scheme": "DELAY",
+      "targetGaps": [
+        {
+          "side": "WEAK",
+          "gap": "A"
+        },
+        {
+          "side": "STRONG",
+          "gap": "A"
+        }
+      ],
+      "laneBase": {
+        "main": 0.25,
+        "bounce": -0.3,
+        "cutback": 0.0
+      }
+    },
+    {
+      "id": "TOSS",
+      "name": "Toss / Sweep",
+      "nameJa": "トス／スイープ",
+      "scheme": "REACH",
+      "targetGaps": [
+        {
+          "side": "STRONG",
+          "gap": "EDGE"
+        }
+      ],
+      "laneBase": {
+        "main": 0.2,
+        "bounce": 0.0,
+        "cutback": -0.5
+      }
+    },
+    {
+      "id": "SNEAK",
+      "name": "QB Sneak",
+      "nameJa": "QBスニーク",
+      "scheme": "PUSH",
+      "targetGaps": [
+        {
+          "side": "WEAK",
+          "gap": "A"
+        },
+        {
+          "side": "STRONG",
+          "gap": "A"
+        }
+      ],
+      "laneBase": {
+        "main": 0.4,
+        "bounce": -1.0,
+        "cutback": -1.0
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "I_FORM",
+  "name": "I-Formation",
+  "nameJa": "Iフォーメーション",
+  "qb": "UNDER_CENTER",
+  "variants": {
+    "21": {
+      "QB": "BF",
+      "FB": "BF",
+      "RB": "BF",
+      "X": "WL",
+      "Y": "INLINE_R",
+      "Z": "WR",
+      "LT": "OL",
+      "LG": "OL",
+      "C": "OL",
+      "RG": "OL",
+      "RT": "OL"
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "version": "0.1.0",
+  "game": {
+    "periods": 4,
+    "periodSeconds": 900
+  },
+  "downs": {
+    "count": 4,
+    "toGain": 10
+  },
+  "scoring": {
+    "touchdown": 6,
+    "patKick": 1,
+    "twoPoint": 2,
+    "fieldGoal": 3,
+    "safety": 2
+  },
+  "pat": {
+    "kickSpot": 15,
+    "twoPointSpot": 2
+  },
+  "kickoff": {
+    "spot": 35,
+    "touchbackSpot": 35,
+    "landingZoneDepth": 20,
+    "shortSpot": 40,
+    "onsideAnytime": true
+  },
+  "safetyFreeKickSpot": 20,
+  "punt": {
+    "touchbackSpot": 20,
+    "fairCatch": true
+  },
+  "turnoverTouchbackSpot": 20,
+  "timeouts": {
+    "perHalf": 3,
+    "perOvertime": 2
+  },
+  "twoMinuteWarning": {
+    "seconds": 120,
+    "periods": [2, 4]
+  },
+  "playClock": {
+    "normal": 40,
+    "afterStoppage": 25
+  },
+  "outOfBoundsFullStop": [
+    {
+      "period": 2,
+      "underSeconds": 120
+    },
+    {
+      "period": 4,
+      "underSeconds": 300
+    }
+  ],
+  "overtime": {
+    "regular": {
+      "periodSeconds": 600,
+      "maxPeriods": 1,
+      "guaranteePossession": true,
+      "tiesAllowed": true
+    },
+    "playoff": {
+      "periodSeconds": 900,
+      "guaranteePossession": true,
+      "tiesAllowed": false
+    }
+  }
+}

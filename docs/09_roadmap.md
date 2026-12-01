@@ -29,9 +29,9 @@
 | 目的 | 決定論的なエンジンを作るための土台と、MVPコンテンツのデータを揃える |
 | 実装対象 | モノレポ、lint/テスト基盤、乱数・決定論的数学、コンテンツのスキーマとMVPデータ |
 | 依存 | D-07（技術スタック）の決定。エンジン部分はD-07に関係なく着手可能 |
-| 成果物 | `packages/engine/src/rng`、`packages/content`（スキーマ＋JSON）、`tools/content-lint` |
+| 成果物 | `packages/engine/src/rng`、`packages/content`（スキーマ）、`content/`（JSON）、`tools/content-lint` |
 | テスト | PCG32の既知値テスト、dmathの精度テスト、全JSONのスキーマ検証 |
-| 完了条件 | `pnpm test` と `pnpm content:lint` が通る。MVPのフォーメーション7・ルート18・ランコンセプト7・攻撃プレー約36・守備コール約20がJSONで揃う |
+| 完了条件 | `pnpm test` と `pnpm content:lint` が通る。MVPのフォーメーション7・守備フロント5・ルート19・ランコンセプト7・攻撃プレー約36・守備コール約20がJSONで揃う |
 | リスク | プレー定義の粒度が後で足りなくなる → スキーマに `version` を持たせ、追加フィールドは任意項目で拡張 |
 
 | ID | タスク | 参照 |
