@@ -1,0 +1,51 @@
+{
+  "id": "DIME_C4",
+  "name": "Dime Cover 4",
+  "nameJa": "ダイム カバー4",
+  "front": "DIME",
+  "coverage": "C4",
+  "assignments": {
+    "DE_L": {
+      "role": "RUSH"
+    },
+    "DT_L": {
+      "role": "RUSH"
+    },
+    "DT_R": {
+      "role": "RUSH"
+    },
+    "DE_R": {
+      "role": "RUSH"
+    },
+    "MLB": {
+      "role": "HK",
+      "side": "M"
+    },
+    "CB1": {
+      "role": "D4",
+      "side": "L"
+    },
+    "CB2": {
+      "role": "D4",
+      "side": "R"
+    },
+    "CB3": {
+      "role": "CF",
+      "side": "L"
+    },
+    "CB4": {
+      "role": "CF",
+      "side": "R"
+    },
+    "FS": {
+      "role": "D4i",
+      "side": "L"
+    },
+    "SS": {
+      "role": "D4i",
+      "side": "R"
+    }
+  },
+  "aiTags": ["dime", "3rdXLong"],
+  "baseWeight": 3
+}

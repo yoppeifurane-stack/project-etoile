@@ -1,0 +1,32 @@
+{
+  "id": "SG_DIG",
+  "name": "Dig",
+  "nameJa": "ディグ",
+  "formation": "SHOTGUN",
+  "personnel": "11",
+  "kind": "PASS",
+  "family": "INTERMEDIATE",
+  "drop": "SG_5",
+  "protection": "SLIDE_6",
+  "routes": {
+    "X": {
+      "route": "DIG"
+    },
+    "SL": {
+      "route": "CURL"
+    },
+    "Y": {
+      "route": "CROSS"
+    },
+    "Z": {
+      "route": "POST"
+    },
+    "RB": {
+      "route": "CHECK",
+      "blitzCheck": true
+    }
+  },
+  "progression": ["X", "Y", "SL", "Z", "RB"],
+  "aiTags": ["vsCover4", "3rdLong"],
+  "baseWeight": 2
+}

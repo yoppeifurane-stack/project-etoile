@@ -36,8 +36,26 @@ export const DropSchema = z.enum([
 /** Protection schemes. @see docs/03 §6.2.1 */
 export const ProtectionSchema = z.enum(['FIVE', 'SLIDE_6', 'MAX_7']);
 
-export const PASS_FAMILIES = ['QUICK', 'INTERMEDIATE', 'DEEP', 'SCREEN', 'PLAY_ACTION'] as const;
-export const RUN_FAMILIES = ['INSIDE_RUN', 'OUTSIDE_RUN', 'SHORT_YARDAGE'] as const;
+/** Play families of the coach AI (`SITUATION_FIT` rows). @see docs/03 §11.2 */
+export const PASS_FAMILIES = [
+  'QUICK',
+  'INTERMEDIATE',
+  'DEEP_SHOT',
+  'SCREEN',
+  'PLAY_ACTION',
+] as const;
+export const RUN_FAMILIES = ['RUN_INSIDE', 'RUN_OUTSIDE', 'DRAW'] as const;
+export type PlayFamily = (typeof PASS_FAMILIES)[number] | (typeof RUN_FAMILIES)[number];
+
+/** Drops that include a run fake; used by (and only by) the PLAY_ACTION family. @see docs/03 §6.2.3 */
+export const PA_DROPS = ['PA_UC', 'PA_SG', 'BOOT'] as const;
+
+/**
+ * Free (non-blitzCheck) routes per protection. The 5 eligible players who do not run
+ * a free route stay in to block (blitzCheck = block first, release if no blitz).
+ * @see docs/03 §6.2.1
+ */
+export const FREE_ROUTES_BY_PROTECTION = { FIVE: 5, SLIDE_6: 4, MAX_7: 3 } as const;
 export const PlayFamilySchema = z.enum([...PASS_FAMILIES, ...RUN_FAMILIES]);
 
 export const RouteAssignmentSchema = z.strictObject({
@@ -97,11 +115,30 @@ export const OffPlaySchema = z
       seen.add(s);
     });
     if (isPass && p.progression?.length === 0) issue(['progression'], 'at least one read');
+
+    if (p.drop !== undefined) {
+      const paDrop = (PA_DROPS as readonly string[]).includes(p.drop);
+      if (paDrop !== (p.family === 'PLAY_ACTION')) {
+        issue(
+          ['drop'],
+          paDrop ? `${p.drop} is only for PLAY_ACTION` : 'PLAY_ACTION needs PA_UC, PA_SG or BOOT',
+        );
+      }
+    }
+    if (p.protection !== undefined) {
+      const free = Object.values(routes).filter((r) => !r.blitzCheck).length;
+      const want = FREE_ROUTES_BY_PROTECTION[p.protection];
+      if (free !== want)
+        issue(['protection'], `${p.protection} needs ${want} free routes, got ${free}`);
+    }
   });
 
 export type OffPlay = z.infer<typeof OffPlaySchema>;
 
 // ---------------------------------------------------------------- defense
+
+/** A call with this many rushers or more is a blitz and carries a `blitz` label. @see docs/03 §6.2.1 */
+export const BLITZ_MIN_RUSHERS = 5;
 
 /** Man-coverage target, resolved against the offense's alignment at the snap. */
 export const ManTargetSchema = z.strictObject({
@@ -123,7 +160,7 @@ export const DefCallSchema = z
     nameJa: NameSchema,
     front: IdSchema,
     coverage: IdSchema,
-    /** Blitz label for records (docs/03 §13.1 `defCall.blitz`). Rushers come from `assignments`. */
+    /** Blitz label for records (docs/03 §13.1). Required iff `BLITZ_MIN_RUSHERS`+ rush. */
     blitz: IdSchema.optional(),
     /** Role of every slot of the front (all 11). */
     assignments: z.partialRecord(DefSlotSchema, DefAssignmentSchema),
@@ -143,6 +180,16 @@ export const DefCallSchema = z
       });
     }
     const rushers = entries.filter(([, a]) => a.role === ROLE_RUSH).length;
+    if (rushers >= BLITZ_MIN_RUSHERS !== (d.blitz !== undefined)) {
+      ctx.addIssue({
+        code: 'custom',
+        message:
+          d.blitz === undefined
+            ? `${rushers} rushers: blitz label required`
+            : `${rushers} rushers is not a blitz`,
+        path: ['blitz'],
+      });
+    }
     if (rushers < 3 || rushers > 7) {
       ctx.addIssue({
         code: 'custom',

@@ -36,7 +36,7 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 0 | T0-03 dmath（決定論的な exp / log / 正規乱数 / 指数乱数） | ✅ |
 | Phase 0 | T0-04 コンテンツのZodスキーマ | ✅ |
 | Phase 0 | T0-05 MVPコンテンツ①（フォーメーション・守備フロント・ルート・カバレッジ・ランコンセプト） | ✅ |
-| Phase 0 | T0-06 MVPコンテンツ②（攻撃プレー・守備コール） | ⬜ |
+| Phase 0 | T0-06 MVPコンテンツ②（攻撃プレー・守備コール） | ✅ |
 | Phase 0 | T0-07 content-lint | ⬜ |
 | Phase 0 | T0-08 ADR-001（技術スタック） | ✅ |
 

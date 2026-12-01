@@ -1,0 +1,31 @@
+{
+  "id": "SG_QUICK_SLANT",
+  "name": "Quick Slant",
+  "nameJa": "クイック・スラント",
+  "formation": "SHOTGUN",
+  "personnel": "11",
+  "kind": "PASS",
+  "family": "QUICK",
+  "drop": "SG_QUICK",
+  "protection": "FIVE",
+  "routes": {
+    "X": {
+      "route": "SLANT"
+    },
+    "SL": {
+      "route": "SLANT"
+    },
+    "Y": {
+      "route": "STICK"
+    },
+    "Z": {
+      "route": "SLANT"
+    },
+    "RB": {
+      "route": "FLAT"
+    }
+  },
+  "progression": ["X", "Z", "SL", "Y", "RB"],
+  "aiTags": ["vsCover0", "vsBlitz", "3rdShort"],
+  "baseWeight": 3
+}

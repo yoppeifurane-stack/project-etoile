@@ -265,7 +265,7 @@
       "shell": "SINGLE_HIGH",
       "under": "MAN",
       "typicalRush": {
-        "min": 5,
+        "min": 4,
         "max": 5
       },
       "zones": [

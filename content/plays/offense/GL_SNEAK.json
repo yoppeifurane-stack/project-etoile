@@ -1,0 +1,15 @@
+{
+  "id": "GL_SNEAK",
+  "name": "QB Sneak",
+  "nameJa": "QBスニーク",
+  "formation": "GOAL_LINE",
+  "personnel": "22",
+  "kind": "RUN",
+  "family": "RUN_INSIDE",
+  "run": {
+    "concept": "SNEAK",
+    "carrier": "QB"
+  },
+  "aiTags": ["shortYardage", "goalLine"],
+  "baseWeight": 3
+}

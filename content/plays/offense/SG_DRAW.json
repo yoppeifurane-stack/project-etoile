@@ -1,0 +1,15 @@
+{
+  "id": "SG_DRAW",
+  "name": "Draw",
+  "nameJa": "ドロー",
+  "formation": "SHOTGUN",
+  "personnel": "11",
+  "kind": "RUN",
+  "family": "DRAW",
+  "run": {
+    "concept": "DRAW",
+    "carrier": "RB"
+  },
+  "aiTags": ["vsPassRush", "3rdLong"],
+  "baseWeight": 2
+}

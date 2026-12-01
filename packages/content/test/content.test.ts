@@ -10,11 +10,18 @@ import type { z } from 'zod';
 import {
   BalanceSchema,
   CoveragesFileSchema,
+  DefCallSchema,
   FormationSchema,
+  OffPlaySchema,
   FrontsFileSchema,
   RoutesFileSchema,
   RuleSetSchema,
   RunConceptsFileSchema,
+  checkContentRefs,
+  type ContentPack,
+  type DefCall,
+  type OffPlay,
+  type PlayFamily,
 } from '../src/index.ts';
 
 const contentDir = new URL('../../../content/', import.meta.url);
@@ -151,5 +158,107 @@ describe('content/run_concepts.json (docs/03 §7.1, §7.4)', () => {
     assert.deepEqual(ids(concepts), ['COUNTER', 'DRAW', 'IZ', 'OZ', 'POWER', 'SNEAK', 'TOSS']);
     const iz = concepts.find((c) => c.id === 'IZ');
     assert.deepEqual(iz?.laneBase, { main: 0.3, bounce: -0.2, cutback: 0.0 });
+  });
+});
+
+function loadDir<T extends z.ZodType>(schema: T, dir: string): z.infer<T>[] {
+  return readdirSync(new URL(`${dir}/`, contentDir))
+    .filter((f) => f.endsWith('.json'))
+    .sort()
+    .map((f) => {
+      const item = load(schema, `${dir}/${f}`) as { id: string };
+      assert.equal(f, `${item.id}.json`, `${dir}/${f}: file name must be the id`);
+      return item as z.infer<T>;
+    });
+}
+
+function loadPack(): ContentPack {
+  const cov = load(CoveragesFileSchema, 'coverages.json');
+  return {
+    formations: loadDir(FormationSchema, 'formations'),
+    fronts: load(FrontsFileSchema, 'fronts.json').fronts,
+    routes: load(RoutesFileSchema, 'routes.json').routes,
+    roles: cov.roles,
+    coverages: cov.coverages,
+    runConcepts: load(RunConceptsFileSchema, 'run_concepts.json').concepts,
+    offPlays: loadDir(OffPlaySchema, 'plays/offense') as OffPlay[],
+    defCalls: loadDir(DefCallSchema, 'plays/defense') as DefCall[],
+  };
+}
+
+describe('content/plays (docs/03 §16)', () => {
+  const pack = loadPack();
+
+  it('has about 36 offensive plays and about 20 defensive calls', () => {
+    assert.ok(pack.offPlays.length >= 32 && pack.offPlays.length <= 40, `${pack.offPlays.length}`);
+    assert.ok(pack.defCalls.length >= 18 && pack.defCalls.length <= 24, `${pack.defCalls.length}`);
+  });
+
+  it('is consistent across files (formations, routes, fronts, coverages, rush counts)', () => {
+    assert.deepEqual(checkContentRefs(pack), []);
+  });
+
+  it('includes the concepts of docs/03 §6.11', () => {
+    const ids = new Set(pack.offPlays.map((p) => p.id));
+    for (const id of [
+      'SG_FOUR_VERTS',
+      'SG_DBL_SMASH',
+      'TRIPS_FLOOD',
+      'SG_MESH',
+      'SG_QUICK_SLANT',
+      'SG_BUBBLE',
+      'I_FORM_RB_SCREEN',
+      'I_FORM_PA_POST',
+    ]) {
+      assert.ok(ids.has(id), id);
+    }
+    const concepts = new Set(pack.offPlays.flatMap((p) => (p.run ? [p.run.concept] : [])));
+    for (const c of ['IZ', 'OZ', 'POWER', 'COUNTER', 'DRAW', 'TOSS', 'SNEAK'])
+      assert.ok(concepts.has(c), c);
+  });
+
+  it('uses every family of docs/03 §11.2', () => {
+    const families = new Set(pack.offPlays.map((p) => p.family));
+    assert.equal(families.size, 8);
+  });
+
+  it('gives every formation a fitting family for each down and distance (docs/03 §11.2)', () => {
+    // SITUATION_FIT excerpt of docs/03 §11.2 (keep in sync when the table changes).
+    const FIT: Record<PlayFamily, number[]> = {
+      // columns in BUCKETS order
+      RUN_INSIDE: [1.0, 1.4, 0.6, 1.5, 0.5, 0.2, 0.25],
+      RUN_OUTSIDE: [1.0, 1.0, 0.6, 0.8, 0.4, 0.2, 0.2],
+      QUICK: [0.8, 0.9, 1.0, 1.0, 1.4, 0.8, 0.5],
+      INTERMEDIATE: [1.0, 0.9, 1.3, 0.6, 1.2, 1.4, 1.0],
+      DEEP_SHOT: [0.9, 1.4, 0.8, 0.4, 0.6, 1.0, 1.2],
+      SCREEN: [0.7, 0.5, 1.3, 0.2, 0.6, 1.0, 1.4],
+      PLAY_ACTION: [1.3, 1.5, 0.5, 0.6, 0.3, 0.2, 0.1],
+      DRAW: [0.5, 0.5, 1.1, 0.3, 0.6, 0.9, 1.3],
+    };
+    const BUCKETS = ['1_10', '2_SHORT', '2_LONG', '3_SHORT', '3_MED', '3_LONG', '3_XLONG'];
+    // Goal Line is only used at the goal line, where the distance is short.
+    const ONLY: Record<string, string[]> = { GOAL_LINE: ['2_SHORT', '3_SHORT'] };
+    for (const f of pack.formations) {
+      const families = pack.offPlays.filter((p) => p.formation === f.id).map((p) => p.family);
+      BUCKETS.forEach((bucket, i) => {
+        if (ONLY[f.id] && !ONLY[f.id]!.includes(bucket)) return;
+        assert.ok(
+          families.some((fam) => FIT[fam][i]! >= 1.0),
+          `${f.id} has no family with fit >= 1.0 on ${bucket} (has ${families.join(', ')})`,
+        );
+      });
+    }
+  });
+
+  it('decides the Cover 1 robber per call (some with, some without)', () => {
+    const c1 = pack.defCalls.filter((d) => d.coverage === 'C1');
+    const hasRobber = (d: DefCall) => Object.values(d.assignments).some((a) => a.role === 'ROB');
+    assert.ok(c1.some(hasRobber) && !c1.every(hasRobber));
+  });
+
+  it('gives every front at least two calls', () => {
+    for (const f of pack.fronts) {
+      assert.ok(pack.defCalls.filter((d) => d.front === f.id).length >= 2, f.id);
+    }
   });
 });

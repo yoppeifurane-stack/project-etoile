@@ -1,0 +1,15 @@
+{
+  "id": "I_FORM_POWER",
+  "name": "Power",
+  "nameJa": "パワー",
+  "formation": "I_FORM",
+  "personnel": "21",
+  "kind": "RUN",
+  "family": "RUN_INSIDE",
+  "run": {
+    "concept": "POWER",
+    "carrier": "RB"
+  },
+  "aiTags": ["shortYardage", "vsLightBox"],
+  "baseWeight": 4
+}

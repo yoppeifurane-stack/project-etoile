@@ -1,0 +1,15 @@
+{
+  "id": "PISTOL_OZ",
+  "name": "Outside Zone",
+  "nameJa": "アウトサイドゾーン",
+  "formation": "PISTOL",
+  "personnel": "11",
+  "kind": "RUN",
+  "family": "RUN_OUTSIDE",
+  "run": {
+    "concept": "OZ",
+    "carrier": "RB"
+  },
+  "aiTags": [],
+  "baseWeight": 3
+}

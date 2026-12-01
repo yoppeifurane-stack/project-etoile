@@ -1,0 +1,31 @@
+{
+  "id": "TRIPS_BUBBLE",
+  "name": "Trips Bubble",
+  "nameJa": "トリップス・バブル",
+  "formation": "TRIPS",
+  "personnel": "11",
+  "kind": "PASS",
+  "family": "SCREEN",
+  "drop": "SG_QUICK",
+  "protection": "FIVE",
+  "routes": {
+    "SR": {
+      "route": "BUBBLE"
+    },
+    "Y": {
+      "route": "HITCH"
+    },
+    "Z": {
+      "route": "GO"
+    },
+    "X": {
+      "route": "SLANT"
+    },
+    "RB": {
+      "route": "CHECK"
+    }
+  },
+  "progression": ["SR", "X"],
+  "aiTags": ["vsBlitz", "vsLightBox"],
+  "baseWeight": 2
+}

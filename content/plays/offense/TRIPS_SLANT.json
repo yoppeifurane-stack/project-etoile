@@ -1,0 +1,31 @@
+{
+  "id": "TRIPS_SLANT",
+  "name": "Trips Slant",
+  "nameJa": "トリップス・スラント",
+  "formation": "TRIPS",
+  "personnel": "11",
+  "kind": "PASS",
+  "family": "QUICK",
+  "drop": "SG_QUICK",
+  "protection": "FIVE",
+  "routes": {
+    "X": {
+      "route": "SLANT"
+    },
+    "Z": {
+      "route": "SLANT"
+    },
+    "Y": {
+      "route": "SLANT"
+    },
+    "SR": {
+      "route": "FLAT"
+    },
+    "RB": {
+      "route": "CHECK"
+    }
+  },
+  "progression": ["X", "Z", "Y", "SR", "RB"],
+  "aiTags": ["vsCover0", "vsBlitz"],
+  "baseWeight": 3
+}

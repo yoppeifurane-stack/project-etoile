@@ -1,0 +1,31 @@
+{
+  "id": "EMPTY_QUICK",
+  "name": "Empty Quick",
+  "nameJa": "エンプティ・クイック",
+  "formation": "EMPTY",
+  "personnel": "10",
+  "kind": "PASS",
+  "family": "QUICK",
+  "drop": "SG_QUICK",
+  "protection": "FIVE",
+  "routes": {
+    "X": {
+      "route": "SLANT"
+    },
+    "SL": {
+      "route": "HITCH"
+    },
+    "RB": {
+      "route": "FLAT"
+    },
+    "SR": {
+      "route": "HITCH"
+    },
+    "Z": {
+      "route": "SLANT"
+    }
+  },
+  "progression": ["X", "Z", "SL", "SR", "RB"],
+  "aiTags": ["vsBlitz", "3rdMedium"],
+  "baseWeight": 3
+}

@@ -1,0 +1,25 @@
+{
+  "id": "SB12_PA_DEEP",
+  "name": "PA Deep",
+  "nameJa": "PAディープ",
+  "formation": "SINGLEBACK",
+  "personnel": "12",
+  "kind": "PASS",
+  "family": "PLAY_ACTION",
+  "drop": "PA_UC",
+  "protection": "MAX_7",
+  "routes": {
+    "X": {
+      "route": "GO"
+    },
+    "Z": {
+      "route": "POST"
+    },
+    "Y2": {
+      "route": "SEAM"
+    }
+  },
+  "progression": ["Z", "X", "Y2"],
+  "aiTags": ["vsCover3", "vsLoadedBox", "1stDown"],
+  "baseWeight": 3
+}

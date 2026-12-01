@@ -1,0 +1,31 @@
+{
+  "id": "EMPTY_DIG_DRAG",
+  "name": "Dig-Drag",
+  "nameJa": "ディグ・ドラッグ",
+  "formation": "EMPTY",
+  "personnel": "00",
+  "kind": "PASS",
+  "family": "INTERMEDIATE",
+  "drop": "SG_5",
+  "protection": "FIVE",
+  "routes": {
+    "X": {
+      "route": "DIG"
+    },
+    "SL": {
+      "route": "DRAG"
+    },
+    "S3": {
+      "route": "CURL"
+    },
+    "SR": {
+      "route": "DRAG"
+    },
+    "Z": {
+      "route": "COMEBACK"
+    }
+  },
+  "progression": ["X", "SL", "S3", "Z", "SR"],
+  "aiTags": ["vsCover1", "3rdLong"],
+  "baseWeight": 2
+}

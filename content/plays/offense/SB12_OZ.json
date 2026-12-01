@@ -1,0 +1,15 @@
+{
+  "id": "SB12_OZ",
+  "name": "Outside Zone",
+  "nameJa": "アウトサイドゾーン",
+  "formation": "SINGLEBACK",
+  "personnel": "12",
+  "kind": "RUN",
+  "family": "RUN_OUTSIDE",
+  "run": {
+    "concept": "OZ",
+    "carrier": "RB"
+  },
+  "aiTags": ["vsCover2"],
+  "baseWeight": 3
+}

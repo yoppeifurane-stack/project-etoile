@@ -1,0 +1,31 @@
+{
+  "id": "EMPTY_FOUR_VERTS",
+  "name": "Empty Verticals",
+  "nameJa": "エンプティ・バーティカル",
+  "formation": "EMPTY",
+  "personnel": "00",
+  "kind": "PASS",
+  "family": "DEEP_SHOT",
+  "drop": "SG_5",
+  "protection": "FIVE",
+  "routes": {
+    "X": {
+      "route": "GO"
+    },
+    "SL": {
+      "route": "SEAM"
+    },
+    "SR": {
+      "route": "SEAM"
+    },
+    "Z": {
+      "route": "GO"
+    },
+    "S3": {
+      "route": "DRAG"
+    }
+  },
+  "progression": ["SL", "SR", "X", "Z", "S3"],
+  "aiTags": ["vsCover3", "3rdXLong"],
+  "baseWeight": 2
+}

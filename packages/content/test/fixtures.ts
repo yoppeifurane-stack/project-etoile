@@ -96,7 +96,7 @@ export function insideZoneExample() {
     formation: 'I_FORM',
     personnel: '21',
     kind: 'RUN',
-    family: 'INSIDE_RUN',
+    family: 'RUN_INSIDE',
     run: { concept: 'IZ', carrier: 'RB' },
     aiTags: [],
     baseWeight: 4,

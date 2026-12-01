@@ -1,0 +1,31 @@
+{
+  "id": "SG_BUBBLE",
+  "name": "Bubble Screen",
+  "nameJa": "バブルスクリーン",
+  "formation": "SHOTGUN",
+  "personnel": "11",
+  "kind": "PASS",
+  "family": "SCREEN",
+  "drop": "SG_QUICK",
+  "protection": "FIVE",
+  "routes": {
+    "SL": {
+      "route": "BUBBLE"
+    },
+    "X": {
+      "route": "HITCH"
+    },
+    "Y": {
+      "route": "SEAM"
+    },
+    "Z": {
+      "route": "HITCH"
+    },
+    "RB": {
+      "route": "CHECK"
+    }
+  },
+  "progression": ["SL", "X", "Z"],
+  "aiTags": ["vsBlitz", "vsLightBox"],
+  "baseWeight": 2
+}

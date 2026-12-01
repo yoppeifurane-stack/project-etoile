@@ -1,0 +1,65 @@
+{
+  "id": "BASE34_C1_ROBBER",
+  "name": "3-4 Cover 1 Robber",
+  "nameJa": "3-4 カバー1 ロバー",
+  "front": "BASE_34",
+  "coverage": "C1",
+  "assignments": {
+    "DE_L": {
+      "role": "RUSH"
+    },
+    "NT": {
+      "role": "RUSH"
+    },
+    "DE_R": {
+      "role": "RUSH"
+    },
+    "OLB_R": {
+      "role": "RUSH"
+    },
+    "OLB_L": {
+      "role": "MAN",
+      "manTarget": {
+        "kind": "BACK",
+        "side": "L"
+      }
+    },
+    "ILB_L": {
+      "role": "ROB",
+      "side": "M"
+    },
+    "ILB_R": {
+      "role": "MAN",
+      "manTarget": {
+        "kind": "BACK",
+        "side": "R"
+      }
+    },
+    "CB1": {
+      "role": "MAN",
+      "manTarget": {
+        "kind": "OUTSIDE",
+        "side": "L"
+      }
+    },
+    "CB2": {
+      "role": "MAN",
+      "manTarget": {
+        "kind": "OUTSIDE",
+        "side": "R"
+      }
+    },
+    "FS": {
+      "role": "D3M",
+      "side": "M"
+    },
+    "SS": {
+      "role": "MAN",
+      "manTarget": {
+        "kind": "TE"
+      }
+    }
+  },
+  "aiTags": ["base", "vsRun"],
+  "baseWeight": 3
+}

@@ -1,0 +1,31 @@
+{
+  "id": "I_FORM_RB_SCREEN",
+  "name": "RB Screen",
+  "nameJa": "RBスクリーン",
+  "formation": "I_FORM",
+  "personnel": "21",
+  "kind": "PASS",
+  "family": "SCREEN",
+  "drop": "UC_3",
+  "protection": "FIVE",
+  "routes": {
+    "RB": {
+      "route": "SCREEN"
+    },
+    "X": {
+      "route": "GO"
+    },
+    "Z": {
+      "route": "GO"
+    },
+    "Y": {
+      "route": "DRAG"
+    },
+    "FB": {
+      "route": "FLAT"
+    }
+  },
+  "progression": ["RB"],
+  "aiTags": ["vsBlitz", "3rdLong"],
+  "baseWeight": 2
+}

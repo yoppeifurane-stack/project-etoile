@@ -1,0 +1,51 @@
+{
+  "id": "BASE34_C4",
+  "name": "3-4 Cover 4",
+  "nameJa": "3-4 カバー4",
+  "front": "BASE_34",
+  "coverage": "C4",
+  "assignments": {
+    "DE_L": {
+      "role": "RUSH"
+    },
+    "NT": {
+      "role": "RUSH"
+    },
+    "DE_R": {
+      "role": "RUSH"
+    },
+    "OLB_R": {
+      "role": "RUSH"
+    },
+    "OLB_L": {
+      "role": "CF",
+      "side": "L"
+    },
+    "ILB_L": {
+      "role": "HK",
+      "side": "M"
+    },
+    "ILB_R": {
+      "role": "CF",
+      "side": "R"
+    },
+    "CB1": {
+      "role": "D4",
+      "side": "L"
+    },
+    "CB2": {
+      "role": "D4",
+      "side": "R"
+    },
+    "FS": {
+      "role": "D4i",
+      "side": "L"
+    },
+    "SS": {
+      "role": "D4i",
+      "side": "R"
+    }
+  },
+  "aiTags": ["base", "vsPlayAction"],
+  "baseWeight": 2
+}

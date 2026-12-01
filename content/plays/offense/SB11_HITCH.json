@@ -1,0 +1,32 @@
+{
+  "id": "SB11_HITCH",
+  "name": "Hitch",
+  "nameJa": "ヒッチ",
+  "formation": "SINGLEBACK",
+  "personnel": "11",
+  "kind": "PASS",
+  "family": "QUICK",
+  "drop": "UC_3",
+  "protection": "SLIDE_6",
+  "routes": {
+    "X": {
+      "route": "HITCH"
+    },
+    "SL": {
+      "route": "STICK"
+    },
+    "Y": {
+      "route": "FLAT"
+    },
+    "Z": {
+      "route": "HITCH"
+    },
+    "RB": {
+      "route": "CHECK",
+      "blitzCheck": true
+    }
+  },
+  "progression": ["X", "Z", "SL", "Y", "RB"],
+  "aiTags": ["vsOffCoverage", "3rdMedium"],
+  "baseWeight": 3
+}

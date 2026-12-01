@@ -1,0 +1,32 @@
+{
+  "id": "SB11_CURL_FLAT",
+  "name": "Curl-Flat",
+  "nameJa": "カール・フラット",
+  "formation": "SINGLEBACK",
+  "personnel": "11",
+  "kind": "PASS",
+  "family": "INTERMEDIATE",
+  "drop": "UC_5",
+  "protection": "SLIDE_6",
+  "routes": {
+    "X": {
+      "route": "CURL"
+    },
+    "SL": {
+      "route": "FLAT"
+    },
+    "Y": {
+      "route": "SEAM"
+    },
+    "Z": {
+      "route": "CURL"
+    },
+    "RB": {
+      "route": "CHECK",
+      "blitzCheck": true
+    }
+  },
+  "progression": ["X", "SL", "Z", "Y", "RB"],
+  "aiTags": ["vsCover3", "3rdLong"],
+  "baseWeight": 3
+}

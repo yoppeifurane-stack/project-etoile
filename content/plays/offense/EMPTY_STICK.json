@@ -1,0 +1,31 @@
+{
+  "id": "EMPTY_STICK",
+  "name": "Empty Stick",
+  "nameJa": "エンプティ・スティック",
+  "formation": "EMPTY",
+  "personnel": "10",
+  "kind": "PASS",
+  "family": "QUICK",
+  "drop": "SG_3",
+  "protection": "FIVE",
+  "routes": {
+    "RB": {
+      "route": "FLAT"
+    },
+    "SR": {
+      "route": "STICK"
+    },
+    "Z": {
+      "route": "GO"
+    },
+    "SL": {
+      "route": "STICK"
+    },
+    "X": {
+      "route": "SLANT"
+    }
+  },
+  "progression": ["SR", "RB", "SL", "X", "Z"],
+  "aiTags": ["vsCover3", "3rdShort"],
+  "baseWeight": 2
+}

@@ -1,0 +1,15 @@
+{
+  "id": "GL_POWER",
+  "name": "Power",
+  "nameJa": "パワー",
+  "formation": "GOAL_LINE",
+  "personnel": "22",
+  "kind": "RUN",
+  "family": "RUN_INSIDE",
+  "run": {
+    "concept": "POWER",
+    "carrier": "RB"
+  },
+  "aiTags": ["shortYardage", "goalLine"],
+  "baseWeight": 4
+}

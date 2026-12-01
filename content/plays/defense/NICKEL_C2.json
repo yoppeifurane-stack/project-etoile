@@ -1,0 +1,51 @@
+{
+  "id": "NICKEL_C2",
+  "name": "Nickel Cover 2",
+  "nameJa": "ニッケル カバー2",
+  "front": "NICKEL",
+  "coverage": "C2",
+  "assignments": {
+    "DE_L": {
+      "role": "RUSH"
+    },
+    "DT_L": {
+      "role": "RUSH"
+    },
+    "DT_R": {
+      "role": "RUSH"
+    },
+    "DE_R": {
+      "role": "RUSH"
+    },
+    "ILB_L": {
+      "role": "HK",
+      "side": "L"
+    },
+    "ILB_R": {
+      "role": "HK",
+      "side": "R"
+    },
+    "CB1": {
+      "role": "CS",
+      "side": "L"
+    },
+    "CB2": {
+      "role": "CS",
+      "side": "R"
+    },
+    "CB3": {
+      "role": "HK",
+      "side": "M"
+    },
+    "FS": {
+      "role": "D2",
+      "side": "L"
+    },
+    "SS": {
+      "role": "D2",
+      "side": "R"
+    }
+  },
+  "aiTags": ["nickel", "2ndLong"],
+  "baseWeight": 3
+}

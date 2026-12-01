@@ -1,0 +1,25 @@
+{
+  "id": "GL_PA_FLAT",
+  "name": "PA Flat",
+  "nameJa": "PAフラット",
+  "formation": "GOAL_LINE",
+  "personnel": "13",
+  "kind": "PASS",
+  "family": "PLAY_ACTION",
+  "drop": "PA_UC",
+  "protection": "MAX_7",
+  "routes": {
+    "X": {
+      "route": "GO"
+    },
+    "Y2": {
+      "route": "FLAT"
+    },
+    "Y3": {
+      "route": "DRAG"
+    }
+  },
+  "progression": ["Y2", "Y3", "X"],
+  "aiTags": ["goalLine", "vsLoadedBox"],
+  "baseWeight": 2
+}

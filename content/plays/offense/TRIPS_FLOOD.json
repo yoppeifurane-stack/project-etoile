@@ -1,0 +1,32 @@
+{
+  "id": "TRIPS_FLOOD",
+  "name": "Flood",
+  "nameJa": "フラッド",
+  "formation": "TRIPS",
+  "personnel": "11",
+  "kind": "PASS",
+  "family": "INTERMEDIATE",
+  "drop": "SG_5",
+  "protection": "SLIDE_6",
+  "routes": {
+    "Z": {
+      "route": "GO"
+    },
+    "Y": {
+      "route": "OUT"
+    },
+    "SR": {
+      "route": "FLAT"
+    },
+    "X": {
+      "route": "DIG"
+    },
+    "RB": {
+      "route": "CHECK",
+      "blitzCheck": true
+    }
+  },
+  "progression": ["Y", "SR", "Z", "X", "RB"],
+  "aiTags": ["vsCover3", "3rdMedium"],
+  "baseWeight": 3
+}

@@ -1,0 +1,25 @@
+{
+  "id": "I_FORM_PA_POST",
+  "name": "PA Post",
+  "nameJa": "PAポスト",
+  "formation": "I_FORM",
+  "personnel": "21",
+  "kind": "PASS",
+  "family": "PLAY_ACTION",
+  "drop": "PA_UC",
+  "protection": "MAX_7",
+  "routes": {
+    "X": {
+      "route": "POST"
+    },
+    "Z": {
+      "route": "GO"
+    },
+    "Y": {
+      "route": "CROSS"
+    }
+  },
+  "progression": ["X", "Z", "Y"],
+  "aiTags": ["vsCover3", "vsLoadedBox", "1stDown"],
+  "baseWeight": 3
+}

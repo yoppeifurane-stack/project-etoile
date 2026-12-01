@@ -1,0 +1,51 @@
+{
+  "id": "BASE34_C3",
+  "name": "3-4 Cover 3",
+  "nameJa": "3-4 カバー3",
+  "front": "BASE_34",
+  "coverage": "C3",
+  "assignments": {
+    "DE_L": {
+      "role": "RUSH"
+    },
+    "NT": {
+      "role": "RUSH"
+    },
+    "DE_R": {
+      "role": "RUSH"
+    },
+    "OLB_R": {
+      "role": "RUSH"
+    },
+    "OLB_L": {
+      "role": "CF",
+      "side": "L"
+    },
+    "ILB_L": {
+      "role": "HK",
+      "side": "L"
+    },
+    "ILB_R": {
+      "role": "HK",
+      "side": "R"
+    },
+    "CB1": {
+      "role": "D3",
+      "side": "L"
+    },
+    "CB2": {
+      "role": "D3",
+      "side": "R"
+    },
+    "FS": {
+      "role": "D3M",
+      "side": "M"
+    },
+    "SS": {
+      "role": "CF",
+      "side": "R"
+    }
+  },
+  "aiTags": ["base", "1stDown"],
+  "baseWeight": 4
+}

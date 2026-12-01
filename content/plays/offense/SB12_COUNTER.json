@@ -1,0 +1,15 @@
+{
+  "id": "SB12_COUNTER",
+  "name": "Counter",
+  "nameJa": "カウンター",
+  "formation": "SINGLEBACK",
+  "personnel": "12",
+  "kind": "RUN",
+  "family": "RUN_INSIDE",
+  "run": {
+    "concept": "COUNTER",
+    "carrier": "RB"
+  },
+  "aiTags": [],
+  "baseWeight": 2
+}

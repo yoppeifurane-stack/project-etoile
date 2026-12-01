@@ -1,0 +1,32 @@
+{
+  "id": "I_FORM_QUICK_SLANT",
+  "name": "Quick Slant",
+  "nameJa": "クイック・スラント",
+  "formation": "I_FORM",
+  "personnel": "21",
+  "kind": "PASS",
+  "family": "QUICK",
+  "drop": "UC_3",
+  "protection": "SLIDE_6",
+  "routes": {
+    "X": {
+      "route": "SLANT"
+    },
+    "Z": {
+      "route": "SLANT"
+    },
+    "Y": {
+      "route": "STICK"
+    },
+    "FB": {
+      "route": "FLAT"
+    },
+    "RB": {
+      "route": "CHECK",
+      "blitzCheck": true
+    }
+  },
+  "progression": ["X", "Z", "Y", "FB", "RB"],
+  "aiTags": ["vsCover0", "vsBlitz"],
+  "baseWeight": 3
+}

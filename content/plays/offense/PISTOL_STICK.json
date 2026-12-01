@@ -1,0 +1,32 @@
+{
+  "id": "PISTOL_STICK",
+  "name": "Stick",
+  "nameJa": "スティック",
+  "formation": "PISTOL",
+  "personnel": "11",
+  "kind": "PASS",
+  "family": "QUICK",
+  "drop": "SG_3",
+  "protection": "SLIDE_6",
+  "routes": {
+    "SR": {
+      "route": "STICK"
+    },
+    "Y": {
+      "route": "FLAT"
+    },
+    "X": {
+      "route": "SLANT"
+    },
+    "Z": {
+      "route": "HITCH"
+    },
+    "RB": {
+      "route": "CHECK",
+      "blitzCheck": true
+    }
+  },
+  "progression": ["SR", "Y", "X", "Z", "RB"],
+  "aiTags": ["vsCover3", "3rdShort"],
+  "baseWeight": 3
+}

@@ -1,0 +1,32 @@
+{
+  "id": "SG_MESH",
+  "name": "Mesh",
+  "nameJa": "メッシュ",
+  "formation": "SHOTGUN",
+  "personnel": "11",
+  "kind": "PASS",
+  "family": "QUICK",
+  "drop": "SG_3",
+  "protection": "SLIDE_6",
+  "routes": {
+    "SL": {
+      "route": "DRAG"
+    },
+    "Y": {
+      "route": "DRAG"
+    },
+    "X": {
+      "route": "CORNER"
+    },
+    "Z": {
+      "route": "DIG"
+    },
+    "RB": {
+      "route": "CHECK",
+      "blitzCheck": true
+    }
+  },
+  "progression": ["SL", "Y", "Z", "X", "RB"],
+  "aiTags": ["vsCover1", "vsCover0", "3rdMedium"],
+  "baseWeight": 3
+}

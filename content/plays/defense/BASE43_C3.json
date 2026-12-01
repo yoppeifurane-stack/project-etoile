@@ -1,0 +1,51 @@
+{
+  "id": "BASE43_C3",
+  "name": "4-3 Cover 3",
+  "nameJa": "4-3 カバー3",
+  "front": "BASE_43",
+  "coverage": "C3",
+  "assignments": {
+    "DE_L": {
+      "role": "RUSH"
+    },
+    "DT_L": {
+      "role": "RUSH"
+    },
+    "DT_R": {
+      "role": "RUSH"
+    },
+    "DE_R": {
+      "role": "RUSH"
+    },
+    "OLB_L": {
+      "role": "CF",
+      "side": "L"
+    },
+    "MLB": {
+      "role": "HK",
+      "side": "L"
+    },
+    "OLB_R": {
+      "role": "HK",
+      "side": "R"
+    },
+    "CB1": {
+      "role": "D3",
+      "side": "L"
+    },
+    "CB2": {
+      "role": "D3",
+      "side": "R"
+    },
+    "FS": {
+      "role": "D3M",
+      "side": "M"
+    },
+    "SS": {
+      "role": "CF",
+      "side": "R"
+    }
+  },
+  "aiTags": ["base", "1stDown"],
+  "baseWeight": 4
+}

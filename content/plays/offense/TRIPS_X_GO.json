@@ -1,0 +1,32 @@
+{
+  "id": "TRIPS_X_GO",
+  "name": "Backside Go",
+  "nameJa": "バックサイド・ゴー",
+  "formation": "TRIPS",
+  "personnel": "11",
+  "kind": "PASS",
+  "family": "DEEP_SHOT",
+  "drop": "SG_5",
+  "protection": "SLIDE_6",
+  "routes": {
+    "X": {
+      "route": "GO"
+    },
+    "Z": {
+      "route": "CURL"
+    },
+    "Y": {
+      "route": "SEAM"
+    },
+    "SR": {
+      "route": "DRAG"
+    },
+    "RB": {
+      "route": "CHECK",
+      "blitzCheck": true
+    }
+  },
+  "progression": ["X", "Y", "Z", "SR", "RB"],
+  "aiTags": ["vsCover1", "2ndShort"],
+  "baseWeight": 2
+}

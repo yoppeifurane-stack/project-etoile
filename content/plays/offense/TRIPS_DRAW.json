@@ -1,0 +1,15 @@
+{
+  "id": "TRIPS_DRAW",
+  "name": "Draw",
+  "nameJa": "ドロー",
+  "formation": "TRIPS",
+  "personnel": "11",
+  "kind": "RUN",
+  "family": "DRAW",
+  "run": {
+    "concept": "DRAW",
+    "carrier": "RB"
+  },
+  "aiTags": ["vsPassRush", "3rdLong"],
+  "baseWeight": 2
+}

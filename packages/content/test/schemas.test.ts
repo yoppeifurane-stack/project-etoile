@@ -345,8 +345,41 @@ describe('OffPlaySchema (docs/03 §16)', () => {
   });
 
   it('rejects a family that does not fit the kind', () => {
-    invalid(OffPlaySchema, { ...insideZoneExample(), family: 'DEEP' }, ['family']);
-    invalid(OffPlaySchema, { ...smashExample(), family: 'INSIDE_RUN' }, ['family']);
+    invalid(OffPlaySchema, { ...insideZoneExample(), family: 'DEEP_SHOT' }, ['family']);
+    invalid(OffPlaySchema, { ...smashExample(), family: 'RUN_INSIDE' }, ['family']);
+    invalid(OffPlaySchema, { ...smashExample(), family: 'DRAW' }, ['family']);
+    valid(OffPlaySchema, { ...insideZoneExample(), family: 'DRAW' });
+  });
+
+  it('uses the family names of docs/03 §11.2 only', () => {
+    for (const old of ['DEEP', 'INSIDE_RUN', 'OUTSIDE_RUN', 'SHORT_YARDAGE']) {
+      invalid(OffPlaySchema, { ...smashExample(), family: old }, ['family']);
+    }
+  });
+
+  it('ties PLAY_ACTION to the PA drops (PA_UC, PA_SG, BOOT)', () => {
+    valid(OffPlaySchema, { ...smashExample(), family: 'PLAY_ACTION', drop: 'PA_SG' });
+    valid(OffPlaySchema, { ...smashExample(), family: 'PLAY_ACTION', drop: 'BOOT' });
+    invalid(OffPlaySchema, { ...smashExample(), family: 'PLAY_ACTION', drop: 'SG_3' }, ['drop']);
+    invalid(OffPlaySchema, { ...smashExample(), family: 'QUICK', drop: 'PA_SG' }, ['drop']);
+  });
+
+  it('matches the number of free routes to the protection (docs/03 §6.2.1)', () => {
+    const s = smashExample();
+    // SLIDE_6: 4 free routes + RB check-release.
+    invalid(OffPlaySchema, { ...s, protection: 'FIVE' }, ['protection']);
+    invalid(OffPlaySchema, { ...s, protection: 'MAX_7' }, ['protection']);
+    const { RB: _rb, ...fourRoutes } = s.routes;
+    valid(OffPlaySchema, { ...s, routes: fourRoutes, progression: ['SL', 'X', 'Y', 'Z'] });
+    const five = { ...s.routes, RB: { route: 'CHECK' } };
+    valid(OffPlaySchema, { ...s, protection: 'FIVE', routes: five });
+    const { Y: _y, RB: _r, ...three } = s.routes;
+    valid(OffPlaySchema, {
+      ...s,
+      protection: 'MAX_7',
+      routes: three,
+      progression: ['SL', 'X', 'Z'],
+    });
   });
 
   it('rejects unknown personnel, routes on linemen and non-positive weights', () => {
@@ -400,6 +433,14 @@ describe('DefCallSchema (docs/08 §12, docs/03 §6.2.1)', () => {
       },
       ['assignments', 'FS', 'manTarget'],
     );
+  });
+
+  it('requires a blitz label exactly when 5 or more rush (docs/03 §6.2.1)', () => {
+    const d = defCallExample();
+    const five = { ...d.assignments, MLB: { role: 'RUSH' } };
+    invalid(DefCallSchema, { ...d, assignments: five }, ['blitz']);
+    valid(DefCallSchema, { ...d, assignments: five, blitz: 'MIKE' });
+    invalid(DefCallSchema, { ...d, blitz: 'MIKE' }, ['blitz']);
   });
 
   it('rejects calls that do not assign 11 players', () => {

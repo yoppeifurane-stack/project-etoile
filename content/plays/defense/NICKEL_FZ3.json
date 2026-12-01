@@ -1,0 +1,51 @@
+{
+  "id": "NICKEL_FZ3",
+  "name": "Nickel Fire Zone",
+  "nameJa": "ニッケル ファイアーゾーン",
+  "front": "NICKEL",
+  "coverage": "FZ3",
+  "blitz": "NICKEL_FIRE",
+  "assignments": {
+    "DE_L": {
+      "role": "CF",
+      "side": "L"
+    },
+    "DT_L": {
+      "role": "RUSH"
+    },
+    "DT_R": {
+      "role": "RUSH"
+    },
+    "DE_R": {
+      "role": "RUSH"
+    },
+    "ILB_L": {
+      "role": "RUSH"
+    },
+    "ILB_R": {
+      "role": "HK",
+      "side": "M"
+    },
+    "CB3": {
+      "role": "RUSH"
+    },
+    "CB1": {
+      "role": "D3",
+      "side": "L"
+    },
+    "CB2": {
+      "role": "D3",
+      "side": "R"
+    },
+    "FS": {
+      "role": "D3M",
+      "side": "M"
+    },
+    "SS": {
+      "role": "CF",
+      "side": "R"
+    }
+  },
+  "aiTags": ["blitz", "3rdMedium"],
+  "baseWeight": 2
+}

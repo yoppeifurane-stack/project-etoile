@@ -1,0 +1,32 @@
+{
+  "id": "SG_FOUR_VERTS",
+  "name": "Four Verticals",
+  "nameJa": "フォー・バーティカル",
+  "formation": "SHOTGUN",
+  "personnel": "11",
+  "kind": "PASS",
+  "family": "DEEP_SHOT",
+  "drop": "SG_5",
+  "protection": "SLIDE_6",
+  "routes": {
+    "X": {
+      "route": "GO"
+    },
+    "SL": {
+      "route": "SEAM"
+    },
+    "Y": {
+      "route": "SEAM"
+    },
+    "Z": {
+      "route": "GO"
+    },
+    "RB": {
+      "route": "CHECK",
+      "blitzCheck": true
+    }
+  },
+  "progression": ["SL", "Y", "X", "Z", "RB"],
+  "aiTags": ["vsCover3", "badVsCover4"],
+  "baseWeight": 2
+}

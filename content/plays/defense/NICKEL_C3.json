@@ -1,0 +1,51 @@
+{
+  "id": "NICKEL_C3",
+  "name": "Nickel Cover 3",
+  "nameJa": "ニッケル カバー3",
+  "front": "NICKEL",
+  "coverage": "C3",
+  "assignments": {
+    "DE_L": {
+      "role": "RUSH"
+    },
+    "DT_L": {
+      "role": "RUSH"
+    },
+    "DT_R": {
+      "role": "RUSH"
+    },
+    "DE_R": {
+      "role": "RUSH"
+    },
+    "ILB_L": {
+      "role": "HK",
+      "side": "L"
+    },
+    "ILB_R": {
+      "role": "HK",
+      "side": "R"
+    },
+    "CB1": {
+      "role": "D3",
+      "side": "L"
+    },
+    "CB2": {
+      "role": "D3",
+      "side": "R"
+    },
+    "CB3": {
+      "role": "CF",
+      "side": "R"
+    },
+    "FS": {
+      "role": "D3M",
+      "side": "M"
+    },
+    "SS": {
+      "role": "CF",
+      "side": "L"
+    }
+  },
+  "aiTags": ["nickel", "1stDown"],
+  "baseWeight": 4
+}

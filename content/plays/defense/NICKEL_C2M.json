@@ -1,0 +1,63 @@
+{
+  "id": "NICKEL_C2M",
+  "name": "Nickel 2-Man",
+  "nameJa": "ニッケル 2マン",
+  "front": "NICKEL",
+  "coverage": "C2M",
+  "assignments": {
+    "DE_L": {
+      "role": "RUSH"
+    },
+    "DT_L": {
+      "role": "RUSH"
+    },
+    "DT_R": {
+      "role": "RUSH"
+    },
+    "DE_R": {
+      "role": "RUSH"
+    },
+    "ILB_L": {
+      "role": "MAN",
+      "manTarget": {
+        "kind": "TE"
+      }
+    },
+    "ILB_R": {
+      "role": "MAN",
+      "manTarget": {
+        "kind": "BACK"
+      }
+    },
+    "CB1": {
+      "role": "MAN",
+      "manTarget": {
+        "kind": "OUTSIDE",
+        "side": "L"
+      }
+    },
+    "CB2": {
+      "role": "MAN",
+      "manTarget": {
+        "kind": "OUTSIDE",
+        "side": "R"
+      }
+    },
+    "CB3": {
+      "role": "MAN",
+      "manTarget": {
+        "kind": "SLOT"
+      }
+    },
+    "FS": {
+      "role": "D2",
+      "side": "L"
+    },
+    "SS": {
+      "role": "D2",
+      "side": "R"
+    }
+  },
+  "aiTags": ["nickel", "3rdLong"],
+  "baseWeight": 3
+}
