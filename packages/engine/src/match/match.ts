@@ -1,0 +1,215 @@
+/**
+ * The match entry points: createMatch (step by step) and simulateMatch (all at once).
+ * One step = one snap or kick: tempo and call → time before the snap → resolution → afterPlay
+ * → record and text. Play calling and resolution are PLACEHOLDERS for now (placeholder.ts).
+ * @see docs/03_football_engine.md §1.1–1.3, §5.1
+ */
+import { createRng, formatSeed, hash64 } from '../rng/index.ts';
+import {
+  TENTHS,
+  advanceState,
+  afterPlay,
+  beforeSnap,
+  coinToss,
+  initialState,
+  type GameState,
+  type MatchRules,
+  type TeamSide,
+} from '../state/index.ts';
+import { checkCommentary, playText } from './commentary.ts';
+import { callPlay, chooseTempo, resolvePlay, type Resolved } from './placeholder.ts';
+import type {
+  MatchResult,
+  MatchSetup,
+  MatchSim,
+  PlayKind,
+  PlayRecord,
+  ScoreType,
+  TeamBox,
+} from './types.ts';
+
+const SIDES: readonly TeamSide[] = ['HOME', 'AWAY'];
+const SNAP_KINDS: readonly PlayKind[] = ['RUN', 'PASS', 'KNEEL', 'SPIKE'];
+
+function scoreType(before: GameState, side: TeamSide, points: number, kind: PlayKind): ScoreType {
+  if (before.phase === 'PAT') {
+    if (side !== before.possession) return 'DEFENSIVE_TWO_POINT';
+    return kind === 'TWO_POINT' ? 'TWO_POINT' : 'PAT';
+  }
+  return points === 3 ? 'FIELD_GOAL' : points === 2 ? 'SAFETY' : 'TOUCHDOWN';
+}
+
+/** The facts of a play, from the state at the snap and the outcome. */
+function record(
+  before: GameState,
+  after: GameState,
+  kind: PlayKind,
+  res: Resolved,
+  m: MatchRules,
+): Omit<PlayRecord, 'text'> {
+  const moved = advanceState(before, res.outcome, m.rules); // position/possession without the clock
+  const scorer = SIDES.find((s) => after.score[s] > before.score[s]);
+  const points = scorer ? after.score[scorer] - before.score[scorer] : 0;
+  const snap = before.phase === 'SCRIMMAGE';
+  const firstDown =
+    snap &&
+    kind !== 'PUNT' &&
+    moved.phase === 'SCRIMMAGE' &&
+    moved.possession === before.possession &&
+    moved.down === 1;
+  const turnover =
+    res.outcome.type === 'TURNOVER'
+      ? res.outcome.kind
+      : snap &&
+          before.down === 4 &&
+          SNAP_KINDS.includes(kind) &&
+          moved.possession !== before.possession &&
+          !scorer
+        ? ('DOWNS' as const)
+        : undefined;
+  const big = (kind === 'RUN' || kind === 'PASS') && Math.abs(res.yards) >= 20;
+  return {
+    no: before.playNo + 1,
+    period: before.period,
+    clock: before.clock,
+    offense: before.possession,
+    down: before.down,
+    distance: Math.ceil(before.distance10 / TENTHS),
+    ballOn: Math.round(before.ballOn10 / TENTHS),
+    kind,
+    result: {
+      type: res.type,
+      yards: res.yards,
+      firstDown,
+      ...(scorer
+        ? { score: scoreType(before, scorer, points, kind), scoringTeam: scorer, points }
+        : {}),
+      ...(turnover ? { turnover } : {}),
+    },
+    score: after.score,
+    isKeyPlay:
+      points > 0 ||
+      turnover !== undefined ||
+      big ||
+      (snap && before.down === 4 && SNAP_KINDS.includes(kind)),
+  };
+}
+
+const emptyBox = (): TeamBox => ({
+  plays: 0,
+  firstDowns: 0,
+  passAttempts: 0,
+  completions: 0,
+  passYards: 0,
+  sacked: 0,
+  interceptionsThrown: 0,
+  rushes: 0,
+  rushYards: 0,
+  fumblesLost: 0,
+  punts: 0,
+  fieldGoalAttempts: 0,
+  fieldGoalsMade: 0,
+  penalties: 0,
+});
+
+function teamBox(plays: readonly PlayRecord[]): Record<TeamSide, TeamBox> {
+  const box = { HOME: emptyBox(), AWAY: emptyBox() };
+  for (const p of plays) {
+    const b = box[p.offense];
+    const t = p.result.type;
+    if (SNAP_KINDS.includes(p.kind) && !t.startsWith('PENALTY')) b.plays++;
+    if (p.result.firstDown) b.firstDowns++;
+    if (t === 'COMPLETE' || t === 'INCOMPLETE' || t === 'INTERCEPTION') b.passAttempts++;
+    if (t === 'COMPLETE') {
+      b.completions++;
+      b.passYards += p.result.yards;
+    }
+    if (t === 'SACK') b.sacked++;
+    if (t === 'INTERCEPTION') b.interceptionsThrown++;
+    if (t === 'RUN' || t === 'RUN_LOSS' || t === 'FUMBLE' || t === 'KNEEL') {
+      b.rushes++;
+      b.rushYards += p.result.yards;
+    }
+    if (t === 'FUMBLE') b.fumblesLost++;
+    if (p.kind === 'PUNT') b.punts++;
+    if (p.kind === 'FIELD_GOAL') b.fieldGoalAttempts++;
+    if (t === 'FG_GOOD') b.fieldGoalsMade++;
+    if (t === 'PENALTY_OFFENSE') b.penalties++;
+    if (t === 'PENALTY_DEFENSE') box[p.offense === 'HOME' ? 'AWAY' : 'HOME'].penalties++;
+  }
+  return box;
+}
+
+function checksum(plays: readonly PlayRecord[], gs: GameState): string {
+  const facts = plays.map(({ text: _text, ...p }) => JSON.stringify(p));
+  return formatSeed(hash64('match', gs.result ?? '-', JSON.stringify(gs.score), ...facts));
+}
+
+/**
+ * Prepares a match; `step()` plays one snap or kick.
+ * @see docs/03 §1.1, §5.1
+ */
+export function createMatch(setup: MatchSetup): MatchSim {
+  checkCommentary(setup.commentary);
+  const sim = createRng(setup.seed, 'sim');
+  const talk = createRng(setup.seed, 'commentary');
+  const m: MatchRules = {
+    rules: setup.rules,
+    balance: setup.balance,
+    playoff: setup.options.playoff,
+  };
+  // The toss winner defers (docs/03 §2.3), so the winner kicks off first.
+  let gs = initialState(setup.rules, coinToss(sim));
+  const plays: PlayRecord[] = [];
+
+  return {
+    step(): PlayRecord | null {
+      for (;;) {
+        if (gs.phase === 'END') return null;
+        const tempo = chooseTempo(gs);
+        const atSnap = beforeSnap(gs, tempo, m, sim);
+        if (atSnap.phase === 'END' || atSnap.period !== gs.period) {
+          gs = atSnap; // the period ran out before the snap
+          continue;
+        }
+        const kind = callPlay(atSnap, tempo, setup.rules, sim);
+        const res = resolvePlay(kind, atSnap, setup.rules, sim);
+        const next = afterPlay(atSnap, res.outcome, m, sim);
+        const facts = record(atSnap, next, kind, res, m);
+        const play: PlayRecord = { ...facts, text: playText(facts, setup.commentary, talk) };
+        plays.push(play);
+        gs = next;
+        return play;
+      }
+    },
+    state: () => gs,
+    result(): MatchResult {
+      return {
+        finalScore: { home: gs.score.HOME, away: gs.score.AWAY },
+        winner:
+          gs.result ??
+          (gs.score.HOME === gs.score.AWAY
+            ? 'TIE'
+            : gs.score.HOME > gs.score.AWAY
+              ? 'HOME'
+              : 'AWAY'),
+        overtime: gs.period > 4,
+        plays: [...plays],
+        box: teamBox(plays),
+        checksum: checksum(plays, gs),
+      };
+    },
+  };
+}
+
+/**
+ * Plays a whole match.
+ * @see docs/03 §1.1
+ */
+export function simulateMatch(setup: MatchSetup): MatchResult {
+  const match = createMatch(setup);
+  while (match.step()) {
+    // keep stepping until the end of the game
+  }
+  return match.result();
+}

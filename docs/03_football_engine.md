@@ -67,6 +67,8 @@ function simulateMatch(setup: MatchSetup): MatchResult; // 一括実行
 - エンジンは **DOM・Node・DB・時計（Date）・Math.random に一切依存しない**。
 - UIの試合観戦は `step()` を呼んで1プレーずつ表示するだけ。表示速度はUI側の責務。
 - 他チーム同士の試合も同じエンジンで完全にシミュレートする（簡易計算で代替しない）。
+- 実装は `packages/engine/src/match/`（T1-03で最小版）。今の `MatchSetup` は `seed`・`rules`・`balance`・`commentary`（実況辞書）・`options.playoff` だけで、`engineVersion`・`content`・`home`/`away` はチームと選手を扱うタスク（T1-04〜）で足す。今の `MatchResult` は `finalScore`・`winner`・`overtime`・`plays`・`box`（チーム集計の最小版）・`checksum`。`drives`・`injuries`・`endFatigue`・`chemistryExposure`・`abilityTriggers` は各タスクで足す。
+- 試合開始のコイントスは `'sim'` ストリームで行い、勝った側は後攻を選ぶ（§2.3）ので最初に蹴る。
 
 ### 1.2 実行単位
 
@@ -341,6 +343,8 @@ function simulatePlay(gs: GameState, ctx: MatchContext, rng: Rng): PlayRecord {
   return finalize(next, buildRecord(gs, pre, out, flog), ctx);
 }
 ```
+
+**T1-03 時点**：`step()` は「テンポとプレーの選択 → `beforeSnap` → 解決 → `afterPlay` → 記録・実況」の順に1回のスナップ（またはキック）を進める。プレーの選択と解決は仮の実装（`packages/engine/src/match/placeholder.ts`）で、T1-06〜T1-19 で上の流れの各関数に置き換える。仮の数字は差し替えで消すため `balance.json` に入れない（この仮実装に限った例外）。
 
 ### 5.2 実効能力値（Effective Attribute）
 
@@ -1204,6 +1208,8 @@ interface PlayRecord {
 }
 ```
 
+**T1-03 時点の最小版**（`packages/engine/src/match/types.ts`）：`no`・`period`・`clock`（スナップ時）・`offense`・`down`・`distance`・`ballOn`（整数ヤード）・`kind`（プレーの種類：RUN／PASS／PUNT／FIELD_GOAL／KICKOFF／PAT_KICK／TWO_POINT など）・`result`（`type`・`yards`・`firstDown`・`score`・`scoringTeam`・`points`・`turnover`）・`score`（プレー後のスコア）・`text`・`isKeyPlay`。`kind`・`scoringTeam`・`points`・`score` は上の定義にない追加項目。`offCall`/`defCall`（T1-17/18）、`players`（T1-06〜）、`keyFactors`/`probabilities`（T1-04）、`abilities`（Phase 2）、`epa`（T1-25）はそれぞれのタスクで足す。
+
 ### 13.2 「なぜ？」パネル
 
 決定的な判定（例：捕球、サック、タックル、FG）の寄与要因上位3〜5項を表示：
@@ -1225,6 +1231,9 @@ interface PlayRecord {
 {target}へ{route_ja}！ {yards}ヤード獲得、ファーストダウン！
 【金】Field General 発動 ― {qb}がCover 0を見抜き、ホットルートへ変更！
 ```
+
+- 辞書は `content/commentary.ja.json`（`CommentarySchema`：チーム名と、テンプレートのキー → 言い回しの一覧）。変数は `{team}`（攻撃側）・`{opp}`・`{yards}`・`{scorer}`。エンジンが使うキーは `COMMENTARY_KEYS`（`packages/engine/src/match/commentary.ts`）で、欠けていれば試合開始時にエラー。
+- T1-03 では結果の種類ごとの短い文＋「ファーストダウン！」「タッチダウン！」などの後置きだけ。本格的な実況（選手名・ルート名・能力の発動）は T1-21。
 
 ### 13.4 統計項目
 

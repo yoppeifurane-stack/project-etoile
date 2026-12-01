@@ -8,6 +8,7 @@
 import type { z } from 'zod';
 import { checkContentRefs, findUnusedContent, type ContentPack, type RefIssue } from './refs.ts';
 import { BalanceSchema } from './schemas/balance.ts';
+import { CommentarySchema } from './schemas/commentary.ts';
 import { CoveragesFileSchema, type CoveragesFile } from './schemas/coverage.ts';
 import { FormationSchema, type Formation } from './schemas/formation.ts';
 import { FrontsFileSchema, type FrontsFile } from './schemas/front.ts';
@@ -32,6 +33,7 @@ const SINGLE_FILES = {
   'routes.json': RoutesFileSchema,
   'coverages.json': CoveragesFileSchema,
   'run_concepts.json': RunConceptsFileSchema,
+  'commentary.ja.json': CommentarySchema,
 } as const;
 type SingleName = keyof typeof SINGLE_FILES;
 

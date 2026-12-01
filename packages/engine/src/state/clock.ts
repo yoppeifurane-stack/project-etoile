@@ -16,7 +16,7 @@ import {
   opp,
   type ClockStatus,
   type GameState,
-  type MatchResult,
+  type Winner,
   type TeamSide,
 } from './game-state.ts';
 import type { PlayOutcome } from './outcome.ts';
@@ -43,7 +43,7 @@ function assertLive(gs: GameState): void {
   if (gs.phase === 'END') throw new Error('the game is over (phase END)');
 }
 
-const leader = (gs: GameState): MatchResult =>
+const leader = (gs: GameState): Winner =>
   gs.score.HOME > gs.score.AWAY ? 'HOME' : gs.score.AWAY > gs.score.HOME ? 'AWAY' : 'TIE';
 
 const endGame = (gs: GameState): GameState => ({

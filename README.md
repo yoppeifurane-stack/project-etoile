@@ -25,6 +25,7 @@ pnpm test               # node:test
 pnpm typecheck
 pnpm check:forbidden
 pnpm content:lint       # content/ のJSON検査（スキーマ・ファイル名・ID重複・相互参照・未使用）
+pnpm sim:demo [seed]    # 1試合をターミナルに表示（今はプレーの中身が仮の確率）
 pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が一致するか
 ```
 
@@ -42,5 +43,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 0 | T0-08 ADR-001（技術スタック） | ✅ |
 | Phase 1 | T1-01 試合の状態と状態遷移（ダウン・距離・得点・攻守交代・タッチバック・セーフティ・反則の罰則） | ✅ |
 | Phase 1 | T1-02 時計・ピリオド・2ミニッツ・延長 | ✅ |
+| Phase 1 | T1-03 仮の確率で1試合を回す骨組み（createMatch / step / simulateMatch、sim:demo） | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

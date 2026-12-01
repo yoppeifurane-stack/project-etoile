@@ -13,5 +13,6 @@ export * from './schemas/coverage.ts';
 export * from './schemas/run-concept.ts';
 export * from './schemas/front.ts';
 export * from './schemas/play.ts';
+export * from './schemas/commentary.ts';
 export * from './refs.ts';
 export * from './lint.ts';

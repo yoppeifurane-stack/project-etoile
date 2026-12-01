@@ -35,7 +35,8 @@ export interface OvertimeState {
   readonly suddenDeath: boolean;
 }
 
-export type MatchResult = TeamSide | 'TIE';
+/** Who won (TIE: regular-season overtime ended tied). */
+export type Winner = TeamSide | 'TIE';
 
 /** Tenths of a yard per yard. */
 export const TENTHS = 10;
@@ -69,7 +70,7 @@ export interface GameState {
   readonly untimedDown: boolean;
   readonly otState?: OvertimeState;
   /** Set when `phase` is END. */
-  readonly result?: MatchResult;
+  readonly result?: Winner;
   /** Possession series number (increments when a new series starts after a change of possession). */
   readonly driveNo: number;
   readonly playNo: number;

@@ -1,0 +1,138 @@
+/**
+ * Inputs and outputs of a match (minimal versions; later tasks add fields).
+ * @see docs/03_football_engine.md §1.1, §13.1
+ */
+import type { BalanceConfig, Commentary, RuleSet } from '@etoile/content';
+import type { GameState, TeamSide, Winner } from '../state/index.ts';
+
+/**
+ * Everything a match needs. Later: engineVersion check, content pack, team snapshots (players,
+ * depth charts, plans, coaches) — T1-04 onward. @see docs/03 §1.1
+ */
+export interface MatchSetup {
+  /** 64-bit match seed (docs/03 §1.3). Streams: 'sim' for the match, 'commentary' for wording. */
+  readonly seed: bigint;
+  readonly rules: RuleSet;
+  readonly balance: BalanceConfig;
+  readonly commentary: Commentary;
+  readonly options: { readonly playoff: boolean };
+}
+
+/** What was called. */
+export type PlayKind =
+  | 'KICKOFF'
+  | 'ONSIDE_KICK'
+  | 'FREE_KICK'
+  | 'RUN'
+  | 'PASS'
+  | 'PUNT'
+  | 'FIELD_GOAL'
+  | 'PAT_KICK'
+  | 'TWO_POINT'
+  | 'KNEEL'
+  | 'SPIKE';
+
+/** What happened (also the commentary template key). */
+export type ResultType =
+  | 'KICK_TOUCHBACK'
+  | 'KICK_SHORT'
+  | 'KICK_RETURN'
+  | 'ONSIDE_RECOVERED'
+  | 'ONSIDE_FAILED'
+  | 'RUN'
+  | 'RUN_LOSS'
+  | 'COMPLETE'
+  | 'INCOMPLETE'
+  | 'SACK'
+  | 'INTERCEPTION'
+  | 'FUMBLE'
+  | 'PUNT'
+  | 'PUNT_TOUCHBACK'
+  | 'PUNT_MUFF'
+  | 'FG_GOOD'
+  | 'FG_MISS'
+  | 'PAT_GOOD'
+  | 'PAT_MISS'
+  | 'TWO_POINT_GOOD'
+  | 'TWO_POINT_MISS'
+  | 'KNEEL'
+  | 'SPIKE'
+  | 'PENALTY_OFFENSE'
+  | 'PENALTY_DEFENSE';
+
+export type ScoreType =
+  'TOUCHDOWN' | 'FIELD_GOAL' | 'SAFETY' | 'PAT' | 'TWO_POINT' | 'DEFENSIVE_TWO_POINT';
+
+/**
+ * One play for display and statistics (minimal). Positions in whole yards.
+ * Later: offCall/defCall (T1-17/18), players (T1-06+), keyFactors/probabilities (T1-04),
+ * abilities (T2), epa (T1-25). @see docs/03 §13.1
+ */
+export interface PlayRecord {
+  readonly no: number;
+  readonly period: number;
+  /** Clock at the snap. */
+  readonly clock: number;
+  /** The team with the ball (the kicking team on kicks). */
+  readonly offense: TeamSide;
+  readonly down: number;
+  readonly distance: number;
+  readonly ballOn: number;
+  readonly kind: PlayKind;
+  readonly result: {
+    readonly type: ResultType;
+    /** Gain for the offense (or kick return end spot for kickoffs), whole yards. */
+    readonly yards: number;
+    readonly firstDown: boolean;
+    readonly score?: ScoreType;
+    readonly scoringTeam?: TeamSide;
+    readonly points?: number;
+    readonly turnover?: 'INTERCEPTION' | 'FUMBLE' | 'DOWNS';
+  };
+  /** Score after the play. */
+  readonly score: Readonly<Record<TeamSide, number>>;
+  /** Play-by-play (ja), from the commentary stream. */
+  readonly text: string;
+  /** Big play, turnover, score or 4th-down try. */
+  readonly isKeyPlay: boolean;
+}
+
+/** Team totals (minimal). Later: full team and player statistics (T1-21, docs/03 §13.4). */
+export interface TeamBox {
+  /** Runs, passes, sacks, kneels and spikes. */
+  plays: number;
+  firstDowns: number;
+  passAttempts: number;
+  completions: number;
+  passYards: number;
+  sacked: number;
+  interceptionsThrown: number;
+  rushes: number;
+  rushYards: number;
+  fumblesLost: number;
+  punts: number;
+  fieldGoalAttempts: number;
+  fieldGoalsMade: number;
+  penalties: number;
+}
+
+/**
+ * The finished match (minimal). Later: drives, player box score, injuries, fatigue, chemistry,
+ * ability triggers. @see docs/03 §1.1
+ */
+export interface MatchResult {
+  readonly finalScore: { readonly home: number; readonly away: number };
+  readonly winner: Winner;
+  readonly overtime: boolean;
+  readonly plays: readonly PlayRecord[];
+  readonly box: Readonly<Record<TeamSide, TeamBox>>;
+  /** Hash of the play facts (text excluded), for reproducibility checks. */
+  readonly checksum: string;
+}
+
+export interface MatchSim {
+  /** Plays one snap or kick; null once the game is over. */
+  step(): PlayRecord | null;
+  state(): GameState;
+  result(): MatchResult;
+}

@@ -6,6 +6,7 @@
  */
 export * from './rng/index.ts';
 export * from './state/index.ts';
+export * from './match/index.ts';
 
 /** Bumped whenever simulation results may change (golden tests must be regenerated). */
 export const ENGINE_VERSION = '0.1.0';
