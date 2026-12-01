@@ -20,6 +20,11 @@ import type { TeamSnapshot } from '../team/types.ts';
  */
 export interface MatchSetup {
   /** 64-bit match seed (docs/03 §1.3). Streams: 'sim' for the match, 'commentary' for wording. */
+  /**
+   * The engine version the setup expects (docs/03 §1.1). When given, it must equal
+   * ENGINE_VERSION, or the match refuses to start (the result would not reproduce).
+   */
+  readonly engineVersion?: string;
   readonly seed: bigint;
   readonly rules: RuleSet;
   readonly balance: BalanceConfig;
@@ -241,6 +246,8 @@ export interface MatchResult {
   readonly abilityTriggers: readonly (AbilityTrigger & { readonly playNo: number })[];
   /** Hash of the play facts (text excluded), for reproducibility checks. */
   readonly checksum: string;
+  /** The engine version that produced this result (T1-22). */
+  readonly engineVersion: string;
   /** Energy of every player at the end (docs/03 §12.1, T1-20). */
   readonly endEnergy: Readonly<Record<PlayerId, number>>;
   /** Injuries in the match (T1-20). */

@@ -16,5 +16,4 @@ export * from './analysis/index.ts';
 export * from './situation/index.ts';
 export * from './coach/index.ts';
 
-/** Bumped whenever simulation results may change (golden tests must be regenerated). */
-export const ENGINE_VERSION = '0.1.0';
+export { ENGINE_VERSION } from './version.ts';

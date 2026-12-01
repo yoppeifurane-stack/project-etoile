@@ -28,6 +28,7 @@ pnpm content:lint       # content/ のJSON検査（スキーマ・ファイル�
 pnpm sim:demo [seed]    # 1試合をターミナルに表示（実況・チーム集計・個人の成績上位）
 pnpm matchup            # パス（スクリーン・PAを含む）とランのプレー × 守備コールの暫定matchup（ヤード／プレー）
 pnpm calibrate          # 標準ロースター同士で2,000試合 → §14.1 のKPIとパス・ラン・キック・反則の分析（最小版。--n 回数、--seed 最初のシード）
+pnpm golden:update      # エンジン版数を上げたあと、黄金テスト20試合の checksum を更新
 pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が一致するか
 ```
 
@@ -66,5 +67,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 1 | T1-19 コーチAI：4th down・2ポイント・テンポ・タイムアウト・オンサイド → `docs/calibration/T1-19.md` | ✅ |
 | Phase 1 | T1-20 試合内の疲労・交代・負傷 → `docs/calibration/T1-20.md` | ✅ |
 | Phase 1 | T1-21 プレーの記録（コール・選手・寄与要因）・統計・実況（選手名・状況）・キープレー | ✅ |
+| Phase 1 | T1-22 黄金テスト（固定20試合・エンジン版数）・不変条件のプロパティテスト | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

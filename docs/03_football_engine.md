@@ -67,7 +67,7 @@ function simulateMatch(setup: MatchSetup): MatchResult; // 一括実行
 - エンジンは **DOM・Node・DB・時計（Date）・Math.random に一切依存しない**。
 - UIの試合観戦は `step()` を呼んで1プレーずつ表示するだけ。表示速度はUI側の責務。
 - 他チーム同士の試合も同じエンジンで完全にシミュレートする（簡易計算で代替しない）。
-- 実装は `packages/engine/src/match/`（T1-03で最小版）。今の `MatchSetup` は `seed`・`rules`・`balance`・`commentary`（実況辞書）・`content`（フォーメーション・プレー・守備コール・フロント・役割・ルート・ランコンセプト。T1-10）・`home`/`away`（T1-10）・`options`（`playoff`・`neutralSite`）・`abilities`。`engineVersion` は黄金テスト（T1-22）で足す。`TeamSnapshot`・`PlayerSnapshot` の最小版は T1-04 で用意済み（`packages/engine/src/team/`：選手のID・本職ポジション・48種の能力値・調子・ポジション適性・特殊能力ID、チームの選手一覧とスロットごとのデプスチャート）。ゲームプラン・コーチ・連携値は各タスクで足す。テストと開発用に、全能力70の「標準ロースター」（`standardTeam`）がある。今の `MatchResult` は `finalScore`・`winner`・`overtime`・`plays`・`box`（チーム集計の最小版）・`checksum`。`abilityTriggers` は T1-05 で追加（`MatchSetup.abilities` に能力の窓口を渡す。既定は能力なし）。`drives`・`injuries`・`endFatigue`・`chemistryExposure` は各タスクで足す。
+- 実装は `packages/engine/src/match/`（T1-03で最小版）。今の `MatchSetup` は `seed`・`rules`・`balance`・`commentary`（実況辞書）・`content`（フォーメーション・プレー・守備コール・フロント・役割・ルート・ランコンセプト。T1-10）・`home`/`away`（T1-10）・`options`（`playoff`・`neutralSite`）・`abilities`。`engineVersion` は T1-22 で追加（省略可。渡した版数が `ENGINE_VERSION` と違うと `createMatch` が例外を投げる。`MatchResult.engineVersion` に実行した版数が入る）。`TeamSnapshot`・`PlayerSnapshot` の最小版は T1-04 で用意済み（`packages/engine/src/team/`：選手のID・本職ポジション・48種の能力値・調子・ポジション適性・特殊能力ID、チームの選手一覧とスロットごとのデプスチャート）。ゲームプラン・コーチ・連携値は各タスクで足す。テストと開発用に、全能力70の「標準ロースター」（`standardTeam`）がある。今の `MatchResult` は `finalScore`・`winner`・`overtime`・`plays`・`box`（チーム集計の最小版）・`checksum`。`abilityTriggers` は T1-05 で追加（`MatchSetup.abilities` に能力の窓口を渡す。既定は能力なし）。`drives`・`injuries`・`endFatigue`・`chemistryExposure` は各タスクで足す。
 - 試合開始のコイントスは `'sim'` ストリームで行い、勝った側は後攻を選ぶ（§2.3）ので最初に蹴る。
 
 ### 1.2 実行単位
@@ -1566,12 +1566,14 @@ interface PlayRecord {
 |---|---|---|
 | 単体テスト | 各解決関数（分離、ラッシュ、捕球、タックル、FG…）を固定乱数で検証 | 毎コミット |
 | ルールテスト | シナリオ：自陣エンドゾーンでのタックル→セーフティ、キックオフのタッチバック35、2ミニッツ・ウォーニング、延長の攻撃権保証、反則の半分ルール、ゴール前の距離表記 など40件以上 | 毎コミット |
-| 不変条件（プロパティテスト） | 時計が負にならない、ダウンは1〜4、得点＝得点プレーの合計、出場11人、ボール位置0〜100、同一シード同一結果 | 毎コミット |
-| 黄金テスト | 固定シード20試合の `checksum` が一致。意図した変更時のみ更新し、エンジン版数を上げる | 毎コミット |
+| 不変条件（プロパティテスト） | 時計が負にならず同じピリオド内で戻らない、ダウンは1〜4、得点＝得点プレーの合計、出場11人ずつ、ボール位置0〜100、体力0〜100、負傷者は再出場しない、統計の得点＝最終スコア、プレーオフは引き分けなし、同一入力同一結果。入力はシード・ロースター（標準／能力40〜99のばらつき）・中立地・プレーオフ・反則率・負傷率を生成して40試合（`test/match/properties.test.ts`） | 毎コミット |
+| 黄金テスト | 固定シード20試合（標準8・中立地2・プレーオフ2・反則なし/多め・負傷なし/多め・ばらつきロースター4）の `checksum` が `test/golden/matches.json` と一致。意図した変更時のみ、`packages/engine/src/version.ts` の `ENGINE_VERSION` を上げてから `pnpm golden:update` で更新する（版数を上げずに値が変わると更新を拒否）。理由はコミットに書く | 毎コミット |
 | 統計キャリブレーション | 2,000試合を回して §14.1 のKPIをレンジ判定 | `pnpm calibrate`（ローカル・夜間） |
 | 相性テスト | §6.11 の各組み合わせで、攻撃コンセプト×守備コールを固定して1,000プレーずつ実行、EPA/プレーの大小関係を検証 | `pnpm calibrate` |
 | 能力価値テスト | 能力ON/OFFで2,000試合のA/B比較（`05` §4） | 能力追加時 |
 | 性能テスト | 1試合・1シーズンの処理時間 | 毎リリース |
+
+- プロパティテストは fast-check ではなく、固定シードで入力を生成する小さな自作ヘルパー（`packages/engine/test/support/property.ts` の `forAll`）で行う（T1-22）。純TSパッケージを依存なしに保つため（CLAUDE.md）。失敗時はケース番号が出て、常に再現する。入力の縮小（shrinking）はしない。
 
 ### 14.4 キャリブレーション手順
 

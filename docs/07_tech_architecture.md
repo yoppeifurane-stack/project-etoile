@@ -147,7 +147,7 @@ interface SqlExecutor {
 | TypeScriptの実行 | Node 22.18以降の型除去（`.ts` を直接実行） | `erasableSyntaxOnly`（enum・namespace・引数プロパティ禁止）、import は `.ts` 拡張子付き |
 | データ検証 | Zod | コンテンツJSON・balance.json・セーブの読み込み時 |
 | SRS | ts-fsrs（FSRSのTypeScript実装） | オープンソース。ライセンスは採用時に確認 |
-| テスト | 純TSパッケージは `node:test`（依存なし）＋fast-check、UIはVitest、E2EはPlaywright（Vite開発サーバー＋IPCモック） | |
+| テスト | 純TSパッケージは `node:test`（依存なし）（プロパティテストは自作の `forAll`。`03` §14.3）、UIはVitest、E2EはPlaywright（Vite開発サーバー＋IPCモック） | |
 | 多言語 | i18next | 日本語を基本、英語は将来 |
 | 配布 | `tauri build` | Mac（.app／dmg）、Windows（NSIS／MSI） |
 | 音声生成（開発時のみ） | オフラインのニューラルTTS（例：Piper） | ビルド時に音声ファイルを生成して同梱。音声モデルごとのライセンスを要確認（D-11） |
@@ -212,7 +212,7 @@ interface SqlExecutor {
 
 | 層 | ツール | 内容 |
 |---|---|---|
-| エンジン | `node:test`＋fast-check | 単体・ルールシナリオ・不変条件・黄金テスト（`03` §14.3）。黄金テストはJavaScriptCoreでも実行 |
+| エンジン | `node:test`（プロパティテストは自作の `forAll`） | 単体・ルールシナリオ・不変条件・黄金テスト（`03` §14.3）。黄金テストはJavaScriptCoreでも実行 |
 | コア | `node:test` | 成長、契約、ドラフト、AI GM、日程、順位、財務の単体テスト。週進行の統合テスト（メモリ上のリポジトリ） |
 | 学習 | `node:test` | 採点、FSRS連携、報酬計算、日次上限、日付の巻き戻し |
 | 永続化 | `node:test`＋`node:sqlite`（一時DB）、Rust側は `cargo test` | マイグレーション、往復（保存→読込で同一）、SQL実行器 |

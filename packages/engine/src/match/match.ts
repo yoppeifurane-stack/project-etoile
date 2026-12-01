@@ -67,6 +67,7 @@ import {
 import { defenseSlots, lineup, offenseSlots } from '../team/lineup.ts';
 import type { DefCall, OffPlay, OffSlot } from '@etoile/content';
 import { resolvePlay, type Resolved } from './resolved.ts';
+import { ENGINE_VERSION } from '../version.ts';
 import { FactorLog } from '../prob/prob.ts';
 import { boxScore } from '../analysis/box-score.ts';
 import {
@@ -260,6 +261,10 @@ function checksum(plays: readonly PlayRecord[], gs: GameState): string {
  * @see docs/03 §1.1, §5.1
  */
 export function createMatch(setup: MatchSetup): MatchSim {
+  if (setup.engineVersion !== undefined && setup.engineVersion !== ENGINE_VERSION)
+    throw new Error(
+      `engine version mismatch: the setup expects ${setup.engineVersion}, this engine is ${ENGINE_VERSION}`,
+    );
   checkCommentary(setup.commentary);
   const sim = createRng(setup.seed, 'sim');
   const talk = createRng(setup.seed, 'commentary');
@@ -820,6 +825,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
         box: teamBox(plays),
         abilityTriggers: plays.flatMap((p) => p.abilities.map((a) => ({ playNo: p.no, ...a }))),
         checksum: checksum(plays, gs),
+        engineVersion: ENGINE_VERSION,
         stats: boxScore(plays),
         endEnergy: Object.fromEntries(
           [...everyone.keys()].map((id) => [id, energy.get(id) ?? 100]),

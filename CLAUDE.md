@@ -61,6 +61,7 @@
 pnpm install
 pnpm test               # 全パッケージの単体・ルール・黄金テスト（node:test）
 pnpm typecheck          # tsc --noEmit
+pnpm golden:update      # ENGINE_VERSION を上げたあと黄金テストを更新
 pnpm check:forbidden    # engine内の禁止API（Math.random, Date, Math.exp など）の検出
 pnpm content:lint       # コンテンツJSONのスキーマ・相互参照チェック
 pnpm calibrate          # 2,000試合のKPIレポート

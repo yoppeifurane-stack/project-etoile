@@ -16,6 +16,7 @@
     "matchup": "node tools/matchup.ts",
     "calibrate": "node tools/calibrate.ts",
     "check:golden-jsc": "node tools/golden-cross-engine.ts",
+    "golden:update": "node tools/golden-update.ts",
     "check": "pnpm check:forbidden && pnpm typecheck && pnpm content:lint && pnpm test",
     "format": "prettier --write ."
   },
