@@ -25,7 +25,7 @@ pnpm test               # node:test
 pnpm typecheck
 pnpm check:forbidden
 pnpm content:lint       # content/ のJSON検査（スキーマ・ファイル名・ID重複・相互参照・未使用）
-pnpm sim:demo [seed]    # 1試合をターミナルに表示（攻撃のプレー選択はコーチAI、守備のコール・4th down・テンポは仮）
+pnpm sim:demo [seed]    # 1試合をターミナルに表示（攻撃・守備のコールはコーチAI、4th down・テンポは仮）
 pnpm matchup            # パス（スクリーン・PAを含む）とランのプレー × 守備コールの暫定matchup（ヤード／プレー）
 pnpm calibrate          # 標準ロースター同士で2,000試合 → §14.1 のKPIとパス・ラン・キック・反則の分析（最小版。--n 回数、--seed 最初のシード）
 pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が一致するか
@@ -62,5 +62,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 1 | T1-15 反則8種（プレスナップ・プレー中）と受諾判断 → `docs/calibration/T1-15.md` | ✅ |
 | Phase 1 | T1-16 プレスナップ（偽装・カバレッジとブリッツの識別・ホットルート・オーディブル）→ `docs/calibration/T1-16.md` | ✅ |
 | Phase 1 | T1-17 コーチAI：状況分類・攻撃のプレー選択 → `docs/calibration/T1-17.md` | ✅ |
+| Phase 1 | T1-18 コーチAI：守備のコール・相手の傾向の学習 → `docs/calibration/T1-18.md` | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

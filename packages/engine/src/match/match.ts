@@ -47,16 +47,15 @@ import {
   rememberDefense,
   rememberResult,
 } from '../coach/offense.ts';
+import { callDefense, emptyDefenseMemory, rememberOffense } from '../coach/defense.ts';
 import { stateValue } from '../situation/ep.ts';
-import { DEFAULT_OFFENSE_PLAN } from '../team/types.ts';
+import { DEFAULT_COACH, DEFAULT_OFFENSE_PLAN } from '../team/types.ts';
 import type { DefCall, OffPlay, OffSlot } from '@etoile/content';
 import {
   callPlay,
   chooseTempo,
-  defenseDisguises,
   kickoffStrategy,
-  pickDefenseCall,
-  pickTwoPointCall,
+  pickTwoPointPlay,
   resolvePlay,
   type Resolved,
 } from './placeholder.ts';
@@ -249,6 +248,8 @@ export function createMatch(setup: MatchSetup): MatchSim {
   const plays: PlayRecord[] = [];
   /** Each offense's memory of this match (coach AI, §11.4). */
   const memories = { HOME: emptyOffenseMemory(), AWAY: emptyOffenseMemory() };
+  /** Each defense's memory of the other offense (§11.4). */
+  const defenseMemories = { HOME: emptyDefenseMemory(), AWAY: emptyDefenseMemory() };
   const provider = setup.abilities ?? NO_ABILITIES;
   let started = false;
   let lastHalf = 0;
@@ -340,7 +341,17 @@ export function createMatch(setup: MatchSetup): MatchSim {
       rng: sim,
       memory,
     });
-    const called = { play, call: pickDefenseCall(setup.content, sim) };
+    const defending = state.possession === 'HOME' ? 'AWAY' : 'HOME';
+    const d = callDefense({
+      state,
+      team: defending === 'HOME' ? setup.home : setup.away,
+      visible: { personnel: play.personnel, formation: play.formation },
+      content: setup.content,
+      balance: setup.balance,
+      rng: sim,
+      memory: defenseMemories[defending],
+    });
+    const called = { play, call: d.call };
     rememberDefense(memory, called.call);
     const kind = play.kind as 'RUN' | 'PASS';
     const foul = preSnap(state, called.play, called.call);
@@ -349,7 +360,9 @@ export function createMatch(setup: MatchSetup): MatchSim {
       ...snap(state),
       play: called.play,
       call: called.call,
-      disguised: defenseDisguises(sim),
+      disguised: d.disguised,
+      defPlaycalling: ((defending === 'HOME' ? setup.home : setup.away).coach ?? DEFAULT_COACH)
+        .defPlaycalling,
       discretion: (offense.plan ?? DEFAULT_OFFENSE_PLAN).qbDiscretion,
     });
     const presnap = {
@@ -363,7 +376,13 @@ export function createMatch(setup: MatchSetup): MatchSim {
       read.play.kind === 'PASS'
         ? passPlay(state, read.play, called.call, read.hotRoute)
         : runPlay(state, read.play, called.call);
-    return { ...res, presnap, kind: read.play.kind, family: read.play.family };
+    return {
+      ...res,
+      presnap,
+      kind: read.play.kind,
+      family: read.play.family,
+      personnel: read.play.personnel,
+    };
   }
 
   function passPlay(
@@ -458,7 +477,17 @@ export function createMatch(setup: MatchSetup): MatchSim {
       down: 4,
       distance10: spot10,
     };
-    const { play, call } = pickTwoPointCall(setup.content, sim);
+    const play = pickTwoPointPlay(setup.content, sim);
+    const defending = state.possession === 'HOME' ? 'AWAY' : 'HOME';
+    const { call } = callDefense({
+      state: scrimmage,
+      team: defending === 'HOME' ? setup.home : setup.away,
+      visible: { personnel: play.personnel, formation: play.formation },
+      content: setup.content,
+      balance: setup.balance,
+      rng: sim,
+      memory: defenseMemories[defending],
+    });
     const common = {
       offenseTeam: state.possession === 'HOME' ? setup.home : setup.away,
       defenseTeam: state.possession === 'HOME' ? setup.away : setup.home,
@@ -529,6 +558,13 @@ export function createMatch(setup: MatchSetup): MatchSim {
                 : kickPlay(call, atSnap);
         const kind: PlayKind = res.kind ?? (call === 'SNAP' ? 'RUN' : call);
         const next = afterPlay(atSnap, res.outcome, m, sim);
+        if (res.personnel && (kind === 'RUN' || kind === 'PASS'))
+          rememberOffense(
+            defenseMemories[atSnap.possession === 'HOME' ? 'AWAY' : 'HOME'],
+            atSnap,
+            res.personnel,
+            kind,
+          );
         if (res.family) {
           // What the play was worth to the offense (§11.4): score margin + EP after − before.
           const side = atSnap.possession;

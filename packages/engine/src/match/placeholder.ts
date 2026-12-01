@@ -5,10 +5,10 @@
  *   chooseTempo                     → T1-19 coach AI clock tactics (docs/03 §11.5)
  *   callPlay: 4th down, two-point,
  *     kneel, spike, onside          → T1-19 situation tables (§11.5)
- *   pickDefenseCall, pickTwoPointCall (defensive call / two-point play) → T1-18, T1-19
+ *   pickTwoPointPlay (two-point play)  → T1-19
  *   kickoffStrategy (deep or landing zone) → T1-19 (§8.1)
- *   defenseDisguises (disguise rate)  → T1-18 (§11.3)
  * Resolution is real: passes since T1-10, runs since T1-13, kicks and two-point tries since T1-14.
+ * Offensive calls are the coach AI since T1-17, defensive calls since T1-18.
  *
  * These numbers are deliberately NOT in balance.json (allowed for this placeholder only).
  * Randomness only from the 'sim' stream passed in.
@@ -161,16 +161,8 @@ export interface Resolved {
   readonly kind?: PlayKind;
   /** The family of the run or pass that ran (coach memory, T1-17). */
   readonly family?: PlayFamily;
-}
-
-/** PLACEHOLDER (T1-18): a defensive call chosen evenly from the content. */
-export function pickDefenseCall(content: ContentPack, rng: Rng): DefCall {
-  return content.defCalls[rng.int(0, content.defCalls.length - 1)]!;
-}
-
-/** PLACEHOLDER (T1-18): the defense disguises its coverage on 20% of snaps (docs/03 §5.5). */
-export function defenseDisguises(rng: Rng): boolean {
-  return rng.chance(P.disguise);
+  /** The personnel of the run or pass (defense memory, T1-18). */
+  readonly personnel?: string;
 }
 
 /** PLACEHOLDER (T1-19): deep kickoffs 25% of the time, else the landing zone (docs/03 §8.1). */
@@ -180,9 +172,10 @@ export function kickoffStrategy(rng: Rng): 'LANDING' | 'DEEP' {
 
 /**
  * PLACEHOLDER (T1-17, T1-19): a two-point play (docs/03 §8.4) — half runs, half passes, from the
- * goal-line and short-yardage plays (no sneak) and the quick passes; any defensive call.
+ * goal-line and short-yardage plays (no sneak) and the quick passes. The defense calls it with
+ * the coach AI (T1-18).
  */
-export function pickTwoPointCall(content: ContentPack, rng: Rng): { play: OffPlay; call: DefCall } {
+export function pickTwoPointPlay(content: ContentPack, rng: Rng): OffPlay {
   const push = (p: OffPlay) =>
     content.runConcepts.find((c) => c.id === p.run?.concept)?.scheme === 'PUSH';
   const tagged = (p: OffPlay) => p.aiTags.includes('goalLine') || p.aiTags.includes('shortYardage');
@@ -191,9 +184,7 @@ export function pickTwoPointCall(content: ContentPack, rng: Rng): { play: OffPla
     (p) => p.kind === 'PASS' && (tagged(p) || p.family === 'QUICK'),
   );
   const pool = rng.chance(0.5) ? runs : passes;
-  const play = pool[rng.int(0, pool.length - 1)]!;
-  const call = content.defCalls[rng.int(0, content.defCalls.length - 1)]!;
-  return { play, call };
+  return pool[rng.int(0, pool.length - 1)]!;
 }
 
 /** The outcome of a kneel-down or a spike (other plays are resolved in match.ts). */

@@ -491,6 +491,39 @@ export const BalanceSchema = z.strictObject({
     fitPower: C,
     /** Every pass play × passBias, so a balanced plan (50) gives the league's run/pass mix (calibration). */
     passBias: C,
+    /** Defense (T1-18): COVERAGE_FIT (coverage id × down & distance) and BLITZ_SIT of §11.3. */
+    coverageFit: z.record(
+      z.string(),
+      z.strictObject(
+        Object.fromEntries(DOWN_DISTANCE_FIT.map((b) => [b, C])) as Record<
+          (typeof DOWN_DISTANCE_FIT)[number],
+          typeof C
+        >,
+      ),
+    ),
+    blitzSit: z.strictObject(
+      Object.fromEntries(DOWN_DISTANCE_FIT.map((b) => [b, C])) as Record<
+        (typeof DOWN_DISTANCE_FIT)[number],
+        typeof C
+      >,
+    ),
+    /** League pass rate by down & distance: the prior of the pass estimate (passPriorN pseudo-plays). */
+    passPrior: z.strictObject(
+      Object.fromEntries(
+        DOWN_DISTANCE_FIT.map((b) => [b, z.number().finite().min(0).max(1)]),
+      ) as Record<(typeof DOWN_DISTANCE_FIT)[number], z.ZodNumber>,
+    ),
+    passPriorN: z.number().finite().min(0),
+    /** Noise sd of the pass estimate × (1 − defPlaycalling / 100). */
+    pPassNoise: z.number().finite().min(0),
+    /** Single-high and zero shells × singleHighBoost when the pass estimate is under singleHighBelow. */
+    singleHighBoost: C,
+    singleHighBelow: C,
+    /** Coverage lean (man / zone) and shell lean of the defensive plan. */
+    leanBoost: C,
+    /** Disguise chance: disguiseBase + disguiseK × defPlaycalling. */
+    disguiseBase: C,
+    disguiseK: C,
     /** Plays whose first read is a featured player. */
     featuredBonus: C,
     /** DEEP_SHOT weight by the plan's deep-shot frequency. */

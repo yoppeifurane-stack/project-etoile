@@ -77,6 +77,23 @@ export interface OffensePlan {
   readonly qbDiscretion: 'LOW' | 'STANDARD' | 'HIGH';
 }
 
+/** The defensive part of the game plan (docs/02 §9.4). T1-18. */
+export interface DefensePlan {
+  /** Base blitz rate (low 0.10 / standard 0.22 / high 0.35 / all-out 0.50). */
+  readonly blitzRate: number;
+  readonly coverageLean: 'MAN' | 'BALANCED' | 'ZONE';
+  readonly shellLean: 'SINGLE_HIGH' | 'BALANCED' | 'TWO_HIGH';
+  /** The front against 21 / 12 personnel. */
+  readonly baseFront: 'BASE_43' | 'BASE_34';
+}
+
+export const DEFAULT_DEFENSE_PLAN: DefensePlan = {
+  blitzRate: 0.22,
+  coverageLean: 'BALANCED',
+  shellLean: 'BALANCED',
+  baseFront: 'BASE_43',
+};
+
 export const DEFAULT_COACH: CoachRatings = {
   offPlaycalling: 50,
   defPlaycalling: 50,
@@ -103,4 +120,6 @@ export interface TeamSnapshot {
   readonly depth: Readonly<Partial<Record<Slot, readonly PlayerId[]>>>;
   readonly coach?: CoachRatings;
   readonly plan?: OffensePlan;
+  /** The defensive game plan (T1-18; default when missing). */
+  readonly defensePlan?: DefensePlan;
 }
