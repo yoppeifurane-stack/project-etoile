@@ -35,6 +35,9 @@ export const RuleSetSchema = z.strictObject({
     shortSpot: Spot,
     onsideAnytime: z.boolean(),
   }),
+  /** Field goals: holder's depth behind the LOS, and the least a miss gives the opponent. @see docs/03 §5.6 row 8 */
+  fieldGoal: z.strictObject({ snapDepth: z.number().int().min(1).max(15), missMinSpot: Spot }),
+  /** Kicking team's own yard line. A touchback on this kick uses `kickoff.touchbackSpot`. */
   safetyFreeKickSpot: Spot,
   punt: z.strictObject({ touchbackSpot: Spot, fairCatch: z.boolean() }),
   turnoverTouchbackSpot: Spot,

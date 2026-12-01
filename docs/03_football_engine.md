@@ -100,7 +100,7 @@ NFL 2026年規則を参考に、以下を独自リーグ規則として固定す
 | 得点 | TD 6、PAT（キック）1、2ポイントコンバージョン 2、FG 3、セーフティ 2 |
 | PAT | キックはレシーブ側15ヤード地点からのスナップ（33ヤードのキック）。2ポイントは2ヤード地点から |
 | キックオフ | 蹴る側35ヤード地点から。ダイナミック・キックオフを抽象化：**エンドゾーンに入ればタッチバックで35ヤード地点**、ランディングゾーン（ゴールライン〜20ヤード）に落ちれば必ずリターン、ランディングゾーン手前に落ちたら40ヤード地点 |
-| セーフティ後のフリーキック | 20ヤード地点から |
+| セーフティ後のフリーキック | 20ヤード地点から。タッチバックはキックオフと同じ35ヤード地点 |
 | オンサイドキック | 宣言すれば試合中いつでも可（2026年NFL規則準拠）。成功率は低い（§8.5） |
 | パント | タッチバックは20ヤード地点。フェアキャッチあり |
 | インターセプト／ファンブルのエンドゾーンでのタッチバック | 20ヤード地点 |
@@ -121,6 +121,8 @@ NFL 2026年規則を参考に、以下を独自リーグ規則として固定す
 | 反則の受諾判断 | コーチAIが期待値で自動判断（§9.3） |
 | 時計の秒単位処理 | 1プレーの所要時間と次スナップまでの経過をモデル化（§10） |
 | ハッシュマーク | 左右の位置は追跡しない（サイドは「強側／弱側」のみ） |
+| 反則の罰則地点 | すべて前のプレーの開始地点から（ゴールまでの半分を上限）。DPIだけは反則地点（エンドゾーン内なら1ヤード地点）。攻撃側の反則はダウンのやり直し（ロス・オブ・ダウンなし）。守備側の反則は、ラインに届くか自動ファーストダウンならファーストダウン。エンドゾーン内の攻撃側反則によるセーフティは扱わない |
+| リターンの終わり | キックオフ・パントのリターンが受ける側の自陣エンドゾーン内で終わったらタッチバック（勢いの規則は扱わない） |
 
 ### 2.3 省略するルール
 
@@ -138,6 +140,7 @@ NFL 2026年規則を参考に、以下を独自リーグ規則として固定す
   "scoring":  { "touchdown": 6, "patKick": 1, "twoPoint": 2, "fieldGoal": 3, "safety": 2 },
   "pat":      { "kickSpot": 15, "twoPointSpot": 2 },                   // 守備側ゴールから
   "kickoff":  { "spot": 35, "touchbackSpot": 35, "landingZoneDepth": 20, "shortSpot": 40, "onsideAnytime": true },
+  "fieldGoal": { "snapDepth": 7, "missMinSpot": 20 },                // ホルダー位置（LOS後方）、FG失敗時の最低位置
   "safetyFreeKickSpot": 20,
   "punt":     { "touchbackSpot": 20, "fairCatch": true },
   "turnoverTouchbackSpot": 20,
@@ -163,19 +166,23 @@ interface GameState {
   period: 1 | 2 | 3 | 4 | 5 | 6;       // 5以降は延長
   clock: number;                      // そのピリオドの残り秒
   possession: TeamSide;               // 'HOME' | 'AWAY'
-  ballOn: number;                     // 攻撃側自陣ゴールからの距離 0〜100（50=中央）
+  ballOn10: number;                   // 攻撃側自陣ゴールからの距離。0.1ヤード単位の整数 0〜1000（500=中央）
   down: 1 | 2 | 3 | 4;
-  distance: number;                   // 1st downまでの残りヤード（Goal to goなら 100-ballOn）
+  distance10: number;                 // 1st downまでの残り。0.1ヤード単位（Goal to goなら 1000-ballOn10）
   score: { HOME: number; AWAY: number };
   timeouts: { HOME: number; AWAY: number };
   phase: 'KICKOFF' | 'SCRIMMAGE' | 'PAT' | 'FREE_KICK' | 'END';
-  otState?: { firstPossessionTeam: TeamSide; possessionsDone: Record<TeamSide, number> };
+  otState?: { firstPossessionTeam: TeamSide; possessionsDone: Record<TeamSide, number> };  // T1-02で追加
   twoMinuteWarningDone: { 2: boolean; 4: boolean };
   driveNo: number; playNo: number;
-  fatigue: Record<PlayerId, number>;  // 0〜100（試合内エネルギー）
-  memory: { HOME: CoachMemory; AWAY: CoachMemory };  // 試合中の傾向学習（§11.4）
+  fatigue: Record<PlayerId, number>;  // 0〜100（試合内エネルギー）。T1-20で追加
+  memory: { HOME: CoachMemory; AWAY: CoachMemory };  // 試合中の傾向学習（§11.4）。T1-18で追加
 }
 ```
+
+- 実装は `packages/engine/src/state/`。状態は書き換えず、`advanceState` が新しい状態を返す。
+- キックオフ・フリーキック中の `possession` は蹴る側、`ballOn10` は蹴る地点。PAT中は得点した側の攻撃。
+- `driveNo` は攻撃権が相手に移って新しい攻撃が始まるたびに+1（マフを蹴った側が確保した場合は同じドライブが続く）。
 
 ### 3.2 ポジション
 
@@ -245,7 +252,7 @@ NFL表記：1桁目＝RB数、2桁目＝TE数。WRは残り。
 
 ### 4.1 縦方向
 
-`ballOn`（0〜100）で管理。獲得ヤードは小数で計算し、記録時に整数へ丸める（統計は整数、内部位置は0.1ヤード単位）。
+`ballOn10`（0.1ヤード単位の**整数** 0〜1000）で管理。各解決の計算は小数で行い、`PlayOutcome` に入れるときに0.1ヤード単位へ丸める。記録・統計は整数ヤード。整数にするのは、ファーストダウン・ゴールラインの判定（`>=`）が誤差なく決まり、ドライブを重ねても誤差がたまらないため。以降の節の式（`gs.ballOn` など）と `PlayRecord` の `ballOn` は、読みやすさのため整数ヤードで書く（`ballOn = ballOn10 / 10`）。
 
 ### 4.2 パス・ゾーングリッド（5列×3深度＋バックフィールド）
 
@@ -432,14 +439,14 @@ function resolvePreSnap(gs, offCall, defCall, off, def, rng, flog): PreSnapResul
 
 | # | 状況 | 処理 |
 |---|---|---|
-| 1 | 前進 | `newBallOn = ballOn + yards`（内部は0.1yd単位、記録は整数） |
+| 1 | 前進 | `newBallOn10 = ballOn10 + yards10`（内部は0.1yd単位の整数、記録は整数ヤード）。結果の型は `PlayOutcome`（`packages/engine/src/state/outcome.ts`） |
 | 2 | タッチダウン | `newBallOn ≥ 100` → 攻撃側+6 → `phase = PAT` |
 | 3 | ファーストダウン | `newBallOn ≥ ballOn + distance` → `down = 1`、`distance = min(10, 100 - newBallOn)`（ゴール前10yd以内は Goal to go） |
 | 4 | ダウン消化 | 到達しなければ `down + 1`、`distance -= yards`。4thダウンで未到達 → ターンオーバー・オン・ダウンズ（相手ボール、位置 `100 - newBallOn`） |
 | 5 | セーフティ | 攻撃側が自陣エンドゾーン内でダウン（サック・タックル・エンドゾーンからのアウトオブバウンズ）→ 守備側+2 → 失点側が自陣20ydからフリーキック |
 | 6 | インターセプト／ファンブルロスト | リターン後の地点で攻守交代（新攻撃側から見て `100 - spot`）。リターンTDなら守備側の得点→ `PAT`。自陣エンドゾーン内で確保して出られなければタッチバック（20yd） |
 | 7 | パント | 着地・リターン後の地点で攻守交代。エンドゾーン到達はタッチバック（20yd）。リターン側のマフを蹴る側が確保したら蹴る側のファーストダウン |
-| 8 | FG | 成功 → +3 → 得点側がキックオフ。失敗 → 相手ボール：キック地点（LOS+7yd）と自陣20ydのうち相手に有利な方 |
+| 8 | FG | 成功 → +3 → 得点側がキックオフ。失敗 → 相手ボール：キック地点（LOS+7yd、`rules.fieldGoal.snapDepth`）と自陣20yd（`rules.fieldGoal.missMinSpot`）のうち相手に有利な方 |
 | 9 | PAT | キック成功 +1、2ポイント成功 +2。PAT中に守備側がボールを奪ってエンドゾーンまで返したら守備側 +2。終了後キックオフ |
 | 10 | キックオフ | §8.1の地点から受ける側が1st & 10 |
 | 11 | 反則 | プレスナップ反則はダウンをやり直す（距離のみ変化）。罰則はゴールまでの距離の半分を超えない（ハーフ・ディスタンス）。守備反則の一部は自動ファーストダウン。ピリオド終了時のプレーで守備反則があれば時間なしで1プレー追加 |

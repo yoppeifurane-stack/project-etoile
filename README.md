@@ -40,5 +40,7 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 0 | T0-06 MVPコンテンツ②（攻撃プレー・守備コール） | ✅ |
 | Phase 0 | T0-07 content-lint | ✅ |
 | Phase 0 | T0-08 ADR-001（技術スタック） | ✅ |
+| Phase 1 | T1-01 試合の状態と状態遷移（ダウン・距離・得点・攻守交代・タッチバック・セーフティ・反則の罰則） | ✅ |
+| Phase 1 | T1-02 時計・ピリオド・2ミニッツ・延長 | ⬜ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

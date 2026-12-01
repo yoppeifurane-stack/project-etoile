@@ -6,5 +6,8 @@
   "description": "Football simulation engine — pure, deterministic TypeScript (docs/03_football_engine.md)",
   "exports": {
     ".": "./src/index.ts"
+  },
+  "devDependencies": {
+    "@etoile/content": "workspace:*"
   }
 }

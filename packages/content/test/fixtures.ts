@@ -46,6 +46,7 @@ export function rulesExample() {
       shortSpot: 40,
       onsideAnytime: true,
     },
+    fieldGoal: { snapDepth: 7, missMinSpot: 20 },
     safetyFreeKickSpot: 20,
     punt: { touchbackSpot: 20, fairCatch: true },
     turnoverTouchbackSpot: 20,
