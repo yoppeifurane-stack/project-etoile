@@ -32,6 +32,8 @@ export interface MatchSetup {
     readonly neutralSite?: boolean;
     /** Settings: penalty frequency multiplier (docs/03 §15; default 1). */
     readonly penaltyRate?: number;
+    /** Settings: injury frequency multiplier (docs/03 §12.3; default 1, 0 = none). */
+    readonly injuryRate?: number;
   };
   /** Special abilities (T2-04 reads them from content/abilities). Default: none. @see docs/03 §5.4 */
   readonly abilities?: ModifierProvider;
@@ -56,6 +58,14 @@ export interface PreSnapRecord {
   readonly hotRoute?: OffSlot;
   /** The play called and the play checked to. */
   readonly audible?: { readonly from: string; readonly to: string };
+}
+
+/** An injury in a match (docs/03 §12.3). */
+export interface InjuryRecord {
+  readonly playNo: number;
+  readonly playerId: PlayerId;
+  /** Weeks out: 0 = the rest of this game; 99 = the season. */
+  readonly weeks: number;
 }
 
 /** What was called. */
@@ -120,6 +130,8 @@ export interface PlayRecord {
   readonly down: number;
   readonly distance: number;
   readonly ballOn: number;
+  /** Everyone on the field for a run or pass (T1-20). */
+  readonly participants?: readonly PlayerId[];
   readonly kind: PlayKind;
   readonly result: {
     readonly type: ResultType;
@@ -142,6 +154,8 @@ export interface PlayRecord {
     readonly penalties?: readonly PenaltyRecord[];
     /** Pre-snap reads of runs and passes (T1-16). */
     readonly presnap?: PreSnapRecord;
+    /** Players hurt on the play, with weeks out (0 = this game; T1-20). */
+    readonly injuries?: readonly { readonly playerId: PlayerId; readonly weeks: number }[];
   };
   /** Score after the play. */
   readonly score: Readonly<Record<TeamSide, number>>;
@@ -188,6 +202,10 @@ export interface MatchResult {
   readonly abilityTriggers: readonly (AbilityTrigger & { readonly playNo: number })[];
   /** Hash of the play facts (text excluded), for reproducibility checks. */
   readonly checksum: string;
+  /** Energy of every player at the end (docs/03 §12.1, T1-20). */
+  readonly endEnergy: Readonly<Record<PlayerId, number>>;
+  /** Injuries in the match (T1-20). */
+  readonly injuries: readonly InjuryRecord[];
 }
 
 export interface MatchSim {

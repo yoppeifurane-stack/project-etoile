@@ -54,6 +54,7 @@ const t = {
   punts: 0,
   turnovers: 0,
   penalties: 0,
+  injuries: 0,
   ot: 0,
   homeWins: 0,
   decided: 0,
@@ -75,6 +76,7 @@ for (let i = 0; i < n; i++) {
     options: { playoff: false },
   });
   t.points += r.finalScore.home + r.finalScore.away;
+  t.injuries += r.injuries.length;
   if (r.overtime) t.ot++;
   if (r.winner !== 'TIE') {
     t.decided++;
@@ -134,6 +136,7 @@ const rows: [string, string, string][] = [
   ['punts', (t.punts / team).toFixed(2), '3.5–4.8'],
   ['turnovers', (t.turnovers / team).toFixed(2), '1.1–1.6'],
   ['accepted penalties', (t.penalties / team).toFixed(2), '4.5–6.5'],
+  ['injuries (all severities)', (t.injuries / team).toFixed(2), '0.7–1.2'],
   ['home win %', ((100 * t.homeWins) / t.decided).toFixed(1), '53–57'],
   ['overtime %', ((100 * t.ot) / n).toFixed(1), '4–7'],
 ];

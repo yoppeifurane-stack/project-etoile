@@ -152,6 +152,8 @@ export interface RushSituation {
   readonly clutch: boolean;
   /** Neutral site: nobody gets the home-field bonus (docs/03 §1.1 options.neutralSite). */
   readonly neutral?: boolean;
+  /** In-game energy by player (docs/03 §12.1, T1-20; missing = 100). */
+  readonly energy?: ReadonlyMap<PlayerId, number>;
 }
 
 export interface RushContext {
@@ -164,9 +166,11 @@ export interface RushContext {
 
 /** Reads `p`'s effective attributes in this situation (offense = the player's side has the ball). */
 export function effOf(ctx: RushContext, p: PlayerSnapshot, slot: Slot, offense: boolean) {
+  const energy = ctx.situation.energy?.get(p.id);
   const situation: EffContext = {
     homeField: !ctx.situation.neutral && offense === ctx.situation.offenseHome,
     clutch: ctx.situation.clutch,
+    ...(energy !== undefined ? { energy } : {}),
     ...(SLOT_POSITION[slot] ? { playingAs: SLOT_POSITION[slot] } : {}),
   };
   const hooks = effHooksFrom(ctx.mods, ctx.balance);

@@ -50,7 +50,21 @@ import {
 } from '../coach/offense.ts';
 import { callDefense, emptyDefenseMemory, rememberOffense } from '../coach/defense.ts';
 import { stateValue } from '../situation/ep.ts';
-import { DEFAULT_COACH, DEFAULT_OFFENSE_PLAN } from '../team/types.ts';
+import {
+  DEFAULT_COACH,
+  DEFAULT_OFFENSE_PLAN,
+  type PlayerId,
+  type TeamSnapshot,
+} from '../team/types.ts';
+import {
+  availableTeam,
+  injuryChance,
+  injuryWeeks,
+  playCost,
+  recoveryPerPlay,
+  type HeavyCost,
+} from '../team/fatigue.ts';
+import { defenseSlots, lineup, offenseSlots } from '../team/lineup.ts';
 import type { DefCall, OffPlay, OffSlot } from '@etoile/content';
 import { resolvePlay, type Resolved } from './resolved.ts';
 import {
@@ -61,6 +75,7 @@ import {
   type CallKind,
 } from '../coach/management.ts';
 import type {
+  InjuryRecord,
   MatchResult,
   MatchSetup,
   MatchSim,
@@ -247,7 +262,27 @@ export function createMatch(setup: MatchSetup): MatchSim {
   // The toss winner defers (docs/03 §2.3), so the winner kicks off first.
   let gs = initialState(setup.rules, coinToss(sim));
   const plays: PlayRecord[] = [];
-  const team = (side: TeamSide) => (side === 'HOME' ? setup.home : setup.away);
+  /** In-game energy, injuries and rest (docs/03 §11.8, §12; T1-20). */
+  const energy = new Map<PlayerId, number>();
+  const injured = new Set<PlayerId>();
+  const resting = { HOME: new Set<PlayerId>(), AWAY: new Set<PlayerId>() };
+  const injuries: InjuryRecord[] = [];
+  const everyone = new Map(
+    [...setup.home.players, ...setup.away.players].map((p) => [p.id, p] as const),
+  );
+  /** The teams as the lineups see them now (tired players rest, injured ones are out). */
+  let current: Record<TeamSide, TeamSnapshot> = { HOME: setup.home, AWAY: setup.away };
+  const refreshTeams = () => {
+    const now = (side: TeamSide) =>
+      availableTeam(side === 'HOME' ? setup.home : setup.away, {
+        energy,
+        injured,
+        resting: resting[side],
+        balance: setup.balance,
+      });
+    current = { HOME: now('HOME'), AWAY: now('AWAY') };
+  };
+  const team = (side: TeamSide) => current[side];
   /** Each offense's memory of this match (coach AI, §11.4). */
   const memories = { HOME: emptyOffenseMemory(), AWAY: emptyOffenseMemory() };
   /** Each defense's memory of the other offense (§11.4). */
@@ -264,8 +299,8 @@ export function createMatch(setup: MatchSetup): MatchSim {
   /** Teams and the situation for a snap (the offense has the ball). */
   function snap(state: GameState) {
     return {
-      offenseTeam: state.possession === 'HOME' ? setup.home : setup.away,
-      defenseTeam: state.possession === 'HOME' ? setup.away : setup.home,
+      offenseTeam: current[state.possession],
+      defenseTeam: current[state.possession === 'HOME' ? 'AWAY' : 'HOME'],
       content: setup.content,
       state,
       balance: setup.balance,
@@ -273,6 +308,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
       situation: {
         offenseHome: state.possession === 'HOME',
         clutch: isClutch(state, setup.balance),
+        energy,
         ...(setup.options.neutralSite ? { neutral: true } : {}),
       },
       abilities: provider,
@@ -333,7 +369,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
    * (disguise, coverage and blitz reads, hot route, audible), then the play that runs.
    */
   function scrimmagePlay(state: GameState, hailMary = false): Resolved {
-    const offense = state.possession === 'HOME' ? setup.home : setup.away;
+    const offense = current[state.possession];
     const memory = memories[state.possession];
     const play = callOffense({
       state,
@@ -347,7 +383,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
     const defending = state.possession === 'HOME' ? 'AWAY' : 'HOME';
     const d = callDefense({
       state,
-      team: defending === 'HOME' ? setup.home : setup.away,
+      team: current[defending],
       visible: { personnel: play.personnel, formation: play.formation },
       content: setup.content,
       balance: setup.balance,
@@ -364,8 +400,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
       play: called.play,
       call: called.call,
       disguised: d.disguised,
-      defPlaycalling: ((defending === 'HOME' ? setup.home : setup.away).coach ?? DEFAULT_COACH)
-        .defPlaycalling,
+      defPlaycalling: (current[defending].coach ?? DEFAULT_COACH).defPlaycalling,
       discretion: (offense.plan ?? DEFAULT_OFFENSE_PLAN).qbDiscretion,
     });
     const presnap = {
@@ -379,12 +414,19 @@ export function createMatch(setup: MatchSetup): MatchSim {
       read.play.kind === 'PASS'
         ? passPlay(state, read.play, called.call, read.hotRoute)
         : runPlay(state, read.play, called.call);
+    const formation = setup.content.formations.find((f) => f.id === read.play.formation)!;
+    const front = setup.content.fronts.find((f) => f.id === called.call.front)!;
+    const onField = [
+      ...Object.values(lineup(offense, offenseSlots(formation, read.play.personnel))),
+      ...Object.values(lineup(current[defending], defenseSlots(front))),
+    ].map((p) => p!.id);
     return {
       ...res,
       presnap,
       kind: read.play.kind,
       family: read.play.family,
       personnel: read.play.personnel,
+      ...(res.wear ? { wear: { ...res.wear, onField } } : {}),
     };
   }
 
@@ -405,6 +447,28 @@ export function createMatch(setup: MatchSetup): MatchSim {
     });
     const type: ResultType =
       r.type === 'SCRAMBLE' ? (r.yards < 0 ? 'RUN_LOSS' : 'RUN') : PASS_RESULT[r.type];
+    // Who worked hard and who got hit (§12.1, §12.3).
+    const heavy: Record<PlayerId, HeavyCost> = {};
+    for (const x of r.detail.rush.rushers) heavy[x.playerId] = 'passRush';
+    const off = current[state.possession];
+    const qbId = off.depth.QB?.[0];
+    if (play.family === 'DEEP_SHOT')
+      for (const run of r.detail.coverage.runs) {
+        heavy[run.receiverId] = 'deepRoute';
+        if (run.defenderId) heavy[run.defenderId] = 'deepCoverage';
+      }
+    if (r.type === 'SCRAMBLE' && qbId) heavy[qbId] = 'scramble';
+    const d = r.detail.dropback;
+    const contacts: [PlayerId, PlayerId][] = [];
+    if ((d.kind === 'SACK' || d.kind === 'HIT_THROW') && qbId)
+      contacts.push([qbId, r.detail.rush.pressurer]);
+    const target = d.kind === 'THROW' || d.kind === 'SCREEN' ? d.target : null;
+    const carrierId = target
+      ? r.detail.coverage.runs.find((x) => x.slot === target)?.receiverId
+      : undefined;
+    const screenTarget = target && !carrierId ? off.depth[target]?.[0] : undefined;
+    for (const t of r.detail.yac?.contacts ?? [])
+      if (carrierId ?? screenTarget) contacts.push([(carrierId ?? screenTarget)!, t]);
     return settle(
       state,
       {
@@ -413,6 +477,8 @@ export function createMatch(setup: MatchSetup): MatchSim {
         yards: r.yards,
         ...(r.qbHit ? { qbHit: true } : {}),
         pass: passAnalysis(r, setup.balance),
+        wear: { heavy },
+        contacts,
       },
       r.fouls,
     );
@@ -426,9 +492,21 @@ export function createMatch(setup: MatchSetup): MatchSim {
       call,
       penalties: { rules: setup.rules, rate: penaltyRate() },
     });
+    const carrier = current[state.possession].depth[play.run!.carrier]?.[0];
+    const heavy: Record<PlayerId, HeavyCost> = carrier ? { [carrier]: 'carry' } : {};
+    const contacts: [PlayerId, PlayerId][] = carrier
+      ? (r.detail.contacts ?? []).map((t) => [carrier, t] as [PlayerId, PlayerId])
+      : [];
     return settle(
       state,
-      { outcome: r.outcome, type: r.type, yards: r.yards, run: runAnalysis(r) },
+      {
+        outcome: r.outcome,
+        type: r.type,
+        yards: r.yards,
+        run: runAnalysis(r),
+        wear: { heavy },
+        contacts,
+      },
       r.fouls,
     );
   }
@@ -436,8 +514,8 @@ export function createMatch(setup: MatchSetup): MatchSim {
   /** Kicks (§8, T1-14); the kicking team has the ball. */
   function kickPlay(kind: PlayKind, state: GameState): Resolved {
     const input: KickInput = {
-      kicking: state.possession === 'HOME' ? setup.home : setup.away,
-      receiving: state.possession === 'HOME' ? setup.away : setup.home,
+      kicking: current[state.possession],
+      receiving: current[state.possession === 'HOME' ? 'AWAY' : 'HOME'],
       state,
       balance: setup.balance,
       rules: setup.rules,
@@ -445,6 +523,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
       situation: {
         offenseHome: state.possession === 'HOME',
         clutch: isClutch(state, setup.balance),
+        energy,
         ...(setup.options.neutralSite ? { neutral: true } : {}),
       },
       abilities: provider,
@@ -483,7 +562,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
     // The coach calls it as 4th & goal from the 2 (§8.4, T1-19).
     const play = callOffense({
       state: scrimmage,
-      team: state.possession === 'HOME' ? setup.home : setup.away,
+      team: current[state.possession],
       content: setup.content,
       balance: setup.balance,
       rng: sim,
@@ -492,7 +571,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
     const defending = state.possession === 'HOME' ? 'AWAY' : 'HOME';
     const { call } = callDefense({
       state: scrimmage,
-      team: defending === 'HOME' ? setup.home : setup.away,
+      team: current[defending],
       visible: { personnel: play.personnel, formation: play.formation },
       content: setup.content,
       balance: setup.balance,
@@ -500,8 +579,8 @@ export function createMatch(setup: MatchSetup): MatchSim {
       memory: defenseMemories[defending],
     });
     const common = {
-      offenseTeam: state.possession === 'HOME' ? setup.home : setup.away,
-      defenseTeam: state.possession === 'HOME' ? setup.away : setup.home,
+      offenseTeam: current[state.possession],
+      defenseTeam: current[state.possession === 'HOME' ? 'AWAY' : 'HOME'],
       play,
       call,
       content: setup.content,
@@ -511,6 +590,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
       situation: {
         offenseHome: state.possession === 'HOME',
         clutch: isClutch(state, setup.balance),
+        energy,
         ...(setup.options.neutralSite ? { neutral: true } : {}),
       },
       abilities: provider,
@@ -538,6 +618,8 @@ export function createMatch(setup: MatchSetup): MatchSim {
     if ((state.period === 3 || state.period === 5) && lastHalf !== state.period) {
       lastHalf = state.period;
       fire('HALF_START');
+      for (const id of everyone.keys())
+        energy.set(id, Math.min(100, (energy.get(id) ?? 100) + setup.balance.fatigue.halftime));
     }
     if (state.phase === 'SCRIMMAGE' && state.driveNo !== lastDrive) {
       lastDrive = state.driveNo;
@@ -551,6 +633,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
     step(): PlayRecord | null {
       for (;;) {
         if (gs.phase === 'END') return null;
+        refreshTeams();
         // A timeout before the next snap stops the clock (§11.5).
         const timeout = timeoutCall(gs, setup.balance);
         if (timeout) gs = callTimeout(gs, timeout);
@@ -596,7 +679,36 @@ export function createMatch(setup: MatchSetup): MatchSim {
             stateValue(next, side, setup.balance) - stateValue(atSnap, side, setup.balance),
           );
         }
-        const facts = record(atSnap, next, kind, res, m, triggersOf(fired));
+        // Energy (§12.1): players on the field pay, everybody else recovers.
+        const onField = new Set(res.wear?.onField ?? []);
+        for (const [id, p] of everyone) {
+          const e = energy.get(id) ?? 100;
+          const next_ = onField.has(id)
+            ? e - playCost(p, res.wear?.heavy[id] ?? null, setup.balance)
+            : e + recoveryPerPlay(p, setup.balance);
+          energy.set(id, Math.min(100, Math.max(0, next_)));
+        }
+        // Injuries on contact (§12.3): each player in each contact, once per play.
+        const hurt: { playerId: PlayerId; weeks: number }[] = [];
+        const rate = setup.options.injuryRate ?? 1;
+        const seen = new Set<PlayerId>();
+        for (const id of (res.contacts ?? []).flat()) {
+          const p = everyone.get(id);
+          if (!p || seen.has(id) || injured.has(id) || rate <= 0) continue;
+          seen.add(id);
+          if (sim.next() < injuryChance(p, energy.get(id) ?? 100, setup.balance, rate)) {
+            const weeks = injuryWeeks(sim, setup.balance);
+            injured.add(id);
+            hurt.push({ playerId: id, weeks });
+            injuries.push({ playNo: atSnap.playNo + 1, playerId: id, weeks });
+          }
+        }
+        const facts0 = record(atSnap, next, kind, res, m, triggersOf(fired));
+        const facts = {
+          ...facts0,
+          ...(onField.size ? { participants: [...onField] } : {}),
+          result: { ...facts0.result, ...(hurt.length ? { injuries: hurt } : {}) },
+        };
         const play: PlayRecord = { ...facts, text: playText(facts, setup.commentary, talk) };
         plays.push(play);
         gs = next;
@@ -619,6 +731,10 @@ export function createMatch(setup: MatchSetup): MatchSim {
         box: teamBox(plays),
         abilityTriggers: plays.flatMap((p) => p.abilities.map((a) => ({ playNo: p.no, ...a }))),
         checksum: checksum(plays, gs),
+        endEnergy: Object.fromEntries(
+          [...everyone.keys()].map((id) => [id, energy.get(id) ?? 100]),
+        ),
+        injuries: [...injuries],
       };
     },
   };

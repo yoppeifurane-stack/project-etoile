@@ -125,4 +125,9 @@ export interface TeamSnapshot {
   readonly plan?: OffensePlan;
   /** The defensive game plan (T1-18; default when missing). */
   readonly defensePlan?: DefensePlan;
+  /** Rotation policy by unit (T1-20, docs/03 §11.8; default STANDARD). */
+  readonly rotation?: {
+    readonly offense: 'STARS' | 'STANDARD' | 'ROTATE';
+    readonly defense: 'STARS' | 'STANDARD' | 'ROTATE';
+  };
 }

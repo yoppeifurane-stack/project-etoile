@@ -1412,6 +1412,8 @@ T1-15 で近似式を `expectedPoints`・`stateValue`（`packages/engine/src/sit
 - GMは「ローテーション方針」（主力固定／標準／積極的に回す）をユニットごとに設定できる。
 - 負傷者は即交代。デプスチャートに控えがいなければポジション適性の近い選手を自動配置（`04` §5の適性ペナルティあり）。
 
+**実装（T1-20）**：毎スナップの前に `availableTeam` がデプスチャートを並べ替えてからラインナップを作る。しきい値は `fatigue.subThreshold`、ローテーション方針（`TeamSnapshot.rotation` の攻撃・守備。主力固定 −15／標準 0／積極的 +10、`fatigue.rotationShift`）でずらす。休んだ選手は、しきい値 ＋ `fatigue.returnMargin`（10）まで回復したら戻る（毎プレー出入りしないように）。負傷者は外し、スロットの候補がいなくなったら、元気な選手をそのスロットのポジション適性の高い順に加える。
+
 ---
 
 ## 12. 疲労・コンディション・負傷（試合内）
@@ -1428,6 +1430,12 @@ fatiguePenalty(p, attr, E) = isPhysical(attr) ? 0.35*max(0, 70 - E) : isMental(a
 ```
 長いドライブを許した守備は疲れる（＝ボール保持時間の意味が生まれる）。疲労の補正の係数としきい値（70・60）は `balance.json` の `fatigue`（`physK`・`mentalK`・`physThreshold`・`mentalThreshold`）。
 
+**実装（T1-20）**：`packages/engine/src/team/fatigue.ts`（`playCost`・`recoveryPerPlay`・`availableTeam`・`injuryChance`・`injuryWeeks`）と `match.ts`。経緯は `docs/calibration/T1-20.md`。
+- エネルギーは試合が選手ごとに持ち（開始時100）、すべての解決に状況（`situation.energy`）として渡す。`eff()` が §5.2 の疲労の補正をかける。
+- グループは本職のポジションで決める（DE・DT → DL、OLB・ILB → LB、RB・FB → RB、OT・OG・C → OL、K・P はなし）。`BASE_COST` は `fatigue.baseCost`、重い場面は `fatigue.special`：パスでラッシュした守備者（passRush）、ディープショットの受け手（deepRoute）とその担当（deepCoverage）、ランのボールキャリア（carry）、スクランブルした QB（scramble）。STA は素の能力値（実効値ではない）。
+- ラン・パスのプレーに出た選手が払い、それ以外の選手はサイドラインで回復する。キック・PAT・ニール・スパイク・プレスナップの反則は全員が回復。ハーフタイム（と延長の開始）に全員 +`fatigue.halftime`。
+
+
 ### 12.2 コンディション（調子）
 
 試合の外で週ごとに変動する5段階（`02` §6.4）。試合内では §5.2 の通り実効値に加算。
@@ -1441,6 +1449,8 @@ const p = B.injury.base /*0.006*/ * (1.6 - eff(pl,'INJ')/100)
 // 重症度：軽傷（その試合は退場・翌週出場可）55% / 1〜2週 25% / 3〜5週 12% / 6〜10週 6% / シーズン終了 2%
 ```
 目標：チームあたり1試合 約0.9件、うち複数週欠場 約0.4件。
+
+**実装（T1-20）**：判定するのは、タックル（ランと捕球後のコンタクト）のボールキャリアとタックラー、サックとつぶされながらの投げの QB と最初に届いたラッシャー（ブロックはまだ数えない）。1プレーで1人1回。式の係数は `injury.base`・`injBase`・`injDiv`・`fatigueBelow`・`fatigueDiv`、重症度は `injury.severity`（割合と欠場週の範囲。0 はその試合だけ、99 はシーズン終了）。負傷した選手はその試合にもう出ない。試合の設定 `options.injuryRate`（既定1、0 で負傷なし）。`injury.base` はキャリブレーションで 0.006 → **0.008**（チームあたり 0.69 → 0.90件）。記録は `PlayRecord.result.injuries`・`MatchResult.injuries`、ラン・パスに出た選手は `PlayRecord.participants`、試合の終わりのエネルギーは `MatchResult.endEnergy`。
 
 ---
 
@@ -1624,7 +1634,8 @@ interface PlayRecord {
                 "shortBase": 0.025, "shortK": 0.001, "shortMin": 0.01, "shortMax": 0.04, "deepBase": 1.4, "deepK": 0.05,
                 "breakaway": 0.03, "breakawayMean": 25 },
   "onside":   { "base": -2.2, "k": 0.02 },
-  "injury":   { "base": 0.006 },
+  "injury":   { "base": 0.008, "injBase": 1.6, "injDiv": 100, "fatigueBelow": 70, "fatigueDiv": 40,
+                "severity": [ { "share": 0.55, "weeks": { "min": 0, "max": 0 } }, /* 1〜2・3〜5・6〜10・99 */ ] },
   "penalty":  { "holdingLostBadly": 0.04, "holdingBase": 0.0025, "lostBadlyTime": 1.5, "disciplineK": 0.03, "crowd": 0.25,
                 "hardCountK": 0.01, "falseStart": 0.0024, "offside": 0.0026, "delayOfGame": 0.005, "defensiveHolding": 0.04,
                 "holdSep": 2.5, "dpi": 0.45, "dpiSepMax": 1.5, "opi": 0.08, "roughing": 0.031 },
@@ -1644,7 +1655,12 @@ interface PlayRecord {
                 "deepKickBase": 0.25, "deepKickK": 0.01, "onsideSeconds": 180, "onsideMaxDeficit": 16,
                 "sidelineTwoMin": 1.6, "sidelineFourMin": 0.5, "defenseTimeoutSeconds": 150, "offenseTimeoutSeconds": 120,
                 "spikeSeconds": 40, "lastPlaySeconds": 8, "lastKickMinChance": 0.3, "hailMaryFrom": 55, "kneelSeconds": 40 },
-  "fatigue":  { "physK": 0.35, "mentalK": 0.15, "physThreshold": 70, "mentalThreshold": 60, "sidelineRecovery": 2.5, "halftime": 25 },
+  "fatigue":  { "physK": 0.35, "mentalK": 0.15, "physThreshold": 70, "mentalThreshold": 60, "sidelineRecovery": 2.5, "halftime": 25,
+                "baseCost": { "DL": 1.6, "LB": 1.2, "CB": 1.1, "S": 1.0, "WR": 1.0, "RB": 1.4, "TE": 1.1, "OL": 0.8, "QB": 0.4 },
+                "special": { "passRush": 2.0, "deepCoverage": 1.6, "deepRoute": 1.6, "carry": 2.2, "scramble": 1.5 },
+                "costBase": 1.3, "costStaDiv": 200, "recoveryBase": 0.5, "recoveryStaDiv": 200,
+                "subThreshold": { "DL": 75, "RB": 70, "LB": 60, "CB": 60, "S": 60, "WR": 58, "TE": 58, "OL": 40, "QB": 40 },
+                "rotationShift": { "STARS": -15, "STANDARD": 0, "ROTATE": 10 }, "returnMargin": 10 },
   "eff":      { "condition": { "GREAT": 4, "GOOD": 2, "NORMAL": 0, "POOR": -2, "AWFUL": -4 }, "homeMental": 1,
                 "clutch": { "k": 0.06, "center": 70, "secondsLeft": 300, "maxMargin": 8 }, "positionFitK": 0.12, "min": 1, "max": 110 },
   "abilities": { "maxLogitPerCheck": 1.0, "maxAttrBonus": 15 },
@@ -1669,6 +1685,7 @@ interface PlayRecord {
 - **T1-14 で追加・変更した係数**（意味は §8 の実装メモ、経緯は `docs/calibration/T1-14.md`）：`fg` の `slopeKpwK`・`center`（70）・`kacK`・`outOfRangeK`・`clutchPen`・`block`、`punt` の追加分（`grossBase` 45 → 47、`noReturn` を含む）、`kickoff` の追加分、`onside`、`playTime.punt`・`kickReturn`・`fieldGoal`・`onside`。
 - **T1-15 で追加・変更した係数**（意味は §9 の実装メモ、経緯は `docs/calibration/T1-15.md`）：`penalty` の追加分（種類ごとの基準・`lostBadlyTime`・`disciplineK`・`crowd`・`hardCountK`・`holdSep`・`dpiSepMax`）、`holdingLostBadly` 0.18 → 0.04、`holdingBase` 0.004 → 0.0025。`ep`（§11.6 の近似式の係数）。罰則のヤードは `rules.json` の `penalties`。
 - **T1-16 で追加した係数**：`presnap`（§5.5 の式の数字と、`hotPickupBonus`・`audibleMinAwr`・`audibleBoxMargin`）。カバレッジの `disguiseAs` は `coverages.json`（コンテンツ）。
+- **T1-20 で追加・変更した係数**：`fatigue` の追加分（§12.1・§11.8 の実装メモ）、`injury` の追加分、`injury.base` 0.006 → 0.008。
 - **T1-19 で追加した係数**：`ai` の試合運びの項目（§11.5 の実装メモ）。
 - **T1-18 で追加した係数**：`ai.coverageFit`・`blitzSit`・`passPrior`（新しい表）、`passPriorN`・`pPassNoise`・`singleHighBoost`・`singleHighBelow`・`leanBoost`・`disguiseBase`・`disguiseK`（§11.3・11.4 の実装メモ）。
 - **T1-17 で追加した係数**：`ai` の追加分（§11.2 の実装メモ）。`situationFit` は §11.2 の表＋`1_LONG`・`2_MED` の列、`fieldFit`・`timeFit` は新しい表。`fitPower`・`passBias` はキャリブレーションの値。

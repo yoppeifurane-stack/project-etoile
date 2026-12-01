@@ -64,5 +64,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 1 | T1-17 コーチAI：状況分類・攻撃のプレー選択 → `docs/calibration/T1-17.md` | ✅ |
 | Phase 1 | T1-18 コーチAI：守備のコール・相手の傾向の学習 → `docs/calibration/T1-18.md` | ✅ |
 | Phase 1 | T1-19 コーチAI：4th down・2ポイント・テンポ・タイムアウト・オンサイド → `docs/calibration/T1-19.md` | ✅ |
+| Phase 1 | T1-20 試合内の疲労・交代・負傷 → `docs/calibration/T1-20.md` | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

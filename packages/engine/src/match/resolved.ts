@@ -10,6 +10,8 @@ import type { PassAnalysis } from '../resolve/pass/pass.ts';
 import type { RunAnalysis } from '../resolve/run/run.ts';
 import type { KickAnalysis } from '../resolve/kick/kick.ts';
 import type { PenaltyRecord, PlayKind, PreSnapRecord, ResultType } from './types.ts';
+import type { HeavyCost } from '../team/fatigue.ts';
+import type { PlayerId } from '../team/types.ts';
 
 export interface Resolved {
   readonly outcome: PlayOutcome;
@@ -34,6 +36,13 @@ export interface Resolved {
   readonly family?: PlayFamily;
   /** The personnel of the run or pass (defense memory, T1-18). */
   readonly personnel?: string;
+  /** Who was on the field and who worked hard (energy, T1-20). */
+  readonly wear?: {
+    readonly heavy: Readonly<Record<PlayerId, HeavyCost>>;
+    readonly onField?: readonly PlayerId[];
+  };
+  /** Pairs of players in contact (injury checks, T1-20). */
+  readonly contacts?: readonly (readonly [PlayerId, PlayerId])[];
 }
 
 /** The outcome of a kneel-down or a spike (other plays are resolved in match.ts). */

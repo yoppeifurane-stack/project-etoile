@@ -10,6 +10,9 @@ import { PlayFamilySchema } from './play.ts';
 /** Any finite coefficient (may be negative, e.g. drifts and logit bases). */
 const C = z.number().finite();
 
+/** Position groups for fatigue and substitutions (docs/03 §11.8, §12.1). */
+export type FatigueGroup = 'DL' | 'LB' | 'CB' | 'S' | 'WR' | 'RB' | 'TE' | 'OL' | 'QB';
+
 /** Down-and-distance buckets with their own fit (4_X uses the 3rd-down bucket). @see docs/03 §11.1 */
 export const DOWN_DISTANCE_FIT = [
   '1_10',
@@ -413,7 +416,20 @@ export const BalanceSchema = z.strictObject({
   }),
   /** Declared onside kick (docs/03 §8.5): base + k × (KAC − 70) (logit). */
   onside: z.strictObject({ base: C, k: C }),
-  injury: z.strictObject({ base: C }),
+  /** Injuries per contact (T1-20, §12.3). */
+  injury: z.strictObject({
+    base: C,
+    /** × (injBase − INJ / injDiv). */
+    injBase: C,
+    injDiv: C,
+    /** × (1 + (fatigueBelow − energy) / fatigueDiv) below fatigueBelow. */
+    fatigueBelow: C,
+    fatigueDiv: C,
+    /** Severity: share and weeks out (0 = this game only; 99 = season). */
+    severity: z
+      .array(z.strictObject({ share: z.number().finite().min(0).max(1), weeks: intRange(0, 99) }))
+      .min(1),
+  }),
   /**
    * Penalties (docs/03 §9). Base chances per player (or per team for delay of game); logit +
    * discipline −disciplineK × (DSC − 70), away crowd (false starts), hard count (offside).
@@ -605,6 +621,27 @@ export const BalanceSchema = z.strictObject({
     mentalThreshold: C,
     sidelineRecovery: C,
     halftime: C,
+    /** Energy cost per play by position group, and the heavier ones (T1-20, §12.1). */
+    baseCost: z.strictObject(
+      Object.fromEntries(
+        ['DL', 'LB', 'CB', 'S', 'WR', 'RB', 'TE', 'OL', 'QB'].map((g) => [g, C]),
+      ) as Record<FatigueGroup, typeof C>,
+    ),
+    special: z.strictObject({ passRush: C, deepCoverage: C, deepRoute: C, carry: C, scramble: C }),
+    /** cost × (costBase − STA / costStaDiv); recovery × (recoveryBase + STA / recoveryStaDiv). */
+    costBase: C,
+    costStaDiv: C,
+    recoveryBase: C,
+    recoveryStaDiv: C,
+    /** Substitution thresholds by group (§11.8), shifted by the rotation policy. */
+    subThreshold: z.strictObject(
+      Object.fromEntries(
+        ['DL', 'LB', 'CB', 'S', 'WR', 'RB', 'TE', 'OL', 'QB'].map((g) => [g, C]),
+      ) as Record<FatigueGroup, typeof C>,
+    ),
+    rotationShift: z.strictObject({ STARS: C, STANDARD: C, ROTATE: C }),
+    /** A rested player comes back at threshold + returnMargin. */
+    returnMargin: C,
   }),
   /** Effective attribute pipeline (docs/03 §5.2). */
   eff: z.strictObject({
