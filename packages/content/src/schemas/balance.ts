@@ -5,9 +5,27 @@
  */
 import { z } from 'zod';
 import { VersionSchema, intRange } from './common.ts';
+import { PlayFamilySchema } from './play.ts';
 
 /** Any finite coefficient (may be negative, e.g. drifts and logit bases). */
 const C = z.number().finite();
+
+/** Down-and-distance buckets with their own fit (4_X uses the 3rd-down bucket). @see docs/03 §11.1 */
+export const DOWN_DISTANCE_FIT = [
+  '1_10',
+  '1_LONG',
+  '2_SHORT',
+  '2_MED',
+  '2_LONG',
+  '3_SHORT',
+  '3_MED',
+  '3_LONG',
+  '3_XLONG',
+] as const;
+/** Field zones. @see docs/03 §11.1 */
+export const FIELD_ZONES = ['BACKED_UP', 'OWN', 'MID', 'FRINGE', 'RED', 'GOAL'] as const;
+/** Time and score situations. @see docs/03 §11.1 */
+export const TIME_SITUATIONS = ['NORMAL', 'TWO_MIN', 'FOUR_MIN', 'DESPERATION'] as const;
 /** Standard deviations must be positive. */
 const Sigma = z.number().finite().positive();
 
@@ -454,7 +472,58 @@ export const BalanceSchema = z.strictObject({
     /** Where the receiving team starts after a kickoff (for the value of kicking off). */
     kickoffStart: C,
   }),
-  ai: z.strictObject({ k_match: C, repeatPenalty: C }),
+  /** Coach AI (docs/03 §11). Offensive play calling: T1-17. */
+  ai: z.strictObject({
+    k_match: C,
+    repeatPenalty: C,
+    /** estMatchup = matchScale × tag score + N(0, matchNoise × (1 − offPlaycalling / 100)). */
+    matchScale: C,
+    matchNoise: z.number().finite().min(0),
+    /** Pseudo-calls per coverage (and per blitz / no blitz) in the opponent's tendency. */
+    tendencyPrior: z.number().finite().min(0),
+    /** shrunkEPA = Σ EPA / (n + epaPrior); weight × exp(adaptK × adaptability / 100 × shrunkEPA). */
+    epaPrior: z.number().finite().min(0),
+    adaptK: C,
+    /** temperature = tempBase − tempK × offPlaycalling. */
+    tempBase: C,
+    tempK: C,
+    /** Every fit (situation, field, time) is raised to this power (1 = the tables as written). */
+    fitPower: C,
+    /** Every pass play × passBias, so a balanced plan (50) gives the league's run/pass mix (calibration). */
+    passBias: C,
+    /** Plays whose first read is a featured player. */
+    featuredBonus: C,
+    /** DEEP_SHOT weight by the plan's deep-shot frequency. */
+    deepBias: z.strictObject({ LOW: C, STANDARD: C, HIGH: C }),
+    /** SITUATION_FIT, FIELD_FIT, TIME_FIT of §11.2 (4th down uses the 3rd-down column). */
+    situationFit: z.record(
+      PlayFamilySchema,
+      z.strictObject(
+        Object.fromEntries(DOWN_DISTANCE_FIT.map((b) => [b, C])) as Record<
+          (typeof DOWN_DISTANCE_FIT)[number],
+          typeof C
+        >,
+      ),
+    ),
+    fieldFit: z.record(
+      PlayFamilySchema,
+      z.strictObject(
+        Object.fromEntries(FIELD_ZONES.map((b) => [b, C])) as Record<
+          (typeof FIELD_ZONES)[number],
+          typeof C
+        >,
+      ),
+    ),
+    timeFit: z.record(
+      PlayFamilySchema,
+      z.strictObject(
+        Object.fromEntries(TIME_SITUATIONS.map((b) => [b, C])) as Record<
+          (typeof TIME_SITUATIONS)[number],
+          typeof C
+        >,
+      ),
+    ),
+  }),
   /** In-game energy (docs/03 §12.1); the penalty starts below the thresholds. */
   fatigue: z.strictObject({
     physK: C,

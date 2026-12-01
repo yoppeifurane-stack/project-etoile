@@ -28,6 +28,8 @@ export interface PreSnapReadInput {
   readonly disguised: boolean;
   /** The defensive coordinator's play-calling, 0–100 (coaches T1-17; default 50). */
   readonly defPlaycalling?: number;
+  /** The plan's QB discretion (T1-17): LOW = no audibles, HIGH = one man earlier vs a loaded box. */
+  readonly discretion?: 'LOW' | 'STANDARD' | 'HIGH';
   readonly abilities?: ModifierProvider;
   /** Extra active modifiers (tests; abilities come through `abilities`). */
   readonly mods?: readonly ActiveModifier[];
@@ -95,13 +97,16 @@ export function audibleFor(
   perceived: string,
   content: ContentPack,
   balance: BalanceConfig,
+  /** Audible this many men earlier against a loaded box (plan QB discretion HIGH: 1). */
+  earlier = 0,
 ): OffPlay | null {
   const front = content.fronts.find((f) => f.id === call.front)!;
   const look = content.coverages.find((c) => c.id === perceived)!;
   const box = front.box + (look.shell === 'SINGLE_HIGH' || look.shell === 'ZERO' ? 1 : 0);
   const badCoverage = play.aiTags.includes(`badVs${perceived.replace(/^C/, 'Cover')}`);
   const loadedBox =
-    play.kind === 'RUN' && box - shownBlockers(play, content) >= balance.presnap.audibleBoxMargin;
+    play.kind === 'RUN' &&
+    box - shownBlockers(play, content) >= balance.presnap.audibleBoxMargin - earlier;
   if (!badCoverage && !loadedBox) return null;
   const want = loadedBox ? 'vsLoadedBox' : `vs${perceived.replace(/^C/, 'Cover')}`;
   const same = content.offPlays.filter(
@@ -160,8 +165,13 @@ export function readDefense(input: PreSnapReadInput): PreSnapRead {
     blitzRead = rng.next() < b.value;
   }
 
-  const mayAudible = q('AWR') >= S.audibleMinAwr || grantedOptions(mods).includes('AUDIBLE');
-  const checked = mayAudible ? audibleFor(play, call, perceived, content, balance) : null;
+  const discretion = input.discretion ?? 'STANDARD';
+  const mayAudible =
+    discretion !== 'LOW' &&
+    (q('AWR') >= S.audibleMinAwr || grantedOptions(mods).includes('AUDIBLE'));
+  const checked = mayAudible
+    ? audibleFor(play, call, perceived, content, balance, discretion === 'HIGH' ? 1 : 0)
+    : null;
   const final = checked ?? play;
   const hotRoute =
     blitzRead && final.kind === 'PASS' ? hotRouteFor(final, call, content.routes) : null;

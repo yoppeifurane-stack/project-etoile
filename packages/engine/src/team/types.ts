@@ -56,12 +56,51 @@ export interface PlayerSnapshot {
   readonly abilities: readonly string[];
 }
 
+/** Coaching staff ratings 0–100 (default 50). @see docs/03 §11.7, docs/08 coaches */
+export interface CoachRatings {
+  readonly offPlaycalling: number;
+  readonly defPlaycalling: number;
+  readonly adaptability: number;
+  readonly gameManagement: number;
+  readonly discipline: number;
+}
+
+/** The offensive part of the game plan (docs/02 §9.4). T1-17. */
+export interface OffensePlan {
+  /** Pass share of the run/pass slider, 30–70 (50 = balanced). */
+  readonly passRatio: number;
+  readonly deepShots: 'LOW' | 'STANDARD' | 'HIGH';
+  readonly aggression: 'CAUTIOUS' | 'STANDARD' | 'AGGRESSIVE';
+  /** Up to two featured players (plays reading them first get a bonus). */
+  readonly featured: readonly PlayerId[];
+  /** QB discretion: LOW = no audibles, HIGH = audibles one man earlier against a loaded box. */
+  readonly qbDiscretion: 'LOW' | 'STANDARD' | 'HIGH';
+}
+
+export const DEFAULT_COACH: CoachRatings = {
+  offPlaycalling: 50,
+  defPlaycalling: 50,
+  adaptability: 50,
+  gameManagement: 50,
+  discipline: 50,
+};
+
+export const DEFAULT_OFFENSE_PLAN: OffensePlan = {
+  passRatio: 50,
+  deepShots: 'STANDARD',
+  aggression: 'STANDARD',
+  featured: [],
+  qbDiscretion: 'STANDARD',
+};
+
 /**
- * A team at kickoff (minimal): players and the depth chart (starter first, then backups).
- * Later: game plan, coaches, chemistry (T1-17 onward). @see docs/03 §1.1
+ * A team at kickoff: players, the depth chart (starter first, then backups), and (T1-17) the
+ * coaches and the offensive game plan (defaults when missing). Chemistry later. @see docs/03 §1.1
  */
 export interface TeamSnapshot {
   readonly id: string;
   readonly players: readonly PlayerSnapshot[];
   readonly depth: Readonly<Partial<Record<Slot, readonly PlayerId[]>>>;
+  readonly coach?: CoachRatings;
+  readonly plan?: OffensePlan;
 }

@@ -3,10 +3,9 @@
  * Every function here is replaced by a real model, and every number below is deleted then:
  *
  *   chooseTempo                     → T1-19 coach AI clock tactics (docs/03 §11.5)
- *   callPlay: run/pass              → T1-17 coach AI offense (§11.2)
  *   callPlay: 4th down, two-point,
  *     kneel, spike, onside          → T1-19 situation tables (§11.5)
- *   pickPassCall, pickRunCall, pickTwoPointCall (which play / defensive call) → T1-17, T1-18
+ *   pickDefenseCall, pickTwoPointCall (defensive call / two-point play) → T1-18, T1-19
  *   kickoffStrategy (deep or landing zone) → T1-19 (§8.1)
  *   defenseDisguises (disguise rate)  → T1-18 (§11.3)
  * Resolution is real: passes since T1-10, runs since T1-13, kicks and two-point tries since T1-14.
@@ -15,7 +14,7 @@
  * Randomness only from the 'sim' stream passed in.
  * @see docs/09_roadmap.md T1-03
  */
-import type { ContentPack, DefCall, OffPlay, RuleSet } from '@etoile/content';
+import type { ContentPack, DefCall, OffPlay, PlayFamily, RuleSet } from '@etoile/content';
 import type { Rng } from '../rng/index.ts';
 import { TENTHS, opp, type GameState, type PlayOutcome, type Tempo } from '../state/index.ts';
 import type { PassAnalysis } from '../resolve/pass/pass.ts';
@@ -27,7 +26,6 @@ import type { PlayKind, ResultType } from './types.ts';
 // ---------------------------------------------------------------- placeholder numbers
 
 const P = {
-  passRate: { base: 0.38, longThird: 0.8, longSecond: 0.65, short: 0.25, hurry: 0.85, milk: 0.3 },
   kickoffDeep: 0.25,
   /** Share of defensive calls disguised (docs/03 §5.5). */
   disguise: 0.2,
@@ -91,20 +89,11 @@ function fourthDown(gs: GameState, rules: RuleSet): 'GO' | 'PUNT' | 'FIELD_GOAL'
   return 'FIELD_GOAL';
 }
 
-function runOrPass(gs: GameState, tempo: Tempo, rng: Rng): 'RUN' | 'PASS' {
-  const r = P.passRate;
-  const d = toGo(gs);
-  let p: number = r.base;
-  if (d <= 2) p = r.short;
-  else if (gs.down >= 3 && d >= 7) p = r.longThird;
-  else if (gs.down === 2 && d >= 8) p = r.longSecond;
-  if (tempo === 'HURRY') p = r.hurry;
-  if (tempo === 'MILK') p = r.milk;
-  return rng.chance(p) ? 'PASS' : 'RUN';
-}
-
-/** PLACEHOLDER (T1-17, T1-19). The play called for the current state. */
-export function callPlay(gs: GameState, tempo: Tempo, rules: RuleSet, rng: Rng): PlayKind {
+/**
+ * PLACEHOLDER (T1-19): what kind of snap or kick comes next. `SNAP` = a run or pass, chosen by
+ * the coach (callOffense, T1-17).
+ */
+export function callPlay(gs: GameState, tempo: Tempo, rules: RuleSet): PlayKind | 'SNAP' {
   switch (gs.phase) {
     case 'KICKOFF': {
       const behind = -lead(gs);
@@ -146,7 +135,7 @@ export function callPlay(gs: GameState, tempo: Tempo, rules: RuleSet, rng: Rng):
     const choice = fourthDown(gs, rules);
     if (choice !== 'GO') return choice;
   }
-  return runOrPass(gs, tempo, rng);
+  return 'SNAP';
 }
 
 // ---------------------------------------------------------------- resolution
@@ -170,37 +159,13 @@ export interface Resolved {
   readonly presnap?: PreSnapRecord;
   /** The play that ran when an audible changed run ↔ pass (T1-16). */
   readonly kind?: PlayKind;
+  /** The family of the run or pass that ran (coach memory, T1-17). */
+  readonly family?: PlayFamily;
 }
 
-/**
- * PLACEHOLDER (T1-17, T1-18): a pass play and a defensive call, each chosen evenly from the
- * content. Screens wait for T1-11.
- */
-/**
- * PLACEHOLDER (T1-17, T1-18): a run play and a defensive call, each chosen evenly; the QB sneak
- * only with a yard or less to go (T1-13).
- */
-export function pickRunCall(
-  content: ContentPack,
-  gs: GameState,
-  rng: Rng,
-): { play: OffPlay; call: DefCall } {
-  const sneakOk = gs.distance10 <= TENTHS;
-  const plays = content.offPlays.filter(
-    (p) =>
-      p.kind === 'RUN' &&
-      (sneakOk || content.runConcepts.find((c) => c.id === p.run?.concept)?.scheme !== 'PUSH'),
-  );
-  const play = plays[rng.int(0, plays.length - 1)]!;
-  const call = content.defCalls[rng.int(0, content.defCalls.length - 1)]!;
-  return { play, call };
-}
-
-export function pickPassCall(content: ContentPack, rng: Rng): { play: OffPlay; call: DefCall } {
-  const plays = content.offPlays.filter((p) => p.kind === 'PASS');
-  const play = plays[rng.int(0, plays.length - 1)]!;
-  const call = content.defCalls[rng.int(0, content.defCalls.length - 1)]!;
-  return { play, call };
+/** PLACEHOLDER (T1-18): a defensive call chosen evenly from the content. */
+export function pickDefenseCall(content: ContentPack, rng: Rng): DefCall {
+  return content.defCalls[rng.int(0, content.defCalls.length - 1)]!;
 }
 
 /** PLACEHOLDER (T1-18): the defense disguises its coverage on 20% of snaps (docs/03 §5.5). */

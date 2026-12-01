@@ -41,14 +41,21 @@ import {
 import { GOAL10 } from '../state/index.ts';
 import { enforce, preSnapFoul, type Foul } from '../resolve/penalty/penalty.ts';
 import { readDefense } from '../resolve/presnap/presnap.ts';
+import {
+  callOffense,
+  emptyOffenseMemory,
+  rememberDefense,
+  rememberResult,
+} from '../coach/offense.ts';
+import { stateValue } from '../situation/ep.ts';
+import { DEFAULT_OFFENSE_PLAN } from '../team/types.ts';
 import type { DefCall, OffPlay, OffSlot } from '@etoile/content';
 import {
   callPlay,
   chooseTempo,
   defenseDisguises,
   kickoffStrategy,
-  pickPassCall,
-  pickRunCall,
+  pickDefenseCall,
   pickTwoPointCall,
   resolvePlay,
   type Resolved,
@@ -66,6 +73,8 @@ import type {
 } from './types.ts';
 
 const SIDES: readonly TeamSide[] = ['HOME', 'AWAY'];
+/** The plan's aggression as the quarterback's −1 … +1 (docs/03 §6.6). */
+const AGGRESSION = { CAUTIOUS: -1, STANDARD: 0, AGGRESSIVE: 1 } as const;
 
 const PASS_RESULT: Readonly<Record<Exclude<PassResultType, 'SCRAMBLE'>, ResultType>> = {
   COMPLETE: 'COMPLETE',
@@ -238,6 +247,8 @@ export function createMatch(setup: MatchSetup): MatchSim {
   // The toss winner defers (docs/03 §2.3), so the winner kicks off first.
   let gs = initialState(setup.rules, coinToss(sim));
   const plays: PlayRecord[] = [];
+  /** Each offense's memory of this match (coach AI, §11.4). */
+  const memories = { HOME: emptyOffenseMemory(), AWAY: emptyOffenseMemory() };
   const provider = setup.abilities ?? NO_ABILITIES;
   let started = false;
   let lastHalf = 0;
@@ -318,16 +329,28 @@ export function createMatch(setup: MatchSetup): MatchSim {
    * A run or a pass (§5.5, §6, §7): the placeholder call, pre-snap fouls, the pre-snap reads
    * (disguise, coverage and blitz reads, hot route, audible), then the play that runs.
    */
-  function scrimmagePlay(kind: 'RUN' | 'PASS', state: GameState): Resolved {
-    const called =
-      kind === 'PASS' ? pickPassCall(setup.content, sim) : pickRunCall(setup.content, state, sim);
+  function scrimmagePlay(state: GameState): Resolved {
+    const offense = state.possession === 'HOME' ? setup.home : setup.away;
+    const memory = memories[state.possession];
+    const play = callOffense({
+      state,
+      team: offense,
+      content: setup.content,
+      balance: setup.balance,
+      rng: sim,
+      memory,
+    });
+    const called = { play, call: pickDefenseCall(setup.content, sim) };
+    rememberDefense(memory, called.call);
+    const kind = play.kind as 'RUN' | 'PASS';
     const foul = preSnap(state, called.play, called.call);
-    if (foul) return foul;
+    if (foul) return { ...foul, kind };
     const read = readDefense({
       ...snap(state),
       play: called.play,
       call: called.call,
       disguised: defenseDisguises(sim),
+      discretion: (offense.plan ?? DEFAULT_OFFENSE_PLAN).qbDiscretion,
     });
     const presnap = {
       disguised: read.disguised,
@@ -340,7 +363,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
       read.play.kind === 'PASS'
         ? passPlay(state, read.play, called.call, read.hotRoute)
         : runPlay(state, read.play, called.call);
-    return { ...res, presnap, ...(read.play.kind !== kind ? { kind: read.play.kind } : {}) };
+    return { ...res, presnap, kind: read.play.kind, family: read.play.family };
   }
 
   function passPlay(
@@ -354,6 +377,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
       play,
       call,
       runSetup: runSetupRate(runsOf(plays, state.possession), setup.balance),
+      aggression: AGGRESSION[(snap(state).offenseTeam.plan ?? DEFAULT_OFFENSE_PLAN).aggression],
       penalties: { rules: setup.rules, rate: penaltyRate() },
       ...(hotRoute ? { hotRoute } : {}),
     });
@@ -494,17 +518,27 @@ export function createMatch(setup: MatchSetup): MatchSim {
           continue;
         }
         const fired = startHooks(atSnap);
-        const kind = callPlay(atSnap, tempo, setup.rules, sim);
+        const call = callPlay(atSnap, tempo, setup.rules);
         const res =
-          kind === 'PASS' || kind === 'RUN'
-            ? scrimmagePlay(kind, atSnap)
-            : kind === 'TWO_POINT'
+          call === 'SNAP'
+            ? scrimmagePlay(atSnap)
+            : call === 'TWO_POINT'
               ? twoPointPlay(atSnap)
-              : kind === 'KNEEL' || kind === 'SPIKE'
-                ? resolvePlay(kind)
-                : kickPlay(kind, atSnap);
+              : call === 'KNEEL' || call === 'SPIKE'
+                ? resolvePlay(call)
+                : kickPlay(call, atSnap);
+        const kind: PlayKind = res.kind ?? (call === 'SNAP' ? 'RUN' : call);
         const next = afterPlay(atSnap, res.outcome, m, sim);
-        const facts = record(atSnap, next, res.kind ?? kind, res, m, triggersOf(fired));
+        if (res.family) {
+          // What the play was worth to the offense (§11.4): score margin + EP after − before.
+          const side = atSnap.possession;
+          rememberResult(
+            memories[side],
+            res.family,
+            stateValue(next, side, setup.balance) - stateValue(atSnap, side, setup.balance),
+          );
+        }
+        const facts = record(atSnap, next, kind, res, m, triggersOf(fired));
         const play: PlayRecord = { ...facts, text: playText(facts, setup.commentary, talk) };
         plays.push(play);
         gs = next;
