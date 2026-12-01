@@ -47,5 +47,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 1 | T1-04 実効能力値（eff）・Prob / FactorLog・選手とチームの最小版・標準ロースター | ✅ |
 | Phase 1 | T1-05 能力フック点と修正子パイプラインの枠組み | ✅ |
 | Phase 1 | T1-06 プロテクション割当・ブリッツピックアップ・ラッシュ勝利時間・フリーラッシャー | ✅ |
+| Phase 1 | T1-07 マンの割り当て・リリース・マン分離・時間変化 | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

@@ -160,7 +160,8 @@ export interface RushContext {
   readonly mods: readonly ActiveModifier[];
 }
 
-function effOf(ctx: RushContext, p: PlayerSnapshot, slot: Slot, offense: boolean) {
+/** Reads `p`'s effective attributes in this situation (offense = the player's side has the ball). */
+export function effOf(ctx: RushContext, p: PlayerSnapshot, slot: Slot, offense: boolean) {
   const situation: EffContext = {
     homeField: offense === ctx.situation.offenseHome,
     clutch: ctx.situation.clutch,

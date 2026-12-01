@@ -443,6 +443,22 @@ describe('DefCallSchema (docs/08 §12, docs/03 §6.2.1)', () => {
     invalid(DefCallSchema, { ...d, blitz: 'MIKE' }, ['blitz']);
   });
 
+  it('allows press only on MAN assignments', () => {
+    const d = defCallExample();
+    valid(DefCallSchema, {
+      ...d,
+      assignments: {
+        ...d.assignments,
+        CB1: { role: 'MAN', manTarget: { kind: 'OUTSIDE', side: 'L' }, press: true },
+      },
+    });
+    invalid(
+      DefCallSchema,
+      { ...d, assignments: { ...d.assignments, CB1: { role: 'D3', side: 'L', press: true } } },
+      ['assignments', 'CB1', 'press'],
+    );
+  });
+
   it('rejects calls that do not assign 11 players', () => {
     const d = defCallExample();
     const { SS: _ss, ...ten } = d.assignments;

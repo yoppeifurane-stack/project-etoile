@@ -580,7 +580,10 @@ const pWin = sigmoid(B.release.base /*0.3*/ + B.release.k /*0.06*/ * (eff(wr,'RL
 if (rng.next() < pWin) { sep += 0.5; }                     // リリース勝ち
 else { sep -= 0.9; route.readyTime += 0.3; }               // 押し出されてタイミングが遅れる
 ```
-オフマン（クッションあり）：SHORT分類のルートに `+0.3yd`。
+オフマン（クッションあり）：SHORT分類のルートに `+0.3yd`（`release.offCushionShort`）。
+
+- プレスかどうかは守備コールのマンの割り当ての `press`（省略はオフ）。今のデータでは Cover 0・Cover 1 ブリッツ・2-Man の外側のCBがプレス。ゲームプランの「Press Man」でプレスを増やすのは T1-18。
+- 判定は `Prob`（`release`、寄与 `release.matchup`）で記録し、能力フック `RELEASE` の `ADD_LOGIT(release)` が効く。
 
 ### 6.4 マンカバレッジでの分離
 
@@ -602,9 +605,18 @@ deepHelp = route.class==='DEEP' ? 0.8 * resp(helper, cell) * zoneQuality(helper)
          : (route.class==='INTER' && robber) ? 0.5 * resp(robber, cell) * zoneQuality(robber) : 0;
 ```
 
+**実装（T1-07）**：`packages/engine/src/resolve/pass/man.ts`
+- ルートを走るのはプレーの `routes` の選手。ただしブリッツ時の `blitzCheck` はブロックに残る（`routeRunners`）。
+- **マンの割り当て**（`matchMan`）：`manTarget` をフォーメーションの並び（列）で受け手に当てる。外側の左 → `WL`、外側の右 → `WR`、スロット → `SL`／`SR`（次に `MD`）、TE → `INLINE_L`／`INLINE_R`、バック → `BF`。左右の指定がなければどちらでも、同じ列に複数いればスロット順。左右の指定がある守備者から先に当て、当たらなかった守備者は残った受け手に順に付く。それでも余った受け手は「マンで誰も付いていない」（分離は `man.uncovered` = 6.0yd、時間変化なし。ゾーンの守備者が近くにいる場合は T1-08 で扱う）。受け手がいない守備者は何もしない。
+- ラブのあるコンセプト（`ctx.concept.hasRub`）は「`isRub` のルートが2本以上あるプレー」（メッシュ）。
+- 深いヘルプの責任度 `resp` と `zoneQuality` は、ゾーンのマスの計算（§6.5、T1-08）から受け取る。ロバーの係数は `man.robberHelp`（0.5）。
+- 能力フック `ROUTE_SEP` の `ADD_SEP` は、受け手と、付いている守備者の両方の分を足す。
+- 乱数は受け手ごとに、リリース（プレスのみ）→ 分離のばらつきの順に使う。SCREEN 分類のルートは分離を使わない（§6.10.2）。
+
 時間経過：`sep(t) = sep_ready + drift*(t - readyTime)`。
 - SHORT/INTER：`drift = -0.4 yd/s`（守備が追いつく）
-- DEEP：`drift = 0.05*(SPD差)` yd/s、±1.5yd で頭打ち（速い方が離していく）
+- DEEP：`drift = 0.05*(SPD差)` yd/s、±1.5yd で頭打ち（速い方が離していく）。頭打ちは時間変化の合計に対してかける（`sep.driftDeepK`・`sep.driftDeepCap`）
+- 準備時間より前の分離は、準備時間の値のまま（`separationAt`）
 
 ### 6.5 ゾーンカバレッジでの分離
 
@@ -1347,10 +1359,10 @@ interface PlayRecord {
                 "freeRusherBase": 1.6, "freeRusherSpread": 0.4, "freeRusherSpdK": 0.005, "pocketK": 0.008, "bootBacksideDelay": 0.6 },
   "pickup":   { "base": 0.8, "k_awr": 0.05, "k_block": 0.04 },
   "drop":     { "SG_QUICK": 0.9, "SG_3": 1.4, "SG_5": 1.9, "UC_3": 1.3, "UC_5": 1.9, "UC_7": 2.5, "PA_UC": 2.4, "PA_SG": 2.0, "BOOT": 2.2 },
-  "release":  { "base": 0.3, "k": 0.06, "winBonus": 0.5, "lossPenalty": 0.9, "lossDelay": 0.3 },
-  "man":      { "k_rr": 0.07, "k_spd": 0.05, "k_quick": 0.02, "rubBonus": 0.8, "deepHelp": 0.8 },
+  "release":  { "base": 0.3, "k": 0.06, "winBonus": 0.5, "lossPenalty": 0.9, "lossDelay": 0.3, "offCushionShort": 0.3 },
+  "man":      { "k_rr": 0.07, "k_spd": 0.05, "k_quick": 0.02, "rubBonus": 0.8, "deepHelp": 0.8, "robberHelp": 0.5, "uncovered": 6.0 },
   "zone":     { "Z0": 3.0, "Z1": 2.0, "k_rr": 0.04, "k_awr": 0.03, "maxLoad": 1.6, "flowWindow": 0.8 },
-  "sep":      { "sigma": 0.55, "driftShortMan": -0.4, "driftZone": -0.6, "driftScramble": 0.4 },
+  "sep":      { "sigma": 0.55, "driftShortMan": -0.4, "driftDeepK": 0.05, "driftDeepCap": 1.5, "driftZone": -0.6, "driftScramble": 0.4 },
   "qb":       { "thrBase": 1.2, "hurryWindow": 0.4, "readTimeBase": 0.62, "readTimeK": 0.004 },
   "throw":    { "qMeanBase": 0.35, "qMeanK": 0.012, "qSigma": 0.30, "hurryPen": 14, "movePen": 10 },
   "catch":    { "base": 1.7, "k_cth": 0.035, "k_q": 2.0, "contestPen": 0.5, "k_cit": 0.03 },

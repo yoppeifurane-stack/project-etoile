@@ -38,14 +38,17 @@
     "k": 0.06,
     "winBonus": 0.5,
     "lossPenalty": 0.9,
-    "lossDelay": 0.3
+    "lossDelay": 0.3,
+    "offCushionShort": 0.3
   },
   "man": {
     "k_rr": 0.07,
     "k_spd": 0.05,
     "k_quick": 0.02,
     "rubBonus": 0.8,
-    "deepHelp": 0.8
+    "deepHelp": 0.8,
+    "robberHelp": 0.5,
+    "uncovered": 6.0
   },
   "zone": {
     "Z0": 3.0,
@@ -58,6 +61,8 @@
   "sep": {
     "sigma": 0.55,
     "driftShortMan": -0.4,
+    "driftDeepK": 0.05,
+    "driftDeepCap": 1.5,
     "driftZone": -0.6,
     "driftScramble": 0.4
   },

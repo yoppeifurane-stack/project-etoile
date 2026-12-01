@@ -26,14 +26,16 @@
       "manTarget": {
         "kind": "OUTSIDE",
         "side": "L"
-      }
+      },
+      "press": true
     },
     "CB2": {
       "role": "MAN",
       "manTarget": {
         "kind": "OUTSIDE",
         "side": "R"
-      }
+      },
+      "press": true
     },
     "CB3": {
       "role": "MAN",

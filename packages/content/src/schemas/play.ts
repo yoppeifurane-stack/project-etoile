@@ -151,6 +151,8 @@ export const DefAssignmentSchema = z.strictObject({
   role: IdSchema,
   side: FieldSideSchema.optional(),
   manTarget: ManTargetSchema.optional(),
+  /** Press at the line (MAN only; default off coverage). @see docs/03 §6.3 */
+  press: z.boolean().optional(),
 });
 
 export const DefCallSchema = z
@@ -204,6 +206,13 @@ export const DefCallSchema = z
           code: 'custom',
           message: isMan ? 'MAN needs a manTarget' : 'manTarget is only for MAN',
           path: ['assignments', slot, 'manTarget'],
+        });
+      }
+      if (a.press !== undefined && !isMan) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'press is only for MAN',
+          path: ['assignments', slot, 'press'],
         });
       }
     }

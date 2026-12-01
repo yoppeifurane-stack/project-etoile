@@ -13,6 +13,7 @@
     "catch.ballQuality": "投球の質",
     "catch.contested": "競り合い",
     "pickup.awareness": "ブリッツの察知",
-    "pickup.blocking": "パスブロック"
+    "pickup.blocking": "パスブロック",
+    "release.matchup": "リリース対プレス"
   }
 }
