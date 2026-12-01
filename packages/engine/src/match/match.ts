@@ -26,7 +26,7 @@ import {
 } from '../state/index.ts';
 import { checkCommentary, playText } from './commentary.ts';
 import { isClutch } from '../effective/eff.ts';
-import { resolvePass, type PassResultType } from '../resolve/pass/pass.ts';
+import { passAnalysis, resolvePass, type PassResultType } from '../resolve/pass/pass.ts';
 import {
   callPlay,
   chooseTempo,
@@ -113,6 +113,7 @@ function record(
         : {}),
       ...(turnover ? { turnover } : {}),
       ...(res.qbHit ? { qbHit: true } : {}),
+      ...(res.pass ? { pass: res.pass } : {}),
     },
     score: after.score,
     abilities,
@@ -223,7 +224,13 @@ export function createMatch(setup: MatchSetup): MatchSim {
     });
     const type: ResultType =
       r.type === 'SCRAMBLE' ? (r.yards < 0 ? 'RUN_LOSS' : 'RUN') : PASS_RESULT[r.type];
-    return { outcome: r.outcome, type, yards: r.yards, ...(r.qbHit ? { qbHit: true } : {}) };
+    return {
+      outcome: r.outcome,
+      type,
+      yards: r.yards,
+      ...(r.qbHit ? { qbHit: true } : {}),
+      pass: passAnalysis(r, setup.balance),
+    };
   }
 
   /**

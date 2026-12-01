@@ -47,10 +47,12 @@ export function yacChain(input: YacInput): YacResult {
   const Y = balance.yac;
   const T = balance.tackle;
   const c = effOf(input, input.carrier, input.carrierSlot, true);
+  // The run after the catch before anyone arrives, scaled by yac.baseScale (T1-10c).
   const mean =
-    input.route.yacBase +
-    Y.sepK * Math.max(0, input.sepCatch - Y.sepFloor) +
-    (input.q >= balance.catch.perfectQ ? Y.perfectBonus : 0);
+    Y.baseScale *
+    (input.route.yacBase +
+      Y.sepK * Math.max(0, input.sepCatch - Y.sepFloor) +
+      (input.q >= balance.catch.perfectQ ? Y.perfectBonus : 0));
   let yards = Math.max(0, rng.normal(mean, Y.sd));
   const contacts: PlayerId[] = [];
   let missed = 0;

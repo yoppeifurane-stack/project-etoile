@@ -75,6 +75,8 @@ export function balanceExample() {
       driftDeepCap: 1.5,
       driftZone: -0.6,
       driftScramble: 0.4,
+      catchOffset: 1.7,
+      catchSpread: 0,
     },
     qb: {
       thrBase: 1.2,
@@ -151,6 +153,7 @@ export function balanceExample() {
       intQRef: 0.15,
     },
     yac: {
+      baseScale: 1,
       sepK: 0.6,
       sepFloor: 0.5,
       perfectBonus: 1.0,

@@ -252,17 +252,22 @@ export function resolvePass(input: PassInput): PassResult {
     run.coverage === 'ZONE' && defender && defenderSlot
       ? effOf(throwCtx, defender, defenderSlot, false)('PRC')
       : null;
-  const sepCatch = sepAtCatch({
-    sepThrow: dropback.trueSep,
-    airTime: at,
-    routeClass: route.class,
-    coverage: run.coverage,
-    manChange: separationAt(run, dropback.t + at) - separationAt(run, dropback.t),
-    closer,
-    thp: q0('THP'),
-    onRun: dropback.onRun,
-    balance,
-  });
+  const spread = balance.sep.catchSpread;
+  const sepCatch =
+    sepAtCatch({
+      sepThrow: dropback.trueSep,
+      airTime: at,
+      routeClass: route.class,
+      coverage: run.coverage,
+      manChange: separationAt(run, dropback.t + at) - separationAt(run, dropback.t),
+      closer,
+      thp: q0('THP'),
+      onRun: dropback.onRun,
+      balance,
+    }) +
+    // How the coverage and the ball meet at the catch point varies more than the route alone shows
+    // (T1-10c); no draw when the spread is 0.
+    (spread > 0 ? rng.normal(0, spread) : 0);
   const q = ballQuality({
     ...throwCtx,
     qb,
@@ -321,5 +326,44 @@ export function resolvePass(input: PassInput): PassResult {
     yards: Math.round(yards10 / TENTHS),
     qbHit: false,
     detail: { ...detail, yac },
+  };
+}
+
+/** What a pressured dropback ended in (T1-10c analysis). */
+export type PressureResult =
+  'POCKET_THROW' | 'HURRIED_THROW' | 'ESCAPE' | 'THROW_AWAY' | 'SACK' | 'HIT_THROW';
+
+/**
+ * Pass analysis for statistics and calibration (docs/03 §13.4: average separation, pressure rate).
+ * @see docs/calibration/T1-10c.md
+ */
+export interface PassAnalysis {
+  /** Separation when the ball arrived (thrown balls only). */
+  readonly sepCatch?: number;
+  readonly pressured: boolean;
+  readonly pressureResult?: PressureResult;
+  /** Where an interception came from: a wild throw or a contested ball. */
+  readonly intSource?: 'WILD' | 'CONTESTED';
+}
+
+/** The analysis of one pass play. */
+export function passAnalysis(r: PassResult, balance: PassInput['balance']): PassAnalysis {
+  const d = r.detail.dropback;
+  let pressureResult: PressureResult | undefined;
+  if (d.pressured) {
+    if (d.kind === 'THROW')
+      pressureResult = d.onRun ? 'ESCAPE' : d.hurried ? 'HURRIED_THROW' : 'POCKET_THROW';
+    else if (d.kind === 'SCRAMBLE') pressureResult = 'ESCAPE';
+    else pressureResult = d.kind;
+  }
+  return {
+    ...(r.detail.sepCatch !== undefined ? { sepCatch: r.detail.sepCatch } : {}),
+    pressured: d.pressured,
+    ...(pressureResult ? { pressureResult } : {}),
+    ...(r.type === 'INTERCEPTION'
+      ? {
+          intSource: r.detail.q! < balance.catch.wildQ ? ('WILD' as const) : ('CONTESTED' as const),
+        }
+      : {}),
   };
 }

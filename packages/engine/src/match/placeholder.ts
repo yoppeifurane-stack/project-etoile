@@ -26,6 +26,7 @@ import {
   type PlayOutcome,
   type Tempo,
 } from '../state/index.ts';
+import type { PassAnalysis } from '../resolve/pass/pass.ts';
 import type { PlayKind, ResultType } from './types.ts';
 
 // ---------------------------------------------------------------- placeholder numbers
@@ -191,6 +192,8 @@ export interface Resolved {
   readonly yards: number;
   /** The quarterback was hit while throwing (T1-10b). */
   readonly qbHit?: boolean;
+  /** Pass analysis (pass plays only, T1-10c). */
+  readonly pass?: PassAnalysis;
 }
 
 /** PLACEHOLDER (T1-15): a pre-snap or holding penalty on a run or pass. */

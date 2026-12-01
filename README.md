@@ -27,6 +27,7 @@ pnpm check:forbidden
 pnpm content:lint       # content/ のJSON検査（スキーマ・ファイル名・ID重複・相互参照・未使用）
 pnpm sim:demo [seed]    # 1試合をターミナルに表示（パスは本物の解決、ラン・キック・プレー選択は仮）
 pnpm matchup            # パスのコンセプト × 守備コールの暫定matchup（ヤード／プレー）
+pnpm calibrate          # 標準ロースター同士で2,000試合 → §14.1 のKPIとパスの分析（最小版。--n 回数、--seed 最初のシード）
 pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が一致するか
 ```
 
@@ -53,5 +54,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 1 | T1-09 QBの読み・投げる基準・プレッシャー処理（急いで投げる／脱出／投げ捨て／サック／ストリップ） | ✅ |
 | Phase 1 | T1-10 投球・捕球判定・YAC・タックル連鎖、パスの解決を試合に組み込み、暫定matchup | ✅ |
 | Phase 1 | T1-10b パス解決の見直し（先読み・ポケット内の移動・サックの仕上げ・ゾーンの抑制）→ `docs/calibration/T1-10b.md` | ✅ |
+| Phase 1 | T1-10c パスの分離の物差しの点検（NFL Next Gen Stats）と Cover 4 の中央の穴、最小版 `pnpm calibrate` → `docs/calibration/T1-10c.md` | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

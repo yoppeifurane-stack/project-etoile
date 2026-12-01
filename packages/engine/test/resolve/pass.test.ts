@@ -121,6 +121,42 @@ describe('resolvePass (docs/03 §6)', () => {
   });
 });
 
+describe('catch-point spread (sep.catchSpread, T1-10c)', () => {
+  const sd = (xs: number[]) => {
+    const m = xs.reduce((a, b) => a + b, 0) / xs.length;
+    return Math.sqrt(xs.reduce((a, b) => a + (b - m) ** 2, 0) / xs.length);
+  };
+  const seps = (spread: number) =>
+    many('SG_DBL_SMASH', 'NICKEL_C3', 2000, {
+      balance: { ...balance, sep: { ...balance.sep, catchSpread: spread } },
+    })
+      .map((r) => r.detail.sepCatch)
+      .filter((x): x is number => x !== undefined);
+
+  it('widens the separation at the catch', () => {
+    assert.ok(sd(seps(1.5)) > sd(seps(0)) + 0.5);
+  });
+
+  it('with a spread of 0 nothing is drawn, and the offset only shifts the separation', () => {
+    const at = (catchOffset: number) => ({
+      ...balance,
+      sep: { ...balance.sep, catchSpread: 0, catchOffset },
+    });
+    for (let i = 0; i < 50; i++) {
+      const a = resolvePass(input('SG_MESH', 'NICKEL_C3', BigInt(i), { balance: at(0) }));
+      const b = resolvePass(input('SG_MESH', 'NICKEL_C3', BigInt(i), { balance: at(0.5) }));
+      assert.deepEqual(
+        a.detail.dropback,
+        b.detail.dropback,
+        'the read does not depend on the catch',
+      );
+      if (a.detail.sepCatch === undefined) continue;
+      assert.equal(a.detail.q, b.detail.q, 'same random draws up to the ball quality');
+      assert.ok(Math.abs(b.detail.sepCatch! - a.detail.sepCatch - 0.5) < 1e-9);
+    }
+  });
+});
+
 describe('provisional matchup (docs/03 §6.11, docs/05 §5)', () => {
   const ypp = (playId: string, callId: string, n = 1500) =>
     passMatchup({

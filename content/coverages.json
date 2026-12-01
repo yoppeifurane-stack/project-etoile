@@ -113,6 +113,11 @@
           "col": "MD",
           "depth": "D",
           "resp": 0.6
+        },
+        {
+          "col": "MD",
+          "depth": "I",
+          "resp": 0.4
         }
       ]
     },

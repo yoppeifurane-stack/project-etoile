@@ -84,6 +84,10 @@ export const BalanceSchema = z.strictObject({
     driftDeepCap: C,
     driftZone: C,
     driftScramble: C,
+    /** Added to every separation at the catch: calibrates the scale (T1-10c). */
+    catchOffset: C,
+    /** SD of extra spread at the catch point (0 = none, no random draw) (T1-10c). */
+    catchSpread: z.number().finite().min(0),
   }),
   /** The quarterback's read (docs/03 §6.6). */
   qb: z.strictObject({
@@ -167,6 +171,8 @@ export const BalanceSchema = z.strictObject({
   }),
   /** Yards after the catch (docs/03 §6.9). */
   yac: z.strictObject({
+    /** Scales the yards before the tackle chain (T1-10c). */
+    baseScale: C,
     sepK: C,
     sepFloor: C,
     perfectBonus: C,

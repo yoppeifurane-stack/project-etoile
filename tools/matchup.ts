@@ -4,12 +4,17 @@
  * the concept's row average are marked with `+`, below with `-`. EPA replaces yards in T1-25;
  * the full tool with the HTML heat map is T1-23.
  * @see docs/05_balance.md §5, docs/03_football_engine.md §6.11
+ * Ends with the pass diagnostics of all cells together (separation at the catch, pressure,
+ * interception sources: T1-10c).
  * Usage: pnpm matchup [--n 1000] [--calls all] [--mark 0.5] [--seed 1]
  */
 import { join } from 'node:path';
 import { loadContent } from '../packages/content/src/index.ts';
 import {
+  emptyPassDiagnostics,
+  formatPassDiagnostics,
   initialState,
+  mergePassDiagnostics,
   passMatchup,
   standardTeam,
   type GameState,
@@ -64,24 +69,29 @@ console.log(
   `yards per play, ${n} snaps each, 1st & 10 on the own 25 (+/- = ${mark} yd above/below the row average)\n`,
 );
 console.log(`${''.padEnd(width)}${calls.map((c) => short(c).padStart(9)).join('')}      avg`);
+const all = emptyPassDiagnostics();
 for (const playId of plays) {
-  const ypp = calls.map(
-    (callId) =>
-      passMatchup({
-        content: pack,
-        balance,
-        offense: home,
-        defense: away,
-        playId,
-        callId,
-        n,
-        seed,
-        state,
-      }).yardsPerPlay,
-  );
+  const ypp = calls.map((callId) => {
+    const stats = passMatchup({
+      content: pack,
+      balance,
+      offense: home,
+      defense: away,
+      playId,
+      callId,
+      n,
+      seed,
+      state,
+    });
+    mergePassDiagnostics(all, stats.diagnostics);
+    return stats.yardsPerPlay;
+  });
   const avg = ypp.reduce((a, b) => a + b, 0) / ypp.length;
   const cells = ypp.map((y) =>
     `${y.toFixed(1)}${y >= avg + mark ? '+' : y <= avg - mark ? '-' : ' '}`.padStart(9),
   );
   console.log(`${playId.padEnd(width)}${cells.join('')}${avg.toFixed(1).padStart(9)}`);
 }
+
+console.log('\nall cells together:');
+for (const line of formatPassDiagnostics(all)) console.log(`  ${line}`);

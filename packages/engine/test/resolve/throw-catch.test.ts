@@ -81,11 +81,13 @@ describe('range, speed, air time (§6.8.1)', () => {
 
 describe('separation at the catch (§6.8.2)', () => {
   const base = { sepThrow: 2, airTime: 1, routeClass: 'SHORT' as const, onRun: false, balance };
+  /** The calibration offset added to every catch (T1-10c). */
+  const off = balance.sep.catchOffset;
 
   it('man: the separation keeps changing in the air', () => {
     close(
       sepAtCatch({ ...base, coverage: 'MAN', manChange: -0.4, closer: null, thp: 70 }),
-      1.6,
+      1.6 + off,
       1e-12,
     );
   });
@@ -93,17 +95,17 @@ describe('separation at the catch (§6.8.2)', () => {
   it('zone: the closest defender breaks on the ball (faster with PRC)', () => {
     close(
       sepAtCatch({ ...base, coverage: 'ZONE', manChange: 0, closer: 50, thp: 70 }),
-      2 - 0.9,
+      2 - 0.9 + off,
       1e-12,
     );
     close(
       sepAtCatch({ ...base, coverage: 'ZONE', manChange: 0, closer: 100, thp: 70 }),
-      2 - 1.2,
+      2 - 1.2 + off,
       1e-12,
     );
     close(
       sepAtCatch({ ...base, coverage: 'ZONE', manChange: 0, closer: null, thp: 70 }),
-      2,
+      2 + off,
       1e-12,
       'nobody near',
     );
@@ -120,7 +122,7 @@ describe('separation at the catch (§6.8.2)', () => {
     close(sepAtCatch({ ...inter, thp: 90 }) - sepAtCatch({ ...inter, thp: 70 }), 0.2, 1e-12);
     close(
       sepAtCatch({ ...base, coverage: 'MAN', manChange: 0, closer: null, thp: 90 }),
-      2,
+      2 + off,
       1e-12,
       'not on short',
     );
@@ -129,9 +131,17 @@ describe('separation at the catch (§6.8.2)', () => {
   it('on the run the coverage keeps breaking down', () => {
     close(
       sepAtCatch({ ...base, onRun: true, coverage: 'ZONE', manChange: 0, closer: 70, thp: 70 }),
-      2 + balance.sep.driftScramble,
+      2 + balance.sep.driftScramble + off,
       1e-12,
     );
+  });
+
+  it('adds the calibration offset (sep.catchOffset) to every catch: man, zone and open', () => {
+    const zero = { ...balance, sep: { ...balance.sep, catchOffset: 0 } };
+    for (const coverage of ['MAN', 'ZONE', 'OPEN'] as const) {
+      const input = { ...base, coverage, manChange: -0.2, closer: 60, thp: 75 };
+      close(sepAtCatch(input) - sepAtCatch({ ...input, balance: zero }), off, 1e-12, coverage);
+    }
   });
 });
 
@@ -157,16 +167,33 @@ describe('ball quality (§6.8.3)', () => {
     close(q({ qb: rated(qb, { SAC: 90 }) }), 0.35 + 0.24, 0.015);
   });
 
+  // No long-throw penalty, to see which accuracy attribute is used.
+  const noLong = { ...balance, air: { ...balance.air, longThrowStart: 1000 } };
+
   it('uses SAC under 10 yards, MAC to 19, DAC from 20', () => {
     const acc = rated(qb, { SAC: 90 });
-    close(q({ qb: acc, air: 15 }), 0.35, 0.015, 'MAC used');
-    close(q({ qb: rated(qb, { DAC: 90 }), air: 25 }), 0.59, 0.015);
+    close(q({ qb: acc, air: 15, balance: noLong }), 0.35, 0.015, 'MAC used');
+    close(q({ qb: rated(qb, { DAC: 90 }), air: 25, balance: noLong }), 0.59, 0.015);
   });
 
-  it('hurried and on-the-run throws lose accuracy; beyond 40 yards too', () => {
+  it('hurried and on-the-run throws lose accuracy; so does air beyond air.longThrowStart', () => {
     close(q({ hurried: true }), 0.35 - 0.012 * 14 * (1 - 70 / 120), 0.015);
     close(q({ onRun: true }), 0.35 - 0.012 * 10 * (1 - 70 / 120), 0.015);
-    close(q({ air: 50 }), 0.35 - 0.012 * 0.5 * 10 * (1 - 70 / 120), 0.015);
+    const A = balance.air;
+    const air = A.longThrowStart + 5;
+    close(
+      q({ air: A.longThrowStart }),
+      q({ air: A.longThrowStart, balance: noLong }),
+      1e-12,
+      'no penalty at the start',
+    );
+    // Accuracy is MAC/DAC = 70 either way; only the penalty differs.
+    close(
+      q({ air }),
+      q({ air, balance: noLong }) - 0.012 * A.longThrowPen * 5 * (1 - 70 / A.longThrowThpScale),
+      1e-9,
+      'gradual penalty per yard',
+    );
   });
 
   it('chemistry adds up to +6', () => {
@@ -292,7 +319,13 @@ describe('yards after the catch and the tackle chain (§6.9)', () => {
     mean(Array.from({ length: n }, (_, i) => chain(over, BigInt(i)).yards));
 
   it('more separation and a perfect ball mean more yards', () => {
-    assert.ok(avg({ sepCatch: 4 }) > avg({ sepCatch: 1 }) + 1.5);
+    const floor = balance.yac.sepFloor;
+    assert.ok(
+      avg({ sepCatch: floor + 3 }) >
+        avg({ sepCatch: floor }) + 0.7 * 3 * balance.yac.sepK * balance.yac.baseScale,
+      'yac.sepK per yard above the floor',
+    );
+    close(avg({ sepCatch: floor - 2 }), avg({ sepCatch: floor }), 1e-9, 'nothing below the floor');
     assert.ok(avg({ q: 0.8 }) > avg({ q: 0.35 }) + 0.5);
   });
 
@@ -308,6 +341,20 @@ describe('yards after the catch and the tackle chain (§6.9)', () => {
     assert.ok(broke.length > 0 && broke.every((r) => r.missed === 3 && r.tacklerId === null));
     assert.ok(mean(broke.map((r) => r.yards)) > 15);
     for (const r of rs) assert.equal(r.contacts.length, r.missed + (r.tacklerId ? 1 : 0));
+  });
+
+  it('yac.baseScale scales the yards before the tackle chain (T1-10c)', () => {
+    const half = { ...balance, yac: { ...balance.yac, baseScale: 0.5, sd: 0.0001 } };
+    const full = { ...balance, yac: { ...balance.yac, baseScale: 1, sd: 0.0001 } };
+    const first = (b: BalanceConfig) =>
+      chain({ tacklers: [], balance: b, rng: createRng(1n, 'x') }).yards;
+    // With no tacklers: initial yards + breakaway (same draw); the initial part halves.
+    const ref = chain({
+      tacklers: [],
+      balance: { ...full, yac: { ...full.yac, baseScale: 0 } },
+      rng: createRng(1n, 'x'),
+    }).yards;
+    close(first(half) - ref, (first(full) - ref) / 2, 1e-3);
   });
 
   it('no tacklers means a breakaway', () => {

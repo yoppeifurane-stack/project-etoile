@@ -631,7 +631,7 @@ deepHelp = route.class==='DEEP' ? 0.8 * resp(helper, cell) * zoneQuality(helper)
 | `D3M`（中央ディープ1/3） | MD-D 1.0、SL-D 0.5、SR-D 0.5 |
 | `D2`（ディープ1/2） | 同側S-D 1.0、同側W-D 0.8、MD-D 0.5、同側W-I 0.3 |
 | `D4`（外側クォーター） | 同側W-D 1.0、同側W-I 0.6、同側S-D 0.3 |
-| `D4i`（内側クォーター） | 同側S-D 1.0、同側S-I 0.6、MD-D 0.6 |
+| `D4i`（内側クォーター） | 同側S-D 1.0、同側S-I 0.6、MD-D 0.6、MD-I 0.4（T1-10c で追加：Cover 4 の中央の中距離の穴をふさぐ） |
 | `CS`（Cover 2 のスクワットCB） | 同側W-S 1.0、同側W-I 0.5 |
 | `CF`（カール・フラット） | 同側W-S 1.0、同側S-S 0.6、同側S-I 0.5 |
 | `HK`（フック・カール） | MD-S 1.0、同側S-S 0.5、MD-I 0.6、同側S-I 0.4 |
@@ -813,7 +813,7 @@ const speed    = 17 + 0.12 * eff(qb,'THP');                 // yd/s（THP70→25
 const airTime  = 0.25 + airYards / speed;
 ```
 - コーチAIは `airYards > maxAir` となるプレーを選ばない（ロングパス不能なQBのプレーブックは自然に短くなる）。
-- 40yd超の投球は精度に `-0.5/yd × (1 - THP/120)`。
+- 空中距離が `air.longThrowStart`（10yd）を超える投球は、超えた分だけ精度に `-air.longThrowPen/yd × (1 - THP/120)`（6.0/yd。T1-10c で「40yd超から 0.5/yd」を、深いパスが少しずつ難しくなる形に変更。経緯は `docs/calibration/T1-10c.md`）。
 - GO のように捕球の深さに範囲があるルートは、投げる時点の分離が大きいほど遠くへ投げる：分離0で範囲の最小、`air.goSepFull`（3yd）以上で最大、その間は比例。ばらつきは他のルートと同じ。空中距離は射程（`maxAir`）を超えない。
 
 #### 6.8.2 着弾時の分離
@@ -821,6 +821,7 @@ const airTime  = 0.25 + airYards / speed;
 - マン：`sepCatch = sep(tThrow + airTime)`（深いルートは速い方が離す）。
 - ゾーン：`sepCatch = sepThrow - airTime * (0.9 + 0.006*(eff(d,'PRC')-50))`（ボールを見て寄る）。
 - 強肩補正：INTER/DEEPで `sepCatch += 0.1 * (eff(qb,'THP') - 70) / 10`（窓が閉じる前に届く）。
+- **物差しの補正（T1-10c）**：上の式で出した分離に、マン・ゾーン・`OPEN` の区別なく `sep.catchOffset`（1.6yd）を足し、さらに `rng.normal(0, sep.catchSpread)`（1.4yd）のばらつきを足す（`catchSpread` が0なら乱数を使わない）。NFL Next Gen Stats の「ボールが届いた瞬間の分離」（平均およそ2〜3yd、1yd未満は約15%）に合わせるため。QBの判断（§6.6）は補正前の値で行うので、誰にいつ投げるかは変わらない。
 - ゾーンで寄ってくる守備者は、そのルートの主な守備者（§6.5.5 の `defenderId`）。マンで誰も付いていない受け手（`OPEN`）には寄る人がいない。移動しながらの投球（§6.7 b）は、空中の間もスクランブル・ドリル（`sep.driftScramble`）が続く。
 
 #### 6.8.3 ボールの質（プレースメント）
@@ -829,6 +830,7 @@ const airTime  = 0.25 + airYards / speed;
 let A = eff(qb, accAttr(airYards));               // <10: SAC、10〜19: MAC、20+: DAC
 if (hurried) A -= 14 * (1 - eff(qb,'TUP') / 120);
 if (onRun)   A -= 10 * (1 - eff(qb,'TOR') / 120);
+if (airYards > 10) A -= 6.0 * (airYards - 10) * (1 - eff(qb,'THP') / 120);  // air.longThrowStart・longThrowPen（T1-10c）
 A += 0.06 * chemistry(qb, wr);                    // 連携0〜100 → 最大+6
 A += abilityMods;
 const q = rng.normal(0.35 + 0.012 * (A - 70), 0.30);
@@ -867,7 +869,8 @@ function resolveCatch(q, sepCatch, wr, d, rng, flog): CatchOutcome {
 
 ```ts
 function yacChain(carrier, catchCtx, defenders, rng): YacResult {
-  let yards = Math.max(0, rng.normal(route.yacBase + 0.6*Math.max(0, sepCatch - 0.5) + (q >= 0.55 ? 1.0 : 0), 1.5));  // 0.6 は T1-10b で 0.9 から変更（yac.sepK）
+  let yards = Math.max(0, rng.normal(0.6 * (route.yacBase + 0.6*Math.max(0, sepCatch - 2.1) + (q >= 0.55 ? 1.0 : 0)), 1.5));
+  // 先頭の 0.6 は yac.baseScale（T1-10c）、sepK 0.6 は T1-10b で 0.9 から変更、基準 2.1 は yac.sepFloor（T1-10c で 0.5 から。§6.8.2 の物差しの補正に合わせる）
   const levels = buildTacklers(catchCtx, defenders);  // 第1：担当/最寄り、第2：追走LB/S、第3：最後尾
   for (const tk of levels) {
     const move = eff(carrier,'BTK') >= eff(carrier,'ELU') ? 'TRUCK' : 'JUKE';
@@ -1326,6 +1329,8 @@ interface PlayRecord {
 
 **T1-03 時点の最小版**（`packages/engine/src/match/types.ts`）：`no`・`period`・`clock`（スナップ時）・`offense`・`down`・`distance`・`ballOn`（整数ヤード）・`kind`（プレーの種類：RUN／PASS／PUNT／FIELD_GOAL／KICKOFF／PAT_KICK／TWO_POINT など）・`result`（`type`・`yards`・`firstDown`・`score`・`scoringTeam`・`points`・`turnover`）・`score`（プレー後のスコア）・`abilities`（T1-05：発動した能力の選手ID・能力ID・フック。表示用の文 `effectText` は T1-21／Phase 2）・`text`・`isKeyPlay`。`kind`・`scoringTeam`・`points`・`score` は上の定義にない追加項目。`offCall`/`defCall`（T1-17/18）、`players`（T1-06〜）、`keyFactors`/`probabilities`（T1-04）、`epa`（T1-25）はそれぞれのタスクで足す。
 
+**パスの分析項目（T1-10c）**：パスのプレーは `result.pass`（`PassAnalysis`）を持つ。`sepCatch`（ボールが届いたときの分離。投げなかったら無し）・`pressured`（プレッシャーが来たか）・`pressureResult`（プレッシャー時の結果：ポケット内で動いて投げた／急いで投げた／脱出／投げ捨て／サック／つぶされながら）・`intSource`（INT の出どころ：`WILD` 大きく外れた球／`CONTESTED` 競り合い）。記録するだけで、試合の結果は変えない。`pnpm matchup` と `pnpm calibrate` がこれを集計して表示する（`packages/engine/src/analysis/pass-diagnostics.ts`）。
+
 ### 13.2 「なぜ？」パネル
 
 決定的な判定（例：捕球、サック、タックル、FG）の寄与要因上位3〜5項を表示：
@@ -1355,7 +1360,7 @@ interface PlayRecord {
 
 - 個人：パス（試投・成功・ヤード・TD・INT・サック被・レーティング）、ラン（回数・ヤード・TD・ファンブル・ブロークンタックル）、レシーブ（ターゲット・捕球・ヤード・YAC・TD・ドロップ）、守備（タックル・TFL・サック・QBヒット・INT・PD・FF・FR）、キック（FG/PAT 試行・成功・距離別）、パント、リターン。
 - チーム：得点、総ヤード、ファーストダウン、3rd down成功率、レッドゾーンTD率、ボール保持時間、反則、ターンオーバー。
-- 分析（上級者向け）：EPA/プレー、成功率、プレッシャー率、平均分離、平均ラッシュ勝利時間、カバレッジ別被成績、能力発動回数と効果量。
+- 分析（上級者向け）：EPA/プレー、成功率、プレッシャー率、平均分離（着弾時。T1-10c で `PlayRecord.result.pass` から集計できるようになった）、平均ラッシュ勝利時間、カバレッジ別被成績、能力発動回数と効果量。
 
 ---
 
@@ -1435,7 +1440,8 @@ interface PlayRecord {
   "man":      { "k_rr": 0.07, "k_spd": 0.05, "k_quick": 0.02, "rubBonus": 0.8, "deepHelp": 0.8, "robberHelp": 0.5, "uncovered": 6.0 },
   "zone":     { "Z0": 2.3, "Z1": 1.4, "k_rr": 0.04, "k_awr": 0.03, "maxLoad": 1.6, "flowWindow": 0.8,
                 "areaThreshold": 0.5, "qualityBase": 0.6, "qualityK": 0.004, "patternCenter": 50, "patternScale": 100, "patternMax": 0.49 },
-  "sep":      { "sigma": 0.55, "driftShortMan": -0.4, "driftDeepK": 0.05, "driftDeepCap": 1.5, "driftZone": -0.6, "driftScramble": 0.4 },
+  "sep":      { "sigma": 0.55, "driftShortMan": -0.4, "driftDeepK": 0.05, "driftDeepCap": 1.5, "driftZone": -0.6, "driftScramble": 0.4,
+                "catchOffset": 1.6, "catchSpread": 1.4 },
   "qb":       { "thrBase": 1.2, "hurryWindow": 0.4, "readTimeBase": 0.62, "readTimeK": 0.004, "readTimeCenter": 50,
                 "noiseBase": 0.2, "noiseK": 0.012, "aggressionK": 0.4, "gunslingerBonus": 0.2, "thirdDownPenalty": 0.6,
                 "checkdownBonus": 0.3, "pressureThrowSlack": 0.8, "anticipationBase": 0.10, "anticipationK": 0.004, "anticipationMax": 0.35 },
@@ -1445,14 +1451,14 @@ interface PlayRecord {
   "sack":     { "mean": -7, "sd": 2, "min": -15, "max": -1, "finishBase": 0.4, "finishK": 0.04 },
   "strip":    { "base": -2.6, "k_hit": 0.04, "k_car": 0.04, "defenseRecovery": 0.55 },
   "air":      { "maxAirBase": 35, "maxAirK": 0.33, "speedBase": 17, "speedK": 0.12, "base": 0.25, "noise": 1, "goSepFull": 3,
-                "longThrowStart": 40, "longThrowPen": 0.5, "longThrowThpScale": 120, "armK": 0.01,
+                "longThrowStart": 10, "longThrowPen": 6.0, "longThrowThpScale": 120, "armK": 0.01,
                 "closeBase": 0.9, "closeK": 0.006, "closeCenter": 50 },
   "throw":    { "qMeanBase": 0.35, "qMeanK": 0.012, "qSigma": 0.30, "hurryPen": 14, "movePen": 10, "attrScale": 120, "chemistryK": 0.06 },
   "catch":    { "base": 1.7, "k_cth": 0.035, "k_q": 2.0, "contestPen": 0.5, "k_cit": 0.03, "qCenter": 0.35, "wildQ": -0.25,
                 "dropQ": 0.15, "perfectQ": 0.55, "contestSep": 1.0, "wildIntBase": 0.06, "wildIntK": 0.10, "wildSepRef": 1.5 },
   "pd":       { "base": -0.6, "k_sep": 1.1, "k_bsk": 0.03, "k_q": 1.2, "intBase": 0.14, "sepRef": 1.5, "intK": 0.004,
                 "intBskCenter": 60, "intQK": 0.25, "intQRef": 0.15 },
-  "yac":      { "sepK": 0.6, "sepFloor": 0.5, "perfectBonus": 1.0, "sd": 1.5, "sidelineOob": 0.45, "sidelineOobTwoMin": 0.75 },
+  "yac":      { "baseScale": 0.6, "sepK": 0.6, "sepFloor": 2.1, "perfectBonus": 1.0, "sd": 1.5, "sidelineOob": 0.45, "sidelineOobTwoMin": 0.75 },
   "tackle":   { "base": 1.1, "k": 0.045, "rally": 0.4, "missGain": 4, "missSd": 2, "fallBase": 1.2, "fallK": 0.03, "fallSd": 0.8,
                 "breakawayMean": 12, "breakawaySpdK": 0.2 },
   "pass":     { "intReturnMean": 7 },
@@ -1479,6 +1485,10 @@ interface PlayRecord {
   - `pocket.edgeBase`・`insideBase`・`k_pkt`：ポケット内の移動の成功ロジット（外側／内側の基準＋係数×(PKT−70)）。`pocket.edgeGain`・`insideGain`：成功で稼げる秒数（§6.7 の 0)）。
   - `sack.finishBase`・`finishK`：ラッシャーがQBを倒しきるロジット＝基準＋係数×(TAK − (0.5 STR＋0.5 ELU))（§6.7 d）。
   - `zone.Z0`・`zone.Z1`：ゾーンの基準分離と重さの効き（3.0 → 2.3、2.0 → 1.4。Z1 は設計の初期値1.6から1.4へ調整。経緯は `docs/calibration/T1-10b.md`、§6.5.4）。`yac.sepK`：YACで分離に掛ける係数（0.9 → 0.6、§6.9）。
+- **T1-10c で追加・変更した係数**（経緯は `docs/calibration/T1-10c.md`）：
+  - `sep.catchOffset`：着弾時の分離に足す共通の値（1.6yd、§6.8.2）。`sep.catchSpread`：着弾時の分離に足す正規分布のばらつきの標準偏差（1.4yd。0 なら乱数を使わない）。
+  - `yac.baseScale`：YAC の平均（ルートの基準＋分離＋完璧な球）に掛ける倍率（0.6、§6.9）。`yac.sepFloor`：YAC が分離に反応し始める基準（0.5 → 2.1。物差しをずらした分だけ上げた）。
+  - `air.longThrowStart`・`longThrowPen`：深いパスの精度の低下を、空中距離10ydを超えた分に 6.0/yd ずつかける（40yd・0.5/yd から変更、§6.8.3）。
 - `balance.json` は Zod スキーマで検証してから読み込む（`packages/content` の `BalanceSchema`。未知のキーはエラー。係数を足すときはスキーマと本節を同時に更新する）。
 - キックオフのタッチバック位置（35）・ランディングゾーン手前の位置（40）は係数ではなくルールなので `rules.json`（§2.4）に置く。
 - 設定画面の「難易度」「負傷頻度」「反則頻度」はこの値に倍率を掛ける。

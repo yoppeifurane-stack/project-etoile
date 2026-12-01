@@ -21,7 +21,7 @@
 
 | コマンド | 内容 | 出力 |
 |---|---|---|
-| `pnpm calibrate` | 標準ロスター同士で2,000試合 → エンジンKPI（`03` §14.1） | `reports/calibration-*.md`、CSV |
+| `pnpm calibrate` | 標準ロスター同士で2,000試合 → エンジンKPI（`03` §14.1）。T1-10c の最小版はターミナルに表とパスの分析（着弾時の分離・プレッシャー時の結果・INT の出どころ）を表示 | `reports/calibration-*.md`、CSV（T1-23） |
 | `pnpm matchup` | 攻撃コンセプト×守備コールを固定して各1,000プレー → EPA/プレーの行列 | ヒートマップ（HTML） |
 | `pnpm ability-ab <id>` | 能力ON/OFFのA/B（共通乱数法）2,000試合 | 勝率差、対象プレーの指標差、OVR換算値 |
 | `pnpm strength-curve` | チーム総合力の差ごとの勝率曲線 | グラフ（HTML） |

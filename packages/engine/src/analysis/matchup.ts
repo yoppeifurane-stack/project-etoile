@@ -7,7 +7,8 @@
  */
 import type { BalanceConfig, ContentPack } from '@etoile/content';
 import { createRng } from '../rng/index.ts';
-import { resolvePass } from '../resolve/pass/pass.ts';
+import { passAnalysis, resolvePass } from '../resolve/pass/pass.ts';
+import { addPassAnalysis, emptyPassDiagnostics, type PassDiagnostics } from './pass-diagnostics.ts';
 import type { GameState } from '../state/game-state.ts';
 import type { TeamSnapshot } from '../team/types.ts';
 
@@ -35,6 +36,8 @@ export interface MatchupStats {
   readonly completionRate: number;
   readonly sackRate: number;
   readonly interceptionRate: number;
+  /** Separation, pressure and interception analysis (T1-10c). */
+  readonly diagnostics: PassDiagnostics;
 }
 
 /**
@@ -53,6 +56,7 @@ export function passMatchup(input: MatchupInput): MatchupStats {
   let completions = 0;
   let sacks = 0;
   let ints = 0;
+  const diagnostics = emptyPassDiagnostics();
   for (let i = 0; i < input.n; i++) {
     const r = resolvePass({
       offenseTeam: input.offense,
@@ -66,6 +70,7 @@ export function passMatchup(input: MatchupInput): MatchupStats {
       situation: { offenseHome: false, clutch: false, neutral: true },
     });
     yards += r.yards;
+    addPassAnalysis(diagnostics, passAnalysis(r, input.balance));
     if (
       r.type !== 'INTERCEPTION' &&
       r.type !== 'FUMBLE' &&
@@ -86,5 +91,6 @@ export function passMatchup(input: MatchupInput): MatchupStats {
     completionRate: attempts ? completions / attempts : 0,
     sackRate: sacks / input.n,
     interceptionRate: attempts ? ints / attempts : 0,
+    diagnostics,
   };
 }

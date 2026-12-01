@@ -118,7 +118,17 @@ export interface DropbackInput extends ResolveContext {
   readonly flog?: FactorLog;
 }
 
-export type DropbackResult =
+/** What the quarterback did (the pressure flags are for analysis: T1-10c). */
+export type DropbackResult = DropbackPressure & DropbackAction;
+
+export interface DropbackPressure {
+  /** The pressure reached the hurry point at least once. */
+  readonly pressured: boolean;
+  /** A pocket move succeeded (§6.7 step 0). */
+  readonly pocketMoved: boolean;
+}
+
+export type DropbackAction =
   | {
       readonly kind: 'THROW';
       readonly target: OffSlot;
@@ -190,7 +200,7 @@ function onPressure(
   t: number,
   best: { read: Read; seen: number } | null,
   reads: Read[],
-): DropbackResult {
+): DropbackAction {
   const { balance, rng, qb, mods } = input;
   const Q = balance.qb;
   if (best && best.seen >= best.read.thr - Q.pressureThrowSlack) {
@@ -281,11 +291,15 @@ export function resolveDropback(input: DropbackInput): DropbackResult {
   const sigma = perceptionNoise(qb, input);
   const reads = readOrder(input);
   let moved = false;
+  let pressured = false;
+  let pocketMoved = false;
+  const done = (a: DropbackAction): DropbackResult => ({ ...a, pressured, pocketMoved });
 
   /** The first time the pressure comes, try to move in the pocket (once per play). */
   const pocketMove = (): boolean => {
     if (moved) return false;
     moved = true;
+    pressured = true;
     const P = balance.pocket;
     const pressurerSlot =
       input.rush.rushers?.find((r) => r.playerId === input.rush.pressurer)?.slot ??
@@ -304,6 +318,7 @@ export function resolveDropback(input: DropbackInput): DropbackResult {
     const offset = arrivals.length ? input.rush.tPressure - arrivals[0]! : 0;
     const next = arrivals.length > 1 ? arrivals[1]! + offset : Infinity;
     tPressure = Math.min(tPressure + (edge ? P.edgeGain : P.insideGain), next);
+    pocketMoved = true;
     return true;
   };
 
@@ -312,13 +327,15 @@ export function resolveDropback(input: DropbackInput): DropbackResult {
   for (const read of reads) {
     const early = anticipation(qb, read.run.receiverId, input, input.anticipationBonus);
     t = Math.max(t, read.run.readyTime - early);
-    if (t >= hurryAt() && !(pocketMove() && t < hurryAt()))
-      return onPressure(input, t, best, reads);
+    if (t >= hurryAt() && !(pocketMove() && t < hurryAt())) {
+      pressured = true;
+      return done(onPressure(input, t, best, reads));
+    }
     // The ball arrives when the receiver breaks: separation at the ready time at the earliest.
     const trueSep = separationAt(read.run, Math.max(t, read.run.readyTime));
     const seen = trueSep + rng.normal(0, sigma);
     if (seen >= read.thr) {
-      return {
+      return done({
         kind: 'THROW',
         target: read.run.slot,
         t,
@@ -326,7 +343,7 @@ export function resolveDropback(input: DropbackInput): DropbackResult {
         seenSep: seen,
         hurried: false,
         onRun: false,
-      };
+      });
     }
     if (!best || seen > best.seen) best = { read, seen };
     t += rt;
@@ -334,5 +351,6 @@ export function resolveDropback(input: DropbackInput): DropbackResult {
   // Nobody open: hold the ball until the pressure comes (a pocket move can delay it once).
   if (t < hurryAt()) t = hurryAt();
   if (pocketMove()) t = Math.max(t, hurryAt());
-  return onPressure(input, t, best, reads);
+  pressured = true;
+  return done(onPressure(input, t, best, reads));
 }

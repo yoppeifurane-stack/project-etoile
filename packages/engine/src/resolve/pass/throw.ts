@@ -66,7 +66,9 @@ export interface SepAtCatchInput {
 /**
  * Separation when the ball arrives. Man: keeps changing as during the route; zone: the nearest
  * defender breaks on the ball; on the run: the scramble drill continues. A strong arm adds
- * `air.armK × (THP − 70)` on intermediate and deep throws. @see §6.8.2
+ * `air.armK × (THP − 70)` on intermediate and deep throws. Every catch then gets
+ * `sep.catchOffset`, which calibrates the separation scale to real ball-arrival separation
+ * (about 2–3 yd on average in the NFL; T1-10c). @see §6.8.2
  */
 export function sepAtCatch(input: SepAtCatchInput): number {
   const A = input.balance.air;
@@ -77,7 +79,8 @@ export function sepAtCatch(input: SepAtCatchInput): number {
     sep -= input.airTime * (A.closeBase + A.closeK * (input.closer - A.closeCenter));
   }
   if (input.routeClass === 'INTER' || input.routeClass === 'DEEP') sep += A.armK * (input.thp - 70);
-  return sep;
+  // Calibration of the separation scale to real ball-arrival separation (T1-10c).
+  return sep + input.balance.sep.catchOffset;
 }
 
 export interface BallQualityInput extends ResolveContext {

@@ -4,6 +4,7 @@
  */
 import type { BalanceConfig, Commentary, ContentPack, RuleSet } from '@etoile/content';
 import type { AbilityTrigger, ModifierProvider } from '../abilities/index.ts';
+import type { PassAnalysis } from '../resolve/pass/pass.ts';
 import type { GameState, TeamSide, Winner } from '../state/index.ts';
 import type { TeamSnapshot } from '../team/types.ts';
 
@@ -98,6 +99,8 @@ export interface PlayRecord {
     readonly turnover?: 'INTERCEPTION' | 'FUMBLE' | 'DOWNS';
     /** The quarterback was hit while throwing (not a sack). */
     readonly qbHit?: boolean;
+    /** Pass analysis: separation at the catch, pressure, interception source (T1-10c, docs/03 §13.4). */
+    readonly pass?: PassAnalysis;
   };
   /** Score after the play. */
   readonly score: Readonly<Record<TeamSide, number>>;
