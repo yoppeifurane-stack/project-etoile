@@ -114,8 +114,29 @@
   "fatigue": {
     "physK": 0.35,
     "mentalK": 0.15,
+    "physThreshold": 70,
+    "mentalThreshold": 60,
     "sidelineRecovery": 2.5,
     "halftime": 25
+  },
+  "eff": {
+    "condition": {
+      "GREAT": 4,
+      "GOOD": 2,
+      "NORMAL": 0,
+      "POOR": -2,
+      "AWFUL": -4
+    },
+    "homeMental": 1,
+    "clutch": {
+      "k": 0.06,
+      "center": 70,
+      "secondsLeft": 300,
+      "maxMargin": 8
+    },
+    "positionFitK": 0.12,
+    "min": 1,
+    "max": 110
   },
   "clock": {
     "hurry": {

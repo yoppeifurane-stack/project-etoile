@@ -901,6 +901,7 @@ SQLiteのWALモードでは、ATTACHした複数DBにまたがるトランザク
 | `content/costumes/*.json` | 衣装 | `CostumeSchema` |
 | `content/vocab/*.json` | 内蔵語彙デッキ（初回起動時に learning.db へ投入） | `VocabItemSchema` |
 | `content/commentary.ja.json` | 実況テンプレート | `CommentarySchema` |
+| `content/factors.ja.json` | 確率の寄与キー（`03` §5.3）の表示名 | `FactorLabelsSchema` |
 | `content/glossary.ja.json` | 用語集 | |
 | `content/ep_table.json` | 期待得点表（Phase 1後半に生成） | |
 

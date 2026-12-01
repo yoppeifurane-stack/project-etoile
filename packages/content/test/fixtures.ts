@@ -27,7 +27,22 @@ export function balanceExample() {
     injury: { base: 0.006 },
     penalty: { holdingLostBadly: 0.18, holdingBase: 0.004 },
     ai: { k_match: 0.02, repeatPenalty: 0.6 },
-    fatigue: { physK: 0.35, mentalK: 0.15, sidelineRecovery: 2.5, halftime: 25 },
+    fatigue: {
+      physK: 0.35,
+      mentalK: 0.15,
+      physThreshold: 70,
+      mentalThreshold: 60,
+      sidelineRecovery: 2.5,
+      halftime: 25,
+    },
+    eff: {
+      condition: { GREAT: 4, GOOD: 2, NORMAL: 0, POOR: -2, AWFUL: -4 },
+      homeMental: 1,
+      clutch: { k: 0.06, center: 70, secondsLeft: 300, maxMargin: 8 },
+      positionFitK: 0.12,
+      min: 1,
+      max: 110,
+    },
     clock: {
       hurry: { min: 12, max: 16 },
       normal: { min: 28, max: 36 },

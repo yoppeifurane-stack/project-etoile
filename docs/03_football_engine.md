@@ -67,7 +67,7 @@ function simulateMatch(setup: MatchSetup): MatchResult; // 一括実行
 - エンジンは **DOM・Node・DB・時計（Date）・Math.random に一切依存しない**。
 - UIの試合観戦は `step()` を呼んで1プレーずつ表示するだけ。表示速度はUI側の責務。
 - 他チーム同士の試合も同じエンジンで完全にシミュレートする（簡易計算で代替しない）。
-- 実装は `packages/engine/src/match/`（T1-03で最小版）。今の `MatchSetup` は `seed`・`rules`・`balance`・`commentary`（実況辞書）・`options.playoff` だけで、`engineVersion`・`content`・`home`/`away` はチームと選手を扱うタスク（T1-04〜）で足す。今の `MatchResult` は `finalScore`・`winner`・`overtime`・`plays`・`box`（チーム集計の最小版）・`checksum`。`drives`・`injuries`・`endFatigue`・`chemistryExposure`・`abilityTriggers` は各タスクで足す。
+- 実装は `packages/engine/src/match/`（T1-03で最小版）。今の `MatchSetup` は `seed`・`rules`・`balance`・`commentary`（実況辞書）・`options.playoff` だけで、`engineVersion`・`content`・`home`/`away` はチームと選手を試合に入れるタスク（T1-06〜）で足す。`TeamSnapshot`・`PlayerSnapshot` の最小版は T1-04 で用意済み（`packages/engine/src/team/`：選手のID・本職ポジション・48種の能力値・調子・ポジション適性・特殊能力ID、チームの選手一覧とスロットごとのデプスチャート）。ゲームプラン・コーチ・連携値は各タスクで足す。テストと開発用に、全能力70の「標準ロースター」（`standardTeam`）がある。今の `MatchResult` は `finalScore`・`winner`・`overtime`・`plays`・`box`（チーム集計の最小版）・`checksum`。`drives`・`injuries`・`endFatigue`・`chemistryExposure`・`abilityTriggers` は各タスクで足す。
 - 試合開始のコイントスは `'sim'` ストリームで行い、勝った側は後攻を選ぶ（§2.3）ので最初に蹴る。
 
 ### 1.2 実行単位
@@ -197,7 +197,7 @@ interface GameState {
 | 区分 | ポジション（コード） |
 |---|---|
 | 攻撃 | QB、RB、FB（RBが兼任可）、WR、TE、OL（LT/LG/C/RG/RT はスロット。選手のポジションは OT / OG / C） |
-| 守備 | DE（エッジ）、DT、LB（MLB/OLB スロット）、CB、S（FS/SS スロット） |
+| 守備 | DE（エッジ）、DT、OLB（OLB_L/R スロット）、ILB（ILB_L/R・MLB スロット）、CB、S（FS/SS スロット）。LBはポジション適性（`04` §5.2）に合わせて OLB と ILB に分ける |
 | 特殊 | K、P、リターナー（WR/RB/CBから指名） |
 
 ### 3.3 人員グループ（Personnel）
@@ -365,6 +365,11 @@ function eff(p: Player, attr: Attr, ctx: CheckContext): number {
 }
 ```
 
+- 実装は `packages/engine/src/effective/eff.ts`。係数は `balance.json` の `eff`（調子の補正、ホーム、clutch、適性、下限・上限）と `fatigue`（疲労の係数としきい値）。
+- clutch の場面は `isClutch(gs)`：第4Q残り `eff.clutch.secondsLeft`（300秒）以内かつ点差 `eff.clutch.maxMargin`（8）以内、または延長。
+- ポジション適性の補正は技術系・精神系だけにかけ、身体系（`04` §2.0）にはかけない（`04` §5.1）。適性の表にないポジションは適性0。
+- 戦術理解度・連携・特殊能力は差し込み口（`EffHooks`）だけ用意し、今は0。連携は相手（`partner`）がいる判定だけ。
+
 ### 5.3 確率の組み立て方（ロジット加算＋寄与記録）
 
 すべての主要確率は「基準ロジット＋寄与項の和」で作り、各項を記録する。
@@ -380,6 +385,8 @@ const caught = rng.next() < p.value;                  // p.value = 1/(1+exp(-Σ)
 ```
 
 - 係数は `balance.json` のキー（例：`catch.k_cth`）で参照。
+- 実装は `packages/engine/src/prob/prob.ts`。寄与の名前は表示用の文ではなく**キー**（`判定.要因`、例：`catch.receiver`。能力は `ability:<ID>`）にし、日本語は `content/factors.ja.json`（`FactorLabelsSchema`）で引く。上の例の日本語の名前は、実装ではキーになる。
+- `FactorLog.top(n)` は寄与の絶対値の大きい順（同じならキー順）、寄与0は除く。`Prob` も `FactorLog` も乱数を使わない（記録の有無で乱数の消費は変わらない）。
 - `FactorLog` は「そのプレーの決定的な判定」で寄与の大きい順に3〜5項をUIへ渡す（§13.2）。
 
 ### 5.4 能力フック点と修正子
@@ -1170,7 +1177,7 @@ recovery_per_play_on_sideline = 2.5 * (0.5 + eff(p,'STA')/200);
 halftime = +25;
 fatiguePenalty(p, attr, E) = isPhysical(attr) ? 0.35*max(0, 70 - E) : isMental(attr) ? 0.15*max(0, 60 - E) : 0;
 ```
-長いドライブを許した守備は疲れる（＝ボール保持時間の意味が生まれる）。
+長いドライブを許した守備は疲れる（＝ボール保持時間の意味が生まれる）。疲労の補正の係数としきい値（70・60）は `balance.json` の `fatigue`（`physK`・`mentalK`・`physThreshold`・`mentalThreshold`）。
 
 ### 12.2 コンディション（調子）
 
@@ -1329,7 +1336,9 @@ interface PlayRecord {
   "injury":   { "base": 0.006 },
   "penalty":  { "holdingLostBadly": 0.18, "holdingBase": 0.004 },
   "ai":       { "k_match": 0.02, "repeatPenalty": 0.6 },
-  "fatigue":  { "physK": 0.35, "mentalK": 0.15, "sidelineRecovery": 2.5, "halftime": 25 },
+  "fatigue":  { "physK": 0.35, "mentalK": 0.15, "physThreshold": 70, "mentalThreshold": 60, "sidelineRecovery": 2.5, "halftime": 25 },
+  "eff":      { "condition": { "GREAT": 4, "GOOD": 2, "NORMAL": 0, "POOR": -2, "AWFUL": -4 }, "homeMental": 1,
+                "clutch": { "k": 0.06, "center": 70, "secondsLeft": 300, "maxMargin": 8 }, "positionFitK": 0.12, "min": 1, "max": 110 },
   "clock":    { "hurry": { "min": 12, "max": 16 }, "normal": { "min": 28, "max": 36 }, "milk": { "min": 37, "max": 40 }, "oobRestartDiscount": 8 }
 }
 ```

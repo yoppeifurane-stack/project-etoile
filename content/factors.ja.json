@@ -1,0 +1,16 @@
+{
+  "version": "0.1.0",
+  "labels": {
+    "eff.condition": "調子",
+    "eff.fatigue": "疲労",
+    "eff.home": "ホームの利",
+    "eff.clutch": "重圧の場面",
+    "eff.positionFit": "ポジション適性",
+    "eff.scheme": "戦術理解度",
+    "eff.chemistry": "連携",
+    "eff.ability": "特殊能力",
+    "catch.receiver": "受け手の捕球",
+    "catch.ballQuality": "投球の質",
+    "catch.contested": "競り合い"
+  }
+}

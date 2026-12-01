@@ -33,7 +33,30 @@ export const BalanceSchema = z.strictObject({
   injury: z.strictObject({ base: C }),
   penalty: z.strictObject({ holdingLostBadly: C, holdingBase: C }),
   ai: z.strictObject({ k_match: C, repeatPenalty: C }),
-  fatigue: z.strictObject({ physK: C, mentalK: C, sidelineRecovery: C, halftime: C }),
+  /** In-game energy (docs/03 §12.1); the penalty starts below the thresholds. */
+  fatigue: z.strictObject({
+    physK: C,
+    mentalK: C,
+    physThreshold: C,
+    mentalThreshold: C,
+    sidelineRecovery: C,
+    halftime: C,
+  }),
+  /** Effective attribute pipeline (docs/03 §5.2). */
+  eff: z.strictObject({
+    condition: z.strictObject({ GREAT: C, GOOD: C, NORMAL: C, POOR: C, AWFUL: C }),
+    homeMental: C,
+    /** Clutch = last `secondsLeft` of the 4th quarter within `maxMargin` points, or overtime. */
+    clutch: z.strictObject({
+      k: C,
+      center: C,
+      secondsLeft: z.number().int().positive(),
+      maxMargin: z.number().int().min(0),
+    }),
+    positionFitK: C,
+    min: C,
+    max: C,
+  }),
   /** Whole seconds run off before the snap while the clock runs, per tempo. @see docs/03 §10.2 */
   clock: z.strictObject({
     hurry: intRange(1, 40),

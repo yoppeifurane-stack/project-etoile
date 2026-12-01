@@ -1,0 +1,67 @@
+/**
+ * Players and teams as the engine sees them (minimal snapshots).
+ * @see docs/03_football_engine.md §1.1, §3.2–3.5; docs/04_players_abilities.md §5
+ */
+import type { DefSlot, OffSlot } from '@etoile/content';
+import type { Attrs } from './attrs.ts';
+
+/** Engine-side player id (the save's integer ids are mapped by core / persistence). */
+export type PlayerId = string;
+
+/**
+ * Player positions. Linebackers are split into OLB and ILB to match the position-fit table
+ * (docs/04 §5.2). @see docs/03 §3.2
+ */
+export type Position =
+  | 'QB' | 'RB' | 'FB' | 'WR' | 'TE' | 'OT' | 'OG' | 'C'
+  | 'DE' | 'DT' | 'OLB' | 'ILB' | 'CB' | 'S' | 'K' | 'P'; // prettier-ignore
+
+/** Five-step form, changed week to week outside the match (docs/02 §6.4). */
+export type Condition = 'GREAT' | 'GOOD' | 'NORMAL' | 'POOR' | 'AWFUL';
+
+/** Special-teams slots (docs/08 §8 depth_charts). */
+export type SpecialSlot = 'K' | 'P' | 'KR' | 'PR';
+
+export type Slot = OffSlot | DefSlot | SpecialSlot;
+
+/**
+ * The position a slot is played as, for position fit. Returners have none (any player may
+ * return kicks without a fit penalty). Exhaustive over `Slot`.
+ * @see docs/04 §5.1
+ */
+export const SLOT_POSITION: Readonly<Record<Slot, Position | null>> = {
+  QB: 'QB', RB: 'RB', FB: 'FB',
+  X: 'WR', Z: 'WR', SL: 'WR', SR: 'WR', S3: 'WR',
+  Y: 'TE', Y2: 'TE', Y3: 'TE',
+  LT: 'OT', RT: 'OT', LG: 'OG', RG: 'OG', C: 'C',
+  DE_L: 'DE', DE_R: 'DE', DT_L: 'DT', DT_R: 'DT', NT: 'DT', DL_L: 'DT', DL_R: 'DT',
+  OLB_L: 'OLB', OLB_R: 'OLB', ILB_L: 'ILB', ILB_R: 'ILB', MLB: 'ILB',
+  CB1: 'CB', CB2: 'CB', CB3: 'CB', CB4: 'CB', FS: 'S', SS: 'S',
+  K: 'K', P: 'P', KR: null, PR: null,
+}; // prettier-ignore
+
+/**
+ * A player at kickoff (minimal). Later: chemistry partners, scheme familiarity, injuries.
+ * @see docs/03 §1.1
+ */
+export interface PlayerSnapshot {
+  readonly id: PlayerId;
+  readonly position: Position;
+  /** Internal ratings 1–99. */
+  readonly attrs: Attrs;
+  readonly condition: Condition;
+  /** Proficiency 0–100 by position (100 = own position); missing = 0. @see docs/04 §5.1 */
+  readonly fit: Readonly<Partial<Record<Position, number>>>;
+  /** Special ability ids (filled in Phase 2). */
+  readonly abilities: readonly string[];
+}
+
+/**
+ * A team at kickoff (minimal): players and the depth chart (starter first, then backups).
+ * Later: game plan, coaches, chemistry (T1-17 onward). @see docs/03 §1.1
+ */
+export interface TeamSnapshot {
+  readonly id: string;
+  readonly players: readonly PlayerSnapshot[];
+  readonly depth: Readonly<Partial<Record<Slot, readonly PlayerId[]>>>;
+}

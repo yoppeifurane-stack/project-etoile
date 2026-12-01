@@ -215,6 +215,7 @@ OVR(position) = clamp(round( Σ w[position][attr] × attr ), 1, 99)
 ```
 positionFitMod = -0.12 × (100 - proficiency)     // 適性50 → -6、適性0 → -12
 ```
+身体系（§2.0）にはかけない。スロットとポジションの対応：X・Z・SL・SR・S3 → WR、Y・Y2・Y3 → TE、LT・RT → OT、LG・RG → OG、DT_L・DT_R・NT・DL_L・DL_R → DT、OLB_L・OLB_R → OLB、ILB_L・ILB_R・MLB → ILB、CB1〜4 → CB、FS・SS → S。リターナー（KR・PR）は適性の補正なし（`packages/engine/src/team/types.ts` の `SLOT_POSITION`）。
 
 ### 5.2 初期適性の目安（本職 → 他ポジション）
 
@@ -233,6 +234,8 @@ positionFitMod = -0.12 × (100 - proficiency)     // 適性50 → -6、適性0 �
 | RB | | | | | | | | 20 | | 40 | | 100 | 70 |
 
 空欄は0〜15（ほぼ不可）。QBは他ポジション10、他ポジションからQBは0。
+
+選手のポジションは OLB と ILB に分ける（`03` §3.2）。表の「LB」行は、OLB・ILB それぞれの本職（100）から「もう一方のLB」への適性が90、他ポジションへの適性が行のとおり、と読む。
 
 ### 5.3 コンバート練習
 

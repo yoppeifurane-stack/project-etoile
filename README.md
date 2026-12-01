@@ -44,5 +44,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 1 | T1-01 試合の状態と状態遷移（ダウン・距離・得点・攻守交代・タッチバック・セーフティ・反則の罰則） | ✅ |
 | Phase 1 | T1-02 時計・ピリオド・2ミニッツ・延長 | ✅ |
 | Phase 1 | T1-03 仮の確率で1試合を回す骨組み（createMatch / step / simulateMatch、sim:demo） | ✅ |
+| Phase 1 | T1-04 実効能力値（eff）・Prob / FactorLog・選手とチームの最小版・標準ロースター | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
