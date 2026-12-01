@@ -1,0 +1,10 @@
+/**
+ * @etoile/engine — PROJECT ÉTOILE football simulation engine.
+ * Pure and deterministic: no DOM, no Node APIs, no Math.random, no Date.
+ *
+ * @see docs/03_football_engine.md
+ */
+export * from './rng/index.ts';
+
+/** Bumped whenever simulation results may change (golden tests must be regenerated). */
+export const ENGINE_VERSION = '0.1.0';

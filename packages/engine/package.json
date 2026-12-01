@@ -1,0 +1,10 @@
+{
+  "name": "@etoile/engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Football simulation engine — pure, deterministic TypeScript (docs/03_football_engine.md)",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

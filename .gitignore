@@ -1,0 +1,20 @@
+node_modules/
+dist/
+build/
+coverage/
+reports/
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.*
+
+# Tauri / Rust
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/
+
+# Save data and user-imported art never go into the repository
+saves/
+userdata/
+*.etoile
+*.etoile.bak

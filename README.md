@@ -1,0 +1,42 @@
+# PROJECT ÉTOILE
+
+**Build Your Team. Train Your Stars. Own the League.**
+
+アメリカンフットボールのプロチームを経営し、個性的な成人女性選手を獲得・育成してリーグの頂点を目指すスポーツ経営シミュレーション。
+試合はプレー単位の自動シミュレーション。フランス語の語彙学習が選手育成と球団運営に結びつく。
+
+- 設計書：[`docs/`](docs/README.md)（仕様の正）
+- 開発ルール（Claude Code向け）：[`CLAUDE.md`](CLAUDE.md)
+- 技術：Tauri 2 ＋ React ＋ TypeScript ＋ SQLite（[ADR-001](docs/adr/ADR-001-tech-stack.md)）
+
+## 必要な環境
+
+- Node.js 22.18 以上（`.ts` を直接実行するため）
+- pnpm
+- （Phase 3〜）Rust、macOS は Xcode Command Line Tools、Windows は Microsoft C++ Build Tools
+- （任意）Bun — JavaScriptCore での決定論チェック用
+
+## コマンド
+
+```bash
+pnpm install
+pnpm check              # 禁止API検査 → 型チェック → テスト
+pnpm test               # node:test
+pnpm typecheck
+pnpm check:forbidden
+pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が一致するか
+```
+
+## 進捗
+
+| フェーズ | タスク | 状態 |
+|---|---|---|
+| Phase 0 | T0-01 モノレポ初期化 | ✅ |
+| Phase 0 | T0-02 PCG32・ストリーム・シード派生 | ✅ |
+| Phase 0 | T0-03 dmath（決定論的な exp / log / 正規乱数 / 指数乱数） | ✅ |
+| Phase 0 | T0-04 コンテンツのZodスキーマ | ⬜ |
+| Phase 0 | T0-05〜06 MVPコンテンツJSON | ⬜ |
+| Phase 0 | T0-07 content-lint | ⬜ |
+| Phase 0 | T0-08 ADR-001（技術スタック） | ✅ |
+
+タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

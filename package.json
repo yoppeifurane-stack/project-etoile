@@ -1,0 +1,23 @@
+{
+  "name": "project-etoile",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PROJECT ÉTOILE — American football management simulation",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "test": "node --test \"packages/*/test/**/*.test.ts\"",
+    "typecheck": "node tools/typecheck.ts",
+    "check:forbidden": "node tools/check-forbidden.ts",
+    "check:golden-jsc": "node tools/golden-cross-engine.ts",
+    "check": "pnpm check:forbidden && pnpm typecheck && pnpm test",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "prettier": "^3.6.0",
+    "typescript": "~6.0.3"
+  }
+}
