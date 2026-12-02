@@ -199,3 +199,33 @@ describe('TRIGGER_EVENT BREAKAWAY (docs/03 §5.4)', () => {
     assert.ok(fast > plain * 2, `${fast} vs ${plain}`);
   });
 });
+
+describe('ADD_YARDS YAC_BASE (docs/03 §5.4, T2-10d)', () => {
+  it("raises the carrier's run after the catch by baseScale × yards; a tackler's does not count", () => {
+    const route = pack.routes.find((r) => r.id === 'SLANT')!;
+    const chain = (mods: ActiveModifier[], seed: bigint) =>
+      yacChain({
+        carrier: wr,
+        carrierSlot: 'X',
+        sepCatch: 1,
+        q: 0.35,
+        route,
+        tacklers: [{ player: cb, slot: 'CB1' }],
+        balance,
+        rng: createRng(seed, 'y'),
+        situation,
+        mods,
+      });
+    const own = [mod(wr.id, { op: 'ADD_YARDS', target: 'YAC_BASE', yards: 1 }, 'YAC')];
+    const theirs = [mod(cb.id, { op: 'ADD_YARDS', target: 'YAC_BASE', yards: 1 }, 'YAC')];
+    let shifted = 0;
+    for (let i = 0n; i < 200n; i++) {
+      const a = chain([], i);
+      assert.deepEqual(chain(theirs, i), a);
+      const d = chain(own, i).yards - a.yards;
+      assert.ok(d >= -1e-9 && d <= balance.yac.baseScale + 1e-9, `${d}`);
+      if (Math.abs(d - balance.yac.baseScale) < 1e-9) shifted++;
+    }
+    assert.ok(shifted > 150, `${shifted}`);
+  });
+});

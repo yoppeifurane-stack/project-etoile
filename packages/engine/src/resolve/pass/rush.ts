@@ -248,6 +248,8 @@ export interface RusherResult {
   readonly winTime: number | null;
   /** Seconds from the snap to the quarterback. */
   readonly arrival: number;
+  /** A back or tight end who stayed in took this rusher: who, and whether she held (T2-10d). */
+  readonly pickup?: { readonly back: PlayerId; readonly held: boolean };
 }
 
 export interface RushResult {
@@ -290,6 +292,7 @@ export function resolveRush(input: RushInput): RushResult {
     const delay = boot && slot.endsWith('_L') ? R.bootBacksideDelay : 0;
 
     let blockerSlots: OffSlot[] = block ? [...block.blockers] : [];
+    let picked: RusherResult['pickup'];
     if (pickup) {
       const back = offense[pickup.back]!;
       const bk = effOf(ctx, back, pickup.back, true);
@@ -298,9 +301,12 @@ export function resolveRush(input: RushInput): RushResult {
         .add('pickup.awareness', P.k_awr * (bk('AWR') - 70))
         .add('pickup.blocking', P.k_block * ((bk('PBP') + bk('PBF')) / 2 - 70));
       if (input.hotRead) prob = prob.add('pickup.hotRead', balance.presnap.hotPickupBonus);
-      prob = addAbilityLogits(prob, ctx.mods, 'pickup', balance);
+      // Only the back's and the rusher's own abilities count on this pickup (T2-10d).
+      prob = addAbilityLogits(prob, ctx.mods, 'pickup', balance, [back.id, rusher.id]);
       if (input.flog) prob.record(input.flog);
-      if (rng.next() < prob.value) blockerSlots = [pickup.back];
+      const held = rng.next() < prob.value;
+      if (held) blockerSlots = [pickup.back];
+      picked = { back: back.id, held };
     }
 
     if (blockerSlots.length === 0) {
@@ -308,8 +314,18 @@ export function resolveRush(input: RushInput): RushResult {
         R.freeRusherBase +
         rng.uniform(0, R.freeRusherSpread) -
         R.freeRusherSpdK * (r('SPD') - 70) +
-        delay;
-      rushers.push({ slot, playerId: rusher.id, blockers: [], free: true, winTime: null, arrival });
+        delay +
+        // ADD_TIME FREE_ARRIVAL (LB_BLITZER, T2-10d): a free rusher gets there sooner.
+        timeBonus(ctx.mods, 'FREE_ARRIVAL', rusher.id);
+      rushers.push({
+        slot,
+        playerId: rusher.id,
+        blockers: [],
+        free: true,
+        winTime: null,
+        arrival,
+        ...(picked ? { pickup: picked } : {}),
+      });
       continue;
     }
     const first = blockerSlots[0]!;
@@ -326,6 +342,7 @@ export function resolveRush(input: RushInput): RushResult {
       free: false,
       winTime,
       arrival: winTime + travel + delay,
+      ...(picked ? { pickup: picked } : {}),
     });
   }
   if (rushers.length === 0) throw new Error(`${input.call.id} has no rushers`);

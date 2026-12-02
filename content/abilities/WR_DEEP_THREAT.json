@@ -3,7 +3,7 @@
   "name": "Deep Threat",
   "nameJa": "深淵の脅威",
   "description": "縦の脅威でセーフティを引き付け、味方の中距離を空ける。",
-  "rarity": "RARE",
+  "rarity": "UNCOMMON",
   "category": "POSITIVE",
   "positions": ["WR", "TE"],
   "hooks": ["ROUTE_SEP"],

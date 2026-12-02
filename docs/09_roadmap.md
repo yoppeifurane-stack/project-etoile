@@ -103,7 +103,7 @@
 | 依存 | Phase 1（特にT1-05のフック枠組み） |
 | 成果物 | `core/players`（表示ステータス・OVR・アーキタイプ・生成）、`engine/abilities`（全オペレーション）、能力JSON 50種＋赤4種＋コンボ3種、`tools/ability-ab` |
 | テスト | 各オペレーションの単体テスト、能力ごとの発動条件テスト、A/Bテスト（共通乱数法） |
-| 完了条件（M2） | ①MVP能力50種の価値（対象プレーの成功率の差）が目標レンジ（`05` §4.1、`04` §7.2） ②レジェンダリー3種の発動が実況に出る ③「OVR80・能力なし」vs「OVR75・Elite」でスキームにより勝敗が入れ替わる（T2-12 の後、ユーザーの判断で「スキームにより Elite の得が0〜はっきりプラスに変わる」と読み替えて達成） ④選手生成で `04` §12.1 の分布になる |
+| 完了条件（M2） | ①MVP能力50種の価値（対象プレーの成功率の差）が目標レンジ（`05` §4.1、`04` §7.2。T2-10d で残りの4種もレンジ内。Deep Threat・Blitzer は U に下げて）  ②レジェンダリー3種の発動が実況に出る ③「OVR80・能力なし」vs「OVR75・Elite」でスキームにより勝敗が入れ替わる（T2-12 の後、ユーザーの判断で「スキームにより Elite の得が0〜はっきりプラスに変わる」と読み替えて達成） ④選手生成で `04` §12.1 の分布になる |
 | リスク | 能力の効果が強すぎ／弱すぎ → A/Bで機械的に調整。挙動型能力の実装が複雑化 → オペレーションの語彙（`03` §5.4）以外を増やさない |
 
 | ID | タスク | 参照 |
@@ -119,8 +119,8 @@
 | T2-09 | 連携（ペア値・成長・効果、`CHEM_GTE`、連携のコンボ2種。`04` §11.3） | `04` §11 |
 | T2-10 | `tools/ability-ab`（影の能力で対象プレーを揃えた A/B）と能力価値レポート → 調整（ADD_ATTR・連携を能力差の幅の外へ、14種の効果量）。記録は `docs/calibration/T2-10.md` | `05` §4 |
 | T2-10b | ライン・守備の能力の価値：本人のプレーで測る役割（受け手・カバー・ラッシャー・パスブロッカー・負傷・ファンブル）、プレー記録に `players.beaten`（ENGINE_VERSION 0.5.1）、`--opponent POWER\|FINESSE`、ラッシャー2種の調整。記録は `docs/calibration/T2-10b.md` | `05` §4、`04` §7.2 |
-| T2-10c | 効果量では直らない能力の作り直し：ROUTE_SEP の `ROUTE_CLASS` を持ち主のルートで判定（`facts.routeClassOf`）、Burner・Deep Threat を DEEP ルートに、YAC の強化、錨・鏡の足捌きを U に、ピックアップ用の計測（`pressure`）。記録は `docs/calibration/T2-10c.md` | `04` §7.2、§8 |
-| T2-10d | **（提案、T2-10c で発見）** ピックアップの記録（誰が誰を受け持ち、成功したか）と、`pickup` ロジットを持ち主の組だけに効かせる修正。YAC の底上げ・Deep Threat の挙動 | `04` §8、`03` §6.2 |
+| T2-10c | 効果量では直らない能力の作り直し：ROUTE_SEP の `ROUTE_CLASS` を持ち主のルートで判定（`facts.routeClassOf`）、Burner・Deep Threat を DEEP ルートに、YAC の強化、錨・鏡の足捌きを U に、ピックアップ用の計測（`pressure`、T2-10d で `pickup` に置き換え）。記録は `docs/calibration/T2-10c.md` | `04` §7.2、§8 |
+| T2-10d | ピックアップの記録 `players.pickups` と、`pickup` ロジットを持ち主の組（バックとラッシャー）だけに効かせる修正、`ADD_TIME(FREE_ARRIVAL)`（ブリッツ職人のフリー時の到達）、新しい語彙 `ADD_YARDS(YAC_BASE)`（捕って走るの YAC 基準）、Deep Threat を U に（ENGINE_VERSION 0.6.0）。記録は `docs/calibration/T2-10d.md` | `04` §7.3.1、§8、`03` §5.4、§6.2 |
 | T2-11 | 選手生成（テンプレート→能力値→OVR合わせ→能力付与→プロフィール）。`core/players/generate.ts`、`content/generation.json`。リーグのロスターも生成で作る。記録は `docs/calibration/T2-11.md` | `04` §12.1, `05` §7 |
 | T2-12 | 「OVR80・能力なし」と「OVR75・Elite」の比較（M2 ③、`05` §4.2）：`pnpm ovr-vs-ability`。ユーザーの指示で追加。記録は `docs/calibration/T2-12.md` | `05` §4.2 |
 

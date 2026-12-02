@@ -3,7 +3,7 @@
   "name": "Blitz Specialist",
   "nameJa": "ブリッツ職人",
   "description": "ブリッツでブロッカーを外し、速く到達する。",
-  "rarity": "RARE",
+  "rarity": "UNCOMMON",
   "category": "POSITIVE",
   "positions": ["OLB", "ILB", "S", "CB"],
   "hooks": ["PASS_RUSH"],
@@ -16,8 +16,13 @@
     },
     {
       "op": "ADD_TIME",
-      "target": "RUSH_WIN",
+      "target": "FREE_ARRIVAL",
       "seconds": -0.15
+    },
+    {
+      "op": "ADD_TIME",
+      "target": "RUSH_WIN",
+      "seconds": -0.5
     }
   ],
   "procChance": 1,

@@ -89,13 +89,14 @@ export function offenseSucceeded(p: MatchResult['plays'][number]): boolean | nul
  * effect over all target plays, so where the play record names the holder, the value is measured
  * on her plays: `receiver` = thrown to her, `coverage` = she covered the target (success from the
  * defense's side), `rusher` = every target play, success = her own pressure or sack, `blocker` =
- * every target pass, success = no pressure through her (`players.beaten`), `pressure` = every
- * target pass, success = any pressure or sack for the defense (pickup abilities, T2-10c),
+ * every target pass, success = no pressure through her (`players.beaten`), `pickup` = passes
+ * with a blitz pickup that names her (`players.pickups`), success = any pressure or sack for the
+ * defense (pickup abilities; T2-10c measured every pass, T2-10d only hers),
  * `injury` = her snaps, success = she got hurt, `fumble` = her touches, success = she fumbled. `team` = no
  * record of the holder's part (blockers, run fits, tacklers): all target plays, as in T2-10.
  */
 export type AbRole =
-  'receiver' | 'coverage' | 'rusher' | 'blocker' | 'pressure' | 'injury' | 'fumble' | 'team';
+  'receiver' | 'coverage' | 'rusher' | 'blocker' | 'pickup' | 'injury' | 'fumble' | 'team';
 
 const RECEIVER_HOOKS: ReadonlySet<string> = new Set(['ROUTE_SEP', 'CATCH', 'YAC']);
 const DEFENSE: ReadonlySet<Position> = new Set(['DE', 'DT', 'OLB', 'ILB', 'CB', 'S']);
@@ -109,11 +110,12 @@ export function roleOf(a: AbilityDef): AbRole {
   if (hooks.includes('FUMBLE') && checks.every((k) => k === 'fumble' || k === 'strip'))
     return 'fumble';
   if (a.category === 'NEGATIVE') return 'team';
-  // Pickups decide whether anyone gets through, not who: the team's pressure (T2-10c).
-  if (checks.includes('pickup')) return 'pressure';
+  const pos = a.positions[0]!;
+  // A back's pickups decide whether anyone gets through, not who: the team's pressure on her
+  // pickups (T2-10d). A blitzer is seldom left to a back: her own pressure (rusher, below).
+  if (checks.includes('pickup') && !DEFENSE.has(pos)) return 'pickup';
   // Drawing the coverage to herself helps the others: measured by team (T2-10b).
   if (a.effects.some((e) => e.op === 'SHIFT_ATTENTION')) return 'team';
-  const pos = a.positions[0]!;
   if (DEFENSE.has(pos)) {
     if (hooks.length === 1 && hooks[0] === 'PASS_RUSH') return 'rusher';
     if (hooks.every((h) => h === 'ROUTE_SEP' || h === 'CATCH')) return 'coverage';
@@ -150,8 +152,9 @@ export function ownPlay(
     case 'blocker':
       if (p.kind !== 'PASS') return null;
       return !(pl.beaten ?? []).some(has);
-    case 'pressure': {
+    case 'pickup': {
       if (p.kind !== 'PASS') return null;
+      if (!(pl.pickups ?? []).some((x) => has(x.back) || has(x.rusher))) return null;
       const pressured = pl.pressurer !== undefined || p.result.type === 'SACK';
       return p.offense === side ? !pressured : pressured;
     }

@@ -88,6 +88,7 @@ import type {
   MatchSim,
   PlayKind,
   PenaltyRecord,
+  PickupRecord,
   PlayRecord,
   ResultType,
   ScoreType,
@@ -265,6 +266,20 @@ function beatenBlockers(rush: {
 }): { beaten?: readonly PlayerId[] } {
   const b = rush.rushers.find((x) => x.playerId === rush.pressurer)?.blockers ?? [];
   return b.length > 0 ? { beaten: [...b].sort() } : {};
+}
+
+/** Blitz pickups of a dropback, by rusher id (T2-10d, ability A/B). */
+function pickupsOf(rush: {
+  readonly rushers: readonly {
+    readonly playerId: PlayerId;
+    readonly pickup?: { readonly back: PlayerId; readonly held: boolean };
+  }[];
+}): { pickups?: readonly PickupRecord[] } {
+  const out: PickupRecord[] = [];
+  for (const x of rush.rushers)
+    if (x.pickup) out.push({ back: x.pickup.back, rusher: x.playerId, held: x.pickup.held });
+  out.sort((a, b) => (a.rusher < b.rusher ? -1 : a.rusher > b.rusher ? 1 : 0));
+  return out.length > 0 ? { pickups: out } : {};
 }
 
 function checksum(plays: readonly PlayRecord[], gs: GameState): string {
@@ -584,6 +599,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
         : d.kind === 'SACK' && d.strip
           ? { forcedFumble: r.detail.rush.pressurer }
           : {}),
+      ...pickupsOf(r.detail.rush),
     };
     return settle(
       state,

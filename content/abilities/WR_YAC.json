@@ -13,6 +13,11 @@
       "op": "ADD_LOGIT",
       "check": "tackle",
       "value": -0.8
+    },
+    {
+      "op": "ADD_YARDS",
+      "target": "YAC_BASE",
+      "yards": 3
     }
   ],
   "procChance": 1,

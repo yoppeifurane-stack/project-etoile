@@ -398,13 +398,14 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 
 - **スキーマ**：`content/abilities/<ID>.json`（`AbilitySchema`、1能力1ファイル）。`check` はエンジンの `Prob` の名前（`catch`・`tackle`・`coverageRead`（上の例の旧 `COVERAGE_ID`）・`blitzRead`（旧 `BLITZ_ID`）など）で、`ADD_LOGIT` は19種、`REROLL` は6種（`catch`・`tackle`・`strip`・`fumble`・`release`・`fieldGoal`）に限る。効果に `hook` を付けると、その能力のフックのうちそこだけで効く。
 - **窓口**：エンジンの `createAbilityProvider`（1試合に1つ。回数を数える）。`MatchSetup.abilityDefs` を渡すと試合が自分で作る。発動の順番：①保持者がそのフックの判定に加わっている（`involved`。なければ出場中、出場が分からない区切りのフックでは保持者全員）②条件をすべて満たす ③**身体系の能力**（`relatedAttrs` に身体系 `SPD ACC AGI STR JMP STA INJ` を含む）はエネルギー50未満なら発動しない ④回数制限（試合・前後半・ドライブ。同じプレーの中では1回と数える）⑤発動確率（1なら乱数を使わない）。①〜④は乱数の前に判定するので、発動しえない能力は試合に影響しない。
-- **判定に加わる選手**：投球は QB と受け手、捕球は受け手と守備者、YAC・コンタクトはボール保持者とタックラー、ランの穴選びはボール保持者、キックはK・P、リターンはKR・PR。2人の判定（タックル・ファンブル・リリース・ストリップ・サックの仕上げ）の `ADD_LOGIT` はその2人の能力だけを数える。
+- **判定に加わる選手**：投球は QB と受け手、捕球は受け手と守備者、YAC・コンタクトはボール保持者とタックラー、ランの穴選びはボール保持者、キックはK・P、リターンはKR・PR。2人の判定（タックル・ファンブル・リリース・ストリップ・サックの仕上げ、T2-10d からブリッツのピックアップ）の `ADD_LOGIT` はその2人の能力だけを数える。
 - **条件**：`FIELD_ZONE` は攻撃側のボール位置で OWN_DEEP（20以下）・MIDFIELD・RED_ZONE（80以上）・GOAL_LINE（95以上）。`TRAILING`・`LEADING` は保持者のチームの点差。`CHEM_GTE` は連携（T2-09）までは常に偽。`ON_FIELD`・`ALIGNED`・`TEAMMATE_HAS_ABILITY` は出場（ラインナップ）が分かるフックでだけ真になりうる。
 - **挙動型のオペレーション**（語彙）：
   - `REROLL(check, ADVANTAGE|DISADVANTAGE)`：有利は外れたらもう一度（どちらかで成功）、不利は当たったらもう一度（両方で成功）。有利と不利は打ち消し合う。
   - `SHIFT_ATTENTION(SELF|SHORT|INTER|DEEP, v)`：ゾーンの注意配分（`03` §6.5.3）の重み。SELF は受け手の能力で、その受け手への注意の重みが 1＋v（おとり）。SHORT・INTER・DEEP は守備者の能力で、そのクラスのルートへの注意の重みが 1＋v。
   - `FORCE_ASSIGNMENT(CHIP)`：ラッシャーの能力。残っていて拾う相手のいない RB・TE が、そのラッシャーへのダブルチームに加わる。
   - `TRIGGER_EVENT(BREAKAWAY|STRIP)`：BREAKAWAY はボール保持者の能力で、タックルを1つかわせばそこでブレイクアウェイ。STRIP はタックラー・ラッシャーの能力で、ストリップ・ファンブルの判定が有利（`REROLL` と同じ）。
+- **量の語彙（T2-10d）**：`ADD_YARDS(YAC_BASE, yd)` は捕球後の走りの基準（ルートの `yacBase`）に持ち主の分を足す（`yac.baseScale` を掛ける）。`ADD_TIME(FREE_ARRIVAL, s)` はフリーになったラッシャーの到達時刻に足す。
 - 発動した能力は、区切りのフックに加えて、そのプレーの解決の中で集めた分も `PlayRecord.abilities`・`MatchResult.abilityTriggers` に残る。
 
 ---
@@ -447,7 +448,7 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 | RB_WORKHORSE | Workhorse／鉄人 | R | ○ | FATIGUE, CONTACT | キャリー15回以上の第4Q | キャリー消耗 ×0.7、BTK・ELU +4 | — | 早い段階での大量リード（ランを使わなくなる） |
 | RB_SECURITY | Ball Security／確保の鬼 | U | ○ | FUMBLE | 常時 | ファンブルロジット -0.8 | — | — |
 | RB_SAFETY_VALVE | Safety Valve／頼れる出口 | U | | QB_READ, CATCH | チェックダウン | CTH +5、QBのチェックダウン閾値 -0.2、YAC +1 | — | LB_COVERAGE |
-| RB_PICKUP | Blitz Pickup／ブロックの番人 | U | ○ | PASS_RUSH | 保護に残った時 | ブリッツピックアップ +1.0 | — | LB_BLITZER |
+| RB_PICKUP | Blitz Pickup／ブロックの番人 | U | ○ | PASS_RUSH | 保護に残った時 | ブリッツピックアップ +1.0（T2-10d から本人が受け持つピックアップだけ） | — | LB_BLITZER |
 | RB_BEAST_MODE | Beast Mode／野獣モード | **L** | | CONTACT | 第2レベル到達＋タックルを1回以上外した時 | **このプレーの残りのタックル判定すべてに守備側 -1.0ロジット**。発動時に実況で金色演出 | 1ハーフ1回 | 第3レベルに2人以上（Cover 2/4の厚い後方）、S_GUARDIAN |
 
 ### 8.3 WR（11）
@@ -457,10 +458,10 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 | WR_ROUTE_TECH | Route Technician／職人ルート | R | ○ | ROUTE_SEP | SHORT/INTER | 対マン分離 +0.5、対ゾーンのAWR項 ×2 | — | CB_SHUTDOWN |
 | WR_SURE_HANDS | Sure Hands／吸着ハンド | R | ○ | CATCH | ボール質0.15以上 | 落球時に有利で振り直し、競り合い時 CTH +5 | — | S_ENFORCER |
 | WR_GLUE | Glue Hands／魔法の手 | E | | CATCH | 同上 | 捕球可能な球は落とさない（DROPを発生させない）、競り合い +0.5 | — | 大きく外れた球は無理 |
-| WR_DEEP_THREAT | Deep Threat／深淵の脅威 | R | ○ | ROUTE_SEP | DEEPルート時 | **深いヘルプ守備者の注意を自分に引く**（SHIFT_ATTENTION SELF +0.6。T2-10c で 0.33 から。セーフティを引き付け、味方の中距離が空く）、DRR +4 | — | S_CENTER_FIELDER（無効化）、Cover 4 |
+| WR_DEEP_THREAT | Deep Threat／深淵の脅威 | U（T2-10d で R から。注意の移動は 1.2 にしても味方の成功 +1pt に届かない） | ○ | ROUTE_SEP | DEEPルート時 | **深いヘルプ守備者の注意を自分に引く**（SHIFT_ATTENTION SELF +0.6。T2-10c で 0.33 から。セーフティを引き付け、味方の中距離が空く）、DRR +4 | — | S_CENTER_FIELDER（無効化）、Cover 4 |
 | WR_BURNER | Burner／光速 | U | ○ | ROUTE_SEP | DEEPルート | SPD +6、深いルートの分離 +0.5（「分離変化 ×1.5」の近似。T2-10c） | — | 深いヘルプ |
 | WR_MOSSED | Jump Ball／空中戦の覇者 | E | | CATCH | 分離1.0未満 | 捕球判定を有利で振り直し、PDロジット -0.5 | — | CB_BALL_HAWK |
-| WR_YAC | YAC Monster／捕って走る | R | ○ | YAC | 捕球後 | 第1タックラーのロジット -0.8（T2-10c で -0.5 から。「YAC基準 +1」は語彙にないので代わりに強めた） | — | S_LAST_LINE、ゾーンの寄り |
+| WR_YAC | YAC Monster／捕って走る | R | ○ | YAC | 捕球後 | 第1タックラーのロジット -0.8（T2-10c で -0.5 から）、YAC基準 +3（`ADD_YARDS YAC_BASE`、T2-10d。+1 では本人の成功 +1pt にとどまった） | — | S_LAST_LINE、ゾーンの寄り |
 | WR_SLOT | Slot Maestro／スロットの魔術師 | U | | ROUTE_SEP | スロット配置 | 対ゾーン +0.3yd、対マン quick +5 | — | CB_SLOT_SPEC |
 | WR_RED_ZONE | Red Zone Threat／決め手 | U | ○ | CATCH, PLAY_CALL | RED/GOAL | CIT +6、レッドゾーンでの配球重み ×1.3 | — | 2-Man |
 | WR_SIDELINE | Sideline Artist／足技 | U | | CATCH | OUT/COMEBACK/CORNER | 捕球ロジット +0.3、狙ったアウトオブバウンズ成功 0.8 | — | — |
@@ -510,7 +511,7 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 | LB_THUMPER | Thumper／破壊のタックル | R | ○ | CONTACT | タックル時 | HIT +8、ファンブル誘発 +0.5 | — | RB_SECURITY |
 | LB_COVERAGE | Coverage Backer／カバーLB | R | ○ | ROUTE_SEP | RB/TE相手 | MCV・ZCV +6 | — | TE_MISMATCH |
 | LB_RANGE | Sideline-to-Sideline／縦横無尽 | U | | CONTACT | 常時 | PUR +6、2人目到達ボーナス +0.2 | — | — |
-| LB_BLITZER | Blitz Specialist／ブリッツ職人 | R | ○ | PASS_RUSH | ブリッツ時 | ピックアップ判定 -0.8、フリー時の到達 -0.15s | — | RB_PICKUP、スクリーン |
+| LB_BLITZER | Blitz Specialist／ブリッツ職人 | U（T2-10d で R から） | ○ | PASS_RUSH | ブリッツ時 | ピックアップ判定 -0.8（本人を受け持つバックとの判定だけ）、フリー時の到達 -0.15s（`FREE_ARRIVAL`）、ラッシュ勝利 -0.5s（T2-10d。標準のプロテクションでは OLB のブリッツは OL が受け持ち、前の2つはほとんど起きない） | — | RB_PICKUP、スクリーン |
 | LB_RUN_DIAG | Run Diagnoser／読みの鬼 | U | | RUN_LANE | ラン | フィット品質 +0.2、COUNTER・DRAWのミスディレクション無効 | — | PA |
 | LB_MIND_READER | Mind Reader／読心術（両刃） | **L** | | PRE_SNAP_READ | 1ドライブ1回、AIがラン/パスを予想 | **予想的中：ランなら自分は未ブロック扱いでPOAに完璧にフィット、パスなら中央の窓に飛び込み寄り +0.6・INT +0.06。予想外れ：そのプレーは自分の担当範囲が空になる** | 1ドライブ1回 | PA、ドロー、傾向を読ませないプレーコール（コーチの攻撃コール能力） |
 
@@ -585,8 +586,8 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 - **`ADD_ATTR` は能力差の幅（`eff.spread` 0.13、`03` §5.2）の中に入る**ので、実効値への効果は「値 × 0.13」。数値型の能力は小さめに効く。（T2-10 で能力差の幅の外に出した。価値の物差しは `05` §4.1 の対象プレーの成功率）
 - 条件に **`NOT`**（ある条件を満たさない）を加えた：精密射撃の「プレッシャーなし・ポケット内」＝ NOT HURRIED かつ NOT ON_RUN。
 - `ADD_LOGIT` の対象にキックの判定（`fieldGoal`・`kickoffDeep`・`kickoffShort`・`onside`・`puntFairCatch`）を加えた。
-- 近似：豪腕の「空中15yd以上」→ ROUTE_CLASS INTER・DEEP。早撃ちの「猶予 −0.2s」→ `ADD_TIME HURRY_WINDOW −0.2`。職人ルートの分離 → `ADD_SEP +0.4`（マン・ゾーンとも。ルートの種類は分離の場面では分からない）。吸着ハンド → 捕球の有利振り直し（TARGETED）＋ CIT +5。一閃 → BCV +9（レーン選択のノイズ ×0.7 相当）。捕って走る → タックル −0.5（YAC）。大砲キック「射程 +5yd」→ 敵陣20ydより手前の FG でロジット +0.6（射程は能力差の幅の中なので KPW では届かない）。氷の脚 → clutch の FG でロジット +0.4。プレスの女王 → PRS +8（リリース判定はカバレッジの中なので ROUTE_SEP のフック）。勝負強さ → clutch で精神系8種 +5（判定のある全フック）。
-- 効果の一部（豪腕の分離 +0.1、重戦車の倒れ込み +0.8yd、職人ルートのゾーンでの AWR ×2、一閃のカットバック +0.3、捕って走るの YAC 基準 +1、レッドゾーンの配球重み、第六のOLのチップ、ブリッツ職人のフリー時の到達、脱出芸の延長 +0.3s）は入れていない。
+- 近似：豪腕の「空中15yd以上」→ ROUTE_CLASS INTER・DEEP。早撃ちの「猶予 −0.2s」→ `ADD_TIME HURRY_WINDOW −0.2`。職人ルートの分離 → `ADD_SEP +0.4`（マン・ゾーンとも。ルートの種類は分離の場面では分からない）。吸着ハンド → 捕球の有利振り直し（TARGETED）＋ CIT +5。一閃 → BCV +9（レーン選択のノイズ ×0.7 相当）。捕って走る → タックル −0.8・YAC 基準 +3（T2-10d）。大砲キック「射程 +5yd」→ 敵陣20ydより手前の FG でロジット +0.6（射程は能力差の幅の中なので KPW では届かない）。氷の脚 → clutch の FG でロジット +0.4。プレスの女王 → PRS +8（リリース判定はカバレッジの中なので ROUTE_SEP のフック）。勝負強さ → clutch で精神系8種 +5（判定のある全フック）。
+- 効果の一部（豪腕の分離 +0.1、重戦車の倒れ込み +0.8yd、職人ルートのゾーンでの AWR ×2、一閃のカットバック +0.3、レッドゾーンの配球重み、第六のOLのチップ、脱出芸の延長 +0.3s）は入れていない。
 - T2-05 で表せなかった8種（QB_GUNSLINGER・QB_DUAL_THREAT・RB_WORKHORSE・CB_BALL_HAWK・P_COFFIN・GEN_IRON・GEN_LEADER・GEN_FAST_LEARNER）は、仕組みを足して T2-06 で入れた（§8.14）。
 - ランの解決で、ボール保持者の能力値をその場面の修正子（RUN_LANE、CONTACT）で読むように直した（それまではプレー開始時の修正子なしの値だった）。
 

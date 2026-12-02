@@ -427,7 +427,8 @@ const caught = rng.next() < p.value;                  // p.value = 1/(1+exp(-Σ)
 | `ADD_ATTR(attr, v)` | 実効能力値に加算 | `DAC +8` |
 | `ADD_LOGIT(check, v)` | 特定判定のロジットに加算 | `CATCH +0.4` |
 | `ADD_SEP(v)` | 分離ヤードに加算 | `+0.6yd` |
-| `ADD_TIME(target, s)` | 時間の加減 | ラッシュ勝利 `-0.3s`、ポケット `+0.5s` |
+| `ADD_TIME(target, s)` | 時間の加減 | ラッシュ勝利 `-0.3s`、ポケット `+0.5s`、フリー時の到達 `FREE_ARRIVAL -0.15s`（T2-10d） |
+| `ADD_YARDS(target, yd)` | ヤードの基準に加算（T2-10d） | 捕球後の走りの基準 `YAC_BASE +1`（ルートの `yacBase` と同じく `yac.baseScale` を掛ける。持ち主がボールを持つときだけ） |
 | `SET_POLICY(policy)` | 判断方針の変更 | QBが投げ捨てを優先、RBがカットバックを優先 |
 | `REROLL(check, mode)` | 判定の振り直し（有利／不利） | 捕球判定を有利で振り直し |
 | `SHIFT_ATTENTION(target, v)` | 守備の注意配分を移動 | セーフティを深いレシーバーへ引き寄せる |
@@ -440,7 +441,7 @@ const caught = rng.next() < p.value;                  // p.value = 1/(1+exp(-Σ)
 - 修正子は常に「選手ID → 能力ID」の順に並べてから適用する（窓口が返す順番に結果が左右されない）。
 - `ADD_LOGIT` は能力ごとに `ability:<能力ID>` という寄与として `Prob` に足す（`FactorLog` に能力名が残る）。同じ判定への合計は ±`balance.abilities.maxLogitPerCheck`（1.0）で止める。
 - `ADD_ATTR` は `eff()` の差し込み口（`effHooksFrom`）から、その選手の能力だけを足す。選手・能力値ごとの合計は ±`balance.abilities.maxAttrBonus`（15）で止める。
-- `ADD_SEP`・`ADD_TIME` は対象ごとの合計、`SET_POLICY`・`GRANT_OPTION` は一覧（重複なし・並び順固定）を返す。`REROLL`・`SHIFT_ATTENTION`・`FORCE_ASSIGNMENT`・`TRIGGER_EVENT` の中身は T2-04（`04` §7.3.1）。
+- `ADD_SEP`・`ADD_TIME`・`ADD_YARDS` は対象ごとの合計、`SET_POLICY`・`GRANT_OPTION` は一覧（重複なし・並び順固定）を返す。`REROLL`・`SHIFT_ATTENTION`・`FORCE_ASSIGNMENT`・`TRIGGER_EVENT` の中身は T2-04（`04` §7.3.1）。
 - **T2-04**：能力の窓口 `createAbilityProvider`（`abilities/provider.ts`）。フックの場面（`HookContext`）に、判定に加わる選手（`involved`）・出場中の選手（`lineup`）・エネルギー・プレーの事実（ルートのクラス、マン／ゾーン、急がされた投球、走りながら、投げた相手）を渡す。条件・回数・発動確率・身体系の規則は `04` §7.3.1。
 - 試合の流れからは、区切り（`GAME_START`、後半と延長の開始の `HALF_START`、ドライブ最初のスナップの `DRIVE_START`）と毎プレーの `PLAY_START` を呼ぶ。プレーの中のフック（`THROW` など）は T1-06 以降、各解決を作るときにその場所から呼ぶ。
 - 発動した能力は `PlayRecord.abilities`（選手ID・能力ID・フック）と `MatchResult.abilityTriggers`（＋プレー番号）に記録する。
@@ -546,7 +547,7 @@ function resolvePreSnap(gs, offCall, defCall, off, def, rng, flog): PreSnapResul
 4. 余ったラッシャーは、ブロックに残った選手（ルートなし、またはブリッツ時の `blitzCheck`）が左から順にピックアップ判定で担当する。失敗するか担当がいなければフリー。ブリッツでないときの `blitzCheck` はルートに出る。
 5. ブロックに残った選手は余ったラッシャーを拾うだけで、2人がかりには加わらない（`MAX_7` が4人ラッシュに対して `SLIDE_6` より有利にならない点は、キャリブレーションで見直す）。
 
-- `passBlock(rb)` は PBP と PBF の平均。ピックアップの係数は `balance.json` の `pickup`（`base`・`k_awr`・`k_block`）。判定は `Prob`（`pickup`、寄与 `pickup.awareness`・`pickup.blocking`）で記録する。
+- `passBlock(rb)` は PBP と PBF の平均。ピックアップの係数は `balance.json` の `pickup`（`base`・`k_awr`・`k_block`）。判定は `Prob`（`pickup`、寄与 `pickup.awareness`・`pickup.blocking`）で記録する。能力の `ADD_LOGIT(pickup)` は、そのピックアップのバックとラッシャー本人の分だけを足す（T2-10d。それまではプレーのすべてのピックアップに足していた）。ラッシャーの結果に `pickup`（バック・成功したか）を残す。
 - 出場選手は `lineup()`（`packages/engine/src/team/lineup.ts`）：スロットごとにデプスチャートの先頭から、まだ出ていない選手を置く（疲労・負傷の交代は T1-20）。
 
 #### 6.2.2 1対1のラッシュ勝利時間
@@ -566,7 +567,7 @@ const arrival = winTime + travelTime(r);                 // 0.4〜0.7s（ACC・S
 
 - 勝利時間は `rush.minWin`〜`rush.maxWin`（0.9〜7.0秒）に収め、能力 `ADD_TIME(RUSH_WIN)` はそのラッシャーの勝利時間に足す。
 - `travelTime(r) = clamp(0.55 - 0.003*((eff(r,'ACC')+eff(r,'SPD'))/2 - 70), 0.4, 0.7)`（`rush.travelBase`・`travelK`・`travelMin`・`travelMax`）。
-- **フリーラッシャー**：`arrival = 1.6 + rng.uniform(0, 0.4) - 0.005*(eff(r,'SPD')-70)`（`rush.freeRusherBase`・`freeRusherSpread`・`freeRusherSpdK`）。
+- **フリーラッシャー**：`arrival = 1.6 + rng.uniform(0, 0.4) - 0.005*(eff(r,'SPD')-70)`（`rush.freeRusherBase`・`freeRusherSpread`・`freeRusherSpdK`）。能力 `ADD_TIME(FREE_ARRIVAL)` はそのラッシャーがフリーのときの到達時刻に足す（T2-10d、LB_BLITZER）。
 - **ポケット・プレゼンス**：QBのプレッシャー到達時刻に `+0.008*(eff(qb,'PKT')-70)` 秒（ステップアップ・スライド。`rush.pocketK`）。能力 `ADD_TIME(POCKET)` もここに足す。
 - 乱数はラッシャーをフロントの並びで1人ずつ、ピックアップ判定 → 勝利時間（フリーならフリーの到達時間）の順に使う。
 - プレッシャー到達時刻 `tPressure = min(arrival)`。到達したラッシャーを `pressurer` とする。
@@ -1493,7 +1494,7 @@ interface PlayRecord {
   offCall: { formation: string; play: string; audibled?: string };
   defCall: { front: string; coverage: string; blitz?: string; disguisedAs?: string };
   result: { type: ResultType; yards: number; firstDown: boolean; score?: ScoreType; turnover?: TurnoverType };
-  players: { passer?: PlayerId; target?: PlayerId; carrier?: PlayerId; tacklers: PlayerId[]; pressurer?: PlayerId; beaten?: PlayerId[]; defender?: PlayerId };
+  players: { passer?: PlayerId; target?: PlayerId; carrier?: PlayerId; tacklers: PlayerId[]; pressurer?: PlayerId; beaten?: PlayerId[]; pickups?: { back: PlayerId; rusher: PlayerId; held: boolean }[]; defender?: PlayerId };
   keyFactors: Factor[];            // 寄与上位（例：{label:'分離', logit:+0.9}）
   probabilities: Record<string, number>;  // 例：{ CATCH: 0.71, SACK: 0.12 }
   abilities: { playerId: PlayerId; abilityId: string; effectText: string }[];
@@ -1507,7 +1508,7 @@ interface PlayRecord {
 **実装（T1-21）**：上の定義のうち `epa`（T1-25）以外をそろえた。
 - `drive`（攻撃側のドライブ番号）。
 - `offCall`・`defCall`：ラン・パスのコール。`offCall.play` はコールしたプレー、`audibled` はオーディブルで変えた先。`defCall.disguisedAs` は偽装で見せたカバレッジ。
-- `players`：`passer`・`target`・`carrier`・`tacklers`（タックルを決めた選手。サックはサックした選手）・`pressurer`・`beaten`（プレッシャーをかけたラッシャーに抜かれたブロッカー。フリーのラッシャーならなし。T2-10b、能力の A/B 用）・`defender`（ターゲットの担当）・`interceptor`・`forcedFumble`・`kicker`・`returner`。
+- `players`：`passer`・`target`・`carrier`・`tacklers`（タックルを決めた選手。サックはサックした選手）・`pressurer`・`beaten`（プレッシャーをかけたラッシャーに抜かれたブロッカー。フリーのラッシャーならなし。T2-10b、能力の A/B 用）・`pickups`（ブリッツのピックアップ：残ったバック・ラッシャー・止めたか。ラッシャーのID順、なければなし。T2-10d、能力の A/B 用）・`defender`（ターゲットの担当）・`interceptor`・`forcedFumble`・`kicker`・`returner`。
 - `keyFactors`：そのプレーのすべての判定の寄与のうち、大きさの上位5つ（`key`・`logit`）。表示名は `factors.ja.json`（UI が `factorLabel` で引く）。`probabilities`：判定ごとの最後の確率（例 `catch`・`sackFinish`・`fieldGoal`）。1プレーに1つの `FactorLog` を試合が作って全部の解決に渡す。記録するだけで乱数を使わないので、試合の結果は変わらない（同じシードの KPI が完全に一致することを確認）。
 - `isKeyPlay`：得点・ターンオーバー・20yd 以上のラン・パス・4th down のラン・パス・**能力の発動**。
 - `abilities` の表示用の文（`effectText`）は能力の内容とともに Phase 2。

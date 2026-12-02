@@ -329,6 +329,60 @@ describe('pressure (§6.2.2)', () => {
     assert.ok(Math.abs(b.tPressure - earliest - 0.5) < 1e-9);
   });
 
+  it('records each pickup: the back, and whether she held (T2-10d)', () => {
+    for (let i = 0; i < 50; i++) {
+      const r = resolveRush(input('SG_DBL_SMASH', 'NICKEL_C0_BLITZ', BigInt(i)));
+      const ilb = r.rushers.find((x) => x.slot === 'ILB_R')!;
+      assert.deepEqual(ilb.pickup, { back: 'HOME-RB1', held: !ilb.free });
+      for (const x of r.rushers) if (x.slot !== 'ILB_R') assert.equal(x.pickup, undefined);
+    }
+  });
+
+  it('a pickup logit counts only for the back and the rusher of that pickup (T2-10d)', () => {
+    const r0 = resolveRush(input('SG_DBL_SMASH', 'NICKEL_C0_BLITZ', 3n));
+    const blitzer = r0.rushers.find((x) => x.slot === 'ILB_R')!.playerId;
+    const logit = (playerId: string, value: number): ActiveModifier => ({
+      playerId,
+      abilityId: `T_${playerId}`,
+      hook: 'PASS_RUSH',
+      modifier: { op: 'ADD_LOGIT', check: 'pickup', value },
+    });
+    const keys = (mods: ActiveModifier[]) => {
+      const log = new FactorLog();
+      resolveRush(input('SG_DBL_SMASH', 'NICKEL_C0_BLITZ', 3n, { mods, flog: log }));
+      const p = log.entries.find((e) => e.check === 'pickup')!;
+      return p.factors.map((f) => f.key).filter((k) => k.startsWith('ability:'));
+    };
+    assert.deepEqual(keys([logit('HOME-WR1', 1), logit('AWAY-DE1', -0.8)]), []);
+    assert.deepEqual(keys([logit('HOME-RB1', 1)]), ['ability:T_HOME-RB1']);
+    assert.deepEqual(keys([logit(blitzer, -0.8)]), [`ability:T_${blitzer}`]);
+  });
+
+  it("ADD_TIME FREE_ARRIVAL shortens a free rusher's arrival, not a blocked one's (T2-10d)", () => {
+    let free = 0;
+    for (let i = 0; i < 60; i++) {
+      const a = resolveRush(input('SG_DBL_SMASH', 'NICKEL_C0_BLITZ', BigInt(i)));
+      const ilb = a.rushers.find((x) => x.slot === 'ILB_R')!;
+      const mods: ActiveModifier[] = [
+        {
+          playerId: ilb.playerId,
+          abilityId: 'T_BLITZ',
+          hook: 'PASS_RUSH',
+          modifier: { op: 'ADD_TIME', target: 'FREE_ARRIVAL', seconds: -0.15 },
+        },
+      ];
+      const b = resolveRush(input('SG_DBL_SMASH', 'NICKEL_C0_BLITZ', BigInt(i), { mods }));
+      const ilb2 = b.rushers.find((x) => x.slot === 'ILB_R')!;
+      assert.equal(ilb2.free, ilb.free);
+      const d = ilb.arrival - ilb2.arrival;
+      if (ilb.free) {
+        free++;
+        assert.ok(Math.abs(d - 0.15) < 1e-9);
+      } else assert.equal(d, 0);
+    }
+    assert.ok(free > 5);
+  });
+
   it('is reproducible, and recording does not change the random draws', () => {
     assert.deepEqual(
       resolveRush(input('SG_DBL_SMASH', 'NICKEL_C0_BLITZ', 8n)),

@@ -5,7 +5,13 @@
  * @see docs/03_football_engine.md §6.9
  */
 import type { Route } from '@etoile/content';
-import { addAbilityLogits, hasEvent, rerollMode, rollCheck } from '../../abilities/apply.ts';
+import {
+  addAbilityLogits,
+  hasEvent,
+  rerollMode,
+  rollCheck,
+  yardsBonus,
+} from '../../abilities/apply.ts';
 import { FactorLog, Prob } from '../../prob/prob.ts';
 import type { PlayerId, PlayerSnapshot, Slot } from '../../team/types.ts';
 import type { ResolveContext } from './man.ts';
@@ -60,7 +66,9 @@ export function yacChain(input: YacInput): YacResult {
       (input.route.yacBase +
         Y.sepK * Math.max(0, input.sepCatch - Y.sepFloor) +
         (input.q >= balance.catch.perfectQ ? Y.perfectBonus : 0));
-  let yards = Math.max(0, rng.normal(mean, Y.sd));
+  // ADD_YARDS YAC_BASE (WR_YAC, T2-10d): the carrier's own base, scaled like the route's.
+  const bonus = Y.baseScale * yardsBonus(input.mods, 'YAC_BASE', input.carrier.id);
+  let yards = Math.max(0, rng.normal(mean + bonus, Y.sd));
   const contacts: PlayerId[] = [];
   let missed = 0;
 

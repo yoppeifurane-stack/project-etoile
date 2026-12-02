@@ -96,6 +96,8 @@ export const AbilityEffectSchema = z
     }),
     z.strictObject({ op: z.literal('ADD_SEP'), value: z.number().finite() }),
     z.strictObject({ op: z.literal('ADD_TIME'), target: IdSchema, seconds: z.number().finite() }),
+    /** Yards on a base such as YAC_BASE (the run after the catch, T2-10d). */
+    z.strictObject({ op: z.literal('ADD_YARDS'), target: IdSchema, yards: z.number().finite() }),
     z.strictObject({ op: z.literal('SET_POLICY'), policy: IdSchema }),
     z.strictObject({
       op: z.literal('REROLL'),

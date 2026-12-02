@@ -105,6 +105,18 @@ export function timeBonus(
   return sum;
 }
 
+/** ADD_YARDS total (yards) for a target such as `YAC_BASE`, one player's (T2-10d). */
+export function yardsBonus(
+  mods: readonly ActiveModifier[],
+  target: string,
+  playerId: PlayerId,
+): number {
+  let sum = 0;
+  for (const m of ofOp(mods, 'ADD_YARDS'))
+    if (m.modifier.target === target && m.playerId === playerId) sum += m.modifier.yards;
+  return sum;
+}
+
 const uniqueSorted = (values: readonly string[]) => [...new Set(values)].sort(cmp);
 
 /** SET_POLICY: the active policies, each once, sorted. */

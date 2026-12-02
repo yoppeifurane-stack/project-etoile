@@ -212,6 +212,13 @@ export interface PlayRecord {
   readonly isKeyPlay: boolean;
 }
 
+/** One blitz pickup (docs/03 §6.2.1, T2-10d). */
+export interface PickupRecord {
+  readonly back: PlayerId;
+  readonly rusher: PlayerId;
+  readonly held: boolean;
+}
+
 /** The players of a play (docs/03 §13.1). */
 export interface PlayPlayers {
   readonly passer?: PlayerId;
@@ -222,6 +229,8 @@ export interface PlayPlayers {
   readonly pressurer?: PlayerId;
   /** The blocker(s) the pressurer beat; missing for a free rusher (T2-10b, ability A/B). */
   readonly beaten?: readonly PlayerId[];
+  /** Blitz pickups: the back who stayed in, the rusher, and whether she held (T2-10d). */
+  readonly pickups?: readonly PickupRecord[];
   /** The defender on the target (coverage). */
   readonly defender?: PlayerId;
   readonly interceptor?: PlayerId;

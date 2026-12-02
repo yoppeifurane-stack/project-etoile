@@ -23,6 +23,7 @@ export type Modifier =
   | { readonly op: 'ADD_LOGIT'; readonly check: string; readonly value: number }
   | { readonly op: 'ADD_SEP'; readonly value: number }
   | { readonly op: 'ADD_TIME'; readonly target: string; readonly seconds: number }
+  | { readonly op: 'ADD_YARDS'; readonly target: string; readonly yards: number }
   | { readonly op: 'SET_POLICY'; readonly policy: string }
   | { readonly op: 'REROLL'; readonly check: string; readonly mode: 'ADVANTAGE' | 'DISADVANTAGE' }
   | { readonly op: 'SHIFT_ATTENTION'; readonly target: string; readonly value: number }
@@ -33,7 +34,7 @@ export type Modifier =
 export type ModifierOp = Modifier['op'];
 
 export const MODIFIER_OPS: readonly ModifierOp[] = [
-  'ADD_ATTR', 'ADD_LOGIT', 'ADD_SEP', 'ADD_TIME', 'SET_POLICY',
+  'ADD_ATTR', 'ADD_LOGIT', 'ADD_SEP', 'ADD_TIME', 'ADD_YARDS', 'SET_POLICY',
   'REROLL', 'SHIFT_ATTENTION', 'FORCE_ASSIGNMENT', 'GRANT_OPTION', 'TRIGGER_EVENT',
 ]; // prettier-ignore
 

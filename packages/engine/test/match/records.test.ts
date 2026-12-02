@@ -81,6 +81,25 @@ describe('play records (docs/03 §13.1)', () => {
     assert.ok(named > 0);
   });
 
+  it('a blitz pickup names the back (offense), the rusher (defense) and whether she held (T2-10d)', () => {
+    let held = 0;
+    let lost = 0;
+    for (const p of snaps) {
+      const pk = p.players.pickups;
+      if (!pk) continue;
+      assert.equal(p.kind, 'PASS');
+      const [o, d] = p.offense === 'HOME' ? ['HOME-', 'AWAY-'] : ['AWAY-', 'HOME-'];
+      for (const x of pk) {
+        assert.ok(x.back.startsWith(o) && x.rusher.startsWith(d), JSON.stringify(x));
+        if (x.held) held++;
+        else lost++;
+      }
+      const ids = pk.map((x) => x.rusher);
+      assert.deepEqual(ids, [...ids].sort());
+    }
+    assert.ok(held > 0 && lost > 0, `${held} / ${lost}`);
+  });
+
   it('keyFactors are the biggest contributions (at most 5); probabilities include the catch on a throw', () => {
     for (const p of snaps) {
       assert.ok(p.keyFactors.length <= 5);

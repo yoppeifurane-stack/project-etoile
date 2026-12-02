@@ -85,12 +85,13 @@ describe('vocabulary (docs/03 §5.4)', () => {
     assert.equal(new Set(HOOK_IDS).size, HOOK_IDS.length);
   });
 
-  it('has the 10 modifier operations', () => {
+  it('has the 11 modifier operations (ADD_YARDS from T2-10d)', () => {
     assert.deepEqual([...MODIFIER_OPS].sort(), [
       'ADD_ATTR',
       'ADD_LOGIT',
       'ADD_SEP',
       'ADD_TIME',
+      'ADD_YARDS',
       'FORCE_ASSIGNMENT',
       'GRANT_OPTION',
       'REROLL',
