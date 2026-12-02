@@ -1,13 +1,74 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "ÉTOILE LEAGUE",
-  "divisions": ["EAST", "WEST"],
+  "draftRounds": 7,
+  "conferences": [
+    {
+      "id": "SOL",
+      "name": "Soleil",
+      "divisions": [
+        {
+          "id": "SOL_N",
+          "name": "Soleil North"
+        },
+        {
+          "id": "SOL_S",
+          "name": "Soleil South"
+        },
+        {
+          "id": "SOL_E",
+          "name": "Soleil East"
+        },
+        {
+          "id": "SOL_W",
+          "name": "Soleil West"
+        }
+      ]
+    },
+    {
+      "id": "LUN",
+      "name": "Lune",
+      "divisions": [
+        {
+          "id": "LUN_N",
+          "name": "Lune North"
+        },
+        {
+          "id": "LUN_S",
+          "name": "Lune South"
+        },
+        {
+          "id": "LUN_E",
+          "name": "Lune East"
+        },
+        {
+          "id": "LUN_W",
+          "name": "Lune West"
+        }
+      ]
+    }
+  ],
   "teams": [
     {
       "id": "NYV",
       "name": "New York Valkyries",
-      "division": "EAST",
-      "roster": { "level": 74, "groups": { "QB": 3, "OL": 1 }, "depthGap": 6 },
+      "city": "New York",
+      "nickname": "Valkyries",
+      "division": "SOL_E",
+      "main": true,
+      "personality": "POWERHOUSE",
+      "colors": {
+        "primary": "#0B2545",
+        "secondary": "#A5ACAF"
+      },
+      "roster": {
+        "level": 74,
+        "groups": {
+          "QB": 3,
+          "OL": 1
+        },
+        "depthGap": 6
+      },
       "coach": 60,
       "plan": {
         "passRatio": 52,
@@ -21,8 +82,24 @@
     {
       "id": "BOS",
       "name": "Boston Queens",
-      "division": "EAST",
-      "roster": { "level": 71, "groups": { "DB": 3, "LB": 2, "QB": -2 }, "depthGap": 6 },
+      "city": "Boston",
+      "nickname": "Queens",
+      "division": "SOL_E",
+      "main": true,
+      "personality": "DEFENSE",
+      "colors": {
+        "primary": "#00563F",
+        "secondary": "#C5A44E"
+      },
+      "roster": {
+        "level": 71,
+        "groups": {
+          "DB": 3,
+          "LB": 2,
+          "QB": -2
+        },
+        "depthGap": 6
+      },
       "coach": 55,
       "plan": {
         "passRatio": 47,
@@ -36,8 +113,25 @@
     {
       "id": "MIA",
       "name": "Miami Mirage",
-      "division": "EAST",
-      "roster": { "level": 70, "groups": { "WR": 4, "QB": 1, "OL": -2, "DL": -1 }, "depthGap": 7 },
+      "city": "Miami",
+      "nickname": "Mirage",
+      "division": "SOL_E",
+      "main": true,
+      "personality": "AIR",
+      "colors": {
+        "primary": "#17A2B8",
+        "secondary": "#FF7F50"
+      },
+      "roster": {
+        "level": 70,
+        "groups": {
+          "WR": 4,
+          "QB": 1,
+          "OL": -2,
+          "DL": -1
+        },
+        "depthGap": 7
+      },
       "coach": 50,
       "plan": {
         "passRatio": 62,
@@ -51,8 +145,24 @@
     {
       "id": "CHI",
       "name": "Chicago Ravens",
-      "division": "EAST",
-      "roster": { "level": 70, "groups": { "OL": 4, "RB": 3, "WR": -2 }, "depthGap": 6 },
+      "city": "Chicago",
+      "nickname": "Ravens",
+      "division": "SOL_E",
+      "main": true,
+      "personality": "GROUND",
+      "colors": {
+        "primary": "#111111",
+        "secondary": "#C8102E"
+      },
+      "roster": {
+        "level": 70,
+        "groups": {
+          "OL": 4,
+          "RB": 3,
+          "WR": -2
+        },
+        "depthGap": 6
+      },
       "coach": 50,
       "plan": {
         "passRatio": 40,
@@ -66,8 +176,24 @@
     {
       "id": "LAS",
       "name": "Los Angeles Sirens",
-      "division": "WEST",
-      "roster": { "level": 72, "groups": { "QB": 4, "WR": 3, "DL": -1 }, "depthGap": 8 },
+      "city": "Los Angeles",
+      "nickname": "Sirens",
+      "division": "LUN_W",
+      "main": true,
+      "personality": "STAR",
+      "colors": {
+        "primary": "#C2185B",
+        "secondary": "#36393F"
+      },
+      "roster": {
+        "level": 72,
+        "groups": {
+          "QB": 4,
+          "WR": 3,
+          "DL": -1
+        },
+        "depthGap": 8
+      },
       "coach": 55,
       "plan": {
         "passRatio": 57,
@@ -81,8 +207,20 @@
     {
       "id": "DAL",
       "name": "Dallas Outlaws",
-      "division": "WEST",
-      "roster": { "level": 71, "groups": {}, "depthGap": 6 },
+      "city": "Dallas",
+      "nickname": "Outlaws",
+      "division": "LUN_W",
+      "main": true,
+      "personality": "BALANCED",
+      "colors": {
+        "primary": "#FFFFFF",
+        "secondary": "#1F4E9C"
+      },
+      "roster": {
+        "level": 71,
+        "groups": {},
+        "depthGap": 6
+      },
       "coach": 50,
       "plan": {
         "passRatio": 50,
@@ -96,8 +234,22 @@
     {
       "id": "SEA",
       "name": "Seattle Tempest",
-      "division": "WEST",
-      "roster": { "level": 67, "groups": { "QB": -2 }, "depthGap": 4 },
+      "city": "Seattle",
+      "nickname": "Tempest",
+      "division": "LUN_W",
+      "main": true,
+      "personality": "REBUILD",
+      "colors": {
+        "primary": "#1B4D3E",
+        "secondary": "#8A8D8F"
+      },
+      "roster": {
+        "level": 67,
+        "groups": {
+          "QB": -2
+        },
+        "depthGap": 4
+      },
       "coach": 45,
       "plan": {
         "passRatio": 50,
@@ -109,10 +261,116 @@
       }
     },
     {
-      "id": "LVJ",
-      "name": "Las Vegas Jackpots",
-      "division": "WEST",
-      "roster": { "level": 70, "groups": { "DL": 3, "LB": 3, "DB": -1 }, "depthGap": 6 },
+      "id": "LVE",
+      "name": "Las Vegas Étoiles",
+      "city": "Las Vegas",
+      "nickname": "Étoiles",
+      "division": "LUN_W",
+      "main": true,
+      "user": true,
+      "personality": "BALANCED",
+      "colors": {
+        "primary": "#5B2D8E",
+        "secondary": "#FFFFFF",
+        "accent": "#D4AF37"
+      },
+      "roster": {
+        "level": 70,
+        "groups": {},
+        "depthGap": 6
+      },
+      "coach": 50,
+      "plan": {
+        "passRatio": 50,
+        "deepShots": "STANDARD",
+        "aggression": "STANDARD",
+        "blitzRate": 0.22,
+        "coverageLean": "BALANCED",
+        "baseFront": "BASE_43"
+      }
+    },
+    {
+      "id": "PHI",
+      "name": "Philadelphia Kestrels",
+      "city": "Philadelphia",
+      "nickname": "Kestrels",
+      "division": "SOL_N",
+      "main": false,
+      "personality": "POWERHOUSE",
+      "colors": {
+        "primary": "#FF6F61",
+        "secondary": "#FFB81C"
+      },
+      "roster": {
+        "level": 76,
+        "groups": {
+          "QB": 3,
+          "OL": 1
+        },
+        "depthGap": 6
+      },
+      "coach": 60,
+      "plan": {
+        "passRatio": 52,
+        "deepShots": "STANDARD",
+        "aggression": "STANDARD",
+        "blitzRate": 0.22,
+        "coverageLean": "BALANCED",
+        "baseFront": "BASE_43"
+      }
+    },
+    {
+      "id": "PIT",
+      "name": "Pittsburgh Phantoms",
+      "city": "Pittsburgh",
+      "nickname": "Phantoms",
+      "division": "SOL_N",
+      "main": false,
+      "personality": "STAR",
+      "colors": {
+        "primary": "#7A9A01",
+        "secondary": "#C0C0C0"
+      },
+      "roster": {
+        "level": 72,
+        "groups": {
+          "QB": 4,
+          "WR": 3,
+          "DL": -1
+        },
+        "depthGap": 8
+      },
+      "coach": 55,
+      "plan": {
+        "passRatio": 57,
+        "deepShots": "HIGH",
+        "aggression": "AGGRESSIVE",
+        "blitzRate": 0.22,
+        "coverageLean": "BALANCED",
+        "baseFront": "BASE_43"
+      }
+    },
+    {
+      "id": "CLE",
+      "name": "Cleveland Paladins",
+      "city": "Cleveland",
+      "nickname": "Paladins",
+      "division": "SOL_N",
+      "main": false,
+      "personality": "BLITZ",
+      "colors": {
+        "primary": "#E4002B",
+        "secondary": "#F4A6B8"
+      },
+      "roster": {
+        "level": 69,
+        "groups": {
+          "DL": 3,
+          "LB": 3,
+          "DB": -1
+        },
+        "depthGap": 6
+      },
       "coach": 50,
       "plan": {
         "passRatio": 50,
@@ -120,6 +378,640 @@
         "aggression": "STANDARD",
         "blitzRate": 0.42,
         "coverageLean": "MAN",
+        "baseFront": "BASE_34"
+      }
+    },
+    {
+      "id": "DET",
+      "name": "Detroit Pumas",
+      "city": "Detroit",
+      "nickname": "Pumas",
+      "division": "SOL_N",
+      "main": false,
+      "personality": "REBUILD",
+      "colors": {
+        "primary": "#FFB81C",
+        "secondary": "#002D72"
+      },
+      "roster": {
+        "level": 66,
+        "groups": {
+          "QB": -2
+        },
+        "depthGap": 4
+      },
+      "coach": 45,
+      "plan": {
+        "passRatio": 50,
+        "deepShots": "STANDARD",
+        "aggression": "AGGRESSIVE",
+        "blitzRate": 0.22,
+        "coverageLean": "BALANCED",
+        "baseFront": "BASE_43"
+      }
+    },
+    {
+      "id": "ATL",
+      "name": "Atlanta Wildfire",
+      "city": "Atlanta",
+      "nickname": "Wildfire",
+      "division": "SOL_S",
+      "main": false,
+      "personality": "BALANCED",
+      "colors": {
+        "primary": "#B87333",
+        "secondary": "#C4D600"
+      },
+      "roster": {
+        "level": 72,
+        "groups": {},
+        "depthGap": 6
+      },
+      "coach": 50,
+      "plan": {
+        "passRatio": 50,
+        "deepShots": "STANDARD",
+        "aggression": "STANDARD",
+        "blitzRate": 0.22,
+        "coverageLean": "BALANCED",
+        "baseFront": "BASE_43"
+      }
+    },
+    {
+      "id": "CHA",
+      "name": "Charlotte Empresses",
+      "city": "Charlotte",
+      "nickname": "Empresses",
+      "division": "SOL_S",
+      "main": false,
+      "personality": "POWERHOUSE",
+      "colors": {
+        "primary": "#7B1E3A",
+        "secondary": "#B3A369"
+      },
+      "roster": {
+        "level": 72,
+        "groups": {
+          "QB": 3,
+          "OL": 1
+        },
+        "depthGap": 6
+      },
+      "coach": 60,
+      "plan": {
+        "passRatio": 52,
+        "deepShots": "STANDARD",
+        "aggression": "STANDARD",
+        "blitzRate": 0.22,
+        "coverageLean": "BALANCED",
+        "baseFront": "BASE_43"
+      }
+    },
+    {
+      "id": "NAS",
+      "name": "Nashville Harpies",
+      "city": "Nashville",
+      "nickname": "Harpies",
+      "division": "SOL_S",
+      "main": false,
+      "personality": "AIR",
+      "colors": {
+        "primary": "#F4A6B8",
+        "secondary": "#00843D"
+      },
+      "roster": {
+        "level": 71,
+        "groups": {
+          "WR": 4,
+          "QB": 1,
+          "OL": -2,
+          "DL": -1
+        },
+        "depthGap": 7
+      },
+      "coach": 50,
+      "plan": {
+        "passRatio": 62,
+        "deepShots": "HIGH",
+        "aggression": "STANDARD",
+        "blitzRate": 0.22,
+        "coverageLean": "BALANCED",
+        "baseFront": "BASE_43"
+      }
+    },
+    {
+      "id": "ORL",
+      "name": "Orlando Graces",
+      "city": "Orlando",
+      "nickname": "Graces",
+      "division": "SOL_S",
+      "main": false,
+      "personality": "REBUILD",
+      "colors": {
+        "primary": "#4E3629",
+        "secondary": "#3A5DAE"
+      },
+      "roster": {
+        "level": 68,
+        "groups": {
+          "QB": -2
+        },
+        "depthGap": 4
+      },
+      "coach": 45,
+      "plan": {
+        "passRatio": 50,
+        "deepShots": "STANDARD",
+        "aggression": "AGGRESSIVE",
+        "blitzRate": 0.22,
+        "coverageLean": "BALANCED",
+        "baseFront": "BASE_43"
+      }
+    },
+    {
+      "id": "MIN",
+      "name": "Minneapolis Amazons",
+      "city": "Minneapolis",
+      "nickname": "Amazons",
+      "division": "SOL_W",
+      "main": false,
+      "personality": "DEFENSE",
+      "colors": {
+        "primary": "#4B9CD3",
+        "secondary": "#2E8B57"
+      },
+      "roster": {
+        "level": 72,
+        "groups": {
+          "DB": 3,
+          "LB": 2,
+          "QB": -2
+        },
+        "depthGap": 6
+      },
+      "coach": 55,
+      "plan": {
+        "passRatio": 47,
+        "deepShots": "LOW",
+        "aggression": "CAUTIOUS",
+        "blitzRate": 0.1,
+        "coverageLean": "ZONE",
+        "baseFront": "BASE_43"
+      }
+    },
+    {
+      "id": "MIL",
+      "name": "Milwaukee Thunderbirds",
+      "city": "Milwaukee",
+      "nickname": "Thunderbirds",
+      "division": "SOL_W",
+      "main": false,
+      "personality": "STAR",
+      "colors": {
+        "primary": "#1D1160",
+        "secondary": "#3A5DAE"
+      },
+      "roster": {
+        "level": 72,
+        "groups": {
+          "QB": 4,
+          "WR": 3,
+          "DL": -1
+        },
+        "depthGap": 8
+      },
+      "coach": 55,
+      "plan": {
+        "passRatio": 57,
+        "deepShots": "HIGH",
+        "aggression": "AGGRESSIVE",
+        "blitzRate": 0.22,
+        "coverageLean": "BALANCED",
+        "baseFront": "BASE_43"
+      }
+    },
+    {
+      "id": "STL",
+      "name": "St. Louis Sentinels",
+      "city": "St. Louis",
+      "nickname": "Sentinels",
+      "division": "SOL_W",
+      "main": false,
+      "personality": "AIR",
+      "colors": {
+        "primary": "#3A5DAE",
+        "secondary": "#00843D"
+      },
+      "roster": {
+        "level": 69,
+        "groups": {
+          "WR": 4,
+          "QB": 1,
+          "OL": -2,
+          "DL": -1
+        },
+        "depthGap": 7
+      },
+      "coach": 50,
+      "plan": {
+        "passRatio": 62,
+        "deepShots": "HIGH",
+        "aggression": "STANDARD",
+        "blitzRate": 0.22,
+        "coverageLean": "BALANCED",
+        "baseFront": "BASE_43"
+      }
+    },
+    {
+      "id": "IND",
+      "name": "Indianapolis Vixens",
+      "city": "Indianapolis",
+      "nickname": "Vixens",
+      "division": "SOL_W",
+      "main": false,
+      "personality": "GROUND",
+      "colors": {
+        "primary": "#FFFFFF",
+        "secondary": "#B3A369"
+      },
+      "roster": {
+        "level": 69,
+        "groups": {
+          "OL": 4,
+          "RB": 3,
+          "WR": -2
+        },
+        "depthGap": 6
+      },
+      "coach": 50,
+      "plan": {
+        "passRatio": 40,
+        "deepShots": "LOW",
+        "aggression": "STANDARD",
+        "blitzRate": 0.22,
+        "coverageLean": "BALANCED",
+        "baseFront": "BASE_34"
+      }
+    },
+    {
+      "id": "POR",
+      "name": "Portland Furies",
+      "city": "Portland",
+      "nickname": "Furies",
+      "division": "LUN_N",
+      "main": false,
+      "personality": "STAR",
+      "colors": {
+        "primary": "#FFD100",
+        "secondary": "#7B1E3A"
+      },
+      "roster": {
+        "level": 74,
+        "groups": {
+          "QB": 4,
+          "WR": 3,
+          "DL": -1
+        },
+        "depthGap": 8
+      },
+      "coach": 55,
+      "plan": {
+        "passRatio": 57,
+        "deepShots": "HIGH",
+        "aggression": "AGGRESSIVE",
+        "blitzRate": 0.22,
+        "coverageLean": "BALANCED",
+        "baseFront": "BASE_43"
+      }
+    },
+    {
+      "id": "DEN",
+      "name": "Denver Marauders",
+      "city": "Denver",
+      "nickname": "Marauders",
+      "division": "LUN_N",
+      "main": false,
+      "personality": "DEFENSE",
+      "colors": {
+        "primary": "#7A9A01",
+        "secondary": "#1D1160"
+      },
+      "roster": {
+        "level": 71,
+        "groups": {
+          "DB": 3,
+          "LB": 2,
+          "QB": -2
+        },
+        "depthGap": 6
+      },
+      "coach": 55,
+      "plan": {
+        "passRatio": 47,
+        "deepShots": "LOW",
+        "aggression": "CAUTIOUS",
+        "blitzRate": 0.1,
+        "coverageLean": "ZONE",
+        "baseFront": "BASE_43"
+      }
+    },
+    {
+      "id": "SLC",
+      "name": "Salt Lake City Archers",
+      "city": "Salt Lake City",
+      "nickname": "Archers",
+      "division": "LUN_N",
+      "main": false,
+      "personality": "DEFENSE",
+      "colors": {
+        "primary": "#F4A6B8",
+        "secondary": "#7F7F7F"
+      },
+      "roster": {
+        "level": 70,
+        "groups": {
+          "DB": 3,
+          "LB": 2,
+          "QB": -2
+        },
+        "depthGap": 6
+      },
+      "coach": 55,
+      "plan": {
+        "passRatio": 47,
+        "deepShots": "LOW",
+        "aggression": "CAUTIOUS",
+        "blitzRate": 0.1,
+        "coverageLean": "ZONE",
+        "baseFront": "BASE_43"
+      }
+    },
+    {
+      "id": "SAC",
+      "name": "Sacramento Banshees",
+      "city": "Sacramento",
+      "nickname": "Banshees",
+      "division": "LUN_N",
+      "main": false,
+      "personality": "REBUILD",
+      "colors": {
+        "primary": "#7B1E3A",
+        "secondary": "#41B6E6"
+      },
+      "roster": {
+        "level": 66,
+        "groups": {
+          "QB": -2
+        },
+        "depthGap": 4
+      },
+      "coach": 45,
+      "plan": {
+        "passRatio": 50,
+        "deepShots": "STANDARD",
+        "aggression": "AGGRESSIVE",
+        "blitzRate": 0.22,
+        "coverageLean": "BALANCED",
+        "baseFront": "BASE_43"
+      }
+    },
+    {
+      "id": "HOU",
+      "name": "Houston Oracles",
+      "city": "Houston",
+      "nickname": "Oracles",
+      "division": "LUN_S",
+      "main": false,
+      "personality": "BALANCED",
+      "colors": {
+        "primary": "#E4002B",
+        "secondary": "#E0D6C4"
+      },
+      "roster": {
+        "level": 72,
+        "groups": {},
+        "depthGap": 6
+      },
+      "coach": 50,
+      "plan": {
+        "passRatio": 50,
+        "deepShots": "STANDARD",
+        "aggression": "STANDARD",
+        "blitzRate": 0.22,
+        "coverageLean": "BALANCED",
+        "baseFront": "BASE_43"
+      }
+    },
+    {
+      "id": "SAN",
+      "name": "San Antonio Tigresses",
+      "city": "San Antonio",
+      "nickname": "Tigresses",
+      "division": "LUN_S",
+      "main": false,
+      "personality": "BLITZ",
+      "colors": {
+        "primary": "#F2C14E",
+        "secondary": "#003B5C"
+      },
+      "roster": {
+        "level": 71,
+        "groups": {
+          "DL": 3,
+          "LB": 3,
+          "DB": -1
+        },
+        "depthGap": 6
+      },
+      "coach": 50,
+      "plan": {
+        "passRatio": 50,
+        "deepShots": "STANDARD",
+        "aggression": "STANDARD",
+        "blitzRate": 0.42,
+        "coverageLean": "MAN",
+        "baseFront": "BASE_34"
+      }
+    },
+    {
+      "id": "AUS",
+      "name": "Austin Herons",
+      "city": "Austin",
+      "nickname": "Herons",
+      "division": "LUN_S",
+      "main": false,
+      "personality": "AIR",
+      "colors": {
+        "primary": "#7F7F7F",
+        "secondary": "#FF6F61"
+      },
+      "roster": {
+        "level": 70,
+        "groups": {
+          "WR": 4,
+          "QB": 1,
+          "OL": -2,
+          "DL": -1
+        },
+        "depthGap": 7
+      },
+      "coach": 50,
+      "plan": {
+        "passRatio": 62,
+        "deepShots": "HIGH",
+        "aggression": "STANDARD",
+        "blitzRate": 0.22,
+        "coverageLean": "BALANCED",
+        "baseFront": "BASE_43"
+      }
+    },
+    {
+      "id": "NOL",
+      "name": "New Orleans Condors",
+      "city": "New Orleans",
+      "nickname": "Condors",
+      "division": "LUN_S",
+      "main": false,
+      "personality": "BLITZ",
+      "colors": {
+        "primary": "#4E3629",
+        "secondary": "#E4002B"
+      },
+      "roster": {
+        "level": 69,
+        "groups": {
+          "DL": 3,
+          "LB": 3,
+          "DB": -1
+        },
+        "depthGap": 6
+      },
+      "coach": 50,
+      "plan": {
+        "passRatio": 50,
+        "deepShots": "STANDARD",
+        "aggression": "STANDARD",
+        "blitzRate": 0.42,
+        "coverageLean": "MAN",
+        "baseFront": "BASE_34"
+      }
+    },
+    {
+      "id": "KCY",
+      "name": "Kansas City Huntresses",
+      "city": "Kansas City",
+      "nickname": "Huntresses",
+      "division": "LUN_E",
+      "main": false,
+      "personality": "POWERHOUSE",
+      "colors": {
+        "primary": "#3A5DAE",
+        "secondary": "#C0C0C0"
+      },
+      "roster": {
+        "level": 75,
+        "groups": {
+          "QB": 3,
+          "OL": 1
+        },
+        "depthGap": 6
+      },
+      "coach": 60,
+      "plan": {
+        "passRatio": 52,
+        "deepShots": "STANDARD",
+        "aggression": "STANDARD",
+        "blitzRate": 0.22,
+        "coverageLean": "BALANCED",
+        "baseFront": "BASE_43"
+      }
+    },
+    {
+      "id": "OKC",
+      "name": "Oklahoma City Muses",
+      "city": "Oklahoma City",
+      "nickname": "Muses",
+      "division": "LUN_E",
+      "main": false,
+      "personality": "GROUND",
+      "colors": {
+        "primary": "#B3A369",
+        "secondary": "#2C2A29"
+      },
+      "roster": {
+        "level": 71,
+        "groups": {
+          "OL": 4,
+          "RB": 3,
+          "WR": -2
+        },
+        "depthGap": 6
+      },
+      "coach": 50,
+      "plan": {
+        "passRatio": 40,
+        "deepShots": "LOW",
+        "aggression": "STANDARD",
+        "blitzRate": 0.22,
+        "coverageLean": "BALANCED",
+        "baseFront": "BASE_34"
+      }
+    },
+    {
+      "id": "MEM",
+      "name": "Memphis Valiants",
+      "city": "Memphis",
+      "nickname": "Valiants",
+      "division": "LUN_E",
+      "main": false,
+      "personality": "BALANCED",
+      "colors": {
+        "primary": "#00A3AD",
+        "secondary": "#00843D"
+      },
+      "roster": {
+        "level": 69,
+        "groups": {},
+        "depthGap": 6
+      },
+      "coach": 50,
+      "plan": {
+        "passRatio": 50,
+        "deepShots": "STANDARD",
+        "aggression": "STANDARD",
+        "blitzRate": 0.22,
+        "coverageLean": "BALANCED",
+        "baseFront": "BASE_43"
+      }
+    },
+    {
+      "id": "OMA",
+      "name": "Omaha Heralds",
+      "city": "Omaha",
+      "nickname": "Heralds",
+      "division": "LUN_E",
+      "main": false,
+      "personality": "GROUND",
+      "colors": {
+        "primary": "#002D72",
+        "secondary": "#00A3AD"
+      },
+      "roster": {
+        "level": 69,
+        "groups": {
+          "OL": 4,
+          "RB": 3,
+          "WR": -2
+        },
+        "depthGap": 6
+      },
+      "coach": 50,
+      "plan": {
+        "passRatio": 40,
+        "deepShots": "LOW",
+        "aggression": "STANDARD",
+        "blitzRate": 0.22,
+        "coverageLean": "BALANCED",
         "baseFront": "BASE_34"
       }
     }

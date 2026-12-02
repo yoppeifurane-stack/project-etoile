@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import type { z } from 'zod';
 import {
   AbilitySchema,
@@ -10,6 +11,8 @@ import {
   POSITIONS,
   RatingsSchema,
   LeagueSchema,
+  colorDistance,
+  colorsClash,
   BalanceSchema,
   CoveragesFileSchema,
   DefCallSchema,
@@ -532,43 +535,59 @@ describe('EpTableSchema (docs/03 §11.6, T1-25)', () => {
   });
 });
 
-describe('LeagueSchema (docs/02 §2.1, T1-26)', () => {
-  const team = (id: string, division: string) => ({
-    id,
-    name: `Team ${id}`,
-    division,
-    roster: { level: 70, groups: { QB: 2 }, depthGap: 6 },
-    coach: 50,
-    plan: {
-      passRatio: 50,
-      deepShots: 'STANDARD',
-      aggression: 'STANDARD',
-      blitzRate: 0.2,
-      coverageLean: 'BALANCED',
-      baseFront: 'BASE_43',
-    },
-  });
-  const league = (teams: object[]) => ({
-    version: '0.1.0',
-    name: 'L',
-    divisions: ['EAST', 'WEST'],
-    teams,
+describe('LeagueSchema (docs/02 §4.1, ADR-004)', () => {
+  const real = () =>
+    JSON.parse(readFileSync(new URL('../../../content/league.json', import.meta.url), 'utf8')) as {
+      teams: Record<string, unknown>[];
+      conferences: { divisions: unknown[] }[];
+    };
+
+  it('accepts the league of content/ (32 clubs, 2 × 4 × 4, 8 main, one user team)', () =>
+    valid(LeagueSchema, real()));
+
+  it('rejects a wrong shape: a missing club, a fifth division', () => {
+    const l = real();
+    l.teams.pop();
+    invalid(LeagueSchema, l, ['teams']);
+    const m = real();
+    m.conferences[0]!.divisions.push({ id: 'SOL_X', name: 'X' });
+    invalid(LeagueSchema, m, ['conferences', 0, 'divisions']);
   });
 
-  it('accepts teams in known divisions', () =>
-    valid(LeagueSchema, league([team('AAA', 'EAST'), team('BBB', 'WEST')])));
+  it('rejects duplicate ids, a name that is not city + nickname, unknown divisions', () => {
+    const l = real();
+    l.teams[1]!.id = l.teams[0]!.id;
+    invalid(LeagueSchema, l, ['teams', 1, 'id']);
+    const m = real();
+    m.teams[0]!.name = 'Somebody';
+    invalid(LeagueSchema, m, ['teams', 0, 'name']);
+    const n = real();
+    n.teams[0]!.division = 'NOWHERE';
+    invalid(LeagueSchema, n, ['teams', 0, 'division']);
+  });
 
-  it('rejects duplicate ids, unknown divisions, odd team counts and bad ids', () => {
-    invalid(LeagueSchema, league([team('AAA', 'EAST'), team('AAA', 'WEST')]), ['teams', 1, 'id']);
-    invalid(LeagueSchema, league([team('AAA', 'EAST'), team('BBB', 'NORTH')]), [
-      'teams',
-      1,
-      'division',
-    ]);
-    invalid(LeagueSchema, league([team('AAA', 'EAST'), team('BBB', 'WEST'), team('CCC', 'WEST')]), [
-      'teams',
-    ]);
-    invalid(LeagueSchema, league([team('aa', 'EAST'), team('BBB', 'WEST')]), ['teams', 0, 'id']);
+  it('rejects an NFL nickname on a generated club, clashing colours, a non-main user team', () => {
+    const l = real();
+    const g = l.teams.findIndex((t) => !t.main);
+    const t = l.teams[g]!;
+    t.nickname = 'Steelers';
+    t.name = `${t.city as string} Steelers`;
+    invalid(LeagueSchema, l, ['teams', g, 'nickname']);
+    const m = real();
+    m.teams[g]!.colors = { ...(m.teams[0]!.colors as object) };
+    invalid(LeagueSchema, m, ['teams', g, 'colors']);
+    const n = real();
+    n.teams[g]!.user = true;
+    invalid(LeagueSchema, n, ['teams', g, 'user']);
+  });
+
+  it('colour distance: identical 0, black and white far apart; clash needs both colours', () => {
+    assert.equal(colorDistance('#123456', '#123456'), 0);
+    assert.ok(colorDistance('#000000', '#FFFFFF') > 99);
+    const a = { primary: '#0B2545', secondary: '#A5ACAF' };
+    assert.ok(colorsClash(a, { primary: '#0B2545', secondary: '#A5ACAF' }));
+    assert.ok(colorsClash(a, { primary: '#A5ACAF', secondary: '#0B2545' }));
+    assert.ok(!colorsClash(a, { primary: '#0B2545', secondary: '#FFD100' }));
   });
 });
 

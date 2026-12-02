@@ -22,6 +22,7 @@
     "ovr-vs-ability": "node tools/ovr-vs-ability.ts",
     "m2-check": "node tools/m2-check.ts",
     "season": "node apps/cli/src/season.ts",
+    "league-gen": "node tools/league-gen.ts",
     "check:golden-jsc": "node tools/golden-cross-engine.ts",
     "golden:update": "node tools/golden-update.ts",
     "check": "pnpm check:forbidden && pnpm typecheck && pnpm content:lint && pnpm test",

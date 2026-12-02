@@ -7,7 +7,7 @@
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import { loadContent, type ContentFile } from '@etoile/content';
+import { divisionIds, loadContent, type ContentFile } from '@etoile/content';
 import { ovr, runSeason, type SeasonGame, type SeasonResult } from '@etoile/core';
 import { parseSeed, teamStrength, type PlayerStats } from '@etoile/engine';
 
@@ -55,7 +55,8 @@ function printSeason(s: SeasonResult, seed: bigint): void {
       for (const g of games) console.log(`  ${line(g)}`);
     }
   console.log('\nStandings');
-  for (const division of content.league.divisions) {
+  const played = new Set(s.standings.map((r) => r.division));
+  for (const division of divisionIds(content.league).filter((d) => played.has(d))) {
     console.log(`\n${division}`);
     console.log(
       `  ${'team'.padEnd(28)}${'W'.padStart(3)}${'L'.padStart(3)}${'T'.padStart(3)}${'PF'.padStart(6)}${'PA'.padStart(6)}   div${'TSI'.padStart(8)}`,
@@ -129,7 +130,7 @@ if (seasons === 1) {
     `\n${seasons} seasons | points per team per game ${(points / games / 2).toFixed(1)} | home win ${((100 * homeWins) / decided).toFixed(1)}%`,
   );
   console.log(`  ${'team'.padEnd(28)}${'wins/season'.padStart(12)}${'titles'.padStart(8)}`);
-  for (const t of content.league.teams)
+  for (const t of content.league.teams.filter((x) => wins.has(x.id)))
     console.log(
       `  ${name(t.id).padEnd(28)}${((wins.get(t.id) ?? 0) / seasons).toFixed(1).padStart(12)}${String(titles.get(t.id) ?? 0).padStart(8)}`,
     );
