@@ -3,7 +3,7 @@
   "name": "Anchor",
   "nameJa": "錨",
   "description": "パワーラッシュを受け止める。",
-  "rarity": "RARE",
+  "rarity": "UNCOMMON",
   "category": "POSITIVE",
   "positions": ["OT", "OG", "C"],
   "hooks": ["PASS_RUSH"],

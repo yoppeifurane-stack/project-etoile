@@ -390,7 +390,7 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 }
 ```
 
-- 条件（`conditions`）の語彙：`ON_FIELD`, `DOWN_IN`, `DISTANCE_GTE`, `FIELD_ZONE`, `CLUTCH`, `PLAYOFF`, `PERIOD`, `TRAILING`, `LEADING`, `TWO_MIN`, `ROUTE_CLASS`, `COVERAGE_TYPE`(MAN/ZONE), `ALIGNED`, `ENERGY_GTE`, `HURRIED`, `ON_RUN`, `TARGETED`, `CHEM_GTE`, `TEAMMATE_HAS_ABILITY`。
+- 条件（`conditions`）の語彙：`ON_FIELD`, `DOWN_IN`, `DISTANCE_GTE`, `FIELD_ZONE`, `CLUTCH`, `PLAYOFF`, `PERIOD`, `TRAILING`, `LEADING`, `TWO_MIN`, `ROUTE_CLASS`（THROW・CATCH ではそのプレーのルート、ROUTE_SEP では持ち主自身のルート。T2-10c）, `COVERAGE_TYPE`(MAN/ZONE), `ALIGNED`, `ENERGY_GTE`, `HURRIED`, `ON_RUN`, `TARGETED`, `CHEM_GTE`, `TEAMMATE_HAS_ABILITY`。
 - 共通ルール：**エネルギー50未満では身体系の能力（スピード・ラッシュ・突破系）は発動しない**。
 - 同じ効果が重なる場合、同一 `check` への加算は合計で上限（ロジット ±1.0、ADD_ATTR ±15。マイナス側も同じ幅で止める。`balance.json` の `abilities`）。上限で止めるときは「選手ID → 能力ID」の順に足して、あふれた分を切る（`03` §5.4）。
 
@@ -457,10 +457,10 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 | WR_ROUTE_TECH | Route Technician／職人ルート | R | ○ | ROUTE_SEP | SHORT/INTER | 対マン分離 +0.5、対ゾーンのAWR項 ×2 | — | CB_SHUTDOWN |
 | WR_SURE_HANDS | Sure Hands／吸着ハンド | R | ○ | CATCH | ボール質0.15以上 | 落球時に有利で振り直し、競り合い時 CTH +5 | — | S_ENFORCER |
 | WR_GLUE | Glue Hands／魔法の手 | E | | CATCH | 同上 | 捕球可能な球は落とさない（DROPを発生させない）、競り合い +0.5 | — | 大きく外れた球は無理 |
-| WR_DEEP_THREAT | Deep Threat／深淵の脅威 | R | ○ | ROUTE_SEP | DEEPルート時 | **深いヘルプ守備者の、他レシーバーへの注意 -0.25**（セーフティを引き付け、味方の中距離が空く）、DRR +4 | — | S_CENTER_FIELDER（無効化）、Cover 4 |
-| WR_BURNER | Burner／光速 | U | ○ | ROUTE_SEP | DEEPルート | SPD +4、深いルートの分離変化 ×1.5 | — | 深いヘルプ |
+| WR_DEEP_THREAT | Deep Threat／深淵の脅威 | R | ○ | ROUTE_SEP | DEEPルート時 | **深いヘルプ守備者の注意を自分に引く**（SHIFT_ATTENTION SELF +0.6。T2-10c で 0.33 から。セーフティを引き付け、味方の中距離が空く）、DRR +4 | — | S_CENTER_FIELDER（無効化）、Cover 4 |
+| WR_BURNER | Burner／光速 | U | ○ | ROUTE_SEP | DEEPルート | SPD +6、深いルートの分離 +0.5（「分離変化 ×1.5」の近似。T2-10c） | — | 深いヘルプ |
 | WR_MOSSED | Jump Ball／空中戦の覇者 | E | | CATCH | 分離1.0未満 | 捕球判定を有利で振り直し、PDロジット -0.5 | — | CB_BALL_HAWK |
-| WR_YAC | YAC Monster／捕って走る | R | ○ | YAC | 捕球後 | 第1タックラーのロジット -0.5、YAC基準 +1 | — | S_LAST_LINE、ゾーンの寄り |
+| WR_YAC | YAC Monster／捕って走る | R | ○ | YAC | 捕球後 | 第1タックラーのロジット -0.8（T2-10c で -0.5 から。「YAC基準 +1」は語彙にないので代わりに強めた） | — | S_LAST_LINE、ゾーンの寄り |
 | WR_SLOT | Slot Maestro／スロットの魔術師 | U | | ROUTE_SEP | スロット配置 | 対ゾーン +0.3yd、対マン quick +5 | — | CB_SLOT_SPEC |
 | WR_RED_ZONE | Red Zone Threat／決め手 | U | ○ | CATCH, PLAY_CALL | RED/GOAL | CIT +6、レッドゾーンでの配球重み ×1.3 | — | 2-Man |
 | WR_SIDELINE | Sideline Artist／足技 | U | | CATCH | OUT/COMEBACK/CORNER | 捕球ロジット +0.3、狙ったアウトオブバウンズ成功 0.8 | — | — |
@@ -481,8 +481,8 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 | ID | 名称 | レア | MVP | フック | 条件 | 効果 | 制限 | 対抗手段 |
 |---|---|---|---|---|---|---|---|---|
 | OL_WALL | The Wall／鉄壁 | E | ○ | PASS_RUSH | 1対1 | 相手のエッジ -8（上限）、勝利時間の下限 2.0s | — | スタント（将来）、DL_SACK_QUEEN |
-| OL_ANCHOR | Anchor／錨 | R | ○ | PASS_RUSH | パワーラッシュ相手 | PBP +8 | — | フィネス型ラッシャー |
-| OL_MIRROR | Mirror Feet／鏡の足捌き | R | ○ | PASS_RUSH | フィネスラッシュ相手 | PBF +8 | — | パワー型ラッシャー |
+| OL_ANCHOR | Anchor／錨 | U（T2-10c で R から） | ○ | PASS_RUSH | パワーラッシュ相手 | PBP +8 | — | フィネス型ラッシャー |
+| OL_MIRROR | Mirror Feet／鏡の足捌き | U（T2-10c で R から） | ○ | PASS_RUSH | フィネスラッシュ相手 | PBF +8 | — | パワー型ラッシャー |
 | OL_ROAD_GRADER | Road Grader／地ならし | R | ○ | RUN_BLOCK | GAP/POWER | RBP +8、POAで勝つとレーン +0.2 | — | DL_RUN_STUFFER |
 | OL_PULLER | Pulling Guard／機動ガード | U | | RUN_BLOCK | プル・リード | IMB +8 | — | LB_RUN_DIAG |
 | OL_CAPTAIN | Line Captain／ライン司令 | E | | PASS_RUSH | ラッシャーがブロッカーより1人多い | 30%で割り当てを修正しフリーラッシャーを消す。ユニット全体のピックアップ +0.6 | — | 偽装ブリッツ |

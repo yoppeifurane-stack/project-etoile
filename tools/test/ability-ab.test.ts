@@ -92,7 +92,8 @@ describe('the holder’s own plays (T2-10b)', () => {
     assert.equal(roleOf(def('CB_SHUTDOWN')), 'coverage');
     assert.equal(roleOf(def('CB_BALL_HAWK')), 'coverage');
     assert.equal(roleOf(def('DL_SPEED_RUSH')), 'rusher');
-    assert.equal(roleOf(def('LB_BLITZER')), 'rusher');
+    assert.equal(roleOf(def('LB_BLITZER')), 'pressure');
+    assert.equal(roleOf(def('RB_PICKUP')), 'pressure');
     assert.equal(roleOf(def('OL_WALL')), 'blocker');
     assert.equal(roleOf(def('OL_ANCHOR')), 'blocker');
     assert.equal(roleOf(def('WR_DEEP_THREAT')), 'team');
@@ -153,6 +154,13 @@ describe('the holder’s own plays (T2-10b)', () => {
     const p = pass({ pressurer: 'AWAY-DE1', beaten: ['HOME-OT1'] }, {});
     assert.equal(ownPlay(p, 'blocker', ['HOME-OT1'], 'HOME'), false);
     assert.equal(ownPlay(p, 'blocker', ['HOME-OG1'], 'HOME'), true);
+  });
+
+  it('pressure: any pressure or sack, good for the defense (T2-10c)', () => {
+    const p = pass({ pressurer: 'AWAY-DE2' }, {});
+    assert.equal(ownPlay(p, 'pressure', ['AWAY-ILB1'], 'AWAY'), true);
+    assert.equal(ownPlay(p, 'pressure', ['HOME-RB1'], 'HOME'), false);
+    assert.equal(ownPlay(pass({}, {}), 'pressure', ['HOME-RB1'], 'HOME'), true);
   });
 
   it('rusher: every pass, success = her pressure or sack', () => {

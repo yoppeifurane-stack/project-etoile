@@ -131,8 +131,11 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
         return margin > 0;
       case 'TWO_MIN':
         return timeSituation(gs) === 'TWO_MIN';
-      case 'ROUTE_CLASS':
-        return ctx.facts?.routeClass !== undefined && c.classes.includes(ctx.facts.routeClass);
+      case 'ROUTE_CLASS': {
+        // The play's route (THROW, CATCH), else the holder's own route (ROUTE_SEP, T2-10c).
+        const cls = ctx.facts?.routeClass ?? ctx.facts?.routeClassOf?.[h.playerId];
+        return cls !== undefined && c.classes.includes(cls);
+      }
       case 'COVERAGE_TYPE':
         return ctx.facts?.coverage === c.coverage;
       case 'ALIGNED': {

@@ -56,6 +56,16 @@ describe('the catalog (docs/04 §8)', () => {
     for (const id of T2_05)
       assert.ok(['UNCOMMON', 'RARE'].includes(defs.find((a) => a.id === id)!.rarity), id);
   });
+
+  it('Burner and Deep Threat work on deep routes only (docs/04 §8, T2-10c)', () => {
+    for (const id of ['WR_BURNER', 'WR_DEEP_THREAT']) {
+      const a = defs.find((x) => x.id === id)!;
+      assert.ok(
+        a.conditions.some((c) => c.type === 'ROUTE_CLASS' && c.classes.join() === 'DEEP'),
+        id,
+      );
+    }
+  });
 });
 
 /** A state, lineup and facts that meet every condition of `a`. */

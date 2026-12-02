@@ -119,7 +119,8 @@
 | T2-09 | 連携（ペア値・成長・効果、`CHEM_GTE`、連携のコンボ2種。`04` §11.3） | `04` §11 |
 | T2-10 | `tools/ability-ab`（影の能力で対象プレーを揃えた A/B）と能力価値レポート → 調整（ADD_ATTR・連携を能力差の幅の外へ、14種の効果量）。記録は `docs/calibration/T2-10.md` | `05` §4 |
 | T2-10b | ライン・守備の能力の価値：本人のプレーで測る役割（受け手・カバー・ラッシャー・パスブロッカー・負傷・ファンブル）、プレー記録に `players.beaten`（ENGINE_VERSION 0.5.1）、`--opponent POWER\|FINESSE`、ラッシャー2種の調整。記録は `docs/calibration/T2-10b.md` | `05` §4、`04` §7.2 |
-| T2-10c | **（提案、T2-10b で発見）** 効果量では目標に届かない能力の作り直し：錨・鏡の足捌き（構造的に +2pt 止まり。Uncommon にするか挙動型に）、Burner・Deep Threat・Blitzer・YAC（測り方か挙動）、RB_PICKUP の測り方 | `04` §7.2、§8 |
+| T2-10c | 効果量では直らない能力の作り直し：ROUTE_SEP の `ROUTE_CLASS` を持ち主のルートで判定（`facts.routeClassOf`）、Burner・Deep Threat を DEEP ルートに、YAC の強化、錨・鏡の足捌きを U に、ピックアップ用の計測（`pressure`）。記録は `docs/calibration/T2-10c.md` | `04` §7.2、§8 |
+| T2-10d | **（提案、T2-10c で発見）** ピックアップの記録（誰が誰を受け持ち、成功したか）と、`pickup` ロジットを持ち主の組だけに効かせる修正。YAC の底上げ・Deep Threat の挙動 | `04` §8、`03` §6.2 |
 | T2-11 | 選手生成（テンプレート→能力値→OVR合わせ→能力付与→プロフィール）。`core/players/generate.ts`、`content/generation.json`。リーグのロスターも生成で作る。記録は `docs/calibration/T2-11.md` | `04` §12.1, `05` §7 |
 | T2-12 | 「OVR80・能力なし」と「OVR75・Elite」の比較（M2 ③、`05` §4.2）：`pnpm ovr-vs-ability`。ユーザーの指示で追加。記録は `docs/calibration/T2-12.md` | `05` §4.2 |
 

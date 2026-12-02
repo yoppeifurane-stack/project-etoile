@@ -48,6 +48,8 @@ export interface ActiveModifier {
 /** Facts of the play a condition can ask about (docs/04 §7.3). */
 export interface HookFacts {
   readonly routeClass?: 'SHORT' | 'INTER' | 'DEEP' | 'SCREEN';
+  /** Each route runner's route class (ROUTE_SEP, where every runner counts; T2-10c). */
+  readonly routeClassOf?: Readonly<Record<PlayerId, 'SHORT' | 'INTER' | 'DEEP' | 'SCREEN'>>;
   readonly coverage?: 'MAN' | 'ZONE';
   readonly hurried?: boolean;
   readonly onRun?: boolean;

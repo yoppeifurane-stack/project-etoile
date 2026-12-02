@@ -3,7 +3,7 @@
   "name": "Mirror Feet",
   "nameJa": "鏡の足捌き",
   "description": "技のラッシュに足で付いていく。",
-  "rarity": "RARE",
+  "rarity": "UNCOMMON",
   "category": "POSITIVE",
   "positions": ["OT", "OG", "C"],
   "hooks": ["PASS_RUSH"],

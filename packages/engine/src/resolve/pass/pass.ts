@@ -250,7 +250,14 @@ function resolvePassPlay(
     call,
     front,
   });
-  const sepMods = collect('ROUTE_SEP');
+  // Each route runner's route class, for ROUTE_CLASS conditions at ROUTE_SEP (T2-10c).
+  const routeClassOf: Record<PlayerId, Route['class']> = {};
+  for (const [slot, r] of Object.entries(play.routes ?? {}).sort(([a], [b]) => (a < b ? -1 : 1))) {
+    const runner = offense[slot as keyof typeof offense];
+    const route = content.routes.find((x) => x.id === r.route);
+    if (runner && route) routeClassOf[runner.id] = route.class;
+  }
+  const sepMods = collectFor({ facts: { routeClassOf } }, 'ROUTE_SEP');
   const down = state.down;
   const distance = Math.ceil(state.distance10 / TENTHS);
   const paBites =

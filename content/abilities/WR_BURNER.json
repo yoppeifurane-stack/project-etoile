@@ -7,12 +7,21 @@
   "category": "POSITIVE",
   "positions": ["WR"],
   "hooks": ["ROUTE_SEP"],
-  "conditions": [],
+  "conditions": [
+    {
+      "type": "ROUTE_CLASS",
+      "classes": ["DEEP"]
+    }
+  ],
   "effects": [
     {
       "op": "ADD_ATTR",
       "attr": "SPD",
       "value": 6
+    },
+    {
+      "op": "ADD_SEP",
+      "value": 0.5
     }
   ],
   "procChance": 1,

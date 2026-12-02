@@ -9,6 +9,10 @@
   "hooks": ["ROUTE_SEP"],
   "conditions": [
     {
+      "type": "ROUTE_CLASS",
+      "classes": ["DEEP"]
+    },
+    {
       "type": "NOT",
       "condition": {
         "type": "OPPONENT_HAS_ABILITY",
@@ -20,7 +24,7 @@
     {
       "op": "SHIFT_ATTENTION",
       "target": "SELF",
-      "value": 0.33
+      "value": 0.6
     },
     {
       "op": "ADD_ATTR",

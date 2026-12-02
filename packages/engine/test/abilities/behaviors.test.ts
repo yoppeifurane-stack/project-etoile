@@ -70,6 +70,28 @@ describe('team-wide effects (TEAM)', () => {
 });
 
 describe('counters (OPPONENT_HAS_ABILITY)', () => {
+  it('ROUTE_CLASS at ROUTE_SEP reads the holder’s own route (T2-10c)', () => {
+    const home = give(standardTeam('HOME'), { 'HOME-WR1': ['WR_BURNER'] });
+    const p = createAbilityProvider({
+      abilities: [def('WR_BURNER')],
+      home,
+      away: standardTeam('AWAY'),
+      balance,
+    });
+    const burner = (cls: 'DEEP' | 'SHORT') =>
+      p.collect(
+        {
+          hook: 'ROUTE_SEP',
+          state,
+          lineup: { 'HOME-WR1': 'X' },
+          facts: { routeClassOf: { 'HOME-WR1': cls } },
+        },
+        createRng(1n, 'b'),
+      );
+    assert.equal(burner('DEEP').length, 2);
+    assert.equal(burner('SHORT').length, 0);
+  });
+
   it('Deep Threat draws no eyes against a Center Fielder on the field', () => {
     const home = give(standardTeam('HOME'), { 'HOME-WR1': ['WR_DEEP_THREAT'] });
     const away = give(standardTeam('AWAY'), { 'AWAY-S1': ['S_CENTER_FIELDER'] });
@@ -81,7 +103,10 @@ describe('counters (OPPONENT_HAS_ABILITY)', () => {
     });
     const deep = (lineup: Record<string, Slot>) =>
       p
-        .collect({ hook: 'ROUTE_SEP', state, lineup }, createRng(1n, 'd'))
+        .collect(
+          { hook: 'ROUTE_SEP', state, lineup, facts: { routeClass: 'DEEP' } },
+          createRng(1n, 'd'),
+        )
         .filter((m) => m.abilityId === 'WR_DEEP_THREAT');
     assert.ok(deep({ 'HOME-WR1': 'X', 'AWAY-S2': 'SS' }).length > 0);
     assert.equal(deep({ 'HOME-WR1': 'X', 'AWAY-S1': 'FS' }).length, 0);

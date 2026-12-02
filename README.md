@@ -89,6 +89,7 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 2 | T2-09 選手間の連携（QB–受け手・OL・LB・CB–S の効果、シーズン中の成長と減衰） | ✅ |
 | Phase 2 | T2-10 能力の A/B テスト（`pnpm ability-ab`）と調整 → `docs/calibration/T2-10.md` | ✅ |
 | Phase 2 | T2-10b ライン・守備の能力の価値（本人のプレーで測る）→ `docs/calibration/T2-10b.md` | ✅ |
+| Phase 2 | T2-10c 効果量では直らない能力の作り直し → `docs/calibration/T2-10c.md` | ✅ |
 | Phase 2 | T2-11 選手生成（能力値・OVR合わせ・能力・プロフィール）→ `docs/calibration/T2-11.md` | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
