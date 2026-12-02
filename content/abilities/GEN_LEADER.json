@@ -3,7 +3,7 @@
   "name": "Leader",
   "nameJa": "主将の背中",
   "description": "後半に負けているとき、同じユニットの味方を落ち着かせる。",
-  "rarity": "RARE",
+  "rarity": "UNCOMMON",
   "category": "POSITIVE",
   "positions": [
     "QB",
@@ -51,49 +51,49 @@
     {
       "op": "ADD_ATTR",
       "attr": "AWR",
-      "value": 8,
+      "value": 4,
       "to": "TEAM"
     },
     {
       "op": "ADD_ATTR",
       "attr": "PRC",
-      "value": 8,
+      "value": 4,
       "to": "TEAM"
     },
     {
       "op": "ADD_ATTR",
       "attr": "CMP",
-      "value": 8,
+      "value": 4,
       "to": "TEAM"
     },
     {
       "op": "ADD_ATTR",
       "attr": "DSC",
-      "value": 8,
+      "value": 4,
       "to": "TEAM"
     },
     {
       "op": "ADD_ATTR",
       "attr": "DEC",
-      "value": 8,
+      "value": 4,
       "to": "TEAM"
     },
     {
       "op": "ADD_ATTR",
       "attr": "RDP",
-      "value": 8,
+      "value": 4,
       "to": "TEAM"
     },
     {
       "op": "ADD_ATTR",
       "attr": "PKT",
-      "value": 8,
+      "value": 4,
       "to": "TEAM"
     },
     {
       "op": "ADD_ATTR",
       "attr": "BCV",
-      "value": 8,
+      "value": 4,
       "to": "TEAM"
     }
   ],
