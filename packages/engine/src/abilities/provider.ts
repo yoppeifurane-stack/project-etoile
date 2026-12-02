@@ -13,6 +13,7 @@ import type { Rng } from '../rng/index.ts';
 import { timeSituation } from '../situation/classify.ts';
 import { TENTHS, type TeamSide } from '../state/game-state.ts';
 import { PHYSICAL_ATTRS, type AttrCode } from '../team/attrs.ts';
+import { chemistryOf } from '../team/chemistry.ts';
 import type { PlayerId, TeamSnapshot } from '../team/types.ts';
 import type {
   ActiveModifier,
@@ -95,6 +96,8 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
   /** The plays an ability already counted a use on (one use per play). */
   const counted = new Set<string>();
 
+  /** The other member while a combo's conditions are checked. */
+  let comboPartner: PlayerId | undefined;
   const condition = (c: AbilityCondition, h: Holder, ctx: HookContext): boolean => {
     if (c.type === 'NOT') return !condition(c.condition, h, ctx);
     if (c.type === 'ANY') return c.conditions.some((x) => condition(x, h, ctx));
@@ -144,9 +147,16 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
         return ctx.facts?.onRun === true;
       case 'TARGETED':
         return ctx.facts?.target === h.playerId;
-      case 'CHEM_GTE':
-        // Chemistry comes with T2-09; until then the condition never holds.
-        return false;
+      case 'CHEM_GTE': {
+        // With the combo partner, else the receiver thrown to, else another teammate in the check (T2-09).
+        const partner =
+          comboPartner ??
+          (ctx.facts?.target && ctx.facts.target !== h.playerId
+            ? ctx.facts.target
+            : ctx.involved?.find((id) => id !== h.playerId && sideOf.get(id) === h.side));
+        const team = h.side === 'HOME' ? input.home : input.away;
+        return partner !== undefined && chemistryOf(team, h.playerId, partner) >= c.value;
+      }
       case 'OPPONENT_HAS_ABILITY':
         return Object.keys(ctx.lineup ?? {}).some(
           (id) =>
@@ -262,14 +272,27 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
             Object.keys(lineup)
               .filter((id) => sideOf.get(id) === side && group.some((g) => has.get(id)?.has(g)))
               .sort();
+          // The first pair (in id order) that stands right and meets the conditions.
+          const meets = (a: PlayerId, b: PlayerId) => {
+            comboPartner = b;
+            const ok = combo.conditions.every((c) =>
+              condition(c, { playerId: a, side, ability: combo }, ctx),
+            );
+            comboPartner = undefined;
+            return ok;
+          };
           let pair: [PlayerId, PlayerId] | null = null;
           for (const a of holding(parts[0]!))
             for (const b of holding(parts[1]!))
-              if (!pair && a !== b && (!combo.combo!.adjacent || adjacent(lineup[a]!, lineup[b]!)))
+              if (
+                !pair &&
+                a !== b &&
+                (!combo.combo!.adjacent || adjacent(lineup[a]!, lineup[b]!)) &&
+                meets(a, b)
+              )
                 pair = [a, b];
           if (!pair) continue;
           const h: Holder = { playerId: pair[0], side, ability: combo };
-          if (!combo.conditions.every((c) => condition(c, h, ctx))) continue;
           const key = `${side}\u0000${combo.id}`;
           if (!allowed(key, combo.limits, ctx)) continue;
           const effects = combo.effects.filter(

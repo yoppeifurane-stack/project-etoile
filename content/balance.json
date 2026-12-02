@@ -874,6 +874,21 @@
     "min": 1,
     "max": 110
   },
+  "chemistry": {
+    "accMax": 6,
+    "readyK": 0.002,
+    "readyMax": 0.2,
+    "noiseDiv": 400,
+    "blockK": 0.03,
+    "blockMax": 3,
+    "fitK": 0.0015,
+    "patternK": 0.0015,
+    "patternMax": 0.15,
+    "gain": 0.15,
+    "gainCap": 110,
+    "decay": 2,
+    "initial": 20
+  },
   "goalLine": { "roomFull": 30, "sepPen": 3.5, "lanePen": 2.0, "endLineMargin": 1 },
   "abilities": {
     "maxLogitPerCheck": 1.0,

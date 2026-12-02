@@ -4,3 +4,4 @@
  */
 export * from './league/index.ts';
 export * from './players/index.ts';
+export * from './team/chemistry.ts';

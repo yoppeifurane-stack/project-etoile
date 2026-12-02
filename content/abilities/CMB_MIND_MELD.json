@@ -1,0 +1,54 @@
+{
+  "id": "CMB_MIND_MELD",
+  "name": "Mind Meld",
+  "nameJa": "以心伝心",
+  "description": "司令塔（盤上の支配者）のQBと職人ルートの受け手。連携70以上で、言葉なしに通じ合う。",
+  "rarity": "ELITE",
+  "category": "COMBO",
+  "positions": [
+    "QB",
+    "RB",
+    "FB",
+    "WR",
+    "TE",
+    "OT",
+    "OG",
+    "C",
+    "DE",
+    "DT",
+    "OLB",
+    "ILB",
+    "CB",
+    "S",
+    "K",
+    "P"
+  ],
+  "hooks": ["ROUTE_SEP"],
+  "conditions": [
+    {
+      "type": "CHEM_GTE",
+      "value": 70
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_SEP",
+      "value": 0.3
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["AWR", "SRR"],
+  "counters": [
+    {
+      "effect": "偽装の達人"
+    }
+  ],
+  "ui": {
+    "icon": "link",
+    "logTemplate": "以心伝心"
+  },
+  "combo": {
+    "parts": [["QB_FIELD_GENERAL", "QB_MAESTRO"], ["WR_ROUTE_TECH"]]
+  }
+}

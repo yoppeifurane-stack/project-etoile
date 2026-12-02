@@ -303,8 +303,10 @@ export function runBlocking(input: RunBlockInput): RunBlocking {
         : concept.scheme === 'REACH'
           ? 0.5 * o('RBF') + 0.3 * o('AGI') + 0.2 * o('RBP')
           : 0.6 * o('RBF') + 0.4 * o('RBP'); // ZONE and DELAY
+    // Chemistry with the neighbouring linemen (T2-09).
+    const chemBlock = input.situation.chem?.block.get(offense[blocker]!.id) ?? 0;
     const shed = 0.5 * x('BSH') + 0.3 * x('STR') + 0.2 * x('PRC');
-    let p = Prob.logit('runBlock', R.base).add('runBlock.matchup', R.k * (blk - shed));
+    let p = Prob.logit('runBlock', R.base).add('runBlock.matchup', R.k * (blk + chemBlock - shed));
     if (a.kind === 'DOUBLE') p = p.add('runBlock.doubleTeam', R.doubleTeam);
     const expect = input.passExpectation ?? 0;
     if (concept.scheme === 'DELAY' && d.level === 1 && expect > 0)

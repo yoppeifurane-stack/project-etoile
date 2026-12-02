@@ -132,4 +132,6 @@ export interface TeamSnapshot {
     readonly offense: 'STARS' | 'STANDARD' | 'ROTATE';
     readonly defense: 'STARS' | 'STANDARD' | 'ROTATE';
   };
+  /** Pair chemistry 0–100 by pairKey (docs/04 §11, T2-09); none = 0 for every pair. */
+  readonly chemistry?: Readonly<Record<string, number>>;
 }

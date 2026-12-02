@@ -1,0 +1,57 @@
+{
+  "id": "CMB_MOONSHOT",
+  "name": "Moonshot",
+  "nameJa": "月への一投",
+  "description": "精密射撃か豪腕のQBと深淵の脅威の受け手。連携60以上で、深いパスがぴたりと合う。",
+  "rarity": "ELITE",
+  "category": "COMBO",
+  "positions": [
+    "QB",
+    "RB",
+    "FB",
+    "WR",
+    "TE",
+    "OT",
+    "OG",
+    "C",
+    "DE",
+    "DT",
+    "OLB",
+    "ILB",
+    "CB",
+    "S",
+    "K",
+    "P"
+  ],
+  "hooks": ["ROUTE_SEP"],
+  "conditions": [
+    {
+      "type": "CHEM_GTE",
+      "value": 60
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_SEP",
+      "value": 0.3
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["DAC", "DRR"],
+  "counters": [
+    {
+      "effect": "中堅の番人"
+    },
+    {
+      "effect": "ツーハイ"
+    }
+  ],
+  "ui": {
+    "icon": "moon",
+    "logTemplate": "月への一投"
+  },
+  "combo": {
+    "parts": [["QB_PRECISION", "QB_CANNON"], ["WR_DEEP_THREAT"]]
+  }
+}

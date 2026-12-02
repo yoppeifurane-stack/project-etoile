@@ -155,10 +155,12 @@ describe('combos (docs/04 §10)', () => {
       .collect({ hook, state: base, lineup }, createRng(1n, 'k'))
       .filter((m) => m.abilityId.startsWith('CMB_'));
 
-  it('the three MVP combos; a COMBO needs its parts', () => {
+  it('the MVP combos and the chemistry ones (T2-09); a COMBO needs its parts', () => {
     const combos = c.abilities.filter((a) => a.category === 'COMBO');
     assert.deepEqual(combos.map((a) => a.id).sort(), [
       'CMB_IRON_CURTAIN',
+      'CMB_MIND_MELD',
+      'CMB_MOONSHOT',
       'CMB_NO_FLY',
       'CMB_SACK_PARTY',
     ]);

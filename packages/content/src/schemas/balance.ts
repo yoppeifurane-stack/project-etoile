@@ -673,6 +673,28 @@ export const BalanceSchema = z.strictObject({
    * The compressed field near the goal line (T1-14b). Compression = max(0, 1 − room / roomFull),
    * room = yards from the line of scrimmage to the end line. @see docs/03 §6.12
    */
+  /**
+   * Player chemistry (docs/04 §11, T2-09). Effects: QB–receiver accuracy (throw.chemistryK, at most
+   * accMax), anticipation readyK × chem (at most readyMax s), perception noise × (1 − chem /
+   * noiseDiv); adjacent OL blocking blockK × chem attribute points (at most blockMax); LB–LB run fit
+   * fitK × chem; CB–S pattern match patternK × chem (at most patternMax). Growth per snap together
+   * gain × (1 − value / gainCap); weekly decay apart; a new teammate starts at `initial`.
+   */
+  chemistry: z.strictObject({
+    accMax: C,
+    readyK: C,
+    readyMax: C,
+    noiseDiv: z.number().positive(),
+    blockK: C,
+    blockMax: C,
+    fitK: C,
+    patternK: C,
+    patternMax: C,
+    gain: C,
+    gainCap: z.number().positive(),
+    decay: C,
+    initial: C,
+  }),
   goalLine: z.strictObject({
     roomFull: z.number().positive(),
     /** Yards of separation at the catch lost at full compression. */

@@ -107,7 +107,13 @@ export function zoneDefenders(
 export function patternMatch(p: PlayerSnapshot, slot: Slot, ctx: ResolveContext): number {
   const Z = ctx.balance.zone;
   const e = effOf(ctx, p, slot, false);
-  return clamp(((e('ZCV') + e('PRC')) / 2 - Z.patternCenter) / Z.patternScale, 0, Z.patternMax);
+  const base = clamp(
+    ((e('ZCV') + e('PRC')) / 2 - Z.patternCenter) / Z.patternScale,
+    0,
+    Z.patternMax,
+  );
+  // CB–S chemistry (T2-09).
+  return Math.min(1, base + (ctx.situation.chem?.pattern.get(p.id) ?? 0));
 }
 
 /** qualityBase + qualityK × ZCV (ZCV 50 → 0.8, 99 → about 1.0). @see docs/03 §6.5.3 */

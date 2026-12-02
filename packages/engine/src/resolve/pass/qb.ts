@@ -124,8 +124,10 @@ export interface DropbackInput extends ResolveContext {
   readonly screen?: { readonly slot: OffSlot; readonly readyTime: number };
   /** Hot route read first (T1-16). */
   readonly hotRoute?: OffSlot;
-  /** Extra anticipation per receiver, seconds (chemistry, T2-09; default 0). */
+  /** Extra anticipation per receiver, seconds (default 0; chemistry gives one, T2-09). */
   readonly anticipationBonus?: (receiverId: PlayerId) => number;
+  /** QB–receiver chemistry 0–100 (docs/04 §11.1, T2-09): anticipation and less perception noise. */
+  readonly chemistry?: (receiverId: PlayerId) => number;
   readonly flog?: FactorLog;
 }
 
@@ -358,7 +360,16 @@ export function resolveDropback(input: DropbackInput): DropbackResult {
     return done(onPressure(input, t, null, reads));
   }
   for (const read of reads) {
-    const early = anticipation(qb, read.run.receiverId, input, input.anticipationBonus);
+    const K = input.balance.chemistry;
+    const chem = input.chemistry?.(read.run.receiverId) ?? 0;
+    const bonus = (rid: PlayerId) =>
+      (input.anticipationBonus?.(rid) ?? 0) + Math.min(K.readyMax, K.readyK * chem);
+    const early = anticipation(
+      qb,
+      read.run.receiverId,
+      input,
+      chem ? bonus : input.anticipationBonus,
+    );
     t = Math.max(t, read.run.readyTime - early);
     if (t >= hurryAt() && !(pocketMove() && t < hurryAt())) {
       pressured = true;
@@ -366,7 +377,8 @@ export function resolveDropback(input: DropbackInput): DropbackResult {
     }
     // The ball arrives when the receiver breaks: separation at the ready time at the earliest.
     const trueSep = separationAt(read.run, Math.max(t, read.run.readyTime));
-    const seen = trueSep + rng.normal(0, sigma);
+    // Chemistry: the quarterback reads a receiver he knows more sharply (× (1 − chem / noiseDiv)).
+    const seen = trueSep + rng.normal(0, sigma * (1 - chem / K.noiseDiv));
     if (seen >= read.thr) {
       return done({
         kind: 'THROW',

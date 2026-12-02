@@ -13,6 +13,7 @@ import {
   type TeamSnapshot,
 } from '@etoile/engine';
 import { leagueRoster } from './roster.ts';
+import { chemistryAfterMatch, chemistryDecay, startingChemistry } from '../team/chemistry.ts';
 import { doubleRoundRobin } from './schedule.ts';
 import { playoffSeeds, standings, type GameResult, type StandingRow } from './standings.ts';
 
@@ -46,6 +47,8 @@ export interface SeasonResult {
   readonly final: SeasonGame;
   readonly champion: string;
   readonly injuries: readonly SeasonInjury[];
+  /** Chemistry by team at the end of the season (pairKey → 0–100). */
+  readonly chemistry: ReadonlyMap<string, Readonly<Record<string, number>>>;
 }
 
 export interface SeasonSetup {
@@ -62,6 +65,12 @@ export function runSeason(setup: SeasonSetup): SeasonResult {
   const rosters = new Map(
     teams.map((t) => [t.id, leagueRoster(t, hash64(seed, 'roster', t.id), c.positions)]),
   );
+  /** Chemistry by team (docs/04 §11, T2-09): new teammates at chemistry.initial. */
+  const chemistry = new Map(
+    [...rosters].map(
+      ([id, r]) => [id, startingChemistry(r, c.balance)] as [string, Record<string, number>],
+    ),
+  );
   /** Games still to miss, by player. */
   const out = new Map<PlayerId, number>();
   const injuries: SeasonInjury[] = [];
@@ -73,6 +82,7 @@ export function runSeason(setup: SeasonSetup): SeasonResult {
     const missing = (p: PlayerId) => (out.get(p) ?? 0) > 0;
     return {
       ...t,
+      chemistry: chemistry.get(id)!,
       players: t.players.filter((p) => !missing(p.id)),
       depth: Object.fromEntries(
         Object.entries(t.depth).map(([slot, ids]) => [slot, ids.filter((p) => !missing(p))]),
@@ -105,6 +115,16 @@ export function runSeason(setup: SeasonSetup): SeasonResult {
         const left = out.get(p.id);
         if (left !== undefined) out.set(p.id, left - 1);
       }
+    // Chemistry grows with the snaps played together; pairs apart decay (one game a week).
+    for (const side of [home, away]) {
+      const { values, together } = chemistryAfterMatch(
+        rosters.get(side)!,
+        chemistry.get(side)!,
+        match,
+        c.balance,
+      );
+      chemistry.set(side, chemistryDecay(values, together, c.balance));
+    }
     for (const i of match.injuries) {
       const team = i.playerId.startsWith(`${home}-`) ? home : away;
       injuries.push({ week, team, playerId: i.playerId, weeks: i.weeks });
@@ -155,5 +175,6 @@ export function runSeason(setup: SeasonSetup): SeasonResult {
     final,
     champion: final.winner!,
     injuries,
+    chemistry,
   };
 }

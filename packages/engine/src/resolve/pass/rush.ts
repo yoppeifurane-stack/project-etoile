@@ -12,6 +12,7 @@ import {
   timeBonus,
 } from '../../abilities/apply.ts';
 import type { ActiveModifier } from '../../abilities/hooks.ts';
+import type { ChemistryBoosts } from '../../team/chemistry.ts';
 import { eff, type EffContext } from '../../effective/eff.ts';
 import { FactorLog, Prob } from '../../prob/prob.ts';
 import { clamp } from '../../rng/dmath.ts';
@@ -170,6 +171,8 @@ export interface RushSituation {
   readonly neutral?: boolean;
   /** In-game energy by player (docs/03 §12.1, T1-20; missing = 100). */
   readonly energy?: ReadonlyMap<PlayerId, number>;
+  /** Chemistry boosts of this snap (docs/04 §11, T2-09; none without team chemistry). */
+  readonly chem?: ChemistryBoosts;
 }
 
 export interface RushContext {
@@ -208,9 +211,11 @@ export function rushWinTime(
   const R = ctx.balance.rush;
   const r = effOf(ctx, rusher, rusherSlot, false);
   const b = effOf(ctx, blocker, blockerSlot, true);
-  const power = 0.7 * r('PMV') + 0.3 * r('STR') - (0.7 * b('PBP') + 0.3 * b('STR'));
+  // Chemistry with the neighbouring linemen (T2-09) adds to the blocker's PBP and PBF.
+  const bb = ctx.situation.chem?.block.get(blocker.id) ?? 0;
+  const power = 0.7 * r('PMV') + 0.3 * r('STR') - (0.7 * (b('PBP') + bb) + 0.3 * b('STR'));
   const finesse =
-    0.6 * r('FMV') + 0.2 * r('ACC') + 0.2 * r('AGI') - (0.7 * b('PBF') + 0.3 * b('AGI'));
+    0.6 * r('FMV') + 0.2 * r('ACC') + 0.2 * r('AGI') - (0.7 * (b('PBF') + bb) + 0.3 * b('AGI'));
   const mu = R.base - R.k * Math.max(power, finesse);
   const win = clamp(
     ctx.rng.normal(mu, R.sigma) + timeBonus(ctx.mods, 'RUSH_WIN', rusher.id),

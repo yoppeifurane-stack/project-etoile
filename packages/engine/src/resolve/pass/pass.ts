@@ -21,6 +21,7 @@ import { GOAL10, TENTHS, type GameState } from '../../state/game-state.ts';
 import { endLineAir, fieldCompression } from '../../situation/field.ts';
 import type { PlayOutcome } from '../../state/outcome.ts';
 import { defenseSlots, lineup, offenseSlots, type Lineup } from '../../team/lineup.ts';
+import { chemistryBoosts, chemistryOf } from '../../team/chemistry.ts';
 import type { PlayerId, Slot, TeamSnapshot } from '../../team/types.ts';
 import { resolveCatch, type CatchResult } from './catch.ts';
 import { resolveCoverage, type CoveredRun, type CoverageResult } from './coverage.ts';
@@ -226,7 +227,17 @@ function resolvePassPlay(
   const collectFor = (extra: Partial<HookContext>, ...hooks: HookId[]) =>
     hooks.flatMap((hook) => collectModifiers(provider, { hook, ...scene0, ...extra }, rng));
   const collect = (...hooks: HookId[]) => collectFor({}, ...hooks);
-  const base = { balance, rng, situation, ...(input.flog ? { flog: input.flog } : {}) };
+  // Chemistry of this snap (T2-09): linemen, linebackers, the secondary; QB–receiver below.
+  const chem = chemistryBoosts(
+    { team: input.offenseTeam, lineup: offense },
+    { team: input.defenseTeam, lineup: defense },
+    balance,
+  );
+  const sit =
+    chem.block.size || chem.fit.size || chem.pattern.size ? { ...situation, chem } : situation;
+  const withQb = (receiverId: PlayerId) =>
+    chemistryOf(input.offenseTeam, offense.QB!.id, receiverId);
+  const base = { balance, rng, situation: sit, ...(input.flog ? { flog: input.flog } : {}) };
   const qb = offense.QB!;
 
   const rush = resolveRush({
@@ -272,6 +283,7 @@ function resolvePassPlay(
     ? content.routes.find((r) => r.id === play.routes?.[screenSlot]?.route)
     : undefined;
   const dropback = resolveDropback({
+    ...(input.offenseTeam.chemistry ? { chemistry: withQb } : {}),
     ...base,
     mods: collect('QB_READ', 'PRESSURE'),
     qb,
@@ -343,7 +355,7 @@ function resolvePassPlay(
       air,
       hurried,
       onRun: false,
-      chemistry: 0,
+      chemistry: withQb(receiver.id),
     });
     // Nobody can play the ball on a screen: no pass defense, no interception.
     const catchResult = resolveCatch({
@@ -506,7 +518,7 @@ function resolvePassPlay(
     air,
     hurried: dropback.hurried,
     onRun: dropback.onRun,
-    chemistry: 0,
+    chemistry: withQb(receiver.id),
   });
   const catchResult = resolveCatch({
     ...base,

@@ -23,6 +23,7 @@ import { clamp } from '../../rng/dmath.ts';
 import type { Rng } from '../../rng/index.ts';
 import { GOAL10, TENTHS, type GameState } from '../../state/game-state.ts';
 import { fieldCompression } from '../../situation/field.ts';
+import { chemistryBoosts } from '../../team/chemistry.ts';
 import type { PlayOutcome } from '../../state/outcome.ts';
 import { defenseSlots, lineup, offenseSlots, type Lineup } from '../../team/lineup.ts';
 import type { PlayerId, PlayerSnapshot, Slot, TeamSnapshot } from '../../team/types.ts';
@@ -110,7 +111,9 @@ export function laneScores(
   const eff = (d: BoxDefender) => effOf(ctx, defense[d.slot]!, d.slot, false);
   const fit = (d: BoxDefender) => {
     const e = eff(d);
-    return clamp(((e('PRC') + e('PUR')) / 2 - R.fitCenter) / R.fitScale, 0, 1);
+    const q = clamp(((e('PRC') + e('PUR')) / 2 - R.fitCenter) / R.fitScale, 0, 1);
+    // LB–LB chemistry (T2-09).
+    return Math.min(1, q + (ctx.situation.chem?.fit.get(defense[d.slot]!.id) ?? 0));
   };
   const overflow = blocking.box.some((d) => {
     if (d.level !== 2 || Math.sign(d.pos) === dir) return false;
@@ -196,10 +199,19 @@ function resolveRunPlay(
   const collectFor = (extra: Partial<HookContext>, ...hooks: HookId[]) =>
     hooks.flatMap((hook) => collectModifiers(provider, { hook, ...scene0, ...extra }, rng));
   const collect = (...hooks: HookId[]) => collectFor({}, ...hooks);
+  // Chemistry of this snap (T2-09): linemen and linebackers.
+  const chem = chemistryBoosts(
+    { team: input.offenseTeam, lineup: offense },
+    { team: input.defenseTeam, lineup: defense },
+    balance,
+  );
   const base = {
     balance,
     rng,
-    situation: input.situation,
+    situation:
+      chem.block.size || chem.fit.size || chem.pattern.size
+        ? { ...input.situation, chem }
+        : input.situation,
     ...(input.flog ? { flog: input.flog } : {}),
   };
   const carrierSlot: OffSlot = play.run.carrier;
@@ -243,7 +255,8 @@ function resolveRunPlay(
     const seen = l.quality + rng.normal(0, sigmaV);
     if (seen > best) [best, chosen] = [seen, l];
   }
-  let ybc = R.ybcBase + R.ybcK * chosen.quality + R.accK * (lc('ACC') - 70) + rng.normal(0, R.ybcSd);
+  let ybc =
+    R.ybcBase + R.ybcK * chosen.quality + R.accK * (lc('ACC') - 70) + rng.normal(0, R.ybcSd);
 
   // Penetration: a lost block on a lineman near the lane, by the defender's ACC.
   const lost = new Set(blocking.blocks.filter((b) => !b.won).map((b) => b.defender));
