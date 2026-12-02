@@ -6,12 +6,30 @@
   "rarity": "UNCOMMON",
   "category": "POSITIVE",
   "positions": ["QB"],
-  "hooks": ["QB_READ"],
+  "hooks": ["QB_READ", "THROW"],
   "conditions": [],
   "effects": [
     {
       "op": "SET_POLICY",
       "policy": "GUNSLINGER"
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "SAC",
+      "value": 4,
+      "hook": "THROW"
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "MAC",
+      "value": 4,
+      "hook": "THROW"
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "DAC",
+      "value": 4,
+      "hook": "THROW"
     }
   ],
   "procChance": 1,
