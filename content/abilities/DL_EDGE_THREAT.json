@@ -16,7 +16,7 @@
     {
       "op": "ADD_ATTR",
       "attr": "FMV",
-      "value": 5
+      "value": 8
     }
   ],
   "procChance": 1,

@@ -17,7 +17,7 @@
     {
       "op": "ADD_LOGIT",
       "check": "catch",
-      "value": -0.3,
+      "value": -0.5,
       "hook": "CATCH"
     }
   ],

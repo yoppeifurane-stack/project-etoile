@@ -106,14 +106,14 @@ describe('each fires in its situation', () => {
       const expected = a.effects.filter((e) => e.hook === undefined || e.hook === ctx.hook);
       assert.equal(mods.length, expected.length, `${a.id} at ${ctx.hook}`);
       for (const m of mods) assert.equal(m.playerId, holder.id);
-      // ADD_ATTR moves the effective value by value × the talent spread (docs/03 §5.2).
+      // ADD_ATTR moves the effective value by its full value (docs/03 §5.2, T2-10).
       for (const m of mods)
         if (m.modifier.op === 'ADD_ATTR') {
           const attr = m.modifier.attr as Parameters<typeof eff>[1];
           const up =
             eff(holder, attr, {}, balance, effHooksFrom(mods, balance)) -
             eff(holder, attr, {}, balance);
-          assert.ok(Math.abs(up - m.modifier.value * balance.eff.spread) < 1e-9, `${a.id} ${attr}`);
+          assert.ok(Math.abs(up - m.modifier.value) < 1e-9, `${a.id} ${attr}`);
         }
     });
 });

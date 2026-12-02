@@ -14,9 +14,9 @@
   ],
   "effects": [
     {
-      "op": "REROLL",
+      "op": "ADD_LOGIT",
       "check": "catch",
-      "mode": "ADVANTAGE"
+      "value": 0.35
     },
     {
       "op": "ADD_ATTR",

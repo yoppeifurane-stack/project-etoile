@@ -12,7 +12,7 @@
     {
       "op": "ADD_ATTR",
       "attr": "PRS",
-      "value": 8
+      "value": 12
     }
   ],
   "procChance": 1,

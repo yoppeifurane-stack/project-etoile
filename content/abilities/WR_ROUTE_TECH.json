@@ -11,7 +11,7 @@
   "effects": [
     {
       "op": "ADD_SEP",
-      "value": 0.4
+      "value": 0.8
     }
   ],
   "procChance": 1,

@@ -25,12 +25,12 @@
     {
       "op": "ADD_ATTR",
       "attr": "SAC",
-      "value": 6
+      "value": 12
     },
     {
       "op": "ADD_ATTR",
       "attr": "MAC",
-      "value": 6
+      "value": 12
     }
   ],
   "procChance": 1,

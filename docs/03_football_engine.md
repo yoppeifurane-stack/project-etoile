@@ -359,10 +359,10 @@ function eff(p: Player, attr: Attr, ctx: CheckContext): number {
   let t = p.attrs[attr];
   t += CONDITION_MOD[p.condition];                 // 絶好調+4 / 好調+2 / 普通0 / 不調-2 / 絶不調-4
   t += schemeFamiliarityMod(p.team, attr);         // 戦術理解度 -3〜+3（`02` §9.5）
-  t += chemistryMod(p, ctx.partner, attr);         // ペア判定のみ。最大+5（`04` §11）
-  t += abilityMods(p, attr, ctx);                  // 能力の ADD_ATTR 修正子
   t += positionFitMod(p, ctx.slot);                // 本職外スロットは -3〜-12（`04` §5）
-  let v = 70 + SPREAD * (t - 70);                  // 能力差の幅（T1-24。SPREAD = 0.13）
+  let v = 70 + SPREAD * (t - 70);
+  v += chemistryMod(p, ctx.partner, attr);         // ペア判定のみ（`04` §11）。T2-10 から縮めずに足す
+  v += abilityMods(p, attr, ctx);                  // 能力の ADD_ATTR 修正子。T2-10 から縮めずに足す                  // 能力差の幅（T1-24。SPREAD = 0.13）
   // 場面の部分（縮めない）
   v -= fatiguePenalty(p, attr, ctx.energy);        // §12.1
   v += ctx.homeField && isMental(attr) ? 1 : 0;    // ホームの利（精神系+1）
@@ -372,7 +372,7 @@ function eff(p: Player, attr: Attr, ctx: CheckContext): number {
 ```
 
 - 実装は `packages/engine/src/effective/eff.ts`。係数は `balance.json` の `eff`（調子の補正、ホーム、clutch、適性、能力差の幅、下限・上限）と `fatigue`（疲労の係数としきい値）。
-- **能力差の幅（`eff.spread`、T1-24）**：選手の部分（素の能力値・調子・適性・戦術理解度・連携・能力）を `eff.ratingCenter`（70）に向けて `spread` 倍に縮め、その後に場面の部分（疲労・ホーム・clutch）をそのままの大きさで足す。各判定の係数（`k × (eff − 70)`）は1人対1人の差を表すが、試合では22人×約130プレーの差が積み重なるため、そのままでは全能力 +3 のチームが94%勝っていた（`docs/calibration/T1-23.md`）。§14.2 の勝率曲線に合わせて 0.13 にした（`docs/calibration/T1-24.md`）。全能力70・普通の選手は spread に関係なく変わらない。各判定の式をテストするときは spread 1 の balance を使う（`test/support/content.ts` の `formulaContent`・`noSpread`）。
+- **能力差の幅（`eff.spread`、T1-24）**：選手の部分（素の能力値・調子・適性・戦術理解度）を `eff.ratingCenter`（70）に向けて `spread` 倍に縮め、その後に場面の部分（疲労・ホーム・clutch）をそのままの大きさで足す。各判定の係数（`k × (eff − 70)`）は1人対1人の差を表すが、試合では22人×約130プレーの差が積み重なるため、そのままでは全能力 +3 のチームが94%勝っていた（`docs/calibration/T1-23.md`）。§14.2 の勝率曲線に合わせて 0.13 にした（`docs/calibration/T1-24.md`）。全能力70・普通の選手は spread に関係なく変わらない。**T2-10 から、特殊能力の ADD_ATTR と連携の能力値の点は縮めずに足す**（`04` §7.2 の効果量は縮めない実効値の尺度で書かれているため。`docs/calibration/T2-10.md`）。各判定の式をテストするときは spread 1 の balance を使う（`test/support/content.ts` の `formulaContent`・`noSpread`）。
 - clutch の場面は `isClutch(gs)`：第4Q残り `eff.clutch.secondsLeft`（300秒）以内かつ点差 `eff.clutch.maxMargin`（8）以内、または延長。
 - ポジション適性の補正は技術系・精神系だけにかけ、身体系（`04` §2.0）にはかけない（`04` §5.1）。適性の表にないポジションは適性0。
 - 戦術理解度・連携・特殊能力は差し込み口（`EffHooks`）だけ用意し、今は0。連携は相手（`partner`）がいる判定だけ。

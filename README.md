@@ -31,6 +31,7 @@ pnpm calibrate          # 標準ロースター同士で2,000試合 → §14.1 �
 pnpm strength-curve     # チーム総合力の差ごとの勝率（§14.2 の目標と比較）→ reports/strength-curve.html
 pnpm sensitivity <key>  # balance.json の係数を±10%動かしたときのKPI変化（例：fg.center）
 pnpm ep-table           # 期待得点表を1万試合から作り直す → content/ep_table.json
+pnpm ability-ab <id>    # 能力の A/B（対象プレーの成功率の差など）→ reports/ability-ab.md
 pnpm season [--seed 1]  # リーグの1シーズン（週ごとの結果・順位・プレーオフ・リーダー）。--seasons N で N シーズンの集計
 pnpm golden:update      # エンジン版数を上げたあと、黄金テスト20試合の checksum を更新
 pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が一致するか
@@ -85,5 +86,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 2 | T2-07 レジェンダリー3種（盤上の支配者・独壇場・サック女王）、実況の金色演出。MVP 50種がそろう | ✅ |
 | Phase 2 | T2-08 赤能力4種・コンボ3種 | ✅ |
 | Phase 2 | T2-09 選手間の連携（QB–受け手・OL・LB・CB–S の効果、シーズン中の成長と減衰） | ✅ |
+| Phase 2 | T2-10 能力の A/B テスト（`pnpm ability-ab`）と調整 → `docs/calibration/T2-10.md` | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

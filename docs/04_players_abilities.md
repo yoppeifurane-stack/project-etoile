@@ -354,6 +354,8 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 
 **数値型の能力は条件を狭くする**（「常時+8」は作らない）。上位レアほど挙動変化型にする【原則3】。
 
+- T2-10：ADD_ATTR は能力差の幅の外で、実効値にそのまま足す（`03` §5.2）。価値は `pnpm ability-ab` の「対象プレーの成功率」で測る。測定と調整の結果は `docs/calibration/T2-10.md`。
+
 ### 7.3 能力定義のデータ構造
 
 ```jsonc

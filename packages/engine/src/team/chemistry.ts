@@ -2,7 +2,7 @@
  * Player chemistry (docs/04 §11, T2-09): pair values 0–100 on the team, and what they do on a
  * snap — boosts for adjacent linemen's blocks, linebackers' run fits and the secondary's pattern
  * matching (the quarterback–receiver effects are applied where the throw and the read happen).
- * Attribute-point effects go through the talent spread like abilities (docs/03 §5.2).
+ * Attribute-point effects are added at full size, like abilities (docs/03 §5.2, T2-10).
  * @see docs/04_players_abilities.md §11
  */
 import type { BalanceConfig } from '@etoile/content';
@@ -19,7 +19,7 @@ export function chemistryOf(team: TeamSnapshot, a: PlayerId, b: PlayerId): numbe
 
 /** Per-player boosts from chemistry on one snap. */
 export interface ChemistryBoosts {
-  /** Blocking attribute points (PBP, PBF, RBP, RBF), after the talent spread. */
+  /** Blocking attribute points (PBP, PBF, RBP, RBF), at full size. */
   readonly block: ReadonlyMap<PlayerId, number>;
   /** Run-fit quality (0–1 scale). */
   readonly fit: ReadonlyMap<PlayerId, number>;
@@ -49,7 +49,7 @@ export function chemistryBoosts(
         .filter((x) => x !== undefined);
       if (mates.length === 0) return;
       const c = mean(mates.map((m) => chemistryOf(offense.team, p.id, m.id)));
-      block.set(p.id, balance.eff.spread * Math.min(K.blockMax, K.blockK * c));
+      block.set(p.id, Math.min(K.blockMax, K.blockK * c));
     });
   }
   if (defense.team.chemistry) {

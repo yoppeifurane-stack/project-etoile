@@ -56,13 +56,10 @@ describe('boosts on a snap (docs/04 §11.1)', () => {
       balance,
     );
 
-  it('linemen: blockK × chem with the neighbours, at most blockMax, inside the talent spread', () => {
+  it('linemen: blockK × chem with the neighbours, at most blockMax, at full size', () => {
     const b = scene(withChem(home, 100), withChem(away, 100));
     const lt = lineup(home, offenseSlots(fm, personnel)).LT!;
-    assert.ok(
-      Math.abs(b.block.get(lt.id)! - balance.eff.spread * Math.min(K.blockMax, K.blockK * 100)) <
-        1e-12,
-    );
+    assert.ok(Math.abs(b.block.get(lt.id)! - Math.min(K.blockMax, K.blockK * 100)) < 1e-12);
     assert.equal(scene(home, away).block.size, 0);
   });
 

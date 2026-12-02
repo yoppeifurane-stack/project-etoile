@@ -12,7 +12,7 @@
     {
       "op": "ADD_TIME",
       "target": "HURRY_WINDOW",
-      "seconds": -0.2
+      "seconds": -0.35
     }
   ],
   "procChance": 1,

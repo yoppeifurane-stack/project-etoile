@@ -41,9 +41,9 @@ export function positionFitPenalty(proficiency: number, balance: BalanceConfig):
 
 /**
  * Effective value of `attr` for `p` (clamped to `eff.min`–`eff.max`, 1–110). The player part
- * (rating, condition, scheme, chemistry, abilities, position fit) is moved toward
- * `eff.ratingCenter` by `eff.spread`; the situation (fatigue, home field, clutch) is then added
- * at full size.
+ * (rating, condition, scheme, position fit) is moved toward `eff.ratingCenter` by `eff.spread`;
+ * abilities, chemistry and the situation (fatigue, home field, clutch) are then added at full
+ * size (T2-10).
  * @see docs/03 §5.2
  */
 export function eff(
@@ -63,10 +63,12 @@ export function eff(
   let talent = p.attrs[attr];
   talent += e.condition[p.condition];
   talent += hooks.scheme?.(p, attr) ?? 0;
-  if (ctx.partner && hooks.chemistry) talent += hooks.chemistry(p, ctx.partner, attr);
-  talent += hooks.abilities?.(p, attr, ctx) ?? 0;
   if (ctx.playingAs && !physical) talent += positionFitPenalty(p.fit[ctx.playingAs] ?? 0, balance);
   let v = e.ratingCenter + e.spread * (talent - e.ratingCenter);
+  // Abilities and chemistry add at full size (T2-10): their values are set on the scale of
+  // the effective value (docs/04 §7.2), like the situation below.
+  if (ctx.partner && hooks.chemistry) v += hooks.chemistry(p, ctx.partner, attr);
+  v += hooks.abilities?.(p, attr, ctx) ?? 0;
   // The situation.
   if (physical) v -= f.physK * Math.max(0, f.physThreshold - energy);
   if (mental) v -= f.mentalK * Math.max(0, f.mentalThreshold - energy);

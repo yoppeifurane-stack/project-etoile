@@ -109,9 +109,7 @@ export function ballQuality(input: BallQualityInput): number {
   if (input.air > A.longThrowStart) {
     acc -= A.longThrowPen * (input.air - A.longThrowStart) * (1 - e('THP') / A.longThrowThpScale);
   }
-  // QB–receiver chemistry (docs/04 §11.1): attribute points, so inside the talent spread.
-  acc +=
-    input.balance.eff.spread *
-    Math.min(input.balance.chemistry.accMax, T.chemistryK * input.chemistry);
+  // QB–receiver chemistry (docs/04 §11.1): at full size, like abilities (T2-10).
+  acc += Math.min(input.balance.chemistry.accMax, T.chemistryK * input.chemistry);
   return input.rng.normal(T.qMeanBase + T.qMeanK * (acc - 70), T.qSigma);
 }
