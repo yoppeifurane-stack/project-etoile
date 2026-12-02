@@ -362,7 +362,7 @@ function resolvePassPlay(
       air,
       hurried,
       onRun: false,
-      chemistry: withQb(receiver.id),
+      ...(input.offenseTeam.chemistry ? { chemistry: withQb(receiver.id) } : {}),
     });
     // Nobody can play the ball on a screen: no pass defense, no interception.
     const catchResult = resolveCatch({
@@ -525,7 +525,7 @@ function resolvePassPlay(
     air,
     hurried: dropback.hurried,
     onRun: dropback.onRun,
-    chemistry: withQb(receiver.id),
+    ...(input.offenseTeam.chemistry ? { chemistry: withQb(receiver.id) } : {}),
   });
   const catchResult = resolveCatch({
     ...base,

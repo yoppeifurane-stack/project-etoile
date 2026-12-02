@@ -32,7 +32,7 @@ import {
   addLegendaries,
   emptyLegendaryCount,
   LEAGUE_VARIANTS,
-  replaySchedule,
+  replaySetups,
   fullRarityPositions,
   RARITY_ORDER,
   sampleBand,
@@ -77,7 +77,9 @@ for (let k = 0; k < seasons; k++) {
     }
   if (diagnose)
     for (const v of LEAGUE_VARIANTS)
-      for (const m of replaySchedule(c, s.rosters, s.weeks.flat(), seed, v, s.chemistry))
+      for (const m of await pool.simulateMany(
+        replaySetups(c, s.rosters, s.weeks.flat(), seed, v, s.chemistry),
+      ))
         addMatchKpis(variants.get(v)!, m);
   process.stderr.write(`\rseason ${k + 1}/${seasons}`);
 }

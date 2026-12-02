@@ -113,7 +113,7 @@ export function patternMatch(p: PlayerSnapshot, slot: Slot, ctx: ResolveContext)
     Z.patternMax,
   );
   // CB–S chemistry (T2-09).
-  return Math.min(1, base + (ctx.situation.chem?.pattern.get(p.id) ?? 0));
+  return clamp(base + (ctx.situation.chem?.pattern.get(p.id) ?? 0), 0, 1);
 }
 
 /** qualityBase + qualityK × ZCV (ZCV 50 → 0.8, 99 → about 1.0). @see docs/03 §6.5.3 */

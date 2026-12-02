@@ -3,4 +3,4 @@
  * match checksums (packages/engine/test/golden/matches.json, `pnpm golden:update`).
  * @see docs/03_football_engine.md §1.1, §14.3
  */
-export const ENGINE_VERSION = '0.6.2';
+export const ENGINE_VERSION = '0.7.0';

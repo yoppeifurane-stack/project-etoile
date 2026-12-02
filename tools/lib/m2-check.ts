@@ -18,6 +18,7 @@ import {
   hash64,
   simulateMatch,
   type MatchResult,
+  type MatchSetup,
   type TeamSnapshot,
 } from '../../packages/engine/src/index.ts';
 
@@ -169,6 +170,35 @@ export function variantRoster(
  * The season's regular-season games played again by the variant rosters (T2-21: 32 clubs make an
  * all-pairs round robin too long): no injuries carried, the same seeds for every variant.
  */
+export function replaySetups(
+  c: LoadedContent,
+  rosters: ReadonlyMap<string, TeamSnapshot>,
+  fixtures: readonly { readonly week: number; readonly home: string; readonly away: string }[],
+  seed: bigint,
+  v: LeagueVariant,
+  endChemistry?: ReadonlyMap<string, Readonly<Record<string, number>>>,
+): MatchSetup[] {
+  const teams = new Map(
+    [...rosters.keys()].map((id) => [
+      id,
+      variantRoster(rosters.get(id)!, v, c, endChemistry?.get(id)),
+    ]),
+  );
+  return fixtures.map((f) => ({
+    seed: hash64(seed, 'm2-replay', f.week, f.home, f.away),
+    rules: c.rules,
+    balance: c.balance,
+    commentary: c.commentary,
+    content: c.pack,
+    epTable: c.epTable,
+    abilityDefs: c.abilities,
+    home: teams.get(f.home)!,
+    away: teams.get(f.away)!,
+    options: { playoff: false },
+  }));
+}
+
+/** The replayed matches, one by one (the setups of `replaySetups`). */
 export function replaySchedule(
   c: LoadedContent,
   rosters: ReadonlyMap<string, TeamSnapshot>,
@@ -177,24 +207,5 @@ export function replaySchedule(
   v: LeagueVariant,
   endChemistry?: ReadonlyMap<string, Readonly<Record<string, number>>>,
 ): MatchResult[] {
-  const teams = new Map(
-    [...rosters.keys()].map((id) => [
-      id,
-      variantRoster(rosters.get(id)!, v, c, endChemistry?.get(id)),
-    ]),
-  );
-  return fixtures.map((f) =>
-    simulateMatch({
-      seed: hash64(seed, 'm2-replay', f.week, f.home, f.away),
-      rules: c.rules,
-      balance: c.balance,
-      commentary: c.commentary,
-      content: c.pack,
-      epTable: c.epTable,
-      abilityDefs: c.abilities,
-      home: teams.get(f.home)!,
-      away: teams.get(f.away)!,
-      options: { playoff: false },
-    }),
-  );
+  return replaySetups(c, rosters, fixtures, seed, v, endChemistry).map(simulateMatch);
 }
