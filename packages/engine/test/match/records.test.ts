@@ -100,6 +100,51 @@ describe('play records (docs/03 §13.1)', () => {
     assert.ok(held > 0 && lost > 0, `${held} / ${lost}`);
   });
 
+  it('a run names every block battle: the rated blocker (offense), the defender and who won (T2-14)', () => {
+    let won = 0;
+    let lost = 0;
+    for (const p of snaps) {
+      const rb = p.players.runBlocks;
+      if (!rb) continue;
+      assert.equal(p.kind, 'RUN');
+      const [o, d] = p.offense === 'HOME' ? ['HOME-', 'AWAY-'] : ['AWAY-', 'HOME-'];
+      for (const b of rb) {
+        assert.ok(b.blocker.startsWith(o) && b.defender.startsWith(d), JSON.stringify(b));
+        if (b.won) won++;
+        else lost++;
+      }
+    }
+    assert.ok(won > 0 && lost > 0, `${won} / ${lost}`);
+  });
+
+  it('contacts list every tackle attempt (defense), the last tackler among them (T2-14)', () => {
+    let runs = 0;
+    let catches = 0;
+    for (const p of snaps) {
+      const c = p.players.contacts;
+      if (!c) continue;
+      const d = p.offense === 'HOME' ? 'AWAY-' : 'HOME-';
+      assert.ok(c.length >= 1 && c.every((id) => id.startsWith(d)), JSON.stringify(c));
+      const t = p.players.tacklers[0];
+      if (t && p.result.type !== 'SACK') assert.ok(c.includes(t), `${t} in ${JSON.stringify(c)}`);
+      if (p.kind === 'RUN') runs++;
+      else catches++;
+    }
+    assert.ok(runs > 0 && catches > 0, `${runs} / ${catches}`);
+  });
+
+  it('a thrown ball names the route of its target (T2-14)', () => {
+    let named = 0;
+    for (const p of snaps) {
+      const r = p.result.pass?.targetRoute;
+      if (r === undefined) continue;
+      named++;
+      assert.ok(pack.routes.some((x) => x.id === r), r);
+      assert.ok(p.players.target !== undefined);
+    }
+    assert.ok(named > 0);
+  });
+
   it('keyFactors are the biggest contributions (at most 5); probabilities include the catch on a throw', () => {
     for (const p of snaps) {
       assert.ok(p.keyFactors.length <= 5);

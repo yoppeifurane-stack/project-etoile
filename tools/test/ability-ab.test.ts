@@ -98,7 +98,7 @@ describe('the holder’s own plays (T2-10b)', () => {
     assert.equal(roleOf(def('OL_ANCHOR')), 'blocker');
     assert.equal(roleOf(def('WR_DEEP_THREAT')), 'team');
     assert.equal(roleOf(def('LB_GREEN_DOT')), 'team');
-    assert.equal(roleOf(def('QB_PA_ARTIST')), 'team');
+    assert.equal(roleOf(def('QB_PA_ARTIST')), 'playAction');
     assert.equal(roleOf(def('RED_BUTTERFINGERS')), 'team');
     assert.equal(roleOf(def('GEN_IRON')), 'injury');
     assert.equal(roleOf(def('RED_GLASS')), 'injury');
@@ -167,6 +167,93 @@ describe('the holder’s own plays (T2-10b)', () => {
       ownPlay(pass({ pressurer: 'AWAY-DE2' }, {}), 'pickup', ['HOME-RB1'], 'HOME'),
       null,
     );
+  });
+
+  it('roles from the run blocks, tackles, reads, the fake, the pocket and deep passes (T2-14)', () => {
+    assert.equal(roleOf(def('OL_ROAD_GRADER')), 'runBlocker');
+    assert.equal(roleOf(def('TE_INLINE')), 'runBlocker');
+    assert.equal(roleOf(def('DL_RUN_STUFFER')), 'runBlocker');
+    assert.equal(roleOf(def('LB_THUMPER')), 'tackler');
+    assert.equal(roleOf(def('S_ENFORCER')), 'tackler');
+    assert.equal(roleOf(def('S_LAST_LINE')), 'tackler');
+    assert.equal(roleOf(def('QB_FIELD_GENERAL')), 'reader');
+    assert.equal(roleOf(def('QB_QUICK_RELEASE')), 'pocket');
+    assert.equal(roleOf(def('S_CENTER_FIELDER')), 'deep');
+    assert.equal(roleOf(def('TE_SEAM_BUSTER')), 'receiver');
+    assert.equal(roleOf(def('GEN_LEADER')), 'team');
+    assert.equal(roleOf(def('QB_GUNSLINGER')), 'team');
+  });
+
+  const run = (players: Record<string, unknown>, result: Record<string, unknown> = {}) =>
+    ({
+      kind: 'RUN',
+      offense: 'HOME',
+      down: 1,
+      distance: 10,
+      players: { tacklers: [], ...players },
+      result: { type: 'RUN', yards: 2, ...result },
+    }) as unknown as Parameters<typeof ownPlay>[0];
+  const lookup = { pack: c.pack, balance: c.balance };
+
+  it('runBlocker: runs with her block; success = her blocks went her way (T2-14)', () => {
+    const p = run({
+      runBlocks: [
+        { blocker: 'HOME-OT1', defender: 'AWAY-DE1', won: true },
+        { blocker: 'HOME-OG1', defender: 'AWAY-DT1', won: false },
+      ],
+    });
+    assert.equal(ownPlay(p, 'runBlocker', ['HOME-OT1'], 'HOME'), true);
+    assert.equal(ownPlay(p, 'runBlocker', ['HOME-OG1'], 'HOME'), false);
+    assert.equal(ownPlay(p, 'runBlocker', ['AWAY-DT1'], 'AWAY'), true);
+    assert.equal(ownPlay(p, 'runBlocker', ['HOME-C1'], 'HOME'), null);
+    assert.equal(ownPlay(pass({}, {}), 'runBlocker', ['HOME-OT1'], 'HOME'), null);
+  });
+
+  it('tackler: plays with her tackle attempt (and her coverage with a CATCH hook); success = the offense failed (T2-14)', () => {
+    const stop = run({ contacts: ['AWAY-S1', 'AWAY-ILB1'] }, { yards: 1 });
+    assert.equal(ownPlay(stop, 'tackler', ['AWAY-S1'], 'AWAY'), true);
+    assert.equal(ownPlay(stop, 'tackler', ['AWAY-CB1'], 'AWAY'), null);
+    const gain = pass({ contacts: ['AWAY-S1'], defender: 'AWAY-CB1' }, {});
+    assert.equal(ownPlay(gain, 'tackler', ['AWAY-S1'], 'AWAY'), false);
+    assert.equal(ownPlay(gain, 'tackler', ['AWAY-CB1'], 'AWAY'), null);
+    assert.equal(ownPlay(gain, 'tackler', ['AWAY-CB1'], 'AWAY', lookup, true), false);
+  });
+
+  it('pocket: her dropbacks; success = no pressure and no sack (T2-14)', () => {
+    const clean = pass({ passer: 'HOME-QB1' }, { pass: { pressured: false } });
+    const hurried = pass({ passer: 'HOME-QB1' }, { pass: { pressured: true } });
+    const sack = pass({ passer: 'HOME-QB1' }, { type: 'SACK', yards: -6 });
+    assert.equal(ownPlay(clean, 'pocket', ['HOME-QB1'], 'HOME'), true);
+    assert.equal(ownPlay(hurried, 'pocket', ['HOME-QB1'], 'HOME'), false);
+    assert.equal(ownPlay(sack, 'pocket', ['HOME-QB1'], 'HOME'), false);
+    assert.equal(ownPlay(clean, 'pocket', ['AWAY-QB1'], 'AWAY'), null);
+  });
+
+  it('deep: passes to a DEEP route against her side; success = the offense failed (T2-14)', () => {
+    const deep = c.pack.routes.find((r) => r.class === 'DEEP')!.id;
+    const short = c.pack.routes.find((r) => r.class === 'SHORT')!.id;
+    const p = (route: string) => pass({}, { pass: { pressured: false, targetRoute: route } });
+    assert.equal(ownPlay(p(deep), 'deep', ['AWAY-S1'], 'AWAY', lookup), false);
+    assert.equal(ownPlay(p(short), 'deep', ['AWAY-S1'], 'AWAY', lookup), null);
+    assert.equal(ownPlay(p(deep), 'deep', ['HOME-S1'], 'HOME', lookup), null);
+  });
+
+  it('playAction and reader: the call decides whether the play is hers (T2-14)', () => {
+    const pa = c.pack.offPlays.find((x) => x.family === 'PLAY_ACTION')!;
+    const quick = c.pack.offPlays.find((x) => x.family === 'QUICK')!;
+    const called = (play: string, defCall: Record<string, unknown>) =>
+      ({
+        ...(pass({}, {}) as object),
+        offCall: { formation: 'X', play },
+        defCall: { front: c.pack.defCalls[0]!.front, coverage: 'C3', ...defCall },
+      }) as unknown as Parameters<typeof ownPlay>[0];
+    assert.equal(ownPlay(called(pa.id, {}), 'playAction', ['HOME-QB1'], 'HOME', lookup), true);
+    assert.equal(ownPlay(called(quick.id, {}), 'playAction', ['HOME-QB1'], 'HOME', lookup), null);
+    const disguised = called(quick.id, { disguisedAs: 'C4' });
+    assert.equal(ownPlay(disguised, 'reader', ['HOME-QB1'], 'HOME', lookup), true);
+    const blitz = called(quick.id, { blitz: 'X' });
+    assert.equal(ownPlay(blitz, 'reader', ['HOME-QB1'], 'HOME', lookup), true);
+    assert.equal(ownPlay(disguised, 'reader', ['AWAY-QB1'], 'AWAY', lookup), null);
   });
 
   it('rusher: every pass, success = her pressure or sack', () => {

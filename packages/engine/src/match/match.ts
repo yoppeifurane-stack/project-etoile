@@ -600,6 +600,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
           ? { forcedFumble: r.detail.rush.pressurer }
           : {}),
       ...pickupsOf(r.detail.rush),
+      ...(r.detail.yac?.contacts.length ? { contacts: r.detail.yac.contacts } : {}),
     };
     return settle(
       state,
@@ -652,6 +653,8 @@ export function createMatch(setup: MatchSetup): MatchSim {
               ? []
               : [r.detail.contacts.at(-1)!],
           ...(r.detail.fumble ? { forcedFumble: r.detail.fumble.tackler } : {}),
+          ...(r.detail.blockBattles?.length ? { runBlocks: r.detail.blockBattles } : {}),
+          ...(r.detail.contacts?.length ? { contacts: r.detail.contacts } : {}),
         },
       },
       r.fouls,
