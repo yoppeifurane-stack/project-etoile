@@ -17,7 +17,13 @@ const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 /** Sorted by player id, then ability id (stable within one ability). */
 export function sortModifiers(mods: readonly ActiveModifier[]): ActiveModifier[] {
-  return [...mods].sort((a, b) => cmp(a.playerId, b.playerId) || cmp(a.abilityId, b.abilityId));
+  const order = (a: ActiveModifier, b: ActiveModifier) =>
+    cmp(a.playerId, b.playerId) || cmp(a.abilityId, b.abilityId);
+  // Already in order (the provider walks holders in id order): the stable sort would keep it.
+  let sorted = true;
+  for (let i = 1; i < mods.length && sorted; i++)
+    if (order(mods[i - 1]!, mods[i]!) > 0) sorted = false;
+  return sorted ? [...mods] : [...mods].sort(order);
 }
 
 /** The modifiers active at a hook, in id order. @see docs/03 §5.4 */
@@ -33,8 +39,39 @@ type Of<O extends Modifier['op']> = ActiveModifier & {
   readonly modifier: Extract<Modifier, { op: O }>;
 };
 
-function ofOp<O extends Modifier['op']>(mods: readonly ActiveModifier[], op: O): Of<O>[] {
-  return sortModifiers(mods).filter((m): m is Of<O> => m.modifier.op === op);
+/**
+ * Per list of modifiers, its sorted form by op and the ADD_ATTR sums (T2-17: `eff` reads them for
+ * every attribute). A list is never changed once built except by `push` (the modifiers collected
+ * during a play), so an entry is good while the length is the same.
+ */
+interface OpCache {
+  readonly n: number;
+  readonly byOp: Map<string, readonly ActiveModifier[]>;
+  attr?: Map<string, number>;
+}
+const CACHE = new WeakMap<readonly ActiveModifier[], OpCache>();
+function cacheOf(mods: readonly ActiveModifier[]): OpCache {
+  let c = CACHE.get(mods);
+  if (!c || c.n !== mods.length) {
+    c = { n: mods.length, byOp: new Map() };
+    CACHE.set(mods, c);
+  }
+  return c;
+}
+
+/** All modifiers in id order (cached). */
+function sortedAll(mods: readonly ActiveModifier[]): readonly ActiveModifier[] {
+  const c = cacheOf(mods);
+  let l = c.byOp.get('*');
+  if (!l) c.byOp.set('*', (l = sortModifiers(mods)));
+  return l;
+}
+
+function ofOp<O extends Modifier['op']>(mods: readonly ActiveModifier[], op: O): readonly Of<O>[] {
+  const c = cacheOf(mods);
+  let l = c.byOp.get(op);
+  if (!l) c.byOp.set(op, (l = sortedAll(mods).filter((m): m is Of<O> => m.modifier.op === op)));
+  return l as readonly Of<O>[];
 }
 
 /**
@@ -70,10 +107,18 @@ export function attrBonus(
   attr: AttrCode,
   balance: BalanceConfig,
 ): number {
-  let sum = 0;
-  for (const m of ofOp(mods, 'ADD_ATTR')) {
-    if (m.playerId === playerId && m.modifier.attr === attr) sum += m.modifier.value;
+  if (mods.length === 0) return 0;
+  const c = cacheOf(mods);
+  if (!c.attr) {
+    // The same additions in the same (id) order as summing one player's attribute at a time.
+    const sums = new Map<string, number>();
+    for (const m of ofOp(mods, 'ADD_ATTR')) {
+      const k = `${m.playerId}\u0000${m.modifier.attr}`;
+      sums.set(k, (sums.get(k) ?? 0) + m.modifier.value);
+    }
+    c.attr = sums;
   }
+  const sum = c.attr.get(`${playerId}\u0000${attr}`) ?? 0;
   const cap = balance.abilities.maxAttrBonus;
   return clamp(sum, -cap, cap);
 }
@@ -138,12 +183,15 @@ export interface AbilityTrigger {
 
 /** Which abilities fired (once per player, ability and hook), in id order. */
 export function triggersOf(mods: readonly ActiveModifier[]): AbilityTrigger[] {
-  const seen = new Set<string>();
+  const seen = new Map<string, Map<string, Set<string>>>();
   const out: AbilityTrigger[] = [];
-  for (const m of sortModifiers(mods)) {
-    const key = `${m.playerId}\u0000${m.abilityId}\u0000${m.hook}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
+  for (const m of sortedAll(mods)) {
+    let byAbility = seen.get(m.playerId);
+    if (!byAbility) seen.set(m.playerId, (byAbility = new Map()));
+    let hooks = byAbility.get(m.abilityId);
+    if (!hooks) byAbility.set(m.abilityId, (hooks = new Set()));
+    if (hooks.has(m.hook)) continue;
+    hooks.add(m.hook);
     out.push({ playerId: m.playerId, abilityId: m.abilityId, hook: m.hook });
   }
   return out;

@@ -21,32 +21,32 @@ const TAG_INT = 0x02;
 export function hash64(...parts: readonly SeedPart[]): bigint {
   // FNV-1a 64 on two 32-bit halves (T2-17: the same numbers as BigInt arithmetic, much faster).
   // Prime 2^40 + 0x1b3: h × P = h × 0x1b3 + (lo × 2^8) × 2^32. Every product stays below 2^53.
-  let hi = 0xcbf29ce4;
-  let lo = 0x84222325;
-  const feed = (byte: number): void => {
-    lo = (lo ^ (byte & 0xff)) >>> 0;
-    const t = lo * 0x1b3;
-    const carry = Math.floor(t / 0x100000000);
-    const nextHi = hi * 0x1b3 + lo * 0x100 + carry;
-    lo = t >>> 0;
-    hi = nextHi >>> 0;
-  };
+  const h = { hi: 0xcbf29ce4, lo: 0x84222325 };
   for (const part of parts) {
     if (typeof part === 'string') {
-      feed(TAG_STRING);
+      feedByte(h, TAG_STRING);
       // UTF-8 by hand (no TextEncoder): the length first, then the bytes (no array built).
-      feedU32(feed, utf8Length(part));
-      feedUtf8(feed, part);
+      const n = utf8Length(part);
+      for (let k = 0; k < 4; k++) feedByte(h, (n >>> (8 * k)) & 0xff);
+      feedUtf8(h, part);
     } else {
       const v = toU64(part);
-      feed(TAG_INT);
+      feedByte(h, TAG_INT);
       const vlo = Number(v & 0xffffffffn);
       const vhi = Number(v >> 32n);
-      for (let i = 0; i < 4; i++) feed((vlo >>> (8 * i)) & 0xff);
-      for (let i = 0; i < 4; i++) feed((vhi >>> (8 * i)) & 0xff);
+      for (let k = 0; k < 4; k++) feedByte(h, (vlo >>> (8 * k)) & 0xff);
+      for (let k = 0; k < 4; k++) feedByte(h, (vhi >>> (8 * k)) & 0xff);
     }
   }
-  return splitMix64((BigInt(hi) << 32n) | BigInt(lo));
+  return splitMix64((BigInt(h.hi) << 32n) | BigInt(h.lo));
+}
+
+/** One FNV-1a 64 step on the 32-bit halves. */
+function feedByte(h: { hi: number; lo: number }, byte: number): void {
+  const lo = (h.lo ^ byte) >>> 0;
+  const t = lo * 0x1b3;
+  h.hi = (h.hi * 0x1b3 + lo * 0x100 + Math.floor(t / 0x100000000)) >>> 0;
+  h.lo = t >>> 0;
 }
 
 /** SplitMix64 finalizer (Steele, Lea, Flood 2014). */
@@ -80,13 +80,6 @@ function toU64(part: bigint | number): bigint {
   return part;
 }
 
-function feedU32(feed: (b: number) => void, n: number): void {
-  feed(n & 0xff);
-  feed((n >>> 8) & 0xff);
-  feed((n >>> 16) & 0xff);
-  feed((n >>> 24) & 0xff);
-}
-
 function utf8Length(s: string): number {
   let n = 0;
   for (let i = 0; i < s.length; i++) {
@@ -105,7 +98,8 @@ function utf8Length(s: string): number {
 }
 
 /** Feeds the UTF-8 bytes of `s` (the same bytes as `utf8`). */
-function feedUtf8(feed: (b: number) => void, s: string): void {
+function feedUtf8(h: { hi: number; lo: number }, s: string): void {
+  const feed = (b: number) => feedByte(h, b);
   for (let i = 0; i < s.length; i++) {
     const c = s.charCodeAt(i);
     if (c < 0x80) {

@@ -82,6 +82,18 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
           ? -1
           : 1,
   );
+  /** Holders by hook, in the same id order (T2-17: a hook looks only at its own holders). */
+  const byHook = new Map<string, Holder[]>();
+  for (const h of holders)
+    for (const hook of h.ability.hooks) {
+      let list = byHook.get(hook);
+      if (!list) byHook.set(hook, (list = []));
+      if (list.at(-1) !== h) list.push(h);
+    }
+  /** Abilities with a team-wide effect. */
+  const teamWide = new Set(
+    holders.filter((h) => h.ability.effects.some((e) => e.to === 'TEAM')).map((h) => h.ability.id),
+  );
   const sideOf = new Map(holders.map((h) => [h.playerId, h.side]));
   for (const [side, team] of [
     ['HOME', input.home],
@@ -219,11 +231,10 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
       const out: ActiveModifier[] = [];
       /** Team-wide abilities already counted at this hook, by side (one holder per team). */
       const teamDone = new Set<string>();
-      for (const h of holders) {
+      for (const h of byHook.get(ctx.hook) ?? []) {
         const a = h.ability;
-        if (!a.hooks.includes(ctx.hook)) continue;
         // A team-wide ability needs its holder on the field, whoever the check is about.
-        const team = a.effects.some((e) => e.to === 'TEAM');
+        const team = teamWide.has(a.id);
         const present = ctx.lineup ? h.playerId in ctx.lineup : true;
         if (team ? !present : ctx.involved ? !ctx.involved.includes(h.playerId) : !present)
           continue;
