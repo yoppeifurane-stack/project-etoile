@@ -4,7 +4,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { LeagueTeam } from '@etoile/content';
-import { leagueRoster } from '../../src/index.ts';
+import { leagueRoster, ovr } from '../../src/index.ts';
+import { content } from '../support/content.ts';
+
+const c = content();
 import { standardTeam } from '@etoile/engine';
 
 const team: LeagueTeam = {
@@ -68,5 +71,21 @@ describe('league roster (T1-26)', () => {
   it('the same seed gives the same roster; another seed another', () => {
     assert.deepEqual(leagueRoster(team, 9n), r);
     assert.notDeepEqual(leagueRoster(team, 10n).players, r.players);
+  });
+});
+
+describe('league roster with player generation (T2-11)', () => {
+  const g = leagueRoster(team, 9n, c.positions, c);
+  it('keeps the shape; players get OVRs near the level, names, abilities and fit', () => {
+    assert.deepEqual(
+      g.players.map((p) => p.id),
+      r.players.map((p) => p.id),
+    );
+    const qb = g.players.find((p) => p.id === 'NYV-QB1')!;
+    assert.ok(Math.abs(ovr(qb, c.ratings) - 79) <= 8, `${ovr(qb, c.ratings)}`);
+    assert.ok(g.players.every((p) => typeof p.name === 'string' && p.name.includes(' ')));
+    assert.ok(g.players.some((p) => p.abilities.length > 0));
+    assert.ok(g.players.every((p) => (p.fit[p.position] ?? 0) === 100));
+    assert.deepEqual(leagueRoster(team, 9n, c.positions, c), g);
   });
 });

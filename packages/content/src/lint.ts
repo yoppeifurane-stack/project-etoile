@@ -21,6 +21,7 @@ import {
 } from './schemas/archetypes.ts';
 import { PositionsSchema, type Positions } from './schemas/positions.ts';
 import { AbilitySchema, type AbilityDef } from './schemas/ability.ts';
+import { GenerationSchema, type Generation } from './schemas/generation.ts';
 import { CoveragesFileSchema, type CoveragesFile } from './schemas/coverage.ts';
 import { FormationSchema, type Formation } from './schemas/formation.ts';
 import { FrontsFileSchema, type FrontsFile } from './schemas/front.ts';
@@ -53,6 +54,7 @@ const SINGLE_FILES = {
   'archetypes.json': ArchetypesSchema,
   'schemes.json': SchemesSchema,
   'positions.json': PositionsSchema,
+  'generation.json': GenerationSchema,
 } as const;
 type SingleName = keyof typeof SINGLE_FILES;
 
@@ -215,6 +217,8 @@ export interface LoadedContent {
   readonly positions: Positions;
   /** Special abilities, one file each (T2-04). */
   readonly abilities: readonly AbilityDef[];
+  /** Player generation (T2-11). */
+  readonly generation: Generation;
 }
 
 /**
@@ -329,6 +333,7 @@ function analyze(files: readonly ContentFile[]): {
     league: parsed.single['league.json'] as League,
     ratings: parsed.single['ratings.json'] as Ratings,
     archetypes: parsed.single['archetypes.json'] as Archetypes,
+    generation: parsed.single['generation.json'] as Generation,
     schemes: parsed.single['schemes.json'] as Schemes,
     positions: parsed.single['positions.json'] as Positions,
     abilities: items<AbilityDef>('abilities'),

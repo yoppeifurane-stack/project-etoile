@@ -63,7 +63,7 @@ export function runSeason(setup: SeasonSetup): SeasonResult {
   const { content: c, seed } = setup;
   const teams = c.league.teams;
   const rosters = new Map(
-    teams.map((t) => [t.id, leagueRoster(t, hash64(seed, 'roster', t.id), c.positions)]),
+    teams.map((t) => [t.id, leagueRoster(t, hash64(seed, 'roster', t.id), c.positions, c)]),
   );
   /** Chemistry by team (docs/04 §11, T2-09): new teammates at chemistry.initial. */
   const chemistry = new Map(

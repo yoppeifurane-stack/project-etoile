@@ -2,7 +2,7 @@
  * `content/league.json` — the league: divisions and teams (provisional names, docs/02 §2.1) with
  * what the simple roster generator (T1-26) and the AI coaches need: the roster's tendencies
  * (level and position-group offsets, attribute points), coach ratings and game plans.
- * Player generation proper (templates, OVR, abilities) is T2-11.
+ * Player generation proper (templates, OVR, abilities) is in core/players/generate.ts (T2-11).
  * @see docs/02_gdd.md §2.1, §5; docs/09_roadmap.md T1-26
  */
 import { z } from 'zod';

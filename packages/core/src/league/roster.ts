@@ -3,11 +3,13 @@
  * team's level, position-group offsets and backups below the starters, plus per-player and
  * per-attribute noise from the seed, and (T2-03) the starting proficiency at every position. The
  * coaches and game plans come from content/league.json.
- * Player generation proper (templates, OVR, abilities, profiles) is T2-11.
+ * With the generation content (T2-11) each player comes from `generatePlayer`: the level is the
+ * target OVR, with a play style, starting abilities by OVR band and a profile (name, age 22–32).
  * @see docs/09_roadmap.md T1-26, docs/02_gdd.md §2.1
  */
 import type { LeagueTeam, Positions, RosterGroup } from '@etoile/content';
 import { initialProficiency } from '../players/positions.ts';
+import { generatePlayer, type GenerationContent } from '../players/generate.ts';
 import {
   ATTR_CODES,
   createRng,
@@ -33,8 +35,16 @@ const STARTER_SLOTS: readonly Slot[] = [
 const PLAYER_SD = 2.5;
 const ATTR_SD = 4;
 
-/** The team's roster for a season. @see docs/09 T1-26 */
-export function leagueRoster(team: LeagueTeam, seed: bigint, positions?: Positions): TeamSnapshot {
+/** Ages of generated league players (not rookies). */
+const VETERAN_AGE = { min: 22, max: 32 } as const;
+
+/** The team's roster for a season. @see docs/09 T1-26, T2-11 */
+export function leagueRoster(
+  team: LeagueTeam,
+  seed: bigint,
+  positions?: Positions,
+  gen?: GenerationContent,
+): TeamSnapshot {
   const base = standardTeam(team.id);
   const rng = createRng(seed, `roster-${team.id}`);
   const starters = new Set(
@@ -47,6 +57,20 @@ export function leagueRoster(team: LeagueTeam, seed: bigint, positions?: Positio
       (R.groups[GROUP[p.position]] ?? 0) -
       (starters.has(p.id) ? 0 : R.depthGap) +
       rng.normal(0, PLAYER_SD);
+    const fit = positions ? { fit: initialProficiency(p.position, positions, rng) } : {};
+    if (gen) {
+      const g = generatePlayer(
+        {
+          id: p.id,
+          position: p.position,
+          ovr: Math.min(95, Math.max(40, Math.round(level))),
+          age: rng.int(VETERAN_AGE.min, VETERAN_AGE.max),
+        },
+        gen,
+        rng,
+      );
+      return { ...g.player, ...fit };
+    }
     const attrs = Object.fromEntries(
       ATTR_CODES.map((c) => [
         c,
@@ -54,11 +78,7 @@ export function leagueRoster(team: LeagueTeam, seed: bigint, positions?: Positio
       ]),
     ) as typeof p.attrs;
     // Proficiency elsewhere from the table of docs/04 §5.2 (T2-03); without it only the natural position.
-    return {
-      ...p,
-      attrs,
-      ...(positions ? { fit: initialProficiency(p.position, positions, rng) } : {}),
-    };
+    return { ...p, attrs, ...fit };
   });
   const r = team.coach;
   return {

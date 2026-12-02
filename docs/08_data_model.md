@@ -908,6 +908,7 @@ SQLiteのWALモードでは、ATTACHした複数DBにまたがるトランザク
 | `content/archetypes.json` | プレースタイルのテンプレート（T2-02。`ArchetypesSchema`、`04` §6.1） | |
 | `content/schemes.json` | スキーム適合度：系統 × ポジション群の関係する能力、usage を測る状況と人員（T2-02。`SchemesSchema`、`04` §6.2） | |
 | `content/positions.json` | ポジション適性の初期値とコンバート練習（T2-03。`PositionsSchema`、`04` §5） | |
+| `content/generation.json` | 選手生成（T2-11。`GenerationSchema`、`04` §12.1）：能力値のばらつき、OVR帯ごとの能力数とレア、赤能力の率、プロフィール（体格・成長タイプ・潜在・性格・地域と名前の表） | |
 | `content/abilities/<ID>.json` | 特殊能力（T2-04。`AbilitySchema`、`04` §7.3。能力そのものは T2-05 から） | |
 | `content/league.json` | リーグ：地区とチーム（仮称、`02` §2.1）、簡易ロスター生成の傾向（水準・ポジション群の補正・控えとの差）、コーチ評価、ゲームプラン（T1-26。`LeagueSchema`） | |
 

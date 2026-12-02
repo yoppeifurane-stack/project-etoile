@@ -1,0 +1,211 @@
+{
+  "version": "0.1.0",
+  "attributes": {
+    "attrSd": 4,
+    "styleAmp": 4,
+    "fitPasses": 4,
+    "min": 40,
+    "max": 99
+  },
+  "abilities": {
+    "bands": [
+      {
+        "minOvr": 0,
+        "mean": 0.5,
+        "rarity": { "UNCOMMON": 0.9, "RARE": 0.1, "ELITE": 0, "LEGENDARY": 0 }
+      },
+      {
+        "minOvr": 55,
+        "mean": 1.0,
+        "rarity": { "UNCOMMON": 0.75, "RARE": 0.22, "ELITE": 0.03, "LEGENDARY": 0 }
+      },
+      {
+        "minOvr": 65,
+        "mean": 1.5,
+        "rarity": { "UNCOMMON": 0.6, "RARE": 0.32, "ELITE": 0.075, "LEGENDARY": 0.005 }
+      },
+      {
+        "minOvr": 75,
+        "mean": 2.2,
+        "rarity": { "UNCOMMON": 0.45, "RARE": 0.38, "ELITE": 0.14, "LEGENDARY": 0.03 }
+      }
+    ],
+    "maxPositive": 5,
+    "affinity": 0.1,
+    "minWeight": 0.25,
+    "red": { "rate": 0.25, "highRate": 0.15, "highOvr": 75 }
+  },
+  "profile": {
+    "rookieAge": { "min": 21, "max": 23 },
+    "body": {
+      "QB": { "heightCm": [175, 5], "weightKg": [70, 5] },
+      "RB": { "heightCm": [167, 5], "weightKg": [68, 5] },
+      "FB": { "heightCm": [170, 5], "weightKg": [78, 6] },
+      "WR": { "heightCm": [172, 6], "weightKg": [63, 5] },
+      "TE": { "heightCm": [180, 5], "weightKg": [80, 6] },
+      "OT": { "heightCm": [182, 5], "weightKg": [100, 8] },
+      "OG": { "heightCm": [178, 5], "weightKg": [100, 8] },
+      "C": { "heightCm": [176, 5], "weightKg": [96, 7] },
+      "DE": { "heightCm": [178, 5], "weightKg": [88, 7] },
+      "DT": { "heightCm": [176, 5], "weightKg": [98, 8] },
+      "OLB": { "heightCm": [175, 5], "weightKg": [78, 6] },
+      "ILB": { "heightCm": [173, 5], "weightKg": [80, 6] },
+      "CB": { "heightCm": [167, 5], "weightKg": [60, 4] },
+      "S": { "heightCm": [170, 5], "weightKg": [65, 5] },
+      "K": { "heightCm": [167, 5], "weightKg": [62, 5] },
+      "P": { "heightCm": [170, 5], "weightKg": [64, 5] }
+    },
+    "leftHanded": 0.1,
+    "growthTypes": { "EARLY": 0.25, "NORMAL": 0.5, "LATE": 0.2, "LASTING": 0.05 },
+    "potential": { "S": 0.03, "A": 0.12, "B": 0.3, "C": 0.35, "D": 0.15, "E": 0.05 },
+    "personalities": {
+      "LEADER": 1,
+      "FIERY": 1,
+      "COOL": 1,
+      "EASYGOING": 1,
+      "HARDWORKER": 1,
+      "GENIUS": 1,
+      "MOODMAKER": 1,
+      "SENSITIVE": 1
+    },
+    "regions": [
+      {
+        "id": "US",
+        "weight": 0.82,
+        "lang": "en",
+        "first": [
+          "Alexis",
+          "Ashley",
+          "Bailey",
+          "Brooke",
+          "Casey",
+          "Courtney",
+          "Dana",
+          "Destiny",
+          "Emily",
+          "Hannah",
+          "Jasmine",
+          "Jordan",
+          "Kayla",
+          "Kelsey",
+          "Lauren",
+          "Madison",
+          "Megan",
+          "Morgan",
+          "Nicole",
+          "Paige",
+          "Rachel",
+          "Sierra",
+          "Taylor",
+          "Whitney"
+        ],
+        "last": [
+          "Anderson",
+          "Bennett",
+          "Brooks",
+          "Carter",
+          "Coleman",
+          "Diaz",
+          "Ellis",
+          "Fleming",
+          "Foster",
+          "Garcia",
+          "Hayes",
+          "Jenkins",
+          "Kim",
+          "Lawson",
+          "Mitchell",
+          "Nguyen",
+          "Owens",
+          "Parker",
+          "Quinn",
+          "Reyes",
+          "Sullivan",
+          "Turner",
+          "Walker",
+          "Young"
+        ]
+      },
+      {
+        "id": "FR",
+        "weight": 0.08,
+        "lang": "fr",
+        "first": [
+          "Camille",
+          "Chloé",
+          "Clémence",
+          "Élodie",
+          "Inès",
+          "Juliette",
+          "Léa",
+          "Manon",
+          "Margaux",
+          "Océane",
+          "Pauline",
+          "Sarah"
+        ],
+        "last": [
+          "Bernard",
+          "Blanc",
+          "Chevalier",
+          "Dubois",
+          "Fontaine",
+          "Girard",
+          "Laurent",
+          "Lefèvre",
+          "Martin",
+          "Mercier",
+          "Moreau",
+          "Roux"
+        ]
+      },
+      {
+        "id": "BE",
+        "weight": 0.04,
+        "lang": "fr",
+        "first": [
+          "Amélie",
+          "Charlotte",
+          "Élise",
+          "Florence",
+          "Justine",
+          "Laura",
+          "Marie",
+          "Noémie"
+        ],
+        "last": ["Claes", "Dumont", "Dupont", "Lambert", "Leclercq", "Peeters", "Renard", "Wauters"]
+      },
+      {
+        "id": "QC",
+        "weight": 0.06,
+        "lang": "fr",
+        "first": [
+          "Annie",
+          "Audrey",
+          "Catherine",
+          "Geneviève",
+          "Isabelle",
+          "Josée",
+          "Karine",
+          "Maude",
+          "Mélanie",
+          "Valérie"
+        ],
+        "last": [
+          "Bélanger",
+          "Bouchard",
+          "Côté",
+          "Fortin",
+          "Gagnon",
+          "Gauthier",
+          "Lavoie",
+          "Lévesque",
+          "Ouellet",
+          "Pelletier",
+          "Roy",
+          "Tremblay"
+        ]
+      }
+    ]
+  }
+}
