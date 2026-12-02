@@ -19,10 +19,12 @@ const now = goldenChecksums();
 const changed = old
   ? Object.keys(now).filter((k) => old!.checksums[k] !== now[k])
   : Object.keys(now);
-if (old && changed.length === 0) {
+if (old && changed.length === 0 && old.engineVersion === ENGINE_VERSION) {
   console.log(`✓ golden checksums unchanged (engine ${ENGINE_VERSION})`);
   process.exit(0);
 }
+// A raised version with the same checksums (a record outside the golden matches changed, T2-17)
+// is written too, so the pin follows the version.
 if (old && old.engineVersion === ENGINE_VERSION) {
   console.error(
     `✗ ${changed.length} golden checksum(s) changed (${changed.join(', ')}) but ENGINE_VERSION is still ${ENGINE_VERSION}.\n` +
