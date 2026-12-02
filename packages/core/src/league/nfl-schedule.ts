@@ -7,11 +7,13 @@
  * apart, the last week all division games.
  * @see docs/02_gdd.md §5.2, docs/adr/ADR-004-32-team-league.md
  */
+import type { League } from '@etoile/content';
 import { createRng, type Rng } from '@etoile/engine';
 import type { Fixture } from './schedule.ts';
 
 /** What kind of game a fixture is (the formula of docs/02 §5.2). */
-export type MatchupKind = 'DIVISION' | 'CONF_ROTATION' | 'INTER_ROTATION' | 'CONF_PLACE' | 'INTER_PLACE';
+export type MatchupKind =
+  'DIVISION' | 'CONF_ROTATION' | 'INTER_ROTATION' | 'CONF_PLACE' | 'INTER_PLACE';
 
 export interface Matchup {
   readonly home: string;
@@ -95,9 +97,18 @@ export function seasonMatchups(input: Omit<ScheduleInput, 'seed'>): Matchup[] {
         }
     // Same conference, 3-year rotation: (0,1)(2,3) → (0,2)(1,3) → (0,3)(1,2).
     const pairings = [
-      [[0, 1], [2, 3]],
-      [[0, 2], [1, 3]],
-      [[0, 3], [1, 2]],
+      [
+        [0, 1],
+        [2, 3],
+      ],
+      [
+        [0, 2],
+        [1, 3],
+      ],
+      [
+        [0, 3],
+        [1, 2],
+      ],
     ] as const;
     const rot = pairings[year % 3]!;
     for (const [x, y] of rot) fourByFour(divs[x]!, divs[y]!, 'CONF_ROTATION');
@@ -183,9 +194,7 @@ function matchWeek(
     let best: string | null = null;
     let options: Matchup[] = [];
     for (const t of [...free].sort()) {
-      const o = byTeam
-        .get(t)!
-        .filter((m) => !used.has(m) && free.has(m.home) && free.has(m.away));
+      const o = byTeam.get(t)!.filter((m) => !used.has(m) && free.has(m.home) && free.has(m.away));
       if (best === null || o.length < options.length) [best, options] = [t, o];
       if (o.length === 0) return false;
     }
@@ -218,9 +227,7 @@ function matchWeek(
 export function nflSchedule(input: ScheduleInput): Schedule {
   const S = SCHEDULE;
   const matchups = seasonMatchups(input);
-  const teams = [
-    ...new Set(input.league.conferences.flatMap((c) => c.divisions.flat())),
-  ].sort();
+  const teams = [...new Set(input.league.conferences.flatMap((c) => c.divisions.flat()))].sort();
   const rng = createRng(input.seed, 'nfl-schedule');
   for (let attempt = 0; attempt < 200; attempt++) {
     const bye = assignByes(teams, rng);
@@ -269,4 +276,33 @@ export function nflSchedule(input: ScheduleInput): Schedule {
     return { weeks, bye };
   }
   throw new Error('no schedule found (200 attempts)');
+}
+
+/** The schedule's view of the league content: team ids by division, conference by conference. */
+export function scheduleLeague(league: League): ScheduleLeague {
+  return {
+    conferences: league.conferences.map((c) => ({
+      divisions: c.divisions.map((d) =>
+        league.teams
+          .filter((t) => t.division === d.id)
+          .map((t) => t.id)
+          .sort(),
+      ),
+    })),
+  };
+}
+
+/**
+ * Places for the first season (no history yet): by roster level within the division, ties by id.
+ * @see docs/02 §5.2
+ */
+export function initialPlaces(league: League): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const c of league.conferences)
+    for (const d of c.divisions)
+      league.teams
+        .filter((t) => t.division === d.id)
+        .sort((a, b) => b.roster.level - a.roster.level || (a.id < b.id ? -1 : 1))
+        .forEach((t, i) => out.set(t.id, i + 1));
+  return out;
 }
