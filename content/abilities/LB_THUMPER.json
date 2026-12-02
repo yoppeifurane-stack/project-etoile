@@ -18,6 +18,12 @@
       "op": "ADD_LOGIT",
       "check": "fumble",
       "value": 0.5
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "tackle",
+      "value": 0.5,
+      "hook": "CONTACT"
     }
   ],
   "procChance": 1,

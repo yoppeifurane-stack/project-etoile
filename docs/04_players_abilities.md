@@ -471,7 +471,7 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 
 | ID | 名称 | レア | MVP | フック | 条件 | 効果 | 制限 | 対抗手段 |
 |---|---|---|---|---|---|---|---|---|
-| TE_SEAM_BUSTER | Seam Buster／シーム破り | R | ○ | ROUTE_SEP | SEAM・シングルハイ | 中央ディープ守備の自分への注意 ×0.75、MRR・DRR +4 | — | ツーハイ |
+| TE_SEAM_BUSTER | Seam Buster／シーム破り | U（T2-14 で R から） | ○ | ROUTE_SEP | SEAM・シングルハイ | 中央ディープ守備の自分への注意 ×0.75、MRR・DRR +4 | — | ツーハイ |
 | TE_INLINE | Inline Blocker／第六のOL | R | ○ | RUN_BLOCK, PASS_RUSH | ブロック時 | RBP・RBF +6、エッジへのチップでラッシュ勝利時間 +0.5s | — | — |
 | TE_BLANKET | Security Blanket／安心毛布 | U | | QB_READ | QBが圧力下 | 自分への投球閾値 -0.3、CTH +4 | — | LB_COVERAGE |
 | TE_MISMATCH | Mismatch／ミスマッチ | E | | ROUTE_SEP, CATCH | マン | LBが相手なら分離 +0.8、Sが相手なら CIT +8 | — | S_HYBRID、ゾーン |
@@ -508,7 +508,7 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 | ID | 名称 | レア | MVP | フック | 条件 | 効果 | 制限 | 対抗手段 |
 |---|---|---|---|---|---|---|---|---|
 | LB_GREEN_DOT | Green Dot／守備の司令塔 | E | ○ | PRE_SNAP_READ | 出場中 | 守備全員 PRC +4、PAの食いつき -0.5、相手のオーディブル時に50%でカバレッジを修正 | — | QB_MAESTRO |
-| LB_THUMPER | Thumper／破壊のタックル | R | ○ | CONTACT | タックル時 | HIT +8、ファンブル誘発 +0.5 | — | RB_SECURITY |
+| LB_THUMPER | Thumper／破壊のタックル | R | ○ | CONTACT | タックル時 | HIT +8、ファンブル誘発 +0.5、タックル +0.5（T2-14） | — | RB_SECURITY |
 | LB_COVERAGE | Coverage Backer／カバーLB | R | ○ | ROUTE_SEP | RB/TE相手 | MCV・ZCV +6 | — | TE_MISMATCH |
 | LB_RANGE | Sideline-to-Sideline／縦横無尽 | U | | CONTACT | 常時 | PUR +6、2人目到達ボーナス +0.2 | — | — |
 | LB_BLITZER | Blitz Specialist／ブリッツ職人 | U（T2-10d で R から） | ○ | PASS_RUSH | ブリッツ時 | ピックアップ判定 -0.8（本人を受け持つバックとの判定だけ）、フリー時の到達 -0.15s（`FREE_ARRIVAL`）、ラッシュ勝利 -0.5s（T2-10d。標準のプロテクションでは OLB のブリッツは OL が受け持ち、前の2つはほとんど起きない） | — | RB_PICKUP、スクリーン |
@@ -532,7 +532,7 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 | ID | 名称 | レア | MVP | フック | 条件 | 効果 | 制限 | 対抗手段 |
 |---|---|---|---|---|---|---|---|---|
 | S_CENTER_FIELDER | Center Fielder／中堅の番人 | E | ○ | ROUTE_SEP | 深い中央（D3M/D2） | 隣接ディープセルの責任度 +0.3、彼女の範囲のDEEPルート分離 -0.3、**WR_DEEP_THREATの注意移動を無効化** | — | フラッド、シーム2本 |
-| S_ENFORCER | Enforcer／番犬 | R | ○ | CONTACT, CATCH | タックル・競り合い | HIT +8、自分が絡む競り合い捕球に -0.3 | — | WR_GLUE |
+| S_ENFORCER | Enforcer／番犬 | U（T2-14 で R から） | ○ | CONTACT, CATCH | タックル・競り合い | HIT +8、自分が絡む競り合い捕球に -0.3、タックル +0.5（T2-14） | — | WR_GLUE |
 | S_BOX | Box Safety／ボックスの守護者 | U | | RUN_LANE | ボックス内 | フィット品質 +0.2 | — | PA |
 | S_ROBBER | Robber／ロバー | R | | ROUTE_SEP, CATCH | ROB役 | 中央INTERへの投球で空中の寄り +0.4、INT +0.05 | — | 深いパス |
 | S_LAST_LINE | Last Line／最後の砦 | U | ○ | CONTACT | 最終レベルのタックラー | タックルロジット +0.5 | — | RB_HOME_RUN |
@@ -557,7 +557,7 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 | GEN_CLUTCH | Clutch／勝負強さ | R | ○ | clutch状況で精神系 +5 |
 | GEN_BIG_GAME | Big Game Player／大舞台 | E | | プレーオフで全実効値 +3（試合全体） |
 | GEN_IRON | Iron Body／鉄の体 | U | ○ | 負傷率 ×0.6 |
-| GEN_LEADER | Leader／主将の背中 | R | ○ | 後半に負けている時、同ユニットの味方の精神系 +2（チームで1人分のみ有効）。試合外：チームの士気低下を緩和 |
+| GEN_LEADER | Leader／主将の背中 | R | ○ | 後半に負けている時、同ユニットの味方の精神系 +8（T2-14 で +2 から。チームで1人分のみ有効）。試合外：チームの士気低下を緩和 |
 | GEN_STAMINA | Endless Stamina／無尽蔵 | U | | 消耗 ×0.8 |
 | GEN_FAST_LEARNER | Fast Learner／吸収力 | U | ○ | 練習経験値 ×1.2、戦術理解度の上昇 ×1.3（試合外のみ） |
 | GEN_SPARK | Spark Plug／起爆剤 | U | | 自分がビッグプレー（20yd以上、サック、ターンオーバー）をした後3プレー、味方全員 +2 |
@@ -595,7 +595,7 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 
 MVP の正能力のうちレジェンダリー以外の残り16種を入れた（挙動型の R/E と、T2-05 で表せなかった8種）。これで正能力 47種がそろった（レジェンダリー3種は T2-07）。仕組みの追加：
 
-- **チーム全体への効果**：効果に `"to": "TEAM"` を付けると、保持者と同じチームで出場中の全員に効く（守備の司令塔の PRC +4、主将の背中の精神系 +2）。同じ能力を持つ選手が何人いても、チームで1人分だけ数える。保持者が出場していれば、その判定に加わっていなくても効く。
+- **チーム全体への効果**：効果に `"to": "TEAM"` を付けると、保持者と同じチームで出場中の全員に効く（守備の司令塔の PRC +4、主将の背中の精神系 +8）。同じ能力を持つ選手が何人いても、チームで1人分だけ数える。保持者が出場していれば、その判定に加わっていなくても効く。
 - **条件 `OPPONENT_HAS_ABILITY`**：相手チームの出場中の選手がその能力を持つ（対抗手段の表現）。深淵の脅威は、相手に中堅の番人がいると発動しない。
 - **方針 `GUNSLINGER`**（強気の配球）：プランの「強気」と同じく投げる閾値を `qb.gunslingerBonus` 下げる。狭い窓に投げるというより、サックや投げ捨ての前に投げるようになる。「分離1.0未満への投球でボール質 +0.05」は、T2-14 から投球（`THROW`）の SAC・MAC・DAC +4 で近似する（投球の場面では分離で条件を分けられない。方針だけでは本人の価値が −0.5pt だった）。
 - **時間 `BLOCK_HOLD`**（鉄壁）：ブロッカー側の能力でラッシュの勝利時間を延ばす。

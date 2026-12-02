@@ -3,7 +3,7 @@
   "name": "Seam Buster",
   "nameJa": "シーム破り",
   "description": "縦の継ぎ目に入り込み、深い守備の目を逃れる。",
-  "rarity": "RARE",
+  "rarity": "UNCOMMON",
   "category": "POSITIVE",
   "positions": ["TE"],
   "hooks": ["ROUTE_SEP"],
