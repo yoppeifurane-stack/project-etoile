@@ -18,7 +18,8 @@ describe('pnpm season', () => {
     const res = run(['--seed', '3']);
     assert.equal(res.status, 0, res.stderr);
     assert.match(res.stdout, /^Week 14$/m);
-    assert.match(res.stdout, /^EAST$/m);
+    assert.match(res.stdout, /^SOL_E$/m);
+    assert.match(res.stdout, /^LUN_W$/m);
     assert.match(res.stdout, /Semifinal/);
     assert.match(res.stdout, /Étoile Bowl/);
     assert.match(res.stdout, /^Champion: [A-Z][\w ]+ \([A-Z]{3}\)$/m);
