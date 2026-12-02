@@ -78,25 +78,66 @@ export function availableTeam(team: TeamSnapshot, a: Availability): TeamSnapshot
     if (e < threshold) a.resting.add(p.id);
     else if (a.resting.has(p.id) && e >= threshold + F.returnMargin) a.resting.delete(p.id);
   }
-  const byId = new Map(team.players.map((p) => [p.id, p]));
-  const healthy = team.players.filter((p) => !a.injured.has(p.id));
+  // The depth chart only changes when somebody gets hurt, starts or stops resting (T2-17): the
+  // last one is kept per team with the sets it was built from.
+  const memo = availabilityMemo(team);
+  const injuredHere = team.players.filter((p) => a.injured.has(p.id)).map((p) => p.id);
+  const sig = `${injuredHere.join(',')}|${team.players
+    .filter((p) => a.resting.has(p.id))
+    .map((p) => p.id)
+    .join(',')}`;
+  if (memo.last && memo.last.sig === sig) return memo.last.team;
   const depth: Partial<Record<Slot, PlayerId[]>> = {};
   for (const [slot, ids] of Object.entries(team.depth) as [Slot, readonly PlayerId[]][]) {
-    const ok = ids.filter((id) => !a.injured.has(id) && byId.has(id));
+    const ok = ids.filter((id) => !a.injured.has(id) && memo.byId.has(id));
+    const inSlot = new Set(ok);
     const fresh = ok.filter((id) => !a.resting.has(id));
     const tired = ok.filter((id) => a.resting.has(id));
-    const position = SLOT_POSITION[slot];
-    const fallback = healthy
-      .filter((p) => !ok.includes(p.id) && GROUP[p.position] !== null)
-      .sort(
-        (x, y) =>
-          (position ? (y.fit[position] ?? 0) - (x.fit[position] ?? 0) : 0) ||
-          (x.id < y.id ? -1 : x.id > y.id ? 1 : 0),
-      )
-      .map((p) => p.id);
+    // Every healthy player by position fit (best first), then id: sorted once per team.
+    const fallback = memo
+      .byFit(SLOT_POSITION[slot])
+      .filter((id) => !a.injured.has(id) && !inSlot.has(id));
     depth[slot] = [...fresh, ...tired, ...fallback];
   }
-  return { ...team, depth };
+  const out = { ...team, depth };
+  memo.last = { sig, team: out };
+  return out;
+}
+
+interface AvailabilityMemo {
+  readonly byId: ReadonlyMap<PlayerId, PlayerSnapshot>;
+  /** Players with a fatigue group, by fit at a position (best first), then id. */
+  readonly byFit: (position: Position | null | undefined) => readonly PlayerId[];
+  last?: { readonly sig: string; readonly team: TeamSnapshot };
+}
+
+const MEMO = new WeakMap<TeamSnapshot, AvailabilityMemo>();
+
+function availabilityMemo(team: TeamSnapshot): AvailabilityMemo {
+  const known = MEMO.get(team);
+  if (known) return known;
+  const sorted = new Map<string, PlayerId[]>();
+  const eligible = team.players.filter((p) => GROUP[p.position] !== null);
+  const memo: AvailabilityMemo = {
+    byId: new Map(team.players.map((p) => [p.id, p])),
+    byFit: (position) => {
+      const key = position ?? '';
+      let list = sorted.get(key);
+      if (!list) {
+        list = [...eligible]
+          .sort(
+            (x, y) =>
+              (position ? (y.fit[position] ?? 0) - (x.fit[position] ?? 0) : 0) ||
+              (x.id < y.id ? -1 : x.id > y.id ? 1 : 0),
+          )
+          .map((p) => p.id);
+        sorted.set(key, list);
+      }
+      return list;
+    },
+  };
+  MEMO.set(team, memo);
+  return memo;
 }
 
 /**

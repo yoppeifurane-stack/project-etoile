@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatSeed, hash64, parseSeed } from '../../src/rng/seed.ts';
+import { formatSeed, hash64, parseSeed, splitMix64 } from '../../src/rng/seed.ts';
 
 describe('hash64', () => {
   it('is deterministic', () => {
@@ -61,3 +61,44 @@ describe('parseSeed / formatSeed', () => {
 });
 
 const PINNED = '3318736464870072024';
+
+describe('hash64 on 32-bit halves (T2-17)', () => {
+  /** The plain BigInt FNV-1a 64 + SplitMix64 the engine used before T2-17. */
+  const reference = (...parts: (string | bigint | number)[]): bigint => {
+    const M = (1n << 64n) - 1n;
+    let h = 0xcbf29ce484222325n;
+    const feed = (b: number) => {
+      h ^= BigInt(b & 0xff);
+      h = (h * 0x100000001b3n) & M;
+    };
+    const u32 = (n: number) => [0, 8, 16, 24].forEach((s) => feed((n >>> s) & 0xff));
+    for (const p of parts) {
+      if (typeof p === 'string') {
+        const bytes = [...new TextEncoder().encode(p)];
+        feed(1);
+        u32(bytes.length);
+        bytes.forEach(feed);
+      } else {
+        const v = BigInt(p);
+        feed(2);
+        for (let i = 0n; i < 8n; i++) feed(Number((v >> (i * 8n)) & 0xffn));
+      }
+    }
+    return splitMix64(h);
+  };
+
+  it('gives the same numbers as the BigInt version', () => {
+    const cases: (string | bigint | number)[][] = [
+      [],
+      [''],
+      ['match', 1n, 2, 'HOME'],
+      [0n, (1n << 64n) - 1n, Number.MAX_SAFE_INTEGER],
+      ['Étoile — 星 ★ 😀', 42],
+      [JSON.stringify({ a: [1, 2, 3], s: 'x'.repeat(500) })],
+    ];
+    for (let i = 0; i < 200; i++)
+      cases.push([(BigInt(i) * 0x9e3779b97f4a7c15n) % (1n << 64n), `k${i}`, i]);
+    for (const c of cases)
+      assert.equal(hash64(...c), reference(...c), JSON.stringify(c.map(String)));
+  });
+});
