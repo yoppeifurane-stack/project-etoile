@@ -448,6 +448,10 @@
     "blitzIdBase": 0.0,
     "blitzIdK": 0.05,
     "hotPickupBonus": 0.5,
+    "knownReadTime": -0.06,
+    "unknownReadTime": 0.04,
+    "knownNoise": 0.75,
+    "unknownNoise": 1.167,
     "audibleMinAwr": 65,
     "audibleBoxMargin": 2
   },

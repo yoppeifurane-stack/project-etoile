@@ -504,7 +504,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
     };
     const res =
       read.play.kind === 'PASS'
-        ? passPlay(state, read.play, called.call, read.hotRoute)
+        ? passPlay(state, read.play, called.call, read.hotRoute, read.readCorrect)
         : runPlay(state, read.play, called.call, d.pPass);
     const formation = setup.content.formations.find((f) => f.id === read.play.formation)!;
     const front = setup.content.fronts.find((f) => f.id === called.call.front)!;
@@ -541,6 +541,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
     play: OffPlay,
     call: DefCall,
     hotRoute: OffSlot | null,
+    coverageRead?: boolean,
   ): Resolved {
     const r = resolvePass({
       ...snap(state),
@@ -550,6 +551,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
       aggression: AGGRESSION[(snap(state).offenseTeam.plan ?? DEFAULT_OFFENSE_PLAN).aggression],
       penalties: { rules: setup.rules, rate: penaltyRate() },
       ...(hotRoute ? { hotRoute } : {}),
+      ...(coverageRead !== undefined ? { coverageRead } : {}),
     });
     const type: ResultType =
       r.type === 'SCRAMBLE' ? (r.yards < 0 ? 'RUN_LOSS' : 'RUN') : PASS_RESULT[r.type];

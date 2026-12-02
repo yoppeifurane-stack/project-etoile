@@ -249,11 +249,13 @@ describe('the holder’s own plays (T2-10b)', () => {
       }) as unknown as Parameters<typeof ownPlay>[0];
     assert.equal(ownPlay(called(pa.id, {}), 'playAction', ['HOME-QB1'], 'HOME', lookup), true);
     assert.equal(ownPlay(called(quick.id, {}), 'playAction', ['HOME-QB1'], 'HOME', lookup), null);
-    const disguised = called(quick.id, { disguisedAs: 'C4' });
-    assert.equal(ownPlay(disguised, 'reader', ['HOME-QB1'], 'HOME', lookup), true);
-    const blitz = called(quick.id, { blitz: 'X' });
-    assert.equal(ownPlay(blitz, 'reader', ['HOME-QB1'], 'HOME', lookup), true);
-    assert.equal(ownPlay(disguised, 'reader', ['AWAY-QB1'], 'AWAY', lookup), null);
+    // T2-16: the reader's plays are her dropbacks.
+    const mine = {
+      ...(called(quick.id, {}) as object),
+      players: { passer: 'HOME-QB1', tacklers: [] },
+    } as unknown as Parameters<typeof ownPlay>[0];
+    assert.equal(ownPlay(mine, 'reader', ['HOME-QB1'], 'HOME', lookup), true);
+    assert.equal(ownPlay(called(quick.id, {}), 'reader', ['HOME-QB1'], 'HOME', lookup), null);
   });
 
   it('rusher: every pass, success = her pressure or sack', () => {
