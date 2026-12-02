@@ -3,6 +3,8 @@ dist/
 build/
 coverage/
 reports/
+# Hand-written progress reports under docs/ are kept (T2-13)
+!docs/reports/
 *.log
 .DS_Store
 Thumbs.db
