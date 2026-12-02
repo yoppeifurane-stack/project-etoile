@@ -1,7 +1,9 @@
 /**
  * Calibration report (T1-10c minimal, finished in T1-23): plays N matches between standard
  * rosters (coach AI on both sides) and prints the KPIs of docs/03 §14.1 next to their target
- * ranges (✓ in range, ✗ out), then the pass, run, kick and penalty diagnostics. Writes the KPI
+ * ranges (✓ in range, ✗ out), then the pass, run, kick and penalty diagnostics. Since T2-13 the
+ * KPI verdict is the generated league (`pnpm m2-check`, ADR-003); this is the comparison without
+ * abilities and chemistry, and the place for the engine diagnostics. Writes the KPI
  * table to `<out>/calibration-n<N>-s<seed>.md` and `.csv`.
  * @see docs/03_football_engine.md §14.1, docs/05_balance.md §2, docs/calibration/
  * Usage: pnpm calibrate [--n 2000] [--seed 70000] [--out reports]

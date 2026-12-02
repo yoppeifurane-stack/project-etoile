@@ -1,8 +1,8 @@
 /**
  * M2 completion check (docs/09 Phase 2, T2-13). Plays N seasons of the generated league
  * (abilities and chemistry on) and reports:
- *  - the KPIs of docs/03 §14.1 on those games, next to as many games between standard rosters
- *    (what `pnpm calibrate` uses); with --diagnose also a round robin of the same rosters as
+ *  - the KPIs of docs/03 §14.1 on those games: the pass/fail of the KPIs (ADR-003), next to as
+ *    many games between standard rosters (`pnpm calibrate`'s setting, the no-ability comparison); with --diagnose also a round robin of the same rosters as
  *    generated, without abilities, and without abilities or chemistry (where a gap comes from);
  *  - ② every play where a Legendary fired, and how many carry the gold commentary line;
  *  - ability holders in the league rosters (docs/04 §12.3, for reference);
@@ -97,13 +97,13 @@ for (let i = 0; i < league.matches; i++)
   );
 
 const columns: [string, KpiRow[]][] = [
-  ['league season', kpiRows(league)],
+  ['league season (verdict)', kpiRows(league)],
   ...(diagnose
     ? LEAGUE_VARIANTS.map(
         (v) => [`round robin: ${v}`, kpiRows(variants.get(v)!)] as [string, KpiRow[]],
       )
     : []),
-  ['standard', kpiRows(standard)],
+  ['standard (no abilities)', kpiRows(standard)],
 ];
 const fmtK = (r: KpiRow) => `${r.value.toFixed(r.digits)}${r.inRange ? '' : ' ✗'}`;
 const kpiTable = mdTable(
@@ -157,7 +157,7 @@ const md = [
   '',
   '## KPIs (docs/03 §14.1)',
   '',
-  `League season: the generated rosters of \`pnpm season\` (abilities, chemistry, injuries). ${diagnose ? `Round robin: the same rosters, every team at home against every other once per season (${variants.get('asIs')!.matches} games each): seasonEnd = abilities and the chemistry the season ended with, asIs = as generated (starting chemistry), noAbilities = abilities removed, bare = abilities and chemistry removed. ` : ''}Standard: ${standard.matches} games between standard rosters (seeds from 70000). ✗: outside the target.`,
+  `The KPI verdict is the league season (ADR-003); the standard rosters are the comparison without abilities. League season: the generated rosters of \`pnpm season\` (abilities, chemistry, injuries). ${diagnose ? `Round robin: the same rosters, every team at home against every other once per season (${variants.get('asIs')!.matches} games each): seasonEnd = abilities and the chemistry the season ended with, asIs = as generated (starting chemistry), noAbilities = abilities removed, bare = abilities and chemistry removed. ` : ''}Standard: ${standard.matches} games between standard rosters (seeds from 70000). ✗: outside the target.`,
   '',
   kpiTable,
   '',
