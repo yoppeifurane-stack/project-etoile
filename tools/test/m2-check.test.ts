@@ -50,9 +50,8 @@ describe('m2-check: ② Legendaries in the commentary', () => {
 });
 
 describe('m2-check: ④ starting abilities by band', () => {
-  it('positions with every rarity hold a positive ability of each', () => {
+  it('positions with every rarity hold a positive ability of each (none since T2-16)', () => {
     const full = fullRarityPositions(c.abilities);
-    assert.ok(full.length > 0);
     for (const pos of full)
       for (const r of RARITY_ORDER)
         assert.ok(

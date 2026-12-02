@@ -3,7 +3,7 @@
   "name": "Play-Action Artist",
   "nameJa": "偽装の名手",
   "description": "プレーアクションのフェイクがうまく、守備が食いつきやすい。",
-  "rarity": "RARE",
+  "rarity": "UNCOMMON",
   "category": "POSITIVE",
   "positions": ["QB"],
   "hooks": ["ROUTE_SEP"],

@@ -3,7 +3,7 @@
   "name": "Green Dot",
   "nameJa": "守備の司令塔",
   "description": "守備全体を指揮し、読みを鋭くする。",
-  "rarity": "ELITE",
+  "rarity": "UNCOMMON",
   "category": "POSITIVE",
   "positions": ["OLB", "ILB"],
   "hooks": ["PRE_SNAP_READ", "ROUTE_SEP", "RUN_LANE"],

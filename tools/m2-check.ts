@@ -153,8 +153,11 @@ const fullRows: string[][] = [];
 for (const ovr of [50, 60, 70, 80]) {
   const a = sampleBand(c, ovr, genN, seed0);
   allRows.push(bandRows(a, Math.round(a.meanCount * a.players)));
-  const f = sampleBand(c, ovr, genN, seed0, full);
-  fullRows.push(bandRows(f, Math.round(f.meanCount * f.players)));
+  // Since T2-16 no position holds every rarity (QB and OLB lost their Elite): no second table.
+  if (full.length) {
+    const f = sampleBand(c, ovr, genN, seed0, full);
+    fullRows.push(bandRows(f, Math.round(f.meanCount * f.players)));
+  }
 }
 
 const md = [
@@ -182,10 +185,9 @@ const md = [
   '',
   mdTable(head, allRows),
   '',
-  `### Positions with every rarity (${full.join(', ')})`,
-  '',
-  mdTable(head, fullRows),
-  '',
+  ...(full.length
+    ? [`### Positions with every rarity (${full.join(', ')})`, '', mdTable(head, fullRows), '']
+    : ['No position holds a positive ability of every rarity (since T2-16).', '']),
 ].join('\n');
 console.log(md);
 writeReports(out, { 'm2-check.md': md });
