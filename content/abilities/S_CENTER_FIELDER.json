@@ -12,11 +12,11 @@
     {
       "op": "SHIFT_ATTENTION",
       "target": "DEEP",
-      "value": 0.5
+      "value": 0.8
     },
     {
       "op": "ADD_SEP",
-      "value": -0.6
+      "value": -1
     }
   ],
   "procChance": 1,
