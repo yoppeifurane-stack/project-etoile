@@ -66,6 +66,26 @@ describe('team-wide effects (TEAM)', () => {
     const mods = p.collect(ctx, createRng(1n, 'g'));
     const prc = mods.filter((m) => m.modifier.op === 'ADD_ATTR');
     assert.deepEqual(prc.map((m) => m.playerId).sort(), ['AWAY-CB1', 'AWAY-ILB1', 'AWAY-ILB2']);
+    // The teammates' modifiers name the holder (T2-17).
+    for (const m of prc) assert.equal(m.holder ?? m.playerId, 'AWAY-ILB1');
+  });
+
+  it('a team-wide ability fires for its holder only, not for every teammate (T2-17)', () => {
+    const away = give(standardTeam('AWAY'), { 'AWAY-ILB1': ['LB_GREEN_DOT'] });
+    const r = simulateMatch({
+      seed: 5n,
+      rules,
+      balance,
+      commentary,
+      content: pack,
+      home: standardTeam('HOME'),
+      away,
+      options: { playoff: false },
+      abilityDefs: c.abilities,
+    });
+    const fired = r.abilityTriggers.filter((t) => t.abilityId === 'LB_GREEN_DOT');
+    assert.ok(fired.length > 0);
+    assert.deepEqual([...new Set(fired.map((t) => t.playerId))], ['AWAY-ILB1']);
   });
 });
 

@@ -68,6 +68,10 @@ interface PlayFacts {
   readonly push: boolean;
   /** Some route runs to the sideline. */
   readonly sideline: boolean;
+  /** By coverage (content order): tagged `vs<Coverage>`, tagged `badVs<Coverage>`. */
+  readonly vs: readonly boolean[];
+  readonly badVs: readonly boolean[];
+  readonly vsBlitz: boolean;
 }
 const FACTS = new WeakMap<ContentPack, Map<string, PlayFacts>>();
 function playFacts(content: ContentPack, p: OffPlay): PlayFacts {
@@ -85,6 +89,9 @@ function playFacts(content: ContentPack, p: OffPlay): PlayFacts {
       slots: formation ? Object.keys(formation.variants[p.personnel] ?? {}) : null,
       push: concept?.scheme === 'PUSH',
       sideline: routes.some((r) => r?.sideline),
+      vs: content.coverages.map((c) => p.aiTags.includes(`vs${coverageTag(c.id)}`)),
+      badVs: content.coverages.map((c) => p.aiTags.includes(`badVs${coverageTag(c.id)}`)),
+      vsBlitz: p.aiTags.includes('vsBlitz'),
     };
     byPlay.set(p.id, f);
   }
@@ -212,12 +219,12 @@ export function playWeights(
     const firstId = first ? team.depth[first]?.[0] : undefined;
     if (firstId && plan.featured.includes(firstId)) plan_ *= A.featuredBonus;
     let tags = 0;
-    for (const id of covIds) {
-      const tag = coverageTag(id);
-      if (p.aiTags.includes(`vs${tag}`)) tags += covShare(id);
-      if (p.aiTags.includes(`badVs${tag}`)) tags -= covShare(id);
+    const facts = playFacts(input.content, p);
+    for (let k = 0; k < covIds.length; k++) {
+      if (facts.vs[k]) tags += covShare(covIds[k]!);
+      if (facts.badVs[k]) tags -= covShare(covIds[k]!);
     }
-    if (p.aiTags.includes('vsBlitz')) tags += blitzShare;
+    if (facts.vsBlitz) tags += blitzShare;
     const est = A.matchScale * tags + (noiseSd > 0 ? rng.normal(0, noiseSd) : 0);
     const f = memory.families[fam];
     const shrunk = f ? f.sum / (f.n + A.epaPrior) : 0;

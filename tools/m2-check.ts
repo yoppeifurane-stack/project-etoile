@@ -12,16 +12,17 @@
  * T2-21 (ADR-004): 32 clubs, 285 games a season; the default is 6 seasons (about 1,700 games,
  * like T2-13's 30 seasons of 8 clubs), and --diagnose replays each season's regular-season
  * schedule (not every pair) with the four variants.
- * Usage: pnpm m2-check [--seasons 6] [--seed 1] [--gen 4000] [--diagnose] [--out reports]
+ * T2-17: the matches run on a pool of workers (`--workers N`; the results are the same).
+ * Usage: pnpm m2-check [--seasons 6] [--seed 1] [--gen 4000] [--diagnose] [--workers N] [--out reports]
  */
 import { join } from 'node:path';
 import { loadContent } from '../packages/content/src/index.ts';
-import { runSeason } from '../packages/core/src/index.ts';
+import { runSeasonAsync } from '../packages/core/src/index.ts';
+import { createMatchPool, defaultWorkers } from './lib/match-pool.ts';
 import {
   addMatchKpis,
   emptyKpiTotals,
   kpiRows,
-  simulateMatch,
   standardTeam,
   type KpiRow,
 } from '../packages/engine/src/index.ts';
@@ -46,6 +47,7 @@ const seasons = intArg('seasons', 6);
 const seed0 = BigInt(arg('seed', '1'));
 const genN = intArg('gen', 4000);
 const out = arg('out', join(root, 'reports'));
+const pool = createMatchPool(join(root, 'content'), c, intArg('workers', defaultWorkers()));
 const byId = new Map(c.abilities.map((a) => [a.id, a]));
 const legendary = new Set(c.abilities.filter((a) => a.rarity === 'LEGENDARY').map((a) => a.id));
 const pct = (x: number, d = 1) => (Number.isFinite(x) ? (100 * x).toFixed(d) : '-');
@@ -61,7 +63,7 @@ const legend = emptyLegendaryCount();
 const holders = { players: 0, LEGENDARY: 0, ELITE: 0, RARE: 0, NEGATIVE: 0 };
 for (let k = 0; k < seasons; k++) {
   const seed = seed0 + BigInt(k);
-  const s = runSeason({ content: c, seed, year: k });
+  const s = await runSeasonAsync({ content: c, seed, year: k, simulateMany: pool.simulateMany });
   for (const g of s.games) {
     addMatchKpis(league, g.match);
     addLegendaries(legend, g.match, legendary);
@@ -83,21 +85,21 @@ process.stderr.write('\n');
 
 // The same number of matches between standard rosters (pnpm calibrate's setting).
 const standard = emptyKpiTotals();
-for (let i = 0; i < league.matches; i++)
-  addMatchKpis(
-    standard,
-    simulateMatch({
-      seed: 70000n + BigInt(i),
-      rules: c.rules,
-      balance: c.balance,
-      commentary: c.commentary,
-      epTable: c.epTable,
-      content: c.pack,
-      home: standardTeam('HOME'),
-      away: standardTeam('AWAY'),
-      options: { playoff: false },
-    }),
-  );
+for (let i0 = 0; i0 < league.matches; i0 += 64) {
+  const batch = Array.from({ length: Math.min(64, league.matches - i0) }, (_, k) => ({
+    seed: 70000n + BigInt(i0 + k),
+    rules: c.rules,
+    balance: c.balance,
+    commentary: c.commentary,
+    epTable: c.epTable,
+    content: c.pack,
+    home: standardTeam('HOME'),
+    away: standardTeam('AWAY'),
+    options: { playoff: false },
+  }));
+  for (const m of await pool.simulateMany(batch)) addMatchKpis(standard, m);
+}
+await pool.close();
 
 const columns: [string, KpiRow[]][] = [
   ['league season (verdict)', kpiRows(league)],

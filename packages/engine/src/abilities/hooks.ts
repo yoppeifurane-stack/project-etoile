@@ -40,10 +40,13 @@ export const MODIFIER_OPS: readonly ModifierOp[] = [
 
 /** A modifier from one player's ability, active at one hook. */
 export interface ActiveModifier {
+  /** Whom the effect applies to. */
   readonly playerId: PlayerId;
   readonly abilityId: string;
   readonly hook: HookId;
   readonly modifier: Modifier;
+  /** The ability's holder, when the effect applies to a teammate (`to: TEAM`; T2-17). */
+  readonly holder?: PlayerId;
 }
 
 /** Facts of the play a condition can ask about (docs/04 §7.3). */

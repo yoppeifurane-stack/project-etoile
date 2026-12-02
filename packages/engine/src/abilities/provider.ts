@@ -273,7 +273,13 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
             if ('value' in m) m = { ...m, value: m.value + extra } as Modifier;
           }
           for (const playerId of to === 'TEAM' ? mates : [h.playerId])
-            out.push({ playerId, abilityId: a.id, hook: ctx.hook, modifier: m });
+            out.push({
+              playerId,
+              abilityId: a.id,
+              hook: ctx.hook,
+              modifier: m,
+              ...(playerId !== h.playerId ? { holder: h.playerId } : {}),
+            });
         }
       }
       // Combos (T2-08): two different players of one team on the field, one ability of each part.

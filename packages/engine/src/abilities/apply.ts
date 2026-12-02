@@ -181,20 +181,25 @@ export interface AbilityTrigger {
   readonly hook: HookId;
 }
 
-/** Which abilities fired (once per player, ability and hook), in id order. */
+/**
+ * Which abilities fired (once per holder, ability and hook), in id order. A team-wide effect
+ * fires once for its holder, not for every teammate it reaches (T2-17).
+ */
 export function triggersOf(mods: readonly ActiveModifier[]): AbilityTrigger[] {
   const seen = new Map<string, Map<string, Set<string>>>();
-  const out: AbilityTrigger[] = [];
-  for (const m of sortedAll(mods)) {
-    let byAbility = seen.get(m.playerId);
-    if (!byAbility) seen.set(m.playerId, (byAbility = new Map()));
+  const unique: AbilityTrigger[] = [];
+  for (const m of mods) {
+    const playerId = m.holder ?? m.playerId;
+    let byAbility = seen.get(playerId);
+    if (!byAbility) seen.set(playerId, (byAbility = new Map()));
     let hooks = byAbility.get(m.abilityId);
     if (!hooks) byAbility.set(m.abilityId, (hooks = new Set()));
     if (hooks.has(m.hook)) continue;
     hooks.add(m.hook);
-    out.push({ playerId: m.playerId, abilityId: m.abilityId, hook: m.hook });
+    unique.push({ playerId, abilityId: m.abilityId, hook: m.hook });
   }
-  return out;
+  // A stable sort by holder, then ability (the order of the hooks stays as they fired).
+  return unique.sort((a, b) => cmp(a.playerId, b.playerId) || cmp(a.abilityId, b.abilityId));
 }
 
 /**

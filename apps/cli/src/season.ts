@@ -3,12 +3,15 @@
  * scores, the standings by division, the playoffs, the champion and the season leaders.
  * With --seasons N it plays N seasons (seeds seed … seed + N − 1) and prints a summary.
  * @see docs/02_gdd.md §5, docs/09_roadmap.md T1-26
- * Usage: pnpm season [--seed 1] [--seasons 1] [--quiet]
+ * T2-17: the matches of a week run on a pool of workers (`--workers N`, default the cores ≤ 8;
+ * the results are the same with any number).
+ * Usage: pnpm season [--seed 1] [--seasons 1] [--workers N] [--quiet]
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { loadContent, type ContentFile } from '@etoile/content';
-import { ovr, runSeason, type SeasonGame, type SeasonResult } from '@etoile/core';
+import { ovr, runSeasonAsync, type SeasonGame, type SeasonResult } from '@etoile/core';
+import { createMatchPool, defaultWorkers } from '../../../tools/lib/match-pool.ts';
 import { parseSeed, teamStrength, type PlayerStats } from '@etoile/engine';
 
 const root = new URL('../../../', import.meta.url).pathname;
@@ -38,6 +41,8 @@ const seasons = Number(opt('seasons', '1'));
 if (!Number.isInteger(seasons) || seasons < 1)
   throw new Error('--seasons must be a positive integer');
 const quiet = argv.includes('--quiet') || seasons > 1;
+const workers = Number(opt('workers', String(defaultWorkers())));
+const pool = createMatchPool(contentDir, content, workers);
 
 const teams = new Map(content.league.teams.map((t) => [t.id, t]));
 const name = (id: string) => `${teams.get(id)!.name} (${id})`;
@@ -120,7 +125,10 @@ function leaders(s: SeasonResult): void {
 }
 
 if (seasons === 1) {
-  printSeason(runSeason({ content, seed: seed0 }), seed0);
+  printSeason(
+    await runSeasonAsync({ content, seed: seed0, simulateMany: pool.simulateMany }),
+    seed0,
+  );
 } else {
   const titles = new Map<string, number>();
   const wins = new Map<string, number>();
@@ -130,7 +138,7 @@ if (seasons === 1) {
   let decided = 0;
   for (let k = 0; k < seasons; k++) {
     const seed = seed0 + BigInt(k);
-    const s = runSeason({ content, seed, year: k });
+    const s = await runSeasonAsync({ content, seed, year: k, simulateMany: pool.simulateMany });
     titles.set(s.champion, (titles.get(s.champion) ?? 0) + 1);
     for (const r of s.standings) wins.set(r.team, (wins.get(r.team) ?? 0) + r.wins + 0.5 * r.ties);
     for (const g of s.weeks.flat()) {
@@ -154,3 +162,4 @@ if (seasons === 1) {
       `  ${name(t.id).padEnd(28)}${((wins.get(t.id) ?? 0) / seasons).toFixed(1).padStart(12)}${String(titles.get(t.id) ?? 0).padStart(8)}`,
     );
 }
+await pool.close();
