@@ -22,7 +22,7 @@
 ## 2. 全体像（主要な関連）
 
 ```
-leagues ─< divisions ─< teams ─< players ─1 player_attributes
+leagues ─< conferences ─< divisions ─< teams ─< players ─1 player_attributes
                           │        ├─< player_abilities >─ (content: abilities)
                           │        ├─< contracts
                           │        ├─< chemistry（ペア）
@@ -52,8 +52,8 @@ CREATE TABLE save_meta (
   master_seed      TEXT    NOT NULL,          -- 64bitを10進文字列で
   user_team_id     INTEGER NOT NULL REFERENCES teams(team_id),
   current_season_id INTEGER NOT NULL REFERENCES seasons(season_id),
-  turn_index       INTEGER NOT NULL,          -- 0..24
-  turn_code        TEXT    NOT NULL,          -- 'O1'..'O8','P1','W1'..'W14','PO1','PO2'
+  turn_index       INTEGER NOT NULL,          -- 0..30
+  turn_code        TEXT    NOT NULL,          -- 'O1'..'O8','P1','W1'..'W18','PO1'..'PO4'（ADR-004）
   turn_stage       TEXT    NOT NULL,          -- 'PREP','PRE_MATCH','POST_MATCH'
   difficulty       TEXT    NOT NULL,
   ironman          INTEGER NOT NULL DEFAULT 0,
@@ -69,10 +69,16 @@ CREATE TABLE leagues (
   founded_year INTEGER NOT NULL
 );
 
-CREATE TABLE divisions (
-  division_id INTEGER PRIMARY KEY,
-  league_id   INTEGER NOT NULL REFERENCES leagues(league_id),
-  name        TEXT NOT NULL
+CREATE TABLE conferences (                    -- ADR-004：2カンファレンス
+  conference_id INTEGER PRIMARY KEY,
+  league_id     INTEGER NOT NULL REFERENCES leagues(league_id),
+  name          TEXT NOT NULL
+);
+
+CREATE TABLE divisions (                      -- 各カンファレンス4地区
+  division_id   INTEGER PRIMARY KEY,
+  conference_id INTEGER NOT NULL REFERENCES conferences(conference_id),
+  name          TEXT NOT NULL
 );
 
 CREATE TABLE teams (
@@ -85,6 +91,7 @@ CREATE TABLE teams (
   color_primary    TEXT NOT NULL,
   color_secondary  TEXT NOT NULL,
   logo_asset       TEXT,
+  is_main          INTEGER NOT NULL DEFAULT 0,        -- 主要8球団（ADR-004）
   is_user          INTEGER NOT NULL DEFAULT 0,
   ai_mode          TEXT NOT NULL DEFAULT 'BALANCED',  -- CONTEND / BALANCED / REBUILD
   market_size      INTEGER NOT NULL,                  -- 1..5
@@ -895,7 +902,7 @@ SQLiteのWALモードでは、ATTACHした複数DBにまたがるトランザク
 | `content/ovr_weights.json` | OVRの重み（`04` §4.1） | |
 | `content/display_stats.json` | 表示ステータスの式（`04` §3） | |
 | `content/names/*.json` | 名前リスト（地域別） | |
-| `content/teams.json` | 初期8チーム | |
+| `content/league.json` | 32チーム（カンファレンス・地区・主要球団と生成球団・配色・性格・ロスターの水準。ADR-004、T2-18） | `LeagueSchema` |
 | `content/characters/*.json` | 固有キャラクター（プロフィール、初期能力、ストーリーのID） | `CharacterSchema` |
 | `content/events/**/*.json` | イベント（条件・台詞・選択肢・報酬） | `EventSchema` |
 | `content/costumes/*.json` | 衣装 | `CostumeSchema` |
@@ -971,20 +978,21 @@ advanceTurn():
 | `matches.seed / engine_version / balance_version / content_version` | 永久 |
 | `match_setup_snapshots`（入力） | 当シーズンのみ（シーズン終了時に削除） |
 | `match_plays`（表示用の記録） | 直近3シーズンは全件。それ以前は「プレーオフ・決勝・自チームの試合」は全件、他は `is_key=1` のみ |
+| `match_player_stats`（試合別の個人成績） | 直近3シーズンは全件。それ以前は「プレーオフ・自チームの試合」だけ（ほかは `player_season_stats` の合計に残る。ADR-004） |
 
 ---
 
 ## 14. データ量の見積もり
 
+32チーム（ADR-004）：1シーズンはレギュラー272試合＋プレーオフ13試合＝285試合（8チームの59試合の約4.8倍）。
+
 | データ | 1シーズン | 30シーズン（間引き後） |
 |---|---|---|
-| match_plays | 約59試合×150行＝約9,000行（約5MB） | 約60MB |
-| match_player_stats | 約59×90＝約5,300行 | 約30MB |
-| players（引退者含む） | +約110人/年 | 約3,500人 |
+| match_plays | 約285試合×150行＝約43,000行（約24MB） | 約230MB（直近3シーズン全件 約72MB＋それ以前は1シーズン約6MB：キープレー・自チーム・プレーオフ） |
+| match_player_stats | 約285×90＝約26,000行 | 約30MB（直近3シーズン＋自チーム・プレーオフ。§13.3） |
+| players（引退者含む） | +約440人/年 | 約14,000人 |
 | その他 | 数MB | 数十MB |
-| 合計 | — | 150〜250MB |
-
----
+| 合計 | — | 280〜320MB。目標（300MB 未満）を超えるときは、`match_plays` の全件を直近2シーズンにする（約 −18MB）か、古いシーズンのキープレーの基準を絞る。T4 の永続化で実測して決める |
 
 ## 15. マイグレーション
 

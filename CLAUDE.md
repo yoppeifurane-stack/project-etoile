@@ -89,7 +89,7 @@ pnpm tauri dev          # デスクトップアプリ（Phase 3〜）
 - `pnpm test` `pnpm typecheck` `pnpm check:forbidden` が通る（新しい挙動にはテストがある）
 - `pnpm content:lint` が通る
 - 設計書との差分がない（あれば設計書も更新済み）
-- エンジンの変更なら、KPIがレンジ内（`docs/03` §14.1。判定は生成リーグ＝`pnpm m2-check`、ADR-003。T2-15 までは T2-13 の値より悪化させない）
+- エンジンの変更なら、KPIがレンジ内（`docs/03` §14.1。判定は生成リーグ＝`pnpm m2-check`、ADR-003。T2-15 までは T2-13 の値より悪化させない。32チーム化の T2-21 の後は T2-21 の値を基準にする、ADR-004）
 
 ## やらないこと
 
