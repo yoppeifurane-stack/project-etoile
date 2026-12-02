@@ -9,7 +9,10 @@
  *  - ④ the starting abilities of generated players by OVR band against docs/04 §12.1.
  * Writes `<out>/m2-check.md`.
  * @see docs/09_roadmap.md (M2), docs/calibration/T2-13.md
- * Usage: pnpm m2-check [--seasons 30] [--seed 1] [--gen 4000] [--diagnose] [--out reports]
+ * T2-21 (ADR-004): 32 clubs, 285 games a season; the default is 6 seasons (about 1,700 games,
+ * like T2-13's 30 seasons of 8 clubs), and --diagnose replays each season's regular-season
+ * schedule (not every pair) with the four variants.
+ * Usage: pnpm m2-check [--seasons 6] [--seed 1] [--gen 4000] [--diagnose] [--out reports]
  */
 import { join } from 'node:path';
 import { loadContent } from '../packages/content/src/index.ts';
@@ -28,7 +31,7 @@ import {
   addLegendaries,
   emptyLegendaryCount,
   LEAGUE_VARIANTS,
-  roundRobin,
+  replaySchedule,
   fullRarityPositions,
   RARITY_ORDER,
   sampleBand,
@@ -39,7 +42,7 @@ import { mdTable, writeReports } from './lib/report.ts';
 
 const root = new URL('..', import.meta.url).pathname;
 const c = loadContent(readContentDir(join(root, 'content')));
-const seasons = intArg('seasons', 30);
+const seasons = intArg('seasons', 6);
 const seed0 = BigInt(arg('seed', '1'));
 const genN = intArg('gen', 4000);
 const out = arg('out', join(root, 'reports'));
@@ -49,8 +52,8 @@ const pct = (x: number, d = 1) => (Number.isFinite(x) ? (100 * x).toFixed(d) : '
 
 // League seasons: KPIs, Legendaries, holders. Matches are added up as they finish (holding
 // thousands of match records runs out of memory).
-// --diagnose: each season's rosters also play a round robin, with the chemistry the season ended
-// with, as generated, without abilities, without abilities or chemistry.
+// --diagnose: each season's rosters also replay its regular-season schedule, with the chemistry the
+// season ended with, as generated, without abilities, without abilities or chemistry.
 const diagnose = process.argv.includes('--diagnose');
 const league = emptyKpiTotals();
 const variants = new Map(LEAGUE_VARIANTS.map((v) => [v, emptyKpiTotals()]));
@@ -58,7 +61,7 @@ const legend = emptyLegendaryCount();
 const holders = { players: 0, LEGENDARY: 0, ELITE: 0, RARE: 0, NEGATIVE: 0 };
 for (let k = 0; k < seasons; k++) {
   const seed = seed0 + BigInt(k);
-  const s = runSeason({ content: c, seed });
+  const s = runSeason({ content: c, seed, year: k });
   for (const g of s.games) {
     addMatchKpis(league, g.match);
     addLegendaries(legend, g.match, legendary);
@@ -72,7 +75,7 @@ for (let k = 0; k < seasons; k++) {
     }
   if (diagnose)
     for (const v of LEAGUE_VARIANTS)
-      for (const m of roundRobin(c, s.rosters, seed, v, s.chemistry))
+      for (const m of replaySchedule(c, s.rosters, s.weeks.flat(), seed, v, s.chemistry))
         addMatchKpis(variants.get(v)!, m);
   process.stderr.write(`\rseason ${k + 1}/${seasons}`);
 }
@@ -99,9 +102,7 @@ for (let i = 0; i < league.matches; i++)
 const columns: [string, KpiRow[]][] = [
   ['league season (verdict)', kpiRows(league)],
   ...(diagnose
-    ? LEAGUE_VARIANTS.map(
-        (v) => [`round robin: ${v}`, kpiRows(variants.get(v)!)] as [string, KpiRow[]],
-      )
+    ? LEAGUE_VARIANTS.map((v) => [`replay: ${v}`, kpiRows(variants.get(v)!)] as [string, KpiRow[]])
     : []),
   ['standard (no abilities)', kpiRows(standard)],
 ];
@@ -157,7 +158,7 @@ const md = [
   '',
   '## KPIs (docs/03 §14.1)',
   '',
-  `The KPI verdict is the league season (ADR-003); the standard rosters are the comparison without abilities. League season: the generated rosters of \`pnpm season\` (abilities, chemistry, injuries). ${diagnose ? `Round robin: the same rosters, every team at home against every other once per season (${variants.get('asIs')!.matches} games each): seasonEnd = abilities and the chemistry the season ended with, asIs = as generated (starting chemistry), noAbilities = abilities removed, bare = abilities and chemistry removed. ` : ''}Standard: ${standard.matches} games between standard rosters (seeds from 70000). ✗: outside the target.`,
+  `The KPI verdict is the league season (ADR-003); the standard rosters are the comparison without abilities. League season: the generated rosters of \`pnpm season\` (abilities, chemistry, injuries). ${diagnose ? `Replay: the same rosters play each season's regular-season schedule again (${variants.get('asIs')!.matches} games each): seasonEnd = abilities and the chemistry the season ended with, asIs = as generated (starting chemistry), noAbilities = abilities removed, bare = abilities and chemistry removed. ` : ''}Standard: ${standard.matches} games between standard rosters (seeds from 70000). ✗: outside the target.`,
   '',
   kpiTable,
   '',

@@ -166,38 +166,35 @@ export function variantRoster(
 }
 
 /**
- * Every team plays every other at home once (a double round robin without the season around it:
- * no injuries carried, chemistry at its start). The seeds are the same for every variant.
+ * The season's regular-season games played again by the variant rosters (T2-21: 32 clubs make an
+ * all-pairs round robin too long): no injuries carried, the same seeds for every variant.
  */
-export function roundRobin(
+export function replaySchedule(
   c: LoadedContent,
   rosters: ReadonlyMap<string, TeamSnapshot>,
+  fixtures: readonly { readonly week: number; readonly home: string; readonly away: string }[],
   seed: bigint,
   v: LeagueVariant,
   endChemistry?: ReadonlyMap<string, Readonly<Record<string, number>>>,
 ): MatchResult[] {
-  const ids = [...rosters.keys()].sort();
   const teams = new Map(
-    ids.map((id) => [id, variantRoster(rosters.get(id)!, v, c, endChemistry?.get(id))]),
+    [...rosters.keys()].map((id) => [
+      id,
+      variantRoster(rosters.get(id)!, v, c, endChemistry?.get(id)),
+    ]),
   );
-  const out: MatchResult[] = [];
-  for (const home of ids)
-    for (const away of ids) {
-      if (home === away) continue;
-      out.push(
-        simulateMatch({
-          seed: hash64(seed, 'm2-round-robin', home, away),
-          rules: c.rules,
-          balance: c.balance,
-          commentary: c.commentary,
-          content: c.pack,
-          epTable: c.epTable,
-          abilityDefs: c.abilities,
-          home: teams.get(home)!,
-          away: teams.get(away)!,
-          options: { playoff: false },
-        }),
-      );
-    }
-  return out;
+  return fixtures.map((f) =>
+    simulateMatch({
+      seed: hash64(seed, 'm2-replay', f.week, f.home, f.away),
+      rules: c.rules,
+      balance: c.balance,
+      commentary: c.commentary,
+      content: c.pack,
+      epTable: c.epTable,
+      abilityDefs: c.abilities,
+      home: teams.get(f.home)!,
+      away: teams.get(f.away)!,
+      options: { playoff: false },
+    }),
+  );
 }
