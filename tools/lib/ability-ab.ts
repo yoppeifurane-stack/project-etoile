@@ -84,6 +84,109 @@ export function offenseSucceeded(p: MatchResult['plays'][number]): boolean | nul
   return null;
 }
 
+/**
+ * How the holder's own plays are found (T2-10b). Abilities that work on every snap dilute their
+ * effect over all target plays, so where the play record names the holder, the value is measured
+ * on her plays: `receiver` = thrown to her, `coverage` = she covered the target (success from the
+ * defense's side), `rusher` = every target play, success = her own pressure or sack, `blocker` =
+ * every target pass, success = no pressure through her (`players.beaten`), `injury` =
+ * her snaps, success = she got hurt, `fumble` = her touches, success = she fumbled. `team` = no
+ * record of the holder's part (blockers, run fits, tacklers): all target plays, as in T2-10.
+ */
+export type AbRole = 'receiver' | 'coverage' | 'rusher' | 'blocker' | 'injury' | 'fumble' | 'team';
+
+const RECEIVER_HOOKS: ReadonlySet<string> = new Set(['ROUTE_SEP', 'CATCH', 'YAC']);
+const DEFENSE: ReadonlySet<Position> = new Set(['DE', 'DT', 'OLB', 'ILB', 'CB', 'S']);
+
+/** The measuring role of a (non-combo) ability. @see docs/calibration/T2-10b.md */
+export function roleOf(a: AbilityDef): AbRole {
+  if (a.combo) return 'team';
+  const hooks = a.hooks as readonly string[];
+  const checks = a.effects.map((e) => ('check' in e ? e.check : undefined));
+  if (hooks.length === 1 && hooks[0] === 'INJURY') return 'injury';
+  if (hooks.includes('FUMBLE') && checks.every((k) => k === 'fumble' || k === 'strip'))
+    return 'fumble';
+  if (a.category === 'NEGATIVE') return 'team';
+  // Drawing the coverage to herself helps the others: measured by team (T2-10b).
+  if (a.effects.some((e) => e.op === 'SHIFT_ATTENTION')) return 'team';
+  const pos = a.positions[0]!;
+  if (DEFENSE.has(pos)) {
+    if (hooks.length === 1 && hooks[0] === 'PASS_RUSH') return 'rusher';
+    if (hooks.every((h) => h === 'ROUTE_SEP' || h === 'CATCH')) return 'coverage';
+    return 'team';
+  }
+  if (['WR', 'TE', 'RB'].includes(pos) && hooks.every((h) => RECEIVER_HOOKS.has(h)))
+    return 'receiver';
+  if (hooks.length === 1 && hooks[0] === 'PASS_RUSH') return 'blocker';
+  return 'team';
+}
+
+/**
+ * Whether the play is the holder's own and whether it went the holder's way (null: not hers).
+ * `side` is the holder's team on this match.
+ */
+export function ownPlay(
+  p: MatchResult['plays'][number],
+  role: AbRole,
+  holders: readonly PlayerId[],
+  side: 'HOME' | 'AWAY',
+): boolean | null {
+  const ok = offenseSucceeded(p);
+  if (ok === null) return null;
+  const pl = p.players;
+  const has = (id: PlayerId | undefined) => id !== undefined && holders.includes(id);
+  switch (role) {
+    case 'receiver':
+      return has(pl.target) ? ok === (p.offense === side) : null;
+    case 'coverage':
+      return has(pl.defender) ? ok === (p.offense === side) : null;
+    case 'rusher':
+      if (p.kind !== 'PASS') return null;
+      return has(pl.pressurer) || (p.result.type === 'SACK' && pl.tacklers.some(has));
+    case 'blocker':
+      if (p.kind !== 'PASS') return null;
+      return !(pl.beaten ?? []).some(has);
+    case 'injury':
+      if (!p.participants?.some(has)) return null;
+      return (p.result.injuries ?? []).some((x) => has(x.playerId));
+    case 'fumble': {
+      const r = p.result;
+      const fumbled = r.run?.fumble !== undefined || r.type === 'FUMBLE' || r.turnover === 'FUMBLE';
+      if (has(pl.carrier)) return fumbled;
+      if (has(pl.target) && (r.type === 'COMPLETE' || r.turnover === 'FUMBLE')) return fumbled;
+      if (has(pl.passer) && p.kind === 'PASS') return r.type === 'FUMBLE';
+      return null;
+    }
+    case 'team':
+      return ok === (p.offense === side);
+  }
+}
+
+/** Opponent rusher types (T2-10b): the opponent's DE, DT and OLB lean to power or finesse. */
+export const RUSHER_TYPES = ['POWER', 'FINESSE'] as const;
+export type RusherType = (typeof RUSHER_TYPES)[number];
+
+/** The standard roster whose rushers have PMV/FMV ±`lean` (power: PMV up, FMV down). */
+export function rusherTypedTeam(teamId: string, type: RusherType, lean = 10): TeamSnapshot {
+  const t = standardTeam(teamId);
+  const s = type === 'POWER' ? 1 : -1;
+  return {
+    ...t,
+    players: t.players.map((p) =>
+      ['DE', 'DT', 'OLB'].includes(p.position)
+        ? {
+            ...p,
+            attrs: {
+              ...p.attrs,
+              PMV: Math.min(99, p.attrs.PMV + s * lean),
+              FMV: Math.min(99, p.attrs.FMV - s * lean),
+            },
+          }
+        : p,
+    ),
+  };
+}
+
 /** Who holds what for an A/B of `a`: one starter, or two for a combo. */
 export function holdersFor(
   a: AbilityDef,
@@ -149,6 +252,8 @@ export interface AbRun {
   readonly triggers: number;
   /** Target plays (where a tested ability fired) and those that went the A side's way. */
   readonly target: { readonly plays: number; readonly success: number };
+  /** The holder's own target plays by her role (T2-10b) and those that went her way. */
+  readonly own: { readonly plays: number; readonly success: number };
 }
 
 /** Plays `n` matches of side A (built from a team id) against the standard roster. */
@@ -159,16 +264,25 @@ export function runAb(
   seed0: bigint,
   abilityIds: readonly string[] = [],
   defs: readonly AbilityDef[] = c.abilities,
+  /** The holder's role and player ids without the team prefix (e.g. `CB1`). */
+  own: { readonly role: AbRole; readonly suffixes: readonly string[] } = {
+    role: 'team',
+    suffixes: [],
+  },
+  /** The opponent (default: the standard roster). */
+  makeB: (teamId: string) => TeamSnapshot = standardTeam,
 ): AbRun {
   const margins: number[] = [];
   let wins = 0;
   let triggers = 0;
   let plays = 0;
   let success = 0;
+  let ownPlays = 0;
+  let ownSuccess = 0;
   for (let i = 0; i < n; i++) {
     const aHome = i % 2 === 0;
-    const home = aHome ? makeA('HOME') : standardTeam('HOME');
-    const away = aHome ? standardTeam('AWAY') : makeA('AWAY');
+    const home = aHome ? makeA('HOME') : makeB('HOME');
+    const away = aHome ? makeB('AWAY') : makeA('AWAY');
     const r = simulateMatch({
       seed: seed0 + BigInt(i),
       rules: c.rules,
@@ -186,15 +300,26 @@ export function runAb(
     wins += m > 0 ? 1 : m === 0 ? 0.5 : 0;
     triggers += r.abilityTriggers.filter((t) => abilityIds.includes(t.abilityId)).length;
     const side = aHome ? 'HOME' : 'AWAY';
+    const holderIds = own.suffixes.map((x) => `${side}-${x}`);
     for (const p of r.plays) {
       if (!p.abilities.some((t) => abilityIds.includes(t.abilityId))) continue;
       const ok = offenseSucceeded(p);
       if (ok === null) continue;
       plays++;
       if (ok === (p.offense === side)) success++;
+      const mine = ownPlay(p, own.role, holderIds, side);
+      if (mine === null) continue;
+      ownPlays++;
+      if (mine) ownSuccess++;
     }
   }
-  return { margins, wins, triggers: triggers / n, target: { plays, success } };
+  return {
+    margins,
+    wins,
+    triggers: triggers / n,
+    target: { plays, success },
+    own: { plays: ownPlays, success: ownSuccess },
+  };
 }
 
 /** Mean and standard error of the paired differences b − a. */

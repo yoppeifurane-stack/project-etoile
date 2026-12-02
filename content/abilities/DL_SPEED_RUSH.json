@@ -12,7 +12,7 @@
     {
       "op": "ADD_ATTR",
       "attr": "FMV",
-      "value": 10
+      "value": 4
     },
     {
       "op": "ADD_TIME",

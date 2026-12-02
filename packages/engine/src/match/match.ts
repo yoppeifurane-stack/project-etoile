@@ -255,6 +255,18 @@ function teamBox(plays: readonly PlayRecord[]): Record<TeamSide, TeamBox> {
   return box;
 }
 
+/** The blockers the first rusher beat (none for a free rusher). */
+function beatenBlockers(rush: {
+  readonly pressurer: PlayerId;
+  readonly rushers: readonly {
+    readonly playerId: PlayerId;
+    readonly blockers: readonly PlayerId[];
+  }[];
+}): { beaten?: readonly PlayerId[] } {
+  const b = rush.rushers.find((x) => x.playerId === rush.pressurer)?.blockers ?? [];
+  return b.length > 0 ? { beaten: [...b].sort() } : {};
+}
+
 function checksum(plays: readonly PlayRecord[], gs: GameState): string {
   const facts = plays.map(({ text: _text, ...p }) => JSON.stringify(p));
   return formatSeed(hash64('match', gs.result ?? '-', JSON.stringify(gs.score), ...facts));
@@ -556,7 +568,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
       ...((carrierId ?? screenTarget) ? { target: (carrierId ?? screenTarget)! } : {}),
       ...(r.type === 'SCRAMBLE' && qbId ? { carrier: qbId } : {}),
       ...(d.pressured || sacked || d.kind === 'HIT_THROW'
-        ? { pressurer: r.detail.rush.pressurer }
+        ? { pressurer: r.detail.rush.pressurer, ...beatenBlockers(r.detail.rush) }
         : {}),
       ...(runOfTarget?.defenderId ? { defender: runOfTarget.defenderId } : {}),
       ...(r.type === 'INTERCEPTION' && runOfTarget?.defenderId

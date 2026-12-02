@@ -220,6 +220,8 @@ export interface PlayPlayers {
   /** Who made the tackle (and assists); sacks list the sacker. */
   readonly tacklers: readonly PlayerId[];
   readonly pressurer?: PlayerId;
+  /** The blocker(s) the pressurer beat; missing for a free rusher (T2-10b, ability A/B). */
+  readonly beaten?: readonly PlayerId[];
   /** The defender on the target (coverage). */
   readonly defender?: PlayerId;
   readonly interceptor?: PlayerId;

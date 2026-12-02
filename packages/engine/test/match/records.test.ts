@@ -65,6 +65,22 @@ describe('play records (docs/03 §13.1)', () => {
     }
   });
 
+  it('a pressure names the blocker(s) the pressurer beat, from the offense (T2-10b)', () => {
+    let named = 0;
+    for (const p of snaps) {
+      const b = p.players.beaten;
+      if (!p.players.pressurer) {
+        assert.equal(b, undefined);
+        continue;
+      }
+      if (!b) continue; // a free rusher
+      named++;
+      const prefix = p.offense === 'HOME' ? 'HOME-' : 'AWAY-';
+      assert.ok(b.length >= 1 && b.every((id) => id.startsWith(prefix)), JSON.stringify(b));
+    }
+    assert.ok(named > 0);
+  });
+
   it('keyFactors are the biggest contributions (at most 5); probabilities include the catch on a throw', () => {
     for (const p of snaps) {
       assert.ok(p.keyFactors.length <= 5);

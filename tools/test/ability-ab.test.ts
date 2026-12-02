@@ -9,7 +9,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { loadContent } from '../../packages/content/src/index.ts';
 import { standardTeam } from '../../packages/engine/src/index.ts';
-import { holdersFor, offenseSucceeded, pairedDiff, prepared, shadowOf } from '../lib/ability-ab.ts';
+import {
+  holdersFor,
+  offenseSucceeded,
+  ownPlay,
+  pairedDiff,
+  prepared,
+  roleOf,
+  shadowOf,
+} from '../lib/ability-ab.ts';
 import { readContentDir } from '../lib/content-files.ts';
 
 const root = new URL('../../', import.meta.url).pathname;
@@ -77,6 +85,87 @@ describe('helpers', () => {
   });
 });
 
+describe('the holder’s own plays (T2-10b)', () => {
+  it('roles: receivers, coverage, rushers; the rest by team', () => {
+    assert.equal(roleOf(def('WR_BURNER')), 'receiver');
+    assert.equal(roleOf(def('WR_SURE_HANDS')), 'receiver');
+    assert.equal(roleOf(def('CB_SHUTDOWN')), 'coverage');
+    assert.equal(roleOf(def('CB_BALL_HAWK')), 'coverage');
+    assert.equal(roleOf(def('DL_SPEED_RUSH')), 'rusher');
+    assert.equal(roleOf(def('LB_BLITZER')), 'rusher');
+    assert.equal(roleOf(def('OL_WALL')), 'blocker');
+    assert.equal(roleOf(def('OL_ANCHOR')), 'blocker');
+    assert.equal(roleOf(def('WR_DEEP_THREAT')), 'team');
+    assert.equal(roleOf(def('LB_GREEN_DOT')), 'team');
+    assert.equal(roleOf(def('QB_PA_ARTIST')), 'team');
+    assert.equal(roleOf(def('RED_BUTTERFINGERS')), 'team');
+    assert.equal(roleOf(def('GEN_IRON')), 'injury');
+    assert.equal(roleOf(def('RED_GLASS')), 'injury');
+    assert.equal(roleOf(def('RB_SECURITY')), 'fumble');
+    assert.equal(roleOf(def('RED_FUMBLER')), 'fumble');
+  });
+
+  const pass = (players: Record<string, unknown>, result: Record<string, unknown>) =>
+    ({
+      kind: 'PASS',
+      offense: 'HOME',
+      down: 1,
+      distance: 10,
+      players: { tacklers: [], ...players },
+      result: { type: 'COMPLETE', yards: 12, ...result },
+    }) as unknown as Parameters<typeof ownPlay>[0];
+
+  it('receiver and coverage: only plays at the holder, from her side', () => {
+    const p = pass({ target: 'HOME-WR1', defender: 'AWAY-CB1' }, {});
+    assert.equal(ownPlay(p, 'receiver', ['HOME-WR1'], 'HOME'), true);
+    assert.equal(ownPlay(p, 'receiver', ['HOME-WR2'], 'HOME'), null);
+    assert.equal(ownPlay(p, 'coverage', ['AWAY-CB1'], 'AWAY'), false);
+  });
+
+  it('injury: her snaps; fumble: her touches', () => {
+    const run = (result: Record<string, unknown>) =>
+      ({
+        kind: 'RUN',
+        offense: 'HOME',
+        down: 1,
+        distance: 10,
+        participants: ['HOME-RB1', 'AWAY-DE1'],
+        players: { carrier: 'HOME-RB1', tacklers: [] },
+        result: { type: 'RUN', yards: 3, ...result },
+      }) as unknown as Parameters<typeof ownPlay>[0];
+    assert.equal(ownPlay(run({}), 'injury', ['HOME-RB1'], 'HOME'), false);
+    assert.equal(
+      ownPlay(
+        run({ injuries: [{ playerId: 'HOME-RB1', weeks: 1 }] }),
+        'injury',
+        ['HOME-RB1'],
+        'HOME',
+      ),
+      true,
+    );
+    assert.equal(ownPlay(run({}), 'injury', ['HOME-QB1'], 'HOME'), null);
+    assert.equal(ownPlay(run({ run: { fumble: 'KEPT' } }), 'fumble', ['HOME-RB1'], 'HOME'), true);
+    assert.equal(ownPlay(run({}), 'fumble', ['HOME-RB1'], 'HOME'), false);
+    assert.equal(ownPlay(run({}), 'fumble', ['HOME-WR1'], 'HOME'), null);
+  });
+
+  it('blocker: every pass, success = no pressure through her', () => {
+    const p = pass({ pressurer: 'AWAY-DE1', beaten: ['HOME-OT1'] }, {});
+    assert.equal(ownPlay(p, 'blocker', ['HOME-OT1'], 'HOME'), false);
+    assert.equal(ownPlay(p, 'blocker', ['HOME-OG1'], 'HOME'), true);
+  });
+
+  it('rusher: every pass, success = her pressure or sack', () => {
+    assert.equal(
+      ownPlay(pass({ pressurer: 'AWAY-DE1' }, {}), 'rusher', ['AWAY-DE1'], 'AWAY'),
+      true,
+    );
+    assert.equal(ownPlay(pass({}, {}), 'rusher', ['AWAY-DE1'], 'AWAY'), false);
+    const sack = pass({ tacklers: ['AWAY-DE1'] }, { type: 'SACK', yards: -7 });
+    assert.equal(ownPlay(sack, 'rusher', ['AWAY-DE1'], 'AWAY'), true);
+  });
+});
+
 describe('pnpm ability-ab', () => {
   it('prints the value of an ability and writes the report', () => {
     const out = mkdtempSync(join(tmpdir(), 'etoile-ab-'));
@@ -89,5 +178,18 @@ describe('pnpm ability-ab', () => {
     assert.match(res.stdout, /^QB_CANNON\s+RARE/m);
     assert.match(res.stdout, /Δsucc%/);
     assert.ok(existsSync(join(out, 'ability-ab.md')));
+  });
+});
+
+describe('rusher-typed opponents (T2-10b)', () => {
+  it('power rushers: PMV up and FMV down on DE, DT and OLB only', async () => {
+    const { rusherTypedTeam } = await import('../lib/ability-ab.ts');
+    const t = rusherTypedTeam('T', 'POWER');
+    const de = t.players.find((p) => p.position === 'DE')!;
+    assert.equal(de.attrs.PMV - de.attrs.FMV, 20);
+    const cb = t.players.find((p) => p.position === 'CB')!;
+    assert.equal(cb.attrs.PMV, cb.attrs.FMV);
+    const f = rusherTypedTeam('T', 'FINESSE').players.find((p) => p.position === 'DT')!;
+    assert.equal(f.attrs.FMV - f.attrs.PMV, 20);
   });
 });

@@ -4,9 +4,11 @@
  * the same player a shadow of it (same conditions, no effect), so both runs mark the same target
  * plays. Measures: success rate of the target plays for the ability side (the target of
  * Uncommon–Elite and red abilities, docs/04 §7.2), win rate (Legendaries), point margin.
+ * T2-10b: receivers, coverage defenders and rushers are measured on their own plays (thrown to her,
+ * she covered the target, her own pressure per pass; `roleOf` in lib/ability-ab.ts).
  * With --positions, also the effect of +10 on every attribute of each position's starter (§4.3).
  * Writes `<out>/ability-ab<-label>.md` and `.csv`.
- * Usage: pnpm ability-ab <id ...> | --all [--n 400] [--seed 80000] [--positions] [--label x] [--out reports]
+ * Usage: pnpm ability-ab <id ...> | --all [--n 400] [--opponent POWER|FINESSE] [--seed 80000] [--positions] [--label x] [--out reports]
  */
 import { join } from 'node:path';
 import { loadContent, type Position } from '../packages/content/src/index.ts';
@@ -15,7 +17,11 @@ import {
   holdersFor,
   pairedDiff,
   prepared,
+  roleOf,
   runAb,
+  RUSHER_TYPES,
+  rusherTypedTeam,
+  type RusherType,
   shadowOf,
   VALUE_TARGETS,
 } from './lib/ability-ab.ts';
@@ -29,6 +35,12 @@ const n = intArg('n', 400);
 const seed0 = BigInt(arg('seed', '80000'));
 const out = arg('out', join(root, 'reports'));
 const label = arg('label', '');
+/** T2-10b: the opponent's rushers lean to power or finesse (for the pass-blocking abilities). */
+const opponent = arg('opponent', '');
+if (opponent && !(RUSHER_TYPES as readonly string[]).includes(opponent))
+  throw new Error(`--opponent must be one of ${RUSHER_TYPES.join(', ')}`);
+const makeB = (tid: string) =>
+  opponent ? rusherTypedTeam(tid, opponent as RusherType) : standardTeam(tid);
 const ids = process.argv.includes('--all') ? c.abilities.map((a) => a.id).sort() : positionals();
 if (ids.length === 0) throw new Error('usage: pnpm ability-ab <id ...> | --all');
 for (const id of ids)
@@ -55,7 +67,10 @@ for (const id of ids) {
       undefined,
       chem ? [`${tid}-${suffix(chem[0])}`, `${tid}-${suffix(chem[1])}`] : undefined,
     );
-  const on = runAb(c, make, n, seed0, [a.id]);
+  // T2-10b: measured on the holder's own plays where the record names her part.
+  const role = roleOf(a);
+  const own = { role, suffixes: holders.map((h) => suffix(h.playerId)) };
+  const on = runAb(c, make, n, seed0, [a.id], c.abilities, own, makeB);
   const off = runAb(
     c,
     make,
@@ -63,22 +78,26 @@ for (const id of ids) {
     seed0,
     [a.id],
     c.abilities.map((x) => (x.id === a.id ? shadowOf(x) : x)),
+    own,
+    makeB,
   );
-  const rate = (r: typeof on) => (r.target.plays ? r.target.success / r.target.plays : NaN);
+  const plays = (r: typeof on) => (role === 'team' ? r.target : r.own);
+  const rate = (r: typeof on) => (plays(r).plays ? plays(r).success / plays(r).plays : NaN);
   const p1 = rate(on);
   const p0 = rate(off);
-  const dsucc = 100 * (p1 - p0);
-  const sesucc =
-    100 *
-    Math.sqrt(
-      (p1 * (1 - p1)) / Math.max(1, on.target.plays) +
-        (p0 * (1 - p0)) / Math.max(1, off.target.plays),
-    );
+  // Injuries and fumbles are rare: the relative change of the rate (%), not points (T2-10b).
+  const relative = role === 'injury' || role === 'fumble';
+  const dsucc = relative ? 100 * (p1 / p0 - 1) : 100 * (p1 - p0);
+  const se1 = Math.sqrt((p1 * (1 - p1)) / Math.max(1, plays(on).plays));
+  const se0 = Math.sqrt((p0 * (1 - p0)) / Math.max(1, plays(off).plays));
+  const sesucc = relative
+    ? 100 * Math.sqrt((se1 / p0) ** 2 + ((p1 * se0) / (p0 * p0)) ** 2)
+    : 100 * Math.sqrt(se1 * se1 + se0 * se0);
   const dwin = (100 * (on.wins - off.wins)) / n;
   const margin = pairedDiff(off.margins, on.margins);
   // Win-rate SE of the difference of two (nearly independent) runs.
   const sewin = 100 * Math.sqrt(0.5 / n);
-  const t = a.combo ? undefined : VALUE_TARGETS[a.rarity];
+  const t = a.combo || relative ? undefined : VALUE_TARGETS[a.rarity];
   const [value, se] = t?.measure === 'win' ? [dwin, sewin] : [dsucc, sesucc];
   const verdict =
     !t || !Number.isFinite(value)
@@ -88,15 +107,19 @@ for (const id of ids) {
         : value - 2 * se > t.range[1]
           ? 'high'
           : 'ok';
-  const tgt = t ? `${t.measure} ${t.range[0]}–${t.range[1]}` : '-';
+  const tgt = t
+    ? `${t.measure === 'win' ? 'win' : role} ${t.range[0]}–${t.range[1]}`
+    : relative
+      ? `${role} rate, relative %`
+      : '-';
   console.log(
-    `${id.padEnd(20)}${a.rarity.padEnd(11)}${fmt(on.triggers, 1).padStart(8)}${fmt(on.target.plays / n, 1).padStart(8)}${fmt(dsucc, 1).padStart(8)}${fmt(sesucc, 1).padStart(6)}${fmt(dwin, 1).padStart(7)}${fmt(sewin, 1).padStart(6)}${fmt(margin.mean).padStart(9)}  ${tgt} ${verdict}`,
+    `${id.padEnd(20)}${a.rarity.padEnd(11)}${fmt(on.triggers, 1).padStart(8)}${fmt(plays(on).plays / n, 1).padStart(8)}${fmt(dsucc, 1).padStart(8)}${fmt(sesucc, 1).padStart(6)}${fmt(dwin, 1).padStart(7)}${fmt(sewin, 1).padStart(6)}${fmt(margin.mean).padStart(9)}  ${tgt} ${verdict}`,
   );
   rows.push([
     id,
     a.rarity,
     fmt(on.triggers, 1),
-    fmt(on.target.plays / n, 1),
+    fmt(plays(on).plays / n, 1),
     fmt(dsucc, 1),
     fmt(sesucc, 1),
     fmt(dwin, 1),

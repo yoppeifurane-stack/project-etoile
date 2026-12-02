@@ -12,7 +12,7 @@
     {
       "op": "ADD_ATTR",
       "attr": "PMV",
-      "value": 10
+      "value": 6
     }
   ],
   "procChance": 1,
