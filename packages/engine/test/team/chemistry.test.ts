@@ -56,19 +56,24 @@ describe('boosts on a snap (docs/04 §11.1)', () => {
       balance,
     );
 
-  it('linemen: blockK × chem with the neighbours, at most blockMax, at full size', () => {
-    const b = scene(withChem(home, 100), withChem(away, 100));
+  it('linemen: blockK × (chem − center) with the neighbours, within ± blockMax (T2-15)', () => {
     const lt = lineup(home, offenseSlots(fm, personnel)).LT!;
-    assert.ok(Math.abs(b.block.get(lt.id)! - Math.min(K.blockMax, K.blockK * 100)) < 1e-12);
+    for (const v of [100, 50, 0]) {
+      const b = scene(withChem(home, v), withChem(away, v));
+      const want = Math.max(-K.blockMax, Math.min(K.blockMax, K.blockK * (v - K.center)));
+      assert.ok(Math.abs(b.block.get(lt.id)! - want) < 1e-12, `${v}`);
+    }
     assert.equal(scene(home, away).block.size, 0);
   });
 
-  it('linebackers: fitK × chem; the secondary: patternK × chem, at most patternMax', () => {
-    const b = scene(withChem(home, 50), withChem(away, 50));
-    for (const v of b.fit.values()) assert.ok(Math.abs(v - K.fitK * 50) < 1e-12);
-    for (const v of b.pattern.values())
-      assert.ok(Math.abs(v - Math.min(K.patternMax, K.patternK * 50)) < 1e-12);
-    assert.ok(b.pattern.size > 0);
+  it('linebackers: fitK × (chem − center); the secondary: patternK × (chem − center), within ± patternMax', () => {
+    for (const v of [90, 50, 10]) {
+      const b = scene(withChem(home, v), withChem(away, v));
+      for (const x of b.fit.values()) assert.ok(Math.abs(x - K.fitK * (v - K.center)) < 1e-12);
+      const want = Math.max(-K.patternMax, Math.min(K.patternMax, K.patternK * (v - K.center)));
+      for (const x of b.pattern.values()) assert.ok(Math.abs(x - want) < 1e-12);
+      assert.ok(b.pattern.size > 0);
+    }
   });
 });
 

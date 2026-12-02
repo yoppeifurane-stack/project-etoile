@@ -101,5 +101,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 2 | T2-20 順位・同率解消（NFL 方式）・プレーオフの組み合わせ（各カンファレンス7チーム、`nflStandings`） | ✅ |
 | Phase 2 | T2-21 32チームのシーズン（`pnpm season`・`m2-check` の既定6シーズン）、KPI の新しい基準 → `docs/calibration/T2-21.md` | ✅ |
 | Phase 2 | T2-17 性能（1試合 約73ms、1週16試合 約1.3秒・1シーズン 約20秒を4ワーカーで、`pnpm bench`）→ `docs/calibration/T2-17.md` | ✅ |
+| Phase 2 | T2-15 攻守の釣り合い（連携の効果を中心50からの差に。得点 24.6 → 22.7。残り5つの KPI は T1-24b・T2-22）→ `docs/calibration/T2-15.md` | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

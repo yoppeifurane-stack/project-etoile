@@ -156,7 +156,6 @@ describe('ball quality (§6.8.3)', () => {
           air: 5,
           hurried: false,
           onRun: false,
-          chemistry: 0,
           ...ctx(BigInt(i)),
           ...over,
         }),
@@ -197,8 +196,13 @@ describe('ball quality (§6.8.3)', () => {
     );
   });
 
-  it('chemistry adds up to +6', () => {
-    close(q({ chemistry: 100 }), 0.35 + 0.012 * 6, 0.015);
+  it('chemistry: chemistryK × (chem − center) within ± accMax; none without a record (T2-15)', () => {
+    const K = balance.chemistry;
+    const at = (c: number) =>
+      Math.max(-K.accMax, Math.min(K.accMax, balance.throw.chemistryK * (c - K.center)));
+    close(q({ chemistry: 100 }), 0.35 + 0.012 * at(100), 0.015);
+    close(q({ chemistry: 0 }), 0.35 + 0.012 * at(0), 0.015);
+    close(q({ chemistry: K.center }), 0.35, 0.015);
   });
 });
 

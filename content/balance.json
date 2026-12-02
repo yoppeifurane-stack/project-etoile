@@ -887,7 +887,8 @@
     "gain": 0.15,
     "gainCap": 110,
     "decay": 2,
-    "initial": 20
+    "initial": 20,
+    "center": 50
   },
   "goalLine": { "roomFull": 30, "sepPen": 3.5, "lanePen": 2.0, "endLineMargin": 1 },
   "abilities": {

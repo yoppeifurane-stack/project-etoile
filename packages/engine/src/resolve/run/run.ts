@@ -122,7 +122,7 @@ export function laneScores(
     const e = eff(d);
     const q = clamp(((e('PRC') + e('PUR')) / 2 - R.fitCenter) / R.fitScale, 0, 1);
     // LB–LB chemistry (T2-09).
-    return Math.min(1, q + (ctx.situation.chem?.fit.get(defense[d.slot]!.id) ?? 0));
+    return clamp(q + (ctx.situation.chem?.fit.get(defense[d.slot]!.id) ?? 0), 0, 1);
   };
   const overflow = blocking.box.some((d) => {
     if (d.level !== 2 || Math.sign(d.pos) === dir) return false;

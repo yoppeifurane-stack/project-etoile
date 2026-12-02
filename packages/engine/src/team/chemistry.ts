@@ -5,6 +5,7 @@
  * Attribute-point effects are added at full size, like abilities (docs/03 §5.2, T2-10).
  * @see docs/04_players_abilities.md §11
  */
+import { clamp } from '../rng/dmath.ts';
 import type { BalanceConfig } from '@etoile/content';
 import type { Lineup } from './lineup.ts';
 import type { PlayerId, Slot, TeamSnapshot } from './types.ts';
@@ -49,7 +50,7 @@ export function chemistryBoosts(
         .filter((x) => x !== undefined);
       if (mates.length === 0) return;
       const c = mean(mates.map((m) => chemistryOf(offense.team, p.id, m.id)));
-      block.set(p.id, Math.min(K.blockMax, K.blockK * c));
+      block.set(p.id, clamp(K.blockK * (c - K.center), -K.blockMax, K.blockMax));
     });
   }
   if (defense.team.chemistry) {
@@ -60,7 +61,10 @@ export function chemistryBoosts(
     for (const p of lbs) {
       const others = lbs.filter((x) => x.id !== p.id);
       if (others.length)
-        fit.set(p.id, K.fitK * mean(others.map((x) => chemistryOf(defense.team, p.id, x.id))));
+        fit.set(
+          p.id,
+          K.fitK * (mean(others.map((x) => chemistryOf(defense.team, p.id, x.id))) - K.center),
+        );
     }
     for (const [group, partners] of [
       [cbs, ss],
@@ -70,9 +74,11 @@ export function chemistryBoosts(
         if (partners.length)
           pattern.set(
             p.id,
-            Math.min(
+            clamp(
+              K.patternK *
+                (mean(partners.map((x) => chemistryOf(defense.team, p.id, x.id))) - K.center),
+              -K.patternMax,
               K.patternMax,
-              K.patternK * mean(partners.map((x) => chemistryOf(defense.team, p.id, x.id))),
             ),
           );
   }

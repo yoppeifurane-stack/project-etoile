@@ -694,6 +694,11 @@ export const BalanceSchema = z.strictObject({
     gainCap: z.number().positive(),
     decay: C,
     initial: C,
+    /**
+     * The chemistry the effects are centred on (T2-15): above it a bonus, below it a penalty,
+     * so the league's chemistry separates teams instead of lifting them all.
+     */
+    center: z.number().min(0).max(100),
   }),
   goalLine: z.strictObject({
     roomFull: z.number().positive(),

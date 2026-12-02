@@ -361,14 +361,15 @@ export function resolveDropback(input: DropbackInput): DropbackResult {
   }
   for (const read of reads) {
     const K = input.balance.chemistry;
-    const chem = input.chemistry?.(read.run.receiverId) ?? 0;
+    // Chemistry centred on balance.chemistry.center (T2-15); a team without a record: none.
+    const dev = input.chemistry ? input.chemistry(read.run.receiverId) - K.center : 0;
     const bonus = (rid: PlayerId) =>
-      (input.anticipationBonus?.(rid) ?? 0) + Math.min(K.readyMax, K.readyK * chem);
+      (input.anticipationBonus?.(rid) ?? 0) + clamp(K.readyK * dev, -K.readyMax, K.readyMax);
     const early = anticipation(
       qb,
       read.run.receiverId,
       input,
-      chem ? bonus : input.anticipationBonus,
+      input.chemistry ? bonus : input.anticipationBonus,
     );
     t = Math.max(t, read.run.readyTime - early);
     if (t >= hurryAt() && !(pocketMove() && t < hurryAt())) {
@@ -377,8 +378,9 @@ export function resolveDropback(input: DropbackInput): DropbackResult {
     }
     // The ball arrives when the receiver breaks: separation at the ready time at the earliest.
     const trueSep = separationAt(read.run, Math.max(t, read.run.readyTime));
-    // Chemistry: the quarterback reads a receiver he knows more sharply (× (1 − chem / noiseDiv)).
-    const seen = trueSep + rng.normal(0, sigma * (1 - chem / K.noiseDiv));
+    // Chemistry: the quarterback reads a receiver he knows more sharply (× (1 − (chem − center) /
+    // noiseDiv)), one he hardly knows less so.
+    const seen = trueSep + rng.normal(0, sigma * (1 - dev / K.noiseDiv));
     if (seen >= read.thr) {
       return done({
         kind: 'THROW',
