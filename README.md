@@ -32,6 +32,7 @@ pnpm strength-curve     # チーム総合力の差ごとの勝率（§14.2 の�
 pnpm sensitivity <key>  # balance.json の係数を±10%動かしたときのKPI変化（例：fg.center）
 pnpm ep-table           # 期待得点表を1万試合から作り直す → content/ep_table.json
 pnpm ability-ab <id>    # 能力の A/B（対象プレーの成功率の差など）→ reports/ability-ab.md
+pnpm ovr-vs-ability     # OVR80・能力なし と OVR75・Elite をスキーム別に比較 → reports/ovr-vs-ability.md
 pnpm season [--seed 1]  # リーグの1シーズン（週ごとの結果・順位・プレーオフ・リーダー）。--seasons N で N シーズンの集計
 pnpm golden:update      # エンジン版数を上げたあと、黄金テスト20試合の checksum を更新
 pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が一致するか

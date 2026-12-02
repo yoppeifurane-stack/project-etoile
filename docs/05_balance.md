@@ -24,6 +24,7 @@
 | `pnpm calibrate` | 標準ロスター同士で2,000試合 → エンジンKPI（`03` §14.1）をレンジと並べ、レンジ内に ✓、外に ✗。続けてパス・ラン・キック・反則の分析。`--n` `--seed` `--out` | ターミナル、`reports/calibration-n<N>-s<seed>.md`・`.csv`（T1-23） |
 | `pnpm matchup` | 攻撃コンセプト×守備コールを固定して各1,000プレー → EPA/プレーの行列（T1-25 から。`--metric yards` でヤード）。状況は `--situation`（1st-10・3rd-long・red-zone・goal-line）。支配戦略と、±0.35 を超えるセルを表示 | ターミナル、`reports/matchup.html`（ヒートマップ、T1-23） |
 | `pnpm ability-ab <id …>` | 能力のA/B（T2-10）。OFF 側は同じ選手に「影の能力」（同じ条件・効果なし）を持たせ、両方で対象プレーに印を付ける。各400試合、中立地。`--positions` でポジションの重要度 | ターミナル、`reports/ability-ab.md`・`.csv`（対象プレーの成功率の差、勝率差、点差） |
+| `pnpm ovr-vs-ability [<id …>]` | §4.2 の比較（T2-12）。既定は Elite の正能力すべて。スキーム3種 × 2つの版、各1,000試合、同じシード | ターミナル、`reports/ovr-vs-ability.md`・`.csv`（点差・勝率の差、判定） |
 | `pnpm strength-curve` | チーム総合力の差ごとの勝率曲線（中立地。強い側は標準ロスターの全能力値とコーチ評価を差の分だけ上げたチーム。HOME/AWAY を半分ずつ。引き分けは0.5勝）。95%区間が `03` §14.2 の目標と重なれば ✓。`--n`（差ごと、既定400）`--diffs` `--seed` `--out` | ターミナル、`reports/strength-curve.md`・`.html`（グラフ、T1-23） |
 | `pnpm league-sim --seasons 30` | AIのみでリーグを30シーズン回す | リーグ健全性レポート（§11） |
 | `pnpm ep-table` | 標準ロスター同士で1万試合 → 期待得点表（`03` §11.6）。エンジンの挙動を大きく変えたら作り直す | `content/ep_table.json`（T1-25） |
@@ -75,6 +76,8 @@ TSI = 0.18×QB + 0.14×OL平均 + 0.12×WR上位3平均 + 0.04×RB + 0.04×TE
 ### 4.2 「高OVR」と「能力持ち」の比較テスト
 
 同ポジション・同年俸帯で「OVR80・能力なし」と「OVR75・Elite1つ」を比べ、チームのスキームによって**どちらが勝つかが入れ替わる**ことを確認する。常に一方が勝つなら能力の価値設計を見直す。
+
+- **T2-12 の結果**（`pnpm ovr-vs-ability`、`docs/calibration/T2-12.md`）：Elite の得はスキームで変わる（OL_WALL は AIR_RAID だけ、S_CENTER_FIELDER はゾーンだけはっきり上）が、OVR80 の版がはっきり勝つスキームはない（1人の能力値 +5 は能力差の幅で実効値 +0.65 にしかならない）。CB_SHUTDOWN は全スキームで Elite の版が上。入れ替わりは誤差の中だけなので、扱いはユーザーの判断待ち。
 
 ### 4.3 ポジションの重要度
 

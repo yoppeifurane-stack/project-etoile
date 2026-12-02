@@ -70,6 +70,7 @@ pnpm strength-curve     # 戦力差ごとの勝率曲線
 pnpm sensitivity <key>  # 係数±10%のKPI感度
 pnpm ep-table           # 期待得点表の生成（content/ep_table.json）
 pnpm ability-ab <id>    # 能力のA/Bテスト
+pnpm ovr-vs-ability     # OVR80・能力なし vs OVR75・Elite（スキーム別）
 pnpm season [--seed 1]  # ヘッドレスで1シーズン（--seasons N で集計）
 pnpm league-sim --seasons 30
 pnpm tauri dev          # デスクトップアプリ（Phase 3〜）

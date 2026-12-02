@@ -19,6 +19,7 @@
     "sensitivity": "node tools/sensitivity.ts",
     "ep-table": "node tools/ep-table.ts",
     "ability-ab": "node tools/ability-ab.ts",
+    "ovr-vs-ability": "node tools/ovr-vs-ability.ts",
     "season": "node apps/cli/src/season.ts",
     "check:golden-jsc": "node tools/golden-cross-engine.ts",
     "golden:update": "node tools/golden-update.ts",

@@ -88,7 +88,7 @@ project-etoile/
 │      ├─ src/                   #    React UI（Vite）＋ Web Worker（core/engineを実行）
 │      └─ src-tauri/             #    Rust：SQL実行器・ファイル・画像処理・独自プロトコル
 ├─ content/                      # 同梱コンテンツJSON（`08` §12）
-├─ tools/                        # calibrate / matchup / ability-ab / league-sim / sensitivity / ep-table / content-lint
+├─ tools/                        # calibrate / matchup / ability-ab / ovr-vs-ability / league-sim / sensitivity / ep-table / content-lint
 └─ assets/                       # 画像・音声（Git LFS）
 ```
 
