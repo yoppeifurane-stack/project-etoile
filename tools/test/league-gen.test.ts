@@ -1,0 +1,56 @@
+/**
+ * The generated clubs (ADR-004, T2-18): content/league.json is what the generator makes, and the
+ * clubs keep the rules (no NFL nickname, no clashing colours, each type three times, balanced
+ * divisions and conferences).
+ */
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
+import {
+  CLUB_TYPES,
+  colorDistance,
+  conferenceOf,
+  divisionIds,
+  loadContent,
+  NFL_NICKNAMES,
+} from '../../packages/content/src/index.ts';
+import { generateClubs } from '../lib/league-gen.ts';
+import { readContentDir } from '../lib/content-files.ts';
+
+const root = new URL('../../', import.meta.url).pathname;
+const league = loadContent(readContentDir(join(root, 'content'))).league;
+const generated = league.teams.filter((t) => !t.main);
+
+describe('generated clubs (ADR-004, T2-18)', () => {
+  it('content/league.json holds exactly what the generator makes', () => {
+    assert.deepEqual(generateClubs(league), generated);
+  });
+
+  it('24 clubs, no NFL nickname, each type three times', () => {
+    assert.equal(generated.length, 24);
+    for (const t of generated) assert.ok(!NFL_NICKNAMES.includes(t.nickname), t.nickname);
+    for (const p of CLUB_TYPES)
+      assert.equal(generated.filter((t) => t.personality === p).length, 3, p);
+  });
+
+  it('no two clubs of a conference share a primary colour', () => {
+    for (const a of league.teams)
+      for (const b of generated)
+        if (a.id !== b.id && conferenceOf(league, a.division) === conferenceOf(league, b.division))
+          assert.ok(colorDistance(a.colors.primary, b.colors.primary) >= 20, `${a.id} ${b.id}`);
+  });
+
+  it('division averages within 1.5 points, conference averages within 0.5', () => {
+    const mean = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / xs.length;
+    const level = (f: (d: string) => boolean) =>
+      mean(league.teams.filter((t) => f(t.division)).map((t) => t.roster.level));
+    const divs = divisionIds(league).map((d) => level((x) => x === d));
+    assert.ok(Math.max(...divs) - Math.min(...divs) <= 1.5, divs.join(' '));
+    const [a, b] = league.conferences.map((c) => level((d) => conferenceOf(league, d) === c.id));
+    assert.ok(Math.abs(a! - b!) <= 0.5, `${a} ${b}`);
+  });
+
+  it('another seed makes another league', () => {
+    assert.notDeepEqual(generateClubs(league, 7n), generated);
+  });
+});

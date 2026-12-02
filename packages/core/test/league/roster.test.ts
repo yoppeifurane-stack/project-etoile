@@ -13,7 +13,12 @@ import { standardTeam } from '@etoile/engine';
 const team: LeagueTeam = {
   id: 'NYV',
   name: 'New York Valkyries',
-  division: 'EAST',
+  city: 'New York',
+  nickname: 'Valkyries',
+  division: 'SOL_E',
+  main: true,
+  personality: 'POWERHOUSE',
+  colors: { primary: '#0B2545', secondary: '#A5ACAF' },
   roster: { level: 74, groups: { QB: 5, OL: -3 }, depthGap: 6 },
   coach: 60,
   plan: {
@@ -87,5 +92,21 @@ describe('league roster with player generation (T2-11)', () => {
     assert.ok(g.players.some((p) => p.abilities.length > 0));
     assert.ok(g.players.every((p) => (p.fit[p.position] ?? 0) === 100));
     assert.deepEqual(leagueRoster(team, 9n, c.positions, c), g);
+  });
+});
+
+describe('every club of the league makes a roster (ADR-004, T2-18)', () => {
+  it('32 clubs, 45 players each, ids prefixed by the club, none shared', () => {
+    const all = c.league.teams.map((t) => leagueRoster(t, 3n));
+    assert.equal(all.length, 32);
+    const ids = new Set<string>();
+    for (const [i, t] of all.entries()) {
+      assert.equal(t.players.length, 45);
+      for (const p of t.players) {
+        assert.ok(p.id.startsWith(`${c.league.teams[i]!.id}-`), p.id);
+        assert.ok(!ids.has(p.id), p.id);
+        ids.add(p.id);
+      }
+    }
   });
 });

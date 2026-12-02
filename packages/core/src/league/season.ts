@@ -61,7 +61,8 @@ export interface SeasonSetup {
 /** Plays a season. Every random part comes from `seed`. @see docs/02 §5 */
 export function runSeason(setup: SeasonSetup): SeasonResult {
   const { content: c, seed } = setup;
-  const teams = c.league.teams;
+  // Until the 32-team season (T2-21, ADR-004): the 8 main clubs, two divisions of four.
+  const teams = c.league.teams.filter((t) => t.main);
   const rosters = new Map(
     teams.map((t) => [t.id, leagueRoster(t, hash64(seed, 'roster', t.id), c.positions, c)]),
   );

@@ -73,6 +73,7 @@ pnpm ep-table           # 期待得点表の生成（content/ep_table.json）
 pnpm ability-ab <id>    # 能力のA/Bテスト
 pnpm ovr-vs-ability     # OVR80・能力なし vs OVR75・Elite（スキーム別）
 pnpm season [--seed 1]  # ヘッドレスで1シーズン（--seasons N で集計）
+pnpm league-gen         # 生成24球団を content/league.json に（--check で一致の確認）
 pnpm league-sim --seasons 30
 pnpm tauri dev          # デスクトップアプリ（Phase 3〜）
 ```
