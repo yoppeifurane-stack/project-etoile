@@ -219,6 +219,13 @@ export interface PickupRecord {
   readonly held: boolean;
 }
 
+/** One run block battle (docs/03 §7.3, T2-14). */
+export interface RunBlockRecord {
+  readonly blocker: PlayerId;
+  readonly defender: PlayerId;
+  readonly won: boolean;
+}
+
 /** The players of a play (docs/03 §13.1). */
 export interface PlayPlayers {
   readonly passer?: PlayerId;
@@ -231,6 +238,10 @@ export interface PlayPlayers {
   readonly beaten?: readonly PlayerId[];
   /** Blitz pickups: the back who stayed in, the rusher, and whether she held (T2-10d). */
   readonly pickups?: readonly PickupRecord[];
+  /** Run blocks: the rated blocker, the defender, and whether the block won (T2-14). */
+  readonly runBlocks?: readonly RunBlockRecord[];
+  /** Every tackle attempt on the ball carrier, in order (runs and after the catch; T2-14). */
+  readonly contacts?: readonly PlayerId[];
   /** The defender on the target (coverage). */
   readonly defender?: PlayerId;
   readonly interceptor?: PlayerId;

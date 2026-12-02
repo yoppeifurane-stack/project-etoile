@@ -632,12 +632,22 @@ export interface PassAnalysis {
   readonly catchResult?: CatchResult;
   readonly air?: number;
   readonly yac?: number;
+  /** The route of the target (thrown balls, not screens; T2-14, ability A/B). */
+  readonly targetRoute?: string;
   /** Blockers, nearby defenders and the free ones (screens thrown, T1-11). */
   readonly screen?: {
     readonly blockers: number;
     readonly near: number;
     readonly unblocked: number;
   };
+}
+
+/** The target's route, from its covered run (screens have none). */
+function targetRouteOf(r: PassResult): { targetRoute?: string } {
+  const d = r.detail.dropback;
+  if (d.kind !== 'THROW' && d.kind !== 'SCREEN') return {};
+  const run = r.detail.coverage.runs.find((x) => x.slot === d.target);
+  return run ? { targetRoute: run.routeId } : {};
 }
 
 /** The analysis of one pass play. */
@@ -658,6 +668,7 @@ export function passAnalysis(r: PassResult, balance: PassInput['balance']): Pass
     ...(r.detail.catchResult ? { catchResult: r.detail.catchResult } : {}),
     ...(r.detail.air !== undefined ? { air: r.detail.air } : {}),
     ...(r.detail.yac ? { yac: r.detail.yac.yards } : {}),
+    ...targetRouteOf(r),
     ...(r.detail.paBites ? { paBites: r.detail.paBites.length } : {}),
     ...(r.detail.screen
       ? {

@@ -3,7 +3,7 @@
   "name": "Enforcer",
   "nameJa": "番犬",
   "description": "強いヒットと、競り合いでの邪魔。",
-  "rarity": "RARE",
+  "rarity": "UNCOMMON",
   "category": "POSITIVE",
   "positions": ["S", "CB"],
   "hooks": ["CONTACT", "YAC", "CATCH"],
@@ -19,6 +19,12 @@
       "check": "catch",
       "value": -0.5,
       "hook": "CATCH"
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "tackle",
+      "value": 0.5,
+      "hook": "CONTACT"
     }
   ],
   "procChance": 1,

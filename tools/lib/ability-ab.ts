@@ -6,9 +6,16 @@
  * target plays for the ability side (docs/04 §7.2), the point margin and the win rate.
  * @see docs/05_balance.md §4, docs/04_players_abilities.md §7.2
  */
-import type { AbilityDef, LoadedContent, Position } from '../../packages/content/src/index.ts';
+import type {
+  AbilityDef,
+  BalanceConfig,
+  ContentPack,
+  LoadedContent,
+  Position,
+} from '../../packages/content/src/index.ts';
 import {
   ATTR_CODES,
+  audibleFor,
   simulateMatch,
   type MatchResult,
   standardTeam,
@@ -92,11 +99,31 @@ export function offenseSucceeded(p: MatchResult['plays'][number]): boolean | nul
  * every target pass, success = no pressure through her (`players.beaten`), `pickup` = passes
  * with a blitz pickup that names her (`players.pickups`), success = any pressure or sack for the
  * defense (pickup abilities; T2-10c measured every pass, T2-10d only hers),
- * `injury` = her snaps, success = she got hurt, `fumble` = her touches, success = she fumbled. `team` = no
- * record of the holder's part (blockers, run fits, tacklers): all target plays, as in T2-10.
+ * `injury` = her snaps, success = she got hurt, `fumble` = her touches, success = she fumbled.
+ * T2-14: `runBlocker` = runs where she is the rated blocker (offense) or the defender (defense) of
+ * a block (`players.runBlocks`), success = her blocks went her way; `tackler` = plays where she
+ * tried a tackle (`players.contacts`; with a CATCH hook also passes where she covered the target),
+ * success = the offense failed; `reader` = plays where the pre-snap read is at stake (a disguise, a
+ * blitz, or a called play the audible would change against the real coverage), success = the
+ * offense's; `playAction` = play-action passes; `pocket` = her dropbacks, success = no pressure
+ * and no sack; `deep` = passes thrown to a DEEP route, success = the offense failed.
+ * `team` = no record of the holder's part: all target plays, as in T2-10.
  */
 export type AbRole =
-  'receiver' | 'coverage' | 'rusher' | 'blocker' | 'pickup' | 'injury' | 'fumble' | 'team';
+  | 'receiver'
+  | 'coverage'
+  | 'rusher'
+  | 'blocker'
+  | 'pickup'
+  | 'injury'
+  | 'fumble'
+  | 'runBlocker'
+  | 'tackler'
+  | 'reader'
+  | 'playAction'
+  | 'pocket'
+  | 'deep'
+  | 'team';
 
 const RECEIVER_HOOKS: ReadonlySet<string> = new Set(['ROUTE_SEP', 'CATCH', 'YAC']);
 const DEFENSE: ReadonlySet<Position> = new Set(['DE', 'DT', 'OLB', 'ILB', 'CB', 'S']);
@@ -114,8 +141,23 @@ export function roleOf(a: AbilityDef): AbRole {
   // A back's pickups decide whether anyone gets through, not who: the team's pressure on her
   // pickups (T2-10d). A blitzer is seldom left to a back: her own pressure (rusher, below).
   if (checks.includes('pickup') && !DEFENSE.has(pos)) return 'pickup';
-  // Drawing the coverage to herself helps the others: measured by team (T2-10b).
-  if (a.effects.some((e) => e.op === 'SHIFT_ATTENTION')) return 'team';
+  // T2-14: the holder's part from the run blocks, tackles, pre-snap reads, the fake and the pocket.
+  if (hooks.every((h) => h === 'RUN_BLOCK')) return 'runBlocker';
+  if (pos === 'QB' && hooks.every((h) => h === 'PRE_SNAP_READ')) return 'reader';
+  if (a.effects.some((e) => e.op === 'ADD_TIME' && e.target === 'HURRY_WINDOW')) return 'pocket';
+  if (
+    !DEFENSE.has(pos) &&
+    a.effects.some((e) => e.op === 'ADD_LOGIT' && e.check === 'playActionBite' && e.value > 0)
+  )
+    return 'playAction';
+  const shifts = a.effects.filter((e) => e.op === 'SHIFT_ATTENTION');
+  // A safety who watches the deep routes: every deep pass, whoever covers it (T2-14).
+  if (DEFENSE.has(pos) && shifts.some((e) => e.target === 'DEEP')) return 'deep';
+  // Drawing the coverage to herself helps the others: measured by team (T2-10b). Drawing it away
+  // from herself (Seam Buster) is her own gain: receiver (T2-14).
+  if (shifts.some((e) => !(e.target === 'SELF' && e.value < 0))) return 'team';
+  if (DEFENSE.has(pos) && hooks.includes('CONTACT') && !hooks.includes('PASS_RUSH'))
+    return 'tackler';
   if (DEFENSE.has(pos)) {
     if (hooks.length === 1 && hooks[0] === 'PASS_RUSH') return 'rusher';
     if (hooks.every((h) => h === 'ROUTE_SEP' || h === 'CATCH')) return 'coverage';
@@ -136,6 +178,10 @@ export function ownPlay(
   role: AbRole,
   holders: readonly PlayerId[],
   side: 'HOME' | 'AWAY',
+  /** Content for the roles that look up the call (reader, playAction, deep; T2-14). */
+  lookup?: { readonly pack: ContentPack; readonly balance: BalanceConfig },
+  /** The holder's ability has a CATCH hook (tackler: her coverage counts too). */
+  catchHook = false,
 ): boolean | null {
   const ok = offenseSucceeded(p);
   if (ok === null) return null;
@@ -168,6 +214,44 @@ export function ownPlay(
       if (has(pl.target) && (r.type === 'COMPLETE' || r.turnover === 'FUMBLE')) return fumbled;
       if (has(pl.passer) && p.kind === 'PASS') return r.type === 'FUMBLE';
       return null;
+    }
+    case 'runBlocker': {
+      if (p.kind !== 'RUN') return null;
+      const mine = (pl.runBlocks ?? []).filter((b) => has(b.blocker) || has(b.defender));
+      if (!mine.length) return null;
+      return mine.every((b) => b.won === has(b.blocker));
+    }
+    case 'tackler': {
+      const covered = catchHook && p.kind === 'PASS' && has(pl.defender);
+      if (!(pl.contacts ?? []).some(has) && !covered) return null;
+      return ok === (p.offense === side);
+    }
+    case 'reader': {
+      if (!lookup || !p.offCall || !p.defCall || p.offense !== side) return null;
+      const called = lookup.pack.offPlays.find((x) => x.id === p.offCall!.play);
+      // The audible looks only at the front of the call (and the perceived coverage).
+      const call = lookup.pack.defCalls.find((x) => x.front === p.defCall!.front);
+      const stake =
+        p.defCall.disguisedAs !== undefined ||
+        p.defCall.blitz !== undefined ||
+        (called !== undefined &&
+          call !== undefined &&
+          audibleFor(called, call, p.defCall.coverage, lookup.pack, lookup.balance) !== null);
+      return stake ? ok : null;
+    }
+    case 'playAction': {
+      if (p.kind !== 'PASS' || !lookup || !p.offCall || p.offense !== side) return null;
+      const play = lookup.pack.offPlays.find((x) => x.id === (p.offCall!.audibled ?? p.offCall!.play));
+      return play?.family === 'PLAY_ACTION' ? ok : null;
+    }
+    case 'pocket':
+      if (p.kind !== 'PASS' || !has(pl.passer)) return null;
+      return !p.result.pass?.pressured && p.result.type !== 'SACK';
+    case 'deep': {
+      if (p.kind !== 'PASS' || !lookup || p.offense === side) return null;
+      const route = p.result.pass?.targetRoute;
+      const cls = route ? lookup.pack.routes.find((x) => x.id === route)?.class : undefined;
+      return cls === 'DEEP' ? !ok : null;
     }
     case 'team':
       return ok === (p.offense === side);
@@ -277,7 +361,11 @@ export function runAb(
   abilityIds: readonly string[] = [],
   defs: readonly AbilityDef[] = c.abilities,
   /** The holder's role and player ids without the team prefix (e.g. `CB1`). */
-  own: { readonly role: AbRole; readonly suffixes: readonly string[] } = {
+  own: {
+    readonly role: AbRole;
+    readonly suffixes: readonly string[];
+    readonly catchHook?: boolean;
+  } = {
     role: 'team',
     suffixes: [],
   },
@@ -319,7 +407,14 @@ export function runAb(
       if (ok === null) continue;
       plays++;
       if (ok === (p.offense === side)) success++;
-      const mine = ownPlay(p, own.role, holderIds, side);
+      const mine = ownPlay(
+        p,
+        own.role,
+        holderIds,
+        side,
+        { pack: c.pack, balance: c.balance },
+        own.catchHook ?? false,
+      );
       if (mine === null) continue;
       ownPlays++;
       if (mine) ownSuccess++;

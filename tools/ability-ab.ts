@@ -69,7 +69,11 @@ for (const id of ids) {
     );
   // T2-10b: measured on the holder's own plays where the record names her part.
   const role = roleOf(a);
-  const own = { role, suffixes: holders.map((h) => suffix(h.playerId)) };
+  const own = {
+    role,
+    suffixes: holders.map((h) => suffix(h.playerId)),
+    catchHook: (a.hooks as readonly string[]).includes('CATCH'),
+  };
   const on = runAb(c, make, n, seed0, [a.id], c.abilities, own, makeB);
   const off = runAb(
     c,

@@ -1494,7 +1494,7 @@ interface PlayRecord {
   offCall: { formation: string; play: string; audibled?: string };
   defCall: { front: string; coverage: string; blitz?: string; disguisedAs?: string };
   result: { type: ResultType; yards: number; firstDown: boolean; score?: ScoreType; turnover?: TurnoverType };
-  players: { passer?: PlayerId; target?: PlayerId; carrier?: PlayerId; tacklers: PlayerId[]; pressurer?: PlayerId; beaten?: PlayerId[]; pickups?: { back: PlayerId; rusher: PlayerId; held: boolean }[]; defender?: PlayerId };
+  players: { passer?: PlayerId; target?: PlayerId; carrier?: PlayerId; tacklers: PlayerId[]; pressurer?: PlayerId; beaten?: PlayerId[]; pickups?: { back: PlayerId; rusher: PlayerId; held: boolean }[]; runBlocks?: { blocker: PlayerId; defender: PlayerId; won: boolean }[]; contacts?: PlayerId[]; defender?: PlayerId };
   keyFactors: Factor[];            // 寄与上位（例：{label:'分離', logit:+0.9}）
   probabilities: Record<string, number>;  // 例：{ CATCH: 0.71, SACK: 0.12 }
   abilities: { playerId: PlayerId; abilityId: string; effectText: string }[];
@@ -1508,12 +1508,12 @@ interface PlayRecord {
 **実装（T1-21）**：上の定義のうち `epa`（T1-25）以外をそろえた。
 - `drive`（攻撃側のドライブ番号）。
 - `offCall`・`defCall`：ラン・パスのコール。`offCall.play` はコールしたプレー、`audibled` はオーディブルで変えた先。`defCall.disguisedAs` は偽装で見せたカバレッジ。
-- `players`：`passer`・`target`・`carrier`・`tacklers`（タックルを決めた選手。サックはサックした選手）・`pressurer`・`beaten`（プレッシャーをかけたラッシャーに抜かれたブロッカー。フリーのラッシャーならなし。T2-10b、能力の A/B 用）・`pickups`（ブリッツのピックアップ：残ったバック・ラッシャー・止めたか。ラッシャーのID順、なければなし。T2-10d、能力の A/B 用）・`defender`（ターゲットの担当）・`interceptor`・`forcedFumble`・`kicker`・`returner`。
+- `players`：`passer`・`target`・`carrier`・`tacklers`（タックルを決めた選手。サックはサックした選手）・`pressurer`・`beaten`（プレッシャーをかけたラッシャーに抜かれたブロッカー。フリーのラッシャーならなし。T2-10b、能力の A/B 用）・`pickups`（ブリッツのピックアップ：残ったバック・ラッシャー・止めたか。ラッシャーのID順、なければなし。T2-10d、能力の A/B 用）・`runBlocks`（ランのブロックの勝負：判定に使ったブロッカー（ダブルチームは1人目）・守備者・勝ったか。割り当ての順。T2-14、能力の A/B 用）・`contacts`（ボール保持者へのタックルの試み。ランと捕球後、順番どおり。T2-14、能力の A/B 用）・`defender`（ターゲットの担当）・`interceptor`・`forcedFumble`・`kicker`・`returner`。
 - `keyFactors`：そのプレーのすべての判定の寄与のうち、大きさの上位5つ（`key`・`logit`）。表示名は `factors.ja.json`（UI が `factorLabel` で引く）。`probabilities`：判定ごとの最後の確率（例 `catch`・`sackFinish`・`fieldGoal`）。1プレーに1つの `FactorLog` を試合が作って全部の解決に渡す。記録するだけで乱数を使わないので、試合の結果は変わらない（同じシードの KPI が完全に一致することを確認）。
 - `isKeyPlay`：得点・ターンオーバー・20yd 以上のラン・パス・4th down のラン・パス・**能力の発動**。
 - `abilities` の表示用の文（`effectText`）は能力の内容とともに Phase 2。
 
-**パスの分析項目（T1-10c、T1-11 で追加）**：パスのプレーは `result.pass`（`PassAnalysis`）を持つ。`sepCatch`（ボールが届いたときの分離。投げなかったら無し）・`pressured`（プレッシャーが来たか）・`pressureResult`（プレッシャー時の結果：ポケット内で動いて投げた／急いで投げた／脱出／投げ捨て／サック／つぶされながら）・`intSource`（INT の出どころ：`WILD` 大きく外れた球／`CONTESTED` 競り合い）。T1-16 から、ラン・パスのプレーは `result.presnap`（§5.5 の実装メモ）を持ち、オーディブルでランとパスが入れ替わったら `kind` は実際に行ったほう。T1-15 から、反則のあったプレーは `result.penalties`（種類・反則したチーム・選手・受諾したか）を持つ。受諾した反則があれば結果の種類は `PENALTY_OFFENSE`／`PENALTY_DEFENSE`、オフセットは `PENALTY_OFFSETTING`、辞退ならプレーの結果のまま。T1-14 から、キックは `result.kick`（`KickAnalysis`：パントのグロス・ネット、キックオフの開始位置、リターンのヤード、フェアキャッチ、ダウン、ピン、ブロック、リターンTD、FG の距離）を持つ。T1-13 から、ランのプレーは `result.run`（`RunAnalysis`：数的優位、未ブロックの人数、選んだレーン、ybc、ペネトレーション、かわしたタックル数、ブレイクアウェイ、ファンブル（LOST／KEPT）、スニークの成否）を持つ。T1-11 から `paBites`（PA で食いついた人数。PA のプレーだけ）と `screen`（投げたスクリーンのブロッカー・近くの守備者・フリーの人数）も持つ。記録するだけで、試合の結果は変えない。`pnpm matchup` と `pnpm calibrate` がこれを集計して表示する（`packages/engine/src/analysis/pass-diagnostics.ts`）。
+**パスの分析項目（T1-10c、T1-11 で追加）**：パスのプレーは `result.pass`（`PassAnalysis`）を持つ。`sepCatch`（ボールが届いたときの分離。投げなかったら無し）・`pressured`（プレッシャーが来たか）・`pressureResult`（プレッシャー時の結果：ポケット内で動いて投げた／急いで投げた／脱出／投げ捨て／サック／つぶされながら）・`intSource`（INT の出どころ：`WILD` 大きく外れた球／`CONTESTED` 競り合い）。T1-16 から、ラン・パスのプレーは `result.presnap`（§5.5 の実装メモ）を持ち、オーディブルでランとパスが入れ替わったら `kind` は実際に行ったほう。T1-15 から、反則のあったプレーは `result.penalties`（種類・反則したチーム・選手・受諾したか）を持つ。受諾した反則があれば結果の種類は `PENALTY_OFFENSE`／`PENALTY_DEFENSE`、オフセットは `PENALTY_OFFSETTING`、辞退ならプレーの結果のまま。T1-14 から、キックは `result.kick`（`KickAnalysis`：パントのグロス・ネット、キックオフの開始位置、リターンのヤード、フェアキャッチ、ダウン、ピン、ブロック、リターンTD、FG の距離）を持つ。T1-13 から、ランのプレーは `result.run`（`RunAnalysis`：数的優位、未ブロックの人数、選んだレーン、ybc、ペネトレーション、かわしたタックル数、ブレイクアウェイ、ファンブル（LOST／KEPT）、スニークの成否）を持つ。T1-11 から `paBites`（PA で食いついた人数。PA のプレーだけ）、T2-14 から `targetRoute`（投げた先のルート。能力の A/B 用）と `screen`（投げたスクリーンのブロッカー・近くの守備者・フリーの人数）も持つ。記録するだけで、試合の結果は変えない。`pnpm matchup` と `pnpm calibrate` がこれを集計して表示する（`packages/engine/src/analysis/pass-diagnostics.ts`）。
 
 ### 13.2 「なぜ？」パネル
 

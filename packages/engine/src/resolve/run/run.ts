@@ -84,7 +84,16 @@ export interface RunResult {
     readonly breakaway?: boolean;
     readonly fumble?: FumbleResult;
     readonly sneak?: { readonly success: boolean };
+    /** Every block battle by player: the rated blocker, the defender, won (T2-14, ability A/B). */
+    readonly blockBattles?: readonly RunBlockBattle[];
   };
+}
+
+/** One run block battle by player (the first blocker of a double team is the rated one). */
+export interface RunBlockBattle {
+  readonly blocker: PlayerId;
+  readonly defender: PlayerId;
+  readonly won: boolean;
 }
 
 const LANE_BASE = { MAIN: 'main', BOUNCE: 'bounce', CUTBACK: 'cutback' } as const;
@@ -374,8 +383,14 @@ function resolveRunPlay(
 
   const yards10 = Math.min(Math.round(yards * TENTHS), toGoal);
   const whole = Math.round(yards10 / TENTHS);
+  const blockBattles: RunBlockBattle[] = blocking.blocks.map((b) => ({
+    blocker: offense[b.blockers[0]!]!.id,
+    defender: defense[b.defender]!.id,
+    won: b.won,
+  }));
   const detail = {
     blocking,
+    blockBattles,
     lanes,
     chosen: chosen.lane,
     ybc,

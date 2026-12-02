@@ -12,7 +12,7 @@
     {
       "op": "ADD_ATTR",
       "attr": "RBP",
-      "value": 12
+      "value": 8
     }
   ],
   "procChance": 1,
