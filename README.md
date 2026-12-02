@@ -83,5 +83,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 2 | T2-05 MVP能力 第1弾（数値型 U/R 31種） | ✅ |
 | Phase 2 | T2-06 MVP能力 第2弾（挙動型など16種。正能力47種がそろう） | ✅ |
 | Phase 2 | T2-07 レジェンダリー3種（盤上の支配者・独壇場・サック女王）、実況の金色演出。MVP 50種がそろう | ✅ |
+| Phase 2 | T2-08 赤能力4種・コンボ3種 | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

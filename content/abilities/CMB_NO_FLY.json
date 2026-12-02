@@ -1,0 +1,53 @@
+{
+  "id": "CMB_NO_FLY",
+  "name": "No Fly Zone",
+  "nameJa": "飛行禁止区域",
+  "description": "封殺コーナーと中堅の番人が揃うと、深いパスの行き場がない。",
+  "rarity": "ELITE",
+  "category": "COMBO",
+  "positions": [
+    "QB",
+    "RB",
+    "FB",
+    "WR",
+    "TE",
+    "OT",
+    "OG",
+    "C",
+    "DE",
+    "DT",
+    "OLB",
+    "ILB",
+    "CB",
+    "S",
+    "K",
+    "P"
+  ],
+  "hooks": ["ROUTE_SEP"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_SEP",
+      "value": -0.15
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["MCV", "ZCV"],
+  "counters": [
+    {
+      "effect": "逆サイド"
+    },
+    {
+      "effect": "中距離"
+    }
+  ],
+  "ui": {
+    "icon": "no-fly",
+    "logTemplate": "飛行禁止区域だ"
+  },
+  "combo": {
+    "parts": [["CB_SHUTDOWN"], ["S_CENTER_FIELDER"]]
+  },
+  "mvp": true
+}

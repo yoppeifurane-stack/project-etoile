@@ -20,7 +20,7 @@ const Attr = z.string().regex(/^[A-Z]{3}$/, 'attribute codes are three capital l
 export const LOGIT_CHECKS = [
   'blitzRead', 'catch', 'climb', 'coverageRead', 'escape', 'fumble', 'passDefense', 'penetration',
   'pickup', 'playActionBite', 'pocketMove', 'rally', 'release', 'runBlock', 'sackFinish',
-  'screenBlock', 'sneak', 'strip', 'tackle', 'interception',
+  'screenBlock', 'sneak', 'strip', 'tackle', 'interception', 'injury',
   // Kicks (T2-05).
   'fieldGoal', 'kickoffDeep', 'kickoffShort', 'onside', 'puntFairCatch',
 ] as const; // prettier-ignore
@@ -130,39 +130,54 @@ export const AbilityEffectSchema = z
 
 export const RARITIES = ['UNCOMMON', 'RARE', 'ELITE', 'LEGENDARY', 'NEGATIVE'] as const;
 
-export const AbilitySchema = z.strictObject({
-  id: IdSchema,
-  name: NameSchema,
-  nameJa: NameSchema,
-  description: z.string().min(1),
-  rarity: z.enum(RARITIES),
-  category: z.enum(['POSITIVE', 'NEGATIVE', 'COMBO']),
-  positions: z.array(PositionSchema).min(1),
-  hooks: z.array(AbilityHookSchema).min(1),
-  conditions: z.array(AbilityConditionSchema),
-  effects: z.array(AbilityEffectSchema).min(1),
-  /** Chance to fire when the conditions hold (1 = always, no random draw). */
-  procChance: z.number().min(0).max(1),
-  /** Uses per game / half / drive (null = no limit). */
-  limits: LimitsSchema.nullable(),
-  /** The attributes the ability is about; a physical one makes it a physical ability (energy rule). */
-  relatedAttrs: z.array(Attr),
-  appliesTo: z.array(z.enum(['PASS', 'RUN', 'KICK'])).optional(),
-  counters: z
-    .array(
-      z.strictObject({
-        tag: z.string().optional(),
-        ability: IdSchema.optional(),
-        effect: z.string().min(1),
-      }),
-    )
-    .optional(),
-  ui: z.strictObject({ icon: z.string().min(1), logTemplate: z.string().min(1) }),
-  upgradeTo: IdSchema.optional(),
-  /** How it is acquired (docs/04 §12; read by player development later). */
-  acquisition: z.record(z.string(), z.unknown()).optional(),
-  mvp: z.boolean().optional(),
-});
+export const AbilitySchema = z
+  .strictObject({
+    id: IdSchema,
+    name: NameSchema,
+    nameJa: NameSchema,
+    description: z.string().min(1),
+    rarity: z.enum(RARITIES),
+    category: z.enum(['POSITIVE', 'NEGATIVE', 'COMBO']),
+    positions: z.array(PositionSchema).min(1),
+    hooks: z.array(AbilityHookSchema).min(1),
+    conditions: z.array(AbilityConditionSchema),
+    effects: z.array(AbilityEffectSchema).min(1),
+    /** Chance to fire when the conditions hold (1 = always, no random draw). */
+    procChance: z.number().min(0).max(1),
+    /** Uses per game / half / drive (null = no limit). */
+    limits: LimitsSchema.nullable(),
+    /** The attributes the ability is about; a physical one makes it a physical ability (energy rule). */
+    relatedAttrs: z.array(Attr),
+    appliesTo: z.array(z.enum(['PASS', 'RUN', 'KICK'])).optional(),
+    counters: z
+      .array(
+        z.strictObject({
+          tag: z.string().optional(),
+          ability: IdSchema.optional(),
+          effect: z.string().min(1),
+        }),
+      )
+      .optional(),
+    ui: z.strictObject({ icon: z.string().min(1), logTemplate: z.string().min(1) }),
+    upgradeTo: IdSchema.optional(),
+    /**
+     * A combo (T2-08): nobody holds it; it fires when two different players of one team on the
+     * field hold one ability of each group (adjacent: next to each other on the line).
+     */
+    combo: z
+      .strictObject({
+        parts: z.array(z.array(IdSchema).min(1)).length(2),
+        adjacent: z.boolean().optional(),
+      })
+      .optional(),
+    /** How it is acquired (docs/04 §12; read by player development later). */
+    acquisition: z.record(z.string(), z.unknown()).optional(),
+    mvp: z.boolean().optional(),
+  })
+  .refine((a) => (a.category === 'COMBO') === (a.combo !== undefined), {
+    message: 'a COMBO has combo parts, and only a COMBO does',
+    path: ['combo'],
+  });
 
 export type AbilityDef = z.infer<typeof AbilitySchema>;
 export type AbilityEffect = z.infer<typeof AbilityEffectSchema>;

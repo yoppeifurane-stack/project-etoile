@@ -27,9 +27,9 @@
   "conditions": [],
   "effects": [
     {
-      "op": "ADD_ATTR",
-      "attr": "INJ",
-      "value": 15
+      "op": "ADD_LOGIT",
+      "check": "injury",
+      "value": -0.51
     }
   ],
   "procChance": 1,

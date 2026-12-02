@@ -1,0 +1,35 @@
+{
+  "id": "RED_BUTTERFINGERS",
+  "name": "Butterfingers",
+  "nameJa": "ザル手",
+  "description": "捕れるはずのボールを落としやすい。",
+  "rarity": "NEGATIVE",
+  "category": "NEGATIVE",
+  "positions": ["WR", "TE", "RB", "FB"],
+  "hooks": ["CATCH"],
+  "conditions": [
+    {
+      "type": "TARGETED"
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "catch",
+      "value": -0.4
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["CTH"],
+  "counters": [
+    {
+      "effect": "克服：捕球ドリル＋コーチ（週5%）"
+    }
+  ],
+  "ui": {
+    "icon": "drop",
+    "logTemplate": "{player}がボールをこぼした"
+  },
+  "mvp": true
+}

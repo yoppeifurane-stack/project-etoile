@@ -1,0 +1,37 @@
+{
+  "id": "RED_FUMBLER",
+  "name": "Fumbler",
+  "nameJa": "ファンブル癖",
+  "description": "ボールを持つとこぼしやすい。",
+  "rarity": "NEGATIVE",
+  "category": "NEGATIVE",
+  "positions": ["QB", "RB", "FB", "WR", "TE"],
+  "hooks": ["CONTACT", "FUMBLE", "YAC", "PRESSURE"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "fumble",
+      "value": 0.7
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "strip",
+      "value": 0.7,
+      "hook": "PRESSURE"
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["CAR"],
+  "counters": [
+    {
+      "effect": "克服：ボール保持ドリル"
+    }
+  ],
+  "ui": {
+    "icon": "butter",
+    "logTemplate": "{player}のボールが危ない"
+  },
+  "mvp": true
+}

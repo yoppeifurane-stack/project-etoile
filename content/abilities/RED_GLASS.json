@@ -1,0 +1,48 @@
+{
+  "id": "RED_GLASS",
+  "name": "Glass Body",
+  "nameJa": "ガラスの体",
+  "description": "けがをしやすい。",
+  "rarity": "NEGATIVE",
+  "category": "NEGATIVE",
+  "positions": [
+    "QB",
+    "RB",
+    "FB",
+    "WR",
+    "TE",
+    "OT",
+    "OG",
+    "C",
+    "DE",
+    "DT",
+    "OLB",
+    "ILB",
+    "CB",
+    "S",
+    "K",
+    "P"
+  ],
+  "hooks": ["INJURY"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "injury",
+      "value": 0.53
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["INJ"],
+  "counters": [
+    {
+      "effect": "克服：医療施設Lv4以上で週3%"
+    }
+  ],
+  "ui": {
+    "icon": "glass",
+    "logTemplate": "{player}は痛みやすい"
+  },
+  "mvp": true
+}

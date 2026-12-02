@@ -1,0 +1,54 @@
+{
+  "id": "CMB_SACK_PARTY",
+  "name": "Sack Party",
+  "nameJa": "サック祭り",
+  "description": "疾風ラッシュと猛牛が揃うと、挟み撃ちでQBに迫る。",
+  "rarity": "ELITE",
+  "category": "COMBO",
+  "positions": [
+    "QB",
+    "RB",
+    "FB",
+    "WR",
+    "TE",
+    "OT",
+    "OG",
+    "C",
+    "DE",
+    "DT",
+    "OLB",
+    "ILB",
+    "CB",
+    "S",
+    "K",
+    "P"
+  ],
+  "hooks": ["PASS_RUSH"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_TIME",
+      "target": "RUSH_WIN",
+      "seconds": -0.15
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["FMV", "PMV"],
+  "counters": [
+    {
+      "effect": "クイックパス"
+    },
+    {
+      "effect": "スクリーン"
+    }
+  ],
+  "ui": {
+    "icon": "party",
+    "logTemplate": "サック祭りの挟み撃ち"
+  },
+  "combo": {
+    "parts": [["DL_SPEED_RUSH"], ["DL_BULL_RUSH"]]
+  },
+  "mvp": true
+}

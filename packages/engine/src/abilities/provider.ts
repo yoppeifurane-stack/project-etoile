@@ -33,6 +33,14 @@ export interface AbilityProviderInput {
   readonly playoff?: boolean;
 }
 
+/** Neighbours on the offensive line (combo adjacency, T2-08). */
+const LINE: readonly string[] = ['LT', 'LG', 'C', 'RG', 'RT'];
+const adjacent = (a: string, b: string) => {
+  const i = LINE.indexOf(a);
+  const j = LINE.indexOf(b);
+  return i >= 0 && j >= 0 && Math.abs(i - j) === 1;
+};
+
 /** A physical ability: one of its related attributes is physical (docs/04 §2.0). */
 export function isPhysicalAbility(a: AbilityDef): boolean {
   return a.relatedAttrs.some((x) => PHYSICAL_ATTRS.has(x as AttrCode));
@@ -47,6 +55,10 @@ interface Holder {
 /** The provider for one match. @see docs/04 §7.3 */
 export function createAbilityProvider(input: AbilityProviderInput): ModifierProvider {
   const byId = new Map(input.abilities.map((a) => [a.id, a]));
+  /** Combos fire from their parts; nobody holds them (T2-08). */
+  const combos = input.abilities
+    .filter((a) => a.combo !== undefined)
+    .sort((a, b) => (a.id < b.id ? -1 : 1));
   const holders: Holder[] = [];
   const has = new Map<PlayerId, Set<string>>();
   for (const [side, team] of [
@@ -57,7 +69,7 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
       has.set(p.id, new Set(p.abilities));
       for (const id of [...p.abilities].sort()) {
         const ability = byId.get(id);
-        if (ability) holders.push({ playerId: p.id, side, ability });
+        if (ability && !ability.combo) holders.push({ playerId: p.id, side, ability });
       }
     }
   holders.sort((a, b) =>
@@ -238,6 +250,51 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
           }
           for (const playerId of to === 'TEAM' ? mates : [h.playerId])
             out.push({ playerId, abilityId: a.id, hook: ctx.hook, modifier: m });
+        }
+      }
+      // Combos (T2-08): two different players of one team on the field, one ability of each part.
+      for (const combo of combos) {
+        if (!combo.hooks.includes(ctx.hook) || !ctx.lineup) continue;
+        const lineup = ctx.lineup;
+        const parts = combo.combo!.parts;
+        for (const side of ['AWAY', 'HOME'] as const) {
+          const holding = (group: readonly string[]) =>
+            Object.keys(lineup)
+              .filter((id) => sideOf.get(id) === side && group.some((g) => has.get(id)?.has(g)))
+              .sort();
+          let pair: [PlayerId, PlayerId] | null = null;
+          for (const a of holding(parts[0]!))
+            for (const b of holding(parts[1]!))
+              if (!pair && a !== b && (!combo.combo!.adjacent || adjacent(lineup[a]!, lineup[b]!)))
+                pair = [a, b];
+          if (!pair) continue;
+          const h: Holder = { playerId: pair[0], side, ability: combo };
+          if (!combo.conditions.every((c) => condition(c, h, ctx))) continue;
+          const key = `${side}\u0000${combo.id}`;
+          if (!allowed(key, combo.limits, ctx)) continue;
+          const effects = combo.effects.filter(
+            (e) =>
+              (e.hook === undefined || e.hook === ctx.hook) &&
+              (e.when ?? []).every((c) => condition(c, h, ctx)),
+          );
+          if (effects.length === 0) continue;
+          if (combo.procChance < 1 && !(rng.next() < combo.procChance)) continue;
+          use(key, combo.limits, ctx);
+          for (const e of effects) {
+            const { hook: _h, to: _t, when: _w, limits: _l, grow: _g, ...modifier } = e;
+            void _h;
+            void _t;
+            void _w;
+            void _l;
+            void _g;
+            for (const playerId of pair)
+              out.push({
+                playerId,
+                abilityId: combo.id,
+                hook: ctx.hook,
+                modifier: modifier as Modifier,
+              });
+          }
         }
       }
       return out;

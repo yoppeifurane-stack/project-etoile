@@ -6,7 +6,7 @@
  */
 import {
   NO_ABILITIES,
-  attrBonus,
+  addAbilityLogits,
   createAbilityProvider,
   collectModifiers,
   triggersOf,
@@ -71,7 +71,8 @@ import { defenseSlots, lineup, offenseSlots } from '../team/lineup.ts';
 import type { DefCall, OffPlay, OffSlot } from '@etoile/content';
 import { resolvePlay, type Resolved } from './resolved.ts';
 import { ENGINE_VERSION } from '../version.ts';
-import { FactorLog } from '../prob/prob.ts';
+import { FactorLog, Prob } from '../prob/prob.ts';
+import { logit } from '../rng/dmath.ts';
 import { boxScore } from '../analysis/box-score.ts';
 import {
   callKind,
@@ -833,22 +834,19 @@ export function createMatch(setup: MatchSetup): MatchSim {
           const p = everyone.get(id);
           if (!p || seen.has(id) || injured.has(id) || rate <= 0) continue;
           seen.add(id);
-          // INJURY abilities (GEN_IRON, T2-06): ADD_ATTR on INJ, which the chance reads as is.
+          // INJURY abilities (T2-06/08): ADD_LOGIT on `injury` (for small chances +0.53 ≈ ×1.7).
           const injMods = collectModifiers(
             provider,
             { hook: 'INJURY', state: atSnap, involved: [id], energy },
             sim,
           );
-          const tough = injMods.length
-            ? {
-                ...p,
-                attrs: {
-                  ...p.attrs,
-                  INJ: p.attrs.INJ + attrBonus(injMods, id, 'INJ', setup.balance),
-                },
-              }
-            : p;
-          if (sim.next() < injuryChance(tough, energy.get(id) ?? 100, setup.balance, rate)) {
+          const p0 = injuryChance(p, energy.get(id) ?? 100, setup.balance, rate);
+          const chance =
+            injMods.length && p0 > 0 && p0 < 1
+              ? addAbilityLogits(Prob.logit('injury', logit(p0)), injMods, 'injury', setup.balance)
+                  .value
+              : p0;
+          if (sim.next() < chance) {
             const weeks = injuryWeeks(sim, setup.balance);
             injured.add(id);
             hurt.push({ playerId: id, weeks });

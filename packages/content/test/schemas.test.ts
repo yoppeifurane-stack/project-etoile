@@ -698,6 +698,13 @@ describe('AbilitySchema (docs/04 §7.3, T2-04)', () => {
 
   it('accepts the example of docs/04 §7.3', () => valid(AbilitySchema, example()));
 
+  it('a COMBO has combo parts, and only a COMBO does (T2-08)', () => {
+    const parts = { parts: [['OL_WALL'], ['OL_ANCHOR']] };
+    valid(AbilitySchema, { ...example(), category: 'COMBO', combo: parts });
+    invalid(AbilitySchema, { ...example(), category: 'COMBO' }, ['combo']);
+    invalid(AbilitySchema, { ...example(), combo: parts }, ['combo']);
+  });
+
   it('rejects unknown hooks, operations, checks and conditions', () => {
     invalid(AbilitySchema, { ...example(), hooks: ['NOWHERE'] }, ['hooks', 0]);
     invalid(AbilitySchema, { ...example(), effects: [{ op: 'TELEPORT' }] }, ['effects', 0, 'op']);

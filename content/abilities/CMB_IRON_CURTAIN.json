@@ -1,0 +1,57 @@
+{
+  "id": "CMB_IRON_CURTAIN",
+  "name": "Iron Curtain",
+  "nameJa": "鉄のカーテン",
+  "description": "鉄壁と錨／鏡の足捌きが隣り合うと、2人の前はラッシャーを通さない。",
+  "rarity": "ELITE",
+  "category": "COMBO",
+  "positions": [
+    "QB",
+    "RB",
+    "FB",
+    "WR",
+    "TE",
+    "OT",
+    "OG",
+    "C",
+    "DE",
+    "DT",
+    "OLB",
+    "ILB",
+    "CB",
+    "S",
+    "K",
+    "P"
+  ],
+  "hooks": ["PASS_RUSH"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "PBP",
+      "value": 3
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "PBF",
+      "value": 3
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": ["PBP", "PBF"],
+  "counters": [
+    {
+      "effect": "逆サイドからのラッシュ"
+    }
+  ],
+  "ui": {
+    "icon": "curtain",
+    "logTemplate": "鉄のカーテンが下りた"
+  },
+  "combo": {
+    "parts": [["OL_WALL"], ["OL_ANCHOR", "OL_MIRROR"]],
+    "adjacent": true
+  },
+  "mvp": true
+}
