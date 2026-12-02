@@ -96,5 +96,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 2 | T2-13 M2 の完了確認（`pnpm m2-check`、生成リーグで KPI を判定＝[ADR-003](docs/adr/ADR-003-kpi-basis.md)）→ `docs/calibration/T2-13.md` | ✅ |
 | Phase 2 | T2-14 team で測っていた12種（本人のプレーの記録と A/B の役割、9種をレンジ内に。残り3種は T2-16）→ `docs/calibration/T2-14.md` | ✅ |
 | Phase 2 | 32チーム化の設計（2カンファレンス×4地区、17試合・18週、14チームのプレーオフ、性能目標＝[ADR-004](docs/adr/ADR-004-32-team-league.md)）。実装は T2-18〜T2-21、性能は T2-17 | ✅ |
+| Phase 2 | T2-18 32チームのコンテンツ（2カンファレンス×4地区、主要8球団＋生成24球団、`pnpm league-gen`、配色と NFL の愛称の検査） | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
