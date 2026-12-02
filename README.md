@@ -92,5 +92,7 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 2 | T2-10c 効果量では直らない能力の作り直し → `docs/calibration/T2-10c.md` | ✅ |
 | Phase 2 | T2-10d ピックアップの記録と持ち主の組だけの判定、YAC 基準・フリー時の到達の語彙 → `docs/calibration/T2-10d.md` | ✅ |
 | Phase 2 | T2-11 選手生成（能力値・OVR合わせ・能力・プロフィール）→ `docs/calibration/T2-11.md` | ✅ |
+| Phase 2 | T2-12 「OVR80・能力なし」と「OVR75・Elite」の比較（`pnpm ovr-vs-ability`）→ `docs/calibration/T2-12.md` | ✅ |
+| Phase 2 | T2-13 M2 の完了確認（`pnpm m2-check`、生成リーグで KPI を判定＝[ADR-003](docs/adr/ADR-003-kpi-basis.md)）→ `docs/calibration/T2-13.md` | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

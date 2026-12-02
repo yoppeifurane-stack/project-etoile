@@ -52,7 +52,7 @@
 
 - タスクは `docs/09_roadmap.md` のID単位。ブランチ名・コミットに含める（例：`feat/T1-07-man-separation`）。
 - **テストを先に書く**（特にエンジン）。単体テストは固定シードで。
-- エンジンの挙動を変えたら：`pnpm test`（黄金テスト含む）→ 必要なら `pnpm calibrate`。黄金テストを更新するときはエンジン版数を上げ、理由をコミットに書く。
+- エンジンの挙動を変えたら：`pnpm test`（黄金テスト含む）→ 必要なら `pnpm m2-check`（KPIの判定）と `pnpm calibrate`（能力なしの比較）。黄金テストを更新するときはエンジン版数を上げ、理由をコミットに書く。
 - 1タスクで複数の大きな変更を混ぜない。
 
 ## コマンド（Phase 0で整備）
@@ -64,7 +64,8 @@ pnpm typecheck          # tsc --noEmit
 pnpm golden:update      # ENGINE_VERSION を上げたあと黄金テストを更新
 pnpm check:forbidden    # engine内の禁止API（Math.random, Date, Math.exp など）の検出
 pnpm content:lint       # コンテンツJSONのスキーマ・相互参照チェック
-pnpm calibrate          # 2,000試合のKPIレポート
+pnpm m2-check           # 生成リーグ30シーズンのKPI判定（ADR-003）、M2の確認
+pnpm calibrate          # 標準ロスター2,000試合のKPI（能力なしの比較用）
 pnpm matchup            # 戦術相性の行列
 pnpm strength-curve     # 戦力差ごとの勝率曲線
 pnpm sensitivity <key>  # 係数±10%のKPI感度
@@ -88,7 +89,7 @@ pnpm tauri dev          # デスクトップアプリ（Phase 3〜）
 - `pnpm test` `pnpm typecheck` `pnpm check:forbidden` が通る（新しい挙動にはテストがある）
 - `pnpm content:lint` が通る
 - 設計書との差分がない（あれば設計書も更新済み）
-- エンジンの変更なら、KPIがレンジ内（`docs/03` §14.1）
+- エンジンの変更なら、KPIがレンジ内（`docs/03` §14.1。判定は生成リーグ＝`pnpm m2-check`、ADR-003。T2-15 までは T2-13 の値より悪化させない）
 
 ## やらないこと
 
