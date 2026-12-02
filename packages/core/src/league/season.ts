@@ -78,9 +78,38 @@ export interface SeasonSetup {
 
 /** Plays a season. Every random part comes from `seed`. @see docs/02 §5 */
 export function runSeason(setup: SeasonSetup): SeasonResult {
+  const simulate = setup.simulate ?? simulateMatch;
+  const steps = seasonSteps(setup);
+  let r = steps.next();
+  while (!r.done) r = steps.next(r.value.map(simulate));
+  return r.value;
+}
+
+/**
+ * The same season with the matches of each week played by `simulateMany` (T2-17: a pool of
+ * workers can play them at once). Each club plays once a week, so the result is the same as
+ * `runSeason`'s. @see docs/07 §10
+ */
+export async function runSeasonAsync(
+  setup: Omit<SeasonSetup, 'simulate'> & {
+    readonly simulateMany: (setups: readonly MatchSetup[]) => Promise<readonly MatchResult[]>;
+  },
+): Promise<SeasonResult> {
+  const steps = seasonSteps(setup);
+  let r = steps.next();
+  while (!r.done) r = steps.next(await setup.simulateMany(r.value));
+  return r.value;
+}
+
+/**
+ * The season as steps: each step hands out the match setups of one week (or playoff round) and
+ * takes back their results, in the same order. @see docs/02 §5
+ */
+export function* seasonSteps(
+  setup: Omit<SeasonSetup, 'simulate'>,
+): Generator<MatchSetup[], SeasonResult, readonly MatchResult[]> {
   const { content: c, seed } = setup;
   const teams = c.league.teams;
-  const simulate = setup.simulate ?? simulateMatch;
   const rosters = new Map(
     teams.map((t) => [t.id, leagueRoster(t, hash64(seed, 'roster', t.id), c.positions, c)]),
   );
@@ -109,25 +138,34 @@ export function runSeason(setup: SeasonSetup): SeasonResult {
     };
   };
 
-  const play = (
+  const matchSetup = (
     week: number,
     home: string,
     away: string,
     playoff: boolean,
     neutral: boolean,
+  ): MatchSetup => ({
+    seed: hash64(seed, 'game', week, home, away),
+    rules: c.rules,
+    balance: c.balance,
+    commentary: c.commentary,
+    content: c.pack,
+    epTable: c.epTable,
+    abilityDefs: c.abilities,
+    home: available(home),
+    away: available(away),
+    options: { playoff, ...(neutral ? { neutralSite: true } : {}) },
+  });
+
+  /** A played game: chemistry, injuries and the record. */
+  const played = (
+    week: number,
+    home: string,
+    away: string,
+    playoff: boolean,
+    neutral: boolean,
+    match: MatchResult,
   ): SeasonGame => {
-    const match = simulate({
-      seed: hash64(seed, 'game', week, home, away),
-      rules: c.rules,
-      balance: c.balance,
-      commentary: c.commentary,
-      content: c.pack,
-      epTable: c.epTable,
-      abilityDefs: c.abilities,
-      home: available(home),
-      away: available(away),
-      options: { playoff, ...(neutral ? { neutralSite: true } : {}) },
-    });
     // Chemistry grows with the snaps played together; pairs apart decay (one game a week).
     for (const side of [home, away]) {
       const { values, together } = chemistryAfterMatch(
@@ -166,19 +204,23 @@ export function runSeason(setup: SeasonSetup): SeasonResult {
   const weekPassed = (except: ReadonlySet<PlayerId> = new Set()) => {
     for (const [p, left] of out) if (!except.has(p)) out.set(p, left - 1);
   };
-  /** Plays a week's games; injuries in them start counting after the week. */
-  const playWeek = (
+  /**
+   * A week's games: every setup first (each club plays once a week, so no game changes another's
+   * rosters), then the results in fixture order; injuries in them start counting after the week.
+   */
+  function* playWeek(
     week: number,
     fixtures: readonly { home: string; away: string }[],
     playoff: boolean,
     neutral = false,
-  ): SeasonGame[] => {
+  ): Generator<MatchSetup[], SeasonGame[], readonly MatchResult[]> {
+    const setups = fixtures.map((f) => matchSetup(week, f.home, f.away, playoff, neutral));
+    const results = yield setups;
     const n0 = injuries.length;
-    const games = fixtures.map((f) => play(week, f.home, f.away, playoff, neutral));
-    const fresh = new Set(injuries.slice(n0).map((i) => i.playerId));
-    weekPassed(fresh);
-    return games;
-  };
+    const out = fixtures.map((f, k) => played(week, f.home, f.away, playoff, neutral, results[k]!));
+    weekPassed(new Set(injuries.slice(n0).map((i) => i.playerId)));
+    return out;
+  }
 
   const schedule = nflSchedule({
     league: scheduleLeague(c.league),
@@ -186,7 +228,9 @@ export function runSeason(setup: SeasonSetup): SeasonResult {
     place: initialPlaces(c.league),
     seed: hash64(seed, 'schedule'),
   });
-  const weeks = schedule.weeks.map((fixtures, w) => playWeek(w + 1, fixtures, false));
+  const weeks: SeasonGame[][] = [];
+  for (const [w, fixtures] of schedule.weeks.entries())
+    weeks.push(yield* playWeek(w + 1, fixtures, false));
   const table = nflStandings(
     teams.map((t) => ({
       id: t.id,
@@ -201,8 +245,11 @@ export function runSeason(setup: SeasonSetup): SeasonResult {
   let week = schedule.weeks.length;
   const playoffs: { round: PlayoffRound; games: SeasonGame[] }[] = [];
   const alive = new Map(confs.map((k) => [k, [...seeds.get(k)!]]));
-  const playRound = (round: PlayoffRound, fixtures: { home: string; away: string }[]) => {
-    const games = playWeek(++week, fixtures, true);
+  function* playRound(
+    round: PlayoffRound,
+    fixtures: { home: string; away: string }[],
+  ): Generator<MatchSetup[], void, readonly MatchResult[]> {
+    const games = yield* playWeek(++week, fixtures, true);
     playoffs.push({ round, games });
     for (const g of games)
       for (const [k, list] of alive)
@@ -210,16 +257,16 @@ export function runSeason(setup: SeasonSetup): SeasonResult {
           k,
           list.filter((t) => t !== (g.winner === g.home ? g.away : g.home)),
         );
-  };
-  playRound(
+  }
+  yield* playRound(
     'WILD_CARD',
     confs.flatMap((k) => wildCardRound(seeds.get(k)!)),
   );
-  playRound(
+  yield* playRound(
     'DIVISIONAL',
     confs.flatMap((k) => nextRound(seeds.get(k)!, alive.get(k)!)),
   );
-  playRound(
+  yield* playRound(
     'CONFERENCE',
     confs.flatMap((k) => nextRound(seeds.get(k)!, alive.get(k)!)),
   );
@@ -230,7 +277,7 @@ export function runSeason(setup: SeasonSetup): SeasonResult {
     seedOf(a).seed! < seedOf(b).seed! ||
     (seedOf(a).seed === seedOf(b).seed && seedOf(a).pct >= seedOf(b).pct);
   const [fh, fa] = aFirst ? [a, b] : [b, a];
-  const final = playWeek(++week, [{ home: fh, away: fa }], true, true)[0]!;
+  const final = (yield* playWeek(++week, [{ home: fh, away: fa }], true, true))[0]!;
   playoffs.push({ round: 'BOWL', games: [final] });
   return {
     rosters,

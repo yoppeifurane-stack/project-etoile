@@ -27,6 +27,7 @@
 | `pnpm ability-ab <id …>` | 能力のA/B（T2-10）。OFF 側は同じ選手に「影の能力」（同じ条件・効果なし）を持たせ、両方で対象プレーに印を付ける。各400試合、中立地。`--positions` でポジションの重要度 | ターミナル、`reports/ability-ab.md`・`.csv`（対象プレーの成功率の差、勝率差、点差） |
 | `pnpm ovr-vs-ability [<id …>]` | §4.2 の比較（T2-12）。既定は Elite の正能力すべて。スキーム3種 × 2つの版、各1,000試合、同じシード | ターミナル、`reports/ovr-vs-ability.md`・`.csv`（点差・勝率の差、判定） |
 | `pnpm strength-curve` | チーム総合力の差ごとの勝率曲線（中立地。強い側は標準ロスターの全能力値とコーチ評価を差の分だけ上げたチーム。HOME/AWAY を半分ずつ。引き分けは0.5勝）。95%区間が `03` §14.2 の目標と重なれば ✓。`--n`（差ごと、既定400）`--diffs` `--seed` `--out` | ターミナル、`reports/strength-curve.md`・`.html`（グラフ、T1-23） |
+| `pnpm bench [--workers N]` | 性能（T2-17）：1試合（標準ロスター）、リーグの1週（1つずつと並列）、1シーズン（並列）を目標（80ms・1.5秒・30秒）と並べる | ターミナル |
 | `pnpm league-gen [--check]` | 生成24球団を作って `content/league.json` に書く（ADR-004、T2-18）。`--check` は今のファイルが生成と一致するかだけ見る | `content/league.json` |
 | `pnpm league-sim --seasons 30` | AIのみでリーグを30シーズン回す（32チームでも既定30。一気送り30秒なら約15分、ADR-004） | リーグ健全性レポート（§11） |
 | `pnpm ep-table` | 標準ロスター同士で1万試合 → 期待得点表（`03` §11.6）。エンジンの挙動を大きく変えたら作り直す | `content/ep_table.json`（T1-25） |

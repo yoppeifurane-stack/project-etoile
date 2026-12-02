@@ -27,8 +27,11 @@ export function defenseSlots(front: Front): Slot[] {
  * Fills `slots` in order from the depth chart, never using a player twice.
  * Throws when a slot cannot be filled.
  */
+const BY_ID = new WeakMap<TeamSnapshot, ReadonlyMap<string, PlayerSnapshot>>();
+
 export function lineup(team: TeamSnapshot, slots: readonly Slot[]): Lineup {
-  const byId = new Map(team.players.map((p) => [p.id, p]));
+  let byId = BY_ID.get(team);
+  if (!byId) BY_ID.set(team, (byId = new Map(team.players.map((p) => [p.id, p]))));
   const used = new Set<string>();
   const out: Partial<Record<Slot, PlayerSnapshot>> = {};
   for (const slot of slots) {

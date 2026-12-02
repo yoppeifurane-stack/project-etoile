@@ -58,6 +58,57 @@ export function rememberDefense(m: OffenseMemory, call: DefCall): void {
 /** The `vs…` / `badVs…` tag name of a coverage id (C3 → Cover3). */
 export const coverageTag = (id: string) => (id.startsWith('C') ? `Cover${id.slice(1)}` : id);
 
+/** What the coach looks up about a play, from content only (T2-17: computed once per pack). */
+interface PlayFacts {
+  /** Depth of the deepest route (catch depth where given). */
+  readonly deepest: number;
+  /** The slots of its formation and personnel (null: unknown formation). */
+  readonly slots: readonly string[] | null;
+  /** A run with the PUSH scheme (QB sneak). */
+  readonly push: boolean;
+  /** Some route runs to the sideline. */
+  readonly sideline: boolean;
+  /** By coverage (content order): tagged `vs<Coverage>`, tagged `badVs<Coverage>`. */
+  readonly vs: readonly boolean[];
+  readonly badVs: readonly boolean[];
+  readonly vsBlitz: boolean;
+}
+const FACTS = new WeakMap<ContentPack, Map<string, PlayFacts>>();
+function playFacts(content: ContentPack, p: OffPlay): PlayFacts {
+  let byPlay = FACTS.get(content);
+  if (!byPlay) FACTS.set(content, (byPlay = new Map()));
+  let f = byPlay.get(p.id);
+  if (!f) {
+    const routes = Object.values(p.routes ?? {}).map((a) =>
+      content.routes.find((x) => x.id === a.route),
+    );
+    const formation = content.formations.find((x) => x.id === p.formation);
+    const concept = p.run && content.runConcepts.find((c) => c.id === p.run!.concept);
+    f = {
+      deepest: Math.max(0, ...routes.map((r) => (r ? (r.catchDepth?.min ?? r.depth) : 0))),
+      slots: formation ? Object.keys(formation.variants[p.personnel] ?? {}) : null,
+      push: concept?.scheme === 'PUSH',
+      sideline: routes.some((r) => r?.sideline),
+      vs: content.coverages.map((c) => p.aiTags.includes(`vs${coverageTag(c.id)}`)),
+      badVs: content.coverages.map((c) => p.aiTags.includes(`badVs${coverageTag(c.id)}`)),
+      vsBlitz: p.aiTags.includes('vsBlitz'),
+    };
+    byPlay.set(p.id, f);
+  }
+  return f;
+}
+
+/** exp(fitPower × log x), cached by fitPower and x (dmath is deterministic; T2-17). */
+const SHARPEN = new Map<number, Map<number, number>>();
+function sharpenFit(power: number, x: number): number {
+  if (x <= 0) return 0;
+  let m = SHARPEN.get(power);
+  if (!m) SHARPEN.set(power, (m = new Map()));
+  let v = m.get(x);
+  if (v === undefined) m.set(x, (v = exp(power * log(x))));
+  return v;
+}
+
 /** 4th down uses the 3rd-down column of the same distance (§11.2, T1-17). */
 function fitBucket(dd: DownDistance, distance: number): Exclude<DownDistance, '4_X'> {
   if (dd !== '4_X') return dd;
@@ -97,25 +148,19 @@ export function offenseCandidates(input: CallOffenseInput, qb: PlayerSnapshot): 
     situation: { offenseHome: false, clutch: false, neutral: true },
     mods: [],
   });
-  const deepest = (p: OffPlay) =>
-    Math.max(
-      0,
-      ...Object.values(p.routes ?? {}).map((a) => {
-        const r = content.routes.find((x) => x.id === a.route);
-        return r ? (r.catchDepth?.min ?? r.depth) : 0;
-      }),
-    );
   return content.offPlays
     .filter((p) => {
       if (p.kind !== 'RUN' && p.kind !== 'PASS') return false;
       if (input.onlyFamily && p.family !== input.onlyFamily) return false;
       if (p.formation === 'GOAL_LINE' && ballOn < 95 && toGo > 1) return false;
-      const concept = p.run && content.runConcepts.find((c) => c.id === p.run!.concept);
-      if (concept?.scheme === 'PUSH' && toGo > 1) return false;
-      const f = content.formations.find((x) => x.id === p.formation);
-      const slots = f ? Object.keys(f.variants[p.personnel] ?? {}) : [];
-      if (!f || slots.some((s) => !team.depth[s as keyof typeof team.depth]?.length)) return false;
-      return p.kind === 'RUN' || deepest(p) <= range;
+      const facts = playFacts(content, p);
+      if (facts.push && toGo > 1) return false;
+      if (
+        !facts.slots ||
+        facts.slots.some((s) => !team.depth[s as keyof typeof team.depth]?.length)
+      )
+        return false;
+      return p.kind === 'RUN' || facts.deepest <= range;
     })
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
@@ -159,7 +204,7 @@ export function playWeights(
   return candidates.map((p) => {
     const fam = p.family;
     // Fits are sharpened by fitPower (T1-17 calibration: the §11.2 tables alone are too flat).
-    const sharpen = (x: number) => (x > 0 ? exp(A.fitPower * log(x)) : 0);
+    const sharpen = (x: number) => sharpenFit(A.fitPower, x);
     const situation = sharpen(A.situationFit[fam][bucket]);
     const field = sharpen(A.fieldFit[fam][sit.field]);
     const time = sharpen(A.timeFit[fam][sit.time]);
@@ -174,12 +219,12 @@ export function playWeights(
     const firstId = first ? team.depth[first]?.[0] : undefined;
     if (firstId && plan.featured.includes(firstId)) plan_ *= A.featuredBonus;
     let tags = 0;
-    for (const id of covIds) {
-      const tag = coverageTag(id);
-      if (p.aiTags.includes(`vs${tag}`)) tags += covShare(id);
-      if (p.aiTags.includes(`badVs${tag}`)) tags -= covShare(id);
+    const facts = playFacts(input.content, p);
+    for (let k = 0; k < covIds.length; k++) {
+      if (facts.vs[k]) tags += covShare(covIds[k]!);
+      if (facts.badVs[k]) tags -= covShare(covIds[k]!);
     }
-    if (p.aiTags.includes('vsBlitz')) tags += blitzShare;
+    if (facts.vsBlitz) tags += blitzShare;
     const est = A.matchScale * tags + (noiseSd > 0 ? rng.normal(0, noiseSd) : 0);
     const f = memory.families[fam];
     const shrunk = f ? f.sum / (f.n + A.epaPrior) : 0;
@@ -189,9 +234,7 @@ export function playWeights(
     const matchup = exp(A.k_match * est);
     // Clock offense (§11.5, T1-19): sideline routes ×sidelineTwoMin in the two-minute offense,
     // ×sidelineFourMin in the four-minute offense.
-    const sideline = Object.values(p.routes ?? {}).some(
-      (a) => input.content.routes.find((r) => r.id === a.route)?.sideline,
-    );
+    const sideline = playFacts(input.content, p).sideline;
     const clock =
       sideline && sit.time === 'TWO_MIN'
         ? A.sidelineTwoMin
