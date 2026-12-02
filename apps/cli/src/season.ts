@@ -7,7 +7,7 @@
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import { divisionIds, loadContent, type ContentFile } from '@etoile/content';
+import { loadContent, type ContentFile } from '@etoile/content';
 import { ovr, runSeason, type SeasonGame, type SeasonResult } from '@etoile/core';
 import { parseSeed, teamStrength, type PlayerStats } from '@etoile/engine';
 
@@ -55,20 +55,37 @@ function printSeason(s: SeasonResult, seed: bigint): void {
       for (const g of games) console.log(`  ${line(g)}`);
     }
   console.log('\nStandings');
-  const played = new Set(s.standings.map((r) => r.division));
-  for (const division of divisionIds(content.league).filter((d) => played.has(d))) {
-    console.log(`\n${division}`);
-    console.log(
-      `  ${'team'.padEnd(28)}${'W'.padStart(3)}${'L'.padStart(3)}${'T'.padStart(3)}${'PF'.padStart(6)}${'PA'.padStart(6)}   div${'TSI'.padStart(8)}`,
-    );
-    for (const r of s.standings.filter((x) => x.division === division))
+  for (const conf of content.league.conferences) {
+    for (const d of conf.divisions) {
+      console.log(`\n${d.name}`);
       console.log(
-        `  ${name(r.team).padEnd(28)}${String(r.wins).padStart(3)}${String(r.losses).padStart(3)}${String(r.ties).padStart(3)}${String(r.pointsFor).padStart(6)}${String(r.pointsAgainst).padStart(6)}   ${`${r.divWins}-${r.divLosses}${r.divTies ? `-${r.divTies}` : ''}`.padEnd(5)}${tsi(s, r.team).toFixed(1).padStart(6)}`,
+        `  ${'team'.padEnd(30)}${'W'.padStart(3)}${'L'.padStart(3)}${'T'.padStart(3)}${'PF'.padStart(6)}${'PA'.padStart(6)}${'seed'.padStart(6)}${'TSI'.padStart(7)}`,
       );
+      for (const r of s.standings.filter((x) => x.division === d.id))
+        console.log(
+          `  ${name(r.team).padEnd(30)}${String(r.wins).padStart(3)}${String(r.losses).padStart(3)}${String(r.ties).padStart(3)}${String(r.pointsFor).padStart(6)}${String(r.pointsAgainst).padStart(6)}${(r.seed ? String(r.seed) : '').padStart(6)}${tsi(s, r.team).toFixed(1).padStart(7)}`,
+        );
+    }
   }
-  console.log(`\nPlayoffs  seeds: ${s.seeds.map((t, i) => `${i + 1} ${t}`).join(', ')}`);
-  for (const g of s.semifinals) console.log(`  Semifinal    ${line(g)}`);
-  console.log(`  Étoile Bowl  ${line(s.final)}  (neutral site)`);
+  console.log('\nPlayoffs');
+  for (const conf of content.league.conferences)
+    console.log(
+      `  ${conf.name} seeds: ${s.seeds
+        .get(conf.id)!
+        .map((t, i) => `${i + 1} ${t}`)
+        .join(', ')}`,
+    );
+  const label = {
+    WILD_CARD: 'Wild card',
+    DIVISIONAL: 'Divisional',
+    CONFERENCE: 'Conference',
+    BOWL: 'Étoile Bowl',
+  };
+  for (const r of s.playoffs)
+    for (const g of r.games)
+      console.log(
+        `  ${label[r.round].padEnd(12)} ${line(g)}${r.round === 'BOWL' ? '  (neutral site)' : ''}`,
+      );
   console.log(`Champion: ${name(s.champion)}`);
   leaders(s);
 }
@@ -113,7 +130,7 @@ if (seasons === 1) {
   let decided = 0;
   for (let k = 0; k < seasons; k++) {
     const seed = seed0 + BigInt(k);
-    const s = runSeason({ content, seed });
+    const s = runSeason({ content, seed, year: k });
     titles.set(s.champion, (titles.get(s.champion) ?? 0) + 1);
     for (const r of s.standings) wins.set(r.team, (wins.get(r.team) ?? 0) + r.wins + 0.5 * r.ties);
     for (const g of s.weeks.flat()) {
@@ -124,7 +141,9 @@ if (seasons === 1) {
         if (g.winner === g.home) homeWins++;
       }
     }
-    console.log(`season ${seed}: champion ${s.champion}, seeds ${s.seeds.join(' ')}`);
+    console.log(
+      `season ${seed}: champion ${s.champion}, seeds ${[...s.seeds.values()].map((x) => x.join(' ')).join(' | ')}`,
+    );
   }
   console.log(
     `\n${seasons} seasons | points per team per game ${(points / games / 2).toFixed(1)} | home win ${((100 * homeWins) / decided).toFixed(1)}%`,

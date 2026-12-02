@@ -1,21 +1,24 @@
 /**
- * One season of the league, headless (T1-26): rosters, the double round robin, the standings,
- * the playoffs (semifinals at the higher seed, the Étoile Bowl at a neutral site) and injuries
- * that keep players out of the following games.
- * @see docs/02_gdd.md §5, docs/09_roadmap.md T1-26
+ * One season of the league, headless (T1-26; 32 clubs from T2-21): rosters, the NFL-formula
+ * schedule of 17 games in 18 weeks, the standings with the NFL tiebreakers, the playoffs (7 clubs
+ * per conference: wild card, divisional, conference championship, the Étoile Bowl at a neutral
+ * site) and injuries that keep players out for weeks.
+ * @see docs/02_gdd.md §5, docs/adr/ADR-004-32-team-league.md, docs/09_roadmap.md T1-26, T2-21
  */
-import type { LoadedContent } from '@etoile/content';
+import { conferenceOf, type LoadedContent } from '@etoile/content';
 import {
   hash64,
   simulateMatch,
   type MatchResult,
+  type MatchSetup,
   type PlayerId,
   type TeamSnapshot,
 } from '@etoile/engine';
 import { leagueRoster } from './roster.ts';
 import { chemistryAfterMatch, chemistryDecay, startingChemistry } from '../team/chemistry.ts';
-import { doubleRoundRobin } from './schedule.ts';
-import { playoffSeeds, standings, type GameResult, type StandingRow } from './standings.ts';
+import { initialPlaces, nflSchedule, scheduleLeague } from './nfl-schedule.ts';
+import { nextRound, nflStandings, wildCardRound, type NflStandingRow } from './nfl-standings.ts';
+import type { GameResult } from './standings.ts';
 
 export interface SeasonGame extends GameResult {
   readonly winner: string | null;
@@ -35,15 +38,26 @@ export interface SeasonInjury {
   readonly weeks: number;
 }
 
+/** The playoff rounds (docs/02 §5.4). */
+export const PLAYOFF_ROUNDS = ['WILD_CARD', 'DIVISIONAL', 'CONFERENCE', 'BOWL'] as const;
+export type PlayoffRound = (typeof PLAYOFF_ROUNDS)[number];
+
 export interface SeasonResult {
   readonly rosters: ReadonlyMap<string, TeamSnapshot>;
-  /** Regular season by week. */
+  /** Regular season by week (18 weeks; bye weeks have fewer games). */
   readonly weeks: readonly (readonly SeasonGame[])[];
+  /** The week (1-based) of each club's bye. */
+  readonly byes: ReadonlyMap<string, number>;
   /** Every game in order, playoffs included. */
   readonly games: readonly SeasonGame[];
-  readonly standings: readonly StandingRow[];
-  readonly seeds: readonly string[];
-  readonly semifinals: readonly SeasonGame[];
+  /** Conference by conference, division by division (places 1–4). */
+  readonly standings: readonly NflStandingRow[];
+  /** Seeds 1–7 by conference id. */
+  readonly seeds: ReadonlyMap<string, readonly string[]>;
+  readonly playoffs: readonly {
+    readonly round: PlayoffRound;
+    readonly games: readonly SeasonGame[];
+  }[];
   readonly final: SeasonGame;
   readonly champion: string;
   readonly injuries: readonly SeasonInjury[];
@@ -54,15 +68,19 @@ export interface SeasonResult {
 export interface SeasonSetup {
   readonly content: LoadedContent;
   readonly seed: bigint;
+  /** Seasons since the league was founded: picks the schedule's rotations (default 0). */
+  readonly year?: number;
   /** Called after every game (progress output). */
   readonly onGame?: (game: SeasonGame) => void;
+  /** The match simulation (default the engine's; tests may pass a stand-in). */
+  readonly simulate?: (setup: MatchSetup) => MatchResult;
 }
 
 /** Plays a season. Every random part comes from `seed`. @see docs/02 §5 */
 export function runSeason(setup: SeasonSetup): SeasonResult {
   const { content: c, seed } = setup;
-  // Until the 32-team season (T2-21, ADR-004): the 8 main clubs, two divisions of four.
-  const teams = c.league.teams.filter((t) => t.main);
+  const teams = c.league.teams;
+  const simulate = setup.simulate ?? simulateMatch;
   const rosters = new Map(
     teams.map((t) => [t.id, leagueRoster(t, hash64(seed, 'roster', t.id), c.positions, c)]),
   );
@@ -98,7 +116,7 @@ export function runSeason(setup: SeasonSetup): SeasonResult {
     playoff: boolean,
     neutral: boolean,
   ): SeasonGame => {
-    const match = simulateMatch({
+    const match = simulate({
       seed: hash64(seed, 'game', week, home, away),
       rules: c.rules,
       balance: c.balance,
@@ -110,12 +128,6 @@ export function runSeason(setup: SeasonSetup): SeasonResult {
       away: available(away),
       options: { playoff, ...(neutral ? { neutralSite: true } : {}) },
     });
-    // This game's absences are served; new injuries start counting after it.
-    for (const side of [home, away])
-      for (const p of rosters.get(side)!.players) {
-        const left = out.get(p.id);
-        if (left !== undefined) out.set(p.id, left - 1);
-      }
     // Chemistry grows with the snaps played together; pairs apart decay (one game a week).
     for (const side of [home, away]) {
       const { values, together } = chemistryAfterMatch(
@@ -150,29 +162,84 @@ export function runSeason(setup: SeasonSetup): SeasonResult {
     return game;
   };
 
-  const schedule = doubleRoundRobin(
-    teams.map((t) => t.id),
-    hash64(seed, 'schedule'),
+  /** A week has passed for every club (byes too): absences are served (docs/02 §5.6). */
+  const weekPassed = (except: ReadonlySet<PlayerId> = new Set()) => {
+    for (const [p, left] of out) if (!except.has(p)) out.set(p, left - 1);
+  };
+  /** Plays a week's games; injuries in them start counting after the week. */
+  const playWeek = (
+    week: number,
+    fixtures: readonly { home: string; away: string }[],
+    playoff: boolean,
+    neutral = false,
+  ): SeasonGame[] => {
+    const n0 = injuries.length;
+    const games = fixtures.map((f) => play(week, f.home, f.away, playoff, neutral));
+    const fresh = new Set(injuries.slice(n0).map((i) => i.playerId));
+    weekPassed(fresh);
+    return games;
+  };
+
+  const schedule = nflSchedule({
+    league: scheduleLeague(c.league),
+    year: setup.year ?? 0,
+    place: initialPlaces(c.league),
+    seed: hash64(seed, 'schedule'),
+  });
+  const weeks = schedule.weeks.map((fixtures, w) => playWeek(w + 1, fixtures, false));
+  const table = nflStandings(
+    teams.map((t) => ({
+      id: t.id,
+      division: t.division,
+      conference: conferenceOf(c.league, t.division),
+    })),
+    weeks.flat(),
+    hash64(seed, 'standings'),
   );
-  const weeks = schedule.map((fixtures) =>
-    fixtures.map((f) => play(f.week, f.home, f.away, false, false)),
+  const seeds = table.seeds;
+  const confs = [...seeds.keys()];
+  let week = schedule.weeks.length;
+  const playoffs: { round: PlayoffRound; games: SeasonGame[] }[] = [];
+  const alive = new Map(confs.map((k) => [k, [...seeds.get(k)!]]));
+  const playRound = (round: PlayoffRound, fixtures: { home: string; away: string }[]) => {
+    const games = playWeek(++week, fixtures, true);
+    playoffs.push({ round, games });
+    for (const g of games)
+      for (const [k, list] of alive)
+        alive.set(
+          k,
+          list.filter((t) => t !== (g.winner === g.home ? g.away : g.home)),
+        );
+  };
+  playRound(
+    'WILD_CARD',
+    confs.flatMap((k) => wildCardRound(seeds.get(k)!)),
   );
-  const table = standings(teams, weeks.flat(), hash64(seed, 'standings'));
-  const seeds = playoffSeeds(table);
-  const [s1, s2, s3, s4] = seeds as [string, string, string, string];
-  const semiWeek = schedule.length + 1;
-  const semifinals = [play(semiWeek, s1, s4, true, false), play(semiWeek, s2, s3, true, false)];
-  const [w1, w2] = semifinals.map((g) => g.winner!) as [string, string];
-  // The better seed is listed at home in the final (a neutral site).
-  const [fh, fa] = seeds.indexOf(w1) < seeds.indexOf(w2) ? [w1, w2] : [w2, w1];
-  const final = play(semiWeek + 1, fh, fa, true, true);
+  playRound(
+    'DIVISIONAL',
+    confs.flatMap((k) => nextRound(seeds.get(k)!, alive.get(k)!)),
+  );
+  playRound(
+    'CONFERENCE',
+    confs.flatMap((k) => nextRound(seeds.get(k)!, alive.get(k)!)),
+  );
+  // The Étoile Bowl at a neutral site: the better seed (then the better record) listed at home.
+  const [a, b] = confs.map((k) => alive.get(k)![0]!) as [string, string];
+  const seedOf = (t: string) => table.rows.find((r) => r.team === t)!;
+  const aFirst =
+    seedOf(a).seed! < seedOf(b).seed! ||
+    (seedOf(a).seed === seedOf(b).seed && seedOf(a).pct >= seedOf(b).pct);
+  const [fh, fa] = aFirst ? [a, b] : [b, a];
+  const final = playWeek(++week, [{ home: fh, away: fa }], true, true)[0]!;
+  playoffs.push({ round: 'BOWL', games: [final] });
   return {
     rosters,
     weeks,
+    byes: schedule.bye,
     games,
-    standings: table,
+    standings: table.rows,
     seeds,
-    semifinals,
+    playoffs,
     final,
     champion: final.winner!,
     injuries,

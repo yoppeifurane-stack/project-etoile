@@ -17,11 +17,14 @@ describe('pnpm season', () => {
   it('prints the weeks, the standings, the playoffs and the champion', () => {
     const res = run(['--seed', '3']);
     assert.equal(res.status, 0, res.stderr);
-    assert.match(res.stdout, /^Week 14$/m);
-    assert.match(res.stdout, /^SOL_E$/m);
-    assert.match(res.stdout, /^LUN_W$/m);
-    assert.match(res.stdout, /Semifinal/);
+    assert.match(res.stdout, /^Week 18$/m);
+    assert.match(res.stdout, /^Soleil East$/m);
+    assert.match(res.stdout, /^Lune West$/m);
+    assert.match(res.stdout, /Soleil seeds: 1 [A-Z]{3}/);
+    assert.match(res.stdout, /Wild card/);
+    assert.match(res.stdout, /Divisional/);
+    assert.match(res.stdout, /Conference/);
     assert.match(res.stdout, /Étoile Bowl/);
-    assert.match(res.stdout, /^Champion: [A-Z][\w ]+ \([A-Z]{3}\)$/m);
+    assert.match(res.stdout, /^Champion: [^()]+ \([A-Z]{3}\)$/m);
   });
 });
