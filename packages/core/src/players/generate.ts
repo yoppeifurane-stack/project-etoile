@@ -41,7 +41,7 @@ export interface GenerateOptions {
   /** Starting abilities (default true). */
   readonly abilities?: boolean;
   /** × on the bands' Elite / Legendary shares (the thermostat of docs/05 §7.2; default 1). */
-  readonly rarityScale?: Readonly<Partial<Record<'ELITE' | 'LEGENDARY', number>>>;
+  readonly rarityScale?: Readonly<Partial<Record<'RARE' | 'ELITE' | 'LEGENDARY' | 'NEGATIVE', number>>>;
 }
 
 /** What the card and the database keep besides the snapshot (docs/08 players). */
@@ -132,7 +132,7 @@ function startingAbilities(
   const o = ovr(p, c.ratings);
   const band = [...G.bands].reverse().find((b) => o >= b.minOvr)!;
   const shares = Object.fromEntries(
-    Object.entries(band.rarity).map(([k, v]) => [k, (v ?? 0) * (scale[k as 'ELITE' | 'LEGENDARY'] ?? 1)]),
+    Object.entries(band.rarity).map(([k, v]) => [k, (v ?? 0) * (scale[k as 'RARE' | 'ELITE' | 'LEGENDARY'] ?? 1)]),
   ) as typeof band.rarity;
   const values = p.attrs as Readonly<Record<string, number>>;
   const mean = ATTR_CODES.reduce((t, k) => t + values[k]!, 0) / ATTR_CODES.length;
@@ -164,7 +164,7 @@ function startingAbilities(
       break;
     }
   }
-  const redRate = o >= G.red.highOvr ? G.red.highRate : G.red.rate;
+  const redRate = Math.min(1, (o >= G.red.highOvr ? G.red.highRate : G.red.rate) * (scale.NEGATIVE ?? 1));
   if (rng.chance(redRate)) {
     const pool = mine.filter((a) => a.category === 'NEGATIVE');
     if (pool.length > 0) held.push(rng.pick(pool));

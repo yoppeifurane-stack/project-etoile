@@ -4,7 +4,9 @@
  * the AI GM running every club, the user's too, and writes the league health report.
  * The games of a week run on a pool of threads (`--workers N`; the results are the same).
  * Run with vite-node (the worker's content is bundled by Vite):
- *   pnpm league-sim [--seasons 30] [--seed 20270301] [--workers N] [--out reports] [--save league.db]
+ *   pnpm league-sim [--seasons 30] [--seed 20270301] [--workers N] [--out reports] [--save league.db] [--load league.db]
+ * `--load` goes on from a saved league (e.g. year 10, to measure the match KPIs on long-run rosters
+ * quickly, T4-18); every season it plays then counts as "year 2+".
  * @see docs/05_balance.md §11, §12
  */
 import { createRequire } from 'node:module';
@@ -15,7 +17,7 @@ import { turnState } from '@etoile/persistence';
 import { createMatchPool, defaultWorkers } from '../../../../tools/lib/match-pool.ts';
 import { arg, intArg } from '../../../../tools/lib/cli.ts';
 import { mdTable, writeReports } from '../../../../tools/lib/report.ts';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { sqlJsExecutor } from '../save-slots/browser-store.ts';
 import { content } from '../worker/content.ts';
 import { setAutopilot } from '../worker/contracts.ts';
@@ -28,12 +30,13 @@ const seed = arg('seed', '20270301');
 const workers = intArg('workers', defaultWorkers());
 const out0 = arg('out', '');
 const savePath = arg('save', '');
+const loadPath = arg('load', '');
 const root = resolve(dirname(new URL(import.meta.url).pathname), '../../../..');
 const out = out0 ? resolve(process.env['INIT_CWD'] ?? process.cwd(), out0) : join(root, 'reports');
 
 const require = createRequire(import.meta.url);
 const SQL = await initSqlJs({ locateFile: (f: string) => join(dirname(require.resolve('sql.js/dist/sql-wasm.wasm')), f) });
-const file = new SQL.Database();
+const file = loadPath ? new SQL.Database(readFileSync(resolve(process.env['INIT_CWD'] ?? process.cwd(), loadPath))) : new SQL.Database();
 const raw = sqlJsExecutor(() => file);
 const check = (sql: string, params: readonly unknown[] = []) => {
   if (params.some((x) => x === undefined)) throw new Error(`undefined parameter in: ${sql.replace(/\s+/g, ' ').slice(0, 200)}`);
@@ -46,14 +49,21 @@ const db: typeof raw = {
 const c = content();
 const pool = createMatchPool(join(root, 'content'), c, workers);
 let kpi = emptyKpiTotals();
+/** The match KPIs of every season but a new league's first (ADR-007: the KPIs are judged on these). */
+const kpiLater = emptyKpiTotals();
+let firstSeason = !loadPath;
 setMatchSimulator(async (setups: readonly MatchSetup[]) => {
   const rs: MatchResult[] = await pool.simulateMany(setups);
-  for (const r of rs) addMatchKpis(kpi, r);
+  for (const r of rs) {
+    addMatchKpis(kpi, r);
+    if (!firstSeason) addMatchKpis(kpiLater, r);
+  }
   return rs;
 });
 setAutopilot(true);
 
-await runJob({ kind: 'newGame', masterSeed: seed, difficulty: 'VETERAN', now: '2027-03-01T10:00:00Z' }, db);
+if (!loadPath) await runJob({ kind: 'newGame', masterSeed: seed, difficulty: 'VETERAN', now: '2027-03-01T10:00:00Z' }, db);
+const startSeason = (await turnState(db)).seasonId;
 const t0 = performance.now();
 const reports: { h: SeasonHealth; kpiOff: string[]; secs: number }[] = [];
 let lap = performance.now();
@@ -61,7 +71,8 @@ while (reports.length < seasons) {
   const before = await turnState(db);
   await runJob({ kind: 'advanceTurn', auto: true }, db);
   // A season's report once the next season's O1 is over (retirements, promotions).
-  if (before.turnCode !== 'O1' || before.seasonId === 1) continue;
+  if (before.turnCode !== 'O1' || before.seasonId === startSeason) continue;
+  firstSeason = false;
   const h = await seasonHealth(db, before.seasonId - 1);
   const kpiOff = kpiRows(kpi).filter((k) => !k.inRange).map((k) => `${k.id} ${k.value.toFixed(k.digits)}`);
   const secs = (performance.now() - lap) / 1000;
@@ -70,7 +81,7 @@ while (reports.length < seasons) {
   kpi = emptyKpiTotals();
   const v = (id: string) => h.lines.find((l) => l.id === id)!.value;
   console.log(
-    `${h.year} ${secs.toFixed(0)}s champion ${h.champion}  starters ${v('startersOvr').toFixed(1)}  L/E/R ${v('legendaryPct').toFixed(1)}/${v('elitePct').toFixed(1)}/${v('rarePct').toFixed(1)}%  net ${v('netMin').toFixed(0)}…${v('netMax').toFixed(0)}`,
+    `${h.year} ${secs.toFixed(0)}s champion ${h.champion}  starters ${v('startersOvr').toFixed(1)}  L ${v('legendaryCount').toFixed(0)} E/R/red ${v('elitePct').toFixed(1)}/${v('rarePct').toFixed(1)}/${v('redPct').toFixed(1)}%  net ${v('netMin').toFixed(0)}…${v('netMax').toFixed(0)}`,
   );
 }
 await pool.close();
@@ -101,6 +112,13 @@ const text = [
   `## The last ${last.length} seasons (mean)`,
   '',
   mdTable(['line', 'value', 'target'], summary),
+  '',
+  `## Match KPIs from the second year on (${loadPath ? 'every season played' : 'year 1 left out'}; ADR-007)`,
+  '',
+  mdTable(
+    ['KPI', 'value', 'target'],
+    kpiRows(kpiLater).map((k) => [k.id, k.inRange ? k.value.toFixed(k.digits) : `**${k.value.toFixed(k.digits)}⚠**`, `${k.min}〜${k.max}`]),
+  ),
   '',
   `Champions: ${playoffClubs} clubs in ${reports.length} seasons; most titles ${Math.max(...titles.values())} (${[...titles].filter(([, n]) => n === Math.max(...titles.values())).map(([t]) => t).join(', ')}).`,
   '',

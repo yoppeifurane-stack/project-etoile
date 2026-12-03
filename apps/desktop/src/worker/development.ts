@@ -374,7 +374,7 @@ export async function developmentWeek(
  * Legendary / an Elite, and positive abilities a starter (first on a depth chart).
  * @see docs/05 §7.2
  */
-export async function leagueAbilityShares(db: SqlExecutor): Promise<LeagueAbilityShares & { readonly rarePct: number; readonly redPct: number }> {
+export async function leagueAbilityShares(db: SqlExecutor): Promise<LeagueAbilityShares> {
   const [r] = await db.query(
     `WITH roster AS (SELECT player_id FROM players WHERE status = 'ACTIVE' AND team_id IS NOT NULL),
           held AS (SELECT pa.player_id, pa.ability_id FROM player_abilities pa JOIN roster USING (player_id)),
@@ -390,6 +390,7 @@ export async function leagueAbilityShares(db: SqlExecutor): Promise<LeagueAbilit
   const holders = (x: string) => new Set(held.filter(([, id]) => rarity.get(id) === x).map(([p]) => p)).size;
   const positives = held.filter(([p, id]) => starters.has(p) && rarity.get(id) !== 'NEGATIVE').length;
   return {
+    legendaryCount: holders('LEGENDARY'),
     legendaryPct: (100 * holders('LEGENDARY')) / n,
     elitePct: (100 * holders('ELITE')) / n,
     rarePct: (100 * holders('RARE')) / n,

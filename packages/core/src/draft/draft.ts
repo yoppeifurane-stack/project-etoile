@@ -52,7 +52,7 @@ export function generateClass(
     /** OVR shift of the thermostat. */
     readonly shift?: number;
     /** × on the Elite / Legendary rates (the ability thermostat, docs/05 §7.2). */
-    readonly rarityScale?: Readonly<Partial<Record<'ELITE' | 'LEGENDARY', number>>>;
+    readonly rarityScale?: Readonly<Partial<Record<'RARE' | 'ELITE' | 'LEGENDARY' | 'NEGATIVE', number>>>;
   },
   gen: GenerationContent,
   d: Draft,

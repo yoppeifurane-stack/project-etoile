@@ -205,30 +205,41 @@ export function seasonEndChanges(
 }
 
 export interface LeagueAbilityShares {
+  /** Players holding a Legendary (D-20: the target is a number of players). */
+  readonly legendaryCount: number;
   /** % of the roster holding one. */
   readonly legendaryPct: number;
   readonly elitePct: number;
+  readonly rarePct: number;
+  /** % of the roster holding a red (negative) ability. */
+  readonly redPct: number;
   /** Positive abilities a starter. */
   readonly positivePerStarter: number;
 }
 
 export interface AbilityThermostat {
-  /** × on the next class's Elite / Legendary rate. */
-  readonly rarityScale: { readonly ELITE: number; readonly LEGENDARY: number };
+  /** × on the next class's Rare / Elite / Legendary rate and its red ability's rate (NEGATIVE). */
+  readonly rarityScale: { readonly RARE: number; readonly ELITE: number; readonly LEGENDARY: number; readonly NEGATIVE: number };
   /** × on every epiphany chance (EpiphanyWeek.scale). */
   readonly epiphanyScale: number;
 }
 
 /**
  * The ability thermostat (docs/05 §7.2): the league's holders against the targets give the next
- * class's Elite and Legendary rates and the epiphany chance. @see docs/05 §7.2
+ * class's Rare, Elite and Legendary rates (Legendary by the number of holders, D-20), its red
+ * ability's rate (T4-18) and the epiphany chance. @see docs/05 §7.2
  */
 export function abilityThermostat(s: LeagueAbilityShares, g: AbilityGrowth): AbilityThermostat {
   const T = g.thermostat;
   const k = (v: number, t: { readonly range: readonly [number, number]; readonly high: number; readonly low: number }) =>
     v > t.range[1] ? t.high : v < t.range[0] ? t.low : 1;
   return {
-    rarityScale: { ELITE: k(s.elitePct, T.ELITE), LEGENDARY: k(s.legendaryPct, T.LEGENDARY) },
+    rarityScale: {
+      RARE: k(s.rarePct, T.RARE),
+      ELITE: k(s.elitePct, T.ELITE),
+      LEGENDARY: k(s.legendaryCount, T.LEGENDARY),
+      NEGATIVE: k(s.redPct, T.NEGATIVE),
+    },
     epiphanyScale: k(s.positivePerStarter, T.positivePerStarter),
   };
 }
