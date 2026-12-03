@@ -17,13 +17,14 @@ import { NewGame, type NewGameChoice } from './screens/NewGame.tsx';
 import { SlotList } from './screens/SlotList.tsx';
 import { Layout, type Section } from './screens/Layout.tsx';
 import { Dashboard } from './screens/Dashboard.tsx';
-import type { DashboardData, DepthData, RosterData } from './ipc/protocol.ts';
+import type { DashboardData, DepthData, PlaybookData, RosterData } from './ipc/protocol.ts';
+import { Playbook } from './tactics/Playbook.tsx';
 import { DepthChart } from './players/DepthChart.tsx';
 import { Roster } from './players/Roster.tsx';
 import { PlayerDetail } from './players/PlayerDetail.tsx';
 
 /** The sections that have a screen so far (docs/06 §3; the rest come with T3-05 and later). */
-const AVAILABLE: ReadonlySet<Section> = new Set(['DASHBOARD', 'ROSTER', 'SETTINGS']);
+const AVAILABLE: ReadonlySet<Section> = new Set(['DASHBOARD', 'ROSTER', 'TACTICS', 'SETTINGS']);
 
 /** Creates the simulation worker (injectable for tests). */
 export type WorkerFactory = () => Worker;
@@ -73,6 +74,7 @@ export function App({
   const [data, setData] = useState<DashboardData | null>(null);
   const [roster, setRoster] = useState<RosterData | null>(null);
   const [depth, setDepth] = useState<DepthData | null>(null);
+  const [playbook, setPlaybook] = useState<PlaybookData | null>(null);
   /** The working file holds a game (title 「つづきから」). */
   const [resumable, setResumable] = useState<string | null>(null);
 
@@ -135,6 +137,7 @@ export function App({
     setData(r.data);
     setRoster(null);
     setDepth(null);
+    setPlaybook(null);
     setScreen({ name: 'game', section: 'DASHBOARD' });
   }, [jobs]);
 
@@ -192,6 +195,8 @@ export function App({
           setScreen({ name: 'game', section });
           if (section === 'ROSTER' && !roster)
             run(async () => setRoster((await jobs.run({ kind: 'roster' })).data));
+          if (section === 'TACTICS' && !playbook)
+            run(async () => setPlaybook((await jobs.run({ kind: 'playbook' })).data));
         };
         let main;
         if (screen.slots)
@@ -286,7 +291,29 @@ export function App({
                 />
               </>
             );
-        } else main = data ? <Dashboard data={data} /> : <p>{t('app.loading')}</p>;
+        } else if (screen.section === 'TACTICS')
+          main = (
+            <>
+              <div role="tablist" className="tabs">
+                <button type="button" role="tab" aria-selected>
+                  {t('tactics.sub.playbook')}
+                </button>
+              </div>
+              {playbook ? (
+                <Playbook
+                  data={playbook}
+                  onSave={async (side, entries) => {
+                    const d = (await jobs.run({ kind: 'savePlaybook', side, entries })).data;
+                    setPlaybook(d);
+                    return d;
+                  }}
+                />
+              ) : (
+                <p>{t('app.loading')}</p>
+              )}
+            </>
+          );
+        else main = data ? <Dashboard data={data} /> : <p>{t('app.loading')}</p>;
         return (
           <Layout data={data} section={screen.section} available={AVAILABLE} onNavigate={go}>
             {main}

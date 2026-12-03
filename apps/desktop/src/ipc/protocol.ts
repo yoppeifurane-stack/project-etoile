@@ -5,7 +5,7 @@
  * @see docs/07_tech_architecture.md §3.3
  */
 import type { Difficulty } from '@etoile/core';
-import type { Position, Slot } from '@etoile/engine';
+import type { PlaybookEntry, Position, Slot } from '@etoile/engine';
 import type { SaveSummary, SqlRow, SqlStatement, SqlValue } from '@etoile/persistence';
 
 /** UI → worker: a job. */
@@ -25,7 +25,96 @@ export type WorkerJob =
   | { readonly kind: 'roster' }
   | { readonly kind: 'depth' }
   | { readonly kind: 'autoDepth' }
-  | { readonly kind: 'saveDepth'; readonly depth: DepthChart };
+  | { readonly kind: 'saveDepth'; readonly depth: DepthChart }
+  | { readonly kind: 'playbook' }
+  | {
+      readonly kind: 'savePlaybook';
+      readonly side: 'offense' | 'defense';
+      readonly entries: Readonly<Record<string, PlaybookEntry>>;
+    };
+
+/** An offensive play as the playbook shows it (docs/06 §4.5, T3-07). */
+export interface PlaybookPlay {
+  readonly id: string;
+  readonly nameJa: string;
+  readonly formation: string;
+  readonly personnel: string;
+  readonly kind: 'PASS' | 'RUN';
+  readonly family: string;
+  /** Slot → route id (passes). */
+  readonly routes: Readonly<Record<string, string>>;
+  readonly progression: readonly string[];
+  readonly run?: { readonly concept: string; readonly carrier: string };
+  readonly aiTags: readonly string[];
+  readonly baseWeight: number;
+}
+
+/** A defensive call as the playbook shows it. */
+export interface PlaybookCall {
+  readonly id: string;
+  readonly nameJa: string;
+  readonly front: string;
+  readonly coverage: string;
+  readonly blitz: boolean;
+  readonly assignments: Readonly<Record<string, { readonly role: string; readonly side?: string }>>;
+  readonly aiTags: readonly string[];
+  readonly baseWeight: number;
+}
+
+export interface PlaybookData {
+  readonly formations: readonly {
+    readonly id: string;
+    readonly nameJa: string;
+    readonly qb: string;
+    /** Personnel → slot → alignment. */
+    readonly variants: Readonly<Record<string, Readonly<Record<string, string>>>>;
+  }[];
+  readonly fronts: readonly { readonly id: string; readonly nameJa: string }[];
+  readonly coverages: Readonly<Record<string, string>>;
+  readonly routes: Readonly<
+    Record<
+      string,
+      {
+        readonly nameJa: string;
+        readonly depth: number;
+        readonly dir: string;
+        readonly cols?: number;
+        readonly cls: string;
+      }
+    >
+  >;
+  readonly runConcepts: Readonly<
+    Record<
+      string,
+      {
+        readonly nameJa: string;
+        readonly gaps: readonly { readonly side: string; readonly gap: string }[];
+        readonly pullers: readonly string[];
+      }
+    >
+  >;
+  readonly roles: Readonly<
+    Record<
+      string,
+      {
+        readonly nameJa: string;
+        readonly kind: string;
+        readonly cells: readonly {
+          readonly col: string;
+          readonly depth: string;
+          readonly resp: number;
+        }[];
+      }
+    >
+  >;
+  readonly offense: readonly PlaybookPlay[];
+  readonly defense: readonly PlaybookCall[];
+  /** The team's entries (plays not listed keep their base weight, on). */
+  readonly entries: {
+    readonly offense: Readonly<Record<string, PlaybookEntry>>;
+    readonly defense: Readonly<Record<string, PlaybookEntry>>;
+  };
+}
 
 /** Slot → player ids, starter first (docs/08 depth_charts). */
 export type DepthChart = Readonly<Partial<Record<Slot, readonly string[]>>>;
@@ -167,7 +256,9 @@ export type JobResult =
   | { readonly kind: 'roster'; readonly data: RosterData }
   | { readonly kind: 'depth'; readonly data: DepthData }
   | { readonly kind: 'autoDepth'; readonly depth: DepthChart }
-  | { readonly kind: 'saveDepth'; readonly data: DepthData };
+  | { readonly kind: 'saveDepth'; readonly data: DepthData }
+  | { readonly kind: 'playbook'; readonly data: PlaybookData }
+  | { readonly kind: 'savePlaybook'; readonly data: PlaybookData };
 
 /** A short summary of a demo match (for the skeleton screen). */
 export interface DemoMatchSummary {

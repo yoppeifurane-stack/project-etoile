@@ -212,4 +212,51 @@ describe('App (T3-03, T3-04)', () => {
     await waitFor(() => expect(screen.queryByText('FS が空いています。')).toBeNull());
     expect((button('保存') as HTMLButtonElement).disabled).toBe(false);
   }, 60_000);
+
+  it('the playbook: turn a play off, set a weight, save; the diagram draws (T3-07)', async () => {
+    const { store } = await setup();
+    fireEvent.click(button('ニューゲーム'));
+    fireEvent.click(button('この設定で始める'));
+    await screen.findByRole('region', { name: '次の試合' }, { timeout: 30_000 });
+    fireEvent.click(button(/TACTICS/));
+    await screen.findByRole('region', { name: 'プレーブック' });
+    expect(screen.getByText(/^採用 \d+\/\d+$/)).toBeTruthy();
+    expect(document.querySelector('.play-diagram .route path')).toBeTruthy();
+    const toggle = screen.getAllByRole('checkbox')[0]!;
+    const name = toggle.getAttribute('aria-label')!.replace(/ を採用$/, '');
+    fireEvent.click(toggle);
+    fireEvent.change(screen.getAllByRole('slider')[1]!, { target: { value: '5' } });
+    expect(screen.getByText('保存していない変更があります。')).toBeTruthy();
+    fireEvent.click(button('保存'));
+    await screen.findByText('保存しました。');
+    const rows = await store.executor.query(
+      `SELECT b.play_id, b.enabled, b.weight FROM team_playbooks b
+         JOIN teams t ON t.team_id = b.team_id WHERE t.abbr = 'LVE' AND b.side = 'OFFENSE'`,
+    );
+    expect(rows.some((r) => Number(r['enabled']) === 0)).toBe(true);
+    expect(rows.some((r) => Number(r['weight']) === 5)).toBe(true);
+    expect(screen.getByRole('checkbox', { name: `${name} を採用` })).toHaveProperty(
+      'checked',
+      false,
+    );
+    // Defense: 22 calls, at most 20 adopted (docs/02 §9.3); a zone call shows its zones.
+    fireEvent.click(screen.getByRole('tab', { name: '守備' }));
+    expect(screen.getByText('採用 22/20')).toBeTruthy();
+    fireEvent.change(screen.getAllByRole('slider')[0]!, { target: { value: '4' } });
+    expect(screen.getByText(/あと2つOFFにすると保存できます/)).toBeTruthy();
+    expect((button('保存') as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getAllByRole('checkbox')[0]!);
+    fireEvent.click(screen.getAllByRole('checkbox')[1]!);
+    expect((button('保存') as HTMLButtonElement).disabled).toBe(false);
+    for (const g of [...document.querySelectorAll('.pb-groups button')]) {
+      fireEvent.click(g);
+      if (document.querySelector('.play-diagram .zone rect')) break;
+      for (const r of [...document.querySelectorAll('.pb-plays tbody tr')]) {
+        fireEvent.click(r);
+        if (document.querySelector('.play-diagram .zone rect')) break;
+      }
+      if (document.querySelector('.play-diagram .zone rect')) break;
+    }
+    expect(document.querySelector('.play-diagram .zone rect')).toBeTruthy();
+  }, 60_000);
 });

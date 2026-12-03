@@ -10,6 +10,7 @@ import { exp, log } from '../rng/dmath.ts';
 import type { Rng } from '../rng/index.ts';
 import { classifySituation, type Situation } from '../situation/classify.ts';
 import type { DownDistance } from '../situation/down-distance.ts';
+import { playbookFilter, playbookWeight } from '../team/playbook.ts';
 import { TENTHS, type GameState } from '../state/game-state.ts';
 import {
   DEFAULT_COACH,
@@ -148,7 +149,7 @@ export function offenseCandidates(input: CallOffenseInput, qb: PlayerSnapshot): 
     situation: { offenseHome: false, clutch: false, neutral: true },
     mods: [],
   });
-  return content.offPlays
+  const legal = content.offPlays
     .filter((p) => {
       if (p.kind !== 'RUN' && p.kind !== 'PASS') return false;
       if (input.onlyFamily && p.family !== input.onlyFamily) return false;
@@ -163,6 +164,8 @@ export function offenseCandidates(input: CallOffenseInput, qb: PlayerSnapshot): 
       return p.kind === 'RUN' || facts.deepest <= range;
     })
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  // The GM's playbook (T3-07): plays turned off are left out, unless that leaves none.
+  return playbookFilter(team, 'offense', legal);
 }
 
 /** One candidate's weight before the temperature, with its parts (for tests and "why"). */
@@ -197,7 +200,9 @@ export function playWeights(
   // The run/pass slider sets the base split whatever the playbook's size (T1-17): each side's
   // base weights are scaled so runs : passes = (100 − passRatio) : passRatio before the fits.
   const side = (kind: string) =>
-    candidates.filter((p) => p.kind === kind).reduce((t, p) => t + p.baseWeight, 0);
+    candidates
+      .filter((p) => p.kind === kind)
+      .reduce((t, p) => t + playbookWeight(team, 'offense', p), 0);
   const runBase = side('RUN');
   const passBase = side('PASS');
   const total = runBase + passBase;
@@ -242,12 +247,20 @@ export function playWeights(
           ? A.sidelineFourMin
           : 1;
     const weight =
-      p.baseWeight * situation * field * time * plan_ * matchup * adapt * repeat * clock;
+      playbookWeight(team, 'offense', p) *
+      situation *
+      field *
+      time *
+      plan_ *
+      matchup *
+      adapt *
+      repeat *
+      clock;
     return {
       play: p,
       weight,
       parts: {
-        base: p.baseWeight,
+        base: playbookWeight(team, 'offense', p),
         situation,
         field,
         time,

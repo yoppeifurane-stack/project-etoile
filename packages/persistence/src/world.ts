@@ -17,6 +17,7 @@ import {
   type Position,
   type Slot,
   type TeamSnapshot,
+  type PlaybookEntry,
 } from '@etoile/engine';
 import type { SqlExecutor, SqlStatement, SqlValue } from './index.ts';
 import { SCHEMA_VERSION } from './migrate.ts';
@@ -350,6 +351,25 @@ export async function loadTeam(
   for (const r of chemRows)
     chemistry[pairKey(playerKey(Number(r['player_a_id'])), playerKey(Number(r['player_b_id'])))] =
       Number(r['value']);
+  // The GM's playbook (T3-07): rows only for the plays the user has set.
+  const pbRows = await db.query(
+    'SELECT side, play_id, enabled, weight FROM team_playbooks WHERE team_id = ? ORDER BY side, play_id',
+    [tid],
+  );
+  const playbook: {
+    offense: Record<string, PlaybookEntry>;
+    defense: Record<string, PlaybookEntry>;
+  } = {
+    offense: {},
+    defense: {},
+  };
+  for (const r of pbRows) {
+    const side = r['side'] === 'DEFENSE' ? 'defense' : 'offense';
+    playbook[side][String(r['play_id'])] = {
+      enabled: Number(r['enabled']) === 1,
+      weight: Number(r['weight']),
+    };
+  }
   const coach = content.league.teams.find((t) => t.id === abbr)?.coach ?? 50;
   return {
     id: abbr,
@@ -366,6 +386,7 @@ export async function loadTeam(
     ...(plan.defensePlan ? { defensePlan: plan.defensePlan } : {}),
     ...(plan.rotation ? { rotation: plan.rotation } : {}),
     ...(chemRows.length ? { chemistry } : {}),
+    ...(pbRows.length ? { playbook } : {}),
   };
 }
 

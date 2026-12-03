@@ -11,6 +11,7 @@ import { classifySituation } from '../situation/classify.ts';
 import type { DownDistance } from '../situation/down-distance.ts';
 import { TENTHS, type GameState } from '../state/game-state.ts';
 import { DEFAULT_COACH, DEFAULT_DEFENSE_PLAN, type TeamSnapshot } from '../team/types.ts';
+import { playbookFilter, playbookWeight } from '../team/playbook.ts';
 
 /** The defense's memory of the offense (§11.4): runs and passes by situation and personnel. */
 export interface DefenseMemory {
@@ -119,15 +120,18 @@ export function callDefense(input: CallDefenseInput): DefenseCall {
   const bucket = bucketOf(state);
   const pPass = estimatePassProb(input.memory, state, input.visible.personnel, team, balance, rng);
   const blitz = rng.next() < clamp(plan.blitzRate * A.blitzSit[bucket], 0, 1);
-  const ofFront = content.defCalls
-    .filter((c) => c.front === front)
-    .sort((a, b) => (a.id < b.id ? -1 : 1));
+  // The GM's playbook (T3-07): calls turned off are left out, unless that leaves none.
+  const ofFront = playbookFilter(
+    team,
+    'defense',
+    content.defCalls.filter((c) => c.front === front).sort((a, b) => (a.id < b.id ? -1 : 1)),
+  );
   const pool0 = ofFront.filter((c) => (c.blitz !== undefined) === blitz);
   const pool = pool0.length > 0 ? pool0 : ofFront;
   if (pool.length === 0) throw new Error(`no defensive call for front ${front}`);
   const weights = pool.map((c) => {
     const cov = content.coverages.find((x) => x.id === c.coverage)!;
-    let w = c.baseWeight * (A.coverageFit[c.coverage]?.[bucket] ?? 1);
+    let w = playbookWeight(team, 'defense', c) * (A.coverageFit[c.coverage]?.[bucket] ?? 1);
     const single = cov.shell === 'SINGLE_HIGH' || cov.shell === 'ZERO';
     if (pPass < A.singleHighBelow && single) w *= A.singleHighBoost;
     if (plan.coverageLean === 'MAN' && cov.under === 'MAN') w *= A.leanBoost;

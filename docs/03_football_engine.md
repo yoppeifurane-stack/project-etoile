@@ -1324,7 +1324,7 @@ function callOffense(gs, sit, team, opp, plan, memory, coach, rng): OffCall {
 | DRAW | 0.5 | 0.5 | 1.1 | 0.3 | 0.6 | 0.9 | 1.3 |
 
 **実装（T1-17）**：`packages/engine/src/coach/offense.ts`（`callOffense`・`playWeights`・`offenseCandidates`）、状況分類は `packages/engine/src/situation/classify.ts`。経緯は `docs/calibration/T1-17.md`。係数と表は `balance.ai`。
-- **候補**：プレーブック（GM の設定は T2。それまではコンテンツの全ラン・パス）から、Goal Line は敵陣5yd 以内か残り1yd 以下のときだけ、QBスニークは残り1yd 以下のときだけ、全スロットにデプスチャートの選手がいる、パスは最も深いルートが QB の射程（§6.8.1）以内。
+- **候補**：プレーブック（T3-07 から GM の設定：`TeamSnapshot.playbook`。OFF のプレーは候補から外し、重み1〜5は `baseWeight` の代わりに使う。設定のないプレーは ON・`baseWeight`。全部 OFF になる状況では全プレーに戻す。`packages/engine/src/team/playbook.ts`）から、Goal Line は敵陣5yd 以内か残り1yd 以下のときだけ、QBスニークは残り1yd 以下のときだけ、全スロットにデプスチャートの選手がいる、パスは最も深いルートが QB の射程（§6.8.1）以内。
 - **表**：上の `SITUATION_FIT` に、表にない `1_LONG`・`2_MED` の列を追加した。4th down は、同じ距離の 3rd down の列を使う。`FIELD_FIT`（自陣深く・自陣・中盤・敵陣・レッドゾーン・ゴール前）と `TIME_FIT`（通常・2ミニッツ・4ミニッツ・負けていて残りわずか）は T1-17 で決めた初期値（`balance.ai.fieldFit`・`timeFit`）。**表の値は `ai.fitPower`（1.8）乗する**（§11.2 の表のままだと状況による差が小さく、3rd & 12 でもパスが約65%にとどまったため）。
 - **プランの偏り**（`planBias`）：ラン/パスのスライダー（既定50）は、候補の基準の重みの合計で正規化して「ラン：パス ＝（100 − 値）：値」にしてから状況の表を掛ける。全パスに `ai.passBias`（0.7）を掛けて、既定のプランでリーグ平均の配分になるよう較正。ディープショットの頻度（`ai.deepBias`）、注目選手（最初の読みが注目選手なら `ai.featuredBonus`）。
 - **推定マッチアップ**：相手のこの試合の守備コール（カバレッジごとの回数とブリッツ。`ai.tendencyPrior` 回ずつの仮の回数で均等へ引き寄せる）と、プレーの `vs…`・`badVs…`・`vsBlitz` のタグから点数を出し、`ai.matchScale` 倍＋ノイズ（標準偏差 `ai.matchNoise` ×（1 − offPlaycalling/100））。重み × exp(`ai.k_match` × 推定)。
@@ -1348,6 +1348,7 @@ function callDefense(gs, sit, visible /*人員・フォーメーション*/, pla
 ```
 
 **実装（T1-18）**：`packages/engine/src/coach/defense.ts`（`callDefense`・`chooseFront`・`estimatePassProb`）。経緯は `docs/calibration/T1-18.md`。係数と表は `balance.ai`。
+**T3-07**：守備も同じく、フロントのコールのうちプレーブックで ON のものだけを候補にし（全部 OFF なら全コール）、重みは設定の1〜5（なければ `baseWeight`）。プレーブックがないチームは T3-07 の前と同じ結果（黄金テストは変わらない）。
 - 守備に見えるのは、攻撃の人員とフォーメーション（攻撃が先にコールする）。
 - **フロント**：11 → Nickel、10・00 → Dime、21・12 → プランの基本フロント（`TeamSnapshot.defensePlan.baseFront`、既定 4-3）。22・13 は、敵陣5yd 以内か残り1yd 以下なら Goal Line、それ以外は基本フロント。
 - **カバレッジ**：そのフロントの守備コールのうち、ブリッツの有無が決めたとおりのもの（なければフロントの全コール）を、`baseWeight` × `COVERAGE_FIT[カバレッジ][ダウン距離]`（`balance.ai.coverageFit`、T1-18 で作成）× プランの傾き（`coverageLean` のマン／ゾーン、`shellLean` のシングルハイ／ツーハイに `ai.leanBoost`）×（予想パス率 < `ai.singleHighBelow` ならシングルハイ・Cover 0 に `ai.singleHighBoost`）の重みで選ぶ。4th down は同じ距離の 3rd down の列。

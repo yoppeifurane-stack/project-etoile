@@ -38,6 +38,7 @@ import {
   migrate,
   playerBios,
   saveDepth,
+  savePlaybook,
   saveSummary,
   seasonMatches,
   writeNewGame,
@@ -53,6 +54,7 @@ import type {
   RosterPlayer,
   DepthChart,
   DepthData,
+  PlaybookData,
   WorkerJob,
 } from '../ipc/protocol.ts';
 import { content } from './content.ts';
@@ -337,6 +339,71 @@ async function saveDepthJob(db: SqlExecutor, chart: DepthChart): Promise<DepthDa
   return depth(db);
 }
 
+/** The playbook screen's data (docs/06 §4.5): the content's plays with the team's entries. */
+async function playbook(db: SqlExecutor): Promise<PlaybookData> {
+  const { c, team } = await userTeam(db);
+  const p = c.pack;
+  return {
+    formations: p.formations.map((f) => ({
+      id: f.id,
+      nameJa: f.nameJa,
+      qb: f.qb,
+      variants: f.variants as Record<string, Record<string, string>>,
+    })),
+    fronts: p.fronts.map((f) => ({ id: f.id, nameJa: f.nameJa })),
+    coverages: Object.fromEntries(p.coverages.map((x) => [x.id, x.nameJa])),
+    routes: Object.fromEntries(
+      p.routes.map((r) => [
+        r.id,
+        {
+          nameJa: r.nameJa,
+          depth: r.depth,
+          dir: r.lateral.dir,
+          ...(r.lateral.cols ? { cols: r.lateral.cols.min } : {}),
+          cls: r.class,
+        },
+      ]),
+    ),
+    runConcepts: Object.fromEntries(
+      p.runConcepts.map((r) => [
+        r.id,
+        { nameJa: r.nameJa, gaps: r.targetGaps, pullers: r.pullers ?? [] },
+      ]),
+    ),
+    roles: Object.fromEntries(
+      p.roles.map((r) => [r.id, { nameJa: r.nameJa, kind: r.kind, cells: r.cells ?? [] }]),
+    ),
+    offense: p.offPlays
+      .filter((x) => x.kind === 'PASS' || x.kind === 'RUN')
+      .map((x) => ({
+        id: x.id,
+        nameJa: x.nameJa,
+        formation: x.formation,
+        personnel: x.personnel,
+        kind: x.kind as 'PASS' | 'RUN',
+        family: x.family,
+        routes: Object.fromEntries(
+          Object.entries(x.routes ?? {}).map(([slot, r]) => [slot, r.route]),
+        ),
+        progression: x.progression ?? [],
+        ...(x.run ? { run: { concept: x.run.concept, carrier: x.run.carrier } } : {}),
+        aiTags: x.aiTags,
+        baseWeight: x.baseWeight,
+      })),
+    defense: p.defCalls.map((x) => ({
+      id: x.id,
+      nameJa: x.nameJa,
+      front: x.front,
+      coverage: x.coverage,
+      blitz: x.blitz !== undefined,
+      assignments: x.assignments as Record<string, { role: string; side?: string }>,
+      aiTags: x.aiTags,
+      baseWeight: x.baseWeight,
+    })),
+    entries: { offense: team.playbook?.offense ?? {}, defense: team.playbook?.defense ?? {} },
+  };
+}
+
 export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult> {
   switch (job.kind) {
     case 'demoMatch':
@@ -355,5 +422,12 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
     }
     case 'saveDepth':
       return { kind: 'saveDepth', data: await saveDepthJob(db, job.depth) };
+    case 'playbook':
+      return { kind: 'playbook', data: await playbook(db) };
+    case 'savePlaybook': {
+      const club = (await leagueClubs(db)).find((x) => x.user)!;
+      await savePlaybook(db, club.abbr, job.side, job.entries);
+      return { kind: 'savePlaybook', data: await playbook(db) };
+    }
   }
 }

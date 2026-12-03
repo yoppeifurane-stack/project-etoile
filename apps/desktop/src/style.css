@@ -520,3 +520,171 @@ ul.plain {
 .issues .error {
   color: #c62828;
 }
+/* T3-07: the playbook (docs/06 §4.5). */
+.playbook-layout {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 340px;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 1100px) {
+  .playbook-layout {
+    grid-template-columns: 1fr;
+  }
+}
+.pb-groups {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pb-groups button {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.pb-groups button.selected {
+  outline: 3px solid #34508f;
+}
+.pb-groups .count {
+  opacity: 0.7;
+}
+.pb-plays {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.pb-plays th,
+.pb-plays td {
+  padding: 4px 6px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  text-align: left;
+}
+.pb-plays tr {
+  cursor: pointer;
+}
+.pb-plays tr.selected {
+  background: color-mix(in srgb, #34508f 14%, transparent);
+}
+.pb-plays tr.off td:not(:first-child) {
+  opacity: 0.45;
+}
+.pb-plays input[type='range'] {
+  width: 90px;
+  vertical-align: middle;
+}
+.adopted.over,
+.playbook .warn {
+  color: #c62828;
+  font-weight: 700;
+}
+.pb-detail dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+}
+.pb-detail dt {
+  font-weight: 700;
+}
+.pb-detail dd {
+  margin: 0;
+}
+.play-diagram {
+  width: 100%;
+  height: auto;
+  color: #1f2a44;
+}
+.play-diagram .turf {
+  fill: #e8f2e8;
+}
+.play-diagram .yard {
+  stroke: #ffffff;
+  stroke-width: 1;
+}
+.play-diagram .los {
+  stroke: #34508f;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+.play-diagram .dot-off circle {
+  fill: #ffffff;
+  stroke: #1f2a44;
+  stroke-width: 2;
+}
+.play-diagram .def-x {
+  font-size: 15px;
+  font-weight: 700;
+  fill: #8e1b1b;
+}
+.play-diagram .dot-label {
+  font-size: 8px;
+  fill: #1f2a44;
+}
+.play-diagram .route path {
+  fill: none;
+  stroke: #1f2a44;
+  stroke-width: 2;
+}
+.play-diagram .route.first-read path {
+  stroke: #c62828;
+}
+.play-diagram .route.run path {
+  stroke: #2e5aa8;
+  stroke-width: 3;
+}
+.play-diagram .route.run path.alt {
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.play-diagram .route path.pull {
+  stroke: #7a4fa0;
+  stroke-dasharray: 3 3;
+  stroke-width: 2;
+}
+.play-diagram .read-no {
+  font-size: 10px;
+  font-weight: 700;
+  fill: #c62828;
+}
+.play-diagram .zone-deep rect {
+  fill: #2e5aa8;
+}
+.play-diagram .zone-under rect {
+  fill: #e09b2d;
+}
+.play-diagram .drop {
+  stroke: #555;
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+.play-diagram .rush {
+  fill: none;
+  stroke: #8e1b1b;
+  stroke-width: 2;
+}
+.play-diagram .man {
+  font-size: 10px;
+  font-weight: 700;
+  fill: #8e1b1b;
+}
+@media (prefers-color-scheme: dark) {
+  .play-diagram .turf {
+    fill: #1d2b1f;
+  }
+  .play-diagram .yard {
+    stroke: #3a4a3c;
+  }
+  .play-diagram,
+  .play-diagram .dot-label {
+    color: #e6ebf5;
+    fill: #e6ebf5;
+  }
+  .play-diagram .route path {
+    stroke: #e6ebf5;
+  }
+  .play-diagram .dot-off circle {
+    fill: #1d2b1f;
+    stroke: #e6ebf5;
+  }
+}
