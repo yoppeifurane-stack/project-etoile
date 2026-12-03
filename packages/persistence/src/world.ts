@@ -1,0 +1,346 @@
+/**
+ * The league in the save (T3-02): writing a new game (league, conferences, divisions, clubs,
+ * season, meta, players with attributes, fit and abilities, depth charts, game plans, chemistry)
+ * and reading a club back as the engine's TeamSnapshot. Engine player ids are `P<player_id>`.
+ * Coach ratings come from the content until the staff table (Phase 4).
+ * @see docs/08_data_model.md §3–4, §8; docs/02_gdd.md §4.2
+ */
+import { conferenceOf, divisionIds, type LoadedContent } from '@etoile/content';
+import { ovr, type PlayerProfile } from '@etoile/core';
+import {
+  ATTR_CODES,
+  ENGINE_VERSION,
+  pairKey,
+  type DefensePlan,
+  type OffensePlan,
+  type PlayerSnapshot,
+  type Position,
+  type Slot,
+  type TeamSnapshot,
+} from '@etoile/engine';
+import type { SqlExecutor, SqlStatement, SqlValue } from './index.ts';
+import { SCHEMA_VERSION } from './migrate.ts';
+
+/** The engine id of a saved player. */
+export const playerKey = (id: number): string => `P${id}`;
+
+/** The saved player id of an engine id `P<n>`. */
+export function playerIdOf(key: string): number {
+  const m = /^P(\d+)$/.exec(key);
+  if (!m) throw new Error(`not a saved player id: ${key}`);
+  return Number(m[1]);
+}
+
+/** A generated club roster with its players' profiles (core `leagueRosterWithProfiles`). */
+export interface GeneratedRoster {
+  readonly team: TeamSnapshot;
+  readonly profiles: ReadonlyMap<string, PlayerProfile>;
+}
+
+export interface NewGameInput {
+  readonly content: LoadedContent;
+  /** The first season's year. */
+  readonly year: number;
+  readonly masterSeed: bigint;
+  /** The user's club (its league id, e.g. LVE). */
+  readonly userTeam: string;
+  readonly difficulty: string;
+  /** Every club's roster by club id. */
+  readonly rosters: ReadonlyMap<string, GeneratedRoster>;
+  /** ISO time of creation (the caller's clock: the save, not the engine). */
+  readonly now: string;
+  readonly settings?: Readonly<Record<string, unknown>>;
+}
+
+/** The game plan as saved (`gameplans.plan_json`). */
+interface SavedPlan {
+  readonly plan?: OffensePlan;
+  readonly defensePlan?: DefensePlan;
+  readonly rotation?: TeamSnapshot['rotation'];
+}
+
+const OL = new Set<Position>(['OT', 'OG', 'C']);
+const RECEIVERS = new Set<Position>(['RB', 'FB', 'WR', 'TE']);
+const LB = new Set<Position>(['OLB', 'ILB']);
+
+/** The kind of a chemistry pair (docs/08 §4 `chemistry.kind`). */
+function chemistryKind(a: Position, b: Position): string {
+  if ((a === 'QB' && RECEIVERS.has(b)) || (b === 'QB' && RECEIVERS.has(a))) return 'PASS';
+  if (OL.has(a) && OL.has(b)) return 'OL';
+  if (LB.has(a) && LB.has(b)) return 'LB';
+  if ((a === 'CB' && b === 'S') || (a === 'S' && b === 'CB')) return 'DB';
+  return 'OTHER';
+}
+
+/** The statements of a new game, in insert order. @see docs/02 §4.2 */
+export function newGameStatements(input: NewGameInput): SqlStatement[] {
+  const c = input.content;
+  const L = c.league;
+  const out: SqlStatement[] = [];
+  const add = (sql: string, params: readonly SqlValue[]) => out.push({ sql, params });
+  add('INSERT INTO leagues (league_id, name, short_name, founded_year) VALUES (1, ?, ?, ?)', [
+    L.name,
+    'EL',
+    input.year - 10,
+  ]);
+  const confId = new Map<string, number>();
+  L.conferences.forEach((conf, i) => {
+    confId.set(conf.id, i + 1);
+    add('INSERT INTO conferences (conference_id, league_id, code, name) VALUES (?, 1, ?, ?)', [
+      i + 1,
+      conf.id,
+      conf.name,
+    ]);
+  });
+  const divId = new Map<string, number>();
+  divisionIds(L).forEach((d, i) => {
+    divId.set(d, i + 1);
+    const name = L.conferences.flatMap((x) => x.divisions).find((x) => x.id === d)!.name;
+    add('INSERT INTO divisions (division_id, conference_id, code, name) VALUES (?, ?, ?, ?)', [
+      i + 1,
+      confId.get(conferenceOf(L, d))!,
+      d,
+      name,
+    ]);
+  });
+  const teamId = new Map<string, number>();
+  L.teams.forEach((t, i) => {
+    teamId.set(t.id, i + 1);
+    add(
+      `INSERT INTO teams (team_id, league_id, division_id, city, nickname, abbr, color_primary,
+        color_secondary, color_accent, is_main, is_user, personality)
+       VALUES (?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        i + 1,
+        divId.get(t.division)!,
+        t.city,
+        t.nickname,
+        t.id,
+        t.colors.primary,
+        t.colors.secondary,
+        t.colors.accent ?? null,
+        t.main ? 1 : 0,
+        t.id === input.userTeam ? 1 : 0,
+        t.personality,
+      ],
+    );
+  });
+  if (!teamId.has(input.userTeam)) throw new Error(`unknown user team ${input.userTeam}`);
+  add('INSERT INTO seasons (season_id, league_id, year) VALUES (1, 1, ?)', [input.year]);
+  add(
+    `INSERT INTO save_meta (id, schema_version, content_version, engine_version, balance_version,
+      master_seed, user_team_id, current_season_id, turn_index, turn_code, turn_stage, difficulty,
+      settings_json, created_at, updated_at)
+     VALUES (1, ?, ?, ?, ?, ?, ?, 1, 6, 'O7', 'PREP', ?, ?, ?, ?)`,
+    [
+      SCHEMA_VERSION,
+      L.version,
+      ENGINE_VERSION,
+      c.balance.version,
+      input.masterSeed.toString(),
+      teamId.get(input.userTeam)!,
+      input.difficulty,
+      JSON.stringify(input.settings ?? {}),
+      input.now,
+      input.now,
+    ],
+  );
+
+  let next = 1;
+  for (const t of L.teams) {
+    const roster = input.rosters.get(t.id);
+    if (!roster) throw new Error(`no roster for ${t.id}`);
+    const tid = teamId.get(t.id)!;
+    const key = new Map<string, number>();
+    for (const p of roster.team.players) {
+      const pid = next++;
+      key.set(p.id, pid);
+      const prof = roster.profiles.get(p.id);
+      if (!prof) throw new Error(`no profile for ${p.id}`);
+      add(
+        `INSERT INTO players (player_id, first_name, last_name, birth_year, region, native_lang,
+          height_cm, weight_kg, handedness, position, archetype, status, team_id, growth_type,
+          potential_grade, personality, condition, created_season_id, portrait_seed)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ACTIVE', ?, ?, ?, ?, ?, 1, ?)`,
+        [
+          pid,
+          prof.firstName,
+          prof.lastName,
+          input.year - prof.age,
+          prof.region,
+          prof.nativeLang,
+          prof.heightCm,
+          prof.weightKg,
+          prof.handedness,
+          p.position,
+          prof.archetype,
+          tid,
+          prof.growthType,
+          prof.potential,
+          prof.personality,
+          p.condition,
+          prof.portraitSeed,
+        ],
+      );
+      add(
+        `INSERT INTO player_attributes (player_id, ${ATTR_CODES.join(', ')}, ovr, updated_turn_index)
+         VALUES (?, ${ATTR_CODES.map(() => '?').join(', ')}, ?, 6)`,
+        [pid, ...ATTR_CODES.map((a) => p.attrs[a]), ovr(p, c.ratings)],
+      );
+      for (const [pos, v] of Object.entries(p.fit).sort(([a], [b]) => (a < b ? -1 : 1)))
+        add('INSERT INTO player_position_fit (player_id, position, proficiency) VALUES (?, ?, ?)', [
+          pid,
+          pos,
+          v!,
+        ]);
+      let pos = 1;
+      let neg = 101;
+      for (const ab of p.abilities) {
+        const red = c.abilities.find((x) => x.id === ab)?.category === 'NEGATIVE';
+        add(
+          `INSERT INTO player_abilities (player_id, ability_id, slot, acquired_season_id, acquired_via)
+           VALUES (?, ?, ?, 1, 'INITIAL')`,
+          [pid, ab, red ? neg++ : pos++],
+        );
+      }
+    }
+    for (const [slot, ids] of Object.entries(roster.team.depth).sort(([a], [b]) =>
+      a < b ? -1 : 1,
+    ))
+      (ids ?? []).forEach((id, i) => {
+        const pid = key.get(id);
+        if (pid !== undefined)
+          add('INSERT INTO depth_charts (team_id, slot, depth, player_id) VALUES (?, ?, ?, ?)', [
+            tid,
+            slot,
+            i + 1,
+            pid,
+          ]);
+      });
+    const plan: SavedPlan = {
+      ...(roster.team.plan ? { plan: roster.team.plan } : {}),
+      ...(roster.team.defensePlan ? { defensePlan: roster.team.defensePlan } : {}),
+      ...(roster.team.rotation ? { rotation: roster.team.rotation } : {}),
+    };
+    add(
+      'INSERT INTO gameplans (team_id, match_id, opponent_team_id, plan_json, updated_turn_index) VALUES (?, NULL, NULL, ?, 6)',
+      [tid, JSON.stringify(plan)],
+    );
+    const byId = new Map(roster.team.players.map((p) => [p.id, p]));
+    for (const [pair, value] of Object.entries(roster.team.chemistry ?? {}).sort(([a], [b]) =>
+      a < b ? -1 : 1,
+    )) {
+      const [a, b] = pair.split('|') as [string, string];
+      const [pa, pb] = [key.get(a), key.get(b)];
+      if (pa === undefined || pb === undefined) continue;
+      add(
+        `INSERT INTO chemistry (player_a_id, player_b_id, kind, value, updated_turn_index)
+         VALUES (?, ?, ?, ?, 6)`,
+        [
+          Math.min(pa, pb),
+          Math.max(pa, pb),
+          chemistryKind(byId.get(a)!.position, byId.get(b)!.position),
+          value,
+        ],
+      );
+    }
+  }
+  return out;
+}
+
+/** Writes a new game into an empty, migrated save (one transaction). */
+export async function writeNewGame(db: SqlExecutor, input: NewGameInput): Promise<void> {
+  await db.execBatch(newGameStatements(input));
+}
+
+/** A club of the save as the engine's TeamSnapshot (its id is the club's league id). */
+export async function loadTeam(
+  db: SqlExecutor,
+  abbr: string,
+  content: LoadedContent,
+): Promise<TeamSnapshot> {
+  const [team] = await db.query('SELECT team_id FROM teams WHERE abbr = ?', [abbr]);
+  if (!team) throw new Error(`no club ${abbr} in the save`);
+  const tid = Number(team['team_id']);
+  const rows = await db.query(
+    `SELECT p.player_id, p.first_name, p.last_name, p.position, p.condition, a.*
+       FROM players p JOIN player_attributes a USING (player_id)
+      WHERE p.team_id = ? AND p.status = 'ACTIVE' ORDER BY p.player_id`,
+    [tid],
+  );
+  const fit = await db.query(
+    `SELECT f.player_id, f.position, f.proficiency FROM player_position_fit f
+       JOIN players p USING (player_id) WHERE p.team_id = ? ORDER BY f.player_id, f.position`,
+    [tid],
+  );
+  const abilities = await db.query(
+    `SELECT b.player_id, b.ability_id FROM player_abilities b
+       JOIN players p USING (player_id) WHERE p.team_id = ? ORDER BY b.player_id, b.slot`,
+    [tid],
+  );
+  const fitOf = new Map<number, Partial<Record<Position, number>>>();
+  for (const r of fit) {
+    const id = Number(r['player_id']);
+    fitOf.set(id, { ...fitOf.get(id), [String(r['position'])]: Number(r['proficiency']) });
+  }
+  const abOf = new Map<number, string[]>();
+  for (const r of abilities) {
+    const id = Number(r['player_id']);
+    abOf.set(id, [...(abOf.get(id) ?? []), String(r['ability_id'])]);
+  }
+  const players: PlayerSnapshot[] = rows.map((r) => {
+    const id = Number(r['player_id']);
+    return {
+      id: playerKey(id),
+      name: `${String(r['first_name'])} ${String(r['last_name'])}`,
+      position: String(r['position']) as Position,
+      attrs: Object.fromEntries(
+        ATTR_CODES.map((a) => [a, Number(r[a])]),
+      ) as PlayerSnapshot['attrs'],
+      condition: String(r['condition']) as PlayerSnapshot['condition'],
+      fit: fitOf.get(id) ?? {},
+      abilities: abOf.get(id) ?? [],
+    };
+  });
+  const depthRows = await db.query(
+    'SELECT slot, player_id FROM depth_charts WHERE team_id = ? ORDER BY slot, depth',
+    [tid],
+  );
+  const depth: Partial<Record<Slot, string[]>> = {};
+  for (const r of depthRows) {
+    const slot = String(r['slot']) as Slot;
+    (depth[slot] ??= []).push(playerKey(Number(r['player_id'])));
+  }
+  const [planRow] = await db.query(
+    'SELECT plan_json FROM gameplans WHERE team_id = ? AND match_id IS NULL ORDER BY gameplan_id DESC LIMIT 1',
+    [tid],
+  );
+  const plan = planRow ? (JSON.parse(String(planRow['plan_json'])) as SavedPlan) : {};
+  const chemRows = await db.query(
+    `SELECT c.player_a_id, c.player_b_id, c.value FROM chemistry c
+       JOIN players p ON p.player_id = c.player_a_id WHERE p.team_id = ?
+      ORDER BY c.player_a_id, c.player_b_id`,
+    [tid],
+  );
+  const chemistry: Record<string, number> = {};
+  for (const r of chemRows)
+    chemistry[pairKey(playerKey(Number(r['player_a_id'])), playerKey(Number(r['player_b_id'])))] =
+      Number(r['value']);
+  const coach = content.league.teams.find((t) => t.id === abbr)?.coach ?? 50;
+  return {
+    id: abbr,
+    players,
+    depth,
+    coach: {
+      offPlaycalling: coach,
+      defPlaycalling: coach,
+      adaptability: coach,
+      gameManagement: coach,
+      discipline: coach,
+    },
+    ...(plan.plan ? { plan: plan.plan } : {}),
+    ...(plan.defensePlan ? { defensePlan: plan.defensePlan } : {}),
+    ...(plan.rotation ? { rotation: plan.rotation } : {}),
+    ...(chemRows.length ? { chemistry } : {}),
+  };
+}

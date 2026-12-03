@@ -996,6 +996,15 @@ advanceTurn():
 
 ## 15. マイグレーション
 
+**実装（T3-02）**：`packages/persistence`。`migrate`（`PRAGMA user_version`、移行ごとに新しい版数と一緒に1バッチ＝1トランザクション。ビルドより新しいセーブは拒否）、`MIGRATIONS[0]` ＝ `0001_phase3`（Phase 3 で使う表：`save_meta`・`leagues`・`conferences`・`divisions`・`teams`・`seasons`・`players`・`player_attributes`・`player_position_fit`・`player_abilities`・`chemistry`・`depth_charts`・`team_playbooks`・`gameplans`・`matches`・`match_plays`・`match_team_stats`）。残りの表は使うフェーズの移行で足す。実行器は `SqlExecutor`：アプリは Tauri（`07` §3.3）、テスト・ツールは `@etoile/persistence/node`（node:sqlite）。`writeNewGame`（新しいゲームを1トランザクションで書く）と `loadTeam`（球団をエンジンの `TeamSnapshot` で読む）。
+
+Phase 3 の表で上の定義と違うところ（判断）：
+- `conferences`・`divisions` に `code`（`league.json` の ID、例 `SOL_E`）、`teams` に `color_accent`・`personality`（球団の性格の類型、ADR-004）を足した。`teams.abbr` は `league.json` の球団 ID（例 `NYR`）。
+- `players.condition` は文字列（エンジンの `GREAT`〜`AWFUL`）。上の `INTEGER 1..5` の代わり。
+- `chemistry.kind` に `OTHER`（PASS・OL・LB・DB のどれでもない組）。
+- エンジンの選手 ID は `P<player_id>`（`playerKey`）。コーチの評価はスタッフの表（Phase 4）ができるまで `league.json` の値を使う。
+
+
 - `PRAGMA user_version` でスキーマ版数を管理。`packages/persistence/migrations/NNNN_description.ts` を順に適用。
 - 適用前に自動バックアップ（`<slot>.etoile.pre-NNNN.bak`）。
 - コンテンツ版数の変更（能力の削除・改名）は `content/migrations.json` の対応表（旧ID→新ID／削除時の代替）で、`player_abilities` などを更新。

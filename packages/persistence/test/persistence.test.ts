@@ -1,0 +1,155 @@
+/**
+ * Persistence (T3-02): migrations, the node:sqlite executor, and a new game written and read back
+ * (docs/08, docs/07 §3.3).
+ */
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
+import { loadContent } from '@etoile/content';
+import { leagueRosterWithProfiles, startingChemistry } from '@etoile/core';
+import { hash64, simulateMatch } from '@etoile/engine';
+import {
+  loadTeam,
+  migrate,
+  playerIdOf,
+  playerKey,
+  SCHEMA_VERSION,
+  schemaVersion,
+  writeNewGame,
+  type GeneratedRoster,
+} from '../src/index.ts';
+import { nodeSqliteExecutor } from '../src/node.ts';
+import { readContentDir } from '../../../tools/lib/content-files.ts';
+
+const c = loadContent(
+  readContentDir(join(new URL('../../../', import.meta.url).pathname, 'content')),
+);
+
+describe('migrations (docs/08 §15)', () => {
+  it('an empty save goes to the latest schema once; the tables are there', async () => {
+    const db = nodeSqliteExecutor();
+    assert.equal(await schemaVersion(db), 0);
+    assert.deepEqual(await migrate(db), [SCHEMA_VERSION]);
+    assert.deepEqual(await migrate(db), []);
+    assert.equal(await schemaVersion(db), SCHEMA_VERSION);
+    const tables = (await db.query("SELECT name FROM sqlite_master WHERE type = 'table'")).map(
+      (r) => r['name'],
+    );
+    for (const t of [
+      'save_meta',
+      'teams',
+      'players',
+      'player_attributes',
+      'depth_charts',
+      'match_plays',
+    ])
+      assert.ok(tables.includes(t), t);
+    db.close();
+  });
+
+  it('a save newer than the build is refused', async () => {
+    const db = nodeSqliteExecutor();
+    await db.execBatch([{ sql: `PRAGMA user_version = ${SCHEMA_VERSION + 1}` }]);
+    await assert.rejects(migrate(db), /newer than this build/);
+    db.close();
+  });
+});
+
+describe('node:sqlite executor', () => {
+  it('a batch is all or none; foreign keys are on', async () => {
+    const db = nodeSqliteExecutor();
+    await db.execBatch([
+      { sql: 'CREATE TABLE a (id INTEGER PRIMARY KEY)' },
+      { sql: 'CREATE TABLE b (a INTEGER REFERENCES a(id))' },
+    ]);
+    await assert.rejects(
+      db.execBatch([
+        { sql: 'INSERT INTO a VALUES (1)' },
+        { sql: 'INSERT INTO b VALUES (?)', params: [2] },
+      ]),
+    );
+    assert.deepEqual(await db.query('SELECT COUNT(*) AS n FROM a'), [{ n: 0 }]);
+    db.close();
+  });
+});
+
+describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', async () => {
+  const rosters = new Map<string, GeneratedRoster>();
+  for (const t of c.league.teams) {
+    const r = leagueRosterWithProfiles(t, hash64(7n, 'roster', t.id), c.positions, c);
+    rosters.set(t.id, {
+      ...r,
+      team: { ...r.team, chemistry: startingChemistry(r.team, c.balance) },
+    });
+  }
+  const db = nodeSqliteExecutor();
+  await migrate(db);
+  await writeNewGame(db, {
+    content: c,
+    year: 2027,
+    masterSeed: 7n,
+    userTeam: 'LVE',
+    difficulty: 'NORMAL',
+    rosters,
+    now: '2026-12-03T00:00:00.000Z',
+  });
+
+  it('32 clubs, 45 players each, the user club marked; the meta points at it', async () => {
+    assert.deepEqual(await db.query('SELECT COUNT(*) AS n FROM teams'), [{ n: 32 }]);
+    assert.deepEqual(await db.query('SELECT COUNT(*) AS n FROM players'), [{ n: 32 * 45 }]);
+    assert.deepEqual(await db.query('SELECT abbr FROM teams WHERE is_user = 1'), [{ abbr: 'LVE' }]);
+    const [meta] = await db.query(
+      'SELECT m.turn_code, t.abbr, m.master_seed FROM save_meta m JOIN teams t ON t.team_id = m.user_team_id',
+    );
+    assert.deepEqual({ ...meta }, { turn_code: 'O7', abbr: 'LVE', master_seed: '7' });
+  });
+
+  it('a club comes back as the same TeamSnapshot (ids P<n>)', async () => {
+    const orig = rosters.get('NYR')!.team;
+    const back = await loadTeam(db, 'NYR', c);
+    assert.equal(back.players.length, orig.players.length);
+    const idOf = new Map(orig.players.map((p, i) => [p.id, back.players[i]!.id]));
+    for (const [i, p] of orig.players.entries()) {
+      const q = back.players[i]!;
+      assert.equal(q.name, p.name);
+      assert.equal(q.position, p.position);
+      assert.deepEqual(q.attrs, p.attrs);
+      assert.deepEqual(q.fit, p.fit);
+      assert.deepEqual(q.abilities, p.abilities);
+      assert.equal(q.condition, p.condition);
+    }
+    for (const [slot, ids] of Object.entries(orig.depth))
+      assert.deepEqual(
+        back.depth[slot as keyof typeof back.depth],
+        ids!.map((id) => idOf.get(id)),
+        slot,
+      );
+    assert.deepEqual(back.plan, orig.plan);
+    assert.deepEqual(back.defensePlan, orig.defensePlan);
+    const chem = Object.fromEntries(
+      Object.entries(orig.chemistry!).map(([k, v]) => {
+        const [a, b] = k.split('|').map((x) => idOf.get(x)!) as [string, string];
+        return [a < b ? `${a}|${b}` : `${b}|${a}`, v];
+      }),
+    );
+    assert.deepEqual(back.chemistry, chem);
+    assert.equal(playerKey(playerIdOf(back.players[0]!.id)), back.players[0]!.id);
+  });
+
+  it('the loaded clubs play a match', async () => {
+    const r = simulateMatch({
+      seed: 1n,
+      rules: c.rules,
+      balance: c.balance,
+      commentary: c.commentary,
+      content: c.pack,
+      epTable: c.epTable,
+      abilityDefs: c.abilities,
+      home: await loadTeam(db, 'LVE', c),
+      away: await loadTeam(db, 'LAH', c),
+      options: { playoff: false },
+    });
+    assert.ok(r.plays.length > 100);
+    assert.ok(r.plays.some((p) => p.players.passer?.startsWith('P')));
+  });
+});
