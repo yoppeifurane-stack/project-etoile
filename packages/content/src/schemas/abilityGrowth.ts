@@ -37,10 +37,11 @@ export const AbilityGrowthSchema = z.strictObject({
   /** An Elite with a historic season (one of the awards) wakes to her line's Legendary. */
   awakening: z.strictObject({ awards: z.array(z.string().min(1)).min(1), minLevel: Level, chance: Share }),
   /**
-   * docs/05 §7.2: the league's holders of a rarity (% of the roster) and positives a starter; out of
-   * `range`, × `high` (above) or × `low` (below) on the next class's rate / the week's epiphany.
+   * docs/05 §7.2: the league's holders of a rarity (% of the roster; LEGENDARY a number of players,
+   * D-20) and positives a starter; out of `range`, × `high` (above) or × `low` (below) on the next
+   * class's rate (RARE, ELITE, LEGENDARY, NEGATIVE = the red ability's rate, T4-18) / the week's epiphany.
    */
-  thermostat: z.strictObject({ LEGENDARY: Thermo, ELITE: Thermo, positivePerStarter: Thermo }),
+  thermostat: z.strictObject({ LEGENDARY: Thermo, ELITE: Thermo, RARE: Thermo, NEGATIVE: Thermo, positivePerStarter: Thermo }),
   /** By rarity: a physical ability goes once its physical attributes' mean is under this, in decline. */
   loss: z.strictObject({ UNCOMMON: Level, RARE: Level, ELITE: Level, LEGENDARY: Level }),
 });

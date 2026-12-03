@@ -31,7 +31,7 @@ export interface SeasonHealth {
 export const HEALTH_TARGETS: Readonly<Record<string, readonly [number, number]>> = {
   startersOvr: [68.5, 71.5],
   tsiSpread: [3, 5],
-  legendaryPct: [2, 4],
+  legendaryCount: [8, 15],
   elitePct: [10, 15],
   rarePct: [35, 45],
   redPct: [25, 35],
@@ -116,6 +116,7 @@ export async function seasonHealth(db: SqlExecutor, seasonId: number): Promise<S
 
   // Abilities by rarity: shares of the roster holding one (docs/04 §12.3), positives a starter.
   const sh = await leagueAbilityShares(db);
+  add('legendaryCount', sh.legendaryCount);
   add('legendaryPct', sh.legendaryPct);
   add('elitePct', sh.elitePct);
   add('rarePct', sh.rarePct);

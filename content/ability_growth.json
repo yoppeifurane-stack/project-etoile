@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "maxPositive": 5,
   "epiphany": {
     "rarities": {
@@ -44,8 +44,10 @@
     "chance": 0.25
   },
   "thermostat": {
-    "LEGENDARY": { "range": [2, 4], "high": 0.5, "low": 2 },
-    "ELITE": { "range": [10, 15], "high": 0.7, "low": 1.3 },
+    "LEGENDARY": { "range": [8, 15], "high": 0.5, "low": 2 },
+    "ELITE": { "range": [10, 15], "high": 0.7, "low": 1.6 },
+    "RARE": { "range": [35, 45], "high": 0.85, "low": 1.2 },
+    "NEGATIVE": { "range": [25, 35], "high": 0.8, "low": 1.25 },
     "positivePerStarter": { "range": [1.6, 2.2], "high": 0.8, "low": 1.2 }
   },
   "loss": {

@@ -162,9 +162,11 @@ describe('ball quality (§6.8.3)', () => {
       ),
     );
 
-  it('mean 0.35 + 0.012 (A - 70), sd 0.30', () => {
-    close(q(), 0.35, 0.015);
-    close(q({ qb: rated(qb, { SAC: 90 }) }), 0.35 + 0.24, 0.015);
+  /** throw.qMeanBase (0.35 until T4-18). */
+  const B = balance.throw.qMeanBase;
+  it('mean qMeanBase + 0.012 (A - 70), sd 0.30', () => {
+    close(q(), B, 0.015);
+    close(q({ qb: rated(qb, { SAC: 90 }) }), B + 0.24, 0.015);
   });
 
   // No long-throw penalty, to see which accuracy attribute is used.
@@ -172,13 +174,13 @@ describe('ball quality (§6.8.3)', () => {
 
   it('uses SAC under 10 yards, MAC to 19, DAC from 20', () => {
     const acc = rated(qb, { SAC: 90 });
-    close(q({ qb: acc, air: 15, balance: noLong }), 0.35, 0.015, 'MAC used');
-    close(q({ qb: rated(qb, { DAC: 90 }), air: 25, balance: noLong }), 0.59, 0.015);
+    close(q({ qb: acc, air: 15, balance: noLong }), B, 0.015, 'MAC used');
+    close(q({ qb: rated(qb, { DAC: 90 }), air: 25, balance: noLong }), B + 0.24, 0.015);
   });
 
   it('hurried and on-the-run throws lose accuracy; so does air beyond air.longThrowStart', () => {
-    close(q({ hurried: true }), 0.35 - 0.012 * 14 * (1 - 70 / 120), 0.015);
-    close(q({ onRun: true }), 0.35 - 0.012 * 10 * (1 - 70 / 120), 0.015);
+    close(q({ hurried: true }), B - 0.012 * 14 * (1 - 70 / 120), 0.015);
+    close(q({ onRun: true }), B - 0.012 * 10 * (1 - 70 / 120), 0.015);
     const A = balance.air;
     const air = A.longThrowStart + 5;
     close(
@@ -200,9 +202,9 @@ describe('ball quality (§6.8.3)', () => {
     const K = balance.chemistry;
     const at = (c: number) =>
       Math.max(-K.accMax, Math.min(K.accMax, balance.throw.chemistryK * (c - K.center)));
-    close(q({ chemistry: 100 }), 0.35 + 0.012 * at(100), 0.015);
-    close(q({ chemistry: 0 }), 0.35 + 0.012 * at(0), 0.015);
-    close(q({ chemistry: K.center }), 0.35, 0.015);
+    close(q({ chemistry: 100 }), B + 0.012 * at(100), 0.015);
+    close(q({ chemistry: 0 }), B + 0.012 * at(0), 0.015);
+    close(q({ chemistry: K.center }), B, 0.015);
   });
 });
 
@@ -335,7 +337,7 @@ describe('yards after the catch and the tackle chain (§6.9)', () => {
       'yac.sepK per yard above the floor',
     );
     close(avg({ sepCatch: floor - 2 }), avg({ sepCatch: floor }), 1e-9, 'nothing below the floor');
-    assert.ok(avg({ q: 0.8 }) > avg({ q: 0.35 }) + 0.5);
+    assert.ok(avg({ q: 0.8 }) > avg({ q: 0.35 }) + 0.8 * balance.yac.perfectBonus * balance.yac.baseScale);
   });
 
   it('a catch short of the marker on a stick down: the defense rallies (T1-24b)', () => {

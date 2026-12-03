@@ -30,6 +30,13 @@ const Name = z.string().min(1);
 export const GenerationSchema = z
   .strictObject({
     version: VersionSchema,
+    /**
+     * The new league's shape (T4-18): OVR points added to every player of a roster group (QB, RB,
+     * WR, TE, OL, DL, LB, DB, K) of the generated league, on top of the club's own offsets, so that
+     * the first season starts near the league the draft and development settle into (better QBs,
+     * fewer good RBs; the mean is about 0).
+     */
+    leagueShape: z.record(z.string(), z.number()),
     attributes: z.strictObject({
       /** Noise of each attribute around the player's level. */
       attrSd: z.number().min(0),

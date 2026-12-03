@@ -1591,7 +1591,7 @@ interface PlayRecord {
 
 ### 14.1 KPI目標（リーグ平均・チームあたり1試合）
 
-近年のNFL平均（概数）を参考にした目標レンジ。完全一致は不要だが、外れたら係数を調整する。**合否は生成リーグ（能力・連携あり、`pnpm m2-check`）で判定する**。標準ロスター同士（`pnpm calibrate`）は能力なしの比較用（T2-13 の後のユーザーの判断、ADR-003）。
+近年のNFL平均（概数）を参考にした目標レンジ。完全一致は不要だが、外れたら係数を調整する。**合否は生成リーグ（能力・連携あり、`pnpm m2-check`）で判定する**。標準ロスター同士（`pnpm calibrate`）は能力なしの比較用（T2-13 の後のユーザーの判断、ADR-003）。**T4-18 以降（ADR-007）**：合否は `pnpm league-sim` の2年目以降の値で判定する（ドラフト・成長・契約を経たロスター）。`m2-check`（1年目の生成リーグ）は参考値。
 
 | KPI | 目標レンジ |
 |---|---|
@@ -1763,6 +1763,7 @@ interface PlayRecord {
   - `pa.biteBase`（0.2）・`k_fake`（0.04）・`k_runSetup`（2.0）・`runSetupCenter`（0.45）・`goodSituation`（+0.3）・`badSituation`（−0.4）：§6.10.1 の食いつきのロジット。`pa.runSetupPrior`（8）：ランの成功率を中心へ引き寄せる仮のラン回数。`pa.zoneRespLoss`（0.5）：食いついたゾーンの守備者が背後のマスで失う責任度の割合。`pa.manSepBonus`（1.0）：食いついたマンの守備者が許す分離。
   - `screen.blockBase`（1.5）・`blockK`（0.04）：スクリーンのブロックのロジット（IMB − BSH）。`screen.catchSep`（3.0）：捕球判定に使う分離。`screen.contactYards`（0.0）：フリーの守備者がいるときの最初の前進の平均。`screen.openGain`（3.5）：全員をブロックできたときの上乗せ。`screen.maxTacklers`（3）：タックルの試行の最大数。
 - **T1-12 で追加した係数**：`runBlock.climbBase`（0.85、約70%）・`climbK`（0.04）：ゾーンのダブルチームから第2レベルへのクライムのロジット（§7.3）。`runBlock.drawMax`（0.6）：ドローで DL へのブロックに足す最大のロジット（× 守備のパス予想、§11.4）。
+- **T4-18 で変更した係数**（ENGINE_VERSION 0.14.0、経緯は `docs/calibration/T4-18.md`）：長期のロスター（QB が強く、RB が弱く、DL のタックルが強い）で 1試投が高く、ラン（1キャリー・10yd以上）が低かったのを直した。`tackle.base` 1.1 → 0.96、`run.level2Gain` 2.5 → 2.8、`run.level3Gain` 6 → 7.5、`throw.qMeanBase` 0.35 → 0.31、`yac.baseScale` 0.6 → 0.48、`ai.passBias` 0.7 → 0.76、`ai.deepBias.STANDARD` 1.0 → 0.9、`goalLine.sepPen` 3.5 → 4.2、`pd.intBase` 0.09 → 0.085。
 - **T1-24 で追加・変更した係数**（経緯は `docs/calibration/T1-24.md`）：`eff.spread`（0.13）・`eff.ratingCenter`（70）、`goalLine.*`（§6.12）、`runBlock.expectK`（1.0）・`expectCenter`（0.5）、`sack.finishBase` 0.4 → 1.0、`tackle.fallBase` 1.2 → 0.6、`air.longThrowPen` 6.0 → 8.0、`pd.intBase` 0.14 → 0.09、`run.level3Gain` 4 → 6。
 - **T1-13 で追加・変更した係数**（意味は §6.7・§7.4〜7.8 の実装メモ、経緯は `docs/calibration/T1-13.md`）：`run.*` の追加分（`accK`・`ybcSd`・`level2Gain`・`level3Gain`・`minYbc`・`penMinYbc`・`blockWin`・`blockLoss`・`laneRadius`・`fitRadius`・`fitCenter`・`fitScale`・`cutbackBonus`・`overflowGap`・`penBase`・`penK`・`rallyRadius`・`rallyBase`・`rallyK`・`outsideLane`・`oobOutside`・`oobInside`）、`run.ybcBase` 1.2 → −0.4、`sneak.*`、`scramble.*`、`fumble.gang`・`defenseRecovery`・`returnMean`・`returnTd`、`fumble.base` −4.8 → −5.0、`playTime.run`・`runK`。
 - **T1-14 で追加・変更した係数**（意味は §8 の実装メモ、経緯は `docs/calibration/T1-14.md`）：`fg` の `slopeKpwK`・`center`（70）・`kacK`・`outOfRangeK`・`clutchPen`・`block`、`punt` の追加分（`grossBase` 45 → 47、`noReturn` を含む）、`kickoff` の追加分、`onside`、`playTime.punt`・`kickReturn`・`fieldGoal`・`onside`。

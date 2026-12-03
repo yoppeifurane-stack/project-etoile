@@ -153,7 +153,15 @@ describe('the year (T4-01)', () => {
         "SELECT COUNT(*) AS n FROM players WHERE condition <> 'NORMAL' OR morale <> 60",
       );
       expect(Number(moved!['n'])).toBeGreaterThan(100);
-      // O1: the year's decline, the history and retirements.
+      // O1: the year's decline, the history and retirements. The generated league's oldest are 32–33
+      // (a retirement chance well under 1%), so one AI player is made 38, the age that always retires.
+      await db.execBatch([
+        {
+          sql: `UPDATE players SET birth_year = ? WHERE player_id =
+                  (SELECT MIN(player_id) FROM players WHERE status = 'ACTIVE' AND team_id IN (SELECT team_id FROM teams WHERE is_user = 0))`,
+          params: [next.year - content().development.retirement.maxAge],
+        },
+      ]);
       const o1 = (await run({ kind: 'advanceTurn' })).data;
       expect(o1.from).toBe('O1');
       const [hist] = await db.query(

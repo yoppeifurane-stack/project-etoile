@@ -69,7 +69,8 @@ export function leagueRosterWithProfiles(
   const players = base.players.map((p) => {
     const level =
       R.level +
-      (R.groups[GROUP[p.position]] ?? 0) -
+      (R.groups[GROUP[p.position]] ?? 0) +
+      (gen?.generation.leagueShape[GROUP[p.position]] ?? 0) -
       (starters.has(p.id) ? 0 : R.depthGap) +
       rng.normal(0, PLAYER_SD);
     const fit = positions ? { fit: initialProficiency(p.position, positions, rng) } : {};
