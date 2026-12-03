@@ -464,6 +464,8 @@ export async function aiProposals(
   if (!tradeWindowOpen(next)) return { statements: out, toUser };
   const eco = economy();
   const w = await world(db);
+  // Autopilot (league-sim): no user club to propose to.
+  if (!w.ids.has(w.user)) return { statements: out, toUser };
   const rng = createRng(BigInt(st.masterSeed), `trade-ai-${st.turnIndex}`);
   const threshold = (eco.trade.threshold as Record<string, number>)[w.difficulty] ?? eco.trade.threshold.NORMAL;
   for (const team of [...w.ids.keys()].sort()) {
