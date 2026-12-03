@@ -22,6 +22,8 @@ import {
   playerBios,
   saveDepth,
   savePlaybook,
+  savePlan,
+  loadPlan,
   seasonMatches,
   type GeneratedRoster,
 } from '../src/index.ts';
@@ -243,5 +245,32 @@ describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', a
     await savePlaybook(db, 'LVE', 'offense', {});
     await savePlaybook(db, 'LVE', 'defense', {});
     assert.equal((await loadTeam(db, 'LVE', c)).playbook, undefined);
+  });
+
+  it('the standing plan and a plan for one opponent (T3-08b)', async () => {
+    const before = await loadTeam(db, 'LVE', c);
+    const plan = { ...before.plan!, passRatio: 62, featured: [] };
+    const defensePlan = { ...before.defensePlan!, blitzRate: 0.35, qbSpy: before.players[0]!.id };
+    await savePlan(db, 'LVE', {
+      plan,
+      defensePlan,
+      rotation: { offense: 'STARS', defense: 'ROTATE' },
+    });
+    const after = await loadTeam(db, 'LVE', c);
+    assert.equal(after.plan!.passRatio, 62);
+    assert.equal(after.defensePlan!.qbSpy, before.players[0]!.id);
+    assert.deepEqual(after.rotation, { offense: 'STARS', defense: 'ROTATE' });
+    await savePlan(db, 'LVE', { plan: { ...plan, passRatio: 40 } }, 'NYR');
+    assert.equal((await loadTeam(db, 'LVE', c, { opponent: 'NYR' })).plan!.passRatio, 40);
+    assert.equal((await loadTeam(db, 'LVE', c, { opponent: 'LAH' })).plan!.passRatio, 62);
+    assert.equal((await loadTeam(db, 'LVE', c)).plan!.passRatio, 62);
+    assert.equal((await loadPlan(db, 'LVE', 'NYR')).forOpponent, true);
+    assert.equal((await loadPlan(db, 'LVE', 'LAH')).forOpponent, false);
+    await assert.rejects(savePlan(db, 'LVE', { plan: { ...plan, passRatio: 80 } }), /passRatio/);
+    await assert.rejects(
+      savePlan(db, 'LVE', { defensePlan: { ...defensePlan, blitzRate: 0.3 } }),
+      /blitzRate/,
+    );
+    await savePlan(db, 'LVE', { plan: before.plan!, defensePlan: before.defensePlan! });
   });
 });

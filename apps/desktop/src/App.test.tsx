@@ -219,6 +219,7 @@ describe('App (T3-03, T3-04)', () => {
     fireEvent.click(button('この設定で始める'));
     await screen.findByRole('region', { name: '次の試合' }, { timeout: 30_000 });
     fireEvent.click(button(/TACTICS/));
+    fireEvent.click(await screen.findByRole('tab', { name: 'プレーブック' }));
     await screen.findByRole('region', { name: 'プレーブック' });
     expect(screen.getByText(/^採用 \d+\/\d+$/)).toBeTruthy();
     expect(document.querySelector('.play-diagram .route path')).toBeTruthy();
@@ -258,5 +259,50 @@ describe('App (T3-03, T3-04)', () => {
       if (document.querySelector('.play-diagram .zone rect')) break;
     }
     expect(document.querySelector('.play-diagram .zone rect')).toBeTruthy();
+  }, 60_000);
+
+  it('the game plan: preview follows the slider, advice, save for the opponent; scouting (T3-08b)', async () => {
+    const { store } = await setup();
+    fireEvent.click(button('ニューゲーム'));
+    fireEvent.click(button('この設定で始める'));
+    await screen.findByRole('region', { name: '次の試合' }, { timeout: 30_000 });
+    fireEvent.click(button(/TACTICS/));
+    await screen.findByRole('region', { name: 'ゲームプラン' });
+    expect(screen.getByText(/^W1 (ホーム|アウェイ) 相手：/)).toBeTruthy();
+    expect(screen.getByText(/^守備傾向：.+ブリッツ \d+%/)).toBeTruthy();
+    const runShare = () =>
+      Number(/ラン (\d+)%/.exec(screen.getByText(/^攻撃：ラン/).textContent!)![1]);
+    const before = runShare();
+    fireEvent.change(screen.getByRole('slider', { name: 'ラン/パス' }), {
+      target: { value: '70' },
+    });
+    await waitFor(() => expect(runShare()).toBeLessThan(before - 5));
+    // The QB spy and the shadow, then save as the plan for this opponent.
+    const spy = screen.getByRole('combobox', { name: 'QBスパイ' }) as HTMLSelectElement;
+    fireEvent.change(spy, { target: { value: spy.options[1]!.value } });
+    const shadow = screen.getByRole('combobox', { name: 'CBシャドー' }) as HTMLSelectElement;
+    fireEvent.change(shadow, { target: { value: shadow.options[1]!.value } });
+    fireEvent.click(button(/戦用に保存$/));
+    await screen.findByText('保存しました。');
+    const rows = await store.executor.query(
+      `SELECT g.plan_json, o.abbr FROM gameplans g JOIN teams t ON t.team_id = g.team_id
+         JOIN teams o ON o.team_id = g.opponent_team_id WHERE t.abbr = 'LVE'`,
+    );
+    expect(rows).toHaveLength(1);
+    const saved = JSON.parse(String(rows[0]!['plan_json']));
+    expect(saved.plan.passRatio).toBe(70);
+    expect(saved.defensePlan.qbSpy).toBe(spy.options[1]!.value);
+    expect(saved.defensePlan.cbShadow).toBe(shadow.options[1]!.value);
+    expect(screen.getByText(/戦用のプランを表示しています。$/)).toBeTruthy();
+    // The coach's advice applies to the plan (not saved until asked).
+    const apply = button('推奨を適用') as HTMLButtonElement;
+    if (!apply.disabled) {
+      fireEvent.click(apply);
+      expect(screen.getByText('推奨を適用しました（まだ保存していません）。')).toBeTruthy();
+    }
+    fireEvent.click(screen.getByRole('tab', { name: '相手スカウティング' }));
+    await screen.findByRole('region', { name: '相手スカウティング' });
+    expect(screen.getByText('主要選手')).toBeTruthy();
+    expect(screen.getByText(/^\d+%（3rd down \d+%）$/)).toBeTruthy();
   }, 60_000);
 });

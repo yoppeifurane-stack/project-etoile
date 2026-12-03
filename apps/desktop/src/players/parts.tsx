@@ -23,7 +23,7 @@ const SHAPE: Readonly<Record<string, string>> = {
   NEGATIVE: '▼',
 };
 
-export function AbilityChip({ a }: { a: AbilityView }) {
+export function AbilityChip({ a }: { a: Pick<AbilityView, 'nameJa' | 'rarity' | 'description'> }) {
   const title = `${a.nameJa}（${tk(`rarity.${a.rarity}`)}）：${a.description}`;
   return (
     <span className={`ability ability-${a.rarity}`} title={title}>

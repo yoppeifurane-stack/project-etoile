@@ -4,6 +4,7 @@
  * @see docs/08_data_model.md, docs/06_ui_ux.md §3, §4.1
  */
 import type { SqlExecutor, SqlStatement } from './index.ts';
+import type { SavedPlan } from './world.ts';
 
 export interface LeagueClub {
   /** League id (e.g. LVE). */
@@ -179,4 +180,50 @@ export async function savePlaybook(
     });
   }
   await db.execBatch(statements);
+}
+
+const BLITZ_RATES = new Set([0.1, 0.22, 0.35, 0.5]);
+
+/**
+ * Saves a club's game plan (docs/02 §9.4, docs/06 §4.6; T3-08b): the standing plan, or the plan for
+ * one opponent. Replaces the earlier row of the same kind. Checks the ranges of docs/02 §9.4.
+ */
+export async function savePlan(
+  db: SqlExecutor,
+  abbr: string,
+  plan: SavedPlan,
+  opponent?: string,
+): Promise<void> {
+  const o = plan.plan;
+  if (o) {
+    if (!Number.isInteger(o.passRatio) || o.passRatio < 30 || o.passRatio > 70)
+      throw new Error(`passRatio 30–70: ${o.passRatio}`);
+    if (o.featured.length > 2) throw new Error('at most two featured players');
+  }
+  if (plan.defensePlan && !BLITZ_RATES.has(plan.defensePlan.blitzRate))
+    throw new Error(`blitzRate: ${plan.defensePlan.blitzRate}`);
+  const ids = await db.query(
+    `SELECT t.team_id, (SELECT team_id FROM teams WHERE abbr = ?) AS opp,
+            (SELECT turn_index FROM save_meta) AS turn
+       FROM teams t WHERE t.abbr = ?`,
+    [opponent ?? null, abbr],
+  );
+  const r = ids[0];
+  if (!r) throw new Error(`no club ${abbr} in the save`);
+  if (opponent !== undefined && r['opp'] === null) throw new Error(`no club ${opponent}`);
+  const tid = Number(r['team_id']);
+  const opp = opponent === undefined ? null : Number(r['opp']);
+  await db.execBatch([
+    {
+      sql:
+        opp === null
+          ? 'DELETE FROM gameplans WHERE team_id = ? AND match_id IS NULL AND opponent_team_id IS NULL'
+          : 'DELETE FROM gameplans WHERE team_id = ? AND match_id IS NULL AND opponent_team_id = ?',
+      params: opp === null ? [tid] : [tid, opp],
+    },
+    {
+      sql: 'INSERT INTO gameplans (team_id, match_id, opponent_team_id, plan_json, updated_turn_index) VALUES (?, NULL, ?, ?, ?)',
+      params: [tid, opp, JSON.stringify(plan), Number(r['turn'] ?? 0)],
+    },
+  ]);
 }

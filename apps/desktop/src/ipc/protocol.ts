@@ -5,7 +5,15 @@
  * @see docs/07_tech_architecture.md §3.3
  */
 import type { Difficulty } from '@etoile/core';
-import type { PlaybookEntry, Position, Slot } from '@etoile/engine';
+import type {
+  DefensePlan,
+  OffensePlan,
+  PlaybookEntry,
+  Position,
+  Slot,
+  TeamSnapshot,
+} from '@etoile/engine';
+import type { Advice, DefensePreview, OffensePreview } from '@etoile/core';
 import type { SaveSummary, SqlRow, SqlStatement, SqlValue } from '@etoile/persistence';
 
 /** UI → worker: a job. */
@@ -27,6 +35,9 @@ export type WorkerJob =
   | { readonly kind: 'autoDepth' }
   | { readonly kind: 'saveDepth'; readonly depth: DepthChart }
   | { readonly kind: 'playbook' }
+  | { readonly kind: 'gameplan' }
+  | { readonly kind: 'gameplanPreview'; readonly plan: GameplanPlan }
+  | { readonly kind: 'saveGameplan'; readonly plan: GameplanPlan; readonly forOpponent: boolean }
   | {
       readonly kind: 'savePlaybook';
       readonly side: 'offense' | 'defense';
@@ -114,6 +125,54 @@ export interface PlaybookData {
     readonly offense: Readonly<Record<string, PlaybookEntry>>;
     readonly defense: Readonly<Record<string, PlaybookEntry>>;
   };
+}
+
+/** A complete game plan (docs/02 §9.4, T3-08b). */
+export interface GameplanPlan {
+  readonly plan: OffensePlan;
+  readonly defensePlan: DefensePlan;
+  readonly rotation: NonNullable<TeamSnapshot['rotation']>;
+}
+
+/** A player as the game plan's pickers show him. */
+export interface GameplanPlayer {
+  readonly id: string;
+  readonly name: string;
+  readonly jersey?: number;
+  readonly position: Position;
+  readonly ovr: number;
+  readonly spd: number;
+  readonly abilities: readonly {
+    readonly nameJa: string;
+    readonly rarity: string;
+    readonly description: string;
+  }[];
+}
+
+/** The game plan screen and the opponent's scouting (docs/06 §4.6–4.7). */
+export interface GameplanData {
+  readonly plan: GameplanPlan;
+  /** The plan shown is the one saved for this opponent. */
+  readonly forOpponent: boolean;
+  readonly players: readonly GameplanPlayer[];
+  /** The user's plan's expected calls. */
+  readonly preview: { readonly offense: OffensePreview; readonly defense: DefensePreview };
+  readonly opponent?: {
+    readonly club: ClubRef;
+    readonly turnCode: string;
+    readonly venue: 'HOME' | 'AWAY';
+    /** Its key players (best OVR first) and its receivers and quarterback. */
+    readonly players: readonly GameplanPlayer[];
+    readonly keyPlayers: readonly string[];
+    readonly wr1?: string;
+    readonly qb?: string;
+    readonly offense: OffensePreview;
+    readonly defense: DefensePreview;
+    readonly passRatio: number;
+  };
+  readonly advice: readonly Advice[];
+  /** Coverage id → name. */
+  readonly coverages: Readonly<Record<string, string>>;
 }
 
 /** Slot → player ids, starter first (docs/08 depth_charts). */
@@ -258,6 +317,12 @@ export type JobResult =
   | { readonly kind: 'autoDepth'; readonly depth: DepthChart }
   | { readonly kind: 'saveDepth'; readonly data: DepthData }
   | { readonly kind: 'playbook'; readonly data: PlaybookData }
+  | { readonly kind: 'gameplan'; readonly data: GameplanData }
+  | {
+      readonly kind: 'gameplanPreview';
+      readonly preview: GameplanData['preview'];
+    }
+  | { readonly kind: 'saveGameplan'; readonly data: GameplanData }
   | { readonly kind: 'savePlaybook'; readonly data: PlaybookData };
 
 /** A short summary of a demo match (for the skeleton screen). */

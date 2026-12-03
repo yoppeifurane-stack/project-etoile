@@ -67,7 +67,7 @@ export interface ScheduledMatch {
 }
 
 /** The game plan as saved (`gameplans.plan_json`). */
-interface SavedPlan {
+export interface SavedPlan {
   readonly plan?: OffensePlan;
   readonly defensePlan?: DefensePlan;
   readonly rotation?: TeamSnapshot['rotation'];
@@ -283,6 +283,8 @@ export async function loadTeam(
   db: SqlExecutor,
   abbr: string,
   content: LoadedContent,
+  /** The plan saved for this opponent is used when there is one (docs/06 §4.6, T3-08b). */
+  options: { readonly opponent?: string } = {},
 ): Promise<TeamSnapshot> {
   const [team] = await db.query('SELECT team_id FROM teams WHERE abbr = ?', [abbr]);
   if (!team) throw new Error(`no club ${abbr} in the save`);
@@ -336,11 +338,7 @@ export async function loadTeam(
     const slot = String(r['slot']) as Slot;
     (depth[slot] ??= []).push(playerKey(Number(r['player_id'])));
   }
-  const [planRow] = await db.query(
-    'SELECT plan_json FROM gameplans WHERE team_id = ? AND match_id IS NULL ORDER BY gameplan_id DESC LIMIT 1',
-    [tid],
-  );
-  const plan = planRow ? (JSON.parse(String(planRow['plan_json'])) as SavedPlan) : {};
+  const plan = (await loadPlan(db, abbr, options.opponent)).plan;
   const chemRows = await db.query(
     `SELECT c.player_a_id, c.player_b_id, c.value FROM chemistry c
        JOIN players p ON p.player_id = c.player_a_id WHERE p.team_id = ?
@@ -425,4 +423,37 @@ export async function saveSummary(db: SqlExecutor): Promise<SaveSummary | null> 
 /** Marks the save as written now (before a manual or automatic save). */
 export async function touchSave(db: SqlExecutor, now: string): Promise<void> {
   await db.execBatch([{ sql: 'UPDATE save_meta SET updated_at = ? WHERE id = 1', params: [now] }]);
+}
+
+/**
+ * A club's game plan (docs/06 §4.6, T3-08b): the one saved for `opponent` if there is one, else
+ * the club's standing plan (`gameplans` rows without a match; the standing one has no opponent).
+ */
+export async function loadPlan(
+  db: SqlExecutor,
+  abbr: string,
+  opponent?: string,
+): Promise<{ readonly plan: SavedPlan; readonly forOpponent: boolean }> {
+  const [team] = await db.query('SELECT team_id FROM teams WHERE abbr = ?', [abbr]);
+  if (!team) throw new Error(`no club ${abbr} in the save`);
+  const tid = Number(team['team_id']);
+  if (opponent !== undefined) {
+    const [row] = await db.query(
+      `SELECT g.plan_json FROM gameplans g JOIN teams o ON o.team_id = g.opponent_team_id
+        WHERE g.team_id = ? AND g.match_id IS NULL AND o.abbr = ?
+        ORDER BY g.gameplan_id DESC LIMIT 1`,
+      [tid, opponent],
+    );
+    if (row) return { plan: JSON.parse(String(row['plan_json'])) as SavedPlan, forOpponent: true };
+  }
+  const [row] = await db.query(
+    `SELECT plan_json FROM gameplans
+      WHERE team_id = ? AND match_id IS NULL AND opponent_team_id IS NULL
+      ORDER BY gameplan_id DESC LIMIT 1`,
+    [tid],
+  );
+  return {
+    plan: row ? (JSON.parse(String(row['plan_json'])) as SavedPlan) : {},
+    forOpponent: false,
+  };
 }

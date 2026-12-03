@@ -11,6 +11,9 @@ import {
   slotScore,
   defaultPlans,
   displayStats,
+  expectedDefense,
+  expectedOffense,
+  planAdvice,
   expectedWinPct,
   leagueRoster,
   newGameLeague,
@@ -23,6 +26,8 @@ import {
 } from '@etoile/core';
 import {
   ATTR_CODES,
+  DEFAULT_DEFENSE_PLAN,
+  DEFAULT_OFFENSE_PLAN,
   hash64,
   pairKey,
   positionFitPenalty,
@@ -30,11 +35,14 @@ import {
   simulateMatch,
   teamStrength,
   type Position,
+  type TeamSnapshot,
 } from '@etoile/engine';
 import { POSITIONS } from '@etoile/content';
 import {
   leagueClubs,
+  loadPlan,
   loadTeam,
+  savePlan,
   migrate,
   playerBios,
   saveDepth,
@@ -55,6 +63,9 @@ import type {
   DepthChart,
   DepthData,
   PlaybookData,
+  GameplanData,
+  GameplanPlan,
+  GameplanPlayer,
   WorkerJob,
 } from '../ipc/protocol.ts';
 import { content } from './content.ts';
@@ -404,6 +415,111 @@ async function playbook(db: SqlExecutor): Promise<PlaybookData> {
   };
 }
 
+/** A team's plan, complete (defaults where it has none). */
+function fullPlan(team: TeamSnapshot): GameplanPlan {
+  return {
+    plan: team.plan ?? DEFAULT_OFFENSE_PLAN,
+    defensePlan: team.defensePlan ?? DEFAULT_DEFENSE_PLAN,
+    rotation: team.rotation ?? { offense: 'STANDARD', defense: 'STANDARD' },
+  };
+}
+const withPlan = (team: TeamSnapshot, p: GameplanPlan): TeamSnapshot => ({ ...team, ...p });
+
+/** The user's next game: opponent and venue (none after the season). */
+async function nextGame(db: SqlExecutor, user: string) {
+  const next = (await seasonMatches(db)).find(
+    (g) => g.status === 'SCHEDULED' && (g.home === user || g.away === user),
+  );
+  if (!next) return null;
+  const venue: 'HOME' | 'AWAY' = next.home === user ? 'HOME' : 'AWAY';
+  return { turnCode: next.turnCode, venue, opponent: venue === 'HOME' ? next.away : next.home };
+}
+
+/** The game plan screen with the scouting of the next opponent (docs/06 §4.6–4.7). */
+async function gameplan(db: SqlExecutor): Promise<GameplanData> {
+  const c = content();
+  const clubs = await leagueClubs(db);
+  const club = clubs.find((x) => x.user);
+  if (!club) throw new Error('no game open');
+  const next = await nextGame(db, club.abbr);
+  const saved = await loadPlan(db, club.abbr, next?.opponent);
+  const team = await loadTeam(db, club.abbr, c, next ? { opponent: next.opponent } : {});
+  const bios = await playerBios(db, club.abbr);
+  const abilityDefs = new Map(c.abilities.map((a) => [a.id, a]));
+  const pc = { pack: c.pack, balance: c.balance, rules: c.rules };
+  const o = (p: TeamSnapshot['players'][number]) => ovr(p, c.ratings);
+  const player = (
+    p: TeamSnapshot['players'][number],
+    jersey: number | undefined,
+  ): GameplanPlayer => ({
+    id: p.id,
+    name: p.name ?? p.id,
+    ...(jersey !== undefined ? { jersey } : {}),
+    position: p.position,
+    ovr: o(p),
+    spd: p.attrs.SPD,
+    abilities: p.abilities.flatMap((id) => {
+      const a = abilityDefs.get(id);
+      return a ? [{ nameJa: a.nameJa, rarity: a.rarity, description: a.description }] : [];
+    }),
+  });
+  const plan = fullPlan(team);
+  let opponent: GameplanData['opponent'];
+  let advice: GameplanData['advice'] = [];
+  if (next) {
+    const opp = clubs.find((x) => x.abbr === next.opponent)!;
+    const theirs = await loadTeam(db, opp.abbr, c);
+    const theirBios = await playerBios(db, opp.abbr);
+    const offense = expectedOffense(theirs, pc);
+    const defense = expectedDefense(theirs, pc);
+    const byOvr = [...theirs.players].sort((a, b) => o(b) - o(a) || (a.id < b.id ? -1 : 1));
+    const wrs = byOvr.filter((p) => p.position === 'WR');
+    const qbId = theirs.depth.QB?.[0];
+    const shown = new Set([...byOvr.slice(0, 4), ...wrs.slice(0, 4)].map((p) => p.id));
+    if (qbId) shown.add(qbId);
+    opponent = {
+      club: ref(opp),
+      turnCode: next.turnCode,
+      venue: next.venue,
+      players: byOvr
+        .filter((p) => shown.has(p.id))
+        .map((p) => player(p, theirBios.get(p.id)?.jersey)),
+      keyPlayers: byOvr.slice(0, 4).map((p) => p.id),
+      ...(wrs[0] ? { wr1: wrs[0].id } : {}),
+      ...(qbId ? { qb: qbId } : {}),
+      offense,
+      defense,
+      passRatio: fullPlan(theirs).plan.passRatio,
+    };
+    advice = planAdvice({
+      own: team,
+      opponent: theirs,
+      oppOffense: offense,
+      oppDefense: defense,
+      ovr: o,
+    });
+  }
+  return {
+    plan,
+    forOpponent: saved.forOpponent,
+    players: [...team.players]
+      .sort((a, b) => o(b) - o(a) || (a.id < b.id ? -1 : 1))
+      .map((p) => player(p, bios.get(p.id)?.jersey)),
+    preview: { offense: expectedOffense(team, pc), defense: expectedDefense(team, pc) },
+    ...(opponent ? { opponent } : {}),
+    advice,
+    coverages: Object.fromEntries(c.pack.coverages.map((x) => [x.id, x.nameJa])),
+  };
+}
+
+/** The expected calls of a plan being edited (docs/06 §4.6: updated at once). */
+async function gameplanPreview(db: SqlExecutor, p: GameplanPlan) {
+  const { c, team } = await userTeam(db);
+  const t = withPlan(team, p);
+  const pc = { pack: c.pack, balance: c.balance, rules: c.rules };
+  return { offense: expectedOffense(t, pc), defense: expectedDefense(t, pc) };
+}
+
 export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult> {
   switch (job.kind) {
     case 'demoMatch':
@@ -424,6 +540,17 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'saveDepth', data: await saveDepthJob(db, job.depth) };
     case 'playbook':
       return { kind: 'playbook', data: await playbook(db) };
+    case 'gameplan':
+      return { kind: 'gameplan', data: await gameplan(db) };
+    case 'gameplanPreview':
+      return { kind: 'gameplanPreview', preview: await gameplanPreview(db, job.plan) };
+    case 'saveGameplan': {
+      const club = (await leagueClubs(db)).find((x) => x.user)!;
+      const next = await nextGame(db, club.abbr);
+      if (job.forOpponent && !next) throw new Error('no next opponent');
+      await savePlan(db, club.abbr, job.plan, job.forOpponent ? next!.opponent : undefined);
+      return { kind: 'saveGameplan', data: await gameplan(db) };
+    }
     case 'savePlaybook': {
       const club = (await leagueClubs(db)).find((x) => x.user)!;
       await savePlaybook(db, club.abbr, job.side, job.entries);
