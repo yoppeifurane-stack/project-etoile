@@ -145,6 +145,7 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 5 | T5-01 learningパッケージ（カード・出題・採点） | ✅ |
 | Phase 5 | T5-02 FSRS・評価の自動変換・新規上限 | ✅ |
 | Phase 5 | T5-03 報酬・日次上限・休息ボーナス・財布 | ✅ |
+| Phase 5 | T5-04 learning.db・2段階の使用処理 | ✅ |
 | Phase 5 | T5-05 語彙 Core A1 500語 | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
