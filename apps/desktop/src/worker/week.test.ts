@@ -693,3 +693,30 @@ describe('abilities after creation (T4-12)', () => {
     }
   });
 });
+
+describe('the roster minimum (docs/02 §9.1)', () => {
+  it('a user club without a center and a punter is filled from P1 and its games are played', { timeout: 300_000 }, async () => {
+    const { db, run } = await newGame();
+    const user = '(SELECT team_id FROM teams WHERE is_user = 1)';
+    const gone = (await db.query(`SELECT player_id FROM players WHERE team_id = ${user} AND position IN ('C', 'P') AND status IN ('ACTIVE', 'PRACTICE')`)).map((r) => Number(r['player_id']));
+    expect(gone.length).toBeGreaterThan(1);
+    for (const id of gone)
+      await db.execBatch([
+        { sql: "UPDATE players SET status = 'FA', team_id = NULL WHERE player_id = ?", params: [id] },
+        { sql: "UPDATE contracts SET status = 'RELEASED' WHERE player_id = ? AND status = 'ACTIVE'", params: [id] },
+        { sql: 'DELETE FROM depth_charts WHERE player_id = ?', params: [id] },
+      ]);
+    const count = async (pos: string) =>
+      Number((await db.query(`SELECT COUNT(*) AS n FROM players WHERE team_id = ${user} AND status = 'ACTIVE' AND position = ?`, [pos]))[0]!['n']);
+    // The off-season is the user's to manage.
+    await run({ kind: 'advanceTurn' }); // O7 → O8
+    expect(await count('P')).toBe(0);
+    await run({ kind: 'advanceTurn' }); // O8 → P1
+    let adv = (await run({ kind: 'advanceTurn', auto: true })).data; // P1: the minimum is filled
+    expect(await count('P')).toBe(1);
+    expect(adv.emergencySigned?.length).toBeGreaterThan(0);
+    // Games are played with the filled roster (no "nobody available").
+    for (let i = 0; i < 4 && adv.played === 0; i++) adv = (await run({ kind: 'advanceTurn', auto: true })).data;
+    expect(adv.played).toBeGreaterThan(0);
+  });
+});

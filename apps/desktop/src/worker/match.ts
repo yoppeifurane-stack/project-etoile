@@ -13,6 +13,7 @@ import {
   recoveredWeeks,
   reasons,
   successful,
+  completeDepth,
 } from '@etoile/core';
 import {
   DEFAULT_DEFENSE_PLAN,
@@ -55,6 +56,9 @@ import type {
 import { content } from './content.ts';
 import { facilityLevels } from './finance.ts';
 import { withClub } from './staff.ts';
+
+/** Slots with nobody available get the automatic chart or an emergency fill-in (docs/02 §9.1). */
+const playable = (t: TeamSnapshot, c: ReturnType<typeof content>): TeamSnapshot => ({ ...t, depth: completeDepth(t, c) });
 
 /** Penalty checks: made on every snap, never what decided a play (left out of 「なぜ？」). */
 export const PENALTY_CHECKS: ReadonlySet<string> = new Set([
@@ -214,8 +218,8 @@ async function prepare(db: SqlExecutor) {
     (g) => g.status === 'SCHEDULED' && (g.home === club.abbr || g.away === club.abbr),
   );
   if (!match) throw new Error('no game to play');
-  const home = await withClub(db, await loadTeam(db, match.home, c, { opponent: match.away, available: true }));
-  const away = await withClub(db, await loadTeam(db, match.away, c, { opponent: match.home, available: true }));
+  const home = await withClub(db, playable(await loadTeam(db, match.home, c, { opponent: match.away, available: true }), c));
+  const away = await withClub(db, playable(await loadTeam(db, match.away, c, { opponent: match.home, available: true }), c));
   const userSide: TeamSide = match.home === club.abbr ? 'HOME' : 'AWAY';
   return { clubs, match, home, away, userSide };
 }
@@ -347,8 +351,8 @@ export async function turnGames(db: SqlExecutor, turnCode: string, userClub?: st
     (g) => g.turnCode === turnCode && g.status === 'SCHEDULED',
   );
   for (const g of week) {
-    const home = await withClub(db, await loadTeam(db, g.home, c, { opponent: g.away, available: true }));
-    const away = await withClub(db, await loadTeam(db, g.away, c, { opponent: g.home, available: true }));
+    const home = await withClub(db, playable(await loadTeam(db, g.home, c, { opponent: g.away, available: true }), c));
+    const away = await withClub(db, playable(await loadTeam(db, g.away, c, { opponent: g.home, available: true }), c));
     const r = simulateMatch(setupOf(g.seed, home, away, g));
     const mine = userClub !== undefined && (g.home === userClub || g.away === userClub);
     statements.push(...(await gameStatements(db, g, home, away, r, mine ? { plays: true } : {})));

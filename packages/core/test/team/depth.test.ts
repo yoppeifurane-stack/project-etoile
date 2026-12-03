@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { content } from '../support/content.ts';
 import { hash64 } from '@etoile/engine';
 import { leagueRoster } from '../../src/league/roster.ts';
-import { autoDepth, depthIssues, DEPTH_GROUPS, slotScore } from '../../src/team/depth.ts';
+import { ALL_SLOTS, autoDepth, completeDepth, depthIssues, DEPTH_GROUPS, slotScore } from '../../src/team/depth.ts';
 
 const c = content();
 const team = leagueRoster(c.league.teams[0]!, hash64(3n, 'roster', 'x'), c.positions, c);
@@ -50,4 +50,21 @@ describe('depth chart (docs/06 §4.2, T3-06)', () => {
     assert.ok(issues.some((i) => i.kind === 'DOUBLE_START' && i.player === wr));
     assert.ok(issues.some((i) => i.kind === 'LOW_FIT' && i.slot === 'CB1' && i.player === ol));
   });
+
+  it('completeDepth keeps the chart, fills empty slots, and finds a fill-in when nobody fits (docs/02 §9.1)', () => {
+    const d = autoDepth(team, c);
+    const noP = team.players.filter((p) => p.position !== 'P');
+    const kept = { ...d, K: [], C: ['nobody', ...(d.C ?? [])] };
+    const full = completeDepth({ ...team, players: noP, depth: kept }, c);
+    for (const slot of ALL_SLOTS) assert.ok((full[slot] ?? []).length > 0, slot);
+    assert.deepEqual(full.QB, d.QB);
+    assert.deepEqual(full.C, d.C);
+    assert.deepEqual(full.K, d.K);
+    // No punter on the team: the best by the punter's score kicks.
+    assert.ok(noP.some((p) => p.id === full.P![0]));
+    // A full chart is left as it is.
+    const own = completeDepth(team, c);
+    for (const slot of ALL_SLOTS) if (team.depth[slot]?.length) assert.deepEqual(own[slot], team.depth[slot], slot);
+  });
 });
+

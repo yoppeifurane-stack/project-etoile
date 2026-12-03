@@ -78,8 +78,11 @@ function nextJersey(taken: Map<number, Set<number>>, teamId: number): number {
  * its minimum, if the cap has room (a practice squad player of the group is promoted first).
  * @see docs/02 §7.6 「FA：キャップ内で需要を埋める」
  */
-export async function gmSigningStatements(db: SqlExecutor, st: TurnState): Promise<{ statements: SqlStatement[]; signed: number }> {
-  if (st.turnCode === 'O3' || st.turnCode === 'O4' || st.turnCode === 'O6') return { statements: [], signed: 0 };
+export async function gmSigningStatements(
+  db: SqlExecutor,
+  st: TurnState,
+): Promise<{ statements: SqlStatement[]; signed: number; userSigned: string[] }> {
+  if (st.turnCode === 'O3' || st.turnCode === 'O4' || st.turnCode === 'O6') return { statements: [], signed: 0, userSigned: [] };
   const eco = content().economy;
   const user = await userAbbr(db);
   const ids = await teamIds(db);
@@ -101,12 +104,16 @@ export async function gmSigningStatements(db: SqlExecutor, st: TurnState): Promi
   const max = turnPhase(st.turnCode) === 'OFFSEASON' && st.turnCode !== 'O8' ? eco.roster.offseasonMax : eco.roster.max;
   const statements: SqlStatement[] = [];
   let signed = 0;
+  const userSigned: string[] = [];
+  // The user's club is filled only from P1 on, and only up to the minimum (docs/02 §9.1): the
+  // off-season is the user's to manage, but a game needs every position.
+  const userFill = turnPhase(st.turnCode) !== 'OFFSEASON';
   for (const team of [...ids.keys()].sort()) {
-    if (team === user) continue;
+    if (team === user && !userFill) continue;
     const tid = ids.get(team)!;
     const roster = active.filter((p) => p.team === team);
     const count = (g: string) => roster.filter((p) => rosterGroup(p.position) === g).length;
-    const target = st.turnCode === 'O7' ? eco.roster.ideal : eco.roster.minimum;
+    const target = st.turnCode === 'O7' && team !== user ? eco.roster.ideal : eco.roster.minimum;
     for (const [g, n] of Object.entries(target).sort(([a], [b]) => (a < b ? -1 : 1))) {
       let short = n - count(g);
       while (short > 0 && roster.length < max) {
@@ -116,13 +123,15 @@ export async function gmSigningStatements(db: SqlExecutor, st: TurnState): Promi
           practice.splice(practice.indexOf(ps), 1);
           roster.push(ps);
           short--;
+          if (team === user) userSigned.push(ps.name);
           continue;
         }
         const room = cap - (payroll.get(team) ?? 0);
         const pool = fas
           .filter((p) => rosterGroup(p.position) === g && (st.turnCode !== 'O7' || udfa.has(p.playerId)))
           .map((p) => ({ p, ask: askOf(p, st.year, rar) }))
-          .filter((x) => x.ask <= room)
+          // Below the minimum a club may always sign at the minimum salary, over the cap if need be.
+          .filter((x) => x.ask <= Math.max(room, eco.minSalary))
           .sort((a, b) => gmFaScore(gp(b.p, st.year), modes.get(team)!, eco) - gmFaScore(gp(a.p, st.year), modes.get(team)!, eco) || a.p.playerId - b.p.playerId);
         const pick = pool[0];
         if (!pick) break;
@@ -144,10 +153,11 @@ export async function gmSigningStatements(db: SqlExecutor, st: TurnState): Promi
         roster.push(pick.p);
         short--;
         signed++;
+        if (team === user) userSigned.push(pick.p.name);
       }
     }
   }
-  return { statements, signed };
+  return { statements, signed, userSigned };
 }
 
 /**

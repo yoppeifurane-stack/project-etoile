@@ -261,6 +261,7 @@ export function App({
         ...(r.signed?.length ? [t('dash.signed', { names: r.signed.join(t('list.sep')) })] : []),
         ...(r.tradeOffers ? [t('dash.tradeOffers', { n: r.tradeOffers })] : []),
         ...(r.staffLeft ? [t('dash.staffLeft', { names: r.staffLeft.join(t('list.sep')) })] : []),
+        ...(r.emergencySigned ? [t('dash.emergencySigned', { names: r.emergencySigned.join(t('list.sep')) })] : []),
         ...(r.cutdown
           ? [t('dash.cutdown', { released: r.cutdown.released.join(t('list.sep')) || t('list.none'), practice: r.cutdown.practice.join(t('list.sep')) || t('list.none') })]
           : []),

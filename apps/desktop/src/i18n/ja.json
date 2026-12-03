@@ -945,6 +945,7 @@
   "practice.saved": "保存しました",
   "dash.champion": "Étoile Bowl 優勝：{team}",
   "dash.retired": "引退：{names}",
+  "dash.emergencySigned": "ポジションの最低人数を割ったため、緊急で補充しました：{names}。「契約」で確認できます。",
   "player.growth.candidates": "閃き候補",
   "player.growth.candidatesHelp": "関連する能力値の平均が基準に届き、試合に半分以上出た週に、確率で閃きます。練習で関連する能力値を鍛えると確率が上がります。",
   "player.growth.none": "閃ける能力はありません（正能力の枠がいっぱい、または候補なし）。",

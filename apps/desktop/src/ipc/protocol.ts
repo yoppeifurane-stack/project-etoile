@@ -468,6 +468,8 @@ export interface AdvanceData {
   readonly cutdown?: { readonly released: readonly string[]; readonly practice: readonly string[] };
   /** The user's staff whose contract ended at O2 and who left (T4-11). */
   readonly staffLeft?: readonly string[];
+  /** Players the club signed or promoted because a position group fell under the minimum (docs/02 §9.1). */
+  readonly emergencySigned?: readonly string[];
   /** The user's players' abilities learned, promoted, awakened or lost (T4-12, docs/04 §12). */
   readonly abilities?: readonly {
     readonly name: string;

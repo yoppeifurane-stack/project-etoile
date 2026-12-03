@@ -85,6 +85,39 @@ export function autoDepth(
   return out;
 }
 
+/**
+ * The chart a match can play with (T4-09 fix, docs/02 §9.1): every slot of `ALL_SLOTS` keeps its
+ * entries, and a slot with nobody on the team gets the automatic chart's list, or — when no player
+ * fits the position — every player by the slot's score (an emergency fill-in, e.g. a kicker
+ * nobody signed). Players already on the chart stay first.
+ * @see docs/02_gdd.md §9.1, docs/06_ui_ux.md §4.2
+ */
+export function completeDepth(
+  team: TeamSnapshot,
+  c: { readonly ratings: Ratings; readonly balance: BalanceConfig },
+): Partial<Record<Slot, PlayerId[]>> {
+  const on = new Set(team.players.map((p) => p.id));
+  const out: Partial<Record<Slot, PlayerId[]>> = {};
+  let auto: Partial<Record<Slot, PlayerId[]>> | undefined;
+  for (const slot of ALL_SLOTS) {
+    const mine = (team.depth[slot] ?? []).filter((id) => on.has(id));
+    if (mine.length > 0) {
+      out[slot] = [...mine];
+      continue;
+    }
+    auto ??= autoDepth(team, c);
+    const fill = auto[slot]?.length
+      ? auto[slot]!
+      : [...team.players]
+          .map((p) => ({ id: p.id, score: slotScore(p, slot, c) }))
+          .sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : 1))
+          .slice(0, AUTO_DEPTH_LENGTH)
+          .map((x) => x.id);
+    if (fill.length) out[slot] = [...fill];
+  }
+  return out;
+}
+
 export type DepthIssue =
   | { readonly kind: 'EMPTY'; readonly slot: Slot }
   | { readonly kind: 'UNKNOWN_PLAYER'; readonly slot: Slot; readonly player: PlayerId }
