@@ -880,8 +880,8 @@ export interface LeagueData {
 export interface ClubPlayersData {
   readonly club: ClubRef;
   /** The AI club's mode (CONTEND / MIDDLE / REBUILD) and style (FA / DRAFT / BALANCED), T4-15. */
-  readonly mode: string;
-  readonly style: string;
+  readonly mode: 'CONTEND' | 'MIDDLE' | 'REBUILD';
+  readonly style: 'FA' | 'DRAFT' | 'BALANCED';
   readonly players: readonly {
     readonly id: number;
     readonly name: string;

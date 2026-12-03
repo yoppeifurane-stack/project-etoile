@@ -206,7 +206,7 @@
     "resign": {
       "minOvr": 55,
       "overpay": 1.15,
-      "rebuildMaxAge": 30,
+      "rebuildMaxAge": 28,
       "coreRank": 1
     },
     "fa": {
@@ -244,8 +244,8 @@
         "BALANCED": 1
       },
       "eye": {
-        "best": 1.0,
-        "worst": 5.0,
+        "best": 0.5,
+        "worst": 6.0,
         "ownMarket": 0.6
       },
       "payroll": {
