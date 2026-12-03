@@ -4,8 +4,8 @@
  * executor (Tauri in the desktop app, sql.js in a plain browser).
  * @see docs/06_ui_ux.md §2, docs/07_tech_architecture.md §3.3, docs/02_gdd.md §13
  */
-import { useEffect, useState } from 'react';
-import { saveSummary, touchSave, type SaveSummary } from '@etoile/persistence';
+import { useCallback, useEffect, useState } from 'react';
+import { saveSummary, touchSave } from '@etoile/persistence';
 import league from '../../../content/league.json';
 import { jobClient, type JobClient } from './ipc/jobs-client.ts';
 import { relaySql } from './ipc/relay.ts';
@@ -15,7 +15,12 @@ import { tauriSaveStore, type SaveStore, type SlotName } from './save-slots/stor
 import { loadBrowserStore } from './save-slots/browser-store.ts';
 import { NewGame, type NewGameChoice } from './screens/NewGame.tsx';
 import { SlotList } from './screens/SlotList.tsx';
-import { Home } from './screens/Home.tsx';
+import { Layout, type Section } from './screens/Layout.tsx';
+import { Dashboard } from './screens/Dashboard.tsx';
+import type { DashboardData } from './ipc/protocol.ts';
+
+/** The sections that have a screen so far (docs/06 §3; the rest come with T3-05 and later). */
+const AVAILABLE: ReadonlySet<Section> = new Set(['DASHBOARD', 'SETTINGS']);
 
 /** Creates the simulation worker (injectable for tests). */
 export type WorkerFactory = () => Worker;
@@ -38,8 +43,7 @@ type Screen =
   | { readonly name: 'title' }
   | { readonly name: 'newGame' }
   | { readonly name: 'load' }
-  | { readonly name: 'home'; readonly summary: SaveSummary }
-  | { readonly name: 'save'; readonly summary: SaveSummary };
+  | { readonly name: 'game'; readonly section: Section; readonly slots?: 'save' | 'load' };
 
 export function App({
   makeWorker = defaultWorker,
@@ -55,6 +59,7 @@ export function App({
   const [screen, setScreen] = useState<Screen>({ name: 'title' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [data, setData] = useState<DashboardData | null>(null);
 
   useEffect(() => {
     let w: Worker | null = null;
@@ -90,7 +95,7 @@ export function App({
   const startNewGame = (c: NewGameChoice) =>
     run(async () => {
       await store!.openGame(true);
-      const { summary } = await jobs!.run({
+      await jobs!.run({
         kind: 'newGame',
         masterSeed: newSeed(),
         difficulty: c.difficulty,
@@ -99,14 +104,20 @@ export function App({
       });
       // Autosave at the start (docs/02 §13: the week's start; a new game starts one).
       await store!.save('auto');
-      setScreen({ name: 'home', summary });
+      await openGame();
     });
+
+  /** Shows the open game: reads the dashboard and goes to it. */
+  const openGame = useCallback(async () => {
+    const r = await jobs!.run({ kind: 'dashboard' });
+    setData(r.data);
+    setScreen({ name: 'game', section: 'DASHBOARD' });
+  }, [jobs]);
 
   const loadSlot = async (slot: SlotName) => {
     await store!.load(slot);
-    const summary = await saveSummary(store!.executor);
-    if (!summary) throw new Error('no game in the save');
-    setScreen({ name: 'home', summary });
+    if (!(await saveSummary(store!.executor))) throw new Error('no game in the save');
+    await openGame();
   };
 
   const saveSlot = async (slot: SlotName) => {
@@ -147,27 +158,59 @@ export function App({
             onBack={() => setScreen({ name: 'title' })}
           />
         );
-      case 'save':
+      case 'game': {
+        const go = (section: Section) => setScreen({ name: 'game', section });
+        let main;
+        if (screen.slots)
+          main = (
+            <SlotList
+              store={store}
+              mode={screen.slots}
+              onPick={screen.slots === 'save' ? saveSlot : loadSlot}
+              onBack={() => go('SETTINGS')}
+            />
+          );
+        else if (screen.section === 'SETTINGS')
+          main = (
+            <section className="settings">
+              <h2>{t('settings.heading')}</h2>
+              <div className="actions">
+                <button
+                  type="button"
+                  onClick={() => setScreen({ name: 'game', section: 'SETTINGS', slots: 'save' })}
+                >
+                  {t('settings.save')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setScreen({ name: 'game', section: 'SETTINGS', slots: 'load' })}
+                >
+                  {t('settings.load')}
+                </button>
+                <button type="button" onClick={() => setScreen({ name: 'title' })}>
+                  {t('settings.toTitle')}
+                </button>
+              </div>
+            </section>
+          );
+        else main = data ? <Dashboard data={data} /> : <p>{t('app.loading')}</p>;
         return (
-          <SlotList
-            store={store}
-            mode="save"
-            onPick={saveSlot}
-            onBack={() => setScreen({ name: 'home', summary: screen.summary })}
-          />
+          <Layout data={data} section={screen.section} available={AVAILABLE} onNavigate={go}>
+            {main}
+          </Layout>
         );
-      case 'home':
-        return (
-          <Home
-            summary={screen.summary}
-            jobs={jobs}
-            onSave={() => setScreen({ name: 'save', summary: screen.summary })}
-            onTitle={() => setScreen({ name: 'title' })}
-          />
-        );
+      }
     }
   })();
 
+  const alert = error && <p role="alert">{t('error.generic', { message: error })}</p>;
+  if (screen.name === 'game' && store && jobs)
+    return (
+      <div className="app-game">
+        {body}
+        {alert}
+      </div>
+    );
   return (
     <main className="app">
       <header>
@@ -176,7 +219,7 @@ export function App({
         <p className="env">{inTauri() ? t('env.tauri') : t('env.browser')}</p>
       </header>
       {body}
-      {error && <p role="alert">{t('error.generic', { message: error })}</p>}
+      {alert}
     </main>
   );
 }

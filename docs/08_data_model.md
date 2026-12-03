@@ -996,7 +996,7 @@ advanceTurn():
 
 ## 15. マイグレーション
 
-**実装（T3-02）**：`packages/persistence`。`migrate`（`PRAGMA user_version`、移行ごとに新しい版数と一緒に1バッチ＝1トランザクション。ビルドより新しいセーブは拒否）、`MIGRATIONS[0]` ＝ `0001_phase3`（Phase 3 で使う表：`save_meta`・`leagues`・`conferences`・`divisions`・`teams`・`seasons`・`players`・`player_attributes`・`player_position_fit`・`player_abilities`・`chemistry`・`depth_charts`・`team_playbooks`・`gameplans`・`matches`・`match_plays`・`match_team_stats`）。残りの表は使うフェーズの移行で足す。実行器は `SqlExecutor`：アプリは Tauri（`07` §3.3）、テスト・ツールは `@etoile/persistence/node`（node:sqlite）。`writeNewGame`（新しいゲームを1トランザクションで書く）と `loadTeam`（球団をエンジンの `TeamSnapshot` で読む）。
+**実装（T3-02）**：`packages/persistence`。`migrate`（`PRAGMA user_version`、移行ごとに新しい版数と一緒に1バッチ＝1トランザクション。ビルドより新しいセーブは拒否）、`MIGRATIONS[0]` ＝ `0001_phase3`（Phase 3 で使う表：`save_meta`・`leagues`・`conferences`・`divisions`・`teams`・`seasons`・`players`・`player_attributes`・`player_position_fit`・`player_abilities`・`chemistry`・`depth_charts`・`team_playbooks`・`gameplans`・`matches`・`match_plays`・`match_team_stats`）。残りの表は使うフェーズの移行で足す。実行器は `SqlExecutor`：アプリは Tauri（`07` §3.3）、テスト・ツールは `@etoile/persistence/node`（node:sqlite）。`writeNewGame`（新しいゲームを1トランザクションで書く）と `loadTeam`（球団をエンジンの `TeamSnapshot` で読む）。T3-03 で `saveSummary`・`touchSave`、T3-04 で1年目のレギュラーシーズンの日程（272試合、`status = SCHEDULED`、試合ごとのシード）をニューゲームで `matches` に書くようにし、`leagueClubs`・`seasonMatches`（順位の計算は core）を足した。
 
 Phase 3 の表で上の定義と違うところ（判断）：
 - `conferences`・`divisions` に `code`（`league.json` の ID、例 `SOL_E`）、`teams` に `color_accent`・`personality`（球団の性格の類型、ADR-004）を足した。`teams.abbr` は `league.json` の球団 ID（例 `NYR`）。

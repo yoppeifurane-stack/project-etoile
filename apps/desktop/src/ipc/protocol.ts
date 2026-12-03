@@ -19,12 +19,55 @@ export type WorkerJob =
       readonly nickname?: string;
       /** ISO time of creation (the UI's clock). */
       readonly now: string;
-    };
+    }
+  | { readonly kind: 'dashboard' };
+
+/** A club as the screens name it. */
+export interface ClubRef {
+  readonly abbr: string;
+  readonly name: string;
+  readonly colors: { readonly primary: string; readonly secondary: string };
+}
+
+/** A row of the division table. */
+export interface StandingLine extends ClubRef {
+  readonly wins: number;
+  readonly losses: number;
+  readonly ties: number;
+  readonly pointsFor: number;
+  readonly pointsAgainst: number;
+  readonly place: number;
+  readonly user: boolean;
+}
+
+/** What the header and the dashboard show (docs/06 §3, §4.1, T3-04). */
+export interface DashboardData {
+  readonly year: number;
+  readonly turnCode: string;
+  readonly user: ClubRef & {
+    readonly divisionName: string;
+    readonly wins: number;
+    readonly losses: number;
+    readonly ties: number;
+    readonly place: number;
+    readonly tsi: number;
+    readonly players: number;
+  };
+  readonly nextMatch?: {
+    readonly turnCode: string;
+    readonly venue: 'HOME' | 'AWAY';
+    readonly opponent: ClubRef & { readonly tsi: number };
+    readonly winPct: number;
+  };
+  /** The user's division, in order. */
+  readonly division: readonly StandingLine[];
+}
 
 /** Worker → UI: a job's result. */
 export type JobResult =
   | { readonly kind: 'demoMatch'; readonly match: DemoMatchSummary }
-  | { readonly kind: 'newGame'; readonly summary: SaveSummary };
+  | { readonly kind: 'newGame'; readonly summary: SaveSummary }
+  | { readonly kind: 'dashboard'; readonly data: DashboardData };
 
 /** A short summary of a demo match (for the skeleton screen). */
 export interface DemoMatchSummary {

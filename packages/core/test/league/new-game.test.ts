@@ -55,4 +55,16 @@ describe('new game league (T3-03)', () => {
       base.rosters,
     );
   });
+
+  it('the first season: 17 games per club in 18 weeks, one bye, seeded per game (T3-04)', () => {
+    const games = base.schedule;
+    assert.equal(games.length, 272);
+    for (const t of c.league.teams) {
+      const mine = games.filter((g) => g.home === t.id || g.away === t.id);
+      assert.equal(mine.length, 17, t.id);
+      assert.equal(new Set(mine.map((g) => g.week)).size, 17, t.id);
+    }
+    assert.equal(new Set(games.map((g) => g.seed)).size, 272);
+    assert.ok(games.every((g) => g.week >= 1 && g.week <= 18));
+  });
 });

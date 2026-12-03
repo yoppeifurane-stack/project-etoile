@@ -10,6 +10,7 @@ import { hash64, type TeamSnapshot } from '@etoile/engine';
 import type { PlayerProfile } from '../players/generate.ts';
 import { startingChemistry } from '../team/chemistry.ts';
 import { leagueRosterWithProfiles } from './roster.ts';
+import { initialPlaces, nflSchedule, scheduleLeague } from './nfl-schedule.ts';
 
 export const DIFFICULTIES = ['ROOKIE', 'NORMAL', 'VETERAN', 'LEGEND'] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
@@ -43,6 +44,13 @@ export interface NewGameLeague {
     string,
     { readonly team: TeamSnapshot; readonly profiles: ReadonlyMap<string, PlayerProfile> }
   >;
+  /** The first regular season (T3-04): 17 games per club in 18 weeks, each with its seed. */
+  readonly schedule: readonly {
+    readonly week: number;
+    readonly home: string;
+    readonly away: string;
+    readonly seed: bigint;
+  }[];
 }
 
 /** A nickname the player may give (1–24 characters, letters, digits, spaces and . ' -). */
@@ -77,5 +85,19 @@ export function newGameLeague(o: NewGameOptions): NewGameLeague {
       ] as const;
     }),
   );
-  return { league, userTeam: user.id, rosters };
+  // The same draws as a headless season (core `seasonSteps`): schedule and game seeds.
+  const schedule = nflSchedule({
+    league: scheduleLeague(league),
+    year: 0,
+    place: initialPlaces(league),
+    seed: hash64(o.masterSeed, 'schedule'),
+  }).weeks.flatMap((games, w) =>
+    games.map((g) => ({
+      week: w + 1,
+      home: g.home,
+      away: g.away,
+      seed: hash64(o.masterSeed, 'game', w + 1, g.home, g.away),
+    })),
+  );
+  return { league, userTeam: user.id, rosters, schedule };
 }
