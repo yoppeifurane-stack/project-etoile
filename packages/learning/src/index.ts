@@ -8,3 +8,4 @@ export * from './cards.ts';
 export * from './questions.ts';
 export * from './scoring.ts';
 export * from './schedule.ts';
+export * from './rewards.ts';

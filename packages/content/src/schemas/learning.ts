@@ -23,5 +23,24 @@ export const LearningSchema = z.strictObject({
      */
     speed: z.strictObject({ fast: Pct, slow: Pct, minSamples: z.number().int().min(1), window: z.number().int().min(1) }),
   }),
+  /** Rewards (T5-03, docs/02 §10.4–10.5). */
+  rewards: z.strictObject({
+    /** Points by rating; NEW = a new card answered right the first time. */
+    base: z.strictObject({ AGAIN: z.number().min(0), HARD: z.number().min(0), GOOD: z.number().min(0), EASY: z.number().min(0), NEW: z.number().min(0) }),
+    /** × for the typed forms (recall, dictation). */
+    typedFactor: z.number().positive(),
+    dailyCap: z.number().positive(),
+    /** Each day without study: + perDay (up to max) on the first `first` points of the next. */
+    rested: z.strictObject({ perDay: z.number().min(0), max: z.number().min(0), first: z.number().min(0) }),
+    /** A type's wallet cap; above it, points go into étoiles at overflowRate:1. */
+    walletCap: z.number().positive(),
+    overflowRate: z.number().positive(),
+    /** Exchange between types at exchangeRate:1. */
+    exchangeRate: z.number().positive(),
+    /** The setting "learning bonus": × on what is earned (DISPLAY_ONLY 0). */
+    strength: z.strictObject({ STANDARD: z.number().min(0), MODEST: z.number().min(0), DISPLAY_ONLY: z.number().min(0) }),
+    /** A date more than this many days past the latest seen earns nothing (docs/05 §8.2). */
+    futureDays: z.number().int().positive(),
+  }),
 });
 export type LearningConfig = z.infer<typeof LearningSchema>;

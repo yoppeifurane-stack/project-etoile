@@ -1,9 +1,20 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "srs": {
     "retention": 0.9,
     "maxIntervalDays": 365,
     "newPerDay": { "default": 15, "min": 5, "max": 40 },
     "speed": { "fast": 25, "slow": 75, "minSamples": 20, "window": 200 }
+  },
+  "rewards": {
+    "base": { "AGAIN": 0.5, "HARD": 1, "GOOD": 2, "EASY": 2, "NEW": 3 },
+    "typedFactor": 1.5,
+    "dailyCap": 150,
+    "rested": { "perDay": 0.25, "max": 0.75, "first": 60 },
+    "walletCap": 1500,
+    "overflowRate": 10,
+    "exchangeRate": 2,
+    "strength": { "STANDARD": 1, "MODEST": 0.5, "DISPLAY_ONLY": 0 },
+    "futureDays": 366
   }
 }
