@@ -132,5 +132,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 4 | T4-06 FA（O3・O4 の封印入札、AI の入札、期間外の即時契約、「FA」タブ） | ✅ |
 | Phase 4 | T4-07 トレード（AI評価・悪用対策・AIからの提案） | ✅ |
 | Phase 4 | T4-08 スカウト・新人クラス・コンバイン・ドラフト（指名権のトレード、「スカウティング」画面） | ✅ |
+| Phase 4 | T4-09 AI GM（方針・再契約・FA・整理・育成枠） | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
