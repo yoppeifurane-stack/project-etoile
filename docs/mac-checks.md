@@ -9,6 +9,14 @@
 
 アプリを動かす道具を入れる。途中でパスワードを聞かれたら、Mac にログインするときのパスワードを入れる（打っても画面には何も出ないが、入力されている）。
 
+> **すでに Node.js・pnpm・GitHub Desktop がある場合**は、①〜⑤の代わりに次だけでよい。
+>
+> 1. 版を確かめる：`node --version`（v22.18 以上）と `pnpm --version`（12 以上。プロジェクトは `package.json` の `packageManager` で pnpm 12.25.1 に固定してあり、違う版でも pnpm が自動でその版を使う）。
+> 2. Rust が無ければ入れる：`xcode-select --install`（済みなら「already installed」）、`brew install rustup`、`rustup-init -y`、ターミナルを開き直して `cargo --version`。
+> 3. GitHub Desktop の「File」→「Clone Repository」→「URL」に `yoppeifurane-stack/project-etoile` を入れて Clone。置き場所（既定は `~/Documents/GitHub/project-etoile`）を覚えておき、下の「1.」の `cd ~/project-etoile` はその場所に読み替える。以後の更新は GitHub Desktop の「Fetch origin」→「Pull origin」でもよい。
+>
+> 公開から1日たっていない版は入れない設定（`pnpm-workspace.yaml` の `minimumReleaseAge: 1440`）にしてあるので、`pnpm install` でこの保護を外す必要はない。
+
 **① Apple の開発ツール**（画面にウィンドウが出たら「インストール」を押す。すでに入っていれば「already installed」と出るのでそのまま次へ）
 
 ```bash

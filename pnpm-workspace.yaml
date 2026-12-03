@@ -1,3 +1,10 @@
 packages:
-  - "packages/*"
-  - "apps/*"
+  - 'packages/*'
+  - 'apps/*'
+
+# Do not install versions published less than a day ago (pnpm's default since 11; kept explicit).
+minimumReleaseAge: 1440
+
+# esbuild's install script is not needed (vite uses the platform package); denied explicitly.
+allowBuilds:
+  esbuild: false
