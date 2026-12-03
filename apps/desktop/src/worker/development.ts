@@ -56,7 +56,8 @@ export async function developmentWeek(
   const dev = c.development;
   const phase = turnPhase(st.turnCode);
   const o1 = st.turnCode === 'O1';
-  const rows = await loadDevRows(db);
+  // The practice squad (D-17) grows and practices too.
+  const rows = [...(await loadDevRows(db)), ...(await loadDevRows(db, 'PRACTICE'))].sort((a, b) => a.playerId - b.playerId);
   const practicing = phase !== 'OFFSEASON';
   const practice = practicing ? await practiceOf(db, rows) : new Map<number, PlayerPractice>();
   const fits = new Map<string, number>();

@@ -46,6 +46,7 @@ import { developmentWeek } from './development.ts';
 import { ensureContracts, expiryStatements } from './contracts.ts';
 import { faResolution } from './fa.ts';
 import { aiProposals } from './trade.ts';
+import { cutdownStatements, gmSigningStatements, refreshAiDepth } from './gm.ts';
 import { ensureDraftClass, finishDraft, scoutingStatements, unsignedRookiesStatements } from './draft.ts';
 import { turnGames } from './match.ts';
 
@@ -211,6 +212,11 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
   statements.push(...(await finishDraft(db, st)));
   statements.push(...unsignedRookiesStatements(st));
   statements.push(...(await scoutingStatements(db, st)));
+  // ③ The AI GM (T4-09): signings (UDFA at O7, holes below the minimum), the O8 cutdown.
+  const gm = await gmSigningStatements(db, st);
+  statements.push(...gm.statements);
+  const cut = await cutdownStatements(db, st);
+  statements.push(...cut.statements);
   // ④⑥ The players' week (T4-03): growth, condition, fatigue, morale, popularity; at O1 the
   // decline and retirements.
   const dev = await developmentWeek(db, st, master, [...weekAwards, ...seasonAwardsOut]);
@@ -220,6 +226,7 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
   statements.push(...offers.statements);
   statements.push(setTurnStatement({ seasonId, turnIndex: st.turnIndex + 1, turnCode: next.code }));
   await db.execBatch(statements);
+  await refreshAiDepth(db, st);
   const userGame = played.find((g) => g.home === user || g.away === user);
   return {
     from: st.turnCode,
@@ -233,6 +240,7 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
       ? { signed: fa.signed.filter((x) => x.team === user).map((x) => x.name) }
       : {}),
     ...(offers.toUser ? { tradeOffers: offers.toUser } : {}),
+    ...(cut.released.length || cut.practice.length ? { cutdown: { released: cut.released, practice: cut.practice } } : {}),
     ...(dev.retired.length
       ? { retired: dev.retired.filter((x) => x.team === user).map(({ name, age }) => ({ name, age })) }
       : {}),

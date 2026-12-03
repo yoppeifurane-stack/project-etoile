@@ -195,5 +195,41 @@
     "proposalChance": 0.03,
     "proposalMin": 0.85,
     "proposalUpgrade": 3
+  },
+  "gm": {
+    "mode": {
+      "oldAge": 28.5,
+      "youngAge": 25.5,
+      "shift": 0.08
+    },
+    "resign": {
+      "minOvr": 55,
+      "overpay": 1.15,
+      "rebuildMaxAge": 30,
+      "coreRank": 1
+    },
+    "fa": {
+      "contendAge": 28,
+      "rebuildAge": 26,
+      "ageBonus": 3
+    },
+    "udfa": {
+      "years": 2
+    },
+    "practiceSquad": {
+      "maxAge": 25
+    },
+    "cutdown": {
+      "youth": {
+        "REBUILD": 2,
+        "MIDDLE": 1,
+        "CONTEND": 0
+      },
+      "youthAge": 25
+    },
+    "option": {
+      "minOvr": 66,
+      "share": 0.9
+    }
   }
 }

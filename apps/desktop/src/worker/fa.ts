@@ -8,6 +8,7 @@
 import { rosterGroup } from '@etoile/content';
 import {
   ageIn,
+  gmFaScore,
   answerOffer,
   bestOffer,
   money,
@@ -37,6 +38,7 @@ import {
 import type { FreeAgentsData } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { askOf, ensureContracts, rarities, teamIds, userAbbr } from './contracts.ts';
+import { gmModes } from './gm.ts';
 
 const bidding = (turnCode: string) => turnCode === 'O3' || turnCode === 'O4';
 
@@ -289,15 +291,19 @@ export async function faResolution(
       id: Number(r['offer_id']),
     });
   }
-  // The AI clubs: the best free agents of their most needed groups, within 95% of the cap.
+  // The AI clubs: the best free agents of their most needed groups, within 95% of the cap; a
+  // contender leans to veterans, a rebuilding club to youth (T4-09).
   const rng = createRng(master, `fa-ai-${st.turnIndex}`);
+  const modes = await gmModes(db, st);
   for (const team of [...ids.keys()].sort()) {
     if (team === user) continue;
+    const mode = modes.get(team) ?? 'MIDDLE';
+    const appeal = (p: DevRow) => gmFaScore({ ovr: p.ovr, age: ageIn(p.birthYear, st.year) }, mode, eco);
     const roster = b.roster.get(team) ?? [];
     const needs = rosterNeeds(roster.map((p) => p.position), eco);
     let room = eco.start.payrollShare * b.cap - (b.payroll.get(team) ?? 0);
     let n = 0;
-    for (const p of fas) {
+    for (const p of [...fas].sort((a, c) => appeal(c) - appeal(a) || a.playerId - c.playerId)) {
       if (n >= eco.fa.aiOffers || roster.length + n >= rosterMax(st.turnCode)) break;
       if (p.ovr < eco.fa.aiMinOvr || !needs.includes(rosterGroup(p.position))) continue;
       const salary = money(ask.get(p.playerId)! * rng.uniform(eco.fa.aiOverAsk[0], eco.fa.aiOverAsk[1]));

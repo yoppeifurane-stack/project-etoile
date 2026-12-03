@@ -77,8 +77,9 @@ import { matchFinish, matchReport, matchStart, schedule } from './match.ts';
 import { practiceData, savePractice } from './practice.ts';
 import { faOffer, faWithdraw, freeAgentsData } from './fa.ts';
 import { tradeData, tradeEvaluate, tradePropose, tradeRespond } from './trade.ts';
+import { setPracticeSquad } from './gm.ts';
 import { draftAdvance, draftData, draftPick, saveBoard, saveScouts, scoutingData } from './draft.ts';
-import { contractsData, ensureContracts, negotiate, release } from './contracts.ts';
+import { contractsData, ensureContracts, exerciseOption, negotiate, release } from './contracts.ts';
 import { advanceTurn } from './week.ts';
 import {
   bulkVisualJob,
@@ -649,6 +650,11 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
     }
     case 'releasePlayer':
       return { kind: 'releasePlayer', data: await release(db, job.player) };
+    case 'setPractice':
+      await setPracticeSquad(db, job.player, job.on);
+      return { kind: 'setPractice', data: await contractsData(db) };
+    case 'exerciseOption':
+      return { kind: 'exerciseOption', data: await exerciseOption(db, job.player) };
     case 'practice':
       return { kind: 'practice', data: await practiceData(db) };
     case 'savePractice':

@@ -73,6 +73,8 @@ export type WorkerJob =
   | { readonly kind: 'tradeRespond'; readonly trade: number; readonly accept: boolean }
   | { readonly kind: 'negotiate'; readonly player: number; readonly offer: Offer }
   | { readonly kind: 'releasePlayer'; readonly player: number }
+  | { readonly kind: 'setPractice'; readonly player: number; readonly on: boolean }
+  | { readonly kind: 'exerciseOption'; readonly player: number }
   | {
       readonly kind: 'savePractice';
       readonly plan: PracticePlan;
@@ -439,6 +441,8 @@ export interface AdvanceData {
   readonly signed?: readonly string[];
   /** AI clubs' trade proposals waiting this turn (T4-07). */
   readonly tradeOffers?: number;
+  /** The user's club was over the limit at the end of O8: the automatic cutdown (T4-09). */
+  readonly cutdown?: { readonly released: readonly string[]; readonly practice: readonly string[] };
   /** The user's players who retired (O1, T4-03). */
   readonly retired?: readonly { readonly name: string; readonly age: number }[];
   /** The year turned over (the season's awards are in). */
@@ -475,6 +479,8 @@ export type JobResult =
   | { readonly kind: 'tradeRespond'; readonly data: TradeData }
   | { readonly kind: 'negotiate'; readonly answer: Answer; readonly data: ContractsData }
   | { readonly kind: 'releasePlayer'; readonly data: ContractsData }
+  | { readonly kind: 'setPractice'; readonly data: ContractsData }
+  | { readonly kind: 'exerciseOption'; readonly data: ContractsData }
   | { readonly kind: 'savePractice'; readonly data: PracticeData }
   | {
       readonly kind: 'gameplanPreview';
@@ -753,6 +759,8 @@ export interface ContractsData {
   /** Re-signing talks (O1–O2). */
   readonly talksOpen: boolean;
   readonly maxYears: number;
+  /** Players on the roster and its limit this turn; the practice squad (D-17, T4-09). */
+  readonly roster: { readonly n: number; readonly max: number; readonly practice: number; readonly practiceMax: number; readonly practiceAge: number };
   readonly players: readonly {
     readonly id: number;
     readonly name: string;
@@ -760,6 +768,10 @@ export interface ContractsData {
     readonly age: number;
     readonly ovr: number;
     readonly salary: number;
+    /** On the practice squad. */
+    readonly practice: boolean;
+    /** A first-round rookie whose contract ended: the fifth-year option's salary (O1–O2). */
+    readonly option?: number;
     /** Seasons left including this one (0 = ended last season: re-sign or let go at O2). */
     readonly yearsLeft: number;
     readonly guarantee: number;

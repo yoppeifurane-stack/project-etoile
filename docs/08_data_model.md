@@ -981,6 +981,7 @@ advanceTurn():
   - 負傷は `injuries`（migration 0006）。`return_turn_index` は「戻れるターン」。週数はエンジンの `weeksOut`（99＝シーズン終了 → 翌年の O1）。部位は今は `UNSPECIFIED`。試合に出るロースターは `loadTeam(..., { available: true })` で負傷中の選手を除き、全員いなくなった枠はエンジンの §11.8（適性順の穴埋め）に任せる。
   - 連携は試合ごとに `chemistryAfterMatch` と `chemistryDecay`（`03` §11.9）を `chemistry` に upsert。
   - ②③④⑦⑧は T4-03 以降のタスクで足す。
+  - T4-09：表の追加なし。`players.status` に `PRACTICE`（育成枠）、`contracts.type` に `OPTION`（5年目オプション、1年）。AI の補充・O8 の整理・デプスチャートの作り直しは②③の AI GM（`apps/desktop/src/worker/gm.ts`）、デプスチャートは2つ目のバッチのあと。
   - T4-07：`trades`・`trade_assets`（migration 0011）。AI の提案は⑨の前に `PROPOSED`（次のターンの `turn_index`）で入り、答えのないまま次のターンが終わると `EXPIRED`。ユーザーの提案は答えと一緒に `ACCEPTED`／`REJECTED` で残り、`ai_eval_json` に評価（比と理由）を入れる。`trade_assets.pick_id` は T4-08 から使う。
   - T4-06：`fa_offers`（migration 0010）。O3・O4 の②③で封印入札を決める（`02` §7.4 の実装）。
   - T4-05：`contracts`・`dead_cap`・`negotiations`（migration 0009）。O2 の②で満了した契約を処理（`02` §8.4 の実装）。翌年の `seasons.salary_cap_m` は前年 ×（1 + `cap.growth`）。引退した選手の契約は `RETIRED`。
