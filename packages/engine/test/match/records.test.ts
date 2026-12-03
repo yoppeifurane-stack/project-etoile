@@ -139,7 +139,10 @@ describe('play records (docs/03 §13.1)', () => {
       const r = p.result.pass?.targetRoute;
       if (r === undefined) continue;
       named++;
-      assert.ok(pack.routes.some((x) => x.id === r), r);
+      assert.ok(
+        pack.routes.some((x) => x.id === r),
+        r,
+      );
       assert.ok(p.players.target !== undefined);
     }
     assert.ok(named > 0);
@@ -155,16 +158,24 @@ describe('play records (docs/03 §13.1)', () => {
     }
   });
 
-  it('key plays: scores, turnovers, big plays, 4th-down tries', () => {
+  it('key plays: scores, turnovers, big plays, 4th-down tries, Elite/Legendary by a principal', () => {
+    const rarity = new Map(content().abilities.map((a) => [a.id, a.rarity]));
     for (const p of all) {
       const big = (p.kind === 'RUN' || p.kind === 'PASS') && Math.abs(p.result.yards) >= 20;
       const fourth = p.down === 4 && (p.kind === 'RUN' || p.kind === 'PASS');
+      const who = p.players;
+      const main = new Set(
+        [who.passer, who.target, who.carrier, who.tacklers[0], who.pressurer, who.defender,
+          who.interceptor, who.forcedFumble, who.kicker, who.returner], // prettier-ignore
+      );
+      const ability = p.abilities.some(
+        (a) =>
+          a.hook !== 'GAME_START' &&
+          main.has(a.playerId) &&
+          ['ELITE', 'LEGENDARY'].includes(rarity.get(a.abilityId) ?? ''),
+      );
       const want =
-        (p.result.points ?? 0) > 0 ||
-        p.result.turnover !== undefined ||
-        big ||
-        fourth ||
-        p.abilities.length > 0;
+        (p.result.points ?? 0) > 0 || p.result.turnover !== undefined || big || fourth || ability;
       assert.equal(p.isKeyPlay, want, `${p.no}`);
     }
   });

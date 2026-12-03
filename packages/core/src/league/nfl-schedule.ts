@@ -220,6 +220,13 @@ function matchWeek(
 }
 
 /**
+ * Fresh draws before giving up. One draw succeeds about 2% of the time (median 35 draws, about
+ * 3 ms each), so 200 failed for about 1% of seeds (a new game could not start, T3-09b); 2,000 leave
+ * about 10⁻¹⁷. Seeds that found a schedule before find the same one (the draws are the same).
+ */
+const MAX_ATTEMPTS = 2000;
+
+/**
  * The season's schedule: the matchups, the byes, then the weeks — the last week first (division
  * games only), then W1–W17 — each a matching of the playing teams; on a dead end everything
  * starts again from the next draw of the same seed. @see docs/02 §5.2
@@ -229,7 +236,7 @@ export function nflSchedule(input: ScheduleInput): Schedule {
   const matchups = seasonMatchups(input);
   const teams = [...new Set(input.league.conferences.flatMap((c) => c.divisions.flat()))].sort();
   const rng = createRng(input.seed, 'nfl-schedule');
-  for (let attempt = 0; attempt < 200; attempt++) {
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     const bye = assignByes(teams, rng);
     let open = [...matchups];
     const weekOf = new Map<Matchup, number>();
@@ -275,7 +282,7 @@ export function nflSchedule(input: ScheduleInput): Schedule {
     for (const w of weeks) w.sort((a, b) => (a.home < b.home ? -1 : a.home > b.home ? 1 : 0));
     return { weeks, bye };
   }
-  throw new Error('no schedule found (200 attempts)');
+  throw new Error(`no schedule found (${MAX_ATTEMPTS} attempts)`);
 }
 
 /** The schedule's view of the league content: team ids by division, conference by conference. */

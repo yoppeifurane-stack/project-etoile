@@ -9,6 +9,7 @@ import type { Commentary } from '@etoile/content';
 import type { Rng } from '../rng/index.ts';
 import { opp } from '../state/index.ts';
 import type { PlayRecord, ResultType } from './types.ts';
+import { notableAbilities } from './notable.ts';
 
 const RESULT_KEYS: readonly ResultType[] = [
   'KICK_TOUCHBACK',
@@ -56,7 +57,9 @@ export interface CommentaryNames {
   player(id: string): string;
   formation(id: string): string;
   /** An ability's display name and whether it is Legendary (T2-07); unknown → its id. */
-  ability?(id: string): { readonly name: string; readonly legendary: boolean } | undefined;
+  ability?(
+    id: string,
+  ): { readonly name: string; readonly legendary: boolean; readonly rarity?: string } | undefined;
 }
 
 /** A player's display name: the roster name, else the id without the team prefix. */
@@ -130,15 +133,13 @@ export function playText(
           ? 'FIRST_DOWN'
           : null;
   const lead = play.offCall ? pick('SNAP') : '';
-  // Each ability that fired, once; Legendaries get their own line (gold, T2-07).
-  const seen = new Set<string>();
-  const abilities = play.abilities
-    .filter((a) => {
-      const k = `${a.playerId}\u0000${a.abilityId}`;
-      if (seen.has(k)) return false;
-      seen.add(k);
-      return true;
-    })
+  // The notable activations only (the play's principals, rarest first, at most two; T3-09b);
+  // Legendaries get their own line (gold, T2-07).
+  const abilities = notableAbilities(
+    play.abilities,
+    play.players,
+    (id) => names.ability?.(id)?.rarity,
+  )
     .map((a) => {
       const info = names.ability?.(a.abilityId);
       const vars = { ability: info?.name ?? a.abilityId, holder: names.player(a.playerId) };

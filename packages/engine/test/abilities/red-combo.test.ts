@@ -222,7 +222,11 @@ describe('combos (docs/04 §10)', () => {
         abilityDefs: c.abilities,
       });
       for (const t of r.abilityTriggers) if (t.abilityId.startsWith('CMB_')) fired.add(t.abilityId);
-      told ||= r.plays.some((p) => p.text.includes('鉄のカーテン'));
+      // Named when its holder is one of the play's principals (the rusher or the cover
+      // defender); the line's 鉄のカーテン fires but is not told (T3-09b).
+      told ||= r.plays.some(
+        (p) => p.text.includes('サック祭り') || p.text.includes('飛行禁止区域'),
+      );
     }
     assert.deepEqual([...fired].sort(), ['CMB_IRON_CURTAIN', 'CMB_NO_FLY', 'CMB_SACK_PARTY']);
     assert.ok(told);
