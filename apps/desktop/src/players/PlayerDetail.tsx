@@ -1,7 +1,8 @@
 /**
  * The player detail (docs/06 §4.4): tabs. Overview (card, profile), attributes (the 48 by group
- * with ranks, position fit, scheme fit and why), abilities (effect, counters), chemistry. Growth,
- * stats, visual, character and history come with later phases (shown, disabled).
+ * with ranks, position fit, scheme fit and why), abilities (effect, counters), chemistry, visual
+ * (imported pictures, T3-12). Growth, stats, character and history come with later phases
+ * (shown, disabled).
  * @see docs/06_ui_ux.md §4.4
  */
 import { useState } from 'react';
@@ -9,6 +10,7 @@ import type { ClubRef, RosterPlayer } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { PlayerCard } from './PlayerCard.tsx';
 import { AbilityChip, RankBadge, tk } from './parts.tsx';
+import { VisualTab, type VisualActions } from './VisualTab.tsx';
 
 /** docs/04 §2 groups, by their first attribute code (the order of ATTR_CODES). */
 const GROUPS: readonly (readonly [string, number])[] = [
@@ -19,18 +21,23 @@ const GROUPS: readonly (readonly [string, number])[] = [
 /** Positions shown in the fit list besides the own: proficiency from this value (judgement, T3-05). */
 const FIT_SHOWN = 50;
 
-const TABS = ['overview', 'attrs', 'abilities', 'chemistry'] as const;
-const LATER = ['growth', 'stats', 'visual', 'character', 'history'] as const;
+const TABS = ['overview', 'attrs', 'abilities', 'chemistry', 'visual'] as const;
+const LATER = ['growth', 'stats', 'character', 'history'] as const;
 type Tab = (typeof TABS)[number];
 
 export function PlayerDetail({
   p,
   club,
   onBack,
+  visual,
+  now = () => new Date().toISOString(),
 }: {
   p: RosterPlayer;
   club: ClubRef;
   onBack: () => void;
+  /** The visual tab's jobs (T3-12). */
+  visual?: VisualActions;
+  now?: () => string;
 }) {
   const [tab, setTab] = useState<Tab>('overview');
   let at = 0;
@@ -54,6 +61,7 @@ export function PlayerDetail({
             type="button"
             role="tab"
             aria-selected={tab === x}
+            disabled={x === 'visual' && !visual}
             onClick={() => setTab(x)}
           >
             {tk(`player.tab.${x}`)}
@@ -182,6 +190,9 @@ export function PlayerDetail({
             ))}
           </ul>
         ))}
+      {tab === 'visual' && visual && (
+        <VisualTab key={p.id} p={p} club={club} actions={visual} now={now} />
+      )}
     </section>
   );
 }

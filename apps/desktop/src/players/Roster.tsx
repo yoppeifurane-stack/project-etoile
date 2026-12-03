@@ -8,7 +8,7 @@ import { useMemo, useState } from 'react';
 import type { RosterData, RosterPlayer } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { AbilityChip, RankBadge, Stars, tk } from './parts.tsx';
-import { Portrait } from './Portrait.tsx';
+import { PlayerPicture } from './Portrait.tsx';
 
 const UNITS = {
   OFFENSE: ['QB', 'RB', 'FB', 'WR', 'TE', 'OT', 'OG', 'C'],
@@ -168,9 +168,9 @@ export function Roster({ data, onOpen }: { data: RosterData; onOpen: (id: string
                 <td>{p.jersey ?? ''}</td>
                 <td>
                   <span className="name-cell">
-                    <Portrait
-                      seed={p.portrait.seed}
-                      appearance={p.portrait.appearance}
+                    <PlayerPicture
+                      p={{ portrait: p.portrait, art: p.art }}
+                      slot="ICON"
                       club={data.club}
                       size={28}
                     />

@@ -996,6 +996,8 @@ advanceTurn():
 | その他 | 数MB | 数十MB |
 | 合計 | — | 280〜320MB。目標（300MB 未満）を超えるときは、`match_plays` の全件を直近2シーズンにする（約 −18MB）か、古いシーズンのキープレーの基準を絞る。T4 の永続化で実測して決める |
 
+**実装メモ（T3-12、マイグレーション 0004）**：`player_visual`・`player_visual_slots` を `11` §7.3 のとおり作成。`crop_json` は `{"x","y","w","h","focal":[fx,fy]}`（画像に対する割合。MAIN は focal だけ）。保存のたびに版を1つ増やして前の版を非アクティブにする。`art.db` は Rust 側が開くときに作る（`PRAGMA user_version = 1`）。
+
 ## 15. マイグレーション
 
 **実装（T3-02）**：`packages/persistence`。`migrate`（`PRAGMA user_version`、移行ごとに新しい版数と一緒に1バッチ＝1トランザクション。ビルドより新しいセーブは拒否）、`MIGRATIONS[0]` ＝ `0001_phase3`（Phase 3 で使う表：`save_meta`・`leagues`・`conferences`・`divisions`・`teams`・`seasons`・`players`・`player_attributes`・`player_position_fit`・`player_abilities`・`chemistry`・`depth_charts`・`team_playbooks`・`gameplans`・`matches`・`match_plays`・`match_team_stats`）。残りの表は使うフェーズの移行で足す。実行器は `SqlExecutor`：アプリは Tauri（`07` §3.3）、テスト・ツールは `@etoile/persistence/node`（node:sqlite）。`writeNewGame`（新しいゲームを1トランザクションで書く）と `loadTeam`（球団をエンジンの `TeamSnapshot` で読む）。T3-03 で `saveSummary`・`touchSave`、T3-04 で1年目のレギュラーシーズンの日程（272試合、`status = SCHEDULED`、試合ごとのシード）をニューゲームで `matches` に書くようにし、`leagueClubs`・`seasonMatches`（順位の計算は core）を足した。

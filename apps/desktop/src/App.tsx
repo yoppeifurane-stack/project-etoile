@@ -4,7 +4,7 @@
  * executor (Tauri in the desktop app, sql.js in a plain browser).
  * @see docs/06_ui_ux.md §2, docs/07_tech_architecture.md §3.3, docs/02_gdd.md §13
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { saveSummary, touchSave } from '@etoile/persistence';
 import league from '../../../content/league.json';
 import { jobClient, type JobClient } from './ipc/jobs-client.ts';
@@ -22,6 +22,7 @@ import type {
   DepthData,
   GameplanData,
   MatchReportData,
+  VisualData,
   MatchStartData,
   ScheduleData,
   PlaybookData,
@@ -36,6 +37,7 @@ import { Playbook } from './tactics/Playbook.tsx';
 import { DepthChart } from './players/DepthChart.tsx';
 import { Roster } from './players/Roster.tsx';
 import { PlayerDetail } from './players/PlayerDetail.tsx';
+import type { VisualActions } from './players/VisualTab.tsx';
 
 /** The sections that have a screen so far (docs/06 §3; the rest come with T3-05 and later). */
 const AVAILABLE: ReadonlySet<Section> = new Set([
@@ -109,6 +111,30 @@ export function App({
       (await jobs!.run({ kind: 'gameplanPreview', plan })).preview,
     [jobs],
   );
+  /** The visual tab's jobs per player (T3-12); a change refreshes the roster. */
+  const visualActions = useMemo(() => {
+    const cache = new Map<string, VisualActions>();
+    return (player: string): VisualActions | undefined => {
+      if (!jobs) return undefined;
+      let a = cache.get(player);
+      if (!a) {
+        const after = async (d: VisualData) => {
+          setRoster((await jobs.run({ kind: 'roster' })).data);
+          return d;
+        };
+        a = {
+          load: async () => (await jobs.run({ kind: 'visual', player })).data,
+          save: async (slots) =>
+            after((await jobs.run({ kind: 'saveVisual', player, slots })).data),
+          restore: async (slot, version) =>
+            after((await jobs.run({ kind: 'restoreVisual', player, slot, version })).data),
+          clear: async () => after((await jobs.run({ kind: 'clearVisual', player })).data),
+        };
+        cache.set(player, a);
+      }
+      return a;
+    };
+  }, [jobs]);
   /** The working file holds a game (title 「つづきから」). */
   const [resumable, setResumable] = useState<string | null>(null);
 
@@ -331,7 +357,13 @@ export function App({
             ) : !roster ? (
               <p>{t('app.loading')}</p>
             ) : p ? (
-              <PlayerDetail p={p} club={roster.club} onBack={() => go('ROSTER')} />
+              <PlayerDetail
+                p={p}
+                club={roster.club}
+                onBack={() => go('ROSTER')}
+                {...(visualActions(p.id) ? { visual: visualActions(p.id)! } : {})}
+                now={now}
+              />
             ) : (
               <>
                 {tabs}

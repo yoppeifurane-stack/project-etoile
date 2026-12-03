@@ -1,0 +1,543 @@
+//! The art library (docs/11 §7; T3-12): imported pictures, shared by every save, outside the
+//! repository under `<user data>/art/`.
+//!
+//! - `originals/<SHA-256>.<ext>`: the picture as imported (shrunk to a long side of 2048 px by
+//!   default). The same file imported twice is stored once.
+//! - `derived/<SHA-256>/<crop hash>_<width>.webp`: crops at a display width, made when first
+//!   asked for and kept.
+//! - `art.db`: the ledger (`art_assets`), the unique characters' presets and the prompt templates.
+//!
+//! The screens never see a path: they ask for `etoile-art://<hash>/<variant>` (`orig`, or a crop
+//! `c<x>_<y>_<w>_<h>_w<width>` in 1/10000 of the picture, as `cropVariant` in core writes it).
+//! No game logic here (CLAUDE.md: Rust is a thin layer).
+
+use std::fs;
+use std::io::Cursor;
+use std::path::{Path, PathBuf};
+
+use image::{imageops::FilterType, DynamicImage, GenericImageView, ImageFormat};
+use rusqlite::{params, Connection, OptionalExtension};
+use serde::Serialize;
+use sha2::{Digest, Sha256};
+
+/// docs/11 §4.1 ②.
+pub const MAX_BYTES: usize = 30 * 1024 * 1024;
+pub const MAX_SIDE: u32 = 8192;
+pub const MIN_SHORT_SIDE: u32 = 256;
+/// docs/11 §7.1: originals are shrunk to this long side when imported (default on).
+pub const STORE_LONG_SIDE: u32 = 2048;
+/// The widest crop the protocol makes (CARD, docs/11 §3).
+pub const MAX_DERIVED_WIDTH: u32 = 2048;
+const UNIT: u64 = 10_000;
+
+const SCHEMA: &str = "
+CREATE TABLE IF NOT EXISTS art_assets (
+  asset_hash    TEXT PRIMARY KEY,
+  original_name TEXT,
+  format        TEXT NOT NULL,
+  width         INTEGER NOT NULL,
+  height        INTEGER NOT NULL,
+  has_alpha     INTEGER NOT NULL,
+  bytes         INTEGER NOT NULL,
+  imported_at   TEXT NOT NULL,
+  note          TEXT
+);
+CREATE TABLE IF NOT EXISTS character_art_presets (
+  content_key TEXT NOT NULL,
+  slot        TEXT NOT NULL,
+  variant     TEXT NOT NULL DEFAULT '',
+  asset_hash  TEXT NOT NULL REFERENCES art_assets(asset_hash),
+  crop_json   TEXT,
+  updated_at  TEXT NOT NULL,
+  PRIMARY KEY (content_key, slot, variant)
+);
+CREATE TABLE IF NOT EXISTS prompt_templates (
+  template_id INTEGER PRIMARY KEY,
+  name        TEXT NOT NULL,
+  slot        TEXT,
+  lang        TEXT NOT NULL,
+  body        TEXT NOT NULL,
+  is_default  INTEGER NOT NULL DEFAULT 0
+);
+PRAGMA user_version = 1;
+";
+
+/// A picture in the library, as the TypeScript `ArtAsset`.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Asset {
+    pub hash: String,
+    pub original_name: Option<String>,
+    pub format: String,
+    pub width: u32,
+    pub height: u32,
+    pub has_alpha: bool,
+    pub bytes: u64,
+    pub imported_at: String,
+}
+
+/// The library folder and its ledger.
+pub struct Library {
+    pub dir: PathBuf,
+    conn: Connection,
+}
+
+fn ext_of(format: ImageFormat) -> Option<&'static str> {
+    match format {
+        ImageFormat::Png => Some("png"),
+        ImageFormat::Jpeg => Some("jpeg"),
+        ImageFormat::WebP => Some("webp"),
+        _ => None,
+    }
+}
+
+/// A 64-digit lowercase SHA-256 (the only names the library accepts from outside).
+pub fn check_hash(hash: &str) -> Result<(), String> {
+    if hash.len() == 64
+        && hash
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    {
+        Ok(())
+    } else {
+        Err(format!("not a picture hash: {hash}"))
+    }
+}
+
+/// Whether any pixel is not fully opaque (an alpha channel alone does not make it transparent).
+fn transparent(img: &DynamicImage) -> bool {
+    img.color().has_alpha() && img.to_rgba8().pixels().any(|p| p.0[3] < 255)
+}
+
+fn encode(img: &DynamicImage, format: ImageFormat) -> Result<Vec<u8>, String> {
+    let mut out = Cursor::new(Vec::new());
+    match format {
+        ImageFormat::Jpeg => {
+            let enc = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, 92);
+            img.to_rgb8()
+                .write_with_encoder(enc)
+                .map_err(|e| e.to_string())?;
+        }
+        ImageFormat::WebP => {
+            // The image crate writes lossless WebP.
+            img.to_rgba8()
+                .write_to(&mut out, ImageFormat::WebP)
+                .map_err(|e| e.to_string())?;
+        }
+        f => img.write_to(&mut out, f).map_err(|e| e.to_string())?,
+    }
+    Ok(out.into_inner())
+}
+
+impl Library {
+    /// Opens (and creates) the library under `dir`.
+    pub fn open(dir: &Path) -> Result<Self, String> {
+        fs::create_dir_all(dir.join("originals")).map_err(|e| e.to_string())?;
+        fs::create_dir_all(dir.join("derived")).map_err(|e| e.to_string())?;
+        let conn = Connection::open(dir.join("art.db")).map_err(|e| e.to_string())?;
+        conn.execute_batch(SCHEMA).map_err(|e| e.to_string())?;
+        Ok(Self {
+            dir: dir.to_path_buf(),
+            conn,
+        })
+    }
+
+    fn row(r: &rusqlite::Row<'_>) -> rusqlite::Result<Asset> {
+        Ok(Asset {
+            hash: r.get(0)?,
+            original_name: r.get(1)?,
+            format: r.get(2)?,
+            width: r.get(3)?,
+            height: r.get(4)?,
+            has_alpha: r.get::<_, i64>(5)? == 1,
+            bytes: r.get::<_, i64>(6)? as u64,
+            imported_at: r.get(7)?,
+        })
+    }
+
+    const COLUMNS: &'static str =
+        "asset_hash, original_name, format, width, height, has_alpha, bytes, imported_at";
+
+    pub fn get(&self, hash: &str) -> Result<Option<Asset>, String> {
+        check_hash(hash)?;
+        self.conn
+            .query_row(
+                &format!(
+                    "SELECT {} FROM art_assets WHERE asset_hash = ?1",
+                    Self::COLUMNS
+                ),
+                [hash],
+                Self::row,
+            )
+            .optional()
+            .map_err(|e| e.to_string())
+    }
+
+    pub fn list(&self) -> Result<Vec<Asset>, String> {
+        let mut st = self
+            .conn
+            .prepare(&format!(
+                "SELECT {} FROM art_assets ORDER BY imported_at DESC, asset_hash",
+                Self::COLUMNS
+            ))
+            .map_err(|e| e.to_string())?;
+        let rows = st.query_map([], Self::row).map_err(|e| e.to_string())?;
+        rows.collect::<Result<_, _>>().map_err(|e| e.to_string())
+    }
+
+    /// Checks and stores a picture (docs/11 §4.1 ②, §7.1). The hash is of the file as given, so
+    /// importing it again finds the stored one.
+    pub fn import(
+        &self,
+        bytes: &[u8],
+        name: Option<&str>,
+        shrink: bool,
+        now: &str,
+    ) -> Result<Asset, String> {
+        if bytes.len() > MAX_BYTES {
+            return Err(format!(
+                "the file is larger than {} MB",
+                MAX_BYTES / 1024 / 1024
+            ));
+        }
+        let hash = format!("{:x}", Sha256::digest(bytes));
+        if let Some(a) = self.get(&hash)? {
+            if self.original_path(&a.hash, &a.format).exists() {
+                return Ok(a);
+            }
+        }
+        let format = image::guess_format(bytes).map_err(|_| "not a PNG, JPEG or WebP file")?;
+        let ext = ext_of(format).ok_or("not a PNG, JPEG or WebP file")?;
+        let (w, h) = image::ImageReader::with_format(Cursor::new(bytes), format)
+            .into_dimensions()
+            .map_err(|e| e.to_string())?;
+        if w.max(h) > MAX_SIDE {
+            return Err(format!("the picture is larger than {MAX_SIDE} px"));
+        }
+        if w.min(h) < MIN_SHORT_SIDE {
+            return Err(format!(
+                "the picture's short side is under {MIN_SHORT_SIDE} px"
+            ));
+        }
+        let img = image::load_from_memory_with_format(bytes, format).map_err(|e| e.to_string())?;
+        let has_alpha = transparent(&img);
+        let (stored, img) = if shrink && w.max(h) > STORE_LONG_SIDE {
+            let small = img.resize(STORE_LONG_SIDE, STORE_LONG_SIDE, FilterType::Lanczos3);
+            (encode(&small, format)?, small)
+        } else {
+            (bytes.to_vec(), img)
+        };
+        let path = self.original_path(&hash, ext);
+        let tmp = path.with_extension("tmp");
+        fs::write(&tmp, &stored).map_err(|e| e.to_string())?;
+        fs::rename(&tmp, &path).map_err(|e| e.to_string())?;
+        let asset = Asset {
+            hash,
+            original_name: name.map(str::to_string),
+            format: ext.to_string(),
+            width: img.width(),
+            height: img.height(),
+            has_alpha,
+            bytes: stored.len() as u64,
+            imported_at: now.to_string(),
+        };
+        self.conn
+            .execute(
+                "INSERT OR REPLACE INTO art_assets
+                   (asset_hash, original_name, format, width, height, has_alpha, bytes, imported_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+                params![
+                    asset.hash,
+                    asset.original_name,
+                    asset.format,
+                    asset.width,
+                    asset.height,
+                    i64::from(asset.has_alpha),
+                    asset.bytes as i64,
+                    asset.imported_at
+                ],
+            )
+            .map_err(|e| e.to_string())?;
+        Ok(asset)
+    }
+
+    fn original_path(&self, hash: &str, ext: &str) -> PathBuf {
+        self.dir.join("originals").join(format!("{hash}.{ext}"))
+    }
+}
+
+/// A crop variant: the rectangle in 1/10000 of the picture and the width to make it at.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CropVariant {
+    pub x: u64,
+    pub y: u64,
+    pub w: u64,
+    pub h: u64,
+    pub width: u32,
+}
+
+/// `c<x>_<y>_<w>_<h>_w<width>` (core `cropVariant`); anything else is refused.
+pub fn parse_variant(v: &str) -> Option<CropVariant> {
+    let rest = v.strip_prefix('c')?;
+    let (rect, width) = rest.split_once("_w")?;
+    let n: Vec<u64> = rect
+        .split('_')
+        .map(|s| s.parse().ok())
+        .collect::<Option<_>>()?;
+    let width: u32 = width.parse().ok()?;
+    if n.len() != 4 || n[2] == 0 || n[3] == 0 || n[0] + n[2] > UNIT || n[1] + n[3] > UNIT {
+        return None;
+    }
+    if width == 0 || width > MAX_DERIVED_WIDTH {
+        return None;
+    }
+    Some(CropVariant {
+        x: n[0],
+        y: n[1],
+        w: n[2],
+        h: n[3],
+        width,
+    })
+}
+
+/// The stored original of a hash and its format.
+fn find_original(dir: &Path, hash: &str) -> Option<(PathBuf, ImageFormat)> {
+    [
+        ("png", ImageFormat::Png),
+        ("jpeg", ImageFormat::Jpeg),
+        ("webp", ImageFormat::WebP),
+    ]
+    .into_iter()
+    .map(|(ext, f)| (dir.join("originals").join(format!("{hash}.{ext}")), f))
+    .find(|(p, _)| p.exists())
+}
+
+fn mime(f: ImageFormat) -> &'static str {
+    match f {
+        ImageFormat::Png => "image/png",
+        ImageFormat::Jpeg => "image/jpeg",
+        _ => "image/webp",
+    }
+}
+
+/// The bytes and media type of `<hash>/<variant>` (docs/11 §7.2): the original, or the crop at
+/// the width, made once and kept under `derived/`. Errors when the picture is missing (the
+/// screen then shows the generated portrait, docs/11 §1).
+pub fn serve(dir: &Path, hash: &str, variant: &str) -> Result<(Vec<u8>, &'static str), String> {
+    check_hash(hash)?;
+    let (orig, format) = find_original(dir, hash).ok_or("picture not found")?;
+    if variant == "orig" {
+        return Ok((fs::read(&orig).map_err(|e| e.to_string())?, mime(format)));
+    }
+    let v = parse_variant(variant).ok_or_else(|| format!("not a picture variant: {variant}"))?;
+    let rect = format!("{}_{}_{}_{}", v.x, v.y, v.w, v.h);
+    let crop_hash = format!("{:x}", Sha256::digest(rect.as_bytes()));
+    let cached =
+        dir.join("derived")
+            .join(hash)
+            .join(format!("{}_{}.webp", &crop_hash[..16], v.width));
+    if let Ok(bytes) = fs::read(&cached) {
+        return Ok((bytes, "image/webp"));
+    }
+    let img = image::open(&orig).map_err(|e| e.to_string())?;
+    let (iw, ih) = img.dimensions();
+    let px = |f: u64, size: u32| ((f * u64::from(size) + UNIT / 2) / UNIT) as u32;
+    let (x, y) = (px(v.x, iw).min(iw - 1), px(v.y, ih).min(ih - 1));
+    let w = px(v.w, iw).clamp(1, iw - x);
+    let h = px(v.h, ih).clamp(1, ih - y);
+    let cut = img.crop_imm(x, y, w, h);
+    // Never enlarge: a small picture is served at its own size.
+    let out_w = v.width.min(w);
+    let out_h = ((u64::from(h) * u64::from(out_w) + u64::from(w) / 2) / u64::from(w)).max(1) as u32;
+    let small = if out_w == w {
+        cut
+    } else {
+        cut.resize_exact(out_w, out_h, FilterType::Lanczos3)
+    };
+    let bytes = encode(&small, ImageFormat::WebP)?;
+    if let Some(parent) = cached.parent() {
+        fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        let tmp = cached.with_extension("tmp");
+        fs::write(&tmp, &bytes).map_err(|e| e.to_string())?;
+        fs::rename(&tmp, &cached).map_err(|e| e.to_string())?;
+    }
+    Ok((bytes, "image/webp"))
+}
+
+/// `/<hash>/<variant>` from a protocol request path.
+pub fn parse_path(path: &str) -> Option<(&str, &str)> {
+    let mut parts = path.trim_start_matches('/').split('/');
+    let hash = parts.next()?;
+    let variant = parts.next()?;
+    if parts.next().is_some() {
+        return None;
+    }
+    Some((hash, variant))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use image::{ImageBuffer, Rgb, Rgba};
+
+    fn temp_dir(name: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("etoile-art-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        d
+    }
+
+    /// A made-up picture (CLAUDE.md: test pictures are our own dummies).
+    fn picture(w: u32, h: u32, format: ImageFormat, alpha: bool) -> Vec<u8> {
+        let img = if alpha {
+            DynamicImage::ImageRgba8(ImageBuffer::from_fn(w, h, |x, y| {
+                Rgba([
+                    (x % 256) as u8,
+                    (y % 256) as u8,
+                    90,
+                    if x < 10 { 0 } else { 255 },
+                ])
+            }))
+        } else {
+            DynamicImage::ImageRgb8(ImageBuffer::from_fn(w, h, |x, y| {
+                Rgb([(x % 256) as u8, (y % 256) as u8, 90])
+            }))
+        };
+        encode(&img, format).unwrap()
+    }
+
+    #[test]
+    fn import_checks_stores_once_and_lists() {
+        let dir = temp_dir("import");
+        let lib = Library::open(&dir).unwrap();
+        let png = picture(600, 800, ImageFormat::Png, true);
+        let a = lib
+            .import(&png, Some("12_main.png"), true, "2026-12-03T00:00:00Z")
+            .unwrap();
+        assert_eq!(
+            (a.format.as_str(), a.width, a.height, a.has_alpha),
+            ("png", 600, 800, true)
+        );
+        assert_eq!(a.hash.len(), 64);
+        assert!(dir
+            .join("originals")
+            .join(format!("{}.png", a.hash))
+            .exists());
+        let again = lib
+            .import(&png, Some("copy.png"), true, "2026-12-04T00:00:00Z")
+            .unwrap();
+        assert_eq!(again, a);
+        let jpg = picture(512, 512, ImageFormat::Jpeg, false);
+        let b = lib
+            .import(&jpg, None, true, "2026-12-05T00:00:00Z")
+            .unwrap();
+        assert_eq!((b.format.as_str(), b.has_alpha), ("jpeg", false));
+        let webp = picture(400, 300, ImageFormat::WebP, false);
+        assert_eq!(lib.import(&webp, None, true, "t").unwrap().format, "webp");
+        assert_eq!(lib.list().unwrap().len(), 3);
+        assert_eq!(lib.get(&a.hash).unwrap(), Some(a));
+        // An opaque picture with an alpha channel is not transparent.
+        let opaque = encode(
+            &DynamicImage::ImageRgba8(ImageBuffer::from_pixel(300, 300, Rgba([1, 2, 3, 255]))),
+            ImageFormat::Png,
+        )
+        .unwrap();
+        assert!(!lib.import(&opaque, None, true, "t").unwrap().has_alpha);
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn import_refuses_bad_files_and_shrinks_big_ones() {
+        let dir = temp_dir("refuse");
+        let lib = Library::open(&dir).unwrap();
+        assert!(lib
+            .import(b"GIF89a not a picture", None, true, "t")
+            .is_err());
+        assert!(lib
+            .import(&picture(100, 400, ImageFormat::Png, false), None, true, "t")
+            .is_err());
+        let big = picture(3000, 1500, ImageFormat::Jpeg, false);
+        let a = lib.import(&big, None, true, "t").unwrap();
+        assert_eq!((a.width, a.height), (2048, 1024));
+        let kept = lib.import(
+            &picture(2100, 1000, ImageFormat::Png, false),
+            None,
+            false,
+            "t",
+        );
+        assert_eq!(kept.unwrap().width, 2100);
+        assert!(lib.get("../etc").is_err());
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn variants_are_parsed_strictly() {
+        assert_eq!(
+            parse_variant("c1000_500_4000_3000_w512"),
+            Some(CropVariant {
+                x: 1000,
+                y: 500,
+                w: 4000,
+                h: 3000,
+                width: 512
+            })
+        );
+        for bad in [
+            "orig",
+            "c9000_0_2000_100_w64",
+            "c0_0_0_100_w64",
+            "c0_0_100_100_w0",
+            "c0_0_100_100_w9999",
+            "c0_0_100_w64",
+            "c-1_0_100_100_w64",
+            "../../x",
+        ] {
+            assert_eq!(parse_variant(bad), None, "{bad}");
+        }
+        assert_eq!(parse_path("/abc/orig"), Some(("abc", "orig")));
+        assert_eq!(parse_path("/abc/orig/x"), None);
+        assert_eq!(parse_path("/abc"), None);
+    }
+
+    #[test]
+    fn serve_gives_the_original_and_cached_crops() {
+        let dir = temp_dir("serve");
+        let lib = Library::open(&dir).unwrap();
+        let a = lib
+            .import(
+                &picture(1000, 1200, ImageFormat::Png, false),
+                None,
+                true,
+                "t",
+            )
+            .unwrap();
+        let (orig, m) = serve(&dir, &a.hash, "orig").unwrap();
+        assert_eq!(m, "image/png");
+        assert_eq!(
+            image::load_from_memory(&orig).unwrap().dimensions(),
+            (1000, 1200)
+        );
+        // ICON: a square of 400 × 400 px at (300, 120), made 128 wide.
+        let (icon, m) = serve(&dir, &a.hash, "c3000_1000_4000_3333_w128").unwrap();
+        assert_eq!(m, "image/webp");
+        let img = image::load_from_memory_with_format(&icon, ImageFormat::WebP).unwrap();
+        assert_eq!(img.dimensions(), (128, 128));
+        // The crop is cached and served again as is.
+        let cached = fs::read_dir(dir.join("derived").join(&a.hash))
+            .unwrap()
+            .count();
+        assert_eq!(cached, 1);
+        assert_eq!(
+            serve(&dir, &a.hash, "c3000_1000_4000_3333_w128").unwrap().0,
+            icon
+        );
+        // Never enlarged.
+        let (small, _) = serve(&dir, &a.hash, "c0_0_1000_1000_w1200").unwrap();
+        assert_eq!(
+            image::load_from_memory(&small).unwrap().dimensions(),
+            (100, 120)
+        );
+        assert!(serve(&dir, &"0".repeat(64), "orig").is_err());
+        assert!(serve(&dir, &a.hash, "c0_0_1_1_w99999").is_err());
+        fs::remove_dir_all(&dir).unwrap();
+    }
+}

@@ -13,7 +13,14 @@ import type {
   Slot,
   TeamSnapshot,
 } from '@etoile/engine';
-import type { Advice, Appearance, DefensePreview, OffensePreview } from '@etoile/core';
+import type {
+  Advice,
+  Appearance,
+  ArtSlot,
+  DefensePreview,
+  OffensePreview,
+  PlayerArt,
+} from '@etoile/core';
 import type {
   SaveSummary,
   SavedDrive,
@@ -22,6 +29,8 @@ import type {
   SqlRow,
   SqlStatement,
   SqlValue,
+  VisualSlotInput,
+  VisualSlotVersion,
 } from '@etoile/persistence';
 
 /** UI → worker: a job. */
@@ -58,7 +67,24 @@ export type WorkerJob =
   /** The user's season schedule with the results (T3-10). */
   | { readonly kind: 'schedule' }
   /** A played game's result (docs/06 §4.9; T3-10). */
-  | { readonly kind: 'matchReport'; readonly matchId: number };
+  | { readonly kind: 'matchReport'; readonly matchId: number }
+  /** A player's imported pictures and their history (docs/11 §4.1, §9.1; T3-12). */
+  | { readonly kind: 'visual'; readonly player: string }
+  /** New versions of slots, made active (docs/11 §4.1 ⑤). */
+  | {
+      readonly kind: 'saveVisual';
+      readonly player: string;
+      readonly slots: readonly VisualSlotInput[];
+    }
+  /** An older version made active again. */
+  | {
+      readonly kind: 'restoreVisual';
+      readonly player: string;
+      readonly slot: ArtSlot;
+      readonly version: number;
+    }
+  /** Back to the generated portrait (the history stays). */
+  | { readonly kind: 'clearVisual'; readonly player: string };
 
 /** An offensive play as the playbook shows it (docs/06 §4.5, T3-07). */
 export interface PlaybookPlay {
@@ -241,6 +267,8 @@ export interface RosterPlayer {
   readonly name: string;
   /** The generated portrait (docs/11 §6; T3-11). */
   readonly portrait: { readonly seed: number; readonly appearance: Appearance };
+  /** Imported pictures (docs/11 §1: shown before the generated portrait; T3-12). */
+  readonly art?: PlayerArt;
   readonly jersey?: number;
   readonly position: string;
   readonly age: number;
@@ -345,7 +373,20 @@ export type JobResult =
   | { readonly kind: 'matchStart'; readonly data: MatchStartData }
   | { readonly kind: 'matchFinish'; readonly data: MatchFinishData }
   | { readonly kind: 'schedule'; readonly data: ScheduleData }
-  | { readonly kind: 'matchReport'; readonly data: MatchReportData };
+  | { readonly kind: 'matchReport'; readonly data: MatchReportData }
+  | { readonly kind: 'visual'; readonly data: VisualData }
+  | { readonly kind: 'saveVisual'; readonly data: VisualData }
+  | { readonly kind: 'restoreVisual'; readonly data: VisualData }
+  | { readonly kind: 'clearVisual'; readonly data: VisualData };
+
+/** A player's pictures (docs/11 §9.1): whether they can be edited, the active ones, the history. */
+export interface VisualData {
+  readonly player: string;
+  /** docs/11 §2: on the user's club, or edited before. */
+  readonly editable: boolean;
+  readonly art: PlayerArt;
+  readonly history: readonly VisualSlotVersion[];
+}
 
 /** The user's games (docs/06 §4.9 日程; T3-10). */
 export interface ScheduleData {
