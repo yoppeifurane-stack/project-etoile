@@ -17,7 +17,15 @@ import { NewGame, type NewGameChoice } from './screens/NewGame.tsx';
 import { SlotList } from './screens/SlotList.tsx';
 import { Layout, type Section } from './screens/Layout.tsx';
 import { Dashboard } from './screens/Dashboard.tsx';
-import type { DashboardData, DepthData, PlaybookData, RosterData } from './ipc/protocol.ts';
+import type {
+  DashboardData,
+  DepthData,
+  GameplanData,
+  PlaybookData,
+  RosterData,
+} from './ipc/protocol.ts';
+import { Gameplan } from './tactics/Gameplan.tsx';
+import { Scouting } from './tactics/Scouting.tsx';
 import { Playbook } from './tactics/Playbook.tsx';
 import { DepthChart } from './players/DepthChart.tsx';
 import { Roster } from './players/Roster.tsx';
@@ -43,6 +51,9 @@ const userClub = (
   league.teams as readonly { user?: boolean; city: string; nickname: string }[]
 ).find((x) => x.user)!;
 
+type TacticsSub = 'gameplan' | 'playbook' | 'scouting';
+const TACTICS_SUBS: readonly TacticsSub[] = ['gameplan', 'playbook', 'scouting'];
+
 type Screen =
   | { readonly name: 'title' }
   | { readonly name: 'newGame' }
@@ -53,8 +64,8 @@ type Screen =
       readonly slots?: 'save' | 'load';
       /** The player open in the detail (roster). */
       readonly player?: string;
-      /** The roster's sub-screen. */
-      readonly sub?: 'list' | 'depth';
+      /** The section's sub-screen (roster: list / depth; tactics: gameplan / playbook / scouting). */
+      readonly sub?: 'list' | 'depth' | TacticsSub;
     };
 
 export function App({
@@ -75,6 +86,12 @@ export function App({
   const [roster, setRoster] = useState<RosterData | null>(null);
   const [depth, setDepth] = useState<DepthData | null>(null);
   const [playbook, setPlaybook] = useState<PlaybookData | null>(null);
+  const [gameplan, setGameplan] = useState<GameplanData | null>(null);
+  const previewPlan = useCallback(
+    async (plan: GameplanData['plan']) =>
+      (await jobs!.run({ kind: 'gameplanPreview', plan })).preview,
+    [jobs],
+  );
   /** The working file holds a game (title 「つづきから」). */
   const [resumable, setResumable] = useState<string | null>(null);
 
@@ -138,6 +155,7 @@ export function App({
     setRoster(null);
     setDepth(null);
     setPlaybook(null);
+    setGameplan(null);
     setScreen({ name: 'game', section: 'DASHBOARD' });
   }, [jobs]);
 
@@ -195,8 +213,8 @@ export function App({
           setScreen({ name: 'game', section });
           if (section === 'ROSTER' && !roster)
             run(async () => setRoster((await jobs.run({ kind: 'roster' })).data));
-          if (section === 'TACTICS' && !playbook)
-            run(async () => setPlaybook((await jobs.run({ kind: 'playbook' })).data));
+          if (section === 'TACTICS' && !gameplan)
+            run(async () => setGameplan((await jobs.run({ kind: 'gameplan' })).data));
         };
         let main;
         if (screen.slots)
@@ -291,29 +309,66 @@ export function App({
                 />
               </>
             );
-        } else if (screen.section === 'TACTICS')
+        } else if (screen.section === 'TACTICS') {
+          const sub = TACTICS_SUBS.includes(screen.sub as TacticsSub)
+            ? (screen.sub as TacticsSub)
+            : 'gameplan';
+          const openSub = (x: TacticsSub) => {
+            setScreen({ name: 'game', section: 'TACTICS', sub: x });
+            if (x === 'playbook' && !playbook)
+              run(async () => setPlaybook((await jobs.run({ kind: 'playbook' })).data));
+            if (x !== 'playbook' && !gameplan)
+              run(async () => setGameplan((await jobs.run({ kind: 'gameplan' })).data));
+          };
+          const loading = <p>{t('app.loading')}</p>;
           main = (
             <>
               <div role="tablist" className="tabs">
-                <button type="button" role="tab" aria-selected>
-                  {t('tactics.sub.playbook')}
-                </button>
+                {TACTICS_SUBS.map((x) => (
+                  <button
+                    key={x}
+                    type="button"
+                    role="tab"
+                    aria-selected={sub === x}
+                    onClick={() => openSub(x)}
+                  >
+                    {t(`tactics.sub.${x}`)}
+                  </button>
+                ))}
               </div>
-              {playbook ? (
-                <Playbook
-                  data={playbook}
-                  onSave={async (side, entries) => {
-                    const d = (await jobs.run({ kind: 'savePlaybook', side, entries })).data;
-                    setPlaybook(d);
+              {sub === 'playbook' ? (
+                playbook ? (
+                  <Playbook
+                    data={playbook}
+                    onSave={async (side, entries) => {
+                      const d = (await jobs.run({ kind: 'savePlaybook', side, entries })).data;
+                      setPlaybook(d);
+                      // The playbook changes what the coach calls.
+                      setGameplan(null);
+                      return d;
+                    }}
+                  />
+                ) : (
+                  loading
+                )
+              ) : !gameplan ? (
+                loading
+              ) : sub === 'scouting' ? (
+                <Scouting data={gameplan} />
+              ) : (
+                <Gameplan
+                  data={gameplan}
+                  onPreview={previewPlan}
+                  onSave={async (plan, forOpponent) => {
+                    const d = (await jobs.run({ kind: 'saveGameplan', plan, forOpponent })).data;
+                    setGameplan(d);
                     return d;
                   }}
                 />
-              ) : (
-                <p>{t('app.loading')}</p>
               )}
             </>
           );
-        else main = data ? <Dashboard data={data} /> : <p>{t('app.loading')}</p>;
+        } else main = data ? <Dashboard data={data} /> : <p>{t('app.loading')}</p>;
         return (
           <Layout data={data} section={screen.section} available={AVAILABLE} onNavigate={go}>
             {main}

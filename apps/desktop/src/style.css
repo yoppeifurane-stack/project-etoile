@@ -688,3 +688,68 @@ ul.plain {
     stroke: #e6ebf5;
   }
 }
+/* T3-08b: the game plan and the opponent's scouting (docs/06 §4.6–4.7). */
+.gp-opponent {
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 8px;
+  padding: 8px 16px;
+  margin-bottom: 12px;
+}
+.gp-opponent h3 {
+  margin: 4px 0 8px;
+}
+.gp-opponent p {
+  margin: 4px 0;
+}
+.gp-advice ol {
+  margin: 4px 0 8px;
+}
+.gp-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 900px) {
+  .gp-columns {
+    grid-template-columns: 1fr;
+  }
+}
+.gp-columns fieldset {
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 8px;
+}
+.gp-row {
+  display: grid;
+  grid-template-columns: 8em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+.gp-row select {
+  max-width: 100%;
+}
+.gp-value {
+  min-width: 4em;
+  text-align: right;
+}
+.gp-preview {
+  margin-top: 12px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: color-mix(in srgb, #34508f 10%, transparent);
+}
+.kv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+}
+.kv dt {
+  font-weight: 700;
+}
+.kv dd {
+  margin: 0;
+}
+.ability-chip,
+.scouting .ability {
+  margin-right: 6px;
+}
