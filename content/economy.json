@@ -222,7 +222,7 @@
     },
     "cutdown": {
       "youth": {
-        "REBUILD": 2,
+        "REBUILD": 4,
         "MIDDLE": 1,
         "CONTEND": 0
       },
@@ -231,6 +231,65 @@
     "option": {
       "minOvr": 66,
       "share": 0.9
+    },
+    "profile": {
+      "styleOf": {
+        "POWERHOUSE": "FA",
+        "STAR": "FA",
+        "REBUILD": "DRAFT"
+      },
+      "styleWeights": {
+        "FA": 1,
+        "DRAFT": 1,
+        "BALANCED": 1
+      },
+      "eye": {
+        "best": 1.0,
+        "worst": 5.0,
+        "ownMarket": 0.6
+      },
+      "payroll": {
+        "CONTEND": 1.0,
+        "MIDDLE": 0.94,
+        "REBUILD": 0.86
+      },
+      "payrollStyle": {
+        "FA": 0.02,
+        "DRAFT": -0.03,
+        "BALANCED": 0
+      },
+      "faBid": {
+        "CONTEND": 1.12,
+        "MIDDLE": 1.0,
+        "REBUILD": 0.95
+      },
+      "faBidStyle": {
+        "FA": 1.08,
+        "DRAFT": 0.94,
+        "BALANCED": 1.0
+      },
+      "youthStyle": {
+        "FA": -1,
+        "DRAFT": 2,
+        "BALANCED": 0
+      }
+    },
+    "cycle": {
+      "contend": {
+        "keep": 0.45,
+        "maxYears": 4
+      },
+      "rebuild": {
+        "minYears": 2,
+        "maxYears": 3,
+        "win": 0.5
+      },
+      "middle": {
+        "contend": 0.55,
+        "rebuild": 0.38
+      },
+      "oldAge": 28.8,
+      "youngAge": 25.8
     }
   }
 }

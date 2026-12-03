@@ -6,13 +6,18 @@
  * @see docs/02_gdd.md §7.6, §9.1
  */
 import { rosterGroup } from '@etoile/content';
+import { createRng } from '@etoile/engine';
 import {
   ageIn,
   autoDepth,
   gmCutdown,
   gmFaScore,
   gmMode,
+  gmProfile,
+  nextGmCycle,
   turnPhase,
+  type GmCycle,
+  type GmProfile,
   wantedYears,
   type GmPlayer,
   type TeamMode,
@@ -37,19 +42,64 @@ import { askOf, rarities, releaseStatements, teamIds, userAbbr } from './contrac
 import { winShares } from './trade.ts';
 import { crisisClubs } from './finance.ts';
 
-/** Each club's mode this turn: last season's record (this season's once games are played) and the starters' age. */
-export async function gmModes(db: SqlExecutor, st: TurnState): Promise<Map<string, TeamMode>> {
-  const phase = turnPhase(st.turnCode);
-  const shares = await winShares(db, phase === 'REGULAR' || phase === 'PLAYOFF' ? st.seasonId : st.seasonId - 1);
+/** The starters' (depth chart 1st) mean age by club in `year`. */
+async function startersAge(db: SqlExecutor, year: number): Promise<Map<string, number>> {
   const ages = new Map<string, number>();
   for (const r of await db.query(
     `SELECT t.abbr, AVG(? - p.birth_year) AS age FROM (SELECT DISTINCT team_id, player_id FROM depth_charts WHERE depth = 1) d
        JOIN players p USING (player_id) JOIN teams t ON t.team_id = d.team_id GROUP BY t.abbr ORDER BY t.abbr`,
-    [st.year],
+    [year],
   ))
     ages.set(String(r['abbr']), Number(r['age']));
+  return ages;
+}
+
+/** The stored cycles (T4-15); none before a club's first O1. */
+async function storedCycles(db: SqlExecutor): Promise<Map<string, GmCycle>> {
+  const out = new Map<string, GmCycle>();
+  for (const r of await db.query('SELECT abbr, ai_mode, ai_mode_since FROM teams WHERE ai_mode_since IS NOT NULL ORDER BY abbr'))
+    out.set(String(r['abbr']), { mode: String(r['ai_mode']) as TeamMode, since: Number(r['ai_mode_since']) });
+  return out;
+}
+
+/**
+ * Each club's mode this turn: its cycle (T4-15, set at O1); before the first O1, last season's
+ * record (this season's once games are played) and the starters' age.
+ */
+export async function gmModes(db: SqlExecutor, st: TurnState): Promise<Map<string, TeamMode>> {
+  const cycles = await storedCycles(db);
+  const phase = turnPhase(st.turnCode);
+  const shares = await winShares(db, phase === 'REGULAR' || phase === 'PLAYOFF' ? st.seasonId : st.seasonId - 1);
+  const ages = await startersAge(db, st.year);
   const eco = economy();
-  return new Map([...(await teamIds(db)).keys()].map((t) => [t, gmMode(shares.get(t) ?? 0.5, ages.get(t) ?? 27, eco)]));
+  return new Map(
+    [...(await teamIds(db)).keys()].map((t) => [t, cycles.get(t)?.mode ?? gmMode(shares.get(t) ?? 0.5, ages.get(t) ?? 27, eco)]),
+  );
+}
+
+/**
+ * The clubs' colours (T4-15): the style from the personality (else by lot) and the GM's eye, from
+ * the save's seed, so they last the save. @see docs/02 §7.6
+ */
+export async function gmProfiles(db: SqlExecutor, st: TurnState): Promise<Map<string, GmProfile>> {
+  const eco = economy();
+  const personality = new Map(content().league.teams.map((t) => [t.id, t.personality]));
+  return new Map(
+    [...(await teamIds(db)).keys()].map((t) => [t, gmProfile(personality.get(t) ?? '', createRng(BigInt(st.masterSeed), `gm-profile-${t}`), eco)]),
+  );
+}
+
+/** O1: every club's cycle from last season's record and its starters' age (T4-15). @see docs/02 §7.6 */
+export async function gmCycleStatements(db: SqlExecutor, st: TurnState): Promise<SqlStatement[]> {
+  if (st.turnCode !== 'O1') return [];
+  const eco = economy();
+  const cycles = await storedCycles(db);
+  const shares = await winShares(db, st.seasonId - 1);
+  const ages = await startersAge(db, st.year);
+  return [...(await teamIds(db)).keys()].sort().map((t) => {
+    const c = nextGmCycle(cycles.get(t), { winShare: shares.get(t) ?? 0.5, startersAge: ages.get(t) ?? 27, year: st.year }, eco);
+    return { sql: 'UPDATE teams SET ai_mode = ?, ai_mode_since = ? WHERE abbr = ?', params: [c.mode, c.since, t] };
+  });
 }
 
 const gp = (p: DevRow, year: number): GmPlayer => ({ id: p.playerId, position: p.position, ovr: p.ovr, age: ageIn(p.birthYear, year) });
@@ -183,6 +233,7 @@ export async function cutdownStatements(
   const eco = economy();
   const user = await userAbbr(db);
   const modes = await gmModes(db, st);
+  const profiles = await gmProfiles(db, st);
   const rows = [...(await loadDevRows(db)), ...(await loadDevRows(db, 'PRACTICE'))];
   const status = new Map((await db.query("SELECT player_id, status FROM players WHERE status IN ('ACTIVE', 'PRACTICE')")).map((r) => [Number(r['player_id']), String(r['status'])]));
   const contracts = new Map((await activeContracts(db)).map((c) => [c.playerId, c]));
@@ -194,7 +245,8 @@ export async function cutdownStatements(
     const onRoster = mine.filter((p) => status.get(p.playerId) === 'ACTIVE').length;
     const onSquad = mine.length - onRoster;
     if (team === user && onRoster <= eco.roster.max && onSquad <= eco.roster.practiceSquad) continue;
-    const cut = gmCutdown(mine.map((p) => gp(p, st.year)), modes.get(team) ?? 'MIDDLE', eco);
+    const style = team === user ? 'BALANCED' : (profiles.get(team)?.style ?? 'BALANCED');
+    const cut = gmCutdown(mine.map((p) => gp(p, st.year)), modes.get(team) ?? 'MIDDLE', eco, eco.roster.max, eco.gm.profile.youthStyle[style] ?? 0);
     const name = new Map(mine.map((p) => [p.playerId, p.name]));
     for (const id of cut.keep)
       if (status.get(id) !== 'ACTIVE') statements.push({ sql: "UPDATE players SET status = 'ACTIVE' WHERE player_id = ?", params: [id] });

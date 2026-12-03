@@ -7,6 +7,7 @@
  */
 import { rosterGroup, type PotentialGrade } from '@etoile/content';
 import {
+  gmEyeSd,
   abilityThermostat,
   aiBoardScore,
   boardNoiseOf,
@@ -48,6 +49,7 @@ import { content, economy } from './content.ts';
 import { facilityLevels, scoutingBudgets } from './finance.ts';
 import { scoutsOf } from './staff.ts';
 import { teamIds, userAbbr } from './contracts.ts';
+import { gmModes, gmProfiles } from './gm.ts';
 import { winShares } from './trade.ts';
 import { leagueAbilityShares } from './development.ts';
 
@@ -552,9 +554,10 @@ async function choose(
         a.id - b.id,
     )[0]!;
   }
-  const mode = teamMode((await winShares(db, st.seasonId - 1)).get(team) ?? 0.5, eco);
-  // The academy narrows the AI's misjudgement (docs/02 §8.5, T4-10).
-  const noise = d.ai.noise * boardNoiseOf((await facilityLevels(db)).get(team)?.ACADEMY ?? 1, content().finance);
+  const mode = (await gmModes(db, st)).get(team) ?? teamMode((await winShares(db, st.seasonId - 1)).get(team) ?? 0.5, eco);
+  // The GM's eye (T4-15) — a draft-led club's is sharper — narrowed by the academy (docs/02 §8.5, T4-10).
+  const profile = (await gmProfiles(db, st)).get(team) ?? { style: 'BALANCED' as const, acumen: 0 };
+  const noise = gmEyeSd(profile, 'DRAFT', eco) * boardNoiseOf((await facilityLevels(db)).get(team)?.ACADEMY ?? 1, content().finance);
   const score = (p: ProspectRow) =>
     aiBoardScore(p, { mode, needs }, createRng(BigInt(st.masterSeed), `draft-ai-${team}-${p.id}`).normal(0, noise), d);
   return [...available].map((p) => ({ p, s: score(p) })).sort((a, b) => b.s - a.s || a.p.id - b.p.id)[0]!.p;

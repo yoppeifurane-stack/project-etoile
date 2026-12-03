@@ -8,6 +8,7 @@ import {
   answerOffer,
   askingSalary,
   deadCap,
+  gmPayrollShare,
   gmResign,
   money,
   rookieSalary,
@@ -38,7 +39,7 @@ import {
 } from '@etoile/persistence';
 import type { ContractsData } from '../ipc/protocol.ts';
 import { content, economy } from './content.ts';
-import { gmModes } from './gm.ts';
+import { gmModes, gmProfiles } from './gm.ts';
 import { crisisClubs, inCrisis } from './finance.ts';
 
 export async function teamIds(db: SqlExecutor): Promise<Map<string, number>> {
@@ -360,6 +361,7 @@ export async function expiryStatements(db: SqlExecutor, st: TurnState): Promise<
   const rows = [...(await loadDevRows(db)), ...(await loadDevRows(db, 'PRACTICE'))];
   const players = new Map(rows.map((p) => [p.playerId, p]));
   const modes = await gmModes(db, st);
+  const profiles = await gmProfiles(db, st);
   const firstRound = new Set(
     (await db.query('SELECT player_id FROM players WHERE draft_round = 1')).map((r) => Number(r['player_id'])),
   );
@@ -398,7 +400,8 @@ export async function expiryStatements(db: SqlExecutor, st: TurnState): Promise<
       c.team !== user &&
       !(crisis.has(c.team) && ask > eco.minSalary) &&
       gmResign({ ...gmOf(p), ask, value }, roster, modes.get(c.team) ?? 'MIDDLE', eco) &&
-      used + ask + (reserve.get(c.team) ?? 0) <= cap * eco.start.payrollShare;
+      used + ask + (reserve.get(c.team) ?? 0) <=
+        cap * gmPayrollShare(modes.get(c.team) ?? 'MIDDLE', profiles.get(c.team)?.style ?? 'BALANCED', eco);
     if (keep) {
       const age = ageIn(p.birthYear, st.year);
       const years = wantedYears(age, eco);

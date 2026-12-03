@@ -1,7 +1,21 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { rosterGroup } from '@etoile/content';
-import { gmCutdown, gmFaScore, gmMode, gmResign, groupRank, type GmPlayer } from '../src/index.ts';
+import { createRng } from '@etoile/engine';
+import {
+  gmCutdown,
+  gmEyeSd,
+  gmFaBid,
+  gmFaScore,
+  gmMode,
+  gmPayrollShare,
+  gmProfile,
+  gmResign,
+  groupRank,
+  nextGmCycle,
+  type GmCycle,
+  type GmPlayer,
+} from '../src/index.ts';
 import { content } from './support/content.ts';
 
 const eco = content().economy;
@@ -55,5 +69,55 @@ describe('AI GM (T4-09, docs/02 §7.6)', () => {
     for (const [g, n] of Object.entries(eco.roster.minimum)) assert.ok(kept.filter((p) => rosterGroup(p.position) === g).length >= n, g);
     assert.ok(r.filter((p) => c.practice.includes(p.id)).every((p) => p.age <= eco.gm.practiceSquad.maxAge));
     assert.deepEqual(gmCutdown(r.slice(0, 40), 'MIDDLE', eco), { keep: gmCutdown(r.slice(0, 40), 'MIDDLE', eco).keep, practice: [], release: [] });
+  });
+});
+
+describe('AI GM colours and cycle (T4-15, ADR-007)', () => {
+  it('profile: personality fixes the style, the rest by lot; acumen in −1..1; deterministic', () => {
+    const a = gmProfile('POWERHOUSE', createRng(1n, 'gm-A'), eco);
+    assert.equal(a.style, 'FA');
+    assert.deepEqual(gmProfile('POWERHOUSE', createRng(1n, 'gm-A'), eco), a);
+    assert.equal(gmProfile('REBUILD', createRng(1n, 'gm-B'), eco).style, 'DRAFT');
+    const styles = new Set<string>();
+    for (let i = 0; i < 60; i++) {
+      const p = gmProfile('BALANCED', createRng(BigInt(i), 'gm'), eco);
+      styles.add(p.style);
+      assert.ok(p.acumen >= -1 && p.acumen <= 1);
+    }
+    assert.deepEqual([...styles].sort(), ['BALANCED', 'DRAFT', 'FA']);
+  });
+
+  it('eye: the best GM misjudges least, more so in its own market', () => {
+    const E = eco.gm.profile.eye;
+    assert.equal(gmEyeSd({ style: 'BALANCED', acumen: 1 }, 'FA', eco), E.best);
+    assert.equal(gmEyeSd({ style: 'BALANCED', acumen: -1 }, 'DRAFT', eco), E.worst);
+    assert.ok(gmEyeSd({ style: 'DRAFT', acumen: 0 }, 'DRAFT', eco) < gmEyeSd({ style: 'DRAFT', acumen: 0 }, 'FA', eco));
+  });
+
+  it('payroll and FA offers: a contender spends more than a rebuilding club; FA-led over draft-led', () => {
+    assert.ok(gmPayrollShare('CONTEND', 'FA', eco) > gmPayrollShare('REBUILD', 'DRAFT', eco));
+    assert.ok(gmPayrollShare('CONTEND', 'FA', eco) <= 1);
+    assert.ok(gmFaBid('CONTEND', 'FA', eco) > gmFaBid('REBUILD', 'BALANCED', eco));
+    assert.ok(gmFaBid('MIDDLE', 'FA', eco) > gmFaBid('MIDDLE', 'DRAFT', eco));
+  });
+
+  it('cycle: a contender keeps its window while winning, then rebuilds when old; a rebuild lasts and opens', () => {
+    const C = eco.gm.cycle;
+    const s = (winShare: number, startersAge: number, year: number) => ({ winShare, startersAge, year });
+    const c0: GmCycle = { mode: 'CONTEND', since: 2030 };
+    assert.equal(nextGmCycle(c0, s(0.6, 27, 2031), eco), c0);
+    assert.equal(nextGmCycle(c0, s(0.6, 27, 2030 + C.contend.maxYears), eco).mode, 'MIDDLE');
+    assert.deepEqual(nextGmCycle(c0, s(0.6, C.oldAge, 2031), eco), { mode: 'REBUILD', since: 2031 });
+    assert.equal(nextGmCycle(c0, s(0.3, 27, 2031), eco).mode, 'REBUILD');
+    const r0: GmCycle = { mode: 'REBUILD', since: 2030 };
+    assert.equal(nextGmCycle(r0, s(0.8, 24, 2031), eco), r0);
+    assert.equal(nextGmCycle(r0, s(0.6, 27, 2030 + C.rebuild.minYears), eco).mode, 'CONTEND');
+    assert.equal(nextGmCycle(r0, s(0.3, 28, 2030 + C.rebuild.minYears), eco), r0);
+    assert.equal(nextGmCycle(r0, s(0.3, 28, 2030 + C.rebuild.maxYears), eco).mode, 'MIDDLE');
+    const m0: GmCycle = { mode: 'MIDDLE', since: 2030 };
+    assert.equal(nextGmCycle(m0, s(0.6, 27, 2031), eco).mode, 'CONTEND');
+    assert.equal(nextGmCycle(m0, s(0.3, 27, 2031), eco).mode, 'REBUILD');
+    assert.equal(nextGmCycle(m0, s(0.5, 27, 2031), eco), m0);
+    assert.equal(nextGmCycle(undefined, s(0.7, 27, 2031), eco).mode, 'CONTEND');
   });
 });

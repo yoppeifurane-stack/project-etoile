@@ -93,7 +93,8 @@ CREATE TABLE teams (
   logo_asset       TEXT,
   is_main          INTEGER NOT NULL DEFAULT 0,        -- 主要8球団（ADR-004）
   is_user          INTEGER NOT NULL DEFAULT 0,
-  ai_mode          TEXT NOT NULL DEFAULT 'BALANCED',  -- CONTEND / BALANCED / REBUILD
+  ai_mode          TEXT NOT NULL DEFAULT 'BALANCED',  -- CONTEND / MIDDLE / REBUILD（T4-15、O1 に決める）
+  ai_mode_since    INTEGER,                           -- その方針になった年（T4-15、migration 0016）
   market_size      INTEGER NOT NULL,                  -- 1..5
   popularity       INTEGER NOT NULL,                  -- 0..100
   cash_m           REAL    NOT NULL,
@@ -981,6 +982,7 @@ advanceTurn():
   - 負傷は `injuries`（migration 0006）。`return_turn_index` は「戻れるターン」。週数はエンジンの `weeksOut`（99＝シーズン終了 → 翌年の O1）。部位は今は `UNSPECIFIED`。試合に出るロースターは `loadTeam(..., { available: true })` で負傷中の選手を除き、全員いなくなった枠はエンジンの §11.8（適性順の穴埋め）に任せる。
   - 連携は試合ごとに `chemistryAfterMatch` と `chemistryDecay`（`03` §11.9）を `chemistry` に upsert。
   - ②③④⑦⑧は T4-03 以降のタスクで足す。
+  - T4-15：`teams.ai_mode_since`（migration 0016）。`ai_mode` は勝負の年・中間・再建のサイクル（`02` §7.6）。
   - T4-13：`league_years`・`history_standings`・`history_awards`・`history_records`（migration 0015）。§10 の `hall_of_fame` は、生成の歴史の選手（`players` にいない）も入れるため `hof_id` を主キーにし、`player_id` を空にでき、`name`・`position`・`inducted_year`・`generated` を足した。§2 の `team_seasons` と §10 の `records` は使わず、終わったシーズンの順位は `history_standings`、生成の記録は `history_records` に置き、セーブの試合の記録は画面を開くときに `match_player_stats` から出す（記録の更新のニュースを作るときに見直す）。
   - T4-12：テーブルの追加なし。`player_abilities` に閃き（`INSPIRATION`、空いた正能力の枠）、O1 に昇格（`UPGRADE`）・覚醒（`AWAKENING`）で `ability_id` を置き換え、喪失で削除。`ability_progress` は使わない（`04` §12 の実装の注）。
   - T4-11：`staff`（migration 0014、§6 のとおり）。`ratings_json` に7つの能力と `specialty`、`teachable_json` は `[{id, rarity}]`。`status` は EMPLOYED・AVAILABLE（市場）・RETIRED。`scout_assignments` は `(team_id, slot)` のまま、枠はその球団のスカウトの `staff_id` の順。②③で市場の入れ替えと元選手（O1）、契約の満了（O2）、AI の補充（O2〜O8）。財務の STAFF はスタッフの年俸＋その他のスタッフ。

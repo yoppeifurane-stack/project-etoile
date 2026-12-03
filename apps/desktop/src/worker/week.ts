@@ -46,7 +46,7 @@ import { developmentWeek } from './development.ts';
 import { ensureContracts, expiryStatements } from './contracts.ts';
 import { faResolution } from './fa.ts';
 import { aiProposals } from './trade.ts';
-import { cutdownStatements, gmSigningStatements, refreshAiDepth } from './gm.ts';
+import { cutdownStatements, gmCycleStatements, gmSigningStatements, refreshAiDepth } from './gm.ts';
 import { ensureDraftClass, finishDraft, scoutingStatements, unsignedRookiesStatements } from './draft.ts';
 import { turnGames } from './match.ts';
 import { ensureFinance, financeStatements } from './finance.ts';
@@ -216,6 +216,8 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
       ),
     );
   }
+  // The AI clubs' contend–rebuild cycle at O1 (T4-15).
+  statements.push(...(await gmCycleStatements(db, st)));
   // ② O2: contracts that ended last season (T4-05).
   if (st.turnCode === 'O2') statements.push(...(await expiryStatements(db, st)));
   // ②③ O3/O4: free agency's sealed bids (T4-06).

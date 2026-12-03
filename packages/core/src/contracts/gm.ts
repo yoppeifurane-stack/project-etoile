@@ -5,6 +5,7 @@
  * @see docs/02_gdd.md §7.6, §9.1
  */
 import { rosterGroup, type Economy } from '@etoile/content';
+import type { Rng } from '@etoile/engine';
 import type { TeamMode } from './trade.ts';
 import { teamMode } from './trade.ts';
 
@@ -65,7 +66,7 @@ export interface Cutdown {
 
 /**
  * The cutdown to the roster limit: each group's minimum by OVR first, then the best by OVR plus
- * the mode's youth points up to `max`; of the rest, the youngest-best up to the practice squad's
+ * the mode's youth points (+ `extraYouth`, the style's, T4-15) up to `max`; of the rest, the youngest-best up to the practice squad's
  * size and age go there, the others are released. `practice` already on the squad count first.
  * @see docs/02 §5.1 O8, §9.1
  */
@@ -74,9 +75,10 @@ export function gmCutdown(
   mode: TeamMode,
   eco: Economy,
   max = eco.roster.max,
+  extraYouth = 0,
 ): Cutdown {
   const C = eco.gm.cutdown;
-  const youth = (C.youth as Record<string, number>)[mode] ?? 0;
+  const youth = ((C.youth as Record<string, number>)[mode] ?? 0) + extraYouth;
   const score = (p: GmPlayer) => p.ovr + (p.age <= C.youthAge ? youth : 0);
   const order = [...players].sort((a, b) => score(b) - score(a) || a.id - b.id);
   const keep = new Set<number>();
@@ -101,4 +103,89 @@ export function gmCutdown(
     practice,
     release: rest.filter((p) => !ps.has(p.id)).map((p) => p.id),
   };
+}
+
+/** A club's style of building (T4-15, ADR-007). */
+export type GmStyle = 'FA' | 'DRAFT' | 'BALANCED';
+
+/** A club's colours: its style and its GM's eye (−1 the worst … 1 the best). */
+export interface GmProfile {
+  readonly style: GmStyle;
+  readonly acumen: number;
+}
+
+/**
+ * The club's profile: the style its personality implies (else by lot by `styleWeights`) and the
+ * GM's acumen, uniform in −1..1. `rng` is the club's own stream, so a save keeps its colours.
+ * @see docs/02 §7.6 (T4-15)
+ */
+export function gmProfile(personality: string, rng: Rng, eco: Economy): GmProfile {
+  const P = eco.gm.profile;
+  const fixed = P.styleOf[personality];
+  const draw = rng.uniform(0, 1);
+  const acumen = rng.uniform(-1, 1);
+  if (fixed) return { style: fixed, acumen };
+  const w = P.styleWeights;
+  const total = w.FA + w.DRAFT + w.BALANCED;
+  const style: GmStyle = draw * total < w.FA ? 'FA' : draw * total < w.FA + w.DRAFT ? 'DRAFT' : 'BALANCED';
+  return { style, acumen };
+}
+
+/**
+ * The SD of the GM's misjudgement of a player's OVR in a market: from `eye.worst` (acumen −1) to
+ * `eye.best` (1), × `ownMarket` in the style's own market (FA for an FA-led club, the draft for a
+ * draft-led one). @see docs/02 §7.6 (T4-15)
+ */
+export function gmEyeSd(profile: GmProfile, market: 'FA' | 'DRAFT', eco: Economy): number {
+  const E = eco.gm.profile.eye;
+  const sd = E.worst + ((profile.acumen + 1) / 2) * (E.best - E.worst);
+  return profile.style === market ? sd * E.ownMarket : sd;
+}
+
+/** The share of the cap the club spends up to, by mode and style. @see docs/02 §7.6 (T4-15) */
+export function gmPayrollShare(mode: TeamMode, style: GmStyle, eco: Economy): number {
+  const P = eco.gm.profile;
+  return Math.min(1, (P.payroll[mode] ?? 1) + (P.payrollStyle[style] ?? 0));
+}
+
+/** The AI's FA offer as a multiple of the ask, by mode and style. @see docs/02 §7.6 (T4-15) */
+export function gmFaBid(mode: TeamMode, style: GmStyle, eco: Economy): number {
+  const P = eco.gm.profile;
+  return (P.faBid[mode] ?? 1) * (P.faBidStyle[style] ?? 1);
+}
+
+/** A club's mode and the year it began. */
+export interface GmCycle {
+  readonly mode: TeamMode;
+  readonly since: number;
+}
+
+/**
+ * The contend–rebuild cycle at O1 of `year` (T4-15): see `gm.cycle` in content/economy.json.
+ * Without a previous state, the mode from the record and age (`gmMode`).
+ * @see docs/02 §7.6 (T4-15)
+ */
+export function nextGmCycle(
+  prev: GmCycle | undefined,
+  s: { readonly winShare: number; readonly startersAge: number; readonly year: number },
+  eco: Economy,
+): GmCycle {
+  const C = eco.gm.cycle;
+  if (!prev) return { mode: gmMode(s.winShare, s.startersAge, eco), since: s.year };
+  const years = s.year - prev.since;
+  const to = (mode: TeamMode): GmCycle => (mode === prev.mode ? prev : { mode, since: s.year });
+  const old = s.startersAge >= C.oldAge;
+  switch (prev.mode) {
+    case 'CONTEND':
+      if (s.winShare >= C.contend.keep && years < C.contend.maxYears && !old) return prev;
+      return to(old || s.winShare < C.contend.keep ? 'REBUILD' : 'MIDDLE');
+    case 'REBUILD':
+      if (years < C.rebuild.minYears) return prev;
+      if (s.winShare >= C.rebuild.win || s.startersAge <= C.youngAge) return to('CONTEND');
+      return years >= C.rebuild.maxYears ? to('MIDDLE') : prev;
+    default:
+      if (s.winShare >= C.middle.contend) return to('CONTEND');
+      if (s.winShare <= C.middle.rebuild || old) return to('REBUILD');
+      return prev;
+  }
 }

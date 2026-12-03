@@ -19,6 +19,8 @@ const league: LeagueData = {
 };
 const players: ClubPlayersData = {
   club: club('ABC', 'Alpha Bees'),
+  mode: 'REBUILD',
+  style: 'DRAFT',
   players: [{ id: 7, name: 'Kim Roe', position: 'WR', age: 25, ovrLow: 72, ovrHigh: 80, abilities: ['RARE'] }],
 };
 const history: HistoryData = {
@@ -46,6 +48,7 @@ describe('league screen (T4-13)', () => {
     fireEvent.click(screen.getByRole('tab', { name: '他球団' }));
     fireEvent.change(screen.getByLabelText('球団'), { target: { value: 'ABC' } });
     await waitFor(() => expect(screen.getByText('72〜80')).toBeTruthy());
+    expect(screen.getByText('方針：再建　球団の色：ドラフト重視')).toBeTruthy();
     expect(onClub).toHaveBeenCalledWith('ABC');
   });
 });
