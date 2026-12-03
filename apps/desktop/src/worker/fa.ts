@@ -326,7 +326,8 @@ export async function faResolution(
       if (p.ovr < eco.fa.aiMinOvr || !needs.includes(rosterGroup(p.position))) continue;
       // It prices the player it sees (T4-15): an overrated free agent is overpaid.
       const misjudged = askOf({ ...p, ovr: seen.get(p.playerId)! }, st.year, rar) / Math.max(eco.minSalary, askOf(p, st.year, rar));
-      const salary = money(Math.max(eco.minSalary, ask.get(p.playerId)! * misjudged * bid * rng.uniform(eco.fa.aiOverAsk[0], eco.fa.aiOverAsk[1])));
+      const over = Math.min(eco.fa.aiMaxOverAsk, misjudged * bid * rng.uniform(eco.fa.aiOverAsk[0], eco.fa.aiOverAsk[1]));
+      const salary = money(Math.max(eco.minSalary, ask.get(p.playerId)! * over));
       if (salary > room) continue;
       // The crisis: only minimum contracts (docs/02 §8.3).
       if (crisis.has(team) && salary > eco.minSalary) continue;

@@ -161,6 +161,7 @@
       0.95,
       1.1
     ],
+    "aiMaxOverAsk": 1.15,
     "facilities": 0.5
   },
   "trade": {

@@ -96,6 +96,8 @@ export const EconomySchema = z.strictObject({
     aiOffers: z.number().int().min(0),
     aiMinOvr: z.number().int(),
     aiOverAsk: z.tuple([z.number().positive(), z.number().positive()]),
+    /** The most an AI offer goes over the ask (T4-15: below moneyCap, so the user's top offer wins on money). */
+    aiMaxOverAsk: z.number().min(1),
     /** The facilities part until T4-10 builds facilities. */
     facilities: Share,
   }),
