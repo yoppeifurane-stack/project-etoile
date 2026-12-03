@@ -255,6 +255,7 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
       : {}),
     ...(offers.toUser ? { tradeOffers: offers.toUser } : {}),
     ...(staff.left.length ? { staffLeft: staff.left } : {}),
+    ...(gm.userSigned.length ? { emergencySigned: gm.userSigned } : {}),
     ...(cut.released.length || cut.practice.length ? { cutdown: { released: cut.released, practice: cut.practice } } : {}),
     ...(dev.abilities.some((x) => x.team === user)
       ? {
