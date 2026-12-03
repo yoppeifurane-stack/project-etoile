@@ -46,6 +46,7 @@
     "icon": "target",
     "logTemplate": "{player}の針の穴を通すパス"
   },
+  "upgradeTo": "QB_MAESTRO",
   "appliesTo": ["PASS"],
   "counters": [
     {

@@ -155,30 +155,59 @@ export function PlayerDetail({
           </div>
         </div>
       )}
-      {tab === 'abilities' &&
-        (p.abilities.length === 0 ? (
-          <p>{t('player.noAbilities')}</p>
-        ) : (
-          <ul className="ability-list">
-            {p.abilities.map((a) => (
-              <li key={a.id}>
-                <AbilityChip a={a} />{' '}
-                <span className="help">
-                  {a.name}・{tk(`rarity.${a.rarity}`)}
-                </span>
-                <p>{a.description}</p>
-                {a.counters.length > 0 && (
-                  <p className="help">
-                    {t('player.counters')}：
-                    {a.counters
-                      .map((k) => t('player.counter', { name: k.nameJa, effect: k.effect }))
-                      .join('、')}
-                  </p>
-                )}
-              </li>
-            ))}
-          </ul>
-        ))}
+      {tab === 'abilities' && (
+        <>
+          {p.abilities.length === 0 ? (
+            <p>{t('player.noAbilities')}</p>
+          ) : (
+            <ul className="ability-list">
+              {p.abilities.map((a) => (
+                <li key={a.id}>
+                  <AbilityChip a={a} />{' '}
+                  <span className="help">
+                    {a.name}・{tk(`rarity.${a.rarity}`)}
+                  </span>
+                  <p>{a.description}</p>
+                  {a.counters.length > 0 && (
+                    <p className="help">
+                      {t('player.counters')}：
+                      {a.counters
+                        .map((k) => t('player.counter', { name: k.nameJa, effect: k.effect }))
+                        .join('、')}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          <h3>{t('player.growth.candidates')}</h3>
+          <p className="help">{t('player.growth.candidatesHelp')}</p>
+          {p.growth.candidates.length === 0 ? (
+            <p>{t('player.growth.none')}</p>
+          ) : (
+            <ul className="plain">
+              {p.growth.candidates.map((x) => (
+                <li key={x.nameJa}>
+                  {t('player.growth.candidate', { name: x.nameJa, rarity: tk(`rarity.${x.rarity}`), level: x.level, min: x.minLevel })}
+                  {x.level >= x.minLevel ? ` ${t('player.growth.ready')}` : ''}
+                </li>
+              ))}
+            </ul>
+          )}
+          {p.growth.lines.length > 0 && (
+            <>
+              <h3>{t('player.growth.lines')}</h3>
+              <ul className="plain">
+                {p.growth.lines.map((l) => (
+                  <li key={`${l.kind}-${l.from}`}>
+                    {tk(`player.growth.${l.kind}`, { from: l.from, to: l.to, level: l.level, min: l.minLevel, games: l.games, minGames: l.minGames })}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </>
+      )}
       {tab === 'chemistry' &&
         (p.chemistry.length === 0 ? (
           <p>{t('player.noChemistry')}</p>

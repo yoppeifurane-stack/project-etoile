@@ -22,6 +22,7 @@
     "icon": "bull",
     "logTemplate": "{player}がブロッカーを押し込んだ"
   },
+  "upgradeTo": "DL_INTERIOR",
   "mvp": true,
   "appliesTo": ["PASS"],
   "counters": [

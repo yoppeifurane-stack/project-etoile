@@ -26,6 +26,7 @@
     "icon": "snowflake",
     "logTemplate": "{player}は動じない"
   },
+  "upgradeTo": "K_AUTOMATIC",
   "mvp": true,
   "appliesTo": ["KICK"]
 }

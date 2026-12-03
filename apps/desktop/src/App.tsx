@@ -11,6 +11,7 @@ import { jobClient, type JobClient } from './ipc/jobs-client.ts';
 import { relaySql } from './ipc/relay.ts';
 import { inTauri } from './ipc/tauri-sql.ts';
 import { t } from './i18n/index.ts';
+import { tk } from './players/parts.tsx';
 import { formatTurn } from './i18n/format.ts';
 import { tauriSaveStore, type SaveStore, type SlotName } from './save-slots/store.ts';
 import { loadBrowserStore } from './save-slots/browser-store.ts';
@@ -263,6 +264,7 @@ export function App({
         ...(r.cutdown
           ? [t('dash.cutdown', { released: r.cutdown.released.join(t('list.sep')) || t('list.none'), practice: r.cutdown.practice.join(t('list.sep')) || t('list.none') })]
           : []),
+        ...(r.abilities ?? []).map((x) => tk(`dash.ability.${x.kind}`, { name: x.name, ability: x.ability, from: x.from ?? '' })),
         ...(r.retired?.length
           ? [t('dash.retired', {
                 names: r.retired.map((x) => t('dash.retiredOne', { name: x.name, age: x.age })).join(t('list.sep')),

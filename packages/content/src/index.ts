@@ -27,5 +27,6 @@ export * from './schemas/economy.ts';
 export * from './schemas/draft.ts';
 export * from './schemas/finance.ts';
 export * from './schemas/staff.ts';
+export * from './schemas/abilityGrowth.ts';
 export * from './refs.ts';
 export * from './lint.ts';

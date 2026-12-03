@@ -1,0 +1,52 @@
+{
+  "version": "0.1.0",
+  "maxPositive": 5,
+  "epiphany": {
+    "rarities": {
+      "UNCOMMON": {
+        "minLevel": 70,
+        "chance": 0.012
+      },
+      "RARE": {
+        "minLevel": 74,
+        "chance": 0.008
+      },
+      "ELITE": {
+        "minLevel": 78,
+        "chance": 0.008
+      }
+    },
+    "minSnapShare": 0.5,
+    "practiceMatch": 1.5,
+    "veteranAge": 30,
+    "veteranSkill": 1.5
+  },
+  "promotion": {
+    "RARE": {
+      "minLevel": 75,
+      "minGames": 10,
+      "chance": 0.5
+    },
+    "ELITE": {
+      "minLevel": 80,
+      "minGames": 12,
+      "chance": 0.2
+    }
+  },
+  "awakening": {
+    "awards": [
+      "MVP",
+      "OPOY",
+      "DPOY",
+      "ALL_LEAGUE_1"
+    ],
+    "minLevel": 78,
+    "chance": 0.25
+  },
+  "loss": {
+    "UNCOMMON": 70,
+    "RARE": 74,
+    "ELITE": 78,
+    "LEGENDARY": 80
+  }
+}

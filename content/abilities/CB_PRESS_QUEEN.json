@@ -22,6 +22,7 @@
     "icon": "hand",
     "logTemplate": "{player}のプレスでリリースが遅れた"
   },
+  "upgradeTo": "CB_SHUTDOWN",
   "mvp": true,
   "appliesTo": ["PASS"],
   "counters": [

@@ -26,6 +26,7 @@
     "icon": "compass",
     "logTemplate": "{player}の鋭いルート"
   },
+  "upgradeTo": "TE_MISMATCH",
   "mvp": true,
   "appliesTo": ["PASS"],
   "counters": [

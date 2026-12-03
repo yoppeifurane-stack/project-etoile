@@ -42,6 +42,7 @@
     "icon": "bolt",
     "logTemplate": "{player}が内側を割った"
   },
+  "upgradeTo": "DL_SACK_QUEEN",
   "appliesTo": ["RUN", "PASS"],
   "counters": [
     {

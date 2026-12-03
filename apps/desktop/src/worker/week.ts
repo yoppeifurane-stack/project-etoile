@@ -52,6 +52,9 @@ import { turnGames } from './match.ts';
 import { ensureFinance, financeStatements } from './finance.ts';
 import { coachOfYearStatements, ensureStaff, staffStatements } from './staff.ts';
 
+/** An ability's Japanese name (T4-12 notices). */
+const abilityName = (id: string): string => content().abilities.find((a) => a.id === id)?.nameJa ?? id;
+
 const finals = (games: readonly SeasonGameRow[], kind: string) =>
   games
     .filter((g) => g.kind === kind && g.status === 'FINAL')
@@ -253,6 +256,18 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
     ...(offers.toUser ? { tradeOffers: offers.toUser } : {}),
     ...(staff.left.length ? { staffLeft: staff.left } : {}),
     ...(cut.released.length || cut.practice.length ? { cutdown: { released: cut.released, practice: cut.practice } } : {}),
+    ...(dev.abilities.some((x) => x.team === user)
+      ? {
+          abilities: dev.abilities
+            .filter((x) => x.team === user)
+            .map((x) => ({
+              name: x.name,
+              kind: x.kind,
+              ability: abilityName(x.ability),
+              ...(x.from ? { from: abilityName(x.from) } : {}),
+            })),
+        }
+      : {}),
     ...(dev.retired.length
       ? { retired: dev.retired.filter((x) => x.team === user).map(({ name, age }) => ({ name, age })) }
       : {}),

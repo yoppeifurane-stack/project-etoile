@@ -27,6 +27,7 @@
     "icon": "eye",
     "logTemplate": "{player}がぴったりカバー"
   },
+  "upgradeTo": "LB_GREEN_DOT",
   "mvp": true,
   "appliesTo": ["PASS"],
   "counters": [
