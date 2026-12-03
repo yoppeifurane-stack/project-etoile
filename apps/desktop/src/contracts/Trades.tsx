@@ -1,15 +1,24 @@
 /**
  * Trades (T4-07, docs/06 §4.12): pick a club, check players on both sides, see the AI's meter and
- * its reasons before sending; answer the AI clubs' proposals (one turn to answer).
+ * its reasons before sending; answer the AI clubs' proposals (one turn to answer). Draft picks
+ * (T4-08) are listed under the players; in the checked sets a pick is its id negated.
  * @see docs/06_ui_ux.md §4.12, docs/02_gdd.md §7.5
  */
 import { useEffect, useState } from 'react';
 import type { TradeVerdict } from '@etoile/core';
-import type { TradeData, TradeSide } from '../ipc/protocol.ts';
+import type { TradeData, TradeOffer, TradeSide } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { tk } from '../players/parts.tsx';
 
 const m = (x: number) => t('contracts.money', { m: x.toFixed(2) });
+
+type Deal = Omit<TradeOffer, 'partner'>;
+const dealOf = (give: ReadonlySet<number>, get: ReadonlySet<number>): Deal => ({
+  give: [...give].filter((x) => x > 0),
+  get: [...get].filter((x) => x > 0),
+  givePicks: [...give].filter((x) => x < 0).map((x) => -x),
+  getPicks: [...get].filter((x) => x < 0).map((x) => -x),
+});
 
 function Side({
   side,
@@ -66,6 +75,26 @@ function Side({
           ))}
         </tbody>
       </table>
+      {side.picks.length > 0 && (
+        <ul className="trade-picks" aria-label={t('trade.picks')}>
+          {side.picks.map((k) => {
+            const label = t(k.overall ? 'trade.pickNo' : 'trade.pick', {
+              year: k.year,
+              round: k.round,
+              n: k.overall ?? 0,
+              from: k.original === side.team ? '' : t('trade.pickFrom', { team: k.original }),
+            });
+            return (
+              <li key={k.id}>
+                <label>
+                  <input type="checkbox" checked={picked.has(-k.id)} onChange={() => onToggle(-k.id)} /> {label}{' '}
+                  <span className="help">{t('trade.pickValue', { v: k.value.toFixed(1) })}</span>
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }
@@ -79,8 +108,8 @@ export function Trades({
 }: {
   data: TradeData;
   onPartner: (team: string) => Promise<void>;
-  onEvaluate: (give: readonly number[], get: readonly number[]) => Promise<TradeVerdict>;
-  onPropose: (give: readonly number[], get: readonly number[]) => Promise<TradeVerdict>;
+  onEvaluate: (deal: Deal) => Promise<TradeVerdict>;
+  onPropose: (deal: Deal) => Promise<TradeVerdict>;
   onRespond: (trade: number, accept: boolean) => Promise<void>;
 }) {
   const [give, setGive] = useState<ReadonlySet<number>>(new Set());
@@ -99,7 +128,7 @@ export function Trades({
       return;
     }
     let live = true;
-    onEvaluate([...give], [...get]).then((v) => live && setMeter(v)).catch(() => live && setMeter(null));
+    onEvaluate(dealOf(give, get)).then((v) => live && setMeter(v)).catch(() => live && setMeter(null));
     return () => {
       live = false;
     };
@@ -159,7 +188,7 @@ export function Trades({
         type="button"
         disabled={!data.open || give.size + get.size === 0}
         onClick={async () => {
-          const v = await onPropose([...give], [...get]);
+          const v = await onPropose(dealOf(give, get));
           setReply(v.accept ? t('trade.done', { team: partner }) : t('trade.refused', { team: partner, reasons: reasons(v) }));
           if (v.accept) {
             setGive(new Set());

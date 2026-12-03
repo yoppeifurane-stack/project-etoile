@@ -7,6 +7,7 @@
 import {
   ageIn,
   evaluateTrade,
+  pickValue,
   rosterNeeds,
   rosterSurplus,
   teamMode,
@@ -36,6 +37,7 @@ import {
 import type { TradeData, TradeProposal, TradeSide } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { ensureContracts, rarities, teamIds, userAbbr } from './contracts.ts';
+import { ensureDraftClass } from './draft.ts';
 
 /** @see docs/02 §5.1, §7.5 */
 export function tradeWindowOpen(turnCode: string): boolean {
@@ -45,7 +47,8 @@ export function tradeWindowOpen(turnCode: string): boolean {
   return w !== undefined && w <= TRADE_DEADLINE_WEEK;
 }
 
-async function winShares(db: SqlExecutor, seasonId: number): Promise<Map<string, number>> {
+/** Regular season win shares (ties half) by club. */
+export async function winShares(db: SqlExecutor, seasonId: number): Promise<Map<string, number>> {
   const w = new Map<string, number>();
   const n = new Map<string, number>();
   for (const g of await seasonGames(db, seasonId)) {
@@ -73,10 +76,22 @@ interface World {
   readonly payroll: Map<string, number>;
   readonly cap: number;
   readonly difficulty: string;
+  /** Open draft picks by id (T4-08). */
+  readonly picks: Map<number, PickAsset>;
+}
+
+interface PickAsset {
+  readonly id: number;
+  readonly team: string;
+  readonly original: string;
+  readonly year: number;
+  readonly round: number;
+  readonly overall?: number;
 }
 
 async function world(db: SqlExecutor): Promise<World> {
   await ensureContracts(db);
+  await ensureDraftClass(db);
   const eco = content().economy;
   const st = await turnState(db);
   const user = await userAbbr(db);
@@ -117,7 +132,22 @@ async function world(db: SqlExecutor): Promise<World> {
     if (yearsLeft(c, st.year) > 0) payroll.set(c.team, (payroll.get(c.team) ?? 0) + c.salary);
   for (const [t, m] of await deadMoney(db, st.seasonId)) payroll.set(t, (payroll.get(t) ?? 0) + m);
   const [meta] = await db.query('SELECT difficulty FROM save_meta WHERE id = 1');
+  const picks = new Map<number, PickAsset>();
+  for (const r of await db.query(
+    `SELECT d.pick_id, d.year, d.round, d.pick_no, c.abbr AS team, o.abbr AS original FROM draft_picks d
+       JOIN teams c ON c.team_id = d.current_team_id JOIN teams o ON o.team_id = d.original_team_id
+      WHERE d.player_id IS NULL ORDER BY d.year, d.round, d.pick_no, o.abbr`,
+  ))
+    picks.set(Number(r['pick_id']), {
+      id: Number(r['pick_id']),
+      team: String(r['team']),
+      original: String(r['original']),
+      year: Number(r['year']),
+      round: Number(r['round']),
+      ...(r['pick_no'] == null ? {} : { overall: Number(r['pick_no']) }),
+    });
   return {
+    picks,
     st,
     user,
     ids,
@@ -159,9 +189,31 @@ async function refusedThisTurn(db: SqlExecutor, w: World, team: string): Promise
   return Number(r!['n']);
 }
 
-/** The partner's verdict on: the user gives `give`, gets `get`. */
-async function verdict(db: SqlExecutor, w: World, partner: string, give: readonly number[], get: readonly number[]): Promise<TradeVerdict> {
+/** A pick's value to a club. */
+function pickWorth(w: World, team: string, id: number): number {
   const eco = content().economy;
+  return pickValue(w.picks.get(id)!.round, w.views.get(team)!.mode, content().draft, { contend: eco.trade.contend.young, rebuild: eco.trade.rebuild.young });
+}
+
+function picksOf(w: World, ids: readonly number[], team: string): number[] {
+  for (const id of ids) if (w.picks.get(id)?.team !== team) throw new Error(`pick ${id} is not with ${team}`);
+  return [...ids];
+}
+
+/** The partner's verdict on: the user gives `give` (and picks), gets `get` (and picks). */
+async function verdict(
+  db: SqlExecutor,
+  w: World,
+  partner: string,
+  give: readonly number[],
+  get: readonly number[],
+  givePicks: readonly number[] = [],
+  getPicks: readonly number[] = [],
+): Promise<TradeVerdict> {
+  const eco = content().economy;
+  const sum = (ids: readonly number[]) => ids.reduce((t, id) => t + pickWorth(w, partner, id), 0);
+  const receivePicks = sum(picksOf(w, givePicks, w.user));
+  const givePickValue = sum(picksOf(w, getPicks, partner));
   const of = (ids: readonly number[], team: string) =>
     ids.map((id) => {
       const p = w.players.get(id);
@@ -176,9 +228,10 @@ async function verdict(db: SqlExecutor, w: World, partner: string, give: readonl
     (w.payroll.get(partner) ?? 0) + delta(receives) - delta(gives) <= w.cap + 1e-9 &&
     (w.payroll.get(w.user) ?? 0) + delta(gives) - delta(receives) <= w.cap + 1e-9;
   const size = (t: string) => (w.rows.get(t) ?? []).length;
-  const rosterOk =
-    size(partner) + receives.length - gives.length <= max(w.st.turnCode) &&
-    size(w.user) + gives.length - receives.length <= max(w.st.turnCode);
+  // Over the limit only if the deal adds players to a club past it (after the draft rosters can
+  // be over until the cutdown at O8, T4-09).
+  const fits = (t: string, delta: number) => delta <= 0 || size(t) + delta <= max(w.st.turnCode);
+  const rosterOk = fits(partner, receives.length - gives.length) && fits(w.user, gives.length - receives.length);
   return evaluateTrade(
     {
       receives,
@@ -190,6 +243,8 @@ async function verdict(db: SqlExecutor, w: World, partner: string, give: readonl
       capOk,
       rosterOk,
       difficulty: w.difficulty,
+      receivePicks,
+      givePicks: givePickValue,
     },
     eco,
   );
@@ -220,6 +275,10 @@ async function jerseyStatements(db: SqlExecutor, w: World, team: string, ids: re
   });
 }
 
+function movePickStatements(w: World, to: string, ids: readonly number[]): SqlStatement[] {
+  return ids.map((id) => ({ sql: 'UPDATE draft_picks SET current_team_id = ? WHERE pick_id = ?', params: [w.ids.get(to)!, id] }));
+}
+
 function recordStatements(
   w: World,
   a: string,
@@ -230,6 +289,8 @@ function recordStatements(
   bGives: readonly number[],
   v: TradeVerdict,
   turnIndex = w.st.turnIndex,
+  aPicks: readonly number[] = [],
+  bPicks: readonly number[] = [],
 ): SqlStatement[] {
   return [
     {
@@ -244,6 +305,10 @@ function recordStatements(
     ...bGives.map((id) => ({
       sql: "INSERT INTO trade_assets (trade_id, side, asset_type, player_id) VALUES ((SELECT MAX(trade_id) FROM trades), 'B', 'PLAYER', ?)",
       params: [id],
+    })),
+    ...[...aPicks.map((id) => ['A', id] as const), ...bPicks.map((id) => ['B', id] as const)].map(([sd, id]) => ({
+      sql: "INSERT INTO trade_assets (trade_id, side, asset_type, pick_id) VALUES ((SELECT MAX(trade_id) FROM trades), ?, 'PICK', ?)",
+      params: [sd, id],
     })),
   ];
 }
@@ -270,6 +335,16 @@ const side = (w: World, team: string): TradeSide => {
         value: tradeValue(p, view, eco),
         untouchable: untouch.has(p.id),
       })),
+    picks: [...w.picks.values()]
+      .filter((k) => k.team === team)
+      .map((k) => ({
+        id: k.id,
+        year: k.year,
+        round: k.round,
+        ...(k.overall ? { overall: k.overall } : {}),
+        original: k.original,
+        value: Math.round(pickWorth(w, team, k.id) * 10) / 10,
+      })),
   };
 };
 
@@ -285,7 +360,7 @@ export async function tradeData(db: SqlExecutor, partner?: string): Promise<Trad
   );
   const out: TradeProposal[] = [];
   for (const r of proposals) {
-    const assets = await db.query('SELECT side, player_id FROM trade_assets WHERE trade_id = ? ORDER BY asset_id', [Number(r['trade_id'])]);
+    const assets = await db.query("SELECT side, player_id FROM trade_assets WHERE trade_id = ? AND asset_type = 'PLAYER' ORDER BY asset_id", [Number(r['trade_id'])]);
     const label = (s: string) =>
       assets
         .filter((x) => x['side'] === s)
@@ -305,8 +380,15 @@ export async function tradeData(db: SqlExecutor, partner?: string): Promise<Trad
 }
 
 /** The AI's meter for a deal being built (no record). */
-export async function tradeEvaluate(db: SqlExecutor, partner: string, give: readonly number[], get: readonly number[]): Promise<TradeVerdict> {
-  return verdict(db, await world(db), partner, give, get);
+export async function tradeEvaluate(
+  db: SqlExecutor,
+  partner: string,
+  give: readonly number[],
+  get: readonly number[],
+  givePicks: readonly number[] = [],
+  getPicks: readonly number[] = [],
+): Promise<TradeVerdict> {
+  return verdict(db, await world(db), partner, give, get, givePicks, getPicks);
 }
 
 /** The user's offer: carried out on a yes, recorded either way (refusals worsen the next offer this turn). */
@@ -315,13 +397,17 @@ export async function tradePropose(
   partner: string,
   give: readonly number[],
   get: readonly number[],
+  givePicks: readonly number[] = [],
+  getPicks: readonly number[] = [],
 ): Promise<{ readonly verdict: TradeVerdict; readonly data: TradeData }> {
   const w = await world(db);
   if (!tradeWindowOpen(w.st.turnCode)) throw new Error('the trade deadline has passed');
-  const v = await verdict(db, w, partner, give, get);
-  const statements = recordStatements(w, w.user, partner, w.user, v.accept ? 'ACCEPTED' : 'REJECTED', give, get, v);
+  const v = await verdict(db, w, partner, give, get, givePicks, getPicks);
+  const statements = recordStatements(w, w.user, partner, w.user, v.accept ? 'ACCEPTED' : 'REJECTED', give, get, v, w.st.turnIndex, givePicks, getPicks);
   if (v.accept)
     statements.push(
+      ...movePickStatements(w, partner, givePicks),
+      ...movePickStatements(w, w.user, getPicks),
       ...moveStatements(w, w.user, partner, give),
       ...moveStatements(w, partner, w.user, get),
       ...(await jerseyStatements(db, w, partner, give)),
@@ -341,7 +427,7 @@ export async function tradeRespond(db: SqlExecutor, tradeId: number, accept: boo
   );
   if (!t) throw new Error('no such proposal');
   const from = String(t['a']);
-  const assets = await db.query('SELECT side, player_id FROM trade_assets WHERE trade_id = ? ORDER BY asset_id', [tradeId]);
+  const assets = await db.query("SELECT side, player_id FROM trade_assets WHERE trade_id = ? AND asset_type = 'PLAYER' ORDER BY asset_id", [tradeId]);
   const aGives = assets.filter((x) => x['side'] === 'A').map((x) => Number(x['player_id']));
   const bGives = assets.filter((x) => x['side'] === 'B').map((x) => Number(x['player_id']));
   const statements: SqlStatement[] = [];

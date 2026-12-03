@@ -336,6 +336,14 @@ describe('trades (T4-07)', () => {
     const star = yes.data.partner.players.find((p) => p.untouchable)!;
     const u = (await run({ kind: 'tradeEvaluate', partner, give: [], get: [star.id] })).verdict;
     expect(u.reasons).toContain('UNTOUCHABLE');
+    // Draft picks (T4-08): next year's seven each; a first-rounder buys a backup.
+    expect(yes.data.user.picks).toHaveLength(7);
+    const first = yes.data.user.picks.find((k) => k.round === 1)!;
+    const backup = [...yes.data.partner.players].filter((p) => !p.untouchable).sort((a, b) => a.value - b.value)[0]!;
+    const pk = await run({ kind: 'tradePropose', partner, give: [], get: [backup.id], givePicks: [first.id] });
+    expect(pk.verdict.accept).toBe(true);
+    expect(pk.data.partner.picks.some((k) => k.id === first.id)).toBe(true);
+    expect(pk.data.user.picks).toHaveLength(6);
     // An AI proposal waiting this turn can be answered; at the turn's end it expires.
     await run({ kind: 'advanceTurn' });
     const st = await turnState(db);
@@ -362,5 +370,73 @@ describe('trades (T4-07)', () => {
     await db.execBatch([{ sql: "UPDATE save_meta SET turn_code = 'W12'" }]);
     expect((await run({ kind: 'trade' })).data.open).toBe(false);
     await expect(run({ kind: 'tradePropose', partner, give: [], get: [theirs.id] })).rejects.toThrow();
+  });
+});
+
+describe('scouting and the draft (T4-08)', () => {
+  it('scouts raise levels; the board; AI picks to the user, the user picks, O6 ends the draft; UDFA; P1', { timeout: 300_000 }, async () => {
+    const { db, run } = await newGame();
+    const s0 = (await run({ kind: 'scouting' })).data;
+    const st0 = await turnState(db);
+    expect(s0.year).toBe(st0.year + 1);
+    expect(s0.prospects).toHaveLength(560);
+    expect(s0.prospects.every((p) => p.level === 0 && p.ovr === undefined)).toBe(true);
+    expect(s0.scouts.map((x) => x.target.type)).toEqual(['AUTO', 'AUTO']);
+    const target = s0.prospects.find((p) => !p.udfa)!;
+    const s1 = (await run({ kind: 'saveScouts', scouts: [{ slot: 1, target: { type: 'PLAYER', value: String(target.id) } }, { slot: 2, target: { type: 'REGION', value: 'QC' } }] })).data;
+    expect(s1.scouts[0]!.target).toEqual({ type: 'PLAYER', value: String(target.id) });
+    await run({ kind: 'advanceTurn' });
+    const s2 = (await run({ kind: 'scouting' })).data;
+    const t2 = s2.prospects.find((p) => p.id === target.id)!;
+    expect(t2.level).toBe(1);
+    expect(t2.ovr![1] - t2.ovr![0]).toBe(16);
+    expect(s2.prospects.filter((p) => p.region === 'QC' && p.id !== target.id).every((p) => p.toNext < 10)).toBe(true);
+    // L3: the potential and the abilities.
+    await db.execBatch([{ sql: 'UPDATE scouting_knowledge SET points = 85, level = 3 WHERE player_id = ?', params: [target.id] }]);
+    const t3 = (await run({ kind: 'scouting' })).data.prospects.find((p) => p.id === target.id)!;
+    expect(t3.potential).toHaveLength(2);
+    expect(t3.ovr![1] - t3.ovr![0]).toBe(4);
+    // The board puts players first.
+    const other = s2.prospects.find((p) => p.id !== target.id && !p.udfa)!;
+    const b = (await run({ kind: 'saveBoard', players: [other.id, target.id] })).data;
+    expect(b.prospects.slice(0, 2).map((p) => p.id)).toEqual([other.id, target.id]);
+    // Before O6: the user's picks, order open.
+    const d0 = (await run({ kind: 'draft' })).data;
+    expect(d0.live).toBe(false);
+    expect(d0.mine).toHaveLength(7);
+    // Next year's O6.
+    await db.execBatch([
+      { sql: 'INSERT INTO seasons (season_id, league_id, year, salary_cap_m, cap_floor_m) SELECT 2, league_id, year + 1, salary_cap_m, cap_floor_m FROM seasons WHERE season_id = 1' },
+      { sql: "UPDATE save_meta SET current_season_id = 2, turn_code = 'O6', turn_index = 36" },
+    ]);
+    const d1 = (await run({ kind: 'draft' })).data;
+    expect(d1.live).toBe(true);
+    expect(d1.picks).toHaveLength(224);
+    expect(d1.picks.map((p) => p.overall)).toEqual(Array.from({ length: 224 }, (_, i) => i + 1));
+    const d2 = (await run({ kind: 'draftAdvance' })).data;
+    expect(d2.userOnClock).toBe(true);
+    expect(d2.clock!.team).toBe(d2.user);
+    const before = d2.picks.filter((p) => p.player).length;
+    expect(before).toBe(d2.clock!.overall - 1);
+    const choice = d2.available.find((p) => !p.udfa)!;
+    const d3 = (await run({ kind: 'draftPick', player: choice.id })).data;
+    expect(d3.picks.find((p) => p.overall === d2.clock!.overall)!.player!.id).toBe(choice.id);
+    const [c] = await db.query("SELECT type, years, salary_m FROM contracts WHERE player_id = ? AND status = 'ACTIVE'", [choice.id]);
+    expect(c).toMatchObject({ type: 'ROOKIE', years: 4 });
+    // Advancing finishes it: every pick made, the rest free agents.
+    await run({ kind: 'advanceTurn' });
+    const [made] = await db.query('SELECT COUNT(*) AS n FROM draft_picks WHERE year = ? AND player_id IS NOT NULL', [s0.year]);
+    expect(Number(made!['n'])).toBe(224);
+    const [mine] = await db.query("SELECT COUNT(*) AS n FROM players p JOIN save_meta m ON m.user_team_id = p.team_id WHERE p.draft_season_id = 2");
+    expect(Number(mine!['n'])).toBe(7);
+    const fa = (await run({ kind: 'freeAgents' })).data;
+    expect(fa.players.length).toBeGreaterThanOrEqual(336);
+    // The next class is there for O7.
+    expect((await run({ kind: 'scouting' })).data.year).toBe(s0.year + 1);
+    // P1: the unsigned rookies leave.
+    await db.execBatch([{ sql: "UPDATE save_meta SET turn_code = 'P1', turn_index = 38" }]);
+    await run({ kind: 'advanceTurn' });
+    const [left] = await db.query("SELECT COUNT(*) AS n FROM players p JOIN prospects x USING (player_id) WHERE x.draft_year = ? AND p.status = 'FA'", [s0.year]);
+    expect(Number(left!['n'])).toBe(0);
   });
 });

@@ -62,8 +62,14 @@ export type WorkerJob =
   | { readonly kind: 'faOffer'; readonly player: number; readonly offer: Offer }
   | { readonly kind: 'faWithdraw'; readonly player: number }
   | { readonly kind: 'trade'; readonly partner?: string }
-  | { readonly kind: 'tradeEvaluate'; readonly partner: string; readonly give: readonly number[]; readonly get: readonly number[] }
-  | { readonly kind: 'tradePropose'; readonly partner: string; readonly give: readonly number[]; readonly get: readonly number[] }
+  | { readonly kind: 'scouting' }
+  | { readonly kind: 'saveScouts'; readonly scouts: readonly { readonly slot: number; readonly target: ScoutTarget }[] }
+  | { readonly kind: 'saveBoard'; readonly players: readonly number[] }
+  | { readonly kind: 'draft' }
+  | { readonly kind: 'draftAdvance' }
+  | { readonly kind: 'draftPick'; readonly player: number }
+  | ({ readonly kind: 'tradeEvaluate' } & TradeOffer)
+  | ({ readonly kind: 'tradePropose' } & TradeOffer)
   | { readonly kind: 'tradeRespond'; readonly trade: number; readonly accept: boolean }
   | { readonly kind: 'negotiate'; readonly player: number; readonly offer: Offer }
   | { readonly kind: 'releasePlayer'; readonly player: number }
@@ -458,6 +464,12 @@ export type JobResult =
   | { readonly kind: 'faOffer'; readonly answer?: Answer; readonly data: FreeAgentsData }
   | { readonly kind: 'faWithdraw'; readonly data: FreeAgentsData }
   | { readonly kind: 'trade'; readonly data: TradeData }
+  | { readonly kind: 'scouting'; readonly data: ScoutingData }
+  | { readonly kind: 'saveScouts'; readonly data: ScoutingData }
+  | { readonly kind: 'saveBoard'; readonly data: ScoutingData }
+  | { readonly kind: 'draft'; readonly data: DraftData }
+  | { readonly kind: 'draftAdvance'; readonly data: DraftData }
+  | { readonly kind: 'draftPick'; readonly data: DraftData }
   | { readonly kind: 'tradeEvaluate'; readonly verdict: TradeVerdict }
   | { readonly kind: 'tradePropose'; readonly verdict: TradeVerdict; readonly data: TradeData }
   | { readonly kind: 'tradeRespond'; readonly data: TradeData }
@@ -803,6 +815,26 @@ export interface TradeSide {
     readonly value: number;
     readonly untouchable: boolean;
   }[];
+  /** Draft picks not yet used (T4-08). */
+  readonly picks: readonly {
+    readonly id: number;
+    readonly year: number;
+    readonly round: number;
+    /** Once the order is set (O6). */
+    readonly overall?: number;
+    /** The club the pick came from. */
+    readonly original: string;
+    readonly value: number;
+  }[];
+}
+
+/** A deal the user builds: players and picks each way. */
+export interface TradeOffer {
+  readonly partner: string;
+  readonly give: readonly number[];
+  readonly get: readonly number[];
+  readonly givePicks?: readonly number[];
+  readonly getPicks?: readonly number[];
 }
 
 export interface TradeProposal {
@@ -823,4 +855,81 @@ export interface TradeData {
   readonly user: TradeSide;
   readonly partner: TradeSide;
   readonly proposals: readonly TradeProposal[];
+}
+
+/** A scout's target (T4-08, docs/02 §7.2). AUTO: the group of the club's weakest starter. */
+export interface ScoutTarget {
+  readonly type: 'AUTO' | 'GROUP' | 'REGION' | 'PLAYER';
+  /** A roster group, a region (US/FR/BE/QC) or a player id. */
+  readonly value: string;
+}
+
+/** What the user's club knows of a prospect (docs/02 §7.2). */
+export interface ProspectView {
+  readonly id: number;
+  readonly name: string;
+  readonly position: string;
+  readonly region: string;
+  readonly age: number;
+  readonly heightCm: number;
+  readonly weightKg: number;
+  /** Information level 0–3. */
+  readonly level: number;
+  /** Scouting points to the next level (0 at L3). */
+  readonly toNext: number;
+  /** The weaker pool (likely undrafted). */
+  readonly udfa: boolean;
+  /** L1+: the OVR range. */
+  readonly ovr?: readonly [number, number];
+  /** L3: the potential grade, one step wide (best first). */
+  readonly potential?: readonly [string, string];
+  /** L2+. */
+  readonly personality?: string;
+  /** L2+: the growth type (shown as a hint). */
+  readonly growth?: string;
+  /** L2+: the ability slots; at L2 half of them show the colour, at L3 every one with its id. */
+  readonly abilities?: readonly { readonly rarity?: string; readonly category?: string; readonly id?: string; readonly name?: string }[];
+  /** At the combine (O5–O6): exact physical attributes. */
+  readonly physical?: Readonly<Record<string, number>>;
+  /** Rank on the user's board. */
+  readonly board?: number;
+}
+
+/** The scouting screen (T4-08, docs/06 §4.11). */
+export interface ScoutingData {
+  readonly turnCode: string;
+  /** The draft these prospects are for. */
+  readonly year: number;
+  /** Scouting points a scout makes a week. */
+  readonly perScout: number;
+  readonly scouts: readonly { readonly slot: number; readonly target: ScoutTarget }[];
+  readonly groups: readonly string[];
+  readonly regions: readonly string[];
+  readonly prospects: readonly ProspectView[];
+}
+
+export interface DraftPickView {
+  readonly overall: number;
+  readonly round: number;
+  readonly team: string;
+  /** The club the pick came from (differs after a trade). */
+  readonly original: string;
+  readonly player?: { readonly id: number; readonly name: string; readonly position: string };
+}
+
+/** The draft (T4-08, docs/02 §7.3, docs/06 §4.11). */
+export interface DraftData {
+  readonly year: number;
+  /** O6: the draft is on. */
+  readonly live: boolean;
+  readonly clock?: { readonly overall: number; readonly round: number; readonly team: string };
+  readonly userOnClock: boolean;
+  readonly user: string;
+  readonly userTeamId: number;
+  /** The user's picks still to make. */
+  readonly mine: readonly { readonly overall: number; readonly round: number }[];
+  /** At O6 every pick; before it, the user's (order still open: overall 0). */
+  readonly picks: readonly DraftPickView[];
+  readonly available: readonly ProspectView[];
+  readonly done: boolean;
 }

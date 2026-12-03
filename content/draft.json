@@ -1,0 +1,36 @@
+{
+  "version": "1.0.0",
+  "rounds": 7,
+  "class": {
+    "size": 360,
+    "udfa": 200,
+    "ovr": { "mean": 57, "sd": 6, "min": 44, "max": 71 },
+    "udfaOvr": { "mean": 49, "sd": 4, "min": 40, "max": 57 },
+    "ready": { "count": [3, 6], "ovr": [72, 77] },
+    "highPotential": { "count": [6, 10], "s": 0.15 },
+    "sleepers": { "count": [2, 4], "ovr": [46, 54], "potential": "A" },
+    "potential": { "B": 0.25, "C": 0.4, "D": 0.25, "E": 0.1 },
+    "udfaPotential": { "B": 0.12, "C": 0.38, "D": 0.35, "E": 0.15 },
+    "lateBloomer": 0.03,
+    "foreign": { "share": [0.15, 0.2], "regions": { "FR": 0.45, "BE": 0.2, "QC": 0.35 } },
+    "demand": 0.5
+  },
+  "thermostat": { "target": 70, "k": 0.8, "max": 3 },
+  "scouting": {
+    "scouts": 2,
+    "ability": 50,
+    "base": 10,
+    "perAbility": 0.2,
+    "levels": [10, 25, 50],
+    "ovrWidth": [8, 4, 2],
+    "combine": 0.9
+  },
+  "ai": {
+    "noise": 3,
+    "needBonus": 8,
+    "needWeight": 0.3,
+    "potential": { "S": 8, "A": 5, "B": 2, "C": 0, "D": -2, "E": -4 },
+    "rebuildPotential": 1.5
+  },
+  "pickValue": [24, 12, 7, 4.5, 3, 2, 1.5]
+}

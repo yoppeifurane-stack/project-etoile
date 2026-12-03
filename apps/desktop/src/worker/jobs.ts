@@ -77,6 +77,7 @@ import { matchFinish, matchReport, matchStart, schedule } from './match.ts';
 import { practiceData, savePractice } from './practice.ts';
 import { faOffer, faWithdraw, freeAgentsData } from './fa.ts';
 import { tradeData, tradeEvaluate, tradePropose, tradeRespond } from './trade.ts';
+import { draftAdvance, draftData, draftPick, saveBoard, saveScouts, scoutingData } from './draft.ts';
 import { contractsData, ensureContracts, negotiate, release } from './contracts.ts';
 import { advanceTurn } from './week.ts';
 import {
@@ -620,10 +621,22 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'faWithdraw', data: await faWithdraw(db, job.player) };
     case 'trade':
       return { kind: 'trade', data: await tradeData(db, job.partner) };
+    case 'scouting':
+      return { kind: 'scouting', data: await scoutingData(db) };
+    case 'saveScouts':
+      return { kind: 'saveScouts', data: await saveScouts(db, job.scouts) };
+    case 'saveBoard':
+      return { kind: 'saveBoard', data: await saveBoard(db, job.players) };
+    case 'draft':
+      return { kind: 'draft', data: await draftData(db) };
+    case 'draftAdvance':
+      return { kind: 'draftAdvance', data: await draftAdvance(db) };
+    case 'draftPick':
+      return { kind: 'draftPick', data: await draftPick(db, job.player) };
     case 'tradeEvaluate':
-      return { kind: 'tradeEvaluate', verdict: await tradeEvaluate(db, job.partner, job.give, job.get) };
+      return { kind: 'tradeEvaluate', verdict: await tradeEvaluate(db, job.partner, job.give, job.get, job.givePicks, job.getPicks) };
     case 'tradePropose': {
-      const r = await tradePropose(db, job.partner, job.give, job.get);
+      const r = await tradePropose(db, job.partner, job.give, job.get, job.givePicks, job.getPicks);
       return { kind: 'tradePropose', verdict: r.verdict, data: r.data };
     }
     case 'tradeRespond':

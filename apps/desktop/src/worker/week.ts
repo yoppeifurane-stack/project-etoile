@@ -46,6 +46,7 @@ import { developmentWeek } from './development.ts';
 import { ensureContracts, expiryStatements } from './contracts.ts';
 import { faResolution } from './fa.ts';
 import { aiProposals } from './trade.ts';
+import { ensureDraftClass, finishDraft, scoutingStatements, unsignedRookiesStatements } from './draft.ts';
 import { turnGames } from './match.ts';
 
 const finals = (games: readonly SeasonGameRow[], kind: string) =>
@@ -127,6 +128,7 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
   const pending = before.filter((g) => g.turnCode === st.turnCode && g.status === 'SCHEDULED');
   const mine = pending.find((g) => g.home === user || g.away === user);
   if (mine && !auto) throw new Error('the user’s game of this turn has not been played');
+  await ensureDraftClass(db);
   // docs/08 §13.1. ① Week start: injuries healed by now. ② The phase's own work (contracts,
   // FA, draft …: T4-03 and later). ③ AI GMs (T4-09). ④ Training (T4-04). ⑤ The games, written
   // first in one batch (like the user's game, committed before the rest of the turn), so the
@@ -205,6 +207,10 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
   // ②③ O3/O4: free agency's sealed bids (T4-06).
   const fa = await faResolution(db, st);
   statements.push(...fa.statements);
+  // ③ The draft (T4-08): O6 finishes it (undrafted → FA); P1 lets the unsigned go; the scouts' week.
+  statements.push(...(await finishDraft(db, st)));
+  statements.push(...unsignedRookiesStatements(st));
+  statements.push(...(await scoutingStatements(db, st)));
   // ④⑥ The players' week (T4-03): growth, condition, fatigue, morale, popularity; at O1 the
   // decline and retirements.
   const dev = await developmentWeek(db, st, master, [...weekAwards, ...seasonAwardsOut]);
