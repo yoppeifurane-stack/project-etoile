@@ -76,6 +76,7 @@ import { content } from './content.ts';
 import { matchFinish, matchReport, matchStart, schedule } from './match.ts';
 import { practiceData, savePractice } from './practice.ts';
 import { faOffer, faWithdraw, freeAgentsData } from './fa.ts';
+import { tradeData, tradeEvaluate, tradePropose, tradeRespond } from './trade.ts';
 import { contractsData, ensureContracts, negotiate, release } from './contracts.ts';
 import { advanceTurn } from './week.ts';
 import {
@@ -617,6 +618,16 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
     }
     case 'faWithdraw':
       return { kind: 'faWithdraw', data: await faWithdraw(db, job.player) };
+    case 'trade':
+      return { kind: 'trade', data: await tradeData(db, job.partner) };
+    case 'tradeEvaluate':
+      return { kind: 'tradeEvaluate', verdict: await tradeEvaluate(db, job.partner, job.give, job.get) };
+    case 'tradePropose': {
+      const r = await tradePropose(db, job.partner, job.give, job.get);
+      return { kind: 'tradePropose', verdict: r.verdict, data: r.data };
+    }
+    case 'tradeRespond':
+      return { kind: 'tradeRespond', data: await tradeRespond(db, job.trade, job.accept) };
     case 'contracts':
       return { kind: 'contracts', data: await contractsData(db) };
     case 'negotiate': {

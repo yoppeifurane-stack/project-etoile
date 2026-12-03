@@ -45,6 +45,7 @@ import { content } from './content.ts';
 import { developmentWeek } from './development.ts';
 import { ensureContracts, expiryStatements } from './contracts.ts';
 import { faResolution } from './fa.ts';
+import { aiProposals } from './trade.ts';
 import { turnGames } from './match.ts';
 
 const finals = (games: readonly SeasonGameRow[], kind: string) =>
@@ -208,6 +209,9 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
   // decline and retirements.
   const dev = await developmentWeek(db, st, master, [...weekAwards, ...seasonAwardsOut]);
   statements.push(...dev.statements);
+  // Trades (T4-07): unanswered proposals expire; AI clubs may propose for the next turn.
+  const offers = next.newYear ? { statements: [], toUser: 0 } : await aiProposals(db, st, next.code);
+  statements.push(...offers.statements);
   statements.push(setTurnStatement({ seasonId, turnIndex: st.turnIndex + 1, turnCode: next.code }));
   await db.execBatch(statements);
   const userGame = played.find((g) => g.home === user || g.away === user);
@@ -222,6 +226,7 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
     ...(fa.signed.some((x) => x.team === user)
       ? { signed: fa.signed.filter((x) => x.team === user).map((x) => x.name) }
       : {}),
+    ...(offers.toUser ? { tradeOffers: offers.toUser } : {}),
     ...(dev.retired.length
       ? { retired: dev.retired.filter((x) => x.team === user).map(({ name, age }) => ({ name, age })) }
       : {}),

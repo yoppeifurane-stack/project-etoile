@@ -97,6 +97,34 @@ export const EconomySchema = z.strictObject({
     /** The facilities part until T4-10 builds facilities. */
     facilities: Share,
   }),
+  /** Trades (docs/02 §7.5). */
+  trade: z.strictObject({
+    /** The AI accepts when what it receives ≥ what it gives × this (by difficulty, docs/02 §14). */
+    threshold: z.record(z.enum(['ROOKIE', 'NORMAL', 'VETERAN', 'LEGEND']), z.number().positive()),
+    /** Contract years counted in a player's value, and the weight of the surplus (worth − salary). */
+    years: z.number().int().min(1),
+    surplusWeight: z.number().min(0),
+    /** Position demand: × when the club needs the group, × when it has more than the ideal. */
+    needUp: z.number().positive(),
+    needDown: z.number().positive(),
+    /** Team mode from last season's win share: contend from `contend`, rebuild up to `rebuild`. */
+    mode: z.strictObject({ contend: Share, rebuild: Share }),
+    contend: z.strictObject({ young: z.number().positive(), old: z.number().positive() }),
+    rebuild: z.strictObject({ young: z.number().positive(), old: z.number().positive(), potential: z.number().positive() }),
+    youngAge: z.number().int(),
+    oldAge: z.number().int(),
+    /** Anti-abuse: trades a season per AI club, the evaluation worsens per refused offer this turn, untouchable stars, extra players. */
+    maxPerSeason: z.number().int().min(0),
+    repeatPenalty: z.number().min(0),
+    untouchables: z.number().int().min(0),
+    /** At most this many more players than it gives (3-for-1 is refused). */
+    maxExtraPlayers: z.number().int().min(0),
+    /** AI proposals: chance per club a turn; the value offered at least this × the player's. */
+    proposalChance: Share,
+    proposalMin: z.number().positive(),
+    /** OVR the wanted player must add over the club's starter at the position. */
+    proposalUpgrade: z.number().nonnegative(),
+  }),
 });
 export type Economy = z.infer<typeof EconomySchema>;
 

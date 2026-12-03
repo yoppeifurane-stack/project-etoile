@@ -161,5 +161,39 @@
       1.1
     ],
     "facilities": 0.5
+  },
+  "trade": {
+    "threshold": {
+      "ROOKIE": 1.0,
+      "NORMAL": 1.05,
+      "VETERAN": 1.12,
+      "LEGEND": 1.2
+    },
+    "years": 3,
+    "surplusWeight": 0.3,
+    "needUp": 1.15,
+    "needDown": 0.85,
+    "mode": {
+      "contend": 0.55,
+      "rebuild": 0.35
+    },
+    "contend": {
+      "young": 0.9,
+      "old": 1.0
+    },
+    "rebuild": {
+      "young": 1.2,
+      "old": 0.6,
+      "potential": 1.15
+    },
+    "youngAge": 25,
+    "oldAge": 30,
+    "maxPerSeason": 3,
+    "repeatPenalty": 0.05,
+    "untouchables": 2,
+    "maxExtraPlayers": 1,
+    "proposalChance": 0.03,
+    "proposalMin": 0.85,
+    "proposalUpgrade": 3
   }
 }

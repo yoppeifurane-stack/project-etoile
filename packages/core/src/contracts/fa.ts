@@ -59,3 +59,13 @@ export function rosterNeeds(positions: readonly string[], eco: Economy): string[
     .sort((a, b) => b.short - a.short || (a.g < b.g ? -1 : 1))
     .map((x) => x.g);
 }
+
+/** Position groups where the club has more players than the ideal. */
+export function rosterSurplus(positions: readonly string[], eco: Economy): string[] {
+  const have = new Map<string, number>();
+  for (const p of positions) have.set(rosterGroup(p), (have.get(rosterGroup(p)) ?? 0) + 1);
+  return Object.entries(eco.roster.ideal)
+    .filter(([g, n]) => (have.get(g) ?? 0) > n)
+    .map(([g]) => g)
+    .sort();
+}
