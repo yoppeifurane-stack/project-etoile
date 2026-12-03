@@ -106,5 +106,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 3 | T3-00 32球団の名前の点検（実在のプロ球団と重なる・紛らわしい愛称を変更）| ✅ |
 | Phase 3 | T3-01 デスクトップの骨組み（Tauri 2＋React＋Vite、Web Worker、UI 経由の DB 中継、Rust の SQL 実行器） | ✅ |
 | Phase 3 | T3-02 永続化（移行の仕組み、Phase 3 の表、node:sqlite の実行器、新しいゲームの書き込みと球団の読み込み） | ✅ |
+| Phase 3 | T3-03 ニューゲーム・セーブ／ロード・自動セーブ（タイトル画面、手動10＋自動3スロット） | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

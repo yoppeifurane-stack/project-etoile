@@ -4,10 +4,27 @@
  * which runs them on the SqlExecutor (Tauri `invoke`) and sends the answer back.
  * @see docs/07_tech_architecture.md §3.3
  */
-import type { SqlRow, SqlStatement, SqlValue } from '@etoile/persistence';
+import type { Difficulty } from '@etoile/core';
+import type { SaveSummary, SqlRow, SqlStatement, SqlValue } from '@etoile/persistence';
 
 /** UI → worker: a job. */
-export type WorkerJob = { readonly kind: 'demoMatch'; readonly seed: string };
+export type WorkerJob =
+  | { readonly kind: 'demoMatch'; readonly seed: string }
+  | {
+      /** A new game written into the open (empty) database (T3-03). */
+      readonly kind: 'newGame';
+      /** The master seed (decimal or 0x…, docs/03 §1). */
+      readonly masterSeed: string;
+      readonly difficulty: Difficulty;
+      readonly nickname?: string;
+      /** ISO time of creation (the UI's clock). */
+      readonly now: string;
+    };
+
+/** Worker → UI: a job's result. */
+export type JobResult =
+  | { readonly kind: 'demoMatch'; readonly match: DemoMatchSummary }
+  | { readonly kind: 'newGame'; readonly summary: SaveSummary };
 
 /** A short summary of a demo match (for the skeleton screen). */
 export interface DemoMatchSummary {
@@ -32,7 +49,7 @@ export type ToWorker =
 
 export type FromWorker =
   | { readonly type: 'ready' }
-  | { readonly type: 'jobDone'; readonly id: number; readonly result: DemoMatchSummary }
+  | { readonly type: 'jobDone'; readonly id: number; readonly result: JobResult }
   | { readonly type: 'jobFailed'; readonly id: number; readonly error: string }
   | {
       readonly type: 'sql';

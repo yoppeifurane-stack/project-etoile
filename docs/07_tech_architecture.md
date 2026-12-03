@@ -130,7 +130,8 @@ interface SqlExecutor {
 **実装（T3-01）**：
 - `apps/desktop`：React＋Vite。`src/worker/sim.worker.ts` が core・engine を動かす（コンテンツは Vite が JSON を文字列としてワーカーに同梱し、`loadContent` で読み込む）。表示文字列は `src/i18n/ja.json`。UI のテストは Vitest（`pnpm test:ui`、`pnpm check` に含む）。
 - 中継：ワーカーの DB 呼び出しは `workerSqlExecutor` が UI スレッドへメッセージで送り、UI の `relaySql` が実際の実行器（Tauri の `invoke`）で実行して返す（`src/ipc/`）。ブラウザだけで動かすとき（`pnpm --filter @etoile/desktop dev`）は DB なし（T3-02 で用意する）。
-- Rust（`src-tauri`）：`db_open`（アプリのデータフォルダの `saves/` に開く。ファイル名だけを受け付ける）・`db_query`（列名→値の行）・`db_exec_batch`（1トランザクション）。値は null・整数・実数・文字列・バイト列（数の配列）。`PRAGMA foreign_keys = ON`・WAL。単体テストは `pnpm test:rust`。
+- Rust（`src-tauri`）：`game_open`（アプリのデータフォルダの `saves/current.db` を開く。`fresh` で空にする。T3-03 で `db_open` から置き換え）・`save_write`／`save_load`／`save_list`／`save_delete`（スロット、`02` §13 の実装メモ）・`db_query`（列名→値の行）・`db_exec_batch`（1トランザクション）。値は null・整数・実数・文字列・バイト列（数の配列）。`PRAGMA foreign_keys = ON`・WAL。単体テストは `pnpm test:rust`。
+- ブラウザだけで動かすとき（`vite` の開発サーバー・Playwright・Vitest）は、Tauri の代わりに sql.js（WebAssembly の SQLite、`apps/desktop/src/save-slots/browser-store.ts`）を同じ SqlExecutor として使う。セーブはメモリ上だけ。ワーカーのジョブ（`src/worker/jobs.ts`）はテストではそのまま同じスレッドで動かす。
 - `packages/persistence`：`SqlExecutor` の型（T3-02 でスキーマ・マイグレーション・リポジトリ）。
 - 「ワーカーから IPC を直接呼べない」前提の確認は Mac で行う（`docs/mac-checks.md`）。
 
