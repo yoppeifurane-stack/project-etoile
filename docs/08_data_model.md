@@ -970,6 +970,11 @@ advanceTurn():
   → 自動セーブ（ファイルのバックアップAPIでコピー）
 ```
 
+- **実装（T4-02）**：`apps/desktop/src/worker/week.ts` の `advanceTurn`。保存は2つのバッチ（`execBatch`、それぞれ1トランザクション）に分ける。①負傷の回復と⑤そのターンの試合（結果・負傷・連携）を先にコミットし、⑥週間賞・プレーオフの組み合わせ・年の切り替え・⑨ターンを進めるのを2つ目にする。途中で止まっても、未試合の試合とターンが残るので、同じターンをもう一度実行できる（自チームの試合を観戦後に先にコミットするのと同じ考え）。
+  - 負傷は `injuries`（migration 0006）。`return_turn_index` は「戻れるターン」。週数はエンジンの `weeksOut`（99＝シーズン終了 → 翌年の O1）。部位は今は `UNSPECIFIED`。試合に出るロースターは `loadTeam(..., { available: true })` で負傷中の選手を除き、全員いなくなった枠はエンジンの §11.8（適性順の穴埋め）に任せる。
+  - 連携は試合ごとに `chemistryAfterMatch` と `chemistryDecay`（`03` §11.9）を `chemistry` に upsert。
+  - ②③④⑦⑧は T4-03 以降のタスクで足す。
+
 ### 13.2 集計の方針
 
 - 試合ごとに `player_season_stats` と `team_seasons` を**増分更新**（毎回全件集計しない）。

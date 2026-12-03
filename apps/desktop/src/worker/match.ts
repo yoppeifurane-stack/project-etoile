@@ -4,7 +4,15 @@
  * halftime lives only in the worker; if it is lost, the seed replays the first half exactly.
  * @see docs/06_ui_ux.md §5
  */
-import { halftimeReport, ovr, reasons, successful } from '@etoile/core';
+import {
+  TURNS_PER_YEAR,
+  chemistryAfterMatch,
+  chemistryDecay,
+  halftimeReport,
+  ovr,
+  reasons,
+  successful,
+} from '@etoile/core';
 import {
   DEFAULT_DEFENSE_PLAN,
   DEFAULT_OFFENSE_PLAN,
@@ -12,6 +20,7 @@ import {
   notableAbilities,
   parseSeed,
   simulateMatch,
+  type MatchResult,
   type MatchSim,
   type PlayRecord,
   type TeamSide,
@@ -21,12 +30,16 @@ import {
   leagueClubs,
   loadMatchReport,
   loadTeam,
+  chemistryStatements,
+  injuryStatements,
+  matchResultStatements,
   playerBios,
-  saveMatchResult,
   seasonMatches,
+  turnState,
   type SavedPlay,
   type SeasonMatch,
   type SqlExecutor,
+  type SqlStatement,
 } from '@etoile/persistence';
 import type {
   ClubRef,
@@ -198,8 +211,8 @@ async function prepare(db: SqlExecutor) {
     (g) => g.status === 'SCHEDULED' && (g.home === club.abbr || g.away === club.abbr),
   );
   if (!match) throw new Error('no game to play');
-  const home = await loadTeam(db, match.home, c, { opponent: match.away });
-  const away = await loadTeam(db, match.away, c, { opponent: match.home });
+  const home = await loadTeam(db, match.home, c, { opponent: match.away, available: true });
+  const away = await loadTeam(db, match.away, c, { opponent: match.home, available: true });
   const userSide: TeamSide = match.home === club.abbr ? 'HOME' : 'AWAY';
   return { clubs, match, home, away, userSide };
 }
@@ -287,29 +300,57 @@ export async function matchStart(db: SqlExecutor): Promise<MatchStartData> {
 }
 
 /**
- * Plays and saves a turn's games still to play (scores and stats; the plays are kept for the
- * user's games, whose play-by-play the report shows). @see docs/08 §13.1
+ * What a played game writes (docs/08 §13.1 step 5; T4-02): the result and stats, the injuries
+ * and both clubs' chemistry after the game (with the decay of the pairs that did not play).
  */
-export async function playTurnGames(db: SqlExecutor, turnCode: string, userClub?: string) {
+export async function gameStatements(
+  db: SqlExecutor,
+  g: { readonly id: number },
+  home: TeamSnapshot,
+  away: TeamSnapshot,
+  r: MatchResult,
+  options: { readonly plays?: boolean } = {},
+): Promise<SqlStatement[]> {
   const c = content();
-  const out: MatchFinishData['others'][number][] = [];
+  const st = await turnState(db);
+  const out = await matchResultStatements(db, g.id, r, c, options);
+  out.push(...injuryStatements(st.seasonId, st.turnIndex, g.id, r.injuries, TURNS_PER_YEAR));
+  for (const team of [home, away]) {
+    const { values, together } = chemistryAfterMatch(team, team.chemistry ?? {}, r, c.balance);
+    const positions = new Map(team.players.map((p) => [p.id, p.position]));
+    out.push(
+      ...chemistryStatements(chemistryDecay(values, together, c.balance), positions, st.turnIndex),
+    );
+  }
+  return out;
+}
+
+/**
+ * Plays a turn's games still to play and returns what to write (scores, stats, injuries,
+ * chemistry; the plays are kept for the user's games, whose play-by-play the report shows).
+ * @see docs/08 §13.1
+ */
+export async function turnGames(db: SqlExecutor, turnCode: string, userClub?: string) {
+  const c = content();
+  const results: MatchFinishData['others'][number][] = [];
+  const statements: SqlStatement[] = [];
   const week = (await seasonMatches(db)).filter(
     (g) => g.turnCode === turnCode && g.status === 'SCHEDULED',
   );
   for (const g of week) {
-    const home = await loadTeam(db, g.home, c, { opponent: g.away });
-    const away = await loadTeam(db, g.away, c, { opponent: g.home });
+    const home = await loadTeam(db, g.home, c, { opponent: g.away, available: true });
+    const away = await loadTeam(db, g.away, c, { opponent: g.home, available: true });
     const r = simulateMatch(setupOf(g.seed, home, away, g));
     const mine = userClub !== undefined && (g.home === userClub || g.away === userClub);
-    await saveMatchResult(db, g.id, r, c, mine ? { plays: true } : {});
-    out.push({
+    statements.push(...(await gameStatements(db, g, home, away, r, mine ? { plays: true } : {})));
+    results.push({
       home: g.home,
       away: g.away,
       homeScore: r.finalScore.home,
       awayScore: r.finalScore.away,
     });
   }
-  return out;
+  return { results, statements };
 }
 
 /** @see docs/06 §5, §5.5 — the second half with the halftime plan; saves the game and the week. */
@@ -340,8 +381,10 @@ export async function matchFinish(
   for (let p = sim.step(); p; p = sim.step()) second.push(p);
   const r = sim.result();
   live = null;
-  await saveMatchResult(db, match.id, r, c, { plays: true });
-  const others = await playTurnGames(db, match.turnCode);
+  await db.execBatch(await gameStatements(db, match, home, away, r, { plays: true }));
+  const week = await turnGames(db, match.turnCode);
+  await db.execBatch(week.statements);
+  const others = week.results;
   const names = namesOf(home, away);
   return {
     plays: second.map((p) => playView(p, names)),

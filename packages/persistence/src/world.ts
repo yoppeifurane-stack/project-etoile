@@ -78,7 +78,7 @@ const RECEIVERS = new Set<Position>(['RB', 'FB', 'WR', 'TE']);
 const LB = new Set<Position>(['OLB', 'ILB']);
 
 /** The kind of a chemistry pair (docs/08 §4 `chemistry.kind`). */
-function chemistryKind(a: Position, b: Position): string {
+export function chemistryKind(a: Position, b: Position): string {
   if ((a === 'QB' && RECEIVERS.has(b)) || (b === 'QB' && RECEIVERS.has(a))) return 'PASS';
   if (OL.has(a) && OL.has(b)) return 'OL';
   if (LB.has(a) && LB.has(b)) return 'LB';
@@ -304,18 +304,35 @@ export async function loadTeam(
   db: SqlExecutor,
   abbr: string,
   content: LoadedContent,
-  /** The plan saved for this opponent is used when there is one (docs/06 §4.6, T3-08b). */
-  options: { readonly opponent?: string } = {},
+  /**
+   * The plan saved for this opponent is used when there is one (docs/06 §4.6, T3-08b).
+   * `available`: without the injured players (a game's lineup, T4-02).
+   */
+  options: { readonly opponent?: string; readonly available?: boolean } = {},
 ): Promise<TeamSnapshot> {
   const [team] = await db.query('SELECT team_id FROM teams WHERE abbr = ?', [abbr]);
   if (!team) throw new Error(`no club ${abbr} in the save`);
   const tid = Number(team['team_id']);
-  const rows = await db.query(
-    `SELECT p.player_id, p.first_name, p.last_name, p.position, p.condition, a.*
-       FROM players p JOIN player_attributes a USING (player_id)
-      WHERE p.team_id = ? AND p.status = 'ACTIVE' ORDER BY p.player_id`,
-    [tid],
-  );
+  const out = options.available
+    ? new Set(
+        (
+          await db.query(
+            `SELECT DISTINCT i.player_id FROM injuries i JOIN players p USING (player_id), save_meta m
+              WHERE m.id = 1 AND p.team_id = ? AND i.resolved = 0
+                AND i.return_turn_index > m.turn_index`,
+            [tid],
+          )
+        ).map((r) => Number(r['player_id'])),
+      )
+    : new Set<number>();
+  const rows = (
+    await db.query(
+      `SELECT p.player_id, p.first_name, p.last_name, p.position, p.condition, a.*
+         FROM players p JOIN player_attributes a USING (player_id)
+        WHERE p.team_id = ? AND p.status = 'ACTIVE' ORDER BY p.player_id`,
+      [tid],
+    )
+  ).filter((r) => !out.has(Number(r['player_id'])));
   const fit = await db.query(
     `SELECT f.player_id, f.position, f.proficiency FROM player_position_fit f
        JOIN players p USING (player_id) WHERE p.team_id = ? ORDER BY f.player_id, f.position`,
@@ -356,8 +373,9 @@ export async function loadTeam(
   );
   const depth: Partial<Record<Slot, string[]>> = {};
   for (const r of depthRows) {
-    const slot = String(r['slot']) as Slot;
-    (depth[slot] ??= []).push(playerKey(Number(r['player_id'])));
+    // A slot whose players are all hurt stays (empty): the engine fills it by fit (§11.8).
+    const list = (depth[String(r['slot']) as Slot] ??= []);
+    if (!out.has(Number(r['player_id']))) list.push(playerKey(Number(r['player_id'])));
   }
   const plan = (await loadPlan(db, abbr, options.opponent)).plan;
   const chemRows = await db.query(
