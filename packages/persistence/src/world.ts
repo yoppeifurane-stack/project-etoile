@@ -6,7 +6,16 @@
  * @see docs/08_data_model.md §3–4, §8; docs/02_gdd.md §4.2
  */
 import { conferenceOf, divisionIds, type League, type LoadedContent } from '@etoile/content';
-import { appearanceOf, jerseyNumbers, ovr, type PlayerProfile } from '@etoile/core';
+import {
+  appearanceOf,
+  autoPlan,
+  DEFENSE_POSITIONS,
+  injuryFactor,
+  injWithFactor,
+  jerseyNumbers,
+  ovr,
+  type PlayerProfile,
+} from '@etoile/core';
 import {
   ATTR_CODES,
   ENGINE_VERSION,
@@ -21,6 +30,7 @@ import {
 } from '@etoile/engine';
 import type { SqlExecutor, SqlStatement, SqlValue } from './index.ts';
 import { SCHEMA_VERSION } from './migrate.ts';
+import { loadPlans } from './practice.ts';
 
 /** The engine id of a saved player. */
 export const playerKey = (id: number): string => `P${id}`;
@@ -327,7 +337,7 @@ export async function loadTeam(
     : new Set<number>();
   const rows = (
     await db.query(
-      `SELECT p.player_id, p.first_name, p.last_name, p.position, p.condition, a.*
+      `SELECT p.player_id, p.first_name, p.last_name, p.position, p.condition, p.season_fatigue, a.*
          FROM players p JOIN player_attributes a USING (player_id)
         WHERE p.team_id = ? AND p.status = 'ACTIVE' ORDER BY p.player_id`,
       [tid],
@@ -353,15 +363,31 @@ export async function loadTeam(
     const id = Number(r['player_id']);
     abOf.set(id, [...(abOf.get(id) ?? []), String(r['ability_id'])]);
   }
+  // Game day (T4-04): the week's practice. OPPONENT focus gives the defense PRC; season fatigue
+  // and the intensity scale the injury chance through INJ (docs/02 §6.5, §9.6).
+  const dev = content.development;
+  let gameDay: ((p: Position, fatigue: number, attrs: Record<string, number>) => void) | undefined;
+  if (options.available) {
+    const stored = (await loadPlans(db)).get(tid);
+    const mean = rows.reduce((t, r) => t + Number(r['season_fatigue']), 0) / Math.max(1, rows.length);
+    const plan = stored && !stored.auto ? stored : autoPlan(mean, dev);
+    const I = content.balance.injury;
+    gameDay = (pos, fatigue, attrs) => {
+      if (plan.focus === 'OPPONENT' && DEFENSE_POSITIONS.has(pos))
+        attrs['PRC'] = Math.min(99, attrs['PRC']! + dev.practice.opponentPrc);
+      const f = injuryFactor(fatigue, plan.intensity, dev);
+      if (f !== 1) attrs['INJ'] = injWithFactor(attrs['INJ']!, f, I.injBase, I.injDiv);
+    };
+  }
   const players: PlayerSnapshot[] = rows.map((r) => {
     const id = Number(r['player_id']);
+    const attrs = Object.fromEntries(ATTR_CODES.map((a) => [a, Number(r[a])])) as Record<string, number>;
+    gameDay?.(String(r['position']) as Position, Number(r['season_fatigue']), attrs);
     return {
       id: playerKey(id),
       name: `${String(r['first_name'])} ${String(r['last_name'])}`,
       position: String(r['position']) as Position,
-      attrs: Object.fromEntries(
-        ATTR_CODES.map((a) => [a, Number(r[a])]),
-      ) as PlayerSnapshot['attrs'],
+      attrs: attrs as PlayerSnapshot['attrs'],
       condition: String(r['condition']) as PlayerSnapshot['condition'],
       fit: fitOf.get(id) ?? {},
       abilities: abOf.get(id) ?? [],

@@ -33,3 +33,4 @@ export * from './visual.ts';
 export * from './season.ts';
 export * from './week.ts';
 export * from './development.ts';
+export * from './practice.ts';

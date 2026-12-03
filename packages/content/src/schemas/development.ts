@@ -95,6 +95,8 @@ export const DevelopmentSchema = z.strictObject({
     perSnap: z.number().min(0),
     weeklyRecovery: z.number().min(0),
     high: z.number().min(0).max(100),
+    /** Injury chance × in games at or above `high` (docs/02 §6.5). */
+    injury: z.number().min(0),
   }),
   morale: z.strictObject({
     /** Toward this value by `drift` a week. */
@@ -109,6 +111,45 @@ export const DevelopmentSchema = z.strictObject({
     results: z.record(z.enum(PERSONALITIES), z.number().min(0)),
     playingTime: z.record(z.enum(PERSONALITIES), z.number().min(0)),
   }),
+  /** The weekly practice plan (T4-04, docs/02 §9.6). */
+  practice: z.strictObject({
+    /** Experience × and season fatigue added per week (LIGHT recovers). */
+    intensity: z.record(
+      z.enum(['LIGHT', 'NORMAL', 'HARD']),
+      z.strictObject({ exp: z.number().min(0), fatigue: z.number(), injury: z.number().min(0) }),
+    ),
+    /** Experience × for offensive and defensive players. */
+    focus: z.record(
+      z.enum(['OFFENSE', 'DEFENSE', 'BALANCED', 'OPPONENT']),
+      z.strictObject({ offense: z.number().min(0), defense: z.number().min(0) }),
+    ),
+    /** OPPONENT: the defense's PRC in the next game. */
+    opponentPrc: z.number().int().min(0),
+    /** Unit drills: experience × for their attributes, chemistry + for their pair kinds. */
+    drills: z.record(
+      z.enum(['PASS_GAME', 'RUN_GAME', 'PASS_RUSH', 'COVERAGE']),
+      z.strictObject({
+        attrs: z.array(z.string().regex(/^[A-Z]{3}$/)),
+        chemistry: z.array(z.enum(['PASS', 'OL', 'LB', 'DB'])),
+      }),
+    ),
+    maxDrills: z.number().int().min(0),
+    drillExp: z.number().min(0),
+    chemistryGain: z.number().min(0),
+    /** Individual menus: their attributes get `menuFocus` ×, the rest `menuOther` ×. */
+    menus: z.record(z.string(), z.array(z.string().regex(/^[A-Z]{3}$/)).min(1)),
+    menuFocus: z.number().min(0),
+    menuOther: z.number().min(0),
+    /** REST: no practice experience, this much season fatigue taken off. */
+    restFatigue: z.number().min(0),
+    /** GRANT_OPTION FAST_LEARNER: practice experience ×. */
+    fastLearner: z.number().min(0),
+    /** OVERCOME: weekly chance to lose the red ability. */
+    overcome: Share,
+    /** Auto (the coach): REST from this season fatigue, LIGHT when the team's mean is above it. */
+    autoRest: z.number().min(0).max(100),
+    autoLight: z.number().min(0).max(100),
+  }),
   popularity: z.strictObject({
     rest: z.number().int(),
     /** Share of (popularity − rest) lost each week. */
@@ -121,3 +162,15 @@ export const DevelopmentSchema = z.strictObject({
   }),
 });
 export type Development = z.infer<typeof DevelopmentSchema>;
+
+export const INTENSITIES = ['LIGHT', 'NORMAL', 'HARD'] as const;
+export const FOCUSES = ['OFFENSE', 'DEFENSE', 'BALANCED', 'OPPONENT'] as const;
+export const DRILLS = ['PASS_GAME', 'RUN_GAME', 'PASS_RUSH', 'COVERAGE'] as const;
+export const MENUS = [
+  'AUTO', 'ACCURACY', 'ROUTE', 'CATCH', 'BLOCK', 'TACKLE', 'SPEED', 'STRENGTH', 'READ',
+  'CONVERT', 'OVERCOME', 'REST',
+] as const; // prettier-ignore
+export type Intensity = (typeof INTENSITIES)[number];
+export type Focus = (typeof FOCUSES)[number];
+export type Drill = (typeof DRILLS)[number];
+export type Menu = (typeof MENUS)[number];

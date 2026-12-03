@@ -4,7 +4,8 @@
  * which runs them on the SqlExecutor (Tauri `invoke`) and sends the answer back.
  * @see docs/07_tech_architecture.md §3.3
  */
-import type { Difficulty } from '@etoile/core';
+import type { Menu } from '@etoile/content';
+import type { Difficulty, PracticePlan } from '@etoile/core';
 import type {
   DefensePlan,
   OffensePlan,
@@ -55,6 +56,13 @@ export type WorkerJob =
   | { readonly kind: 'saveDepth'; readonly depth: DepthChart }
   | { readonly kind: 'playbook' }
   | { readonly kind: 'gameplan' }
+  | { readonly kind: 'practice' }
+  | {
+      readonly kind: 'savePractice';
+      readonly plan: PracticePlan;
+      /** `menu: null` = back to the coach's. */
+      readonly menus: readonly { readonly id: number; readonly menu: Menu | null; readonly target?: string }[];
+    }
   | { readonly kind: 'gameplanPreview'; readonly plan: GameplanPlan }
   | { readonly kind: 'saveGameplan'; readonly plan: GameplanPlan; readonly forOpponent: boolean }
   | {
@@ -430,6 +438,8 @@ export type JobResult =
   | { readonly kind: 'saveDepth'; readonly data: DepthData }
   | { readonly kind: 'playbook'; readonly data: PlaybookData }
   | { readonly kind: 'gameplan'; readonly data: GameplanData }
+  | { readonly kind: 'practice'; readonly data: PracticeData }
+  | { readonly kind: 'savePractice'; readonly data: PracticeData }
   | {
       readonly kind: 'gameplanPreview';
       readonly preview: GameplanData['preview'];
@@ -669,3 +679,28 @@ export type FromWorker =
       readonly op: 'execBatch';
       readonly statements: readonly SqlStatement[];
     };
+
+/** The practice screen (T4-04, docs/06 §4.8). */
+export interface PracticeRow {
+  readonly id: number;
+  readonly name: string;
+  readonly position: string;
+  readonly ovr: number;
+  readonly fatigue: number;
+  readonly condition: string;
+  readonly menu: Menu;
+  readonly target?: string;
+  readonly auto: boolean;
+  /** Practice experience per attribute expected this week. */
+  readonly expected: number;
+  /** The injury chance × in the next game. */
+  readonly injury: number;
+  /** Red abilities the player could work on (OVERCOME). */
+  readonly reds: readonly { readonly id: string; readonly nameJa: string }[];
+}
+
+export interface PracticeData {
+  readonly plan: PracticePlan;
+  readonly maxDrills: number;
+  readonly players: readonly PracticeRow[];
+}

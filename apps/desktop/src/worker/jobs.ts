@@ -74,6 +74,7 @@ import type {
 } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { matchFinish, matchReport, matchStart, schedule } from './match.ts';
+import { practiceData, savePractice } from './practice.ts';
 import { advanceTurn } from './week.ts';
 import {
   bulkVisualJob,
@@ -603,6 +604,11 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'playbook', data: await playbook(db) };
     case 'gameplan':
       return { kind: 'gameplan', data: await gameplan(db) };
+    case 'practice':
+      return { kind: 'practice', data: await practiceData(db) };
+    case 'savePractice':
+      await savePractice(db, job.plan, job.menus);
+      return { kind: 'savePractice', data: await practiceData(db) };
     case 'gameplanPreview':
       return { kind: 'gameplanPreview', preview: await gameplanPreview(db, job.plan) };
     case 'saveGameplan': {
