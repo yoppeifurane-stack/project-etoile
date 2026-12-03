@@ -14,7 +14,10 @@ export function nodeSqliteExecutor(path = ':memory:'): SqlExecutor & { close(): 
   return {
     // Plain objects (node:sqlite rows have a null prototype), like the Tauri executor's JSON.
     query: async (sql: string, params?: readonly SqlValue[]) =>
-      db.prepare(sql).all(...bind(params)).map((r) => ({ ...r }) as SqlRow),
+      db
+        .prepare(sql)
+        .all(...bind(params))
+        .map((r) => ({ ...r }) as SqlRow),
     execBatch: async (statements: readonly SqlStatement[]) => {
       db.exec('BEGIN');
       try {

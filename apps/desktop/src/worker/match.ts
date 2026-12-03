@@ -165,8 +165,15 @@ interface Live {
 }
 let live: Live | null = null;
 
-function setupOf(seed: string, home: TeamSnapshot, away: TeamSnapshot) {
+/** A game's setup; playoff games use the playoff rules, the Étoile Bowl a neutral site (T4-01). */
+export function setupOf(
+  seed: string,
+  home: TeamSnapshot,
+  away: TeamSnapshot,
+  game?: { readonly kind: string; readonly turnCode: string },
+) {
   const c = content();
+  const playoff = game?.kind === 'PLAYOFF';
   return {
     seed: parseSeed(seed),
     rules: c.rules,
@@ -177,7 +184,7 @@ function setupOf(seed: string, home: TeamSnapshot, away: TeamSnapshot) {
     abilityDefs: c.abilities,
     home,
     away,
-    options: { playoff: false },
+    options: { playoff, ...(playoff && game?.turnCode === 'PO4' ? { neutralSite: true } : {}) },
   };
 }
 
@@ -235,7 +242,7 @@ async function pickerPlayers(db: SqlExecutor, abbr: string, team: TeamSnapshot) 
 export async function matchStart(db: SqlExecutor): Promise<MatchStartData> {
   const c = content();
   const { clubs, match, home, away, userSide } = await prepare(db);
-  const sim = createMatch(setupOf(match.seed, home, away));
+  const sim = createMatch(setupOf(match.seed, home, away, match));
   const half = sim.playFirstHalf();
   const user = userSide === 'HOME' ? home : away;
   const opp = userSide === 'HOME' ? away : home;
@@ -279,18 +286,22 @@ export async function matchStart(db: SqlExecutor): Promise<MatchStartData> {
   };
 }
 
-/** Plays and saves the week's other games (scores only; the plays are kept for the user's). */
-async function playOthers(db: SqlExecutor, done: SeasonMatch) {
+/**
+ * Plays and saves a turn's games still to play (scores and stats; the plays are kept for the
+ * user's games, whose play-by-play the report shows). @see docs/08 §13.1
+ */
+export async function playTurnGames(db: SqlExecutor, turnCode: string, userClub?: string) {
   const c = content();
   const out: MatchFinishData['others'][number][] = [];
   const week = (await seasonMatches(db)).filter(
-    (g) => g.turnCode === done.turnCode && g.status === 'SCHEDULED' && g.id !== done.id,
+    (g) => g.turnCode === turnCode && g.status === 'SCHEDULED',
   );
   for (const g of week) {
     const home = await loadTeam(db, g.home, c, { opponent: g.away });
     const away = await loadTeam(db, g.away, c, { opponent: g.home });
-    const r = simulateMatch(setupOf(g.seed, home, away));
-    await saveMatchResult(db, g.id, r, c);
+    const r = simulateMatch(setupOf(g.seed, home, away, g));
+    const mine = userClub !== undefined && (g.home === userClub || g.away === userClub);
+    await saveMatchResult(db, g.id, r, c, mine ? { plays: true } : {});
     out.push({
       home: g.home,
       away: g.away,
@@ -310,7 +321,7 @@ export async function matchFinish(
   const { match, home, away, userSide } = await prepare(db);
   if (!live || live.matchId !== match.id) {
     // The worker was restarted at halftime: the seed replays the same first half.
-    const sim = createMatch(setupOf(match.seed, home, away));
+    const sim = createMatch(setupOf(match.seed, home, away, match));
     sim.playFirstHalf();
     live = { matchId: match.id, sim, userSide, user: userSide === 'HOME' ? home : away };
   }
@@ -330,7 +341,7 @@ export async function matchFinish(
   const r = sim.result();
   live = null;
   await saveMatchResult(db, match.id, r, c, { plays: true });
-  const others = await playOthers(db, match);
+  const others = await playTurnGames(db, match.turnCode);
   const names = namesOf(home, away);
   return {
     plays: second.map((p) => playView(p, names)),

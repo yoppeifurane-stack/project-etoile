@@ -30,3 +30,4 @@ export * from './world.ts';
 export * from './league.ts';
 export * from './match.ts';
 export * from './visual.ts';
+export * from './season.ts';

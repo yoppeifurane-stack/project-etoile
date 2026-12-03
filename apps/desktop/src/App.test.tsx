@@ -312,10 +312,24 @@ describe('App (T3-03, T3-04)', () => {
     fireEvent.click(button('この設定で始める'));
     const next = await screen.findByRole('region', { name: '次の試合' }, { timeout: 30_000 });
     const week = /第(\d+)週/.exec(next.textContent!)![1];
-    fireEvent.click(button('観戦する'));
+    // T4-01: the game can be watched in its own turn (off-season 7 → 8 → preseason → week 1).
+    expect(screen.queryByRole('button', { name: '観戦する' })).toBeNull();
+    for (let i = 0; i < 3; i++) {
+      fireEvent.click(screen.getByRole('button', { name: /^次へ進む/ }));
+      await waitFor(() =>
+        expect(screen.getByRole('status').textContent).toContain('試合を行いました'),
+      );
+      await waitFor(() =>
+        expect(
+          (screen.queryByRole('button', { name: /^次へ進む/ }) as HTMLButtonElement | null)
+            ?.disabled ?? false,
+        ).toBe(false),
+      );
+    }
+    fireEvent.click(await screen.findByRole('button', { name: '観戦する' }));
     await screen.findByRole('region', { name: '試合観戦' }, { timeout: 30_000 });
-    // Autosaved before the game (docs/02 §13).
-    expect((await store.list()).filter((s) => s.slot.startsWith('auto'))).toHaveLength(2);
+    // Autosaved at each new turn and before the game (docs/02 §13): the three slots rotate.
+    expect((await store.list()).filter((s) => s.slot.startsWith('auto'))).toHaveLength(3);
     fireEvent.click(button('⏩ 結果まで'));
     const half = await screen.findByRole('region', { name: 'ハーフタイム' });
     expect(half.textContent).toMatch(/相手の守備：.+ブリッツ \d+%/);

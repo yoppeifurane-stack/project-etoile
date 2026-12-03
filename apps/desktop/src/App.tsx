@@ -11,6 +11,7 @@ import { jobClient, type JobClient } from './ipc/jobs-client.ts';
 import { relaySql } from './ipc/relay.ts';
 import { inTauri } from './ipc/tauri-sql.ts';
 import { t } from './i18n/index.ts';
+import { formatTurn } from './i18n/format.ts';
 import { tauriSaveStore, type SaveStore, type SlotName } from './save-slots/store.ts';
 import { loadBrowserStore } from './save-slots/browser-store.ts';
 import { NewGame, type NewGameChoice } from './screens/NewGame.tsx';
@@ -220,8 +221,26 @@ export function App({
   }, [jobs]);
 
   /** Watches the next game: autosave first (docs/02 §13), then the first half. */
+  /** 「次へ進む」 (T4-01): the rest of the turn, then the dashboard again; autosave after. */
+  const [notice, setNotice] = useState<string | null>(null);
+  const advance = (auto: boolean) =>
+    run(async () => {
+      const r = (await jobs!.run({ kind: 'advanceTurn', auto })).data;
+      const lines = [
+        t('dash.advanced', { from: formatTurn(r.from), to: formatTurn(r.to), n: r.played }),
+        ...(r.champion ? [t('dash.champion', { team: r.champion })] : []),
+        ...(r.newYear ? [t('dash.newYear', { year: r.year })] : []),
+      ];
+      setNotice(lines.join(' '));
+      setData((await jobs!.run({ kind: 'dashboard' })).data);
+      setRoster(null);
+      setSchedule(null);
+      await store!.save('auto');
+    });
+
   const watch = () =>
     run(async () => {
+      setNotice(null);
       await store!.save('auto');
       setMatch((await jobs!.run({ kind: 'matchStart' })).data);
     });
@@ -489,7 +508,10 @@ export function App({
           );
         else
           main = data ? (
-            <Dashboard data={data} busy={busy} onWatch={watch} />
+            <>
+              {notice && <p role="status">{notice}</p>}
+              <Dashboard data={data} busy={busy} onWatch={watch} onAdvance={advance} />
+            </>
           ) : (
             <p>{t('app.loading')}</p>
           );

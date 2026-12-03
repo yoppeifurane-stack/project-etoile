@@ -85,19 +85,33 @@ export function newGameLeague(o: NewGameOptions): NewGameLeague {
       ] as const;
     }),
   );
-  // The same draws as a headless season (core `seasonSteps`): schedule and game seeds.
-  const schedule = nflSchedule({
+  const schedule = seasonFixtures(league, 0, initialPlaces(league), o.masterSeed);
+  return { league, userTeam: user.id, rosters, schedule };
+}
+
+/**
+ * A season's 272 games with their seeds (docs/02 §5.2). Season 0 makes the same draws as a
+ * headless season (core `seasonSteps`); later seasons add the season number to the keys (T4-01).
+ * @see docs/02 §5.2
+ */
+export function seasonFixtures(
+  league: League,
+  season: number,
+  place: ReadonlyMap<string, number>,
+  masterSeed: bigint,
+): NewGameLeague['schedule'] {
+  const key = season === 0 ? [] : [season];
+  return nflSchedule({
     league: scheduleLeague(league),
-    year: 0,
-    place: initialPlaces(league),
-    seed: hash64(o.masterSeed, 'schedule'),
+    year: season,
+    place,
+    seed: hash64(masterSeed, 'schedule', ...key),
   }).weeks.flatMap((games, w) =>
     games.map((g) => ({
       week: w + 1,
       home: g.home,
       away: g.away,
-      seed: hash64(o.masterSeed, 'game', w + 1, g.home, g.away),
+      seed: hash64(masterSeed, 'game', ...key, w + 1, g.home, g.away),
     })),
   );
-  return { league, userTeam: user.id, rosters, schedule };
 }

@@ -9,6 +9,7 @@ import { MIGRATION_0001 } from './migrations/0001_phase3.ts';
 import { MIGRATION_0002 } from './migrations/0002_match_stats.ts';
 import { MIGRATION_0003 } from './migrations/0003_appearance.ts';
 import { MIGRATION_0004 } from './migrations/0004_visual.ts';
+import { MIGRATION_0005 } from './migrations/0005_season.ts';
 
 /** Migrations in order; index + 1 is the version each one brings. */
 export const MIGRATIONS: readonly (readonly string[])[] = [
@@ -16,6 +17,7 @@ export const MIGRATIONS: readonly (readonly string[])[] = [
   MIGRATION_0002,
   MIGRATION_0003,
   MIGRATION_0004,
+  MIGRATION_0005,
 ];
 
 /** The schema version of the latest migration. */

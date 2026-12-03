@@ -716,6 +716,9 @@ CREATE TABLE awards (
   value_json TEXT
 );
 
+-- 実装メモ（T4-01、マイグレーション 0005）：awards を作成。value_json は {"value", "slot"?}。
+--   COACH はスタッフ（T4-11）までは team_id だけ。部門別リーダーは type = LEADER_<統計>（上位5人）。
+
 CREATE TABLE records (                    -- 記録の変遷も残す（is_current で現記録）
   record_id  INTEGER PRIMARY KEY,
   scope      TEXT    NOT NULL,              -- GAME / SEASON / CAREER

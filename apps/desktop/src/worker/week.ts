@@ -1,0 +1,209 @@
+/**
+ * Advancing the year (docs/02 §5.1, docs/08 §13.1; T4-01): the turn's games still to play, the
+ * players of the week, the playoff bracket after W18 and after each round, the champion, and at
+ * the turn of the year a new season (schedule from the final places) and the season's awards.
+ * The phase work of the off-season (contracts, FA, draft …) comes with T4-02 and later tasks.
+ * @see docs/02_gdd.md §5.1, §5.5, docs/08_data_model.md §13.1
+ */
+import {
+  expectedWinPct,
+  nextTurn,
+  nflStandings,
+  ovr,
+  playoffFixtures,
+  playoffRoundOf,
+  seasonAwards,
+  seasonFixtures,
+  turnPhase,
+  weekOf,
+  weeklyAwards,
+  type Award,
+  type NflStandings,
+  type TeamLine,
+} from '@etoile/core';
+import { hash64, parseSeed, teamStrength } from '@etoile/engine';
+import {
+  awardStatements,
+  championStatement,
+  gamesPlayed,
+  leagueClubs,
+  loadTeam,
+  matchStatements,
+  newSeasonStatements,
+  seasonGames,
+  seasonPlayerLines,
+  setTurnStatement,
+  turnState,
+  type SeasonGameRow,
+  type SqlExecutor,
+  type SqlStatement,
+} from '@etoile/persistence';
+import type { AdvanceData } from '../ipc/protocol.ts';
+import { content } from './content.ts';
+import { playTurnGames } from './match.ts';
+
+const finals = (games: readonly SeasonGameRow[], kind: string) =>
+  games
+    .filter((g) => g.kind === kind && g.status === 'FINAL')
+    .map((g) => ({
+      week: Number(g.turnCode.replace(/\D/g, '')),
+      home: g.home,
+      away: g.away,
+      homeScore: g.homeScore ?? 0,
+      awayScore: g.awayScore ?? 0,
+    }));
+
+/** The regular-season table of a season (docs/02 §5.3). */
+export async function seasonTable(db: SqlExecutor, seasonId: number): Promise<NflStandings> {
+  const st = await turnState(db);
+  const clubs = await leagueClubs(db);
+  return nflStandings(
+    clubs.map((x) => ({ id: x.abbr, division: x.division, conference: x.conference })),
+    finals(await seasonGames(db, seasonId), 'REGULAR'),
+    hash64(parseSeed(st.masterSeed), 'standings'),
+  );
+}
+
+/** The season's awards (docs/02 §5.5) from its regular season and the final. */
+async function awardsOf(
+  db: SqlExecutor,
+  seasonId: number,
+  table: NflStandings,
+  champion: string,
+): Promise<Award[]> {
+  const c = content();
+  const lines = await seasonPlayerLines(db, seasonId, { kind: 'REGULAR' });
+  const prev = seasonId > 1 ? await gamesPlayed(db, seasonId - 1) : new Map<string, number>();
+  const players = lines.map((l) => ({
+    ...l,
+    // The first season's players were all made with the league: nobody is a rookie then.
+    rookie: seasonId > 1 && l.createdSeasonId === seasonId,
+    ...(seasonId > 1 ? { prevGames: prev.get(l.id) ?? 0 } : {}),
+  }));
+  // The coach of the year: the record against what the roster's strength promised.
+  const tsi = new Map<string, number>();
+  for (const r of table.rows) {
+    const team = await loadTeam(db, r.team, c);
+    tsi.set(
+      r.team,
+      teamStrength(team, (p) => ovr(p, c.ratings)),
+    );
+  }
+  const mean = [...tsi.values()].reduce((a, b) => a + b, 0) / Math.max(1, tsi.size);
+  const teams: TeamLine[] = table.rows.map((r) => ({
+    team: r.team,
+    wins: r.wins,
+    losses: r.losses,
+    ties: r.ties,
+    expectedPct: expectedWinPct((tsi.get(r.team) ?? mean) - mean, 'NEUTRAL'),
+  }));
+  const bowl = (await seasonGames(db, seasonId)).find(
+    (g) => g.turnCode === 'PO4' && g.status === 'FINAL',
+  );
+  const final = bowl
+    ? { champion, players: await seasonPlayerLines(db, seasonId, { matchId: bowl.id }) }
+    : undefined;
+  return seasonAwards({ players, teams, ...(final ? { final } : {}) });
+}
+
+/**
+ * Plays the rest of the turn and moves to the next one. With the user's game still to play, it
+ * refuses unless `auto` (the game is then simulated like the others). @see docs/08 §13.1
+ */
+export async function advanceTurn(db: SqlExecutor, auto = false): Promise<AdvanceData> {
+  const st = await turnState(db);
+  const clubs = await leagueClubs(db);
+  const user = clubs.find((x) => x.user)!.abbr;
+  const phase = turnPhase(st.turnCode);
+  const master = parseSeed(st.masterSeed);
+  const before = await seasonGames(db, st.seasonId);
+  const pending = before.filter((g) => g.turnCode === st.turnCode && g.status === 'SCHEDULED');
+  const mine = pending.find((g) => g.home === user || g.away === user);
+  if (mine && !auto) throw new Error('the user’s game of this turn has not been played');
+  const played = await playTurnGames(db, st.turnCode, user);
+
+  const statements: SqlStatement[] = [];
+  const week = weekOf(st.turnCode);
+  if (week !== undefined) {
+    const lines = await seasonPlayerLines(db, st.seasonId, { turnCode: st.turnCode });
+    statements.push(...awardStatements(st.seasonId, weeklyAwards(week, lines)));
+  }
+  const games = await seasonGames(db, st.seasonId);
+  let champion: string | undefined;
+  let seasonAwardsOut: Award[] = [];
+  // The playoff bracket: after W18 the wild card round, after each round the next one.
+  const round = playoffRoundOf(st.turnCode);
+  if (st.turnCode === 'W18' || (round !== undefined && round < 4)) {
+    const table = await seasonTable(db, st.seasonId);
+    const next = (round ?? 0) + 1;
+    const fixtures = playoffFixtures(table, next, finals(games, 'PLAYOFF'));
+    statements.push(
+      ...matchStatements(
+        st.seasonId,
+        fixtures.map((f) => ({
+          turnCode: `PO${next}`,
+          kind: 'PLAYOFF',
+          home: f.home,
+          away: f.away,
+          seed: hash64(master, 'playoff', st.year, next, f.home, f.away),
+          neutral: f.neutral,
+        })),
+      ),
+    );
+  }
+  const next = nextTurn(st.turnCode);
+  let seasonId = st.seasonId;
+  if (st.turnCode === 'PO4') {
+    const bowl = games.find((g) => g.turnCode === 'PO4' && g.status === 'FINAL');
+    if (bowl) {
+      const homeWon = (bowl.homeScore ?? 0) > (bowl.awayScore ?? 0);
+      champion = homeWon ? bowl.home : bowl.away;
+      statements.push(championStatement(st.seasonId, champion, homeWon ? bowl.away : bowl.home));
+    }
+  }
+  if (next.newYear) {
+    const table = await seasonTable(db, st.seasonId);
+    seasonAwardsOut = await awardsOf(db, st.seasonId, table, champion ?? '');
+    statements.push(...awardStatements(st.seasonId, seasonAwardsOut));
+    const created = await newSeasonStatements(db, st.year + 1);
+    seasonId = created.seasonId;
+    statements.push(...created.statements);
+    const place = new Map(table.rows.map((r) => [r.team, r.divisionPlace]));
+    const fixtures = seasonFixtures(content().league, st.year + 1 - st.firstYear, place, master);
+    statements.push(
+      ...matchStatements(
+        seasonId,
+        fixtures.map((g) => ({
+          turnCode: `W${g.week}`,
+          kind: 'REGULAR',
+          home: g.home,
+          away: g.away,
+          seed: g.seed,
+        })),
+      ),
+    );
+  }
+  statements.push(setTurnStatement({ seasonId, turnIndex: st.turnIndex + 1, turnCode: next.code }));
+  await db.execBatch(statements);
+  const userGame = played.find((g) => g.home === user || g.away === user);
+  return {
+    from: st.turnCode,
+    to: next.code,
+    year: next.newYear ? st.year + 1 : st.year,
+    phase: turnPhase(next.code),
+    played: played.length,
+    ...(userGame ? { userGame } : {}),
+    ...(champion ? { champion } : {}),
+    ...(seasonAwardsOut.length ? { newYear: true } : {}),
+    ...(phase === 'PLAYOFF' || st.turnCode === 'W18'
+      ? {
+          userInPlayoffs: (await seasonGames(db, st.seasonId)).some(
+            (g) =>
+              g.kind === 'PLAYOFF' &&
+              g.status === 'SCHEDULED' &&
+              (g.home === user || g.away === user),
+          ),
+        }
+      : {}),
+  };
+}

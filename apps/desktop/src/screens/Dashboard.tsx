@@ -8,17 +8,23 @@ import { useState } from 'react';
 import type { DashboardData } from '../ipc/protocol.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { formatRecord, formatTurn } from '../i18n/format.ts';
+import { nextTurn } from '@etoile/core';
+
+const tk = (k: string, v?: Readonly<Record<string, string | number>>) => t(k as MessageKey, v);
 
 const TODO: readonly MessageKey[] = ['dash.todo.depth', 'dash.todo.plan', 'dash.todo.playbook'];
 
 export function Dashboard({
   data,
   onWatch,
+  onAdvance,
   busy = false,
 }: {
   data: DashboardData;
   /** Watches the next game (T3-09c). */
   onWatch?: () => void;
+  /** 「次の週へ」, or with `auto` the user's game simulated too (T4-01). */
+  onAdvance?: (auto: boolean) => void;
   busy?: boolean;
 }) {
   const [done, setDone] = useState<ReadonlySet<MessageKey>>(new Set());
@@ -42,16 +48,48 @@ export function Dashboard({
               {'　'}
               {t('dash.winPct', { pct: n.winPct })}
             </p>
-            {onWatch && (
+            {onWatch && n.thisTurn && (
               <button type="button" className="primary" disabled={busy} onClick={onWatch}>
                 {t('dash.watch')}
+              </button>
+            )}
+            {onAdvance && n.thisTurn && (
+              <button type="button" disabled={busy} onClick={() => onAdvance(true)}>
+                {t('dash.autoPlay')}
               </button>
             )}
           </>
         ) : (
           <p>{t('dash.noNext')}</p>
         )}
+        {onAdvance && data.canAdvance && (
+          <p>
+            <button
+              type="button"
+              className="primary"
+              disabled={busy}
+              onClick={() => onAdvance(false)}
+            >
+              {t('dash.advance', { turn: formatTurn(nextTurn(data.turnCode).code) })}
+            </button>
+          </p>
+        )}
       </section>
+      {data.awards.length > 0 && (
+        <section className="card" aria-label={t('dash.awards')}>
+          <h3>{t('dash.awards')}</h3>
+          <ul className="plain">
+            {data.awards.map((a) => (
+              <li key={`${a.type}-${a.week ?? 0}-${a.rank}`}>
+                {a.week !== undefined
+                  ? t('dash.awardWeek', { week: a.week, award: tk(`award.${a.type}`) })
+                  : t('dash.awardYear', { year: a.year, award: tk(`award.${a.type}`) })}
+                ：{a.playerName ? `${a.playerName}（${a.position}・${a.team}）` : a.team}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section className="card" aria-label={t('dash.todo')}>
         <h3>{t('dash.todo')}</h3>
         <ul className="todo">
