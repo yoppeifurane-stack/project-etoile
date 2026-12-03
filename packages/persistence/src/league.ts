@@ -3,8 +3,9 @@
  * and the season's games. The standings are computed from these by core.
  * @see docs/08_data_model.md, docs/06_ui_ux.md §3, §4.1
  */
-import type { SqlExecutor, SqlStatement } from './index.ts';
+import type { SqlExecutor, SqlRow, SqlStatement } from './index.ts';
 import type { SavedPlan } from './world.ts';
+import { appearanceOf, type Appearance } from '@etoile/core';
 
 export interface LeagueClub {
   /** League id (e.g. LVE). */
@@ -92,14 +93,20 @@ export interface PlayerBio {
   readonly handedness: string;
   readonly morale: number;
   readonly seasonFatigue: number;
+  /** The generated portrait (docs/11 §6; T3-11). */
+  readonly portraitSeed: number;
+  readonly appearance: Appearance;
 }
 
 /** The active players of a club, by engine id. */
 export async function playerBios(db: SqlExecutor, abbr: string): Promise<Map<string, PlayerBio>> {
   const rows = await db.query(
     `SELECT p.player_id, p.first_name, p.last_name, p.birth_year, p.jersey_no, p.region,
-            p.native_lang, p.height_cm, p.weight_kg, p.handedness, p.morale, p.season_fatigue
+            p.native_lang, p.height_cm, p.weight_kg, p.handedness, p.morale, p.season_fatigue,
+            p.position, p.portrait_seed, a.hair_color, a.hair_style, a.hair_length, a.eye_color,
+            a.skin_tone, a.build, a.features_json
        FROM players p JOIN teams t ON t.team_id = p.team_id
+       LEFT JOIN player_appearance a ON a.player_id = p.player_id
       WHERE t.abbr = ? AND p.status = 'ACTIVE' ORDER BY p.player_id`,
     [abbr],
   );
@@ -121,6 +128,8 @@ export async function playerBios(db: SqlExecutor, abbr: string): Promise<Map<str
           handedness: String(r['handedness']),
           morale: Number(r['morale']),
           seasonFatigue: Number(r['season_fatigue']),
+          portraitSeed: Number(r['portrait_seed']),
+          appearance: appearanceFromRow(r),
         },
       ];
     }),
@@ -226,4 +235,25 @@ export async function savePlan(
       params: [tid, opp, JSON.stringify(plan), Number(r['turn'] ?? 0)],
     },
   ]);
+}
+
+/** The saved appearance, or the one the seed gives when there is no row (docs/11 §5.1). */
+function appearanceFromRow(r: SqlRow): Appearance {
+  if (r['hair_style'] === null || r['hair_style'] === undefined)
+    return appearanceOf({
+      portraitSeed: Number(r['portrait_seed']),
+      region: String(r['region']),
+      position: String(r['position']),
+      heightCm: Number(r['height_cm']),
+      weightKg: Number(r['weight_kg']),
+    });
+  return {
+    hairColor: String(r['hair_color']) as Appearance['hairColor'],
+    hairStyle: String(r['hair_style']) as Appearance['hairStyle'],
+    hairLength: String(r['hair_length']) as Appearance['hairLength'],
+    eyeColor: String(r['eye_color']) as Appearance['eyeColor'],
+    skinTone: Number(r['skin_tone']),
+    build: String(r['build']) as Appearance['build'],
+    features: JSON.parse(String(r['features_json'])) as Appearance['features'],
+  };
 }

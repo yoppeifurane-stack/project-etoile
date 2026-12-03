@@ -1,12 +1,14 @@
 /**
  * The player card (docs/06 §4.3): stars, number, club, name, position, age, OVR, play style, the
- * display stats with ranks, abilities, form. The portrait slot waits for T3-11/T3-12; the
+ * display stats with ranks, abilities, form. The portrait is the generated one (T3-11; imported
+ * pictures with T3-12); the
  * potential stays unknown until scouting (the true grade is hidden, docs/02 §6.2).
  * @see docs/06_ui_ux.md §4.3
  */
 import type { ClubRef, RosterPlayer } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { AbilityChip, RankBadge, Stars, tk } from './parts.tsx';
+import { Portrait } from './Portrait.tsx';
 
 export function PlayerCard({ p, club }: { p: RosterPlayer; club: ClubRef }) {
   return (
@@ -22,8 +24,15 @@ export function PlayerCard({ p, club }: { p: RosterPlayer; club: ClubRef }) {
         </span>
       </header>
       <div className="card-body">
-        <div className="portrait" aria-hidden="true">
-          {p.position}
+        <div className="portrait">
+          <Portrait
+            seed={p.portrait.seed}
+            appearance={p.portrait.appearance}
+            club={club}
+            {...(p.jersey !== undefined ? { jersey: p.jersey } : {})}
+            size={112}
+            label={p.name}
+          />
         </div>
         <div>
           <h3>{p.name}</h3>

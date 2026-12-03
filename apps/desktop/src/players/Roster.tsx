@@ -8,6 +8,7 @@ import { useMemo, useState } from 'react';
 import type { RosterData, RosterPlayer } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { AbilityChip, RankBadge, Stars, tk } from './parts.tsx';
+import { Portrait } from './Portrait.tsx';
 
 const UNITS = {
   OFFENSE: ['QB', 'RB', 'FB', 'WR', 'TE', 'OT', 'OG', 'C'],
@@ -166,16 +167,24 @@ export function Roster({ data, onOpen }: { data: RosterData; onOpen: (id: string
               <tr key={p.id} onClick={() => onOpen(p.id)} className="clickable">
                 <td>{p.jersey ?? ''}</td>
                 <td>
-                  <button
-                    type="button"
-                    className="link"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onOpen(p.id);
-                    }}
-                  >
-                    {p.name}
-                  </button>
+                  <span className="name-cell">
+                    <Portrait
+                      seed={p.portrait.seed}
+                      appearance={p.portrait.appearance}
+                      club={data.club}
+                      size={28}
+                    />
+                    <button
+                      type="button"
+                      className="link"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onOpen(p.id);
+                      }}
+                    >
+                      {p.name}
+                    </button>
+                  </span>
                 </td>
                 <td>{p.position}</td>
                 <td>{p.age}</td>

@@ -13,7 +13,7 @@ import type {
   Slot,
   TeamSnapshot,
 } from '@etoile/engine';
-import type { Advice, DefensePreview, OffensePreview } from '@etoile/core';
+import type { Advice, Appearance, DefensePreview, OffensePreview } from '@etoile/core';
 import type {
   SaveSummary,
   SavedDrive,
@@ -239,6 +239,8 @@ export interface Rated {
 export interface RosterPlayer {
   readonly id: string;
   readonly name: string;
+  /** The generated portrait (docs/11 §6; T3-11). */
+  readonly portrait: { readonly seed: number; readonly appearance: Appearance };
   readonly jersey?: number;
   readonly position: string;
   readonly age: number;
