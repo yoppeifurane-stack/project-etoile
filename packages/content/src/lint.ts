@@ -26,6 +26,7 @@ import { EconomySchema, type Economy } from './schemas/economy.ts';
 import { DraftSchema, type Draft } from './schemas/draft.ts';
 import { FinanceSchema, type Finance } from './schemas/finance.ts';
 import { StaffSchema, type Staff } from './schemas/staff.ts';
+import { AbilityGrowthSchema, type AbilityGrowth } from './schemas/abilityGrowth.ts';
 import { GenerationSchema, type Generation } from './schemas/generation.ts';
 import { CoveragesFileSchema, type CoveragesFile } from './schemas/coverage.ts';
 import { FormationSchema, type Formation } from './schemas/formation.ts';
@@ -65,6 +66,7 @@ const SINGLE_FILES = {
   'draft.json': DraftSchema,
   'finance.json': FinanceSchema,
   'staff.json': StaffSchema,
+  'ability_growth.json': AbilityGrowthSchema,
 } as const;
 type SingleName = keyof typeof SINGLE_FILES;
 
@@ -239,6 +241,8 @@ export interface LoadedContent {
   readonly finance: Finance;
   /** Coaches and scouts (T4-11). */
   readonly staff: Staff;
+  /** Epiphany, promotion, awakening, loss of abilities (T4-12). */
+  readonly abilityGrowth: AbilityGrowth;
 }
 
 /**
@@ -359,6 +363,7 @@ function analyze(files: readonly ContentFile[]): {
     draft: parsed.single['draft.json'] as Draft,
     finance: parsed.single['finance.json'] as Finance,
     staff: parsed.single['staff.json'] as Staff,
+    abilityGrowth: parsed.single['ability_growth.json'] as AbilityGrowth,
     schemes: parsed.single['schemes.json'] as Schemes,
     positions: parsed.single['positions.json'] as Positions,
     abilities: items<AbilityDef>('abilities'),
@@ -369,5 +374,20 @@ function analyze(files: readonly ContentFile[]): {
     ...[...clubs].filter((id) => loaded.finance.markets[id] === undefined).map((id) => `no market for ${id}`),
     ...Object.keys(loaded.finance.markets).filter((id) => !clubs.has(id)).map((id) => `market for unknown club ${id}`),
   ].map((message) => ({ severity: 'error' as const, file: 'finance.json', where: 'markets', message }));
-  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues], loaded };
+  // upgradeTo (T4-12, docs/04 §12 ⑤⑥): an ability one rarity up that shares a position.
+  const ladder = ['UNCOMMON', 'RARE', 'ELITE', 'LEGENDARY'];
+  const byId = new Map(loaded.abilities.map((a) => [a.id, a]));
+  const lineIssues = loaded.abilities.flatMap((a) => {
+    if (!a.upgradeTo) return [];
+    const to = byId.get(a.upgradeTo);
+    const msg = !to
+      ? `upgradeTo unknown ability ${a.upgradeTo}`
+      : ladder.indexOf(to.rarity) !== ladder.indexOf(a.rarity) + 1
+        ? `upgradeTo ${to.id} is not one rarity up`
+        : !to.positions.some((p) => a.positions.includes(p))
+          ? `upgradeTo ${to.id} shares no position`
+          : undefined;
+    return msg ? [{ severity: 'error' as const, file: `abilities/${a.id}.json`, where: 'upgradeTo', message: msg }] : [];
+  });
+  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues], loaded };
 }

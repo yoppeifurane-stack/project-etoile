@@ -333,6 +333,22 @@ export interface RosterPlayer {
   /** The six display stats (three for K, P) with their Japanese names. */
   readonly stats: readonly (Rated & { readonly ja: string })[];
   readonly abilities: readonly AbilityView[];
+  /**
+   * Abilities she is nearest to learning by epiphany (level of the related attributes against the
+   * threshold) and her promotion lines (T4-12, docs/06 §4.4 「閃き候補・昇格ライン」).
+   */
+  readonly growth: {
+    readonly candidates: readonly { readonly nameJa: string; readonly rarity: string; readonly level: number; readonly minLevel: number }[];
+    readonly lines: readonly {
+      readonly from: string;
+      readonly to: string;
+      readonly kind: 'PROMOTION' | 'AWAKENING';
+      readonly level: number;
+      readonly minLevel: number;
+      readonly games: number;
+      readonly minGames: number;
+    }[];
+  };
   readonly condition: string;
   readonly morale: number;
   readonly fatigue: number;
@@ -452,6 +468,14 @@ export interface AdvanceData {
   readonly cutdown?: { readonly released: readonly string[]; readonly practice: readonly string[] };
   /** The user's staff whose contract ended at O2 and who left (T4-11). */
   readonly staffLeft?: readonly string[];
+  /** The user's players' abilities learned, promoted, awakened or lost (T4-12, docs/04 §12). */
+  readonly abilities?: readonly {
+    readonly name: string;
+    readonly kind: 'EPIPHANY' | 'PROMOTION' | 'AWAKENING' | 'LOSS';
+    /** The ability's name (Japanese). */
+    readonly ability: string;
+    readonly from?: string;
+  }[];
   /** The user's players who retired (O1, T4-03). */
   readonly retired?: readonly { readonly name: string; readonly age: number }[];
   /** The year turned over (the season's awards are in). */

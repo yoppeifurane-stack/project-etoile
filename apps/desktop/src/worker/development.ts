@@ -9,6 +9,8 @@ import {
   annualDecline,
   archetype,
   convertStep,
+  declineStart,
+  epiphanyCandidates,
   facilityEffect,
   initialCaps,
   initialProficiency,
@@ -18,6 +20,8 @@ import {
   nextPopularity,
   ovr,
   retirementChance,
+  rollEpiphany,
+  seasonEndChanges,
   turnPhase,
   weeklyGrowth,
   type Award,
@@ -26,6 +30,7 @@ import { ATTR_CODES, createRng, type AttrCode, type Attrs, type PlayerSnapshot, 
 import {
   activeInjuries,
   devStatements,
+  gamesPlayed,
   historyStatement,
   loadDevRows,
   playerIdOf,
@@ -42,8 +47,22 @@ import { facilityLevels } from './finance.ts';
 import { growthFactors } from './staff.ts';
 import { practiceOf, type PlayerPractice } from './practice.ts';
 
+/** A change of a player's abilities (T4-12, docs/04 §12). */
+export interface AbilityEvent {
+  readonly team: string;
+  readonly playerId: number;
+  readonly name: string;
+  readonly kind: 'EPIPHANY' | 'PROMOTION' | 'AWAKENING' | 'LOSS';
+  /** The ability learned, promoted to or lost. */
+  readonly ability: string;
+  /** For a promotion or awakening, the ability it replaced. */
+  readonly from?: string;
+}
+
 export interface DevelopmentOut {
   readonly statements: SqlStatement[];
+  /** Abilities learned, promoted, awakened or lost this turn (T4-12). */
+  readonly abilities: readonly AbilityEvent[];
   /** Players who retired this turn (O1), by club. */
   readonly retired: readonly {
     readonly team: string;
@@ -127,6 +146,21 @@ export async function developmentWeek(
     award.set(id, a.week !== undefined ? { ...x, week: true } : { ...x, season: x.season + 1 });
   }
 
+  // Abilities (T4-12): what each holds, by slot; at O1 last season's games and awards.
+  const held = new Map<number, { id: string; slot: number }[]>();
+  for (const r of await db.query('SELECT player_id, ability_id, slot FROM player_abilities ORDER BY player_id, slot'))
+    held.set(Number(r['player_id']), [...(held.get(Number(r['player_id'])) ?? []), { id: String(r['ability_id']), slot: Number(r['slot']) }]);
+  const lastGames = o1 ? await gamesPlayed(db, st.seasonId - 1) : new Map<string, number>();
+  const lastAwards = new Map<number, string[]>();
+  if (o1)
+    for (const r of await db.query(
+      'SELECT player_id, type FROM awards WHERE season_id = ? AND player_id IS NOT NULL AND week_no IS NULL ORDER BY award_id',
+      [st.seasonId - 1],
+    ))
+      lastAwards.set(Number(r['player_id']), [...(lastAwards.get(Number(r['player_id'])) ?? []), String(r['type'])]);
+  const abilityEvents: AbilityEvent[] = [];
+  const abilityRng = createRng(master, `abilities-${st.turnIndex}`);
+
   const rng = createRng(master, `development-${st.turnIndex}`);
   const statements: SqlStatement[] = [];
   const retired: DevelopmentOut['retired'][number][] = [];
@@ -170,6 +204,38 @@ export async function developmentWeek(
         retired.push({ team: p.team, name: p.name, age, playerId: p.playerId, position: p.position, awr: attrs.AWR, prc: attrs.PRC, personality: p.personality });
         continue;
       }
+      // The season's end for her abilities: loss in decline, promotion, awakening (docs/04 §12).
+      const mine = held.get(p.playerId) ?? [];
+      const changes = seasonEndChanges(
+        {
+          position: p.position,
+          age,
+          attrs,
+          abilities: mine.map((x) => x.id),
+          inDecline: age >= declineStart(p.position, p.growthType, dev),
+        },
+        { games: lastGames.get(`P${p.playerId}`) ?? 0, awards: lastAwards.get(p.playerId) ?? [] },
+        c.abilities,
+        c.abilityGrowth,
+        abilityRng,
+      );
+      for (const x of changes) {
+        if (x.kind === 'LOSS')
+          statements.push({ sql: 'DELETE FROM player_abilities WHERE player_id = ? AND ability_id = ?', params: [p.playerId, x.from] });
+        else
+          statements.push({
+            sql: `UPDATE player_abilities SET ability_id = ?, acquired_season_id = ?, acquired_via = ?
+                   WHERE player_id = ? AND ability_id = ?`,
+            params: [x.to, st.seasonId, x.kind === 'PROMOTION' ? 'UPGRADE' : 'AWAKENING', p.playerId, x.from],
+          });
+        abilityEvents.push({
+          team: p.team,
+          playerId: p.playerId,
+          name: p.name,
+          kind: x.kind,
+          ...(x.kind === 'LOSS' ? { ability: x.from } : { ability: x.to, from: x.from }),
+        });
+      }
     }
     const team = result.get(p.team);
     const max = teamMax.get(p.team);
@@ -192,6 +258,34 @@ export async function developmentWeek(
                 ON CONFLICT (player_id, position) DO UPDATE SET proficiency = excluded.proficiency`,
         params: [p.playerId, to, convertStep(now, Math.min(initial, now), c.positions)],
       });
+    }
+    // The week's epiphany (docs/04 §12 ②): level, playing time, practice, veterans.
+    if (grows && share !== undefined && share > 0) {
+      const mine = held.get(p.playerId) ?? [];
+      const practiced = new Set<string>([
+        ...(pr?.plan.drills ?? []).flatMap((d) => dev.practice.drills[d]?.attrs ?? []),
+        ...((pr ? (dev.practice.menus as Readonly<Record<string, readonly string[]>>)[pr.menu.menu] : undefined) ?? []),
+      ]);
+      const got = rollEpiphany(
+        epiphanyCandidates(
+          { position: p.position, age, attrs, abilities: mine.map((x) => x.id) },
+          { snapShare: share, practiced },
+          c.abilities,
+          c.abilityGrowth,
+        ),
+        abilityRng,
+      );
+      if (got) {
+        const used = new Set(mine.map((x) => x.slot));
+        let slot = 1;
+        while (used.has(slot)) slot++;
+        statements.push({
+          sql: `INSERT INTO player_abilities (player_id, ability_id, slot, acquired_season_id, acquired_via)
+                VALUES (?, ?, ?, ?, 'INSPIRATION')`,
+          params: [p.playerId, got, slot, st.seasonId],
+        });
+        abilityEvents.push({ team: p.team, playerId: p.playerId, name: p.name, kind: 'EPIPHANY', ability: got });
+      }
     }
     if (grows && pr?.menu.menu === 'OVERCOME' && pr.menu.target && rng.chance(dev.practice.overcome))
       statements.push({
@@ -257,5 +351,5 @@ export async function developmentWeek(
       params: [dev.practice.chemistryGain, st.turnIndex, ...kinds, team],
     });
   }
-  return { statements, retired };
+  return { statements, retired, abilities: abilityEvents };
 }

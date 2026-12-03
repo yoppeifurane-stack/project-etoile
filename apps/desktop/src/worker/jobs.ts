@@ -23,6 +23,8 @@ import {
   schemeFit,
   schemeUsage,
   starsOf,
+  epiphanyCandidates,
+  promotionLines,
 } from '@etoile/core';
 import {
   ATTR_CODES,
@@ -54,6 +56,8 @@ import {
   type LeagueClub,
   type SqlExecutor,
   loadAwards,
+  gamesPlayed,
+  turnState,
   type AwardRow,
 } from '@etoile/persistence';
 import type {
@@ -293,6 +297,26 @@ async function roster(db: SqlExecutor): Promise<RosterData> {
   const usage = schemeUsage(team, c, seed);
   const neutral = schemeUsage(defaultPlans(team), c, seed);
   const nameOf = new Map(team.players.map((p) => [p.id, p.name ?? p.id]));
+  // Epiphany candidates and promotion lines (T4-12): this season's games so far.
+  const played = await gamesPlayed(db, (await turnState(db)).seasonId);
+  const ja = (id: string) => abilityDefs.get(id)?.nameJa ?? id;
+  const growthOf = (p: (typeof team.players)[number], age: number): RosterPlayer['growth'] => {
+    const holder = { position: p.position, age, attrs: p.attrs, abilities: p.abilities };
+    const candidates = epiphanyCandidates(holder, { snapShare: 1, practiced: new Set() }, c.abilities, c.abilityGrowth)
+      .sort((a, b) => b.level - b.minLevel - (a.level - a.minLevel) || (a.id < b.id ? -1 : 1))
+      .slice(0, 5)
+      .map((x) => ({ nameJa: ja(x.id), rarity: abilityDefs.get(x.id)?.rarity ?? '', level: Math.round(x.level), minLevel: x.minLevel }));
+    const lines = promotionLines(holder, { games: played.get(p.id) ?? 0, awards: [] }, c.abilities, c.abilityGrowth).map((l) => ({
+      from: ja(l.from),
+      to: ja(l.to),
+      kind: l.kind,
+      level: Math.round(l.level),
+      minLevel: l.minLevel,
+      games: l.games,
+      minGames: l.minGames,
+    }));
+    return { candidates, lines };
+  };
   const players = team.players.map((p): RosterPlayer => {
     const bio = bios.get(p.id)!;
     const o = ovr(p, c.ratings);
@@ -328,6 +352,7 @@ async function roster(db: SqlExecutor): Promise<RosterData> {
           },
         ];
       }),
+      growth: growthOf(p, summary.year - bio.birthYear),
       condition: p.condition,
       morale: bio.morale,
       fatigue: bio.seasonFatigue,

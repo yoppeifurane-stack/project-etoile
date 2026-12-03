@@ -32,6 +32,7 @@
     "icon": "hand",
     "logTemplate": "{player}の魔法の手"
   },
+  "upgradeTo": "WR_TAKEOVER",
   "appliesTo": ["PASS"],
   "counters": [
     {

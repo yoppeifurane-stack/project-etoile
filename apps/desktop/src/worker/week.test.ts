@@ -10,6 +10,7 @@ import { loadAwards, seasonGames, turnState } from '@etoile/persistence';
 import { browserSaveStore } from '../save-slots/browser-store.ts';
 import { runJob } from './jobs.ts';
 import { staffStatements } from './staff.ts';
+import { content } from './content.ts';
 import type { JobResult, WorkerJob } from '../ipc/protocol.ts';
 
 const require = createRequire(import.meta.url);
@@ -631,5 +632,64 @@ describe('the staff (T4-11)', () => {
          AND s.status = 'EMPLOYED' AND s.role IN ('HC', 'OC', 'DC')) < 3`,
     );
     expect(Number(short!['n'])).toBe(0);
+  });
+});
+
+describe('abilities after creation (T4-12)', () => {
+  it('epiphany in a played week; at O1 loss in decline and the awakening of a historic season', { timeout: 300_000 }, async () => {
+    const { db, run } = await newGame();
+    const g = content().abilityGrowth as unknown as {
+      epiphany: { rarities: { UNCOMMON: { chance: number } } };
+      awakening: { chance: number };
+    };
+    const saved = { e: g.epiphany.rarities.UNCOMMON.chance, a: g.awakening.chance };
+    try {
+      g.epiphany.rarities.UNCOMMON.chance = 1;
+      g.awakening.chance = 1;
+      // The roster shows each player's candidates.
+      const roster = (await run({ kind: 'roster' })).data;
+      expect(roster.players.some((p) => p.growth.candidates.length > 0)).toBe(true);
+      // Play until a turn with games: starters at the level learn an ability.
+      let adv = (await run({ kind: 'advanceTurn', auto: true })).data;
+      for (let i = 0; i < 6 && adv.played === 0; i++) adv = (await run({ kind: 'advanceTurn', auto: true })).data;
+      const [n] = await db.query("SELECT COUNT(*) AS n FROM player_abilities WHERE acquired_via = 'INSPIRATION'");
+      expect(Number(n!['n'])).toBeGreaterThan(0);
+      expect(adv.abilities?.some((x) => x.kind === 'EPIPHANY')).toBe(true);
+      // O1 of the next year: a slow veteran WR loses 光速; an MVP QB with 精密機械 awakens.
+      const user = "(SELECT team_id FROM teams WHERE is_user = 1)";
+      const [wr] = await db.query(`SELECT player_id FROM players WHERE team_id = ${user} AND position = 'WR' AND status = 'ACTIVE' ORDER BY player_id LIMIT 1`);
+      const [qb] = await db.query(`SELECT player_id FROM players WHERE team_id = ${user} AND position = 'QB' AND status = 'ACTIVE' ORDER BY player_id LIMIT 1`);
+      const w = Number(wr!['player_id']);
+      const q = Number(qb!['player_id']);
+      const [yr] = await db.query('SELECT year FROM seasons WHERE season_id = 1');
+      const year = Number(yr!['year']) + 1;
+      await db.execBatch([
+        { sql: 'INSERT INTO seasons (season_id, league_id, year, salary_cap_m, cap_floor_m) SELECT 2, league_id, year + 1, salary_cap_m, cap_floor_m FROM seasons WHERE season_id = 1' },
+        { sql: "UPDATE save_meta SET current_season_id = 2, turn_code = 'O1', turn_index = 31" },
+        { sql: 'DELETE FROM player_abilities WHERE player_id IN (?, ?)', params: [w, q] },
+        { sql: "INSERT INTO player_abilities (player_id, ability_id, slot, acquired_season_id, acquired_via) VALUES (?, 'WR_BURNER', 1, 1, 'INITIAL')", params: [w] },
+        { sql: "INSERT INTO player_abilities (player_id, ability_id, slot, acquired_season_id, acquired_via) VALUES (?, 'QB_SURGEON', 1, 1, 'INITIAL')", params: [q] },
+        { sql: 'UPDATE players SET birth_year = ? WHERE player_id = ?', params: [year - 31, w] },
+        { sql: 'UPDATE players SET birth_year = ? WHERE player_id = ?', params: [year - 27, q] },
+        { sql: 'UPDATE player_attributes SET SPD = 50 WHERE player_id = ?', params: [w] },
+        { sql: 'UPDATE player_attributes SET AWR = 95, RDP = 95, DEC = 95 WHERE player_id = ?', params: [q] },
+        { sql: `INSERT INTO awards (season_id, type, rank, player_id) VALUES (1, 'MVP', 1, ?)`, params: [q] },
+      ]);
+      const o1 = (await run({ kind: 'advanceTurn' })).data;
+      const has = async (p: number, id: string) =>
+        (await db.query('SELECT 1 FROM player_abilities WHERE player_id = ? AND ability_id = ?', [p, id])).length > 0;
+      expect(await has(q, 'QB_MAESTRO')).toBe(true);
+      expect(await has(q, 'QB_SURGEON')).toBe(false);
+      expect(o1.abilities?.find((x) => x.kind === 'AWAKENING')).toMatchObject({ ability: '盤上の支配者', from: '精密機械' });
+      const [status] = await db.query('SELECT status FROM players WHERE player_id = ?', [w]);
+      expect(status!['status']).toBe('ACTIVE');
+      {
+        expect(await has(w, 'WR_BURNER')).toBe(false);
+        expect(o1.abilities?.some((x) => x.kind === 'LOSS' && x.ability === '光速')).toBe(true);
+      }
+    } finally {
+      g.epiphany.rarities.UNCOMMON.chance = saved.e;
+      g.awakening.chance = saved.a;
+    }
   });
 });
