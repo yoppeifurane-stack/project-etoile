@@ -144,6 +144,11 @@ export const BLITZ_MIN_RUSHERS = 5;
 export const ManTargetSchema = z.strictObject({
   kind: z.enum(['OUTSIDE', 'SLOT', 'TE', 'BACK']),
   side: z.enum(['L', 'R']).optional(),
+  /**
+   * A particular receiver slot, matched before everything else (the CB shadow of the game plan,
+   * set at the snap: docs/03 §11.3, T3-08a). Not used in the content files.
+   */
+  receiver: OffSlotSchema.optional(),
 });
 
 export const DefAssignmentSchema = z.strictObject({

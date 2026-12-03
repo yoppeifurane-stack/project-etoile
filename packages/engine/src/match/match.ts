@@ -68,6 +68,7 @@ import {
   type HeavyCost,
 } from '../team/fatigue.ts';
 import { defenseSlots, lineup, offenseSlots } from '../team/lineup.ts';
+import { applyDefensePlan } from '../coach/plan-adjust.ts';
 import type { DefCall, OffPlay, OffSlot } from '@etoile/content';
 import { resolvePlay, type Resolved } from './resolved.ts';
 import { ENGINE_VERSION } from '../version.ts';
@@ -482,7 +483,17 @@ export function createMatch(setup: MatchSetup): MatchSim {
       rng: sim,
       memory: defenseMemories[defending],
     });
-    const called = { play, call: d.call };
+    // The game plan's CB shadow and QB spy (T3-08a).
+    const called = {
+      play,
+      call: applyDefensePlan({
+        call: d.call,
+        offense,
+        defense: current[defending],
+        play,
+        content: setup.content,
+      }),
+    };
     rememberDefense(memory, called.call);
     const kind = play.kind as 'RUN' | 'PASS';
     const foul = preSnap(state, called.play, called.call);
@@ -735,7 +746,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
       memory: memories[state.possession],
     });
     const defending = state.possession === 'HOME' ? 'AWAY' : 'HOME';
-    const { call } = callDefense({
+    const { call: called } = callDefense({
       state: scrimmage,
       team: current[defending],
       visible: { personnel: play.personnel, formation: play.formation },
@@ -743,6 +754,13 @@ export function createMatch(setup: MatchSetup): MatchSim {
       balance: setup.balance,
       rng: sim,
       memory: defenseMemories[defending],
+    });
+    const call = applyDefensePlan({
+      call: called,
+      offense: current[state.possession],
+      defense: current[defending],
+      play,
+      content: setup.content,
     });
     const common = {
       offenseTeam: current[state.possession],

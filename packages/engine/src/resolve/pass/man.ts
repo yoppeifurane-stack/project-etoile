@@ -75,8 +75,9 @@ function wanted(t: Target): readonly Alignment[] {
 }
 
 /**
- * Matches man defenders to route runners by alignment: defenders with a side first, then the
- * others (slot order); then leftover defenders take leftover receivers in order.
+ * Matches man defenders to route runners by alignment: a defender given a particular receiver
+ * (the CB shadow) first, then defenders with a side, then the others (slot order); then leftover
+ * defenders take leftover receivers in order.
  * @see docs/03 §6.4
  */
 export function matchMan(input: {
@@ -89,17 +90,27 @@ export function matchMan(input: {
   const men = SLOT_ORDER.filter(
     (s): s is DefSlot => call.assignments[s as DefSlot]?.role === 'MAN',
   );
-  const sided = men.filter((d) => call.assignments[d]!.manTarget?.side !== undefined);
-  const unsided = men.filter((d) => call.assignments[d]!.manTarget?.side === undefined);
+  const target = (d: DefSlot) => call.assignments[d]!.manTarget;
   const taken = new Set<OffSlot>();
   const pairs: ManPair[] = [];
   const press = (d: DefSlot) => call.assignments[d]!.press === true;
+  // A particular receiver (the CB shadow, T3-08a) comes before everything else.
+  for (const d of men) {
+    const r = target(d)?.receiver;
+    if (r !== undefined && receivers.includes(r) && !taken.has(r)) {
+      taken.add(r);
+      pairs.push({ defender: d, receiver: r, press: press(d) });
+    }
+  }
+  const paired = new Set(pairs.map((p) => p.defender));
+  const free = men.filter((d) => !paired.has(d));
+  const sided = free.filter((d) => target(d)?.side !== undefined);
+  const unsided = free.filter((d) => target(d)?.side === undefined);
 
   const unmatched: DefSlot[] = [];
   for (const d of [...sided, ...unsided]) {
-    const target = call.assignments[d]!.manTarget!;
     let pick: OffSlot | undefined;
-    for (const a of wanted(target)) {
+    for (const a of wanted(target(d)!)) {
       pick = receivers.find((r) => !taken.has(r) && alignment[r] === a);
       if (pick) break;
     }
