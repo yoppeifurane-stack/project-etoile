@@ -161,6 +161,11 @@ export const EconomySchema = z.strictObject({
     udfa: z.strictObject({ years: z.number().int().min(1) }),
     /** Who can be on the practice squad (D-17). */
     practiceSquad: z.strictObject({ maxAge: z.number().int() }),
+    /**
+     * A street free agent (T4-16): when a club is below a group's minimum and no free agent of the
+     * group is left in the league, a player of `position[group]` is made at OVR `ovr`, age `age`.
+     */
+    street: z.strictObject({ ovr: z.number(), age: z.number().int(), position: z.record(z.string(), z.string()) }),
     /** The O8 cutdown: OVR + youth points by mode for players of youthAge or younger. */
     cutdown: z.strictObject({ youth: z.record(z.string(), z.number()), youthAge: z.number().int() }),
     /** First-round rookies' fifth-year option: the AI takes it at minOvr+; salary = max(rookie salary, ask × share). */

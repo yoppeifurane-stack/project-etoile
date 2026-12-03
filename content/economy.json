@@ -317,6 +317,23 @@
       },
       "oldAge": 30.0,
       "youngAge": 26.5
+    },
+    "street": {
+      "ovr": 55,
+      "age": 28,
+      "position": {
+        "QB": "QB",
+        "RB": "RB",
+        "WR": "WR",
+        "TE": "TE",
+        "OL": "OG",
+        "DL": "DT",
+        "LB": "ILB",
+        "CB": "CB",
+        "S": "S",
+        "K": "K",
+        "P": "P"
+      }
     }
   }
 }
