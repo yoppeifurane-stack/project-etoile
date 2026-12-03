@@ -76,6 +76,9 @@ export type WorkerJob =
   | { readonly kind: 'setPractice'; readonly player: number; readonly on: boolean }
   | { readonly kind: 'exerciseOption'; readonly player: number }
   | { readonly kind: 'finance' }
+  | { readonly kind: 'league' }
+  | { readonly kind: 'clubPlayers'; readonly team: string }
+  | { readonly kind: 'history'; readonly team?: string }
   | { readonly kind: 'staff' }
   | { readonly kind: 'hireStaff'; readonly staff: number }
   | { readonly kind: 'fireStaff'; readonly staff: number }
@@ -470,6 +473,8 @@ export interface AdvanceData {
   readonly staffLeft?: readonly string[];
   /** Players the club signed or promoted because a position group fell under the minimum (docs/02 §9.1). */
   readonly emergencySigned?: readonly string[];
+  /** Players inducted into the Hall of Fame (O1, T4-13). */
+  readonly hallOfFame?: readonly string[];
   /** The user's players' abilities learned, promoted, awakened or lost (T4-12, docs/04 §12). */
   readonly abilities?: readonly {
     readonly name: string;
@@ -517,6 +522,9 @@ export type JobResult =
   | { readonly kind: 'setPractice'; readonly data: ContractsData }
   | { readonly kind: 'exerciseOption'; readonly data: ContractsData }
   | { readonly kind: 'finance'; readonly data: FinanceData }
+  | { readonly kind: 'league'; readonly data: LeagueData }
+  | { readonly kind: 'clubPlayers'; readonly data: ClubPlayersData }
+  | { readonly kind: 'history'; readonly data: HistoryData }
   | { readonly kind: 'staff'; readonly data: StaffData }
   | { readonly kind: 'hireStaff'; readonly data: StaffData }
   | { readonly kind: 'fireStaff'; readonly data: StaffData }
@@ -843,6 +851,88 @@ export interface FacilityView {
 }
 
 /** The finance screen (T4-10, docs/06 §4.13). Money in $M. */
+/** The league screen (T4-13, docs/06 §4.10). */
+export interface LeagueData {
+  readonly year: number;
+  /** Conference by conference, division by division. */
+  readonly standings: readonly (StandingLine & {
+    readonly conference: string;
+    readonly division: string;
+    readonly divisionName: string;
+    readonly seed?: number;
+  })[];
+  /** This season's stat leaders so far, top 5 each. */
+  readonly leaders: readonly {
+    readonly stat: string;
+    readonly rows: readonly { readonly name: string; readonly team: string; readonly position: string; readonly value: number }[];
+  }[];
+  readonly trades: readonly {
+    readonly year: number;
+    readonly a: ClubRef;
+    readonly b: ClubRef;
+    /** Players and picks each side gave. */
+    readonly aGave: readonly string[];
+    readonly bGave: readonly string[];
+  }[];
+}
+
+/** Another club's roster as the league sees it (OVR as a band, abilities by colour only). */
+export interface ClubPlayersData {
+  readonly club: ClubRef;
+  readonly players: readonly {
+    readonly id: number;
+    readonly name: string;
+    readonly position: string;
+    readonly age: number;
+    readonly ovrLow: number;
+    readonly ovrHigh: number;
+    readonly abilities: readonly string[];
+  }[];
+}
+
+/** The history screen (T4-13, docs/06 §4.16). */
+export interface HistoryData {
+  readonly clubs: readonly ClubRef[];
+  /** The club shown in 球団史 (the user's by default). */
+  readonly club: ClubRef;
+  readonly seasons: readonly {
+    readonly year: number;
+    readonly wins: number;
+    readonly losses: number;
+    readonly ties: number;
+    readonly pointsFor: number;
+    readonly pointsAgainst: number;
+    readonly place: number;
+    readonly playoff?: string;
+    readonly generated: boolean;
+  }[];
+  readonly almanac: readonly {
+    readonly year: number;
+    readonly generated: boolean;
+    readonly champion?: ClubRef;
+    readonly runnerUp?: ClubRef;
+    readonly awards: readonly { readonly type: string; readonly name: string; readonly position: string; readonly team?: string }[];
+  }[];
+  readonly records: readonly {
+    readonly scope: 'SEASON' | 'GAME' | 'CAREER';
+    readonly stat: string;
+    readonly value: number;
+    readonly name: string;
+    readonly team?: string;
+    readonly year: number;
+  }[];
+  readonly hallOfFame: readonly {
+    readonly name: string;
+    readonly position: string;
+    readonly team?: string;
+    readonly year: number;
+    readonly value: number;
+    readonly generated: boolean;
+  }[];
+  /** The club's draft picks by year (the save's drafts). */
+  readonly draft: readonly { readonly year: number; readonly round: number; readonly pick: number; readonly name: string; readonly position: string }[];
+}
+
 export interface FinanceData {
   readonly year: number;
   readonly cash: number;

@@ -981,6 +981,7 @@ advanceTurn():
   - 負傷は `injuries`（migration 0006）。`return_turn_index` は「戻れるターン」。週数はエンジンの `weeksOut`（99＝シーズン終了 → 翌年の O1）。部位は今は `UNSPECIFIED`。試合に出るロースターは `loadTeam(..., { available: true })` で負傷中の選手を除き、全員いなくなった枠はエンジンの §11.8（適性順の穴埋め）に任せる。
   - 連携は試合ごとに `chemistryAfterMatch` と `chemistryDecay`（`03` §11.9）を `chemistry` に upsert。
   - ②③④⑦⑧は T4-03 以降のタスクで足す。
+  - T4-13：`league_years`・`history_standings`・`history_awards`・`history_records`（migration 0015）。§10 の `hall_of_fame` は、生成の歴史の選手（`players` にいない）も入れるため `hof_id` を主キーにし、`player_id` を空にでき、`name`・`position`・`inducted_year`・`generated` を足した。§2 の `team_seasons` と §10 の `records` は使わず、終わったシーズンの順位は `history_standings`、生成の記録は `history_records` に置き、セーブの試合の記録は画面を開くときに `match_player_stats` から出す（記録の更新のニュースを作るときに見直す）。
   - T4-12：テーブルの追加なし。`player_abilities` に閃き（`INSPIRATION`、空いた正能力の枠）、O1 に昇格（`UPGRADE`）・覚醒（`AWAKENING`）で `ability_id` を置き換え、喪失で削除。`ability_progress` は使わない（`04` §12 の実装の注）。
   - T4-11：`staff`（migration 0014、§6 のとおり）。`ratings_json` に7つの能力と `specialty`、`teachable_json` は `[{id, rarity}]`。`status` は EMPLOYED・AVAILABLE（市場）・RETIRED。`scout_assignments` は `(team_id, slot)` のまま、枠はその球団のスカウトの `staff_id` の順。②③で市場の入れ替えと元選手（O1）、契約の満了（O2）、AI の補充（O2〜O8）。財務の STAFF はスタッフの年俸＋その他のスタッフ。
   - T4-10：`finance_ledger`・`facilities`・`loans`（migration 0013、§8 のとおり）と `teams.scouting_budget_m`。⑦でそのターンの記帳と資金・借入、施設の完成（次のターンから効く）、O1 に AI の発注。施設の行・球団の人気・市場規模・開始資金は、最初に使うときに作る（`ensureFinance`。T4-10 より前のセーブも同じ）。

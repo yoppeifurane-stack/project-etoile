@@ -29,6 +29,8 @@ import type {
   TradeData,
   ScoutingData,
   FinanceData,
+  HistoryData,
+  LeagueData,
   StaffData,
   DraftData,
   MatchReportData,
@@ -59,6 +61,8 @@ import { Trades } from './contracts/Trades.tsx';
 import { ScoutingDraft, type ScoutingTab } from './scouting/ScoutingDraft.tsx';
 import { Finance } from './finance/Finance.tsx';
 import { Staff } from './finance/Staff.tsx';
+import { League } from './league/League.tsx';
+import { History } from './history/History.tsx';
 
 /** The sections that have a screen so far (docs/06 §3; the rest come with T3-05 and later). */
 const AVAILABLE: ReadonlySet<Section> = new Set([
@@ -133,6 +137,8 @@ export function App({
   const [scouting, setScouting] = useState<ScoutingData | null>(null);
   const [finance, setFinance] = useState<FinanceData | null>(null);
   const [staff, setStaff] = useState<StaffData | null>(null);
+  const [league, setLeague] = useState<LeagueData | null>(null);
+  const [history, setHistory] = useState<HistoryData | null>(null);
   const [draft, setDraft] = useState<DraftData | null>(null);
   /** The game being watched (T3-09c). */
   const [match, setMatch] = useState<MatchStartData | null>(null);
@@ -262,6 +268,7 @@ export function App({
         ...(r.tradeOffers ? [t('dash.tradeOffers', { n: r.tradeOffers })] : []),
         ...(r.staffLeft ? [t('dash.staffLeft', { names: r.staffLeft.join(t('list.sep')) })] : []),
         ...(r.emergencySigned ? [t('dash.emergencySigned', { names: r.emergencySigned.join(t('list.sep')) })] : []),
+        ...(r.hallOfFame ? [t('dash.hallOfFame', { names: r.hallOfFame.join(t('list.sep')) })] : []),
         ...(r.cutdown
           ? [t('dash.cutdown', { released: r.cutdown.released.join(t('list.sep')) || t('list.none'), practice: r.cutdown.practice.join(t('list.sep')) || t('list.none') })]
           : []),
@@ -284,6 +291,8 @@ export function App({
       setDraft(null);
       setFinance(null);
       setStaff(null);
+      setLeague(null);
+      setHistory(null);
       await store!.save('auto');
     });
 
@@ -358,6 +367,8 @@ export function App({
             run(async () => setScouting((await jobs.run({ kind: 'scouting' })).data));
           if (section === 'FINANCE')
             run(async () => setFinance((await jobs.run({ kind: 'finance' })).data));
+          if (section === 'LEAGUE') run(async () => setLeague((await jobs.run({ kind: 'league' })).data));
+          if (section === 'HISTORY') run(async () => setHistory((await jobs.run({ kind: 'history' })).data));
           if (section === 'MATCHES') {
             setReport(null);
             run(async () => setSchedule((await jobs.run({ kind: 'schedule' })).data));
@@ -717,7 +728,19 @@ export function App({
               )}
             </>
           );
-        } else if (screen.section === 'TRAINING')
+        } else if (screen.section === 'LEAGUE')
+          main = league ? (
+            <League data={league} onClub={async (team) => (await jobs.run({ kind: 'clubPlayers', team })).data} />
+          ) : (
+            <p>{t('app.loading')}</p>
+          );
+        else if (screen.section === 'HISTORY')
+          main = history ? (
+            <History data={history} onClub={(team) => run(async () => setHistory((await jobs.run({ kind: 'history', team })).data))} />
+          ) : (
+            <p>{t('app.loading')}</p>
+          );
+        else if (screen.section === 'TRAINING')
           main = practice ? (
             <Practice
               data={practice}

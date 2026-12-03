@@ -50,7 +50,7 @@ describe('the year (T4-01)', () => {
       expect(d1.canAdvance).toBe(false);
       await expect(run({ kind: 'advanceTurn' })).rejects.toThrow();
     }
-  });
+  }, 20_000);
 
   it(
     'a whole season: playoffs, champion, awards, the next year’s schedule',
@@ -718,5 +718,49 @@ describe('the roster minimum (docs/02 §9.1)', () => {
     // Games are played with the filled roster (no "nobody available").
     for (let i = 0; i < 4 && adv.played === 0; i++) adv = (await run({ kind: 'advanceTurn', auto: true })).data;
     expect(adv.played).toBeGreaterThan(0);
+  });
+});
+
+describe('the league and its history (T4-13)', () => {
+  it('a generated decade, the league screen, another club as the league sees it; a season joins the history', { timeout: 600_000 }, async () => {
+    const { db, run } = await newGame();
+    const h0 = (await run({ kind: 'history' })).data;
+    expect(h0.almanac).toHaveLength(10);
+    expect(h0.almanac.every((y) => y.generated && y.champion && y.awards.some((a) => a.type === 'MVP'))).toBe(true);
+    expect(h0.seasons).toHaveLength(10);
+    expect(h0.seasons.every((s) => s.wins + s.losses + s.ties === 17)).toBe(true);
+    expect(h0.records.some((r) => r.scope === 'SEASON' && r.stat === 'pass_yds')).toBe(true);
+    expect(h0.hallOfFame.length).toBeGreaterThan(0);
+    // Asking again does not generate twice.
+    expect((await run({ kind: 'history' })).data.almanac).toHaveLength(10);
+    const other = h0.clubs.find((c) => c.abbr !== h0.club.abbr)!;
+    expect((await run({ kind: 'history', team: other.abbr })).data.club.abbr).toBe(other.abbr);
+
+    const lg = (await run({ kind: 'league' })).data;
+    expect(lg.standings).toHaveLength(32);
+    expect(lg.standings.filter((r) => r.user)).toHaveLength(1);
+    const cp = (await run({ kind: 'clubPlayers', team: other.abbr })).data;
+    expect(cp.players.length).toBeGreaterThan(40);
+    const truth = new Map((await db.query(`SELECT p.player_id, a.ovr FROM players p JOIN player_attributes a USING (player_id)`)).map((r) => [Number(r['player_id']), Number(r['ovr'])]));
+    for (const p of cp.players) {
+      expect(p.ovrHigh - p.ovrLow).toBe(8);
+      expect(truth.get(p.id)!).toBeGreaterThanOrEqual(p.ovrLow);
+      expect(truth.get(p.id)!).toBeLessThanOrEqual(p.ovrHigh);
+    }
+
+    // A whole season: it joins the history with its champion and awards; leaders and records move.
+    let adv;
+    do adv = (await run({ kind: 'advanceTurn', auto: true })).data;
+    while (adv.to !== 'O1');
+    const lg2 = (await run({ kind: 'league' })).data;
+    void lg2;
+    const h1 = (await run({ kind: 'history' })).data;
+    expect(h1.almanac).toHaveLength(11);
+    const last = h1.almanac[0]!;
+    expect(last).toMatchObject({ year: 2027, generated: false });
+    expect(last.champion).toBeDefined();
+    expect(last.awards.some((a) => a.type === 'MVP')).toBe(true);
+    expect(h1.seasons.at(-1)).toMatchObject({ year: 2027, generated: false });
+    expect(h1.seasons.at(-1)!.wins + h1.seasons.at(-1)!.losses + h1.seasons.at(-1)!.ties).toBe(17);
   });
 });

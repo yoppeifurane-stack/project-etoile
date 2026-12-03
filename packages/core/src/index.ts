@@ -9,6 +9,7 @@ export * from './contracts/index.ts';
 export * from './draft/index.ts';
 export * from './finance/index.ts';
 export * from './staff/index.ts';
+export * from './history/index.ts';
 export * from './team/chemistry.ts';
 export * from './team/depth.ts';
 export * from './team/plan-preview.ts';
