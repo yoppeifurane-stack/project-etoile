@@ -45,3 +45,13 @@ describe('Core A1 deck', () => {
     assert.ok(items.every((x) => cardModes(x).includes('CONTEXT')));
   });
 });
+
+describe('speech of the deck (T5-06)', () => {
+  it('every text has its own audio file name', async () => {
+    const { speechTexts, audioFileName } = await import('../src/index.ts');
+    const texts = [...new Set(items.flatMap(speechTexts))];
+    assert.ok(texts.length > 1000);
+    assert.equal(new Set(texts.map(audioFileName)).size, texts.length);
+    assert.match(audioFileName('la gare'), /^fr-[0-9a-f]{16}$/);
+  });
+});
