@@ -10,7 +10,7 @@ import {
   colorDistance,
   colorsClash,
   COLOR_CLASH_DELTA,
-  NFL_NICKNAMES,
+  isRealNickname,
   CLUB_TYPES,
   type League,
   type LeagueTeam,
@@ -30,14 +30,16 @@ export const GENERATED_DIVISIONS: Readonly<Record<string, readonly (readonly [st
   }; // prettier-ignore
 
 /**
- * Nicknames to draw from: none is an NFL nickname, and none a current WNBA, NWSL or other major
- * league nickname we know of (D-01 checks again before any release).
+ * Nicknames to draw from: none is the nickname of a real professional team we know of (NFL,
+ * WNBA, NWSL, PWHL, PLL, women's football, NBA, MLB, NHL; T3-00 replaced the close ones in
+ * place, so the draws and the other club traits stay the same). D-01 checks again before any
+ * release.
  */
 export const NICKNAMES: readonly string[] = [
-  'Furies', 'Duchesses', 'Harpies', 'Banshees', 'Vixens', 'Amazons', 'Huntresses', 'Corsairs',
-  'Tigresses', 'Empresses', 'Sentinels', 'Phantoms', 'Nightingales', 'Herons', 'Kestrels',
-  'Ospreys', 'Condors', 'Pumas', 'Cobras', 'Scorpions', 'Thunderbirds', 'Wildfire', 'Paladins',
-  'Heralds', 'Muses', 'Graces', 'Oracles', 'Valiants', 'Lancers', 'Archers', 'Marauders',
+  'Evergreens', 'Duchesses', 'Harpies', 'Banshees', 'Sprinters', 'Amazons', 'Huntresses', 'Corsairs',
+  'Tigresses', 'Empresses', 'Sentinels', 'Ironclads', 'Nightingales', 'Mockingbirds', 'Kestrels',
+  'Larks', 'Egrets', 'Gearheads', 'Cobras', 'Scorpions', 'Thunderbirds', 'Wildfire', 'Paladins',
+  'Heralds', 'Muses', 'Graces', 'Oracles', 'Valiants', 'Lancers', 'Talons', 'Marauders',
 ]; // prettier-ignore
 
 /** Club colours to combine (#RRGGBB). */
@@ -122,7 +124,7 @@ export function generateClubs(league: League, seed: bigint = LEAGUE_GEN_SEED): L
   for (const d of divisions) {
     const its = slots.get(d)!;
     GENERATED_DIVISIONS[d]!.forEach(([id, city], k) => {
-      const free = NICKNAMES.filter((n) => !used.has(n) && !NFL_NICKNAMES.includes(n));
+      const free = NICKNAMES.filter((n) => !used.has(n) && !isRealNickname(n));
       const nickname = pick(rng, free);
       used.add(nickname);
       let c: LeagueTeam['colors'] | null = null;

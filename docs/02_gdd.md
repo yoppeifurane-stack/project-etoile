@@ -89,12 +89,12 @@
 
 | カンファレンス・地区 | チーム（仮称） | カラー案 | チームの性格（初期ロースターの傾向） |
 |---|---|---|---|
-| Soleil East | New York Valkyries | 紺・銀 | 強豪。ベテラン中心で高年俸 |
+| Soleil East | New York Regents（T3-00 で Valkyries から） | 紺・銀 | 強豪。ベテラン中心で高年俸 |
 | Soleil East | Boston Queens | 緑・金 | 守備の伝統。Cover 3文化 |
 | Soleil East | Miami Mirage ✎ | ターコイズ・珊瑚 | 速いWR、パス志向 |
-| Soleil East | Chicago Ravens | 黒・赤 | ラン志向、OLが強い |
-| Lune West | Los Angeles Sirens | **マゼンタ・チャコール**（ADR-004 で紫・金から変更） | スター選手と人気 |
-| Lune West | Dallas Outlaws | 白・青 | バランス型 |
+| Soleil East | Chicago Rooks（T3-00 で Ravens から） | 黒・赤 | ラン志向、OLが強い |
+| Lune West | Los Angeles Headliners（T3-00 で Sirens から） | **マゼンタ・チャコール**（ADR-004 で紫・金から変更） | スター選手と人気 |
+| Lune West | Dallas Lariats（T3-00 で Outlaws から） | 白・青 | バランス型 |
 | Lune West | Seattle Tempest ✎ | 深緑・灰 | 若手中心の再建期 |
 | Lune West | **ユーザーのチーム**：Las Vegas Étoiles（仮）✎ | ロイヤルパープル #5B2D8E・白・金のアクセント、星のエンブレム | 中位のバランス型。初期戦力は難易度（§14）で上下 |
 | ほかの6地区 | 生成球団24（T2-18） | 主色が互いに近すぎない配色 | 8つの性格の類型を各3球団 |
@@ -106,9 +106,9 @@
 | 地区 | チーム | 略称 | 性格 | 水準 | 配色 |
 |---|---|---|---|---|---|
 | SOL_N | Philadelphia Kestrels | PHI | 強豪 | 76 | #FF6F61・#FFB81C |
-| SOL_N | Pittsburgh Phantoms | PIT | スター人気 | 72 | #7A9A01・#C0C0C0 |
+| SOL_N | Pittsburgh Ironclads | PIT | スター人気 | 72 | #7A9A01・#C0C0C0 |
 | SOL_N | Cleveland Paladins | CLE | ブリッツ守備 | 69 | #E4002B・#F4A6B8 |
-| SOL_N | Detroit Pumas | DET | 若手再建 | 66 | #FFB81C・#002D72 |
+| SOL_N | Detroit Gearheads | DET | 若手再建 | 66 | #FFB81C・#002D72 |
 | SOL_S | Atlanta Wildfire | ATL | バランス型 | 72 | #B87333・#C4D600 |
 | SOL_S | Charlotte Empresses | CHA | 強豪 | 72 | #7B1E3A・#B3A369 |
 | SOL_S | Nashville Harpies | NAS | パス志向 | 71 | #F4A6B8・#00843D |
@@ -116,21 +116,21 @@
 | SOL_W | Minneapolis Amazons | MIN | 守備の伝統 | 72 | #4B9CD3・#2E8B57 |
 | SOL_W | Milwaukee Thunderbirds | MIL | スター人気 | 72 | #1D1160・#3A5DAE |
 | SOL_W | St. Louis Sentinels | STL | パス志向 | 69 | #3A5DAE・#00843D |
-| SOL_W | Indianapolis Vixens | IND | ラン志向 | 69 | #FFFFFF・#B3A369 |
-| LUN_N | Portland Furies | POR | スター人気 | 74 | #FFD100・#7B1E3A |
+| SOL_W | Indianapolis Sprinters | IND | ラン志向 | 69 | #FFFFFF・#B3A369 |
+| LUN_N | Portland Evergreens | POR | スター人気 | 74 | #FFD100・#7B1E3A |
 | LUN_N | Denver Marauders | DEN | 守備の伝統 | 71 | #7A9A01・#1D1160 |
-| LUN_N | Salt Lake City Archers | SLC | 守備の伝統 | 70 | #F4A6B8・#7F7F7F |
+| LUN_N | Salt Lake City Talons | SLC | 守備の伝統 | 70 | #F4A6B8・#7F7F7F |
 | LUN_N | Sacramento Banshees | SAC | 若手再建 | 66 | #7B1E3A・#41B6E6 |
 | LUN_S | Houston Oracles | HOU | バランス型 | 72 | #E4002B・#E0D6C4 |
 | LUN_S | San Antonio Tigresses | SAN | ブリッツ守備 | 71 | #F2C14E・#003B5C |
-| LUN_S | Austin Herons | AUS | パス志向 | 70 | #7F7F7F・#FF6F61 |
-| LUN_S | New Orleans Condors | NOL | ブリッツ守備 | 69 | #4E3629・#E4002B |
+| LUN_S | Austin Mockingbirds | AUS | パス志向 | 70 | #7F7F7F・#FF6F61 |
+| LUN_S | New Orleans Egrets | NOL | ブリッツ守備 | 69 | #4E3629・#E4002B |
 | LUN_E | Kansas City Huntresses | KCY | 強豪 | 75 | #3A5DAE・#C0C0C0 |
 | LUN_E | Oklahoma City Muses | OKC | ラン志向 | 71 | #B3A369・#2C2A29 |
 | LUN_E | Memphis Valiants | MEM | バランス型 | 69 | #00A3AD・#00843D |
 | LUN_E | Omaha Heralds | OMA | ラン志向 | 69 | #002D72・#00A3AD |
 
-- 地区の水準の平均は 70.0〜71.25、カンファレンスの平均は Soleil 70.8・Lune 70.4。同じカンファレンスでは主色が近い球団を置かない。愛称は実在 NFL の愛称を使わない（`content:lint`）。主要球団の名前の実在チームとの類似（Chicago Ravens と Baltimore Ravens、New York Valkyries と WNBA の Golden State Valkyries など）は、ユーザーの方針で残し、公開前に D-01 で確かめる。
+- 地区の水準の平均は 70.0〜71.25、カンファレンスの平均は Soleil 70.8・Lune 70.4。同じカンファレンスでは主色が近い球団を置かない。愛称は実在 NFL の愛称を使わない（`content:lint`）。**T3-00（ユーザーの指示）**：32球団すべての愛称を実在のプロ球団（NFL・WNBA・NWSL・PWHL・PLL・女子アメフト・NBA・MLB・NHL）と照らし、同じ・紛らわしいものを変えた：New York Valkyries → Regents（略称 NYR）、Chicago Ravens → Rooks、Los Angeles Sirens → Headliners（LAH）、Dallas Outlaws → Lariats、生成球団の Phantoms・Pumas・Condors・Furies・Vixens・Archers・Herons。禁止リストは `REAL_TEAM_NICKNAMES`（単数・複数も）で、全球団に `content:lint` で検査する。網羅ではないので、公開前に D-01 でもう一度確かめる。
 
 ### 4.2 ニューゲーム
 
