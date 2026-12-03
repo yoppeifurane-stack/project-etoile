@@ -15,7 +15,7 @@ import type { PassAnalysis } from '../resolve/pass/pass.ts';
 import type { RunAnalysis } from '../resolve/run/run.ts';
 import type { KickAnalysis } from '../resolve/kick/kick.ts';
 import type { FoulKind } from '../resolve/penalty/penalty.ts';
-import type { PlayerId } from '../team/types.ts';
+import type { DefensePlan, OffensePlan, PlayerId } from '../team/types.ts';
 import type { OffSlot } from '@etoile/content';
 import type { BoxScore } from '../analysis/box-score.ts';
 import type { GameState, TeamSide, Winner } from '../state/index.ts';
@@ -292,13 +292,30 @@ export interface MatchResult {
   readonly endEnergy: Readonly<Record<PlayerId, number>>;
   /** Injuries in the match (T1-20). */
   readonly injuries: readonly InjuryRecord[];
+  /** Plan changes made at halftime, in order (absent when none; T3-09a). */
+  readonly halftimeAdjustments?: readonly (PlanAdjustment & { readonly side: TeamSide })[];
   /** Individual and team statistics from the plays (docs/03 §13.4, T1-21). */
   readonly stats: BoxScore;
+}
+
+/** A plan change at halftime (docs/06 §5.5, ADR-005; T3-09a). */
+export interface PlanAdjustment {
+  readonly plan?: OffensePlan;
+  readonly defensePlan?: DefensePlan;
 }
 
 export interface MatchSim {
   /** Plays one snap or kick; null once the game is over. */
   step(): PlayRecord | null;
+  /**
+   * Plays to the end of the first half and stops there (the state is then the start of the 3rd
+   * quarter). Going on with `step()` plays exactly what an uninterrupted match would.
+   */
+  playFirstHalf(): PlayRecord[];
+  /** Stopped at halftime by `playFirstHalf`, no second-half play yet. */
+  atHalftime(): boolean;
+  /** Changes a team's plan for the second half; only at halftime (D-04: no other intervention). */
+  adjustPlan(side: TeamSide, change: PlanAdjustment): void;
   state(): GameState;
   result(): MatchResult;
 }

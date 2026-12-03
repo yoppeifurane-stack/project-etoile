@@ -87,6 +87,7 @@ import type {
   MatchResult,
   MatchSetup,
   MatchSim,
+  PlanAdjustment,
   PlayKind,
   PenaltyRecord,
   PickupRecord,
@@ -318,9 +319,15 @@ export function createMatch(setup: MatchSetup): MatchSim {
   );
   /** The teams as the lineups see them now (tired players rest, injured ones are out). */
   let current: Record<TeamSide, TeamSnapshot> = { HOME: setup.home, AWAY: setup.away };
+  /** The teams as set up, with any halftime plan change (T3-09a). */
+  const base: Record<TeamSide, TeamSnapshot> = { HOME: setup.home, AWAY: setup.away };
+  const adjustments: (PlanAdjustment & { side: TeamSide })[] = [];
+  /** `playFirstHalf` asks to stop at the halftime transition; `halted` = stopped there. */
+  let stopAtHalf = false;
+  let halted = false;
   const refreshTeams = () => {
     const now = (side: TeamSide) =>
-      availableTeam(side === 'HOME' ? setup.home : setup.away, {
+      availableTeam(base[side], {
         energy,
         injured,
         resting: resting[side],
@@ -826,9 +833,16 @@ export function createMatch(setup: MatchSetup): MatchSim {
         const tempo = chooseTempo(gs, team(gs.possession));
         const atSnap = beforeSnap(gs, tempo, m, sim);
         if (atSnap.phase === 'END' || atSnap.period !== gs.period) {
+          const half = gs.period === 2 && atSnap.period === 3;
           gs = atSnap; // the period ran out before the snap
+          // Halftime stop (T3-09a): the next step goes on from here exactly as this loop would.
+          if (half && stopAtHalf) {
+            halted = true;
+            return null;
+          }
           continue;
         }
+        halted = false;
         inPlay = [];
         const fired = startHooks(atSnap);
         const call: CallKind = callKind({
@@ -926,6 +940,27 @@ export function createMatch(setup: MatchSetup): MatchSim {
         return play;
       }
     },
+    playFirstHalf(): PlayRecord[] {
+      if (gs.period > 2 || halted) return [];
+      const out: PlayRecord[] = [];
+      stopAtHalf = true;
+      try {
+        for (let p = this.step(); p; p = this.step()) out.push(p);
+      } finally {
+        stopAtHalf = false;
+      }
+      return out;
+    },
+    atHalftime: () => halted,
+    adjustPlan(side: TeamSide, change: PlanAdjustment): void {
+      if (!halted) throw new Error('a plan can change only at halftime');
+      base[side] = {
+        ...base[side],
+        ...(change.plan ? { plan: change.plan } : {}),
+        ...(change.defensePlan ? { defensePlan: change.defensePlan } : {}),
+      };
+      adjustments.push({ side, ...change });
+    },
     state: () => gs,
     result(): MatchResult {
       return {
@@ -948,6 +983,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
           [...everyone.keys()].map((id) => [id, energy.get(id) ?? 100]),
         ),
         injuries: [...injuries],
+        ...(adjustments.length ? { halftimeAdjustments: [...adjustments] } : {}),
       };
     },
   };
