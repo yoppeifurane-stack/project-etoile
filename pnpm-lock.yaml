@@ -292,6 +292,8 @@ importers:
         specifier: workspace:*
         version: link:../content
 
+  packages/learning: {}
+
   packages/persistence:
     dependencies:
       '@etoile/content':

@@ -1,0 +1,10 @@
+{
+  "name": "@etoile/learning",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "French vocabulary learning — cards, questions, scoring, scheduling and rewards; pure TypeScript (docs/02_gdd.md §10)",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

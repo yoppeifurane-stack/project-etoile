@@ -1,0 +1,9 @@
+/**
+ * @etoile/learning — French vocabulary learning (docs/02_gdd.md §10): cards, questions, scoring.
+ * Pure TypeScript: no DOM, no Node API, no database (CLAUDE.md rule 2).
+ */
+export * from './types.ts';
+export * from './random.ts';
+export * from './cards.ts';
+export * from './questions.ts';
+export * from './scoring.ts';
