@@ -116,8 +116,8 @@ describe('weeks (docs/02 §5.2)', () => {
   });
 
   it('first-season places come from the roster levels', () => {
-    const nyv = c.league.teams.find((t) => t.id === 'NYV')!;
-    assert.equal(place.get('NYV'), 1, `NYV level ${nyv.roster.level}`);
+    const nyv = c.league.teams.find((t) => t.id === 'NYR')!;
+    assert.equal(place.get('NYR'), 1, `NYR level ${nyv.roster.level}`);
     assert.equal([...place.values()].filter((p) => p === 1).length, 8);
   });
 });

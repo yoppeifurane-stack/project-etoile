@@ -27,15 +27,56 @@ export type ClubType = (typeof CLUB_TYPES)[number];
 export const LEAGUE_SHAPE = { conferences: 2, divisions: 4, teams: 4, main: 8 } as const;
 
 /**
- * Real NFL nicknames: a generated club may not use one (ADR-004). The main clubs keep their names
- * (the user's policy); their resemblances are D-01's to check before any release.
+ * Nicknames of real professional teams (T3-00, D-01): NFL, WNBA, NWSL, PWHL (women's hockey),
+ * PLL (lacrosse), women's tackle football (WFA and others), NBA, MLB and NHL, and a few close
+ * former ones. No club may use one, singular or plural. Not exhaustive: D-01 checks again before
+ * any release.
  */
-export const NFL_NICKNAMES: readonly string[] = [
+export const REAL_TEAM_NICKNAMES: readonly string[] = [
+  // NFL
   '49ers', 'Bears', 'Bengals', 'Bills', 'Broncos', 'Browns', 'Buccaneers', 'Cardinals', 'Chargers',
   'Chiefs', 'Colts', 'Commanders', 'Cowboys', 'Dolphins', 'Eagles', 'Falcons', 'Giants', 'Jaguars',
   'Jets', 'Lions', 'Packers', 'Panthers', 'Patriots', 'Raiders', 'Rams', 'Ravens', 'Saints',
   'Seahawks', 'Steelers', 'Texans', 'Titans', 'Vikings',
+  // WNBA
+  'Aces', 'Dream', 'Fever', 'Liberty', 'Lynx', 'Mercury', 'Mystics', 'Sky', 'Sparks', 'Storm',
+  'Sun', 'Wings', 'Valkyries', 'Tempo', 'Fire', 'Monarchs', 'Comets', 'Shock', 'Sting',
+  // NWSL
+  'Courage', 'Current', 'Dash', 'Gotham', 'Pride', 'Red Stars', 'Reign', 'Royals', 'Spirit',
+  'Thorns', 'Wave', 'Bay', 'Angel City', 'Legacy', 'Summit',
+  // PWHL and former women's hockey
+  'Fleet', 'Frost', 'Sirens', 'Charge', 'Sceptres', 'Victoire', 'Torrent', 'Goldeneyes',
+  'Furies', 'Riveters', 'Whale', 'Beauts', 'Pride',
+  // PLL
+  'Archers', 'Atlas', 'Cannons', 'Chaos', 'Outlaws', 'Redwoods', 'Waterdogs', 'Whipsnakes',
+  // women's tackle football
+  'Renegades', 'Vixen', 'Divas', 'Passion', 'Dark Angels', 'War', 'Inferno', 'Glory', 'Slam',
+  'Falconz', 'Majestics', 'Energy', 'Impact', 'Elite', 'Blaze', 'Spartans',
+  // NBA
+  'Hawks', 'Celtics', 'Nets', 'Hornets', 'Bulls', 'Cavaliers', 'Mavericks', 'Nuggets', 'Pistons',
+  'Warriors', 'Rockets', 'Pacers', 'Clippers', 'Lakers', 'Grizzlies', 'Heat', 'Bucks',
+  'Timberwolves', 'Pelicans', 'Knicks', 'Thunder', 'Magic', '76ers', 'Suns', 'Trail Blazers',
+  'Kings', 'Spurs', 'Raptors', 'Jazz', 'Wizards',
+  // MLB
+  'Diamondbacks', 'Braves', 'Orioles', 'Red Sox', 'Cubs', 'White Sox', 'Reds', 'Guardians',
+  'Rockies', 'Tigers', 'Astros', 'Angels', 'Dodgers', 'Marlins', 'Brewers', 'Twins', 'Mets',
+  'Yankees', 'Athletics', 'Phillies', 'Pirates', 'Padres', 'Mariners', 'Rays', 'Rangers',
+  'Blue Jays', 'Nationals',
+  // NHL
+  'Ducks', 'Bruins', 'Sabres', 'Flames', 'Hurricanes', 'Blackhawks', 'Avalanche', 'Blue Jackets',
+  'Stars', 'Red Wings', 'Oilers', 'Wild', 'Canadiens', 'Predators', 'Devils', 'Islanders',
+  'Senators', 'Flyers', 'Penguins', 'Sharks', 'Kraken', 'Blues', 'Lightning', 'Maple Leafs',
+  'Canucks', 'Golden Knights', 'Capitals', 'Jets', 'Mammoth',
 ]; // prettier-ignore
+
+/** Whether `nickname` is (the singular or plural of) a real team's nickname. */
+export function isRealNickname(nickname: string): boolean {
+  const n = nickname.toLowerCase();
+  return REAL_TEAM_NICKNAMES.some((r) => {
+    const x = r.toLowerCase();
+    return n === x || n === `${x}s` || `${n}s` === x || n === `${x}es`;
+  });
+}
 
 const Points = z.number().finite().min(-30).max(30);
 const HexColor = z.string().regex(/^#[0-9A-F]{6}$/, 'colour must be #RRGGBB (capital hex)');
@@ -161,8 +202,8 @@ export const LeagueSchema = z
         issue(['teams', i, 'division'], `unknown division ${t.division}`);
       count.set(t.division, (count.get(t.division) ?? 0) + 1);
       if (t.user && !t.main) issue(['teams', i, 'user'], 'the user team must be a main club');
-      if (!t.main && NFL_NICKNAMES.includes(t.nickname))
-        issue(['teams', i, 'nickname'], `"${t.nickname}" is a real NFL nickname`);
+      if (isRealNickname(t.nickname))
+        issue(['teams', i, 'nickname'], `"${t.nickname}" is a real team's nickname`);
       if (colorDistance(t.colors.primary, t.colors.secondary) < COLOR_CLASH_DELTA)
         issue(['teams', i, 'colors'], 'primary and secondary are too close');
       for (let j = 0; j < i; j++)

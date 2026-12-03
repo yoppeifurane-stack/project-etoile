@@ -12,7 +12,7 @@ import {
   conferenceOf,
   divisionIds,
   loadContent,
-  NFL_NICKNAMES,
+  isRealNickname,
 } from '../../packages/content/src/index.ts';
 import { generateClubs } from '../lib/league-gen.ts';
 import { readContentDir } from '../lib/content-files.ts';
@@ -26,9 +26,9 @@ describe('generated clubs (ADR-004, T2-18)', () => {
     assert.deepEqual(generateClubs(league), generated);
   });
 
-  it('24 clubs, no NFL nickname, each type three times', () => {
+  it('24 clubs, no real team nickname on any club (T3-00), each type three times', () => {
     assert.equal(generated.length, 24);
-    for (const t of generated) assert.ok(!NFL_NICKNAMES.includes(t.nickname), t.nickname);
+    for (const t of league.teams) assert.ok(!isRealNickname(t.nickname), t.nickname);
     for (const p of CLUB_TYPES)
       assert.equal(generated.filter((t) => t.personality === p).length, 3, p);
   });

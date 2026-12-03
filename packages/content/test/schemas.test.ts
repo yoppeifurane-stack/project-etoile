@@ -566,12 +566,12 @@ describe('LeagueSchema (docs/02 §4.1, ADR-004)', () => {
     invalid(LeagueSchema, n, ['teams', 0, 'division']);
   });
 
-  it('rejects an NFL nickname on a generated club, clashing colours, a non-main user team', () => {
+  it('rejects a real team nickname (T3-00), clashing colours, a non-main user team', () => {
     const l = real();
     const g = l.teams.findIndex((t) => !t.main);
     const t = l.teams[g]!;
-    t.nickname = 'Steelers';
-    t.name = `${t.city as string} Steelers`;
+    t.nickname = 'Steeler';
+    t.name = `${t.city as string} Steeler`;
     invalid(LeagueSchema, l, ['teams', g, 'nickname']);
     const m = real();
     m.teams[g]!.colors = { ...(m.teams[0]!.colors as object) };
