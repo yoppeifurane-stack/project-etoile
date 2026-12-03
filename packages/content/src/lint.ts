@@ -27,6 +27,7 @@ import { DraftSchema, type Draft } from './schemas/draft.ts';
 import { FinanceSchema, type Finance } from './schemas/finance.ts';
 import { StaffSchema, type Staff } from './schemas/staff.ts';
 import { AbilityGrowthSchema, type AbilityGrowth } from './schemas/abilityGrowth.ts';
+import { HistorySchema, type History } from './schemas/history.ts';
 import { GenerationSchema, type Generation } from './schemas/generation.ts';
 import { CoveragesFileSchema, type CoveragesFile } from './schemas/coverage.ts';
 import { FormationSchema, type Formation } from './schemas/formation.ts';
@@ -67,6 +68,7 @@ const SINGLE_FILES = {
   'finance.json': FinanceSchema,
   'staff.json': StaffSchema,
   'ability_growth.json': AbilityGrowthSchema,
+  'history.json': HistorySchema,
 } as const;
 type SingleName = keyof typeof SINGLE_FILES;
 
@@ -243,6 +245,8 @@ export interface LoadedContent {
   readonly staff: Staff;
   /** Epiphany, promotion, awakening, loss of abilities (T4-12). */
   readonly abilityGrowth: AbilityGrowth;
+  /** The generated decade, the Hall of Fame, other clubs (T4-13). */
+  readonly history: History;
 }
 
 /**
@@ -364,6 +368,7 @@ function analyze(files: readonly ContentFile[]): {
     finance: parsed.single['finance.json'] as Finance,
     staff: parsed.single['staff.json'] as Staff,
     abilityGrowth: parsed.single['ability_growth.json'] as AbilityGrowth,
+    history: parsed.single['history.json'] as History,
     schemes: parsed.single['schemes.json'] as Schemes,
     positions: parsed.single['positions.json'] as Positions,
     abilities: items<AbilityDef>('abilities'),

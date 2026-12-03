@@ -15,7 +15,7 @@ export function RankBadge({ rank }: { rank: string }) {
 }
 
 /** Shape by rarity, so colour is never the only cue (docs/06 §3.1). */
-const SHAPE: Readonly<Record<string, string>> = {
+export const SHAPE: Readonly<Record<string, string>> = {
   UNCOMMON: '●',
   RARE: '◆',
   ELITE: '★',

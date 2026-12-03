@@ -1,0 +1,31 @@
+{
+  "version": "0.1.0",
+  "years": 10,
+  "strength": { "sd": 2.5, "revert": 0.35, "max": 6 },
+  "score": { "base": 22, "perDiff": 0.45, "sd": 9 },
+  "stars": {
+    "positions": ["QB", "RB", "WR", "WR", "DE", "CB"],
+    "career": [5, 12],
+    "qualitySd": 4
+  },
+  "records": {
+    "SEASON": {
+      "pass_yds": [4500, 350], "pass_td": [36, 5], "rush_yds": [1450, 180], "rush_td": [15, 3],
+      "rec": [110, 12], "rec_yds": [1450, 170], "rec_td": [13, 3], "sacks": [15, 2.5], "ints": [7, 1.5]
+    },
+    "GAME": {
+      "pass_yds": [420, 40], "pass_td": [5, 1], "rush_yds": [185, 25], "rec_yds": [190, 25], "sacks": [3.5, 0.8], "ints": [2.5, 0.6]
+    },
+    "careerShare": 0.6
+  },
+  "hallOfFame": {
+    "weights": {
+      "MVP": 10, "OPOY": 6, "DPOY": 6, "ROY": 2, "BOWL_MVP": 3, "ALL_LEAGUE_1": 3, "ALL_LEAGUE_2": 1.5,
+      "CHAMPION": 2, "SEASON": 1
+    },
+    "minValue": 16,
+    "maxPerYear": 3,
+    "afterYears": 2
+  },
+  "otherClubs": { "ovrBand": 4 }
+}

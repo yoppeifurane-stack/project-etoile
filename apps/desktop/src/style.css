@@ -1303,3 +1303,36 @@ label.block {
 .finance .turn-bars { margin: 0.5rem 0 1rem; max-width: 40rem; }
 .finance .bar-pos { fill: var(--accent, #2e7d32); }
 .finance .bar-neg { fill: var(--danger, #b3261e); }
+
+/* T4-13: league and history */
+.user-row {
+  font-weight: bold;
+}
+.leaders {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.5rem 1.5rem;
+}
+.tag.generated {
+  font-size: 0.75em;
+  padding: 0 0.3em;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  opacity: 0.6;
+}
+.wins-chart {
+  display: block;
+  margin: 0.5rem 0;
+}
+.wins-chart .bar {
+  fill: #4a7bd0;
+}
+.wins-chart .bar.generated {
+  fill: #9aa8bf;
+}
+.wins-chart .bar.champion {
+  fill: #d4a017;
+}
+.wins-chart text {
+  fill: currentColor;
+}
