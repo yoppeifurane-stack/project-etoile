@@ -252,6 +252,9 @@ export function App({
         ...(r.newYear ? [t('dash.newYear', { year: r.year })] : []),
         ...(r.signed?.length ? [t('dash.signed', { names: r.signed.join(t('list.sep')) })] : []),
         ...(r.tradeOffers ? [t('dash.tradeOffers', { n: r.tradeOffers })] : []),
+        ...(r.cutdown
+          ? [t('dash.cutdown', { released: r.cutdown.released.join(t('list.sep')) || t('list.none'), practice: r.cutdown.practice.join(t('list.sep')) || t('list.none') })]
+          : []),
         ...(r.retired?.length
           ? [t('dash.retired', {
                 names: r.retired.map((x) => t('dash.retiredOne', { name: x.name, age: x.age })).join(t('list.sep')),
@@ -617,6 +620,11 @@ export function App({
                 setContracts((await jobs.run({ kind: 'releasePlayer', player })).data);
                 setRoster(null);
               }}
+              onPractice={async (player, on) => {
+                setContracts((await jobs.run({ kind: 'setPractice', player, on })).data);
+                setRoster(null);
+              }}
+              onOption={async (player) => setContracts((await jobs.run({ kind: 'exerciseOption', player })).data)}
             />
             </>
           ) : (

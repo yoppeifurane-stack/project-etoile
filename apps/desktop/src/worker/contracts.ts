@@ -8,7 +8,9 @@ import {
   answerOffer,
   askingSalary,
   deadCap,
+  gmResign,
   money,
+  turnPhase,
   salaryCap,
   wantedYears,
   type Answer,
@@ -27,6 +29,7 @@ import {
   toFreeAgentStatements,
   turnState,
   yearsLeft,
+  type ContractRow,
   type DevRow,
   type SqlExecutor,
   type SqlStatement,
@@ -34,6 +37,7 @@ import {
 } from '@etoile/persistence';
 import type { ContractsData } from '../ipc/protocol.ts';
 import { content } from './content.ts';
+import { gmModes } from './gm.ts';
 
 export async function teamIds(db: SqlExecutor): Promise<Map<string, number>> {
   return new Map(
@@ -142,7 +146,13 @@ export async function contractsData(db: SqlExecutor): Promise<ContractsData> {
   const { cap, floor } = await seasonCap(db, st.seasonId);
   const dead = (await deadMoney(db, st.seasonId)).get(user) ?? 0;
   const contracts = await activeContracts(db, user);
-  const players = new Map((await loadDevRows(db)).filter((p) => p.team === user).map((p) => [p.playerId, p]));
+  const active = (await loadDevRows(db)).filter((p) => p.team === user);
+  const squad = (await loadDevRows(db, 'PRACTICE')).filter((p) => p.team === user);
+  const onSquad = new Set(squad.map((p) => p.playerId));
+  const players = new Map([...active, ...squad].map((p) => [p.playerId, p]));
+  const firstRound = new Set(
+    (await db.query('SELECT player_id FROM players WHERE draft_round = 1')).map((r) => Number(r['player_id'])),
+  );
   const rar = await rarities(db);
   const payroll = money(
     contracts.filter((c) => yearsLeft(c, st.year) > 0).reduce((t, c) => t + c.salary, 0),
@@ -163,6 +173,10 @@ export async function contractsData(db: SqlExecutor): Promise<ContractsData> {
       yearsLeft: left,
       guarantee: c.guarantee,
       type: c.type,
+      practice: onSquad.has(c.playerId),
+      ...(left === 0 && talksOpen(st.turnCode) && c.type === 'ROOKIE' && firstRound.has(c.playerId)
+        ? { option: optionSalary(c.salary, askOf(p, st.year, rar)) }
+        : {}),
       dead: deadCap({ salary: c.salary, yearsLeft: left, guarantee: c.guarantee }),
       ...(left === 0
         ? {
@@ -184,6 +198,13 @@ export async function contractsData(db: SqlExecutor): Promise<ContractsData> {
     space: money(cap - payroll - dead),
     talksOpen: talksOpen(st.turnCode),
     maxYears: content().economy.negotiation.maxYears,
+    roster: {
+      n: active.length,
+      max: turnPhase(st.turnCode) === 'OFFSEASON' && st.turnCode !== 'O8' ? content().economy.roster.offseasonMax : content().economy.roster.max,
+      practice: squad.length,
+      practiceMax: content().economy.roster.practiceSquad,
+      practiceAge: content().economy.gm.practiceSquad.maxAge,
+    },
     players: rows,
   };
 }
@@ -252,17 +273,41 @@ export async function release(db: SqlExecutor, playerId: number): Promise<Contra
   const user = await userAbbr(db);
   const c = (await activeContracts(db, user)).find((x) => x.playerId === playerId);
   if (!c) throw new Error('no contract with the club');
+  await db.execBatch(releaseStatements(c, st));
+  return contractsData(db);
+}
+
+/** The user takes a first-round rookie's fifth-year option (O1–O2). @see docs/02 §7.3 */
+export async function exerciseOption(db: SqlExecutor, playerId: number): Promise<ContractsData> {
+  const st = await turnState(db);
+  const data = await contractsData(db);
+  const p = data.players.find((x) => x.id === playerId);
+  if (!p || p.option === undefined) throw new Error('no option for this player');
+  const c = (await activeContracts(db, await userAbbr(db))).find((x) => x.playerId === playerId)!;
+  await db.execBatch([
+    endContractStatement(c.contractId, 'EXPIRED'),
+    signStatement({ playerId, teamId: c.teamId, type: 'OPTION', seasonId: st.seasonId, years: 1, salary: p.option, guarantee: 100, turnIndex: st.turnIndex }),
+  ]);
+  return contractsData(db);
+}
+
+/** The fifth-year option's salary: the rookie salary or the share of the ask, whichever is more. */
+export function optionSalary(rookieSalary: number, ask: number): number {
+  return money(Math.max(rookieSalary, ask * content().economy.gm.option.share));
+}
+
+/** Releasing a player: the contract ends, dead money this and next season, the player to FA. */
+export function releaseStatements(c: ContractRow, st: TurnState): SqlStatement[] {
   const d = deadCap({ salary: c.salary, yearsLeft: yearsLeft(c, st.year), guarantee: c.guarantee });
-  const statements: SqlStatement[] = [endContractStatement(c.contractId, 'RELEASED'), ...toFreeAgentStatements(playerId)];
-  if (d.now > 0) statements.push(deadCapStatement(c.teamId, st.seasonId, playerId, d.now, 'RELEASE'));
+  const statements: SqlStatement[] = [endContractStatement(c.contractId, 'RELEASED'), ...toFreeAgentStatements(c.playerId)];
+  if (d.now > 0) statements.push(deadCapStatement(c.teamId, st.seasonId, c.playerId, d.now, 'RELEASE'));
   if (d.next > 0)
     statements.push({
       sql: `INSERT INTO dead_cap (team_id, season_id, player_id, amount_m, reason)
               VALUES (?, ? + 1, ?, ?, 'RELEASE_NEXT')`,
-      params: [c.teamId, st.seasonId, playerId, d.next],
+      params: [c.teamId, st.seasonId, c.playerId, d.next],
     });
-  await db.execBatch(statements);
-  return contractsData(db);
+  return statements;
 }
 
 /**
@@ -274,7 +319,13 @@ export async function expiryStatements(db: SqlExecutor, st: TurnState): Promise<
   const eco = content().economy;
   const user = await userAbbr(db);
   const contracts = await activeContracts(db);
-  const players = new Map((await loadDevRows(db)).map((p) => [p.playerId, p]));
+  const rows = [...(await loadDevRows(db)), ...(await loadDevRows(db, 'PRACTICE'))];
+  const players = new Map(rows.map((p) => [p.playerId, p]));
+  const modes = await gmModes(db, st);
+  const firstRound = new Set(
+    (await db.query('SELECT player_id FROM players WHERE draft_round = 1')).map((r) => Number(r['player_id'])),
+  );
+  const gmOf = (p: DevRow) => ({ id: p.playerId, position: p.position, ovr: p.ovr, age: ageIn(p.birthYear, st.year) });
   const rar = await rarities(db);
   const { cap } = await seasonCap(db, st.seasonId);
   const dead = await deadMoney(db, st.seasonId);
@@ -291,7 +342,22 @@ export async function expiryStatements(db: SqlExecutor, st: TurnState): Promise<
     if (!p) continue;
     const ask = askOf(p, st.year, rar);
     const used = (payroll.get(c.team) ?? 0) + (dead.get(c.team) ?? 0);
-    const keep = c.team !== user && p.ovr >= 55 && used + ask <= cap * eco.start.payrollShare;
+    // The fifth-year option of a first-round rookie (T4-09): the AI takes it for a good player.
+    if (c.team !== user && c.type === 'ROOKIE' && firstRound.has(c.playerId) && p.ovr >= eco.gm.option.minOvr) {
+      const salary = optionSalary(c.salary, ask);
+      if (used + salary <= cap) {
+        out.push(signStatement({ playerId: c.playerId, teamId: c.teamId, type: 'OPTION', seasonId: st.seasonId, years: 1, salary, guarantee: 100, turnIndex: st.turnIndex }));
+        payroll.set(c.team, (payroll.get(c.team) ?? 0) + salary);
+        continue;
+      }
+    }
+    // The AI GM (T4-09): the core first, no overpaying the rest, a rebuilding club lets the old go.
+    const value = askingSalary({ ovr: p.ovr, position: p.position, age: ageIn(p.birthYear, st.year), rarities: rar.get(p.playerId) ?? [], popularity: 0, personality: 'LEADER', morale: 100 }, eco);
+    const roster = rows.filter((x) => x.team === c.team).map(gmOf);
+    const keep =
+      c.team !== user &&
+      gmResign({ ...gmOf(p), ask, value }, roster, modes.get(c.team) ?? 'MIDDLE', eco) &&
+      used + ask <= cap * eco.start.payrollShare;
     if (keep) {
       const age = ageIn(p.birthYear, st.year);
       const years = wantedYears(age, eco);

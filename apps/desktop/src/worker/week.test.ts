@@ -440,3 +440,70 @@ describe('scouting and the draft (T4-08)', () => {
     expect(Number(left!['n'])).toBe(0);
   });
 });
+
+describe('the AI GM (T4-09)', () => {
+  it('UDFA at O7, the O8 cutdown to 46 + 6, AI depth charts, holes filled, the practice squad', { timeout: 300_000 }, async () => {
+    const { db, run } = await newGame();
+    const s0 = (await run({ kind: 'scouting' })).data;
+    await db.execBatch([
+      { sql: 'INSERT INTO seasons (season_id, league_id, year, salary_cap_m, cap_floor_m) SELECT 2, league_id, year + 1, salary_cap_m, cap_floor_m FROM seasons WHERE season_id = 1' },
+      { sql: "UPDATE save_meta SET current_season_id = 2, turn_code = 'O6', turn_index = 36" },
+    ]);
+    await run({ kind: 'advanceTurn' }); // the draft
+    const before = (await run({ kind: 'contracts' })).data;
+    expect(before.roster.n).toBeGreaterThan(46);
+    // The user's practice squad: a young player there and back.
+    const kid = before.players.find((p) => p.age <= 25 && !p.practice)!;
+    const ps = (await run({ kind: 'setPractice', player: kid.id, on: true })).data;
+    expect(ps.players.find((p) => p.id === kid.id)!.practice).toBe(true);
+    expect(ps.roster.practice).toBe(1);
+    const [dc] = await db.query('SELECT COUNT(*) AS n FROM depth_charts WHERE player_id = ?', [kid.id]);
+    expect(Number(dc!['n'])).toBe(0);
+    const back = (await run({ kind: 'setPractice', player: kid.id, on: false })).data;
+    expect(back.players.find((p) => p.id === kid.id)!.practice).toBe(false);
+    // An AI club short of WRs at O7 signs undrafted rookies.
+    const [ai] = await db.query("SELECT t.team_id, t.abbr FROM teams t JOIN save_meta m ON m.user_team_id <> t.team_id ORDER BY t.team_id LIMIT 1");
+    const aid = Number(ai!['team_id']);
+    await db.execBatch([
+      { sql: "UPDATE contracts SET status = 'RELEASED' WHERE status = 'ACTIVE' AND player_id IN (SELECT player_id FROM players WHERE team_id = ? AND position = 'WR')", params: [aid] },
+      { sql: "UPDATE players SET status = 'FA', team_id = NULL WHERE team_id = ? AND position = 'WR'", params: [aid] },
+    ]);
+    await run({ kind: 'advanceTurn' }); // O7
+    const [wr] = await db.query(
+      "SELECT COUNT(*) AS n FROM players p JOIN prospects x USING (player_id) WHERE p.team_id = ? AND p.position = 'WR' AND x.draft_year = ? AND p.draft_round IS NULL",
+      [aid, s0.year],
+    );
+    expect(Number(wr!['n'])).toBeGreaterThan(0);
+    // O8: everybody to 46 (+6); the user's club automatically, with the names.
+    const cut = (await run({ kind: 'advanceTurn' })).data;
+    expect(cut.from).toBe('O8');
+    expect(cut.cutdown!.released.length + cut.cutdown!.practice.length).toBeGreaterThan(0);
+    const sizes = await db.query(
+      "SELECT team_id, SUM(status = 'ACTIVE') AS a, SUM(status = 'PRACTICE') AS p FROM players WHERE team_id IS NOT NULL GROUP BY team_id",
+    );
+    for (const r of sizes) {
+      expect(Number(r['a'])).toBeLessThanOrEqual(46);
+      expect(Number(r['p'])).toBeLessThanOrEqual(6);
+    }
+    // AI depth charts: every active player on them, nobody else.
+    const [stale] = await db.query(
+      `SELECT COUNT(*) AS n FROM depth_charts d JOIN players p USING (player_id)
+        WHERE d.team_id <> (SELECT user_team_id FROM save_meta) AND (p.status <> 'ACTIVE' OR p.team_id <> d.team_id)`,
+    );
+    expect(Number(stale!['n'])).toBe(0);
+    const [missing] = await db.query(
+      `SELECT COUNT(*) AS n FROM players p WHERE p.team_id = ? AND p.position = 'WR' AND p.status = 'ACTIVE'
+         AND NOT EXISTS (SELECT 1 FROM depth_charts d WHERE d.player_id = p.player_id)`,
+      [aid],
+    );
+    expect(Number(missing!['n'])).toBe(0);
+    // P1: an AI club without its QBs signs one back (or promotes one).
+    await db.execBatch([
+      { sql: "UPDATE contracts SET status = 'RELEASED' WHERE status = 'ACTIVE' AND player_id IN (SELECT player_id FROM players WHERE team_id = ? AND position = 'QB')", params: [aid] },
+      { sql: "UPDATE players SET status = 'FA', team_id = NULL WHERE team_id = ? AND position = 'QB'", params: [aid] },
+    ]);
+    await run({ kind: 'advanceTurn' });
+    const [qb] = await db.query("SELECT COUNT(*) AS n FROM players WHERE team_id = ? AND position = 'QB' AND status = 'ACTIVE'", [aid]);
+    expect(Number(qb!['n'])).toBeGreaterThanOrEqual(2);
+  });
+});

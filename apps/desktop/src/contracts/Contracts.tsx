@@ -1,6 +1,7 @@
 /**
  * Contracts (T4-05, docs/02 §8.4): the cap, payroll, dead money and space; the club's contracts;
- * re-signing talks with players whose contract ended (O1–O2); releases with their dead money.
+ * re-signing talks with players whose contract ended (O1–O2); releases with their dead money;
+ * the practice squad and first-round rookies' fifth-year option (T4-09).
  * @see docs/02_gdd.md §8.4, docs/06_ui_ux.md §3
  */
 import { useState } from 'react';
@@ -15,10 +16,14 @@ export function Contracts({
   data,
   onOffer,
   onRelease,
+  onPractice,
+  onOption,
 }: {
   data: ContractsData;
   onOffer: (player: number, offer: Offer) => Promise<Answer>;
   onRelease: (player: number) => Promise<void>;
+  onPractice?: (player: number, on: boolean) => Promise<void>;
+  onOption?: (player: number) => Promise<void>;
 }) {
   const [talk, setTalk] = useState<number | null>(null);
   const [offer, setOffer] = useState<Offer>({ salary: 1, years: 2, guarantee: 50 });
@@ -43,7 +48,10 @@ export function Contracts({
         <dd>{m(data.space)}</dd>
         <dt>{t('contracts.floor')}</dt>
         <dd>{m(data.floor)}</dd>
+        <dt>{t('contracts.roster')}</dt>
+        <dd>{t('contracts.rosterValue', { n: data.roster.n, max: data.roster.max, ps: data.roster.practice, psMax: data.roster.practiceMax })}</dd>
       </dl>
+      <p className="help">{t('contracts.practiceHelp', { max: data.roster.practiceMax, age: data.roster.practiceAge })}</p>
       <p className="help">{t(data.talksOpen ? 'contracts.talksOpen' : 'contracts.talksClosed')}</p>
       {reply && <p role="status">{reply}</p>}
       <table className="roster">
@@ -62,7 +70,10 @@ export function Contracts({
         <tbody>
           {data.players.map((p) => (
             <tr key={p.id}>
-              <td>{p.name}</td>
+              <td>
+                {p.name}
+                {p.practice && <span className="help"> {t('contracts.practice')}</span>}
+              </td>
               <td>{p.position}</td>
               <td>{p.age}</td>
               <td>{p.ovr}</td>
@@ -70,6 +81,35 @@ export function Contracts({
               <td>{p.yearsLeft === 0 ? t('contracts.expired') : t('contracts.years', { n: p.yearsLeft })}</td>
               <td>{p.guarantee}%</td>
               <td>
+                {p.option !== undefined && onOption && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await onOption(p.id);
+                        setReply(t('contracts.optionDone', { name: p.name }));
+                      } catch {
+                        setReply(t('contracts.cannot'));
+                      }
+                    }}
+                  >
+                    {t('contracts.option', { m: p.option.toFixed(2) })}
+                  </button>
+                )}{' '}
+                {onPractice && (p.practice || p.age <= data.roster.practiceAge) && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await onPractice(p.id, !p.practice);
+                      } catch {
+                        setReply(t('contracts.cannot'));
+                      }
+                    }}
+                  >
+                    {t(p.practice ? 'contracts.toRoster' : 'contracts.toPractice')}
+                  </button>
+                )}{' '}
                 {p.ask !== undefined && (
                   <span>
                     {t('contracts.ask', { m: p.ask.toFixed(2) })}{' '}

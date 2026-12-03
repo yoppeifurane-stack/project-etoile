@@ -1061,5 +1061,16 @@
   "growth.EARLY": "早熟",
   "growth.NORMAL": "普通",
   "growth.LATE": "晩成",
-  "growth.LASTING": "持続"
+  "growth.LASTING": "持続",
+  "list.none": "なし",
+  "dash.cutdown": "ロースターが46人を超えていたので自動で整理しました。放出：{released}。育成枠：{practice}。",
+  "contracts.roster": "ロースター",
+  "contracts.rosterValue": "{n} / {max}人（育成枠 {ps} / {psMax}人）",
+  "contracts.practice": "育成枠",
+  "contracts.toPractice": "育成枠へ",
+  "contracts.toRoster": "ロースターへ",
+  "contracts.practiceHelp": "育成枠（{max}人まで・{age}歳以下）の選手は試合に出られませんが、練習と成長は続きます。年俸はキャップに入ります。O8 の終わりにロースターが46人を超えていると、自動で整理されます。",
+  "contracts.option": "5年目オプション（${m}M・1年）",
+  "contracts.optionDone": "{name}の5年目オプションを使いました。",
+  "contracts.cannot": "この操作はできません（人数・年齢・時期を確かめてください）。"
 }

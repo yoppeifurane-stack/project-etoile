@@ -125,6 +125,28 @@ export const EconomySchema = z.strictObject({
     /** OVR the wanted player must add over the club's starter at the position. */
     proposalUpgrade: z.number().nonnegative(),
   }),
+  /** The AI GM (T4-09, docs/02 §7.6). */
+  gm: z.strictObject({
+    /** Mode: last season's win share, moved by `shift` toward contend (starters' mean age ≥ oldAge) or rebuild (≤ youngAge). */
+    mode: z.strictObject({ oldAge: z.number(), youngAge: z.number(), shift: z.number().min(0) }),
+    /** Re-signing: OVR at least minOvr; ask over the market value × overpay only for the core (top `coreRank` of the group); a rebuilding club lets players of rebuildMaxAge+ go. */
+    resign: z.strictObject({
+      minOvr: z.number(),
+      overpay: z.number().min(1),
+      rebuildMaxAge: z.number().int(),
+      coreRank: z.number().int().min(1),
+    }),
+    /** FA: a contender adds ageBonus OVR points to players of contendAge+, a rebuilding club to rebuildAge or younger. */
+    fa: z.strictObject({ contendAge: z.number().int(), rebuildAge: z.number().int(), ageBonus: z.number().min(0) }),
+    /** Undrafted rookies the AI signs at O7. */
+    udfa: z.strictObject({ years: z.number().int().min(1) }),
+    /** Who can be on the practice squad (D-17). */
+    practiceSquad: z.strictObject({ maxAge: z.number().int() }),
+    /** The O8 cutdown: OVR + youth points by mode for players of youthAge or younger. */
+    cutdown: z.strictObject({ youth: z.record(z.string(), z.number()), youthAge: z.number().int() }),
+    /** First-round rookies' fifth-year option: the AI takes it at minOvr+; salary = max(rookie salary, ask × share). */
+    option: z.strictObject({ minOvr: z.number(), share: z.number().positive() }),
+  }),
 });
 export type Economy = z.infer<typeof EconomySchema>;
 
