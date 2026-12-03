@@ -1,0 +1,245 @@
+{
+  "version": "1.0.0",
+  "growth": {
+    "weeklyPractice": 17,
+    "perSnap": 0.3,
+    "cost": {
+      "base": 100,
+      "pivot": 60,
+      "scale": 15
+    },
+    "age": {
+      "from": 21,
+      "factors": [
+        1.3,
+        1.25,
+        1.15,
+        1.0,
+        0.85,
+        0.7,
+        0.5,
+        0.35,
+        0.2
+      ]
+    },
+    "mentalAge": {
+      "from": 21,
+      "factors": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0.95,
+        0.9,
+        0.85,
+        0.8
+      ]
+    },
+    "mental": [
+      "AWR",
+      "PRC",
+      "DEC",
+      "RDP",
+      "CMP"
+    ],
+    "mentalUntil": 32,
+    "potential": {
+      "S": 1.4,
+      "A": 1.2,
+      "B": 0.85,
+      "C": 0.55,
+      "D": 0.45,
+      "E": 0.35
+    },
+    "types": {
+      "EARLY": {
+        "youngUntil": 23,
+        "young": 1.3,
+        "prime": [
+          25,
+          28
+        ],
+        "primeFactor": 0.7,
+        "declineShift": -2,
+        "declineSpeed": 1
+      },
+      "NORMAL": {
+        "youngUntil": 23,
+        "young": 1,
+        "prime": [
+          25,
+          28
+        ],
+        "primeFactor": 1,
+        "declineShift": 0,
+        "declineSpeed": 1
+      },
+      "LATE": {
+        "youngUntil": 23,
+        "young": 0.7,
+        "prime": [
+          25,
+          28
+        ],
+        "primeFactor": 1.4,
+        "declineShift": 1,
+        "declineSpeed": 1
+      },
+      "LASTING": {
+        "youngUntil": 23,
+        "young": 1,
+        "prime": [
+          25,
+          28
+        ],
+        "primeFactor": 1,
+        "declineShift": 2,
+        "declineSpeed": 0.6
+      }
+    }
+  },
+  "caps": {
+    "peak": {
+      "S": [
+        88,
+        97
+      ],
+      "A": [
+        82,
+        90
+      ],
+      "B": [
+        76,
+        84
+      ],
+      "C": [
+        70,
+        78
+      ],
+      "D": [
+        64,
+        72
+      ],
+      "E": [
+        58,
+        66
+      ]
+    },
+    "sd": 3,
+    "max": 99
+  },
+  "decline": {
+    "start": {
+      "QB": 32,
+      "RB": 27,
+      "FB": 29,
+      "WR": 28,
+      "TE": 30,
+      "OT": 30,
+      "OG": 30,
+      "C": 30,
+      "DE": 29,
+      "DT": 30,
+      "OLB": 29,
+      "ILB": 29,
+      "CB": 28,
+      "S": 29,
+      "K": 34,
+      "P": 34
+    },
+    "physical": [
+      "SPD",
+      "ACC",
+      "AGI",
+      "STR",
+      "JMP",
+      "STA",
+      "INJ"
+    ],
+    "byYear": [
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        5
+      ]
+    ],
+    "otherShare": 0.6
+  },
+  "retirement": {
+    "bias": -7,
+    "age": 0.35,
+    "agePivot": 30,
+    "ovr": 0.04,
+    "ovrPivot": 65,
+    "injury": 0.5,
+    "seriousWeeks": 6,
+    "minAge": 30,
+    "maxAge": 38,
+    "personality": {
+      "LEADER": 0,
+      "FIERY": 0,
+      "COOL": 0,
+      "EASYGOING": 0,
+      "HARDWORKER": 0,
+      "GENIUS": 0,
+      "MOODMAKER": 0,
+      "SENSITIVE": 0
+    }
+  },
+  "condition": {
+    "up": 0.25,
+    "down": 0.25,
+    "morale": 0.004,
+    "tired": 0.1
+  },
+  "fatigue": {
+    "perSnap": 0.4,
+    "weeklyRecovery": 18,
+    "high": 60
+  },
+  "morale": {
+    "rest": 60,
+    "drift": 1,
+    "win": 2,
+    "loss": -2,
+    "benched": -3,
+    "benchShare": 0.5,
+    "results": {
+      "LEADER": 1,
+      "FIERY": 2,
+      "COOL": 0.5,
+      "EASYGOING": 1,
+      "HARDWORKER": 1,
+      "GENIUS": 1,
+      "MOODMAKER": 1,
+      "SENSITIVE": 1
+    },
+    "playingTime": {
+      "LEADER": 1,
+      "FIERY": 1,
+      "COOL": 1,
+      "EASYGOING": 0.3,
+      "HARDWORKER": 1,
+      "GENIUS": 1,
+      "MOODMAKER": 1,
+      "SENSITIVE": 1.5
+    }
+  },
+  "popularity": {
+    "rest": 10,
+    "decay": 0.05,
+    "touchdown": 1,
+    "win": 0.5,
+    "playoffWin": 2,
+    "playerOfWeek": 5,
+    "seasonAward": 10
+  }
+}

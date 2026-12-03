@@ -42,6 +42,7 @@ import {
 } from '@etoile/persistence';
 import type { AdvanceData } from '../ipc/protocol.ts';
 import { content } from './content.ts';
+import { developmentWeek } from './development.ts';
 import { turnGames } from './match.ts';
 
 const finals = (games: readonly SeasonGameRow[], kind: string) =>
@@ -133,10 +134,12 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
   // ⑥ After the games: players of the week. Then the bracket, the year's end and ⑨ the next turn,
   // in a second batch.
   const statements: SqlStatement[] = [];
+  let weekAwards: Award[] = [];
   const week = weekOf(st.turnCode);
   if (week !== undefined) {
     const lines = await seasonPlayerLines(db, st.seasonId, { turnCode: st.turnCode });
-    statements.push(...awardStatements(st.seasonId, weeklyAwards(week, lines)));
+    weekAwards = weeklyAwards(week, lines);
+    statements.push(...awardStatements(st.seasonId, weekAwards));
   }
   const games = await seasonGames(db, st.seasonId);
   let champion: string | undefined;
@@ -193,6 +196,10 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
       ),
     );
   }
+  // ④⑥ The players' week (T4-03): growth, condition, fatigue, morale, popularity; at O1 the
+  // decline and retirements.
+  const dev = await developmentWeek(db, st, master, [...weekAwards, ...seasonAwardsOut]);
+  statements.push(...dev.statements);
   statements.push(setTurnStatement({ seasonId, turnIndex: st.turnIndex + 1, turnCode: next.code }));
   await db.execBatch(statements);
   const userGame = played.find((g) => g.home === user || g.away === user);
@@ -204,6 +211,9 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
     played: played.length,
     ...(userGame ? { userGame } : {}),
     ...(champion ? { champion } : {}),
+    ...(dev.retired.length
+      ? { retired: dev.retired.filter((x) => x.team === user).map(({ name, age }) => ({ name, age })) }
+      : {}),
     ...(seasonAwardsOut.length ? { newYear: true } : {}),
     ...(phase === 'PLAYOFF' || st.turnCode === 'W18'
       ? {
