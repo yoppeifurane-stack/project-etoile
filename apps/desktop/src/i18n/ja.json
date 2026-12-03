@@ -1,0 +1,12 @@
+{
+  "app.title": "PROJECT ÉTOILE",
+  "app.subtitle": "アメリカンフットボール球団経営シミュレーション",
+  "demo.run": "デモ試合を回す",
+  "demo.running": "試合中…",
+  "demo.result": "{home} {homeScore} − {awayScore} {away}",
+  "demo.stats": "{plays}プレー・{ms}ミリ秒（ワーカーで計算）",
+  "demo.keyPlays": "主なプレー",
+  "env.tauri": "デスクトップアプリで動いています",
+  "env.browser": "ブラウザで動いています（データベースなし）",
+  "error.generic": "エラー：{message}"
+}

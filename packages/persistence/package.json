@@ -1,0 +1,10 @@
+{
+  "name": "@etoile/persistence",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Persistence: the SQL executor interface, schema and migrations, repositories (docs/08, docs/07 §3.3)",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}
