@@ -17,16 +17,11 @@
       "op": "ADD_ATTR",
       "attr": "SPD",
       "value": 6
-    },
-    {
-      "op": "ADD_ATTR",
-      "attr": "ELU",
-      "value": 6
     }
   ],
   "procChance": 1,
   "limits": null,
-  "relatedAttrs": ["SPD", "ELU"],
+  "relatedAttrs": ["SPD"],
   "ui": {
     "icon": "run",
     "logTemplate": "{player}が自ら走った"

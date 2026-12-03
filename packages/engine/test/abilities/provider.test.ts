@@ -7,6 +7,9 @@ import { readFileSync } from 'node:fs';
 import { ABILITY_HOOKS, CommentarySchema, type AbilityDef } from '@etoile/content';
 import {
   HOOK_IDS,
+  Prob,
+  addAbilityLogits,
+  collectHooks,
   createAbilityProvider,
   createRng,
   initialState,
@@ -254,5 +257,36 @@ describe('in a match', () => {
     }
     assert.ok(triggers > 50, `${triggers}`);
     assert.ok(comp[0]! / comp[1]! > base[0]! / base[1]! + 0.015, `${comp} vs ${base}`);
+  });
+});
+
+describe('several hooks in one resolution (T2-23)', () => {
+  it('an effect without its own hook counts once; effects pinned to a hook still apply there', () => {
+    const def = ability({
+      hooks: ['CONTACT', 'FUMBLE'],
+      positions: ['WR'],
+      effects: [
+        { op: 'ADD_LOGIT', check: 'fumble', value: -0.8 },
+        { op: 'ADD_LOGIT', check: 'tackle', value: -0.3, hook: 'CONTACT' },
+        { op: 'ADD_LOGIT', check: 'strip', value: -0.2, hook: 'FUMBLE' },
+      ],
+    });
+    const prov = provider([def]);
+    const mods = collectHooks(
+      prov,
+      (hook) => ctx({ hook }),
+      ['CONTACT', 'FUMBLE'],
+      createRng(1n, 't'),
+    );
+    assert.deepEqual(
+      mods.map((m) => [m.hook, m.modifier.op === 'ADD_LOGIT' ? m.modifier.check : '']),
+      [
+        ['CONTACT', 'fumble'],
+        ['CONTACT', 'tackle'],
+        ['FUMBLE', 'strip'],
+      ],
+    );
+    const p = addAbilityLogits(Prob.logit('fumble', 0), mods, 'fumble', balance);
+    assert.equal(p.logit, -0.8);
   });
 });

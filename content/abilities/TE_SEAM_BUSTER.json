@@ -7,7 +7,12 @@
   "category": "POSITIVE",
   "positions": ["TE"],
   "hooks": ["ROUTE_SEP"],
-  "conditions": [],
+  "conditions": [
+    {
+      "type": "ROUTE_CLASS",
+      "classes": ["DEEP"]
+    }
+  ],
   "effects": [
     {
       "op": "SHIFT_ATTENTION",
