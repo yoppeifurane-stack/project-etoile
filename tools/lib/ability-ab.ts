@@ -155,6 +155,8 @@ export function roleOf(a: AbilityDef): AbRole {
   // Drawing the coverage to herself helps the others: measured by team (T2-10b). Drawing it away
   // from herself (Seam Buster) is her own gain: receiver (T2-14).
   if (shifts.some((e) => !(e.target === 'SELF' && e.value < 0))) return 'team';
+  // A rusher whose ability also reaches the QB's escape or the run (T2-22: Interior Disruptor).
+  if (DEFENSE.has(pos) && hooks.includes('PASS_RUSH')) return 'rusher';
   if (DEFENSE.has(pos) && hooks.includes('CONTACT') && !hooks.includes('PASS_RUSH'))
     return 'tackler';
   if (DEFENSE.has(pos)) {

@@ -97,7 +97,10 @@ describe('the holder’s own plays (T2-10b)', () => {
     assert.equal(roleOf(def('OL_WALL')), 'blocker');
     assert.equal(roleOf(def('OL_ANCHOR')), 'blocker');
     assert.equal(roleOf(def('WR_DEEP_THREAT')), 'team');
-    assert.equal(roleOf(def('LB_GREEN_DOT')), 'team');
+    // T2-22: Elite again, with her own tackles (reroll): measured as a tackler.
+    assert.equal(roleOf(def('LB_GREEN_DOT')), 'tackler');
+    // T2-22: a rusher whose ability also reaches the run.
+    assert.equal(roleOf(def('DL_INTERIOR')), 'rusher');
     assert.equal(roleOf(def('QB_PA_ARTIST')), 'playAction');
     assert.equal(roleOf(def('RED_BUTTERFINGERS')), 'team');
     assert.equal(roleOf(def('GEN_IRON')), 'injury');

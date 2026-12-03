@@ -1,0 +1,38 @@
+{
+  "id": "RB_HOME_RUN",
+  "name": "Home Run Hitter",
+  "nameJa": "一発屋",
+  "description": "抜け出したら誰にも追いつけない。",
+  "rarity": "ELITE",
+  "category": "POSITIVE",
+  "procChance": 1,
+  "limits": null,
+  "mvp": false,
+  "positions": ["RB"],
+  "hooks": ["CONTACT"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_YARDS",
+      "target": "BREAKAWAY",
+      "yards": 8
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "tackle",
+      "value": -0.6
+    }
+  ],
+  "relatedAttrs": ["SPD", "ACC"],
+  "ui": {
+    "icon": "rocket",
+    "logTemplate": "{player}が一気に抜け出した"
+  },
+  "appliesTo": ["RUN"],
+  "counters": [
+    {
+      "ability": "S_LAST_LINE",
+      "effect": "最後の砦"
+    }
+  ]
+}

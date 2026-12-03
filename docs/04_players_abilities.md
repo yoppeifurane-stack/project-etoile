@@ -390,7 +390,7 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 }
 ```
 
-- 条件（`conditions`）の語彙：`ON_FIELD`, `DOWN_IN`, `DISTANCE_GTE`, `FIELD_ZONE`, `CLUTCH`, `PLAYOFF`, `PERIOD`, `TRAILING`, `LEADING`, `TWO_MIN`, `ROUTE_CLASS`（THROW・CATCH ではそのプレーのルート、ROUTE_SEP では持ち主自身のルート。T2-10c）, `COVERAGE_TYPE`(MAN/ZONE), `ALIGNED`, `ENERGY_GTE`, `HURRIED`, `ON_RUN`, `TARGETED`, `CHEM_GTE`, `TEAMMATE_HAS_ABILITY`。
+- 条件（`conditions`）の語彙：`ON_FIELD`, `DOWN_IN`, `DISTANCE_GTE`, `FIELD_ZONE`, `CLUTCH`, `PLAYOFF`, `PERIOD`, `TRAILING`, `LEADING`, `TWO_MIN`, `ROUTE_CLASS`（THROW・CATCH ではそのプレーのルート、ROUTE_SEP では持ち主自身のルート。T2-10c）, `COVERAGE_TYPE`(MAN/ZONE), `ALIGNED`, `ENERGY_GTE`, `HURRIED`, `ON_RUN`, `TARGETED`, `CHEM_GTE`, `TEAMMATE_HAS_ABILITY`, `LAST_TACKLER`（持ち主がタックルの連鎖の最後のタックラー：ランの最終レベル、捕球後の最後のタックラー。T2-22）。
 - 共通ルール：**エネルギー50未満では身体系の能力（スピード・ラッシュ・突破系）は発動しない**。
 - 同じ効果が重なる場合、同一 `check` への加算は合計で上限（ロジット ±1.0、ADD_ATTR ±15。マイナス側も同じ幅で止める。`balance.json` の `abilities`）。上限で止めるときは「選手ID → 能力ID」の順に足して、あふれた分を切る（`03` §5.4）。
 
@@ -405,14 +405,14 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
   - `SHIFT_ATTENTION(SELF|SHORT|INTER|DEEP, v)`：ゾーンの注意配分（`03` §6.5.3）の重み。SELF は受け手の能力で、その受け手への注意の重みが 1＋v（おとり）。SHORT・INTER・DEEP は守備者の能力で、そのクラスのルートへの注意の重みが 1＋v。
   - `FORCE_ASSIGNMENT(CHIP)`：ラッシャーの能力。残っていて拾う相手のいない RB・TE が、そのラッシャーへのダブルチームに加わる。
   - `TRIGGER_EVENT(BREAKAWAY|STRIP)`：BREAKAWAY はボール保持者の能力で、タックルを1つかわせばそこでブレイクアウェイ。STRIP はタックラー・ラッシャーの能力で、ストリップ・ファンブルの判定が有利（`REROLL` と同じ）。
-- **量の語彙（T2-10d）**：`ADD_YARDS(YAC_BASE, yd)` は捕球後の走りの基準（ルートの `yacBase`）に持ち主の分を足す（`yac.baseScale` を掛ける）。`ADD_TIME(FREE_ARRIVAL, s)` はフリーになったラッシャーの到達時刻に足す。
+- **量の語彙（T2-10d）**：`ADD_YARDS(YAC_BASE, yd)` は捕球後の走りの基準（ルートの `yacBase`）に持ち主の分を足す（`yac.baseScale` を掛ける）。`ADD_TIME(FREE_ARRIVAL, s)` はフリーになったラッシャーの到達時刻に足す。`ADD_YARDS(BREAKAWAY, yd)` はボール保持者のブレイクアウェイの平均に足す（T2-22）。
 - 発動した能力は、区切りのフックに加えて、そのプレーの解決の中で集めた分も `PlayRecord.abilities`・`MatchResult.abilityTriggers` に残る。
 
 ---
 
 ## 8. 特殊能力カタログ（初期実装版）
 
-凡例：レア＝U(緑) / R(青) / E(紫) / L(金)。MVP＝Phase 2で最初に実装する50種（正能力47＋レジェンダリー3）。赤能力はMVPで4種（ザル手・ファンブル癖・本番に弱い・ガラスの体）。
+凡例：レア＝U(緑) / R(青) / E(紫) / L(金)。MVP＝Phase 2で最初に実装する50種（正能力47＋レジェンダリー3）。赤能力はMVPで4種（ザル手・ファンブル癖・本番に弱い・ガラスの体）。 MVP の列の「T2-22」は T2-22 で追加した Elite（§8.16）。
 
 総数：正能力91、赤能力11、コンボ10。
 
@@ -421,7 +421,7 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 | ID | 名称 | レア | MVP | フック | 条件 | 効果 | 制限 | 対抗手段 |
 |---|---|---|---|---|---|---|---|---|
 | QB_PRECISION | Precision Pass／精密射撃 | R | ○ | THROW | プレッシャーなし・ポケット内 | SAC・MAC +6、ボールの質のσ×0.85 | — | プレッシャー（即時無効）、ブリッツ |
-| QB_SURGEON | Surgeon／精密機械 | E | | THROW | 同上 | SAC・MAC +8、DAC +4、σ×0.75 | — | 同上。Precisionの上位 |
+| QB_SURGEON | Surgeon／精密機械 | E | T2-22 | THROW | 同上 | SAC・MAC +8、DAC +4、σ×0.75 | — | 同上。Precisionの上位 |
 | QB_CANNON | Cannon Arm／豪腕 | R | ○ | THROW | 空中15yd以上 | THP +8（射程+2.6yd、着弾分離+0.1） | — | ツーハイ守備の深いヘルプ |
 | QB_MOONBALL | Moonball／ムーンボール | U | | THROW | GO/POST・分離0.5以上 | DAC +4 | — | 深いヘルプ |
 | QB_QUICK_RELEASE | Quick Release／早撃ち | R | ○ | QB_READ, PRESSURE | 常時 | プレッシャー判定の猶予 -0.2s（ぎりぎりまで投げられる） | — | フリーラッシャー（猶予が足りない） |
@@ -444,7 +444,7 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 | RB_ELUSIVE | Elusive Back／幻影 | R | ○ | CONTACT | 第1タックル・ジューク選択時 | ELU +10 | — | S_LAST_LINE、PURの高い守備 |
 | RB_ONE_CUT | One-Cut／一閃 | U | ○ | RUN_LANE | ゾーンラン | レーン選択ノイズ ×0.7、カットバックレーン +0.3 | — | 規律ある守備（PRC高） |
 | RB_PATIENT | Patient Runner／待てる走り | U | | RUN_LANE | 常時 | 選んだレーン近傍の敗北ブロック1つを振り直す（ブロックが0.3s長く持つ） | 1プレー1回 | ペネトレーション |
-| RB_HOME_RUN | Home Run Hitter／一発屋 | E | | CONTACT | 第2レベル突破時 | ブレイクアウェイ平均 +8yd、追走による追いつき判定を守備不利で | — | S_LAST_LINE |
+| RB_HOME_RUN | Home Run Hitter／一発屋 | E | T2-22 | CONTACT | 第2レベル突破時 | ブレイクアウェイ平均 +8yd、追走による追いつき判定を守備不利で | — | S_LAST_LINE |
 | RB_WORKHORSE | Workhorse／鉄人 | R | ○ | FATIGUE, CONTACT | キャリー15回以上の第4Q | キャリー消耗 ×0.7、BTK・ELU +4 | — | 早い段階での大量リード（ランを使わなくなる） |
 | RB_SECURITY | Ball Security／確保の鬼 | U | ○ | FUMBLE | 常時 | ファンブルロジット -0.8 | — | — |
 | RB_SAFETY_VALVE | Safety Valve／頼れる出口 | U | | QB_READ, CATCH | チェックダウン | CTH +5、QBのチェックダウン閾値 -0.2、YAC +1 | — | LB_COVERAGE |
@@ -455,9 +455,9 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 
 | ID | 名称 | レア | MVP | フック | 条件 | 効果 | 制限 | 対抗手段 |
 |---|---|---|---|---|---|---|---|---|
-| WR_ROUTE_TECH | Route Technician／職人ルート | R | ○ | ROUTE_SEP | SHORT/INTER | 対マン分離 +0.5、対ゾーンのAWR項 ×2 | — | CB_SHUTDOWN |
+| WR_ROUTE_TECH | Route Technician／職人ルート | R | ○ | ROUTE_SEP | SHORT/INTER（T2-22 で実装を合わせた） | 対マン分離 +0.5、対ゾーンのAWR項 ×2 | — | CB_SHUTDOWN |
 | WR_SURE_HANDS | Sure Hands／吸着ハンド | R | ○ | CATCH | ボール質0.15以上 | 落球時に有利で振り直し、競り合い時 CTH +5 | — | S_ENFORCER |
-| WR_GLUE | Glue Hands／魔法の手 | E | | CATCH | 同上 | 捕球可能な球は落とさない（DROPを発生させない）、競り合い +0.5 | — | 大きく外れた球は無理 |
+| WR_GLUE | Glue Hands／魔法の手 | E | T2-22 | CATCH | 同上 | 捕球可能な球は落とさない（DROPを発生させない）、競り合い +0.5 | — | 大きく外れた球は無理 |
 | WR_DEEP_THREAT | Deep Threat／深淵の脅威 | U（T2-10d で R から。注意の移動は 1.2 にしても味方の成功 +1pt に届かない） | ○ | ROUTE_SEP | DEEPルート時 | **深いヘルプ守備者の注意を自分に引く**（SHIFT_ATTENTION SELF +0.6。T2-10c で 0.33 から。セーフティを引き付け、味方の中距離が空く）、DRR +4 | — | S_CENTER_FIELDER（無効化）、Cover 4 |
 | WR_BURNER | Burner／光速 | U | ○ | ROUTE_SEP | DEEPルート | SPD +6、深いルートの分離 +0.5（「分離変化 ×1.5」の近似。T2-10c） | — | 深いヘルプ |
 | WR_MOSSED | Jump Ball／空中戦の覇者 | E | | CATCH | 分離1.0未満 | 捕球判定を有利で振り直し、PDロジット -0.5 | — | CB_BALL_HAWK |
@@ -474,7 +474,7 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 | TE_SEAM_BUSTER | Seam Buster／シーム破り | U（T2-14 で R から） | ○ | ROUTE_SEP | SEAM・シングルハイ | 中央ディープ守備の自分への注意 ×0.75、MRR・DRR +4 | — | ツーハイ |
 | TE_INLINE | Inline Blocker／第六のOL | R | ○ | RUN_BLOCK, PASS_RUSH | ブロック時 | RBP・RBF +6、エッジへのチップでラッシュ勝利時間 +0.5s | — | — |
 | TE_BLANKET | Security Blanket／安心毛布 | U | | QB_READ | QBが圧力下 | 自分への投球閾値 -0.3、CTH +4 | — | LB_COVERAGE |
-| TE_MISMATCH | Mismatch／ミスマッチ | E | | ROUTE_SEP, CATCH | マン | LBが相手なら分離 +0.8、Sが相手なら CIT +8 | — | S_HYBRID、ゾーン |
+| TE_MISMATCH | Mismatch／ミスマッチ | E | T2-22 | ROUTE_SEP, CATCH | マン | LBが相手なら分離 +0.8、Sが相手なら CIT +8 | — | S_HYBRID、ゾーン |
 | TE_UNICORN | Unicorn／ユニコーン | **L** | | RUN_BLOCK, ROUTE_SEP | 同じ配置からのラン/PA | ランでは RBP・RBF +8 の完全なブロッカー、**同じ配置からのPAでは自身の分離 +1.0**（守備がランかパスか判別できない） | 1ドライブ2回まで | LB_RUN_DIAG、LB_MIND_READER |
 
 ### 8.5 OL（7）
@@ -496,7 +496,7 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 | DL_EDGE_THREAT | Edge Threat／刃のエッジ | R | ○ | PASS_RUSH | エッジから | **TE/RBが保護にいれば1人を自分へのチップに強制**（攻撃側のルートが1本減る）。チップできなければエッジ +5 | — | MAX保護、クイックパス |
 | DL_SPEED_RUSH | Speed Rush／疾風ラッシュ | R | ○ | PASS_RUSH | フィネス選択時 | 到達時間 -0.15s、FMV +6 | — | OL_MIRROR、ドロー |
 | DL_BULL_RUSH | Bull Rush／猛牛 | R | ○ | PASS_RUSH | パワー選択時 | PMV +6、勝利時にQBのポケット感覚の補正を無効化 | — | OL_ANCHOR |
-| DL_INTERIOR | Interior Disruptor／内側の破壊者 | E | | PASS_RUSH, RUN_BLOCK | DTとして2.0s未満で勝利 | QBのステップアップ不可・脱出ロジット -0.8、ランではペネトレーション率上昇 | — | ダブルチーム、スクリーン |
+| DL_INTERIOR | Interior Disruptor／内側の破壊者 | E | T2-22 | PASS_RUSH, RUN_BLOCK | DTとして2.0s未満で勝利 | QBのステップアップ不可・脱出ロジット -0.8、ランではペネトレーション率上昇 | — | ダブルチーム、スクリーン |
 | DL_RUN_STUFFER | Run Stuffer／ランの壁 | U | ○ | RUN_BLOCK | ラン | BSH +6、ダブルチームの攻撃側ボーナスを 0.9→0.5 に | — | パス、カウンター |
 | DL_STRIP | Strip Sack／ストリップ職人 | U | | PRESSURE | サック時 | ストリップロジット +0.8 | — | QBのボール保持（CAR）、クイックパス |
 | DL_BATTED | Bat Down／はたき落とし | U | | THROW | 未到達ラッシャー・空中10yd未満 | 4%でパスを叩き落とす | — | ロールアウト、ブーツ |
@@ -507,7 +507,7 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 
 | ID | 名称 | レア | MVP | フック | 条件 | 効果 | 制限 | 対抗手段 |
 |---|---|---|---|---|---|---|---|---|
-| LB_GREEN_DOT | Green Dot／守備の司令塔 | U（T2-16 で E から） | ○ | PRE_SNAP_READ | 出場中 | 守備全員 PRC +4・ZCV/MCV +4（T2-16）、PAの食いつき -0.5、相手のオーディブル時に50%でカバレッジを修正 | — | QB_MAESTRO |
+| LB_GREEN_DOT | Green Dot／守備の司令塔 | E（T2-16 で U に下げ、T2-22 で E に戻す） | ○ | PRE_SNAP_READ, CONTACT | 出場中 | 守備全員 PRC・ZCV・MCV +6（T2-22。T2-16 は +4）、本人のタックルを有利で振り直す（T2-22：いつも正しい位置にいる）、PAの食いつき -0.5、相手QBのカバレッジ識別 -0.6、相手のオーディブル時に50%でカバレッジを修正 | — | QB_MAESTRO |
 | LB_THUMPER | Thumper／破壊のタックル | R | ○ | CONTACT | タックル時 | HIT +8、ファンブル誘発 +0.5、タックル +0.5（T2-14） | — | RB_SECURITY |
 | LB_COVERAGE | Coverage Backer／カバーLB | R | ○ | ROUTE_SEP | RB/TE相手 | MCV・ZCV +6 | — | TE_MISMATCH |
 | LB_RANGE | Sideline-to-Sideline／縦横無尽 | U | | CONTACT | 常時 | PUR +6、2人目到達ボーナス +0.2 | — | — |
@@ -535,7 +535,7 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 | S_ENFORCER | Enforcer／番犬 | U（T2-14 で R から） | ○ | CONTACT, CATCH | タックル・競り合い | HIT +8、自分が絡む競り合い捕球に -0.3、タックル +0.5（T2-14） | — | WR_GLUE |
 | S_BOX | Box Safety／ボックスの守護者 | U | | RUN_LANE | ボックス内 | フィット品質 +0.2 | — | PA |
 | S_ROBBER | Robber／ロバー | R | | ROUTE_SEP, CATCH | ROB役 | 中央INTERへの投球で空中の寄り +0.4、INT +0.05 | — | 深いパス |
-| S_LAST_LINE | Last Line／最後の砦 | U | ○ | CONTACT | 最終レベルのタックラー | タックルロジット +0.5 | — | RB_HOME_RUN |
+| S_LAST_LINE | Last Line／最後の砦 | U | ○ | CONTACT | 最終レベルのタックラー（T2-22 で実装を合わせた） | タックルロジット +0.8（T2-22 で +0.5 から） | — | RB_HOME_RUN |
 | S_DISGUISE | Disguise Master／偽装の達人 | E | | PRE_SNAP_READ | 出場中 | チームの偽装率 +25%、偽装時のQB識別にさらに -0.5、QB_MAESTROの確定読みを格下げ | — | QB_FIELD_GENERAL（相殺） |
 | S_GUARDIAN | Guardian Angel／守護天使 | **L** | | CONTACT, CATCH | 出場中 | **1ハーフ1回、相手のブレイクアウェイを確定で止める**（第3レベルのタックル自動成功）。彼女の範囲への深いパスで INT +0.08 | 1ハーフ1回（タックル） | 彼女から遠いサイドへの攻撃 |
 
@@ -545,7 +545,7 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 |---|---|---|---|---|---|
 | K_BIG_LEG | Big Leg／大砲キック | R | ○ | KICK | FG射程 +5yd |
 | K_ICE | Ice Veins／氷の脚 | R | ○ | KICK | clutchの重圧ペナルティ無効、clutch時ロジット +0.3 |
-| K_AUTOMATIC | Automatic／ミスター確実 | E | | KICK | 45yd以内のFG・PATでロジット +0.6 |
+| K_AUTOMATIC | Automatic／ミスター確実 | E | T2-22 | KICK | 45yd以内のFG・PATでロジット +0.6 |
 | K_LEGEND | Legendary Leg／伝説の脚 | **L** | | KICK | FG射程 +8yd、**決勝点になるFGでロジット +0.8**。1試合1回、射程を+5yd超えて挑戦できる |
 | P_COFFIN | Coffin Corner／棺桶コーナー | R | ○ | KICK | ピン狙いの着地誤差 -2yd、タッチバック確率半減 |
 | P_HANG | Hang Time／滞空王 | U | | KICK | 滞空時間 +0.4s（リターン減・フェアキャッチ増） |
@@ -618,6 +618,25 @@ MVP のレジェンダリー（盤上の支配者・独壇場・サック女王�
 - **実況**：発動した能力は日本語名で、レジェンダリーは専用の金色の行（`ABILITY_LEGENDARY`「★金色の輝き★ {holder}の【{ability}】が発動！」など）で伝える。同じプレーで同じ選手の同じ能力は1回だけ。
 
 省略：盤上の支配者の「識別に成功したプレーだけ読み時間 −0.1s」は毎プレーの −0.1s に、「コーチ知識表で最善のチェックへ変更」は確定読み＋オーディブル権（T1-16 の仕組み）に置き換えた。独壇場の 2-Man での半減、サック女王のダブルチーム時の味方へのエッジ +6 は入れていない。
+
+### 8.16 実装メモ（T2-22：Elite の追加と攻守の釣り合い）
+
+実装した能力のうち Elite の正能力は3種（鉄壁・封殺・中堅の番人）だけで、16ポジション中13ポジションに Elite がなかった。そのため生成のレア抽選で Elite が当たっても Rare に落ち、リーグの Elite 保持者は 3.9% だった（§12.3 の目標 10〜15%）。**ユーザーの判断**で、カタログの Elite のうち未実装のものを、Elite のないポジションに1つずつ入れた。LB は守備の司令塔を E に戻した。
+
+| 能力 | ポジション | 実装（近似） | A/B（役割、目標 +5〜10pt） |
+|---|---|---|---|
+| QB_SURGEON 精密機械 | QB | 精密射撃と同じ条件（プレッシャーなし・ポケット内）で SAC・MAC +15、DAC +6。σ×0.75 は能力値で近似。精密射撃の上位（`upgradeTo`、同時には持たない） | +6.2（team） |
+| RB_HOME_RUN 一発屋 | RB | ブレイクアウェイの平均 +8yd（`ADD_YARDS BREAKAWAY`）、タックル −0.6（「追いつき判定を守備不利で」の近似） | +7.3（team） |
+| WR_GLUE 魔法の手 | WR・TE | 自分への投球で捕球ロジット +0.6・CIT +10。吸着ハンドの上位。「有利で振り直す」は +11.0pt と強すぎ、リーグの1試投も +0.13 上げたので、ロジットにした | +6.1（receiver） |
+| TE_MISMATCH ミスマッチ | TE | 自分への投球かつマンのとき、CIT +12・捕球 +0.5・PD −0.5。「LB なら分離、S なら CIT」は、分離の場面でマン・ゾーンや相手が分からないため捕球の場面にまとめた | +5.4 ± 2.1（receiver） |
+| DL_INTERIOR 内側の破壊者 | DT | ラッシュ PMV・FMV +10、勝利時間 −0.3s、ランのペネトレーション +0.8。DE にも付けるとサック率が +2.5pt 上がったので、設計書どおり DT のみ。QB の脱出 −0.8 はサック率を上げるだけで本人の価値に出なかったので入れていない | +5.9（rusher） |
+| K_AUTOMATIC ミスター確実 | K | レッドゾーン・ゴール前（約37yd以内）の FG・PAT でロジット +0.6、有利で振り直し。「45yd 以内」はフィールドの区分で近似 | +4.0 ± 0.5（team、誤差の中） |
+| LB_GREEN_DOT 守備の司令塔 | OLB・ILB | 守備全員 PRC・ZCV・MCV +6、本人のタックルを有利で振り直す、相手のカバレッジ識別 −0.6、PA の食いつき −0.5。T2-16 で守備全員への効果だけでは E に届かなかったので、本人の働き（タックル）を足した | +5.6（tackler） |
+
+- 条件 `LAST_TACKLER` と量 `ADD_YARDS BREAKAWAY` を足した（§7.3）。ランのペネトレーションの能力ロジットは、その守備者本人の分だけを数えるようにした（それまで使う能力がなかった）。
+- `pnpm ability-ab` の役割：守備で PASS_RUSH を持つ能力は rusher（内側の破壊者）。守備の司令塔は CONTACT を持つので tackler で測る。
+- FB・P には Elite がないまま（カタログにない）。生成ではこの2つは Rare に落ちる。
+- **攻守の釣り合い**（T2-15 で見つかった、能力による1試投・レッドゾーンの押し上げと長いランの押し下げ）：能力ごとに外して測ると（2シーズン）、職人ルート1つで1試投 +0.22・レッドゾーン +2.6pt。設計書の条件（SHORT/INTER）が実装に入っていなかったので合わせた（T2-05 では分離の場面でルートの種類が分からなかったが、T2-10c で ROUTE_CLASS が使えるようになっていた）。A/B は +3.7 → +5.8（R の幅の中）。最後の砦は、設計書の「最終レベルのタックラー」を実装に入れ（`LAST_TACKLER`）、タックル +0.5 → +0.8（A/B +0.7 ± 0.5）。記録は `docs/calibration/T2-22.md`。
 
 ## 9. 赤（マイナス）能力【確定 D-05】
 
@@ -751,7 +770,7 @@ UIではユニット平均（例：「パス連携 B」「OL連携 C」）を表
   3. OVR合わせ：OVR が目標とずれた分を全能力値に足す（最大 `fitPasses` 回）。目標との差は ±1 以内。
   4. 能力：正能力の数は二項分布（最大 `maxPositive` 5、平均は上の表）。レアは上の表から抽選し、そのポジションにそのレアの能力がなければ1段下のレアから選ぶ（レジェンダリーは QB・WR・DL にしかないので、他のポジションの上位の割合は表より低くなる）。レジェンダリーは1人1つまで、同じ能力・昇格の前後の重複なし、コンボは付けない。重みは `max(0.25, 1 + 0.1 ×（能力の関連能力値の平均 − 全能力値の平均）)`（得意な能力値に合った能力が付きやすい）。赤能力は1つまで。
   5. プロフィール：名前（地域ごとの名前の表。架空の組み合わせ）、地域（US 82%、FR 8%、BE 4%、QC 6%＝フランス語話者18%、`05` §7.3）、新人の年齢 21〜23、身長・体重（ポジション別の平均と標準偏差）、利き腕（左10%）、成長タイプ（`02` §6.2 の割合）、潜在（S 3%・A 12%・B 30%・C 35%・D 15%・E 5%【提案】）、性格（8種同じ割合【提案】）、プレースタイルのラベル、肖像の種。
-- リーグのロスター（`leagueRoster` に生成用のコンテンツを渡したとき。`runSeason` は渡す）：各選手の水準を目標OVRとして `generatePlayer` で作る（年齢 22〜32）。生成直後の分布は `docs/calibration/T2-11.md`。§12.3 の定常状態との差（レジェンダリー・Eliteが少ない）は、閃き・昇格・覚醒（Phase 4）で埋まる想定。
+- リーグのロスター（`leagueRoster` に生成用のコンテンツを渡したとき。`runSeason` は渡す）：各選手の水準を目標OVRとして `generatePlayer` で作る（年齢 22〜32）。生成直後の分布は `docs/calibration/T2-11.md`。§12.3 の定常状態との差（レジェンダリー・Eliteが少ない）は、閃き・昇格・覚醒（Phase 4）で埋まる想定。T2-22 で Elite のないポジションに Elite を足し、生成リーグの Elite 保持者は 3.9 → 約9〜10%（FB・P は Rare に落ちる。§8.16）。
 
 ### 12.2 能力の喪失
 

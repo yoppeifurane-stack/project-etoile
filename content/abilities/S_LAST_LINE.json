@@ -7,12 +7,16 @@
   "category": "POSITIVE",
   "positions": ["S", "CB"],
   "hooks": ["CONTACT", "YAC"],
-  "conditions": [],
+  "conditions": [
+    {
+      "type": "LAST_TACKLER"
+    }
+  ],
   "effects": [
     {
       "op": "ADD_LOGIT",
       "check": "tackle",
-      "value": 0.5
+      "value": 0.8
     }
   ],
   "procChance": 1,

@@ -11,6 +11,7 @@ import {
   hasEvent,
   rerollMode,
   rollCheck,
+  yardsBonus,
 } from '../../abilities/apply.ts';
 import {
   NO_ABILITIES,
@@ -285,7 +286,7 @@ function resolveRunPlay(
       'penetration.quickness',
       R.penK * (d('ACC') - 70),
     );
-    p = addAbilityLogits(p, contactMods, 'penetration', balance);
+    p = addAbilityLogits(p, contactMods, 'penetration', balance, [defense[penCandidate.slot]!.id]);
     if (input.flog) p.record(input.flog);
     penetration = rng.next() < p.value;
   }
@@ -336,6 +337,15 @@ function resolveRunPlay(
   let missed = 0;
   let breakaway = true;
   let fumble: FumbleResult | null = null;
+  // The last level's tackler: her LAST_TACKLER effects (T2-22) join the tackle there.
+  const last = levels.at(-1);
+  const lastId = last ? defense[last.primary]!.id : undefined;
+  const lastMods = lastId
+    ? [
+        ...contactMods.filter((m) => m.playerId !== lastId),
+        ...collectFor({ involved: [lastId], facts: { lastTackler: lastId } }, 'CONTACT'),
+      ]
+    : contactMods;
   for (const lv of levels) {
     const tk = defense[lv.primary]!;
     const d = effOf(ctx, tk, lv.primary, false);
@@ -353,10 +363,11 @@ function resolveRunPlay(
     let p = Prob.logit('tackle', T.base).add('tackle.matchup', T.k * (defR - offR));
     if (gang) p = p.add('tackle.rally', T.rally);
     const pair = [carrier.id, tk.id];
-    p = addAbilityLogits(p, contactMods, 'tackle', balance, pair);
+    const tkMods = lv === last ? lastMods : contactMods;
+    p = addAbilityLogits(p, tkMods, 'tackle', balance, pair);
     if (input.flog) p.record(input.flog);
     contacts.push(tk.id);
-    const tackled = rollCheck(rng, p.value, rerollMode(contactMods, 'tackle', pair));
+    const tackled = rollCheck(rng, p.value, rerollMode(tkMods, 'tackle', pair));
     fumble = fumbleCheck({
       ...ctx,
       carrier,
@@ -379,7 +390,13 @@ function resolveRunPlay(
     // TRIGGER_EVENT BREAKAWAY (T2-04): beating a tackle, the carrier is gone.
     if (hasEvent(contactMods, carrier.id, 'BREAKAWAY')) break;
   }
-  if (breakaway) yards += rng.exponential(T.breakawayMean + T.breakawaySpdK * (cc('SPD') - 70));
+  // ADD_YARDS BREAKAWAY (RB_HOME_RUN, T2-22): the carrier's own breakaway mean.
+  if (breakaway)
+    yards += rng.exponential(
+      T.breakawayMean +
+        T.breakawaySpdK * (cc('SPD') - 70) +
+        yardsBonus(contactMods, 'BREAKAWAY', carrier.id),
+    );
 
   const yards10 = Math.min(Math.round(yards * TENTHS), toGoal);
   const whole = Math.round(yards10 / TENTHS);

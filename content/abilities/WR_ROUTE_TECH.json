@@ -7,7 +7,12 @@
   "category": "POSITIVE",
   "positions": ["WR", "TE"],
   "hooks": ["ROUTE_SEP"],
-  "conditions": [],
+  "conditions": [
+    {
+      "type": "ROUTE_CLASS",
+      "classes": ["SHORT", "INTER"]
+    }
+  ],
   "effects": [
     {
       "op": "ADD_SEP",

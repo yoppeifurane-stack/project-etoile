@@ -37,5 +37,6 @@
     {
       "effect": "番犬セーフティ"
     }
-  ]
+  ],
+  "upgradeTo": "WR_GLUE"
 }

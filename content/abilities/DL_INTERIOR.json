@@ -1,0 +1,54 @@
+{
+  "id": "DL_INTERIOR",
+  "name": "Interior Disruptor",
+  "nameJa": "内側の破壊者",
+  "description": "内側から一瞬で割って入り、逃げ道を消す。",
+  "rarity": "ELITE",
+  "category": "POSITIVE",
+  "procChance": 1,
+  "limits": null,
+  "mvp": false,
+  "positions": ["DT"],
+  "hooks": ["PASS_RUSH", "CONTACT"],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "PMV",
+      "value": 10,
+      "hook": "PASS_RUSH"
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "FMV",
+      "value": 10,
+      "hook": "PASS_RUSH"
+    },
+    {
+      "op": "ADD_TIME",
+      "target": "RUSH_WIN",
+      "seconds": -0.3,
+      "hook": "PASS_RUSH"
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "penetration",
+      "value": 0.8,
+      "hook": "CONTACT"
+    }
+  ],
+  "relatedAttrs": ["PMV", "FMV", "BSH"],
+  "ui": {
+    "icon": "bolt",
+    "logTemplate": "{player}が内側を割った"
+  },
+  "appliesTo": ["RUN", "PASS"],
+  "counters": [
+    {
+      "effect": "ダブルチーム"
+    },
+    {
+      "effect": "スクリーン"
+    }
+  ]
+}

@@ -3,10 +3,10 @@
   "name": "Green Dot",
   "nameJa": "守備の司令塔",
   "description": "守備全体を指揮し、読みを鋭くする。",
-  "rarity": "UNCOMMON",
+  "rarity": "ELITE",
   "category": "POSITIVE",
   "positions": ["OLB", "ILB"],
-  "hooks": ["PRE_SNAP_READ", "ROUTE_SEP", "RUN_LANE"],
+  "hooks": ["PRE_SNAP_READ", "ROUTE_SEP", "RUN_LANE", "CONTACT", "YAC"],
   "conditions": [
     {
       "type": "ON_FIELD"
@@ -16,20 +16,26 @@
     {
       "op": "ADD_ATTR",
       "attr": "PRC",
-      "value": 4,
+      "value": 6,
       "to": "TEAM"
     },
     {
       "op": "ADD_ATTR",
       "attr": "ZCV",
-      "value": 4,
+      "value": 6,
       "to": "TEAM"
     },
     {
       "op": "ADD_ATTR",
       "attr": "MCV",
-      "value": 4,
+      "value": 6,
       "to": "TEAM"
+    },
+    {
+      "op": "REROLL",
+      "check": "tackle",
+      "mode": "ADVANTAGE",
+      "hook": "CONTACT"
     },
     {
       "op": "ADD_LOGIT",
@@ -40,7 +46,7 @@
     {
       "op": "ADD_LOGIT",
       "check": "coverageRead",
-      "value": -0.3,
+      "value": -0.6,
       "hook": "PRE_SNAP_READ"
     }
   ],

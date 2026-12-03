@@ -88,6 +88,7 @@ function situationFor(a: AbilityDef, holder: string): HookContext {
       };
     if (cond.type === 'ROUTE_CLASS') facts = { ...facts, routeClass: cond.classes[0]! };
     if (cond.type === 'TARGETED') facts = { ...facts, target: holder };
+    if (cond.type === 'LAST_TACKLER') facts = { ...facts, lastTackler: holder };
     if (cond.type === 'ON_RUN') facts = { ...facts, onRun: true };
     if (cond.type === 'PERIOD') state = { ...state, period: cond.periods[0]! };
     if (cond.type === 'TRAILING') state = { ...state, score: { HOME: 0, AWAY: 7 } };

@@ -229,3 +229,37 @@ describe('ADD_YARDS YAC_BASE (docs/03 §5.4, T2-10d)', () => {
     assert.ok(shifted > 150, `${shifted}`);
   });
 });
+
+describe('ADD_YARDS BREAKAWAY (docs/03 §5.4, T2-22)', () => {
+  it("raises the carrier's breakaway mean; a tackler's does not count", () => {
+    const route = pack.routes.find((r) => r.id === 'SLANT')!;
+    const chain = (mods: ActiveModifier[], seed: bigint) =>
+      yacChain({
+        carrier: wr,
+        carrierSlot: 'X',
+        sepCatch: 1,
+        q: 0.35,
+        route,
+        tacklers: [{ player: cb, slot: 'CB1' }],
+        balance,
+        rng: createRng(seed, 'b'),
+        situation,
+        mods,
+      });
+    const own = [mod(wr.id, { op: 'ADD_YARDS', target: 'BREAKAWAY', yards: 8 }, 'CONTACT')];
+    const theirs = [mod(cb.id, { op: 'ADD_YARDS', target: 'BREAKAWAY', yards: 8 }, 'CONTACT')];
+    let longer = 0;
+    let broke = 0;
+    for (let i = 0n; i < 400n; i++) {
+      const a = chain([], i);
+      assert.deepEqual(chain(theirs, i), a);
+      const b = chain(own, i);
+      if (!a.breakaway) assert.equal(b.yards, a.yards);
+      else {
+        broke++;
+        if (b.yards > a.yards) longer++;
+      }
+    }
+    assert.ok(broke > 0 && longer === broke, `${longer} / ${broke}`);
+  });
+});

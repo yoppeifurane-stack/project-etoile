@@ -49,5 +49,6 @@
     {
       "effect": "ブリッツ"
     }
-  ]
+  ],
+  "upgradeTo": "QB_SURGEON"
 }

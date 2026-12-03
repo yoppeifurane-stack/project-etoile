@@ -1,0 +1,54 @@
+{
+  "id": "TE_MISMATCH",
+  "name": "Mismatch",
+  "nameJa": "ミスマッチ",
+  "description": "マンで付かれると、体格と技術の差で勝つ。",
+  "rarity": "ELITE",
+  "category": "POSITIVE",
+  "procChance": 1,
+  "limits": null,
+  "mvp": false,
+  "positions": ["TE"],
+  "hooks": ["CATCH"],
+  "conditions": [
+    {
+      "type": "TARGETED"
+    },
+    {
+      "type": "COVERAGE_TYPE",
+      "coverage": "MAN"
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "CIT",
+      "value": 12
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "catch",
+      "value": 0.5
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "passDefense",
+      "value": -0.5
+    }
+  ],
+  "relatedAttrs": ["CIT", "STR", "MRR"],
+  "ui": {
+    "icon": "shield",
+    "logTemplate": "{player}がミスマッチを突いた"
+  },
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "effect": "ゾーン"
+    },
+    {
+      "ability": "LB_COVERAGE",
+      "effect": "カバーLB"
+    }
+  ]
+}

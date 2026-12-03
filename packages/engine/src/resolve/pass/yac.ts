@@ -105,6 +105,10 @@ export function yacChain(input: YacInput): YacResult {
     // TRIGGER_EVENT BREAKAWAY (T2-04): beating a tackle, the carrier is gone.
     if (hasEvent(input.mods, input.carrier.id, 'BREAKAWAY')) break;
   }
-  yards += rng.exponential(T.breakawayMean + T.breakawaySpdK * (c('SPD') - 70));
+  yards += rng.exponential(
+    T.breakawayMean +
+      T.breakawaySpdK * (c('SPD') - 70) +
+      yardsBonus(input.mods, 'BREAKAWAY', input.carrier.id),
+  );
   return { yards, tacklerId: null, missed, breakaway: true, contacts };
 }

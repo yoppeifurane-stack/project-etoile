@@ -1,0 +1,41 @@
+{
+  "id": "WR_GLUE",
+  "name": "Glue Hands",
+  "nameJa": "魔法の手",
+  "description": "触れた球は離さない。",
+  "rarity": "ELITE",
+  "category": "POSITIVE",
+  "procChance": 1,
+  "limits": null,
+  "mvp": false,
+  "positions": ["WR", "TE"],
+  "hooks": ["CATCH"],
+  "conditions": [
+    {
+      "type": "TARGETED"
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "catch",
+      "value": 0.6
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "CIT",
+      "value": 10
+    }
+  ],
+  "relatedAttrs": ["CTH", "CIT"],
+  "ui": {
+    "icon": "hand",
+    "logTemplate": "{player}の魔法の手"
+  },
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "effect": "大きく外れた球は無理"
+    }
+  ]
+}
