@@ -5,7 +5,7 @@
  * Coach ratings come from the content until the staff table (Phase 4).
  * @see docs/08_data_model.md §3–4, §8; docs/02_gdd.md §4.2
  */
-import { conferenceOf, divisionIds, type LoadedContent } from '@etoile/content';
+import { conferenceOf, divisionIds, type League, type LoadedContent } from '@etoile/content';
 import { ovr, type PlayerProfile } from '@etoile/core';
 import {
   ATTR_CODES,
@@ -39,6 +39,8 @@ export interface GeneratedRoster {
 
 export interface NewGameInput {
   readonly content: LoadedContent;
+  /** The league to write (default the content's; a new game renames the user's club, T3-03). */
+  readonly league?: League;
   /** The first season's year. */
   readonly year: number;
   readonly masterSeed: bigint;
@@ -75,7 +77,7 @@ function chemistryKind(a: Position, b: Position): string {
 /** The statements of a new game, in insert order. @see docs/02 §4.2 */
 export function newGameStatements(input: NewGameInput): SqlStatement[] {
   const c = input.content;
-  const L = c.league;
+  const L = input.league ?? c.league;
   const out: SqlStatement[] = [];
   const add = (sql: string, params: readonly SqlValue[]) => out.push({ sql, params });
   add('INSERT INTO leagues (league_id, name, short_name, founded_year) VALUES (1, ?, ?, ?)', [
@@ -343,4 +345,37 @@ export async function loadTeam(
     ...(plan.rotation ? { rotation: plan.rotation } : {}),
     ...(chemRows.length ? { chemistry } : {}),
   };
+}
+
+/** What a save slot shows (docs/06 §4.17): the user's club, season, turn, last write. */
+export interface SaveSummary {
+  readonly team: string;
+  readonly abbr: string;
+  readonly year: number;
+  readonly turnCode: string;
+  readonly difficulty: string;
+  readonly updatedAt: string;
+}
+
+/** The summary of the open save (null: no game in it). @see docs/06 §4.17 */
+export async function saveSummary(db: SqlExecutor): Promise<SaveSummary | null> {
+  const [r] = await db.query(
+    `SELECT t.city || ' ' || t.nickname AS team, t.abbr, s.year, m.turn_code, m.difficulty, m.updated_at
+       FROM save_meta m JOIN teams t ON t.team_id = m.user_team_id
+       JOIN seasons s ON s.season_id = m.current_season_id`,
+  );
+  if (!r) return null;
+  return {
+    team: String(r['team']),
+    abbr: String(r['abbr']),
+    year: Number(r['year']),
+    turnCode: String(r['turn_code']),
+    difficulty: String(r['difficulty']),
+    updatedAt: String(r['updated_at']),
+  };
+}
+
+/** Marks the save as written now (before a manual or automatic save). */
+export async function touchSave(db: SqlExecutor, now: string): Promise<void> {
+  await db.execBatch([{ sql: 'UPDATE save_meta SET updated_at = ? WHERE id = 1', params: [now] }]);
 }
