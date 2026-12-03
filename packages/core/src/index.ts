@@ -10,3 +10,5 @@ export * from './team/plan-preview.ts';
 export * from './team/plan-advice.ts';
 export * from './match/halftime.ts';
 export * from './match/summary.ts';
+export * from './portrait/appearance.ts';
+export * from './portrait/portrait.ts';

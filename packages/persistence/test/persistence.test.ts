@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { loadContent } from '@etoile/content';
-import { leagueRosterWithProfiles, startingChemistry } from '@etoile/core';
+import { appearanceOf, leagueRosterWithProfiles, startingChemistry } from '@etoile/core';
 import { hash64, simulateMatch } from '@etoile/engine';
 import {
   loadTeam,
@@ -222,6 +222,33 @@ describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', a
     const nums = [...bios.values()].map((x) => x.jersey);
     assert.ok(nums.every((n) => n !== undefined && n >= 0 && n <= 99));
     assert.equal(new Set(nums).size, nums.length);
+  });
+
+  it('every player has an appearance; a missing row falls back to the seed (T3-11)', async () => {
+    const bios = await playerBios(db, 'LVE');
+    const [n] = await db.query('SELECT COUNT(*) AS n FROM player_appearance');
+    const [m] = await db.query('SELECT COUNT(*) AS n FROM players');
+    assert.equal(Number(n!['n']), Number(m!['n']));
+    const [first] = [...bios.values()];
+    const id = Number(first!.id.slice(1));
+    const [row] = await db.query('SELECT position FROM players WHERE player_id = ?', [id]);
+    const derived = appearanceOf({
+      portraitSeed: first!.portraitSeed,
+      region: first!.region,
+      position: String(row!['position']),
+      heightCm: first!.heightCm,
+      weightKg: first!.weightKg,
+    });
+    assert.deepEqual(first!.appearance, derived);
+    // An edited profile comes back as saved.
+    await db.execBatch([
+      { sql: "UPDATE player_appearance SET hair_color = 'PINK' WHERE player_id = ?", params: [id] },
+    ]);
+    assert.equal((await playerBios(db, 'LVE')).get(first!.id)!.appearance.hairColor, 'PINK');
+    await db.execBatch([
+      { sql: 'DELETE FROM player_appearance WHERE player_id = ?', params: [id] },
+    ]);
+    assert.deepEqual((await playerBios(db, 'LVE')).get(first!.id)!.appearance, derived);
   });
 
   it('a saved depth chart comes back in order (T3-06)', async () => {

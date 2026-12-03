@@ -343,14 +343,22 @@ button.link {
   margin: 2px 0;
 }
 .portrait {
-  width: 90px;
-  height: 120px;
+  width: 112px;
+  height: 131px;
   flex-shrink: 0;
   border-radius: 6px;
-  display: grid;
-  place-items: center;
-  font-weight: 700;
+  overflow: hidden;
   background: color-mix(in srgb, currentColor 8%, transparent);
+}
+/* T3-11: generated portraits. */
+.portrait-img {
+  display: block;
+  border-radius: 4px;
+}
+.name-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .card-stats th {
   text-align: left;

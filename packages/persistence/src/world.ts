@@ -6,7 +6,7 @@
  * @see docs/08_data_model.md §3–4, §8; docs/02_gdd.md §4.2
  */
 import { conferenceOf, divisionIds, type League, type LoadedContent } from '@etoile/content';
-import { jerseyNumbers, ovr, type PlayerProfile } from '@etoile/core';
+import { appearanceOf, jerseyNumbers, ovr, type PlayerProfile } from '@etoile/core';
 import {
   ATTR_CODES,
   ENGINE_VERSION,
@@ -205,6 +205,27 @@ export function newGameStatements(input: NewGameInput): SqlStatement[] {
           p.condition,
           prof.portraitSeed,
           jersey.get(p.id)!,
+        ],
+      );
+      const look = appearanceOf({
+        portraitSeed: prof.portraitSeed,
+        region: prof.region,
+        position: p.position,
+        heightCm: prof.heightCm,
+        weightKg: prof.weightKg,
+      });
+      add(
+        `INSERT INTO player_appearance (player_id, hair_color, hair_style, hair_length, eye_color,
+          skin_tone, build, features_json, updated_turn_index) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 6)`,
+        [
+          pid,
+          look.hairColor,
+          look.hairStyle,
+          look.hairLength,
+          look.eyeColor,
+          look.skinTone,
+          look.build,
+          JSON.stringify(look.features),
         ],
       );
       add(

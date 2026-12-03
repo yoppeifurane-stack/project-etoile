@@ -401,7 +401,8 @@ export interface MatchReport {
 }
 
 const num = (v: SqlRow[string] | undefined) => Number(v ?? 0);
-const opt = (v: SqlRow[string] | undefined) => (v === null || v === undefined ? undefined : String(v));
+const opt = (v: SqlRow[string] | undefined) =>
+  v === null || v === undefined ? undefined : String(v);
 const engineId = (v: SqlRow[string] | undefined) =>
   v === null || v === undefined ? undefined : `P${String(v)}`;
 

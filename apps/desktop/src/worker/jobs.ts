@@ -234,6 +234,7 @@ async function roster(db: SqlExecutor): Promise<RosterData> {
     return {
       id: p.id,
       name: p.name ?? p.id,
+      portrait: { seed: bio.portraitSeed, appearance: bio.appearance },
       ...(bio.jersey !== undefined ? { jersey: bio.jersey } : {}),
       position: p.position,
       age: summary.year - bio.birthYear,
