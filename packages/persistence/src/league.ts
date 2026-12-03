@@ -152,3 +152,31 @@ export async function saveDepth(
     });
   await db.execBatch(statements);
 }
+
+/**
+ * Replaces a club's playbook for one side (docs/06 §4.5, T3-07): one row per play the user has
+ * set (on/off and weight 1–5). A play without a row keeps its content weight.
+ */
+export async function savePlaybook(
+  db: SqlExecutor,
+  abbr: string,
+  side: 'offense' | 'defense',
+  entries: Readonly<Record<string, { readonly enabled: boolean; readonly weight: number }>>,
+): Promise<void> {
+  const [team] = await db.query('SELECT team_id FROM teams WHERE abbr = ?', [abbr]);
+  if (!team) throw new Error(`no club ${abbr} in the save`);
+  const tid = Number(team['team_id']);
+  const code = side === 'defense' ? 'DEFENSE' : 'OFFENSE';
+  const statements: SqlStatement[] = [
+    { sql: 'DELETE FROM team_playbooks WHERE team_id = ? AND side = ?', params: [tid, code] },
+  ];
+  for (const [id, e] of Object.entries(entries).sort(([a], [b]) => (a < b ? -1 : 1))) {
+    if (!Number.isInteger(e.weight) || e.weight < 1 || e.weight > 5)
+      throw new Error(`weight 1–5 for ${id}: ${e.weight}`);
+    statements.push({
+      sql: 'INSERT INTO team_playbooks (team_id, side, play_id, enabled, weight) VALUES (?, ?, ?, ?, ?)',
+      params: [tid, code, id, e.enabled ? 1 : 0, e.weight],
+    });
+  }
+  await db.execBatch(statements);
+}

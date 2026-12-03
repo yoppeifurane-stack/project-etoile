@@ -134,4 +134,18 @@ export interface TeamSnapshot {
   };
   /** Pair chemistry 0–100 by pairKey (docs/04 §11, T2-09); none = 0 for every pair. */
   readonly chemistry?: Readonly<Record<string, number>>;
+  /** The GM's playbook (docs/06 §4.5, T3-07); none = every content play at its base weight. */
+  readonly playbook?: Playbook;
+}
+
+/** A play's place in the playbook: on or off, and its weight 1–5 (replaces `baseWeight`). */
+export interface PlaybookEntry {
+  readonly enabled: boolean;
+  readonly weight: number;
+}
+
+/** Offensive plays and defensive calls by id; one that is not listed keeps its content weight. */
+export interface Playbook {
+  readonly offense?: Readonly<Record<string, PlaybookEntry>>;
+  readonly defense?: Readonly<Record<string, PlaybookEntry>>;
 }

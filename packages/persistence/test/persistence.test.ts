@@ -21,6 +21,7 @@ import {
   leagueClubs,
   playerBios,
   saveDepth,
+  savePlaybook,
   seasonMatches,
   type GeneratedRoster,
 } from '../src/index.ts';
@@ -222,5 +223,25 @@ describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', a
     assert.deepEqual((await loadTeam(db, 'LVE', c)).depth, swapped);
     await saveDepth(db, 'LVE', team.depth);
     await assert.rejects(saveDepth(db, 'LVE', { QB: ['bad'] }), /not a player id/);
+  });
+
+  it('a saved playbook comes back on the team (T3-07)', async () => {
+    assert.equal((await loadTeam(db, 'LVE', c)).playbook, undefined);
+    await savePlaybook(db, 'LVE', 'offense', {
+      SG_MESH: { enabled: false, weight: 3 },
+      SG_IZ: { enabled: true, weight: 5 },
+    });
+    await savePlaybook(db, 'LVE', 'defense', { NICKEL_C3: { enabled: true, weight: 1 } });
+    assert.deepEqual((await loadTeam(db, 'LVE', c)).playbook, {
+      offense: { SG_IZ: { enabled: true, weight: 5 }, SG_MESH: { enabled: false, weight: 3 } },
+      defense: { NICKEL_C3: { enabled: true, weight: 1 } },
+    });
+    await assert.rejects(
+      savePlaybook(db, 'LVE', 'offense', { X: { enabled: true, weight: 9 } }),
+      /weight/,
+    );
+    await savePlaybook(db, 'LVE', 'offense', {});
+    await savePlaybook(db, 'LVE', 'defense', {});
+    assert.equal((await loadTeam(db, 'LVE', c)).playbook, undefined);
   });
 });
