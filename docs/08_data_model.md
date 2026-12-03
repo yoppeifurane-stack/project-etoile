@@ -857,7 +857,8 @@ CREATE TABLE daily_learning (
   points_mp         REAL NOT NULL DEFAULT 0,
   reviews           INTEGER NOT NULL DEFAULT 0,
   new_cards         INTEGER NOT NULL DEFAULT 0,
-  rested_bonus_left REAL NOT NULL DEFAULT 0
+  rested_bonus_left REAL NOT NULL DEFAULT 0,
+  rested_rate       REAL NOT NULL DEFAULT 0   -- その日の休息ボーナスの率（0〜0.75、T5-03）
 );
 
 CREATE TABLE wallet (
