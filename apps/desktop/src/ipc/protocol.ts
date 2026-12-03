@@ -5,7 +5,7 @@
  * @see docs/07_tech_architecture.md §3.3
  */
 import type { Menu } from '@etoile/content';
-import type { Answer, Difficulty, Offer, PracticePlan } from '@etoile/core';
+import type { Answer, Difficulty, Offer, PracticePlan, TradeVerdict } from '@etoile/core';
 import type {
   DefensePlan,
   OffensePlan,
@@ -61,6 +61,10 @@ export type WorkerJob =
   | { readonly kind: 'freeAgents' }
   | { readonly kind: 'faOffer'; readonly player: number; readonly offer: Offer }
   | { readonly kind: 'faWithdraw'; readonly player: number }
+  | { readonly kind: 'trade'; readonly partner?: string }
+  | { readonly kind: 'tradeEvaluate'; readonly partner: string; readonly give: readonly number[]; readonly get: readonly number[] }
+  | { readonly kind: 'tradePropose'; readonly partner: string; readonly give: readonly number[]; readonly get: readonly number[] }
+  | { readonly kind: 'tradeRespond'; readonly trade: number; readonly accept: boolean }
   | { readonly kind: 'negotiate'; readonly player: number; readonly offer: Offer }
   | { readonly kind: 'releasePlayer'; readonly player: number }
   | {
@@ -427,6 +431,8 @@ export interface AdvanceData {
   readonly champion?: string;
   /** Free agents who signed with the user's club at the end of O3/O4 (T4-06). */
   readonly signed?: readonly string[];
+  /** AI clubs' trade proposals waiting this turn (T4-07). */
+  readonly tradeOffers?: number;
   /** The user's players who retired (O1, T4-03). */
   readonly retired?: readonly { readonly name: string; readonly age: number }[];
   /** The year turned over (the season's awards are in). */
@@ -451,6 +457,10 @@ export type JobResult =
   | { readonly kind: 'freeAgents'; readonly data: FreeAgentsData }
   | { readonly kind: 'faOffer'; readonly answer?: Answer; readonly data: FreeAgentsData }
   | { readonly kind: 'faWithdraw'; readonly data: FreeAgentsData }
+  | { readonly kind: 'trade'; readonly data: TradeData }
+  | { readonly kind: 'tradeEvaluate'; readonly verdict: TradeVerdict }
+  | { readonly kind: 'tradePropose'; readonly verdict: TradeVerdict; readonly data: TradeData }
+  | { readonly kind: 'tradeRespond'; readonly data: TradeData }
   | { readonly kind: 'negotiate'; readonly answer: Answer; readonly data: ContractsData }
   | { readonly kind: 'releasePlayer'; readonly data: ContractsData }
   | { readonly kind: 'savePractice'; readonly data: PracticeData }
@@ -773,4 +783,44 @@ export interface FreeAgentsData {
     /** The user's pending offer. */
     readonly offer?: { readonly salary: number; readonly years: number; readonly guarantee: number };
   }[];
+}
+
+/** One club's side of the trade screen (T4-07, docs/06 §4.12). Money in $M. */
+export interface TradeSide {
+  readonly team: string;
+  readonly mode: 'CONTEND' | 'MIDDLE' | 'REBUILD';
+  /** Position groups the club is short of. */
+  readonly needs: readonly string[];
+  readonly players: readonly {
+    readonly id: number;
+    readonly name: string;
+    readonly position: string;
+    readonly age: number;
+    readonly ovr: number;
+    readonly salary: number;
+    readonly yearsLeft: number;
+    /** The value to this club [$M-years]. */
+    readonly value: number;
+    readonly untouchable: boolean;
+  }[];
+}
+
+export interface TradeProposal {
+  readonly id: number;
+  readonly from: string;
+  /** What the AI club gives. */
+  readonly give: readonly { readonly id: number; readonly name: string; readonly position: string; readonly ovr: number }[];
+  /** What it wants from the user. */
+  readonly get: readonly { readonly id: number; readonly name: string; readonly position: string; readonly ovr: number }[];
+}
+
+/** Trades (T4-07, docs/02 §7.5). */
+export interface TradeData {
+  readonly turnCode: string;
+  /** Before the deadline (W11) or off-season. */
+  readonly open: boolean;
+  readonly clubs: readonly string[];
+  readonly user: TradeSide;
+  readonly partner: TradeSide;
+  readonly proposals: readonly TradeProposal[];
 }

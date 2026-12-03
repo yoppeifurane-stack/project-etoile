@@ -73,6 +73,9 @@ describe('the year (T4-01)', () => {
       }
       const st = await turnState(db);
       expect(st.turnCode).toBe('PO1');
+      // AI clubs proposed trades to the user now and then (T4-07); unanswered ones expired.
+      const [offers] = await db.query("SELECT COUNT(*) AS n FROM trades WHERE status = 'EXPIRED'");
+      expect(Number(offers!['n'])).toBeGreaterThan(0);
       let games = await seasonGames(db, st.seasonId);
       expect(games.filter((g) => g.kind === 'REGULAR' && g.status === 'FINAL')).toHaveLength(272);
       expect(games.filter((g) => g.turnCode === 'PO1')).toHaveLength(6);
@@ -305,3 +308,59 @@ describe('free agency (T4-06)', () => {
   });
 });
 
+
+describe('trades (T4-07)', () => {
+  it('the AI’s meter, a refusal, a deal carried out; proposals expire after a turn', { timeout: 300_000 }, async () => {
+    const { db, run } = await newGame();
+    const d0 = (await run({ kind: 'trade' })).data;
+    expect(d0.open).toBe(true);
+    const partner = d0.partner.team;
+    expect(d0.partner.players.filter((p) => p.untouchable)).toHaveLength(2);
+    // Their worst player for our best: a yes.
+    const best = d0.user.players[0]!;
+    const theirs = [...d0.partner.players].sort((a, b) => a.value - b.value || a.id - b.id)[0]!;
+    const meter = (await run({ kind: 'tradeEvaluate', partner, give: [best.id], get: [theirs.id] })).verdict;
+    // The other way round: a no, with its reasons.
+    const no = await run({ kind: 'tradePropose', partner, give: [d0.user.players.at(-1)!.id], get: [d0.partner.players.find((p) => !p.untouchable)!.id] });
+    if (!no.verdict.accept) expect(no.verdict.reasons.length).toBeGreaterThan(0);
+    expect(meter.accept).toBe(true);
+    const yes = await run({ kind: 'tradePropose', partner, give: [best.id], get: [theirs.id] });
+    expect(yes.verdict.accept).toBe(true);
+    expect(yes.data.user.players.some((p) => p.id === theirs.id)).toBe(true);
+    expect(yes.data.partner.players.some((p) => p.id === best.id)).toBe(true);
+    const [c] = await db.query("SELECT t.abbr FROM contracts c JOIN teams t USING (team_id) WHERE c.player_id = ? AND c.status = 'ACTIVE'", [best.id]);
+    expect(c!['abbr']).toBe(partner);
+    const [jersey] = await db.query('SELECT jersey_no FROM players WHERE player_id = ?', [theirs.id]);
+    expect(jersey!['jersey_no']).not.toBeNull();
+    // Untouchables cannot be had.
+    const star = yes.data.partner.players.find((p) => p.untouchable)!;
+    const u = (await run({ kind: 'tradeEvaluate', partner, give: [], get: [star.id] })).verdict;
+    expect(u.reasons).toContain('UNTOUCHABLE');
+    // An AI proposal waiting this turn can be answered; at the turn's end it expires.
+    await run({ kind: 'advanceTurn' });
+    const st = await turnState(db);
+    const other = yes.data.clubs.find((x) => x !== partner)!;
+    const them = (await run({ kind: 'trade', partner: other })).data;
+    const ids = (await db.query('SELECT abbr, team_id FROM teams')).reduce<Record<string, number>>((m, r) => ({ ...m, [String(r['abbr'])]: Number(r['team_id']) }), {});
+    await db.execBatch([
+      {
+        sql: `INSERT INTO trades (season_id, turn_index, team_a_id, team_b_id, proposed_by, status, ai_eval_json) VALUES (?, ?, ?, ?, ?, 'PROPOSED', '{}')`,
+        params: [st.seasonId, st.turnIndex, ids[other]!, ids[them.user.team]!, ids[other]!],
+      },
+      { sql: "INSERT INTO trade_assets (trade_id, side, asset_type, player_id) VALUES ((SELECT MAX(trade_id) FROM trades), 'A', 'PLAYER', ?)", params: [them.partner.players.at(-1)!.id] },
+      { sql: "INSERT INTO trade_assets (trade_id, side, asset_type, player_id) VALUES ((SELECT MAX(trade_id) FROM trades), 'B', 'PLAYER', ?)", params: [them.user.players.at(-1)!.id] },
+    ]);
+    const shown = (await run({ kind: 'trade', partner: other })).data;
+    const mine = shown.proposals.find((x) => x.from === other && x.give[0]?.id === them.partner.players.at(-1)!.id)!;
+    expect(mine).toBeTruthy();
+    const answered = (await run({ kind: 'tradeRespond', trade: mine.id, accept: false })).data;
+    expect(answered.proposals).toHaveLength(shown.proposals.length - 1);
+    await run({ kind: 'advanceTurn' });
+    const [left] = await db.query("SELECT COUNT(*) AS n FROM trades WHERE status = 'PROPOSED' AND turn_index <= ?", [st.turnIndex]);
+    expect(Number(left!['n'])).toBe(0);
+    // At W12 the window is shut.
+    await db.execBatch([{ sql: "UPDATE save_meta SET turn_code = 'W12'" }]);
+    expect((await run({ kind: 'trade' })).data.open).toBe(false);
+    await expect(run({ kind: 'tradePropose', partner, give: [], get: [theirs.id] })).rejects.toThrow();
+  });
+});

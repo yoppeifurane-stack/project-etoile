@@ -1,0 +1,426 @@
+/**
+ * Trades in the worker (T4-07, docs/02 §7.5): the trade screen's data, the AI club's evaluation
+ * with its reasons, carrying out a deal, and the AI clubs' proposals to the user (one turn to
+ * answer). Trades are open in the off-season, the preseason and up to W11.
+ * @see docs/02_gdd.md §7.5, docs/06_ui_ux.md §4.12
+ */
+import {
+  ageIn,
+  evaluateTrade,
+  rosterNeeds,
+  rosterSurplus,
+  teamMode,
+  tradeValue,
+  turnPhase,
+  weekOf,
+  TRADE_DEADLINE_WEEK,
+  type ClubView,
+  type TradePlayer,
+  type TradeVerdict,
+} from '@etoile/core';
+import { rosterGroup } from '@etoile/content';
+import { createRng } from '@etoile/engine';
+import {
+  activeContracts,
+  deadMoney,
+  loadDevRows,
+  seasonCap,
+  seasonGames,
+  turnState,
+  yearsLeft,
+  type DevRow,
+  type SqlExecutor,
+  type SqlStatement,
+  type TurnState,
+} from '@etoile/persistence';
+import type { TradeData, TradeProposal, TradeSide } from '../ipc/protocol.ts';
+import { content } from './content.ts';
+import { ensureContracts, rarities, teamIds, userAbbr } from './contracts.ts';
+
+/** @see docs/02 §5.1, §7.5 */
+export function tradeWindowOpen(turnCode: string): boolean {
+  const phase = turnPhase(turnCode);
+  if (phase === 'OFFSEASON' || phase === 'PRESEASON') return true;
+  const w = weekOf(turnCode);
+  return w !== undefined && w <= TRADE_DEADLINE_WEEK;
+}
+
+async function winShares(db: SqlExecutor, seasonId: number): Promise<Map<string, number>> {
+  const w = new Map<string, number>();
+  const n = new Map<string, number>();
+  for (const g of await seasonGames(db, seasonId)) {
+    if (g.status !== 'FINAL' || g.kind !== 'REGULAR') continue;
+    const h = g.homeScore ?? 0;
+    const a = g.awayScore ?? 0;
+    for (const [t, x] of [
+      [g.home, h > a ? 1 : h === a ? 0.5 : 0],
+      [g.away, a > h ? 1 : h === a ? 0.5 : 0],
+    ] as const) {
+      w.set(t, (w.get(t) ?? 0) + x);
+      n.set(t, (n.get(t) ?? 0) + 1);
+    }
+  }
+  return new Map([...n].map(([t, k]) => [t, w.get(t)! / k]));
+}
+
+interface World {
+  readonly st: TurnState;
+  readonly user: string;
+  readonly ids: Map<string, number>;
+  readonly rows: Map<string, DevRow[]>;
+  readonly players: Map<number, TradePlayer & { readonly name: string; readonly team: string }>;
+  readonly views: Map<string, ClubView>;
+  readonly payroll: Map<string, number>;
+  readonly cap: number;
+  readonly difficulty: string;
+}
+
+async function world(db: SqlExecutor): Promise<World> {
+  await ensureContracts(db);
+  const eco = content().economy;
+  const st = await turnState(db);
+  const user = await userAbbr(db);
+  const ids = await teamIds(db);
+  const rar = await rarities(db);
+  const contracts = new Map((await activeContracts(db)).map((c) => [c.playerId, c]));
+  const rows = new Map<string, DevRow[]>();
+  const players = new Map<number, TradePlayer & { name: string; team: string }>();
+  for (const p of await loadDevRows(db)) {
+    rows.set(p.team, [...(rows.get(p.team) ?? []), p]);
+    const c = contracts.get(p.playerId);
+    players.set(p.playerId, {
+      id: p.playerId,
+      name: p.name,
+      team: p.team,
+      position: p.position,
+      ovr: p.ovr,
+      age: ageIn(p.birthYear, st.year),
+      potential: p.potential,
+      rarities: rar.get(p.playerId) ?? [],
+      salary: c?.salary ?? eco.minSalary,
+      yearsLeft: c ? yearsLeft(c, st.year) : 1,
+    });
+  }
+  // Last season's record (this season's before any game is played in it).
+  const shares = await winShares(db, turnPhase(st.turnCode) === 'REGULAR' || turnPhase(st.turnCode) === 'PLAYOFF' ? st.seasonId : st.seasonId - 1);
+  const views = new Map<string, ClubView>();
+  for (const [t, r] of rows) {
+    const pos = r.map((p) => p.position);
+    views.set(t, {
+      mode: teamMode(shares.get(t) ?? 0.5, eco),
+      needs: rosterNeeds(pos, eco),
+      surplus: rosterSurplus(pos, eco),
+    });
+  }
+  const payroll = new Map<string, number>();
+  for (const c of contracts.values())
+    if (yearsLeft(c, st.year) > 0) payroll.set(c.team, (payroll.get(c.team) ?? 0) + c.salary);
+  for (const [t, m] of await deadMoney(db, st.seasonId)) payroll.set(t, (payroll.get(t) ?? 0) + m);
+  const [meta] = await db.query('SELECT difficulty FROM save_meta WHERE id = 1');
+  return {
+    st,
+    user,
+    ids,
+    rows,
+    players,
+    views,
+    payroll,
+    cap: (await seasonCap(db, st.seasonId)).cap,
+    difficulty: String(meta?.['difficulty'] ?? 'NORMAL'),
+  };
+}
+
+/** The club's untouchables: its most valuable players. */
+function untouchables(w: World, team: string): Set<number> {
+  const view = w.views.get(team)!;
+  const eco = content().economy;
+  return new Set(
+    (w.rows.get(team) ?? [])
+      .map((p) => ({ id: p.playerId, v: tradeValue(w.players.get(p.playerId)!, view, eco) }))
+      .sort((a, b) => b.v - a.v || a.id - b.id)
+      .slice(0, eco.trade.untouchables)
+      .map((x) => x.id),
+  );
+}
+
+async function tradesThisSeason(db: SqlExecutor, w: World, team: string): Promise<number> {
+  const [r] = await db.query(
+    `SELECT COUNT(*) AS n FROM trades WHERE season_id = ? AND status = 'ACCEPTED' AND (team_a_id = ? OR team_b_id = ?)`,
+    [w.st.seasonId, w.ids.get(team)!, w.ids.get(team)!],
+  );
+  return Number(r!['n']);
+}
+
+async function refusedThisTurn(db: SqlExecutor, w: World, team: string): Promise<number> {
+  const [r] = await db.query(
+    `SELECT COUNT(*) AS n FROM trades WHERE turn_index = ? AND status = 'REJECTED' AND team_b_id = ? AND proposed_by = ?`,
+    [w.st.turnIndex, w.ids.get(team)!, w.ids.get(w.user)!],
+  );
+  return Number(r!['n']);
+}
+
+/** The partner's verdict on: the user gives `give`, gets `get`. */
+async function verdict(db: SqlExecutor, w: World, partner: string, give: readonly number[], get: readonly number[]): Promise<TradeVerdict> {
+  const eco = content().economy;
+  const of = (ids: readonly number[], team: string) =>
+    ids.map((id) => {
+      const p = w.players.get(id);
+      if (!p || p.team !== team) throw new Error(`player ${id} is not with ${team}`);
+      return p;
+    });
+  const receives = of(give, w.user);
+  const gives = of(get, partner);
+  const delta = (xs: readonly TradePlayer[]) => xs.reduce((t, p) => t + p.salary, 0);
+  const max = (code: string) => (turnPhase(code) === 'OFFSEASON' && code !== 'O8' ? eco.roster.offseasonMax : eco.roster.max);
+  const capOk =
+    (w.payroll.get(partner) ?? 0) + delta(receives) - delta(gives) <= w.cap + 1e-9 &&
+    (w.payroll.get(w.user) ?? 0) + delta(gives) - delta(receives) <= w.cap + 1e-9;
+  const size = (t: string) => (w.rows.get(t) ?? []).length;
+  const rosterOk =
+    size(partner) + receives.length - gives.length <= max(w.st.turnCode) &&
+    size(w.user) + gives.length - receives.length <= max(w.st.turnCode);
+  return evaluateTrade(
+    {
+      receives,
+      gives,
+      club: w.views.get(partner)!,
+      untouchable: untouchables(w, partner),
+      tradesThisSeason: await tradesThisSeason(db, w, partner),
+      refused: await refusedThisTurn(db, w, partner),
+      capOk,
+      rosterOk,
+      difficulty: w.difficulty,
+    },
+    eco,
+  );
+}
+
+/** Moves the players and their contracts (docs/08 §6 trades). */
+function moveStatements(w: World, from: string, to: string, ids: readonly number[]): SqlStatement[] {
+  return ids.flatMap((id) => [
+    { sql: 'UPDATE players SET team_id = ?, jersey_no = NULL WHERE player_id = ?', params: [w.ids.get(to)!, id] },
+    { sql: "UPDATE contracts SET team_id = ? WHERE player_id = ? AND status = 'ACTIVE'", params: [w.ids.get(to)!, id] },
+    { sql: 'DELETE FROM depth_charts WHERE player_id = ?', params: [id] },
+    { sql: 'DELETE FROM player_training WHERE player_id = ?', params: [id] },
+  ]);
+}
+
+/** A free jersey number for each arriving player (the lowest unused). */
+async function jerseyStatements(db: SqlExecutor, w: World, team: string, ids: readonly number[]): Promise<SqlStatement[]> {
+  const taken = new Set(
+    (
+      await db.query('SELECT jersey_no FROM players WHERE team_id = ? AND jersey_no IS NOT NULL', [w.ids.get(team)!])
+    ).map((r) => Number(r['jersey_no'])),
+  );
+  return ids.map((id) => {
+    let n = 1;
+    while (taken.has(n) && n < 99) n++;
+    taken.add(n);
+    return { sql: 'UPDATE players SET jersey_no = ? WHERE player_id = ?', params: [n, id] };
+  });
+}
+
+function recordStatements(
+  w: World,
+  a: string,
+  b: string,
+  proposer: string,
+  status: string,
+  aGives: readonly number[],
+  bGives: readonly number[],
+  v: TradeVerdict,
+  turnIndex = w.st.turnIndex,
+): SqlStatement[] {
+  return [
+    {
+      sql: `INSERT INTO trades (season_id, turn_index, team_a_id, team_b_id, proposed_by, status, ai_eval_json)
+              VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      params: [w.st.seasonId, turnIndex, w.ids.get(a)!, w.ids.get(b)!, w.ids.get(proposer)!, status, JSON.stringify(v)],
+    },
+    ...aGives.map((id) => ({
+      sql: "INSERT INTO trade_assets (trade_id, side, asset_type, player_id) VALUES ((SELECT MAX(trade_id) FROM trades), 'A', 'PLAYER', ?)",
+      params: [id],
+    })),
+    ...bGives.map((id) => ({
+      sql: "INSERT INTO trade_assets (trade_id, side, asset_type, player_id) VALUES ((SELECT MAX(trade_id) FROM trades), 'B', 'PLAYER', ?)",
+      params: [id],
+    })),
+  ];
+}
+
+const side = (w: World, team: string): TradeSide => {
+  const untouch = team === w.user ? new Set<number>() : untouchables(w, team);
+  const view = w.views.get(team)!;
+  const eco = content().economy;
+  return {
+    team,
+    mode: view.mode,
+    needs: view.needs,
+    players: (w.rows.get(team) ?? [])
+      .map((p) => w.players.get(p.playerId)!)
+      .sort((a, b) => b.ovr - a.ovr || a.id - b.id)
+      .map((p) => ({
+        id: p.id,
+        name: p.name,
+        position: p.position,
+        age: p.age,
+        ovr: p.ovr,
+        salary: p.salary,
+        yearsLeft: p.yearsLeft,
+        value: tradeValue(p, view, eco),
+        untouchable: untouch.has(p.id),
+      })),
+  };
+};
+
+/** The trade screen: the user's side, a partner's side, the proposals waiting. @see docs/06 §4.12 */
+export async function tradeData(db: SqlExecutor, partner?: string): Promise<TradeData> {
+  const w = await world(db);
+  const clubs = [...w.ids.keys()].filter((t) => t !== w.user).sort();
+  const other = partner && clubs.includes(partner) ? partner : clubs[0]!;
+  const proposals = await db.query(
+    `SELECT tr.trade_id, ta.abbr AS a, tr.ai_eval_json FROM trades tr JOIN teams ta ON ta.team_id = tr.team_a_id
+      WHERE tr.status = 'PROPOSED' AND tr.team_b_id = ? AND tr.turn_index = ? ORDER BY tr.trade_id`,
+    [w.ids.get(w.user)!, w.st.turnIndex],
+  );
+  const out: TradeProposal[] = [];
+  for (const r of proposals) {
+    const assets = await db.query('SELECT side, player_id FROM trade_assets WHERE trade_id = ? ORDER BY asset_id', [Number(r['trade_id'])]);
+    const label = (s: string) =>
+      assets
+        .filter((x) => x['side'] === s)
+        .map((x) => w.players.get(Number(x['player_id'])))
+        .filter((p) => p !== undefined)
+        .map((p) => ({ id: p.id, name: p.name, position: p.position, ovr: p.ovr }));
+    out.push({ id: Number(r['trade_id']), from: String(r['a']), give: label('A'), get: label('B') });
+  }
+  return {
+    turnCode: w.st.turnCode,
+    open: tradeWindowOpen(w.st.turnCode),
+    clubs,
+    user: side(w, w.user),
+    partner: side(w, other),
+    proposals: out,
+  };
+}
+
+/** The AI's meter for a deal being built (no record). */
+export async function tradeEvaluate(db: SqlExecutor, partner: string, give: readonly number[], get: readonly number[]): Promise<TradeVerdict> {
+  return verdict(db, await world(db), partner, give, get);
+}
+
+/** The user's offer: carried out on a yes, recorded either way (refusals worsen the next offer this turn). */
+export async function tradePropose(
+  db: SqlExecutor,
+  partner: string,
+  give: readonly number[],
+  get: readonly number[],
+): Promise<{ readonly verdict: TradeVerdict; readonly data: TradeData }> {
+  const w = await world(db);
+  if (!tradeWindowOpen(w.st.turnCode)) throw new Error('the trade deadline has passed');
+  const v = await verdict(db, w, partner, give, get);
+  const statements = recordStatements(w, w.user, partner, w.user, v.accept ? 'ACCEPTED' : 'REJECTED', give, get, v);
+  if (v.accept)
+    statements.push(
+      ...moveStatements(w, w.user, partner, give),
+      ...moveStatements(w, partner, w.user, get),
+      ...(await jerseyStatements(db, w, partner, give)),
+      ...(await jerseyStatements(db, w, w.user, get)),
+    );
+  await db.execBatch(statements);
+  return { verdict: v, data: await tradeData(db, partner) };
+}
+
+/** Answers an AI proposal waiting this turn. */
+export async function tradeRespond(db: SqlExecutor, tradeId: number, accept: boolean): Promise<TradeData> {
+  const w = await world(db);
+  const [t] = await db.query(
+    `SELECT ta.abbr AS a FROM trades tr JOIN teams ta ON ta.team_id = tr.team_a_id
+      WHERE tr.trade_id = ? AND tr.status = 'PROPOSED' AND tr.team_b_id = ? AND tr.turn_index = ?`,
+    [tradeId, w.ids.get(w.user)!, w.st.turnIndex],
+  );
+  if (!t) throw new Error('no such proposal');
+  const from = String(t['a']);
+  const assets = await db.query('SELECT side, player_id FROM trade_assets WHERE trade_id = ? ORDER BY asset_id', [tradeId]);
+  const aGives = assets.filter((x) => x['side'] === 'A').map((x) => Number(x['player_id']));
+  const bGives = assets.filter((x) => x['side'] === 'B').map((x) => Number(x['player_id']));
+  const statements: SqlStatement[] = [];
+  if (accept) {
+    // Still possible? (players still there, cap and roster)
+    const v = await verdict(db, w, from, bGives, aGives).catch(() => undefined);
+    if (!v || v.reasons.some((r) => r === 'CAP' || r === 'ROSTER')) throw new Error('the deal is no longer possible');
+    statements.push(
+      ...moveStatements(w, from, w.user, aGives),
+      ...moveStatements(w, w.user, from, bGives),
+      ...(await jerseyStatements(db, w, w.user, aGives)),
+      ...(await jerseyStatements(db, w, from, bGives)),
+    );
+  }
+  statements.push({ sql: 'UPDATE trades SET status = ? WHERE trade_id = ?', params: [accept ? 'ACCEPTED' : 'REJECTED', tradeId] });
+  await db.execBatch(statements);
+  return tradeData(db, from);
+}
+
+/**
+ * At the end of a turn while trades are open: proposals not answered expire, and each AI club may
+ * (by chance) propose a deal for the next turn: one of the user's players in a group it needs, for
+ * its own players from groups it has to spare, worth to it at most what it gets ÷ threshold.
+ */
+export async function aiProposals(
+  db: SqlExecutor,
+  st: TurnState,
+  next: string,
+): Promise<{ readonly statements: SqlStatement[]; readonly toUser: number }> {
+  let toUser = 0;
+  const out: SqlStatement[] = [
+    { sql: "UPDATE trades SET status = 'EXPIRED' WHERE status = 'PROPOSED' AND turn_index <= ?", params: [st.turnIndex] },
+  ];
+  if (!tradeWindowOpen(next)) return { statements: out, toUser };
+  const eco = content().economy;
+  const w = await world(db);
+  const rng = createRng(BigInt(st.masterSeed), `trade-ai-${st.turnIndex}`);
+  const threshold = (eco.trade.threshold as Record<string, number>)[w.difficulty] ?? eco.trade.threshold.NORMAL;
+  for (const team of [...w.ids.keys()].sort()) {
+    if (team === w.user || !rng.chance(eco.trade.proposalChance)) continue;
+    const view = w.views.get(team)!;
+    if ((await tradesThisSeason(db, w, team)) >= eco.trade.maxPerSeason) continue;
+    const mine = (w.rows.get(team) ?? []).map((p) => w.players.get(p.playerId)!);
+    const starter = (pos: string) => Math.max(0, ...mine.filter((m) => m.position === pos).map((m) => m.ovr));
+    // The user's player who would most improve one of its starters.
+    const want = (w.rows.get(w.user) ?? [])
+      .map((p) => w.players.get(p.playerId)!)
+      .map((p) => ({ p, gain: p.ovr - starter(p.position) }))
+      .filter((x) => x.gain >= eco.trade.proposalUpgrade)
+      .sort((a, b) => b.gain - a.gain || a.p.id - b.p.id)[0]?.p;
+    if (!want) continue;
+    const target = tradeValue(want, view, eco) / threshold;
+    // It offers depth: players behind the group's minimum count, never its untouchables.
+    const untouch = untouchables(w, team);
+    const depth = new Set<number>();
+    for (const [g, n] of Object.entries(eco.roster.minimum))
+      mine
+        .filter((m) => rosterGroup(m.position) === g)
+        .sort((a, b) => b.ovr - a.ovr || a.id - b.id)
+        .slice(rosterGroup(want.position) === g ? n - 1 : n)
+        .forEach((m) => depth.add(m.id));
+    const spare = mine
+      .filter((p) => !untouch.has(p.id) && depth.has(p.id))
+      .map((p) => ({ p, v: tradeValue(p, view, eco) }))
+      .sort((a, b) => b.v - a.v || a.p.id - b.p.id);
+    const give: number[] = [];
+    let sum = 0;
+    for (const x of spare) {
+      if (give.length >= 2) break;
+      if (sum + x.v <= target) {
+        give.push(x.p.id);
+        sum += x.v;
+      }
+    }
+    if (give.length === 0 || sum < target * eco.trade.proposalMin) continue;
+    const v = await verdict(db, w, team, [want.id], give);
+    if (v.reasons.includes('CAP') || v.reasons.includes('ROSTER')) continue;
+    out.push(...recordStatements(w, team, w.user, team, 'PROPOSED', give, [want.id], v, st.turnIndex + 1));
+    toUser++;
+  }
+  return { statements: out, toUser };
+}

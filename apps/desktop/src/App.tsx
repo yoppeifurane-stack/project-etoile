@@ -25,6 +25,7 @@ import type {
   PracticeData,
   ContractsData,
   FreeAgentsData,
+  TradeData,
   MatchReportData,
   VisualData,
   VisualStatusData,
@@ -49,6 +50,7 @@ import { useArt } from './art/library.ts';
 import { Practice } from './training/Practice.tsx';
 import { Contracts } from './contracts/Contracts.tsx';
 import { FreeAgents } from './contracts/FreeAgents.tsx';
+import { Trades } from './contracts/Trades.tsx';
 
 /** The sections that have a screen so far (docs/06 §3; the rest come with T3-05 and later). */
 const AVAILABLE: ReadonlySet<Section> = new Set([
@@ -92,7 +94,7 @@ type Screen =
       /** The player open in the detail (roster). */
       readonly player?: string;
       /** The section's sub-screen (roster: list / depth; tactics: gameplan / playbook / scouting). */
-      readonly sub?: 'list' | 'depth' | 'visual' | 'contracts' | 'fa' | TacticsSub;
+      readonly sub?: 'list' | 'depth' | 'visual' | 'contracts' | 'fa' | 'trade' | TacticsSub;
     };
 
 export function App({
@@ -117,6 +119,7 @@ export function App({
   const [practice, setPractice] = useState<PracticeData | null>(null);
   const [contracts, setContracts] = useState<ContractsData | null>(null);
   const [freeAgents, setFreeAgents] = useState<FreeAgentsData | null>(null);
+  const [trades, setTrades] = useState<TradeData | null>(null);
   /** The game being watched (T3-09c). */
   const [match, setMatch] = useState<MatchStartData | null>(null);
   /** The schedule and the result open in MATCHES (T3-10). */
@@ -242,6 +245,7 @@ export function App({
         ...(r.champion ? [t('dash.champion', { team: r.champion })] : []),
         ...(r.newYear ? [t('dash.newYear', { year: r.year })] : []),
         ...(r.signed?.length ? [t('dash.signed', { names: r.signed.join(t('list.sep')) })] : []),
+        ...(r.tradeOffers ? [t('dash.tradeOffers', { n: r.tradeOffers })] : []),
         ...(r.retired?.length
           ? [t('dash.retired', {
                 names: r.retired.map((x) => t('dash.retiredOne', { name: x.name, age: x.age })).join(t('list.sep')),
@@ -255,6 +259,7 @@ export function App({
       setPractice(null);
       setContracts(null);
       setFreeAgents(null);
+      setTrades(null);
       await store!.save('auto');
     });
 
@@ -523,22 +528,53 @@ export function App({
             </>
           );
         } else if (screen.section === 'CONTRACTS') {
-          const faTab = screen.sub === 'fa';
-          const openTab = (x: 'contracts' | 'fa') => {
+          const tab = screen.sub === 'fa' || screen.sub === 'trade' ? screen.sub : 'contracts';
+          const faTab = tab === 'fa';
+          const openTab = (x: 'contracts' | 'fa' | 'trade') => {
             setScreen({ name: 'game', section: 'CONTRACTS', sub: x });
             if (x === 'fa') run(async () => setFreeAgents((await jobs.run({ kind: 'freeAgents' })).data));
+            else if (x === 'trade') run(async () => setTrades((await jobs.run({ kind: 'trade' })).data));
             else run(async () => setContracts((await jobs.run({ kind: 'contracts' })).data));
           };
           const tabs = (
             <div role="tablist" className="tabs">
-              {(['contracts', 'fa'] as const).map((x) => (
-                <button key={x} type="button" role="tab" aria-selected={(x === 'fa') === faTab} onClick={() => openTab(x)}>
-                  {t(x === 'fa' ? 'contracts.tab.fa' : 'contracts.tab.contracts')}
+              {(['contracts', 'fa', 'trade'] as const).map((x) => (
+                <button key={x} type="button" role="tab" aria-selected={x === tab} onClick={() => openTab(x)}>
+                  {t(`contracts.tab.${x}`)}
                 </button>
               ))}
             </div>
           );
-          main = faTab ? (
+          main = tab === 'trade' ? (
+            <>
+              {tabs}
+              {trades ? (
+                <Trades
+                  data={trades}
+                  onPartner={async (partner) => setTrades((await jobs.run({ kind: 'trade', partner })).data)}
+                  onEvaluate={async (give, get) =>
+                    (await jobs.run({ kind: 'tradeEvaluate', partner: trades.partner.team, give, get })).verdict
+                  }
+                  onPropose={async (give, get) => {
+                    const r = await jobs.run({ kind: 'tradePropose', partner: trades.partner.team, give, get });
+                    setTrades(r.data);
+                    if (r.verdict.accept) {
+                      setContracts(null);
+                      setRoster(null);
+                    }
+                    return r.verdict;
+                  }}
+                  onRespond={async (trade, accept) => {
+                    setTrades((await jobs.run({ kind: 'tradeRespond', trade, accept })).data);
+                    setContracts(null);
+                    setRoster(null);
+                  }}
+                />
+              ) : (
+                <p>{t('app.loading')}</p>
+              )}
+            </>
+          ) : faTab ? (
             <>
               {tabs}
               {freeAgents ? (
