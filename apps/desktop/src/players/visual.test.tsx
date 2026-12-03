@@ -50,7 +50,8 @@ describe('visual jobs (T3-12)', () => {
     const roster = (await run({ kind: 'roster' })).data;
     const me = roster.players[0]!;
     const v0 = (await run({ kind: 'visual', player: me.id })).data;
-    expect(v0).toEqual({ player: me.id, editable: true, art: {}, history: [] });
+    expect(v0).toMatchObject({ player: me.id, editable: true, art: {}, history: [] });
+    expect(v0.settings).toEqual({ teamStyle: '', uniformNote: '' });
     const crop = { x: 0.2, y: 0.1, w: 0.5, h: 0.375 };
     const v1 = (
       await run({
@@ -100,6 +101,8 @@ describe('visual tab (T3-12)', () => {
       restore: async (slot, version) =>
         (await run({ kind: 'restoreVisual', player: p.id, slot, version })).data,
       clear: async () => (await run({ kind: 'clearVisual', player: p.id })).data,
+      saveAppearance: async (appearance, memo) =>
+        (await run({ kind: 'saveAppearance', player: p.id, appearance, memo })).data,
     };
     const lib = memoryArtLibrary();
     render(
@@ -107,7 +110,7 @@ describe('visual tab (T3-12)', () => {
         <VisualTab p={p} club={roster.club} actions={actions} now={() => '2027-03-01T10:00:00Z'} />
       </ArtContext.Provider>,
     );
-    await screen.findByText('スロット');
+    await screen.findByRole('heading', { name: 'スロット' });
     expect(screen.getAllByText('なし（自動生成の肖像）')).toHaveLength(3);
     expect(screen.getByText(/成人女性/)).toBeTruthy();
 
@@ -163,14 +166,16 @@ describe('visual tab (T3-12)', () => {
   });
 
   it('a club that is not the user’s cannot be edited', async () => {
-    const data: VisualData = { player: 'P1', editable: false, art: {}, history: [] };
     const { run } = await newGame();
     const roster = (await run({ kind: 'roster' })).data;
+    const base = (await run({ kind: 'visual', player: roster.players[0]!.id })).data;
+    const data: VisualData = { ...base, editable: false };
     const actions: VisualActions = {
       load: async () => data,
       save: async () => data,
       restore: async () => data,
       clear: async () => data,
+      saveAppearance: async () => data,
     };
     render(
       <VisualTab p={roster.players[0]!} club={roster.club} actions={actions} now={() => ''} />,

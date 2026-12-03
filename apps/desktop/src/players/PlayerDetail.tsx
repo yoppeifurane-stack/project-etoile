@@ -31,6 +31,7 @@ export function PlayerDetail({
   onBack,
   visual,
   now = () => new Date().toISOString(),
+  initialTab = 'overview',
 }: {
   p: RosterPlayer;
   club: ClubRef;
@@ -38,8 +39,9 @@ export function PlayerDetail({
   /** The visual tab's jobs (T3-12). */
   visual?: VisualActions;
   now?: () => string;
+  initialTab?: Tab;
 }) {
-  const [tab, setTab] = useState<Tab>('overview');
+  const [tab, setTab] = useState<Tab>(initialTab);
   let at = 0;
   const groups = GROUPS.map(([g, n]) => {
     const rows = p.attrs.slice(at, at + n);

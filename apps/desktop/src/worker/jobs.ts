@@ -71,7 +71,17 @@ import type {
 } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { matchFinish, matchReport, matchStart, schedule } from './match.ts';
-import { clearVisualJob, restoreVisualJob, saveVisualJob, visual } from './visual.ts';
+import {
+  bulkVisualJob,
+  clearVisualJob,
+  replaceAssetJob,
+  restoreVisualJob,
+  saveAppearanceJob,
+  saveVisualJob,
+  saveVisualSettingsJob,
+  visual,
+  visualStatus,
+} from './visual.ts';
 
 /** The first season of a new game (docs/02 §4.2). */
 export const FIRST_YEAR = 2027;
@@ -581,5 +591,18 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       };
     case 'clearVisual':
       return { kind: 'clearVisual', data: await clearVisualJob(db, job.player) };
+    case 'saveAppearance':
+      return {
+        kind: 'saveAppearance',
+        data: await saveAppearanceJob(db, job.player, job.appearance, job.memo),
+      };
+    case 'visualStatus':
+      return { kind: 'visualStatus', data: await visualStatus(db) };
+    case 'saveVisualSettings':
+      return { kind: 'saveVisualSettings', data: await saveVisualSettingsJob(db, job.settings) };
+    case 'bulkVisual':
+      return { kind: 'bulkVisual', data: await bulkVisualJob(db, job.items) };
+    case 'replaceAsset':
+      return { kind: 'replaceAsset', data: await replaceAssetJob(db, job.from, job.to) };
   }
 }

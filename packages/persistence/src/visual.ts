@@ -6,7 +6,20 @@
  * keeps only their SHA-256 and the crop.
  * @see docs/11_art_pipeline.md §2, §4.1, §7.3
  */
-import { ART_SLOTS, type ArtSlot, type Crop, type Focal, type PlayerArt } from '@etoile/core';
+import {
+  ART_SLOTS,
+  EYE_COLORS,
+  FEATURES,
+  HAIR_COLORS,
+  HAIR_STYLES,
+  LENGTH_OF,
+  type Appearance,
+  type ArtSlot,
+  type Crop,
+  type Focal,
+  type PlayerArt,
+} from '@etoile/core';
+import { appearanceFromRow } from './league.ts';
 import type { SqlExecutor, SqlRow, SqlStatement } from './index.ts';
 import { playerIdOf } from './world.ts';
 
@@ -199,4 +212,173 @@ export async function visualAssetsInUse(db: SqlExecutor): Promise<string[]> {
     'SELECT DISTINCT asset_hash FROM player_visual_slots ORDER BY asset_hash',
   );
   return rows.map((r) => String(r['asset_hash']));
+}
+
+/** A player's appearance profile as edited in the visual tab (docs/11 §5.1). */
+export interface PlayerProfileView {
+  readonly appearance: Appearance;
+  readonly memo: string;
+  /** The character type (docs/02; content generation.json personalities). */
+  readonly personality: string;
+}
+
+export async function playerProfile(db: SqlExecutor, player: string): Promise<PlayerProfileView> {
+  const [r] = await db.query(
+    `SELECT p.portrait_seed, p.region, p.position, p.height_cm, p.weight_kg, p.personality,
+            a.hair_color, a.hair_style, a.hair_length, a.eye_color, a.skin_tone, a.build,
+            a.features_json, a.memo
+       FROM players p LEFT JOIN player_appearance a ON a.player_id = p.player_id
+      WHERE p.player_id = ?`,
+    [playerIdOf(player)],
+  );
+  if (!r) throw new Error(`no player ${player}`);
+  return {
+    appearance: appearanceFromRow(r),
+    memo: typeof r['memo'] === 'string' ? r['memo'] : '',
+    personality: String(r['personality']),
+  };
+}
+
+const BUILDS = ['SLIM', 'ATHLETIC', 'STRONG', 'HEAVY'];
+
+/**
+ * Saves an edited appearance (docs/11 §5.1: the generated portrait follows it). The hair length
+ * follows the style; values outside the lists are refused.
+ */
+export async function saveAppearance(
+  db: SqlExecutor,
+  player: string,
+  a: Appearance,
+  memo: string,
+): Promise<void> {
+  const ok =
+    (HAIR_COLORS as readonly string[]).includes(a.hairColor) &&
+    (HAIR_STYLES as readonly string[]).includes(a.hairStyle) &&
+    (EYE_COLORS as readonly string[]).includes(a.eyeColor) &&
+    BUILDS.includes(a.build) &&
+    Number.isInteger(a.skinTone) &&
+    a.skinTone >= 1 &&
+    a.skinTone <= 10 &&
+    a.features.every((f) => (FEATURES as readonly string[]).includes(f));
+  if (!ok) throw new Error('not an appearance profile');
+  const features = FEATURES.filter((f) => a.features.includes(f));
+  await db.execBatch([
+    {
+      sql: `INSERT INTO player_appearance (player_id, hair_color, hair_style, hair_length, eye_color,
+              skin_tone, build, features_json, memo, updated_turn_index)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, (SELECT turn_index FROM save_meta))
+            ON CONFLICT(player_id) DO UPDATE SET hair_color = excluded.hair_color,
+              hair_style = excluded.hair_style, hair_length = excluded.hair_length,
+              eye_color = excluded.eye_color, skin_tone = excluded.skin_tone, build = excluded.build,
+              features_json = excluded.features_json, memo = excluded.memo,
+              updated_turn_index = excluded.updated_turn_index`,
+      params: [
+        playerIdOf(player),
+        a.hairColor,
+        a.hairStyle,
+        LENGTH_OF[a.hairStyle],
+        a.eyeColor,
+        a.skinTone,
+        a.build,
+        JSON.stringify(features),
+        memo.trim() === '' ? null : memo.trim().slice(0, 500),
+      ],
+    },
+  ]);
+}
+
+/** The team's visual settings (docs/11 §9.4), kept in `save_meta.settings_json`. */
+export interface VisualSettings {
+  /** The common style put first in every prompt. */
+  readonly teamStyle: string;
+  /** The uniform description ('' = made from the colours). */
+  readonly uniformNote: string;
+}
+
+async function settingsJson(db: SqlExecutor): Promise<Record<string, unknown>> {
+  const [r] = await db.query('SELECT settings_json FROM save_meta WHERE id = 1');
+  try {
+    const o: unknown = JSON.parse(String(r?.['settings_json'] ?? '{}'));
+    return o && typeof o === 'object' ? (o as Record<string, unknown>) : {};
+  } catch {
+    return {};
+  }
+}
+
+export async function visualSettings(db: SqlExecutor): Promise<VisualSettings> {
+  const v = (await settingsJson(db))['visual'] as Partial<VisualSettings> | undefined;
+  return {
+    teamStyle: typeof v?.teamStyle === 'string' ? v.teamStyle : '',
+    uniformNote: typeof v?.uniformNote === 'string' ? v.uniformNote : '',
+  };
+}
+
+export async function saveVisualSettings(db: SqlExecutor, v: VisualSettings): Promise<void> {
+  const all = await settingsJson(db);
+  all['visual'] = {
+    teamStyle: v.teamStyle.slice(0, 1000),
+    uniformNote: v.uniformNote.slice(0, 500),
+  };
+  await db.execBatch([
+    { sql: 'UPDATE save_meta SET settings_json = ? WHERE id = 1', params: [JSON.stringify(all)] },
+  ]);
+}
+
+/** The active slots of a club's players, with the variants (docs/11 §9.2), by engine id. */
+export async function clubVisualSlots(
+  db: SqlExecutor,
+  abbr: string,
+): Promise<Map<string, { slot: ArtSlot; variant: string; hash: string }[]>> {
+  const rows = await db.query(
+    `SELECT s.player_id, s.slot, s.variant, s.asset_hash
+       FROM player_visual_slots s
+       JOIN players p ON p.player_id = s.player_id JOIN teams t ON t.team_id = p.team_id
+      WHERE t.abbr = ? AND s.active = 1 ORDER BY s.player_id, s.slot, s.variant`,
+    [abbr],
+  );
+  const out = new Map<string, { slot: ArtSlot; variant: string; hash: string }[]>();
+  for (const r of rows) {
+    const slot = String(r['slot']);
+    if (!isSlot(slot)) continue;
+    const key = `P${Number(r['player_id'])}`;
+    const list = out.get(key) ?? [];
+    list.push({ slot, variant: String(r['variant']), hash: String(r['asset_hash']) });
+    out.set(key, list);
+  }
+  return out;
+}
+
+/**
+ * Points every active slot that uses `from` at `to` instead (a new version with the same crop):
+ * a missing picture given again (docs/11 §7.2 「見つからない画像」から再指定). Returns the
+ * players changed.
+ */
+export async function replaceVisualAsset(
+  db: SqlExecutor,
+  from: string,
+  to: string,
+): Promise<string[]> {
+  if (!HASH.test(from) || !HASH.test(to)) throw new Error('not a picture hash');
+  const rows = await db.query(
+    `SELECT player_id, slot, variant, asset_hash, crop_json, version, active, created_turn_index
+       FROM player_visual_slots WHERE asset_hash = ? AND active = 1 ORDER BY player_id, slot, variant`,
+    [from],
+  );
+  const by = new Map<string, VisualSlotInput[]>();
+  for (const r of rows) {
+    const v = versionOf(r);
+    if (!v) continue;
+    const key = `P${Number(r['player_id'])}`;
+    const list = by.get(key) ?? [];
+    list.push({
+      slot: v.slot,
+      variant: v.variant,
+      hash: to,
+      crop: v.crop,
+      ...(v.focal ? { focal: v.focal } : {}),
+    });
+    by.set(key, list);
+  }
+  for (const [player, slots] of by) await saveVisual(db, player, slots);
+  return [...by.keys()];
 }

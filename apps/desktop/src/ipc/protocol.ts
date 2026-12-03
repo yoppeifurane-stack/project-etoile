@@ -29,6 +29,8 @@ import type {
   SqlRow,
   SqlStatement,
   SqlValue,
+  PlayerProfileView,
+  VisualSettings,
   VisualSlotInput,
   VisualSlotVersion,
 } from '@etoile/persistence';
@@ -84,7 +86,25 @@ export type WorkerJob =
       readonly version: number;
     }
   /** Back to the generated portrait (the history stays). */
-  | { readonly kind: 'clearVisual'; readonly player: string };
+  | { readonly kind: 'clearVisual'; readonly player: string }
+  /** An edited appearance profile (docs/11 §5.1; T3-13). */
+  | {
+      readonly kind: 'saveAppearance';
+      readonly player: string;
+      readonly appearance: Appearance;
+      readonly memo: string;
+    }
+  /** The club's visual status (docs/11 §9.2; T3-13). */
+  | { readonly kind: 'visualStatus' }
+  /** The team style and uniform description (docs/11 §9.4). */
+  | { readonly kind: 'saveVisualSettings'; readonly settings: VisualSettings }
+  /** Bulk import (docs/11 §4.2): slots for several players at once. */
+  | {
+      readonly kind: 'bulkVisual';
+      readonly items: readonly (VisualSlotInput & { readonly player: string })[];
+    }
+  /** A missing picture given again (docs/11 §7.2). */
+  | { readonly kind: 'replaceAsset'; readonly from: string; readonly to: string };
 
 /** An offensive play as the playbook shows it (docs/06 §4.5, T3-07). */
 export interface PlaybookPlay {
@@ -377,7 +397,39 @@ export type JobResult =
   | { readonly kind: 'visual'; readonly data: VisualData }
   | { readonly kind: 'saveVisual'; readonly data: VisualData }
   | { readonly kind: 'restoreVisual'; readonly data: VisualData }
-  | { readonly kind: 'clearVisual'; readonly data: VisualData };
+  | { readonly kind: 'clearVisual'; readonly data: VisualData }
+  | { readonly kind: 'saveAppearance'; readonly data: VisualData }
+  | { readonly kind: 'visualStatus'; readonly data: VisualStatusData }
+  | { readonly kind: 'saveVisualSettings'; readonly data: VisualStatusData }
+  | { readonly kind: 'bulkVisual'; readonly data: VisualStatusData }
+  | { readonly kind: 'replaceAsset'; readonly data: VisualStatusData };
+
+/** A player's row in the visual status list (docs/11 §9.2). */
+export interface VisualStatusRow {
+  readonly id: string;
+  readonly name: string;
+  readonly position: string;
+  readonly jersey?: number;
+  readonly portrait: { readonly seed: number; readonly appearance: Appearance };
+  readonly art?: PlayerArt;
+  readonly has: {
+    readonly MAIN: boolean;
+    readonly ICON: boolean;
+    readonly CARD: boolean;
+    readonly STAND: boolean;
+  };
+  /** Expression and outfit pictures. */
+  readonly variants: number;
+}
+
+/** The club's visual status (docs/11 §9.2): the players, the least done first. */
+export interface VisualStatusData {
+  readonly club: ClubRef;
+  readonly settings: VisualSettings;
+  readonly players: readonly VisualStatusRow[];
+  /** Every picture this save refers to, history included. */
+  readonly inUse: readonly string[];
+}
 
 /** A player's pictures (docs/11 §9.1): whether they can be edited, the active ones, the history. */
 export interface VisualData {
@@ -386,6 +438,10 @@ export interface VisualData {
   readonly editable: boolean;
   readonly art: PlayerArt;
   readonly history: readonly VisualSlotVersion[];
+  /** The appearance profile and character type (docs/11 §5.1; T3-13). */
+  readonly profile: PlayerProfileView;
+  /** The team style and uniform description for the prompt helper (docs/11 §5.2). */
+  readonly settings: VisualSettings;
 }
 
 /** The user's games (docs/06 §4.9 日程; T3-10). */
