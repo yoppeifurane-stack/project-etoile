@@ -4,7 +4,10 @@
  * balance, money, injuries and moves, each with its target where the design gives one.
  * @see docs/05_balance.md §7, §11, docs/04_players_abilities.md §12.3
  */
-import type { SqlExecutor } from '@etoile/persistence';
+import { ovr } from '@etoile/core';
+import { teamStrength } from '@etoile/engine';
+import { loadTeam, type SqlExecutor } from '@etoile/persistence';
+import { content } from '../worker/content.ts';
 import { leagueAbilityShares } from '../worker/development.ts';
 
 export interface HealthLine {
@@ -27,7 +30,7 @@ export interface SeasonHealth {
 /** The targets of docs/05 §7.1–7.2 and docs/04 §12.3. */
 export const HEALTH_TARGETS: Readonly<Record<string, readonly [number, number]>> = {
   startersOvr: [68.5, 71.5],
-  clubSpread: [3, 5],
+  tsiSpread: [3, 5],
   legendaryPct: [2, 4],
   elitePct: [10, 15],
   rarePct: [35, 45],
@@ -77,6 +80,14 @@ export async function seasonHealth(db: SqlExecutor, seasonId: number): Promise<S
   const byClub = new Map<string, number[]>();
   for (const r of starters) byClub.set(String(r['abbr']), [...(byClub.get(String(r['abbr'])) ?? []), num(r['ovr'])]);
   add('clubSpread', sd([...byClub.values()].map(mean)));
+  // The clubs' TSI (docs/05 §3, the weighted starters; T4-15: the spread's target is on this).
+  const c = content();
+  const tsi: number[] = [];
+  for (const abbr of [...byClub.keys()].sort()) {
+    const team = await loadTeam(db, abbr, c);
+    tsi.push(teamStrength(team, (p) => ovr(p, c.ratings)));
+  }
+  add('tsiSpread', sd(tsi));
 
   // Ages: the roster, the retired of the season, the rookies and the fourth-year players.
   const roster = await db.query(

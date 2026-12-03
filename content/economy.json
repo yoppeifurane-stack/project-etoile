@@ -211,8 +211,8 @@
     },
     "fa": {
       "contendAge": 28,
-      "rebuildAge": 26,
-      "ageBonus": 3
+      "rebuildAge": 25,
+      "ageBonus": 4
     },
     "udfa": {
       "years": 2
@@ -259,9 +259,9 @@
         "BALANCED": 0
       },
       "faBid": {
-        "CONTEND": 1.12,
+        "CONTEND": 1.15,
         "MIDDLE": 1.0,
-        "REBUILD": 0.95
+        "REBUILD": 0.92
       },
       "faBidStyle": {
         "FA": 1.08,
@@ -288,8 +288,8 @@
         "contend": 0.55,
         "rebuild": 0.38
       },
-      "oldAge": 28.8,
-      "youngAge": 25.8
+      "oldAge": 30.0,
+      "youngAge": 26.5
     }
   }
 }
