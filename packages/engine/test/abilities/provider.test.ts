@@ -158,6 +158,9 @@ describe('conditions (docs/04 §7.3)', () => {
     assert.ok(when([{ type: 'ON_RUN' }], { facts: { onRun: true } }));
     assert.ok(when([{ type: 'TARGETED' }], { facts: { target: 'HOME-WR1' } }));
     assert.ok(!when([{ type: 'TARGETED' }], { facts: { target: 'HOME-WR2' } }));
+    assert.ok(when([{ type: 'LAST_TACKLER' }], { facts: { lastTackler: 'HOME-WR1' } }));
+    assert.ok(!when([{ type: 'LAST_TACKLER' }], { facts: { lastTackler: 'HOME-WR2' } }));
+    assert.ok(!when([{ type: 'LAST_TACKLER' }], {}));
     assert.ok(!when([{ type: 'CHEM_GTE', value: 0 }]));
     assert.ok(when([{ type: 'ON_FIELD' }], { lineup: { 'HOME-WR1': 'X' } }));
     assert.ok(!when([{ type: 'ON_FIELD' }]));

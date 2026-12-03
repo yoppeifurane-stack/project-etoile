@@ -106,6 +106,12 @@ function slotOf(l: Lineup, id: PlayerId): Slot {
  * safety (not rushing) with the most responsibility for the catch cell; 3) the deepest zone
  * defender, else another defensive back. Each player at most once.
  */
+/** The last tackler of a YAC chain, for LAST_TACKLER conditions (T2-22). */
+function lastTackler(ts: readonly Tackler[]): { lastTackler?: PlayerId } {
+  const t = ts.at(-1);
+  return t ? { lastTackler: t.player.id } : {};
+}
+
 function tacklers(run: CoveredRun, input: PassInput, defense: Lineup): Tackler[] {
   const rushing = new Set(
     Object.entries(input.call.assignments)
@@ -390,7 +396,10 @@ function resolvePassPlay(
     const yac = yacChain({
       ...base,
       mods: collectFor(
-        { involved: [receiver.id, ...screenTacklers.map((t) => t.player.id)], facts },
+        {
+          involved: [receiver.id, ...screenTacklers.map((t) => t.player.id)],
+          facts: { ...facts, ...lastTackler(screenTacklers) },
+        },
         'YAC',
         'CONTACT',
       ),
@@ -565,7 +574,10 @@ function resolvePassPlay(
   const yac = yacChain({
     ...base,
     mods: collectFor(
-      { involved: [receiver.id, ...passTacklers.map((t) => t.player.id)], facts },
+      {
+        involved: [receiver.id, ...passTacklers.map((t) => t.player.id)],
+        facts: { ...facts, ...lastTackler(passTacklers) },
+      },
       'YAC',
       'CONTACT',
     ),

@@ -59,6 +59,8 @@ export interface HookFacts {
   readonly onRun?: boolean;
   /** The receiver the ball goes to. */
   readonly target?: PlayerId;
+  /** The last tackler of the contact chain (a run's last level, the last YAC tackler; T2-22). */
+  readonly lastTackler?: PlayerId;
 }
 
 /**

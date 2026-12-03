@@ -1,0 +1,46 @@
+{
+  "id": "K_AUTOMATIC",
+  "name": "Automatic",
+  "nameJa": "ミスター確実",
+  "description": "近い距離のキックは外さない。",
+  "rarity": "ELITE",
+  "category": "POSITIVE",
+  "procChance": 1,
+  "limits": null,
+  "mvp": false,
+  "positions": ["K"],
+  "hooks": ["KICK"],
+  "conditions": [
+    {
+      "type": "ANY",
+      "conditions": [
+        {
+          "type": "FIELD_ZONE",
+          "zone": "RED_ZONE"
+        },
+        {
+          "type": "FIELD_ZONE",
+          "zone": "GOAL_LINE"
+        }
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "fieldGoal",
+      "value": 0.6
+    },
+    {
+      "op": "REROLL",
+      "check": "fieldGoal",
+      "mode": "ADVANTAGE"
+    }
+  ],
+  "relatedAttrs": ["KAC", "KPW"],
+  "ui": {
+    "icon": "check",
+    "logTemplate": "{player}は確実に決める"
+  },
+  "appliesTo": ["KICK"]
+}

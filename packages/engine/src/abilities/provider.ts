@@ -162,6 +162,8 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
         return ctx.facts?.onRun === true;
       case 'TARGETED':
         return ctx.facts?.target === h.playerId;
+      case 'LAST_TACKLER':
+        return ctx.facts?.lastTackler === h.playerId;
       case 'CHEM_GTE': {
         // With the combo partner, else the receiver thrown to, else another teammate in the check (T2-09).
         const partner =

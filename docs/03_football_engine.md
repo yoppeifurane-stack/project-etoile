@@ -440,7 +440,7 @@ const caught = rng.next() < p.value;                  // p.value = 1/(1+exp(-Σ)
 | `ADD_LOGIT(check, v)` | 特定判定のロジットに加算 | `CATCH +0.4` |
 | `ADD_SEP(v)` | 分離ヤードに加算 | `+0.6yd` |
 | `ADD_TIME(target, s)` | 時間の加減 | ラッシュ勝利 `-0.3s`、ポケット `+0.5s`、フリー時の到達 `FREE_ARRIVAL -0.15s`（T2-10d） |
-| `ADD_YARDS(target, yd)` | ヤードの基準に加算（T2-10d） | 捕球後の走りの基準 `YAC_BASE +1`（ルートの `yacBase` と同じく `yac.baseScale` を掛ける。持ち主がボールを持つときだけ） |
+| `ADD_YARDS(target, yd)` | ヤードの基準に加算（T2-10d） | 捕球後の走りの基準 `YAC_BASE +1`（ルートの `yacBase` と同じく `yac.baseScale` を掛ける。持ち主がボールを持つときだけ）。ブレイクアウェイの平均 `BREAKAWAY +8`（ラン・捕球後とも。T2-22、一発屋） |
 | `SET_POLICY(policy)` | 判断方針の変更 | QBが投げ捨てを優先、RBがカットバックを優先 |
 | `REROLL(check, mode)` | 判定の振り直し（有利／不利） | 捕球判定を有利で振り直し |
 | `SHIFT_ATTENTION(target, v)` | 守備の注意配分を移動 | セーフティを深いレシーバーへ引き寄せる |

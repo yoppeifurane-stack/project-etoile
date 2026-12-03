@@ -62,6 +62,8 @@ const BaseConditionSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('HURRIED') }),
   z.strictObject({ type: z.literal('ON_RUN') }),
   z.strictObject({ type: z.literal('TARGETED') }),
+  /** The holder is the last tackler of the chain (CONTACT, YAC; T2-22). */
+  z.strictObject({ type: z.literal('LAST_TACKLER') }),
   z.strictObject({ type: z.literal('CHEM_GTE'), value: z.number().min(0).max(100) }),
   z.strictObject({ type: z.literal('TEAMMATE_HAS_ABILITY'), ability: IdSchema }),
   /** An opponent on the field holds the ability (counters, T2-06). */

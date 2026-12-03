@@ -1,0 +1,58 @@
+{
+  "id": "QB_SURGEON",
+  "name": "Surgeon",
+  "nameJa": "精密機械",
+  "description": "落ち着いて投げられれば、針の穴を通す。",
+  "rarity": "ELITE",
+  "category": "POSITIVE",
+  "procChance": 1,
+  "limits": null,
+  "mvp": false,
+  "positions": ["QB"],
+  "hooks": ["THROW"],
+  "conditions": [
+    {
+      "type": "NOT",
+      "condition": {
+        "type": "HURRIED"
+      }
+    },
+    {
+      "type": "NOT",
+      "condition": {
+        "type": "ON_RUN"
+      }
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "SAC",
+      "value": 15
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "MAC",
+      "value": 15
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "DAC",
+      "value": 6
+    }
+  ],
+  "relatedAttrs": ["SAC", "MAC", "DAC"],
+  "ui": {
+    "icon": "target",
+    "logTemplate": "{player}の針の穴を通すパス"
+  },
+  "appliesTo": ["PASS"],
+  "counters": [
+    {
+      "effect": "プレッシャー（即時無効）"
+    },
+    {
+      "effect": "ブリッツ"
+    }
+  ]
+}
