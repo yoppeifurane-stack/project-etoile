@@ -138,5 +138,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 4 | T4-12 能力の閃き・昇格・覚醒・喪失 | ✅ |
 | Phase 4 | T4-13 リーグ・歴史画面 | ✅ |
 | Phase 4 | T4-14 リーグ健全性レポートと調整 | ✅ |
+| Phase 4 | T4-15 AI の方針の違い（球団の色・サイクル） | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
