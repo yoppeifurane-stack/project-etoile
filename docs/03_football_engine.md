@@ -1354,7 +1354,11 @@ function callDefense(gs, sit, visible /*人員・フォーメーション*/, pla
 - **カバレッジ**：そのフロントの守備コールのうち、ブリッツの有無が決めたとおりのもの（なければフロントの全コール）を、`baseWeight` × `COVERAGE_FIT[カバレッジ][ダウン距離]`（`balance.ai.coverageFit`、T1-18 で作成）× プランの傾き（`coverageLean` のマン／ゾーン、`shellLean` のシングルハイ／ツーハイに `ai.leanBoost`）×（予想パス率 < `ai.singleHighBelow` ならシングルハイ・Cover 0 に `ai.singleHighBoost`）の重みで選ぶ。4th down は同じ距離の 3rd down の列。
 - **ブリッツ**：`plan.blitzRate`（既定 0.22）× `BLITZ_SIT[ダウン距離]`（`balance.ai.blitzSit`、T1-18 で作成）の確率。式の `coach.aggression` は、コーチの能力にないので使わない（攻撃性はプランのブリッツ頻度で表す）。
 - **偽装**：上の式どおり `ai.disguiseBase` ＋ `ai.disguiseK` × defPlaycalling（50 なら35%）。プレスナップの識別の減点（§5.5）にも DC の defPlaycalling を使う。
-- 守備のゲームプランは `TeamSnapshot.defensePlan`（ブリッツ頻度・カバレッジの傾向・シェル・基本フロント、`02` §9.4 の一部）。CB シャドーと QB スパイは今後。
+- 守備のゲームプランは `TeamSnapshot.defensePlan`（ブリッツ頻度・カバレッジの傾向・シェル・基本フロント、`02` §9.4 の一部）。
+- **CB シャドーと QB スパイ（T3-08a）**：`defensePlan.cbShadow`（相手の選手ID）・`qbSpy`（自軍の選手ID）。コーチのコールのあと、スナップの時点で `applyDefensePlan`（`packages/engine/src/coach/plan-adjust.ts`）がコールの割り当てを書き換える。どちらも**下がマンのカバレッジ（C0・C1・C2M）だけ**（§6.5.2：スパイを足せるのはマンのときだけ。ゾーンではそのまま）。
+  - シャドー：その選手がこのプレーでルートを走るなら、CB1（MAN のとき）の `manTarget.receiver` をその選手のスロットにする。§6.4 の対応付けは、特定の受け手を持つ守備者を最初に組み、残りは今までどおり（例：Z をシャドーすると、CB2 が左の X を見る）。「相手の WR1」が誰かは UI（core の OVR）が決めて渡す（エンジンは OVR を持たない）。
+  - スパイ：その選手がこのフロントで出ていて、役割が MAN かロバーなら `SPY` にする（ラッシュやゾーンの選手は変えない）。MAN だった受け手は、§6.4 の残りの対応付け（あまった守備者）に回るか、誰も見ない。スパイの効果は今までどおり（§6.7 のスクランブルの減点、§6.10.2 の中央のスクリーン）。
+  - 標準ロスター400試合での目安：スパイ（MLB）で相手の得点 21.0 → 22.5（マンの1人が抜けるため。スクランブルの多い QB 相手でないと損）、シャドーは同じ能力の WR どうしではほぼ差なし（21.0 → 21.1）。AI の球団は使わない（KPI は変わらない）。
 - 2ポイントの守備も `callDefense` で選ぶ。
 
 ### 11.4 試合中の学習（傾向の読み合い）

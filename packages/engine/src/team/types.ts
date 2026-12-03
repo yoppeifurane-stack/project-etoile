@@ -89,6 +89,13 @@ export interface DefensePlan {
   readonly shellLean: 'SINGLE_HIGH' | 'BALANCED' | 'TWO_HIGH';
   /** The front against 21 / 12 personnel. */
   readonly baseFront: 'BASE_43' | 'BASE_34';
+  /**
+   * CB shadow: the opponent's receiver CB1 follows wherever he lines up, in man coverage
+   * (docs/02 §9.4; T3-08a). Absent = off.
+   */
+  readonly cbShadow?: PlayerId;
+  /** QB spy: the own defender who spies the quarterback in man coverage (T3-08a). Absent = off. */
+  readonly qbSpy?: PlayerId;
 }
 
 export const DEFAULT_DEFENSE_PLAN: DefensePlan = {
