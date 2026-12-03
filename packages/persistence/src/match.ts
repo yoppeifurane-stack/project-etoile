@@ -33,6 +33,17 @@ export async function saveMatchResult(
   content: MatchContent,
   options: { readonly plays?: boolean } = {},
 ): Promise<void> {
+  await db.execBatch(await matchResultStatements(db, matchId, result, content, options));
+}
+
+/** The statements `saveMatchResult` runs (a week writes all its games in one batch, T4-02). */
+export async function matchResultStatements(
+  db: SqlExecutor,
+  matchId: number,
+  result: MatchResult,
+  content: MatchContent,
+  options: { readonly plays?: boolean } = {},
+): Promise<SqlStatement[]> {
   const [m] = await db.query(
     'SELECT status, home_team_id, away_team_id FROM matches WHERE match_id = ?',
     [matchId],
@@ -74,7 +85,7 @@ export async function saveMatchResult(
         params: playRow(matchId, team, p, epa[i]!),
       }),
     );
-  await db.execBatch(statements);
+  return statements;
 }
 
 function teamStats(

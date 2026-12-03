@@ -2,7 +2,8 @@
  * Advancing the year (docs/02 §5.1, docs/08 §13.1; T4-01): the turn's games still to play, the
  * players of the week, the playoff bracket after W18 and after each round, the champion, and at
  * the turn of the year a new season (schedule from the final places) and the season's awards.
- * The phase work of the off-season (contracts, FA, draft …) comes with T4-02 and later tasks.
+ * The steps follow docs/08 §13.1 (T4-02); the off-season's own work (contracts, FA, draft …)
+ * plugs into step ② with T4-03 and later tasks.
  * @see docs/02_gdd.md §5.1, §5.5, docs/08_data_model.md §13.1
  */
 import {
@@ -26,6 +27,7 @@ import {
   awardStatements,
   championStatement,
   gamesPlayed,
+  healStatement,
   leagueClubs,
   loadTeam,
   matchStatements,
@@ -40,7 +42,7 @@ import {
 } from '@etoile/persistence';
 import type { AdvanceData } from '../ipc/protocol.ts';
 import { content } from './content.ts';
-import { playTurnGames } from './match.ts';
+import { turnGames } from './match.ts';
 
 const finals = (games: readonly SeasonGameRow[], kind: string) =>
   games
@@ -120,8 +122,16 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
   const pending = before.filter((g) => g.turnCode === st.turnCode && g.status === 'SCHEDULED');
   const mine = pending.find((g) => g.home === user || g.away === user);
   if (mine && !auto) throw new Error('the user’s game of this turn has not been played');
-  const played = await playTurnGames(db, st.turnCode, user);
+  // docs/08 §13.1. ① Week start: injuries healed by now. ② The phase's own work (contracts,
+  // FA, draft …: T4-03 and later). ③ AI GMs (T4-09). ④ Training (T4-04). ⑤ The games, written
+  // first in one batch (like the user's game, committed before the rest of the turn), so the
+  // turn can be run again from here if it stops halfway.
+  const turn = await turnGames(db, st.turnCode, user);
+  await db.execBatch([healStatement(st.turnIndex), ...turn.statements]);
+  const played = turn.results;
 
+  // ⑥ After the games: players of the week. Then the bracket, the year's end and ⑨ the next turn,
+  // in a second batch.
   const statements: SqlStatement[] = [];
   const week = weekOf(st.turnCode);
   if (week !== undefined) {

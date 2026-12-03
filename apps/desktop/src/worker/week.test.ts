@@ -102,3 +102,42 @@ describe('the year (T4-01)', () => {
     },
   );
 });
+
+describe('the week (T4-02)', () => {
+  it(
+    'injured players miss their weeks; chemistry moves after the games',
+    { timeout: 120_000 },
+    async () => {
+      const { db, run } = await newGame();
+      for (let i = 0; i < 3; i++) await run({ kind: 'advanceTurn' });
+      const chem0 = await db.query(
+        'SELECT SUM(value) AS s, MAX(updated_turn_index) AS t FROM chemistry',
+      );
+      let injured: readonly Readonly<Record<string, unknown>>[] = [];
+      let w = 0;
+      while (injured.length === 0 && w < 6) {
+        await run({ kind: 'advanceTurn', auto: true });
+        w++;
+        injured = await db.query(
+          'SELECT player_id, return_turn_index FROM injuries WHERE resolved = 0 ORDER BY injury_id',
+        );
+      }
+      expect(injured.length).toBeGreaterThan(0);
+      const chem1 = await db.query(
+        'SELECT SUM(value) AS s, MAX(updated_turn_index) AS t FROM chemistry',
+      );
+      expect(chem1[0]!['s']).not.toBe(chem0[0]!['s']);
+      expect(Number(chem1[0]!['t'])).toBeGreaterThan(Number(chem0[0]!['t']));
+      // The injured player does not play the next turn.
+      const st = await turnState(db);
+      const out = injured.find((i) => Number(i['return_turn_index']) > st.turnIndex)!;
+      await run({ kind: 'advanceTurn', auto: true });
+      const [played] = await db.query(
+        `SELECT COUNT(*) AS n FROM match_player_stats s JOIN matches m USING (match_id)
+        WHERE s.player_id = ? AND m.turn_code = ?`,
+        [Number(out['player_id']), st.turnCode],
+      );
+      expect(Number(played!['n'])).toBe(0);
+    },
+  );
+});
