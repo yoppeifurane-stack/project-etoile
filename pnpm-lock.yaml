@@ -218,6 +218,9 @@ importers:
       '@etoile/engine':
         specifier: workspace:*
         version: link:../../packages/engine
+      '@etoile/learning':
+        specifier: workspace:*
+        version: link:../../packages/learning
       '@etoile/persistence':
         specifier: workspace:*
         version: link:../../packages/persistence
