@@ -4,12 +4,34 @@
  * loop so tests can run the jobs in-process.
  * @see docs/07_tech_architecture.md §3.3
  */
-import { expectedWinPct, leagueRoster, newGameLeague, nflStandings, ovr } from '@etoile/core';
-import { hash64, parseSeed, simulateMatch, teamStrength } from '@etoile/engine';
+import {
+  archetype,
+  defaultPlans,
+  displayStats,
+  expectedWinPct,
+  leagueRoster,
+  newGameLeague,
+  nflStandings,
+  ovr,
+  rankOf,
+  schemeFit,
+  schemeUsage,
+  starsOf,
+} from '@etoile/core';
+import {
+  ATTR_CODES,
+  hash64,
+  pairKey,
+  parseSeed,
+  simulateMatch,
+  teamStrength,
+  type Position,
+} from '@etoile/engine';
 import {
   leagueClubs,
   loadTeam,
   migrate,
+  playerBios,
   saveSummary,
   seasonMatches,
   writeNewGame,
@@ -21,6 +43,8 @@ import type {
   DashboardData,
   DemoMatchSummary,
   JobResult,
+  RosterData,
+  RosterPlayer,
   WorkerJob,
 } from '../ipc/protocol.ts';
 import { content } from './content.ts';
@@ -168,6 +192,94 @@ async function dashboard(db: SqlExecutor): Promise<DashboardData> {
 
 const round1 = (x: number) => Math.round(x * 10) / 10;
 
+/** The user's roster with the card and detail of every player (docs/06 §4.2–4.4). @see docs/06 §4.2 */
+async function roster(db: SqlExecutor): Promise<RosterData> {
+  const c = content();
+  const summary = await saveSummary(db);
+  if (!summary) throw new Error('no game open');
+  const club = (await leagueClubs(db)).find((x) => x.user)!;
+  const team = await loadTeam(db, club.abbr, c);
+  const bios = await playerBios(db, club.abbr);
+  const abilityDefs = new Map(c.abilities.map((a) => [a.id, a]));
+  const seed = hash64(parseSeed(summary.masterSeed), 'scheme-fit', club.abbr);
+  const usage = schemeUsage(team, c, seed);
+  const neutral = schemeUsage(defaultPlans(team), c, seed);
+  const nameOf = new Map(team.players.map((p) => [p.id, p.name ?? p.id]));
+  const players = team.players.map((p): RosterPlayer => {
+    const bio = bios.get(p.id)!;
+    const o = ovr(p, c.ratings);
+    const fit = schemeFit(p, team, c, seed, usage, neutral);
+    return {
+      id: p.id,
+      name: p.name ?? p.id,
+      ...(bio.jersey !== undefined ? { jersey: bio.jersey } : {}),
+      position: p.position,
+      age: summary.year - bio.birthYear,
+      ovr: o,
+      stars: starsOf(o, c.ratings),
+      archetype: archetype(p, c).ja,
+      stats: displayStats(p, c.ratings),
+      abilities: p.abilities.flatMap((id) => {
+        const a = abilityDefs.get(id);
+        if (!a) return [];
+        return [
+          {
+            id,
+            name: a.name,
+            nameJa: a.nameJa,
+            rarity: a.rarity,
+            category: a.category,
+            description: a.description,
+            counters: (a.counters ?? []).map((k) => ({
+              nameJa:
+                (k.ability && abilityDefs.get(k.ability)?.nameJa) || (k.ability ?? k.tag ?? ''),
+              effect: k.effect,
+            })),
+          },
+        ];
+      }),
+      condition: p.condition,
+      morale: bio.morale,
+      fatigue: bio.seasonFatigue,
+      heightCm: bio.heightCm,
+      weightKg: bio.weightKg,
+      handedness: bio.handedness,
+      region: bio.region,
+      nativeLang: bio.nativeLang,
+      attrs: ATTR_CODES.map((k) => ({
+        key: k,
+        value: p.attrs[k],
+        rank: rankOf(p.attrs[k], c.ratings),
+      })),
+      fit: (Object.entries(p.fit) as [Position, number][])
+        .filter(([, v]) => v > 0)
+        .sort(([a, x], [b, y]) => (a === p.position ? -1 : b === p.position ? 1 : y - x))
+        .map(([pos, v]) => ({ position: pos, proficiency: v, ovr: ovr(p, c.ratings, pos) })),
+      ...(fit
+        ? {
+            schemeFit: {
+              fit: Math.round(fit.fit),
+              families: fit.families
+                .slice(0, 3)
+                .map((f) => ({ family: f.family, contribution: round1(f.contribution) })),
+            },
+          }
+        : {}),
+      chemistry: team.players
+        .filter((q) => q.id !== p.id)
+        .map((q) => ({
+          id: q.id,
+          name: nameOf.get(q.id)!,
+          value: team.chemistry?.[pairKey(p.id, q.id)] ?? 0,
+        }))
+        .filter((x) => x.value > 0)
+        .sort((a, b) => b.value - a.value || (a.id < b.id ? -1 : 1))
+        .slice(0, 8),
+    };
+  });
+  return { club: ref(club), players };
+}
+
 export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult> {
   switch (job.kind) {
     case 'demoMatch':
@@ -176,5 +288,7 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'newGame', summary: await newGame(job, db) };
     case 'dashboard':
       return { kind: 'dashboard', data: await dashboard(db) };
+    case 'roster':
+      return { kind: 'roster', data: await roster(db) };
   }
 }

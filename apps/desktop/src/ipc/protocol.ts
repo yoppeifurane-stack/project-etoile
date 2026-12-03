@@ -20,7 +20,73 @@ export type WorkerJob =
       /** ISO time of creation (the UI's clock). */
       readonly now: string;
     }
-  | { readonly kind: 'dashboard' };
+  | { readonly kind: 'dashboard' }
+  | { readonly kind: 'roster' };
+
+/** A special ability as the card shows it (docs/06 §4.3–4.4). */
+export interface AbilityView {
+  readonly id: string;
+  readonly name: string;
+  readonly nameJa: string;
+  readonly rarity: string;
+  readonly category: string;
+  readonly description: string;
+  readonly counters: readonly { readonly nameJa: string; readonly effect: string }[];
+}
+
+/** A rated value with its rank letter (docs/04 §1). */
+export interface Rated {
+  readonly key: string;
+  readonly value: number;
+  readonly rank: string;
+}
+
+/** A player of the roster with everything the card and the detail show (T3-05). */
+export interface RosterPlayer {
+  readonly id: string;
+  readonly name: string;
+  readonly jersey?: number;
+  readonly position: string;
+  readonly age: number;
+  readonly ovr: number;
+  readonly stars: number;
+  readonly archetype: string;
+  /** The six display stats (three for K, P) with their Japanese names. */
+  readonly stats: readonly (Rated & { readonly ja: string })[];
+  readonly abilities: readonly AbilityView[];
+  readonly condition: string;
+  readonly morale: number;
+  readonly fatigue: number;
+  readonly heightCm: number;
+  readonly weightKg: number;
+  readonly handedness: string;
+  readonly region: string;
+  readonly nativeLang: string;
+  /** The 48 attributes in docs/04 §2 order. */
+  readonly attrs: readonly Rated[];
+  /** Positions the player can play (proficiency > 0), own first, with the OVR there. */
+  readonly fit: readonly {
+    readonly position: string;
+    readonly proficiency: number;
+    readonly ovr: number;
+  }[];
+  /** Scheme fit 0–100 (50 = as on the default plans) and its biggest reasons (docs/04 §6.2). */
+  readonly schemeFit?: {
+    readonly fit: number;
+    readonly families: readonly { readonly family: string; readonly contribution: number }[];
+  };
+  /** Pair chemistry with teammates, highest first (docs/04 §11). */
+  readonly chemistry: readonly {
+    readonly id: string;
+    readonly name: string;
+    readonly value: number;
+  }[];
+}
+
+export interface RosterData {
+  readonly club: ClubRef;
+  readonly players: readonly RosterPlayer[];
+}
 
 /** A club as the screens name it. */
 export interface ClubRef {
@@ -67,7 +133,8 @@ export interface DashboardData {
 export type JobResult =
   | { readonly kind: 'demoMatch'; readonly match: DemoMatchSummary }
   | { readonly kind: 'newGame'; readonly summary: SaveSummary }
-  | { readonly kind: 'dashboard'; readonly data: DashboardData };
+  | { readonly kind: 'dashboard'; readonly data: DashboardData }
+  | { readonly kind: 'roster'; readonly data: RosterData };
 
 /** A short summary of a demo match (for the skeleton screen). */
 export interface DemoMatchSummary {

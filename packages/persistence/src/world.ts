@@ -6,7 +6,7 @@
  * @see docs/08_data_model.md §3–4, §8; docs/02_gdd.md §4.2
  */
 import { conferenceOf, divisionIds, type League, type LoadedContent } from '@etoile/content';
-import { ovr, type PlayerProfile } from '@etoile/core';
+import { jerseyNumbers, ovr, type PlayerProfile } from '@etoile/core';
 import {
   ATTR_CODES,
   ENGINE_VERSION,
@@ -174,6 +174,7 @@ export function newGameStatements(input: NewGameInput): SqlStatement[] {
     if (!roster) throw new Error(`no roster for ${t.id}`);
     const tid = teamId.get(t.id)!;
     const key = new Map<string, number>();
+    const jersey = jerseyNumbers(roster.team.players);
     for (const p of roster.team.players) {
       const pid = next++;
       key.set(p.id, pid);
@@ -182,8 +183,8 @@ export function newGameStatements(input: NewGameInput): SqlStatement[] {
       add(
         `INSERT INTO players (player_id, first_name, last_name, birth_year, region, native_lang,
           height_cm, weight_kg, handedness, position, archetype, status, team_id, growth_type,
-          potential_grade, personality, condition, created_season_id, portrait_seed)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ACTIVE', ?, ?, ?, ?, ?, 1, ?)`,
+          potential_grade, personality, condition, created_season_id, portrait_seed, jersey_no)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ACTIVE', ?, ?, ?, ?, ?, 1, ?, ?)`,
         [
           pid,
           prof.firstName,
@@ -202,6 +203,7 @@ export function newGameStatements(input: NewGameInput): SqlStatement[] {
           prof.personality,
           p.condition,
           prof.portraitSeed,
+          jersey.get(p.id)!,
         ],
       );
       add(

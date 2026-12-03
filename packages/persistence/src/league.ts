@@ -75,3 +75,53 @@ export async function seasonMatches(db: SqlExecutor): Promise<SeasonMatch[]> {
     ...(r['away_score'] !== null ? { awayScore: Number(r['away_score']) } : {}),
   }));
 }
+
+/** What the roster and the card show besides the snapshot (docs/06 §4.2–4.4, T3-05). */
+export interface PlayerBio {
+  /** Engine id (`P<player_id>`). */
+  readonly id: string;
+  readonly firstName: string;
+  readonly lastName: string;
+  readonly birthYear: number;
+  readonly jersey?: number;
+  readonly region: string;
+  readonly nativeLang: string;
+  readonly heightCm: number;
+  readonly weightKg: number;
+  readonly handedness: string;
+  readonly morale: number;
+  readonly seasonFatigue: number;
+}
+
+/** The active players of a club, by engine id. */
+export async function playerBios(db: SqlExecutor, abbr: string): Promise<Map<string, PlayerBio>> {
+  const rows = await db.query(
+    `SELECT p.player_id, p.first_name, p.last_name, p.birth_year, p.jersey_no, p.region,
+            p.native_lang, p.height_cm, p.weight_kg, p.handedness, p.morale, p.season_fatigue
+       FROM players p JOIN teams t ON t.team_id = p.team_id
+      WHERE t.abbr = ? AND p.status = 'ACTIVE' ORDER BY p.player_id`,
+    [abbr],
+  );
+  return new Map(
+    rows.map((r) => {
+      const id = `P${Number(r['player_id'])}`;
+      return [
+        id,
+        {
+          id,
+          firstName: String(r['first_name']),
+          lastName: String(r['last_name']),
+          birthYear: Number(r['birth_year']),
+          ...(r['jersey_no'] !== null ? { jersey: Number(r['jersey_no']) } : {}),
+          region: String(r['region']),
+          nativeLang: String(r['native_lang']),
+          heightCm: Number(r['height_cm']),
+          weightKg: Number(r['weight_kg']),
+          handedness: String(r['handedness']),
+          morale: Number(r['morale']),
+          seasonFatigue: Number(r['season_fatigue']),
+        },
+      ];
+    }),
+  );
+}

@@ -17,10 +17,12 @@ import { NewGame, type NewGameChoice } from './screens/NewGame.tsx';
 import { SlotList } from './screens/SlotList.tsx';
 import { Layout, type Section } from './screens/Layout.tsx';
 import { Dashboard } from './screens/Dashboard.tsx';
-import type { DashboardData } from './ipc/protocol.ts';
+import type { DashboardData, RosterData } from './ipc/protocol.ts';
+import { Roster } from './players/Roster.tsx';
+import { PlayerDetail } from './players/PlayerDetail.tsx';
 
 /** The sections that have a screen so far (docs/06 §3; the rest come with T3-05 and later). */
-const AVAILABLE: ReadonlySet<Section> = new Set(['DASHBOARD', 'SETTINGS']);
+const AVAILABLE: ReadonlySet<Section> = new Set(['DASHBOARD', 'ROSTER', 'SETTINGS']);
 
 /** Creates the simulation worker (injectable for tests). */
 export type WorkerFactory = () => Worker;
@@ -43,7 +45,13 @@ type Screen =
   | { readonly name: 'title' }
   | { readonly name: 'newGame' }
   | { readonly name: 'load' }
-  | { readonly name: 'game'; readonly section: Section; readonly slots?: 'save' | 'load' };
+  | {
+      readonly name: 'game';
+      readonly section: Section;
+      readonly slots?: 'save' | 'load';
+      /** The player open in the detail (roster). */
+      readonly player?: string;
+    };
 
 export function App({
   makeWorker = defaultWorker,
@@ -60,6 +68,7 @@ export function App({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<DashboardData | null>(null);
+  const [roster, setRoster] = useState<RosterData | null>(null);
 
   useEffect(() => {
     let w: Worker | null = null;
@@ -111,6 +120,7 @@ export function App({
   const openGame = useCallback(async () => {
     const r = await jobs!.run({ kind: 'dashboard' });
     setData(r.data);
+    setRoster(null);
     setScreen({ name: 'game', section: 'DASHBOARD' });
   }, [jobs]);
 
@@ -159,7 +169,11 @@ export function App({
           />
         );
       case 'game': {
-        const go = (section: Section) => setScreen({ name: 'game', section });
+        const go = (section: Section) => {
+          setScreen({ name: 'game', section });
+          if (section === 'ROSTER' && !roster)
+            run(async () => setRoster((await jobs.run({ kind: 'roster' })).data));
+        };
         let main;
         if (screen.slots)
           main = (
@@ -193,7 +207,19 @@ export function App({
               </div>
             </section>
           );
-        else main = data ? <Dashboard data={data} /> : <p>{t('app.loading')}</p>;
+        else if (screen.section === 'ROSTER') {
+          const p = screen.player && roster?.players.find((x) => x.id === screen.player);
+          main = !roster ? (
+            <p>{t('app.loading')}</p>
+          ) : p ? (
+            <PlayerDetail p={p} club={roster.club} onBack={() => go('ROSTER')} />
+          ) : (
+            <Roster
+              data={roster}
+              onOpen={(id) => setScreen({ name: 'game', section: 'ROSTER', player: id })}
+            />
+          );
+        } else main = data ? <Dashboard data={data} /> : <p>{t('app.loading')}</p>;
         return (
           <Layout data={data} section={screen.section} available={AVAILABLE} onNavigate={go}>
             {main}

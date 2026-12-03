@@ -19,6 +19,7 @@ import {
   schemaVersion,
   writeNewGame,
   leagueClubs,
+  playerBios,
   seasonMatches,
   type GeneratedRoster,
 } from '../src/index.ts';
@@ -195,4 +196,18 @@ describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', a
     );
     assert.equal(games[0]!.homeScore, undefined);
   });
+
+  it('player bios by engine id, with jersey numbers (T3-05)', async () => {
+    const team = await loadTeam(db, 'LVE', c);
+    const bios = await playerBios(db, 'LVE');
+    assert.deepEqual([...bios.keys()], team.players.map((p) => p.id));
+    const b = bios.get(team.players[0]!.id)!;
+    assert.equal(`${b.firstName} ${b.lastName}`, team.players[0]!.name);
+    assert.ok(b.birthYear > 1980 && b.birthYear < 2010);
+    assert.ok(b.heightCm > 140);
+    const nums = [...bios.values()].map((x) => x.jersey);
+    assert.ok(nums.every((n) => n !== undefined && n >= 0 && n <= 99));
+    assert.equal(new Set(nums).size, nums.length);
+  });
 });
+
