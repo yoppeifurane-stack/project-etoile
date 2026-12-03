@@ -141,5 +141,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 4 | T4-15 AI の方針の違い（球団の色・サイクル） | ✅ |
 | Phase 4 | T4-16 AI 同士のトレードとニュース | ✅ |
 | Phase 4 | T4-17 リーグの収益分配とオーナーの増資 | ✅ |
+| Phase 4 | T4-18 長期の KPI のずれと Rare・赤の不足 | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
