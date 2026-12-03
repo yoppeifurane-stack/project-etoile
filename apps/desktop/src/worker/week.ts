@@ -45,7 +45,7 @@ import { content } from './content.ts';
 import { developmentWeek } from './development.ts';
 import { ensureContracts, expiryStatements } from './contracts.ts';
 import { faResolution } from './fa.ts';
-import { aiProposals } from './trade.ts';
+import { aiProposals, aiTrades } from './trade.ts';
 import { cutdownStatements, gmCycleStatements, gmSigningStatements, refreshAiDepth } from './gm.ts';
 import { ensureDraftClass, finishDraft, scoutingStatements, unsignedRookiesStatements } from './draft.ts';
 import { turnGames } from './match.ts';
@@ -244,8 +244,11 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
   statements.push(...hof.statements);
   // ⑦ Money (T4-10): the turn's ledger, cash and loan, prizes, popularity, facilities.
   statements.push(...(await financeStatements(db, st, games, { ...(yearTable ? { table: yearTable } : {}), ...(champion ? { champion } : {}) })));
-  // Trades (T4-07): unanswered proposals expire; AI clubs may propose for the next turn.
-  const offers = next.newYear ? { statements: [], toUser: 0 } : await aiProposals(db, st, next.code);
+  // Trades between AI clubs (T4-16), then (T4-07) unanswered proposals expire and AI clubs not in
+  // a deal this turn may propose to the user for the next turn.
+  const deals = next.newYear ? { statements: [], teams: new Set<string>() } : await aiTrades(db, st);
+  statements.push(...deals.statements);
+  const offers = next.newYear ? { statements: [], toUser: 0 } : await aiProposals(db, st, next.code, deals.teams);
   statements.push(...offers.statements);
   statements.push(setTurnStatement({ seasonId, turnIndex: st.turnIndex + 1, turnCode: next.code }));
   await db.execBatch(statements);

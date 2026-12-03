@@ -84,7 +84,7 @@ import { tradeData, tradeEvaluate, tradePropose, tradeRespond } from './trade.ts
 import { setPracticeSquad } from './gm.ts';
 import { financeData, setScoutingBudget, upgradeFacility } from './finance.ts';
 import { extendStaff, fireStaff, hireStaff, staffData } from './staff.ts';
-import { clubPlayers, historyData, leagueData } from './leagueData.ts';
+import { clubPlayers, historyData, latestNews, leagueData } from './leagueData.ts';
 import { draftAdvance, draftData, draftPick, saveBoard, saveScouts, scoutingData } from './draft.ts';
 import { contractsData, ensureContracts, exerciseOption, negotiate, release } from './contracts.ts';
 import { advanceTurn } from './week.ts';
@@ -247,6 +247,7 @@ async function dashboard(db: SqlExecutor): Promise<DashboardData> {
         (g.home === user.abbr || g.away === user.abbr),
     ),
     awards: latestAwards(await loadAwards(db)),
+    news: await latestNews(db),
   };
 }
 

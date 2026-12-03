@@ -5,14 +5,15 @@
  * keeping the AI clubs' depth charts in step with their rosters.
  * @see docs/02_gdd.md §7.6, §9.1
  */
-import { rosterGroup } from '@etoile/content';
-import { createRng } from '@etoile/engine';
+import { rosterGroup, type Economy } from '@etoile/content';
+import { createRng, type Position } from '@etoile/engine';
 import {
   ageIn,
   autoDepth,
   gmCutdown,
   gmFaScore,
   gmMode,
+  generatePlayer,
   gmProfile,
   nextGmCycle,
   turnPhase,
@@ -27,6 +28,7 @@ import {
   deadMoney,
   loadDevRows,
   loadTeam,
+  newPlayerStatements,
   saveDepth,
   seasonCap,
   signStatement,
@@ -156,6 +158,7 @@ export async function gmSigningStatements(
   const max = turnPhase(st.turnCode) === 'OFFSEASON' && st.turnCode !== 'O8' ? eco.roster.offseasonMax : eco.roster.max;
   const statements: SqlStatement[] = [];
   let signed = 0;
+  let lastId: number | undefined;
   const userSigned: string[] = [];
   // The user's club is filled only from P1 on, and only up to the minimum (docs/02 §9.1): the
   // off-season is the user's to manage, but a game needs every position.
@@ -194,7 +197,17 @@ export async function gmSigningStatements(
               .map((p) => ({ p, ask: eco.minSalary, real: askOf(p, st.year, rar) }))
               .sort((a, b) => a.real - b.real || b.p.ovr - a.p.ovr || a.p.playerId - b.p.playerId)[0]
           : pool[0];
-        if (!pick) break;
+        if (!pick) {
+          // No free agent of the group anywhere: a street free agent at the minimum (T4-16).
+          if (st.turnCode === 'O7' || fas.some((p) => rosterGroup(p.position) === g)) break;
+          const street = streetFreeAgent(st, eco, g, tid, nextJersey(jerseys, tid), (lastId = (lastId ?? (await maxPlayerId(db))) + 1));
+          statements.push(...street.statements);
+          roster.push(street.row);
+          short--;
+          signed++;
+          if (team === user) userSigned.push(street.row.name);
+          continue;
+        }
         statements.push(
           { sql: "UPDATE players SET status = 'ACTIVE', team_id = ?, jersey_no = ? WHERE player_id = ?", params: [tid, nextJersey(jerseys, tid), pick.p.playerId] },
           signStatement({
@@ -218,6 +231,45 @@ export async function gmSigningStatements(
     }
   }
   return { statements, signed, userSigned };
+}
+
+async function maxPlayerId(db: SqlExecutor): Promise<number> {
+  const [m] = await db.query('SELECT COALESCE(MAX(player_id), 0) AS m FROM players');
+  return Number(m!['m']);
+}
+
+/**
+ * A street free agent (T4-16): a veteran of the group's position made at `gm.street`'s OVR and age,
+ * signed at once at the minimum for one year. @see docs/02 §9.1
+ */
+function streetFreeAgent(
+  st: TurnState,
+  eco: Economy,
+  group: string,
+  teamId: number,
+  jersey: number,
+  playerId: number,
+): { readonly statements: SqlStatement[]; readonly row: DevRow } {
+  const c = content();
+  const S = eco.gm.street;
+  const position = (S.position[group] ?? group) as Position;
+  const rng = createRng(BigInt(st.masterSeed), `street-${st.turnIndex}-${playerId}`);
+  const g = generatePlayer(
+    { id: `S${playerId}`, position, ovr: S.ovr, age: S.age, abilities: false },
+    { ratings: c.ratings, archetypes: c.archetypes, abilities: c.abilities, generation: c.generation },
+    rng,
+  );
+  const player = { ...g.player, fit: { [position]: 100 } };
+  const statements = [
+    ...newPlayerStatements(
+      { playerId, player, profile: g.profile, year: st.year, status: 'ACTIVE', teamId, jersey, seasonId: st.seasonId, turnIndex: st.turnIndex },
+      c,
+    ),
+    signStatement({ playerId, teamId, type: 'MINIMUM', seasonId: st.seasonId, years: 1, salary: eco.minSalary, guarantee: eco.negotiation.guaranteeBase, turnIndex: st.turnIndex }),
+  ];
+  // Only the position and the name are read of the row the fill loop keeps.
+  const row = { playerId, position, name: g.player.name, team: '', ovr: S.ovr, birthYear: st.year - S.age } as unknown as DevRow;
+  return { statements, row };
 }
 
 /**

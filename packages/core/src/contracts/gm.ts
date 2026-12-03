@@ -182,7 +182,7 @@ export function nextGmCycle(
     case 'REBUILD':
       if (years < C.rebuild.minYears) return prev;
       if (s.winShare >= C.rebuild.win || s.startersAge <= C.youngAge) return to('CONTEND');
-      return years >= C.rebuild.maxYears ? to('MIDDLE') : prev;
+      return years >= C.rebuild.maxYears || s.winShare >= C.rebuild.middle ? to('MIDDLE') : prev;
     default:
       if (s.winShare >= C.middle.contend) return to('CONTEND');
       if (s.winShare <= C.middle.rebuild || old) return to('REBUILD');

@@ -982,6 +982,7 @@ advanceTurn():
   - 負傷は `injuries`（migration 0006）。`return_turn_index` は「戻れるターン」。週数はエンジンの `weeksOut`（99＝シーズン終了 → 翌年の O1）。部位は今は `UNSPECIFIED`。試合に出るロースターは `loadTeam(..., { available: true })` で負傷中の選手を除き、全員いなくなった枠はエンジンの §11.8（適性順の穴埋め）に任せる。
   - 連携は試合ごとに `chemistryAfterMatch` と `chemistryDecay`（`03` §11.9）を `chemistry` に upsert。
   - ②③④⑦⑧は T4-03 以降のタスクで足す。
+  - T4-16：`news`（migration 0017）。§10 の `title_ja`・`body_ja` は使わず、`kind` と `refs_json`（TRADE は `{tradeId, turnCode}`）から画面が文を作る（ゲーム内の文字列は ja の辞書に置くため）。
   - T4-15：`teams.ai_mode_since`（migration 0016）。`ai_mode` は勝負の年・中間・再建のサイクル（`02` §7.6）。
   - T4-13：`league_years`・`history_standings`・`history_awards`・`history_records`（migration 0015）。§10 の `hall_of_fame` は、生成の歴史の選手（`players` にいない）も入れるため `hof_id` を主キーにし、`player_id` を空にでき、`name`・`position`・`inducted_year`・`generated` を足した。§2 の `team_seasons` と §10 の `records` は使わず、終わったシーズンの順位は `history_standings`、生成の記録は `history_records` に置き、セーブの試合の記録は画面を開くときに `match_player_stats` から出す（記録の更新のニュースを作るときに見直す）。
   - T4-12：テーブルの追加なし。`player_abilities` に閃き（`INSPIRATION`、空いた正能力の枠）、O1 に昇格（`UPGRADE`）・覚醒（`AWAKENING`）で `ability_id` を置き換え、喪失で削除。`ability_progress` は使わない（`04` §12 の実装の注）。

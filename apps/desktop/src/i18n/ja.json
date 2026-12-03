@@ -93,6 +93,7 @@
   "dash.teamLater": "負傷・疲労・士気は週の進行（Phase 4）から表示します。",
   "dash.news": "ニュース",
   "dash.newsEmpty": "まだニュースはありません。",
+  "dash.newsTrade": "{turn}　トレード成立：{a}（{aGave}）⇄ {b}（{bGave}）",
   "dash.standings": "順位（{division}）",
   "dash.col.team": "チーム",
   "dash.col.record": "勝敗",

@@ -397,6 +397,50 @@ describe('trades (T4-07)', () => {
   });
 });
 
+describe('AI–AI trades and the news (T4-16)', () => {
+  it('contenders buy from rebuilding clubs around the draft; both sides move; the news shows it', { timeout: 300_000 }, async () => {
+    const { db, run } = await newGame();
+    const st = await turnState(db);
+    const user = (await run({ kind: 'trade' })).data.user.team;
+    const clubs = (await db.query('SELECT abbr FROM teams WHERE abbr <> ? ORDER BY abbr', [user])).map((r) => String(r['abbr']));
+    await db.execBatch([
+      { sql: "UPDATE save_meta SET turn_code = 'O5'" },
+      ...clubs.map((abbr, i) => ({
+        sql: 'UPDATE teams SET ai_mode = ?, ai_mode_since = ? WHERE abbr = ?',
+        params: [i % 2 === 0 ? 'CONTEND' : 'REBUILD', st.year, abbr],
+      })),
+    ]);
+    await run({ kind: 'advanceTurn' });
+    const deals = await db.query(
+      `SELECT r.trade_id, a.abbr AS a, b.abbr AS b, a.ai_mode AS am, b.ai_mode AS bm FROM trades r
+         JOIN teams a ON a.team_id = r.team_a_id JOIN teams b ON b.team_id = r.team_b_id WHERE r.status = 'ACCEPTED'`,
+    );
+    expect(deals.length).toBeGreaterThan(0);
+    for (const d of deals) {
+      expect([d['a'], d['b']]).not.toContain(user);
+      expect(d['am']).toBe('CONTEND');
+      expect(d['bm']).toBe('REBUILD');
+      // The seller's player is with the buyer, contract and all.
+      const [got] = await db.query(
+        `SELECT p.team_id = c.team_id AS same, t.abbr FROM trade_assets x JOIN players p USING (player_id) JOIN teams t ON t.team_id = p.team_id
+           JOIN contracts c ON c.player_id = p.player_id AND c.status = 'ACTIVE' WHERE x.trade_id = ? AND x.side = 'B'`,
+        [Number(d['trade_id'])],
+      );
+      expect(got!['abbr']).toBe(d['a']);
+      expect(Number(got!['same'])).toBe(1);
+    }
+    // Each club made at most one deal this turn.
+    const teams = deals.flatMap((d) => [d['a'], d['b']]);
+    expect(new Set(teams).size).toBe(teams.length);
+    const dash = (await run({ kind: 'dashboard' })).data;
+    expect(dash.news.length).toBe(Math.min(8, deals.length));
+    expect(dash.news[0]!.kind).toBe('TRADE');
+    expect(dash.news[0]!.turnCode).toBe('O5');
+    expect(dash.news[0]!.bGave.length).toBe(1);
+    expect(dash.news.every((n) => !n.user)).toBe(true);
+  });
+});
+
 describe('scouting and the draft (T4-08)', () => {
   it('scouts raise levels; the board; AI picks to the user, the user picks, O6 ends the draft; UDFA; P1', { timeout: 300_000 }, async () => {
     const { db, run } = await newGame();

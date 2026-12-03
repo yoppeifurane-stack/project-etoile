@@ -128,6 +128,21 @@ export const EconomySchema = z.strictObject({
     proposalMin: z.number().positive(),
     /** OVR the wanted player must add over the club's starter at the position. */
     proposalUpgrade: z.number().nonnegative(),
+    /**
+     * AI–AI trades (T4-16, ADR-007): on `turns` each AI club tries one deal with chance `buy` by
+     * mode; it wants a player of a seller (modes `sellers`) at least `upgrade` OVR over its
+     * starter at the position (the best `candidates`), and pays with its young depth (age ≤
+     * youngAge, behind the group's minimum) and picks, at most `maxAssets`. Both clubs must say yes.
+     */
+    ai: z.strictObject({
+      turns: z.array(z.string()),
+      buy: z.record(z.string(), z.number().min(0).max(1)),
+      sellers: z.array(z.string()),
+      upgrade: z.number().nonnegative(),
+      candidates: z.number().int().min(1),
+      maxAssets: z.number().int().min(1),
+      youngAge: z.number().int(),
+    }),
   }),
   /** The AI GM (T4-09, docs/02 §7.6). */
   gm: z.strictObject({
@@ -146,6 +161,11 @@ export const EconomySchema = z.strictObject({
     udfa: z.strictObject({ years: z.number().int().min(1) }),
     /** Who can be on the practice squad (D-17). */
     practiceSquad: z.strictObject({ maxAge: z.number().int() }),
+    /**
+     * A street free agent (T4-16): when a club is below a group's minimum and no free agent of the
+     * group is left in the league, a player of `position[group]` is made at OVR `ovr`, age `age`.
+     */
+    street: z.strictObject({ ovr: z.number(), age: z.number().int(), position: z.record(z.string(), z.string()) }),
     /** The O8 cutdown: OVR + youth points by mode for players of youthAge or younger. */
     cutdown: z.strictObject({ youth: z.record(z.string(), z.number()), youthAge: z.number().int() }),
     /** First-round rookies' fifth-year option: the AI takes it at minOvr+; salary = max(rookie salary, ask × share). */
@@ -171,11 +191,12 @@ export const EconomySchema = z.strictObject({
      * (win share ≥ contend.keep) for up to contend.maxYears, then rebuilds if it is old or losing,
      * else is middle; a rebuild lasts rebuild.minYears at least and opens its window when the
      * team is young or winning, or after rebuild.maxYears; a middle club goes for it at
-     * middle.contend+ and rebuilds at middle.rebuild- or when old.
+     * middle.contend+ and rebuilds at middle.rebuild- or when old. A rebuild that wins rebuild.middle+
+     * (or has lasted maxYears) becomes middle; rebuild.win+ or a young team goes straight to contend.
      */
     cycle: z.strictObject({
       contend: z.strictObject({ keep: z.number(), maxYears: z.number().int().min(1) }),
-      rebuild: z.strictObject({ minYears: z.number().int().min(1), maxYears: z.number().int().min(1), win: z.number() }),
+      rebuild: z.strictObject({ minYears: z.number().int().min(1), maxYears: z.number().int().min(1), win: z.number(), middle: z.number() }),
       middle: z.strictObject({ contend: z.number(), rebuild: z.number() }),
       oldAge: z.number(),
       youngAge: z.number(),
