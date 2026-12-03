@@ -1,0 +1,77 @@
+/** T5-07: the learning screen over a real learning.db (sql.js) with a fixed clock. */
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import initSqlJs from 'sql.js';
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { browserSaveStore } from '../save-slots/browser-store.ts';
+import { learningApi } from './api.ts';
+import { Vocabulary, type Voice } from './Vocabulary.tsx';
+
+const require = createRequire(import.meta.url);
+const dist = dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
+const clock = () => new Date('2027-01-05T09:00:00.000Z');
+afterEach(cleanup);
+const silent: Voice = { available: async () => false, speak: async () => undefined };
+
+async function setup() {
+  const store = browserSaveStore(await initSqlJs({ locateFile: (f: string) => join(dist, f) }));
+  return learningApi(store.learning!, clock);
+}
+
+describe('learning screen (T5-07)', () => {
+  it('a session: the first word, a right answer earns 3 IT and shows the word', async () => {
+    const api = await setup();
+    render(<Vocabulary api={api} voice={silent} />);
+    await screen.findByText('今日：復習 0枚・新しいカード 15枚');
+    expect(screen.getByText(/聞き取りの問題は出しません/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '5分' }));
+    // Recognition of a1-0001 « être »: the right meaning is one of four.
+    await screen.findByText('être');
+    const right = screen.getAllByRole('button').find((b) => /^\d\. ～である$/.test(b.textContent ?? ''));
+    expect(right).toBeTruthy();
+    fireEvent.click(right!);
+    await screen.findByText('✔ 正解');
+    await screen.findByText('+3 IT');
+    fireEvent.click(screen.getByRole('button', { name: '次へ ▶' }));
+    await waitFor(() => expect(screen.queryByText('✔ 正解')).toBeNull());
+  });
+
+  it('typing: the accent buttons insert at the cursor; accents only is a partial answer', async () => {
+    const api = await setup();
+    // Open the recall card of « être » by answering its recognition card.
+    const today = await api.today(false);
+    await api.answer(today.fresh[0]!.cardId, 'CORRECT', 2000);
+    const t2 = await api.today(false);
+    expect(t2.fresh.some((c) => c.mode === 'RECALL')).toBe(true);
+    render(<Vocabulary api={api} voice={silent} />);
+    await screen.findByText(/今日：復習/);
+    fireEvent.click(screen.getByRole('button', { name: '5分' }));
+    // The word's other forms come first: recall of être (typed).
+    const box = (await screen.findByLabelText('答え')) as HTMLInputElement;
+    fireEvent.change(box, { target: { value: 'tre' } });
+    box.setSelectionRange(0, 0);
+    fireEvent.click(within(screen.getByLabelText('アクセント記号')).getByRole('button', { name: 'ê' }));
+    expect(box.value).toBe('être');
+    fireEvent.change(box, { target: { value: 'etre' } });
+    fireEvent.click(screen.getByRole('button', { name: '答える' }));
+    await screen.findByText('△ アクセントの誤り');
+  });
+
+  it('statistics without a streak, a CSV deck, and the bonus setting', async () => {
+    const api = await setup();
+    render(<Vocabulary api={api} voice={silent} />);
+    fireEvent.click(screen.getByRole('tab', { name: '統計' }));
+    await screen.findByText('今月の学習日数：0日');
+    expect(screen.queryByText(/連続/)).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'デッキ' }));
+    await screen.findByText(/Core A1/);
+    const file = new File(['fr,ja\nla défense,守備\nun blitz,ブリッツ\n,x\n'], 'football.csv', { type: 'text/csv' });
+    fireEvent.change(screen.getByLabelText('CSV ファイル'), { target: { files: [file] } });
+    await screen.findByText(/2語を読み込みました。 読み込まなかった行：4（フランス語なし）/);
+    await screen.findByText(/football/);
+    fireEvent.click(screen.getByRole('tab', { name: '設定' }));
+    fireEvent.click(await screen.findByLabelText(/控えめ/));
+    await waitFor(async () => expect((await api.settings()).bonusStrength).toBe('MODEST'));
+  });
+});

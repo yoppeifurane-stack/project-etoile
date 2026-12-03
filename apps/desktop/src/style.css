@@ -1336,3 +1336,19 @@ label.block {
 .wins-chart text {
   fill: currentColor;
 }
+
+/* French learning (T5-07, docs/06 §4.15) */
+.learn-buttons, .learn-choices, .learn-accents, .learn-footer { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.learn-word { font-size: 1.8rem; margin: 12px 0; }
+.learn-choices button { min-width: 10rem; }
+.learn-choices button.right { outline: 2px solid #2e7d32; }
+.learn-choices button.wrong { outline: 2px solid #c62828; }
+.learn-sound { display: inline-flex; gap: 4px; }
+.learn-typed input { font-size: 1.4rem; width: min(100%, 24rem); }
+.learn-accents button { min-width: 2.2rem; }
+.learn-feedback { margin: 12px 0; padding: 8px 12px; border-left: 4px solid #888; }
+.learn-feedback.correct { border-color: #2e7d32; }
+.learn-feedback.accent { border-color: #ef6c00; }
+.learn-feedback.wrong { border-color: #c62828; }
+.learn-footer { justify-content: space-between; margin-top: 12px; }
+.learn-stats table { margin: 8px 0; }
