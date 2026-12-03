@@ -1,0 +1,495 @@
+/**
+ * The match viewer (docs/06 §5, D-03: text play-by-play and a 2D field): the scoreboard, the
+ * field (ball, first-down line, the drive so far), the commentary, 「このプレー」 with 「なぜ？」,
+ * the speeds, the halftime panel (D-04: the only time the plan changes) and the final score.
+ * The first half is played when the viewer opens; the second half when the user leaves halftime.
+ * @see docs/06_ui_ux.md §5
+ */
+import { useEffect, useMemo, useState } from 'react';
+import type { GameplanPlan, MatchFinishData, MatchStartData, PlayView } from '../ipc/protocol.ts';
+import { t } from '../i18n/index.ts';
+import { AbilityChip, tk } from '../players/parts.tsx';
+import {
+  PlanFields,
+  adviceText,
+  applyAdvice,
+  coverageLine,
+  familyLine,
+} from '../tactics/Gameplan.tsx';
+
+export type Speed = 'normal' | 'fast' | 'key' | 'end' | 'pause';
+const SPEEDS: readonly Speed[] = ['normal', 'fast', 'key', 'end', 'pause'];
+/** Milliseconds per play (docs/06 §5.2: about 2.5 s, 4× about 0.6 s; key plays at the normal pace). */
+export const DELAY: Readonly<Record<Speed, number>> = {
+  normal: 2500,
+  fast: 600,
+  key: 2500,
+  end: 0,
+  pause: 0,
+};
+
+type Phase = 'first' | 'halftime' | 'second' | 'final';
+
+const clockText = (sec: number) =>
+  `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+const ordinal = (n: number) => ['1st', '2nd', '3rd', '4th'][n - 1] ?? `${n}th`;
+
+/** 「自陣42」 / 「敵陣30」 / 「50」 from the offense's own goal line. */
+export function spotText(ballOn: number): string {
+  if (ballOn === 50) return t('match.mid');
+  return ballOn < 50 ? t('match.own', { yd: ballOn }) : t('match.opp', { yd: 100 - ballOn });
+}
+
+/** The index of the next play to show: the next key play in key-play mode. */
+function nextIndex(plays: readonly PlayView[], shown: number, speed: Speed): number {
+  if (speed !== 'key') return shown + 1;
+  for (let i = shown; i < plays.length; i++) if (plays[i]!.key) return i + 1;
+  return plays.length;
+}
+
+/**
+ * The field from the home team's left (docs/06 §5.3): 120 units wide (end zones 10 each); the
+ * home team drives to the right.
+ */
+function Field({
+  start,
+  plays,
+  current,
+}: {
+  start: MatchStartData;
+  plays: readonly PlayView[];
+  current: PlayView | undefined;
+}) {
+  const x = (p: PlayView, yd = p.ballOn) => (p.offense === 'HOME' ? 10 + yd : 110 - yd);
+  const lines = Array.from({ length: 11 }, (_, i) => 10 + i * 10);
+  const drive = current
+    ? plays.filter(
+        (p) => p.drive === current.drive && p.offense === current.offense && p.no <= current.no,
+      )
+    : [];
+  const scrimmage = current && (current.kind === 'RUN' || current.kind === 'PASS');
+  const dir = current?.offense === 'HOME' ? 1 : -1;
+  return (
+    <svg
+      className="match-field"
+      viewBox="0 0 120 34"
+      role="img"
+      aria-label={t('match.field')}
+      preserveAspectRatio="xMidYMid meet"
+    >
+      <rect x="0" y="2" width="120" height="30" className="field-grass" />
+      <rect x="0" y="2" width="10" height="30" fill={start.home.colors.primary} opacity="0.85" />
+      <rect x="110" y="2" width="10" height="30" fill={start.away.colors.primary} opacity="0.85" />
+      <text x="5" y="18" className="field-ez" transform="rotate(-90 5 17)">
+        {start.home.abbr}
+      </text>
+      <text x="115" y="18" className="field-ez" transform="rotate(90 115 17)">
+        {start.away.abbr}
+      </text>
+      {lines.map((l) => (
+        <g key={l}>
+          <line x1={l} y1="2" x2={l} y2="32" className="field-line" />
+          {l > 10 && l < 110 && (
+            <text x={l} y="7" className="field-num">
+              {l <= 60 ? l - 10 : 110 - l}
+            </text>
+          )}
+        </g>
+      ))}
+      {current && (
+        <>
+          {drive.length > 1 && (
+            <line x1={x(drive[0]!)} y1="22" x2={x(current)} y2="22" className="field-drive" />
+          )}
+          {scrimmage && current.ballOn + current.distance <= 100 && (
+            <line
+              x1={x(current, current.ballOn + current.distance)}
+              y1="2"
+              x2={x(current, current.ballOn + current.distance)}
+              y2="32"
+              className="field-first"
+            />
+          )}
+          <line x1={x(current)} y1="2" x2={x(current)} y2="32" className="field-los" />
+          {scrimmage && current.yards !== 0 && (
+            <line
+              x1={x(current)}
+              y1="17"
+              x2={x(current) + dir * current.yards}
+              y2="17"
+              className="field-gain"
+              markerEnd="url(#arrow)"
+            />
+          )}
+          <ellipse cx={x(current)} cy="17" rx="1.6" ry="1" className="field-ball" />
+        </>
+      )}
+      <defs>
+        <marker
+          id="arrow"
+          viewBox="0 0 6 6"
+          refX="5"
+          refY="3"
+          markerWidth="4"
+          markerHeight="4"
+          orient="auto"
+        >
+          <path d="M0,0 L6,3 L0,6 z" className="field-arrow" />
+        </marker>
+      </defs>
+    </svg>
+  );
+}
+
+/** 「このプレー」 and 「なぜ？」 (docs/06 §5.4). */
+function ThisPlay({ p }: { p: PlayView | undefined }) {
+  const [details, setDetails] = useState(false);
+  if (!p) return <p className="help">{t('match.noPlay')}</p>;
+  const resultLine = [
+    tk(`result.${p.result}`),
+    p.kind === 'RUN' || p.kind === 'PASS' ? t('match.yards', { yards: p.yards }) : '',
+    p.firstDown && !p.scoreType ? t('match.firstDown') : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  return (
+    <div className="this-play">
+      {(p.offCall || p.defCall) && (
+        <p>
+          {p.offCall && t('match.offCall', { call: p.offCall })}
+          {p.offCall && p.defCall && '　'}
+          {p.defCall && t('match.defCall', { call: p.defCall })}
+          {p.blitz && t('match.blitz')}
+        </p>
+      )}
+      <p>{t('match.resultLine', { result: resultLine })}</p>
+      <div className="why" aria-label={t('match.why')}>
+        <strong>{t('match.why')}</strong>{' '}
+        {p.decisive ? (
+          <span>
+            {t('match.decisive', {
+              check: tk(`check.${p.decisive.check}`),
+              pct: Math.round(p.decisive.p * 100),
+            })}
+          </span>
+        ) : (
+          <span className="help">{t('match.noWhy')}</span>
+        )}
+        {p.factors.length > 0 && (
+          <ul className="factors">
+            {p.factors.map((f) => (
+              <li
+                key={f.label}
+                className={`${f.logit >= 0 ? 'plus' : 'minus'}${f.rarity ? ` ability-${f.rarity}` : ''}`}
+              >
+                {f.logit >= 0 ? '＋' : '－'}
+                {f.label}
+              </li>
+            ))}
+          </ul>
+        )}
+        {p.checks.length > 0 && (
+          <details open={details} onToggle={(e) => setDetails(e.currentTarget.open)}>
+            <summary>{t('match.details')}</summary>
+            <ul className="checks">
+              {p.checks.map((c) => (
+                <li key={c.check}>
+                  {t('match.decisive', {
+                    check: tk(`check.${c.check}`),
+                    pct: Math.round(c.p * 1000) / 10,
+                  })}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </div>
+      {p.abilities.length > 0 && (
+        <div className="play-abilities" aria-label={t('match.abilities')}>
+          {p.abilities.map((a) => (
+            <span key={`${a.player}-${a.nameJa}`}>
+              {a.player} <AbilityChip a={a} />
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Halftime({
+  start,
+  plan,
+  setPlan,
+  busy,
+  onGo,
+}: {
+  start: MatchStartData;
+  plan: GameplanPlan;
+  setPlan: (p: GameplanPlan) => void;
+  busy: boolean;
+  onGo: () => void;
+}) {
+  const h = start.halftime;
+  const all = [...h.players, ...h.oppPlayers];
+  return (
+    <section className="halftime card" aria-label={t('match.halftime')}>
+      <h3>{t('match.halftime')}</h3>
+      <p className="help">{t('match.halftimeHelp')}</p>
+      <p>
+        {t('match.ht.oppOffense', {
+          run: Math.round(h.oppOffense.runPct),
+          families: familyLine(h.oppOffense, 3),
+        })}
+      </p>
+      <p>
+        {t('match.ht.oppDefense', {
+          coverages: coverageLine(h.oppDefense, start.coverages),
+          blitz: Math.round(h.oppDefense.blitzPct),
+        })}
+      </p>
+      <p>
+        {h.ownFamilies.length === 0
+          ? t('match.ht.noWeak')
+          : t('match.ht.weak', {
+              list: h.ownFamilies
+                .slice(0, 2)
+                .map((f) =>
+                  t('match.ht.weakItem', {
+                    family: tk(`family.${f.family}`),
+                    pct: Math.round(f.successPct),
+                    n: f.plays,
+                  }),
+                )
+                .join(' / '),
+            })}
+      </p>
+      <p>
+        {h.tired.length === 0
+          ? t('match.ht.noTired')
+          : t('match.ht.tired', {
+              list: h.tired.map((x) => `${x.label} ${x.energy}`).join(' / '),
+            })}
+      </p>
+      <div className="gp-advice">
+        <strong>{t('match.ht.advice')}</strong>
+        {h.advice.length === 0 ? (
+          <span> {t('match.ht.noAdvice')}</span>
+        ) : (
+          <ol>
+            {h.advice.slice(0, 3).map((a) => (
+              <li key={a.id}>{adviceText(a, all)}</li>
+            ))}
+          </ol>
+        )}
+        <button
+          type="button"
+          disabled={h.advice.length === 0}
+          onClick={() => setPlan(h.advice.slice(0, 3).reduce(applyAdvice, plan))}
+        >
+          {t('match.ht.apply')}
+        </button>
+      </div>
+      <PlanFields plan={plan} onChange={setPlan} players={h.players} oppPlayers={h.oppPlayers} />
+      <div className="toolbar">
+        <button type="button" className="primary" disabled={busy} onClick={onGo}>
+          {t('match.ht.secondHalf')}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+export function MatchViewer({
+  start,
+  onFinish,
+  onClose,
+  initialSpeed = 'normal',
+}: {
+  start: MatchStartData;
+  /** Plays the second half with the (changed) plan and saves the game. */
+  onFinish: (plan: GameplanPlan | undefined) => Promise<MatchFinishData>;
+  onClose: () => void;
+  initialSpeed?: Speed;
+}) {
+  const [plays, setPlays] = useState<readonly PlayView[]>(start.plays);
+  const [shown, setShown] = useState(0);
+  const [speed, setSpeed] = useState<Speed>(initialSpeed);
+  const [phase, setPhase] = useState<Phase>('first');
+  const [selected, setSelected] = useState<number | null>(null);
+  const [plan, setPlan] = useState(start.halftime.plan);
+  const [finish, setFinish] = useState<MatchFinishData | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Reveal the plays at the chosen pace; stop at halftime and at the end.
+  useEffect(() => {
+    if (phase === 'halftime' || phase === 'final') return;
+    if (shown >= plays.length) {
+      setPhase(phase === 'first' ? 'halftime' : 'final');
+      return;
+    }
+    if (speed === 'pause') return;
+    if (speed === 'end') {
+      setShown(plays.length);
+      return;
+    }
+    const id = setTimeout(() => setShown(nextIndex(plays, shown, speed)), DELAY[speed]);
+    return () => clearTimeout(id);
+  }, [phase, shown, plays, speed]);
+
+  const secondHalf = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const changed = JSON.stringify(plan) !== JSON.stringify(start.halftime.plan);
+      const f = await onFinish(changed ? plan : undefined);
+      setFinish(f);
+      setPlays((p) => [...p, ...f.plays]);
+      setPhase('second');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const visible = plays.slice(0, shown);
+  const last = visible.at(-1);
+  const current = selected !== null ? visible.find((p) => p.no === selected) : last;
+  const score = last?.score ?? { home: 0, away: 0 };
+  const club = (side: 'HOME' | 'AWAY') => (side === 'HOME' ? start.home : start.away);
+  const log = useMemo(() => {
+    // Newest first; in key-play mode the other plays fold into one line.
+    type Row = { kind: 'play'; p: PlayView } | { kind: 'fold'; n: number; at: number };
+    const rows: Row[] = [];
+    let fold = 0;
+    visible.forEach((p, i) => {
+      if (speed === 'key' && !p.key) {
+        fold++;
+        return;
+      }
+      if (fold) rows.push({ kind: 'fold', n: fold, at: i });
+      fold = 0;
+      rows.push({ kind: 'play', p });
+    });
+    if (fold) rows.push({ kind: 'fold', n: fold, at: visible.length });
+    return rows.reverse();
+  }, [visible, speed]);
+
+  const userScore = start.userSide === 'HOME' ? score.home : score.away;
+  const oppScore = start.userSide === 'HOME' ? score.away : score.home;
+
+  return (
+    <section className="match" aria-label={t('match.heading')}>
+      <header className="scoreboard" aria-live="polite">
+        <span className="sb-team" style={{ borderColor: start.home.colors.primary }}>
+          {start.home.abbr} <strong>{score.home}</strong>
+        </span>
+        <span>―</span>
+        <span className="sb-team" style={{ borderColor: start.away.colors.primary }}>
+          <strong>{score.away}</strong> {start.away.abbr}
+        </span>
+        {last && (
+          <>
+            <span>
+              {last.period > 4
+                ? t('match.ot', { clock: clockText(last.clock) })
+                : t('match.quarter', { q: last.period, clock: clockText(last.clock) })}
+            </span>
+            {(last.kind === 'RUN' || last.kind === 'PASS') && (
+              <span>
+                {t('match.downDistance', {
+                  down: ordinal(last.down),
+                  distance: last.ballOn + last.distance >= 100 ? t('match.goal') : last.distance,
+                })}{' '}
+                {club(last.offense).abbr} {spotText(last.ballOn)}
+              </span>
+            )}
+            <span>{t('match.offense', { team: club(last.offense).abbr })}</span>
+          </>
+        )}
+      </header>
+      <Field start={start} plays={visible} current={current} />
+      <div className="match-columns">
+        <section className="match-log" aria-label={t('match.log')}>
+          <h3>{t('match.log')}</h3>
+          <ol>
+            {log.map((r) =>
+              r.kind === 'fold' ? (
+                <li key={`fold-${r.at}`} className="fold">
+                  {t('match.collapsed', { n: r.n })}
+                </li>
+              ) : (
+                <li
+                  key={r.p.no}
+                  className={`${r.p.key ? 'key' : ''}${current?.no === r.p.no ? ' selected' : ''}`}
+                >
+                  <button type="button" onClick={() => setSelected(r.p.no)}>
+                    {r.p.text}
+                  </button>
+                </li>
+              ),
+            )}
+          </ol>
+        </section>
+        <section className="match-detail" aria-label={t('match.thisPlay')}>
+          <h3>{t('match.thisPlay')}</h3>
+          <ThisPlay key={current?.no ?? 0} p={current} />
+        </section>
+      </div>
+      {phase !== 'final' && (
+        <div className="toolbar" role="group" aria-label={t('match.speed')}>
+          {SPEEDS.map((s) => (
+            <button
+              key={s}
+              type="button"
+              aria-pressed={speed === s}
+              disabled={phase === 'halftime'}
+              onClick={() => {
+                setSpeed(s);
+                setSelected(null);
+              }}
+            >
+              {t(`match.speed.${s}`)}
+            </button>
+          ))}
+        </div>
+      )}
+      {phase === 'halftime' && (
+        <Halftime start={start} plan={plan} setPlan={setPlan} busy={busy} onGo={secondHalf} />
+      )}
+      {phase === 'final' && finish && (
+        <section className="final card" aria-label={t('match.final')}>
+          <h3>
+            {t(finish.overtime ? 'match.finalOt' : 'match.final')} {start.home.abbr}{' '}
+            {finish.final.home} ― {finish.final.away} {start.away.abbr}{' '}
+            {t(
+              userScore > oppScore
+                ? 'match.win'
+                : userScore < oppScore
+                  ? 'match.loss'
+                  : 'match.tie',
+            )}
+          </h3>
+          {finish.others.length > 0 && (
+            <>
+              <h4>{t('match.others')}</h4>
+              <ul className="others">
+                {finish.others.map((g) => (
+                  <li key={`${g.home}-${g.away}`}>
+                    {g.away} {g.awayScore} @ {g.home} {g.homeScore}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <button type="button" className="primary" onClick={onClose}>
+            {t('match.back')}
+          </button>
+        </section>
+      )}
+      {error && <p role="alert">{error}</p>}
+    </section>
+  );
+}

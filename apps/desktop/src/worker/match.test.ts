@@ -1,0 +1,80 @@
+/**
+ * Watching a game (T3-09c): the jobs on the browser store. The first half, then the second half
+ * with or without a halftime change; the game and the week are saved.
+ */
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import initSqlJs from 'sql.js';
+import { describe, expect, it } from 'vitest';
+import { seasonMatches } from '@etoile/persistence';
+import { browserSaveStore } from '../save-slots/browser-store.ts';
+import { runJob } from './jobs.ts';
+import type { JobResult, WorkerJob } from '../ipc/protocol.ts';
+
+const require = createRequire(import.meta.url);
+const dist = dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
+const sqlJs = initSqlJs({ locateFile: (f: string) => join(dist, f) });
+
+async function newGame() {
+  const store = browserSaveStore(await sqlJs);
+  const db = store.executor;
+  await runJob(
+    { kind: 'newGame', masterSeed: '20270301', difficulty: 'VETERAN', now: '2027-03-01T10:00:00Z' },
+    db,
+  );
+  const run = <K extends WorkerJob['kind']>(job: Extract<WorkerJob, { kind: K }>) =>
+    runJob(job, db) as Promise<Extract<JobResult, { kind: K }>>;
+  return { db, run };
+}
+
+describe('match viewer jobs (T3-09c)', () => {
+  it('first half to halftime, then the second half; the week is played and saved', async () => {
+    const { db, run } = await newGame();
+    const start = (await run({ kind: 'matchStart' })).data;
+    expect(start.plays.length).toBeGreaterThan(40);
+    expect(start.plays.every((p) => p.period <= 2)).toBe(true);
+    expect(start.halftime.oppDefense.coverages.length).toBeGreaterThan(0);
+    // 「なぜ？」 never shows penalty checks.
+    const shown = start.plays.flatMap((p) => p.checks.map((c) => c.check));
+    expect(shown).not.toContain('falseStart');
+    expect(start.plays.some((p) => p.decisive)).toBe(true);
+    const fin = (await run({ kind: 'matchFinish' })).data;
+    expect(fin.plays[0]!.period).toBeGreaterThanOrEqual(3);
+    const last = fin.plays.at(-1)!;
+    expect(fin.final).toEqual(last.score);
+    const games = await seasonMatches(db);
+    const mine = games.find((g) => g.id === start.matchId)!;
+    expect(mine.status).toBe('FINAL');
+    expect([mine.homeScore, mine.awayScore]).toEqual([fin.final.home, fin.final.away]);
+    const week = games.filter((g) => g.turnCode === start.turnCode);
+    expect(week.every((g) => g.status === 'FINAL')).toBe(true);
+    expect(fin.others.length).toBe(week.length - 1);
+    const [n] = await db.query('SELECT COUNT(*) AS n FROM match_plays WHERE match_id = ?', [
+      start.matchId,
+    ]);
+    expect(Number(n!['n'])).toBe(start.plays.length + fin.plays.length);
+  }, 60_000);
+
+  it('a lost halftime replays the same first half; a halftime change changes the second half', async () => {
+    const a = await newGame();
+    const b = await newGame();
+    const sa = (await a.run({ kind: 'matchStart' })).data;
+    const sb = (await b.run({ kind: 'matchStart' })).data;
+    expect(sb.plays.map((p) => p.text)).toEqual(sa.plays.map((p) => p.text));
+    // Game a: no change. Game b: all-out blitz and a pass-heavy plan. The worker keeps one game at
+    // halftime, so finishing a clears it and b is replayed from its seed (the lost-halftime path).
+    const fa = (await a.run({ kind: 'matchFinish' })).data;
+    const p = sb.halftime.plan;
+    const fb = (
+      await b.run({
+        kind: 'matchFinish',
+        plan: {
+          ...p,
+          plan: { ...p.plan, passRatio: 70 },
+          defensePlan: { ...p.defensePlan, blitzRate: 0.5 },
+        },
+      })
+    ).data;
+    expect(fb.plays.map((x) => x.text)).not.toEqual(fa.plays.map((x) => x.text));
+  }, 60_000);
+});

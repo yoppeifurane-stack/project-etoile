@@ -53,6 +53,20 @@ describe('halftime (T3-09a)', () => {
     }
   });
 
+  it('stops at halftime also when a play itself ends the 2nd quarter (40 seeds; T3-09c)', () => {
+    for (let seed = 1n; seed <= 40n; seed++) {
+      const m = createMatch(setup(seed));
+      const first = m.playFirstHalf();
+      assert.ok(
+        first.every((p) => p.period <= 2),
+        `seed ${seed}: a play after halftime`,
+      );
+      assert.equal(m.atHalftime(), true, `seed ${seed}`);
+      assert.equal(m.step()!.period, 3, `seed ${seed}`);
+      assert.equal(finish(m).checksum, simulateMatch(setup(seed)).checksum, `seed ${seed}`);
+    }
+  });
+
   it('a plan can change only at halftime', () => {
     const m = createMatch(setup(4n));
     assert.throws(() => m.adjustPlan('HOME', {}), /halftime/);

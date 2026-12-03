@@ -35,9 +35,8 @@ export function applyAdvice(plan: GameplanPlan, a: Advice): GameplanPlan {
 }
 
 /** The text of a recommendation. */
-export function adviceText(a: Advice, data: GameplanData): string {
-  const all = [...data.players, ...(data.opponent?.players ?? [])];
-  const p = all.find((x) => x.id === a.player);
+export function adviceText(a: Advice, players: readonly GameplanPlayer[]): string {
+  const p = players.find((x) => x.id === a.player);
   return tk(`advice.${a.id}`, {
     player: p ? playerLabel(p) : '',
     ratio: a.plan?.passRatio ?? '',
@@ -56,7 +55,7 @@ export const familyLine = (o: OffensePreview, n = 5) =>
     .map((x) => `${tk(`family.${x.family}`)} ${Math.round(x.pct)}%`)
     .join('・');
 
-function Choice<T extends string | number>({
+export function Choice<T extends string | number>({
   label,
   value,
   options,
@@ -83,6 +82,199 @@ function Choice<T extends string | number>({
         ))}
       </select>
     </label>
+  );
+}
+
+/**
+ * The plan's offensive and defensive settings (the game plan screen, and the halftime panel
+ * without the rotation: docs/06 §5.5).
+ */
+export function PlanFields({
+  plan,
+  onChange,
+  players,
+  oppPlayers,
+  rotation = false,
+}: {
+  plan: GameplanPlan;
+  onChange: (plan: GameplanPlan) => void;
+  /** Own players (featured, spy). */
+  players: readonly GameplanPlayer[];
+  /** The opponent's players shown (shadow). */
+  oppPlayers: readonly GameplanPlayer[];
+  /** Show the rotation settings (not changeable at halftime). */
+  rotation?: boolean;
+}) {
+  const setPlan = (f: (p: GameplanPlan) => GameplanPlan) => onChange(f(plan));
+  const setO = (x: Partial<GameplanPlan['plan']>) =>
+    setPlan((p) => ({ ...p, plan: { ...p.plan, ...x } }));
+  const setD = (x: Partial<GameplanPlan['defensePlan']>) =>
+    setPlan((p) => ({ ...p, defensePlan: { ...p.defensePlan, ...x } }));
+  /** Sets or clears the shadow / spy (absent = off). */
+  const setOptional = (key: 'cbShadow' | 'qbSpy', v: string) =>
+    setPlan((p) => {
+      const rest = { ...p.defensePlan };
+      delete rest[key];
+      return { ...p, defensePlan: v ? { ...rest, [key]: v } : rest };
+    });
+  const featuredPool = useMemo(
+    () => players.filter((p) => FEATURED_POS.has(p.position)),
+    [players],
+  );
+  const spyPool = useMemo(() => players.filter((p) => SPY_POS.has(p.position)), [players]);
+  const oppWrs = oppPlayers.filter((p) => p.position === 'WR');
+  const { plan: o, defensePlan: d } = plan;
+  const featured = [o.featured[0] ?? '', o.featured[1] ?? ''];
+  const setFeatured = (k: 0 | 1, id: string) => {
+    const f = [...featured];
+    f[k] = id;
+    setO({ featured: [...new Set(f.filter((x) => x !== ''))] });
+  };
+  return (
+    <div className="gp-columns">
+      <fieldset>
+        <legend>{t('gameplan.offense')}</legend>
+        <label className="gp-row">
+          <span>{t('gameplan.passRatio')}</span>
+          <input
+            type="range"
+            min={30}
+            max={70}
+            step={1}
+            value={o.passRatio}
+            aria-label={t('gameplan.passRatio')}
+            onChange={(e) => setO({ passRatio: Number(e.target.value) })}
+          />
+          <span className="gp-value">
+            {t('gameplan.ratioValue', { run: 100 - o.passRatio, pass: o.passRatio })}
+          </span>
+        </label>
+        <Choice
+          label={t('gameplan.tempo')}
+          value={o.tempo}
+          options={['SLOW', 'NORMAL', 'HURRY'] as const}
+          text={(v) => tk(`gameplan.tempo.${v}`)}
+          onChange={(v) => setO({ tempo: v })}
+        />
+        <Choice
+          label={t('gameplan.aggression')}
+          value={o.aggression}
+          options={['CAUTIOUS', 'STANDARD', 'AGGRESSIVE'] as const}
+          text={(v) => tk(`gameplan.aggression.${v}`)}
+          onChange={(v) => setO({ aggression: v })}
+        />
+        <Choice
+          label={t('gameplan.deepShots')}
+          value={o.deepShots}
+          options={['LOW', 'STANDARD', 'HIGH'] as const}
+          text={(v) => tk(`gameplan.level.${v}`)}
+          onChange={(v) => setO({ deepShots: v })}
+        />
+        {([0, 1] as const).map((k) => (
+          <label key={k} className="gp-row">
+            <span>{t('gameplan.featured', { n: k + 1 })}</span>
+            <select value={featured[k]} onChange={(e) => setFeatured(k, e.target.value)}>
+              <option value="">{t('gameplan.none')}</option>
+              {featuredPool.map((p) => (
+                <option key={p.id} value={p.id} disabled={featured[1 - k] === p.id}>
+                  {playerLabel(p)}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+        <Choice
+          label={t('gameplan.qbDiscretion')}
+          value={o.qbDiscretion}
+          options={['LOW', 'STANDARD', 'HIGH'] as const}
+          text={(v) => tk(`gameplan.level.${v}`)}
+          onChange={(v) => setO({ qbDiscretion: v })}
+        />
+        {rotation && (
+          <Choice
+            label={t('gameplan.rotationOffense')}
+            value={plan.rotation.offense}
+            options={ROTATION}
+            text={(v) => tk(`gameplan.rotation.${v}`)}
+            onChange={(v) => setPlan((p) => ({ ...p, rotation: { ...p.rotation, offense: v } }))}
+          />
+        )}
+      </fieldset>
+      <fieldset>
+        <legend>{t('gameplan.defense')}</legend>
+        <Choice
+          label={t('gameplan.blitz')}
+          value={d.blitzRate}
+          options={BLITZ}
+          text={(v) => tk(`gameplan.blitz.${BLITZ_KEY[v]}`)}
+          onChange={(v) => setD({ blitzRate: v })}
+        />
+        <Choice
+          label={t('gameplan.coverage')}
+          value={d.coverageLean}
+          options={['MAN', 'BALANCED', 'ZONE'] as const}
+          text={(v) => tk(`gameplan.coverage.${v}`)}
+          onChange={(v) => setD({ coverageLean: v })}
+        />
+        <Choice
+          label={t('gameplan.shell')}
+          value={d.shellLean}
+          options={['SINGLE_HIGH', 'BALANCED', 'TWO_HIGH'] as const}
+          text={(v) => tk(`gameplan.shell.${v}`)}
+          onChange={(v) => setD({ shellLean: v })}
+        />
+        <Choice
+          label={t('gameplan.baseFront')}
+          value={d.baseFront}
+          options={['BASE_43', 'BASE_34'] as const}
+          text={(v) => tk(`gameplan.front.${v}`)}
+          onChange={(v) => setD({ baseFront: v })}
+        />
+        <label className="gp-row">
+          <span>{t('gameplan.shadow')}</span>
+          <select
+            value={d.cbShadow ?? ''}
+            aria-label={t('gameplan.shadow')}
+            onChange={(e) => setOptional('cbShadow', e.target.value)}
+          >
+            <option value="">{t('gameplan.off')}</option>
+            {d.cbShadow && !oppWrs.some((p) => p.id === d.cbShadow) && (
+              <option value={d.cbShadow}>{t('gameplan.otherPlayer')}</option>
+            )}
+            {oppWrs.map((p) => (
+              <option key={p.id} value={p.id}>
+                {t('gameplan.shadowOn', { player: playerLabel(p) })}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="gp-row">
+          <span>{t('gameplan.spy')}</span>
+          <select
+            value={d.qbSpy ?? ''}
+            aria-label={t('gameplan.spy')}
+            onChange={(e) => setOptional('qbSpy', e.target.value)}
+          >
+            <option value="">{t('gameplan.off')}</option>
+            {spyPool.map((p) => (
+              <option key={p.id} value={p.id}>
+                {playerLabel(p)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p className="help">{t('gameplan.manOnly')}</p>
+        {rotation && (
+          <Choice
+            label={t('gameplan.rotationDefense')}
+            value={plan.rotation.defense}
+            options={ROTATION}
+            text={(v) => tk(`gameplan.rotation.${v}`)}
+            onChange={(v) => setPlan((p) => ({ ...p, rotation: { ...p.rotation, defense: v } }))}
+          />
+        )}
+      </fieldset>
+    </div>
   );
 }
 
@@ -121,32 +313,6 @@ export function Gameplan({
     );
   }, [plan, data, onPreview]);
 
-  const setO = (x: Partial<GameplanPlan['plan']>) => {
-    setMessage(null);
-    setPlan((p) => ({ ...p, plan: { ...p.plan, ...x } }));
-  };
-  const setD = (x: Partial<GameplanPlan['defensePlan']>) => {
-    setMessage(null);
-    setPlan((p) => ({ ...p, defensePlan: { ...p.defensePlan, ...x } }));
-  };
-  /** Sets or clears the shadow / spy (absent = off). */
-  const setOptional = (key: 'cbShadow' | 'qbSpy', v: string) => {
-    setMessage(null);
-    setPlan((p) => {
-      const rest = { ...p.defensePlan };
-      delete rest[key];
-      return { ...p, defensePlan: v ? { ...rest, [key]: v } : rest };
-    });
-  };
-  const featuredPool = useMemo(
-    () => data.players.filter((p) => FEATURED_POS.has(p.position)),
-    [data.players],
-  );
-  const spyPool = useMemo(
-    () => data.players.filter((p) => SPY_POS.has(p.position)),
-    [data.players],
-  );
-  const oppWrs = (opp?.players ?? []).filter((p) => p.position === 'WR');
   const advice = data.advice.slice(0, 3);
   const save = async (toOpponent: boolean) => {
     setBusy(true);
@@ -162,14 +328,6 @@ export function Gameplan({
       setBusy(false);
     }
   };
-  const { plan: o, defensePlan: d } = plan;
-  const featured = [o.featured[0] ?? '', o.featured[1] ?? ''];
-  const setFeatured = (k: 0 | 1, id: string) => {
-    const f = [...featured];
-    f[k] = id;
-    setO({ featured: [...new Set(f.filter((x) => x !== ''))] });
-  };
-
   return (
     <section className="gameplan" aria-label={t('gameplan.heading')}>
       <h2>{t('gameplan.heading')}</h2>
@@ -212,7 +370,7 @@ export function Gameplan({
             ) : (
               <ol>
                 {advice.map((a) => (
-                  <li key={a.id}>{adviceText(a, data)}</li>
+                  <li key={a.id}>{adviceText(a, [...data.players, ...(opp?.players ?? [])])}</li>
                 ))}
               </ol>
             )}
@@ -253,146 +411,16 @@ export function Gameplan({
         )}
       </div>
       {message && <p role="status">{message}</p>}
-      <div className="gp-columns">
-        <fieldset>
-          <legend>{t('gameplan.offense')}</legend>
-          <label className="gp-row">
-            <span>{t('gameplan.passRatio')}</span>
-            <input
-              type="range"
-              min={30}
-              max={70}
-              step={1}
-              value={o.passRatio}
-              aria-label={t('gameplan.passRatio')}
-              onChange={(e) => setO({ passRatio: Number(e.target.value) })}
-            />
-            <span className="gp-value">
-              {t('gameplan.ratioValue', { run: 100 - o.passRatio, pass: o.passRatio })}
-            </span>
-          </label>
-          <Choice
-            label={t('gameplan.tempo')}
-            value={o.tempo}
-            options={['SLOW', 'NORMAL', 'HURRY'] as const}
-            text={(v) => tk(`gameplan.tempo.${v}`)}
-            onChange={(v) => setO({ tempo: v })}
-          />
-          <Choice
-            label={t('gameplan.aggression')}
-            value={o.aggression}
-            options={['CAUTIOUS', 'STANDARD', 'AGGRESSIVE'] as const}
-            text={(v) => tk(`gameplan.aggression.${v}`)}
-            onChange={(v) => setO({ aggression: v })}
-          />
-          <Choice
-            label={t('gameplan.deepShots')}
-            value={o.deepShots}
-            options={['LOW', 'STANDARD', 'HIGH'] as const}
-            text={(v) => tk(`gameplan.level.${v}`)}
-            onChange={(v) => setO({ deepShots: v })}
-          />
-          {([0, 1] as const).map((k) => (
-            <label key={k} className="gp-row">
-              <span>{t('gameplan.featured', { n: k + 1 })}</span>
-              <select value={featured[k]} onChange={(e) => setFeatured(k, e.target.value)}>
-                <option value="">{t('gameplan.none')}</option>
-                {featuredPool.map((p) => (
-                  <option key={p.id} value={p.id} disabled={featured[1 - k] === p.id}>
-                    {playerLabel(p)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ))}
-          <Choice
-            label={t('gameplan.qbDiscretion')}
-            value={o.qbDiscretion}
-            options={['LOW', 'STANDARD', 'HIGH'] as const}
-            text={(v) => tk(`gameplan.level.${v}`)}
-            onChange={(v) => setO({ qbDiscretion: v })}
-          />
-          <Choice
-            label={t('gameplan.rotationOffense')}
-            value={plan.rotation.offense}
-            options={ROTATION}
-            text={(v) => tk(`gameplan.rotation.${v}`)}
-            onChange={(v) => setPlan((p) => ({ ...p, rotation: { ...p.rotation, offense: v } }))}
-          />
-        </fieldset>
-        <fieldset>
-          <legend>{t('gameplan.defense')}</legend>
-          <Choice
-            label={t('gameplan.blitz')}
-            value={d.blitzRate}
-            options={BLITZ}
-            text={(v) => tk(`gameplan.blitz.${BLITZ_KEY[v]}`)}
-            onChange={(v) => setD({ blitzRate: v })}
-          />
-          <Choice
-            label={t('gameplan.coverage')}
-            value={d.coverageLean}
-            options={['MAN', 'BALANCED', 'ZONE'] as const}
-            text={(v) => tk(`gameplan.coverage.${v}`)}
-            onChange={(v) => setD({ coverageLean: v })}
-          />
-          <Choice
-            label={t('gameplan.shell')}
-            value={d.shellLean}
-            options={['SINGLE_HIGH', 'BALANCED', 'TWO_HIGH'] as const}
-            text={(v) => tk(`gameplan.shell.${v}`)}
-            onChange={(v) => setD({ shellLean: v })}
-          />
-          <Choice
-            label={t('gameplan.baseFront')}
-            value={d.baseFront}
-            options={['BASE_43', 'BASE_34'] as const}
-            text={(v) => tk(`gameplan.front.${v}`)}
-            onChange={(v) => setD({ baseFront: v })}
-          />
-          <label className="gp-row">
-            <span>{t('gameplan.shadow')}</span>
-            <select
-              value={d.cbShadow ?? ''}
-              aria-label={t('gameplan.shadow')}
-              onChange={(e) => setOptional('cbShadow', e.target.value)}
-            >
-              <option value="">{t('gameplan.off')}</option>
-              {d.cbShadow && !oppWrs.some((p) => p.id === d.cbShadow) && (
-                <option value={d.cbShadow}>{t('gameplan.otherPlayer')}</option>
-              )}
-              {oppWrs.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {t('gameplan.shadowOn', { player: playerLabel(p) })}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="gp-row">
-            <span>{t('gameplan.spy')}</span>
-            <select
-              value={d.qbSpy ?? ''}
-              aria-label={t('gameplan.spy')}
-              onChange={(e) => setOptional('qbSpy', e.target.value)}
-            >
-              <option value="">{t('gameplan.off')}</option>
-              {spyPool.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {playerLabel(p)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <p className="help">{t('gameplan.manOnly')}</p>
-          <Choice
-            label={t('gameplan.rotationDefense')}
-            value={plan.rotation.defense}
-            options={ROTATION}
-            text={(v) => tk(`gameplan.rotation.${v}`)}
-            onChange={(v) => setPlan((p) => ({ ...p, rotation: { ...p.rotation, defense: v } }))}
-          />
-        </fieldset>
-      </div>
+      <PlanFields
+        plan={plan}
+        onChange={(f) => {
+          setMessage(null);
+          setPlan(f);
+        }}
+        players={data.players}
+        oppPlayers={opp?.players ?? []}
+        rotation
+      />
       <div className="gp-preview" aria-label={t('gameplan.preview')}>
         <h3>{t('gameplan.preview')}</h3>
         <p>

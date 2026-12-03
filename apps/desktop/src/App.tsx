@@ -21,10 +21,12 @@ import type {
   DashboardData,
   DepthData,
   GameplanData,
+  MatchStartData,
   PlaybookData,
   RosterData,
 } from './ipc/protocol.ts';
 import { Gameplan } from './tactics/Gameplan.tsx';
+import { MatchViewer } from './match/MatchViewer.tsx';
 import { Scouting } from './tactics/Scouting.tsx';
 import { Playbook } from './tactics/Playbook.tsx';
 import { DepthChart } from './players/DepthChart.tsx';
@@ -87,6 +89,8 @@ export function App({
   const [depth, setDepth] = useState<DepthData | null>(null);
   const [playbook, setPlaybook] = useState<PlaybookData | null>(null);
   const [gameplan, setGameplan] = useState<GameplanData | null>(null);
+  /** The game being watched (T3-09c). */
+  const [match, setMatch] = useState<MatchStartData | null>(null);
   const previewPlan = useCallback(
     async (plan: GameplanData['plan']) =>
       (await jobs!.run({ kind: 'gameplanPreview', plan })).preview,
@@ -158,6 +162,13 @@ export function App({
     setGameplan(null);
     setScreen({ name: 'game', section: 'DASHBOARD' });
   }, [jobs]);
+
+  /** Watches the next game: autosave first (docs/02 §13), then the first half. */
+  const watch = () =>
+    run(async () => {
+      await store!.save('auto');
+      setMatch((await jobs!.run({ kind: 'matchStart' })).data);
+    });
 
   const loadSlot = async (slot: SlotName) => {
     await store!.load(slot);
@@ -368,7 +379,27 @@ export function App({
               )}
             </>
           );
-        } else main = data ? <Dashboard data={data} /> : <p>{t('app.loading')}</p>;
+        } else
+          main = data ? (
+            <Dashboard data={data} busy={busy} onWatch={watch} />
+          ) : (
+            <p>{t('app.loading')}</p>
+          );
+        if (match)
+          main = (
+            <MatchViewer
+              start={match}
+              onFinish={async (plan) =>
+                (await jobs.run({ kind: 'matchFinish', ...(plan ? { plan } : {}) })).data
+              }
+              onClose={() =>
+                run(async () => {
+                  setMatch(null);
+                  await openGame();
+                })
+              }
+            />
+          );
         return (
           <Layout data={data} section={screen.section} available={AVAILABLE} onNavigate={go}>
             {main}
