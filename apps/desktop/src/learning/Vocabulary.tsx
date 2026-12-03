@@ -21,6 +21,8 @@ import {
 import type { DeckRow, LearningSettings, LearningStats, ReviewOutcome } from '@etoile/persistence';
 import { t, type MessageKey } from '../i18n/index.ts';
 import type { LearningApi, TodayView } from './api.ts';
+import { Uses } from './Uses.tsx';
+import type { UsesApi } from './uses.ts';
 
 const tk = (k: string) => t(k as MessageKey);
 
@@ -30,22 +32,23 @@ export interface Voice {
   readonly speak: (text: string) => Promise<void>;
 }
 
-const TABS = ['STUDY', 'STATS', 'DECKS', 'SETTINGS'] as const;
+const TABS = ['STUDY', 'USE', 'STATS', 'DECKS', 'SETTINGS'] as const;
 type Tab = (typeof TABS)[number];
 
-export function Vocabulary({ api, voice }: { api: LearningApi; voice: Voice }) {
+export function Vocabulary({ api, voice, uses = null }: { api: LearningApi; voice: Voice; uses?: UsesApi | null }) {
   const [tab, setTab] = useState<Tab>('STUDY');
   return (
     <section className="vocabulary" aria-label={t('learn.heading')}>
       <h2>{t('learn.heading')}</h2>
       <div role="tablist" className="tabs">
-        {TABS.map((x) => (
+        {TABS.filter((x) => x !== 'USE' || uses).map((x) => (
           <button key={x} type="button" role="tab" aria-selected={x === tab} onClick={() => setTab(x)}>
             {tk(`learn.tab.${x}`)}
           </button>
         ))}
       </div>
-      {tab === 'STUDY' && <Study api={api} voice={voice} />}
+      {tab === 'STUDY' && <Study api={api} voice={voice} {...(uses ? { onUse: () => setTab('USE') } : {})} />}
+      {tab === 'USE' && uses && <Uses api={uses} wallet={async () => (await api.today(false)).wallet} />}
       {tab === 'STATS' && <Stats api={api} />}
       {tab === 'DECKS' && <Decks api={api} />}
       {tab === 'SETTINGS' && <Settings api={api} />}
@@ -68,7 +71,7 @@ interface Session {
   readonly answered: number;
 }
 
-function Study({ api, voice }: { api: LearningApi; voice: Voice }) {
+function Study({ api, voice, onUse }: { api: LearningApi; voice: Voice; onUse?: () => void }) {
   const [today, setToday] = useState<TodayView | null>(null);
   const [audio, setAudio] = useState(false);
   const [items, setItems] = useState<ReadonlyMap<string, VocabItem>>(new Map());
@@ -136,7 +139,12 @@ function Study({ api, voice }: { api: LearningApi; voice: Voice }) {
     <div className="learn-start">
       {done && (
         <p role="status">
-          {t('learn.done', { it: fmt(done.IT), td: fmt(done.TD), mp: fmt(done.MP) })}
+          {t('learn.done', { it: fmt(done.IT), td: fmt(done.TD), mp: fmt(done.MP) })}{' '}
+          {onUse && (
+            <button type="button" onClick={onUse}>
+              {t('learn.tab.USE')}
+            </button>
+          )}
         </p>
       )}
       <div className="learn-buttons">

@@ -17,6 +17,7 @@ import { tauriSaveStore, type SaveStore, type SlotName } from './save-slots/stor
 import { loadBrowserStore } from './save-slots/browser-store.ts';
 import { prepareLearning, settleSpends } from './learning/setup.ts';
 import { learningApi } from './learning/api.ts';
+import { usesApi } from './learning/uses.ts';
 import { audioAvailable, speak } from './learning/speech.ts';
 import { Vocabulary, type Voice } from './learning/Vocabulary.tsx';
 
@@ -130,6 +131,20 @@ export function App({
   const [store, setStore] = useState<SaveStore | null>(null);
   const learning = useMemo(() => (store?.learning ? learningApi(store.learning) : null), [store]);
   const [jobs, setJobs] = useState<JobClient | null>(null);
+  // Using learning points in the open game (T5-08): learning.db here, the effect in the worker.
+  const uses = useMemo(
+    () =>
+      store?.learning && jobs
+        ? usesApi(store.learning, store.executor, {
+            uses: async () => (await jobs.run({ kind: 'learningUses' })).data,
+            spend: async (job) => {
+              const r = await jobs.run(job);
+              return r.reason !== undefined ? { ok: r.ok, reason: r.reason } : { ok: r.ok };
+            },
+          })
+        : null,
+    [store, jobs],
+  );
   const [screen, setScreen] = useState<Screen>({ name: 'title' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -765,7 +780,7 @@ export function App({
             <p>{t('app.loading')}</p>
           );
         else if (screen.section === 'VOCABULARY')
-          main = learning ? <Vocabulary api={learning} voice={VOICE} /> : <p>{t('learn.noDatabase')}</p>;
+          main = learning ? <Vocabulary api={learning} voice={VOICE} uses={uses} /> : <p>{t('learn.noDatabase')}</p>;
         else if (screen.section === 'MATCHES')
           main = report ? (
             <MatchReport data={report} onBack={() => setReport(null)} />

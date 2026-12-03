@@ -42,5 +42,24 @@ export const LearningSchema = z.strictObject({
     /** A date more than this many days past the latest seen earns nothing (docs/05 §8.2). */
     futureDays: z.number().int().positive(),
   }),
+  /**
+   * Uses in the game (T5-08, docs/02 §10.6): uses a game week by type, and each action's type,
+   * cost and size (`exp` a skill, `gain` points, `weeks` sooner, `prospects` at once).
+   */
+  uses: z.strictObject({
+    weekly: z.strictObject({ IT: z.number().int().min(0), TD: z.number().int().min(0), MP: z.number().int().min(0) }),
+    actions: z.record(
+      z.string(),
+      z.strictObject({
+        type: z.enum(['IT', 'TD', 'MP']),
+        cost: z.number().positive(),
+        exp: z.number().positive().optional(),
+        gain: z.number().positive().optional(),
+        weeks: z.number().int().positive().optional(),
+        prospects: z.number().int().positive().optional(),
+        chance: z.number().min(0).max(1).optional(),
+      }),
+    ),
+  }),
 });
 export type LearningConfig = z.infer<typeof LearningSchema>;

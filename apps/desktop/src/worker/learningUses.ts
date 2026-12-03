@@ -1,0 +1,216 @@
+/**
+ * Learning points used in the game (T5-08, docs/02 §10.6): what can be bought this game week, and
+ * the effect of a use, written with its `learning_spends` row in one batch (the second phase of
+ * the spend, docs/08 §11.1). The weekly limits count the uses of the turn by point type.
+ * @see docs/02_gdd.md §10.5–10.6, docs/08_data_model.md §11.1
+ */
+import type { Menu } from '@etoile/content';
+import { scoutLevel } from '@etoile/core';
+import { turnState, type SqlExecutor, type SqlStatement } from '@etoile/persistence';
+import learningJson from '../../../../content/learning.json';
+import type { LearningSpendJob, LearningUsesData, SpendAction } from '../ipc/protocol.ts';
+import { content } from './content.ts';
+import { ensureStaff } from './staff.ts';
+
+/** `content/learning.json` `uses`. */
+export const USES = (learningJson as unknown as { uses: { weekly: Record<'IT' | 'TD' | 'MP', number>; actions: Record<string, UseDef> } }).uses;
+export interface UseDef {
+  readonly type: 'IT' | 'TD' | 'MP';
+  readonly cost: number;
+  readonly exp?: number;
+  readonly gain?: number;
+  readonly weeks?: number;
+  readonly prospects?: number;
+  readonly chance?: number;
+}
+
+const n = (v: unknown) => Number(v ?? 0);
+
+async function userTeam(db: SqlExecutor): Promise<number> {
+  const [r] = await db.query('SELECT team_id FROM teams WHERE is_user = 1');
+  if (!r) throw new Error('no user club');
+  return n(r['team_id']);
+}
+
+/** Uses of this game week by point type. */
+async function usedThisWeek(db: SqlExecutor): Promise<Record<'IT' | 'TD' | 'MP', number>> {
+  const st = await turnState(db);
+  const rows = await db.query('SELECT point_type, COUNT(*) AS c FROM learning_spends WHERE season_id = ? AND turn_index = ? GROUP BY point_type', [st.seasonId, st.turnIndex]);
+  const get = (t: string) => n(rows.find((r) => r['point_type'] === t)?.['c']);
+  return { IT: get('IT'), TD: get('TD'), MP: get('MP') };
+}
+
+/** Staff trained this season (STAFF_TRAINING once a season each, docs/02 §10.6). */
+async function trainedStaff(db: SqlExecutor, seasonId: number): Promise<Set<number>> {
+  const rows = await db.query(`SELECT target_json FROM learning_spends WHERE action = 'STAFF_TRAINING' AND season_id = ?`, [seasonId]);
+  return new Set(rows.map((r) => n((JSON.parse(String(r['target_json'])) as { staffId?: number }).staffId)));
+}
+
+/**
+ * What the use screen offers: the week's uses left, the user's players, the chemistry units,
+ * scheme familiarity, prospects to scout, facilities being built, staff, popularity.
+ * @see docs/02 §10.6
+ */
+export async function learningUsesData(db: SqlExecutor): Promise<LearningUsesData> {
+  await ensureStaff(db); // the league's staff are made on first need (T4-11)
+  const st = await turnState(db);
+  const tid = await userTeam(db);
+  const used = await usedThisWeek(db);
+  const players = await db.query(
+    `SELECT player_id, first_name, last_name, position FROM players WHERE team_id = ? AND status IN ('ACTIVE', 'PRACTICE', 'INJURED') ORDER BY position, last_name, player_id`,
+    [tid],
+  );
+  const chem = await db.query(
+    `SELECT kind, AVG(value) AS v, COUNT(*) AS pairs FROM chemistry WHERE kind <> 'OTHER' AND player_a_id IN (SELECT player_id FROM players WHERE team_id = ?) GROUP BY kind ORDER BY kind`,
+    [tid],
+  );
+  const [team] = await db.query('SELECT scheme_fam_off, scheme_fam_def, popularity FROM teams WHERE team_id = ?', [tid]);
+  const d = content().draft;
+  const full = d.scouting.levels.reduce((a, b) => a + b, 0);
+  const prospects = await db.query(
+    `SELECT p.player_id, p.first_name, p.last_name, p.position, COALESCE(k.points, 0) AS points
+       FROM prospects r JOIN players p ON p.player_id = r.player_id
+       LEFT JOIN scouting_knowledge k ON k.player_id = p.player_id AND k.team_id = ?
+      WHERE r.draft_year = ? AND p.team_id IS NULL ORDER BY p.position, p.last_name, p.player_id`,
+    [tid, st.year],
+  );
+  const building = await db.query('SELECT kind, upgrading_to, complete_turn_index FROM facilities WHERE team_id = ? AND upgrading_to IS NOT NULL ORDER BY kind', [tid]);
+  const trained = await trainedStaff(db, st.seasonId);
+  const staff = await db.query('SELECT staff_id, first_name, last_name, role, ratings_json FROM staff WHERE team_id = ? ORDER BY role, staff_id', [tid]);
+  return {
+    weekly: USES.weekly,
+    used,
+    actions: Object.fromEntries(Object.entries(USES.actions).map(([k, v]) => [k, { type: v.type, cost: v.cost }])) as LearningUsesData['actions'],
+    players: players.map((r) => ({ id: n(r['player_id']), name: `${String(r['first_name'])} ${String(r['last_name'])}`, position: String(r['position']) })),
+    menus: Object.keys(content().development.practice.menus).sort(),
+    chemistry: chem.map((r) => ({ kind: String(r['kind']), value: Math.round(n(r['v']) * 10) / 10 })),
+    familiarity: { OFF: n(team?.['scheme_fam_off']), DEF: n(team?.['scheme_fam_def']) },
+    prospects: prospects
+      .filter((r) => n(r['points']) < full)
+      .map((r) => ({ id: n(r['player_id']), name: `${String(r['first_name'])} ${String(r['last_name'])}`, position: String(r['position']), level: scoutLevel(n(r['points']), d) })),
+    building: building.map((r) => ({ kind: String(r['kind']), to: n(r['upgrading_to']), weeksLeft: Math.max(0, n(r['complete_turn_index']) - st.turnIndex) })),
+    staff: staff.map((r) => ({
+      id: n(r['staff_id']),
+      name: `${String(r['first_name'])} ${String(r['last_name'])}`,
+      role: String(r['role']),
+      ratings: Object.fromEntries(Object.entries(JSON.parse(String(r['ratings_json'])) as Record<string, unknown>).filter(([, v]) => typeof v === 'number')) as Record<string, number>,
+      trained: trained.has(n(r['staff_id'])),
+    })),
+    popularity: n(team?.['popularity']),
+  };
+}
+
+/** Why a use was refused (nothing was written). */
+export type SpendRefusal = 'WEEKLY_LIMIT' | 'BAD_TARGET' | 'UNKNOWN_ACTION' | 'ALREADY_TRAINED' | 'COST';
+
+/**
+ * The second phase of a spend: checks the week's limit and the target, then writes the effect and
+ * the `learning_spends` row (APPLIED) in one batch. A refusal writes nothing (the caller cancels
+ * the wallet's PENDING entry).
+ * @see docs/02 §10.6, docs/08 §11.1
+ */
+export async function applyLearningSpend(db: SqlExecutor, job: LearningSpendJob): Promise<{ ok: true } | { ok: false; reason: SpendRefusal }> {
+  const def = USES.actions[job.action];
+  if (!def) return { ok: false, reason: 'UNKNOWN_ACTION' };
+  if (def.type !== job.type || Math.abs(def.cost - job.amount) > 1e-9) return { ok: false, reason: 'COST' };
+  const st = await turnState(db);
+  const tid = await userTeam(db);
+  if ((await usedThisWeek(db))[def.type] >= USES.weekly[def.type]) return { ok: false, reason: 'WEEKLY_LIMIT' };
+  const effect = await effectOf(db, job.action, job.target, def, tid, st);
+  if (typeof effect === 'string') return { ok: false, reason: effect };
+  const record: SqlStatement = {
+    sql: `INSERT INTO learning_spends (ref, team_id, season_id, turn_index, point_type, amount, action, target_json, status)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'APPLIED')`,
+    params: [job.ref, tid, st.seasonId, st.turnIndex, def.type, def.cost, job.action, JSON.stringify(job.target)],
+  };
+  await db.execBatch([...effect, record]);
+  return { ok: true };
+}
+
+type Turn = Awaited<ReturnType<typeof turnState>>;
+
+async function effectOf(db: SqlExecutor, action: SpendAction, target: Record<string, unknown>, def: UseDef, tid: number, st: Turn): Promise<SqlStatement[] | SpendRefusal> {
+  const num = (k: string) => (typeof target[k] === 'number' ? (target[k] as number) : NaN);
+  const str = (k: string) => (typeof target[k] === 'string' ? (target[k] as string) : '');
+  switch (action) {
+    case 'SPECIAL_TRAINING': {
+      // A skill group (the practice menu) of one of the user's players: + exp to each skill.
+      const menu = str('menu') as Menu;
+      const id = num('playerId');
+      const attrs = content().development.practice.menus[menu];
+      const [p] = await db.query('SELECT player_id FROM players WHERE player_id = ? AND team_id = ?', [id, tid]);
+      if (!p || !attrs) return 'BAD_TARGET';
+      const [row] = await db.query('SELECT exp_json FROM player_attribute_exp WHERE player_id = ?', [id]);
+      const exp = row ? (JSON.parse(String(row['exp_json'])) as Record<string, number>) : {};
+      for (const a of attrs) exp[a] = (exp[a] ?? 0) + (def.exp ?? 0);
+      return [
+        {
+          sql: `INSERT INTO player_attribute_exp (player_id, exp_json) VALUES (?, ?)
+                ON CONFLICT (player_id) DO UPDATE SET exp_json = excluded.exp_json`,
+          params: [id, JSON.stringify(Object.fromEntries(Object.entries(exp).sort(([a], [b]) => (a < b ? -1 : 1))))],
+        },
+      ];
+    }
+    case 'CHEMISTRY': {
+      const kind = str('kind');
+      if (kind === 'OTHER') return 'BAD_TARGET';
+      const [has] = await db.query('SELECT 1 AS x FROM chemistry WHERE kind = ? AND player_a_id IN (SELECT player_id FROM players WHERE team_id = ?) LIMIT 1', [kind, tid]);
+      if (!has) return 'BAD_TARGET';
+      return [
+        {
+          sql: `UPDATE chemistry SET value = MIN(100, value + ?), updated_turn_index = ?
+                 WHERE kind = ? AND player_a_id IN (SELECT player_id FROM players WHERE team_id = ?)`,
+          params: [def.gain ?? 0, st.turnIndex, kind, tid],
+        },
+      ];
+    }
+    case 'FAMILIARITY': {
+      const side = str('side');
+      if (side !== 'OFF' && side !== 'DEF') return 'BAD_TARGET';
+      const col = side === 'OFF' ? 'scheme_fam_off' : 'scheme_fam_def';
+      return [{ sql: `UPDATE teams SET ${col} = MIN(100, ${col} + ?) WHERE team_id = ?`, params: [def.gain ?? 0, tid] }];
+    }
+    case 'SCOUT_FOCUS': {
+      const ids = Array.isArray(target['playerIds']) ? (target['playerIds'] as unknown[]).filter((x): x is number => typeof x === 'number') : [];
+      if (ids.length === 0 || ids.length > (def.prospects ?? 0) || new Set(ids).size !== ids.length) return 'BAD_TARGET';
+      const d = content().draft;
+      const out: SqlStatement[] = [];
+      for (const id of [...ids].sort((a, b) => a - b)) {
+        const [p] = await db.query('SELECT r.player_id, COALESCE(k.points, 0) AS points FROM prospects r JOIN players p ON p.player_id = r.player_id LEFT JOIN scouting_knowledge k ON k.player_id = r.player_id AND k.team_id = ? WHERE r.player_id = ? AND r.draft_year = ? AND p.team_id IS NULL', [tid, id, st.year]);
+        if (!p) return 'BAD_TARGET';
+        // One level more: the points to the next level's threshold.
+        const level = scoutLevel(n(p['points']), d);
+        if (level >= d.scouting.levels.length) return 'BAD_TARGET';
+        const points = d.scouting.levels.slice(0, level + 1).reduce((a, b) => a + b, 0);
+        out.push({
+          sql: `INSERT INTO scouting_knowledge (team_id, player_id, level, points, updated_turn_index) VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT (team_id, player_id) DO UPDATE SET level = excluded.level, points = MAX(points, excluded.points),
+                  updated_turn_index = excluded.updated_turn_index`,
+          params: [tid, id, level + 1, points, st.turnIndex],
+        });
+      }
+      return out;
+    }
+    case 'RUSH_BUILD': {
+      const kind = str('kind');
+      const [f] = await db.query('SELECT complete_turn_index FROM facilities WHERE team_id = ? AND kind = ? AND upgrading_to IS NOT NULL', [tid, kind]);
+      if (!f || n(f['complete_turn_index']) <= st.turnIndex + 1) return 'BAD_TARGET';
+      return [{ sql: 'UPDATE facilities SET complete_turn_index = complete_turn_index - ? WHERE team_id = ? AND kind = ?', params: [def.weeks ?? 1, tid, kind] }];
+    }
+    case 'STAFF_TRAINING': {
+      const id = num('staffId');
+      const rating = str('rating');
+      const [s] = await db.query('SELECT ratings_json FROM staff WHERE staff_id = ? AND team_id = ?', [id, tid]);
+      if (!s) return 'BAD_TARGET';
+      const ratings = JSON.parse(String(s['ratings_json'])) as Record<string, unknown>;
+      if (typeof ratings[rating] !== 'number' || (ratings[rating] as number) >= 100) return 'BAD_TARGET';
+      if ((await trainedStaff(db, st.seasonId)).has(id)) return 'ALREADY_TRAINED';
+      ratings[rating] = Math.min(100, (ratings[rating] as number) + (def.gain ?? 0));
+      return [{ sql: 'UPDATE staff SET ratings_json = ? WHERE staff_id = ?', params: [JSON.stringify(ratings), id] }];
+    }
+    case 'FAN_EVENT':
+      return [{ sql: 'UPDATE teams SET popularity = MIN(100, popularity + ?) WHERE team_id = ?', params: [def.gain ?? 0, tid] }];
+    default:
+      return 'UNKNOWN_ACTION';
+  }
+}
