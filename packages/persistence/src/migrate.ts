@@ -20,6 +20,7 @@ import { MIGRATION_0012 } from './migrations/0012_draft.ts';
 import { MIGRATION_0013 } from './migrations/0013_finance.ts';
 import { MIGRATION_0014 } from './migrations/0014_staff.ts';
 import { MIGRATION_0015 } from './migrations/0015_history.ts';
+import { MIGRATION_0016 } from './migrations/0016_gm_cycle.ts';
 
 /** Migrations in order; index + 1 is the version each one brings. */
 export const MIGRATIONS: readonly (readonly string[])[] = [
@@ -38,6 +39,7 @@ export const MIGRATIONS: readonly (readonly string[])[] = [
   MIGRATION_0013,
   MIGRATION_0014,
   MIGRATION_0015,
+  MIGRATION_0016,
 ];
 
 /** The schema version of the latest migration. */

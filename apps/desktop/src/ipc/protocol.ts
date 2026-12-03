@@ -879,6 +879,9 @@ export interface LeagueData {
 /** Another club's roster as the league sees it (OVR as a band, abilities by colour only). */
 export interface ClubPlayersData {
   readonly club: ClubRef;
+  /** The AI club's mode (CONTEND / MIDDLE / REBUILD) and style (FA / DRAFT / BALANCED), T4-15. */
+  readonly mode: 'CONTEND' | 'MIDDLE' | 'REBUILD';
+  readonly style: 'FA' | 'DRAFT' | 'BALANCED';
   readonly players: readonly {
     readonly id: number;
     readonly name: string;

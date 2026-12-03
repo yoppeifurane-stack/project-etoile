@@ -96,6 +96,8 @@ export const EconomySchema = z.strictObject({
     aiOffers: z.number().int().min(0),
     aiMinOvr: z.number().int(),
     aiOverAsk: z.tuple([z.number().positive(), z.number().positive()]),
+    /** The most an AI offer goes over the ask (T4-15: below moneyCap, so the user's top offer wins on money). */
+    aiMaxOverAsk: z.number().min(1),
     /** The facilities part until T4-10 builds facilities. */
     facilities: Share,
   }),
@@ -148,6 +150,36 @@ export const EconomySchema = z.strictObject({
     cutdown: z.strictObject({ youth: z.record(z.string(), z.number()), youthAge: z.number().int() }),
     /** First-round rookies' fifth-year option: the AI takes it at minOvr+; salary = max(rookie salary, ask × share). */
     option: z.strictObject({ minOvr: z.number(), share: z.number().positive() }),
+    /**
+     * The clubs' colours (T4-15, ADR-007): a style (FA-, draft-led or balanced) by personality or
+     * by lot, and the GM's eye (acumen −1..1): the SD of its misjudgement of players' OVR, smaller
+     * for the style's own market (`ownMarket` ×). By mode and style: the payroll it aims at (share
+     * of the cap), its FA offers (× the ask) and the youth points of the cutdown.
+     */
+    profile: z.strictObject({
+      styleOf: z.record(z.string(), z.enum(['FA', 'DRAFT', 'BALANCED'])),
+      styleWeights: z.strictObject({ FA: z.number().min(0), DRAFT: z.number().min(0), BALANCED: z.number().min(0) }),
+      eye: z.strictObject({ best: z.number().min(0), worst: z.number().min(0), ownMarket: z.number().positive() }),
+      payroll: z.record(z.string(), z.number().positive()),
+      payrollStyle: z.record(z.string(), z.number()),
+      faBid: z.record(z.string(), z.number().positive()),
+      faBidStyle: z.record(z.string(), z.number().positive()),
+      youthStyle: z.record(z.string(), z.number()),
+    }),
+    /**
+     * The contend–rebuild cycle (T4-15), decided at O1: a contender stays while it wins
+     * (win share ≥ contend.keep) for up to contend.maxYears, then rebuilds if it is old or losing,
+     * else is middle; a rebuild lasts rebuild.minYears at least and opens its window when the
+     * team is young or winning, or after rebuild.maxYears; a middle club goes for it at
+     * middle.contend+ and rebuilds at middle.rebuild- or when old.
+     */
+    cycle: z.strictObject({
+      contend: z.strictObject({ keep: z.number(), maxYears: z.number().int().min(1) }),
+      rebuild: z.strictObject({ minYears: z.number().int().min(1), maxYears: z.number().int().min(1), win: z.number() }),
+      middle: z.strictObject({ contend: z.number(), rebuild: z.number() }),
+      oldAge: z.number(),
+      youngAge: z.number(),
+    }),
   }),
 });
 export type Economy = z.infer<typeof EconomySchema>;

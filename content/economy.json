@@ -161,6 +161,7 @@
       0.95,
       1.1
     ],
+    "aiMaxOverAsk": 1.15,
     "facilities": 0.5
   },
   "trade": {
@@ -206,13 +207,13 @@
     "resign": {
       "minOvr": 55,
       "overpay": 1.15,
-      "rebuildMaxAge": 30,
+      "rebuildMaxAge": 28,
       "coreRank": 1
     },
     "fa": {
       "contendAge": 28,
-      "rebuildAge": 26,
-      "ageBonus": 3
+      "rebuildAge": 25,
+      "ageBonus": 4
     },
     "udfa": {
       "years": 2
@@ -222,7 +223,7 @@
     },
     "cutdown": {
       "youth": {
-        "REBUILD": 2,
+        "REBUILD": 4,
         "MIDDLE": 1,
         "CONTEND": 0
       },
@@ -231,6 +232,65 @@
     "option": {
       "minOvr": 66,
       "share": 0.9
+    },
+    "profile": {
+      "styleOf": {
+        "POWERHOUSE": "FA",
+        "STAR": "FA",
+        "REBUILD": "DRAFT"
+      },
+      "styleWeights": {
+        "FA": 1,
+        "DRAFT": 1,
+        "BALANCED": 1
+      },
+      "eye": {
+        "best": 0.5,
+        "worst": 6.0,
+        "ownMarket": 0.6
+      },
+      "payroll": {
+        "CONTEND": 1.0,
+        "MIDDLE": 0.94,
+        "REBUILD": 0.86
+      },
+      "payrollStyle": {
+        "FA": 0.02,
+        "DRAFT": -0.03,
+        "BALANCED": 0
+      },
+      "faBid": {
+        "CONTEND": 1.15,
+        "MIDDLE": 1.0,
+        "REBUILD": 0.92
+      },
+      "faBidStyle": {
+        "FA": 1.08,
+        "DRAFT": 0.94,
+        "BALANCED": 1.0
+      },
+      "youthStyle": {
+        "FA": -1,
+        "DRAFT": 2,
+        "BALANCED": 0
+      }
+    },
+    "cycle": {
+      "contend": {
+        "keep": 0.45,
+        "maxYears": 4
+      },
+      "rebuild": {
+        "minYears": 2,
+        "maxYears": 3,
+        "win": 0.5
+      },
+      "middle": {
+        "contend": 0.55,
+        "rebuild": 0.38
+      },
+      "oldAge": 30.0,
+      "youngAge": 26.5
     }
   }
 }

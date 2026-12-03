@@ -9,6 +9,7 @@ import { hash64, parseSeed } from '@etoile/engine';
 import { leagueClubs, seasonPlayerLines, turnState, type LeagueClub, type SqlExecutor } from '@etoile/persistence';
 import type { ClubPlayersData, ClubRef, HistoryData, LeagueData } from '../ipc/protocol.ts';
 import { content } from './content.ts';
+import { gmModes, gmProfiles } from './gm.ts';
 import { ensureHistory } from './history.ts';
 import { seasonTable } from './week.ts';
 
@@ -107,6 +108,8 @@ export async function clubPlayers(db: SqlExecutor, team: string): Promise<ClubPl
   const seed = parseSeed(st.masterSeed);
   return {
     club: ref(club),
+    mode: (await gmModes(db, st)).get(team) ?? 'MIDDLE',
+    style: (await gmProfiles(db, st)).get(team)?.style ?? 'BALANCED',
     players: rows.map((r) => {
       const id = Number(r['player_id']);
       const ovr = Number(r['ovr']);

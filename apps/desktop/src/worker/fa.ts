@@ -8,7 +8,10 @@
 import { rosterGroup } from '@etoile/content';
 import {
   ageIn,
+  gmEyeSd,
+  gmFaBid,
   gmFaScore,
+  gmPayrollShare,
   answerOffer,
   bestOffer,
   money,
@@ -38,7 +41,7 @@ import {
 import type { FreeAgentsData } from '../ipc/protocol.ts';
 import { content, economy } from './content.ts';
 import { askOf, draftReserve, ensureContracts, rarities, teamIds, userAbbr } from './contracts.ts';
-import { gmModes } from './gm.ts';
+import { gmModes, gmProfiles } from './gm.ts';
 import { crisisClubs, facilityLevels, inCrisis } from './finance.ts';
 
 const bidding = (turnCode: string) => turnCode === 'O3' || turnCode === 'O4';
@@ -302,20 +305,29 @@ export async function faResolution(
   // contender leans to veterans, a rebuilding club to youth (T4-09).
   const rng = createRng(master, `fa-ai-${st.turnIndex}`);
   const modes = await gmModes(db, st);
+  const profiles = await gmProfiles(db, st);
   const crisis = await crisisClubs(db);
   const reserve = await draftReserve(db, st);
   for (const team of [...ids.keys()].sort()) {
     if (team === user) continue;
     const mode = modes.get(team) ?? 'MIDDLE';
-    const appeal = (p: DevRow) => gmFaScore({ ovr: p.ovr, age: ageIn(p.birthYear, st.year) }, mode, eco);
+    const profile = profiles.get(team) ?? { style: 'BALANCED' as const, acumen: 0 };
+    // The GM's eye (T4-15): its misjudgement of each free agent's OVR this year.
+    const sd = gmEyeSd(profile, 'FA', eco);
+    const seen = new Map(fas.map((p) => [p.playerId, p.ovr + createRng(master, `fa-eye-${team}-${p.playerId}-${st.year}`).normal(0, sd)]));
+    const appeal = (p: DevRow) => gmFaScore({ ovr: seen.get(p.playerId)!, age: ageIn(p.birthYear, st.year) }, mode, eco);
     const roster = b.roster.get(team) ?? [];
     const needs = rosterNeeds(roster.map((p) => p.position), eco);
-    let room = eco.start.payrollShare * b.cap - (b.payroll.get(team) ?? 0) - (reserve.get(team) ?? 0);
+    const bid = gmFaBid(mode, profile.style, eco);
+    let room = gmPayrollShare(mode, profile.style, eco) * b.cap - (b.payroll.get(team) ?? 0) - (reserve.get(team) ?? 0);
     let n = 0;
     for (const p of [...fas].sort((a, c) => appeal(c) - appeal(a) || a.playerId - c.playerId)) {
       if (n >= eco.fa.aiOffers || roster.length + n >= rosterMax(st.turnCode)) break;
       if (p.ovr < eco.fa.aiMinOvr || !needs.includes(rosterGroup(p.position))) continue;
-      const salary = money(ask.get(p.playerId)! * rng.uniform(eco.fa.aiOverAsk[0], eco.fa.aiOverAsk[1]));
+      // It prices the player it sees (T4-15): an overrated free agent is overpaid.
+      const misjudged = askOf({ ...p, ovr: seen.get(p.playerId)! }, st.year, rar) / Math.max(eco.minSalary, askOf(p, st.year, rar));
+      const over = Math.min(eco.fa.aiMaxOverAsk, misjudged * bid * rng.uniform(eco.fa.aiOverAsk[0], eco.fa.aiOverAsk[1]));
+      const salary = money(Math.max(eco.minSalary, ask.get(p.playerId)! * over));
       if (salary > room) continue;
       // The crisis: only minimum contracts (docs/02 §8.3).
       if (crisis.has(team) && salary > eco.minSalary) continue;
