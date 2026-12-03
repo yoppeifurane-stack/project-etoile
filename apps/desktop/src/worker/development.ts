@@ -48,14 +48,16 @@ import { content } from './content.ts';
 import { facilityLevels } from './finance.ts';
 import { growthFactors } from './staff.ts';
 import { practiceOf, type PlayerPractice } from './practice.ts';
+import { USES } from './learningUses.ts';
+import { overcomeThisTurn, resolveTeaching } from './teaching.ts';
 
 /** A change of a player's abilities (T4-12, docs/04 §12). */
 export interface AbilityEvent {
   readonly team: string;
   readonly playerId: number;
   readonly name: string;
-  readonly kind: 'EPIPHANY' | 'PROMOTION' | 'AWAKENING' | 'LOSS';
-  /** The ability learned, promoted to or lost. */
+  readonly kind: 'EPIPHANY' | 'PROMOTION' | 'AWAKENING' | 'LOSS' | 'TAUGHT' | 'TEACH_FAILED' | 'OVERCOME';
+  /** The ability learned, promoted to, lost, taught or overcome. */
   readonly ability: string;
   /** For a promotion or awakening, the ability it replaced. */
   readonly from?: string;
@@ -161,12 +163,19 @@ export async function developmentWeek(
     ))
       lastAwards.set(Number(r['player_id']), [...(lastAwards.get(Number(r['player_id'])) ?? []), String(r['type'])]);
   const abilityEvents: AbilityEvent[] = [];
+  const statements: SqlStatement[] = [];
+  // Coach teaching ending this turn, and the overcoming bought this week (T5-09, learning points).
+  const teaching = await resolveTeaching(db, st, master, held);
+  statements.push(...teaching.statements);
+  abilityEvents.push(...teaching.events);
+  const overcome = await overcomeThisTurn(db, st);
+  const overcomeRng = createRng(master, `overcome-${st.turnIndex}`);
+  const overcomeChance = USES.actions['OVERCOME']?.chance ?? 0;
   const abilityRng = createRng(master, `abilities-${st.turnIndex}`);
   // The epiphany thermostat (docs/05 §7.2): positives a starter in the league against the target.
   const epiphanyScale = practicing ? abilityThermostat(await leagueAbilityShares(db), c.abilityGrowth).epiphanyScale : 1;
 
   const rng = createRng(master, `development-${st.turnIndex}`);
-  const statements: SqlStatement[] = [];
   const retired: DevelopmentOut['retired'][number][] = [];
   // The free agents nobody signed retire more readily (docs/02 §6.7, T4-14).
   if (o1) {
@@ -302,11 +311,17 @@ export async function developmentWeek(
         abilityEvents.push({ team: p.team, playerId: p.playerId, name: p.name, kind: 'EPIPHANY', ability: got });
       }
     }
-    if (grows && pr?.menu.menu === 'OVERCOME' && pr.menu.target && rng.chance(dev.practice.overcome))
-      statements.push({
-        sql: 'DELETE FROM player_abilities WHERE player_id = ? AND ability_id = ?',
-        params: [p.playerId, pr.menu.target],
-      });
+    // Overcoming a red ability: the practice menu's weekly roll, and one more roll for each
+    // overcoming bought with learning points (docs/02 §9.6, §10.6).
+    const reds = new Set<string>();
+    if (grows && pr?.menu.menu === 'OVERCOME' && pr.menu.target && rng.chance(dev.practice.overcome)) reds.add(pr.menu.target);
+    for (const id of overcome.get(p.playerId) ?? [])
+      if ((held.get(p.playerId) ?? []).some((x) => x.id === id) && overcomeRng.chance(overcomeChance)) reds.add(id);
+    for (const id of [...reds].sort()) {
+      statements.push({ sql: 'DELETE FROM player_abilities WHERE player_id = ? AND ability_id = ?', params: [p.playerId, id] });
+      if ((held.get(p.playerId) ?? []).some((x) => x.id === id))
+        abilityEvents.push({ team: p.team, playerId: p.playerId, name: p.name, kind: 'OVERCOME', ability: id });
+    }
     const morale = nextMorale(
       p.morale,
       {

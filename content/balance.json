@@ -905,7 +905,8 @@
   "goalLine": { "roomFull": 30, "sepPen": 4.2, "lanePen": 2.0, "endLineMargin": 1 },
   "abilities": {
     "maxLogitPerCheck": 1.0,
-    "maxAttrBonus": 15
+    "maxAttrBonus": 15,
+    "inheritedScale": 0.6
   },
   "clock": {
     "hurry": {

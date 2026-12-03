@@ -11,6 +11,7 @@ import learningJson from '../../../../content/learning.json';
 import type { LearningSpendJob, LearningUsesData, SpendAction } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { ensureStaff } from './staff.ts';
+import { startProgram, teachingOptions, type TeachingDef } from './teaching.ts';
 
 /** `content/learning.json` `uses`. */
 export const USES = (learningJson as unknown as { uses: { weekly: Record<'IT' | 'TD' | 'MP', number>; actions: Record<string, UseDef> } }).uses;
@@ -22,6 +23,7 @@ export interface UseDef {
   readonly weeks?: number;
   readonly prospects?: number;
   readonly chance?: number;
+  readonly teaching?: TeachingDef;
 }
 
 const n = (v: unknown) => Number(v ?? 0);
@@ -77,6 +79,20 @@ export async function learningUsesData(db: SqlExecutor): Promise<LearningUsesDat
   const building = await db.query('SELECT kind, upgrading_to, complete_turn_index FROM facilities WHERE team_id = ? AND upgrading_to IS NOT NULL ORDER BY kind', [tid]);
   const trained = await trainedStaff(db, st.seasonId);
   const staff = await db.query('SELECT staff_id, first_name, last_name, role, ratings_json FROM staff WHERE team_id = ? ORDER BY role, staff_id', [tid]);
+  const teach = USES.actions['COACH_TEACHING']?.teaching;
+  const programs = await db.query(
+    `SELECT p.first_name, p.last_name, g.ability_id, s.first_name AS s_first, s.last_name AS s_last, g.end_turn_index, g.chance
+       FROM learning_programs g JOIN players p ON p.player_id = g.player_id JOIN staff s ON s.staff_id = g.staff_id
+      WHERE g.status = 'ACTIVE' AND g.team_id = ? ORDER BY g.program_id`,
+    [tid],
+  );
+  const abilityName = (id: string) => content().abilities.find((a) => a.id === id)?.nameJa ?? id;
+  const red = await db.query(
+    `SELECT b.player_id, b.ability_id, p.first_name, p.last_name FROM player_abilities b JOIN players p USING (player_id)
+      WHERE p.team_id = ? AND p.status IN ('ACTIVE', 'PRACTICE', 'INJURED') ORDER BY p.position, p.last_name, b.player_id, b.slot`,
+    [tid],
+  );
+  const negative = new Set(content().abilities.filter((a) => a.category === 'NEGATIVE').map((a) => a.id));
   return {
     weekly: USES.weekly,
     used,
@@ -97,6 +113,19 @@ export async function learningUsesData(db: SqlExecutor): Promise<LearningUsesDat
       trained: trained.has(n(r['staff_id'])),
     })),
     popularity: n(team?.['popularity']),
+    teaching: teach
+      ? (await teachingOptions(db, tid, teach)).map((o) => ({ staffId: o.staffId, staff: o.staff, abilityId: o.abilityId, ability: o.ability, rarity: o.rarity, players: o.players }))
+      : [],
+    programs: programs.map((r) => ({
+      player: `${String(r['first_name'])} ${String(r['last_name'])}`,
+      ability: abilityName(String(r['ability_id'])),
+      staff: `${String(r['s_first'])} ${String(r['s_last'])}`,
+      weeksLeft: n(r['end_turn_index']) - st.turnIndex + 1,
+      chance: n(r['chance']),
+    })),
+    red: red
+      .filter((r) => negative.has(String(r['ability_id'])))
+      .map((r) => ({ playerId: n(r['player_id']), player: `${String(r['first_name'])} ${String(r['last_name'])}`, abilityId: String(r['ability_id']), ability: abilityName(String(r['ability_id'])) })),
   };
 }
 
@@ -207,6 +236,29 @@ async function effectOf(db: SqlExecutor, action: SpendAction, target: Record<str
       if ((await trainedStaff(db, st.seasonId)).has(id)) return 'ALREADY_TRAINED';
       ratings[rating] = Math.min(100, (ratings[rating] as number) + (def.gain ?? 0));
       return [{ sql: 'UPDATE staff SET ratings_json = ? WHERE staff_id = ?', params: [JSON.stringify(ratings), id] }];
+    }
+    case 'COACH_TEACHING': {
+      // A coach of the club teaches one of her abilities to a player (four weeks, docs/04 §12 ③).
+      if (!def.teaching) return 'UNKNOWN_ACTION';
+      const staffId = num('staffId');
+      const playerId = num('playerId');
+      const abilityId = str('abilityId');
+      const o = (await teachingOptions(db, tid, def.teaching)).find((x) => x.staffId === staffId && x.abilityId === abilityId);
+      const to = o?.players.find((p) => p.id === playerId);
+      if (!o || !to) return 'BAD_TARGET';
+      return [startProgram({ teamId: tid, playerId, staffId, abilityId, seasonId: st.seasonId, turnIndex: st.turnIndex, weeks: def.weeks ?? 1, chance: to.chance })];
+    }
+    case 'OVERCOME': {
+      // One more roll this week to lose a red ability (docs/02 §10.6); the week's end rolls it.
+      const playerId = num('playerId');
+      const abilityId = str('abilityId');
+      const red = content().abilities.find((a) => a.id === abilityId && a.category === 'NEGATIVE');
+      const [p] = await db.query(
+        'SELECT 1 AS x FROM player_abilities b JOIN players p USING (player_id) WHERE b.player_id = ? AND b.ability_id = ? AND p.team_id = ?',
+        [playerId, abilityId, tid],
+      );
+      if (!red || !p) return 'BAD_TARGET';
+      return [];
     }
     case 'FAN_EVENT':
       return [{ sql: 'UPDATE teams SET popularity = MIN(100, popularity + ?) WHERE team_id = ?', params: [def.gain ?? 0, tid] }];

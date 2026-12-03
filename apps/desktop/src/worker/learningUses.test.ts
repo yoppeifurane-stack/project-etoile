@@ -7,7 +7,8 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import initSqlJs from 'sql.js';
 import { describe, expect, it } from 'vitest';
-import { migrateLearning, walletBalances } from '@etoile/persistence';
+import { loadTeam, migrateLearning, walletBalances } from '@etoile/persistence';
+import { content } from './content.ts';
 import { browserSaveStore } from '../save-slots/browser-store.ts';
 import { usesApi } from '../learning/uses.ts';
 import { runJob } from './jobs.ts';
@@ -83,4 +84,63 @@ describe('learning point uses (T5-08)', () => {
     await learn.execBatch([{ sql: `UPDATE wallet SET balance = 10 WHERE point_type = 'IT'` }]);
     expect(await api.spend('SPECIAL_TRAINING', { playerId: data.players[0]!.id, menu: 'SPEED' })).toBe('SHORT');
   }, 60_000);
+
+  it('coach teaching (T5-09): a programme, then the taught ability held as inherited (ID~ for the engine)', async () => {
+    const { db, api } = await setup({ IT: 500 });
+    await api.load(); // makes the staff
+    const [club] = await db.query('SELECT team_id, abbr FROM teams WHERE is_user = 1');
+    const tid = Number(club!['team_id']);
+    const [coach] = await db.query(`SELECT staff_id FROM staff WHERE team_id = ? AND role = 'OC'`, [tid]);
+    const [qb] = await db.query(`SELECT player_id FROM players WHERE team_id = ? AND position = 'QB' AND status = 'ACTIVE' ORDER BY player_id LIMIT 1`, [tid]);
+    const qbId = Number(qb!['player_id']);
+    const held = (await db.query('SELECT ability_id FROM player_abilities WHERE player_id = ?', [qbId])).map((r) => String(r['ability_id']));
+    const ability = ['QB_CANNON', 'QB_DUAL_THREAT', 'QB_ESCAPE'].find((a) => !held.includes(a))!;
+    await db.execBatch([
+      { sql: 'UPDATE staff SET teachable_json = ? WHERE staff_id = ?', params: [JSON.stringify([{ id: ability, rarity: 'UNCOMMON' }, { id: 'QB_MAESTRO', rarity: 'ELITE' }]), Number(coach!['staff_id'])] },
+      // Under the positive abilities' limit.
+      { sql: `DELETE FROM player_abilities WHERE player_id = ? AND slot > 2`, params: [qbId] },
+    ]);
+    const data = await api.load();
+    // An OC teaches U–R only: the Elite version is the head coach's.
+    expect(data.teaching.map((o) => o.abilityId)).toEqual([ability]);
+    const to = data.teaching[0]!.players.find((p) => p.id === qbId)!;
+    expect(to.chance).toBeGreaterThanOrEqual(0.4);
+    expect(to.chance).toBeLessThanOrEqual(0.7);
+    expect(await api.spend('COACH_TEACHING', { staffId: Number(coach!['staff_id']), abilityId: 'QB_MAESTRO', playerId: qbId })).toBe('BAD_TARGET');
+    expect(await api.spend('COACH_TEACHING', { staffId: Number(coach!['staff_id']), abilityId: ability, playerId: qbId })).toBe('OK');
+    const after = await api.load();
+    expect(after.programs).toHaveLength(1);
+    expect(after.programs[0]!.weeksLeft).toBe(4);
+    // The coach and the player are busy until it ends.
+    expect(after.teaching).toEqual([]);
+    // Ends this turn, surely.
+    await db.execBatch([{ sql: `UPDATE learning_programs SET chance = 1, end_turn_index = start_turn_index` }]);
+    const r = (await runJob({ kind: 'advanceTurn', auto: true }, db)) as { data: { abilities?: { kind: string; name: string }[] } };
+    expect(r.data.abilities?.some((x) => x.kind === 'TAUGHT')).toBe(true);
+    expect(await db.query('SELECT acquired_via, inherited FROM player_abilities WHERE player_id = ? AND ability_id = ?', [qbId, ability])).toEqual([
+      { acquired_via: 'TEACHING', inherited: 1 },
+    ]);
+    expect(await db.query('SELECT status FROM learning_programs')).toEqual([{ status: 'SUCCESS' }]);
+    const team = await loadTeam(db, String(club!['abbr']), content());
+    expect(team.players.find((p) => p.id === `P${qbId}`)!.abilities).toContain(`${ability}~`);
+  }, 120_000);
+
+  it('overcoming (T5-09): only a red ability of the club; the week rolls it once more', async () => {
+    const { db, api } = await setup({ IT: 500 });
+    const [club] = await db.query('SELECT team_id FROM teams WHERE is_user = 1');
+    const [qb] = await db.query(`SELECT player_id FROM players WHERE team_id = ? AND position = 'QB' AND status = 'ACTIVE' ORDER BY player_id LIMIT 1`, [Number(club!['team_id'])]);
+    const qbId = Number(qb!['player_id']);
+    await db.execBatch([
+      { sql: `DELETE FROM player_abilities WHERE player_id = ? AND ability_id = 'RED_CHOKER'`, params: [qbId] },
+      { sql: `INSERT INTO player_abilities (player_id, ability_id, slot, acquired_via) VALUES (?, 'RED_CHOKER', 9, 'INITIAL')`, params: [qbId] },
+    ]);
+    const data = await api.load();
+    expect(data.red.some((r) => r.playerId === qbId && r.abilityId === 'RED_CHOKER')).toBe(true);
+    const [pos] = await db.query('SELECT ability_id FROM player_abilities WHERE player_id = ? AND ability_id NOT LIKE \'RED_%\' LIMIT 1', [qbId]);
+    if (pos) expect(await api.spend('OVERCOME', { playerId: qbId, abilityId: String(pos['ability_id']) })).toBe('BAD_TARGET');
+    expect(await api.spend('OVERCOME', { playerId: qbId, abilityId: 'RED_CHOKER' })).toBe('OK');
+    const r = (await runJob({ kind: 'advanceTurn', auto: true }, db)) as { data: { abilities?: { kind: string }[] } };
+    const still = (await db.query(`SELECT 1 AS x FROM player_abilities WHERE player_id = ? AND ability_id = 'RED_CHOKER'`, [qbId])).length > 0;
+    expect(r.data.abilities?.some((x) => x.kind === 'OVERCOME') ?? false).toBe(!still);
+  }, 120_000);
 });

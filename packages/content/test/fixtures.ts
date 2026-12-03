@@ -666,7 +666,7 @@ export function balanceExample() {
       center: 50,
     },
     goalLine: { roomFull: 30, sepPen: 1.5, lanePen: 1.0, endLineMargin: 1 },
-    abilities: { maxLogitPerCheck: 1.0, maxAttrBonus: 15 },
+    abilities: { maxLogitPerCheck: 1.0, maxAttrBonus: 15, inheritedScale: 0.6 },
     clock: {
       hurry: { min: 12, max: 16 },
       normal: { min: 28, max: 36 },

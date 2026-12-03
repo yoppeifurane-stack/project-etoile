@@ -44,7 +44,8 @@ export const LearningSchema = z.strictObject({
   }),
   /**
    * Uses in the game (T5-08, docs/02 §10.6): uses a game week by type, and each action's type,
-   * cost and size (`exp` a skill, `gain` points, `weeks` sooner, `prospects` at once).
+   * cost and size (`exp` a skill, `gain` points, `weeks` sooner or long, `prospects` at once,
+   * `chance` of a roll).
    */
   uses: z.strictObject({
     weekly: z.strictObject({ IT: z.number().int().min(0), TD: z.number().int().min(0), MP: z.number().int().min(0) }),
@@ -58,6 +59,19 @@ export const LearningSchema = z.strictObject({
         weeks: z.number().int().positive().optional(),
         prospects: z.number().int().positive().optional(),
         chance: z.number().min(0).max(1).optional(),
+        /**
+         * Coach teaching (T5-09, docs/04 §12 ③): the chance from `min` to `max` as the coach's
+         * development goes from `devLow` to `devHigh`, + `fastLearner` for GEN_FAST_LEARNER.
+         */
+        teaching: z
+          .strictObject({
+            min: z.number().min(0).max(1),
+            max: z.number().min(0).max(1),
+            devLow: z.number(),
+            devHigh: z.number(),
+            fastLearner: z.number().min(0).max(1),
+          })
+          .optional(),
       }),
     ),
   }),

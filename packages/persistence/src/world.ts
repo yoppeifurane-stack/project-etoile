@@ -19,6 +19,7 @@ import {
 import {
   ATTR_CODES,
   ENGINE_VERSION,
+  INHERITED,
   pairKey,
   type DefensePlan,
   type OffensePlan,
@@ -296,7 +297,7 @@ export async function loadTeam(
     [tid],
   );
   const abilities = await db.query(
-    `SELECT b.player_id, b.ability_id FROM player_abilities b
+    `SELECT b.player_id, b.ability_id, b.inherited FROM player_abilities b
        JOIN players p USING (player_id) WHERE p.team_id = ? ORDER BY b.player_id, b.slot`,
     [tid],
   );
@@ -308,7 +309,9 @@ export async function loadTeam(
   const abOf = new Map<number, string[]>();
   for (const r of abilities) {
     const id = Number(r['player_id']);
-    abOf.set(id, [...(abOf.get(id) ?? []), String(r['ability_id'])]);
+    // A coach's teaching is held as `ID~`: the engine scales its effects (docs/04 §12 ⑦, T5-09).
+    const ability = `${String(r['ability_id'])}${Number(r['inherited'] ?? 0) === 1 ? INHERITED : ''}`;
+    abOf.set(id, [...(abOf.get(id) ?? []), ability]);
   }
   // Game day (T4-04): the week's practice. OPPONENT focus gives the defense PRC; season fatigue
   // and the intensity scale the injury chance through INJ (docs/02 §6.5, §9.6).

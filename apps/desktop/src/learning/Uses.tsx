@@ -1,7 +1,7 @@
 /**
  * Using learning points (docs/02 §10.6, T5-08): each use with its cost, the game week's uses
  * left by type, the wallet, and the target to choose (a player and skill group, a unit, a side,
- * three prospects, a facility, a coach and rating).
+ * three prospects, a facility, a coach and rating, a coach's ability and a player, a red ability).
  * @see docs/02_gdd.md §10.5–10.6, docs/06_ui_ux.md §4.15
  */
 import { useEffect, useState } from 'react';
@@ -13,7 +13,7 @@ import type { UsesApi } from './uses.ts';
 const tk = (k: string) => t(k as MessageKey);
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
-/** The uses of T5-08 in the order of docs/02 §10.6 (coach teaching and overcoming come with T5-09). */
+/** The uses in the order of docs/02 §10.6 (coach teaching and overcoming T5-09). */
 export const USE_ORDER: readonly SpendAction[] = ['SPECIAL_TRAINING', 'COACH_TEACHING', 'OVERCOME', 'CHEMISTRY', 'FAMILIARITY', 'SCOUT_FOCUS', 'RUSH_BUILD', 'STAFF_TRAINING', 'FAN_EVENT'];
 
 export function Uses({ api, wallet, onSpent }: { api: UsesApi; wallet: () => Promise<Wallet>; onSpent?: () => void }) {
@@ -48,6 +48,11 @@ export function Uses({ api, wallet, onSpent }: { api: UsesApi; wallet: () => Pro
       <p>{t('learn.wallet', { it: fmt(w.IT), td: fmt(w.TD), mp: fmt(w.MP), etoile: fmt(w.ETOILE) })}</p>
       <p>{t('uses.weekly', { it: data.weekly.IT - data.used.IT, td: data.weekly.TD - data.used.TD, mp: data.weekly.MP - data.used.MP })}</p>
       {message && <p role="status">{message}</p>}
+      {data.programs.map((p, i) => (
+        <p key={i} className="note">
+          {t('uses.program', { player: p.player, ability: p.ability, staff: p.staff, weeks: p.weeksLeft, pct: Math.round(p.chance * 100) })}
+        </p>
+      ))}
       {USE_ORDER.filter((a) => data.actions[a]).map((a) => {
         const def = data.actions[a]!;
         const blocked = data.used[def.type] >= data.weekly[def.type] ? t('uses.weekDone') : w[def.type] < def.cost ? t('uses.short') : null;
@@ -84,6 +89,12 @@ function UseRow({
   const [staff, setStaff] = useState<number>(open[0]?.id ?? 0);
   const ratings = Object.keys(data.staff.find((s) => s.id === staff)?.ratings ?? {});
   const [rating, setRating] = useState<string>('');
+  const [teach, setTeach] = useState<number>(0);
+  const lesson = data.teaching[teach];
+  const [learner, setLearner] = useState<number>(0);
+  const pupil = lesson?.players.find((p) => p.id === learner) ?? lesson?.players[0];
+  const [red, setRed] = useState<number>(0);
+  const nameOf = (id: number) => data.players.find((p) => p.id === id);
   const label = tk(`uses.${action}.name`);
   let picker: React.ReactNode = null;
   let target: Record<string, unknown> | null = {};
@@ -195,6 +206,45 @@ function UseRow({
           </>
         );
       target = staff && rating ? { staffId: staff, rating } : null;
+      break;
+    case 'COACH_TEACHING':
+      picker =
+        !lesson || !pupil ? (
+          <span className="note">{t('uses.noTeaching')}</span>
+        ) : (
+          <>
+            <select aria-label={t('uses.teach')} value={teach} onChange={(e) => setTeach(Number(e.target.value))}>
+              {data.teaching.map((o, i) => (
+                <option key={`${o.staffId}-${o.abilityId}`} value={i}>
+                  {t('uses.teachOption', { staff: o.staff, ability: o.ability, rarity: tk(`rarity.${o.rarity}`) })}
+                </option>
+              ))}
+            </select>
+            <select aria-label={t('uses.player')} value={pupil.id} onChange={(e) => setLearner(Number(e.target.value))}>
+              {lesson.players.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {t('uses.teachPlayer', { pos: nameOf(p.id)?.position ?? '', name: nameOf(p.id)?.name ?? String(p.id), pct: Math.round(p.chance * 100) })}
+                </option>
+              ))}
+            </select>
+          </>
+        );
+      target = lesson && pupil ? { staffId: lesson.staffId, abilityId: lesson.abilityId, playerId: pupil.id } : null;
+      break;
+    case 'OVERCOME':
+      picker =
+        data.red.length === 0 ? (
+          <span className="note">{t('uses.noRed')}</span>
+        ) : (
+          <select aria-label={t('uses.red')} value={red} onChange={(e) => setRed(Number(e.target.value))}>
+            {data.red.map((r, i) => (
+              <option key={`${r.playerId}-${r.abilityId}`} value={i}>
+                {t('uses.redOption', { player: r.player, ability: r.ability })}
+              </option>
+            ))}
+          </select>
+        );
+      target = data.red[red] ? { playerId: data.red[red].playerId, abilityId: data.red[red].abilityId } : null;
       break;
     case 'FAN_EVENT':
       picker = <span>{t('uses.popularity', { n: data.popularity })}</span>;
