@@ -1464,6 +1464,9 @@ EP(ballOn, down, distance) ≈ -1.5 + 0.075*ballOn - 0.35*(down - 1) - 0.04*(dis
 | `discipline` | チーム全体の反則率 -0〜20% |
 | ポジションコーチ（OL/QB/DB等） | 担当ユニットの戦術理解度上昇と、能力伝授（`04` §10） |
 
+**実装（T4-11）**：セーブの試合では、`TeamSnapshot.coach` をスタッフ（`02` §8.6）から作る。HC の適応力・試合管理・規律、OC の攻撃コール、DC の守備コール、分析部門で両方のコールに +0〜10。`development` はエンジンではなく練習の成長（`02` §6.2）。
+- **規律（新規）**：反則の判定ごとに、反則した側のコーチの規律 d が50を超える分だけ、ロジットに ln(1 − `penalty.coachDisciplineMax`（0.2）×（d − 50）/ 50) を足す（d 100 で反則率 ×0.8）。50以下は変えない（**判断**：表の「-0〜20%」を、標準のコーチ50を0%として読んだ。既定のコーチ50では結果が変わらない）。チームの反則（ディレイ）は攻撃側。寄与は `FactorLog` に `<反則>.coach`。ENGINE_VERSION 0.12.0 → 0.13.0（黄金テストの標準ロスターはコーチ50なので、チェックサムは変わらない）。
+
 ### 11.8 交代・ローテーション
 
 - 疲労しきい値（試合内エネルギー）以下で次の選手に交代。初期しきい値：DL 75、RB 70、LB/S/CB 60、WR/TE 58、OL・QB 40（ほぼ交代しない）。
@@ -1714,7 +1717,7 @@ interface PlayRecord {
                 "severity": [ { "share": 0.55, "weeks": { "min": 0, "max": 0 } }, /* 1〜2・3〜5・6〜10・99 */ ] },
   "penalty":  { "holdingLostBadly": 0.04, "holdingBase": 0.0025, "lostBadlyTime": 1.5, "disciplineK": 0.03, "crowd": 0.25,
                 "hardCountK": 0.01, "falseStart": 0.0024, "offside": 0.0026, "delayOfGame": 0.005, "defensiveHolding": 0.04,
-                "holdSep": 2.5, "dpi": 0.45, "dpiSepMax": 1.5, "opi": 0.08, "roughing": 0.031 },
+                "holdSep": 2.5, "dpi": 0.45, "dpiSepMax": 1.5, "opi": 0.08, "roughing": 0.031, "coachDisciplineMax": 0.2 },
   "presnap":  { "idBase": -0.2, "idAwrK": 0.06, "idRdpK": 0.03, "disguisePen": 1.0, "disguiseCoachK": 0.01, "blitzIdBase": 0.0,
                 "blitzIdK": 0.05, "hotPickupBonus": 0.5, "audibleMinAwr": 65, "audibleBoxMargin": 2 },
   "ep":       { "base": -1.5, "ballOnK": 0.075, "downK": 0.35, "distanceK": 0.04, "patValue": 0.95, "kickoffStart": 25,

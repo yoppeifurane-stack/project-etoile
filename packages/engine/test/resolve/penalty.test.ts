@@ -281,3 +281,19 @@ describe('accept or decline (docs/03 §9.3)', () => {
     assert.ok(e.kind === 'ACCEPTED' && e.foul === big);
   });
 });
+
+describe('the coach’s discipline (docs/03 §11.7, T4-11)', () => {
+  const coached = (d: number) => ({ ...home, coach: { offPlaycalling: 50, defPlaycalling: 50, adaptability: 50, gameManagement: 50, discipline: d } });
+  it('above 50 it cuts the team’s fouls by up to 20%; at or below 50 nothing changes', () => {
+    const value = (d: number) => {
+      const log = new FactorLog();
+      pre(2n, { flog: log, offenseTeam: coached(d), situation: { offenseHome: true, clutch: false, neutral: true } });
+      return log.entries.find((x) => x.check === 'falseStart')!;
+    };
+    assert.ok(Math.abs(value(100).value - P.falseStart * 0.8) < 1e-4);
+    assert.ok(value(100).factors.some((f) => f.key === 'falseStart.coach'));
+    assert.equal(value(50).value, value(30).value);
+    assert.ok(!value(50).factors.some((f) => f.key === 'falseStart.coach'));
+    assert.ok(value(75).value < value(50).value && value(75).value > value(100).value);
+  });
+});

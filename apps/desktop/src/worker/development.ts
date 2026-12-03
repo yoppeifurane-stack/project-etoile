@@ -39,12 +39,23 @@ import {
 } from '@etoile/persistence';
 import { content } from './content.ts';
 import { facilityLevels } from './finance.ts';
+import { growthFactors } from './staff.ts';
 import { practiceOf, type PlayerPractice } from './practice.ts';
 
 export interface DevelopmentOut {
   readonly statements: SqlStatement[];
   /** Players who retired this turn (O1), by club. */
-  readonly retired: readonly { readonly team: string; readonly name: string; readonly age: number }[];
+  readonly retired: readonly {
+    readonly team: string;
+    readonly name: string;
+    readonly age: number;
+    /** For the staff (T4-11): who she was. */
+    readonly playerId: number;
+    readonly position: string;
+    readonly awr: number;
+    readonly prc: number;
+    readonly personality: string;
+  }[];
 }
 
 /** @see docs/02 §6 */
@@ -76,6 +87,8 @@ export async function developmentWeek(
   const hurt = await activeInjuries(db);
   // The training facility (docs/02 §8.5, T4-10).
   const levels = await facilityLevels(db);
+  // The coaches' development (docs/02 §6.2 コーチ係数, T4-11).
+  const coaching = await growthFactors(db);
   const serious = o1 ? await seriouslyInjured(db, st.seasonId - 1, dev.retirement.seriousWeeks) : new Set<number>();
   const games = (await seasonGames(db, st.seasonId)).filter(
     (g) => g.turnCode === st.turnCode && g.status === 'FINAL',
@@ -116,7 +129,7 @@ export async function developmentWeek(
 
   const rng = createRng(master, `development-${st.turnIndex}`);
   const statements: SqlStatement[] = [];
-  const retired: { team: string; name: string; age: number }[] = [];
+  const retired: DevelopmentOut['retired'][number][] = [];
   for (const p of rows) {
     const age = ageIn(p.birthYear, st.year);
     const snap = (attrs: Attrs): PlayerSnapshot => ({
@@ -140,7 +153,7 @@ export async function developmentWeek(
         { age, growthType: p.growthType, potential: p.potential, attrs, caps, exp },
         line?.snaps ?? 0,
         dev,
-        trained(pr?.effect.exp ?? 1, facilityEffect('TRAINING', levels.get(p.team)?.TRAINING ?? 1, c.finance)),
+        trained(pr?.effect.exp ?? 1, facilityEffect('TRAINING', levels.get(p.team)?.TRAINING ?? 1, c.finance) * (coaching.get(p.team)?.(p.position) ?? 1)),
       );
       attrs = g.attrs;
       exp = g.exp;
@@ -154,7 +167,7 @@ export async function developmentWeek(
       );
       if (rng.chance(chance)) {
         statements.push(...retireStatements(p.playerId, st.seasonId));
-        retired.push({ team: p.team, name: p.name, age });
+        retired.push({ team: p.team, name: p.name, age, playerId: p.playerId, position: p.position, awr: attrs.AWR, prc: attrs.PRC, personality: p.personality });
         continue;
       }
     }

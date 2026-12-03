@@ -424,6 +424,7 @@
     "holdingBase": 0.0025,
     "lostBadlyTime": 1.5,
     "disciplineK": 0.03,
+    "coachDisciplineMax": 0.2,
     "crowd": 0.25,
     "hardCountK": 0.01,
     "falseStart": 0.0024,

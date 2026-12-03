@@ -4,7 +4,7 @@
  * which runs them on the SqlExecutor (Tauri `invoke`) and sends the answer back.
  * @see docs/07_tech_architecture.md §3.3
  */
-import type { FacilityKind, Menu } from '@etoile/content';
+import type { FacilityKind, Menu, StaffRole } from '@etoile/content';
 import type { Answer, Difficulty, Offer, PracticePlan, TradeVerdict } from '@etoile/core';
 import type {
   DefensePlan,
@@ -76,6 +76,10 @@ export type WorkerJob =
   | { readonly kind: 'setPractice'; readonly player: number; readonly on: boolean }
   | { readonly kind: 'exerciseOption'; readonly player: number }
   | { readonly kind: 'finance' }
+  | { readonly kind: 'staff' }
+  | { readonly kind: 'hireStaff'; readonly staff: number }
+  | { readonly kind: 'fireStaff'; readonly staff: number }
+  | { readonly kind: 'extendStaff'; readonly staff: number }
   | { readonly kind: 'upgradeFacility'; readonly facility: FacilityKind }
   | { readonly kind: 'setScoutingBudget'; readonly budget: number }
   | {
@@ -446,6 +450,8 @@ export interface AdvanceData {
   readonly tradeOffers?: number;
   /** The user's club was over the limit at the end of O8: the automatic cutdown (T4-09). */
   readonly cutdown?: { readonly released: readonly string[]; readonly practice: readonly string[] };
+  /** The user's staff whose contract ended at O2 and who left (T4-11). */
+  readonly staffLeft?: readonly string[];
   /** The user's players who retired (O1, T4-03). */
   readonly retired?: readonly { readonly name: string; readonly age: number }[];
   /** The year turned over (the season's awards are in). */
@@ -485,6 +491,10 @@ export type JobResult =
   | { readonly kind: 'setPractice'; readonly data: ContractsData }
   | { readonly kind: 'exerciseOption'; readonly data: ContractsData }
   | { readonly kind: 'finance'; readonly data: FinanceData }
+  | { readonly kind: 'staff'; readonly data: StaffData }
+  | { readonly kind: 'hireStaff'; readonly data: StaffData }
+  | { readonly kind: 'fireStaff'; readonly data: StaffData }
+  | { readonly kind: 'extendStaff'; readonly data: StaffData }
   | { readonly kind: 'upgradeFacility'; readonly data: FinanceData }
   | { readonly kind: 'setScoutingBudget'; readonly data: FinanceData }
   | { readonly kind: 'savePractice'; readonly data: PracticeData }
@@ -753,6 +763,47 @@ export interface PracticeData {
   readonly players: readonly PracticeRow[];
 }
 
+/** A coach or scout (T4-11, docs/06 §4.13). Ratings 0–100. */
+export interface StaffView {
+  readonly id: number;
+  readonly name: string;
+  readonly age: number;
+  readonly role: StaffRole;
+  /** The rating that counts for the role. */
+  readonly overall: number;
+  readonly ratings: {
+    readonly offPlaycalling: number;
+    readonly defPlaycalling: number;
+    readonly adaptability: number;
+    readonly gameManagement: number;
+    readonly discipline: number;
+    readonly development: number;
+    readonly scouting: number;
+    readonly specialty?: string;
+  };
+  /** Abilities she can teach (one rarity below her own, D-06; teaching itself is T5-09). */
+  readonly teachable: readonly { readonly id: string; readonly rarity: string; readonly name: string }[];
+  readonly personality: string;
+  readonly salary: number;
+  readonly yearsLeft: number;
+  /** A former player of the league. */
+  readonly former: boolean;
+  /** In the market: her salary if hired. */
+  readonly ask?: number;
+}
+
+/** The staff screen (T4-11, docs/06 §4.13). */
+export interface StaffData {
+  readonly year: number;
+  readonly staff: readonly StaffView[];
+  readonly market: readonly StaffView[];
+  readonly roles: Readonly<Record<StaffRole, { readonly n: number; readonly min: number; readonly max: number }>>;
+  /** Share of the rest of a fired contract paid out. */
+  readonly severance: number;
+  /** Years of a new contract. */
+  readonly contractYears: number;
+}
+
 /** A facility on the finance screen (T4-10, docs/06 §4.13). */
 export interface FacilityView {
   readonly kind: FacilityKind;
@@ -954,7 +1005,15 @@ export interface ScoutingData {
   readonly year: number;
   /** Scouting points a scout makes a week. */
   readonly perScout: number;
-  readonly scouts: readonly { readonly slot: number; readonly target: ScoutTarget }[];
+  readonly scouts: readonly {
+    readonly slot: number;
+    readonly target: ScoutTarget;
+    /** The scout (T4-11): name, ability, specialty (group or region, × 1.3), points a week. */
+    readonly name?: string;
+    readonly ability?: number;
+    readonly specialty?: string;
+    readonly points?: number;
+  }[];
   readonly groups: readonly string[];
   readonly regions: readonly string[];
   readonly prospects: readonly ProspectView[];

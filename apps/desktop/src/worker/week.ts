@@ -50,6 +50,7 @@ import { cutdownStatements, gmSigningStatements, refreshAiDepth } from './gm.ts'
 import { ensureDraftClass, finishDraft, scoutingStatements, unsignedRookiesStatements } from './draft.ts';
 import { turnGames } from './match.ts';
 import { ensureFinance, financeStatements } from './finance.ts';
+import { coachOfYearStatements, ensureStaff, staffStatements } from './staff.ts';
 
 const finals = (games: readonly SeasonGameRow[], kind: string) =>
   games
@@ -132,6 +133,7 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
   if (mine && !auto) throw new Error('the user’s game of this turn has not been played');
   await ensureDraftClass(db);
   await ensureFinance(db);
+  await ensureStaff(db);
   // docs/08 §13.1. ① Week start: injuries healed by now. ② The phase's own work (contracts,
   // FA, draft …: T4-03 and later). ③ AI GMs (T4-09). ④ Training (T4-04). ⑤ The games, written
   // first in one batch (like the user's game, committed before the rest of the turn), so the
@@ -188,6 +190,7 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
     const table = await seasonTable(db, st.seasonId);
     seasonAwardsOut = await awardsOf(db, st.seasonId, table, champion ?? '');
     statements.push(...awardStatements(st.seasonId, seasonAwardsOut));
+    statements.push(...coachOfYearStatements(st.seasonId));
     const created = await newSeasonStatements(db, st.year + 1, content().economy.cap.growth);
     seasonId = created.seasonId;
     statements.push(...created.statements);
@@ -224,6 +227,9 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
   // decline and retirements.
   const dev = await developmentWeek(db, st, master, [...weekAwards, ...seasonAwardsOut]);
   statements.push(...dev.statements);
+  // ③ The staff (T4-11): the market, retired players as coaches, contracts at O2, the AI's hiring.
+  const staff = await staffStatements(db, st, dev.retired);
+  statements.push(...staff.statements);
   // ⑦ Money (T4-10): the turn's ledger, cash and loan, prizes, popularity, facilities.
   statements.push(...(await financeStatements(db, st, games, { ...(yearTable ? { table: yearTable } : {}), ...(champion ? { champion } : {}) })));
   // Trades (T4-07): unanswered proposals expire; AI clubs may propose for the next turn.
@@ -245,6 +251,7 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
       ? { signed: fa.signed.filter((x) => x.team === user).map((x) => x.name) }
       : {}),
     ...(offers.toUser ? { tradeOffers: offers.toUser } : {}),
+    ...(staff.left.length ? { staffLeft: staff.left } : {}),
     ...(cut.released.length || cut.practice.length ? { cutdown: { released: cut.released, practice: cut.practice } } : {}),
     ...(dev.retired.length
       ? { retired: dev.retired.filter((x) => x.team === user).map(({ name, age }) => ({ name, age })) }

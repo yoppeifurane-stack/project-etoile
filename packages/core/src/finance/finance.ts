@@ -147,6 +147,8 @@ export interface TurnBook {
   readonly prize: number;
   /** The cap floor's fine this turn [$M]. */
   readonly fine: number;
+  /** The staff's salaries this year [$M] (T4-11); default the content's fixed amount. */
+  readonly staff?: number;
 }
 
 /**
@@ -170,7 +172,7 @@ export function turnLedger(b: TurnBook, f: Finance): LedgerEntry[] {
   if (b.homeGames > 0)
     add('TICKETS', b.homeGames * ticketIncome({ stadiumLevel: b.levels.STADIUM, popularity: b.popularity, winShare: b.winShare }, f, b.scale));
   add('PRIZE', b.prize);
-  add('STAFF', -(f.expense.staff * b.scale) / year);
+  add('STAFF', -(b.staff ?? f.expense.staff * b.scale) / year);
   add('FACILITY_UPKEEP', -(upkeepOf(b.levels, f) * b.scale) / year);
   add('SCOUTING', -b.scoutingBudget / year);
   add('STADIUM', -(f.expense.stadium * b.scale) / year);

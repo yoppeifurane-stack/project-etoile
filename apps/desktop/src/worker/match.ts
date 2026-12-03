@@ -53,7 +53,8 @@ import type {
   ScheduleData,
 } from '../ipc/protocol.ts';
 import { content } from './content.ts';
-import { facilityLevels, withMedical } from './finance.ts';
+import { facilityLevels } from './finance.ts';
+import { withClub } from './staff.ts';
 
 /** Penalty checks: made on every snap, never what decided a play (left out of 「なぜ？」). */
 export const PENALTY_CHECKS: ReadonlySet<string> = new Set([
@@ -213,8 +214,8 @@ async function prepare(db: SqlExecutor) {
     (g) => g.status === 'SCHEDULED' && (g.home === club.abbr || g.away === club.abbr),
   );
   if (!match) throw new Error('no game to play');
-  const home = await withMedical(db, await loadTeam(db, match.home, c, { opponent: match.away, available: true }));
-  const away = await withMedical(db, await loadTeam(db, match.away, c, { opponent: match.home, available: true }));
+  const home = await withClub(db, await loadTeam(db, match.home, c, { opponent: match.away, available: true }));
+  const away = await withClub(db, await loadTeam(db, match.away, c, { opponent: match.home, available: true }));
   const userSide: TeamSide = match.home === club.abbr ? 'HOME' : 'AWAY';
   return { clubs, match, home, away, userSide };
 }
@@ -346,8 +347,8 @@ export async function turnGames(db: SqlExecutor, turnCode: string, userClub?: st
     (g) => g.turnCode === turnCode && g.status === 'SCHEDULED',
   );
   for (const g of week) {
-    const home = await withMedical(db, await loadTeam(db, g.home, c, { opponent: g.away, available: true }));
-    const away = await withMedical(db, await loadTeam(db, g.away, c, { opponent: g.home, available: true }));
+    const home = await withClub(db, await loadTeam(db, g.home, c, { opponent: g.away, available: true }));
+    const away = await withClub(db, await loadTeam(db, g.away, c, { opponent: g.home, available: true }));
     const r = simulateMatch(setupOf(g.seed, home, away, g));
     const mine = userClub !== undefined && (g.home === userClub || g.away === userClub);
     statements.push(...(await gameStatements(db, g, home, away, r, mine ? { plays: true } : {})));

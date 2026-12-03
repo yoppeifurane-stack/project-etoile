@@ -33,7 +33,7 @@ import { yacChain, type Tackler, type YacResult } from './yac.ts';
 import { downDistance } from '../../situation/down-distance.ts';
 import { playActionBites } from './play-action.ts';
 import { screenBlocks, type ScreenSetup } from './screen.ts';
-import { passFouls, type Foul } from '../penalty/penalty.ts';
+import { disciplineOf, passFouls, type Foul } from '../penalty/penalty.ts';
 import type { RuleSet } from '@etoile/content';
 import { stickToGo, zoneDefenders } from './zone.ts';
 
@@ -179,6 +179,7 @@ export function resolvePass(input: PassInput): PassResult {
       ),
       penaltyRate: pen.rate,
       ...(input.flog ? { flog: input.flog } : {}),
+      coachDiscipline: disciplineOf(input.offenseTeam, input.defenseTeam),
     },
     {
       offense: scene.offense!,

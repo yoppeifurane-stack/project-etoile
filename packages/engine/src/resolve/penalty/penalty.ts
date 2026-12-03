@@ -70,7 +70,22 @@ export interface FoulContext extends ResolveContext {
   /** Settings: penalty frequency multiplier (1 = standard). */
   readonly penaltyRate: number;
   readonly flog?: FactorLog;
+  /** The coaches' discipline (docs/03 §11.7, T4-11); missing = 50 (no effect). */
+  readonly coachDiscipline?: { readonly offense: number; readonly defense: number };
 }
+
+/** The coach's discipline above 50 cuts the team's fouls: × (1 − max × (d − 50) / 50). */
+function coachLogit(ctx: FoulContext, offense: boolean): number {
+  const d = ctx.coachDiscipline ? (offense ? ctx.coachDiscipline.offense : ctx.coachDiscipline.defense) : 50;
+  if (d <= 50) return 0;
+  return log(1 - ctx.balance.penalty.coachDisciplineMax * Math.min(1, (d - 50) / 50));
+}
+
+/** Both coaches' discipline for the foul checks (T4-11). */
+export const disciplineOf = (offense: TeamSnapshot, defense: TeamSnapshot) => ({
+  offense: offense.coach?.discipline ?? 50,
+  defense: defense.coach?.discipline ?? 50,
+});
 
 const slotOf = (l: Lineup, id: PlayerId): Slot | undefined =>
   (Object.entries(l).find(([, p]) => p?.id === id)?.[0] as Slot | undefined) ?? undefined;
@@ -95,6 +110,9 @@ function check(
     p = p.add(`${name}.discipline`, -P.disciplineK * (dsc - 70));
   }
   for (const [k, v] of extra) p = p.add(`${name}.${k}`, v);
+  // A team foul (delay of game) is the offense's.
+  const coach = coachLogit(ctx, who ? who.offense : true);
+  if (coach !== 0) p = p.add(`${name}.coach`, coach);
   if (ctx.penaltyRate !== 1) p = p.add(`${name}.rate`, log(ctx.penaltyRate));
   p = addAbilityLogits(p, ctx.mods, name, ctx.balance);
   if (ctx.flog) p.record(ctx.flog);
@@ -143,6 +161,7 @@ export function preSnapFoul(input: PreSnapInput): Foul | null {
     mods: collectModifiers(provider, { hook: 'PENALTY', state: input.state }, input.rng),
     penaltyRate: input.penaltyRate ?? 1,
     ...(input.flog ? { flog: input.flog } : {}),
+    coachDiscipline: disciplineOf(input.offenseTeam, input.defenseTeam),
   };
   const P = balance.penalty;
   const Y = rules.penalties;
