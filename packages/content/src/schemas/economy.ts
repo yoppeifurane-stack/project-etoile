@@ -59,6 +59,8 @@ export const EconomySchema = z.strictObject({
     /** Salary of the first pick and of the last pick of the draft. */
     first: z.number().positive(),
     last: z.number().positive(),
+    /** The scale halves its way to the last pick's every this many picks (T4-14; was a straight line). */
+    halfLife: z.number().positive(),
     years: z.number().int().min(1),
   }),
   /** Contracts of a new league: years left 1..maxYears, salary = ask × factor (scaled to the cap). */

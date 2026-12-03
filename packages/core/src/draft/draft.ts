@@ -51,6 +51,8 @@ export function generateClass(
     readonly demand?: Readonly<Partial<Record<Position, number>>>;
     /** OVR shift of the thermostat. */
     readonly shift?: number;
+    /** × on the Elite / Legendary rates (the ability thermostat, docs/05 §7.2). */
+    readonly rarityScale?: Readonly<Partial<Record<'ELITE' | 'LEGENDARY', number>>>;
   },
   gen: GenerationContent,
   d: Draft,
@@ -93,7 +95,7 @@ export function generateClass(
       potential = 'B';
       growth = 'LATE';
     }
-    const g = generatePlayer({ id: `D${o.year}-${i + 1}`, position, ovr }, gen, rng);
+    const g = generatePlayer({ id: `D${o.year}-${i + 1}`, position, ovr, ...(o.rarityScale ? { rarityScale: o.rarityScale } : {}) }, gen, rng);
     const foreign = rng.chance(foreignShare);
     const region = foreign ? P.regions.find((r) => r.id === regions[rng.weightedIndex(regions.map((x) => C.foreign.regions[x]!))]) : P.regions.find((r) => r.id === 'US');
     const named =

@@ -6,6 +6,7 @@ import {
   askingSalary,
   deadCap,
   marketValue,
+  economyAt,
   rookieSalary,
   salaryCap,
   wantedYears,
@@ -68,5 +69,16 @@ describe('contracts (T4-05, docs/02 §8.4)', () => {
     assert.equal(rookieSalary(1, 224, eco), 6);
     assert.equal(rookieSalary(224, 224, eco), 0.8);
     assert.ok(rookieSalary(33, 224, eco) < rookieSalary(32, 224, eco));
+  });
+});
+
+describe('the economy grows with the cap (T4-14)', () => {
+  it('asks, the minimum and the rookie scale × the cap ratio; the cap untouched', () => {
+    const later = economyAt(eco, 1.5);
+    const p = { ovr: 80, position: 'WR' as const, age: 26, rarities: [], popularity: 0, personality: 'LEADER' as const, morale: 100 };
+    assert.ok(Math.abs(askingSalary(p, later) - 1.5 * askingSalary(p, eco)) < 0.02);
+    assert.equal(rookieSalary(1, 224, later), 9);
+    assert.equal(later.cap.first, eco.cap.first);
+    assert.equal(economyAt(eco, 1), eco);
   });
 });

@@ -23,6 +23,7 @@
     "ovr-vs-ability": "node tools/ovr-vs-ability.ts",
     "m2-check": "node tools/m2-check.ts",
     "season": "node apps/cli/src/season.ts",
+    "league-sim": "pnpm --filter @etoile/desktop exec vite-node src/tools/league-sim.ts --",
     "league-gen": "node tools/league-gen.ts",
     "bench": "node tools/bench.ts",
     "check:golden-jsc": "node tools/golden-cross-engine.ts",

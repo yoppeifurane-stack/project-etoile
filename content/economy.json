@@ -102,6 +102,7 @@
   "rookie": {
     "first": 6.0,
     "last": 0.8,
+    "halfLife": 16,
     "years": 4
   },
   "start": {

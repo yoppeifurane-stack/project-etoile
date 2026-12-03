@@ -7,11 +7,24 @@
 import type { FromWorker, ToWorker } from '../ipc/protocol.ts';
 import { workerSqlExecutor } from '../ipc/relay.ts';
 import { runJob } from './jobs.ts';
+import { setMatchSimulator } from './match.ts';
+import { matchPool } from './matchPool.ts';
 
 declare const self: DedicatedWorkerGlobalScope;
 
 const post = (m: FromWorker) => self.postMessage(m);
 const db = workerSqlExecutor(self);
+
+// The week's other games on the spare cores (T4-14). Without nested workers, in place.
+const cores = Math.min(4, (self.navigator.hardwareConcurrency || 1) - 1);
+if (cores >= 2 && typeof Worker !== 'undefined')
+  try {
+    setMatchSimulator(
+      matchPool(() => new Worker(new URL('./match.worker.ts', import.meta.url), { type: 'module' }), cores),
+    );
+  } catch {
+    // Stay in place.
+  }
 
 self.addEventListener('message', (e: MessageEvent<ToWorker>) => {
   const m = e.data;

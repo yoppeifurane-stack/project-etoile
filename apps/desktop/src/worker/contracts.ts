@@ -10,6 +10,7 @@ import {
   deadCap,
   gmResign,
   money,
+  rookieSalary,
   turnPhase,
   salaryCap,
   wantedYears,
@@ -36,7 +37,7 @@ import {
   type TurnState,
 } from '@etoile/persistence';
 import type { ContractsData } from '../ipc/protocol.ts';
-import { content } from './content.ts';
+import { content, economy } from './content.ts';
 import { gmModes } from './gm.ts';
 import { crisisClubs, inCrisis } from './finance.ts';
 
@@ -49,7 +50,41 @@ export async function teamIds(db: SqlExecutor): Promise<Map<string, number>> {
   );
 }
 
+/**
+ * The money an AI club keeps for its coming draft class before the draft (O1–O5): each of its
+ * picks of the year at the rookie salary of the middle of its round (T4-14: the clubs filled the
+ * cap in free agency and the class at O6 took them over it). @see docs/02 §7.6
+ */
+export async function draftReserve(db: SqlExecutor, st: TurnState): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  if (!/^O[1-5]$/.test(st.turnCode)) return out;
+  const eco = economy();
+  const clubs = (await teamIds(db)).size;
+  const picks = await db.query(
+    `SELECT t.abbr, d.round FROM draft_picks d JOIN teams t ON t.team_id = d.current_team_id
+      WHERE d.year = ? AND d.player_id IS NULL ORDER BY d.pick_id`,
+    [st.year],
+  );
+  const rounds = Math.max(1, ...picks.map((r) => Number(r['round'])));
+  for (const r of picks) {
+    const mid = (Number(r['round']) - 1) * clubs + Math.ceil(clubs / 2);
+    out.set(String(r['abbr']), (out.get(String(r['abbr'])) ?? 0) + rookieSalary(mid, rounds * clubs, eco));
+  }
+  return out;
+}
+
+let autopilot = false;
+
+/**
+ * The league-sim's autopilot (docs/05 §11, T4-14): the AI GM runs every club, the user's too
+ * (`userAbbr` then names no club). The app never sets it.
+ */
+export function setAutopilot(on: boolean): void {
+  autopilot = on;
+}
+
 export async function userAbbr(db: SqlExecutor): Promise<string> {
+  if (autopilot) return '';
   const [u] = await db.query(
     'SELECT t.abbr FROM save_meta m JOIN teams t ON t.team_id = m.user_team_id',
   );
@@ -81,7 +116,7 @@ export function askOf(p: DevRow, year: number, rar: ReadonlyMap<number, string[]
       personality: p.personality,
       morale: p.morale,
     },
-    content().economy,
+    economy(),
   );
 }
 
@@ -93,7 +128,7 @@ export function askOf(p: DevRow, year: number, rar: ReadonlyMap<number, string[]
 export async function ensureContracts(db: SqlExecutor): Promise<void> {
   const [n] = await db.query('SELECT COUNT(*) AS n FROM contracts');
   if (Number(n!['n']) > 0) return;
-  const eco = content().economy;
+  const eco = economy();
   const st = await turnState(db);
   const statements: SqlStatement[] = [];
   const seasons = await db.query('SELECT season_id, year FROM seasons ORDER BY season_id');
@@ -198,13 +233,13 @@ export async function contractsData(db: SqlExecutor): Promise<ContractsData> {
     dead,
     space: money(cap - payroll - dead),
     talksOpen: talksOpen(st.turnCode),
-    maxYears: content().economy.negotiation.maxYears,
+    maxYears: economy().negotiation.maxYears,
     roster: {
       n: active.length,
-      max: turnPhase(st.turnCode) === 'OFFSEASON' && st.turnCode !== 'O8' ? content().economy.roster.offseasonMax : content().economy.roster.max,
+      max: turnPhase(st.turnCode) === 'OFFSEASON' && st.turnCode !== 'O8' ? economy().roster.offseasonMax : economy().roster.max,
       practice: squad.length,
-      practiceMax: content().economy.roster.practiceSquad,
-      practiceAge: content().economy.gm.practiceSquad.maxAge,
+      practiceMax: economy().roster.practiceSquad,
+      practiceAge: economy().gm.practiceSquad.maxAge,
     },
     players: rows,
   };
@@ -216,7 +251,7 @@ export async function negotiate(
   playerId: number,
   offer: Offer,
 ): Promise<{ readonly answer: Answer; readonly data: ContractsData }> {
-  const eco = content().economy;
+  const eco = economy();
   const st = await turnState(db);
   if (!talksOpen(st.turnCode)) throw new Error('re-signing talks are open at O1 and O2');
   const user = await userAbbr(db);
@@ -296,7 +331,7 @@ export async function exerciseOption(db: SqlExecutor, playerId: number): Promise
 
 /** The fifth-year option's salary: the rookie salary or the share of the ask, whichever is more. */
 export function optionSalary(rookieSalary: number, ask: number): number {
-  return money(Math.max(rookieSalary, ask * content().economy.gm.option.share));
+  return money(Math.max(rookieSalary, ask * economy().gm.option.share));
 }
 
 /** Releasing a player: the contract ends, dead money this and next season, the player to FA. */
@@ -319,7 +354,7 @@ export function releaseStatements(c: ContractRow, st: TurnState): SqlStatement[]
  * (OVR order; AI GM details are T4-09) and let the rest go.
  */
 export async function expiryStatements(db: SqlExecutor, st: TurnState): Promise<SqlStatement[]> {
-  const eco = content().economy;
+  const eco = economy();
   const user = await userAbbr(db);
   const contracts = await activeContracts(db);
   const rows = [...(await loadDevRows(db)), ...(await loadDevRows(db, 'PRACTICE'))];
@@ -341,6 +376,7 @@ export async function expiryStatements(db: SqlExecutor, st: TurnState): Promise<
     .sort((a, b) => (b.p?.ovr ?? 0) - (a.p?.ovr ?? 0) || a.c.playerId - b.c.playerId);
   const out: SqlStatement[] = [];
   const crisis = await crisisClubs(db);
+  const reserve = await draftReserve(db, st);
   for (const { c, p } of expiring) {
     out.push(endContractStatement(c.contractId, 'EXPIRED'));
     if (!p) continue;
@@ -362,7 +398,7 @@ export async function expiryStatements(db: SqlExecutor, st: TurnState): Promise<
       c.team !== user &&
       !(crisis.has(c.team) && ask > eco.minSalary) &&
       gmResign({ ...gmOf(p), ask, value }, roster, modes.get(c.team) ?? 'MIDDLE', eco) &&
-      used + ask <= cap * eco.start.payrollShare;
+      used + ask + (reserve.get(c.team) ?? 0) <= cap * eco.start.payrollShare;
     if (keep) {
       const age = ageIn(p.birthYear, st.year);
       const years = wantedYears(age, eco);

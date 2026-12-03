@@ -35,7 +35,7 @@ import {
   type TurnState,
 } from '@etoile/persistence';
 import type { TradeData, TradeProposal, TradeSide } from '../ipc/protocol.ts';
-import { content } from './content.ts';
+import { content, economy } from './content.ts';
 import { ensureContracts, rarities, teamIds, userAbbr } from './contracts.ts';
 import { ensureDraftClass } from './draft.ts';
 
@@ -92,7 +92,7 @@ interface PickAsset {
 async function world(db: SqlExecutor): Promise<World> {
   await ensureContracts(db);
   await ensureDraftClass(db);
-  const eco = content().economy;
+  const eco = economy();
   const st = await turnState(db);
   const user = await userAbbr(db);
   const ids = await teamIds(db);
@@ -163,7 +163,7 @@ async function world(db: SqlExecutor): Promise<World> {
 /** The club's untouchables: its most valuable players. */
 function untouchables(w: World, team: string): Set<number> {
   const view = w.views.get(team)!;
-  const eco = content().economy;
+  const eco = economy();
   return new Set(
     (w.rows.get(team) ?? [])
       .map((p) => ({ id: p.playerId, v: tradeValue(w.players.get(p.playerId)!, view, eco) }))
@@ -191,7 +191,7 @@ async function refusedThisTurn(db: SqlExecutor, w: World, team: string): Promise
 
 /** A pick's value to a club. */
 function pickWorth(w: World, team: string, id: number): number {
-  const eco = content().economy;
+  const eco = economy();
   return pickValue(w.picks.get(id)!.round, w.views.get(team)!.mode, content().draft, { contend: eco.trade.contend.young, rebuild: eco.trade.rebuild.young });
 }
 
@@ -210,7 +210,7 @@ async function verdict(
   givePicks: readonly number[] = [],
   getPicks: readonly number[] = [],
 ): Promise<TradeVerdict> {
-  const eco = content().economy;
+  const eco = economy();
   const sum = (ids: readonly number[]) => ids.reduce((t, id) => t + pickWorth(w, partner, id), 0);
   const receivePicks = sum(picksOf(w, givePicks, w.user));
   const givePickValue = sum(picksOf(w, getPicks, partner));
@@ -316,7 +316,7 @@ function recordStatements(
 const side = (w: World, team: string): TradeSide => {
   const untouch = team === w.user ? new Set<number>() : untouchables(w, team);
   const view = w.views.get(team)!;
-  const eco = content().economy;
+  const eco = economy();
   return {
     team,
     mode: view.mode,
@@ -462,8 +462,10 @@ export async function aiProposals(
     { sql: "UPDATE trades SET status = 'EXPIRED' WHERE status = 'PROPOSED' AND turn_index <= ?", params: [st.turnIndex] },
   ];
   if (!tradeWindowOpen(next)) return { statements: out, toUser };
-  const eco = content().economy;
+  const eco = economy();
   const w = await world(db);
+  // Autopilot (league-sim): no user club to propose to.
+  if (!w.ids.has(w.user)) return { statements: out, toUser };
   const rng = createRng(BigInt(st.masterSeed), `trade-ai-${st.turnIndex}`);
   const threshold = (eco.trade.threshold as Record<string, number>)[w.difficulty] ?? eco.trade.threshold.NORMAL;
   for (const team of [...w.ids.keys()].sort()) {

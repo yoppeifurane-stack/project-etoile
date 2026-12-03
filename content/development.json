@@ -180,6 +180,7 @@
     "ovr": 0.04,
     "ovrPivot": 65,
     "injury": 0.5,
+    "freeAgent": 6,
     "seriousWeeks": 6,
     "minAge": 30,
     "maxAge": 38,

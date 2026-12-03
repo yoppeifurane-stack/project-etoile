@@ -154,3 +154,26 @@ describe('generatePlayer: profile', () => {
     assert.ok(w('OT') > w('CB'));
   });
 });
+
+describe('generatePlayer: the thermostat on rarities (docs/05 §7.2)', () => {
+  it('more Elite and Legendary abilities with a scale above 1, none with 0', () => {
+    const count = (scale?: { ELITE: number; LEGENDARY: number }) => {
+      let n = 0;
+      for (let i = 0; i < 400; i++) {
+        const g = generatePlayer(
+          { id: `T-${i}`, position: 'WR', ovr: 82, ...(scale ? { rarityScale: scale } : {}) },
+          c,
+          createRng(5n, `therm-${i}`),
+        );
+        n += g.player.abilities.filter((id) => {
+          const r = c.abilities.find((a) => a.id === id)?.rarity;
+          return r === 'ELITE' || r === 'LEGENDARY';
+        }).length;
+      }
+      return n;
+    };
+    const base = count();
+    assert.ok(count({ ELITE: 2, LEGENDARY: 2 }) > base * 1.3, `${base}`);
+    assert.equal(count({ ELITE: 0, LEGENDARY: 0 }), 0);
+  });
+});

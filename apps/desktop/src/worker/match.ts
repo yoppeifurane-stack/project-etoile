@@ -23,6 +23,7 @@ import {
   parseSeed,
   simulateMatch,
   type MatchResult,
+  type MatchSetup,
   type MatchSim,
   type PlayRecord,
   type TeamSide,
@@ -350,10 +351,18 @@ export async function turnGames(db: SqlExecutor, turnCode: string, userClub?: st
   const week = (await seasonMatches(db)).filter(
     (g) => g.turnCode === turnCode && g.status === 'SCHEDULED',
   );
-  for (const g of week) {
-    const home = await withClub(db, playable(await loadTeam(db, g.home, c, { opponent: g.away, available: true }), c));
-    const away = await withClub(db, playable(await loadTeam(db, g.away, c, { opponent: g.home, available: true }), c));
-    const r = simulateMatch(setupOf(g.seed, home, away, g));
+  // The teams first, then the games at once (in parallel where a pool is set), then the saving
+  // in the games' order: the same results as one by one (each depends only on its setup).
+  const teams: { home: Awaited<ReturnType<typeof withClub>>; away: Awaited<ReturnType<typeof withClub>> }[] = [];
+  for (const g of week)
+    teams.push({
+      home: await withClub(db, playable(await loadTeam(db, g.home, c, { opponent: g.away, available: true }), c)),
+      away: await withClub(db, playable(await loadTeam(db, g.away, c, { opponent: g.home, available: true }), c)),
+    });
+  const played = await simulator(week.map((g, i) => setupOf(g.seed, teams[i]!.home, teams[i]!.away, g)));
+  for (const [i, g] of week.entries()) {
+    const { home, away } = teams[i]!;
+    const r = played[i]!;
     const mine = userClub !== undefined && (g.home === userClub || g.away === userClub);
     statements.push(...(await gameStatements(db, g, home, away, r, mine ? { plays: true } : {})));
     results.push({
@@ -364,6 +373,20 @@ export async function turnGames(db: SqlExecutor, turnCode: string, userClub?: st
     });
   }
   return { results, statements };
+}
+
+/** Plays a turn's games (results in the same order). */
+export type MatchSimulator = (setups: readonly MatchSetup[]) => Promise<MatchResult[]>;
+
+const inline: MatchSimulator = async (setups) => setups.map((s) => simulateMatch(s));
+let simulator: MatchSimulator = inline;
+
+/**
+ * Where the turn's other games are played: a pool of workers (the app's match workers, the
+ * league-sim's threads) or, by default, one by one here. @see docs/07 §10, T4-14
+ */
+export function setMatchSimulator(s: MatchSimulator | undefined): void {
+  simulator = s ?? inline;
 }
 
 /** @see docs/06 §5, §5.5 — the second half with the halftime plan; saves the game and the week. */

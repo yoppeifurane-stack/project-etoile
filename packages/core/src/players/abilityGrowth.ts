@@ -203,3 +203,32 @@ export function seasonEndChanges(
   }
   return out;
 }
+
+export interface LeagueAbilityShares {
+  /** % of the roster holding one. */
+  readonly legendaryPct: number;
+  readonly elitePct: number;
+  /** Positive abilities a starter. */
+  readonly positivePerStarter: number;
+}
+
+export interface AbilityThermostat {
+  /** × on the next class's Elite / Legendary rate. */
+  readonly rarityScale: { readonly ELITE: number; readonly LEGENDARY: number };
+  /** × on every epiphany chance (EpiphanyWeek.scale). */
+  readonly epiphanyScale: number;
+}
+
+/**
+ * The ability thermostat (docs/05 §7.2): the league's holders against the targets give the next
+ * class's Elite and Legendary rates and the epiphany chance. @see docs/05 §7.2
+ */
+export function abilityThermostat(s: LeagueAbilityShares, g: AbilityGrowth): AbilityThermostat {
+  const T = g.thermostat;
+  const k = (v: number, t: { readonly range: readonly [number, number]; readonly high: number; readonly low: number }) =>
+    v > t.range[1] ? t.high : v < t.range[0] ? t.low : 1;
+  return {
+    rarityScale: { ELITE: k(s.elitePct, T.ELITE), LEGENDARY: k(s.legendaryPct, T.LEGENDARY) },
+    epiphanyScale: k(s.positivePerStarter, T.positivePerStarter),
+  };
+}

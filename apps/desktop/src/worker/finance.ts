@@ -152,7 +152,8 @@ export async function crisisClubs(db: SqlExecutor): Promise<Set<string>> {
 
 /**
  * The turn's money (docs/08 §13.1 ⑦): the ledger of every club, the cash and the loan; prize
- * money (W18 the playoff clubs, PO4 the finalists and the champion), the cap floor's fine at W18,
+ * money (W18 the playoff clubs, PO4 the finalists and the champion), the cap floor's fine at W18 (waived for a club in
+ * the crisis, which may sign at the minimum only),
  * the clubs' popularity after PO4, the AI's facility orders at O1 and the works done by the next
  * turn. `games` are the season's games after this turn's.
  * @see docs/02 §8.2–8.5
@@ -218,7 +219,7 @@ export async function financeStatements(
         scoutingBudget: b.budget,
         loan: b.loan,
         prize: prize.get(abbr) ?? 0,
-        fine: st.turnCode === 'W18' ? capFloorFine(payroll, floor, 1) : 0,
+        fine: st.turnCode === 'W18' && !isCrisis(b.cash, b.loan, f) ? capFloorFine(payroll, floor, 1) : 0,
         staff: staffPay.get(abbr) ?? f.expense.staff * scale,
       },
       f,

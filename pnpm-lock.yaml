@@ -264,6 +264,9 @@ importers:
       vite:
         specifier: ^6.4.6
         version: 6.4.6(@types/node@22.20.7)
+      vite-node:
+        specifier: 3.2.4
+        version: 3.2.4(@types/node@22.20.7)
       vitest:
         specifier: ^3.2.7
         version: 3.2.7(@types/node@22.20.7)(jsdom@26.1.0)
