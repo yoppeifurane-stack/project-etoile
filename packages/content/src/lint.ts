@@ -36,6 +36,7 @@ import { DefCallSchema, OffPlaySchema, type DefCall, type OffPlay } from './sche
 import { RoutesFileSchema, type RoutesFile } from './schemas/route.ts';
 import { RuleSetSchema, type RuleSet } from './schemas/rules.ts';
 import { RunConceptsFileSchema, type RunConceptsFile } from './schemas/run-concept.ts';
+import { VocabDeckSchema } from './schemas/vocab.ts';
 
 /** A content file: path relative to content/ with `/` separators, and its text. */
 export interface ContentFile {
@@ -69,6 +70,7 @@ const SINGLE_FILES = {
   'staff.json': StaffSchema,
   'ability_growth.json': AbilityGrowthSchema,
   'history.json': HistorySchema,
+  'vocab/core_a1.json': VocabDeckSchema,
 } as const;
 type SingleName = keyof typeof SINGLE_FILES;
 

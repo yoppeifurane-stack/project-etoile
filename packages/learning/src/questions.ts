@@ -118,7 +118,10 @@ export function buildQuestion(item: VocabItem, mode: Mode, pool: readonly VocabI
     case 'CONTEXT': {
       if (!hasContext(item)) throw new Error(`${item.id}: no context question`);
       const form = item.exampleForm!;
-      const wrong = distractors(item, pool, CHOICES - 1, r, (x) => x.exampleForm ?? '', hasContext).map((x) => ({ label: x.exampleForm!, itemId: x.id }));
+      // The choices take the blank's capital (a sentence-initial "Bonjour" would give itself away).
+      const upper = form[0] !== form[0]!.toLowerCase();
+      const cased = (t: string) => (upper ? t[0]!.toUpperCase() : t[0]!.toLowerCase()) + t.slice(1);
+      const wrong = distractors(item, pool, CHOICES - 1, r, (x) => cased(x.exampleForm ?? ''), hasContext).map((x) => ({ label: cased(x.exampleForm!), itemId: x.id }));
       return {
         ...base,
         prompt: { kind: 'SENTENCE', text: item.exampleFr!.replace(form, BLANK), translation: item.exampleJa ?? '' },
