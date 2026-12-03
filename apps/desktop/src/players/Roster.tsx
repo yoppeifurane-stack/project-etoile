@@ -1,0 +1,225 @@
+/**
+ * The roster (docs/06 §4.2): a table with filters (position, unit), sorting by any column and
+ * column sets (card, ratings, contract, status). Contracts come with Phase 4, the season stats
+ * and visual-setup sets with Phase 4 and T3-13. A row opens the player detail.
+ * @see docs/06_ui_ux.md §4.2
+ */
+import { useMemo, useState } from 'react';
+import type { RosterData, RosterPlayer } from '../ipc/protocol.ts';
+import { t } from '../i18n/index.ts';
+import { AbilityChip, RankBadge, Stars, tk } from './parts.tsx';
+
+const UNITS = {
+  OFFENSE: ['QB', 'RB', 'FB', 'WR', 'TE', 'OT', 'OG', 'C'],
+  DEFENSE: ['DE', 'DT', 'OLB', 'ILB', 'CB', 'S'],
+  SPECIAL: ['K', 'P'],
+} as const;
+const POSITION_ORDER: readonly string[] = [...UNITS.OFFENSE, ...UNITS.DEFENSE, ...UNITS.SPECIAL];
+const CONDITION_ORDER = ['AWFUL', 'POOR', 'NORMAL', 'GOOD', 'GREAT'];
+
+type View = 'card' | 'ratings' | 'contract' | 'status';
+type SortKey =
+  'no' | 'name' | 'pos' | 'age' | 'ovr' | 'condition' | 'fatigue' | 'morale' | 'scheme';
+
+const value = (p: RosterPlayer, k: SortKey): number | string => {
+  switch (k) {
+    case 'no':
+      return p.jersey ?? 999;
+    case 'name':
+      return p.name;
+    case 'pos':
+      return POSITION_ORDER.indexOf(p.position);
+    case 'age':
+      return p.age;
+    case 'ovr':
+      return p.ovr;
+    case 'condition':
+      return CONDITION_ORDER.indexOf(p.condition);
+    case 'fatigue':
+      return p.fatigue;
+    case 'morale':
+      return p.morale;
+    case 'scheme':
+      return p.schemeFit?.fit ?? -1;
+  }
+};
+
+export function Roster({ data, onOpen }: { data: RosterData; onOpen: (id: string) => void }) {
+  const [view, setView] = useState<View>('card');
+  const [pos, setPos] = useState('ALL');
+  const [unit, setUnit] = useState<'ALL' | keyof typeof UNITS>('ALL');
+  const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: 'pos', desc: false });
+
+  const positions = POSITION_ORDER.filter((x) => data.players.some((p) => p.position === x));
+  const rows = useMemo(() => {
+    const list = data.players.filter(
+      (p) =>
+        (pos === 'ALL' || p.position === pos) &&
+        (unit === 'ALL' || (UNITS[unit] as readonly string[]).includes(p.position)),
+    );
+    return [...list].sort((a, b) => {
+      const [x, y] = [value(a, sort.key), value(b, sort.key)];
+      const d = x < y ? -1 : x > y ? 1 : 0;
+      // Ties: position, then OVR (best first), then id.
+      return (
+        (sort.desc ? -d : d) ||
+        POSITION_ORDER.indexOf(a.position) - POSITION_ORDER.indexOf(b.position) ||
+        b.ovr - a.ovr ||
+        (a.id < b.id ? -1 : 1)
+      );
+    });
+  }, [data.players, pos, unit, sort]);
+
+  const head = (key: SortKey, label: string) => (
+    <th aria-sort={sort.key === key ? (sort.desc ? 'descending' : 'ascending') : 'none'}>
+      <button
+        type="button"
+        className="sort"
+        onClick={() =>
+          setSort((s) => ({
+            key,
+            desc: s.key === key ? !s.desc : key === 'ovr' || key === 'scheme',
+          }))
+        }
+      >
+        {label}
+        {sort.key === key ? (sort.desc ? ' ▼' : ' ▲') : ''}
+      </button>
+    </th>
+  );
+
+  return (
+    <section className="roster" aria-label={t('roster.heading', { n: data.players.length })}>
+      <h2>{t('roster.heading', { n: data.players.length })}</h2>
+      <div className="toolbar">
+        <div role="tablist" className="tabs">
+          {(['card', 'ratings', 'contract', 'status'] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              role="tab"
+              aria-selected={view === v}
+              onClick={() => setView(v)}
+            >
+              {tk(`roster.view.${v}`)}
+            </button>
+          ))}
+        </div>
+        <label>
+          {t('roster.filterPos')}{' '}
+          <select value={pos} onChange={(e) => setPos(e.target.value)}>
+            <option value="ALL">{t('pos.ALL')}</option>
+            {positions.map((x) => (
+              <option key={x} value={x}>
+                {x}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t('roster.filterUnit')}{' '}
+          <select value={unit} onChange={(e) => setUnit(e.target.value as typeof unit)}>
+            <option value="ALL">{t('unit.ALL')}</option>
+            {(Object.keys(UNITS) as (keyof typeof UNITS)[]).map((u) => (
+              <option key={u} value={u}>
+                {tk(`unit.${u}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {view === 'contract' && <p className="help">{t('roster.contractLater')}</p>}
+      <div className="table-wrap">
+        <table className="roster-table">
+          <thead>
+            <tr>
+              {head('no', t('roster.col.no'))}
+              {head('name', t('roster.col.name'))}
+              {head('pos', t('roster.col.pos'))}
+              {head('age', t('roster.col.age'))}
+              {head('ovr', t('roster.col.ovr'))}
+              {view === 'card' && (
+                <>
+                  <th>{t('roster.col.style')}</th>
+                  <th>{t('roster.col.abilities')}</th>
+                  {head('scheme', t('roster.col.scheme'))}
+                </>
+              )}
+              {view === 'ratings' && <th>{t('roster.col.stats')}</th>}
+              {view === 'contract' && (
+                <>
+                  <th>{t('roster.col.salary')}</th>
+                  <th>{t('roster.col.years')}</th>
+                </>
+              )}
+              {view === 'status' && (
+                <>
+                  {head('condition', t('roster.col.condition'))}
+                  {head('fatigue', t('roster.col.fatigue'))}
+                  {head('morale', t('roster.col.morale'))}
+                </>
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((p) => (
+              <tr key={p.id} onClick={() => onOpen(p.id)} className="clickable">
+                <td>{p.jersey ?? ''}</td>
+                <td>
+                  <button
+                    type="button"
+                    className="link"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOpen(p.id);
+                    }}
+                  >
+                    {p.name}
+                  </button>
+                </td>
+                <td>{p.position}</td>
+                <td>{p.age}</td>
+                <td>
+                  {p.ovr} <Stars n={p.stars} />
+                </td>
+                {view === 'card' && (
+                  <>
+                    <td>{p.archetype}</td>
+                    <td className="chips">
+                      {p.abilities.map((a) => (
+                        <AbilityChip key={a.id} a={a} />
+                      ))}
+                    </td>
+                    <td>{p.schemeFit?.fit ?? t('player.none')}</td>
+                  </>
+                )}
+                {view === 'ratings' && (
+                  <td className="chips">
+                    {p.stats.map((s) => (
+                      <span key={s.key} className="stat">
+                        {s.ja} <RankBadge rank={s.rank} /> {s.value}
+                      </span>
+                    ))}
+                  </td>
+                )}
+                {view === 'contract' && (
+                  <>
+                    <td>{t('player.none')}</td>
+                    <td>{t('player.none')}</td>
+                  </>
+                )}
+                {view === 'status' && (
+                  <>
+                    <td>{tk(`condition.${p.condition}`)}</td>
+                    <td>{Math.round(p.fatigue)}</td>
+                    <td>{p.morale}</td>
+                  </>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}

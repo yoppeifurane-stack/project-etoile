@@ -77,7 +77,7 @@ describe('App (T3-03, T3-04)', () => {
     const table = screen.getByRole('region', { name: /^順位/ });
     expect(table.querySelectorAll('tbody tr')).toHaveLength(4);
     expect(table.querySelector('tr.mine')!.textContent).toContain('Las Vegas Comets');
-    expect((button(/ROSTER/) as HTMLButtonElement).disabled).toBe(true);
+    expect((button(/PLAYERS/) as HTMLButtonElement).disabled).toBe(true);
     expect(worker.posted[0]).toMatchObject({ job: { kind: 'newGame', difficulty: 'VETERAN' } });
     expect((await store.list()).map((s) => s.slot)).toEqual(['auto-1']);
 
@@ -121,4 +121,42 @@ describe('App (T3-03, T3-04)', () => {
     await waitFor(() => expect(screen.getByText('セーブデータはありません。')).toBeTruthy());
     expect(await store.list()).toEqual([]);
   });
+
+  it('the roster: filters, sorting, the player detail (T3-05)', async () => {
+    await setup();
+    fireEvent.click(button('ニューゲーム'));
+    fireEvent.click(button('この設定で始める'));
+    await screen.findByRole('region', { name: '次の試合' }, { timeout: 30_000 });
+    fireEvent.click(button(/ROSTER/));
+    const table = await screen.findByRole('region', { name: 'ロースター（45人）' });
+    const rows = () => [...table.querySelectorAll('tbody tr')] as HTMLTableRowElement[];
+    expect(rows()).toHaveLength(45);
+    // Every player has a jersey number, unique.
+    const nums = rows().map((r) => r.cells[0]!.textContent);
+    expect(new Set(nums).size).toBe(45);
+    // Position filter, then sort by OVR (best first).
+    fireEvent.change(screen.getByRole('combobox', { name: /ポジション/ }), {
+      target: { value: 'QB' },
+    });
+    expect(rows().every((r) => r.cells[2]!.textContent === 'QB')).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: /^OVR/ }));
+    const ovrs = rows().map((r) => parseInt(r.cells[4]!.textContent!, 10));
+    expect(ovrs).toEqual([...ovrs].sort((a, b) => b - a));
+    // Ratings view shows six ranked stats per QB.
+    fireEvent.click(screen.getByRole('tab', { name: '能力値' }));
+    expect(rows()[0]!.querySelectorAll('.stat')).toHaveLength(6);
+    // The best QB's detail: card, the 48 attributes, abilities tab.
+    const name = rows()[0]!.cells[1]!.textContent!;
+    fireEvent.click(screen.getByRole('button', { name }));
+    expect(screen.getByRole('article', { name })).toBeTruthy();
+    expect(screen.getByText(/^QB \d+歳 OVR \d+$/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: '能力' }));
+    expect(document.querySelectorAll('.attr-table tbody tr')).toHaveLength(48);
+    expect(screen.getByText(/^QB 適性 100・OVR \d+$/)).toBeTruthy();
+    expect(screen.getByText(/^スキーム適合 \d+$/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: '特殊能力' }));
+    expect((screen.getByRole('tab', { name: '成長' }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(button('ロースターへ戻る'));
+    expect(await screen.findByRole('region', { name: 'ロースター（45人）' })).toBeTruthy();
+  }, 60_000);
 });
