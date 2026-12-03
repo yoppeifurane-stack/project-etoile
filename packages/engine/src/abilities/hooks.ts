@@ -47,6 +47,8 @@ export interface ActiveModifier {
   readonly modifier: Modifier;
   /** The ability's holder, when the effect applies to a teammate (`to: TEAM`; T2-17). */
   readonly holder?: PlayerId;
+  /** The effect's index in the ability (T2-23: one effect counts once per resolution). */
+  readonly effect?: number;
 }
 
 /** Facts of the play a condition can ask about (docs/04 §7.3). */

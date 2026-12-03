@@ -35,6 +35,32 @@ export function collectModifiers(
   return sortModifiers(provider.collect(ctx, rng));
 }
 
+/**
+ * The modifiers of several hooks for one resolution (T2-23). An effect without its own `hook`
+ * matches every hook of its ability, so it is kept once (at the first hook listed); before
+ * T2-23 it was counted once per hook. @see docs/03 §5.4
+ */
+export function collectHooks(
+  provider: ModifierProvider,
+  ctxOf: (hook: HookId) => HookContext,
+  hooks: readonly HookId[],
+  rng: Rng,
+): ActiveModifier[] {
+  if (hooks.length === 1) return collectModifiers(provider, ctxOf(hooks[0]!), rng);
+  const seen = new Set<string>();
+  const out: ActiveModifier[] = [];
+  for (const hook of hooks)
+    for (const m of collectModifiers(provider, ctxOf(hook), rng)) {
+      if (m.effect !== undefined) {
+        const k = `${m.playerId}\u0000${m.abilityId}\u0000${m.effect}`;
+        if (seen.has(k)) continue;
+        seen.add(k);
+      }
+      out.push(m);
+    }
+  return out;
+}
+
 type Of<O extends Modifier['op']> = ActiveModifier & {
   readonly modifier: Extract<Modifier, { op: O }>;
 };

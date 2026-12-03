@@ -5,12 +5,7 @@
  * @see docs/03_football_engine.md §8
  */
 import type { BalanceConfig, RuleSet } from '@etoile/content';
-import {
-  addAbilityLogits,
-  collectModifiers,
-  rerollMode,
-  rollCheck,
-} from '../../abilities/apply.ts';
+import { addAbilityLogits, collectHooks, rerollMode, rollCheck } from '../../abilities/apply.ts';
 import { NO_ABILITIES, type HookId, type ModifierProvider } from '../../abilities/hooks.ts';
 import { isClutch } from '../../effective/eff.ts';
 import { FactorLog, Prob } from '../../prob/prob.ts';
@@ -93,17 +88,16 @@ function setup(input: KickInput) {
   };
   const energy = input.situation.energy;
   const collect = (...hooks: HookId[]) =>
-    hooks.flatMap((hook) =>
-      collectModifiers(
-        provider,
-        {
-          hook,
-          state: input.state,
-          involved: involved[hook] ?? [],
-          ...(energy ? { energy } : {}),
-        },
-        input.rng,
-      ),
+    collectHooks(
+      provider,
+      (hook) => ({
+        hook,
+        state: input.state,
+        involved: involved[hook] ?? [],
+        ...(energy ? { energy } : {}),
+      }),
+      hooks,
+      input.rng,
     );
   const base = {
     balance: input.balance,

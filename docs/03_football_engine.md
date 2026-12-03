@@ -458,6 +458,8 @@ const caught = rng.next() < p.value;                  // p.value = 1/(1+exp(-Σ)
 - 試合の流れからは、区切り（`GAME_START`、後半と延長の開始の `HALF_START`、ドライブ最初のスナップの `DRIVE_START`）と毎プレーの `PLAY_START` を呼ぶ。プレーの中のフック（`THROW` など）は T1-06 以降、各解決を作るときにその場所から呼ぶ。
 - 発動した能力は `PlayRecord.abilities`（選手ID・能力ID・フック）と `MatchResult.abilityTriggers`（＋プレー番号）に記録する。
 
+**1回の解決で複数のフックを読むとき（T2-23）**：パス（QB_READ＋PRESSURE、YAC＋CONTACT）・ラン（CONTACT＋FUMBLE）・キック（KICK＋RETURN）は、フックを並べて修正子を集める（`collectHooks`）。効果に自分の `hook` がないと、能力の持つフックのそれぞれで同じ効果が集まり、2回足されていた。T2-23 からは、同じ選手・能力・効果は最初のフックの1回だけ数える（ENGINE_VERSION 0.12.0）。
+
 ### 5.5 プレスナップ（偽装・読み・オーディブル）
 
 ```ts

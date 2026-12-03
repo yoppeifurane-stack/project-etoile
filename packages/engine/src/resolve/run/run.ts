@@ -7,6 +7,7 @@
 import type { ContentPack, DefCall, DefSlot, OffPlay, OffSlot, RunConcept } from '@etoile/content';
 import {
   addAbilityLogits,
+  collectHooks,
   collectModifiers,
   hasEvent,
   rerollMode,
@@ -207,7 +208,7 @@ function resolveRunPlay(
     ...(input.situation.energy ? { energy: input.situation.energy } : {}),
   };
   const collectFor = (extra: Partial<HookContext>, ...hooks: HookId[]) =>
-    hooks.flatMap((hook) => collectModifiers(provider, { hook, ...scene0, ...extra }, rng));
+    collectHooks(provider, (hook) => ({ hook, ...scene0, ...extra }), hooks, rng);
   const collect = (...hooks: HookId[]) => collectFor({}, ...hooks);
   // Chemistry of this snap (T2-09): linemen and linebackers.
   const chem = chemistryBoosts(

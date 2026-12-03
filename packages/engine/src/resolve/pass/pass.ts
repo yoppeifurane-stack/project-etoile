@@ -7,7 +7,7 @@
  * @see docs/03_football_engine.md §6
  */
 import type { ContentPack, DefCall, DefSlot, OffPlay, OffSlot, Route } from '@etoile/content';
-import { collectModifiers } from '../../abilities/apply.ts';
+import { collectHooks, collectModifiers } from '../../abilities/apply.ts';
 import {
   NO_ABILITIES,
   type HookContext,
@@ -233,7 +233,7 @@ function resolvePassPlay(
     ...(situation.energy ? { energy: situation.energy } : {}),
   };
   const collectFor = (extra: Partial<HookContext>, ...hooks: HookId[]) =>
-    hooks.flatMap((hook) => collectModifiers(provider, { hook, ...scene0, ...extra }, rng));
+    collectHooks(provider, (hook) => ({ hook, ...scene0, ...extra }), hooks, rng);
   const collect = (...hooks: HookId[]) => collectFor({}, ...hooks);
   // Chemistry of this snap (T2-09): linemen, linebackers, the secondary; QB–receiver below.
   const chem = chemistryBoosts(

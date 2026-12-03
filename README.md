@@ -105,6 +105,7 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 2 | T2-16 プレスナップの読みがスナップ後に効く仕組み、司令塔・守備の司令塔・偽装の名手を U に（M2 ① 達成）→ `docs/calibration/T2-16.md` | ✅ |
 | Phase 1 | T1-24b 3rd down のマーカー守備（マーカー付近のゾーン、手前の捕球への囲い込み。3rd down 44.7 → 41.0%）→ `docs/calibration/T1-24b.md` | ✅ |
 | Phase 2 | T2-22 能力の攻守の釣り合い（職人ルート・最後の砦を設計書どおりに）、Elite 7つを追加・復帰（Elite 保持者 3.9 → 8.8%）→ `docs/calibration/T2-22.md` | ✅ |
+| Phase 2 | T2-23 全能力の実装と設計書の総点検（効果の二重計上を修正、エンジン 0.12.0）→ `docs/calibration/T2-23.md` | ✅ |
 | Phase 3 | T3-00 32球団の名前の点検（実在のプロ球団と重なる・紛らわしい愛称を変更）| ✅ |
 | Phase 3 | T3-01 デスクトップの骨組み（Tauri 2＋React＋Vite、Web Worker、UI 経由の DB 中継、Rust の SQL 実行器） | ✅ |
 | Phase 3 | T3-02 永続化（移行の仕組み、Phase 3 の表、node:sqlite の実行器、新しいゲームの書き込みと球団の読み込み） | ✅ |

@@ -252,7 +252,10 @@ export function zoneSeparation(input: ZoneSepInput): RouteRun {
   sep += Z.k_rr * (w(rr) - 70);
   sep += Z.k_awr * (w('AWR') - prc);
   sep += route.zoneBonus;
-  if (input.toGo !== undefined && Math.abs(route.depth - input.toGo) <= balance.stick.markerWindow) {
+  if (
+    input.toGo !== undefined &&
+    Math.abs(route.depth - input.toGo) <= balance.stick.markerWindow
+  ) {
     sep -= balance.stick.sepPenalty;
   }
   sep += separationBonus(input.mods, input.receiver.id);

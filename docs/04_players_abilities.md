@@ -420,32 +420,32 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 
 | ID | 名称 | レア | MVP | フック | 条件 | 効果 | 制限 | 対抗手段 |
 |---|---|---|---|---|---|---|---|---|
-| QB_PRECISION | Precision Pass／精密射撃 | R | ○ | THROW | プレッシャーなし・ポケット内 | SAC・MAC +6、ボールの質のσ×0.85 | — | プレッシャー（即時無効）、ブリッツ |
-| QB_SURGEON | Surgeon／精密機械 | E | T2-22 | THROW | 同上 | SAC・MAC +8、DAC +4、σ×0.75 | — | 同上。Precisionの上位 |
-| QB_CANNON | Cannon Arm／豪腕 | R | ○ | THROW | 空中15yd以上 | THP +8（射程+2.6yd、着弾分離+0.1） | — | ツーハイ守備の深いヘルプ |
+| QB_PRECISION | Precision Pass／精密射撃 | R | ○ | THROW | プレッシャーなし・ポケット内 | SAC・MAC +6、ボールの質のσ×0.85。**実装**：SAC・MAC +12（σは扱わない。T2-10） | — | プレッシャー（即時無効）、ブリッツ |
+| QB_SURGEON | Surgeon／精密機械 | E | T2-22 | THROW | 同上 | SAC・MAC +8、DAC +4、σ×0.75。**実装**：SAC・MAC +15、DAC +6（§8.16） | — | 同上。Precisionの上位 |
+| QB_CANNON | Cannon Arm／豪腕 | R | ○ | THROW | 空中15yd以上 | THP +8（射程+2.6yd、着弾分離+0.1）。**実装**：条件は ROUTE_CLASS INTER・DEEP。着弾分離 +0.1 はなし（§8.13） | — | ツーハイ守備の深いヘルプ |
 | QB_MOONBALL | Moonball／ムーンボール | U | | THROW | GO/POST・分離0.5以上 | DAC +4 | — | 深いヘルプ |
 | QB_QUICK_RELEASE | Quick Release／早撃ち | R | ○ | QB_READ, PRESSURE | 常時 | プレッシャー判定の猶予 -0.2s（ぎりぎりまで投げられる） | — | フリーラッシャー（猶予が足りない） |
 | QB_FIELD_GENERAL | Field General／司令塔 | U（T2-16 で E から） | ○ | PRE_SNAP_READ | 常時 | カバレッジ識別 +1.2、ブリッツ識別 +1.0、オーディブル権 | — | 偽装、S_DISGUISE |
-| QB_MAESTRO | Maestro／盤上の支配者 | **L** | ○ | PRE_SNAP_READ, QB_READ | 常時 | Field Generalの全効果＋**1ドライブ1回、カバレッジ識別が確定し、コーチ知識表で最善のチェックへ変更**。識別に成功したプレーは読み時間 -0.1s | 確定読みは1ドライブ1回 | S_DISGUISE保持者がいると確定読みが「+2.0ロジット」に格下げ |
-| QB_ESCAPE | Escape Artist／脱出芸 | R | ○ | PRESSURE | プレッシャー到達 | 脱出ロジット +1.0、脱出後の延長 +0.3s | — | QBスパイ、DL_INTERIOR |
+| QB_MAESTRO | Maestro／盤上の支配者 | **L** | ○ | PRE_SNAP_READ, QB_READ | 常時 | Field Generalの全効果＋**1ドライブ1回、カバレッジ識別が確定し、コーチ知識表で最善のチェックへ変更**。識別に成功したプレーは読み時間 -0.1s。**実装**：読み時間 −0.1s は毎プレー。S_DISGUISE が未実装なので格下げは起きない（§8.15） | 確定読みは1ドライブ1回 | S_DISGUISE保持者がいると確定読みが「+2.0ロジット」に格下げ |
+| QB_ESCAPE | Escape Artist／脱出芸 | R | ○ | PRESSURE | プレッシャー到達 | 脱出ロジット +1.0、脱出後の延長 +0.3s。**実装**：脱出 +1.0 だけ。延長 +0.3s はなし（§8.13） | — | QBスパイ、DL_INTERIOR |
 | QB_HOUDINI | Houdini／消える魔術師 | E | | PRESSURE | 各ハーフ最初のサック確定時 | サックを脱出成功に置換し、スクランブル・ドリル（分離の時間変化+0.4/s） | 1ハーフ1回 | QBスパイ |
 | QB_POCKET_ROCK | Pocket Rock／不動のポケット | U | | PASS_RUSH | 常時 | プレッシャー到達 +0.06s | — | DL_BULL_RUSH（ポケット崩壊） |
-| QB_GUNSLINGER | Gunslinger／強気の配球（両刃） | U | ○ | QB_READ, THROW | 常時 | 投げる閾値 -0.3、分離1.0未満への投球でボール質 +0.05。※狭い窓に投げるのでINTも増える | — | Ball Hawk |
-| QB_PA_ARTIST | Play-Action Artist／偽装の名手 | U（T2-16 で R から） | ○ | PRE_SNAP_READ | PAプレー | 守備の食いつきロジット +0.8 | — | LB_RUN_DIAG、LB_GREEN_DOT |
+| QB_GUNSLINGER | Gunslinger／強気の配球（両刃） | U | ○ | QB_READ, THROW | 常時 | 投げる閾値 -0.3、分離1.0未満への投球でボール質 +0.05。※狭い窓に投げるのでINTも増える。**実装**：投げる閾値 −0.2（`balance.qb.gunslingerBonus`） | — | Ball Hawk |
+| QB_PA_ARTIST | Play-Action Artist／偽装の名手 | U（T2-16 で R から） | ○ | PRE_SNAP_READ | PAプレー | 守備の食いつきロジット +0.8。**実装**：フックは ROUTE_SEP（PA のプレーだけで読まれるので同じ挙動） | — | LB_RUN_DIAG、LB_GREEN_DOT |
 | QB_TWO_MIN | Two-Minute Maestro／2分間の魔術師 | E | | QB_READ, THROW | TWO_MIN | 読み時間 -0.08s、SAC・MAC +6、コーチの時計判断 +20 | — | Cover 4・2-Manの深い守備 |
-| QB_DUAL_THREAT | Dual Threat／二刀流 | R | ○ | PRESSURE, CONTACT | スクランブル・QBラン | ELU +6、守備がスパイを置かない場合スクランブル前方レーン +0.5 | — | QBスパイ（守備は1人をカバーから外す必要＝副次効果） |
+| QB_DUAL_THREAT | Dual Threat／二刀流 | R | ○ | PRESSURE, CONTACT | スクランブル・QBラン | ELU +6、守備がスパイを置かない場合スクランブル前方レーン +0.5。**実装**：フックは CONTACT（条件 ON_RUN）。SPD +6 がスクランブルの前方レーンの代わり。ELU とスパイの条件はなし | — | QBスパイ（守備は1人をカバーから外す必要＝副次効果） |
 | QB_ICE | Ice in Veins／氷の心 | R | | THROW, QB_READ | CLUTCH | TUP +8、DEC +5 | — | — |
 
 ### 8.2 RB（10）
 
 | ID | 名称 | レア | MVP | フック | 条件 | 効果 | 制限 | 対抗手段 |
 |---|---|---|---|---|---|---|---|---|
-| RB_BULLDOZER | Bulldozer／重戦車 | R | ○ | CONTACT | トラック選択時 | BTK +8、タックルされても倒れ込み +0.8yd | — | LB_THUMPER、数的優位（ギャングタックル） |
-| RB_ELUSIVE | Elusive Back／幻影 | R | ○ | CONTACT | 第1タックル・ジューク選択時 | ELU +10 | — | S_LAST_LINE、PURの高い守備 |
-| RB_ONE_CUT | One-Cut／一閃 | U | ○ | RUN_LANE | ゾーンラン | レーン選択ノイズ ×0.7、カットバックレーン +0.3 | — | 規律ある守備（PRC高） |
+| RB_BULLDOZER | Bulldozer／重戦車 | R | ○ | CONTACT | トラック選択時 | BTK +8、タックルされても倒れ込み +0.8yd。**実装**：倒れ込み +0.8yd はなし（§8.13） | — | LB_THUMPER、数的優位（ギャングタックル） |
+| RB_ELUSIVE | Elusive Back／幻影 | R | ○ | CONTACT | 第1タックル・ジューク選択時 | ELU +10。**実装**：全レベルのタックルとパス後の YAC で ELU +10（ジュークは ELU を使う回避で表す） | — | S_LAST_LINE、PURの高い守備 |
+| RB_ONE_CUT | One-Cut／一閃 | U | ○ | RUN_LANE | ゾーンラン | レーン選択ノイズ ×0.7、カットバックレーン +0.3。**実装**：ゾーンランの条件なし。全ランで BCV +9（§8.13） | — | 規律ある守備（PRC高） |
 | RB_PATIENT | Patient Runner／待てる走り | U | | RUN_LANE | 常時 | 選んだレーン近傍の敗北ブロック1つを振り直す（ブロックが0.3s長く持つ） | 1プレー1回 | ペネトレーション |
-| RB_HOME_RUN | Home Run Hitter／一発屋 | E | T2-22 | CONTACT | 第2レベル突破時 | ブレイクアウェイ平均 +8yd、追走による追いつき判定を守備不利で | — | S_LAST_LINE |
-| RB_WORKHORSE | Workhorse／鉄人 | R | ○ | FATIGUE, CONTACT | キャリー15回以上の第4Q | キャリー消耗 ×0.7、BTK・ELU +4 | — | 早い段階での大量リード（ランを使わなくなる） |
+| RB_HOME_RUN | Home Run Hitter／一発屋 | E | T2-22 | CONTACT | 第2レベル突破時 | ブレイクアウェイ平均 +8yd、追走による追いつき判定を守備不利で。**実装**：条件なし：全レベルのタックルとレシーブ後で BREAKAWAY +8・tackle −0.6（§8.16） | — | S_LAST_LINE |
+| RB_WORKHORSE | Workhorse／鉄人 | R | ○ | FATIGUE, CONTACT | キャリー15回以上の第4Q | キャリー消耗 ×0.7、BTK・ELU +4。**実装**：第4Q（PERIOD ≥4）で BTK・ELU +4（§8.14） | — | 早い段階での大量リード（ランを使わなくなる） |
 | RB_SECURITY | Ball Security／確保の鬼 | U | ○ | FUMBLE | 常時 | ファンブルロジット -0.8 | — | — |
 | RB_SAFETY_VALVE | Safety Valve／頼れる出口 | U | | QB_READ, CATCH | チェックダウン | CTH +5、QBのチェックダウン閾値 -0.2、YAC +1 | — | LB_COVERAGE |
 | RB_PICKUP | Blitz Pickup／ブロックの番人 | U | ○ | PASS_RUSH | 保護に残った時 | ブリッツピックアップ +1.0（T2-10d から本人が受け持つピックアップだけ） | — | LB_BLITZER |
@@ -455,36 +455,36 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 
 | ID | 名称 | レア | MVP | フック | 条件 | 効果 | 制限 | 対抗手段 |
 |---|---|---|---|---|---|---|---|---|
-| WR_ROUTE_TECH | Route Technician／職人ルート | R | ○ | ROUTE_SEP | SHORT/INTER（T2-22 で実装を合わせた） | 対マン分離 +0.5、対ゾーンのAWR項 ×2 | — | CB_SHUTDOWN |
-| WR_SURE_HANDS | Sure Hands／吸着ハンド | R | ○ | CATCH | ボール質0.15以上 | 落球時に有利で振り直し、競り合い時 CTH +5 | — | S_ENFORCER |
-| WR_GLUE | Glue Hands／魔法の手 | E | T2-22 | CATCH | 同上 | 捕球可能な球は落とさない（DROPを発生させない）、競り合い +0.5 | — | 大きく外れた球は無理 |
+| WR_ROUTE_TECH | Route Technician／職人ルート | R | ○ | ROUTE_SEP | SHORT/INTER（T2-22 で実装を合わせた） | 対マン分離 +0.5、対ゾーンのAWR項 ×2。**実装**：マンの分離 +0.8（SHORT・INTER のとき）。ゾーンは同じ値（§8.13） | — | CB_SHUTDOWN |
+| WR_SURE_HANDS | Sure Hands／吸着ハンド | R | ○ | CATCH | ボール質0.15以上 | 落球時に有利で振り直し、競り合い時 CTH +5。**実装**：TARGETED：catch +0.35、CIT +5。再判定はなし（T2-10） | — | S_ENFORCER |
+| WR_GLUE | Glue Hands／魔法の手 | E | T2-22 | CATCH | 同上 | 捕球可能な球は落とさない（DROPを発生させない）、競り合い +0.5。**実装**：TARGETED：catch +0.6、CIT +10（§8.16） | — | 大きく外れた球は無理 |
 | WR_DEEP_THREAT | Deep Threat／深淵の脅威 | U（T2-10d で R から。注意の移動は 1.2 にしても味方の成功 +1pt に届かない） | ○ | ROUTE_SEP | DEEPルート時 | **深いヘルプ守備者の注意を自分に引く**（SHIFT_ATTENTION SELF +0.6。T2-10c で 0.33 から。セーフティを引き付け、味方の中距離が空く）、DRR +4 | — | S_CENTER_FIELDER（無効化）、Cover 4 |
 | WR_BURNER | Burner／光速 | U | ○ | ROUTE_SEP | DEEPルート | SPD +6、深いルートの分離 +0.5（「分離変化 ×1.5」の近似。T2-10c） | — | 深いヘルプ |
 | WR_MOSSED | Jump Ball／空中戦の覇者 | E | | CATCH | 分離1.0未満 | 捕球判定を有利で振り直し、PDロジット -0.5 | — | CB_BALL_HAWK |
 | WR_YAC | YAC Monster／捕って走る | R | ○ | YAC | 捕球後 | 第1タックラーのロジット -0.8（T2-10c で -0.5 から）、YAC基準 +3（`ADD_YARDS YAC_BASE`、T2-10d。+1 では本人の成功 +1pt にとどまった） | — | S_LAST_LINE、ゾーンの寄り |
 | WR_SLOT | Slot Maestro／スロットの魔術師 | U | | ROUTE_SEP | スロット配置 | 対ゾーン +0.3yd、対マン quick +5 | — | CB_SLOT_SPEC |
-| WR_RED_ZONE | Red Zone Threat／決め手 | U | ○ | CATCH, PLAY_CALL | RED/GOAL | CIT +6、レッドゾーンでの配球重み ×1.3 | — | 2-Man |
+| WR_RED_ZONE | Red Zone Threat／決め手 | U | ○ | CATCH, PLAY_CALL | RED/GOAL | CIT +6、レッドゾーンでの配球重み ×1.3。**実装**：CIT +6 だけ（コールの重みはなし、§8.13） | — | 2-Man |
 | WR_SIDELINE | Sideline Artist／足技 | U | | CATCH | OUT/COMEBACK/CORNER | 捕球ロジット +0.3、狙ったアウトオブバウンズ成功 0.8 | — | — |
-| WR_TAKEOVER | Takeover／独壇場 | **L** | ○ | ROUTE_SEP, PLAY_CALL | 後半・同点または負け | 自身のルート分離 +0.6、配球重み ×1.5。**捕球するたびに試合終了まで分離 +0.1（最大+0.5）＝試合中に「乗ってくる」** | 後半のみ | CB_SHUTDOWN／CB_LOCKDOWNのシャドー、2-Man（効果半減） |
+| WR_TAKEOVER | Takeover／独壇場 | **L** | ○ | ROUTE_SEP, PLAY_CALL | 後半・同点または負け | 自身のルート分離 +0.6、配球重み ×1.5。**捕球するたびに試合終了まで分離 +0.1（最大+0.5）＝試合中に「乗ってくる」**。**実装**：2-Man での半減はなし（§8.15）。PLAY_CALL ではベンチの保持者も対象になりうる（出場のチェックはプランの選手だけ） | 後半のみ | CB_SHUTDOWN／CB_LOCKDOWNのシャドー、2-Man（効果半減） |
 
 ### 8.4 TE（5）
 
 | ID | 名称 | レア | MVP | フック | 条件 | 効果 | 制限 | 対抗手段 |
 |---|---|---|---|---|---|---|---|---|
-| TE_SEAM_BUSTER | Seam Buster／シーム破り | U（T2-14 で R から） | ○ | ROUTE_SEP | SEAM・シングルハイ | 中央ディープ守備の自分への注意 ×0.75、MRR・DRR +4 | — | ツーハイ |
-| TE_INLINE | Inline Blocker／第六のOL | R | ○ | RUN_BLOCK, PASS_RUSH | ブロック時 | RBP・RBF +6、エッジへのチップでラッシュ勝利時間 +0.5s | — | — |
+| TE_SEAM_BUSTER | Seam Buster／シーム破り | U（T2-14 で R から） | ○ | ROUTE_SEP | SEAM・シングルハイ | 中央ディープ守備の自分への注意 ×0.75、MRR・DRR +4。**実装**：条件 ROUTE_CLASS DEEP（T2-23）。注意の −0.25 はゾーンの守備全員から | — | ツーハイ |
+| TE_INLINE | Inline Blocker／第六のOL | R | ○ | RUN_BLOCK, PASS_RUSH | ブロック時 | RBP・RBF +6、エッジへのチップでラッシュ勝利時間 +0.5s。**実装**：RUN_BLOCK だけ（§8.13） | — | — |
 | TE_BLANKET | Security Blanket／安心毛布 | U | | QB_READ | QBが圧力下 | 自分への投球閾値 -0.3、CTH +4 | — | LB_COVERAGE |
-| TE_MISMATCH | Mismatch／ミスマッチ | E | T2-22 | ROUTE_SEP, CATCH | マン | LBが相手なら分離 +0.8、Sが相手なら CIT +8 | — | S_HYBRID、ゾーン |
+| TE_MISMATCH | Mismatch／ミスマッチ | E | T2-22 | ROUTE_SEP, CATCH | マン | LBが相手なら分離 +0.8、Sが相手なら CIT +8。**実装**：TARGETED・MAN：CIT +12、catch +0.5、passDefense −0.5（§8.16） | — | S_HYBRID、ゾーン |
 | TE_UNICORN | Unicorn／ユニコーン | **L** | | RUN_BLOCK, ROUTE_SEP | 同じ配置からのラン/PA | ランでは RBP・RBF +8 の完全なブロッカー、**同じ配置からのPAでは自身の分離 +1.0**（守備がランかパスか判別できない） | 1ドライブ2回まで | LB_RUN_DIAG、LB_MIND_READER |
 
 ### 8.5 OL（7）
 
 | ID | 名称 | レア | MVP | フック | 条件 | 効果 | 制限 | 対抗手段 |
 |---|---|---|---|---|---|---|---|---|
-| OL_WALL | The Wall／鉄壁 | E | ○ | PASS_RUSH | 1対1 | 相手のエッジ -8（上限）、勝利時間の下限 2.0s | — | スタント（将来）、DL_SACK_QUEEN |
+| OL_WALL | The Wall／鉄壁 | E | ○ | PASS_RUSH | 1対1 | 相手のエッジ -8（上限）、勝利時間の下限 2.0s。**実装**：BLOCK_HOLD +0.4、PBP・PBF +4（§8.14） | — | スタント（将来）、DL_SACK_QUEEN |
 | OL_ANCHOR | Anchor／錨 | U（T2-10c で R から） | ○ | PASS_RUSH | パワーラッシュ相手 | PBP +8 | — | フィネス型ラッシャー |
 | OL_MIRROR | Mirror Feet／鏡の足捌き | U（T2-10c で R から） | ○ | PASS_RUSH | フィネスラッシュ相手 | PBF +8 | — | パワー型ラッシャー |
-| OL_ROAD_GRADER | Road Grader／地ならし | R | ○ | RUN_BLOCK | GAP/POWER | RBP +8、POAで勝つとレーン +0.2 | — | DL_RUN_STUFFER |
+| OL_ROAD_GRADER | Road Grader／地ならし | R | ○ | RUN_BLOCK | GAP/POWER | RBP +8、POAで勝つとレーン +0.2。**実装**：全ランで RBP +8（GAP・POWER では RBP の重みが大きいので効きやすい）。レーン +0.2 はなし | — | DL_RUN_STUFFER |
 | OL_PULLER | Pulling Guard／機動ガード | U | | RUN_BLOCK | プル・リード | IMB +8 | — | LB_RUN_DIAG |
 | OL_CAPTAIN | Line Captain／ライン司令 | E | | PASS_RUSH | ラッシャーがブロッカーより1人多い | 30%で割り当てを修正しフリーラッシャーを消す。ユニット全体のピックアップ +0.6 | — | 偽装ブリッツ |
 | OL_FORTRESS | Fortress／要塞 | **L** | | PASS_RUSH, RUN_BLOCK | 出場中 | OL全員の相手エッジ -4、自分が加わるダブルチームは +1.5s（通常+1.0）。**ランでは1ドライブ1回、自分が関わるPOAのブロックが自動勝利** | 1ドライブ1回（ラン） | 外側のスピードラッシュ（自分から遠い側） |
@@ -493,25 +493,25 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 
 | ID | 名称 | レア | MVP | フック | 条件 | 効果 | 制限 | 対抗手段 |
 |---|---|---|---|---|---|---|---|---|
-| DL_EDGE_THREAT | Edge Threat／刃のエッジ | R | ○ | PASS_RUSH | エッジから | **TE/RBが保護にいれば1人を自分へのチップに強制**（攻撃側のルートが1本減る）。チップできなければエッジ +5 | — | MAX保護、クイックパス |
-| DL_SPEED_RUSH | Speed Rush／疾風ラッシュ | R | ○ | PASS_RUSH | フィネス選択時 | 到達時間 -0.15s、FMV +6 | — | OL_MIRROR、ドロー |
-| DL_BULL_RUSH | Bull Rush／猛牛 | R | ○ | PASS_RUSH | パワー選択時 | PMV +6、勝利時にQBのポケット感覚の補正を無効化 | — | OL_ANCHOR |
-| DL_INTERIOR | Interior Disruptor／内側の破壊者 | E | T2-22 | PASS_RUSH, RUN_BLOCK | DTとして2.0s未満で勝利 | QBのステップアップ不可・脱出ロジット -0.8、ランではペネトレーション率上昇 | — | ダブルチーム、スクリーン |
-| DL_RUN_STUFFER | Run Stuffer／ランの壁 | U | ○ | RUN_BLOCK | ラン | BSH +6、ダブルチームの攻撃側ボーナスを 0.9→0.5 に | — | パス、カウンター |
+| DL_EDGE_THREAT | Edge Threat／刃のエッジ | R | ○ | PASS_RUSH | エッジから | **TE/RBが保護にいれば1人を自分へのチップに強制**（攻撃側のルートが1本減る）。チップできなければエッジ +5。**実装**：チップの強制と FMV +8 がいつも両方（エッジの条件なし、T2-10） | — | MAX保護、クイックパス |
+| DL_SPEED_RUSH | Speed Rush／疾風ラッシュ | R | ○ | PASS_RUSH | フィネス選択時 | 到達時間 -0.15s、FMV +6。**実装**：FMV +4（T2-10b）。到達 −0.15s はフィネスに限らずすべてのラッシュ | — | OL_MIRROR、ドロー |
+| DL_BULL_RUSH | Bull Rush／猛牛 | R | ○ | PASS_RUSH | パワー選択時 | PMV +6、勝利時にQBのポケット感覚の補正を無効化。**実装**：PMV +6 だけ（ポケット感覚の打ち消しはなし） | — | OL_ANCHOR |
+| DL_INTERIOR | Interior Disruptor／内側の破壊者 | E | T2-22 | PASS_RUSH, RUN_BLOCK | DTとして2.0s未満で勝利 | QBのステップアップ不可・脱出ロジット -0.8、ランではペネトレーション率上昇。**実装**：DT だけ。条件なしで PMV・FMV +10、RUSH_WIN −0.3、CONTACT でペネトレーション +0.8（§8.16） | — | ダブルチーム、スクリーン |
+| DL_RUN_STUFFER | Run Stuffer／ランの壁 | U | ○ | RUN_BLOCK | ラン | BSH +6、ダブルチームの攻撃側ボーナスを 0.9→0.5 に。**実装**：BSH +6 だけ（ダブルチームの補正はなし） | — | パス、カウンター |
 | DL_STRIP | Strip Sack／ストリップ職人 | U | | PRESSURE | サック時 | ストリップロジット +0.8 | — | QBのボール保持（CAR）、クイックパス |
 | DL_BATTED | Bat Down／はたき落とし | U | | THROW | 未到達ラッシャー・空中10yd未満 | 4%でパスを叩き落とす | — | ロールアウト、ブーツ |
 | DL_MOTOR | Relentless／不屈のモーター | U | | FATIGUE, PASS_RUSH | 常時／第4Q | 消耗 ×0.75、第4Qエッジ +3 | — | — |
-| DL_SACK_QUEEN | Sack Queen／サック女王 | **L** | ○ | PASS_RUSH | 3rd downまたは負けている時 | **このプレー、勝利時間の平均 -0.6s。1対1なら必ず勝つ。ダブルチームされた場合は、味方ラッシャー1人のエッジ +6**（引き付けて味方を活かす） | 1ハーフ1回 | クイックパス、MAX保護、OL_WALL（「必ず勝つ」を「エッジ+12」に格下げ） |
+| DL_SACK_QUEEN | Sack Queen／サック女王 | **L** | ○ | PASS_RUSH | 3rd downまたは負けている時 | **このプレー、勝利時間の平均 -0.6s。1対1なら必ず勝つ。ダブルチームされた場合は、味方ラッシャー1人のエッジ +6**（引き付けて味方を活かす）。**実装**：味方のエッジ +6 はなし（§8.15） | 1ハーフ1回 | クイックパス、MAX保護、OL_WALL（「必ず勝つ」を「エッジ+12」に格下げ） |
 
 ### 8.7 LB（7）
 
 | ID | 名称 | レア | MVP | フック | 条件 | 効果 | 制限 | 対抗手段 |
 |---|---|---|---|---|---|---|---|---|
-| LB_GREEN_DOT | Green Dot／守備の司令塔 | E（T2-16 で U に下げ、T2-22 で E に戻す） | ○ | PRE_SNAP_READ, CONTACT | 出場中 | 守備全員 PRC・ZCV・MCV +6（T2-22。T2-16 は +4）、本人のタックルを有利で振り直す（T2-22：いつも正しい位置にいる）、PAの食いつき -0.5、相手QBのカバレッジ識別 -0.6、相手のオーディブル時に50%でカバレッジを修正 | — | QB_MAESTRO |
+| LB_GREEN_DOT | Green Dot／守備の司令塔 | E（T2-16 で U に下げ、T2-22 で E に戻す） | ○ | PRE_SNAP_READ, CONTACT | 出場中 | 守備全員 PRC・ZCV・MCV +6（T2-22。T2-16 は +4）、本人のタックルを有利で振り直す（T2-22：いつも正しい位置にいる）、PAの食いつき -0.5、相手QBのカバレッジ識別 -0.6、相手のオーディブル時に50%でカバレッジを修正。**実装**：オーディブルへの修正はなし（§8.14・§8.16） | — | QB_MAESTRO |
 | LB_THUMPER | Thumper／破壊のタックル | R | ○ | CONTACT | タックル時 | HIT +8、ファンブル誘発 +0.5、タックル +0.5（T2-14） | — | RB_SECURITY |
-| LB_COVERAGE | Coverage Backer／カバーLB | R | ○ | ROUTE_SEP | RB/TE相手 | MCV・ZCV +6 | — | TE_MISMATCH |
+| LB_COVERAGE | Coverage Backer／カバーLB | R | ○ | ROUTE_SEP | RB/TE相手 | MCV・ZCV +6。**実装**：相手のポジションの条件なし：全レシーバーに MCV・ZCV +6 | — | TE_MISMATCH |
 | LB_RANGE | Sideline-to-Sideline／縦横無尽 | U | | CONTACT | 常時 | PUR +6、2人目到達ボーナス +0.2 | — | — |
-| LB_BLITZER | Blitz Specialist／ブリッツ職人 | U（T2-10d で R から） | ○ | PASS_RUSH | ブリッツ時 | ピックアップ判定 -0.8（本人を受け持つバックとの判定だけ）、フリー時の到達 -0.15s（`FREE_ARRIVAL`）、ラッシュ勝利 -0.5s（T2-10d。標準のプロテクションでは OLB のブリッツは OL が受け持ち、前の2つはほとんど起きない） | — | RB_PICKUP、スクリーン |
+| LB_BLITZER | Blitz Specialist／ブリッツ職人 | U（T2-10d で R から） | ○ | PASS_RUSH | ブリッツ時 | ピックアップ判定 -0.8（本人を受け持つバックとの判定だけ）、フリー時の到達 -0.15s（`FREE_ARRIVAL`）、ラッシュ勝利 -0.5s（T2-10d。標準のプロテクションでは OLB のブリッツは OL が受け持ち、前の2つはほとんど起きない）。**実装**：ブリッツの条件なし：ラッシュに入れば RUSH_WIN −0.5（ピックアップと自由到達はブリッツのときだけ起きる） | — | RB_PICKUP、スクリーン |
 | LB_RUN_DIAG | Run Diagnoser／読みの鬼 | U | | RUN_LANE | ラン | フィット品質 +0.2、COUNTER・DRAWのミスディレクション無効 | — | PA |
 | LB_MIND_READER | Mind Reader／読心術（両刃） | **L** | | PRE_SNAP_READ | 1ドライブ1回、AIがラン/パスを予想 | **予想的中：ランなら自分は未ブロック扱いでPOAに完璧にフィット、パスなら中央の窓に飛び込み寄り +0.6・INT +0.06。予想外れ：そのプレーは自分の担当範囲が空になる** | 1ドライブ1回 | PA、ドロー、傾向を読ませないプレーコール（コーチの攻撃コール能力） |
 
@@ -519,10 +519,10 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 
 | ID | 名称 | レア | MVP | フック | 条件 | 効果 | 制限 | 対抗手段 |
 |---|---|---|---|---|---|---|---|---|
-| CB_SHUTDOWN | Shutdown Corner／封殺 | E | ○ | ROUTE_SEP, QB_READ, PLAY_CALL | マン | 担当レシーバーの分離 -0.4、QBの知覚分離 -0.5（QBが避ける）、シャドー指定時は相手WR1への配球重み ×0.7 | — | WR_ROUTE_TECH、ラブ（メッシュ） |
+| CB_SHUTDOWN | Shutdown Corner／封殺 | E | ○ | ROUTE_SEP, QB_READ, PLAY_CALL | マン | 担当レシーバーの分離 -0.4、QBの知覚分離 -0.5（QBが避ける）、シャドー指定時は相手WR1への配球重み ×0.7。**実装**：ADD_SEP −0.8（T2-10）。マンの担当に加え、ゾーンでも近くのレシーバーに効く | — | WR_ROUTE_TECH、ラブ（メッシュ） |
 | CB_LOCKDOWN | Lockdown／完全封鎖 | **L** | | ROUTE_SEP | マン | Shutdownの全効果＋**1ドライブ1回「アイランド」：担当レシーバーの着弾時分離を最大0.8に制限** | 1ドライブ1回 | ラブ、ゾーンに変えさせる攻撃（エンプティでの読み）、WR_TAKEOVER（相殺） |
-| CB_PRESS_QUEEN | Press Queen／プレスの女王 | R | ○ | RELEASE | プレス | PRS +8、リリース敗北時の遅れ +0.2s | — | WR_ROUTE_TECH、スタック配置（将来） |
-| CB_BALL_HAWK | Ball Hawk／嗅覚 | R | ○ | CATCH, ROUTE_SEP | PD時／ゾーン | INT確率 +0.08、ゾーンで隣接セルの責任度 +0.3（守備範囲が広い） | — | WR_SURE_HANDS |
+| CB_PRESS_QUEEN | Press Queen／プレスの女王 | R | ○ | RELEASE | プレス | PRS +8、リリース敗北時の遅れ +0.2s。**実装**：PRS +12（T2-10）。リリースの遅れ +0.2s はなし | — | WR_ROUTE_TECH、スタック配置（将来） |
+| CB_BALL_HAWK | Ball Hawk／嗅覚 | R | ○ | CATCH, ROUTE_SEP | PD時／ゾーン | INT確率 +0.08、ゾーンで隣接セルの責任度 +0.3（守備範囲が広い）。**実装**：CATCH で interception +0.5 だけ。隣のゾーンの責任度はなし | — | WR_SURE_HANDS |
 | CB_ZONE_READER | Zone Reader／読み | U | | ROUTE_SEP | ゾーン | パターンマッチ +0.15、空中の寄り +0.2 | — | フラッド |
 | CB_SLOT_SPEC | Nickel Specialist／スロットの番人 | U | | ROUTE_SEP, CONTACT | スロット配置 | MCV・ZCV +5、TAK +5 | — | WR_SLOT |
 | CB_PICK_SIX | Pick-Six／一撃必殺 | R | | RETURN | INTリターン | リターンのブレイクアウェイ判定を有利で | — | — |
@@ -531,8 +531,8 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 
 | ID | 名称 | レア | MVP | フック | 条件 | 効果 | 制限 | 対抗手段 |
 |---|---|---|---|---|---|---|---|---|
-| S_CENTER_FIELDER | Center Fielder／中堅の番人 | E | ○ | ROUTE_SEP | 深い中央（D3M/D2） | 隣接ディープセルの責任度 +0.3、彼女の範囲のDEEPルート分離 -0.3、**WR_DEEP_THREATの注意移動を無効化** | — | フラッド、シーム2本 |
-| S_ENFORCER | Enforcer／番犬 | U（T2-14 で R から） | ○ | CONTACT, CATCH | タックル・競り合い | HIT +8、自分が絡む競り合い捕球に -0.3、タックル +0.5（T2-14） | — | WR_GLUE |
+| S_CENTER_FIELDER | Center Fielder／中堅の番人 | E | ○ | ROUTE_SEP | 深い中央（D3M/D2） | 隣接ディープセルの責任度 +0.3、彼女の範囲のDEEPルート分離 -0.3、**WR_DEEP_THREATの注意移動を無効化**。**実装**：配置の条件なし。SHIFT DEEP +0.8、担当・近くのルートすべてに ADD_SEP −1.0（DEEP に限らない、§8.14） | — | フラッド、シーム2本 |
+| S_ENFORCER | Enforcer／番犬 | U（T2-14 で R から） | ○ | CONTACT, CATCH | タックル・競り合い | HIT +8、自分が絡む競り合い捕球に -0.3、タックル +0.5（T2-14）。**実装**：守る捕球すべてで catch −0.5（競り合いに限らない、T2-10） | — | WR_GLUE |
 | S_BOX | Box Safety／ボックスの守護者 | U | | RUN_LANE | ボックス内 | フィット品質 +0.2 | — | PA |
 | S_ROBBER | Robber／ロバー | R | | ROUTE_SEP, CATCH | ROB役 | 中央INTERへの投球で空中の寄り +0.4、INT +0.05 | — | 深いパス |
 | S_LAST_LINE | Last Line／最後の砦 | U | ○ | CONTACT | 最終レベルのタックラー（T2-22 で実装を合わせた） | タックルロジット +0.8（T2-22 で +0.5 から） | — | RB_HOME_RUN |
@@ -547,7 +547,7 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 | K_ICE | Ice Veins／氷の脚 | R | ○ | KICK | clutchの重圧ペナルティ無効、clutch時ロジット +0.3 |
 | K_AUTOMATIC | Automatic／ミスター確実 | E | T2-22 | KICK | 45yd以内のFG・PATでロジット +0.6 |
 | K_LEGEND | Legendary Leg／伝説の脚 | **L** | | KICK | FG射程 +8yd、**決勝点になるFGでロジット +0.8**。1試合1回、射程を+5yd超えて挑戦できる |
-| P_COFFIN | Coffin Corner／棺桶コーナー | R | ○ | KICK | ピン狙いの着地誤差 -2yd、タッチバック確率半減 |
+| P_COFFIN | Coffin Corner／棺桶コーナー | R | ○ | KICK | ピン狙いの着地誤差 -2yd、タッチバック確率半減。**実装**：KAC +8、フェアキャッチ +0.3（§8.14） |
 | P_HANG | Hang Time／滞空王 | U | | KICK | 滞空時間 +0.4s（リターン減・フェアキャッチ増） |
 
 ### 8.11 汎用（全ポジション）（7）
@@ -637,6 +637,16 @@ MVP のレジェンダリー（盤上の支配者・独壇場・サック女王�
 - `pnpm ability-ab` の役割：守備で PASS_RUSH を持つ能力は rusher（内側の破壊者）。守備の司令塔は CONTACT を持つので tackler で測る。
 - FB・P には Elite がないまま（カタログにない）。生成ではこの2つは Rare に落ちる。
 - **攻守の釣り合い**（T2-15 で見つかった、能力による1試投・レッドゾーンの押し上げと長いランの押し下げ）：能力ごとに外して測ると（2シーズン）、職人ルート1つで1試投 +0.22・レッドゾーン +2.6pt。設計書の条件（SHORT/INTER）が実装に入っていなかったので合わせた（T2-05 では分離の場面でルートの種類が分からなかったが、T2-10c で ROUTE_CLASS が使えるようになっていた）。A/B は +3.7 → +5.8（R の幅の中）。最後の砦は、設計書の「最終レベルのタックラー」を実装に入れ（`LAST_TACKLER`）、タックル +0.5 → +0.8（A/B +0.7 ± 0.5）。記録は `docs/calibration/T2-22.md`。
+
+### 8.17 実装メモ（T2-23：全能力の実装と設計書の総点検）
+
+実装した65種（正能力56・赤4・コンボ5）を、この節の表と §9・§10 と照らした。レアは全部一致。食い違いの一覧と判断は `docs/calibration/T2-23.md`。表の「**実装**：」は、設計書の効果のうち実際に入っているもの。
+
+- **エンジンの不具合（直した）**：1回の解決で複数のフックを読む場面（パスの QB_READ＋PRESSURE、YAC＋CONTACT、ランの CONTACT＋FUMBLE、キックの KICK＋RETURN）で、`hook` のない効果がフックの数だけ足されていた（ボールセキュリティのファンブル −0.8 が −1.6 →上限で −1.0 など）。同じ選手・能力・効果は1回だけにした（`03` §5.4、ENGINE_VERSION 0.12.0）。A/B は、影響を受ける15種のどれも、判定（レアの幅）が変わらなかった。
+- **データを設計書に合わせた**：シーム破りに条件 ROUTE_CLASS DEEP（縦のルートのときだけ）。二刀流の ELU +6 は、読まれない場所（スクランブルの平均は SPD だけ）にあったので外した（挙動は変わらない）。
+- **設計書を実装に合わせた**（T2-10 などのキャリブレーションで決めた値・近似。表の「実装」に書いた）：精密射撃・職人ルート・プレスの女王・刃のエッジ・疾風ラッシュ・吸着ハンド・封殺・番犬の値、条件のない一閃・幻影・カバーLB・ブリッツ職人（条件の語彙に「ゾーンラン」「最初の接触」「相手のポジション」「ブリッツ中」がない）、省いた副次効果（猛牛・ランの壁・地ならし・嗅覚）。
+- **対象のポジション**：カタログの節より広いポジションに付けている能力がある（RB の能力は FB にも、捕球の能力は TE・RB にも、DE の能力は OLB にも、など。`content/abilities/*.json` の `positions` が正）。
+- **残した課題**（後のタスクで）：PLAY_CALL のフックは出場の情報なしで集めるので、独壇場はベンチの保持者でも「主役」にできる（プランの選手の中だけに絞る）。ROUTE_SEP にはカバレッジの種類が渡らないので、封殺をマンだけに絞れない。KICK の TEAM 効果（リーダー）は保持者にしか届かない。`GRANT_OPTION FAST_LEARNER` は成長（T4-03）で読む。
 
 ## 9. 赤（マイナス）能力【確定 D-05】
 

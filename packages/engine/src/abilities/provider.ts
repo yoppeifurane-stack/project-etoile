@@ -248,7 +248,7 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
         if (!allowed(key, a.limits, ctx)) continue;
         // The effects that can apply now (their own hook, conditions and uses, T2-07).
         const effects = a.effects
-          .map((e, i) => ({ e, key: `${key}\u0000${i}` }))
+          .map((e, i) => ({ e, i, key: `${key}\u0000${i}` }))
           .filter(
             ({ e, key: ek }) =>
               (e.hook === undefined || e.hook === ctx.hook) &&
@@ -262,7 +262,7 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
         const mates = Object.keys(ctx.lineup ?? { [h.playerId]: '' })
           .filter((id) => sideOf.get(id) === h.side)
           .sort();
-        for (const { e, key: ek } of effects) {
+        for (const { e, i, key: ek } of effects) {
           use(ek, e.limits, ctx);
           const { hook: _h, to, when: _w, limits: _l, grow, ...modifier } = e;
           void _h;
@@ -280,6 +280,7 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
               abilityId: a.id,
               hook: ctx.hook,
               modifier: m,
+              effect: i,
               ...(playerId !== h.playerId ? { holder: h.playerId } : {}),
             });
         }
@@ -317,15 +318,17 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
           const h: Holder = { playerId: pair[0], side, ability: combo };
           const key = `${side}\u0000${combo.id}`;
           if (!allowed(key, combo.limits, ctx)) continue;
-          const effects = combo.effects.filter(
-            (e) =>
-              (e.hook === undefined || e.hook === ctx.hook) &&
-              (e.when ?? []).every((c) => condition(c, h, ctx)),
-          );
+          const effects = combo.effects
+            .map((e, i) => ({ e, i }))
+            .filter(
+              ({ e }) =>
+                (e.hook === undefined || e.hook === ctx.hook) &&
+                (e.when ?? []).every((c) => condition(c, h, ctx)),
+            );
           if (effects.length === 0) continue;
           if (combo.procChance < 1 && !(rng.next() < combo.procChance)) continue;
           use(key, combo.limits, ctx);
-          for (const e of effects) {
+          for (const { e, i } of effects) {
             const { hook: _h, to: _t, when: _w, limits: _l, grow: _g, ...modifier } = e;
             void _h;
             void _t;
@@ -338,6 +341,7 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
                 abilityId: combo.id,
                 hook: ctx.hook,
                 modifier: modifier as Modifier,
+                effect: i,
               });
           }
         }
