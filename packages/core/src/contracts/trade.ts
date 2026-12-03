@@ -104,12 +104,15 @@ export function evaluateTrade(
     readonly capOk: boolean;
     readonly rosterOk: boolean;
     readonly difficulty: string;
+    /** Draft picks' value to the club (T4-08): received and given [$M-years]. */
+    readonly receivePicks?: number;
+    readonly givePicks?: number;
   },
   eco: Economy,
 ): TradeVerdict {
   const T = eco.trade;
-  const receive = money(d.receives.reduce((t, p) => t + tradeValue(p, d.club, eco), 0));
-  const give = money(d.gives.reduce((t, p) => t + tradeValue(p, d.club, eco), 0));
+  const receive = money(d.receives.reduce((t, p) => t + tradeValue(p, d.club, eco), 0) + (d.receivePicks ?? 0));
+  const give = money(d.gives.reduce((t, p) => t + tradeValue(p, d.club, eco), 0) + (d.givePicks ?? 0));
   const threshold =
     ((T.threshold as Record<string, number>)[d.difficulty] ?? T.threshold.NORMAL) *
     (1 + T.repeatPenalty * d.refused);
@@ -122,11 +125,11 @@ export function evaluateTrade(
   if (!d.rosterOk) reasons.push('ROSTER');
   if (ratio < 1) {
     reasons.push('VALUE_LOW');
-    if (d.receives.length > 0 && d.receives.every((p) => !d.club.needs.includes(rosterGroup(p.position))))
+    if (d.receives.length > 0 && !d.receivePicks && d.receives.every((p) => !d.club.needs.includes(rosterGroup(p.position))))
       reasons.push('NEED_LOW');
     if (d.receives.some((p) => p.salary > askingSalary({ ovr: p.ovr, position: p.position, age: p.age, rarities: p.rarities, popularity: 0, personality: 'LEADER', morale: 100 }, eco) * 1.2))
       reasons.push('OVERPAID');
   }
-  const accept = reasons.length === 0 && d.receives.length + d.gives.length > 0;
+  const accept = reasons.length === 0 && (d.receives.length + d.gives.length > 0 || receive + give > 0);
   return { accept, ratio: Math.round(ratio * 1000) / 1000, receive, give, reasons: accept ? ['ACCEPT'] : reasons };
 }

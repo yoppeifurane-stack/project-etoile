@@ -553,6 +553,13 @@ CREATE TABLE draft_board (
 );
 ```
 
+**実装（T4-08、migration 0012）**：上の定義と違うところ（判断）。
+- `draft_picks`・`draft_board` は `season_id` の代わりに `year`（ドラフトの年）。候補をスカウトしている間（前の年の O7〜）は、その年のシーズンの行がまだないため。
+- `scout_assignments` はスタッフの表（T4-11）ができるまで `staff_id` の代わりに `(team_id, slot)`。`target_type` は `GROUP`・`REGION`・`PLAYER`（行がないスカウトは「おまかせ」）。
+- 新しい表 `prospects`（`player_id`・`draft_year`・`udfa`・`combine`）。候補は `players.status = 'PROSPECT'`・`team_id` NULL。指名で `ACTIVE` と `draft_*` の列、指名されなければ O6 の終わりに `FA`。
+- `scouting_knowledge` は自チームの行だけ（AI はシードの誤差で推定する）。`est_json`・`revealed_abilities_json` は使わず、表示は `points` からその場で計算する。
+- 新しい選手の行は `newPlayerStatements`（`packages/persistence/src/world.ts`、ニューゲームと共用）。
+
 ---
 
 ## 8. 戦術・練習・財務・施設

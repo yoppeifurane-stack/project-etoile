@@ -191,74 +191,21 @@ export function newGameStatements(input: NewGameInput): SqlStatement[] {
       key.set(p.id, pid);
       const prof = roster.profiles.get(p.id);
       if (!prof) throw new Error(`no profile for ${p.id}`);
-      add(
-        `INSERT INTO players (player_id, first_name, last_name, birth_year, region, native_lang,
-          height_cm, weight_kg, handedness, position, archetype, status, team_id, growth_type,
-          potential_grade, personality, condition, created_season_id, portrait_seed, jersey_no)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ACTIVE', ?, ?, ?, ?, ?, 1, ?, ?)`,
-        [
-          pid,
-          prof.firstName,
-          prof.lastName,
-          input.year - prof.age,
-          prof.region,
-          prof.nativeLang,
-          prof.heightCm,
-          prof.weightKg,
-          prof.handedness,
-          p.position,
-          prof.archetype,
-          tid,
-          prof.growthType,
-          prof.potential,
-          prof.personality,
-          p.condition,
-          prof.portraitSeed,
-          jersey.get(p.id)!,
-        ],
-      );
-      const look = appearanceOf({
-        portraitSeed: prof.portraitSeed,
-        region: prof.region,
-        position: p.position,
-        heightCm: prof.heightCm,
-        weightKg: prof.weightKg,
-      });
-      add(
-        `INSERT INTO player_appearance (player_id, hair_color, hair_style, hair_length, eye_color,
-          skin_tone, build, features_json, updated_turn_index) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 6)`,
-        [
-          pid,
-          look.hairColor,
-          look.hairStyle,
-          look.hairLength,
-          look.eyeColor,
-          look.skinTone,
-          look.build,
-          JSON.stringify(look.features),
-        ],
-      );
-      add(
-        `INSERT INTO player_attributes (player_id, ${ATTR_CODES.join(', ')}, ovr, updated_turn_index)
-         VALUES (?, ${ATTR_CODES.map(() => '?').join(', ')}, ?, 6)`,
-        [pid, ...ATTR_CODES.map((a) => p.attrs[a]), ovr(p, c.ratings)],
-      );
-      for (const [pos, v] of Object.entries(p.fit).sort(([a], [b]) => (a < b ? -1 : 1)))
-        add('INSERT INTO player_position_fit (player_id, position, proficiency) VALUES (?, ?, ?)', [
-          pid,
-          pos,
-          v!,
-        ]);
-      let pos = 1;
-      let neg = 101;
-      for (const ab of p.abilities) {
-        const red = c.abilities.find((x) => x.id === ab)?.category === 'NEGATIVE';
-        add(
-          `INSERT INTO player_abilities (player_id, ability_id, slot, acquired_season_id, acquired_via)
-           VALUES (?, ?, ?, 1, 'INITIAL')`,
-          [pid, ab, red ? neg++ : pos++],
-        );
-      }
+      for (const x of newPlayerStatements(
+        {
+          playerId: pid,
+          player: p,
+          profile: prof,
+          year: input.year,
+          status: 'ACTIVE',
+          teamId: tid,
+          jersey: jersey.get(p.id)!,
+          seasonId: 1,
+          turnIndex: 6,
+        },
+        c,
+      ))
+        add(x.sql, x.params ?? []);
     }
     for (const [slot, ids] of Object.entries(roster.team.depth).sort(([a], [b]) =>
       a < b ? -1 : 1,
@@ -521,4 +468,96 @@ export async function loadPlan(
     plan: row ? (JSON.parse(String(row['plan_json'])) as SavedPlan) : {},
     forOpponent: false,
   };
+}
+
+/**
+ * The rows of a new player: players, appearance, attributes with the OVR, position fit, abilities
+ * (T3-02; the draft class of T4-08 uses it too). @see docs/08 §4
+ */
+export function newPlayerStatements(
+  n: {
+    readonly playerId: number;
+    readonly player: PlayerSnapshot;
+    readonly profile: PlayerProfile;
+    /** The season's year (the birth year is year − age). */
+    readonly year: number;
+    readonly status: string;
+    readonly teamId: number | null;
+    readonly jersey: number | null;
+    readonly seasonId: number;
+    readonly turnIndex: number;
+  },
+  c: Pick<LoadedContent, 'ratings' | 'abilities'>,
+): SqlStatement[] {
+  const { playerId: pid, player: p, profile: prof } = n;
+  const out: SqlStatement[] = [];
+  const add = (sql: string, params: readonly SqlValue[]) => out.push({ sql, params: [...params] });
+  add(
+    `INSERT INTO players (player_id, first_name, last_name, birth_year, region, native_lang,
+      height_cm, weight_kg, handedness, position, archetype, status, team_id, growth_type,
+      potential_grade, personality, condition, created_season_id, portrait_seed, jersey_no)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      pid,
+      prof.firstName,
+      prof.lastName,
+      n.year - prof.age,
+      prof.region,
+      prof.nativeLang,
+      prof.heightCm,
+      prof.weightKg,
+      prof.handedness,
+      p.position,
+      prof.archetype,
+      n.status,
+      n.teamId,
+      prof.growthType,
+      prof.potential,
+      prof.personality,
+      p.condition,
+      n.seasonId,
+      prof.portraitSeed,
+      n.jersey,
+    ],
+  );
+  const look = appearanceOf({
+    portraitSeed: prof.portraitSeed,
+    region: prof.region,
+    position: p.position,
+    heightCm: prof.heightCm,
+    weightKg: prof.weightKg,
+  });
+  add(
+    `INSERT INTO player_appearance (player_id, hair_color, hair_style, hair_length, eye_color,
+      skin_tone, build, features_json, updated_turn_index) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      pid,
+      look.hairColor,
+      look.hairStyle,
+      look.hairLength,
+      look.eyeColor,
+      look.skinTone,
+      look.build,
+      JSON.stringify(look.features),
+      n.turnIndex,
+    ],
+  );
+  add(
+    `INSERT INTO player_attributes (player_id, ${ATTR_CODES.join(', ')}, ovr, updated_turn_index)
+     VALUES (?, ${ATTR_CODES.map(() => '?').join(', ')}, ?, ?)`,
+    [pid, ...ATTR_CODES.map((a) => p.attrs[a]), ovr(p, c.ratings), n.turnIndex],
+  );
+  for (const [pos, v] of Object.entries(p.fit).sort(([a], [b]) => (a < b ? -1 : 1)))
+    add('INSERT INTO player_position_fit (player_id, position, proficiency) VALUES (?, ?, ?)', [pid, pos, v!]);
+  let pos = 1;
+  let neg = 101;
+  for (const ab of p.abilities) {
+    const red = c.abilities.find((x) => x.id === ab)?.category === 'NEGATIVE';
+    add(
+      `INSERT INTO player_abilities (player_id, ability_id, slot, acquired_season_id, acquired_via)
+       VALUES (?, ?, ?, ?, 'INITIAL')`,
+      [pid, ab, red ? neg++ : pos++, n.seasonId],
+    );
+  }
+  return out;
 }

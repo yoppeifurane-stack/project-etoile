@@ -10,8 +10,8 @@ const pl = (id: number, name: string, o: Partial<TradeData['user']['players'][nu
 }); // prettier-ignore
 const data: TradeData = {
   turnCode: 'W3', open: true, clubs: ['AAA', 'BBB'],
-  user: { team: 'USR', mode: 'MIDDLE', needs: [], players: [pl(1, 'A Mine'), pl(2, 'B Mine')] },
-  partner: { team: 'AAA', mode: 'REBUILD', needs: ['CB'], players: [pl(11, 'C Star', { untouchable: true }), pl(12, 'D Theirs')] },
+  user: { team: 'USR', mode: 'MIDDLE', needs: [], players: [pl(1, 'A Mine'), pl(2, 'B Mine')], picks: [{ id: 40, year: 2028, round: 2, original: 'USR', value: 12 }] },
+  partner: { team: 'AAA', mode: 'REBUILD', needs: ['CB'], players: [pl(11, 'C Star', { untouchable: true }), pl(12, 'D Theirs')], picks: [{ id: 41, year: 2028, round: 1, original: 'CCC', value: 28.8 }] },
   proposals: [{ id: 5, from: 'BBB', give: [{ id: 21, name: 'E Offer', position: 'CB', ovr: 70 }], get: [{ id: 2, name: 'B Mine', position: 'WR', ovr: 75 }] }],
 }; // prettier-ignore
 const no: TradeVerdict = { accept: false, ratio: 0.8, receive: 12, give: 14, reasons: ['VALUE_LOW', 'NEED_LOW'] };
@@ -28,14 +28,17 @@ describe('trade screen (T4-07)', () => {
     expect(screen.getByText(/補強したいポジション：CB/)).toBeTruthy();
     fireEvent.click(screen.getByRole('checkbox', { name: 'A Mine' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'D Theirs' }));
-    await waitFor(() => expect(onEvaluate).toHaveBeenLastCalledWith([1], [12]));
+    await waitFor(() => expect(onEvaluate).toHaveBeenLastCalledWith({ give: [1], get: [12], givePicks: [], getPicks: [] }));
     expect(await screen.findByText(/見合う価値がありません。 受け取る選手のポジションは足りています。/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '提案する' }));
-    await waitFor(() => expect(onPropose).toHaveBeenCalledWith([1], [12]));
+    await waitFor(() => expect(onPropose).toHaveBeenCalledWith({ give: [1], get: [12], givePicks: [], getPicks: [] }));
     expect(await screen.findByText(/AAAは断りました/)).toBeTruthy();
     expect(screen.getByText(/BBBが E Offer（CB 70） を出して/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '受ける' }));
     await waitFor(() => expect(onRespond).toHaveBeenCalledWith(5, true));
+    fireEvent.click(screen.getByRole('checkbox', { name: /2028年 2巡/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /2028年 1巡（CCCから）/ }));
+    await waitFor(() => expect(onEvaluate).toHaveBeenLastCalledWith({ give: [1], get: [12], givePicks: [40], getPicks: [41] }));
   });
 
   it('after the deadline the offer button is off', () => {

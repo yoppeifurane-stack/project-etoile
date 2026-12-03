@@ -26,6 +26,8 @@ import type {
   ContractsData,
   FreeAgentsData,
   TradeData,
+  ScoutingData,
+  DraftData,
   MatchReportData,
   VisualData,
   VisualStatusData,
@@ -51,6 +53,7 @@ import { Practice } from './training/Practice.tsx';
 import { Contracts } from './contracts/Contracts.tsx';
 import { FreeAgents } from './contracts/FreeAgents.tsx';
 import { Trades } from './contracts/Trades.tsx';
+import { ScoutingDraft, type ScoutingTab } from './scouting/ScoutingDraft.tsx';
 
 /** The sections that have a screen so far (docs/06 §3; the rest come with T3-05 and later). */
 const AVAILABLE: ReadonlySet<Section> = new Set([
@@ -60,6 +63,7 @@ const AVAILABLE: ReadonlySet<Section> = new Set([
   'TRAINING',
   'MATCHES',
   'CONTRACTS',
+  'SCOUTING',
   'SETTINGS',
 ]);
 
@@ -94,7 +98,7 @@ type Screen =
       /** The player open in the detail (roster). */
       readonly player?: string;
       /** The section's sub-screen (roster: list / depth; tactics: gameplan / playbook / scouting). */
-      readonly sub?: 'list' | 'depth' | 'visual' | 'contracts' | 'fa' | 'trade' | TacticsSub;
+      readonly sub?: 'list' | 'depth' | 'visual' | 'contracts' | 'fa' | 'trade' | ScoutingTab | TacticsSub;
     };
 
 export function App({
@@ -120,6 +124,8 @@ export function App({
   const [contracts, setContracts] = useState<ContractsData | null>(null);
   const [freeAgents, setFreeAgents] = useState<FreeAgentsData | null>(null);
   const [trades, setTrades] = useState<TradeData | null>(null);
+  const [scouting, setScouting] = useState<ScoutingData | null>(null);
+  const [draft, setDraft] = useState<DraftData | null>(null);
   /** The game being watched (T3-09c). */
   const [match, setMatch] = useState<MatchStartData | null>(null);
   /** The schedule and the result open in MATCHES (T3-10). */
@@ -260,6 +266,8 @@ export function App({
       setContracts(null);
       setFreeAgents(null);
       setTrades(null);
+      setScouting(null);
+      setDraft(null);
       await store!.save('auto');
     });
 
@@ -330,6 +338,8 @@ export function App({
             run(async () => setContracts((await jobs.run({ kind: 'contracts' })).data));
           if (section === 'TRAINING')
             run(async () => setPractice((await jobs.run({ kind: 'practice' })).data));
+          if (section === 'SCOUTING')
+            run(async () => setScouting((await jobs.run({ kind: 'scouting' })).data));
           if (section === 'MATCHES') {
             setReport(null);
             run(async () => setSchedule((await jobs.run({ kind: 'schedule' })).data));
@@ -552,11 +562,11 @@ export function App({
                 <Trades
                   data={trades}
                   onPartner={async (partner) => setTrades((await jobs.run({ kind: 'trade', partner })).data)}
-                  onEvaluate={async (give, get) =>
-                    (await jobs.run({ kind: 'tradeEvaluate', partner: trades.partner.team, give, get })).verdict
+                  onEvaluate={async (deal) =>
+                    (await jobs.run({ kind: 'tradeEvaluate', partner: trades.partner.team, ...deal })).verdict
                   }
-                  onPropose={async (give, get) => {
-                    const r = await jobs.run({ kind: 'tradePropose', partner: trades.partner.team, give, get });
+                  onPropose={async (deal) => {
+                    const r = await jobs.run({ kind: 'tradePropose', partner: trades.partner.team, ...deal });
                     setTrades(r.data);
                     if (r.verdict.accept) {
                       setContracts(null);
@@ -611,6 +621,32 @@ export function App({
             </>
           ) : (
             <p>{t('app.loading')}</p>
+          );
+        } else if (screen.section === 'SCOUTING') {
+          const tab: ScoutingTab = screen.sub === 'prospects' || screen.sub === 'draft' ? screen.sub : 'scouts';
+          main = (
+            <ScoutingDraft
+              tab={tab}
+              onTab={(x) => {
+                setScreen({ name: 'game', section: 'SCOUTING', sub: x });
+                if (x === 'draft') run(async () => setDraft((await jobs.run({ kind: 'draft' })).data));
+                else run(async () => setScouting((await jobs.run({ kind: 'scouting' })).data));
+              }}
+              scouting={scouting}
+              draft={draft}
+              onSaveScouts={async (scouts) => setScouting((await jobs.run({ kind: 'saveScouts', scouts })).data)}
+              onSaveBoard={async (players) => setScouting((await jobs.run({ kind: 'saveBoard', players })).data)}
+              onDraftAdvance={async () => {
+                const d = (await jobs.run({ kind: 'draftAdvance' })).data;
+                setDraft(d);
+                return d.picks.filter((p) => p.player).length;
+              }}
+              onDraftPick={async (player) => {
+                setDraft((await jobs.run({ kind: 'draftPick', player })).data);
+                setRoster(null);
+                setContracts(null);
+              }}
+            />
           );
         } else if (screen.section === 'TRAINING')
           main = practice ? (
