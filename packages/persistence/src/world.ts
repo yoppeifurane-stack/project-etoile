@@ -52,6 +52,17 @@ export interface NewGameInput {
   /** ISO time of creation (the caller's clock: the save, not the engine). */
   readonly now: string;
   readonly settings?: Readonly<Record<string, unknown>>;
+  /** The first regular season's games (T3-04), by club id. */
+  readonly schedule?: readonly ScheduledMatch[];
+}
+
+/** A regular-season game to write (`matches`, status SCHEDULED). */
+export interface ScheduledMatch {
+  readonly week: number;
+  readonly home: string;
+  readonly away: string;
+  /** The game's seed (docs/03 §1: from the master seed, week and clubs). */
+  readonly seed: bigint;
 }
 
 /** The game plan as saved (`gameplans.plan_json`). */
@@ -129,6 +140,15 @@ export function newGameStatements(input: NewGameInput): SqlStatement[] {
   });
   if (!teamId.has(input.userTeam)) throw new Error(`unknown user team ${input.userTeam}`);
   add('INSERT INTO seasons (season_id, league_id, year) VALUES (1, 1, ?)', [input.year]);
+  for (const g of input.schedule ?? []) {
+    const [h, a] = [teamId.get(g.home), teamId.get(g.away)];
+    if (h === undefined || a === undefined) throw new Error(`unknown club in ${g.home}–${g.away}`);
+    add(
+      `INSERT INTO matches (season_id, turn_code, kind, home_team_id, away_team_id, status, seed)
+       VALUES (1, ?, 'REGULAR', ?, ?, 'SCHEDULED', ?)`,
+      [`W${g.week}`, h, a, g.seed.toString()],
+    );
+  }
   add(
     `INSERT INTO save_meta (id, schema_version, content_version, engine_version, balance_version,
       master_seed, user_team_id, current_season_id, turn_index, turn_code, turn_stage, difficulty,
@@ -355,12 +375,15 @@ export interface SaveSummary {
   readonly turnCode: string;
   readonly difficulty: string;
   readonly updatedAt: string;
+  /** The master seed (decimal, docs/03 §1). */
+  readonly masterSeed: string;
 }
 
 /** The summary of the open save (null: no game in it). @see docs/06 §4.17 */
 export async function saveSummary(db: SqlExecutor): Promise<SaveSummary | null> {
   const [r] = await db.query(
-    `SELECT t.city || ' ' || t.nickname AS team, t.abbr, s.year, m.turn_code, m.difficulty, m.updated_at
+    `SELECT t.city || ' ' || t.nickname AS team, t.abbr, s.year, m.turn_code, m.difficulty, m.updated_at,
+            m.master_seed
        FROM save_meta m JOIN teams t ON t.team_id = m.user_team_id
        JOIN seasons s ON s.season_id = m.current_season_id`,
   );
@@ -372,6 +395,7 @@ export async function saveSummary(db: SqlExecutor): Promise<SaveSummary | null> 
     turnCode: String(r['turn_code']),
     difficulty: String(r['difficulty']),
     updatedAt: String(r['updated_at']),
+    masterSeed: String(r['master_seed']),
   };
 }
 

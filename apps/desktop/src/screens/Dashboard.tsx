@@ -1,0 +1,111 @@
+/**
+ * The dashboard, provisional (docs/06 §4.1, T3-04): next match with the strength comparison,
+ * things to do, team state, news, the division table and this week's learning. Injuries,
+ * morale, news and learning fill in with the week loop (Phase 4) and learning (Phase 5).
+ * @see docs/06_ui_ux.md §4.1
+ */
+import { useState } from 'react';
+import type { DashboardData } from '../ipc/protocol.ts';
+import { t, type MessageKey } from '../i18n/index.ts';
+import { formatRecord, formatTurn } from '../i18n/format.ts';
+
+const TODO: readonly MessageKey[] = ['dash.todo.depth', 'dash.todo.plan', 'dash.todo.playbook'];
+
+export function Dashboard({ data }: { data: DashboardData }) {
+  const [done, setDone] = useState<ReadonlySet<MessageKey>>(new Set());
+  const n = data.nextMatch;
+  return (
+    <div className="dashboard">
+      <section className="card" aria-label={t('dash.next')}>
+        <h3>{t('dash.next')}</h3>
+        {n ? (
+          <>
+            <p className="big">
+              {t('dash.nextLine', {
+                turn: formatTurn(n.turnCode),
+                venue: t(n.venue === 'HOME' ? 'dash.home' : 'dash.away'),
+                opponent: n.opponent.name,
+              })}{' '}
+              {t(n.venue === 'HOME' ? 'dash.venueHome' : 'dash.venueAway')}
+            </p>
+            <p>
+              {t('dash.tsi', { mine: data.user.tsi.toFixed(1), theirs: n.opponent.tsi.toFixed(1) })}
+              {'　'}
+              {t('dash.winPct', { pct: n.winPct })}
+            </p>
+          </>
+        ) : (
+          <p>{t('dash.noNext')}</p>
+        )}
+      </section>
+      <section className="card" aria-label={t('dash.todo')}>
+        <h3>{t('dash.todo')}</h3>
+        <ul className="todo">
+          {TODO.map((k) => (
+            <li key={k}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={done.has(k)}
+                  onChange={() =>
+                    setDone((s) => {
+                      const x = new Set(s);
+                      if (x.has(k)) x.delete(k);
+                      else x.add(k);
+                      return x;
+                    })
+                  }
+                />{' '}
+                {t(k)}
+              </label>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="card" aria-label={t('dash.team')}>
+        <h3>{t('dash.team')}</h3>
+        <p>{t('dash.teamTsi', { tsi: data.user.tsi.toFixed(1) })}</p>
+        <p>{t('dash.teamPlayers', { n: data.user.players })}</p>
+        <p className="help">{t('dash.teamLater')}</p>
+      </section>
+      <section className="card" aria-label={t('dash.news')}>
+        <h3>{t('dash.news')}</h3>
+        <p className="help">{t('dash.newsEmpty')}</p>
+      </section>
+      <section
+        className="card"
+        aria-label={t('dash.standings', { division: data.user.divisionName })}
+      >
+        <h3>{t('dash.standings', { division: data.user.divisionName })}</h3>
+        <table className="standings">
+          <thead>
+            <tr>
+              <th />
+              <th>{t('dash.col.team')}</th>
+              <th>{t('dash.col.record')}</th>
+              <th>{t('dash.col.pf')}</th>
+              <th>{t('dash.col.pa')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.division.map((r) => (
+              <tr key={r.abbr} className={r.user ? 'mine' : ''}>
+                <td>{r.place}</td>
+                <td>
+                  <span className="swatch" style={{ background: r.colors.primary }} /> {r.name}
+                </td>
+                <td>{formatRecord(r.wins, r.losses, r.ties)}</td>
+                <td>{r.pointsFor}</td>
+                <td>{r.pointsAgainst}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+      <section className="card" aria-label={t('dash.learning')}>
+        <h3>{t('dash.learning')}</h3>
+        <p className="help">{t('dash.learningLater')}</p>
+      </section>
+    </div>
+  );
+}

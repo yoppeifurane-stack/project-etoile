@@ -25,3 +25,8 @@ export function formatTime(iso: string): string {
   const p = (x: number) => String(x).padStart(2, '0');
   return `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
+
+/** W-L (W-L-T when there are ties). */
+export function formatRecord(w: number, l: number, ties: number): string {
+  return ties > 0 ? t('record.wlt', { w, l, t: ties }) : t('record.wl', { w, l });
+}

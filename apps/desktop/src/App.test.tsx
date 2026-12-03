@@ -53,7 +53,7 @@ async function setup() {
 
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 
-describe('App (T3-03)', () => {
+describe('App (T3-03, T3-04)', () => {
   afterEach(cleanup);
 
   it('starts a new game, autosaves, saves into a slot and loads it back', async () => {
@@ -68,12 +68,21 @@ describe('App (T3-03)', () => {
     fireEvent.change(nick, { target: { value: 'Comets' } });
     fireEvent.click(screen.getByRole('radio', { name: /Veteran/ }));
     fireEvent.click(button('この設定で始める'));
-    await screen.findByRole('heading', { name: 'Las Vegas Comets' }, { timeout: 30_000 });
-    expect(screen.getByText(/2027年シーズン・オフシーズン 7・難易度 Veteran/)).toBeTruthy();
+    // The dashboard (T3-04): header, next match, the division table.
+    await screen.findByRole('region', { name: '次の試合' }, { timeout: 30_000 });
+    expect(screen.getByText('2027シーズン オフシーズン 7')).toBeTruthy();
+    expect(screen.getByText(/^LVE 0-0・Lune West \d位$/)).toBeTruthy();
+    expect(screen.getByText(/^第\d+週 (vs|@) .+（(ホーム|アウェー)）$/)).toBeTruthy();
+    expect(screen.getByText(/予想勝率 \d+%/)).toBeTruthy();
+    const table = screen.getByRole('region', { name: /^順位/ });
+    expect(table.querySelectorAll('tbody tr')).toHaveLength(4);
+    expect(table.querySelector('tr.mine')!.textContent).toContain('Las Vegas Comets');
+    expect((button(/ROSTER/) as HTMLButtonElement).disabled).toBe(true);
     expect(worker.posted[0]).toMatchObject({ job: { kind: 'newGame', difficulty: 'VETERAN' } });
     expect((await store.list()).map((s) => s.slot)).toEqual(['auto-1']);
 
-    // Save into slot 1.
+    // Save into slot 1 (settings).
+    fireEvent.click(button(/SETTINGS/));
     fireEvent.click(button('セーブ'));
     fireEvent.click(await screen.findByRole('button', { name: /スロット 1\s*（空き）/ }));
     await screen.findByRole('status');
@@ -84,6 +93,7 @@ describe('App (T3-03)', () => {
     fireEvent.click(button('やめる'));
     fireEvent.click(button('戻る'));
     fireEvent.click(button('タイトルへ'));
+    await screen.findByRole('button', { name: 'ロード' });
 
     // A new game replaces the open one; loading slot 1 brings the Comets back.
     await act(() => store.openGame(true));
@@ -93,7 +103,8 @@ describe('App (T3-03)', () => {
     });
     expect(screen.getByRole('button', { name: /自動セーブ 1/ })).toBeTruthy();
     fireEvent.click(slot);
-    await screen.findByRole('heading', { name: 'Las Vegas Comets' });
+    await screen.findByRole('region', { name: '次の試合' });
+    expect(screen.getByRole('region', { name: /^順位/ }).textContent).toContain('Las Vegas Comets');
   }, 60_000);
 
   it('deletes a slot after asking', async () => {

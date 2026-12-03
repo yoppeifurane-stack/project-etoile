@@ -27,3 +27,4 @@ export interface SqlExecutor {
 
 export * from './migrate.ts';
 export * from './world.ts';
+export * from './league.ts';

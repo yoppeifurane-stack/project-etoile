@@ -18,6 +18,8 @@ import {
   SCHEMA_VERSION,
   schemaVersion,
   writeNewGame,
+  leagueClubs,
+  seasonMatches,
   type GeneratedRoster,
 } from '../src/index.ts';
 import { nodeSqliteExecutor } from '../src/node.ts';
@@ -94,6 +96,10 @@ describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', a
     difficulty: 'NORMAL',
     rosters,
     now: '2026-12-03T00:00:00.000Z',
+    schedule: [
+      { week: 1, home: 'LVE', away: 'LAH', seed: 11n },
+      { week: 2, home: 'NYR', away: 'LVE', seed: 12n },
+    ],
   });
 
   it('32 clubs, 45 players each, the user club marked; the meta points at it', async () => {
@@ -163,11 +169,30 @@ describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', a
       turnCode: 'O7',
       difficulty: 'NORMAL',
       updatedAt: '2026-12-03T00:00:00.000Z',
+      masterSeed: '7',
     });
     await touchSave(db, '2026-12-04T00:00:00.000Z');
     assert.equal((await saveSummary(db))!.updatedAt, '2026-12-04T00:00:00.000Z');
     const empty = nodeSqliteExecutor();
     await migrate(empty);
     assert.equal(await saveSummary(empty), null);
+  });
+
+  it('the clubs with their divisions, and the season games (T3-04)', async () => {
+    const clubs = await leagueClubs(db);
+    assert.equal(clubs.length, 32);
+    assert.deepEqual(
+      clubs.filter((x) => x.user).map((x) => [x.abbr, x.division, x.conference]),
+      [['LVE', 'LUN_W', 'LUN']],
+    );
+    const games = await seasonMatches(db);
+    assert.deepEqual(
+      games.map((g) => [g.turnCode, g.home, g.away, g.status, g.seed]),
+      [
+        ['W1', 'LVE', 'LAH', 'SCHEDULED', '11'],
+        ['W2', 'NYR', 'LVE', 'SCHEDULED', '12'],
+      ],
+    );
+    assert.equal(games[0]!.homeScore, undefined);
   });
 });
