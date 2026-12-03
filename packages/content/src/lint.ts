@@ -22,6 +22,7 @@ import {
 import { PositionsSchema, type Positions } from './schemas/positions.ts';
 import { AbilitySchema, type AbilityDef } from './schemas/ability.ts';
 import { DevelopmentSchema, type Development } from './schemas/development.ts';
+import { EconomySchema, type Economy } from './schemas/economy.ts';
 import { GenerationSchema, type Generation } from './schemas/generation.ts';
 import { CoveragesFileSchema, type CoveragesFile } from './schemas/coverage.ts';
 import { FormationSchema, type Formation } from './schemas/formation.ts';
@@ -57,6 +58,7 @@ const SINGLE_FILES = {
   'positions.json': PositionsSchema,
   'generation.json': GenerationSchema,
   'development.json': DevelopmentSchema,
+  'economy.json': EconomySchema,
 } as const;
 type SingleName = keyof typeof SINGLE_FILES;
 
@@ -223,6 +225,8 @@ export interface LoadedContent {
   readonly generation: Generation;
   /** Growth, decline, retirement, condition, fatigue, morale, popularity (T4-03). */
   readonly development: Development;
+  /** Cap, market value, contracts (T4-05). */
+  readonly economy: Economy;
 }
 
 /**
@@ -339,6 +343,7 @@ function analyze(files: readonly ContentFile[]): {
     archetypes: parsed.single['archetypes.json'] as Archetypes,
     generation: parsed.single['generation.json'] as Generation,
     development: parsed.single['development.json'] as Development,
+    economy: parsed.single['economy.json'] as Economy,
     schemes: parsed.single['schemes.json'] as Schemes,
     positions: parsed.single['positions.json'] as Positions,
     abilities: items<AbilityDef>('abilities'),

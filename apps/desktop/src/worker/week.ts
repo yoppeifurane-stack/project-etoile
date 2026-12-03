@@ -43,6 +43,7 @@ import {
 import type { AdvanceData } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { developmentWeek } from './development.ts';
+import { ensureContracts, expiryStatements } from './contracts.ts';
 import { turnGames } from './match.ts';
 
 const finals = (games: readonly SeasonGameRow[], kind: string) =>
@@ -58,6 +59,7 @@ const finals = (games: readonly SeasonGameRow[], kind: string) =>
 
 /** The regular-season table of a season (docs/02 §5.3). */
 export async function seasonTable(db: SqlExecutor, seasonId: number): Promise<NflStandings> {
+  await ensureContracts(db);
   const st = await turnState(db);
   const clubs = await leagueClubs(db);
   return nflStandings(
@@ -178,7 +180,7 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
     const table = await seasonTable(db, st.seasonId);
     seasonAwardsOut = await awardsOf(db, st.seasonId, table, champion ?? '');
     statements.push(...awardStatements(st.seasonId, seasonAwardsOut));
-    const created = await newSeasonStatements(db, st.year + 1);
+    const created = await newSeasonStatements(db, st.year + 1, content().economy.cap.growth);
     seasonId = created.seasonId;
     statements.push(...created.statements);
     const place = new Map(table.rows.map((r) => [r.team, r.divisionPlace]));
@@ -196,6 +198,8 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
       ),
     );
   }
+  // ② O2: contracts that ended last season (T4-05).
+  if (st.turnCode === 'O2') statements.push(...(await expiryStatements(db, st)));
   // ④⑥ The players' week (T4-03): growth, condition, fatigue, morale, popularity; at O1 the
   // decline and retirements.
   const dev = await developmentWeek(db, st, master, [...weekAwards, ...seasonAwardsOut]);

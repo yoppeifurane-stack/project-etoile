@@ -172,6 +172,10 @@ export function retireStatements(playerId: number, seasonId: number): SqlStateme
       params: [seasonId, playerId],
     },
     { sql: 'DELETE FROM depth_charts WHERE player_id = ?', params: [playerId] },
+    {
+      sql: "UPDATE contracts SET status = 'RETIRED' WHERE player_id = ? AND status = 'ACTIVE'",
+      params: [playerId],
+    },
   ];
 }
 

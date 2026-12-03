@@ -974,6 +974,7 @@ advanceTurn():
   - 負傷は `injuries`（migration 0006）。`return_turn_index` は「戻れるターン」。週数はエンジンの `weeksOut`（99＝シーズン終了 → 翌年の O1）。部位は今は `UNSPECIFIED`。試合に出るロースターは `loadTeam(..., { available: true })` で負傷中の選手を除き、全員いなくなった枠はエンジンの §11.8（適性順の穴埋め）に任せる。
   - 連携は試合ごとに `chemistryAfterMatch` と `chemistryDecay`（`03` §11.9）を `chemistry` に upsert。
   - ②③④⑦⑧は T4-03 以降のタスクで足す。
+  - T4-05：`contracts`・`dead_cap`・`negotiations`（migration 0009）。O2 の②で満了した契約を処理（`02` §8.4 の実装）。翌年の `seasons.salary_cap_m` は前年 ×（1 + `cap.growth`）。引退した選手の契約は `RETIRED`。
   - T4-04：`training_plans`・`player_training`（migration 0008）。`player_training.menu` は `CONVERT:WR`・`OVERCOME:RED_FUMBLER` のように対象を `:` のあとに書く。`AUTO` はコーチ。
   - T4-03：選手の週（成長・調子・蓄積疲労・士気・人気）と O1 の衰え・能力の履歴・引退を2つ目のバッチに入れる（`02` §6.9）。潜在上限と経験値は `player_attribute_caps`・`player_attribute_exp`（JSON、migration 0007）、O1 の能力は `player_attribute_history`。`players.condition` は実装では文字列（`GREAT`〜`AWFUL`）。
 

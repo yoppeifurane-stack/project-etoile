@@ -1,0 +1,71 @@
+/**
+ * `content/economy.json` — money (T4-05 and later): the salary cap, market value, asking salary,
+ * negotiation, rookie scale and the starting contracts of a new league.
+ * @see docs/02_gdd.md §8.1, §8.4, §7.3
+ */
+import { z } from 'zod';
+import { VersionSchema } from './common.ts';
+import { PERSONALITIES } from './generation.ts';
+import { PositionSchema } from './ratings.ts';
+
+const Share = z.number().min(0).max(1);
+
+export const EconomySchema = z.strictObject({
+  version: VersionSchema,
+  cap: z.strictObject({
+    /** The first season's salary cap [$M] and its yearly growth. */
+    first: z.number().positive(),
+    growth: z.number().min(0),
+    /** Cap floor = cap × floor (the shortfall is a fine). */
+    floor: Share,
+  }),
+  minSalary: z.number().positive(),
+  /** value(OVR) = base + scale × ((OVR − pivot)/span)^power [$M] (docs/02 §8.4). */
+  value: z.strictObject({
+    base: z.number().min(0),
+    scale: z.number().min(0),
+    pivot: z.number(),
+    span: z.number().positive(),
+    power: z.number().positive(),
+  }),
+  position: z.record(PositionSchema, z.number().min(0)),
+  /** Age bands: up to `maxAge` this factor (the last band holds after). */
+  age: z.array(z.strictObject({ maxAge: z.number().int(), factor: z.number().min(0) })).min(1),
+  /** Each held ability of these rarities adds to the ask. */
+  ability: z.record(z.enum(['UNCOMMON', 'RARE', 'ELITE', 'LEGENDARY']), z.number().min(0)),
+  /** Popularity 0–100 → + up to this share. */
+  popularityMax: z.number().min(0),
+  /** Personality × on the ask (GENIUS asks more, COOL weighs money …). */
+  personality: z.record(z.enum(PERSONALITIES), z.number().min(0)),
+  /** Morale below `low` raises the ask by `lowAdd`. */
+  morale: z.strictObject({ low: z.number(), lowAdd: z.number().min(0) }),
+  negotiation: z.strictObject({
+    accept: z.number().positive(),
+    counter: z.number().positive(),
+    rounds: z.number().int().min(1),
+    rejectMorale: z.number(),
+    /** Years the player wants by age band (the same bands as `age`). */
+    years: z.array(z.strictObject({ maxAge: z.number().int(), years: z.number().int().min(1).max(5) })).min(1),
+    /** Score × per year away from the wanted length. */
+    yearsPenalty: z.number().min(0),
+    /** Score + per guarantee point above `guaranteeBase` (and − below). */
+    guaranteeBase: z.number().min(0).max(100),
+    guaranteeWeight: z.number().min(0),
+    maxYears: z.number().int().min(1),
+  }),
+  /** A counter-offer goes this share of the way from the offer to the ask. */
+  counterShare: Share,
+  rookie: z.strictObject({
+    /** Salary of the first pick and of the last pick of the draft. */
+    first: z.number().positive(),
+    last: z.number().positive(),
+    years: z.number().int().min(1),
+  }),
+  /** Contracts of a new league: years left 1..maxYears, salary = ask × factor (scaled to the cap). */
+  start: z.strictObject({
+    maxYears: z.number().int().min(1),
+    payrollShare: Share,
+    guarantee: z.number().int().min(0).max(100),
+  }),
+});
+export type Economy = z.infer<typeof EconomySchema>;

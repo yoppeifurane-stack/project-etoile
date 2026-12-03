@@ -133,6 +133,25 @@ describe('the year (T4-01)', () => {
       );
       expect(Number(gone!['n'])).toBeGreaterThan(0);
       expect(gone!['t']).toBeNull();
+      // T4-05: at O2, re-sign one expiring player at the ask; the rest of the user's expiring
+      // players leave as free agents after O2.
+      const k = (await run({ kind: 'contracts' })).data;
+      expect(k.turnCode).toBe('O2');
+      expect(k.cap).toBe(164.8);
+      const expiring = k.players.filter((p) => p.yearsLeft === 0);
+      expect(expiring.length).toBeGreaterThan(0);
+      const keep = expiring[0]!;
+      const yes = (
+        await run({ kind: 'negotiate', player: keep.id, offer: { salary: keep.ask!, years: keep.age <= 25 ? 4 : keep.age <= 29 ? 3 : keep.age <= 31 ? 2 : 1, guarantee: 50 } })
+      );
+      expect(yes.answer.kind).toBe('ACCEPT');
+      expect(yes.data.players.find((p) => p.id === keep.id)!.yearsLeft).toBeGreaterThan(0);
+      await run({ kind: 'advanceTurn' }); // O2 → O3
+      const k2 = (await run({ kind: 'contracts' })).data;
+      expect(k2.players.some((p) => p.yearsLeft === 0)).toBe(false);
+      expect(k2.players.some((p) => p.id === keep.id)).toBe(true);
+      const [fa] = await db.query("SELECT COUNT(*) AS n FROM players WHERE status = 'FA'");
+      expect(Number(fa!['n'])).toBeGreaterThanOrEqual(expiring.length - 1);
       const d = (await run({ kind: 'dashboard' })).data;
       expect(d.year).toBe(st.year + 1);
       expect(d.user.wins + d.user.losses).toBe(0);
@@ -227,4 +246,24 @@ describe('practice (T4-04)', () => {
       expect(d3.players.find((p) => p.id === wr.id)!.auto).toBe(true);
     },
   );
+});
+
+describe('contracts (T4-05)', () => {
+  it('a new league has contracts under the cap; a release leaves dead money', async () => {
+    const { db, run } = await newGame();
+    const k = (await run({ kind: 'contracts' })).data;
+    expect(k.cap).toBe(160);
+    expect(k.payroll).toBeLessThanOrEqual(160 * 0.9 + 0.5);
+    expect(k.players.length).toBeGreaterThan(40);
+    const [over] = await db.query(
+      `SELECT MAX(s) AS m FROM (SELECT SUM(salary_m) AS s FROM contracts WHERE status = 'ACTIVE' GROUP BY team_id)`,
+    );
+    expect(Number(over!['m'])).toBeLessThanOrEqual(144.5);
+    const p = k.players.find((x) => x.yearsLeft >= 2)!;
+    const after = (await run({ kind: 'releasePlayer', player: p.id })).data;
+    expect(after.players.some((x) => x.id === p.id)).toBe(false);
+    expect(after.dead).toBeCloseTo(p.dead.now, 2);
+    expect(after.payroll).toBeCloseTo(k.payroll - p.salary, 2);
+    await expect(run({ kind: 'negotiate', player: k.players[0]!.id, offer: { salary: 5, years: 2, guarantee: 50 } })).rejects.toThrow();
+  });
 });

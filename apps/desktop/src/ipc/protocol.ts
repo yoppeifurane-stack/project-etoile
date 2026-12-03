@@ -5,7 +5,7 @@
  * @see docs/07_tech_architecture.md §3.3
  */
 import type { Menu } from '@etoile/content';
-import type { Difficulty, PracticePlan } from '@etoile/core';
+import type { Answer, Difficulty, Offer, PracticePlan } from '@etoile/core';
 import type {
   DefensePlan,
   OffensePlan,
@@ -57,6 +57,9 @@ export type WorkerJob =
   | { readonly kind: 'playbook' }
   | { readonly kind: 'gameplan' }
   | { readonly kind: 'practice' }
+  | { readonly kind: 'contracts' }
+  | { readonly kind: 'negotiate'; readonly player: number; readonly offer: Offer }
+  | { readonly kind: 'releasePlayer'; readonly player: number }
   | {
       readonly kind: 'savePractice';
       readonly plan: PracticePlan;
@@ -439,6 +442,9 @@ export type JobResult =
   | { readonly kind: 'playbook'; readonly data: PlaybookData }
   | { readonly kind: 'gameplan'; readonly data: GameplanData }
   | { readonly kind: 'practice'; readonly data: PracticeData }
+  | { readonly kind: 'contracts'; readonly data: ContractsData }
+  | { readonly kind: 'negotiate'; readonly answer: Answer; readonly data: ContractsData }
+  | { readonly kind: 'releasePlayer'; readonly data: ContractsData }
   | { readonly kind: 'savePractice'; readonly data: PracticeData }
   | {
       readonly kind: 'gameplanPreview';
@@ -703,4 +709,35 @@ export interface PracticeData {
   readonly plan: PracticePlan;
   readonly maxDrills: number;
   readonly players: readonly PracticeRow[];
+}
+
+/** The contracts screen (T4-05, docs/02 §8.4). Money in $M. */
+export interface ContractsData {
+  readonly year: number;
+  readonly turnCode: string;
+  readonly cap: number;
+  readonly floor: number;
+  readonly payroll: number;
+  readonly dead: number;
+  readonly space: number;
+  /** Re-signing talks (O1–O2). */
+  readonly talksOpen: boolean;
+  readonly maxYears: number;
+  readonly players: readonly {
+    readonly id: number;
+    readonly name: string;
+    readonly position: string;
+    readonly age: number;
+    readonly ovr: number;
+    readonly salary: number;
+    /** Seasons left including this one (0 = ended last season: re-sign or let go at O2). */
+    readonly yearsLeft: number;
+    readonly guarantee: number;
+    readonly type: string;
+    /** Dead money if released now (this season, next season). */
+    readonly dead: { readonly now: number; readonly next: number };
+    readonly ask?: number;
+    readonly canTalk?: boolean;
+    readonly round?: number;
+  }[];
 }
