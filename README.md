@@ -151,5 +151,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 5 | T5-08 ポイントの使い道と週の上限 | ✅ |
 | Phase 5 | T5-05 語彙 Core A1 500語 | ✅ |
 | Phase 5 | T5-09 コーチ伝授・克服特訓 | ✅ |
+| Phase 6 | T6-00 ADR-008（舞台中心）と設計書の更新 | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
