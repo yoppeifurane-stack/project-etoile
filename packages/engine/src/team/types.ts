@@ -143,6 +143,8 @@ export interface TeamSnapshot {
   readonly chemistry?: Readonly<Record<string, number>>;
   /** The GM's playbook (docs/06 §4.5, T3-07); none = every content play at its base weight. */
   readonly playbook?: Playbook;
+  /** The club's injury rate × (its medical centre, docs/02 §8.5, T4-10); default 1. */
+  readonly injuryRate?: number;
 }
 
 /** A play's place in the playbook: on or off, and its weight 1–5 (replaces `baseWeight`). */

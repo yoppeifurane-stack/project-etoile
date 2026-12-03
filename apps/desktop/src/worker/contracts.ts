@@ -38,6 +38,7 @@ import {
 import type { ContractsData } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { gmModes } from './gm.ts';
+import { crisisClubs, inCrisis } from './finance.ts';
 
 export async function teamIds(db: SqlExecutor): Promise<Map<string, number>> {
   return new Map(
@@ -223,6 +224,8 @@ export async function negotiate(
   if (!c || yearsLeft(c, st.year) > 0) throw new Error('not an expiring contract of the club');
   if (offer.years < 1 || offer.years > eco.negotiation.maxYears) throw new Error('years out of range');
   if (offer.salary < eco.minSalary) throw new Error('below the minimum salary');
+  // The crisis: only minimum contracts (docs/02 §8.3, T4-10).
+  if (offer.salary > eco.minSalary + 1e-9 && (await inCrisis(db, user))) throw new Error('crisis');
   const p = (await loadDevRows(db)).find((x) => x.playerId === playerId)!;
   const talk = await negotiationOf(db, playerId, st.turnIndex);
   if (talk && talk.status !== 'OPEN') throw new Error('the talk is over for this turn');
@@ -337,13 +340,14 @@ export async function expiryStatements(db: SqlExecutor, st: TurnState): Promise<
     .map((c) => ({ c, p: players.get(c.playerId) }))
     .sort((a, b) => (b.p?.ovr ?? 0) - (a.p?.ovr ?? 0) || a.c.playerId - b.c.playerId);
   const out: SqlStatement[] = [];
+  const crisis = await crisisClubs(db);
   for (const { c, p } of expiring) {
     out.push(endContractStatement(c.contractId, 'EXPIRED'));
     if (!p) continue;
     const ask = askOf(p, st.year, rar);
     const used = (payroll.get(c.team) ?? 0) + (dead.get(c.team) ?? 0);
     // The fifth-year option of a first-round rookie (T4-09): the AI takes it for a good player.
-    if (c.team !== user && c.type === 'ROOKIE' && firstRound.has(c.playerId) && p.ovr >= eco.gm.option.minOvr) {
+    if (c.team !== user && !crisis.has(c.team) && c.type === 'ROOKIE' && firstRound.has(c.playerId) && p.ovr >= eco.gm.option.minOvr) {
       const salary = optionSalary(c.salary, ask);
       if (used + salary <= cap) {
         out.push(signStatement({ playerId: c.playerId, teamId: c.teamId, type: 'OPTION', seasonId: st.seasonId, years: 1, salary, guarantee: 100, turnIndex: st.turnIndex }));
@@ -356,6 +360,7 @@ export async function expiryStatements(db: SqlExecutor, st: TurnState): Promise<
     const roster = rows.filter((x) => x.team === c.team).map(gmOf);
     const keep =
       c.team !== user &&
+      !(crisis.has(c.team) && ask > eco.minSalary) &&
       gmResign({ ...gmOf(p), ask, value }, roster, modes.get(c.team) ?? 'MIDDLE', eco) &&
       used + ask <= cap * eco.start.payrollShare;
     if (keep) {

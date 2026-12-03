@@ -320,6 +320,10 @@ export function createMatch(setup: MatchSetup): MatchSim {
   const everyone = new Map(
     [...setup.home.players, ...setup.away.players].map((p) => [p.id, p] as const),
   );
+  /** Each player's club injury rate (its medical centre, T4-10). */
+  const teamInjuryRate = new Map<PlayerId, number>(
+    [setup.home, setup.away].flatMap((t) => t.players.map((p) => [p.id, t.injuryRate ?? 1] as const)),
+  );
   /** The teams as the lineups see them now (tired players rest, injured ones are out). */
   let current: Record<TeamSide, TeamSnapshot> = { HOME: setup.home, AWAY: setup.away };
   /** The teams as set up, with any halftime plan change (T3-09a). */
@@ -917,7 +921,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
             { hook: 'INJURY', state: atSnap, involved: [id], energy },
             sim,
           );
-          const p0 = injuryChance(p, energy.get(id) ?? 100, setup.balance, rate);
+          const p0 = injuryChance(p, energy.get(id) ?? 100, setup.balance, rate * (teamInjuryRate.get(id) ?? 1));
           const chance =
             injMods.length && p0 > 0 && p0 < 1
               ? addAbilityLogits(Prob.logit('injury', logit(p0)), injMods, 'injury', setup.balance)

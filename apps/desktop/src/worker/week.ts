@@ -49,6 +49,7 @@ import { aiProposals } from './trade.ts';
 import { cutdownStatements, gmSigningStatements, refreshAiDepth } from './gm.ts';
 import { ensureDraftClass, finishDraft, scoutingStatements, unsignedRookiesStatements } from './draft.ts';
 import { turnGames } from './match.ts';
+import { ensureFinance, financeStatements } from './finance.ts';
 
 const finals = (games: readonly SeasonGameRow[], kind: string) =>
   games
@@ -130,6 +131,7 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
   const mine = pending.find((g) => g.home === user || g.away === user);
   if (mine && !auto) throw new Error('the user’s game of this turn has not been played');
   await ensureDraftClass(db);
+  await ensureFinance(db);
   // docs/08 §13.1. ① Week start: injuries healed by now. ② The phase's own work (contracts,
   // FA, draft …: T4-03 and later). ③ AI GMs (T4-09). ④ Training (T4-04). ⑤ The games, written
   // first in one batch (like the user's game, committed before the rest of the turn), so the
@@ -173,6 +175,7 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
   }
   const next = nextTurn(st.turnCode);
   let seasonId = st.seasonId;
+  const yearTable = st.turnCode === 'W18' ? await seasonTable(db, st.seasonId) : undefined;
   if (st.turnCode === 'PO4') {
     const bowl = games.find((g) => g.turnCode === 'PO4' && g.status === 'FINAL');
     if (bowl) {
@@ -221,6 +224,8 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
   // decline and retirements.
   const dev = await developmentWeek(db, st, master, [...weekAwards, ...seasonAwardsOut]);
   statements.push(...dev.statements);
+  // ⑦ Money (T4-10): the turn's ledger, cash and loan, prizes, popularity, facilities.
+  statements.push(...(await financeStatements(db, st, games, { ...(yearTable ? { table: yearTable } : {}), ...(champion ? { champion } : {}) })));
   // Trades (T4-07): unanswered proposals expire; AI clubs may propose for the next turn.
   const offers = next.newYear ? { statements: [], toUser: 0 } : await aiProposals(db, st, next.code);
   statements.push(...offers.statements);

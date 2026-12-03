@@ -10,6 +10,7 @@ import {
   chemistryDecay,
   halftimeReport,
   ovr,
+  recoveredWeeks,
   reasons,
   successful,
 } from '@etoile/core';
@@ -52,6 +53,7 @@ import type {
   ScheduleData,
 } from '../ipc/protocol.ts';
 import { content } from './content.ts';
+import { facilityLevels, withMedical } from './finance.ts';
 
 /** Penalty checks: made on every snap, never what decided a play (left out of 「なぜ？」). */
 export const PENALTY_CHECKS: ReadonlySet<string> = new Set([
@@ -211,8 +213,8 @@ async function prepare(db: SqlExecutor) {
     (g) => g.status === 'SCHEDULED' && (g.home === club.abbr || g.away === club.abbr),
   );
   if (!match) throw new Error('no game to play');
-  const home = await loadTeam(db, match.home, c, { opponent: match.away, available: true });
-  const away = await loadTeam(db, match.away, c, { opponent: match.home, available: true });
+  const home = await withMedical(db, await loadTeam(db, match.home, c, { opponent: match.away, available: true }));
+  const away = await withMedical(db, await loadTeam(db, match.away, c, { opponent: match.home, available: true }));
   const userSide: TeamSide = match.home === club.abbr ? 'HOME' : 'AWAY';
   return { clubs, match, home, away, userSide };
 }
@@ -314,7 +316,13 @@ export async function gameStatements(
   const c = content();
   const st = await turnState(db);
   const out = await matchResultStatements(db, g.id, r, c, options);
-  out.push(...injuryStatements(st.seasonId, st.turnIndex, g.id, r.injuries, TURNS_PER_YEAR));
+  // The medical centre shortens the time out (docs/02 §8.5, T4-10).
+  const levels = await facilityLevels(db);
+  const medical = new Map(
+    [home, away].flatMap((t) => t.players.map((p) => [p.id, levels.get(t.id)?.MEDICAL ?? 1] as const)),
+  );
+  const injuries = r.injuries.map((i) => ({ ...i, weeks: recoveredWeeks(i.weeks, medical.get(i.playerId) ?? 1, c.finance) }));
+  out.push(...injuryStatements(st.seasonId, st.turnIndex, g.id, injuries, TURNS_PER_YEAR));
   for (const team of [home, away]) {
     const { values, together } = chemistryAfterMatch(team, team.chemistry ?? {}, r, c.balance);
     const positions = new Map(team.players.map((p) => [p.id, p.position]));
@@ -338,8 +346,8 @@ export async function turnGames(db: SqlExecutor, turnCode: string, userClub?: st
     (g) => g.turnCode === turnCode && g.status === 'SCHEDULED',
   );
   for (const g of week) {
-    const home = await loadTeam(db, g.home, c, { opponent: g.away, available: true });
-    const away = await loadTeam(db, g.away, c, { opponent: g.home, available: true });
+    const home = await withMedical(db, await loadTeam(db, g.home, c, { opponent: g.away, available: true }));
+    const away = await withMedical(db, await loadTeam(db, g.away, c, { opponent: g.home, available: true }));
     const r = simulateMatch(setupOf(g.seed, home, away, g));
     const mine = userClub !== undefined && (g.home === userClub || g.away === userClub);
     statements.push(...(await gameStatements(db, g, home, away, r, mine ? { plays: true } : {})));

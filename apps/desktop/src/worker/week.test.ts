@@ -102,6 +102,25 @@ describe('the year (T4-01)', () => {
         [st.seasonId],
       );
       expect(season?.['champion_team_id']).not.toBeNull();
+      // The money (T4-10): a full year booked for every club; the champion's prizes.
+      const nets = await db.query(
+        `SELECT t.abbr, l.team_id, SUM(l.amount_m) AS net,
+                SUM(CASE WHEN l.category = 'MEDIA' THEN l.amount_m ELSE 0 END) AS media,
+                SUM(CASE WHEN l.category = 'PRIZE' THEN l.amount_m ELSE 0 END) AS prize,
+                SUM(CASE WHEN l.category = 'TICKETS' THEN l.amount_m ELSE 0 END) AS tickets,
+                SUM(CASE WHEN l.category = 'MERCH' THEN l.amount_m ELSE 0 END) AS merch,
+                SUM(CASE WHEN l.category = 'SPONSOR' THEN l.amount_m ELSE 0 END) AS sponsor,
+                SUM(CASE WHEN l.category = 'SALARY' THEN l.amount_m ELSE 0 END) AS salary
+           FROM finance_ledger l JOIN teams t USING (team_id) WHERE l.season_id = ? GROUP BY l.team_id ORDER BY net`,
+        [st.seasonId],
+      );
+      expect(nets).toHaveLength(32);
+      for (const r of nets) expect(Number(r['media'])).toBeCloseTo(110, 1);
+      const champ = nets.find((r) => r['team_id'] === season?.['champion_team_id'])!;
+      expect(Number(champ['prize'])).toBeCloseTo(30, 1);
+      if (process.env['FINANCE_REPORT']) console.log(JSON.stringify(nets.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v * 10) / 10 : v])))));
+      const mean = nets.reduce((t, r) => t + Number(r['net']), 0) / nets.length;
+      expect(Math.abs(mean)).toBeLessThan(10);
       const awards = await loadAwards(db, st.seasonId);
       for (const type of ['MVP', 'OPOY', 'DPOY', 'COACH', 'BOWL_MVP'])
         expect(
@@ -505,5 +524,53 @@ describe('the AI GM (T4-09)', () => {
     await run({ kind: 'advanceTurn' });
     const [qb] = await db.query("SELECT COUNT(*) AS n FROM players WHERE team_id = ? AND position = 'QB' AND status = 'ACTIVE'", [aid]);
     expect(Number(qb!['n'])).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('the money (T4-10)', () => {
+  it('facilities ordered and finished, the scouting budget, the loan, the crisis, the AI’s investment', { timeout: 300_000 }, async () => {
+    const { db, run } = await newGame();
+    const f0 = (await run({ kind: 'finance' })).data;
+    expect(f0).toMatchObject({ cash: 50, loan: 0, crisis: false, budget: { value: 4 } });
+    expect(f0.facilities.map((x) => x.level)).toEqual([2, 2, 2, 3, 2]);
+    // An order: paid at once, done after its weeks.
+    const med = f0.facilities.find((x) => x.kind === 'MEDICAL')!;
+    const f1 = (await run({ kind: 'upgradeFacility', facility: 'MEDICAL' })).data;
+    expect(f1.cash).toBeCloseTo(50 - med.next!.cost, 2);
+    expect(f1.facilities.find((x) => x.kind === 'MEDICAL')).toMatchObject({ level: 2, upgrading: { to: 3, turnsLeft: med.next!.weeks } });
+    expect(f1.season.rows.find((r) => r.category === 'CONSTRUCTION')!.amount).toBeCloseTo(-med.next!.cost, 2);
+    await expect(run({ kind: 'upgradeFacility', facility: 'MEDICAL' })).rejects.toThrow();
+    expect((await run({ kind: 'setScoutingBudget', budget: 100 })).data.budget.value).toBe(8);
+    // A turn books the year's fixed costs; the work finishes on time.
+    await db.execBatch([{ sql: 'UPDATE facilities SET complete_turn_index = (SELECT turn_index + 1 FROM save_meta) WHERE upgrading_to IS NOT NULL' }]);
+    await run({ kind: 'advanceTurn' }); // O7
+    const f2 = (await run({ kind: 'finance' })).data;
+    expect(f2.facilities.find((x) => x.kind === 'MEDICAL')).toMatchObject({ level: 3 });
+    expect(f2.season.rows.find((r) => r.category === 'SCOUTING')!.amount).toBeCloseTo(-8 / 31, 1);
+    expect(f2.cash).toBeLessThan(f1.cash);
+    // Short of cash: the loan; beyond its limit, the crisis.
+    await db.execBatch([{ sql: 'UPDATE teams SET cash_m = -30 WHERE is_user = 1' }]);
+    await run({ kind: 'advanceTurn' }); // O8
+    const f3 = (await run({ kind: 'finance' })).data;
+    expect(f3.cash).toBe(0);
+    expect(f3.loan).toBeGreaterThan(30);
+    await db.execBatch([
+      { sql: 'UPDATE teams SET cash_m = -20 WHERE is_user = 1' },
+      { sql: 'UPDATE loans SET balance_m = 50 WHERE team_id = (SELECT team_id FROM teams WHERE is_user = 1)' },
+    ]);
+    expect((await run({ kind: 'finance' })).data.crisis).toBe(true);
+    await expect(run({ kind: 'upgradeFacility', facility: 'TRAINING' })).rejects.toThrow('crisis');
+    const gone = (await run({ kind: 'contracts' })).data.players.find((p) => p.salary < 2)!;
+    await run({ kind: 'releasePlayer', player: gone.id });
+    await expect(run({ kind: 'faOffer', player: gone.id, offer: { salary: 5, years: 1, guarantee: 50 } })).rejects.toThrow('crisis');
+    // The AI builds at O1 when it has the cash.
+    await db.execBatch([
+      { sql: 'INSERT INTO seasons (season_id, league_id, year, salary_cap_m, cap_floor_m) SELECT 2, league_id, year + 1, salary_cap_m, cap_floor_m FROM seasons WHERE season_id = 1' },
+      { sql: "UPDATE save_meta SET current_season_id = 2, turn_code = 'O1', turn_index = 31" },
+      { sql: 'UPDATE teams SET cash_m = 200 WHERE is_user = 0' },
+    ]);
+    await run({ kind: 'advanceTurn' });
+    const [built] = await db.query("SELECT COUNT(DISTINCT team_id) AS n FROM finance_ledger WHERE category = 'CONSTRUCTION' AND season_id = 2");
+    expect(Number(built!['n'])).toBe(31);
   });
 });

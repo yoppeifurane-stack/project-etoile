@@ -24,6 +24,7 @@ import { AbilitySchema, type AbilityDef } from './schemas/ability.ts';
 import { DevelopmentSchema, type Development } from './schemas/development.ts';
 import { EconomySchema, type Economy } from './schemas/economy.ts';
 import { DraftSchema, type Draft } from './schemas/draft.ts';
+import { FinanceSchema, type Finance } from './schemas/finance.ts';
 import { GenerationSchema, type Generation } from './schemas/generation.ts';
 import { CoveragesFileSchema, type CoveragesFile } from './schemas/coverage.ts';
 import { FormationSchema, type Formation } from './schemas/formation.ts';
@@ -61,6 +62,7 @@ const SINGLE_FILES = {
   'development.json': DevelopmentSchema,
   'economy.json': EconomySchema,
   'draft.json': DraftSchema,
+  'finance.json': FinanceSchema,
 } as const;
 type SingleName = keyof typeof SINGLE_FILES;
 
@@ -231,6 +233,8 @@ export interface LoadedContent {
   readonly economy: Economy;
   /** Scouting, the class of prospects, the draft (T4-08). */
   readonly draft: Draft;
+  /** Income, expenses, loans, facilities (T4-10). */
+  readonly finance: Finance;
 }
 
 /**
@@ -349,9 +353,16 @@ function analyze(files: readonly ContentFile[]): {
     development: parsed.single['development.json'] as Development,
     economy: parsed.single['economy.json'] as Economy,
     draft: parsed.single['draft.json'] as Draft,
+    finance: parsed.single['finance.json'] as Finance,
     schemes: parsed.single['schemes.json'] as Schemes,
     positions: parsed.single['positions.json'] as Positions,
     abilities: items<AbilityDef>('abilities'),
   };
-  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack)], loaded };
+  // finance.json (T4-10): a market for every club, and only for clubs.
+  const clubs = new Set(loaded.league.teams.map((t) => t.id));
+  const marketIssues = [
+    ...[...clubs].filter((id) => loaded.finance.markets[id] === undefined).map((id) => `no market for ${id}`),
+    ...Object.keys(loaded.finance.markets).filter((id) => !clubs.has(id)).map((id) => `market for unknown club ${id}`),
+  ].map((message) => ({ severity: 'error' as const, file: 'finance.json', where: 'markets', message }));
+  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues], loaded };
 }
