@@ -24,6 +24,7 @@ import type {
   GameplanData,
   PracticeData,
   ContractsData,
+  FreeAgentsData,
   MatchReportData,
   VisualData,
   VisualStatusData,
@@ -47,6 +48,7 @@ import { saveMainFromFile } from './players/BulkAdd.tsx';
 import { useArt } from './art/library.ts';
 import { Practice } from './training/Practice.tsx';
 import { Contracts } from './contracts/Contracts.tsx';
+import { FreeAgents } from './contracts/FreeAgents.tsx';
 
 /** The sections that have a screen so far (docs/06 §3; the rest come with T3-05 and later). */
 const AVAILABLE: ReadonlySet<Section> = new Set([
@@ -90,7 +92,7 @@ type Screen =
       /** The player open in the detail (roster). */
       readonly player?: string;
       /** The section's sub-screen (roster: list / depth; tactics: gameplan / playbook / scouting). */
-      readonly sub?: 'list' | 'depth' | 'visual' | TacticsSub;
+      readonly sub?: 'list' | 'depth' | 'visual' | 'contracts' | 'fa' | TacticsSub;
     };
 
 export function App({
@@ -114,6 +116,7 @@ export function App({
   const [gameplan, setGameplan] = useState<GameplanData | null>(null);
   const [practice, setPractice] = useState<PracticeData | null>(null);
   const [contracts, setContracts] = useState<ContractsData | null>(null);
+  const [freeAgents, setFreeAgents] = useState<FreeAgentsData | null>(null);
   /** The game being watched (T3-09c). */
   const [match, setMatch] = useState<MatchStartData | null>(null);
   /** The schedule and the result open in MATCHES (T3-10). */
@@ -238,6 +241,7 @@ export function App({
         t('dash.advanced', { from: formatTurn(r.from), to: formatTurn(r.to), n: r.played }),
         ...(r.champion ? [t('dash.champion', { team: r.champion })] : []),
         ...(r.newYear ? [t('dash.newYear', { year: r.year })] : []),
+        ...(r.signed?.length ? [t('dash.signed', { names: r.signed.join(t('list.sep')) })] : []),
         ...(r.retired?.length
           ? [t('dash.retired', {
                 names: r.retired.map((x) => t('dash.retiredOne', { name: x.name, age: x.age })).join(t('list.sep')),
@@ -250,6 +254,7 @@ export function App({
       setSchedule(null);
       setPractice(null);
       setContracts(null);
+      setFreeAgents(null);
       await store!.save('auto');
     });
 
@@ -517,8 +522,44 @@ export function App({
               )}
             </>
           );
-        } else if (screen.section === 'CONTRACTS')
-          main = contracts ? (
+        } else if (screen.section === 'CONTRACTS') {
+          const faTab = screen.sub === 'fa';
+          const openTab = (x: 'contracts' | 'fa') => {
+            setScreen({ name: 'game', section: 'CONTRACTS', sub: x });
+            if (x === 'fa') run(async () => setFreeAgents((await jobs.run({ kind: 'freeAgents' })).data));
+            else run(async () => setContracts((await jobs.run({ kind: 'contracts' })).data));
+          };
+          const tabs = (
+            <div role="tablist" className="tabs">
+              {(['contracts', 'fa'] as const).map((x) => (
+                <button key={x} type="button" role="tab" aria-selected={(x === 'fa') === faTab} onClick={() => openTab(x)}>
+                  {t(x === 'fa' ? 'contracts.tab.fa' : 'contracts.tab.contracts')}
+                </button>
+              ))}
+            </div>
+          );
+          main = faTab ? (
+            <>
+              {tabs}
+              {freeAgents ? (
+                <FreeAgents
+                  data={freeAgents}
+                  onOffer={async (player, offer) => {
+                    const r = await jobs.run({ kind: 'faOffer', player, offer });
+                    setFreeAgents(r.data);
+                    setContracts(null);
+                    setRoster(null);
+                    return r.answer;
+                  }}
+                  onWithdraw={async (player) => setFreeAgents((await jobs.run({ kind: 'faWithdraw', player })).data)}
+                />
+              ) : (
+                <p>{t('app.loading')}</p>
+              )}
+            </>
+          ) : contracts ? (
+            <>
+            {tabs}
             <Contracts
               data={contracts}
               onOffer={async (player, offer) => {
@@ -531,10 +572,11 @@ export function App({
                 setRoster(null);
               }}
             />
+            </>
           ) : (
             <p>{t('app.loading')}</p>
           );
-        else if (screen.section === 'TRAINING')
+        } else if (screen.section === 'TRAINING')
           main = practice ? (
             <Practice
               data={practice}

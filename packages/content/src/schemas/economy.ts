@@ -67,5 +67,44 @@ export const EconomySchema = z.strictObject({
     payrollShare: Share,
     guarantee: z.number().int().min(0).max(100),
   }),
+  /** Roster rules (docs/02 §9.1): by position group (OL, DL, LB …). */
+  roster: z.strictObject({
+    max: z.number().int().positive(),
+    offseasonMax: z.number().int().positive(),
+    practiceSquad: z.number().int().min(0),
+    minimum: z.record(z.string(), z.number().int().min(0)),
+    ideal: z.record(z.string(), z.number().int().min(0)),
+  }),
+  /** Free agency (docs/02 §7.4). */
+  fa: z.strictObject({
+    /** Offer score = Σ weight × part (money = salary ÷ ask, up to moneyCap). */
+    weights: z.strictObject({
+      money: Share,
+      win: Share,
+      time: Share,
+      facilities: Share,
+      ties: Share,
+    }),
+    moneyCap: z.number().positive(),
+    /** The player takes no offer below this share of the ask. */
+    minRatio: z.number().positive(),
+    /** The second turn's ask is lower by a share in this range. */
+    drop: z.tuple([Share, Share]),
+    /** AI clubs: offers a turn, the lowest OVR they offer to, salary × ask in this range. */
+    aiOffers: z.number().int().min(0),
+    aiMinOvr: z.number().int(),
+    aiOverAsk: z.tuple([z.number().positive(), z.number().positive()]),
+    /** The facilities part until T4-10 builds facilities. */
+    facilities: Share,
+  }),
 });
 export type Economy = z.infer<typeof EconomySchema>;
+
+/** Position group of the roster rules (docs/02 §9.1). */
+export function rosterGroup(position: string): string {
+  if (position === 'OT' || position === 'OG' || position === 'C') return 'OL';
+  if (position === 'DE' || position === 'DT') return 'DL';
+  if (position === 'OLB' || position === 'ILB') return 'LB';
+  if (position === 'FB') return 'RB';
+  return position;
+}

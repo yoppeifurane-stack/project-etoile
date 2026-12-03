@@ -29,20 +29,21 @@ export interface DevRow {
   readonly exp: Readonly<Partial<Record<AttrCode, number>>>;
 }
 
-/** Every active player of a club, by id. */
-export async function loadDevRows(db: SqlExecutor): Promise<DevRow[]> {
+/** Every active player of a club (or every player of a status, e.g. `FA`), by id. */
+export async function loadDevRows(db: SqlExecutor, status = 'ACTIVE'): Promise<DevRow[]> {
   const rows = await db.query(
     `SELECT p.player_id, t.abbr, p.first_name, p.last_name, p.position, p.birth_year, p.growth_type,
             p.potential_grade, p.personality, p.condition, p.season_fatigue, p.morale,
             p.popularity, p.archetype, a.*, c.caps_json, e.exp_json
-       FROM players p JOIN teams t USING (team_id) JOIN player_attributes a USING (player_id)
+       FROM players p LEFT JOIN teams t USING (team_id) JOIN player_attributes a USING (player_id)
        LEFT JOIN player_attribute_caps c USING (player_id)
        LEFT JOIN player_attribute_exp e USING (player_id)
-      WHERE p.status = 'ACTIVE' ORDER BY p.player_id`,
+      WHERE p.status = ? ORDER BY p.player_id`,
+    [status],
   );
   return rows.map((r) => ({
     playerId: Number(r['player_id']),
-    team: String(r['abbr']),
+    team: r['abbr'] === null ? '' : String(r['abbr']),
     name: `${String(r['first_name'])} ${String(r['last_name'])}`,
     position: String(r['position']) as Position,
     birthYear: Number(r['birth_year']),

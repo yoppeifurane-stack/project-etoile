@@ -35,7 +35,7 @@ import {
 import type { ContractsData } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 
-async function teamIds(db: SqlExecutor): Promise<Map<string, number>> {
+export async function teamIds(db: SqlExecutor): Promise<Map<string, number>> {
   return new Map(
     (await db.query('SELECT team_id, abbr FROM teams ORDER BY team_id')).map((r) => [
       String(r['abbr']),
@@ -44,7 +44,7 @@ async function teamIds(db: SqlExecutor): Promise<Map<string, number>> {
   );
 }
 
-async function userAbbr(db: SqlExecutor): Promise<string> {
+export async function userAbbr(db: SqlExecutor): Promise<string> {
   const [u] = await db.query(
     'SELECT t.abbr FROM save_meta m JOIN teams t ON t.team_id = m.user_team_id',
   );
@@ -52,7 +52,7 @@ async function userAbbr(db: SqlExecutor): Promise<string> {
 }
 
 /** Rarities of each player's positive abilities. */
-async function rarities(db: SqlExecutor): Promise<Map<number, string[]>> {
+export async function rarities(db: SqlExecutor): Promise<Map<number, string[]>> {
   const byId = new Map(content().abilities.map((a) => [a.id, a]));
   const out = new Map<number, string[]>();
   for (const r of await db.query('SELECT player_id, ability_id FROM player_abilities ORDER BY player_id, slot')) {
@@ -65,7 +65,7 @@ async function rarities(db: SqlExecutor): Promise<Map<number, string[]>> {
 }
 
 /** The player's ask this year. @see docs/02 §8.4 */
-function askOf(p: DevRow, year: number, rar: ReadonlyMap<number, string[]>): number {
+export function askOf(p: DevRow, year: number, rar: ReadonlyMap<number, string[]>): number {
   return askingSalary(
     {
       ovr: p.ovr,

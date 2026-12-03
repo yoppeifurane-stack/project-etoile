@@ -75,6 +75,7 @@ import type {
 import { content } from './content.ts';
 import { matchFinish, matchReport, matchStart, schedule } from './match.ts';
 import { practiceData, savePractice } from './practice.ts';
+import { faOffer, faWithdraw, freeAgentsData } from './fa.ts';
 import { contractsData, ensureContracts, negotiate, release } from './contracts.ts';
 import { advanceTurn } from './week.ts';
 import {
@@ -608,6 +609,14 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'playbook', data: await playbook(db) };
     case 'gameplan':
       return { kind: 'gameplan', data: await gameplan(db) };
+    case 'freeAgents':
+      return { kind: 'freeAgents', data: await freeAgentsData(db) };
+    case 'faOffer': {
+      const r = await faOffer(db, job.player, job.offer);
+      return { kind: 'faOffer', ...(r.answer ? { answer: r.answer } : {}), data: r.data };
+    }
+    case 'faWithdraw':
+      return { kind: 'faWithdraw', data: await faWithdraw(db, job.player) };
     case 'contracts':
       return { kind: 'contracts', data: await contractsData(db) };
     case 'negotiate': {
