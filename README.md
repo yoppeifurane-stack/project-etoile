@@ -148,6 +148,7 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 5 | T5-04 learning.db・2段階の使用処理 | ✅ |
 | Phase 5 | T5-06 音声（ビルド時TTSの仕組みと OS 音声） | ✅ |
 | Phase 5 | T5-07 学習画面 | ✅ |
+| Phase 5 | T5-08 ポイントの使い道と週の上限 | ✅ |
 | Phase 5 | T5-05 語彙 Core A1 500語 | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
