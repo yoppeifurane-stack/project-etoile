@@ -1,0 +1,26 @@
+/**
+ * @etoile/persistence — the only database interface the game uses (docs/07 §3.3). The desktop app
+ * runs it over Tauri IPC (Rust rusqlite); tests and tools run it on node:sqlite (T3-02).
+ * Schema, migrations and repositories come with T3-02.
+ * @see docs/07_tech_architecture.md §3.3, docs/08_data_model.md
+ */
+
+/** A value SQLite stores: NULL, INTEGER/REAL, TEXT or BLOB. */
+export type SqlValue = null | number | string | Uint8Array;
+
+/** One statement of a batch. */
+export interface SqlStatement {
+  readonly sql: string;
+  readonly params?: readonly SqlValue[];
+}
+
+/** A row by column name. */
+export type SqlRow = Readonly<Record<string, SqlValue>>;
+
+/** @see docs/07 §3.3 */
+export interface SqlExecutor {
+  /** Runs one query and returns its rows. */
+  query(sql: string, params?: readonly SqlValue[]): Promise<SqlRow[]>;
+  /** Runs the statements in one transaction (all or none). */
+  execBatch(statements: readonly SqlStatement[]): Promise<void>;
+}

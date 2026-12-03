@@ -26,8 +26,11 @@
     "bench": "node tools/bench.ts",
     "check:golden-jsc": "node tools/golden-cross-engine.ts",
     "golden:update": "node tools/golden-update.ts",
-    "check": "pnpm check:forbidden && pnpm typecheck && pnpm content:lint && pnpm test",
-    "format": "prettier --write ."
+    "check": "pnpm check:forbidden && pnpm typecheck && pnpm content:lint && pnpm test && pnpm test:ui",
+    "format": "prettier --write .",
+    "test:ui": "pnpm --filter @etoile/desktop test",
+    "test:rust": "cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --lib",
+    "tauri": "pnpm --filter @etoile/desktop tauri"
   },
   "devDependencies": {
     "@types/node": "^22.18.0",

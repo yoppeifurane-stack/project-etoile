@@ -1,0 +1,21 @@
+/* T3-01: plain functional styles; the look comes in Phase 7 (docs/09 Phase 3 risks). */
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+}
+body {
+  margin: 0;
+}
+.app {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+.subtitle,
+.env {
+  opacity: 0.7;
+}
+button {
+  font-size: 1rem;
+  padding: 8px 16px;
+}

@@ -75,6 +75,8 @@ pnpm ovr-vs-ability     # OVR80・能力なし vs OVR75・Elite（スキーム�
 pnpm season [--seed 1]  # ヘッドレスで1シーズン（--seasons N で集計）
 pnpm league-gen         # 生成24球団を content/league.json に（--check で一致の確認）
 pnpm bench              # 性能：1試合・1週・1シーズン（--workers N）
+pnpm test:ui            # デスクトップ UI の Vitest（pnpm check に含む）
+pnpm test:rust          # Rust（src-tauri）の単体テスト（Rust が要る）
 pnpm league-sim --seasons 30
 pnpm tauri dev          # デスクトップアプリ（Phase 3〜）
 ```
