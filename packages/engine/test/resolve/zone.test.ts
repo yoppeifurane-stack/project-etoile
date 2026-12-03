@@ -28,6 +28,7 @@ import {
   resolveCoverage,
   respCells,
   separationAt,
+  stickToGo,
   standardTeam,
   zoneDefenders,
   zoneQuality,
@@ -250,6 +251,38 @@ describe('zone separation (§6.5.4)', () => {
       mods: [],
     });
     close(separationAt(run, run.readyTime + 1), run.sepReady + balance.sep.driftZone, 1e-12);
+  });
+});
+
+describe('defending the sticks on 3rd and 4th down (§6.5.6, T1-24b)', () => {
+  const K = balance.stick;
+  const sep = (toGo: number | undefined, id = 'HITCH') =>
+    zoneSeparation({
+      receiver: standardTeam('HOME').players.find((p) => p.id === 'HOME-WR1')!,
+      receiverSlot: 'X',
+      route: route(id),
+      load: 0.5,
+      near: [],
+      balance,
+      rng: createRng(7n, 'stick'),
+      situation,
+      mods: [],
+      ...(toGo !== undefined ? { toGo } : {}),
+    }).sepReady;
+
+  it('applies from stick.minDown with at least stick.minDistance to go', () => {
+    assert.equal(stickToGo(balance, K.minDown - 1, 10), undefined);
+    assert.equal(stickToGo(balance, K.minDown, K.minDistance - 1), undefined);
+    assert.equal(stickToGo(balance, K.minDown, 8), 8);
+    assert.equal(stickToGo(balance, 4, 12), 12);
+  });
+
+  it('routes caught near the marker lose stick.sepPenalty; others do not', () => {
+    const d = route('HITCH').depth;
+    close(sep(undefined) - sep(d), K.sepPenalty, 1e-9, 'at the marker');
+    close(sep(undefined) - sep(d + K.markerWindow), K.sepPenalty, 1e-9, 'window edge');
+    close(sep(undefined) - sep(d + K.markerWindow + 2), 0, 1e-9, 'well short of the marker');
+    close(sep(undefined) - sep(Math.max(0, d - K.markerWindow - 2)), 0, 1e-9, 'past the marker');
   });
 });
 

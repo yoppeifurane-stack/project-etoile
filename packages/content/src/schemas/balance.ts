@@ -98,6 +98,19 @@ export const BalanceSchema = z.strictObject({
     patternScale: C,
     patternMax: C,
   }),
+  /**
+   * Defending the sticks on 3rd and 4th down (docs/03 §6.5.6, T1-24b): zone defenders sit at the
+   * marker (separation − sepPenalty for routes caught within `markerWindow` yards of it) and rally on a
+   * catch short of it (+ tackleShort to each tackle logit). Only from `minDown` with at least
+   * `minDistance` yards to go.
+   */
+  stick: z.strictObject({
+    minDown: z.number().int().min(1).max(4),
+    minDistance: C,
+    markerWindow: z.number().finite().min(0),
+    sepPenalty: C,
+    tackleShort: C,
+  }),
   sep: z.strictObject({
     sigma: Sigma,
     driftShortMan: C,

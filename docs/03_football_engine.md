@@ -727,6 +727,16 @@ function zoneSeparation(wr, route, ctx): number {
 - プレーアクションで食いついた守備者（`bitten`）は、ゾーンなら背後のマスの責任度が減り、マンなら担当の分離が増える（§6.10.1、T1-11）。
 - 中立地（`neutral`）ではどちらにもホームの利をつけない。
 
+#### 6.5.6 3rd・4th down のマーカー守備（T1-24b）
+
+3rd down の更新率が高すぎた（T1-24 で 43〜45%、目標 37〜42%）。NFL の守備は 3rd down の中〜長距離で「マーカー（ファーストダウンの線）に座る」：ゾーンの守備者はマーカーの深さで待ち、手前で捕られたら前に詰めてマーカーの手前で倒す。これを相性表ではなく仕組みとして入れる。
+
+- **適用**：`down ≥ stick.minDown`（3）かつ残り `≥ stick.minDistance`（3ヤード）。それ未満の短い距離（3rd & 1〜2）は対象外（ラン・スニークの判断はそのまま）。
+- **マーカー付近の分離**：ゾーンで守られたルートのうち、捕球の深さ（`route.depth`）がマーカーから `stick.markerWindow`（3ヤード）以内のものは、ゾーン分離から `stick.sepPenalty`（0.9）を引く。マンは対象外（守備者は受け手について行くため）。
+- **手前の囲い込み**：エアヤードがマーカーに届かない捕球（スクリーンを含む）は、YAC のタックル判定ごとにロジット `+stick.tackleShort`（1.5）。寄与は `tackle.stick` として FactorLog に記録する。
+- 完了率が下がった分は `sep.catchOffset` を 1.6 → 1.7 に上げて戻した（全パス共通の較正値。§6.8.2）。
+- 結果は `docs/calibration/T1-24b.md`。
+
 ### 6.6 QBの読み（プログレッション）
 
 ```ts
@@ -849,7 +859,7 @@ const airTime  = 0.25 + airYards / speed;
 - マン：`sepCatch = sep(tThrow + airTime)`（深いルートは速い方が離す）。
 - ゾーン：`sepCatch = sepThrow - airTime * (0.9 + 0.006*(eff(d,'PRC')-50))`（ボールを見て寄る）。
 - 強肩補正：INTER/DEEPで `sepCatch += 0.1 * (eff(qb,'THP') - 70) / 10`（窓が閉じる前に届く）。
-- **物差しの補正（T1-10c）**：上の式で出した分離に、マン・ゾーン・`OPEN` の区別なく `sep.catchOffset`（1.6yd）を足し、さらに `rng.normal(0, sep.catchSpread)`（1.4yd）のばらつきを足す（`catchSpread` が0なら乱数を使わない）。NFL Next Gen Stats の「ボールが届いた瞬間の分離」（平均およそ2〜3yd、1yd未満は約15%）に合わせるため。QBの判断（§6.6）は補正前の値で行うので、誰にいつ投げるかは変わらない。
+- **物差しの補正（T1-10c）**：上の式で出した分離に、マン・ゾーン・`OPEN` の区別なく `sep.catchOffset`（1.7yd。T1-24b で 1.6 から変更）を足し、さらに `rng.normal(0, sep.catchSpread)`（1.4yd）のばらつきを足す（`catchSpread` が0なら乱数を使わない）。NFL Next Gen Stats の「ボールが届いた瞬間の分離」（平均およそ2〜3yd、1yd未満は約15%）に合わせるため。QBの判断（§6.6）は補正前の値で行うので、誰にいつ投げるかは変わらない。
 - ゾーンで寄ってくる守備者は、そのルートの主な守備者（§6.5.5 の `defenderId`）。マンで誰も付いていない受け手（`OPEN`）には寄る人がいない。移動しながらの投球（§6.7 b）は、空中の間もスクランブル・ドリル（`sep.driftScramble`）が続く。
 
 #### 6.8.3 ボールの質（プレースメント）
@@ -1650,8 +1660,9 @@ interface PlayRecord {
   "man":      { "k_rr": 0.07, "k_spd": 0.05, "k_quick": 0.02, "rubBonus": 0.8, "deepHelp": 0.8, "robberHelp": 0.5, "uncovered": 6.0 },
   "zone":     { "Z0": 2.3, "Z1": 1.4, "k_rr": 0.04, "k_awr": 0.03, "maxLoad": 1.6, "flowWindow": 0.8,
                 "areaThreshold": 0.5, "qualityBase": 0.6, "qualityK": 0.004, "patternCenter": 50, "patternScale": 100, "patternMax": 0.49 },
+  "stick":    { "minDown": 3, "minDistance": 3, "markerWindow": 3, "sepPenalty": 0.9, "tackleShort": 1.5 },
   "sep":      { "sigma": 0.55, "driftShortMan": -0.4, "driftDeepK": 0.05, "driftDeepCap": 1.5, "driftZone": -0.6, "driftScramble": 0.4,
-                "catchOffset": 1.6, "catchSpread": 1.4 },
+                "catchOffset": 1.7, "catchSpread": 1.4 },
   "qb":       { "thrBase": 1.2, "hurryWindow": 0.4, "readTimeBase": 0.62, "readTimeK": 0.004, "readTimeCenter": 50,
                 "noiseBase": 0.2, "noiseK": 0.012, "aggressionK": 0.4, "gunslingerBonus": 0.2, "thirdDownPenalty": 0.6,
                 "checkdownBonus": 0.3, "pressureThrowSlack": 0.8, "anticipationBase": 0.10, "anticipationK": 0.004, "anticipationMax": 0.35 },
@@ -1740,7 +1751,7 @@ interface PlayRecord {
   - `sack.finishBase`・`finishK`：ラッシャーがQBを倒しきるロジット＝基準＋係数×(TAK − (0.5 STR＋0.5 ELU))（§6.7 d）。
   - `zone.Z0`・`zone.Z1`：ゾーンの基準分離と重さの効き（3.0 → 2.3、2.0 → 1.4。Z1 は設計の初期値1.6から1.4へ調整。経緯は `docs/calibration/T1-10b.md`、§6.5.4）。`yac.sepK`：YACで分離に掛ける係数（0.9 → 0.6、§6.9）。
 - **T1-10c で追加・変更した係数**（経緯は `docs/calibration/T1-10c.md`）：
-  - `sep.catchOffset`：着弾時の分離に足す共通の値（1.6yd、§6.8.2）。`sep.catchSpread`：着弾時の分離に足す正規分布のばらつきの標準偏差（1.4yd。0 なら乱数を使わない）。
+  - `sep.catchOffset`：着弾時の分離に足す共通の値（1.7yd、§6.8.2）。`sep.catchSpread`：着弾時の分離に足す正規分布のばらつきの標準偏差（1.4yd。0 なら乱数を使わない）。
   - `yac.baseScale`：YAC の平均（ルートの基準＋分離＋完璧な球）に掛ける倍率（0.6、§6.9）。`yac.sepFloor`：YAC が分離に反応し始める基準（0.5 → 2.1。物差しをずらした分だけ上げた）。
   - `air.longThrowStart`・`longThrowPen`：深いパスの精度の低下を、空中距離10ydを超えた分に 8.0/yd ずつかける（T1-24 で 6.0 から）（40yd・0.5/yd から変更、§6.8.3）。
 - **T1-11 で追加した係数**（経緯は `docs/calibration/T1-11.md`）：

@@ -64,6 +64,13 @@
     "patternScale": 100,
     "patternMax": 0.49
   },
+  "stick": {
+    "minDown": 3,
+    "minDistance": 3,
+    "markerWindow": 3,
+    "sepPenalty": 0.9,
+    "tackleShort": 1.5
+  },
   "sep": {
     "sigma": 0.55,
     "driftShortMan": -0.4,
@@ -71,7 +78,7 @@
     "driftDeepCap": 1.5,
     "driftZone": -0.6,
     "driftScramble": 0.4,
-    "catchOffset": 1.6,
+    "catchOffset": 1.7,
     "catchSpread": 1.4
   },
   "qb": {

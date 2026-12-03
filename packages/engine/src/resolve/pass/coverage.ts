@@ -48,6 +48,8 @@ export interface CoverageInput extends ResolveContext {
   readonly routes: readonly Route[];
   /** Defenders who bit on a play-action fake (docs/03 §6.10.1, T1-11). */
   readonly bitten?: readonly DefSlot[];
+  /** Yards to the marker on a stick down (docs/03 §6.5.6, T1-24b). */
+  readonly toGo?: number;
   readonly flog?: FactorLog;
 }
 

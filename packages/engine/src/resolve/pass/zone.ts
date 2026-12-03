@@ -212,12 +212,29 @@ export interface ZoneSepInput extends ResolveContext {
   readonly route: Route;
   readonly load: number;
   readonly near: readonly { readonly player: PlayerSnapshot; readonly slot: Slot }[];
+  /** Yards to the marker on a stick down (see `stickToGo`); undefined otherwise. */
+  readonly toGo?: number;
+}
+
+/**
+ * The yards to go when the defense plays the sticks (3rd/4th down from stick.minDown with at least
+ * stick.minDistance to go, T1-24b), or undefined. @see docs/03 §6.5.6
+ */
+export function stickToGo(
+  balance: ResolveContext['balance'],
+  down: number,
+  distance: number,
+): number | undefined {
+  const K = balance.stick;
+  return down >= K.minDown && distance >= K.minDistance ? distance : undefined;
 }
 
 /**
  * Zone separation at the ready time: Z0 − Z1 × min(load, maxLoad), route running, awareness
- * against the nearby defenders' PRC (70 if none), the route's zone bonus, ADD_SEP, noise.
- * @see docs/03 §6.5.4
+ * against the nearby defenders' PRC (70 if none), the route's zone bonus, ADD_SEP, noise. On a
+ * stick down, a route caught within stick.markerWindow yards of the marker loses stick.sepPenalty
+ * (the zone sits at the sticks, T1-24b).
+ * @see docs/03 §6.5.4, §6.5.6
  */
 export function zoneSeparation(input: ZoneSepInput): RouteRun {
   const { route, balance } = input;
@@ -235,6 +252,9 @@ export function zoneSeparation(input: ZoneSepInput): RouteRun {
   sep += Z.k_rr * (w(rr) - 70);
   sep += Z.k_awr * (w('AWR') - prc);
   sep += route.zoneBonus;
+  if (input.toGo !== undefined && Math.abs(route.depth - input.toGo) <= balance.stick.markerWindow) {
+    sep -= balance.stick.sepPenalty;
+  }
   sep += separationBonus(input.mods, input.receiver.id);
   for (const d of input.near) sep += separationBonus(input.mods, d.player.id);
   sep += input.rng.normal(0, balance.sep.sigma);

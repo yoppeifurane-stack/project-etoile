@@ -25,6 +25,7 @@
     "passDefense.ballQuality": "投球の質",
     "interception.chance": "インターセプトの機会",
     "tackle.matchup": "タックル 対 突破",
+    "tackle.stick": "マーカー手前の囲い込み",
     "pocketMove.pocket": "ポケット感覚",
     "sackFinish.matchup": "タックル 対 QBの強さ",
     "playActionBite.fake": "フェイク 対 プレー認識",
