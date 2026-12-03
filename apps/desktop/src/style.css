@@ -753,3 +753,150 @@ ul.plain {
 .scouting .ability {
   margin-right: 6px;
 }
+/* T3-09c: the match viewer (docs/06 §5). */
+.match {
+  display: grid;
+  gap: 12px;
+}
+.scoreboard {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+.sb-team {
+  border-bottom: 4px solid;
+  padding: 0 4px;
+  font-size: 1.2rem;
+}
+.match-field {
+  width: 100%;
+  max-height: 200px;
+}
+.field-grass {
+  fill: #3f7d3a;
+}
+.field-line {
+  stroke: #fff;
+  stroke-width: 0.2;
+  opacity: 0.6;
+}
+.field-num {
+  fill: #fff;
+  font-size: 3px;
+  text-anchor: middle;
+  opacity: 0.8;
+}
+.field-ez {
+  fill: #fff;
+  font-size: 3.4px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.field-los {
+  stroke: #1e63d6;
+  stroke-width: 0.5;
+}
+.field-first {
+  stroke: #f2c500;
+  stroke-width: 0.5;
+}
+.field-drive {
+  stroke: #fff;
+  stroke-width: 1;
+  opacity: 0.45;
+}
+.field-gain {
+  stroke: #fff;
+  stroke-width: 0.6;
+}
+.field-arrow {
+  fill: #fff;
+}
+.field-ball {
+  fill: #7a4a1f;
+  stroke: #fff;
+  stroke-width: 0.25;
+}
+.match-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+.match-columns h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+.match-log ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.match-log li button {
+  all: unset;
+  display: block;
+  width: 100%;
+  padding: 4px 6px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.match-log li.key button {
+  font-weight: 600;
+}
+.match-log li.selected button {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.match-log li.fold {
+  padding: 2px 6px;
+  opacity: 0.6;
+}
+.this-play p {
+  margin: 4px 0;
+}
+.why .factors,
+.why .checks {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.why .factors li {
+  border-radius: 10px;
+  padding: 0 6px;
+}
+.why .factors li.plus:not([class*='ability-']) {
+  color: #2e7d32;
+}
+.why .factors li.minus:not([class*='ability-']) {
+  color: #c62828;
+}
+.why .factors li[class*='ability-'] {
+  color: #fff;
+}
+.play-abilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.halftime p {
+  margin: 4px 0;
+}
+.final .others {
+  columns: 2;
+}
+button.primary {
+  font-weight: 600;
+}
+@media (prefers-color-scheme: dark) {
+  .why .factors li.plus:not([class*='ability-']) {
+    color: #81c784;
+  }
+  .why .factors li.minus:not([class*='ability-']) {
+    color: #ef9a9a;
+  }
+}

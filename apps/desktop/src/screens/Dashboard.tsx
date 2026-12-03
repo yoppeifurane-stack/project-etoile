@@ -11,7 +11,16 @@ import { formatRecord, formatTurn } from '../i18n/format.ts';
 
 const TODO: readonly MessageKey[] = ['dash.todo.depth', 'dash.todo.plan', 'dash.todo.playbook'];
 
-export function Dashboard({ data }: { data: DashboardData }) {
+export function Dashboard({
+  data,
+  onWatch,
+  busy = false,
+}: {
+  data: DashboardData;
+  /** Watches the next game (T3-09c). */
+  onWatch?: () => void;
+  busy?: boolean;
+}) {
   const [done, setDone] = useState<ReadonlySet<MessageKey>>(new Set());
   const n = data.nextMatch;
   return (
@@ -33,6 +42,11 @@ export function Dashboard({ data }: { data: DashboardData }) {
               {'　'}
               {t('dash.winPct', { pct: n.winPct })}
             </p>
+            {onWatch && (
+              <button type="button" className="primary" disabled={busy} onClick={onWatch}>
+                {t('dash.watch')}
+              </button>
+            )}
           </>
         ) : (
           <p>{t('dash.noNext')}</p>

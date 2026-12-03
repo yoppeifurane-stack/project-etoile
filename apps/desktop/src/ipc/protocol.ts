@@ -42,7 +42,11 @@ export type WorkerJob =
       readonly kind: 'savePlaybook';
       readonly side: 'offense' | 'defense';
       readonly entries: Readonly<Record<string, PlaybookEntry>>;
-    };
+    }
+  /** Plays the user's next game to halftime (T3-09c). */
+  | { readonly kind: 'matchStart' }
+  /** Plays the second half (with the halftime plan) and saves the game and the week (T3-09c). */
+  | { readonly kind: 'matchFinish'; readonly plan?: GameplanPlan };
 
 /** An offensive play as the playbook shows it (docs/06 §4.5, T3-07). */
 export interface PlaybookPlay {
@@ -323,7 +327,99 @@ export type JobResult =
       readonly preview: GameplanData['preview'];
     }
   | { readonly kind: 'saveGameplan'; readonly data: GameplanData }
-  | { readonly kind: 'savePlaybook'; readonly data: PlaybookData };
+  | { readonly kind: 'savePlaybook'; readonly data: PlaybookData }
+  | { readonly kind: 'matchStart'; readonly data: MatchStartData }
+  | { readonly kind: 'matchFinish'; readonly data: MatchFinishData };
+
+/** One play as the match viewer shows it (docs/06 §5; T3-09c). */
+export interface PlayView {
+  readonly no: number;
+  readonly period: number;
+  /** Seconds left in the quarter at the snap. */
+  readonly clock: number;
+  readonly offense: 'HOME' | 'AWAY';
+  readonly down: number;
+  readonly distance: number;
+  /** Yards from the offense's own goal line (0–100). */
+  readonly ballOn: number;
+  readonly drive: number;
+  readonly kind: string;
+  readonly result: string;
+  readonly yards: number;
+  readonly firstDown: boolean;
+  readonly turnover?: string;
+  readonly scoreType?: string;
+  /** Score after the play. */
+  readonly score: { readonly home: number; readonly away: number };
+  readonly text: string;
+  readonly key: boolean;
+  /** The offensive play (name) and the defensive call (coverage name, blitz). */
+  readonly offCall?: string;
+  readonly defCall?: string;
+  readonly blitz?: boolean;
+  /** The abilities worth telling (principals, rarest first). */
+  readonly abilities: readonly {
+    readonly nameJa: string;
+    readonly rarity: string;
+    readonly description: string;
+    readonly player: string;
+  }[];
+  /** The check that decided the play and its probability (none for penalties and the like). */
+  readonly decisive?: { readonly check: string; readonly p: number };
+  /** Every check made, without the penalty checks (the 「詳細」). */
+  readonly checks: readonly { readonly check: string; readonly p: number }[];
+  /**
+   * The biggest contributions (logit, summed by key), without the penalty checks; an ability's
+   * contribution carries its rarity (shown in the ability colour, docs/06 §5.4).
+   */
+  readonly factors: readonly {
+    readonly label: string;
+    readonly logit: number;
+    readonly rarity?: string;
+  }[];
+}
+
+/** The halftime panel (docs/06 §5.5, D-04; T3-09c). */
+export interface HalftimeView {
+  readonly oppOffense: OffensePreview;
+  readonly oppDefense: DefensePreview;
+  readonly ownFamilies: readonly {
+    readonly family: string;
+    readonly plays: number;
+    readonly successPct: number;
+  }[];
+  readonly tired: readonly { readonly label: string; readonly energy: number }[];
+  readonly advice: readonly Advice[];
+  /** The plan the first half was played with. */
+  readonly plan: GameplanPlan;
+  readonly players: readonly GameplanPlayer[];
+  readonly oppPlayers: readonly GameplanPlayer[];
+}
+
+export interface MatchStartData {
+  readonly matchId: number;
+  readonly turnCode: string;
+  readonly home: ClubRef;
+  readonly away: ClubRef;
+  readonly userSide: 'HOME' | 'AWAY';
+  readonly plays: readonly PlayView[];
+  readonly halftime: HalftimeView;
+  /** Coverage id → name. */
+  readonly coverages: Readonly<Record<string, string>>;
+}
+
+export interface MatchFinishData {
+  readonly plays: readonly PlayView[];
+  readonly final: { readonly home: number; readonly away: number };
+  readonly overtime: boolean;
+  /** Other games of the week played with it. */
+  readonly others: readonly {
+    readonly home: string;
+    readonly away: string;
+    readonly homeScore: number;
+    readonly awayScore: number;
+  }[];
+}
 
 /** A short summary of a demo match (for the skeleton screen). */
 export interface DemoMatchSummary {

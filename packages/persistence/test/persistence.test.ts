@@ -23,6 +23,7 @@ import {
   saveDepth,
   savePlaybook,
   savePlan,
+  saveMatchResult,
   loadPlan,
   seasonMatches,
   type GeneratedRoster,
@@ -272,5 +273,33 @@ describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', a
       /blitzRate/,
     );
     await savePlan(db, 'LVE', { plan: before.plan!, defensePlan: before.defensePlan! });
+  });
+
+  it('a played game: score, FINAL and its plays (T3-09c)', async () => {
+    const [g] = await seasonMatches(db);
+    const r = simulateMatch({
+      seed: BigInt(g!.seed),
+      rules: c.rules,
+      balance: c.balance,
+      commentary: c.commentary,
+      content: c.pack,
+      epTable: c.epTable,
+      abilityDefs: c.abilities,
+      home: await loadTeam(db, g!.home, c),
+      away: await loadTeam(db, g!.away, c),
+      options: { playoff: false },
+    });
+    await saveMatchResult(db, g!.id, r, { plays: true });
+    const [after] = await seasonMatches(db);
+    assert.equal(after!.status, 'FINAL');
+    assert.equal(after!.homeScore, r.finalScore.home);
+    assert.equal(after!.awayScore, r.finalScore.away);
+    const [n] = await db.query(
+      'SELECT COUNT(*) AS n, SUM(is_key) AS k FROM match_plays WHERE match_id = ?',
+      [g!.id],
+    );
+    assert.equal(Number(n!['n']), r.plays.length);
+    assert.equal(Number(n!['k']), r.plays.filter((p) => p.isKeyPlay).length);
+    await assert.rejects(saveMatchResult(db, g!.id, r), /FINAL/);
   });
 });

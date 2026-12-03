@@ -69,6 +69,7 @@ import type {
   WorkerJob,
 } from '../ipc/protocol.ts';
 import { content } from './content.ts';
+import { matchFinish, matchStart } from './match.ts';
 
 /** The first season of a new game (docs/02 §4.2). */
 export const FIRST_YEAR = 2027;
@@ -556,5 +557,9 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       await savePlaybook(db, club.abbr, job.side, job.entries);
       return { kind: 'savePlaybook', data: await playbook(db) };
     }
+    case 'matchStart':
+      return { kind: 'matchStart', data: await matchStart(db) };
+    case 'matchFinish':
+      return { kind: 'matchFinish', data: await matchFinish(db, job.plan) };
   }
 }

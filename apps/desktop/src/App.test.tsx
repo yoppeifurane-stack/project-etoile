@@ -305,4 +305,31 @@ describe('App (T3-03, T3-04)', () => {
     expect(screen.getByText('主要選手')).toBeTruthy();
     expect(screen.getByText(/^\d+%（3rd down \d+%）$/)).toBeTruthy();
   }, 60_000);
+
+  it('watches the next game: halftime, the second half, the final score (T3-09c)', async () => {
+    const { store } = await setup();
+    fireEvent.click(button('ニューゲーム'));
+    fireEvent.click(button('この設定で始める'));
+    const next = await screen.findByRole('region', { name: '次の試合' }, { timeout: 30_000 });
+    const week = /第(\d+)週/.exec(next.textContent!)![1];
+    fireEvent.click(button('観戦する'));
+    await screen.findByRole('region', { name: '試合観戦' }, { timeout: 30_000 });
+    // Autosaved before the game (docs/02 §13).
+    expect((await store.list()).filter((s) => s.slot.startsWith('auto'))).toHaveLength(2);
+    fireEvent.click(button('⏩ 結果まで'));
+    const half = await screen.findByRole('region', { name: 'ハーフタイム' });
+    expect(half.textContent).toMatch(/相手の守備：.+ブリッツ \d+%/);
+    // The commentary and 「このプレー」 with 「なぜ？」.
+    expect(
+      screen.getByRole('region', { name: '実況' }).querySelectorAll('li').length,
+    ).toBeGreaterThan(40);
+    expect(screen.getByRole('region', { name: 'このプレー' }).textContent).toContain('なぜ？');
+    fireEvent.click(button('後半へ'));
+    const final = await screen.findByRole('region', { name: '試合終了' }, { timeout: 30_000 });
+    expect(final.textContent).toMatch(/(勝利！|敗戦|引き分け)/);
+    expect(final.textContent).toContain('今週のほかの試合');
+    fireEvent.click(button('ホームに戻る'));
+    const after = await screen.findByRole('region', { name: '次の試合' }, { timeout: 30_000 });
+    expect(/第(\d+)週/.exec(after.textContent!)![1]).toBe(String(Number(week) + 1));
+  }, 90_000);
 });

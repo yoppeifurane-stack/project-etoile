@@ -832,6 +832,11 @@ export function createMatch(setup: MatchSetup): MatchSim {
     step(): PlayRecord | null {
       for (;;) {
         if (gs.phase === 'END') return null;
+        // Halftime stop when the last play itself ended the 2nd quarter (T3-09c).
+        if (stopAtHalf && gs.period >= 3 && !halted) {
+          halted = true;
+          return null;
+        }
         refreshTeams();
         flog = new FactorLog();
         // A timeout before the next snap stops the clock (§11.5).

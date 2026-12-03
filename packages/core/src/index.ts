@@ -8,3 +8,4 @@ export * from './team/chemistry.ts';
 export * from './team/depth.ts';
 export * from './team/plan-preview.ts';
 export * from './team/plan-advice.ts';
+export * from './match/halftime.ts';
