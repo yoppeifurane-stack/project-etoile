@@ -822,6 +822,7 @@ CREATE TABLE vocab_cards (                 -- 1語×形式ごとに1枚（02 §1
   difficulty     REAL    NOT NULL,
   elapsed_days   INTEGER NOT NULL,
   scheduled_days INTEGER NOT NULL,
+  learning_steps INTEGER NOT NULL DEFAULT 0, -- FSRS の学習ステップ（ts-fsrs 5、T5-02）
   reps           INTEGER NOT NULL,
   lapses         INTEGER NOT NULL,
   state          INTEGER NOT NULL,          -- FSRSの状態（New/Learning/Review/Relearning）

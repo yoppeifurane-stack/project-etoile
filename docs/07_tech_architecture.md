@@ -155,7 +155,7 @@ interface SqlExecutor {
 | 画像処理 | imageクレート（Rust） | 縮小・切り抜き・WebP変換（`11` §7.2） |
 | TypeScriptの実行 | Node 22.18以降の型除去（`.ts` を直接実行） | `erasableSyntaxOnly`（enum・namespace・引数プロパティ禁止）、import は `.ts` 拡張子付き |
 | データ検証 | Zod | コンテンツJSON・balance.json・セーブの読み込み時 |
-| SRS | ts-fsrs（FSRSのTypeScript実装） | オープンソース。ライセンスは採用時に確認 |
+| SRS | ts-fsrs 5.4.2（FSRSのTypeScript実装） | MIT、依存なし。6.x は Node 24 以上なので 5.x（T5-02） |
 | テスト | 純TSパッケージは `node:test`（依存なし）（プロパティテストは自作の `forAll`。`03` §14.3）、UIはVitest、E2EはPlaywright（Vite開発サーバー＋IPCモック） | |
 | 多言語 | i18next | 日本語を基本、英語は将来 |
 | 配布 | `tauri build` | Mac（.app／dmg）、Windows（NSIS／MSI） |
