@@ -22,8 +22,12 @@ async function newGame() {
     { kind: 'newGame', masterSeed: '20270301', difficulty: 'VETERAN', now: '2027-03-01T10:00:00Z' },
     db,
   );
-  const run = <K extends WorkerJob['kind']>(job: Extract<WorkerJob, { kind: K }>) =>
-    runJob(job, db) as Promise<Extract<JobResult, { kind: K }>>;
+  // sql.js is synchronous: a turn is one long chain of microtasks, so let Vitest's own messages
+  // through between jobs.
+  const run = async <K extends WorkerJob['kind']>(job: Extract<WorkerJob, { kind: K }>) => {
+    await new Promise((r) => setTimeout(r, 0));
+    return (await runJob(job, db)) as Extract<JobResult, { kind: K }>;
+  };
   return { db, run };
 }
 
@@ -51,6 +55,16 @@ describe('the year (T4-01)', () => {
     { timeout: 600_000 },
     async () => {
       const { db, run } = await newGame();
+      const ovrSum = async (where: string) =>
+        Number(
+          (
+            await db.query(
+              `SELECT SUM(a.ovr) AS s FROM players p JOIN player_attributes a USING (player_id)
+                WHERE p.status = 'ACTIVE' AND ${where}`,
+            )
+          )[0]!['s'],
+        );
+      const young0 = await ovrSum('p.birth_year >= (SELECT MAX(year) FROM seasons) - 23');
       for (let i = 0; i < 3; i++) await run({ kind: 'advanceTurn' });
       // W1 … W18 with the user's games simulated.
       for (let w = 1; w <= 18; w++) {
@@ -95,6 +109,30 @@ describe('the year (T4-01)', () => {
       expect(
         (await seasonGames(db, next.seasonId)).filter((g) => g.kind === 'REGULAR'),
       ).toHaveLength(272);
+      // T4-03: the young grew over the season; every player has caps; condition and morale moved.
+      expect(await ovrSum(`p.birth_year >= ${st.year - 23}`)).toBeGreaterThan(young0);
+      const [caps] = await db.query(
+        `SELECT COUNT(*) AS n FROM players p LEFT JOIN player_attribute_caps c USING (player_id)
+          WHERE p.status = 'ACTIVE' AND c.player_id IS NULL`,
+      );
+      expect(Number(caps!['n'])).toBe(0);
+      const [moved] = await db.query(
+        "SELECT COUNT(*) AS n FROM players WHERE condition <> 'NORMAL' OR morale <> 60",
+      );
+      expect(Number(moved!['n'])).toBeGreaterThan(100);
+      // O1: the year's decline, the history and retirements.
+      const o1 = (await run({ kind: 'advanceTurn' })).data;
+      expect(o1.from).toBe('O1');
+      const [hist] = await db.query(
+        'SELECT COUNT(*) AS n FROM player_attribute_history WHERE season_id = ?',
+        [next.seasonId],
+      );
+      expect(Number(hist!['n'])).toBeGreaterThan(1000);
+      const [gone] = await db.query(
+        "SELECT COUNT(*) AS n, MIN(team_id) AS t FROM players WHERE status = 'RETIRED'",
+      );
+      expect(Number(gone!['n'])).toBeGreaterThan(0);
+      expect(gone!['t']).toBeNull();
       const d = (await run({ kind: 'dashboard' })).data;
       expect(d.year).toBe(st.year + 1);
       expect(d.user.wins + d.user.losses).toBe(0);

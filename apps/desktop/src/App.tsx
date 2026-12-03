@@ -230,6 +230,11 @@ export function App({
         t('dash.advanced', { from: formatTurn(r.from), to: formatTurn(r.to), n: r.played }),
         ...(r.champion ? [t('dash.champion', { team: r.champion })] : []),
         ...(r.newYear ? [t('dash.newYear', { year: r.year })] : []),
+        ...(r.retired?.length
+          ? [t('dash.retired', {
+                names: r.retired.map((x) => t('dash.retiredOne', { name: x.name, age: x.age })).join(t('list.sep')),
+              })]
+          : []),
       ];
       setNotice(lines.join(' '));
       setData((await jobs!.run({ kind: 'dashboard' })).data);

@@ -411,6 +411,8 @@ export interface AdvanceData {
   };
   /** The Étoile Bowl winner (after PO4). */
   readonly champion?: string;
+  /** The user's players who retired (O1, T4-03). */
+  readonly retired?: readonly { readonly name: string; readonly age: number }[];
   /** The year turned over (the season's awards are in). */
   readonly newYear?: boolean;
   /** After W18 and each round: whether the user still plays. */
