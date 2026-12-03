@@ -122,7 +122,23 @@ export function Dashboard({
       </section>
       <section className="card" aria-label={t('dash.news')}>
         <h3>{t('dash.news')}</h3>
-        <p className="help">{t('dash.newsEmpty')}</p>
+        {data.news.length === 0 ? (
+          <p className="help">{t('dash.newsEmpty')}</p>
+        ) : (
+          <ul className="news">
+            {data.news.map((n) => (
+              <li key={n.id} className={n.user ? 'mine' : undefined}>
+                {t('dash.newsTrade', {
+                  turn: formatTurn(n.turnCode),
+                  a: n.a.name,
+                  b: n.b.name,
+                  aGave: n.aGave.join('、'),
+                  bGave: n.bGave.join('、'),
+                })}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
       <section
         className="card"

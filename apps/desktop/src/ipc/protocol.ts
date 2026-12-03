@@ -431,6 +431,22 @@ export interface DashboardData {
   readonly canAdvance: boolean;
   /** The latest awards: the season's main ones and the last players of the week (T4-01). */
   readonly awards: readonly AwardView[];
+  /** The latest news, newest first (T4-16). */
+  readonly news: readonly NewsItem[];
+}
+
+/** A news item (T4-16): for now trades, the user's or between AI clubs. */
+export interface NewsItem {
+  readonly id: number;
+  readonly kind: 'TRADE';
+  readonly year: number;
+  readonly turnCode: string;
+  readonly a: ClubRef;
+  readonly b: ClubRef;
+  readonly aGave: readonly string[];
+  readonly bGave: readonly string[];
+  /** The user's club is in it. */
+  readonly user: boolean;
 }
 
 /** An award as the screens show it (docs/02 §5.5). */

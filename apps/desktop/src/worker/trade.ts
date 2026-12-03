@@ -38,6 +38,7 @@ import type { TradeData, TradeProposal, TradeSide } from '../ipc/protocol.ts';
 import { content, economy } from './content.ts';
 import { ensureContracts, rarities, teamIds, userAbbr } from './contracts.ts';
 import { ensureDraftClass } from './draft.ts';
+import { gmModes } from './gm.ts';
 
 /** @see docs/02 §5.1, §7.5 */
 export function tradeWindowOpen(turnCode: string): boolean {
@@ -118,11 +119,13 @@ async function world(db: SqlExecutor): Promise<World> {
   }
   // Last season's record (this season's before any game is played in it).
   const shares = await winShares(db, turnPhase(st.turnCode) === 'REGULAR' || turnPhase(st.turnCode) === 'PLAYOFF' ? st.seasonId : st.seasonId - 1);
+  const modes = await gmModes(db, st);
   const views = new Map<string, ClubView>();
   for (const [t, r] of rows) {
     const pos = r.map((p) => p.position);
     views.set(t, {
-      mode: teamMode(shares.get(t) ?? 0.5, eco),
+      // The club's cycle (T4-15); the record before its first O1.
+      mode: modes.get(t) ?? teamMode(shares.get(t) ?? 0.5, eco),
       needs: rosterNeeds(pos, eco),
       surplus: rosterSurplus(pos, eco),
     });
@@ -210,9 +213,28 @@ async function verdict(
   givePicks: readonly number[] = [],
   getPicks: readonly number[] = [],
 ): Promise<TradeVerdict> {
+  return verdictBetween(db, w, partner, w.user, give, get, givePicks, getPicks, await refusedThisTurn(db, w, partner));
+}
+
+/**
+ * `partner`'s verdict on a deal with `other`: `other` gives `give` (and picks) and gets `get` (and
+ * picks). The cap and the roster are checked for both clubs. @see docs/02 §7.5
+ */
+async function verdictBetween(
+  db: SqlExecutor,
+  w: World,
+  partner: string,
+  other: string,
+  give: readonly number[],
+  get: readonly number[],
+  givePicks: readonly number[],
+  getPicks: readonly number[],
+  refused: number,
+  difficulty = w.difficulty,
+): Promise<TradeVerdict> {
   const eco = economy();
   const sum = (ids: readonly number[]) => ids.reduce((t, id) => t + pickWorth(w, partner, id), 0);
-  const receivePicks = sum(picksOf(w, givePicks, w.user));
+  const receivePicks = sum(picksOf(w, givePicks, other));
   const givePickValue = sum(picksOf(w, getPicks, partner));
   const of = (ids: readonly number[], team: string) =>
     ids.map((id) => {
@@ -220,18 +242,18 @@ async function verdict(
       if (!p || p.team !== team) throw new Error(`player ${id} is not with ${team}`);
       return p;
     });
-  const receives = of(give, w.user);
+  const receives = of(give, other);
   const gives = of(get, partner);
   const delta = (xs: readonly TradePlayer[]) => xs.reduce((t, p) => t + p.salary, 0);
   const max = (code: string) => (turnPhase(code) === 'OFFSEASON' && code !== 'O8' ? eco.roster.offseasonMax : eco.roster.max);
   const capOk =
     (w.payroll.get(partner) ?? 0) + delta(receives) - delta(gives) <= w.cap + 1e-9 &&
-    (w.payroll.get(w.user) ?? 0) + delta(gives) - delta(receives) <= w.cap + 1e-9;
+    (w.payroll.get(other) ?? 0) + delta(gives) - delta(receives) <= w.cap + 1e-9;
   const size = (t: string) => (w.rows.get(t) ?? []).length;
   // Over the limit only if the deal adds players to a club past it (after the draft rosters can
   // be over until the cutdown at O8, T4-09).
   const fits = (t: string, delta: number) => delta <= 0 || size(t) + delta <= max(w.st.turnCode);
-  const rosterOk = fits(partner, receives.length - gives.length) && fits(w.user, gives.length - receives.length);
+  const rosterOk = fits(partner, receives.length - gives.length) && fits(other, gives.length - receives.length);
   return evaluateTrade(
     {
       receives,
@@ -239,10 +261,10 @@ async function verdict(
       club: w.views.get(partner)!,
       untouchable: untouchables(w, partner),
       tradesThisSeason: await tradesThisSeason(db, w, partner),
-      refused: await refusedThisTurn(db, w, partner),
+      refused,
       capOk,
       rosterOk,
-      difficulty: w.difficulty,
+      difficulty,
       receivePicks,
       givePicks: givePickValue,
     },
@@ -310,7 +332,17 @@ function recordStatements(
       sql: "INSERT INTO trade_assets (trade_id, side, asset_type, pick_id) VALUES ((SELECT MAX(trade_id) FROM trades), ?, 'PICK', ?)",
       params: [sd, id],
     })),
+    ...(status === 'ACCEPTED' ? [tradeNewsStatement(w, '(SELECT MAX(trade_id) FROM trades)', turnIndex)] : []),
   ];
+}
+
+/** The news of an accepted trade (T4-16): every trade, the user's or not. `tradeId` is SQL. */
+function tradeNewsStatement(w: World, tradeId: string, turnIndex = w.st.turnIndex): SqlStatement {
+  return {
+    sql: `INSERT INTO news (season_id, turn_index, kind, importance, refs_json)
+            VALUES (?, ?, 'TRADE', 2, '{"tradeId":' || ${tradeId} || ',"turnCode":"' || ? || '"}')`,
+    params: [w.st.seasonId, turnIndex, w.st.turnCode],
+  };
 }
 
 const side = (w: World, team: string): TradeSide => {
@@ -443,6 +475,7 @@ export async function tradeRespond(db: SqlExecutor, tradeId: number, accept: boo
     );
   }
   statements.push({ sql: 'UPDATE trades SET status = ? WHERE trade_id = ?', params: [accept ? 'ACCEPTED' : 'REJECTED', tradeId] });
+  if (accept) statements.push(tradeNewsStatement(w, String(tradeId)));
   await db.execBatch(statements);
   return tradeData(db, from);
 }
@@ -456,6 +489,7 @@ export async function aiProposals(
   db: SqlExecutor,
   st: TurnState,
   next: string,
+  skip: ReadonlySet<string> = new Set(),
 ): Promise<{ readonly statements: SqlStatement[]; readonly toUser: number }> {
   let toUser = 0;
   const out: SqlStatement[] = [
@@ -469,7 +503,7 @@ export async function aiProposals(
   const rng = createRng(BigInt(st.masterSeed), `trade-ai-${st.turnIndex}`);
   const threshold = (eco.trade.threshold as Record<string, number>)[w.difficulty] ?? eco.trade.threshold.NORMAL;
   for (const team of [...w.ids.keys()].sort()) {
-    if (team === w.user || !rng.chance(eco.trade.proposalChance)) continue;
+    if (team === w.user || !rng.chance(eco.trade.proposalChance) || skip.has(team)) continue;
     const view = w.views.get(team)!;
     if ((await tradesThisSeason(db, w, team)) >= eco.trade.maxPerSeason) continue;
     const mine = (w.rows.get(team) ?? []).map((p) => w.players.get(p.playerId)!);
@@ -511,4 +545,110 @@ export async function aiProposals(
     toUser++;
   }
   return { statements: out, toUser };
+}
+
+/**
+ * What a buying club offers for `target` (T4-16): its young depth (age ≤ youngAge, behind each
+ * group's minimum, no untouchables) and its picks, the seller's most wanted first, until the
+ * seller's value of the target × the threshold is met; at most `maxAssets`, two players.
+ */
+function packageFor(
+  w: World,
+  buyer: string,
+  seller: string,
+  target: TradePlayer,
+): { readonly players: number[]; readonly picks: number[] } | undefined {
+  const eco = economy();
+  const A = eco.trade.ai;
+  const sellerView = w.views.get(seller)!;
+  const want = tradeValue(target, sellerView, eco) * eco.trade.threshold.NORMAL;
+  const mine = (w.rows.get(buyer) ?? []).map((p) => w.players.get(p.playerId)!);
+  const untouch = untouchables(w, buyer);
+  const depth = new Set<number>();
+  for (const [g, n] of Object.entries(eco.roster.minimum))
+    mine
+      .filter((m) => rosterGroup(m.position) === g)
+      .sort((a, b) => b.ovr - a.ovr || a.id - b.id)
+      .slice(n)
+      .forEach((m) => depth.add(m.id));
+  const assets = [
+    ...mine
+      .filter((p) => p.age <= A.youngAge && depth.has(p.id) && !untouch.has(p.id))
+      .map((p) => ({ kind: 'PLAYER' as const, id: p.id, v: tradeValue(p, sellerView, eco) })),
+    ...[...w.picks.values()]
+      .filter((k) => k.team === buyer)
+      .map((k) => ({ kind: 'PICK' as const, id: k.id, v: pickWorth(w, seller, k.id) })),
+  ].sort((a, b) => b.v - a.v || (a.kind < b.kind ? -1 : a.kind > b.kind ? 1 : a.id - b.id));
+  const players: number[] = [];
+  const picks: number[] = [];
+  let sum = 0;
+  for (const x of assets) {
+    if (sum >= want || players.length + picks.length >= A.maxAssets) break;
+    if (x.kind === 'PLAYER' && players.length >= 1 + eco.trade.maxExtraPlayers) continue;
+    // No overpaying: an asset that alone overshoots by half is skipped unless nothing else fits.
+    if (sum + x.v > want * 1.5 && assets.some((y) => y !== x && y.v < x.v && sum + y.v >= want)) continue;
+    (x.kind === 'PLAYER' ? players : picks).push(x.id);
+    sum += x.v;
+  }
+  return sum >= want ? { players, picks } : undefined;
+}
+
+/**
+ * AI–AI trades (T4-16, ADR-007): on the turns before the deadline and around the draft, each AI
+ * club may (by its mode's chance) try one deal: a seller's player who clearly upgrades its
+ * starter, paid with young depth and picks. Both clubs judge it as they judge the user's offers
+ * (NORMAL); a club makes one deal a turn. The trades go to the news. @see docs/02 §7.5
+ */
+export async function aiTrades(
+  db: SqlExecutor,
+  st: TurnState,
+): Promise<{ readonly statements: SqlStatement[]; readonly teams: ReadonlySet<string> }> {
+  const eco = economy();
+  const A = eco.trade.ai;
+  const busy = new Set<string>();
+  if (!A.turns.includes(st.turnCode) || !tradeWindowOpen(st.turnCode)) return { statements: [], teams: busy };
+  const w = await world(db);
+  const rng = createRng(BigInt(st.masterSeed), `trade-ai-ai-${st.turnIndex}`);
+  const out: SqlStatement[] = [];
+  const clubs = [...w.ids.keys()].filter((t) => t !== w.user).sort();
+  for (const buyer of clubs) {
+    const roll = rng.uniform(0, 1);
+    const view = w.views.get(buyer);
+    if (!view || busy.has(buyer) || roll >= (A.buy[view.mode] ?? 0)) continue;
+    if ((await tradesThisSeason(db, w, buyer)) >= eco.trade.maxPerSeason) continue;
+    const mine = (w.rows.get(buyer) ?? []).map((p) => w.players.get(p.playerId)!);
+    const starter = (pos: string) => Math.max(0, ...mine.filter((m) => m.position === pos).map((m) => m.ovr));
+    const targets = clubs
+      .filter((s) => s !== buyer && !busy.has(s) && A.sellers.includes(w.views.get(s)?.mode ?? ''))
+      .flatMap((s) => {
+        const untouch = untouchables(w, s);
+        return (w.rows.get(s) ?? [])
+          .map((r) => w.players.get(r.playerId)!)
+          .filter((p) => !untouch.has(p.id) && p.yearsLeft >= 1)
+          .map((p) => ({ p, s, gain: p.ovr - starter(p.position) }));
+      })
+      .filter((x) => x.gain >= A.upgrade)
+      .sort((a, b) => b.gain - a.gain || a.p.id - b.p.id)
+      .slice(0, A.candidates);
+    for (const { p, s } of targets) {
+      const deal = packageFor(w, buyer, s, p);
+      if (!deal) continue;
+      const sv = await verdictBetween(db, w, s, buyer, deal.players, [p.id], deal.picks, [], 0, 'NORMAL');
+      if (!sv.accept) continue;
+      const bv = await verdictBetween(db, w, buyer, s, [p.id], deal.players, [], deal.picks, 0, 'NORMAL');
+      if (!bv.accept) continue;
+      out.push(
+        ...recordStatements(w, buyer, s, buyer, 'ACCEPTED', deal.players, [p.id], bv, st.turnIndex, deal.picks, []),
+        ...movePickStatements(w, s, deal.picks),
+        ...moveStatements(w, buyer, s, deal.players),
+        ...moveStatements(w, s, buyer, [p.id]),
+        ...(await jerseyStatements(db, w, s, deal.players)),
+        ...(await jerseyStatements(db, w, buyer, [p.id])),
+      );
+      busy.add(buyer);
+      busy.add(s);
+      break;
+    }
+  }
+  return { statements: out, teams: busy };
 }

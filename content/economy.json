@@ -196,7 +196,30 @@
     "maxExtraPlayers": 1,
     "proposalChance": 0.03,
     "proposalMin": 0.85,
-    "proposalUpgrade": 3
+    "proposalUpgrade": 3,
+    "ai": {
+      "turns": [
+        "O5",
+        "O7",
+        "W8",
+        "W9",
+        "W10",
+        "W11"
+      ],
+      "buy": {
+        "CONTEND": 0.5,
+        "MIDDLE": 0.15,
+        "REBUILD": 0
+      },
+      "sellers": [
+        "REBUILD",
+        "MIDDLE"
+      ],
+      "upgrade": 3,
+      "candidates": 4,
+      "maxAssets": 3,
+      "youngAge": 25
+    }
   },
   "gm": {
     "mode": {

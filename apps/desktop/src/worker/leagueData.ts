@@ -7,13 +7,48 @@
 import { LEADER_STATS } from '@etoile/core';
 import { hash64, parseSeed } from '@etoile/engine';
 import { leagueClubs, seasonPlayerLines, turnState, type LeagueClub, type SqlExecutor } from '@etoile/persistence';
-import type { ClubPlayersData, ClubRef, HistoryData, LeagueData } from '../ipc/protocol.ts';
+import type { ClubPlayersData, ClubRef, HistoryData, LeagueData, NewsItem } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { gmModes, gmProfiles } from './gm.ts';
 import { ensureHistory } from './history.ts';
 import { seasonTable } from './week.ts';
 
 const ref = (x: LeagueClub): ClubRef => ({ abbr: x.abbr, name: x.name, colors: x.colors });
+
+/** An accepted trade: the year, the clubs and what each gave (players as "POS name", picks "year-round"). */
+async function tradeSummary(db: SqlExecutor, tradeId: number, byAbbr: ReadonlyMap<string, LeagueClub>) {
+  const [r] = await db.query(
+    `SELECT s.year, a.abbr AS a, b.abbr AS b FROM trades r JOIN seasons s USING (season_id)
+       JOIN teams a ON a.team_id = r.team_a_id JOIN teams b ON b.team_id = r.team_b_id WHERE r.trade_id = ?`,
+    [tradeId],
+  );
+  const assets = await db.query(
+    `SELECT x.side, x.asset_type, p.first_name || ' ' || p.last_name AS name, p.position, d.year, d.round
+       FROM trade_assets x LEFT JOIN players p ON p.player_id = x.player_id LEFT JOIN draft_picks d ON d.pick_id = x.pick_id
+      WHERE x.trade_id = ? ORDER BY x.asset_id`,
+    [tradeId],
+  );
+  const gave = (side: string) =>
+    assets
+      .filter((x) => x['side'] === side)
+      .map((x) => (x['asset_type'] === 'PLAYER' ? `${String(x['position'])} ${String(x['name'])}` : `${String(x['year'])}-${String(x['round'])}`));
+  return { year: Number(r!['year']), a: ref(byAbbr.get(String(r!['a']))!), b: ref(byAbbr.get(String(r!['b']))!), aGave: gave('A'), bGave: gave('B') };
+}
+
+/** The latest news (T4-16): newest first; a trade with its clubs and what each gave. @see docs/06 §3 */
+export async function latestNews(db: SqlExecutor, limit = 8): Promise<NewsItem[]> {
+  const clubs = await leagueClubs(db);
+  const byAbbr = new Map(clubs.map((x) => [x.abbr, x]));
+  const user = clubs.find((x) => x.user)?.abbr;
+  const out: NewsItem[] = [];
+  for (const r of await db.query('SELECT news_id, kind, refs_json FROM news ORDER BY news_id DESC LIMIT ?', [limit])) {
+    const refs = JSON.parse(String(r['refs_json'] ?? '{}')) as { tradeId?: number; turnCode?: string };
+    if (r['kind'] !== 'TRADE' || refs.tradeId === undefined) continue;
+    const t = await tradeSummary(db, refs.tradeId, byAbbr);
+    out.push({ id: Number(r['news_id']), kind: 'TRADE', turnCode: refs.turnCode ?? '', ...t, user: t.a.abbr === user || t.b.abbr === user });
+  }
+  return out;
+}
 
 /** The stats with records (docs/02 §12 「記録」). */
 export const RECORD_STATS = ['pass_yds', 'pass_td', 'rush_yds', 'rush_td', 'rec', 'rec_yds', 'rec_td', 'sacks', 'ints'] as const;
@@ -53,23 +88,8 @@ export async function leagueData(db: SqlExecutor): Promise<LeagueData> {
       .map((l) => ({ name: names.get(Number(l.id.slice(1))) ?? l.id, team: l.team, position: l.position, value: l.stats[stat] ?? 0 })),
   }));
   const trades = [];
-  for (const r of await db.query(
-    `SELECT r.trade_id, s.year, a.abbr AS a, b.abbr AS b FROM trades r JOIN seasons s USING (season_id)
-       JOIN teams a ON a.team_id = r.team_a_id JOIN teams b ON b.team_id = r.team_b_id
-      WHERE r.status = 'ACCEPTED' ORDER BY r.trade_id DESC LIMIT 50`,
-  )) {
-    const assets = await db.query(
-      `SELECT x.side, x.asset_type, p.first_name || ' ' || p.last_name AS name, p.position, d.year, d.round
-         FROM trade_assets x LEFT JOIN players p ON p.player_id = x.player_id LEFT JOIN draft_picks d ON d.pick_id = x.pick_id
-        WHERE x.trade_id = ? ORDER BY x.asset_id`,
-      [Number(r['trade_id'])],
-    );
-    const gave = (side: string) =>
-      assets
-        .filter((x) => x['side'] === side)
-        .map((x) => (x['asset_type'] === 'PLAYER' ? `${String(x['position'])} ${String(x['name'])}` : `${String(x['year'])}-${String(x['round'])}`));
-    trades.push({ year: Number(r['year']), a: ref(byAbbr.get(String(r['a']))!), b: ref(byAbbr.get(String(r['b']))!), aGave: gave('A'), bGave: gave('B') });
-  }
+  for (const r of await db.query("SELECT trade_id FROM trades WHERE status = 'ACCEPTED' ORDER BY trade_id DESC LIMIT 50"))
+    trades.push(await tradeSummary(db, Number(r['trade_id']), byAbbr));
   return { year: st.year, standings, leaders, trades };
 }
 

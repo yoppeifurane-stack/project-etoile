@@ -128,6 +128,21 @@ export const EconomySchema = z.strictObject({
     proposalMin: z.number().positive(),
     /** OVR the wanted player must add over the club's starter at the position. */
     proposalUpgrade: z.number().nonnegative(),
+    /**
+     * AI–AI trades (T4-16, ADR-007): on `turns` each AI club tries one deal with chance `buy` by
+     * mode; it wants a player of a seller (modes `sellers`) at least `upgrade` OVR over its
+     * starter at the position (the best `candidates`), and pays with its young depth (age ≤
+     * youngAge, behind the group's minimum) and picks, at most `maxAssets`. Both clubs must say yes.
+     */
+    ai: z.strictObject({
+      turns: z.array(z.string()),
+      buy: z.record(z.string(), z.number().min(0).max(1)),
+      sellers: z.array(z.string()),
+      upgrade: z.number().nonnegative(),
+      candidates: z.number().int().min(1),
+      maxAssets: z.number().int().min(1),
+      youngAge: z.number().int(),
+    }),
   }),
   /** The AI GM (T4-09, docs/02 §7.6). */
   gm: z.strictObject({
