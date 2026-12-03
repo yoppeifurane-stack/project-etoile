@@ -70,14 +70,16 @@ export function weeklyGrowth(
   p: Growing,
   snaps: number,
   dev: Development,
-  /** Practice multiplier (T4-04's plan; 1 = the default week). */
-  practice = 1,
+  /** Practice experience × per attribute (T4-04's plan and menu); 1 = the default week. */
+  practice: number | Readonly<Record<AttrCode, number>> = 1,
 ): { readonly attrs: Attrs; readonly exp: Record<AttrCode, number> } {
-  const gain = dev.growth.weeklyPractice * practice + dev.growth.perSnap * snaps;
+  const gainOf = (a: AttrCode) =>
+    dev.growth.weeklyPractice * (typeof practice === 'number' ? practice : practice[a]) +
+    dev.growth.perSnap * snaps;
   const attrs = { ...p.attrs } as Record<AttrCode, number>;
   const exp = {} as Record<AttrCode, number>;
   for (const a of ATTR_CODES) {
-    let e = (p.exp[a] ?? 0) + gain * growthFactor(a, p, dev);
+    let e = (p.exp[a] ?? 0) + gainOf(a) * growthFactor(a, p, dev);
     let v = attrs[a];
     const cap = Math.max(v, p.caps[a]);
     while (v < cap && e >= growthCost(v, dev)) {

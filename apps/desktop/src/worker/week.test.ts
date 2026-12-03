@@ -179,3 +179,52 @@ describe('the week (T4-02)', () => {
     },
   );
 });
+
+describe('practice (T4-04)', () => {
+  it(
+    'the plan and menus are saved, and the week uses them',
+    { timeout: 300_000 },
+    async () => {
+      const { db, run } = await newGame();
+      for (let i = 0; i < 3; i++) await run({ kind: 'advanceTurn' }); // → W1
+      const d0 = (await run({ kind: 'practice' })).data;
+      expect(d0.players.length).toBeGreaterThan(40);
+      expect(d0.plan.auto).toBe(true);
+      const wr = d0.players.find((p) => p.position === 'WR')!;
+      const qb = d0.players.find((p) => p.position === 'QB')!;
+      const [fit0] = await db.query(
+        "SELECT proficiency FROM player_position_fit WHERE player_id = ? AND position = 'CB'",
+        [wr.id],
+      );
+      const chem0 = await db.query("SELECT SUM(value) AS s FROM chemistry WHERE kind = 'PASS'");
+      const d1 = (
+        await run({
+          kind: 'savePractice',
+          plan: { intensity: 'HARD', focus: 'OFFENSE', drills: ['PASS_GAME'], auto: false },
+          menus: [
+            { id: wr.id, menu: 'CONVERT', target: 'CB' },
+            { id: qb.id, menu: 'REST' },
+          ],
+        })
+      ).data;
+      expect(d1.plan).toMatchObject({ intensity: 'HARD', focus: 'OFFENSE', auto: false });
+      expect(d1.players.find((p) => p.id === wr.id)).toMatchObject({ menu: 'CONVERT', target: 'CB', auto: false });
+      expect(d1.players.find((p) => p.id === qb.id)!.expected).toBe(0);
+      await run({ kind: 'advanceTurn', auto: true });
+      const [fit1] = await db.query(
+        "SELECT proficiency FROM player_position_fit WHERE player_id = ? AND position = 'CB'",
+        [wr.id],
+      );
+      expect(Number(fit1!['proficiency'])).toBeGreaterThan(Number(fit0?.['proficiency'] ?? 0));
+      const chem1 = await db.query("SELECT SUM(value) AS s FROM chemistry WHERE kind = 'PASS'");
+      expect(Number(chem1[0]!['s'])).toBeGreaterThan(Number(chem0[0]!['s']));
+      // The plan holds the next week; back to the coach.
+      const d2 = (await run({ kind: 'practice' })).data;
+      expect(d2.plan.intensity).toBe('HARD');
+      await run({ kind: 'savePractice', plan: { ...d2.plan, auto: true }, menus: [{ id: wr.id, menu: null }] });
+      const d3 = (await run({ kind: 'practice' })).data;
+      expect(d3.plan.auto).toBe(true);
+      expect(d3.players.find((p) => p.id === wr.id)!.auto).toBe(true);
+    },
+  );
+});

@@ -8,7 +8,9 @@ import {
   ageIn,
   annualDecline,
   archetype,
+  convertStep,
   initialCaps,
+  initialProficiency,
   nextCondition,
   nextFatigue,
   nextMorale,
@@ -19,7 +21,7 @@ import {
   weeklyGrowth,
   type Award,
 } from '@etoile/core';
-import { createRng, type Attrs, type PlayerSnapshot } from '@etoile/engine';
+import { createRng, type Attrs, type PlayerSnapshot, type Position } from '@etoile/engine';
 import {
   activeInjuries,
   devStatements,
@@ -35,6 +37,7 @@ import {
   type TurnState,
 } from '@etoile/persistence';
 import { content } from './content.ts';
+import { practiceOf, type PlayerPractice } from './practice.ts';
 
 export interface DevelopmentOut {
   readonly statements: SqlStatement[];
@@ -54,6 +57,12 @@ export async function developmentWeek(
   const phase = turnPhase(st.turnCode);
   const o1 = st.turnCode === 'O1';
   const rows = await loadDevRows(db);
+  const practicing = phase !== 'OFFSEASON';
+  const practice = practicing ? await practiceOf(db, rows) : new Map<number, PlayerPractice>();
+  const fits = new Map<string, number>();
+  if (practicing)
+    for (const r of await db.query('SELECT player_id, position, proficiency FROM player_position_fit ORDER BY player_id'))
+      fits.set(`${Number(r['player_id'])}|${String(r['position'])}`, Number(r['proficiency']));
   const lines = await turnLines(db, st.seasonId, st.turnCode);
   const hurt = await activeInjuries(db);
   const serious = o1 ? await seriouslyInjured(db, st.seasonId - 1, dev.retirement.seriousWeeks) : new Set<number>();
@@ -113,9 +122,15 @@ export async function developmentWeek(
     let exp = p.exp;
     const line = lines.get(p.playerId);
     const injured = hurt.has(`P${p.playerId}`);
-    const grows = phase !== 'OFFSEASON' && !injured;
+    const grows = practicing && !injured;
+    const pr = practice.get(p.playerId);
     if (grows) {
-      const g = weeklyGrowth({ age, growthType: p.growthType, potential: p.potential, attrs, caps, exp }, line?.snaps ?? 0, dev);
+      const g = weeklyGrowth(
+        { age, growthType: p.growthType, potential: p.potential, attrs, caps, exp },
+        line?.snaps ?? 0,
+        dev,
+        pr?.effect.exp ?? 1,
+      );
       attrs = g.attrs;
       exp = g.exp;
     }
@@ -140,7 +155,25 @@ export async function developmentWeek(
         : team
           ? 0
           : undefined;
-    const fatigue = o1 ? 0 : nextFatigue(p.fatigue, line?.snaps ?? 0, dev);
+    const fatigue = o1
+      ? 0
+      : Math.max(0, Math.min(100, nextFatigue(p.fatigue, line?.snaps ?? 0, dev) + (pr?.effect.fatigue ?? 0)));
+    // Individual menus that change more than attributes (docs/02 §9.6, docs/04 §5.3).
+    if (grows && pr?.menu.menu === 'CONVERT' && pr.menu.target && pr.menu.target !== p.position) {
+      const to = pr.menu.target as Position;
+      const now = fits.get(`${p.playerId}|${to}`) ?? initialProficiency(p.position, c.positions)[to];
+      const initial = initialProficiency(p.position, c.positions)[to];
+      statements.push({
+        sql: `INSERT INTO player_position_fit (player_id, position, proficiency) VALUES (?, ?, ?)
+                ON CONFLICT (player_id, position) DO UPDATE SET proficiency = excluded.proficiency`,
+        params: [p.playerId, to, convertStep(now, Math.min(initial, now), c.positions)],
+      });
+    }
+    if (grows && pr?.menu.menu === 'OVERCOME' && pr.menu.target && rng.chance(dev.practice.overcome))
+      statements.push({
+        sql: 'DELETE FROM player_abilities WHERE player_id = ? AND ability_id = ?',
+        params: [p.playerId, pr.menu.target],
+      });
     const morale = nextMorale(
       p.morale,
       {
@@ -183,6 +216,22 @@ export async function developmentWeek(
         { grew: grows || o1, newCaps: p.caps === undefined },
       ),
     );
+  }
+  // Unit drills: chemistry of the drilled pair kinds (docs/04 §11 「練習：同ユニットの練習で週 +2」).
+  const drilledTeams = new Map<string, readonly string[]>();
+  for (const p of rows) {
+    const plan = practice.get(p.playerId)?.plan;
+    if (plan && !drilledTeams.has(p.team))
+      drilledTeams.set(p.team, [...new Set(plan.drills.flatMap((d) => dev.practice.drills[d]?.chemistry ?? []))].sort());
+  }
+  for (const [team, kinds] of [...drilledTeams].sort(([a], [b]) => (a < b ? -1 : 1))) {
+    if (kinds.length === 0) continue;
+    statements.push({
+      sql: `UPDATE chemistry SET value = MIN(100, value + ?), updated_turn_index = ?
+             WHERE kind IN (${kinds.map(() => '?').join(', ')}) AND player_a_id IN (
+               SELECT p.player_id FROM players p JOIN teams t USING (team_id) WHERE t.abbr = ?)`,
+      params: [dev.practice.chemistryGain, st.turnIndex, ...kinds, team],
+    });
   }
   return { statements, retired };
 }

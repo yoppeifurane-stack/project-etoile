@@ -22,6 +22,7 @@ import type {
   DashboardData,
   DepthData,
   GameplanData,
+  PracticeData,
   MatchReportData,
   VisualData,
   VisualStatusData,
@@ -43,12 +44,14 @@ import type { VisualActions } from './players/VisualTab.tsx';
 import { VisualStatus } from './players/VisualStatus.tsx';
 import { saveMainFromFile } from './players/BulkAdd.tsx';
 import { useArt } from './art/library.ts';
+import { Practice } from './training/Practice.tsx';
 
 /** The sections that have a screen so far (docs/06 §3; the rest come with T3-05 and later). */
 const AVAILABLE: ReadonlySet<Section> = new Set([
   'DASHBOARD',
   'ROSTER',
   'TACTICS',
+  'TRAINING',
   'MATCHES',
   'SETTINGS',
 ]);
@@ -106,6 +109,7 @@ export function App({
   const [depth, setDepth] = useState<DepthData | null>(null);
   const [playbook, setPlaybook] = useState<PlaybookData | null>(null);
   const [gameplan, setGameplan] = useState<GameplanData | null>(null);
+  const [practice, setPractice] = useState<PracticeData | null>(null);
   /** The game being watched (T3-09c). */
   const [match, setMatch] = useState<MatchStartData | null>(null);
   /** The schedule and the result open in MATCHES (T3-10). */
@@ -240,6 +244,7 @@ export function App({
       setData((await jobs!.run({ kind: 'dashboard' })).data);
       setRoster(null);
       setSchedule(null);
+      setPractice(null);
       await store!.save('auto');
     });
 
@@ -306,6 +311,8 @@ export function App({
             run(async () => setRoster((await jobs.run({ kind: 'roster' })).data));
           if (section === 'TACTICS' && !gameplan)
             run(async () => setGameplan((await jobs.run({ kind: 'gameplan' })).data));
+          if (section === 'TRAINING')
+            run(async () => setPractice((await jobs.run({ kind: 'practice' })).data));
           if (section === 'MATCHES') {
             setReport(null);
             run(async () => setSchedule((await jobs.run({ kind: 'schedule' })).data));
@@ -503,7 +510,20 @@ export function App({
               )}
             </>
           );
-        } else if (screen.section === 'MATCHES')
+        } else if (screen.section === 'TRAINING')
+          main = practice ? (
+            <Practice
+              data={practice}
+              onSave={async (plan, menus) => {
+                const d = (await jobs.run({ kind: 'savePractice', plan, menus })).data;
+                setPractice(d);
+                return d;
+              }}
+            />
+          ) : (
+            <p>{t('app.loading')}</p>
+          );
+        else if (screen.section === 'MATCHES')
           main = report ? (
             <MatchReport data={report} onBack={() => setReport(null)} />
           ) : schedule ? (

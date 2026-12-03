@@ -203,7 +203,8 @@
   "fatigue": {
     "perSnap": 0.4,
     "weeklyRecovery": 18,
-    "high": 60
+    "high": 60,
+    "injury": 1.3
   },
   "morale": {
     "rest": 60,
@@ -232,6 +233,158 @@
       "MOODMAKER": 1,
       "SENSITIVE": 1.5
     }
+  },
+  "practice": {
+    "intensity": {
+      "LIGHT": {
+        "exp": 0.7,
+        "fatigue": -8,
+        "injury": 1
+      },
+      "NORMAL": {
+        "exp": 1,
+        "fatigue": 0,
+        "injury": 1
+      },
+      "HARD": {
+        "exp": 1.3,
+        "fatigue": 6,
+        "injury": 1.15
+      }
+    },
+    "focus": {
+      "OFFENSE": {
+        "offense": 1.15,
+        "defense": 0.85
+      },
+      "DEFENSE": {
+        "offense": 0.85,
+        "defense": 1.15
+      },
+      "BALANCED": {
+        "offense": 1,
+        "defense": 1
+      },
+      "OPPONENT": {
+        "offense": 0.9,
+        "defense": 0.9
+      }
+    },
+    "opponentPrc": 2,
+    "drills": {
+      "PASS_GAME": {
+        "attrs": [
+          "SAC",
+          "MAC",
+          "DAC",
+          "RLS",
+          "SRR",
+          "MRR",
+          "DRR",
+          "CTH"
+        ],
+        "chemistry": [
+          "PASS"
+        ]
+      },
+      "RUN_GAME": {
+        "attrs": [
+          "RBP",
+          "RBF",
+          "IMB",
+          "BCV",
+          "ELU",
+          "BTK",
+          "CAR"
+        ],
+        "chemistry": [
+          "OL"
+        ]
+      },
+      "PASS_RUSH": {
+        "attrs": [
+          "PMV",
+          "FMV",
+          "BSH",
+          "PBP",
+          "PBF"
+        ],
+        "chemistry": []
+      },
+      "COVERAGE": {
+        "attrs": [
+          "MCV",
+          "ZCV",
+          "PRS",
+          "BSK",
+          "PRC"
+        ],
+        "chemistry": [
+          "LB",
+          "DB"
+        ]
+      }
+    },
+    "maxDrills": 2,
+    "drillExp": 1.2,
+    "chemistryGain": 2,
+    "menus": {
+      "ACCURACY": [
+        "SAC",
+        "MAC",
+        "DAC",
+        "TUP",
+        "TOR",
+        "PAC"
+      ],
+      "ROUTE": [
+        "SRR",
+        "MRR",
+        "DRR",
+        "RLS"
+      ],
+      "CATCH": [
+        "CTH",
+        "CIT",
+        "BSK"
+      ],
+      "BLOCK": [
+        "PBP",
+        "PBF",
+        "RBP",
+        "RBF",
+        "IMB"
+      ],
+      "TACKLE": [
+        "TAK",
+        "HIT",
+        "PUR",
+        "BSH"
+      ],
+      "SPEED": [
+        "SPD",
+        "ACC",
+        "AGI"
+      ],
+      "STRENGTH": [
+        "STR",
+        "JMP",
+        "STA"
+      ],
+      "READ": [
+        "AWR",
+        "PRC",
+        "DEC",
+        "RDP"
+      ]
+    },
+    "menuFocus": 2,
+    "menuOther": 0.8,
+    "restFatigue": 15,
+    "fastLearner": 1.2,
+    "overcome": 0.03,
+    "autoRest": 70,
+    "autoLight": 45
   },
   "popularity": {
     "rest": 10,
