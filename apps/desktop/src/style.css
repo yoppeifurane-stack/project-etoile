@@ -900,3 +900,117 @@ button.primary {
     color: #ef9a9a;
   }
 }
+/* T3-10: the match result and the schedule (docs/06 §4.9). */
+.report {
+  display: grid;
+  gap: 16px;
+}
+.report h2 {
+  margin: 0;
+}
+.report-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+}
+.reasons li,
+.key-plays li {
+  margin: 4px 0;
+}
+.reasons .plus,
+.key-plays .plus {
+  color: #2e7d32;
+}
+.reasons .minus,
+.key-plays .minus {
+  color: #c62828;
+}
+.team-stats {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.team-stats th,
+.team-stats td {
+  padding: 3px 8px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+.team-stats td {
+  text-align: right;
+}
+.team-stats th[scope='row'] {
+  text-align: left;
+  font-weight: normal;
+}
+.player-stats h4 {
+  margin: 8px 0 2px;
+}
+.player-stats p {
+  margin: 2px 0;
+}
+.team-tag {
+  display: inline-block;
+  min-width: 3em;
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+.drives {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.drives th,
+.drives td {
+  padding: 2px 6px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  white-space: nowrap;
+}
+.drives tr.drive-TD td {
+  font-weight: 600;
+}
+.drive-bar-cell {
+  position: relative;
+  width: 40%;
+  min-width: 120px;
+  background: color-mix(in srgb, #3f7d3a 15%, transparent);
+}
+.drive-bar {
+  position: absolute;
+  top: 30%;
+  height: 40%;
+  border-radius: 3px;
+}
+.key-plays {
+  padding-left: 1.2em;
+}
+.key-plays summary {
+  cursor: pointer;
+}
+.key-plays .this-play {
+  margin: 6px 0 10px 1em;
+}
+.ability-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.schedule table {
+  border-collapse: collapse;
+}
+.schedule th,
+.schedule td {
+  padding: 4px 12px;
+  text-align: left;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  .reasons .plus,
+  .key-plays .plus {
+    color: #81c784;
+  }
+  .reasons .minus,
+  .key-plays .minus {
+    color: #ef9a9a;
+  }
+}

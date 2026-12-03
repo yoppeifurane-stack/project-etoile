@@ -4,7 +4,7 @@
  * halftime lives only in the worker; if it is lost, the seed replays the first half exactly.
  * @see docs/06_ui_ux.md §5
  */
-import { halftimeReport, ovr } from '@etoile/core';
+import { halftimeReport, ovr, reasons, successful } from '@etoile/core';
 import {
   DEFAULT_DEFENSE_PLAN,
   DEFAULT_OFFENSE_PLAN,
@@ -19,10 +19,12 @@ import {
 } from '@etoile/engine';
 import {
   leagueClubs,
+  loadMatchReport,
   loadTeam,
   playerBios,
   saveMatchResult,
   seasonMatches,
+  type SavedPlay,
   type SeasonMatch,
   type SqlExecutor,
 } from '@etoile/persistence';
@@ -31,8 +33,10 @@ import type {
   GameplanPlan,
   GameplanPlayer,
   MatchFinishData,
+  MatchReportData,
   MatchStartData,
   PlayView,
+  ScheduleData,
 } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 
@@ -69,6 +73,8 @@ const DECISIVE: Readonly<Record<string, readonly string[]>> = {
   ONSIDE_RECOVERED: ['onside'],
   ONSIDE_FAILED: ['onside'],
 };
+/** Ability rows in the match result (the most frequent). */
+export const MAX_ABILITY_ROWS = 15;
 /** Contributions shown in 「なぜ？」 (docs/06 §5.4: the top 3–5). */
 export const MAX_FACTORS = 4;
 
@@ -284,7 +290,7 @@ async function playOthers(db: SqlExecutor, done: SeasonMatch) {
     const home = await loadTeam(db, g.home, c, { opponent: g.away });
     const away = await loadTeam(db, g.away, c, { opponent: g.home });
     const r = simulateMatch(setupOf(g.seed, home, away));
-    await saveMatchResult(db, g.id, r);
+    await saveMatchResult(db, g.id, r, c);
     out.push({
       home: g.home,
       away: g.away,
@@ -300,6 +306,7 @@ export async function matchFinish(
   db: SqlExecutor,
   plan: GameplanPlan | undefined,
 ): Promise<MatchFinishData> {
+  const c = content();
   const { match, home, away, userSide } = await prepare(db);
   if (!live || live.matchId !== match.id) {
     // The worker was restarted at halftime: the seed replays the same first half.
@@ -322,7 +329,7 @@ export async function matchFinish(
   for (let p = sim.step(); p; p = sim.step()) second.push(p);
   const r = sim.result();
   live = null;
-  await saveMatchResult(db, match.id, r, { plays: true });
+  await saveMatchResult(db, match.id, r, c, { plays: true });
   const others = await playOthers(db, match);
   const names = namesOf(home, away);
   return {
@@ -330,5 +337,157 @@ export async function matchFinish(
     final: r.finalScore,
     overtime: r.overtime,
     others,
+  };
+}
+
+/** @see docs/06 §4.9 — the user's games with the results. */
+export async function schedule(db: SqlExecutor): Promise<ScheduleData> {
+  const clubs = await leagueClubs(db);
+  const user = clubs.find((x) => x.user);
+  if (!user) throw new Error('no game open');
+  const games = (await seasonMatches(db)).filter(
+    (g) => g.home === user.abbr || g.away === user.abbr,
+  );
+  return {
+    games: games.map((g) => {
+      const venue: 'HOME' | 'AWAY' = g.home === user.abbr ? 'HOME' : 'AWAY';
+      const opp = clubs.find((x) => x.abbr === (venue === 'HOME' ? g.away : g.home))!;
+      const own = venue === 'HOME' ? g.homeScore : g.awayScore;
+      const theirs = venue === 'HOME' ? g.awayScore : g.homeScore;
+      return {
+        id: g.id,
+        turnCode: g.turnCode,
+        venue,
+        opponent: ref(opp),
+        status: g.status,
+        ...(g.status === 'FINAL' && own !== null && theirs !== null
+          ? { score: { own: Number(own), opp: Number(theirs) } }
+          : {}),
+      };
+    }),
+  };
+}
+
+/** A saved play in the engine's shape (what the views and the analysis read). */
+function asRecord(p: SavedPlay): PlayRecord {
+  const scored = p.scoreType === 'TOUCHDOWN';
+  return {
+    no: p.no,
+    period: p.period,
+    clock: p.clock,
+    offense: p.offense,
+    down: p.down,
+    distance: p.distance,
+    ballOn: p.ballOn,
+    drive: p.drive,
+    ...(p.offPlay
+      ? {
+          offCall: {
+            formation: '',
+            play: p.offPlay,
+            ...(p.audible ? { audibled: p.audible } : {}),
+          },
+        }
+      : {}),
+    ...(p.coverage
+      ? { defCall: { front: '', coverage: p.coverage, ...(p.blitz ? { blitz: p.blitz } : {}) } }
+      : {}),
+    players: {
+      ...(p.passer ? { passer: p.passer } : {}),
+      ...(p.target ? { target: p.target } : {}),
+      ...(p.carrier ? { carrier: p.carrier } : {}),
+      ...(p.defender ? { defender: p.defender } : {}),
+      ...(p.pressurer ? { pressurer: p.pressurer } : {}),
+      tacklers: p.tacklers,
+    },
+    keyFactors: p.keyFactors,
+    probabilities: p.probabilities,
+    kind: p.kind,
+    result: {
+      type: p.resultType,
+      yards: p.yards,
+      firstDown: p.firstDown,
+      ...(p.scoreType ? { score: p.scoreType } : {}),
+      // A touchdown on a turnover belongs to the defense.
+      ...(scored
+        ? { scoringTeam: p.turnover ? (p.offense === 'HOME' ? 'AWAY' : 'HOME') : p.offense }
+        : {}),
+      ...(p.turnover ? { turnover: p.turnover } : {}),
+    },
+    score: p.score,
+    abilities: p.abilities,
+    text: p.text,
+    isKeyPlay: p.key,
+  } as PlayRecord;
+}
+
+/** @see docs/06 §4.9 — a played game's result. */
+export async function matchReport(db: SqlExecutor, matchId: number): Promise<MatchReportData> {
+  const c = content();
+  const rep = await loadMatchReport(db, matchId);
+  if (!rep) throw new Error(`match ${matchId} is not played`);
+  const clubs = await leagueClubs(db);
+  const club = (abbr: string) => ref(clubs.find((x) => x.abbr === abbr)!);
+  const user = clubs.find((x) => x.user)?.abbr;
+  const userSide = rep.home === user ? 'HOME' : rep.away === user ? 'AWAY' : undefined;
+  const names = new Map(rep.players.map((p) => [p.id, p.name]));
+  const sideOf = new Map(rep.players.map((p) => [p.id, p.side]));
+  const records = rep.plays.map(asRecord);
+  const views = records.map((p) => playView(p, names));
+  const abilityDefs = new Map(c.abilities.map((a) => [a.id, a]));
+  const counted = new Map<string, MatchReportData['abilities'][number]>();
+  records.forEach((rec, i) => {
+    for (const a of notableAbilities(
+      rec.abilities,
+      rec.players,
+      (id) => abilityDefs.get(id)?.rarity,
+    )) {
+      const d = abilityDefs.get(a.abilityId);
+      if (!d) continue;
+      const k = `${a.playerId}:${a.abilityId}`;
+      const x = counted.get(k);
+      counted.set(k, {
+        side: sideOf.get(a.playerId) ?? rec.offense,
+        player: names.get(a.playerId) ?? a.playerId,
+        nameJa: d.nameJa,
+        rarity: d.rarity,
+        description: d.description,
+        count: (x?.count ?? 0) + 1,
+      });
+    }
+  });
+  const winner = rep.homeScore >= rep.awayScore ? 'HOME' : 'AWAY';
+  const reasonsFor = userSide ?? winner;
+  const familyOf = new Map(c.pack.offPlays.map((p) => [p.id, p.family]));
+  return {
+    id: rep.id,
+    turnCode: rep.turnCode,
+    home: club(rep.home),
+    away: club(rep.away),
+    ...(userSide ? { userSide } : {}),
+    score: { home: rep.homeScore, away: rep.awayScore },
+    overtime: rep.overtime,
+    teams: rep.teams,
+    players: rep.players,
+    drives: rep.drives,
+    keyPlays: views
+      .map((v, i) => ({ ...v, epa: Math.round(rep.plays[i]!.epa * 10) / 10 }))
+      .filter((v) => v.key),
+    abilities: [...counted.values()]
+      .sort((a, b) => b.count - a.count || (a.player < b.player ? -1 : a.player > b.player ? 1 : 0))
+      .slice(0, MAX_ABILITY_ROWS),
+    reasons: reasons(
+      records,
+      rep.plays.map((p) => p.epa),
+      reasonsFor,
+      (id) => familyOf.get(id),
+      successful,
+    ).map((r) => ({
+      ...r,
+      ...(r.coverage
+        ? { coverage: c.pack.coverages.find((x) => x.id === r.coverage)?.nameJa ?? r.coverage }
+        : {}),
+    })),
+    reasonsFor,
   };
 }

@@ -4,8 +4,7 @@
  * @see docs/08_data_model.md, docs/06_ui_ux.md §3, §4.1
  */
 import type { SqlExecutor, SqlStatement } from './index.ts';
-import { playerIdOf, type SavedPlan } from './world.ts';
-import type { MatchResult, PlayRecord } from '@etoile/engine';
+import type { SavedPlan } from './world.ts';
 
 export interface LeagueClub {
   /** League id (e.g. LVE). */
@@ -227,90 +226,4 @@ export async function savePlan(
       params: [tid, opp, JSON.stringify(plan), Number(r['turn'] ?? 0)],
     },
   ]);
-}
-
-/** A saved player id, or null (ids that are not saved players: none in a saved match). */
-const pid = (id: string | undefined) => (id === undefined ? null : playerIdOf(id));
-
-/**
- * Writes a played game (docs/08 `matches`, `match_plays`; T3-09c): the score, FINAL, the engine
- * version and checksum, and with `plays` every play (the user's games, for the match result
- * screen). Fails if the game is not SCHEDULED (a game is played once).
- */
-export async function saveMatchResult(
-  db: SqlExecutor,
-  matchId: number,
-  result: MatchResult,
-  options: { readonly plays?: boolean } = {},
-): Promise<void> {
-  const [m] = await db.query(
-    'SELECT status, home_team_id, away_team_id FROM matches WHERE match_id = ?',
-    [matchId],
-  );
-  if (!m) throw new Error(`no match ${matchId}`);
-  if (m['status'] !== 'SCHEDULED') throw new Error(`match ${matchId} is ${String(m['status'])}`);
-  const team = { HOME: Number(m['home_team_id']), AWAY: Number(m['away_team_id']) };
-  const statements: SqlStatement[] = [
-    {
-      sql: `UPDATE matches SET status = 'FINAL', home_score = ?, away_score = ?, overtime = ?,
-              result_checksum = ?, engine_version = ? WHERE match_id = ?`,
-      params: [
-        result.finalScore.home,
-        result.finalScore.away,
-        result.overtime ? 1 : 0,
-        result.checksum,
-        result.engineVersion,
-        matchId,
-      ],
-    },
-  ];
-  if (options.plays)
-    for (const p of result.plays)
-      statements.push({
-        sql: `INSERT INTO match_plays (match_id, play_no, period, clock_sec, offense_team_id, down,
-                distance, ball_on, off_formation, off_play, audible_play, def_front, def_coverage,
-                def_blitz, disguised_as, result_type, yards, first_down, score_type, turnover_type,
-                passer_id, target_id, carrier_id, defender_id, pressurer_id, tacklers_json,
-                key_factors_json, probs_json, abilities_json, epa, text_ja, is_key)
-              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)`,
-        params: playRow(matchId, team, p),
-      });
-  await db.execBatch(statements);
-}
-
-function playRow(matchId: number, team: Record<'HOME' | 'AWAY', number>, p: PlayRecord) {
-  const who = p.players;
-  return [
-    matchId,
-    p.no,
-    p.period,
-    p.clock,
-    team[p.offense],
-    p.down,
-    p.distance,
-    p.ballOn,
-    p.offCall?.formation ?? null,
-    p.offCall?.play ?? null,
-    p.offCall?.audibled ?? null,
-    p.defCall?.front ?? null,
-    p.defCall?.coverage ?? null,
-    p.defCall?.blitz ?? null,
-    p.defCall?.disguisedAs ?? null,
-    p.result.type,
-    p.result.yards,
-    p.result.firstDown ? 1 : 0,
-    p.result.score ?? null,
-    p.result.turnover ?? null,
-    pid(who.passer),
-    pid(who.target),
-    pid(who.carrier),
-    pid(who.defender),
-    pid(who.pressurer),
-    JSON.stringify(who.tacklers.map((x) => playerIdOf(x))),
-    JSON.stringify(p.keyFactors),
-    JSON.stringify(p.probabilities),
-    JSON.stringify(p.abilities.map((a) => ({ ...a, playerId: playerIdOf(a.playerId) }))),
-    p.text,
-    p.isKeyPlay ? 1 : 0,
-  ];
 }

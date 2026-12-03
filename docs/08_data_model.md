@@ -378,6 +378,8 @@ CREATE TABLE injuries (
 CREATE INDEX idx_injuries_active ON injuries(resolved, player_id);
 ```
 
+**実装メモ（T3-10、マイグレーション 0002）**：`match_drives`・`match_player_stats` を作成。`match_drives` に `end_ball_on`（ドライブチャートの棒の終わり）を足した。`match_plays` に `play_kind`・`drive_no`・`home_score`・`away_score`（プレー後の点）を足した（キープレー一覧と「なぜ？」の再表示用）。`match_team_stats.pass_yards` はサックのヤードを引いたパス、`penalty_yards` は NULL（エンジンが反則のヤードを記録しないため）。`match_player_stats` の `snaps_off/def` はラン・パスの出場（キックは数えない）、`fumbles` は失ったファンブルだけ（`fumbles_lost` と同じ数をまだ入れていない＝0）、`fr`・`def_td`・`missed_tackles`・`fg_long`・`epa` はまだ0。
+
 ### 5.1 集計テーブル（試合ごとに増分更新）
 
 ```sql

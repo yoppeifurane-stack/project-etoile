@@ -142,7 +142,7 @@ function Field({
 }
 
 /** 「このプレー」 and 「なぜ？」 (docs/06 §5.4). */
-function ThisPlay({ p }: { p: PlayView | undefined }) {
+export function ThisPlay({ p }: { p: PlayView | undefined }) {
   const [details, setDetails] = useState(false);
   if (!p) return <p className="help">{t('match.noPlay')}</p>;
   const resultLine = [
@@ -304,12 +304,15 @@ export function MatchViewer({
   start,
   onFinish,
   onClose,
+  onReport,
   initialSpeed = 'normal',
 }: {
   start: MatchStartData;
   /** Plays the second half with the (changed) plan and saves the game. */
   onFinish: (plan: GameplanPlan | undefined) => Promise<MatchFinishData>;
   onClose: () => void;
+  /** Opens the saved game's result (T3-10). */
+  onReport?: () => void;
   initialSpeed?: Speed;
 }) {
   const [plays, setPlays] = useState<readonly PlayView[]>(start.plays);
@@ -484,9 +487,16 @@ export function MatchViewer({
               </ul>
             </>
           )}
-          <button type="button" className="primary" onClick={onClose}>
-            {t('match.back')}
-          </button>
+          <div className="toolbar">
+            {onReport && (
+              <button type="button" className="primary" onClick={onReport}>
+                {t('match.toReport')}
+              </button>
+            )}
+            <button type="button" onClick={onClose}>
+              {t('match.back')}
+            </button>
+          </div>
         </section>
       )}
       {error && <p role="alert">{error}</p>}

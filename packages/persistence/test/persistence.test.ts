@@ -24,6 +24,7 @@ import {
   savePlaybook,
   savePlan,
   saveMatchResult,
+  loadMatchReport,
   loadPlan,
   seasonMatches,
   type GeneratedRoster,
@@ -39,7 +40,10 @@ describe('migrations (docs/08 §15)', () => {
   it('an empty save goes to the latest schema once; the tables are there', async () => {
     const db = nodeSqliteExecutor();
     assert.equal(await schemaVersion(db), 0);
-    assert.deepEqual(await migrate(db), [SCHEMA_VERSION]);
+    assert.deepEqual(
+      await migrate(db),
+      Array.from({ length: SCHEMA_VERSION }, (_, i) => i + 1),
+    );
     assert.deepEqual(await migrate(db), []);
     assert.equal(await schemaVersion(db), SCHEMA_VERSION);
     const tables = (await db.query("SELECT name FROM sqlite_master WHERE type = 'table'")).map(
@@ -52,6 +56,8 @@ describe('migrations (docs/08 §15)', () => {
       'player_attributes',
       'depth_charts',
       'match_plays',
+      'match_drives',
+      'match_player_stats',
     ])
       assert.ok(tables.includes(t), t);
     db.close();
@@ -275,7 +281,7 @@ describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', a
     await savePlan(db, 'LVE', { plan: before.plan!, defensePlan: before.defensePlan! });
   });
 
-  it('a played game: score, FINAL and its plays (T3-09c)', async () => {
+  it('a played game: score, FINAL, statistics, drives and plays (T3-09c, T3-10)', async () => {
     const [g] = await seasonMatches(db);
     const r = simulateMatch({
       seed: BigInt(g!.seed),
@@ -289,7 +295,8 @@ describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', a
       away: await loadTeam(db, g!.away, c),
       options: { playoff: false },
     });
-    await saveMatchResult(db, g!.id, r, { plays: true });
+    assert.equal(await loadMatchReport(db, g!.id), null);
+    await saveMatchResult(db, g!.id, r, c, { plays: true });
     const [after] = await seasonMatches(db);
     assert.equal(after!.status, 'FINAL');
     assert.equal(after!.homeScore, r.finalScore.home);
@@ -300,6 +307,21 @@ describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', a
     );
     assert.equal(Number(n!['n']), r.plays.length);
     assert.equal(Number(n!['k']), r.plays.filter((p) => p.isKeyPlay).length);
-    await assert.rejects(saveMatchResult(db, g!.id, r), /FINAL/);
+    await assert.rejects(saveMatchResult(db, g!.id, r, c), /FINAL/);
+    // Read back for the result screen.
+    const rep = (await loadMatchReport(db, g!.id))!;
+    assert.equal(rep.homeScore, r.finalScore.home);
+    assert.equal(rep.teams.HOME.points, r.stats.teams.HOME.points);
+    assert.equal(rep.teams.AWAY.totalYards, r.stats.teams.AWAY.totalYards);
+    assert.equal(rep.plays.length, r.plays.length);
+    assert.deepEqual(rep.plays.at(-1)!.score, r.plays.at(-1)!.score);
+    assert.equal(rep.plays[5]!.kind, r.plays[5]!.kind);
+    assert.ok(rep.drives.length > 10);
+    // Every passer's yards come back.
+    for (const [id, s] of Object.entries(r.stats.players))
+      if (s.passing.att > 0)
+        assert.equal(rep.players.find((p) => p.id === id)!.stats.pass_yds, s.passing.yards);
+    assert.ok(rep.players.some((p) => p.stats.snaps_off > 0 && p.side === 'HOME'));
+    assert.ok(rep.players.some((p) => p.stats.snaps_def > 0 && p.side === 'HOME'));
   });
 });
