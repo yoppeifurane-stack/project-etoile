@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { loadAwards, seasonGames, turnState } from '@etoile/persistence';
 import { browserSaveStore } from '../save-slots/browser-store.ts';
 import { runJob } from './jobs.ts';
+import { staffStatements } from './staff.ts';
 import type { JobResult, WorkerJob } from '../ipc/protocol.ts';
 
 const require = createRequire(import.meta.url);
@@ -572,5 +573,63 @@ describe('the money (T4-10)', () => {
     await run({ kind: 'advanceTurn' });
     const [built] = await db.query("SELECT COUNT(DISTINCT team_id) AS n FROM finance_ledger WHERE category = 'CONSTRUCTION' AND season_id = 2");
     expect(Number(built!['n'])).toBe(31);
+  });
+});
+
+describe('the staff (T4-11)', () => {
+  it('the league’s staff, hiring and firing, the scouts, a retired player in the market, contracts at O2', { timeout: 300_000 }, async () => {
+    const { db, run } = await newGame();
+    const s0 = (await run({ kind: 'staff' })).data;
+    expect(s0.staff.map((s) => s.role).sort()).toEqual(['DC', 'HC', 'OC', 'SCOUT', 'SCOUT']);
+    expect(s0.market.length).toBeGreaterThanOrEqual(24);
+    const [per] = await db.query("SELECT COUNT(*) AS n FROM staff WHERE status = 'EMPLOYED'");
+    expect(Number(per!['n'])).toBe(32 * 5);
+    // The scouting screen shows the club's scouts.
+    const sc = (await run({ kind: 'scouting' })).data;
+    expect(sc.scouts).toHaveLength(2);
+    expect(sc.scouts[0]!.name).toBe(s0.staff.find((s) => s.role === 'SCOUT')!.name);
+    // Fire the HC: a vacancy and the severance; hire one from the market; the role is then full.
+    const hc = s0.staff.find((s) => s.role === 'HC')!;
+    const s1 = (await run({ kind: 'fireStaff', staff: hc.id })).data;
+    expect(s1.roles.HC.n).toBe(0);
+    const [sev] = await db.query("SELECT SUM(amount_m) AS m FROM finance_ledger WHERE memo = ?", [`SEVERANCE:${hc.id}`]);
+    expect(Number(sev!['m'])).toBeCloseTo(-hc.salary * hc.yearsLeft * 0.5, 2);
+    const pick = s1.market.filter((s) => s.role === 'HC')[0]!;
+    const s2 = (await run({ kind: 'hireStaff', staff: pick.id })).data;
+    expect(s2.staff.find((s) => s.role === 'HC')!.id).toBe(pick.id);
+    await expect(run({ kind: 'hireStaff', staff: s2.market.find((s) => s.role === 'HC')!.id })).rejects.toThrow();
+    // A turn books the staff's salaries.
+    await run({ kind: 'advanceTurn' }); // O7
+    const s3 = (await run({ kind: 'staff' })).data;
+    const pay = s3.staff.reduce((t, s) => t + s.salary, 0) + 13;
+    const [st] = await db.query(
+      "SELECT SUM(l.amount_m) AS m FROM finance_ledger l JOIN teams t USING (team_id) WHERE t.is_user = 1 AND l.category = 'STAFF' AND l.memo IS NULL",
+    );
+    expect(Number(st!['m'])).toBeCloseTo(-pay / 31, 2);
+    // O1 of the next year: a retired player with a sharp mind joins the market as a coach (D-06).
+    const [vet] = await db.query(
+      "SELECT p.player_id FROM players p JOIN player_attributes a USING (player_id) WHERE p.status = 'ACTIVE' AND p.position = 'QB' ORDER BY a.AWR DESC LIMIT 1",
+    );
+    const vid = Number(vet!['player_id']);
+    await db.execBatch([{ sql: 'UPDATE player_attributes SET AWR = 90, PRC = 90 WHERE player_id = ?', params: [vid] }]);
+    const t0 = await turnState(db);
+    const out = await staffStatements(db, { ...t0, turnCode: 'O1' }, [{ playerId: vid, position: 'QB', awr: 90, prc: 90, personality: 'FIERY' }]);
+    await db.execBatch([...out.statements]);
+    const [coach] = await db.query("SELECT role, status, teachable_json FROM staff WHERE former_player_id = ?", [vid]);
+    expect(coach).toMatchObject({ role: 'OC', status: 'AVAILABLE' });
+    // O2: the user's coach whose contract ended leaves; the AI keeps its roles filled.
+    const mine = s3.staff.find((s) => s.role === 'OC')!;
+    await db.execBatch([
+      { sql: 'INSERT INTO seasons (season_id, league_id, year, salary_cap_m, cap_floor_m) SELECT 2, league_id, year + 1, salary_cap_m, cap_floor_m FROM seasons WHERE season_id = 1' },
+      { sql: "UPDATE save_meta SET current_season_id = 2, turn_code = 'O2', turn_index = 32" },
+      { sql: 'UPDATE staff SET contract_years = 1 WHERE status = ? AND (staff_id = ? OR staff_id % 3 = 0)', params: ['EMPLOYED', mine.id] },
+    ]);
+    const adv = (await run({ kind: 'advanceTurn' })).data;
+    expect(adv.staffLeft).toContain(mine.name);
+    const [short] = await db.query(
+      `SELECT COUNT(*) AS n FROM teams t WHERE t.is_user = 0 AND (SELECT COUNT(*) FROM staff s WHERE s.team_id = t.team_id
+         AND s.status = 'EMPLOYED' AND s.role IN ('HC', 'OC', 'DC')) < 3`,
+    );
+    expect(Number(short!['n'])).toBe(0);
   });
 });

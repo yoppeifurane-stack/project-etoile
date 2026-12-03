@@ -11,6 +11,7 @@ import {
   boardNoiseOf,
   facilityEffect,
   scoutingFactor,
+  scoutPointsOf,
   ageIn,
   classShift,
   declineStart,
@@ -44,6 +45,7 @@ import {
 import type { DraftData, DraftPickView, ProspectView, ScoutTarget, ScoutingData } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { facilityLevels, scoutingBudgets } from './finance.ts';
+import { scoutsOf } from './staff.ts';
 import { teamIds, userAbbr } from './contracts.ts';
 import { winShares } from './trade.ts';
 
@@ -307,9 +309,16 @@ export async function scoutingData(db: SqlExecutor): Promise<ScoutingData> {
     turnCode: st.turnCode,
     year,
     perScout: scoutPoints(d),
-    scouts: Array.from({ length: d.scouting.scouts }, (_, i) => {
+    scouts: (await scoutsOf(db, user)).map((sc, i) => {
       const t = targets.get(i + 1);
-      return { slot: i + 1, target: t ?? { type: 'AUTO', value: auto } };
+      return {
+        slot: i + 1,
+        target: t ?? { type: 'AUTO', value: auto },
+        name: sc.name,
+        ability: sc.ratings.scouting,
+        ...(sc.ratings.specialty ? { specialty: sc.ratings.specialty } : {}),
+        points: Math.round(scoutPointsOf(sc.ratings.scouting, false, d, content().staff) * 10) / 10,
+      };
     }),
     groups: SCOUT_GROUPS(),
     regions: [...REGIONS],
@@ -320,7 +329,7 @@ export async function scoutingData(db: SqlExecutor): Promise<ScoutingData> {
 /** Saves the scouts' assignments (AUTO removes one). */
 export async function saveScouts(db: SqlExecutor, scouts: readonly { readonly slot: number; readonly target: ScoutTarget }[]): Promise<ScoutingData> {
   const uid = (await teamIds(db)).get(await userAbbr(db))!;
-  const max = content().draft.scouting.scouts;
+  const max = (await scoutsOf(db, await userAbbr(db))).length;
   await db.execBatch(
     scouts
       .filter((s) => s.slot >= 1 && s.slot <= max)
@@ -376,16 +385,21 @@ export async function scoutingStatements(db: SqlExecutor, st: TurnState): Promis
     content().finance,
   );
   const add = new Map<number, number>();
-  for (let s = 1; s <= d.scouting.scouts; s++) {
+  // The club's scouts (T4-11): each one's ability, × the specialist on her group or region.
+  const staff = await scoutsOf(db, user);
+  for (let s = 1; s <= staff.length; s++) {
     const t = targets.get(s) ?? { type: 'GROUP' as const, value: auto };
-    const pts = scoutPoints(d) * factor;
+    const sc = staff[s - 1]!;
+    const spec = sc.ratings.specialty;
+    const onSpec = (p: ProspectRow) => spec !== undefined && (rosterGroup(p.position) === spec || p.region === spec);
     const open = (p: ProspectRow) => know(p.id) + (add.get(p.id) ?? 0) < full;
     const pool =
       t.type === 'PLAYER'
         ? rows.filter((p) => String(p.id) === t.value)
         : rows.filter((p) => open(p) && (t.type === 'REGION' ? p.region === t.value : rosterGroup(p.position) === t.value));
     if (pool.length === 0) continue;
-    for (const p of pool) add.set(p.id, (add.get(p.id) ?? 0) + pts / pool.length);
+    for (const p of pool)
+      add.set(p.id, (add.get(p.id) ?? 0) + (scoutPointsOf(sc.ratings.scouting, onSpec(p), d, content().staff) * factor) / pool.length);
   }
   return [...add].map(([id, x]) => {
     const points = Math.min(full, know(id) + x);

@@ -79,6 +79,7 @@ import { faOffer, faWithdraw, freeAgentsData } from './fa.ts';
 import { tradeData, tradeEvaluate, tradePropose, tradeRespond } from './trade.ts';
 import { setPracticeSquad } from './gm.ts';
 import { financeData, setScoutingBudget, upgradeFacility } from './finance.ts';
+import { extendStaff, fireStaff, hireStaff, staffData } from './staff.ts';
 import { draftAdvance, draftData, draftPick, saveBoard, saveScouts, scoutingData } from './draft.ts';
 import { contractsData, ensureContracts, exerciseOption, negotiate, release } from './contracts.ts';
 import { advanceTurn } from './week.ts';
@@ -656,6 +657,14 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'setPractice', data: await contractsData(db) };
     case 'exerciseOption':
       return { kind: 'exerciseOption', data: await exerciseOption(db, job.player) };
+    case 'staff':
+      return { kind: 'staff', data: await staffData(db) };
+    case 'hireStaff':
+      return { kind: 'hireStaff', data: await hireStaff(db, job.staff) };
+    case 'fireStaff':
+      return { kind: 'fireStaff', data: await fireStaff(db, job.staff) };
+    case 'extendStaff':
+      return { kind: 'extendStaff', data: await extendStaff(db, job.staff) };
     case 'finance':
       return { kind: 'finance', data: await financeData(db) };
     case 'upgradeFacility':

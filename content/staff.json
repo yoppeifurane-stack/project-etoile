@@ -1,0 +1,43 @@
+{
+  "version": "1.0.0",
+  "roles": { "HC": { "min": 1, "max": 1 }, "OC": { "min": 1, "max": 1 }, "DC": { "min": 1, "max": 1 }, "SCOUT": { "min": 2, "max": 4 } },
+  "generate": {
+    "sd": 6,
+    "minRating": 25,
+    "maxRating": 95,
+    "age": { "HC": [38, 66], "OC": [33, 60], "DC": [33, 60], "SCOUT": [28, 62] },
+    "scoutLevel": 50,
+    "years": [1, 4],
+    "market": 24,
+    "marketLevel": [40, 75],
+    "retireAge": 70
+  },
+  "salary": {
+    "HC": { "min": 1.5, "max": 8 },
+    "OC": { "min": 0.8, "max": 4 },
+    "DC": { "min": 0.8, "max": 4 },
+    "SCOUT": { "min": 0.3, "max": 1.2 },
+    "curve": 2,
+    "otherStaff": 13,
+    "severance": 0.5
+  },
+  "effect": {
+    "developmentBase": 60,
+    "developmentK": 0.005,
+    "developmentMin": 0.8,
+    "developmentMax": 1.3,
+    "analyticsBonus": [0, 2.5, 5, 7.5, 10],
+    "specialist": 1.3
+  },
+  "former": {
+    "minMind": 68,
+    "personalities": ["LEADER", "HARDWORKER", "COOL"],
+    "mindToRating": 0.9,
+    "teachRarity": { "LEGENDARY": "ELITE", "ELITE": "RARE", "RARE": "UNCOMMON" }
+  },
+  "ai": { "renewMargin": 0, "scoutCount": 2 },
+  "names": {
+    "first": ["Anne", "Brooke", "Claire", "Dana", "Elise", "Fiona", "Grace", "Helen", "Irene", "Jade", "Kate", "Laura", "Maya", "Nora", "Olivia", "Paige", "Quinn", "Rose", "Sara", "Tess", "Uma", "Vera", "Wendy", "Zoe", "Amélie", "Camille", "Juliette", "Margaux", "Léa", "Manon"],
+    "last": ["Abbott", "Barnes", "Carver", "Dalton", "Ellis", "Foster", "Garner", "Hale", "Irving", "Jensen", "Keller", "Lowell", "Mercer", "Norris", "Ortega", "Pryor", "Quill", "Rhodes", "Sutton", "Tate", "Vance", "Walsh", "Yates", "Dubois", "Lefèvre", "Moreau", "Girard", "Tremblay", "Gagnon", "Roy"]
+  }
+}

@@ -339,6 +339,7 @@ export function balanceExample() {
       dpiSepMax: 1.5,
       opi: 0.05,
       roughing: 0.025,
+      coachDisciplineMax: 0.2,
     },
     presnap: {
       idBase: -0.2,

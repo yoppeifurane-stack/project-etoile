@@ -11,7 +11,6 @@ import {
   capFloorFine,
   completionTurn,
   facilityEffect,
-  injuryRateOf,
   isCrisis,
   popularityAfter,
   settleCash,
@@ -34,12 +33,12 @@ import {
   type SqlStatement,
   type TurnState,
 } from '@etoile/persistence';
-import type { TeamSnapshot } from '@etoile/engine';
 import type { FinanceData } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { teamIds, userAbbr } from './contracts.ts';
 import { gmModes } from './gm.ts';
 import { winShares } from './trade.ts';
+import { staffPayroll } from './staff.ts';
 
 const r2 = (x: number) => Math.round(x * 100) / 100;
 
@@ -94,13 +93,6 @@ export async function facilityLevels(db: SqlExecutor): Promise<Map<string, Facil
     out.set(a, m);
   }
   return out;
-}
-
-/** A game's team with its medical centre's injury rate (docs/02 §8.5). */
-export async function withMedical(db: SqlExecutor, team: TeamSnapshot): Promise<TeamSnapshot> {
-  const level = (await facilityLevels(db)).get(team.id)?.MEDICAL ?? 1;
-  const rate = injuryRateOf(level, content().finance);
-  return rate === 1 ? team : { ...team, injuryRate: rate };
 }
 
 interface ClubBook {
@@ -177,6 +169,7 @@ export async function financeStatements(
   const levels = await facilityLevels(db);
   const books = await clubBooks(db);
   const pay = await payrolls(db, st);
+  const staffPay = await staffPayroll(db, scale);
   const shares = await winShares(db, st.seasonId);
   const { floor } = await seasonCap(db, st.seasonId);
   const popularity = new Map<string, number[]>();
@@ -226,6 +219,7 @@ export async function financeStatements(
         loan: b.loan,
         prize: prize.get(abbr) ?? 0,
         fine: st.turnCode === 'W18' ? capFloorFine(payroll, floor, 1) : 0,
+        staff: staffPay.get(abbr) ?? f.expense.staff * scale,
       },
       f,
     );

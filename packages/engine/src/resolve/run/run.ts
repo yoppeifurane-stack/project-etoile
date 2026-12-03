@@ -34,7 +34,7 @@ import { effOf, type RushSituation } from '../pass/rush.ts';
 import { zoneDefenders } from '../pass/zone.ts';
 import { runBlocking, type BoxDefender, type RunBlocking } from './blocking.ts';
 import { fumbleCheck, type FumbleResult } from './fumble.ts';
-import { runFouls, type Foul } from '../penalty/penalty.ts';
+import { disciplineOf, runFouls, type Foul } from '../penalty/penalty.ts';
 import type { RuleSet } from '@etoile/content';
 
 export type LaneId = 'MAIN' | 'BOUNCE' | 'CUTBACK';
@@ -168,6 +168,7 @@ export function resolveRun(input: RunInput): RunResult {
       ),
       penaltyRate: pen.rate,
       ...(input.flog ? { flog: input.flog } : {}),
+      coachDiscipline: disciplineOf(input.offenseTeam, input.defenseTeam),
     },
     { offense: scene.offense!, poa: b.poa, blocks: b.blocks },
     pen.rules,

@@ -25,6 +25,7 @@ import { DevelopmentSchema, type Development } from './schemas/development.ts';
 import { EconomySchema, type Economy } from './schemas/economy.ts';
 import { DraftSchema, type Draft } from './schemas/draft.ts';
 import { FinanceSchema, type Finance } from './schemas/finance.ts';
+import { StaffSchema, type Staff } from './schemas/staff.ts';
 import { GenerationSchema, type Generation } from './schemas/generation.ts';
 import { CoveragesFileSchema, type CoveragesFile } from './schemas/coverage.ts';
 import { FormationSchema, type Formation } from './schemas/formation.ts';
@@ -63,6 +64,7 @@ const SINGLE_FILES = {
   'economy.json': EconomySchema,
   'draft.json': DraftSchema,
   'finance.json': FinanceSchema,
+  'staff.json': StaffSchema,
 } as const;
 type SingleName = keyof typeof SINGLE_FILES;
 
@@ -235,6 +237,8 @@ export interface LoadedContent {
   readonly draft: Draft;
   /** Income, expenses, loans, facilities (T4-10). */
   readonly finance: Finance;
+  /** Coaches and scouts (T4-11). */
+  readonly staff: Staff;
 }
 
 /**
@@ -354,6 +358,7 @@ function analyze(files: readonly ContentFile[]): {
     economy: parsed.single['economy.json'] as Economy,
     draft: parsed.single['draft.json'] as Draft,
     finance: parsed.single['finance.json'] as Finance,
+    staff: parsed.single['staff.json'] as Staff,
     schemes: parsed.single['schemes.json'] as Schemes,
     positions: parsed.single['positions.json'] as Positions,
     abilities: items<AbilityDef>('abilities'),

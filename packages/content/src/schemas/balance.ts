@@ -456,6 +456,8 @@ export const BalanceSchema = z.strictObject({
     holdingBase: z.number().finite().min(0).max(1),
     lostBadlyTime: C,
     disciplineK: C,
+    /** The coach's discipline above 50 cuts the team's fouls by up to this share (docs/03 §11.7, T4-11). */
+    coachDisciplineMax: z.number().min(0).max(0.9),
     /** Logit on false starts by the away offense (not at a neutral site). */
     crowd: C,
     /** Logit per point of the quarterback's AWR − 70 on offside (hard count). */
