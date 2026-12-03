@@ -32,3 +32,4 @@ export * from './schemas/history.ts';
 export * from './refs.ts';
 export * from './lint.ts';
 export * from './schemas/vocab.ts';
+export * from './schemas/learning.ts';

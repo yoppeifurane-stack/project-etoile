@@ -7,3 +7,4 @@ export * from './random.ts';
 export * from './cards.ts';
 export * from './questions.ts';
 export * from './scoring.ts';
+export * from './schedule.ts';

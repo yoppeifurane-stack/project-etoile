@@ -1,0 +1,9 @@
+{
+  "version": "1.0.0",
+  "srs": {
+    "retention": 0.9,
+    "maxIntervalDays": 365,
+    "newPerDay": { "default": 15, "min": 5, "max": 40 },
+    "speed": { "fast": 25, "slow": 75, "minSamples": 20, "window": 200 }
+  }
+}
