@@ -12,6 +12,9 @@ import {
   completionTurn,
   facilityEffect,
   isCrisis,
+  ownerInjection,
+  revenueSharing,
+  SHARED_CATEGORIES,
   popularityAfter,
   settleCash,
   turnLedger,
@@ -20,6 +23,7 @@ import {
   upgradeOf,
   upkeepOf,
   type FacilityLevels,
+  type LedgerEntry,
   type NflStandings,
 } from '@etoile/core';
 import {
@@ -201,10 +205,11 @@ export async function financeStatements(
     ),
   );
   const out: SqlStatement[] = [];
+  const ledgers = new Map<string, LedgerEntry[]>();
   for (const [abbr, b] of books) {
     const lv = levels.get(abbr) ?? f.start.levels;
     const payroll = pay.get(abbr) ?? 0;
-    const entries = turnLedger(
+    ledgers.set(abbr, turnLedger(
       {
         turnCode: st.turnCode,
         turnsPerYear: TURNS_PER_YEAR,
@@ -223,7 +228,26 @@ export async function financeStatements(
         staff: staffPay.get(abbr) ?? f.expense.staff * scale,
       },
       f,
-    );
+    ));
+  }
+  // The league's revenue sharing (T4-17): a share of the gate, sponsors and merchandise, pooled.
+  const sharing = revenueSharing(
+    new Map(
+      [...ledgers].map(([abbr, es]) => [abbr, es.filter((e) => SHARED_CATEGORIES.includes(e.category)).reduce((t, e) => t + e.amount, 0)]),
+    ),
+    f,
+  );
+  for (const [abbr, b] of books) {
+    const lv = levels.get(abbr) ?? f.start.levels;
+    const entries = [...ledgers.get(abbr)!];
+    const net = sharing.get(abbr) ?? 0;
+    if (Math.abs(net) > 1e-9) entries.push({ category: 'SHARING', amount: net });
+    // The owner's injection at O1 for a club still in the crisis (T4-17).
+    const injection = st.turnCode === 'O1' ? ownerInjection(b.cash, b.loan, f, scale) : 0;
+    if (injection > 0) {
+      entries.push({ category: 'OWNER', amount: injection });
+      out.push(newsStatement(st, 'BAILOUT', { team: abbr, amount: Math.round(injection * 10) / 10, turnCode: st.turnCode }));
+    }
     let cash = b.cash + entries.reduce((t, e) => t + e.amount, 0);
     for (const e of entries)
       out.push({
@@ -258,6 +282,14 @@ export async function financeStatements(
   }
   out.push(...completionStatements(st.turnIndex + 1));
   return out;
+}
+
+/** A news item (T4-16's table) whose refs are known in full now. */
+function newsStatement(st: TurnState, kind: string, refs: Readonly<Record<string, string | number>>): SqlStatement {
+  return {
+    sql: 'INSERT INTO news (season_id, turn_index, kind, importance, refs_json) VALUES (?, ?, ?, 2, ?)',
+    params: [st.seasonId, st.turnIndex, kind, JSON.stringify(refs)],
+  };
 }
 
 const playedPlayoffs = (games: readonly SeasonGameRow[], abbr: string) =>

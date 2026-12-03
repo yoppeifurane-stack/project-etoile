@@ -128,13 +128,15 @@ export function Dashboard({
           <ul className="news">
             {data.news.map((n) => (
               <li key={n.id} className={n.user ? 'mine' : undefined}>
-                {t('dash.newsTrade', {
-                  turn: formatTurn(n.turnCode),
-                  a: n.a.name,
-                  b: n.b.name,
-                  aGave: n.aGave.join('、'),
-                  bGave: n.bGave.join('、'),
-                })}
+                {n.kind === 'BAILOUT'
+                  ? t('dash.newsBailout', { turn: formatTurn(n.turnCode), club: n.club.name, amount: n.amount.toFixed(1) })
+                  : t('dash.newsTrade', {
+                      turn: formatTurn(n.turnCode),
+                      a: n.a.name,
+                      b: n.b.name,
+                      aGave: n.aGave.join('、'),
+                      bGave: n.bGave.join('、'),
+                    })}
               </li>
             ))}
           </ul>

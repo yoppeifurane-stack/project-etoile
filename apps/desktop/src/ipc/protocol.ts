@@ -435,8 +435,21 @@ export interface DashboardData {
   readonly news: readonly NewsItem[];
 }
 
-/** A news item (T4-16): for now trades, the user's or between AI clubs. */
-export interface NewsItem {
+/** A news item: trades (T4-16), the user's or between AI clubs, and owners' injections (T4-17). */
+export type NewsItem = TradeNews | BailoutNews;
+
+/** An owner put money in a club in the crisis (T4-17). */
+export interface BailoutNews {
+  readonly id: number;
+  readonly kind: 'BAILOUT';
+  readonly turnCode: string;
+  readonly club: ClubRef;
+  /** [$M] */
+  readonly amount: number;
+  readonly user: boolean;
+}
+
+export interface TradeNews {
   readonly id: number;
   readonly kind: 'TRADE';
   readonly year: number;

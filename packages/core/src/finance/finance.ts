@@ -21,7 +21,12 @@ export type LedgerCategory =
   | 'STADIUM'
   | 'CONSTRUCTION'
   | 'LOAN_INTEREST'
-  | 'CAP_FLOOR_FINE';
+  | 'CAP_FLOOR_FINE'
+  | 'SHARING'
+  | 'OWNER';
+
+/** The categories pooled by the league's revenue sharing (T4-17). */
+export const SHARED_CATEGORIES: readonly LedgerCategory[] = ['TICKETS', 'SPONSOR', 'MERCH'];
 
 export interface LedgerEntry {
   readonly category: LedgerCategory;
@@ -179,6 +184,32 @@ export function turnLedger(b: TurnBook, f: Finance): LedgerEntry[] {
   add('LOAN_INTEREST', -(b.loan * f.loan.rate) / year);
   add('CAP_FLOOR_FINE', -b.fine);
   return out;
+}
+
+/**
+ * League revenue sharing (T4-17, ADR-007): each club puts `sharing.share` of its shared income
+ * (tickets, sponsors, merchandise) in a pool split equally. Returns each club's net amount
+ * (received − paid; the sum over the league is 0). Clubs in `gross` order do not matter.
+ * @see docs/02 §8.2
+ */
+export function revenueSharing(gross: ReadonlyMap<string, number>, f: Finance): Map<string, number> {
+  const share = f.sharing.share;
+  const clubs = [...gross.keys()].sort();
+  const out = new Map<string, number>();
+  if (clubs.length === 0) return out;
+  const pool = clubs.reduce((t, c) => t + gross.get(c)! * share, 0);
+  for (const c of clubs) out.set(c, Math.round((pool / clubs.length - gross.get(c)! * share) * 1e4) / 1e4);
+  return out;
+}
+
+/**
+ * The owner's injection (T4-17): a club in the crisis gets its cash's shortfall plus the cushion
+ * (× scale), so the loan falls below its limit once the cash is settled; 0 for any other club.
+ * @see docs/02 §8.3
+ */
+export function ownerInjection(cash: number, loan: number, f: Finance, scale = 1): number {
+  if (!isCrisis(cash, loan, f)) return 0;
+  return Math.round((-cash + f.owner.cushion * scale) * 1e4) / 1e4;
 }
 
 /** The cap floor's fine: what the payroll falls short of floor × cap. @see docs/02 §8.3 */

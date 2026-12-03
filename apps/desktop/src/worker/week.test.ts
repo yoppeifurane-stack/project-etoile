@@ -112,12 +112,18 @@ describe('the year (T4-01)', () => {
                 SUM(CASE WHEN l.category = 'TICKETS' THEN l.amount_m ELSE 0 END) AS tickets,
                 SUM(CASE WHEN l.category = 'MERCH' THEN l.amount_m ELSE 0 END) AS merch,
                 SUM(CASE WHEN l.category = 'SPONSOR' THEN l.amount_m ELSE 0 END) AS sponsor,
-                SUM(CASE WHEN l.category = 'SALARY' THEN l.amount_m ELSE 0 END) AS salary
+                SUM(CASE WHEN l.category = 'SALARY' THEN l.amount_m ELSE 0 END) AS salary,
+                SUM(CASE WHEN l.category = 'SHARING' THEN l.amount_m ELSE 0 END) AS sharing
            FROM finance_ledger l JOIN teams t USING (team_id) WHERE l.season_id = ? GROUP BY l.team_id ORDER BY net`,
         [st.seasonId],
       );
       expect(nets).toHaveLength(32);
-      for (const r of nets) expect(Number(r['media'])).toBeCloseTo(110, 1);
+      for (const r of nets) expect(Number(r['media'])).toBeCloseTo(115, 1);
+      // The revenue sharing (T4-17) nets to zero over the league and evens the clubs out.
+      expect(nets.reduce((t, r) => t + Number(r['sharing']), 0)).toBeCloseTo(0, 1);
+      const gate = (r: (typeof nets)[number]) => Number(r['tickets']) + Number(r['merch']) + Number(r['sponsor']);
+      const richest = nets.reduce((a, b) => (gate(b) > gate(a) ? b : a));
+      expect(Number(richest['sharing'])).toBeLessThan(0);
       const champ = nets.find((r) => r['team_id'] === season?.['champion_team_id'])!;
       expect(Number(champ['prize'])).toBeCloseTo(30, 1);
       if (process.env['FINANCE_REPORT']) console.log(JSON.stringify(nets.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v * 10) / 10 : v])))));
@@ -434,9 +440,10 @@ describe('AI–AI trades and the news (T4-16)', () => {
     expect(new Set(teams).size).toBe(teams.length);
     const dash = (await run({ kind: 'dashboard' })).data;
     expect(dash.news.length).toBe(Math.min(8, deals.length));
-    expect(dash.news[0]!.kind).toBe('TRADE');
-    expect(dash.news[0]!.turnCode).toBe('O5');
-    expect(dash.news[0]!.bGave.length).toBe(1);
+    const first = dash.news[0]!;
+    if (first.kind !== 'TRADE') throw new Error('not a trade');
+    expect(first.turnCode).toBe('O5');
+    expect(first.bGave.length).toBe(1);
     expect(dash.news.every((n) => !n.user)).toBe(true);
   });
 });
@@ -621,6 +628,14 @@ describe('the money (T4-10)', () => {
     await run({ kind: 'advanceTurn' });
     const [built] = await db.query("SELECT COUNT(DISTINCT team_id) AS n FROM finance_ledger WHERE category = 'CONSTRUCTION' AND season_id = 2");
     expect(Number(built!['n'])).toBe(31);
+    // The user's club, still in the crisis at O1: the owner's injection (T4-17) and its news.
+    const [owner] = await db.query("SELECT SUM(amount_m) AS m FROM finance_ledger l JOIN teams t USING (team_id) WHERE t.is_user = 1 AND l.category = 'OWNER'");
+    expect(Number(owner!['m'])).toBeGreaterThan(20);
+    const f4 = (await run({ kind: 'finance' })).data;
+    expect(f4.crisis).toBe(false);
+    expect(f4.loan).toBeLessThan(50);
+    const news = (await run({ kind: 'dashboard' })).data.news.find((n) => n.kind === 'BAILOUT');
+    expect(news).toMatchObject({ kind: 'BAILOUT', turnCode: 'O1', user: true });
   });
 });
 

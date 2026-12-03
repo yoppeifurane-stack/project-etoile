@@ -42,7 +42,12 @@ export async function latestNews(db: SqlExecutor, limit = 8): Promise<NewsItem[]
   const user = clubs.find((x) => x.user)?.abbr;
   const out: NewsItem[] = [];
   for (const r of await db.query('SELECT news_id, kind, refs_json FROM news ORDER BY news_id DESC LIMIT ?', [limit])) {
-    const refs = JSON.parse(String(r['refs_json'] ?? '{}')) as { tradeId?: number; turnCode?: string };
+    const refs = JSON.parse(String(r['refs_json'] ?? '{}')) as { tradeId?: number; turnCode?: string; team?: string; amount?: number };
+    if (r['kind'] === 'BAILOUT' && refs.team !== undefined) {
+      const c = byAbbr.get(refs.team);
+      if (c) out.push({ id: Number(r['news_id']), kind: 'BAILOUT', turnCode: refs.turnCode ?? '', club: ref(c), amount: refs.amount ?? 0, user: refs.team === user });
+      continue;
+    }
     if (r['kind'] !== 'TRADE' || refs.tradeId === undefined) continue;
     const t = await tradeSummary(db, refs.tradeId, byAbbr);
     out.push({ id: Number(r['news_id']), kind: 'TRADE', turnCode: refs.turnCode ?? '', ...t, user: t.a.abbr === user || t.b.abbr === user });

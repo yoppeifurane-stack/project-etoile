@@ -10,6 +10,8 @@ import {
   recoveredWeeks,
   scoutingFactor,
   settleCash,
+  revenueSharing,
+  ownerInjection,
   sponsorIncome,
   ticketIncome,
   turnLedger,
@@ -73,6 +75,26 @@ describe('finance (T4-10, docs/02 §8)', () => {
     assert.deepEqual(settleCash(30, 0, f), { cash: 30, loan: 0, crisis: false });
     assert.equal(capFloorFine(120, 160, 0.85), 16);
     assert.equal(capFloorFine(150, 160, 0.85), 0);
+  });
+
+  it('revenue sharing (T4-17): the pool is split equally and nets to zero', () => {
+    const net = revenueSharing(new Map([['B', 60], ['A', 100], ['C', 80]]), f);
+    const share = f.sharing.share;
+    assert.ok(Math.abs(net.get('A')! - (80 * share - 100 * share)) < 1e-6);
+    assert.ok(Math.abs(net.get('B')! - (80 * share - 60 * share)) < 1e-6);
+    assert.equal(net.get('C'), 0);
+    assert.ok(Math.abs([...net.values()].reduce((a, b) => a + b, 0)) < 1e-6);
+    assert.equal(revenueSharing(new Map(), f).size, 0);
+  });
+
+  it('the owner injection (T4-17): only in the crisis; the loan falls below its limit', () => {
+    assert.equal(ownerInjection(-10, 40, f), 0);
+    assert.equal(ownerInjection(5, 50, f), 0);
+    const m = ownerInjection(-12, 50, f, 1.1);
+    assert.ok(Math.abs(m - (12 + f.owner.cushion * 1.1)) < 1e-6);
+    const s = settleCash(-12 + m, 50, f);
+    assert.equal(s.crisis, false);
+    assert.ok(s.loan < f.loan.max);
   });
 
   it('facilities: cost, time (the stadium over an off-season), effects', () => {
