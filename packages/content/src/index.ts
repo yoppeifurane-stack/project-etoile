@@ -23,5 +23,6 @@ export * from './schemas/positions.ts';
 export * from './schemas/ability.ts';
 export * from './schemas/generation.ts';
 export * from './schemas/development.ts';
+export * from './schemas/economy.ts';
 export * from './refs.ts';
 export * from './lint.ts';

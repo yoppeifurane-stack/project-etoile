@@ -1,0 +1,112 @@
+{
+  "version": "1.0.0",
+  "cap": {
+    "first": 160,
+    "growth": 0.03,
+    "floor": 0.85
+  },
+  "minSalary": 0.75,
+  "value": {
+    "base": 0.75,
+    "scale": 34,
+    "pivot": 50,
+    "span": 49,
+    "power": 2.6
+  },
+  "position": {
+    "QB": 1.6,
+    "DE": 1.1,
+    "OT": 1.1,
+    "CB": 1.1,
+    "WR": 1.1,
+    "OLB": 1.1,
+    "DT": 0.9,
+    "ILB": 0.9,
+    "S": 0.9,
+    "OG": 0.9,
+    "C": 0.9,
+    "RB": 0.8,
+    "TE": 0.8,
+    "FB": 0.6,
+    "K": 0.35,
+    "P": 0.35
+  },
+  "age": [
+    {
+      "maxAge": 25,
+      "factor": 1.05
+    },
+    {
+      "maxAge": 29,
+      "factor": 1.0
+    },
+    {
+      "maxAge": 31,
+      "factor": 0.85
+    },
+    {
+      "maxAge": 99,
+      "factor": 0.65
+    }
+  ],
+  "ability": {
+    "UNCOMMON": 0,
+    "RARE": 0.04,
+    "ELITE": 0.1,
+    "LEGENDARY": 0.25
+  },
+  "popularityMax": 0.15,
+  "personality": {
+    "LEADER": 1,
+    "FIERY": 1,
+    "COOL": 1.05,
+    "EASYGOING": 0.97,
+    "HARDWORKER": 1,
+    "GENIUS": 1.1,
+    "MOODMAKER": 1,
+    "SENSITIVE": 1
+  },
+  "morale": {
+    "low": 30,
+    "lowAdd": 0.1
+  },
+  "negotiation": {
+    "accept": 1.0,
+    "counter": 0.85,
+    "rounds": 3,
+    "rejectMorale": -5,
+    "years": [
+      {
+        "maxAge": 25,
+        "years": 4
+      },
+      {
+        "maxAge": 29,
+        "years": 3
+      },
+      {
+        "maxAge": 31,
+        "years": 2
+      },
+      {
+        "maxAge": 99,
+        "years": 1
+      }
+    ],
+    "yearsPenalty": 0.03,
+    "guaranteeBase": 50,
+    "guaranteeWeight": 0.002,
+    "maxYears": 5
+  },
+  "counterShare": 0.7,
+  "rookie": {
+    "first": 6.0,
+    "last": 0.8,
+    "years": 4
+  },
+  "start": {
+    "maxYears": 4,
+    "payrollShare": 0.9,
+    "guarantee": 30
+  }
+}

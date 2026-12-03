@@ -73,6 +73,8 @@ export function matchStatements(seasonId: number, games: readonly NewMatch[]): S
 export async function newSeasonStatements(
   db: SqlExecutor,
   year: number,
+  /** The cap's yearly growth (content/economy.json `cap.growth`, T4-05). */
+  capGrowth = 0,
 ): Promise<{ seasonId: number; statements: SqlStatement[] }> {
   const [r] = await db.query('SELECT MAX(season_id) AS id FROM seasons');
   const seasonId = Number(r?.['id'] ?? 0) + 1;
@@ -81,9 +83,9 @@ export async function newSeasonStatements(
     statements: [
       {
         sql: `INSERT INTO seasons (season_id, league_id, year, salary_cap_m, cap_floor_m)
-              SELECT ?, league_id, ?, salary_cap_m, cap_floor_m FROM seasons
-               WHERE season_id = ? - 1`,
-        params: [seasonId, year, seasonId],
+              SELECT ?, league_id, ?, ROUND(salary_cap_m * (1 + ?), 2), ROUND(cap_floor_m * (1 + ?), 2)
+                FROM seasons WHERE season_id = ? - 1`,
+        params: [seasonId, year, capGrowth, capGrowth, seasonId],
       },
     ],
   };

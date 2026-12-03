@@ -75,6 +75,7 @@ import type {
 import { content } from './content.ts';
 import { matchFinish, matchReport, matchStart, schedule } from './match.ts';
 import { practiceData, savePractice } from './practice.ts';
+import { contractsData, ensureContracts, negotiate, release } from './contracts.ts';
 import { advanceTurn } from './week.ts';
 import {
   bulkVisualJob,
@@ -586,8 +587,11 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
   switch (job.kind) {
     case 'demoMatch':
       return { kind: 'demoMatch', match: demoMatch(job) };
-    case 'newGame':
-      return { kind: 'newGame', summary: await newGame(job, db) };
+    case 'newGame': {
+      const summary = await newGame(job, db);
+      await ensureContracts(db);
+      return { kind: 'newGame', summary };
+    }
     case 'dashboard':
       return { kind: 'dashboard', data: await dashboard(db) };
     case 'roster':
@@ -604,6 +608,14 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'playbook', data: await playbook(db) };
     case 'gameplan':
       return { kind: 'gameplan', data: await gameplan(db) };
+    case 'contracts':
+      return { kind: 'contracts', data: await contractsData(db) };
+    case 'negotiate': {
+      const r = await negotiate(db, job.player, job.offer);
+      return { kind: 'negotiate', answer: r.answer, data: r.data };
+    }
+    case 'releasePlayer':
+      return { kind: 'releasePlayer', data: await release(db, job.player) };
     case 'practice':
       return { kind: 'practice', data: await practiceData(db) };
     case 'savePractice':

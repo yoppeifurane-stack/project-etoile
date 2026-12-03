@@ -23,6 +23,7 @@ import type {
   DepthData,
   GameplanData,
   PracticeData,
+  ContractsData,
   MatchReportData,
   VisualData,
   VisualStatusData,
@@ -45,6 +46,7 @@ import { VisualStatus } from './players/VisualStatus.tsx';
 import { saveMainFromFile } from './players/BulkAdd.tsx';
 import { useArt } from './art/library.ts';
 import { Practice } from './training/Practice.tsx';
+import { Contracts } from './contracts/Contracts.tsx';
 
 /** The sections that have a screen so far (docs/06 §3; the rest come with T3-05 and later). */
 const AVAILABLE: ReadonlySet<Section> = new Set([
@@ -53,6 +55,7 @@ const AVAILABLE: ReadonlySet<Section> = new Set([
   'TACTICS',
   'TRAINING',
   'MATCHES',
+  'CONTRACTS',
   'SETTINGS',
 ]);
 
@@ -110,6 +113,7 @@ export function App({
   const [playbook, setPlaybook] = useState<PlaybookData | null>(null);
   const [gameplan, setGameplan] = useState<GameplanData | null>(null);
   const [practice, setPractice] = useState<PracticeData | null>(null);
+  const [contracts, setContracts] = useState<ContractsData | null>(null);
   /** The game being watched (T3-09c). */
   const [match, setMatch] = useState<MatchStartData | null>(null);
   /** The schedule and the result open in MATCHES (T3-10). */
@@ -245,6 +249,7 @@ export function App({
       setRoster(null);
       setSchedule(null);
       setPractice(null);
+      setContracts(null);
       await store!.save('auto');
     });
 
@@ -311,6 +316,8 @@ export function App({
             run(async () => setRoster((await jobs.run({ kind: 'roster' })).data));
           if (section === 'TACTICS' && !gameplan)
             run(async () => setGameplan((await jobs.run({ kind: 'gameplan' })).data));
+          if (section === 'CONTRACTS')
+            run(async () => setContracts((await jobs.run({ kind: 'contracts' })).data));
           if (section === 'TRAINING')
             run(async () => setPractice((await jobs.run({ kind: 'practice' })).data));
           if (section === 'MATCHES') {
@@ -510,7 +517,24 @@ export function App({
               )}
             </>
           );
-        } else if (screen.section === 'TRAINING')
+        } else if (screen.section === 'CONTRACTS')
+          main = contracts ? (
+            <Contracts
+              data={contracts}
+              onOffer={async (player, offer) => {
+                const r = await jobs.run({ kind: 'negotiate', player, offer });
+                setContracts(r.data);
+                return r.answer;
+              }}
+              onRelease={async (player) => {
+                setContracts((await jobs.run({ kind: 'releasePlayer', player })).data);
+                setRoster(null);
+              }}
+            />
+          ) : (
+            <p>{t('app.loading')}</p>
+          );
+        else if (screen.section === 'TRAINING')
           main = practice ? (
             <Practice
               data={practice}
