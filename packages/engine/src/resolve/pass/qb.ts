@@ -128,6 +128,8 @@ export interface DropbackInput extends ResolveContext {
   readonly anticipationBonus?: (receiverId: PlayerId) => number;
   /** QB–receiver chemistry 0–100 (docs/04 §11.1, T2-09): anticipation and less perception noise. */
   readonly chemistry?: (receiverId: PlayerId) => number;
+  /** The pre-snap coverage read (§5.5, T2-16): right or not; none = no effect. */
+  readonly coverageRead?: boolean;
   readonly flog?: FactorLog;
 }
 
@@ -310,8 +312,13 @@ export function resolveDropback(input: DropbackInput): DropbackResult {
   const hurryWindow = balance.qb.hurryWindow + timeBonus(mods, 'HURRY_WINDOW', qb.id);
   let tPressure = input.rush.tPressure;
   const hurryAt = () => tPressure - hurryWindow;
-  const rt = readTime(qb, input);
-  const sigma = perceptionNoise(qb, input);
+  // The pre-snap read carries into the reads (§5.5, T2-16).
+  const S = balance.presnap;
+  const known = input.coverageRead;
+  const rt =
+    readTime(qb, input) + (known === undefined ? 0 : known ? S.knownReadTime : S.unknownReadTime);
+  const sigma =
+    perceptionNoise(qb, input) * (known === undefined ? 1 : known ? S.knownNoise : S.unknownNoise);
   const reads = readOrder(input);
   let moved = false;
   let pressured = false;

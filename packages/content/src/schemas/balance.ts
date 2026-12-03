@@ -475,6 +475,16 @@ export const BalanceSchema = z.strictObject({
     blitzIdK: C,
     /** Pickup logit when the blitz was read (protection slides). */
     hotPickupBonus: C,
+    /**
+     * After the snap (T2-16): a quarterback who read the coverage right reads each receiver
+     * `knownReadTime` seconds faster and sees separation with `knownNoise` × the noise; one who
+     * did not, `unknownReadTime` and `unknownNoise`. Centred so a league read rate leaves the
+     * average where it was.
+     */
+    knownReadTime: C,
+    unknownReadTime: C,
+    knownNoise: z.number().positive(),
+    unknownNoise: z.number().positive(),
     /** Lowest AWR allowed to audible (an ability can grant it). */
     audibleMinAwr: C,
     /** A run checks out when the shown box exceeds its blockers by this many or more. */

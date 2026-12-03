@@ -64,7 +64,7 @@ describe('team-wide effects (TEAM)', () => {
     } as const;
     const ctx: HookContext = { hook: 'RUN_LANE', state, involved: ['HOME-RB1'], lineup };
     const mods = p.collect(ctx, createRng(1n, 'g'));
-    const prc = mods.filter((m) => m.modifier.op === 'ADD_ATTR');
+    const prc = mods.filter((m) => m.modifier.op === 'ADD_ATTR' && m.modifier.attr === 'PRC');
     assert.deepEqual(prc.map((m) => m.playerId).sort(), ['AWAY-CB1', 'AWAY-ILB1', 'AWAY-ILB2']);
     // The teammates' modifiers name the holder (T2-17).
     for (const m of prc) assert.equal(m.holder ?? m.playerId, 'AWAY-ILB1');

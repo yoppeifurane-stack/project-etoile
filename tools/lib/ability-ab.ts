@@ -15,7 +15,6 @@ import type {
 } from '../../packages/content/src/index.ts';
 import {
   ATTR_CODES,
-  audibleFor,
   simulateMatch,
   type MatchResult,
   standardTeam,
@@ -103,8 +102,8 @@ export function offenseSucceeded(p: MatchResult['plays'][number]): boolean | nul
  * T2-14: `runBlocker` = runs where she is the rated blocker (offense) or the defender (defense) of
  * a block (`players.runBlocks`), success = her blocks went her way; `tackler` = plays where she
  * tried a tackle (`players.contacts`; with a CATCH hook also passes where she covered the target),
- * success = the offense failed; `reader` = plays where the pre-snap read is at stake (a disguise, a
- * blitz, or a called play the audible would change against the real coverage), success = the
+ * success = the offense failed; `reader` = her dropbacks (T2-16: the coverage read carries into
+ * the reads after the snap; T2-14 took only the plays where the read was at stake), success = the
  * offense's; `playAction` = play-action passes; `pocket` = her dropbacks, success = no pressure
  * and no sack; `deep` = passes thrown to a DEEP route, success = the offense failed.
  * `team` = no record of the holder's part: all target plays, as in T2-10.
@@ -226,22 +225,15 @@ export function ownPlay(
       if (!(pl.contacts ?? []).some(has) && !covered) return null;
       return ok === (p.offense === side);
     }
-    case 'reader': {
-      if (!lookup || !p.offCall || !p.defCall || p.offense !== side) return null;
-      const called = lookup.pack.offPlays.find((x) => x.id === p.offCall!.play);
-      // The audible looks only at the front of the call (and the perceived coverage).
-      const call = lookup.pack.defCalls.find((x) => x.front === p.defCall!.front);
-      const stake =
-        p.defCall.disguisedAs !== undefined ||
-        p.defCall.blitz !== undefined ||
-        (called !== undefined &&
-          call !== undefined &&
-          audibleFor(called, call, p.defCall.coverage, lookup.pack, lookup.balance) !== null);
-      return stake ? ok : null;
-    }
+    case 'reader':
+      // T2-16: the coverage read carries into every dropback (read time, perception).
+      if (p.kind !== 'PASS' || !has(pl.passer)) return null;
+      return ok;
     case 'playAction': {
       if (p.kind !== 'PASS' || !lookup || !p.offCall || p.offense !== side) return null;
-      const play = lookup.pack.offPlays.find((x) => x.id === (p.offCall!.audibled ?? p.offCall!.play));
+      const play = lookup.pack.offPlays.find(
+        (x) => x.id === (p.offCall!.audibled ?? p.offCall!.play),
+      );
       return play?.family === 'PLAY_ACTION' ? ok : null;
     }
     case 'pocket':

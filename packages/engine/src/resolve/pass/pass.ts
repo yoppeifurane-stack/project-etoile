@@ -62,6 +62,8 @@ export interface PassInput {
   readonly penalties?: { readonly rules: RuleSet; readonly rate: number };
   /** Hot route from a read blitz (§5.5, T1-16): read first; the protection slides. */
   readonly hotRoute?: OffSlot;
+  /** The pre-snap coverage read (§5.5, T2-16): right or not; none = no effect (analysis). */
+  readonly coverageRead?: boolean;
   readonly flog?: FactorLog;
 }
 
@@ -313,6 +315,7 @@ function resolvePassPlay(
       ? { screen: { slot: screenSlot, readyTime: screenRoute.readyTime } }
       : {}),
     ...(input.hotRoute ? { hotRoute: input.hotRoute } : {}),
+    ...(input.coverageRead !== undefined ? { coverageRead: input.coverageRead } : {}),
     ...(input.aggression !== undefined ? { aggression: input.aggression } : {}),
     ...(input.gunslinger !== undefined ? { gunslinger: input.gunslinger } : {}),
   });

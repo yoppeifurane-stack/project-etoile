@@ -3,7 +3,7 @@
   "name": "Field General",
   "nameJa": "司令塔",
   "description": "守備の配置を読み、プレー前に最適な選択へ切り替える。",
-  "rarity": "ELITE",
+  "rarity": "UNCOMMON",
   "category": "POSITIVE",
   "positions": ["QB"],
   "hooks": ["PRE_SNAP_READ"],
@@ -17,7 +17,7 @@
     {
       "op": "ADD_LOGIT",
       "check": "blitzRead",
-      "value": 1.0
+      "value": 1
     },
     {
       "op": "GRANT_OPTION",
