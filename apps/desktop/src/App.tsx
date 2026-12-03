@@ -16,6 +16,11 @@ import { formatTurn } from './i18n/format.ts';
 import { tauriSaveStore, type SaveStore, type SlotName } from './save-slots/store.ts';
 import { loadBrowserStore } from './save-slots/browser-store.ts';
 import { prepareLearning, settleSpends } from './learning/setup.ts';
+import { learningApi } from './learning/api.ts';
+import { audioAvailable, speak } from './learning/speech.ts';
+import { Vocabulary, type Voice } from './learning/Vocabulary.tsx';
+
+const VOICE: Voice = { available: audioAvailable, speak: (text) => speak(text) };
 import { NewGame, type NewGameChoice } from './screens/NewGame.tsx';
 import { SlotList } from './screens/SlotList.tsx';
 import { Layout, type Section } from './screens/Layout.tsx';
@@ -75,6 +80,7 @@ const AVAILABLE: ReadonlySet<Section> = new Set([
   'CONTRACTS',
   'SCOUTING',
   'FINANCE',
+  'VOCABULARY',
   'SETTINGS',
 ]);
 
@@ -122,6 +128,7 @@ export function App({
   now?: () => string;
 }) {
   const [store, setStore] = useState<SaveStore | null>(null);
+  const learning = useMemo(() => (store?.learning ? learningApi(store.learning) : null), [store]);
   const [jobs, setJobs] = useState<JobClient | null>(null);
   const [screen, setScreen] = useState<Screen>({ name: 'title' });
   const [busy, setBusy] = useState(false);
@@ -757,6 +764,8 @@ export function App({
           ) : (
             <p>{t('app.loading')}</p>
           );
+        else if (screen.section === 'VOCABULARY')
+          main = learning ? <Vocabulary api={learning} voice={VOICE} /> : <p>{t('learn.noDatabase')}</p>;
         else if (screen.section === 'MATCHES')
           main = report ? (
             <MatchReport data={report} onBack={() => setReport(null)} />
