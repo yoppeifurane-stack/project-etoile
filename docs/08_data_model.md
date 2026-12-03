@@ -723,6 +723,67 @@ CREATE TABLE character_event_log (
 );
 ```
 
+### 9.1 舞台・イベント・コツ・記念絵（ADR-008、Phase 6）
+
+Phase 6 で上の表を作り直す（古いセーブの互換はない。`meta` の形式の版で「旧形式」を判定する）。各タスクでマイグレーションを足し、ここに実装の注を書く。
+
+```sql
+-- 日付と時間帯（1行）。週処理のターン（seasons.turn_index）と並べて持つ
+CREATE TABLE calendar_state (
+  id          INTEGER PRIMARY KEY CHECK (id = 1),
+  date        TEXT    NOT NULL,             -- 'YYYY-MM-DD'（ゲーム内の日付）
+  slot        TEXT    NOT NULL              -- DAY / NIGHT
+);
+
+-- イベントの発生（繰り返し可能なイベントは何度でも。回想とクールダウンに使う）
+CREATE TABLE event_log (
+  log_id      INTEGER PRIMARY KEY,
+  event_id    TEXT    NOT NULL,             -- content/events のID
+  date        TEXT    NOT NULL,
+  slot        TEXT    NOT NULL,
+  cast_json   TEXT    NOT NULL,             -- 配役 {役: player_id}
+  choices_json TEXT   NOT NULL DEFAULT '[]',
+  effects_json TEXT   NOT NULL DEFAULT '[]'
+);
+
+-- フラグ（キャラごと・全体）
+CREATE TABLE story_flags (
+  scope       TEXT    NOT NULL,             -- 'GLOBAL' または 'P<player_id>'
+  flag        TEXT    NOT NULL,
+  value       INTEGER NOT NULL DEFAULT 1,
+  PRIMARY KEY (scope, flag)
+);
+
+-- コツ（能力ごとの Lv1〜5、`02` §11.10）。AI 球団の選手も持つ
+CREATE TABLE ability_knacks (
+  player_id   INTEGER NOT NULL REFERENCES players(player_id) ON DELETE CASCADE,
+  ability_id  TEXT    NOT NULL,
+  level       INTEGER NOT NULL,             -- 1..5
+  PRIMARY KEY (player_id, ability_id)
+);
+
+-- 記念絵（節目ごと）。画像はユーザーデータ（art_assets）
+CREATE TABLE memorial_art (
+  memorial_id   INTEGER PRIMARY KEY,
+  kind          TEXT    NOT NULL,           -- FIRST_WIN / FIRST_PLAYOFF / BOWL / AWARD / RECORD / BOND5 / FINALE / RETIRE / HOF
+  date          TEXT    NOT NULL,
+  cast_json     TEXT    NOT NULL,
+  prompt_en     TEXT    NOT NULL,
+  asset_hash    TEXT,                       -- インポート前は NULL
+  unlocked_at   TEXT    NOT NULL
+);
+
+-- アルバム（見た1枚絵）
+CREATE TABLE album_seen (
+  player_id   INTEGER NOT NULL,
+  variant     TEXT    NOT NULL,             -- MAIN の差分（`11` §3.2）
+  first_date  TEXT    NOT NULL,
+  PRIMARY KEY (player_id, variant)
+);
+```
+
+- 設定（チーム名・難易度・ファンサービス・恋愛・表示量・記念絵の画風）は `meta` の設定の行に持つ（ゲームの途中でも変えられる）。
+
 ---
 
 ## 10. 表彰・記録・ニュース
