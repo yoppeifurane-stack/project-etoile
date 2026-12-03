@@ -328,7 +328,25 @@ describe('App (T3-03, T3-04)', () => {
     const final = await screen.findByRole('region', { name: '試合終了' }, { timeout: 30_000 });
     expect(final.textContent).toMatch(/(勝利！|敗戦|引き分け)/);
     expect(final.textContent).toContain('今週のほかの試合');
-    fireEvent.click(button('ホームに戻る'));
+    // The result (T3-10), then the schedule.
+    fireEvent.click(button('試合結果を見る'));
+    const report = await screen.findByRole('region', { name: '試合結果' }, { timeout: 30_000 });
+    expect(report.textContent).toMatch(/勝因・敗因/);
+    expect(
+      screen.getByRole('region', { name: 'チーム統計' }).querySelectorAll('tbody tr'),
+    ).toHaveLength(14);
+    expect(
+      screen.getByRole('region', { name: 'ドライブチャート' }).querySelectorAll('tbody tr').length,
+    ).toBeGreaterThan(10);
+    expect(
+      screen.getByRole('region', { name: 'キープレー（なぜ？付き）' }).querySelectorAll('li')
+        .length,
+    ).toBeGreaterThan(3);
+    fireEvent.click(button('日程に戻る'));
+    const sched = await screen.findByRole('region', { name: '日程と結果' });
+    expect(sched.textContent).toMatch(/[○●△] \d+-\d+/);
+    expect(screen.getAllByRole('button', { name: '結果を見る' })).toHaveLength(1);
+    fireEvent.click(button(/DASHBOARD/));
     const after = await screen.findByRole('region', { name: '次の試合' }, { timeout: 30_000 });
     expect(/第(\d+)週/.exec(after.textContent!)![1]).toBe(String(Number(week) + 1));
   }, 90_000);

@@ -6,9 +6,10 @@
  */
 import type { SqlExecutor } from './index.ts';
 import { MIGRATION_0001 } from './migrations/0001_phase3.ts';
+import { MIGRATION_0002 } from './migrations/0002_match_stats.ts';
 
 /** Migrations in order; index + 1 is the version each one brings. */
-export const MIGRATIONS: readonly (readonly string[])[] = [MIGRATION_0001];
+export const MIGRATIONS: readonly (readonly string[])[] = [MIGRATION_0001, MIGRATION_0002];
 
 /** The schema version of the latest migration. */
 export const SCHEMA_VERSION = MIGRATIONS.length;

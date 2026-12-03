@@ -53,6 +53,29 @@ describe('match viewer jobs (T3-09c)', () => {
       start.matchId,
     ]);
     expect(Number(n!['n'])).toBe(start.plays.length + fin.plays.length);
+    // The schedule and the result screen (T3-10).
+    const sched = (await run({ kind: 'schedule' })).data;
+    const row = sched.games.find((g) => g.id === start.matchId)!;
+    expect(row.status).toBe('FINAL');
+    expect(sched.games.filter((g) => g.status === 'FINAL')).toHaveLength(1);
+    const rep = (await run({ kind: 'matchReport', matchId: start.matchId })).data;
+    expect(rep.score).toEqual(fin.final);
+    expect(rep.userSide).toBe(start.userSide);
+    expect(rep.teams.HOME.points).toBe(fin.final.home);
+    expect(rep.drives.length).toBeGreaterThan(10);
+    expect(rep.keyPlays.length).toBeGreaterThan(3);
+    expect(rep.keyPlays.every((p) => p.key)).toBe(true);
+    expect(rep.reasons.length).toBeGreaterThan(0);
+    expect(rep.players.filter((p) => p.stats.pass_att > 0).length).toBeGreaterThanOrEqual(2);
+    // Another game of the week: statistics and drives, no plays.
+    const other = (await seasonMatches(db)).find(
+      (g) => g.turnCode === start.turnCode && g.id !== start.matchId,
+    )!;
+    const o = (await run({ kind: 'matchReport', matchId: other.id })).data;
+    expect(o.userSide).toBeUndefined();
+    expect(o.keyPlays).toHaveLength(0);
+    expect(o.drives.length).toBeGreaterThan(10);
+    expect(o.players.length).toBeGreaterThan(30);
   }, 60_000);
 
   it('a lost halftime replays the same first half; a halftime change changes the second half', async () => {

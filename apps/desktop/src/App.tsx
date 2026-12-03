@@ -21,12 +21,16 @@ import type {
   DashboardData,
   DepthData,
   GameplanData,
+  MatchReportData,
   MatchStartData,
+  ScheduleData,
   PlaybookData,
   RosterData,
 } from './ipc/protocol.ts';
 import { Gameplan } from './tactics/Gameplan.tsx';
 import { MatchViewer } from './match/MatchViewer.tsx';
+import { MatchReport } from './match/MatchReport.tsx';
+import { Schedule } from './match/Schedule.tsx';
 import { Scouting } from './tactics/Scouting.tsx';
 import { Playbook } from './tactics/Playbook.tsx';
 import { DepthChart } from './players/DepthChart.tsx';
@@ -34,7 +38,13 @@ import { Roster } from './players/Roster.tsx';
 import { PlayerDetail } from './players/PlayerDetail.tsx';
 
 /** The sections that have a screen so far (docs/06 §3; the rest come with T3-05 and later). */
-const AVAILABLE: ReadonlySet<Section> = new Set(['DASHBOARD', 'ROSTER', 'TACTICS', 'SETTINGS']);
+const AVAILABLE: ReadonlySet<Section> = new Set([
+  'DASHBOARD',
+  'ROSTER',
+  'TACTICS',
+  'MATCHES',
+  'SETTINGS',
+]);
 
 /** Creates the simulation worker (injectable for tests). */
 export type WorkerFactory = () => Worker;
@@ -91,6 +101,9 @@ export function App({
   const [gameplan, setGameplan] = useState<GameplanData | null>(null);
   /** The game being watched (T3-09c). */
   const [match, setMatch] = useState<MatchStartData | null>(null);
+  /** The schedule and the result open in MATCHES (T3-10). */
+  const [schedule, setSchedule] = useState<ScheduleData | null>(null);
+  const [report, setReport] = useState<MatchReportData | null>(null);
   const previewPlan = useCallback(
     async (plan: GameplanData['plan']) =>
       (await jobs!.run({ kind: 'gameplanPreview', plan })).preview,
@@ -160,6 +173,8 @@ export function App({
     setDepth(null);
     setPlaybook(null);
     setGameplan(null);
+    setSchedule(null);
+    setReport(null);
     setScreen({ name: 'game', section: 'DASHBOARD' });
   }, [jobs]);
 
@@ -226,7 +241,13 @@ export function App({
             run(async () => setRoster((await jobs.run({ kind: 'roster' })).data));
           if (section === 'TACTICS' && !gameplan)
             run(async () => setGameplan((await jobs.run({ kind: 'gameplan' })).data));
+          if (section === 'MATCHES') {
+            setReport(null);
+            run(async () => setSchedule((await jobs.run({ kind: 'schedule' })).data));
+          }
         };
+        const openReport = (matchId: number) =>
+          run(async () => setReport((await jobs.run({ kind: 'matchReport', matchId })).data));
         let main;
         if (screen.slots)
           main = (
@@ -379,7 +400,15 @@ export function App({
               )}
             </>
           );
-        } else
+        } else if (screen.section === 'MATCHES')
+          main = report ? (
+            <MatchReport data={report} onBack={() => setReport(null)} />
+          ) : schedule ? (
+            <Schedule data={schedule} onOpen={openReport} />
+          ) : (
+            <p>{t('app.loading')}</p>
+          );
+        else
           main = data ? (
             <Dashboard data={data} busy={busy} onWatch={watch} />
           ) : (
@@ -398,6 +427,16 @@ export function App({
                   await openGame();
                 })
               }
+              onReport={() => {
+                const id = match.matchId;
+                run(async () => {
+                  setMatch(null);
+                  await openGame();
+                  setScreen({ name: 'game', section: 'MATCHES' });
+                  setSchedule((await jobs.run({ kind: 'schedule' })).data);
+                  setReport((await jobs.run({ kind: 'matchReport', matchId: id })).data);
+                });
+              }}
             />
           );
         return (

@@ -14,7 +14,15 @@ import type {
   TeamSnapshot,
 } from '@etoile/engine';
 import type { Advice, DefensePreview, OffensePreview } from '@etoile/core';
-import type { SaveSummary, SqlRow, SqlStatement, SqlValue } from '@etoile/persistence';
+import type {
+  SaveSummary,
+  SavedDrive,
+  SavedPlayerStats,
+  SavedTeamStats,
+  SqlRow,
+  SqlStatement,
+  SqlValue,
+} from '@etoile/persistence';
 
 /** UI → worker: a job. */
 export type WorkerJob =
@@ -46,7 +54,11 @@ export type WorkerJob =
   /** Plays the user's next game to halftime (T3-09c). */
   | { readonly kind: 'matchStart' }
   /** Plays the second half (with the halftime plan) and saves the game and the week (T3-09c). */
-  | { readonly kind: 'matchFinish'; readonly plan?: GameplanPlan };
+  | { readonly kind: 'matchFinish'; readonly plan?: GameplanPlan }
+  /** The user's season schedule with the results (T3-10). */
+  | { readonly kind: 'schedule' }
+  /** A played game's result (docs/06 §4.9; T3-10). */
+  | { readonly kind: 'matchReport'; readonly matchId: number };
 
 /** An offensive play as the playbook shows it (docs/06 §4.5, T3-07). */
 export interface PlaybookPlay {
@@ -329,7 +341,59 @@ export type JobResult =
   | { readonly kind: 'saveGameplan'; readonly data: GameplanData }
   | { readonly kind: 'savePlaybook'; readonly data: PlaybookData }
   | { readonly kind: 'matchStart'; readonly data: MatchStartData }
-  | { readonly kind: 'matchFinish'; readonly data: MatchFinishData };
+  | { readonly kind: 'matchFinish'; readonly data: MatchFinishData }
+  | { readonly kind: 'schedule'; readonly data: ScheduleData }
+  | { readonly kind: 'matchReport'; readonly data: MatchReportData };
+
+/** The user's games (docs/06 §4.9 日程; T3-10). */
+export interface ScheduleData {
+  readonly games: readonly {
+    readonly id: number;
+    readonly turnCode: string;
+    readonly venue: 'HOME' | 'AWAY';
+    readonly opponent: ClubRef;
+    readonly status: string;
+    readonly score?: { readonly own: number; readonly opp: number };
+  }[];
+}
+
+/** A played game (docs/06 §4.9; T3-10). */
+export interface MatchReportData {
+  readonly id: number;
+  readonly turnCode: string;
+  readonly home: ClubRef;
+  readonly away: ClubRef;
+  /** The user's side, if the user played. */
+  readonly userSide?: 'HOME' | 'AWAY';
+  readonly score: { readonly home: number; readonly away: number };
+  readonly overtime: boolean;
+  readonly teams: Readonly<Record<'HOME' | 'AWAY', SavedTeamStats>>;
+  readonly players: readonly SavedPlayerStats[];
+  readonly drives: readonly SavedDrive[];
+  /** The key plays with 「なぜ？」 and their EPA (the user's games). */
+  readonly keyPlays: readonly (PlayView & { readonly epa: number })[];
+  /** The abilities that fired for the play's principals, by player, most often first. */
+  readonly abilities: readonly {
+    readonly side: 'HOME' | 'AWAY';
+    readonly player: string;
+    readonly nameJa: string;
+    readonly rarity: string;
+    readonly description: string;
+    readonly count: number;
+  }[];
+  /** The reasons for the user's side (or the winner), biggest EPA first. */
+  readonly reasons: readonly {
+    readonly kind: 'PLAYS' | 'TURNOVERS';
+    readonly offense: 'HOME' | 'AWAY';
+    readonly family?: string;
+    readonly coverage?: string;
+    readonly plays: number;
+    readonly success: number;
+    readonly epa: number;
+  }[];
+  /** The side the reasons are for. */
+  readonly reasonsFor: 'HOME' | 'AWAY';
+}
 
 /** One play as the match viewer shows it (docs/06 §5; T3-09c). */
 export interface PlayView {
