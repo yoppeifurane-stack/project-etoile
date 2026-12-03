@@ -1,0 +1,104 @@
+/**
+ * The year (T4-01): 「次へ進む」 through the off-season, the regular season, the playoffs and into
+ * the next year, with the players of the week, the bracket, the champion and the awards.
+ */
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import initSqlJs from 'sql.js';
+import { describe, expect, it } from 'vitest';
+import { loadAwards, seasonGames, turnState } from '@etoile/persistence';
+import { browserSaveStore } from '../save-slots/browser-store.ts';
+import { runJob } from './jobs.ts';
+import type { JobResult, WorkerJob } from '../ipc/protocol.ts';
+
+const require = createRequire(import.meta.url);
+const dist = dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
+const sqlJs = initSqlJs({ locateFile: (f: string) => join(dist, f) });
+
+async function newGame() {
+  const store = browserSaveStore(await sqlJs);
+  const db = store.executor;
+  await runJob(
+    { kind: 'newGame', masterSeed: '20270301', difficulty: 'VETERAN', now: '2027-03-01T10:00:00Z' },
+    db,
+  );
+  const run = <K extends WorkerJob['kind']>(job: Extract<WorkerJob, { kind: K }>) =>
+    runJob(job, db) as Promise<Extract<JobResult, { kind: K }>>;
+  return { db, run };
+}
+
+describe('the year (T4-01)', () => {
+  it('cannot skip the user’s game; offseason turns move one at a time', async () => {
+    const { db, run } = await newGame();
+    expect((await turnState(db)).turnCode).toBe('O7');
+    const d0 = (await run({ kind: 'dashboard' })).data;
+    expect(d0.canAdvance).toBe(true);
+    expect(d0.nextMatch?.thisTurn).toBe(false);
+    const a = (await run({ kind: 'advanceTurn' })).data;
+    expect(a).toMatchObject({ from: 'O7', to: 'O8', played: 0, phase: 'OFFSEASON' });
+    await run({ kind: 'advanceTurn' });
+    await run({ kind: 'advanceTurn' }); // P1 → W1
+    const d1 = (await run({ kind: 'dashboard' })).data;
+    expect(d1.turnCode).toBe('W1');
+    if (d1.nextMatch?.thisTurn) {
+      expect(d1.canAdvance).toBe(false);
+      await expect(run({ kind: 'advanceTurn' })).rejects.toThrow();
+    }
+  });
+
+  it(
+    'a whole season: playoffs, champion, awards, the next year’s schedule',
+    { timeout: 600_000 },
+    async () => {
+      const { db, run } = await newGame();
+      for (let i = 0; i < 3; i++) await run({ kind: 'advanceTurn' });
+      // W1 … W18 with the user's games simulated.
+      for (let w = 1; w <= 18; w++) {
+        const r = (await run({ kind: 'advanceTurn', auto: true })).data;
+        expect(r.from).toBe(`W${w}`);
+      }
+      const st = await turnState(db);
+      expect(st.turnCode).toBe('PO1');
+      let games = await seasonGames(db, st.seasonId);
+      expect(games.filter((g) => g.kind === 'REGULAR' && g.status === 'FINAL')).toHaveLength(272);
+      expect(games.filter((g) => g.turnCode === 'PO1')).toHaveLength(6);
+      const weekly = (await loadAwards(db, st.seasonId)).filter((a) => a.type === 'POW_OFF');
+      expect(weekly).toHaveLength(18);
+      for (const [code, n] of [
+        ['PO1', 4],
+        ['PO2', 2],
+        ['PO3', 1],
+      ] as const) {
+        const r = (await run({ kind: 'advanceTurn', auto: true })).data;
+        expect(r.from).toBe(code);
+        games = await seasonGames(db, st.seasonId);
+        expect(games.filter((g) => g.turnCode === r.to)).toHaveLength(n);
+      }
+      const bowl = (await run({ kind: 'advanceTurn', auto: true })).data;
+      expect(bowl).toMatchObject({ from: 'PO4', to: 'O1', newYear: true, year: st.year + 1 });
+      expect(bowl.champion).toBeTruthy();
+      const next = await turnState(db);
+      expect(next).toMatchObject({ seasonId: st.seasonId + 1, turnCode: 'O1', year: st.year + 1 });
+      expect(next.turnIndex).toBe(31); // O1 of the second year (O1 of the first is 0)
+      const [season] = await db.query(
+        'SELECT champion_team_id, runner_up_team_id FROM seasons WHERE season_id = ?',
+        [st.seasonId],
+      );
+      expect(season?.['champion_team_id']).not.toBeNull();
+      const awards = await loadAwards(db, st.seasonId);
+      for (const type of ['MVP', 'OPOY', 'DPOY', 'COACH', 'BOWL_MVP'])
+        expect(
+          awards.some((a) => a.type === type),
+          type,
+        ).toBe(true);
+      expect(awards.filter((a) => a.type === 'ALL_LEAGUE_1')).toHaveLength(24);
+      expect(
+        (await seasonGames(db, next.seasonId)).filter((g) => g.kind === 'REGULAR'),
+      ).toHaveLength(272);
+      const d = (await run({ kind: 'dashboard' })).data;
+      expect(d.year).toBe(st.year + 1);
+      expect(d.user.wins + d.user.losses).toBe(0);
+      expect(d.awards.some((a) => a.type === 'MVP')).toBe(true);
+    },
+  );
+});

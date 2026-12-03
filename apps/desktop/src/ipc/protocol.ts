@@ -68,6 +68,8 @@ export type WorkerJob =
   | { readonly kind: 'matchFinish'; readonly plan?: GameplanPlan }
   /** The user's season schedule with the results (T3-10). */
   | { readonly kind: 'schedule' }
+  /** Plays the rest of the turn and moves on (T4-01); `auto` also simulates the user's game. */
+  | { readonly kind: 'advanceTurn'; readonly auto?: boolean }
   /** A played game's result (docs/06 §4.9; T3-10). */
   | { readonly kind: 'matchReport'; readonly matchId: number }
   /** A player's imported pictures and their history (docs/11 §4.1, §9.1; T3-12). */
@@ -368,9 +370,51 @@ export interface DashboardData {
     readonly venue: 'HOME' | 'AWAY';
     readonly opponent: ClubRef & { readonly tsi: number };
     readonly winPct: number;
+    /** The game is in the current turn (it can be watched now). */
+    readonly thisTurn: boolean;
   };
   /** The user's division, in order. */
   readonly division: readonly StandingLine[];
+  /** The user has no game left in this turn: 「次の週へ」 (T4-01). */
+  readonly canAdvance: boolean;
+  /** The latest awards: the season's main ones and the last players of the week (T4-01). */
+  readonly awards: readonly AwardView[];
+}
+
+/** An award as the screens show it (docs/02 §5.5). */
+export interface AwardView {
+  readonly type: string;
+  readonly year: number;
+  readonly week?: number;
+  readonly rank: number;
+  readonly slot?: string;
+  readonly team: string;
+  readonly player?: string;
+  readonly playerName?: string;
+  readonly position?: string;
+  readonly value: number;
+}
+
+/** What 「次の週へ」 did (T4-01). */
+export interface AdvanceData {
+  readonly from: string;
+  readonly to: string;
+  readonly year: number;
+  readonly phase: 'OFFSEASON' | 'PRESEASON' | 'REGULAR' | 'PLAYOFF';
+  /** Games played in the turn left. */
+  readonly played: number;
+  readonly userGame?: {
+    readonly home: string;
+    readonly away: string;
+    readonly homeScore: number;
+    readonly awayScore: number;
+  };
+  /** The Étoile Bowl winner (after PO4). */
+  readonly champion?: string;
+  /** The year turned over (the season's awards are in). */
+  readonly newYear?: boolean;
+  /** After W18 and each round: whether the user still plays. */
+  readonly userInPlayoffs?: boolean;
 }
 
 /** Worker → UI: a job's result. */
@@ -393,6 +437,7 @@ export type JobResult =
   | { readonly kind: 'matchStart'; readonly data: MatchStartData }
   | { readonly kind: 'matchFinish'; readonly data: MatchFinishData }
   | { readonly kind: 'schedule'; readonly data: ScheduleData }
+  | { readonly kind: 'advanceTurn'; readonly data: AdvanceData }
   | { readonly kind: 'matchReport'; readonly data: MatchReportData }
   | { readonly kind: 'visual'; readonly data: VisualData }
   | { readonly kind: 'saveVisual'; readonly data: VisualData }

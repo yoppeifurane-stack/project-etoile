@@ -849,5 +849,22 @@
   "roster.dropMain.cancel": "やめる",
   "roster.dropMain.done": "{name} のメイン画像を設定しました。",
   "roster.dropMain.hint": "選手の行に画像を1枚ドロップすると、その選手のメイン画像にできます。",
-  "roster.dropMain.one": "画像は1枚だけドロップしてください。"
+  "roster.dropMain.one": "画像は1枚だけドロップしてください。",
+  "dash.advance": "次へ進む（{turn}）",
+  "dash.autoPlay": "試合を自動で進める",
+  "dash.awards": "表彰",
+  "dash.awardWeek": "第{week}週 {award}",
+  "dash.awardYear": "{year}年 {award}",
+  "dash.advanced": "{from} → {to}。{n}試合を行いました。",
+  "dash.champion": "Étoile Bowl 優勝：{team}",
+  "dash.newYear": "{year}年シーズンが始まりました。年間表彰が発表されました。",
+  "award.MVP": "MVP",
+  "award.OPOY": "最優秀攻撃選手",
+  "award.DPOY": "最優秀守備選手",
+  "award.ROY": "最優秀新人",
+  "award.COMEBACK": "カムバック賞",
+  "award.COACH": "最優秀コーチ（チーム）",
+  "award.BOWL_MVP": "Étoile Bowl MVP",
+  "award.POW_OFF": "週間MVP（攻撃）",
+  "award.POW_DEF": "週間MVP（守備）"
 }

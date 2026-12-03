@@ -53,6 +53,8 @@ import {
   writeNewGame,
   type LeagueClub,
   type SqlExecutor,
+  loadAwards,
+  type AwardRow,
 } from '@etoile/persistence';
 import type {
   ClubRef,
@@ -68,9 +70,11 @@ import type {
   GameplanPlan,
   GameplanPlayer,
   WorkerJob,
+  AwardView,
 } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { matchFinish, matchReport, matchStart, schedule } from './match.ts';
+import { advanceTurn } from './week.ts';
 import {
   bulkVisualJob,
   clearVisualJob,
@@ -182,6 +186,7 @@ async function dashboard(db: SqlExecutor): Promise<DashboardData> {
   const next = games.find(
     (g) => g.status === 'SCHEDULED' && (g.home === user.abbr || g.away === user.abbr),
   );
+  const thisTurn = next?.turnCode === summary.turnCode;
   let nextMatch: DashboardData['nextMatch'];
   if (next) {
     const venue = next.home === user.abbr ? 'HOME' : 'AWAY';
@@ -192,6 +197,7 @@ async function dashboard(db: SqlExecutor): Promise<DashboardData> {
       venue,
       opponent: { ...ref(opp), tsi: round1(theirs.tsi) },
       winPct: expectedWinPct(mine.tsi - theirs.tsi, venue),
+      thisTurn,
     };
   }
   return {
@@ -221,7 +227,46 @@ async function dashboard(db: SqlExecutor): Promise<DashboardData> {
         place: r.divisionPlace,
         user: r.team === user.abbr,
       })),
+    canAdvance: !games.some(
+      (g) =>
+        g.status === 'SCHEDULED' &&
+        g.turnCode === summary.turnCode &&
+        (g.home === user.abbr || g.away === user.abbr),
+    ),
+    awards: latestAwards(await loadAwards(db)),
   };
+}
+
+const MAIN_AWARDS = ['MVP', 'OPOY', 'DPOY', 'ROY', 'COMEBACK', 'COACH', 'BOWL_MVP'];
+
+/** The last season's main awards and the latest players of the week (docs/02 §5.5). */
+export function latestAwards(rows: readonly AwardRow[]): AwardView[] {
+  const view = (a: AwardRow): AwardView => ({
+    type: a.type,
+    year: a.year,
+    rank: a.rank,
+    team: a.team,
+    value: a.value,
+    ...(a.week !== undefined ? { week: a.week } : {}),
+    ...(a.slot ? { slot: a.slot } : {}),
+    ...(a.player ? { player: a.player } : {}),
+    ...(a.playerName ? { playerName: a.playerName } : {}),
+    ...(a.position ? { position: a.position } : {}),
+  });
+  const season = rows.find((a) => MAIN_AWARDS.includes(a.type));
+  const main = season
+    ? rows.filter((a) => a.seasonId === season.seasonId && MAIN_AWARDS.includes(a.type))
+    : [];
+  const pow = rows.filter((a) => a.type === 'POW_OFF' || a.type === 'POW_DEF');
+  const lastWeek = pow.reduce(
+    (m, a) =>
+      a.seasonId > m.s || (a.seasonId === m.s && (a.week ?? 0) > m.w)
+        ? { s: a.seasonId, w: a.week ?? 0 }
+        : m,
+    { s: -1, w: -1 },
+  );
+  const week = pow.filter((a) => a.seasonId === lastWeek.s && (a.week ?? 0) === lastWeek.w);
+  return [...week, ...main].map(view);
 }
 
 const round1 = (x: number) => Math.round(x * 10) / 10;
@@ -576,6 +621,8 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'matchStart', data: await matchStart(db) };
     case 'matchFinish':
       return { kind: 'matchFinish', data: await matchFinish(db, job.plan) };
+    case 'advanceTurn':
+      return { kind: 'advanceTurn', data: await advanceTurn(db, job.auto ?? false) };
     case 'schedule':
       return { kind: 'schedule', data: await schedule(db) };
     case 'matchReport':

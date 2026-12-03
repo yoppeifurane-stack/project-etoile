@@ -3,6 +3,7 @@
  * come later.
  */
 export * from './league/index.ts';
+export * from './week/index.ts';
 export * from './players/index.ts';
 export * from './team/chemistry.ts';
 export * from './team/depth.ts';
