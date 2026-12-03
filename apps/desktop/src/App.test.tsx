@@ -94,6 +94,11 @@ describe('App (T3-03, T3-04)', () => {
     fireEvent.click(button('戻る'));
     fireEvent.click(button('タイトルへ'));
     await screen.findByRole('button', { name: 'ロード' });
+    // The open game can be continued from the title.
+    fireEvent.click(button('つづきから（Las Vegas Comets）'));
+    await screen.findByRole('region', { name: '次の試合' });
+    fireEvent.click(button(/SETTINGS/));
+    fireEvent.click(button('タイトルへ'));
 
     // A new game replaces the open one; loading slot 1 brings the Comets back.
     await act(() => store.openGame(true));
@@ -158,5 +163,53 @@ describe('App (T3-03, T3-04)', () => {
     expect((screen.getByRole('tab', { name: '成長' }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(button('ロースターへ戻る'));
     expect(await screen.findByRole('region', { name: 'ロースター（45人）' })).toBeTruthy();
+  }, 60_000);
+
+  it('the depth chart: reorder, drop, warnings, auto and save (T3-06)', async () => {
+    const { store } = await setup();
+    fireEvent.click(button('ニューゲーム'));
+    fireEvent.click(button('この設定で始める'));
+    await screen.findByRole('region', { name: '次の試合' }, { timeout: 30_000 });
+    fireEvent.click(button(/ROSTER/));
+    fireEvent.click(await screen.findByRole('tab', { name: 'デプスチャート' }));
+    await screen.findByRole('region', { name: 'デプスチャート' });
+    const qbSlot = () => screen.getByRole('button', { name: /^QB / });
+    const starter = qbSlot().getAttribute('aria-label')!.slice(3);
+    fireEvent.click(qbSlot());
+    // The second QB goes up: he starts now.
+    const items = () => [...document.querySelectorAll('.depth-list li')];
+    const second = items()[1]!.textContent!;
+    fireEvent.click(screen.getAllByRole('button', { name: /上へ$/ })[1]!);
+    expect(items()[0]!.textContent).toBe(second);
+    expect(qbSlot().getAttribute('aria-label')).not.toBe(`QB ${starter}`);
+    expect(screen.getByText('保存していない変更があります。')).toBeTruthy();
+    fireEvent.click(button('保存'));
+    await screen.findByText('保存しました。');
+    const rows = await store.executor.query(
+      `SELECT p.first_name || ' ' || p.last_name AS name FROM depth_charts d
+         JOIN players p USING (player_id) JOIN teams t ON t.team_id = d.team_id
+        WHERE t.abbr = 'LVE' AND d.slot = 'QB' AND d.depth = 1`,
+    );
+    expect(second).toContain(String(rows[0]!['name']));
+    // Dropping an offensive lineman on CB1 (defense) gives a red warning.
+    fireEvent.click(screen.getByRole('tab', { name: '守備' }));
+    const [ltRow] = await store.executor.query(
+      `SELECT d.player_id FROM depth_charts d JOIN teams t ON t.team_id = d.team_id
+        WHERE t.abbr = 'LVE' AND d.slot = 'LT' AND d.depth = 1`,
+    );
+    const lt = `P${Number(ltRow!['player_id'])}`;
+    fireEvent.drop(screen.getByRole('button', { name: /^CB1 / }), {
+      dataTransfer: { getData: () => lt },
+    });
+    expect(screen.getByRole('button', { name: /^CB1 / }).className).toContain('low-fit');
+    expect(screen.getByText(/CB1 の先発 .+ は本来のポジションではありません/)).toBeTruthy();
+    // Emptying a slot blocks the save; 「自動」 fills it again.
+    fireEvent.click(screen.getByRole('button', { name: /^FS / }));
+    for (const x of screen.getAllByRole('button', { name: /外す$/ })) fireEvent.click(x);
+    expect(screen.getByText('FS が空いています。')).toBeTruthy();
+    expect((button('保存') as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(button('自動'));
+    await waitFor(() => expect(screen.queryByText('FS が空いています。')).toBeNull());
+    expect((button('保存') as HTMLButtonElement).disabled).toBe(false);
   }, 60_000);
 });

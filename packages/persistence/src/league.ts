@@ -3,7 +3,7 @@
  * and the season's games. The standings are computed from these by core.
  * @see docs/08_data_model.md, docs/06_ui_ux.md §3, §4.1
  */
-import type { SqlExecutor } from './index.ts';
+import type { SqlExecutor, SqlStatement } from './index.ts';
 
 export interface LeagueClub {
   /** League id (e.g. LVE). */
@@ -124,4 +124,31 @@ export async function playerBios(db: SqlExecutor, abbr: string): Promise<Map<str
       ];
     }),
   );
+}
+
+/**
+ * Replaces a club's depth chart (docs/06 §4.2, T3-06) in one transaction. Player ids are engine
+ * ids (`P<n>`); every slot list is written in order. @see docs/08 depth_charts
+ */
+export async function saveDepth(
+  db: SqlExecutor,
+  abbr: string,
+  depth: Readonly<Record<string, readonly string[] | undefined>>,
+): Promise<void> {
+  const [team] = await db.query('SELECT team_id FROM teams WHERE abbr = ?', [abbr]);
+  if (!team) throw new Error(`no club ${abbr} in the save`);
+  const tid = Number(team['team_id']);
+  const statements: SqlStatement[] = [
+    { sql: 'DELETE FROM depth_charts WHERE team_id = ?', params: [tid] },
+  ];
+  for (const [slot, ids] of Object.entries(depth).sort(([a], [b]) => (a < b ? -1 : 1)))
+    (ids ?? []).forEach((id, k) => {
+      const m = /^P(\d+)$/.exec(id);
+      if (!m) throw new Error(`not a player id: ${id}`);
+      statements.push({
+        sql: 'INSERT INTO depth_charts (team_id, slot, depth, player_id) VALUES (?, ?, ?, ?)',
+        params: [tid, slot, k + 1, Number(m[1])],
+      });
+    });
+  await db.execBatch(statements);
 }
