@@ -509,7 +509,7 @@ export interface AdvanceData {
   /** The user's players' abilities learned, promoted, awakened or lost (T4-12, docs/04 §12). */
   readonly abilities?: readonly {
     readonly name: string;
-    readonly kind: 'EPIPHANY' | 'PROMOTION' | 'AWAKENING' | 'LOSS';
+    readonly kind: 'EPIPHANY' | 'PROMOTION' | 'AWAKENING' | 'LOSS' | 'TAUGHT' | 'TEACH_FAILED' | 'OVERCOME';
     /** The ability's name (Japanese). */
     readonly ability: string;
     readonly from?: string;
@@ -851,6 +851,21 @@ export interface LearningUsesData {
   readonly building: readonly { readonly kind: string; readonly to: number; readonly weeksLeft: number }[];
   readonly staff: readonly { readonly id: number; readonly name: string; readonly role: string; readonly ratings: Readonly<Record<string, number>>; readonly trained: boolean }[];
   readonly popularity: number;
+  /**
+   * Coach teaching (T5-09): each ability a coach of the club can teach (one rarity down), with the
+   * players who could learn it and each one's chance; the programmes running.
+   */
+  readonly teaching: readonly {
+    readonly staffId: number;
+    readonly staff: string;
+    readonly abilityId: string;
+    readonly ability: string;
+    readonly rarity: string;
+    readonly players: readonly { readonly id: number; readonly chance: number }[];
+  }[];
+  readonly programs: readonly { readonly player: string; readonly ability: string; readonly staff: string; readonly weeksLeft: number; readonly chance: number }[];
+  /** The club's players' red abilities (OVERCOME, T5-09). */
+  readonly red: readonly { readonly playerId: number; readonly player: string; readonly abilityId: string; readonly ability: string }[];
 }
 
 export interface PracticeData {

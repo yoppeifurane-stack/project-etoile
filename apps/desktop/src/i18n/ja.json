@@ -961,6 +961,9 @@
   "dash.ability.PROMOTION": "{name}の「{from}」が「{ability}」に昇格しました。",
   "dash.ability.AWAKENING": "{name}が歴史的なシーズンを経て「{ability}」に覚醒しました。",
   "dash.ability.LOSS": "{name}は衰えで特殊能力「{ability}」を失いました。",
+  "dash.ability.TAUGHT": "{name}がコーチから特殊能力「{ability}」を受け継ぎました。",
+  "dash.ability.TEACH_FAILED": "{name}への「{ability}」の伝授は実りませんでした。",
+  "dash.ability.OVERCOME": "{name}が赤い能力「{ability}」を克服しました。",
   "dash.retiredOne": "{name}（{age}歳）",
   "list.sep": "、",
   "dash.newYear": "{year}年シーズンが始まりました。年間表彰が発表されました。",
@@ -1349,7 +1352,7 @@
   "uses.SPECIAL_TRAINING.name": "特訓",
   "uses.SPECIAL_TRAINING.effect": "選手1人の能力群（3〜6能力）の各能力に +150経験値（能力値70前後で各約+0.7、潜在の上限まで）。",
   "uses.COACH_TEACHING.name": "コーチ伝授の特訓",
-  "uses.COACH_TEACHING.effect": "コーチが持つ能力を、4週間かけて選手に伝える。",
+  "uses.COACH_TEACHING.effect": "コーチが伝授できる能力（1段階下のレア）を、4週間かけて選手に伝える。成功率 40〜70%（コーチの育成・Fast Learner）。伝わった能力は効果が弱い版。",
   "uses.OVERCOME.name": "克服特訓",
   "uses.OVERCOME.effect": "赤い能力1つの、今週の除去の確率 +10%。",
   "uses.CHEMISTRY.name": "ユニットの連携",
@@ -1392,5 +1395,13 @@
   "uses.rating.discipline": "規律",
   "uses.rating.development": "育成",
   "uses.rating.scouting": "目利き",
-  "uses.popularity": "いまの人気 {n}"
+  "uses.popularity": "いまの人気 {n}",
+  "uses.teach": "伝授する能力",
+  "uses.teachOption": "{staff}：{ability}（{rarity}）",
+  "uses.teachPlayer": "{pos} {name}（成功率 {pct}%）",
+  "uses.noTeaching": "いま伝授できるコーチと選手がいません（伝授できる能力を持つコーチを雇ってください）。",
+  "uses.program": "伝授中：{player} ←「{ability}」（{staff}、あと {weeks}週、成功率 {pct}%）",
+  "uses.red": "赤い能力",
+  "uses.redOption": "{player}：{ability}",
+  "uses.noRed": "赤い能力を持つ選手がいません。"
 }

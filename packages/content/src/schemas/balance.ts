@@ -738,6 +738,8 @@ export const BalanceSchema = z.strictObject({
   abilities: z.strictObject({
     maxLogitPerCheck: z.number().positive(),
     maxAttrBonus: z.number().positive(),
+    /** An inherited ability (taught by a coach, `ID~`) works at this share of its effect (docs/04 §12 ⑦, T5-09). */
+    inheritedScale: z.number().min(0).max(1),
   }),
   /** Whole seconds run off before the snap while the clock runs, per tempo. @see docs/03 §10.2 */
   clock: z.strictObject({

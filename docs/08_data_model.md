@@ -213,7 +213,8 @@ CREATE TABLE player_abilities (
   ability_id        TEXT    NOT NULL,
   slot              INTEGER NOT NULL,       -- 正能力 1..5、赤能力 101..103
   acquired_season_id INTEGER REFERENCES seasons(season_id),
-  acquired_via      TEXT    NOT NULL,       -- INITIAL/INSPIRATION/COACH/EVENT/UPGRADE/AWAKENING/INHERIT
+  acquired_via      TEXT    NOT NULL,       -- INITIAL/INSPIRATION/TEACHING/EVENT/UPGRADE/AWAKENING
+  inherited         INTEGER NOT NULL DEFAULT 0, -- 1＝コーチの伝授（継承版。効果×abilities.inheritedScale、T5-09）
   PRIMARY KEY (player_id, ability_id)
 );
 
@@ -622,6 +623,21 @@ CREATE TABLE learning_spends (
   action      TEXT    NOT NULL,             -- SPECIAL_TRAINING / CHEMISTRY / FAMILIARITY / SCOUT / RUSH_BUILD / ...
   target_json TEXT    NOT NULL,
   status      TEXT    NOT NULL              -- PENDING / APPLIED
+);
+
+-- コーチ伝授の特訓（T5-09、マイグレーション 0019）：4週間の後に成功率で抽選
+CREATE TABLE learning_programs (
+  program_id       INTEGER PRIMARY KEY,
+  kind             TEXT    NOT NULL,        -- TEACHING
+  team_id          INTEGER NOT NULL REFERENCES teams(team_id),
+  player_id        INTEGER NOT NULL REFERENCES players(player_id),
+  staff_id         INTEGER NOT NULL REFERENCES staff(staff_id),
+  ability_id       TEXT    NOT NULL,
+  season_id        INTEGER NOT NULL REFERENCES seasons(season_id),
+  start_turn_index INTEGER NOT NULL,
+  end_turn_index   INTEGER NOT NULL,        -- この週の処理で抽選（開始の週を含めて4週）
+  chance           REAL    NOT NULL,        -- 開始時に決めた成功率
+  status           TEXT    NOT NULL         -- ACTIVE / SUCCESS / FAILED
 );
 
 CREATE TABLE finance_ledger (

@@ -51,7 +51,14 @@ interface Holder {
   readonly playerId: PlayerId;
   readonly side: TeamSide;
   readonly ability: AbilityDef;
+  /** 1, or `abilities.inheritedScale` for an inherited ability (`ID~`, T5-09). */
+  readonly scale: number;
 }
+
+/** An inherited ability (taught by a coach) is held as `ID~` (docs/04 §12 ⑦, T5-09). */
+export const INHERITED = '~';
+/** The ability id without the inherited mark. */
+export const baseAbilityId = (id: string) => (id.endsWith(INHERITED) ? id.slice(0, -INHERITED.length) : id);
 
 /** The provider for one match. @see docs/04 §7.3 */
 export function createAbilityProvider(input: AbilityProviderInput): ModifierProvider {
@@ -67,10 +74,11 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
     ['AWAY', input.away],
   ] as const)
     for (const p of team.players) {
-      has.set(p.id, new Set(p.abilities));
+      has.set(p.id, new Set(p.abilities.map(baseAbilityId)));
       for (const id of [...p.abilities].sort()) {
-        const ability = byId.get(id);
-        if (ability && !ability.combo) holders.push({ playerId: p.id, side, ability });
+        const ability = byId.get(baseAbilityId(id));
+        const scale = id.endsWith(INHERITED) ? input.balance.abilities.inheritedScale : 1;
+        if (ability && !ability.combo) holders.push({ playerId: p.id, side, ability, scale });
       }
     }
   holders.sort((a, b) =>
@@ -274,6 +282,7 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
             const extra = Math.min(grow.max, grow.onCatch * (catches.get(h.playerId) ?? 0));
             if ('value' in m) m = { ...m, value: m.value + extra } as Modifier;
           }
+          if (h.scale !== 1 && 'value' in m) m = { ...m, value: m.value * h.scale } as Modifier;
           for (const playerId of to === 'TEAM' ? mates : [h.playerId])
             out.push({
               playerId,
@@ -299,7 +308,7 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
           const meets = (a: PlayerId, b: PlayerId) => {
             comboPartner = b;
             const ok = combo.conditions.every((c) =>
-              condition(c, { playerId: a, side, ability: combo }, ctx),
+              condition(c, { playerId: a, side, ability: combo, scale: 1 }, ctx),
             );
             comboPartner = undefined;
             return ok;
@@ -315,7 +324,7 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
               )
                 pair = [a, b];
           if (!pair) continue;
-          const h: Holder = { playerId: pair[0], side, ability: combo };
+          const h: Holder = { playerId: pair[0], side, ability: combo, scale: 1 };
           const key = `${side}\u0000${combo.id}`;
           if (!allowed(key, combo.limits, ctx)) continue;
           const effects = combo.effects

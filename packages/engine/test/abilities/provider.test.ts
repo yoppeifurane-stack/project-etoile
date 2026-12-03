@@ -110,6 +110,18 @@ describe('who (docs/04 §7.3)', () => {
   });
 });
 
+describe('inherited abilities (docs/04 §12 ⑦, T5-09)', () => {
+  it('an ability held as ID~ fires with its values scaled by abilities.inheritedScale', () => {
+    const taught = give(standardTeam('HOME'), 'HOME-WR1', ['TEST_HANDS~']);
+    const mods = provider([ability()], taught).collect(ctx(), createRng(1n, 't'));
+    assert.deepEqual(
+      mods.map((m) => [m.abilityId, m.modifier]),
+      [['TEST_HANDS', { op: 'ADD_LOGIT', check: 'catch', value: 0.5 * balance.abilities.inheritedScale }]],
+    );
+    assert.ok(balance.abilities.inheritedScale < 1);
+  });
+});
+
 describe('conditions (docs/04 §7.3)', () => {
   const when = (
     conditions: AbilityDef['conditions'],

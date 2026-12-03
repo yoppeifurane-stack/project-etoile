@@ -1745,7 +1745,7 @@ interface PlayRecord {
                 "clutch": { "k": 0.06, "center": 70, "secondsLeft": 300, "maxMargin": 8 }, "positionFitK": 0.12, "spread": 0.13, "ratingCenter": 70, "min": 1, "max": 110 },
   "chemistry": { "accMax": 6, "readyK": 0.002, "readyMax": 0.2, "noiseDiv": 400, "blockK": 0.03, "blockMax": 3, "fitK": 0.0015, "patternK": 0.0015, "patternMax": 0.15, "gain": 0.15, "gainCap": 110, "decay": 2, "initial": 20 },
   "goalLine": { "roomFull": 30, "sepPen": 3.5, "lanePen": 2.0, "endLineMargin": 1 },
-  "abilities": { "maxLogitPerCheck": 1.0, "maxAttrBonus": 15 },
+  "abilities": { "maxLogitPerCheck": 1.0, "maxAttrBonus": 15, "inheritedScale": 0.6 },
   "clock":    { "hurry": { "min": 12, "max": 16 }, "normal": { "min": 28, "max": 36 }, "milk": { "min": 37, "max": 40 }, "oobRestartDiscount": 8 }
 }
 ```
