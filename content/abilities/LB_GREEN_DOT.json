@@ -20,6 +20,18 @@
       "to": "TEAM"
     },
     {
+      "op": "ADD_ATTR",
+      "attr": "ZCV",
+      "value": 4,
+      "to": "TEAM"
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "MCV",
+      "value": 4,
+      "to": "TEAM"
+    },
+    {
       "op": "ADD_LOGIT",
       "check": "playActionBite",
       "value": -0.5,

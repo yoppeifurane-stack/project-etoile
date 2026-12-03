@@ -471,7 +471,7 @@ function resolvePreSnap(gs, offCall, defCall, off, def, rng, flog): PreSnapResul
 
 **実装（T1-16）**：`packages/engine/src/resolve/presnap/presnap.ts`（`readDefense`・`hotRouteFor`・`audibleFor`）。1) のプレスナップ反則は T1-15（`penalty.ts`）で、その後に 2)〜5) を行う。経緯は `docs/calibration/T1-16.md`。係数は `balance.presnap`。
 - **偽装**：カバレッジごとの「見せる形」を `content/coverages.json` の `disguiseAs` に持つ（シングルハイ ⇔ ツーハイ：C3 → C4、C4 → C3、C2 → C3、C1・C0 → C2M、C2M → C1、FZ3 → C2）。偽装するかは守備のコーチ（T1-18）。それまでは仮のコーチが20%の確率で偽装する。DC の `defPlaycalling` は T1-17 まで50。
-- **カバレッジの識別**：判定 `coverageRead`（寄与 `awareness`・`reading`・`disguise`）。読み違えると「見せた形」を信じる（偽装していなければ見せた形＝実際なので影響はない）。識別の結果を使うのは今はオーディブルだけ。
+- **カバレッジの識別**：判定 `coverageRead`（寄与 `awareness`・`reading`・`disguise`）。読み違えると「見せた形」を信じる（偽装していなければ見せた形＝実際なので影響はない）。識別の結果は、オーディブルと、**スナップ後の読み**（T2-16）に使う：正しく読めた QB は各受け手の読み時間 `presnap.knownReadTime`（−0.12s）・分離の見え方のノイズ ×`presnap.knownNoise`（0.5）、読めなかった QB は `unknownReadTime`（+0.08s）・×`unknownNoise`（1.333）。リーグの読み率（約40%）を中心にしてあるので、平均は変わらず「読めたか」で差がつく（偽装が報われる）。読みの結果を渡さない計算（matchup の分析・テスト）では効果なし。
 - **ブリッツの識別**：`blitz` ラベルのある守備コールのときだけ判定 `blitzRead`（`presnap.blitzIdBase` ＋ `blitzIdK` ×（AWR − 70））。読めたら、**ホットルート**（ルートを走る選手のうち、スクリーンとブロックに残るチェックを除いて準備時間が最も短い人。同じならスロット順）を進行順の先頭に入れ、ピックアップの判定に `presnap.hotPickupBonus`（+0.5）。プロテクションの実際のスライド（担当の付け替え）はしない。
 - **オーディブル**：QB の AWR が `presnap.audibleMinAwr`（65）以上か、能力の `GRANT_OPTION('AUDIBLE')` があるとき。悪いプレー＝「`badVs<カバレッジ>` のタグが、認識したカバレッジに当たる」か「ランで、見えているボックス（フロントの人数＋シングルハイ・Cover 0 の見た目なら1）がブロッカーより `presnap.audibleBoxMargin`（2）人以上多い」。変更先は同じフォーメーション・人員のプレーで、`vs<カバレッジ>`（ボックスなら `vsLoadedBox`）のタグがあるもの、なければ系統 `QUICK` のパス。なければ変えない。ランからパスに変わったら、記録のプレーの種類も変わる。
 - 能力：`PRE_SNAP_READ` フック（`ADD_LOGIT` の `coverageRead`・`blitzRead`、`GRANT_OPTION('AUDIBLE')`）。

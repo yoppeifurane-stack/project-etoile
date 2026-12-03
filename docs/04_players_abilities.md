@@ -425,13 +425,13 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 | QB_CANNON | Cannon Arm／豪腕 | R | ○ | THROW | 空中15yd以上 | THP +8（射程+2.6yd、着弾分離+0.1） | — | ツーハイ守備の深いヘルプ |
 | QB_MOONBALL | Moonball／ムーンボール | U | | THROW | GO/POST・分離0.5以上 | DAC +4 | — | 深いヘルプ |
 | QB_QUICK_RELEASE | Quick Release／早撃ち | R | ○ | QB_READ, PRESSURE | 常時 | プレッシャー判定の猶予 -0.2s（ぎりぎりまで投げられる） | — | フリーラッシャー（猶予が足りない） |
-| QB_FIELD_GENERAL | Field General／司令塔 | E | ○ | PRE_SNAP_READ | 常時 | カバレッジ識別 +1.2、ブリッツ識別 +1.0、オーディブル権 | — | 偽装、S_DISGUISE |
+| QB_FIELD_GENERAL | Field General／司令塔 | U（T2-16 で E から） | ○ | PRE_SNAP_READ | 常時 | カバレッジ識別 +1.2、ブリッツ識別 +1.0、オーディブル権 | — | 偽装、S_DISGUISE |
 | QB_MAESTRO | Maestro／盤上の支配者 | **L** | ○ | PRE_SNAP_READ, QB_READ | 常時 | Field Generalの全効果＋**1ドライブ1回、カバレッジ識別が確定し、コーチ知識表で最善のチェックへ変更**。識別に成功したプレーは読み時間 -0.1s | 確定読みは1ドライブ1回 | S_DISGUISE保持者がいると確定読みが「+2.0ロジット」に格下げ |
 | QB_ESCAPE | Escape Artist／脱出芸 | R | ○ | PRESSURE | プレッシャー到達 | 脱出ロジット +1.0、脱出後の延長 +0.3s | — | QBスパイ、DL_INTERIOR |
 | QB_HOUDINI | Houdini／消える魔術師 | E | | PRESSURE | 各ハーフ最初のサック確定時 | サックを脱出成功に置換し、スクランブル・ドリル（分離の時間変化+0.4/s） | 1ハーフ1回 | QBスパイ |
 | QB_POCKET_ROCK | Pocket Rock／不動のポケット | U | | PASS_RUSH | 常時 | プレッシャー到達 +0.06s | — | DL_BULL_RUSH（ポケット崩壊） |
 | QB_GUNSLINGER | Gunslinger／強気の配球（両刃） | U | ○ | QB_READ, THROW | 常時 | 投げる閾値 -0.3、分離1.0未満への投球でボール質 +0.05。※狭い窓に投げるのでINTも増える | — | Ball Hawk |
-| QB_PA_ARTIST | Play-Action Artist／偽装の名手 | R | ○ | PRE_SNAP_READ | PAプレー | 守備の食いつきロジット +0.8 | — | LB_RUN_DIAG、LB_GREEN_DOT |
+| QB_PA_ARTIST | Play-Action Artist／偽装の名手 | U（T2-16 で R から） | ○ | PRE_SNAP_READ | PAプレー | 守備の食いつきロジット +0.8 | — | LB_RUN_DIAG、LB_GREEN_DOT |
 | QB_TWO_MIN | Two-Minute Maestro／2分間の魔術師 | E | | QB_READ, THROW | TWO_MIN | 読み時間 -0.08s、SAC・MAC +6、コーチの時計判断 +20 | — | Cover 4・2-Manの深い守備 |
 | QB_DUAL_THREAT | Dual Threat／二刀流 | R | ○ | PRESSURE, CONTACT | スクランブル・QBラン | ELU +6、守備がスパイを置かない場合スクランブル前方レーン +0.5 | — | QBスパイ（守備は1人をカバーから外す必要＝副次効果） |
 | QB_ICE | Ice in Veins／氷の心 | R | | THROW, QB_READ | CLUTCH | TUP +8、DEC +5 | — | — |
@@ -507,7 +507,7 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 
 | ID | 名称 | レア | MVP | フック | 条件 | 効果 | 制限 | 対抗手段 |
 |---|---|---|---|---|---|---|---|---|
-| LB_GREEN_DOT | Green Dot／守備の司令塔 | E | ○ | PRE_SNAP_READ | 出場中 | 守備全員 PRC +4、PAの食いつき -0.5、相手のオーディブル時に50%でカバレッジを修正 | — | QB_MAESTRO |
+| LB_GREEN_DOT | Green Dot／守備の司令塔 | U（T2-16 で E から） | ○ | PRE_SNAP_READ | 出場中 | 守備全員 PRC +4・ZCV/MCV +4（T2-16）、PAの食いつき -0.5、相手のオーディブル時に50%でカバレッジを修正 | — | QB_MAESTRO |
 | LB_THUMPER | Thumper／破壊のタックル | R | ○ | CONTACT | タックル時 | HIT +8、ファンブル誘発 +0.5、タックル +0.5（T2-14） | — | RB_SECURITY |
 | LB_COVERAGE | Coverage Backer／カバーLB | R | ○ | ROUTE_SEP | RB/TE相手 | MCV・ZCV +6 | — | TE_MISMATCH |
 | LB_RANGE | Sideline-to-Sideline／縦横無尽 | U | | CONTACT | 常時 | PUR +6、2人目到達ボーナス +0.2 | — | — |
@@ -603,7 +603,7 @@ MVP の正能力のうちレジェンダリー以外の残り16種を入れた�
 - **スクランブル**：QB の能力値を CONTACT の修正子（走りながら）で読むようにした（二刀流）。
 - **`interception`** を ADD_LOGIT の対象に加えた（嗅覚 +0.5 ≒ INT確率 +0.08）。
 
-近似：司令塔＝カバレッジ識別 +1.2・ブリッツ識別 +1.0・オーディブル権。深淵の脅威＝自分への注意の重み +0.33（他の受け手への注意 −0.25 相当）・DRR +4。シーム破り＝自分への注意の重み −0.25・MRR/DRR +4（シーム・シングルハイの条件は分離の場面では分からないので省略）。鉄壁＝保持時間 +0.4s・PBP/PBF +4（勝利時間の下限 2.0s は省略）。刃のエッジ＝チップの強制・FMV +5。守備の司令塔＝守備全員 PRC +4・PA の食いつき −0.5・QBのカバレッジ識別 −0.3（オーディブル時の修正は省略）。封殺＝担当の分離 −0.4（QBの知覚の効果は省略）。中堅の番人＝深いルートへの注意の重み +0.8・分離 −1.0（T2-14。注意の重みは 0.8 より上げても変わらなかった）。鉄人＝第4Q以降 BTK/ELU +4（キャリー数と消耗は省略）。棺桶コーナー＝KAC +8・フェアキャッチ +0.3。吸収力＝試合では何もしない（`GRANT_OPTION FAST_LEARNER` を育成が読む予定）。
+近似：司令塔＝カバレッジ識別 +1.2・ブリッツ識別 +1.0・オーディブル権。深淵の脅威＝自分への注意の重み +0.33（他の受け手への注意 −0.25 相当）・DRR +4。シーム破り＝自分への注意の重み −0.25・MRR/DRR +4（シーム・シングルハイの条件は分離の場面では分からないので省略）。鉄壁＝保持時間 +0.4s・PBP/PBF +4（勝利時間の下限 2.0s は省略）。刃のエッジ＝チップの強制・FMV +5。守備の司令塔＝守備全員 PRC +4・ZCV/MCV +4（T2-16）・PA の食いつき −0.5・QBのカバレッジ識別 −0.3（オーディブル時の修正は省略）。封殺＝担当の分離 −0.4（QBの知覚の効果は省略）。中堅の番人＝深いルートへの注意の重み +0.8・分離 −1.0（T2-14。注意の重みは 0.8 より上げても変わらなかった）。鉄人＝第4Q以降 BTK/ELU +4（キャリー数と消耗は省略）。棺桶コーナー＝KAC +8・フェアキャッチ +0.3。吸収力＝試合では何もしない（`GRANT_OPTION FAST_LEARNER` を育成が読む予定）。
 
 ### 8.15 実装メモ（T2-07：レジェンダリー3種）
 
