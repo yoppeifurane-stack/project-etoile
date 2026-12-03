@@ -7,7 +7,7 @@
  */
 import { createContext, useContext } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import { checkImage, inspectImage, type ArtFormat } from '@etoile/core';
+import { checkImage, inspectImage, type ArtFormat, type PromptTemplate } from '@etoile/core';
 
 /** A picture in the library (art.db `art_assets`). */
 export interface ArtAsset {
@@ -31,6 +31,13 @@ export interface ArtLibrary {
   readonly servesCrops: boolean;
   /** Makes the crop files now (docs/11 §7.2: made in Rust when saved). */
   prepare(hash: string, variants: readonly string[]): Promise<void>;
+  /** Every picture, newest first (the unused-pictures list, docs/11 §7.2). */
+  list(): Promise<ArtAsset[]>;
+  /** The user's prompt templates (docs/11 §5.2; the built-in ones are in core). */
+  templates(): Promise<PromptTemplate[]>;
+  /** Adds (id ≤ 0) or replaces a template; returns its id. */
+  saveTemplate(t: PromptTemplate): Promise<number>;
+  deleteTemplate(id: number): Promise<void>;
 }
 
 /** The custom protocol's address (as Tauri's convertFileSrc writes it, without escaping '/'). */
@@ -53,6 +60,10 @@ export function tauriArtLibrary(): ArtLibrary {
     get: async (hash) => (await invoke<ArtAsset | null>('art_get', { hash })) ?? undefined,
     url: protocolUrl,
     prepare: (hash, variants) => invoke('art_prepare', { hash, variants: [...variants] }),
+    list: () => invoke<ArtAsset[]>('art_list'),
+    templates: () => invoke<PromptTemplate[]>('art_templates'),
+    saveTemplate: (template) => invoke<number>('art_template_save', { template }),
+    deleteTemplate: (id) => invoke('art_template_delete', { id }),
   };
 }
 
@@ -78,6 +89,8 @@ function dataUrl(bytes: Uint8Array, type: string): string {
 /** The browser preview's library: in memory, the header check only, no shrinking. */
 export function memoryArtLibrary(): ArtLibrary {
   const assets = new Map<string, { asset: ArtAsset; url: string }>();
+  const templates = new Map<number, PromptTemplate>();
+  let nextTemplate = 1;
   return {
     servesCrops: false,
     import: async (name, bytes, now) => {
@@ -103,6 +116,20 @@ export function memoryArtLibrary(): ArtLibrary {
     get: async (hash) => assets.get(hash)?.asset,
     url: (hash) => assets.get(hash)?.url ?? '',
     prepare: async () => {},
+    list: async () =>
+      [...assets.values()]
+        .map((a) => a.asset)
+        .sort((a, b) => (a.importedAt < b.importedAt ? 1 : -1)),
+    templates: async () => [...templates.values()],
+    saveTemplate: async (t) => {
+      const id = t.id > 0 ? t.id : nextTemplate++;
+      if (t.id > 0 && !templates.has(id)) throw new Error(`no template ${id}`);
+      templates.set(id, { ...t, id, isDefault: false });
+      return id;
+    },
+    deleteTemplate: async (id) => {
+      templates.delete(id);
+    },
   };
 }
 

@@ -90,6 +90,32 @@ fn art_list(app: tauri::AppHandle, state: State<'_, Art>) -> Result<Vec<art::Ass
     with_art(&app, &state, |lib| lib.list())
 }
 
+#[tauri::command]
+fn art_templates(
+    app: tauri::AppHandle,
+    state: State<'_, Art>,
+) -> Result<Vec<art::Template>, String> {
+    with_art(&app, &state, |lib| lib.templates())
+}
+
+#[tauri::command]
+fn art_template_save(
+    app: tauri::AppHandle,
+    state: State<'_, Art>,
+    template: art::Template,
+) -> Result<i64, String> {
+    with_art(&app, &state, |lib| lib.save_template(&template))
+}
+
+#[tauri::command]
+fn art_template_delete(
+    app: tauri::AppHandle,
+    state: State<'_, Art>,
+    id: i64,
+) -> Result<(), String> {
+    with_art(&app, &state, |lib| lib.delete_template(id))
+}
+
 /// Makes the shrunk crops now (docs/11 §7.2: the final files are made in Rust when saved).
 #[tauri::command]
 async fn art_prepare(
@@ -220,6 +246,9 @@ pub fn run() {
             art_get,
             art_list,
             art_prepare,
+            art_templates,
+            art_template_save,
+            art_template_delete,
             game_open,
             db_query,
             db_exec_batch,

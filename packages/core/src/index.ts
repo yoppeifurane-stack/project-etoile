@@ -14,3 +14,5 @@ export * from './portrait/appearance.ts';
 export * from './portrait/portrait.ts';
 export * from './art/crop.ts';
 export * from './art/inspect.ts';
+export * from './art/filename.ts';
+export * from './art/prompt.ts';

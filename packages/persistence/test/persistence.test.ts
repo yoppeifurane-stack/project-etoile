@@ -34,6 +34,11 @@ import {
   clubArt,
   visualUnlocked,
   visualAssetsInUse,
+  playerProfile,
+  saveAppearance,
+  visualSettings,
+  saveVisualSettings,
+  clubVisualSlots,
   type GeneratedRoster,
 } from '../src/index.ts';
 import { nodeSqliteExecutor } from '../src/node.ts';
@@ -293,6 +298,39 @@ describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', a
     assert.equal((await clubArt(db, 'LVE')).size, 0);
     assert.equal((await visualHistory(db, first!)).length, 3);
     assert.equal(await visualUnlocked(db, first!), true);
+  });
+
+  it('appearance edits, visual settings and the status rows (T3-13)', async () => {
+    const [first] = [...(await playerBios(db, 'LVE')).keys()];
+    const prof = await playerProfile(db, first!);
+    assert.equal(prof.memo, '');
+    assert.ok(prof.personality.length > 0);
+    const edited = {
+      ...prof.appearance,
+      hairStyle: 'BOB' as const,
+      features: ['FRECKLES' as const],
+    };
+    await saveAppearance(db, first!, edited, ' 左目の下にほくろ ');
+    const back = await playerProfile(db, first!);
+    assert.deepEqual(back.appearance, { ...edited, hairLength: 'MEDIUM' });
+    assert.equal(back.memo, '左目の下にほくろ');
+    assert.equal((await playerBios(db, 'LVE')).get(first!)!.appearance.hairStyle, 'BOB');
+    await assert.rejects(
+      saveAppearance(db, first!, { ...edited, skinTone: 11 }, ''),
+      /not an appearance/,
+    );
+    assert.deepEqual(await visualSettings(db), { teamStyle: '', uniformNote: '' });
+    await saveVisualSettings(db, { teamStyle: 'anime style', uniformNote: '' });
+    assert.equal((await visualSettings(db)).teamStyle, 'anime style');
+    const h = 'c'.repeat(64);
+    await saveVisual(db, first!, [
+      { slot: 'STAND', hash: h, crop: null },
+      { slot: 'STAND', variant: 'SMILE', hash: h, crop: null },
+    ]);
+    assert.deepEqual(
+      (await clubVisualSlots(db, 'LVE')).get(first!)!.map((s) => `${s.slot}:${s.variant}`),
+      ['STAND:', 'STAND:SMILE'],
+    );
   });
 
   it('a saved depth chart comes back in order (T3-06)', async () => {

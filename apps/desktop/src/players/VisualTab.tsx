@@ -2,7 +2,8 @@
  * The player detail's visual tab (docs/11 §4.1, §9.1; T3-12): the slots and their pictures, one
  * picture imported at a time (file or drag and drop) with the automatic check, the crop editor,
  * previews as the screens show them, the history and the way back to the generated portrait.
- * Bulk import, the prompt helper and the appearance editor come with T3-13.
+ * The appearance profile and the prompt helper (T3-13) follow; bulk import is in the roster's
+ * visual status (docs/11 §9.2).
  * @see docs/11_art_pipeline.md §2, §4.1, §8, §9.1
  */
 import { useEffect, useState, type DragEvent } from 'react';
@@ -14,6 +15,7 @@ import {
   cropVariant,
   initialCrops,
   inspectImage,
+  type Appearance,
   type ArtSlot,
   type ImageIssue,
   type PlayerArt,
@@ -26,12 +28,15 @@ import { ArtImage } from '../art/ArtImage.tsx';
 import { CropEditor, type CropDraft } from '../art/CropEditor.tsx';
 import { PlayerCard } from './PlayerCard.tsx';
 import { PlayerPicture } from './Portrait.tsx';
+import { AppearanceEditor } from './AppearanceEditor.tsx';
+import { PromptHelper } from '../art/PromptHelper.tsx';
 
 export interface VisualActions {
   load(): Promise<VisualData>;
   save(slots: readonly VisualSlotInput[]): Promise<VisualData>;
   restore(slot: ArtSlot, version: number): Promise<VisualData>;
   clear(): Promise<VisualData>;
+  saveAppearance(appearance: Appearance, memo: string): Promise<VisualData>;
 }
 
 const ACCEPT = 'image/png,image/jpeg,image/webp';
@@ -42,7 +47,7 @@ const CARD_PX = 112;
 const SCENE_PX = 180;
 
 /** The file's bytes (FileReader where `arrayBuffer` is missing, as in older engines). */
-function readBytes(file: File): Promise<Uint8Array> {
+export function readBytes(file: File): Promise<Uint8Array> {
   if (typeof file.arrayBuffer === 'function')
     return file.arrayBuffer().then((b) => new Uint8Array(b));
   return new Promise((resolve, reject) => {
@@ -364,6 +369,27 @@ export function VisualTab({
           </ul>
         </section>
       )}
+
+      <AppearanceEditor
+        appearance={data.profile.appearance}
+        memo={data.profile.memo}
+        editable={data.editable}
+        onSave={(a, memo) => run(async () => setData(await actions.saveAppearance(a, memo)))}
+      />
+      <PromptHelper
+        input={{
+          teamStyle: data.settings.teamStyle,
+          uniformNote: data.settings.uniformNote,
+          teamName: club.name,
+          colors: club.colors,
+          age: p.age,
+          position: p.position,
+          jersey: p.jersey,
+          appearance: data.profile.appearance,
+          memo: data.profile.memo,
+          personality: data.profile.personality,
+        }}
+      />
 
       <section className="card visual-notes" aria-label={t('visual.notes')}>
         <h3>{t('visual.notes')}</h3>

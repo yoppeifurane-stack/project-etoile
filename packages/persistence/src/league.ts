@@ -238,7 +238,7 @@ export async function savePlan(
 }
 
 /** The saved appearance, or the one the seed gives when there is no row (docs/11 §5.1). */
-function appearanceFromRow(r: SqlRow): Appearance {
+export function appearanceFromRow(r: SqlRow): Appearance {
   if (r['hair_style'] === null || r['hair_style'] === undefined)
     return appearanceOf({
       portraitSeed: Number(r['portrait_seed']),

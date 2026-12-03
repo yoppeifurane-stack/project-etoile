@@ -23,6 +23,7 @@ import type {
   GameplanData,
   MatchReportData,
   VisualData,
+  VisualStatusData,
   MatchStartData,
   ScheduleData,
   PlaybookData,
@@ -38,6 +39,7 @@ import { DepthChart } from './players/DepthChart.tsx';
 import { Roster } from './players/Roster.tsx';
 import { PlayerDetail } from './players/PlayerDetail.tsx';
 import type { VisualActions } from './players/VisualTab.tsx';
+import { VisualStatus } from './players/VisualStatus.tsx';
 
 /** The sections that have a screen so far (docs/06 §3; the rest come with T3-05 and later). */
 const AVAILABLE: ReadonlySet<Section> = new Set([
@@ -79,7 +81,7 @@ type Screen =
       /** The player open in the detail (roster). */
       readonly player?: string;
       /** The section's sub-screen (roster: list / depth; tactics: gameplan / playbook / scouting). */
-      readonly sub?: 'list' | 'depth' | TacticsSub;
+      readonly sub?: 'list' | 'depth' | 'visual' | TacticsSub;
     };
 
 export function App({
@@ -106,6 +108,13 @@ export function App({
   /** The schedule and the result open in MATCHES (T3-10). */
   const [schedule, setSchedule] = useState<ScheduleData | null>(null);
   const [report, setReport] = useState<MatchReportData | null>(null);
+  /** The roster's visual status (T3-13). */
+  const [visualStatus, setVisualStatus] = useState<VisualStatusData | null>(null);
+  const afterStatus = async (d: VisualStatusData) => {
+    setVisualStatus(d);
+    if (jobs) setRoster((await jobs.run({ kind: 'roster' })).data);
+    return d;
+  };
   const previewPlan = useCallback(
     async (plan: GameplanData['plan']) =>
       (await jobs!.run({ kind: 'gameplanPreview', plan })).preview,
@@ -129,6 +138,8 @@ export function App({
           restore: async (slot, version) =>
             after((await jobs.run({ kind: 'restoreVisual', player, slot, version })).data),
           clear: async () => after((await jobs.run({ kind: 'clearVisual', player })).data),
+          saveAppearance: async (appearance, memo) =>
+            after((await jobs.run({ kind: 'saveAppearance', player, appearance, memo })).data),
         };
         cache.set(player, a);
       }
@@ -196,6 +207,7 @@ export function App({
     const r = await jobs!.run({ kind: 'dashboard' });
     setData(r.data);
     setRoster(null);
+    setVisualStatus(null);
     setDepth(null);
     setPlaybook(null);
     setGameplan(null);
@@ -316,14 +328,16 @@ export function App({
         else if (screen.section === 'ROSTER') {
           const sub = screen.sub ?? 'list';
           const p = screen.player && roster?.players.find((x) => x.id === screen.player);
-          const openSub = (x: 'list' | 'depth') => {
+          const openSub = (x: 'list' | 'depth' | 'visual') => {
             setScreen({ name: 'game', section: 'ROSTER', sub: x });
             if (x === 'depth' && !depth)
               run(async () => setDepth((await jobs.run({ kind: 'depth' })).data));
+            if (x === 'visual')
+              run(async () => setVisualStatus((await jobs.run({ kind: 'visualStatus' })).data));
           };
           const tabs = (
             <div role="tablist" className="tabs">
-              {(['list', 'depth'] as const).map((x) => (
+              {(['list', 'depth', 'visual'] as const).map((x) => (
                 <button
                   key={x}
                   type="button"
@@ -331,7 +345,7 @@ export function App({
                   aria-selected={sub === x && !p}
                   onClick={() => openSub(x)}
                 >
-                  {t(x === 'list' ? 'roster.sub.list' : 'roster.sub.depth')}
+                  {t(`roster.sub.${x}`)}
                 </button>
               ))}
             </div>
@@ -354,6 +368,31 @@ export function App({
                   <p>{t('app.loading')}</p>
                 )}
               </>
+            ) : sub === 'visual' && !p ? (
+              <>
+                {tabs}
+                {visualStatus ? (
+                  <VisualStatus
+                    data={visualStatus}
+                    now={now}
+                    onOpen={(id) =>
+                      setScreen({ name: 'game', section: 'ROSTER', sub: 'visual', player: id })
+                    }
+                    actions={{
+                      saveSettings: async (settings) =>
+                        afterStatus(
+                          (await jobs.run({ kind: 'saveVisualSettings', settings })).data,
+                        ),
+                      bulk: async (items) =>
+                        afterStatus((await jobs.run({ kind: 'bulkVisual', items })).data),
+                      replace: async (from, to) =>
+                        afterStatus((await jobs.run({ kind: 'replaceAsset', from, to })).data),
+                    }}
+                  />
+                ) : (
+                  <p>{t('app.loading')}</p>
+                )}
+              </>
             ) : !roster ? (
               <p>{t('app.loading')}</p>
             ) : p ? (
@@ -363,6 +402,7 @@ export function App({
                 onBack={() => go('ROSTER')}
                 {...(visualActions(p.id) ? { visual: visualActions(p.id)! } : {})}
                 now={now}
+                {...(sub === 'visual' ? { initialTab: 'visual' as const } : {})}
               />
             ) : (
               <>

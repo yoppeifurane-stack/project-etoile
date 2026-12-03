@@ -76,6 +76,21 @@ pub struct Asset {
     pub imported_at: String,
 }
 
+/// A user prompt template (docs/11 §5.2; art.db `prompt_templates`), as the TypeScript
+/// `PromptTemplate`. The built-in templates live in core and are not stored.
+#[derive(Debug, Clone, PartialEq, Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Template {
+    /// 0 (or less) = a new template.
+    pub id: i64,
+    pub name: String,
+    pub slot: Option<String>,
+    pub lang: String,
+    pub body: String,
+    #[serde(default)]
+    pub is_default: bool,
+}
+
 /// The library folder and its ledger.
 pub struct Library {
     pub dir: PathBuf,
@@ -259,6 +274,73 @@ impl Library {
             )
             .map_err(|e| e.to_string())?;
         Ok(asset)
+    }
+
+    pub fn templates(&self) -> Result<Vec<Template>, String> {
+        let mut st = self
+            .conn
+            .prepare(
+                "SELECT template_id, name, slot, lang, body, is_default FROM prompt_templates
+                  ORDER BY template_id",
+            )
+            .map_err(|e| e.to_string())?;
+        let rows = st
+            .query_map([], |r| {
+                Ok(Template {
+                    id: r.get(0)?,
+                    name: r.get(1)?,
+                    slot: r.get(2)?,
+                    lang: r.get(3)?,
+                    body: r.get(4)?,
+                    is_default: r.get::<_, i64>(5)? == 1,
+                })
+            })
+            .map_err(|e| e.to_string())?;
+        rows.collect::<Result<_, _>>().map_err(|e| e.to_string())
+    }
+
+    /// Adds (id ≤ 0) or replaces a template; returns its id.
+    pub fn save_template(&self, t: &Template) -> Result<i64, String> {
+        if !matches!(t.lang.as_str(), "ja" | "en") {
+            return Err(format!("not a prompt language: {}", t.lang));
+        }
+        if let Some(slot) = &t.slot {
+            if !matches!(slot.as_str(), "MAIN" | "ICON" | "CARD" | "STAND") {
+                return Err(format!("not a picture slot: {slot}"));
+            }
+        }
+        if t.name.trim().is_empty() || t.body.len() > 10_000 {
+            return Err("a template needs a name and a body of at most 10000 bytes".into());
+        }
+        if t.id > 0 {
+            let n = self
+                .conn
+                .execute(
+                    "UPDATE prompt_templates SET name = ?2, slot = ?3, lang = ?4, body = ?5
+                      WHERE template_id = ?1",
+                    params![t.id, t.name, t.slot, t.lang, t.body],
+                )
+                .map_err(|e| e.to_string())?;
+            if n == 0 {
+                return Err(format!("no template {}", t.id));
+            }
+            return Ok(t.id);
+        }
+        self.conn
+            .execute(
+                "INSERT INTO prompt_templates (name, slot, lang, body, is_default)
+                 VALUES (?1, ?2, ?3, ?4, 0)",
+                params![t.name, t.slot, t.lang, t.body],
+            )
+            .map_err(|e| e.to_string())?;
+        Ok(self.conn.last_insert_rowid())
+    }
+
+    pub fn delete_template(&self, id: i64) -> Result<(), String> {
+        self.conn
+            .execute("DELETE FROM prompt_templates WHERE template_id = ?1", [id])
+            .map_err(|e| e.to_string())?;
+        Ok(())
     }
 
     fn original_path(&self, hash: &str, ext: &str) -> PathBuf {
@@ -466,6 +548,47 @@ mod tests {
         );
         assert_eq!(kept.unwrap().width, 2100);
         assert!(lib.get("../etc").is_err());
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn templates_are_added_changed_and_deleted() {
+        let dir = temp_dir("templates");
+        let lib = Library::open(&dir).unwrap();
+        let mut t = Template {
+            id: 0,
+            name: "Mine".into(),
+            slot: Some("CARD".into()),
+            lang: "en".into(),
+            body: "{team_style}\nadult woman".into(),
+            is_default: false,
+        };
+        let id = lib.save_template(&t).unwrap();
+        assert!(id > 0);
+        t.id = id;
+        t.body = "changed".into();
+        assert_eq!(lib.save_template(&t).unwrap(), id);
+        assert_eq!(lib.templates().unwrap(), vec![t.clone()]);
+        assert!(lib
+            .save_template(&Template {
+                lang: "fr".into(),
+                ..t.clone()
+            })
+            .is_err());
+        assert!(lib
+            .save_template(&Template {
+                slot: Some("X".into()),
+                ..t.clone()
+            })
+            .is_err());
+        assert!(lib
+            .save_template(&Template {
+                id: 999,
+                ..t.clone()
+            })
+            .is_err());
+        lib.delete_template(id).unwrap();
+        assert!(lib.templates().unwrap().is_empty());
         fs::remove_dir_all(&dir).unwrap();
     }
 

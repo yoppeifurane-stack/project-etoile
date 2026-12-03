@@ -1186,3 +1186,93 @@ label.button.disabled {
   margin: 0;
   padding-left: 1.2em;
 }
+
+/* T3-13: prompt helper, appearance editor, visual status and bulk import (docs/11 §4.2, §5, §9). */
+.prompt-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.prompt-options label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.prompt-text,
+.template-editor textarea,
+label.block textarea,
+label.block input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 0.9rem;
+}
+label.block {
+  display: block;
+  margin-bottom: 8px;
+}
+.template-editor {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.template-editor label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.prompt-tips {
+  margin-top: 8px;
+}
+.appearance-editor .features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  border: 1px solid var(--line, #e3e6ea);
+}
+.appearance-editor .memo {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+.appearance-editor .memo input {
+  flex: 1;
+}
+.bulk-table,
+.status-table {
+  border-collapse: collapse;
+  margin: 8px 0;
+}
+.bulk-table th,
+.bulk-table td,
+.status-table th,
+.status-table td {
+  padding: 3px 10px 3px 0;
+  text-align: left;
+}
+.status-table tr + tr td {
+  border-top: 1px solid var(--line, #e3e6ea);
+}
+.bulk-OK td:last-child {
+  color: #067647;
+}
+.bulk-DUPLICATE td:last-child {
+  color: #b54708;
+}
+.bulk-NOT_FOUND td:last-child,
+.bulk-BAD_NAME td:last-child,
+.bulk-BAD_VARIANT td:last-child {
+  color: #b42318;
+}
+.status-badge {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
