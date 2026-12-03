@@ -1091,6 +1091,26 @@ label.button.disabled {
   border-color: var(--accent, #5b2a86);
   background: rgba(91, 42, 134, 0.06);
 }
+/* T3-14: a picture dragged over a roster row, the confirmation, clashing bulk-add rows. */
+.roster-table tr.drop-over td {
+  background: rgba(91, 42, 134, 0.12);
+  outline: 2px dashed var(--accent, #5b2a86);
+  outline-offset: -2px;
+}
+.confirm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--accent, #5b2a86);
+  border-radius: 6px;
+  background: rgba(91, 42, 134, 0.06);
+}
+.bulk-table tr.clash td {
+  background: rgba(180, 35, 24, 0.08);
+}
 .issue-error {
   color: #b42318;
 }

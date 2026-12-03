@@ -4,7 +4,7 @@
  * and visual-setup sets with Phase 4 and T3-13. A row opens the player detail.
  * @see docs/06_ui_ux.md §4.2
  */
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type DragEvent } from 'react';
 import type { RosterData, RosterPlayer } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { AbilityChip, RankBadge, Stars, tk } from './parts.tsx';
@@ -45,8 +45,62 @@ const value = (p: RosterPlayer, k: SortKey): number | string => {
   }
 };
 
-export function Roster({ data, onOpen }: { data: RosterData; onOpen: (id: string) => void }) {
+export function Roster({
+  data,
+  onOpen,
+  onDropMain,
+}: {
+  data: RosterData;
+  onOpen: (id: string) => void;
+  /**
+   * A picture dropped on a row becomes the player's main picture once confirmed (docs/11 §4.1.1;
+   * T3-14). Without it, rows take no drops.
+   */
+  onDropMain?: (player: string, file: File) => Promise<void>;
+}) {
   const [view, setView] = useState<View>('card');
+  const [drop, setDrop] = useState<{ p: RosterPlayer; file: File } | null>(null);
+  const [overRow, setOverRow] = useState<string | null>(null);
+  const [dropBusy, setDropBusy] = useState(false);
+  const [dropNote, setDropNote] = useState<{ text: string; error: boolean } | null>(null);
+
+  const rowDrop = (p: RosterPlayer) =>
+    onDropMain
+      ? {
+          onDragOver: (e: DragEvent) => {
+            e.preventDefault();
+            setOverRow(p.id);
+          },
+          onDragLeave: () => setOverRow((x) => (x === p.id ? null : x)),
+          onDrop: (e: DragEvent) => {
+            e.preventDefault();
+            setOverRow(null);
+            const files = [...e.dataTransfer.files];
+            if (files.length !== 1) {
+              if (files.length > 1) setDropNote({ text: t('roster.dropMain.one'), error: true });
+              return;
+            }
+            setDropNote(null);
+            setDrop({ p, file: files[0]! });
+          },
+        }
+      : {};
+  const confirmDrop = async () => {
+    if (!drop || !onDropMain) return;
+    setDropBusy(true);
+    try {
+      await onDropMain(drop.p.id, drop.file);
+      setDropNote({ text: t('roster.dropMain.done', { name: drop.p.name }), error: false });
+    } catch (e) {
+      setDropNote({
+        text: t('visual.failed', { error: e instanceof Error ? e.message : String(e) }),
+        error: true,
+      });
+    } finally {
+      setDropBusy(false);
+      setDrop(null);
+    }
+  };
   const [pos, setPos] = useState('ALL');
   const [unit, setUnit] = useState<'ALL' | keyof typeof UNITS>('ALL');
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: 'pos', desc: false });
@@ -130,6 +184,23 @@ export function Roster({ data, onOpen }: { data: RosterData; onOpen: (id: string
         </label>
       </div>
       {view === 'contract' && <p className="help">{t('roster.contractLater')}</p>}
+      {onDropMain && !drop && !dropNote && <p className="help">{t('roster.dropMain.hint')}</p>}
+      {dropNote && (
+        <p role={dropNote.error ? 'alert' : 'status'} className={dropNote.error ? 'error' : ''}>
+          {dropNote.text}
+        </p>
+      )}
+      {drop && (
+        <div className="confirm-bar" role="alertdialog" aria-label={t('roster.dropMain.ok')}>
+          <span>{t('roster.dropMain.ask', { file: drop.file.name, name: drop.p.name })}</span>
+          <button type="button" disabled={dropBusy} onClick={() => void confirmDrop()}>
+            {t('roster.dropMain.ok')}
+          </button>
+          <button type="button" disabled={dropBusy} onClick={() => setDrop(null)}>
+            {t('roster.dropMain.cancel')}
+          </button>
+        </div>
+      )}
       <div className="table-wrap">
         <table className="roster-table">
           <thead>
@@ -164,7 +235,12 @@ export function Roster({ data, onOpen }: { data: RosterData; onOpen: (id: string
           </thead>
           <tbody>
             {rows.map((p) => (
-              <tr key={p.id} onClick={() => onOpen(p.id)} className="clickable">
+              <tr
+                key={p.id}
+                onClick={() => onOpen(p.id)}
+                className={`clickable ${overRow === p.id ? 'drop-over' : ''}`}
+                {...rowDrop(p)}
+              >
                 <td>{p.jersey ?? ''}</td>
                 <td>
                   <span className="name-cell">

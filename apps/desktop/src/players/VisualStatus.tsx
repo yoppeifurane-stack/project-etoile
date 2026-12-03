@@ -30,6 +30,7 @@ import { ArtImage } from '../art/ArtImage.tsx';
 import { copyText } from '../art/PromptHelper.tsx';
 import { PlayerPicture } from './Portrait.tsx';
 import { readBytes } from './VisualTab.tsx';
+import { variantText } from './BulkAdd.tsx';
 
 export interface VisualStatusActions {
   saveSettings(s: VisualSettings): Promise<VisualStatusData>;
@@ -286,7 +287,7 @@ export function VisualStatus({
                         ))}
                       </select>
                     </td>
-                    <td>{r.variant ? tk(`visual.variant.${r.variant}`) : '—'}</td>
+                    <td>{r.variant ? variantText(r.variant) : '—'}</td>
                     <td>{r.fileError ?? tk(`bulk.status.${r.status}`)}</td>
                   </tr>
                 ))}
