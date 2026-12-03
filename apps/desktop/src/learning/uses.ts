@@ -1,0 +1,52 @@
+/**
+ * Using learning points in the open game (T5-08): the three phases of docs/08 §11.1 from the UI
+ * thread — learning.db PENDING, the worker's effect and record in the save, CONFIRMED. A refusal
+ * or an error gives the points back at once (the reconcile).
+ * @see docs/08_data_model.md §11.1, docs/02_gdd.md §10.6
+ */
+import { beginSpend, confirmSpend, gameKey, reconcileSpends, type SqlExecutor } from '@etoile/persistence';
+import type { LearningSpendJob, LearningUsesData, SpendAction } from '../ipc/protocol.ts';
+
+export type SpendResult = 'OK' | 'SHORT' | string;
+
+/** What the use tab needs: the week's offer and a use. */
+export interface UsesApi {
+  load(): Promise<LearningUsesData>;
+  spend(action: SpendAction, target: Record<string, unknown>): Promise<SpendResult>;
+}
+
+/** A new reference for a spend (the two databases' common key). */
+const newRef = () => (globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : `ref-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+
+export function usesApi(
+  learning: SqlExecutor,
+  save: SqlExecutor,
+  run: {
+    uses: () => Promise<LearningUsesData>;
+    spend: (job: LearningSpendJob) => Promise<{ ok: boolean; reason?: string }>;
+  },
+  clock: () => Date = () => new Date(),
+): UsesApi {
+  return {
+    load: run.uses,
+    spend: async (action, target) => {
+      const data = await run.uses();
+      const def = data.actions[action];
+      if (!def) return 'UNKNOWN_ACTION';
+      const sp = { ref: newRef(), type: def.type, amount: def.cost, action, target, now: clock().toISOString() };
+      if (!(await beginSpend(learning, sp, await gameKey(save)))) return 'SHORT';
+      try {
+        const r = await run.spend({ kind: 'learningSpend', ref: sp.ref, action, type: def.type, amount: def.cost, target });
+        if (!r.ok) {
+          await reconcileSpends(learning, save);
+          return r.reason ?? 'REFUSED';
+        }
+      } catch (e) {
+        await reconcileSpends(learning, save);
+        throw e;
+      }
+      await confirmSpend(learning, sp.ref);
+      return 'OK';
+    },
+  };
+}

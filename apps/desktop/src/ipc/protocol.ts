@@ -57,6 +57,8 @@ export type WorkerJob =
   | { readonly kind: 'playbook' }
   | { readonly kind: 'gameplan' }
   | { readonly kind: 'practice' }
+  | { readonly kind: 'learningUses' }
+  | LearningSpendJob
   | { readonly kind: 'contracts' }
   | { readonly kind: 'freeAgents' }
   | { readonly kind: 'faOffer'; readonly player: number; readonly offer: Offer }
@@ -532,6 +534,8 @@ export type JobResult =
   | { readonly kind: 'playbook'; readonly data: PlaybookData }
   | { readonly kind: 'gameplan'; readonly data: GameplanData }
   | { readonly kind: 'practice'; readonly data: PracticeData }
+  | { readonly kind: 'learningUses'; readonly data: LearningUsesData }
+  | { readonly kind: 'learningSpend'; readonly ok: boolean; readonly reason?: string }
   | { readonly kind: 'contracts'; readonly data: ContractsData }
   | { readonly kind: 'freeAgents'; readonly data: FreeAgentsData }
   | { readonly kind: 'faOffer'; readonly answer?: Answer; readonly data: FreeAgentsData }
@@ -818,6 +822,35 @@ export interface PracticeRow {
   readonly injury: number;
   /** Red abilities the player could work on (OVERCOME). */
   readonly reds: readonly { readonly id: string; readonly nameJa: string }[];
+}
+
+/** Uses of learning points (T5-08, docs/02 §10.6). */
+export const SPEND_ACTIONS = ['SPECIAL_TRAINING', 'CHEMISTRY', 'FAMILIARITY', 'SCOUT_FOCUS', 'RUSH_BUILD', 'STAFF_TRAINING', 'FAN_EVENT', 'COACH_TEACHING', 'OVERCOME'] as const;
+export type SpendAction = (typeof SPEND_ACTIONS)[number];
+
+/** The second phase of a spend (docs/08 §11.1): the effect and the save's record, by `ref`. */
+export interface LearningSpendJob {
+  readonly kind: 'learningSpend';
+  readonly ref: string;
+  readonly action: SpendAction;
+  readonly type: 'IT' | 'TD' | 'MP';
+  readonly amount: number;
+  readonly target: Record<string, unknown>;
+}
+
+/** What the use screen offers this game week (T5-08). */
+export interface LearningUsesData {
+  readonly weekly: Readonly<Record<'IT' | 'TD' | 'MP', number>>;
+  readonly used: Readonly<Record<'IT' | 'TD' | 'MP', number>>;
+  readonly actions: Readonly<Partial<Record<SpendAction, { readonly type: 'IT' | 'TD' | 'MP'; readonly cost: number }>>>;
+  readonly players: readonly { readonly id: number; readonly name: string; readonly position: string }[];
+  readonly menus: readonly string[];
+  readonly chemistry: readonly { readonly kind: string; readonly value: number }[];
+  readonly familiarity: { readonly OFF: number; readonly DEF: number };
+  readonly prospects: readonly { readonly id: number; readonly name: string; readonly position: string; readonly level: number }[];
+  readonly building: readonly { readonly kind: string; readonly to: number; readonly weeksLeft: number }[];
+  readonly staff: readonly { readonly id: number; readonly name: string; readonly role: string; readonly ratings: Readonly<Record<string, number>>; readonly trained: boolean }[];
+  readonly popularity: number;
 }
 
 export interface PracticeData {

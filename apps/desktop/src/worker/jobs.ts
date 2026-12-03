@@ -79,6 +79,7 @@ import type {
 import { content, setEconomyScale } from './content.ts';
 import { matchFinish, matchReport, matchStart, schedule } from './match.ts';
 import { practiceData, savePractice } from './practice.ts';
+import { applyLearningSpend, learningUsesData } from './learningUses.ts';
 import { faOffer, faWithdraw, freeAgentsData } from './fa.ts';
 import { tradeData, tradeEvaluate, tradePropose, tradeRespond } from './trade.ts';
 import { setPracticeSquad } from './gm.ts';
@@ -721,6 +722,12 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'setScoutingBudget', data: await setScoutingBudget(db, job.budget) };
     case 'practice':
       return { kind: 'practice', data: await practiceData(db) };
+    case 'learningUses':
+      return { kind: 'learningUses', data: await learningUsesData(db) };
+    case 'learningSpend': {
+      const r = await applyLearningSpend(db, job);
+      return r.ok ? { kind: 'learningSpend', ok: true } : { kind: 'learningSpend', ok: false, reason: r.reason };
+    }
     case 'savePractice':
       await savePractice(db, job.plan, job.menus);
       return { kind: 'savePractice', data: await practiceData(db) };
