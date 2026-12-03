@@ -85,12 +85,11 @@ describe('hooks in the match flow', () => {
     const plain = simulateMatch(setup(4n));
     const withAbility = simulateMatch(setup(4n, provider));
     // Nothing applies GRANT_OPTION yet, so the football is the same …
-    // (an ability activation makes a key play: docs/03 §13.1, T1-21)
+    // (an unknown, rarity-less ability makes no key play: docs/03 §13.1, T3-09b)
     assert.deepEqual(
-      withAbility.plays.map(({ abilities: _a, text: _t, isKeyPlay: _k, ...p }) => p),
-      plain.plays.map(({ abilities: _a, text: _t, isKeyPlay: _k, ...p }) => p),
+      withAbility.plays.map(({ abilities: _a, text: _t, ...p }) => p),
+      plain.plays.map(({ abilities: _a, text: _t, ...p }) => p),
     );
-    assert.ok(withAbility.plays.filter((p) => p.abilities.length > 0).every((p) => p.isKeyPlay));
     // … but the triggers are recorded.
     const snap = withAbility.plays.filter((p) => p.kind === 'RUN' || p.kind === 'PASS');
     assert.ok(

@@ -69,6 +69,7 @@ import {
 } from '../team/fatigue.ts';
 import { defenseSlots, lineup, offenseSlots } from '../team/lineup.ts';
 import { applyDefensePlan } from '../coach/plan-adjust.ts';
+import { keyAbility } from './notable.ts';
 import type { DefCall, OffPlay, OffSlot } from '@etoile/content';
 import { resolvePlay, type Resolved } from './resolved.ts';
 import { ENGINE_VERSION } from '../version.ts';
@@ -127,6 +128,7 @@ function record(
   m: MatchRules,
   abilities: readonly AbilityTrigger[],
   flog: FactorLog,
+  rarityOf: (abilityId: string) => string | undefined,
 ): Omit<PlayRecord, 'text'> {
   const moved = advanceState(before, res.outcome, m.rules); // position/possession without the clock
   const scorer = SIDES.find((s) => after.score[s] > before.score[s]);
@@ -149,6 +151,7 @@ function record(
         ? ('DOWNS' as const)
         : undefined;
   const big = (kind === 'RUN' || kind === 'PASS') && Math.abs(res.yards) >= 20;
+  const players = { ...res.players, tacklers: res.players?.tacklers ?? [] };
   return {
     no: before.playNo + 1,
     period: before.period,
@@ -160,7 +163,7 @@ function record(
     drive: before.driveNo,
     kind,
     ...(res.calls ? { offCall: res.calls.offCall, defCall: res.calls.defCall } : {}),
-    players: { ...res.players, tacklers: res.players?.tacklers ?? [] },
+    players,
     keyFactors: flog.top(5).map((f) => ({ key: f.key, logit: f.logit })),
     probabilities: Object.fromEntries(flog.entries.map((e) => [e.check, e.value])),
     result: {
@@ -184,7 +187,7 @@ function record(
       points > 0 ||
       turnover !== undefined ||
       big ||
-      abilities.length > 0 ||
+      keyAbility(abilities, players, rarityOf) ||
       (snap && before.down === 4 && SNAP_KINDS.includes(kind)),
   };
 }
@@ -342,9 +345,13 @@ export function createMatch(setup: MatchSetup): MatchSim {
     formation: (id) => setup.content.formations.find((f) => f.id === id)?.nameJa ?? id,
     ability: (id) => {
       const a = setup.abilityDefs?.find((x) => x.id === id);
-      return a ? { name: a.nameJa, legendary: a.rarity === 'LEGENDARY' } : undefined;
+      return a
+        ? { name: a.nameJa, legendary: a.rarity === 'LEGENDARY', rarity: a.rarity }
+        : undefined;
     },
   };
+  const rarityById = new Map((setup.abilityDefs ?? []).map((a) => [a.id, a.rarity] as const));
+  const rarityOf = (id: string) => rarityById.get(id);
   /** Contributions of this play's checks (records only, no draws: docs/03 §13.2). */
   let flog = new FactorLog();
   /** Each offense's memory of this match (coach AI, §11.4). */
@@ -927,6 +934,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
           m,
           triggersOf([...fired, ...inPlay]),
           flog,
+          rarityOf,
         );
         const facts = {
           ...facts0,

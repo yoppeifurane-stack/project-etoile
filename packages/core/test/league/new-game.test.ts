@@ -67,4 +67,9 @@ describe('new game league (T3-03)', () => {
     assert.equal(new Set(games.map((g) => g.seed)).size, 272);
     assert.ok(games.every((g) => g.week >= 1 && g.week <= 18));
   });
+
+  it('a seed whose schedule needed more than 200 draws starts too (T3-09b)', () => {
+    const g = newGameLeague({ content: c, masterSeed: 443477n, difficulty: 'NORMAL' });
+    assert.equal(g.schedule.length, 272);
+  });
 });
