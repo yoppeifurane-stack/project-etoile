@@ -136,5 +136,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 4 | T4-10 財務・施設・ローン | ✅ |
 | Phase 4 | T4-11 スタッフ（HC/OC/DC/スカウト） | ✅ |
 | Phase 4 | T4-12 能力の閃き・昇格・覚醒・喪失 | ✅ |
+| Phase 4 | T4-13 リーグ・歴史画面 | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
