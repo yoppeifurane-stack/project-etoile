@@ -60,13 +60,25 @@ interface MatchResult {
 }
 
 function createMatch(setup: MatchSetup): MatchSim;   // ステップ実行用
-interface MatchSim { step(): PlayRecord | null; state(): GameState; result(): MatchResult; }
+interface MatchSim {
+  step(): PlayRecord | null;
+  playFirstHalf(): PlayRecord[];                       // T3-09a：前半の終わりで止まる
+  atHalftime(): boolean;
+  adjustPlan(side: TeamSide, change: { plan?: OffensePlan; defensePlan?: DefensePlan }): void; // ハーフタイムだけ
+  state(): GameState;
+  result(): MatchResult;
+}
 function simulateMatch(setup: MatchSetup): MatchResult; // 一括実行
 ```
 
 - エンジンは **DOM・Node・DB・時計（Date）・Math.random に一切依存しない**。
 - UIの試合観戦は `step()` を呼んで1プレーずつ表示するだけ。表示速度はUI側の責務。
 - 他チーム同士の試合も同じエンジンで完全にシミュレートする（簡易計算で代替しない）。
+- **ハーフタイム（T3-09a、ADR-005 の D-04）**：
+  - `playFirstHalf()` は、第2Q の時間切れ（スナップ前の時計の消化で第3Q へ移る所）で止まる。止めたあと `step()` で続けると、止めずに通した試合とまったく同じになる（乱数を使わずに止まるため。テストで checksum を比べる）。
+  - `adjustPlan` は止まっている間だけ使え、その側の `plan`・`defensePlan` を後半に使う。それ以外では例外を投げる（試合中の介入はハーフタイムだけ）。
+  - 変更は `MatchResult.halftimeAdjustments` に残る。変更がなければこの項目はなく、結果も黄金テストも変わらない。
+  - AI のハーフタイムの再評価（§11.3 の「双方が一度だけ大きく再評価」）はまだしない。
 - 実装は `packages/engine/src/match/`（T1-03で最小版）。今の `MatchSetup` は `seed`・`rules`・`balance`・`commentary`（実況辞書）・`content`（フォーメーション・プレー・守備コール・フロント・役割・ルート・ランコンセプト。T1-10）・`home`/`away`（T1-10）・`options`（`playoff`・`neutralSite`）・`abilities`。`engineVersion` は T1-22 で追加（省略可。渡した版数が `ENGINE_VERSION` と違うと `createMatch` が例外を投げる。`MatchResult.engineVersion` に実行した版数が入る）。`TeamSnapshot`・`PlayerSnapshot` の最小版は T1-04 で用意済み（`packages/engine/src/team/`：選手のID・本職ポジション・48種の能力値・調子・ポジション適性・特殊能力ID、チームの選手一覧とスロットごとのデプスチャート）。ゲームプラン・コーチ・連携値は各タスクで足す。テストと開発用に、全能力70の「標準ロースター」（`standardTeam`）がある。今の `MatchResult` は `finalScore`・`winner`・`overtime`・`plays`・`box`（チーム集計の最小版）・`checksum`。`abilityTriggers` は T1-05 で追加（`MatchSetup.abilities` に能力の窓口を渡す。既定は能力なし）。`drives`・`injuries`・`endFatigue`・`chemistryExposure` は各タスクで足す。
 - 試合開始のコイントスは `'sim'` ストリームで行い、勝った側は後攻を選ぶ（§2.3）ので最初に蹴る。
 
