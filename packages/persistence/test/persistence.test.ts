@@ -11,6 +11,8 @@ import { hash64, simulateMatch } from '@etoile/engine';
 import {
   loadTeam,
   migrate,
+  saveSummary,
+  touchSave,
   playerIdOf,
   playerKey,
   SCHEMA_VERSION,
@@ -151,5 +153,21 @@ describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', a
     });
     assert.ok(r.plays.length > 100);
     assert.ok(r.plays.some((p) => p.players.passer?.startsWith('P')));
+  });
+
+  it('the summary of the save (docs/06 §4.17); touch updates its time', async () => {
+    assert.deepEqual(await saveSummary(db), {
+      team: 'Las Vegas Étoiles',
+      abbr: 'LVE',
+      year: 2027,
+      turnCode: 'O7',
+      difficulty: 'NORMAL',
+      updatedAt: '2026-12-03T00:00:00.000Z',
+    });
+    await touchSave(db, '2026-12-04T00:00:00.000Z');
+    assert.equal((await saveSummary(db))!.updatedAt, '2026-12-04T00:00:00.000Z');
+    const empty = nodeSqliteExecutor();
+    await migrate(empty);
+    assert.equal(await saveSummary(empty), null);
   });
 });

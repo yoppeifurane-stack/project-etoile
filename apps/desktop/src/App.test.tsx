@@ -1,55 +1,113 @@
-/** The T3-01 skeleton screen with a stand-in worker. */
+/**
+ * The UI frame (T3-03) with the real jobs run in-process and the browser store on sql.js:
+ * new game → home → save → title → load.
+ */
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import initSqlJs from 'sql.js';
 import { afterEach, describe, expect, it } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { App } from './App.tsx';
 import type { FromWorker, ToWorker } from './ipc/protocol.ts';
+import { browserSaveStore } from './save-slots/browser-store.ts';
+import type { SaveStore } from './save-slots/store.ts';
+import { runJob } from './worker/jobs.ts';
 
-class FakeWorker extends EventTarget {
+const require = createRequire(import.meta.url);
+const dist = dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
+const sqlJs = initSqlJs({ locateFile: (f: string) => join(dist, f) });
+
+/** A stand-in worker that runs the jobs in-process on the store's executor. */
+class InProcessWorker extends EventTarget {
   posted: ToWorker[] = [];
+  readonly store: () => SaveStore;
+  constructor(store: () => SaveStore) {
+    super();
+    this.store = store;
+  }
   postMessage(m: ToWorker) {
     this.posted.push(m);
-  }
-  reply(m: FromWorker) {
-    this.dispatchEvent(new MessageEvent('message', { data: m }));
+    if (m.type !== 'job') return;
+    const reply = (data: FromWorker) => this.dispatchEvent(new MessageEvent('message', { data }));
+    runJob(m.job, this.store().executor).then(
+      (result) => reply({ type: 'jobDone', id: m.id, result }),
+      (e: unknown) => reply({ type: 'jobFailed', id: m.id, error: String(e) }),
+    );
   }
   terminate() {}
 }
 
-describe('App (T3-01)', () => {
+async function setup() {
+  const store = browserSaveStore(await sqlJs);
+  const worker = new InProcessWorker(() => store);
+  render(
+    <App
+      makeStore={() => Promise.resolve(store)}
+      makeWorker={() => worker as unknown as Worker}
+      now={() => '2027-03-01T10:00:00.000Z'}
+    />,
+  );
+  await screen.findByRole('button', { name: 'ニューゲーム' });
+  return { store, worker };
+}
+
+const button = (name: string | RegExp) => screen.getByRole('button', { name });
+
+describe('App (T3-03)', () => {
   afterEach(cleanup);
 
-  it('asks the worker for a demo match and shows the score and key plays', async () => {
-    const w = new FakeWorker();
-    render(<App makeWorker={() => w as unknown as Worker} />);
+  it('starts a new game, autosaves, saves into a slot and loads it back', async () => {
+    const { store, worker } = await setup();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('PROJECT ÉTOILE');
-    expect(screen.getByText('ブラウザで動いています（データベースなし）')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button'));
-    expect(w.posted[0]).toMatchObject({ type: 'job', job: { kind: 'demoMatch' } });
-    expect((screen.getByRole('button') as HTMLButtonElement).disabled).toBe(true);
-    await act(async () =>
-      w.reply({
-        type: 'jobDone',
-        id: w.posted[0]!.id,
-        result: {
-          home: 'A',
-          away: 'B',
-          homeScore: 24,
-          awayScore: 17,
-          plays: 150,
-          lines: ['TD'],
-          ms: 80,
-        },
-      }),
-    );
-    expect(screen.getByText('A 24 − 17 B')).toBeTruthy();
-    expect(screen.getByText('TD')).toBeTruthy();
-  });
+    fireEvent.click(button('ニューゲーム'));
+    const nick = screen.getByRole('textbox');
+    expect((nick as HTMLInputElement).value).toBe('Étoiles');
+    // An invalid nickname blocks the start.
+    fireEvent.change(nick, { target: { value: '!!' } });
+    expect((button('この設定で始める') as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(nick, { target: { value: 'Comets' } });
+    fireEvent.click(screen.getByRole('radio', { name: /Veteran/ }));
+    fireEvent.click(button('この設定で始める'));
+    await screen.findByRole('heading', { name: 'Las Vegas Comets' }, { timeout: 30_000 });
+    expect(screen.getByText(/2027年シーズン・オフシーズン 7・難易度 Veteran/)).toBeTruthy();
+    expect(worker.posted[0]).toMatchObject({ job: { kind: 'newGame', difficulty: 'VETERAN' } });
+    expect((await store.list()).map((s) => s.slot)).toEqual(['auto-1']);
 
-  it('shows the worker’s error', async () => {
-    const w = new FakeWorker();
-    render(<App makeWorker={() => w as unknown as Worker} />);
-    fireEvent.click(screen.getByRole('button'));
-    await act(async () => w.reply({ type: 'jobFailed', id: w.posted[0]!.id, error: 'boom' }));
-    expect(screen.getByRole('alert').textContent).toBe('エラー：boom');
+    // Save into slot 1.
+    fireEvent.click(button('セーブ'));
+    fireEvent.click(await screen.findByRole('button', { name: /スロット 1\s*（空き）/ }));
+    await screen.findByRole('status');
+    expect(screen.getByRole('status').textContent).toBe('スロット 1 にセーブしました。');
+    // Overwriting asks once.
+    fireEvent.click(await screen.findByRole('button', { name: /スロット 1\s*Las Vegas Comets/ }));
+    expect(button('上書きする')).toBeTruthy();
+    fireEvent.click(button('やめる'));
+    fireEvent.click(button('戻る'));
+    fireEvent.click(button('タイトルへ'));
+
+    // A new game replaces the open one; loading slot 1 brings the Comets back.
+    await act(() => store.openGame(true));
+    fireEvent.click(button('ロード'));
+    const slot = await screen.findByRole('button', {
+      name: /スロット 1\s*Las Vegas Comets・2027年・オフシーズン 7/,
+    });
+    expect(screen.getByRole('button', { name: /自動セーブ 1/ })).toBeTruthy();
+    fireEvent.click(slot);
+    await screen.findByRole('heading', { name: 'Las Vegas Comets' });
+  }, 60_000);
+
+  it('deletes a slot after asking', async () => {
+    const { store } = await setup();
+    await act(async () => {
+      await store.openGame(true);
+      await store.executor.execBatch([{ sql: 'CREATE TABLE x (a)' }]);
+      await store.save('manual-3');
+    });
+    fireEvent.click(button('ロード'));
+    await screen.findByText(/読み込めません/);
+    fireEvent.click(button('削除'));
+    fireEvent.click(button('削除する'));
+    await waitFor(() => expect(screen.getByText('セーブデータはありません。')).toBeTruthy());
+    expect(await store.list()).toEqual([]);
   });
 });

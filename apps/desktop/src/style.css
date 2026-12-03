@@ -19,3 +19,58 @@ button {
   font-size: 1rem;
   padding: 8px 16px;
 }
+.title-menu,
+.actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+fieldset {
+  margin: 16px 0;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 6px;
+}
+.choice {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: 8px;
+  align-items: baseline;
+  padding: 4px 0;
+}
+.help {
+  opacity: 0.7;
+  font-size: 0.9rem;
+}
+input:not([type]) {
+  font-size: 1rem;
+  padding: 4px 8px;
+}
+input[aria-invalid='true'] {
+  outline: 2px solid #d33;
+}
+.slot-list {
+  list-style: none;
+  padding: 0;
+}
+.slot {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 6px 0;
+  flex-wrap: wrap;
+}
+.slot-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 8em 1fr auto;
+  gap: 8px;
+  text-align: left;
+}
+.slot-time {
+  opacity: 0.7;
+}
+.confirm {
+  display: flex;
+  gap: 4px;
+}
