@@ -44,6 +44,7 @@ import type { AdvanceData } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { developmentWeek } from './development.ts';
 import { ensureContracts, expiryStatements } from './contracts.ts';
+import { faResolution } from './fa.ts';
 import { turnGames } from './match.ts';
 
 const finals = (games: readonly SeasonGameRow[], kind: string) =>
@@ -200,6 +201,9 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
   }
   // ② O2: contracts that ended last season (T4-05).
   if (st.turnCode === 'O2') statements.push(...(await expiryStatements(db, st)));
+  // ②③ O3/O4: free agency's sealed bids (T4-06).
+  const fa = await faResolution(db, st);
+  statements.push(...fa.statements);
   // ④⑥ The players' week (T4-03): growth, condition, fatigue, morale, popularity; at O1 the
   // decline and retirements.
   const dev = await developmentWeek(db, st, master, [...weekAwards, ...seasonAwardsOut]);
@@ -215,6 +219,9 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
     played: played.length,
     ...(userGame ? { userGame } : {}),
     ...(champion ? { champion } : {}),
+    ...(fa.signed.some((x) => x.team === user)
+      ? { signed: fa.signed.filter((x) => x.team === user).map((x) => x.name) }
+      : {}),
     ...(dev.retired.length
       ? { retired: dev.retired.filter((x) => x.team === user).map(({ name, age }) => ({ name, age })) }
       : {}),

@@ -58,6 +58,9 @@ export type WorkerJob =
   | { readonly kind: 'gameplan' }
   | { readonly kind: 'practice' }
   | { readonly kind: 'contracts' }
+  | { readonly kind: 'freeAgents' }
+  | { readonly kind: 'faOffer'; readonly player: number; readonly offer: Offer }
+  | { readonly kind: 'faWithdraw'; readonly player: number }
   | { readonly kind: 'negotiate'; readonly player: number; readonly offer: Offer }
   | { readonly kind: 'releasePlayer'; readonly player: number }
   | {
@@ -422,6 +425,8 @@ export interface AdvanceData {
   };
   /** The Étoile Bowl winner (after PO4). */
   readonly champion?: string;
+  /** Free agents who signed with the user's club at the end of O3/O4 (T4-06). */
+  readonly signed?: readonly string[];
   /** The user's players who retired (O1, T4-03). */
   readonly retired?: readonly { readonly name: string; readonly age: number }[];
   /** The year turned over (the season's awards are in). */
@@ -443,6 +448,9 @@ export type JobResult =
   | { readonly kind: 'gameplan'; readonly data: GameplanData }
   | { readonly kind: 'practice'; readonly data: PracticeData }
   | { readonly kind: 'contracts'; readonly data: ContractsData }
+  | { readonly kind: 'freeAgents'; readonly data: FreeAgentsData }
+  | { readonly kind: 'faOffer'; readonly answer?: Answer; readonly data: FreeAgentsData }
+  | { readonly kind: 'faWithdraw'; readonly data: FreeAgentsData }
   | { readonly kind: 'negotiate'; readonly answer: Answer; readonly data: ContractsData }
   | { readonly kind: 'releasePlayer'; readonly data: ContractsData }
   | { readonly kind: 'savePractice'; readonly data: PracticeData }
@@ -739,5 +747,30 @@ export interface ContractsData {
     readonly ask?: number;
     readonly canTalk?: boolean;
     readonly round?: number;
+  }[];
+}
+
+/** Free agents (T4-06, docs/02 §7.4). Money in $M. */
+export interface FreeAgentsData {
+  readonly turnCode: string;
+  /** O3–O4: sealed offers decided at the end of the turn; else an answer at once. */
+  readonly bidding: boolean;
+  /** Cap space after the pending offers. */
+  readonly space: number;
+  /** Players under contract plus pending offers. */
+  readonly roster: number;
+  readonly rosterMax: number;
+  readonly maxYears: number;
+  readonly players: readonly {
+    readonly id: number;
+    readonly name: string;
+    readonly position: string;
+    readonly age: number;
+    readonly ovr: number;
+    readonly ask: number;
+    /** The length the player wants. */
+    readonly years: number;
+    /** The user's pending offer. */
+    readonly offer?: { readonly salary: number; readonly years: number; readonly guarantee: number };
   }[];
 }

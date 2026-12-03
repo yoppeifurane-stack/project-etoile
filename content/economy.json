@@ -108,5 +108,58 @@
     "maxYears": 4,
     "payrollShare": 0.9,
     "guarantee": 30
+  },
+  "roster": {
+    "max": 46,
+    "offseasonMax": 60,
+    "practiceSquad": 6,
+    "minimum": {
+      "QB": 2,
+      "RB": 2,
+      "WR": 4,
+      "TE": 2,
+      "OL": 7,
+      "DL": 6,
+      "LB": 4,
+      "CB": 4,
+      "S": 3,
+      "K": 1,
+      "P": 1
+    },
+    "ideal": {
+      "QB": 2,
+      "RB": 3,
+      "WR": 5,
+      "TE": 3,
+      "OL": 8,
+      "DL": 7,
+      "LB": 6,
+      "CB": 5,
+      "S": 4,
+      "K": 1,
+      "P": 1
+    }
+  },
+  "fa": {
+    "weights": {
+      "money": 0.6,
+      "win": 0.15,
+      "time": 0.15,
+      "facilities": 0.05,
+      "ties": 0.05
+    },
+    "moneyCap": 1.3,
+    "minRatio": 0.95,
+    "drop": [
+      0.05,
+      0.15
+    ],
+    "aiOffers": 3,
+    "aiMinOvr": 50,
+    "aiOverAsk": [
+      0.95,
+      1.1
+    ],
+    "facilities": 0.5
   }
 }

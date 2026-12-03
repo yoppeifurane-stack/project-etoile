@@ -267,3 +267,41 @@ describe('contracts (T4-05)', () => {
     await expect(run({ kind: 'negotiate', player: k.players[0]!.id, offer: { salary: 5, years: 2, guarantee: 50 } })).rejects.toThrow();
   });
 });
+
+describe('free agency (T4-06)', () => {
+  it('outside O3–O4 a free agent answers at once; at O3 sealed bids are decided at the turn’s end', { timeout: 300_000 }, async () => {
+    const { db, run } = await newGame();
+    // Free agents: release two of the user's players and set free ten AI players.
+    const k = (await run({ kind: 'contracts' })).data;
+    const [a, b2] = k.players.filter((p) => p.yearsLeft >= 1).slice(-2);
+    await run({ kind: 'releasePlayer', player: a!.id });
+    await run({ kind: 'releasePlayer', player: b2!.id });
+    await db.execBatch([
+      { sql: `UPDATE contracts SET status = 'RELEASED' WHERE player_id IN (SELECT player_id FROM players WHERE team_id = 2 ORDER BY player_id LIMIT 10)` },
+      { sql: `UPDATE players SET status = 'FA', team_id = NULL WHERE player_id IN (SELECT player_id FROM players WHERE team_id = 2 ORDER BY player_id LIMIT 10)` },
+    ]);
+    const f0 = (await run({ kind: 'freeAgents' })).data;
+    expect(f0.bidding).toBe(false);
+    expect(f0.players).toHaveLength(12);
+    const back = f0.players.find((p) => p.id === a!.id)!;
+    const now = await run({ kind: 'faOffer', player: back.id, offer: { salary: back.ask, years: back.years, guarantee: 50 } });
+    expect(now.answer?.kind).toBe('ACCEPT');
+    expect(now.data.players.some((p) => p.id === back.id)).toBe(false);
+    // O3: a sealed offer well over the ask wins; AI clubs bid for their needs.
+    await db.execBatch([{ sql: "UPDATE save_meta SET turn_code = 'O3', turn_index = 2" }]);
+    const f1 = (await run({ kind: 'freeAgents' })).data;
+    expect(f1.bidding).toBe(true);
+    const target = f1.players[0]!;
+    const sent = await run({ kind: 'faOffer', player: target.id, offer: { salary: Math.min(f1.space, target.ask * 1.3), years: target.years, guarantee: 80 } });
+    expect(sent.answer).toBeUndefined();
+    expect(sent.data.players.find((p) => p.id === target.id)!.offer).toBeTruthy();
+    const r = (await run({ kind: 'advanceTurn' })).data;
+    expect(r.from).toBe('O3');
+    expect(r.signed).toContain(target.name);
+    const [left] = await db.query("SELECT COUNT(*) AS n FROM players WHERE status = 'FA'");
+    expect(Number(left!['n'])).toBeLessThan(10);
+    const [won] = await db.query("SELECT COUNT(*) AS n FROM fa_offers WHERE status = 'WON'");
+    expect(Number(won!['n'])).toBe(1);
+  });
+});
+
