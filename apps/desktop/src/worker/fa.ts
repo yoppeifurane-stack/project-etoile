@@ -36,8 +36,8 @@ import {
   type TurnState,
 } from '@etoile/persistence';
 import type { FreeAgentsData } from '../ipc/protocol.ts';
-import { content } from './content.ts';
-import { askOf, ensureContracts, rarities, teamIds, userAbbr } from './contracts.ts';
+import { content, economy } from './content.ts';
+import { askOf, draftReserve, ensureContracts, rarities, teamIds, userAbbr } from './contracts.ts';
 import { gmModes } from './gm.ts';
 import { crisisClubs, facilityLevels, inCrisis } from './finance.ts';
 
@@ -45,7 +45,7 @@ const bidding = (turnCode: string) => turnCode === 'O3' || turnCode === 'O4';
 
 /** The roster limit of a turn (docs/02 §9.1: 60 in the off-season up to O7, else 46). */
 function rosterMax(turnCode: string): number {
-  const R = content().economy.roster;
+  const R = economy().roster;
   return turnPhase(turnCode) === 'OFFSEASON' && turnCode !== 'O8' ? R.offseasonMax : R.max;
 }
 
@@ -53,8 +53,8 @@ function rosterMax(turnCode: string): number {
 function faAsk(p: DevRow, st: TurnState, master: bigint, rar: ReadonlyMap<number, string[]>): number {
   const ask = askOf(p, st.year, rar);
   if (st.turnCode === 'O3') return ask;
-  const drop = secondTurnDrop(createRng(master, `fa-drop-${st.year}-${p.playerId}`), content().economy);
-  return money(Math.max(content().economy.minSalary, ask * (1 - drop)));
+  const drop = secondTurnDrop(createRng(master, `fa-drop-${st.year}-${p.playerId}`), economy());
+  return money(Math.max(economy().minSalary, ask * (1 - drop)));
 }
 
 interface Books {
@@ -102,7 +102,7 @@ async function contexts(db: SqlExecutor, st: TurnState, b: Books) {
   const levels = await facilityLevels(db);
   const appeal = (team: string) => {
     const l = levels.get(team);
-    return l ? (Object.values(l).reduce((t, x) => t + x, 0) / Object.values(l).length - 1) / 4 : content().economy.fa.facilities;
+    return l ? (Object.values(l).reduce((t, x) => t + x, 0) / Object.values(l).length - 1) / 4 : economy().fa.facilities;
   };
   return (team: string, p: DevRow): OfferContext => {
     const better = (b.roster.get(team) ?? []).filter((x) => x.position === p.position && x.ovr > p.ovr).length;
@@ -145,7 +145,7 @@ async function signFa(
     signStatement({
       playerId: p.playerId,
       teamId,
-      type: offer.salary <= content().economy.minSalary ? 'MINIMUM' : 'STANDARD',
+      type: offer.salary <= economy().minSalary ? 'MINIMUM' : 'STANDARD',
       seasonId: st.seasonId,
       years: offer.years,
       salary: money(offer.salary),
@@ -183,7 +183,7 @@ export async function freeAgentsData(db: SqlExecutor): Promise<FreeAgentsData> {
     space: money(b.cap - (b.payroll.get(user) ?? 0) - pending),
     roster: (b.roster.get(user) ?? []).length + mine.size,
     rosterMax: rosterMax(st.turnCode),
-    maxYears: content().economy.negotiation.maxYears,
+    maxYears: economy().negotiation.maxYears,
     players: fas.map((p) => {
       const age = ageIn(p.birthYear, st.year);
       const offer = mine.get(p.playerId);
@@ -194,7 +194,7 @@ export async function freeAgentsData(db: SqlExecutor): Promise<FreeAgentsData> {
         age,
         ovr: p.ovr,
         ask: faAsk(p, st, master, rar),
-        years: wantedYears(age, content().economy),
+        years: wantedYears(age, economy()),
         ...(offer ? { offer } : {}),
       };
     }),
@@ -210,7 +210,7 @@ export async function faOffer(
   playerId: number,
   offer: Offer,
 ): Promise<{ readonly answer?: Answer; readonly data: FreeAgentsData }> {
-  const eco = content().economy;
+  const eco = economy();
   const st = await turnState(db);
   const [row] = await db.query("SELECT status FROM players WHERE player_id = ?", [playerId]);
   if (row?.['status'] !== 'FA') throw new Error('not a free agent');
@@ -269,7 +269,7 @@ export async function faResolution(
   st: TurnState,
 ): Promise<{ readonly statements: SqlStatement[]; readonly signed: readonly { readonly team: string; readonly name: string }[] }> {
   if (!bidding(st.turnCode)) return { statements: [], signed: [] };
-  const eco = content().economy;
+  const eco = economy();
   const master = BigInt(st.masterSeed);
   const user = await userAbbr(db);
   const ids = await teamIds(db);
@@ -303,13 +303,14 @@ export async function faResolution(
   const rng = createRng(master, `fa-ai-${st.turnIndex}`);
   const modes = await gmModes(db, st);
   const crisis = await crisisClubs(db);
+  const reserve = await draftReserve(db, st);
   for (const team of [...ids.keys()].sort()) {
     if (team === user) continue;
     const mode = modes.get(team) ?? 'MIDDLE';
     const appeal = (p: DevRow) => gmFaScore({ ovr: p.ovr, age: ageIn(p.birthYear, st.year) }, mode, eco);
     const roster = b.roster.get(team) ?? [];
     const needs = rosterNeeds(roster.map((p) => p.position), eco);
-    let room = eco.start.payrollShare * b.cap - (b.payroll.get(team) ?? 0);
+    let room = eco.start.payrollShare * b.cap - (b.payroll.get(team) ?? 0) - (reserve.get(team) ?? 0);
     let n = 0;
     for (const p of [...fas].sort((a, c) => appeal(c) - appeal(a) || a.playerId - c.playerId)) {
       if (n >= eco.fa.aiOffers || roster.length + n >= rosterMax(st.turnCode)) break;

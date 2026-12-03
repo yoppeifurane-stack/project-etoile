@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { ATTR_CODES, createRng, type Attrs } from '@etoile/engine';
 import {
   abilityLevel,
+  abilityThermostat,
   epiphanyCandidates,
   promotionLines,
   rollEpiphany,
@@ -82,5 +83,23 @@ describe('ability growth (T4-12, docs/04 §12)', () => {
       if (seasonEndChanges(star, { games: 17, awards: [] }, c.abilities, g, createRng(BigInt(i), 's')).some((x) => x.kind === 'PROMOTION' && x.to === 'WR_GLUE')) promoted++;
     assert.ok(Math.abs(promoted / 400 - g.promotion.RARE.chance) < 0.08, `${promoted}`);
     assert.equal(abilityLevel({ relatedAttrs: ['SPD', 'ACC'] }, attrs(50, { SPD: 70 })), 60);
+  });
+});
+
+describe('the ability thermostat (docs/05 §7.2)', () => {
+  it('halves or doubles the Legendary rate, ±30% Elite, ±20% epiphanies out of the targets', () => {
+    const g = c.abilityGrowth;
+    assert.deepEqual(abilityThermostat({ legendaryPct: 3, elitePct: 12, positivePerStarter: 2 }, g), {
+      rarityScale: { ELITE: 1, LEGENDARY: 1 },
+      epiphanyScale: 1,
+    });
+    assert.deepEqual(abilityThermostat({ legendaryPct: 1, elitePct: 8, positivePerStarter: 2.5 }, g), {
+      rarityScale: { ELITE: 1.3, LEGENDARY: 2 },
+      epiphanyScale: 0.8,
+    });
+    assert.deepEqual(abilityThermostat({ legendaryPct: 5, elitePct: 16, positivePerStarter: 1.2 }, g), {
+      rarityScale: { ELITE: 0.7, LEGENDARY: 0.5 },
+      epiphanyScale: 1.2,
+    });
   });
 });

@@ -157,6 +157,8 @@ export function retirementChance(
     readonly age: number;
     readonly ovr: number;
     readonly seriousInjury: boolean;
+    /** A free agent nobody signed (docs/02 §6.7, T4-14). */
+    readonly freeAgent?: boolean;
     readonly personality: Personality;
   },
   dev: Development,
@@ -169,6 +171,7 @@ export function retirementChance(
       R.age * (p.age - R.agePivot) +
       R.ovr * (R.ovrPivot - p.ovr) +
       (p.seriousInjury ? R.injury : 0) +
+      (p.freeAgent ? R.freeAgent : 0) +
       (R.personality[p.personality] ?? 0),
   );
 }

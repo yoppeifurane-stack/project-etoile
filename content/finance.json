@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "start": {
     "cash": 50,
     "popularity": { "POWERHOUSE": 65, "STAR": 60, "BALANCED": 50, "AIR": 50, "GROUND": 50, "DEFENSE": 50, "BLITZ": 50, "REBUILD": 40 },
@@ -14,12 +14,12 @@
   "income": {
     "media": 110,
     "tickets": {
-      "price": 55,
+      "price": 62,
       "pricePerLevel": 5,
       "attendance": { "base": 0.85, "perPopularity": 0.004, "perWinShare": 0.15, "perLevel": 0.02, "min": 0.5, "max": 1 }
     },
-    "sponsor": { "base": 14, "perMarket": 3, "perPopularity": 0.3, "min": 15, "max": 45 },
-    "merch": { "base": 6, "top": 10, "decay": 0.8, "perPoint": 0.08, "max": 40 },
+    "sponsor": { "base": 21, "perMarket": 3, "perPopularity": 0.3, "min": 15, "max": 45 },
+    "merch": { "base": 10, "top": 10, "decay": 0.8, "perPoint": 0.125, "max": 40 },
     "prize": { "playoffs": 5, "final": 10, "champion": 15 }
   },
   "expense": {

@@ -32,9 +32,10 @@ import {
   type SqlStatement,
   type TurnState,
 } from '@etoile/persistence';
-import { content } from './content.ts';
+import { content, economy } from './content.ts';
 import { askOf, rarities, releaseStatements, teamIds, userAbbr } from './contracts.ts';
 import { winShares } from './trade.ts';
+import { crisisClubs } from './finance.ts';
 
 /** Each club's mode this turn: last season's record (this season's once games are played) and the starters' age. */
 export async function gmModes(db: SqlExecutor, st: TurnState): Promise<Map<string, TeamMode>> {
@@ -47,7 +48,7 @@ export async function gmModes(db: SqlExecutor, st: TurnState): Promise<Map<strin
     [st.year],
   ))
     ages.set(String(r['abbr']), Number(r['age']));
-  const eco = content().economy;
+  const eco = economy();
   return new Map([...(await teamIds(db)).keys()].map((t) => [t, gmMode(shares.get(t) ?? 0.5, ages.get(t) ?? 27, eco)]));
 }
 
@@ -83,7 +84,7 @@ export async function gmSigningStatements(
   st: TurnState,
 ): Promise<{ statements: SqlStatement[]; signed: number; userSigned: string[] }> {
   if (st.turnCode === 'O3' || st.turnCode === 'O4' || st.turnCode === 'O6') return { statements: [], signed: 0, userSigned: [] };
-  const eco = content().economy;
+  const eco = economy();
   const user = await userAbbr(db);
   const ids = await teamIds(db);
   const modes = await gmModes(db, st);
@@ -101,6 +102,7 @@ export async function gmSigningStatements(
   for (const c of await activeContracts(db)) if (yearsLeft(c, st.year) > 0) payroll.set(c.team, (payroll.get(c.team) ?? 0) + c.salary);
   for (const [t, m] of await deadMoney(db, st.seasonId)) payroll.set(t, (payroll.get(t) ?? 0) + m);
   const jerseys = await freeJerseys(db);
+  const crisis = await crisisClubs(db);
   const max = turnPhase(st.turnCode) === 'OFFSEASON' && st.turnCode !== 'O8' ? eco.roster.offseasonMax : eco.roster.max;
   const statements: SqlStatement[] = [];
   let signed = 0;
@@ -127,13 +129,21 @@ export async function gmSigningStatements(
           continue;
         }
         const room = cap - (payroll.get(team) ?? 0);
+        const broke = crisis.has(team);
         const pool = fas
           .filter((p) => rosterGroup(p.position) === g && (st.turnCode !== 'O7' || udfa.has(p.playerId)))
           .map((p) => ({ p, ask: askOf(p, st.year, rar) }))
           // Below the minimum a club may always sign at the minimum salary, over the cap if need be.
           .filter((x) => x.ask <= Math.max(room, eco.minSalary))
           .sort((a, b) => gmFaScore(gp(b.p, st.year), modes.get(team)!, eco) - gmFaScore(gp(a.p, st.year), modes.get(team)!, eco) || a.p.playerId - b.p.playerId);
-        const pick = pool[0];
+        // In the crisis only minimum contracts (docs/02 §8.3, T4-14): the cheapest free agent of
+        // the group, who takes the minimum to have a job.
+        const pick = broke
+          ? fas
+              .filter((p) => rosterGroup(p.position) === g && (st.turnCode !== 'O7' || udfa.has(p.playerId)))
+              .map((p) => ({ p, ask: eco.minSalary, real: askOf(p, st.year, rar) }))
+              .sort((a, b) => a.real - b.real || b.p.ovr - a.p.ovr || a.p.playerId - b.p.playerId)[0]
+          : pool[0];
         if (!pick) break;
         statements.push(
           { sql: "UPDATE players SET status = 'ACTIVE', team_id = ?, jersey_no = ? WHERE player_id = ?", params: [tid, nextJersey(jerseys, tid), pick.p.playerId] },
@@ -170,7 +180,7 @@ export async function cutdownStatements(
 ): Promise<{ statements: SqlStatement[]; released: string[]; practice: string[] }> {
   const none = { statements: [], released: [], practice: [] };
   if (st.turnCode !== 'O8') return none;
-  const eco = content().economy;
+  const eco = economy();
   const user = await userAbbr(db);
   const modes = await gmModes(db, st);
   const rows = [...(await loadDevRows(db)), ...(await loadDevRows(db, 'PRACTICE'))];
@@ -208,7 +218,7 @@ export async function cutdownStatements(
 
 /** The user moves a player to or from the practice squad (D-17). @see docs/02 §9.1 */
 export async function setPracticeSquad(db: SqlExecutor, playerId: number, on: boolean): Promise<void> {
-  const eco = content().economy;
+  const eco = economy();
   const st = await turnState(db);
   const user = await userAbbr(db);
   const uid = (await teamIds(db)).get(user)!;

@@ -7,6 +7,7 @@
  */
 import { rosterGroup, type PotentialGrade } from '@etoile/content';
 import {
+  abilityThermostat,
   aiBoardScore,
   boardNoiseOf,
   facilityEffect,
@@ -43,17 +44,18 @@ import {
   type TurnState,
 } from '@etoile/persistence';
 import type { DraftData, DraftPickView, ProspectView, ScoutTarget, ScoutingData } from '../ipc/protocol.ts';
-import { content } from './content.ts';
+import { content, economy } from './content.ts';
 import { facilityLevels, scoutingBudgets } from './finance.ts';
 import { scoutsOf } from './staff.ts';
 import { teamIds, userAbbr } from './contracts.ts';
 import { winShares } from './trade.ts';
+import { leagueAbilityShares } from './development.ts';
 
 const PHYSICAL = ['SPD', 'ACC', 'AGI', 'STR', 'JMP'] as const;
 const REGIONS = ['US', 'FR', 'BE', 'QC'] as const;
 
 /** The position groups a scout can cover (the roster groups of docs/02 §9.1). */
-export const SCOUT_GROUPS = (): string[] => Object.keys(content().economy.roster.ideal).sort();
+export const SCOUT_GROUPS = (): string[] => Object.keys(economy().roster.ideal).sort();
 
 /** The number of rounds and clubs: picks of a draft. */
 async function clubs(db: SqlExecutor): Promise<string[]> {
@@ -95,7 +97,13 @@ export async function ensureDraftClass(db: SqlExecutor): Promise<void> {
   const gen = { ratings: c.ratings, archetypes: c.archetypes, abilities: c.abilities, generation: c.generation };
   const master = BigInt(st.masterSeed);
   const cls = generateClass(
-    { year, demand: await demand(db, st), shift: classShift(await startersMean(db), c.draft) },
+    {
+      year,
+      demand: await demand(db, st),
+      shift: classShift(await startersMean(db), c.draft),
+      // The ability thermostat (docs/05 §7.2).
+      rarityScale: abilityThermostat(await leagueAbilityShares(db), c.abilityGrowth).rarityScale,
+    },
     gen,
     c.draft,
     master,
@@ -272,7 +280,7 @@ async function scoutTargets(db: SqlExecutor, teamId: number): Promise<Map<number
 
 /** An unassigned scout covers the group of the user's weakest starter. */
 async function autoGroup(db: SqlExecutor, user: string): Promise<string> {
-  const eco = content().economy;
+  const eco = economy();
   const mine = (await loadDevRows(db)).filter((p) => p.team === user);
   const need = rosterNeeds(mine.map((p) => p.position), eco)[0];
   if (need) return need;
@@ -370,6 +378,7 @@ export async function scoutingStatements(db: SqlExecutor, st: TurnState): Promis
   if (st.turnCode === 'O6') return [];
   const year = draftYearOf(st.turnCode, st.year);
   const user = await userAbbr(db);
+  if (!user) return []; // The league-sim's autopilot: no user's scouts.
   const uid = (await teamIds(db)).get(user)!;
   const d = content().draft;
   const rows = await prospectRows(db, year);
@@ -490,7 +499,7 @@ async function picksOf(db: SqlExecutor, year: number): Promise<PickRow[]> {
 
 /** Signing a pick: the club, the draft columns, a jersey, the rookie contract. */
 async function pickStatements(db: SqlExecutor, st: TurnState, pick: PickRow, playerId: number, teamId: number, picks: number): Promise<SqlStatement[]> {
-  const eco = content().economy;
+  const eco = economy();
   const taken = new Set(
     (await db.query("SELECT jersey_no FROM players WHERE team_id = ? AND status = 'ACTIVE' AND jersey_no IS NOT NULL", [teamId])).map((r) =>
       Number(r['jersey_no']),
@@ -529,7 +538,7 @@ async function choose(
   userViews: ReadonlyMap<number, ProspectView>,
 ): Promise<ProspectRow> {
   const d = content().draft;
-  const eco = content().economy;
+  const eco = economy();
   const needs = rosterNeeds(rosters.get(team) ?? [], eco);
   if (team === user) {
     const board = [...userViews.values()].filter((v) => v.board !== undefined).sort((a, b) => a.board! - b.board!);
@@ -565,7 +574,7 @@ async function runDraft(db: SqlExecutor, o: { readonly auto: boolean; readonly p
   let available = await prospectRows(db, st.year);
   const rosters = new Map<string, string[]>();
   for (const p of await loadDevRows(db)) rosters.set(p.team, [...(rosters.get(p.team) ?? []), p.position]);
-  const uid = ids.get(user)!;
+  const uid = ids.get(user) ?? -1; // -1: the league-sim's autopilot (no user's club).
   const know = await knowledge(db, uid);
   const board = await boardOf(db, uid, st.year);
   const userViews = new Map(available.map((p) => [p.id, view(p, know(p.id), st, st.year, [], board)]));

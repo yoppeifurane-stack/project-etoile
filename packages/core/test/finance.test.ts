@@ -48,7 +48,7 @@ describe('finance (T4-10, docs/02 §8)', () => {
     assert.ok(t({ stadiumLevel: 5, popularity: 80, winShare: 0.8 }) <= 53);
     assert.equal(sponsorIncome(1, 10, f), 15);
     assert.ok(sponsorIncome(5, 99, f) > 40 && sponsorIncome(5, 99, f) <= 45);
-    assert.ok(merchIncome([], f) === 6 && merchIncome(Array(20).fill(100), f) === 40);
+    assert.ok(merchIncome([], f) === f.income.merch.base && merchIncome(Array(20).fill(100), f) === 40);
     assert.ok(merchIncome([90, 10], f) > merchIncome([50, 50], f), 'the top player counts most');
   });
 

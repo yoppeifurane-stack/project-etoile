@@ -10,6 +10,11 @@ import { VersionSchema } from './common.ts';
 const Share = z.number().min(0).max(1);
 const Level = z.number().min(0).max(100);
 const Epiphany = z.strictObject({ minLevel: Level, chance: Share });
+const Thermo = z.strictObject({
+  range: z.tuple([z.number().min(0), z.number().min(0)]),
+  high: z.number().positive(),
+  low: z.number().positive(),
+});
 const Promotion = z.strictObject({ minLevel: Level, minGames: z.number().int().min(0), chance: Share });
 
 export const AbilityGrowthSchema = z.strictObject({
@@ -31,6 +36,11 @@ export const AbilityGrowthSchema = z.strictObject({
   promotion: z.strictObject({ RARE: Promotion, ELITE: Promotion }),
   /** An Elite with a historic season (one of the awards) wakes to her line's Legendary. */
   awakening: z.strictObject({ awards: z.array(z.string().min(1)).min(1), minLevel: Level, chance: Share }),
+  /**
+   * docs/05 §7.2: the league's holders of a rarity (% of the roster) and positives a starter; out of
+   * `range`, × `high` (above) or × `low` (below) on the next class's rate / the week's epiphany.
+   */
+  thermostat: z.strictObject({ LEGENDARY: Thermo, ELITE: Thermo, positivePerStarter: Thermo }),
   /** By rarity: a physical ability goes once its physical attributes' mean is under this, in decline. */
   loss: z.strictObject({ UNCOMMON: Level, RARE: Level, ELITE: Level, LEGENDARY: Level }),
 });

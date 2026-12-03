@@ -5,6 +5,7 @@
  * @see docs/02_gdd.md §6, docs/08_data_model.md §13.1
  */
 import {
+  abilityThermostat,
   ageIn,
   annualDecline,
   archetype,
@@ -25,6 +26,7 @@ import {
   turnPhase,
   weeklyGrowth,
   type Award,
+  type LeagueAbilityShares,
 } from '@etoile/core';
 import { ATTR_CODES, createRng, type AttrCode, type Attrs, type PlayerSnapshot, type Position } from '@etoile/engine';
 import {
@@ -160,10 +162,23 @@ export async function developmentWeek(
       lastAwards.set(Number(r['player_id']), [...(lastAwards.get(Number(r['player_id'])) ?? []), String(r['type'])]);
   const abilityEvents: AbilityEvent[] = [];
   const abilityRng = createRng(master, `abilities-${st.turnIndex}`);
+  // The epiphany thermostat (docs/05 §7.2): positives a starter in the league against the target.
+  const epiphanyScale = practicing ? abilityThermostat(await leagueAbilityShares(db), c.abilityGrowth).epiphanyScale : 1;
 
   const rng = createRng(master, `development-${st.turnIndex}`);
   const statements: SqlStatement[] = [];
   const retired: DevelopmentOut['retired'][number][] = [];
+  // The free agents nobody signed retire more readily (docs/02 §6.7, T4-14).
+  if (o1) {
+    const faRng = createRng(master, `retire-fa-${st.turnIndex}`);
+    for (const p of await loadDevRows(db, 'FA')) {
+      const chance = retirementChance(
+        { age: ageIn(p.birthYear, st.year), ovr: p.ovr, seriousInjury: false, personality: p.personality, freeAgent: true },
+        dev,
+      );
+      if (faRng.chance(chance)) statements.push(...retireStatements(p.playerId, st.seasonId));
+    }
+  }
   for (const p of rows) {
     const age = ageIn(p.birthYear, st.year);
     const snap = (attrs: Attrs): PlayerSnapshot => ({
@@ -269,7 +284,7 @@ export async function developmentWeek(
       const got = rollEpiphany(
         epiphanyCandidates(
           { position: p.position, age, attrs, abilities: mine.map((x) => x.id) },
-          { snapShare: share, practiced },
+          { snapShare: share, practiced, scale: epiphanyScale },
           c.abilities,
           c.abilityGrowth,
         ),
@@ -352,4 +367,33 @@ export async function developmentWeek(
     });
   }
   return { statements, retired, abilities: abilityEvents };
+}
+
+/**
+ * The league's ability holders (docs/04 §12.3, docs/05 §7.2): % of the rostered players holding a
+ * Legendary / an Elite, and positive abilities a starter (first on a depth chart).
+ * @see docs/05 §7.2
+ */
+export async function leagueAbilityShares(db: SqlExecutor): Promise<LeagueAbilityShares & { readonly rarePct: number; readonly redPct: number }> {
+  const [r] = await db.query(
+    `WITH roster AS (SELECT player_id FROM players WHERE status = 'ACTIVE' AND team_id IS NOT NULL),
+          held AS (SELECT pa.player_id, pa.ability_id FROM player_abilities pa JOIN roster USING (player_id)),
+          starters AS (SELECT DISTINCT d.player_id FROM depth_charts d JOIN roster USING (player_id) WHERE d.depth = 1)
+     SELECT (SELECT COUNT(*) FROM roster) AS n, (SELECT COUNT(*) FROM starters) AS s,
+            (SELECT json_group_array(json_array(player_id, ability_id)) FROM held) AS held,
+            (SELECT json_group_array(player_id) FROM starters) AS st`,
+  );
+  const rarity = new Map(content().abilities.map((a) => [a.id, a.rarity] as const));
+  const held = JSON.parse(String(r!['held'])) as [number, string][];
+  const starters = new Set(JSON.parse(String(r!['st'])) as number[]);
+  const n = Math.max(1, Number(r!['n']));
+  const holders = (x: string) => new Set(held.filter(([, id]) => rarity.get(id) === x).map(([p]) => p)).size;
+  const positives = held.filter(([p, id]) => starters.has(p) && rarity.get(id) !== 'NEGATIVE').length;
+  return {
+    legendaryPct: (100 * holders('LEGENDARY')) / n,
+    elitePct: (100 * holders('ELITE')) / n,
+    rarePct: (100 * holders('RARE')) / n,
+    redPct: (100 * holders('NEGATIVE')) / n,
+    positivePerStarter: positives / Math.max(1, starters.size),
+  };
 }

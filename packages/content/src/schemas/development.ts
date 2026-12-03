@@ -76,6 +76,8 @@ export const DevelopmentSchema = z.strictObject({
     ovr: z.number(),
     ovrPivot: z.number(),
     injury: z.number(),
+    /** + this for a free agent nobody signed (at O1; T4-14, the league-sim: the unsigned veterans leave). */
+    freeAgent: z.number(),
     /** An injury of at least this many weeks counts as serious. */
     seriousWeeks: z.number().int().min(1),
     minAge: z.number().int(),

@@ -40,6 +40,8 @@ export interface GenerateOptions {
   readonly age?: number;
   /** Starting abilities (default true). */
   readonly abilities?: boolean;
+  /** × on the bands' Elite / Legendary shares (the thermostat of docs/05 §7.2; default 1). */
+  readonly rarityScale?: Readonly<Partial<Record<'ELITE' | 'LEGENDARY', number>>>;
 }
 
 /** What the card and the database keep besides the snapshot (docs/08 players). */
@@ -120,10 +122,18 @@ function attributes(
 }
 
 /** Starting abilities: a binomial count, rarity by band, weighted toward strong attributes. @see docs/04 §12.1 */
-function startingAbilities(p: PlayerSnapshot, c: GenerationContent, rng: Rng): string[] {
+function startingAbilities(
+  p: PlayerSnapshot,
+  c: GenerationContent,
+  rng: Rng,
+  scale: GenerateOptions['rarityScale'] = {},
+): string[] {
   const G = c.generation.abilities;
   const o = ovr(p, c.ratings);
   const band = [...G.bands].reverse().find((b) => o >= b.minOvr)!;
+  const shares = Object.fromEntries(
+    Object.entries(band.rarity).map(([k, v]) => [k, (v ?? 0) * (scale[k as 'ELITE' | 'LEGENDARY'] ?? 1)]),
+  ) as typeof band.rarity;
   const values = p.attrs as Readonly<Record<string, number>>;
   const mean = ATTR_CODES.reduce((t, k) => t + values[k]!, 0) / ATTR_CODES.length;
   const weight = (a: AbilityDef) => {
@@ -142,7 +152,7 @@ function startingAbilities(p: PlayerSnapshot, c: GenerationContent, rng: Rng): s
   let n = 0;
   for (let i = 0; i < G.maxPositive; i++) if (rng.chance(p1)) n++;
   for (let i = 0; i < n; i++) {
-    let r = RARITY_ORDER.indexOf(drawShare(band.rarity, rng));
+    let r = RARITY_ORDER.indexOf(drawShare(shares, rng));
     if (r === 3 && held.some((h) => h.rarity === 'LEGENDARY')) r = 2;
     // No ability of that rarity for the position: the next rarity down.
     for (; r >= 0; r--) {
@@ -203,7 +213,7 @@ export function generatePlayer(
     abilities: [],
   };
   const withAttrs: PlayerSnapshot = { ...base, attrs: attributes(o, c, rng, base) };
-  const abilities = o.abilities === false ? [] : startingAbilities(withAttrs, c, rng);
+  const abilities = o.abilities === false ? [] : startingAbilities(withAttrs, c, rng, o.rarityScale);
   const draft = { ...withAttrs, abilities };
   const profile = profileOf(o, draft, c, rng);
   return { player: { ...draft, name: `${profile.firstName} ${profile.lastName}` }, profile };

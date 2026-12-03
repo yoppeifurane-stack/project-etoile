@@ -76,7 +76,7 @@ import type {
   WorkerJob,
   AwardView,
 } from '../ipc/protocol.ts';
-import { content } from './content.ts';
+import { content, setEconomyScale } from './content.ts';
 import { matchFinish, matchReport, matchStart, schedule } from './match.ts';
 import { practiceData, savePractice } from './practice.ts';
 import { faOffer, faWithdraw, freeAgentsData } from './fa.ts';
@@ -615,7 +615,22 @@ async function gameplanPreview(db: SqlExecutor, p: GameplanPlan) {
   return { offense: expectedOffense(t, pc), defense: expectedDefense(t, pc) };
 }
 
+/** The current year's cap ÷ the first year's (1 before a save exists). */
+async function capScale(db: SqlExecutor): Promise<number> {
+  try {
+    const [r] = await db.query(
+      'SELECT s.salary_cap_m AS cap FROM save_meta m JOIN seasons s ON s.season_id = m.current_season_id',
+    );
+    const cap = Number(r?.['cap'] ?? 0);
+    return cap > 0 ? cap / content().economy.cap.first : 1;
+  } catch {
+    return 1;
+  }
+}
+
 export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult> {
+  // Salaries grow with the cap (T4-14): the economy of the save's current year.
+  setEconomyScale(await capScale(db));
   switch (job.kind) {
     case 'demoMatch':
       return { kind: 'demoMatch', match: demoMatch(job) };

@@ -16,6 +16,22 @@ export function salaryCap(seasonIndex: number, eco: Economy): number {
   return money(cap);
 }
 
+/**
+ * The economy of a year whose cap is `scale` × the first year's (T4-14): the players' value curve,
+ * the minimum salary and the rookie scale grow with the cap, as the finance does (docs/02 §8.1
+ * 「毎年+3%」). The cap itself is not touched.
+ * @see docs/02 §8.1, §8.4
+ */
+export function economyAt(eco: Economy, scale: number): Economy {
+  if (scale === 1) return eco;
+  return {
+    ...eco,
+    minSalary: money(eco.minSalary * scale),
+    value: { ...eco.value, base: eco.value.base * scale, scale: eco.value.scale * scale },
+    rookie: { ...eco.rookie, first: eco.rookie.first * scale, last: eco.rookie.last * scale },
+  };
+}
+
 /** value(OVR) [$M] (docs/02 §8.4): OVR 70 ≈ 4.0, 80 ≈ 10.2, 90 ≈ 20.8. */
 export function marketValue(ovr: number, eco: Economy): number {
   const V = eco.value;
@@ -122,9 +138,13 @@ export function deadCap(
   return { now, next: money(total - now) };
 }
 
-/** Rookie salary by overall pick (1-based) of `picks`: straight line from first to last. @see docs/02 §7.3 */
+/** Rookie salary by overall pick (1-based) of `picks`: from first to last, steep at the top (T4-14). @see docs/02 §7.3 */
 export function rookieSalary(pick: number, picks: number, eco: Economy): number {
   const R = eco.rookie;
-  const t = picks <= 1 ? 0 : (pick - 1) / (picks - 1);
-  return money(R.first + (R.last - R.first) * t);
+  if (picks <= 1) return money(R.first);
+  // From the first to the last pick, falling fast at the top (half the way every `halfLife` picks).
+  const k = -0.6931471805599453 / R.halfLife;
+  const end = dmath.exp(k * (picks - 1));
+  const t = (dmath.exp(k * (pick - 1)) - end) / (1 - end);
+  return money(R.last + (R.first - R.last) * t);
 }

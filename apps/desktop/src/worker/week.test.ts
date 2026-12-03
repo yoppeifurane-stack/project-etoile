@@ -122,7 +122,10 @@ describe('the year (T4-01)', () => {
       expect(Number(champ['prize'])).toBeCloseTo(30, 1);
       if (process.env['FINANCE_REPORT']) console.log(JSON.stringify(nets.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v * 10) / 10 : v])))));
       const mean = nets.reduce((t, r) => t + Number(r['net']), 0) / nets.length;
-      expect(Math.abs(mean)).toBeLessThan(10);
+      // The first season starts at O7 (the off-season's costs only from there): above the full
+      // year's balance, which `pnpm league-sim` checks (T4-14).
+      expect(mean).toBeGreaterThan(0);
+      expect(mean).toBeLessThan(35);
       const awards = await loadAwards(db, st.seasonId);
       for (const type of ['MVP', 'OPOY', 'DPOY', 'COACH', 'BOWL_MVP'])
         expect(
