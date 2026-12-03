@@ -66,6 +66,16 @@ export const FinanceSchema = z.strictObject({
     scouting: z.strictObject({ default: M, min: M, max: M, perM: M }),
   }),
   loan: z.strictObject({ max: M, rate: M }),
+  /**
+   * League revenue sharing (T4-17, ADR-007): every club puts `share` of its tickets, sponsors and
+   * merchandise of the turn in a pool that is split equally (the league's total is unchanged).
+   */
+  sharing: z.strictObject({ share: z.number().min(0).max(1) }),
+  /**
+   * The owner's injection (T4-17): a club still in the crisis at O1 gets the shortfall of its cash
+   * plus `cushion` [$M, × the year's scale], which pays the loan down below its limit.
+   */
+  owner: z.strictObject({ cushion: M }),
   /** The club's popularity at the year's end: + perWinShare × (share − 0.5), playoffs, champion, regress to mean. */
   popularity: z.strictObject({
     perWinShare: z.number(),

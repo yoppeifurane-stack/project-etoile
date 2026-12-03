@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "start": {
     "cash": 50,
     "popularity": { "POWERHOUSE": 65, "STAR": 60, "BALANCED": 50, "AIR": 50, "GROUND": 50, "DEFENSE": 50, "BLITZ": 50, "REBUILD": 40 },
@@ -12,7 +12,7 @@
     "NOL": 2, "OMA": 1
   },
   "income": {
-    "media": 110,
+    "media": 115,
     "tickets": {
       "price": 62,
       "pricePerLevel": 5,
@@ -28,6 +28,8 @@
     "scouting": { "default": 4, "min": 2, "max": 8, "perM": 0.0625 }
   },
   "loan": { "max": 50, "rate": 0.05 },
+  "sharing": { "share": 0.3 },
+  "owner": { "cushion": 20 },
   "popularity": { "perWinShare": 20, "playoffs": 3, "champion": 5, "regress": 0.1, "mean": 50, "min": 10, "max": 95 },
   "facilities": {
     "TRAINING": { "cost": [15, 25, 40, 60], "weeks": [4, 6, 9, 12], "upkeep": [1, 1.5, 2, 2.5, 3], "effect": [1, 1.0625, 1.125, 1.1875, 1.25] },
