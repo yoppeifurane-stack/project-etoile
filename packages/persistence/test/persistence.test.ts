@@ -27,6 +27,13 @@ import {
   loadMatchReport,
   loadPlan,
   seasonMatches,
+  saveVisual,
+  restoreVisual,
+  clearVisual,
+  visualHistory,
+  clubArt,
+  visualUnlocked,
+  visualAssetsInUse,
   type GeneratedRoster,
 } from '../src/index.ts';
 import { nodeSqliteExecutor } from '../src/node.ts';
@@ -249,6 +256,43 @@ describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', a
       { sql: 'DELETE FROM player_appearance WHERE player_id = ?', params: [id] },
     ]);
     assert.deepEqual((await playerBios(db, 'LVE')).get(first!.id)!.appearance, derived);
+  });
+
+  it('imported pictures: versions, the active one, restore and back to generated (T3-12)', async () => {
+    const [first, second] = [...(await playerBios(db, 'LVE')).keys()];
+    const h1 = 'a'.repeat(64);
+    const h2 = 'b'.repeat(64);
+    assert.equal(await visualUnlocked(db, first!), false);
+    assert.equal((await clubArt(db, 'LVE')).size, 0);
+    const icon = { x: 0.3, y: 0.1, w: 0.4, h: 0.3 };
+    await saveVisual(db, first!, [
+      { slot: 'MAIN', hash: h1, crop: null, focal: [0.5, 0.25] },
+      { slot: 'ICON', hash: h1, crop: icon },
+    ]);
+    assert.equal(await visualUnlocked(db, first!), true);
+    assert.deepEqual((await clubArt(db, 'LVE')).get(first!), {
+      ICON: { hash: h1, crop: icon },
+      MAIN: { hash: h1, crop: null, focal: [0.5, 0.25] },
+    });
+    await saveVisual(db, first!, [{ slot: 'ICON', hash: h2, crop: null }]);
+    const hist = await visualHistory(db, first!);
+    assert.deepEqual(
+      hist.map((v) => [v.slot, v.version, v.active, v.hash[0]]),
+      [
+        ['ICON', 2, true, 'b'],
+        ['ICON', 1, false, 'a'],
+        ['MAIN', 1, true, 'a'],
+      ],
+    );
+    await restoreVisual(db, first!, 'ICON', 1);
+    assert.equal((await clubArt(db, 'LVE')).get(first!)!.ICON!.hash, h1);
+    await assert.rejects(restoreVisual(db, first!, 'ICON', 9));
+    await assert.rejects(saveVisual(db, second!, [{ slot: 'ICON', hash: 'x', crop: null }]));
+    assert.deepEqual(await visualAssetsInUse(db), [h1, h2]);
+    await clearVisual(db, first!);
+    assert.equal((await clubArt(db, 'LVE')).size, 0);
+    assert.equal((await visualHistory(db, first!)).length, 3);
+    assert.equal(await visualUnlocked(db, first!), true);
   });
 
   it('a saved depth chart comes back in order (T3-06)', async () => {

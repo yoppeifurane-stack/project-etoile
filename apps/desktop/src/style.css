@@ -344,7 +344,8 @@ button.link {
 }
 .portrait {
   width: 112px;
-  height: 131px;
+  min-height: 131px;
+  align-self: flex-start;
   flex-shrink: 0;
   border-radius: 6px;
   overflow: hidden;
@@ -1021,4 +1022,167 @@ button.primary {
   .key-plays .minus {
     color: #ef9a9a;
   }
+}
+
+/* T3-12: imported pictures, the visual tab and the crop editor (docs/11 §3.1, §4.1, §9.1). */
+.player-picture {
+  display: inline-flex;
+  flex: none;
+  overflow: hidden;
+  vertical-align: middle;
+}
+.art-img {
+  display: block;
+  object-fit: cover;
+}
+.art-frame {
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+  flex: none;
+}
+.art-frame img {
+  position: absolute;
+  max-width: none;
+}
+.visual-top {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.visual-slots th {
+  text-align: left;
+  padding-right: 8px;
+}
+.visual-slots td {
+  padding: 2px 8px;
+}
+label.button {
+  display: inline-block;
+  position: relative;
+  cursor: pointer;
+  font-size: 1rem;
+  padding: 7px 16px;
+  border: 1px solid ButtonBorder;
+  border-radius: 3px;
+  background: ButtonFace;
+  color: ButtonText;
+}
+label.button input[type='file'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+label.button.disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.drop-zone {
+  margin-top: 8px;
+  padding: 16px;
+  border: 2px dashed var(--line, #c8cdd4);
+  border-radius: 8px;
+  text-align: center;
+  color: var(--muted, #667);
+}
+.drop-zone.over {
+  border-color: var(--accent, #5b2a86);
+  background: rgba(91, 42, 134, 0.06);
+}
+.issue-error {
+  color: #b42318;
+}
+.issue-warning {
+  color: #b54708;
+}
+.crop-layout {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.crop-editor {
+  flex: none;
+}
+.crop-previews {
+  flex: 1;
+  min-width: 260px;
+}
+.crop-previews h4 {
+  margin-top: 0;
+}
+.crop-stage {
+  position: relative;
+  user-select: none;
+  touch-action: none;
+  cursor: move;
+  background: #222;
+}
+.crop-stage.tool-FOCAL {
+  cursor: crosshair;
+}
+.crop-stage img,
+.crop-stage svg {
+  position: absolute;
+  inset: 0;
+}
+.crop-stage .frame {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.crop-stage .frame.active {
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+}
+.crop-stage .focal circle,
+.crop-stage .focal path {
+  fill: none;
+  stroke: #f2c94c;
+  stroke-width: 2;
+}
+.crop-size {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+.crop-previews .preview-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line, #e3e6ea);
+}
+.preview-scene {
+  display: inline-block;
+  padding: 18px;
+  background: linear-gradient(180deg, #2b2f3a, #12141a);
+  border-radius: 6px;
+}
+.scene-frame {
+  display: inline-block;
+  padding: 6px;
+  background: #c8a96a;
+  box-shadow:
+    inset 0 0 0 2px #7a5c2e,
+    0 6px 18px rgba(0, 0, 0, 0.5);
+}
+.visual-history {
+  list-style: none;
+  padding: 0;
+}
+.visual-history li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 4px 0;
+}
+.visual-notes ul {
+  margin: 0;
+  padding-left: 1.2em;
 }

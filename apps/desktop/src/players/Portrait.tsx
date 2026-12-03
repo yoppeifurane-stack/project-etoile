@@ -1,11 +1,25 @@
 /**
- * A player's generated portrait (docs/11 §6; T3-11): the SVG from `core` shown as an image.
- * Imported pictures (T3-12) take its place when there are any (docs/11 §1).
- * @see docs/11_art_pipeline.md §1, §6
+ * A player's picture (docs/11 §1; T3-11, T3-12): the imported picture of the slot (or another
+ * slot of the same player), else the generated portrait (the SVG from `core`), else a silhouette
+ * if even that fails. The screen is never blank.
+ * @see docs/11_art_pipeline.md §1, §3.1, §6
  */
-import { useMemo } from 'react';
-import { portraitSvg, type Appearance, type Expression, type Uniform } from '@etoile/core';
+import { useMemo, useState } from 'react';
+import {
+  artFor,
+  portraitSvg,
+  type Appearance,
+  type Expression,
+  type PlayerArt,
+  type Uniform,
+} from '@etoile/core';
 import type { ClubRef } from '../ipc/protocol.ts';
+import { ArtImage } from '../art/ArtImage.tsx';
+
+/** ③ The last resort (docs/11 §1). */
+const SILHOUETTE = `data:image/svg+xml;utf8,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140"><rect width="120" height="140" fill="#d9dde3"/><circle cx="60" cy="52" r="26" fill="#9aa3ad"/><path d="M14 140c4-34 24-50 46-50s42 16 46 50z" fill="#9aa3ad"/></svg>',
+)}`;
 
 export function Portrait({
   seed,
@@ -28,9 +42,9 @@ export function Portrait({
   /** Alternative text (empty = decorative). */
   label?: string;
 }) {
-  const src = useMemo(
-    () =>
-      `data:image/svg+xml;utf8,${encodeURIComponent(
+  const src = useMemo(() => {
+    try {
+      return `data:image/svg+xml;utf8,${encodeURIComponent(
         portraitSvg({
           seed,
           appearance,
@@ -39,9 +53,11 @@ export function Portrait({
           ...(uniform ? { uniform } : {}),
           ...(expression ? { expression } : {}),
         }),
-      )}`,
-    [seed, appearance, club.colors, jersey, uniform, expression],
-  );
+      )}`;
+    } catch {
+      return SILHOUETTE;
+    }
+  }, [seed, appearance, club.colors, jersey, uniform, expression]);
   return (
     <img
       className="portrait-img"
@@ -49,6 +65,73 @@ export function Portrait({
       width={size}
       height={Math.round((size * 140) / 120)}
       alt={label ?? ''}
+    />
+  );
+}
+
+/** A player as the picture components need them. */
+export interface Pictured {
+  readonly portrait: { readonly seed: number; readonly appearance: Appearance };
+  readonly art?: PlayerArt | undefined;
+  readonly jersey?: number | undefined;
+}
+
+/**
+ * The picture of a slot (docs/11 §3.1): ICON a circle `size` wide, CARD 3:4. Without an imported
+ * picture, or when its file is missing, the generated portrait.
+ */
+export function PlayerPicture({
+  p,
+  slot,
+  club,
+  size,
+  label,
+  live = false,
+}: {
+  p: Pictured;
+  slot: 'ICON' | 'CARD';
+  club: Pick<ClubRef, 'colors'>;
+  size: number;
+  label?: string;
+  live?: boolean;
+}) {
+  const art = artFor(p.art, slot);
+  const [failed, setFailed] = useState<string | null>(null);
+  const key = art ? `${art.hash}:${JSON.stringify(art.crop)}` : '';
+  if (art && failed !== key) {
+    // A crop from another slot has another shape: show that picture whole, centred on the face.
+    const own = p.art?.[slot] === art;
+    const height = slot === 'ICON' ? size : Math.round((size * 4) / 3);
+    return (
+      <span
+        className={`player-picture slot-${slot}`}
+        style={{
+          background: `linear-gradient(160deg, ${club.colors.primary}, ${club.colors.secondary})`,
+          borderRadius: slot === 'ICON' ? '50%' : undefined,
+        }}
+      >
+        <ArtImage
+          hash={art.hash}
+          crop={own ? art.crop : null}
+          focal={art.focal ?? p.art?.MAIN?.focal}
+          width={size}
+          height={height}
+          round={slot === 'ICON'}
+          live={live}
+          label={label ?? ''}
+          onError={() => setFailed(key)}
+        />
+      </span>
+    );
+  }
+  return (
+    <Portrait
+      seed={p.portrait.seed}
+      appearance={p.portrait.appearance}
+      club={club}
+      {...(p.jersey !== undefined ? { jersey: p.jersey } : {})}
+      size={size}
+      {...(label !== undefined ? { label } : {})}
     />
   );
 }

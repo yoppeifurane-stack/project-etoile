@@ -45,6 +45,7 @@ import {
   savePlan,
   migrate,
   playerBios,
+  clubArt,
   saveDepth,
   savePlaybook,
   saveSummary,
@@ -70,6 +71,7 @@ import type {
 } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { matchFinish, matchReport, matchStart, schedule } from './match.ts';
+import { clearVisualJob, restoreVisualJob, saveVisualJob, visual } from './visual.ts';
 
 /** The first season of a new game (docs/02 §4.2). */
 export const FIRST_YEAR = 2027;
@@ -222,6 +224,7 @@ async function roster(db: SqlExecutor): Promise<RosterData> {
   const club = (await leagueClubs(db)).find((x) => x.user)!;
   const team = await loadTeam(db, club.abbr, c);
   const bios = await playerBios(db, club.abbr);
+  const arts = await clubArt(db, club.abbr);
   const abilityDefs = new Map(c.abilities.map((a) => [a.id, a]));
   const seed = hash64(parseSeed(summary.masterSeed), 'scheme-fit', club.abbr);
   const usage = schemeUsage(team, c, seed);
@@ -235,6 +238,7 @@ async function roster(db: SqlExecutor): Promise<RosterData> {
       id: p.id,
       name: p.name ?? p.id,
       portrait: { seed: bio.portraitSeed, appearance: bio.appearance },
+      ...(arts.has(p.id) ? { art: arts.get(p.id)! } : {}),
       ...(bio.jersey !== undefined ? { jersey: bio.jersey } : {}),
       position: p.position,
       age: summary.year - bio.birthYear,
@@ -566,5 +570,16 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'schedule', data: await schedule(db) };
     case 'matchReport':
       return { kind: 'matchReport', data: await matchReport(db, job.matchId) };
+    case 'visual':
+      return { kind: 'visual', data: await visual(db, job.player) };
+    case 'saveVisual':
+      return { kind: 'saveVisual', data: await saveVisualJob(db, job.player, job.slots) };
+    case 'restoreVisual':
+      return {
+        kind: 'restoreVisual',
+        data: await restoreVisualJob(db, job.player, job.slot, job.version),
+      };
+    case 'clearVisual':
+      return { kind: 'clearVisual', data: await clearVisualJob(db, job.player) };
   }
 }

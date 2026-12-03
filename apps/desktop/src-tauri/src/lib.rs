@@ -1,6 +1,7 @@
-//! PROJECT ÉTOILE desktop shell (Tauri 2, docs/07 §3.3): the SQL executor (T3-01) and save
-//! slots (T3-03). Image processing and the `etoile-art://` protocol come with T3-12.
+//! PROJECT ÉTOILE desktop shell (Tauri 2, docs/07 §3.3): the SQL executor (T3-01), save slots
+//! (T3-03) and the art library with its `etoile-art://` protocol (T3-12, docs/11 §7).
 
+mod art;
 mod db;
 mod saves;
 
@@ -11,9 +12,129 @@ use tauri::{Manager, State};
 #[derive(Default)]
 struct Db(Mutex<Option<rusqlite::Connection>>);
 
+/// The art library (opened on first use; shared by every save).
+#[derive(Default)]
+struct Art(Mutex<Option<art::Library>>);
+
+/// The art folder under the app's data folder (docs/11 §7.1: `<user data>/art/`).
+fn art_dir(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
+    Ok(app
+        .path()
+        .app_data_dir()
+        .map_err(|e| e.to_string())?
+        .join("art"))
+}
+
+fn with_art<T>(
+    app: &tauri::AppHandle,
+    state: &State<'_, Art>,
+    f: impl FnOnce(&art::Library) -> Result<T, String>,
+) -> Result<T, String> {
+    let mut guard = state.0.lock().map_err(|e| e.to_string())?;
+    if guard.is_none() {
+        *guard = Some(art::Library::open(&art_dir(app)?)?);
+    }
+    f(guard.as_ref().ok_or("no art library")?)
+}
+
+/// `%XX` escapes back to text (the file name comes as `encodeURIComponent` in a header).
+fn percent_decode(s: &str) -> String {
+    let b = s.as_bytes();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'%' && i + 2 < b.len() {
+            if let Ok(v) = u8::from_str_radix(&s[i + 1..i + 3], 16) {
+                out.push(v);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(b[i]);
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+/// Imports a picture (docs/11 §4.1): the file's bytes as the raw body; the headers
+/// `x-art-name` (encoded), `x-art-now` (ISO time) and `x-art-shrink` ("0" keeps the size).
+#[tauri::command]
+fn art_import(
+    app: tauri::AppHandle,
+    state: State<'_, Art>,
+    request: tauri::ipc::Request<'_>,
+) -> Result<art::Asset, String> {
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("the picture must be sent as raw bytes".into());
+    };
+    let header = |k: &str| request.headers().get(k).and_then(|v| v.to_str().ok());
+    let name = header("x-art-name").map(percent_decode);
+    let now = header("x-art-now").unwrap_or("").to_string();
+    let shrink = header("x-art-shrink") != Some("0");
+    with_art(&app, &state, |lib| {
+        lib.import(bytes, name.as_deref(), shrink, &now)
+    })
+}
+
+#[tauri::command]
+fn art_get(
+    app: tauri::AppHandle,
+    state: State<'_, Art>,
+    hash: String,
+) -> Result<Option<art::Asset>, String> {
+    with_art(&app, &state, |lib| lib.get(&hash))
+}
+
+#[tauri::command]
+fn art_list(app: tauri::AppHandle, state: State<'_, Art>) -> Result<Vec<art::Asset>, String> {
+    with_art(&app, &state, |lib| lib.list())
+}
+
+/// Makes the shrunk crops now (docs/11 §7.2: the final files are made in Rust when saved).
+#[tauri::command]
+async fn art_prepare(
+    app: tauri::AppHandle,
+    hash: String,
+    variants: Vec<String>,
+) -> Result<(), String> {
+    let dir = art_dir(&app)?;
+    for v in variants {
+        art::serve(&dir, &hash, &v)?;
+    }
+    Ok(())
+}
+
+/// `etoile-art://<hash>/<variant>` (docs/11 §7.2), answered off the main thread.
+fn art_response(
+    dir: Result<std::path::PathBuf, String>,
+    path: &str,
+) -> tauri::http::Response<Vec<u8>> {
+    let result = dir.and_then(|dir| {
+        let (hash, variant) = art::parse_path(path).ok_or("bad picture path")?;
+        art::serve(&dir, hash, variant)
+    });
+    let builder = tauri::http::Response::builder().header("Access-Control-Allow-Origin", "*");
+    match result {
+        Ok((bytes, mime)) => builder
+            .status(200)
+            .header("Content-Type", mime)
+            .header("Cache-Control", "max-age=31536000, immutable")
+            .body(bytes),
+        Err(e) => builder
+            .status(404)
+            .header("Content-Type", "text/plain")
+            .body(e.into_bytes()),
+    }
+    .unwrap_or_else(|_| tauri::http::Response::new(Vec::new()))
+}
+
 /// The saves folder under the app's data folder.
 fn saves_dir(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
-    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join("saves");
+    let dir = app
+        .path()
+        .app_data_dir()
+        .map_err(|e| e.to_string())?
+        .join("saves");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     Ok(dir)
 }
@@ -35,7 +156,11 @@ fn game_open(app: tauri::AppHandle, db: State<'_, Db>, fresh: bool) -> Result<()
 #[tauri::command]
 fn save_write(app: tauri::AppHandle, db: State<'_, Db>, slot: String) -> Result<String, String> {
     let dir = saves_dir(&app)?;
-    let slot = if slot == "auto" { saves::next_auto_slot(&dir) } else { slot };
+    let slot = if slot == "auto" {
+        saves::next_auto_slot(&dir)
+    } else {
+        slot
+    };
     let guard = db.0.lock().map_err(|e| e.to_string())?;
     saves::write_slot(guard.as_ref().ok_or("no game open")?, &dir, &slot)?;
     Ok(slot)
@@ -84,7 +209,17 @@ fn db_exec_batch(db: State<'_, Db>, statements: Vec<db::Statement>) -> Result<()
 pub fn run() {
     tauri::Builder::default()
         .manage(Db::default())
+        .manage(Art::default())
+        .register_asynchronous_uri_scheme_protocol("etoile-art", |ctx, request, responder| {
+            let dir = art_dir(ctx.app_handle());
+            let path = percent_decode(request.uri().path());
+            std::thread::spawn(move || responder.respond(art_response(dir, &path)));
+        })
         .invoke_handler(tauri::generate_handler![
+            art_import,
+            art_get,
+            art_list,
+            art_prepare,
             game_open,
             db_query,
             db_exec_batch,

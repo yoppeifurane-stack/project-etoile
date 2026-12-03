@@ -1,16 +1,24 @@
 /**
  * The player card (docs/06 §4.3): stars, number, club, name, position, age, OVR, play style, the
- * display stats with ranks, abilities, form. The portrait is the generated one (T3-11; imported
- * pictures with T3-12); the
- * potential stays unknown until scouting (the true grade is hidden, docs/02 §6.2).
+ * display stats with ranks, abilities, form. The picture is the imported CARD (T3-12) or the
+ * generated portrait (T3-11); the potential stays unknown until scouting (the true grade is hidden, docs/02 §6.2).
  * @see docs/06_ui_ux.md §4.3
  */
 import type { ClubRef, RosterPlayer } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { AbilityChip, RankBadge, Stars, tk } from './parts.tsx';
-import { Portrait } from './Portrait.tsx';
+import { PlayerPicture } from './Portrait.tsx';
 
-export function PlayerCard({ p, club }: { p: RosterPlayer; club: ClubRef }) {
+export function PlayerCard({
+  p,
+  club,
+  live = false,
+}: {
+  p: RosterPlayer;
+  club: ClubRef;
+  /** Cut the picture on screen (the crop editor's preview). */
+  live?: boolean;
+}) {
   return (
     <article
       className="player-card"
@@ -25,14 +33,7 @@ export function PlayerCard({ p, club }: { p: RosterPlayer; club: ClubRef }) {
       </header>
       <div className="card-body">
         <div className="portrait">
-          <Portrait
-            seed={p.portrait.seed}
-            appearance={p.portrait.appearance}
-            club={club}
-            {...(p.jersey !== undefined ? { jersey: p.jersey } : {})}
-            size={112}
-            label={p.name}
-          />
+          <PlayerPicture p={p} slot="CARD" club={club} size={112} label={p.name} live={live} />
         </div>
         <div>
           <h3>{p.name}</h3>

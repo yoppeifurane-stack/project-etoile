@@ -173,8 +173,10 @@ mod tests {
              INSERT INTO seasons VALUES (1, 2027);",
         )
         .unwrap();
-        c.execute("INSERT INTO teams VALUES (1, 'Las Vegas', ?1)", [team]).unwrap();
-        c.execute("INSERT INTO save_meta VALUES (1, 1, 1, ?1, 'now')", [turn]).unwrap();
+        c.execute("INSERT INTO teams VALUES (1, 'Las Vegas', ?1)", [team])
+            .unwrap();
+        c.execute("INSERT INTO save_meta VALUES (1, 1, 1, ?1, 'now')", [turn])
+            .unwrap();
         c
     }
 
@@ -183,7 +185,15 @@ mod tests {
         for ok in ["manual-1", "manual-10", "auto-1", "auto-3"] {
             assert!(check_slot(ok).is_ok(), "{ok}");
         }
-        for bad in ["manual-0", "manual-11", "auto-4", "../x", "manual-01", "current", ""] {
+        for bad in [
+            "manual-0",
+            "manual-11",
+            "auto-4",
+            "../x",
+            "manual-01",
+            "current",
+            "",
+        ] {
             assert!(check_slot(bad).is_err(), "{bad}");
         }
     }
@@ -193,7 +203,8 @@ mod tests {
         let dir = temp_dir("cycle");
         let c = game(&dir, "Étoiles", "O7");
         write_slot(&c, &dir, "manual-1").unwrap();
-        c.execute("UPDATE save_meta SET turn_code = 'W1'", []).unwrap();
+        c.execute("UPDATE save_meta SET turn_code = 'W1'", [])
+            .unwrap();
         write_slot(&c, &dir, "manual-1").unwrap();
         assert!(dir.join("manual-1.etoile.bak").exists());
         let list = list_slots(&dir);
@@ -206,7 +217,9 @@ mod tests {
         drop(c);
         load_slot(&dir, "manual-1").unwrap();
         let back = Connection::open(dir.join(CURRENT)).unwrap();
-        let t: String = back.query_row("SELECT nickname FROM teams", [], |r| r.get(0)).unwrap();
+        let t: String = back
+            .query_row("SELECT nickname FROM teams", [], |r| r.get(0))
+            .unwrap();
         assert_eq!(t, "Étoiles");
         drop(back);
         delete_slot(&dir, "manual-1").unwrap();

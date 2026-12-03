@@ -51,12 +51,17 @@ pub fn query(conn: &Connection, sql: &str, params: &[Json]) -> Result<Vec<Json>,
     let values = params.iter().map(to_value).collect::<Result<Vec<_>, _>>()?;
     let mut stmt = conn.prepare(sql).map_err(|e| e.to_string())?;
     let names: Vec<String> = stmt.column_names().iter().map(|s| s.to_string()).collect();
-    let mut rows = stmt.query(params_from_iter(values)).map_err(|e| e.to_string())?;
+    let mut rows = stmt
+        .query(params_from_iter(values))
+        .map_err(|e| e.to_string())?;
     let mut out = Vec::new();
     while let Some(row) = rows.next().map_err(|e| e.to_string())? {
         let mut obj = Map::new();
         for (i, name) in names.iter().enumerate() {
-            obj.insert(name.clone(), to_json(row.get_ref(i).map_err(|e| e.to_string())?));
+            obj.insert(
+                name.clone(),
+                to_json(row.get_ref(i).map_err(|e| e.to_string())?),
+            );
         }
         out.push(Json::Object(obj));
     }
@@ -67,7 +72,11 @@ pub fn query(conn: &Connection, sql: &str, params: &[Json]) -> Result<Vec<Json>,
 pub fn exec_batch(conn: &mut Connection, statements: &[Statement]) -> Result<(), String> {
     let tx = conn.transaction().map_err(|e| e.to_string())?;
     for s in statements {
-        let values = s.params.iter().map(to_value).collect::<Result<Vec<_>, _>>()?;
+        let values = s
+            .params
+            .iter()
+            .map(to_value)
+            .collect::<Result<Vec<_>, _>>()?;
         tx.execute(&s.sql, params_from_iter(values))
             .map_err(|e| format!("{e} (in: {})", s.sql))?;
     }
@@ -97,7 +106,13 @@ mod tests {
         let rows = query(
             &c,
             "SELECT ?1 AS n, ?2 AS i, ?3 AS r, ?4 AS t, ?5 AS b",
-            &[json!(null), json!(42), json!(1.5), json!("étoile"), json!([1, 2, 255])],
+            &[
+                json!(null),
+                json!(42),
+                json!(1.5),
+                json!("étoile"),
+                json!([1, 2, 255]),
+            ],
         )
         .unwrap();
         assert_eq!(
@@ -111,27 +126,48 @@ mod tests {
         let mut c = mem();
         exec_batch(
             &mut c,
-            &[Statement { sql: "CREATE TABLE x (v INTEGER NOT NULL)".into(), params: vec![] }],
+            &[Statement {
+                sql: "CREATE TABLE x (v INTEGER NOT NULL)".into(),
+                params: vec![],
+            }],
         )
         .unwrap();
         let bad = exec_batch(
             &mut c,
             &[
-                Statement { sql: "INSERT INTO x VALUES (?)".into(), params: vec![json!(1)] },
-                Statement { sql: "INSERT INTO x VALUES (?)".into(), params: vec![json!(null)] },
+                Statement {
+                    sql: "INSERT INTO x VALUES (?)".into(),
+                    params: vec![json!(1)],
+                },
+                Statement {
+                    sql: "INSERT INTO x VALUES (?)".into(),
+                    params: vec![json!(null)],
+                },
             ],
         );
         assert!(bad.is_err());
-        assert_eq!(query(&c, "SELECT COUNT(*) AS n FROM x", &[]).unwrap(), vec![json!({"n": 0})]);
+        assert_eq!(
+            query(&c, "SELECT COUNT(*) AS n FROM x", &[]).unwrap(),
+            vec![json!({"n": 0})]
+        );
         exec_batch(
             &mut c,
             &[
-                Statement { sql: "INSERT INTO x VALUES (?)".into(), params: vec![json!(1)] },
-                Statement { sql: "INSERT INTO x VALUES (?)".into(), params: vec![json!(2)] },
+                Statement {
+                    sql: "INSERT INTO x VALUES (?)".into(),
+                    params: vec![json!(1)],
+                },
+                Statement {
+                    sql: "INSERT INTO x VALUES (?)".into(),
+                    params: vec![json!(2)],
+                },
             ],
         )
         .unwrap();
-        assert_eq!(query(&c, "SELECT SUM(v) AS s FROM x", &[]).unwrap(), vec![json!({"s": 3})]);
+        assert_eq!(
+            query(&c, "SELECT SUM(v) AS s FROM x", &[]).unwrap(),
+            vec![json!({"s": 3})]
+        );
     }
 
     #[test]
@@ -147,7 +183,10 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("etoile-db-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let c = open(&dir.join("t.db")).unwrap();
-        assert_eq!(query(&c, "PRAGMA foreign_keys", &[]).unwrap(), vec![json!({"foreign_keys": 1})]);
+        assert_eq!(
+            query(&c, "PRAGMA foreign_keys", &[]).unwrap(),
+            vec![json!({"foreign_keys": 1})]
+        );
         drop(c);
         std::fs::remove_dir_all(&dir).unwrap();
     }
