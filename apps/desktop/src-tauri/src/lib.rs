@@ -1,5 +1,6 @@
 //! PROJECT ÉTOILE desktop shell (Tauri 2, docs/07 §3.3): the SQL executor (T3-01), save slots
-//! (T3-03) and the art library with its `etoile-art://` protocol (T3-12, docs/11 §7).
+//! (T3-03), the art library with its `etoile-art://` protocol (T3-12, docs/11 §7) and the learning
+//! database `learning.db` (T5-04, docs/08 §11).
 
 mod art;
 mod db;
@@ -11,6 +12,48 @@ use tauri::{Manager, State};
 /// The open database (one save at a time).
 #[derive(Default)]
 struct Db(Mutex<Option<rusqlite::Connection>>);
+
+/// learning.db (T5-04, docs/08 §11): the French learning, shared by every save; opened on first use.
+#[derive(Default)]
+struct Learning(Mutex<Option<rusqlite::Connection>>);
+
+/// The learning database under the app's data folder.
+fn learning_path(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    Ok(dir.join("learning.db"))
+}
+
+fn with_learning<T>(
+    app: &tauri::AppHandle,
+    state: &State<'_, Learning>,
+    f: impl FnOnce(&mut rusqlite::Connection) -> Result<T, String>,
+) -> Result<T, String> {
+    let mut guard = state.0.lock().map_err(|e| e.to_string())?;
+    if guard.is_none() {
+        *guard = Some(db::open(&learning_path(app)?)?);
+    }
+    f(guard.as_mut().ok_or("no learning database")?)
+}
+
+#[tauri::command]
+fn learning_query(
+    app: tauri::AppHandle,
+    state: State<'_, Learning>,
+    sql: String,
+    params: Vec<serde_json::Value>,
+) -> Result<Vec<serde_json::Value>, String> {
+    with_learning(&app, &state, |c| db::query(c, &sql, &params))
+}
+
+#[tauri::command]
+fn learning_exec_batch(
+    app: tauri::AppHandle,
+    state: State<'_, Learning>,
+    statements: Vec<db::Statement>,
+) -> Result<(), String> {
+    with_learning(&app, &state, |c| db::exec_batch(c, &statements))
+}
 
 /// The art library (opened on first use; shared by every save).
 #[derive(Default)]
@@ -236,6 +279,7 @@ pub fn run() {
     tauri::Builder::default()
         .manage(Db::default())
         .manage(Art::default())
+        .manage(Learning::default())
         .register_asynchronous_uri_scheme_protocol("etoile-art", |ctx, request, responder| {
             let dir = art_dir(ctx.app_handle());
             let path = percent_decode(request.uri().path());
@@ -252,6 +296,8 @@ pub fn run() {
             game_open,
             db_query,
             db_exec_batch,
+            learning_query,
+            learning_exec_batch,
             save_write,
             save_load,
             save_list,

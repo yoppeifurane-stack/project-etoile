@@ -10,12 +10,13 @@ import type { SqlExecutor, SqlRow, SqlStatement, SqlValue } from '@etoile/persis
 const wire = (params: readonly SqlValue[] = []) =>
   params.map((p) => (p instanceof Uint8Array ? Array.from(p) : p));
 
-export function tauriSqlExecutor(): SqlExecutor {
+/** The open save's executor; `learning` = learning.db's (T5-04: `learning_query`, `learning_exec_batch`). */
+export function tauriSqlExecutor(db: 'save' | 'learning' = 'save'): SqlExecutor {
+  const [q, b] = db === 'save' ? ['db_query', 'db_exec_batch'] : ['learning_query', 'learning_exec_batch'];
   return {
-    query: (sql: string, params?: readonly SqlValue[]) =>
-      invoke<SqlRow[]>('db_query', { sql, params: wire(params) }),
+    query: (sql: string, params?: readonly SqlValue[]) => invoke<SqlRow[]>(q, { sql, params: wire(params) }),
     execBatch: async (statements: readonly SqlStatement[]) => {
-      await invoke('db_exec_batch', {
+      await invoke(b, {
         statements: statements.map((s) => ({ sql: s.sql, params: wire(s.params) })),
       });
     },

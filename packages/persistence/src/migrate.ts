@@ -22,6 +22,7 @@ import { MIGRATION_0014 } from './migrations/0014_staff.ts';
 import { MIGRATION_0015 } from './migrations/0015_history.ts';
 import { MIGRATION_0016 } from './migrations/0016_gm_cycle.ts';
 import { MIGRATION_0017 } from './migrations/0017_news.ts';
+import { MIGRATION_0018 } from './migrations/0018_learning_spends.ts';
 
 /** Migrations in order; index + 1 is the version each one brings. */
 export const MIGRATIONS: readonly (readonly string[])[] = [
@@ -42,6 +43,7 @@ export const MIGRATIONS: readonly (readonly string[])[] = [
   MIGRATION_0015,
   MIGRATION_0016,
   MIGRATION_0017,
+  MIGRATION_0018,
 ];
 
 /** The schema version of the latest migration. */
@@ -54,17 +56,18 @@ export async function schemaVersion(db: SqlExecutor): Promise<number> {
 }
 
 /**
- * Brings the save up to SCHEMA_VERSION; returns the versions applied. A save newer than this
- * build is refused.
+ * Brings the database up to the last of `migrations` (a save's by default; learning.db has its
+ * own); returns the versions applied. A database newer than this build is refused.
  */
-export async function migrate(db: SqlExecutor): Promise<number[]> {
+export async function migrate(db: SqlExecutor, migrations: readonly (readonly string[])[] = MIGRATIONS): Promise<number[]> {
   const from = await schemaVersion(db);
-  if (from > SCHEMA_VERSION)
-    throw new Error(`the save is schema ${from}, newer than this build (${SCHEMA_VERSION})`);
+  const latest = migrations.length;
+  if (from > latest)
+    throw new Error(`the database is schema ${from}, newer than this build (${latest})`);
   const applied: number[] = [];
-  for (let v = from + 1; v <= SCHEMA_VERSION; v++) {
+  for (let v = from + 1; v <= latest; v++) {
     await db.execBatch([
-      ...MIGRATIONS[v - 1]!.map((sql) => ({ sql })),
+      ...migrations[v - 1]!.map((sql) => ({ sql })),
       { sql: `PRAGMA user_version = ${v}` },
     ]);
     applied.push(v);

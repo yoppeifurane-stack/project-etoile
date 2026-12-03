@@ -1,0 +1,109 @@
+/**
+ * learning.db (T5-04): the French learning, shared by every save (docs/08 §11). Its own
+ * migrations, the same way as a save's (`PRAGMA user_version`).
+ * @see docs/08_data_model.md §11
+ */
+export const LEARNING_MIGRATION_0001: readonly string[] = [
+  `CREATE TABLE vocab_decks (
+  deck_id      TEXT PRIMARY KEY,
+  name         TEXT NOT NULL,
+  source       TEXT NOT NULL,
+  enabled      INTEGER NOT NULL DEFAULT 1,
+  new_per_day  INTEGER NOT NULL DEFAULT 15
+)`,
+  `CREATE TABLE vocab_items (
+  item_id       TEXT PRIMARY KEY,
+  deck_id       TEXT NOT NULL REFERENCES vocab_decks(deck_id),
+  lemma         TEXT NOT NULL,
+  pos           TEXT NOT NULL,
+  gender        TEXT,
+  plural        TEXT,
+  plural_only   INTEGER NOT NULL DEFAULT 0,
+  feminine      TEXT,
+  ipa           TEXT,
+  meanings_ja_json TEXT NOT NULL,
+  example_fr    TEXT,
+  example_ja    TEXT,
+  example_form  TEXT,
+  cefr          TEXT,
+  freq_rank     INTEGER,
+  audio_path    TEXT,
+  notes         TEXT,
+  tags_json     TEXT,
+  source        TEXT,
+  license       TEXT
+)`,
+  `CREATE TABLE vocab_cards (
+  card_id        INTEGER PRIMARY KEY,
+  item_id        TEXT    NOT NULL REFERENCES vocab_items(item_id) ON DELETE CASCADE,
+  mode           TEXT    NOT NULL,
+  due            TEXT    NOT NULL,
+  stability      REAL    NOT NULL,
+  difficulty     REAL    NOT NULL,
+  elapsed_days   INTEGER NOT NULL,
+  scheduled_days INTEGER NOT NULL,
+  learning_steps INTEGER NOT NULL DEFAULT 0,
+  reps           INTEGER NOT NULL,
+  lapses         INTEGER NOT NULL,
+  state          INTEGER NOT NULL,
+  last_review    TEXT,
+  suspended      INTEGER NOT NULL DEFAULT 0,
+  UNIQUE (item_id, mode)
+)`,
+  `CREATE INDEX idx_cards_due ON vocab_cards(due) WHERE suspended = 0`,
+  `CREATE TABLE review_logs (
+  log_id        INTEGER PRIMARY KEY,
+  card_id       INTEGER NOT NULL REFERENCES vocab_cards(card_id) ON DELETE CASCADE,
+  reviewed_at   TEXT    NOT NULL,
+  local_date    TEXT    NOT NULL,
+  mode          TEXT    NOT NULL,
+  correct       INTEGER NOT NULL,
+  accent_only_error INTEGER NOT NULL DEFAULT 0,
+  answer_text   TEXT,
+  response_ms   INTEGER NOT NULL,
+  rating        INTEGER NOT NULL,
+  was_due       INTEGER NOT NULL,
+  was_new       INTEGER NOT NULL,
+  points        REAL    NOT NULL,
+  point_type    TEXT
+)`,
+  `CREATE INDEX idx_reviews_date ON review_logs(local_date)`,
+  `CREATE INDEX idx_reviews_mode ON review_logs(mode, correct, log_id)`,
+  `CREATE TABLE daily_learning (
+  local_date        TEXT PRIMARY KEY,
+  points_it         REAL NOT NULL DEFAULT 0,
+  points_td         REAL NOT NULL DEFAULT 0,
+  points_mp         REAL NOT NULL DEFAULT 0,
+  capped            REAL NOT NULL DEFAULT 0,
+  reviews           INTEGER NOT NULL DEFAULT 0,
+  new_cards         INTEGER NOT NULL DEFAULT 0,
+  rested_bonus_left REAL NOT NULL DEFAULT 0,
+  rested_rate       REAL NOT NULL DEFAULT 0
+)`,
+  `CREATE TABLE wallet (
+  point_type      TEXT PRIMARY KEY,
+  balance         REAL NOT NULL DEFAULT 0,
+  lifetime_earned REAL NOT NULL DEFAULT 0
+)`,
+  `INSERT INTO wallet (point_type) VALUES ('IT'), ('TD'), ('MP'), ('ETOILE')`,
+  `CREATE TABLE wallet_ledger (
+  entry_id   INTEGER PRIMARY KEY,
+  at         TEXT    NOT NULL,
+  point_type TEXT    NOT NULL,
+  delta      REAL    NOT NULL,
+  reason     TEXT    NOT NULL,
+  save_slot  TEXT,
+  ref        TEXT    UNIQUE,
+  status     TEXT    NOT NULL DEFAULT 'CONFIRMED'
+)`,
+  `CREATE TABLE learning_profile (
+  id                    INTEGER PRIMARY KEY CHECK (id = 1),
+  placement_level       TEXT,
+  partner_character_key TEXT,
+  max_seen_date         TEXT,
+  settings_json         TEXT NOT NULL
+)`,
+  `INSERT INTO learning_profile (id, settings_json) VALUES (1, '{}')`,
+];
+
+export const LEARNING_MIGRATIONS: readonly (readonly string[])[] = [LEARNING_MIGRATION_0001];

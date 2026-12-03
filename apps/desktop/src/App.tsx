@@ -15,6 +15,7 @@ import { tk } from './players/parts.tsx';
 import { formatTurn } from './i18n/format.ts';
 import { tauriSaveStore, type SaveStore, type SlotName } from './save-slots/store.ts';
 import { loadBrowserStore } from './save-slots/browser-store.ts';
+import { prepareLearning, settleSpends } from './learning/setup.ts';
 import { NewGame, type NewGameChoice } from './screens/NewGame.tsx';
 import { SlotList } from './screens/SlotList.tsx';
 import { Layout, type Section } from './screens/Layout.tsx';
@@ -197,6 +198,8 @@ export function App({
         relaySql(w, s.executor);
         setStore(s);
         setJobs(jobClient(w));
+        // learning.db (T5-04): ready before the learning screen is used; a failure is shown there.
+        if (s.learning) void prepareLearning(s.learning, now()).catch((e: unknown) => console.error('learning.db', e));
         // The working file from the last session (docs/02 §13): offer to continue it.
         s.openGame(false)
           .then(() => saveSummary(s.executor))
@@ -242,6 +245,7 @@ export function App({
 
   /** Shows the open game: reads the dashboard and goes to it. */
   const openGame = useCallback(async () => {
+    if (store?.learning) await settleSpends(store.learning, store.executor, now()).catch((e: unknown) => console.error('learning spends', e));
     const r = await jobs!.run({ kind: 'dashboard' });
     setData(r.data);
     setRoster(null);
@@ -252,7 +256,7 @@ export function App({
     setSchedule(null);
     setReport(null);
     setScreen({ name: 'game', section: 'DASHBOARD' });
-  }, [jobs]);
+  }, [jobs, store, now]);
 
   /** Watches the next game: autosave first (docs/02 §13), then the first half. */
   /** 「次へ進む」 (T4-01): the rest of the turn, then the dashboard again; autosave after. */
