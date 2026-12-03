@@ -338,6 +338,22 @@ describe('yards after the catch and the tackle chain (§6.9)', () => {
     assert.ok(avg({ q: 0.8 }) > avg({ q: 0.35 }) + 0.5);
   });
 
+  it('a catch short of the marker on a stick down: the defense rallies (T1-24b)', () => {
+    const first = (over: Partial<Parameters<typeof yacChain>[0]>) =>
+      Array.from({ length: 4000 }, (_, i) => chain(over, BigInt(i))).filter((r) => r.missed === 0)
+        .length / 4000;
+    close(
+      first({ stickShort: true }),
+      dmath.sigmoid(balance.tackle.base + balance.stick.tackleShort),
+      0.02,
+      'first tackle with the rally',
+    );
+    assert.ok(avg({ stickShort: true }) < avg({}), 'fewer yards after the catch');
+    const flog = new FactorLog();
+    chain({ stickShort: true, flog });
+    assert.ok(flog.entries.some((e) => e.factors.some((f) => f.key === 'tackle.stick')));
+  });
+
   it('the first tackler usually makes the tackle; misses add yards; all missed is a breakaway', () => {
     const rs = Array.from({ length: 4000 }, (_, i) => chain({}, BigInt(i)));
     close(

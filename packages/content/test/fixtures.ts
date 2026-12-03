@@ -68,6 +68,7 @@ export function balanceExample() {
       patternScale: 100,
       patternMax: 0.49,
     },
+    stick: { minDown: 3, minDistance: 3, markerWindow: 3, sepPenalty: 0.9, tackleShort: 1.5 },
     sep: {
       sigma: 0.55,
       driftShortMan: -0.4,

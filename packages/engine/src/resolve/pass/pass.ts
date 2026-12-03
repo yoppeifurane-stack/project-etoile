@@ -35,7 +35,7 @@ import { playActionBites } from './play-action.ts';
 import { screenBlocks, type ScreenSetup } from './screen.ts';
 import { passFouls, type Foul } from '../penalty/penalty.ts';
 import type { RuleSet } from '@etoile/content';
-import { zoneDefenders } from './zone.ts';
+import { stickToGo, zoneDefenders } from './zone.ts';
 
 /** Edge rushers come from outside the tackles (as in the pocket move, §6.7). */
 const isEdgeRusher = (slot: string) => /^(DE_|OLB_|CB)/.test(slot);
@@ -262,6 +262,8 @@ function resolvePassPlay(
   const sepMods = collectFor({ facts: { routeClassOf } }, 'ROUTE_SEP');
   const down = state.down;
   const distance = Math.ceil(state.distance10 / TENTHS);
+  // 3rd/4th down: the defense plays the sticks (docs/03 §6.5.6, T1-24b).
+  const toGo = stickToGo(balance, down, distance);
   const paBites =
     play.family === 'PLAY_ACTION'
       ? playActionBites({
@@ -285,6 +287,7 @@ function resolvePassPlay(
     roles: content.roles,
     routes: content.routes,
     ...(paBites ? { bitten: paBites } : {}),
+    ...(toGo !== undefined ? { toGo } : {}),
   });
   const first = play.progression?.[0];
   const screenSlot = first && coverage.screens.includes(first) ? first : undefined;
@@ -397,6 +400,7 @@ function resolvePassPlay(
       q,
       route,
       tacklers: screenTacklers,
+      ...(toGo !== undefined ? { stickShort: true } : {}),
       initialMean: free ? S.contactYards : balance.yac.baseScale * route.yacBase + S.openGain,
     });
     return completed(route, air, at, yac, { ...detail, yac });
@@ -571,6 +575,7 @@ function resolvePassPlay(
     q,
     route,
     tacklers: passTacklers,
+    ...(toGo !== undefined && air < toGo ? { stickShort: true } : {}),
   });
   return completed(route, air, at, yac, { ...detail, yac });
 

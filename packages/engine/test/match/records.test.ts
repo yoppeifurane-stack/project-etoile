@@ -32,7 +32,7 @@ const run = (seed: bigint, dict: Commentary = commentary): MatchResult =>
     away: standardTeam('AWAY'),
     options: { playoff: false },
   });
-const matches = [1n, 2n, 3n, 4n, 5n].map((s) => run(s));
+const matches = [1n, 2n, 3n, 4n, 5n, 6n, 7n, 8n].map((s) => run(s));
 const all = matches.flatMap((m) => m.plays);
 const snaps = all.filter((p) => (p.kind === 'RUN' || p.kind === 'PASS') && p.offCall);
 

@@ -33,6 +33,8 @@ export interface YacInput extends ResolveContext {
   readonly tacklers: readonly Tackler[];
   /** Mean yards before the first tackler, instead of the separation formula (screens, §6.10.2). */
   readonly initialMean?: number;
+  /** Caught short of the marker on a stick down: + stick.tackleShort per tackle (T1-24b, §6.5.6). */
+  readonly stickShort?: boolean;
   readonly flog?: FactorLog;
 }
 
@@ -78,6 +80,7 @@ export function yacChain(input: YacInput): YacResult {
     const offR = truck ? 0.6 * c('BTK') + 0.4 * c('STR') : 0.6 * c('ELU') + 0.4 * c('AGI');
     const defR = 0.7 * d('TAK') + 0.3 * (truck ? d('STR') : d('AGI'));
     let p = Prob.logit('tackle', T.base).add('tackle.matchup', T.k * (defR - offR));
+    if (input.stickShort) p = p.add('tackle.stick', balance.stick.tackleShort);
     const pair = [input.carrier.id, tk.player.id];
     p = addAbilityLogits(p, input.mods, 'tackle', balance, pair);
     if (input.flog) p.record(input.flog);
