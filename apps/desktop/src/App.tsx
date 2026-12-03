@@ -27,6 +27,7 @@ import type {
   FreeAgentsData,
   TradeData,
   ScoutingData,
+  FinanceData,
   DraftData,
   MatchReportData,
   VisualData,
@@ -54,6 +55,7 @@ import { Contracts } from './contracts/Contracts.tsx';
 import { FreeAgents } from './contracts/FreeAgents.tsx';
 import { Trades } from './contracts/Trades.tsx';
 import { ScoutingDraft, type ScoutingTab } from './scouting/ScoutingDraft.tsx';
+import { Finance } from './finance/Finance.tsx';
 
 /** The sections that have a screen so far (docs/06 §3; the rest come with T3-05 and later). */
 const AVAILABLE: ReadonlySet<Section> = new Set([
@@ -64,6 +66,7 @@ const AVAILABLE: ReadonlySet<Section> = new Set([
   'MATCHES',
   'CONTRACTS',
   'SCOUTING',
+  'FINANCE',
   'SETTINGS',
 ]);
 
@@ -125,6 +128,7 @@ export function App({
   const [freeAgents, setFreeAgents] = useState<FreeAgentsData | null>(null);
   const [trades, setTrades] = useState<TradeData | null>(null);
   const [scouting, setScouting] = useState<ScoutingData | null>(null);
+  const [finance, setFinance] = useState<FinanceData | null>(null);
   const [draft, setDraft] = useState<DraftData | null>(null);
   /** The game being watched (T3-09c). */
   const [match, setMatch] = useState<MatchStartData | null>(null);
@@ -271,6 +275,7 @@ export function App({
       setTrades(null);
       setScouting(null);
       setDraft(null);
+      setFinance(null);
       await store!.save('auto');
     });
 
@@ -343,6 +348,8 @@ export function App({
             run(async () => setPractice((await jobs.run({ kind: 'practice' })).data));
           if (section === 'SCOUTING')
             run(async () => setScouting((await jobs.run({ kind: 'scouting' })).data));
+          if (section === 'FINANCE')
+            run(async () => setFinance((await jobs.run({ kind: 'finance' })).data));
           if (section === 'MATCHES') {
             setReport(null);
             run(async () => setSchedule((await jobs.run({ kind: 'schedule' })).data));
@@ -656,7 +663,17 @@ export function App({
               }}
             />
           );
-        } else if (screen.section === 'TRAINING')
+        } else if (screen.section === 'FINANCE')
+          main = finance ? (
+            <Finance
+              data={finance}
+              onUpgrade={async (facility) => setFinance((await jobs.run({ kind: 'upgradeFacility', facility })).data)}
+              onBudget={async (budget) => setFinance((await jobs.run({ kind: 'setScoutingBudget', budget })).data)}
+            />
+          ) : (
+            <p>{t('app.loading')}</p>
+          );
+        else if (screen.section === 'TRAINING')
           main = practice ? (
             <Practice
               data={practice}

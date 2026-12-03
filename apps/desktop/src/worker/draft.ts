@@ -8,6 +8,9 @@
 import { rosterGroup, type PotentialGrade } from '@etoile/content';
 import {
   aiBoardScore,
+  boardNoiseOf,
+  facilityEffect,
+  scoutingFactor,
   ageIn,
   classShift,
   declineStart,
@@ -40,6 +43,7 @@ import {
 } from '@etoile/persistence';
 import type { DraftData, DraftPickView, ProspectView, ScoutTarget, ScoutingData } from '../ipc/protocol.ts';
 import { content } from './content.ts';
+import { facilityLevels, scoutingBudgets } from './finance.ts';
 import { teamIds, userAbbr } from './contracts.ts';
 import { winShares } from './trade.ts';
 
@@ -176,13 +180,20 @@ async function prospectRows(db: SqlExecutor, year: number): Promise<ProspectRow[
   }));
 }
 
-async function knowledge(db: SqlExecutor, teamId: number): Promise<Map<number, number>> {
-  return new Map(
+/**
+ * The club's points on each prospect: the scouts' work, at least the academy's start (docs/02
+ * §8.5 ユースアカデミー, T4-10).
+ */
+async function knowledge(db: SqlExecutor, teamId: number): Promise<(id: number) => number> {
+  const [lv] = await db.query("SELECT level FROM facilities WHERE team_id = ? AND kind = 'ACADEMY'", [teamId]);
+  const base = facilityEffect('ACADEMY', Number(lv?.['level'] ?? 1), content().finance);
+  const m = new Map(
     (await db.query('SELECT player_id, points FROM scouting_knowledge WHERE team_id = ?', [teamId])).map((r) => [
       Number(r['player_id']),
       Number(r['points']),
     ]),
   );
+  return (id) => Math.max(base, m.get(id) ?? 0);
 }
 
 async function abilitiesOf(db: SqlExecutor, ids: readonly number[]): Promise<Map<number, string[]>> {
@@ -285,12 +296,12 @@ export async function scoutingData(db: SqlExecutor): Promise<ScoutingData> {
   const d = content().draft;
   const rows = await prospectRows(db, year);
   const know = await knowledge(db, uid);
-  const ab = await abilitiesOf(db, rows.filter((p) => (know.get(p.id) ?? 0) >= d.scouting.levels[0] + d.scouting.levels[1]).map((p) => p.id));
+  const ab = await abilitiesOf(db, rows.filter((p) => know(p.id) >= d.scouting.levels[0] + d.scouting.levels[1]).map((p) => p.id));
   const board = await boardOf(db, uid, year);
   const targets = await scoutTargets(db, uid);
   const auto = await autoGroup(db, user);
   const prospects = rows
-    .map((p) => view(p, know.get(p.id) ?? 0, st, year, ab.get(p.id) ?? [], board))
+    .map((p) => view(p, know(p.id), st, year, ab.get(p.id) ?? [], board))
     .sort((a, b) => (a.board ?? 1e9) - (b.board ?? 1e9) || b.level - a.level || estimate(b) - estimate(a) || a.id - b.id);
   return {
     turnCode: st.turnCode,
@@ -358,11 +369,17 @@ export async function scoutingStatements(db: SqlExecutor, st: TurnState): Promis
   const full = d.scouting.levels.reduce((t, x) => t + x, 0);
   const targets = await scoutTargets(db, uid);
   const auto = await autoGroup(db, user);
+  // The analytics department and the scouting budget (docs/02 §8.3, §8.5, T4-10).
+  const factor = scoutingFactor(
+    (await facilityLevels(db)).get(user)?.ANALYTICS ?? 1,
+    (await scoutingBudgets(db)).get(user) ?? content().finance.expense.scouting.default,
+    content().finance,
+  );
   const add = new Map<number, number>();
   for (let s = 1; s <= d.scouting.scouts; s++) {
     const t = targets.get(s) ?? { type: 'GROUP' as const, value: auto };
-    const pts = scoutPoints(d);
-    const open = (p: ProspectRow) => (know.get(p.id) ?? 0) + (add.get(p.id) ?? 0) < full;
+    const pts = scoutPoints(d) * factor;
+    const open = (p: ProspectRow) => know(p.id) + (add.get(p.id) ?? 0) < full;
     const pool =
       t.type === 'PLAYER'
         ? rows.filter((p) => String(p.id) === t.value)
@@ -371,7 +388,7 @@ export async function scoutingStatements(db: SqlExecutor, st: TurnState): Promis
     for (const p of pool) add.set(p.id, (add.get(p.id) ?? 0) + pts / pool.length);
   }
   return [...add].map(([id, x]) => {
-    const points = Math.min(full, (know.get(id) ?? 0) + x);
+    const points = Math.min(full, know(id) + x);
     return {
       sql: `INSERT INTO scouting_knowledge (team_id, player_id, level, points, updated_turn_index) VALUES (?, ?, ?, ?, ?)
             ON CONFLICT (team_id, player_id) DO UPDATE SET level = excluded.level, points = excluded.points,
@@ -513,8 +530,10 @@ async function choose(
     )[0]!;
   }
   const mode = teamMode((await winShares(db, st.seasonId - 1)).get(team) ?? 0.5, eco);
+  // The academy narrows the AI's misjudgement (docs/02 §8.5, T4-10).
+  const noise = d.ai.noise * boardNoiseOf((await facilityLevels(db)).get(team)?.ACADEMY ?? 1, content().finance);
   const score = (p: ProspectRow) =>
-    aiBoardScore(p, { mode, needs }, createRng(BigInt(st.masterSeed), `draft-ai-${team}-${p.id}`).normal(0, d.ai.noise), d);
+    aiBoardScore(p, { mode, needs }, createRng(BigInt(st.masterSeed), `draft-ai-${team}-${p.id}`).normal(0, noise), d);
   return [...available].map((p) => ({ p, s: score(p) })).sort((a, b) => b.s - a.s || a.p.id - b.p.id)[0]!.p;
 }
 
@@ -535,7 +554,7 @@ async function runDraft(db: SqlExecutor, o: { readonly auto: boolean; readonly p
   const uid = ids.get(user)!;
   const know = await knowledge(db, uid);
   const board = await boardOf(db, uid, st.year);
-  const userViews = new Map(available.map((p) => [p.id, view(p, know.get(p.id) ?? 0, st, st.year, [], board)]));
+  const userViews = new Map(available.map((p) => [p.id, view(p, know(p.id), st, st.year, [], board)]));
   const statements: SqlStatement[] = [];
   let chosen = o.playerId;
   for (const pick of picks) {

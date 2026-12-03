@@ -39,6 +39,7 @@ import type { FreeAgentsData } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { askOf, ensureContracts, rarities, teamIds, userAbbr } from './contracts.ts';
 import { gmModes } from './gm.ts';
+import { crisisClubs, facilityLevels, inCrisis } from './finance.ts';
 
 const bidding = (turnCode: string) => turnCode === 'O3' || turnCode === 'O4';
 
@@ -97,13 +98,18 @@ async function contexts(db: SqlExecutor, st: TurnState, b: Books) {
       )
     ).map((r) => [Number(r['player_id']), String(r['abbr'])]),
   );
-  const facilities = content().economy.fa.facilities;
+  // The facilities' appeal: their mean level, Lv1 = 0 … Lv5 = 1 (docs/02 §7.4, T4-10).
+  const levels = await facilityLevels(db);
+  const appeal = (team: string) => {
+    const l = levels.get(team);
+    return l ? (Object.values(l).reduce((t, x) => t + x, 0) / Object.values(l).length - 1) / 4 : content().economy.fa.facilities;
+  };
   return (team: string, p: DevRow): OfferContext => {
     const better = (b.roster.get(team) ?? []).filter((x) => x.position === p.position && x.ovr > p.ovr).length;
     return {
       win: games.get(team) ? wins.get(team)! / games.get(team)! : 0.5,
       time: better === 0 ? 1 : better === 1 ? 0.5 : 0.2,
-      facilities,
+      facilities: appeal(team),
       ties: former.get(p.playerId) === team ? 1 : 0,
     };
   };
@@ -210,6 +216,7 @@ export async function faOffer(
   if (row?.['status'] !== 'FA') throw new Error('not a free agent');
   if (offer.years < 1 || offer.years > eco.negotiation.maxYears) throw new Error('years out of range');
   if (offer.salary < eco.minSalary) throw new Error('below the minimum salary');
+  if (offer.salary > eco.minSalary + 1e-9 && (await inCrisis(db, await userAbbr(db)))) throw new Error('crisis');
   const before = await freeAgentsData(db);
   const prior = before.players.find((p) => p.id === playerId)!.offer;
   if (offer.salary - (prior?.salary ?? 0) > before.space + 1e-9) throw new Error('over the cap');
@@ -295,6 +302,7 @@ export async function faResolution(
   // contender leans to veterans, a rebuilding club to youth (T4-09).
   const rng = createRng(master, `fa-ai-${st.turnIndex}`);
   const modes = await gmModes(db, st);
+  const crisis = await crisisClubs(db);
   for (const team of [...ids.keys()].sort()) {
     if (team === user) continue;
     const mode = modes.get(team) ?? 'MIDDLE';
@@ -308,6 +316,8 @@ export async function faResolution(
       if (p.ovr < eco.fa.aiMinOvr || !needs.includes(rosterGroup(p.position))) continue;
       const salary = money(ask.get(p.playerId)! * rng.uniform(eco.fa.aiOverAsk[0], eco.fa.aiOverAsk[1]));
       if (salary > room) continue;
+      // The crisis: only minimum contracts (docs/02 §8.3).
+      if (crisis.has(team) && salary > eco.minSalary) continue;
       add(p.playerId, {
         team,
         offer: { salary, years: wantedYears(ageIn(p.birthYear, st.year), eco), guarantee: eco.negotiation.guaranteeBase },

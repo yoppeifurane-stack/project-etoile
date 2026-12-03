@@ -1296,3 +1296,10 @@ label.block {
   font-size: 0.85rem;
   background: color-mix(in srgb, currentColor 10%, transparent);
 }
+
+/* Finance (T4-10, docs/06 §4.13) */
+.finance .ledger td { text-align: right; font-variant-numeric: tabular-nums; }
+.finance .neg { color: var(--danger, #b3261e); }
+.finance .turn-bars { margin: 0.5rem 0 1rem; max-width: 40rem; }
+.finance .bar-pos { fill: var(--accent, #2e7d32); }
+.finance .bar-neg { fill: var(--danger, #b3261e); }

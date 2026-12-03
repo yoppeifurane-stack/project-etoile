@@ -981,6 +981,7 @@ advanceTurn():
   - 負傷は `injuries`（migration 0006）。`return_turn_index` は「戻れるターン」。週数はエンジンの `weeksOut`（99＝シーズン終了 → 翌年の O1）。部位は今は `UNSPECIFIED`。試合に出るロースターは `loadTeam(..., { available: true })` で負傷中の選手を除き、全員いなくなった枠はエンジンの §11.8（適性順の穴埋め）に任せる。
   - 連携は試合ごとに `chemistryAfterMatch` と `chemistryDecay`（`03` §11.9）を `chemistry` に upsert。
   - ②③④⑦⑧は T4-03 以降のタスクで足す。
+  - T4-10：`finance_ledger`・`facilities`・`loans`（migration 0013、§8 のとおり）と `teams.scouting_budget_m`。⑦でそのターンの記帳と資金・借入、施設の完成（次のターンから効く）、O1 に AI の発注。施設の行・球団の人気・市場規模・開始資金は、最初に使うときに作る（`ensureFinance`。T4-10 より前のセーブも同じ）。
   - T4-09：表の追加なし。`players.status` に `PRACTICE`（育成枠）、`contracts.type` に `OPTION`（5年目オプション、1年）。AI の補充・O8 の整理・デプスチャートの作り直しは②③の AI GM（`apps/desktop/src/worker/gm.ts`）、デプスチャートは2つ目のバッチのあと。
   - T4-07：`trades`・`trade_assets`（migration 0011）。AI の提案は⑨の前に `PROPOSED`（次のターンの `turn_index`）で入り、答えのないまま次のターンが終わると `EXPIRED`。ユーザーの提案は答えと一緒に `ACCEPTED`／`REJECTED` で残り、`ai_eval_json` に評価（比と理由）を入れる。`trade_assets.pick_id` は T4-08 から使う。
   - T4-06：`fa_offers`（migration 0010）。O3・O4 の②③で封印入札を決める（`02` §7.4 の実装）。

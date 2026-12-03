@@ -4,7 +4,7 @@
  * which runs them on the SqlExecutor (Tauri `invoke`) and sends the answer back.
  * @see docs/07_tech_architecture.md §3.3
  */
-import type { Menu } from '@etoile/content';
+import type { FacilityKind, Menu } from '@etoile/content';
 import type { Answer, Difficulty, Offer, PracticePlan, TradeVerdict } from '@etoile/core';
 import type {
   DefensePlan,
@@ -75,6 +75,9 @@ export type WorkerJob =
   | { readonly kind: 'releasePlayer'; readonly player: number }
   | { readonly kind: 'setPractice'; readonly player: number; readonly on: boolean }
   | { readonly kind: 'exerciseOption'; readonly player: number }
+  | { readonly kind: 'finance' }
+  | { readonly kind: 'upgradeFacility'; readonly facility: FacilityKind }
+  | { readonly kind: 'setScoutingBudget'; readonly budget: number }
   | {
       readonly kind: 'savePractice';
       readonly plan: PracticePlan;
@@ -481,6 +484,9 @@ export type JobResult =
   | { readonly kind: 'releasePlayer'; readonly data: ContractsData }
   | { readonly kind: 'setPractice'; readonly data: ContractsData }
   | { readonly kind: 'exerciseOption'; readonly data: ContractsData }
+  | { readonly kind: 'finance'; readonly data: FinanceData }
+  | { readonly kind: 'upgradeFacility'; readonly data: FinanceData }
+  | { readonly kind: 'setScoutingBudget'; readonly data: FinanceData }
   | { readonly kind: 'savePractice'; readonly data: PracticeData }
   | {
       readonly kind: 'gameplanPreview';
@@ -745,6 +751,40 @@ export interface PracticeData {
   readonly plan: PracticePlan;
   readonly maxDrills: number;
   readonly players: readonly PracticeRow[];
+}
+
+/** A facility on the finance screen (T4-10, docs/06 §4.13). */
+export interface FacilityView {
+  readonly kind: FacilityKind;
+  readonly level: number;
+  /** Training exp ×, recovery ×, scouting ×, seats, initial scouting points. */
+  readonly effect: number;
+  readonly upkeep: number;
+  /** The next level when no work is under way. */
+  readonly next?: { readonly to: number; readonly cost: number; readonly weeks: number; readonly effect: number };
+  readonly upgrading?: { readonly to: number; readonly turnsLeft: number };
+}
+
+/** The finance screen (T4-10, docs/06 §4.13). Money in $M. */
+export interface FinanceData {
+  readonly year: number;
+  readonly cash: number;
+  readonly loan: number;
+  readonly loanMax: number;
+  readonly loanRate: number;
+  /** The loan at its limit and still short: only minimum contracts, no building. */
+  readonly crisis: boolean;
+  readonly popularity: number;
+  readonly market: number;
+  readonly budget: { readonly value: number; readonly min: number; readonly max: number };
+  readonly cap: { readonly cap: number; readonly floor: number; readonly payroll: number };
+  /** This season so far, by category (income positive). */
+  readonly season: { readonly rows: readonly { readonly category: string; readonly amount: number }[]; readonly net: number };
+  readonly last?: { readonly rows: readonly { readonly category: string; readonly amount: number }[]; readonly net: number };
+  /** Net by turn of this season (0 = O1). */
+  readonly turns: readonly { readonly turn: number; readonly net: number }[];
+  readonly upkeep: number;
+  readonly facilities: readonly FacilityView[];
 }
 
 /** The contracts screen (T4-05, docs/02 §8.4). Money in $M. */

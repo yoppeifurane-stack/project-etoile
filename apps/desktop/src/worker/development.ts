@@ -9,6 +9,7 @@ import {
   annualDecline,
   archetype,
   convertStep,
+  facilityEffect,
   initialCaps,
   initialProficiency,
   nextCondition,
@@ -21,7 +22,7 @@ import {
   weeklyGrowth,
   type Award,
 } from '@etoile/core';
-import { createRng, type Attrs, type PlayerSnapshot, type Position } from '@etoile/engine';
+import { ATTR_CODES, createRng, type AttrCode, type Attrs, type PlayerSnapshot, type Position } from '@etoile/engine';
 import {
   activeInjuries,
   devStatements,
@@ -37,6 +38,7 @@ import {
   type TurnState,
 } from '@etoile/persistence';
 import { content } from './content.ts';
+import { facilityLevels } from './finance.ts';
 import { practiceOf, type PlayerPractice } from './practice.ts';
 
 export interface DevelopmentOut {
@@ -46,6 +48,12 @@ export interface DevelopmentOut {
 }
 
 /** @see docs/02 §6 */
+/** The practice's experience × the training facility (docs/02 §8.5, T4-10). */
+function trained(exp: number | Readonly<Record<AttrCode, number>>, k: number): number | Record<AttrCode, number> {
+  if (typeof exp === 'number') return exp * k;
+  return Object.fromEntries(ATTR_CODES.map((a) => [a, exp[a] * k])) as Record<AttrCode, number>;
+}
+
 export async function developmentWeek(
   db: SqlExecutor,
   st: TurnState,
@@ -66,6 +74,8 @@ export async function developmentWeek(
       fits.set(`${Number(r['player_id'])}|${String(r['position'])}`, Number(r['proficiency']));
   const lines = await turnLines(db, st.seasonId, st.turnCode);
   const hurt = await activeInjuries(db);
+  // The training facility (docs/02 §8.5, T4-10).
+  const levels = await facilityLevels(db);
   const serious = o1 ? await seriouslyInjured(db, st.seasonId - 1, dev.retirement.seriousWeeks) : new Set<number>();
   const games = (await seasonGames(db, st.seasonId)).filter(
     (g) => g.turnCode === st.turnCode && g.status === 'FINAL',
@@ -130,7 +140,7 @@ export async function developmentWeek(
         { age, growthType: p.growthType, potential: p.potential, attrs, caps, exp },
         line?.snaps ?? 0,
         dev,
-        pr?.effect.exp ?? 1,
+        trained(pr?.effect.exp ?? 1, facilityEffect('TRAINING', levels.get(p.team)?.TRAINING ?? 1, c.finance)),
       );
       attrs = g.attrs;
       exp = g.exp;

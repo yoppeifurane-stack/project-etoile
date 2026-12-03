@@ -25,5 +25,6 @@ export * from './schemas/generation.ts';
 export * from './schemas/development.ts';
 export * from './schemas/economy.ts';
 export * from './schemas/draft.ts';
+export * from './schemas/finance.ts';
 export * from './refs.ts';
 export * from './lint.ts';

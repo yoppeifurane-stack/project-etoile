@@ -1508,7 +1508,7 @@ const p = B.injury.base /*0.006*/ * (1.6 - eff(pl,'INJ')/100)
 ```
 目標：チームあたり1試合 約0.9件、うち複数週欠場 約0.4件。
 
-**実装（T1-20）**：判定するのは、タックル（ランと捕球後のコンタクト）のボールキャリアとタックラー、サックとつぶされながらの投げの QB と最初に届いたラッシャー（ブロックはまだ数えない）。1プレーで1人1回。式の係数は `injury.base`・`injBase`・`injDiv`・`fatigueBelow`・`fatigueDiv`、重症度は `injury.severity`（割合と欠場週の範囲。0 はその試合だけ、99 はシーズン終了）。負傷した選手はその試合にもう出ない。試合の設定 `options.injuryRate`（既定1、0 で負傷なし）。`injury.base` はキャリブレーションで 0.006 → **0.008**（チームあたり 0.69 → 0.90件）。記録は `PlayRecord.result.injuries`・`MatchResult.injuries`、ラン・パスに出た選手は `PlayRecord.participants`、試合の終わりのエネルギーは `MatchResult.endEnergy`。
+**実装（T1-20）**：判定するのは、タックル（ランと捕球後のコンタクト）のボールキャリアとタックラー、サックとつぶされながらの投げの QB と最初に届いたラッシャー（ブロックはまだ数えない）。1プレーで1人1回。式の係数は `injury.base`・`injBase`・`injDiv`・`fatigueBelow`・`fatigueDiv`、重症度は `injury.severity`（割合と欠場週の範囲。0 はその試合だけ、99 はシーズン終了）。負傷した選手はその試合にもう出ない。試合の設定 `options.injuryRate`（既定1、0 で負傷なし）。`injury.base` はキャリブレーションで 0.006 → **0.008**（チームあたり 0.69 → 0.90件）。**T4-10**：チームごとの倍率 `TeamSnapshot.injuryRate`（メディカルセンター、`02` §8.5。既定1）を `settings.injuryRate` に掛ける。既定のままなら乱数の引き方も結果も変わらない（エンジン版数は据え置き）。記録は `PlayRecord.result.injuries`・`MatchResult.injuries`、ラン・パスに出た選手は `PlayRecord.participants`、試合の終わりのエネルギーは `MatchResult.endEnergy`。
 
 ---
 
