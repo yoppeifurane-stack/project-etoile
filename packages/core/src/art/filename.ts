@@ -25,6 +25,8 @@ export function variantAllowed(slot: ArtSlot, variant: string): boolean {
   if (variant === '') return true;
   if ((OUTFITS as readonly string[]).includes(variant)) return slot === 'CARD' || slot === 'STAND';
   if ((EXPRESSIONS as readonly string[]).includes(variant)) return slot === 'STAND';
+  // Event outfits (docs/11 §3; T3-14): EVENT_1, EVENT_2, … like the basic outfits.
+  if (/^EVENT_[1-9]\d*$/.test(variant)) return slot === 'CARD' || slot === 'STAND';
   return false;
 }
 

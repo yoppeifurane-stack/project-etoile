@@ -9,10 +9,8 @@
 import { useEffect, useState, type DragEvent } from 'react';
 import {
   DEFAULT_FOCAL,
-  SLOT_WIDTH,
-  artWidthFor,
+  EXPRESSIONS,
   checkImage,
-  cropVariant,
   initialCrops,
   inspectImage,
   type Appearance,
@@ -30,6 +28,8 @@ import { PlayerCard } from './PlayerCard.tsx';
 import { PlayerPicture } from './Portrait.tsx';
 import { AppearanceEditor } from './AppearanceEditor.tsx';
 import { PromptHelper } from '../art/PromptHelper.tsx';
+import { CARD_PX, FEED_ICON, ROSTER_ICON, mainSlots, prepareMain } from '../art/slots.ts';
+import { BulkAdd } from './BulkAdd.tsx';
 
 export interface VisualActions {
   load(): Promise<VisualData>;
@@ -40,10 +40,6 @@ export interface VisualActions {
 }
 
 const ACCEPT = 'image/png,image/jpeg,image/webp';
-/** Sizes the screens show (docs/11 §3.1): roster row, match feed, card. */
-const ROSTER_ICON = 28;
-const FEED_ICON = 32;
-const CARD_PX = 112;
 const SCENE_PX = 180;
 
 /** The file's bytes (FileReader where `arrayBuffer` is missing, as in older engines). */
@@ -57,6 +53,8 @@ export function readBytes(file: File): Promise<Uint8Array> {
     r.readAsArrayBuffer(file);
   });
 }
+
+const isExpression = (v: string) => (EXPRESSIONS as readonly string[]).includes(v);
 
 const issueText = (i: ImageIssue) =>
   t(`visual.check.${i.code}`, {
@@ -158,22 +156,12 @@ export function VisualTab({
     run(async () => {
       if (!draft) return;
       const { asset, value } = draft;
-      const d = await actions.save([
-        { slot: 'MAIN', hash: asset.hash, crop: null, focal: value.focal },
-        { slot: 'ICON', hash: asset.hash, crop: value.ICON },
-        { slot: 'CARD', hash: asset.hash, crop: value.CARD },
-      ]);
+      const d = await actions.save(mainSlots(asset.hash, value.focal, value.ICON, value.CARD));
       setData(d);
       setDraft(null);
       setCheck(null);
       // The stored sizes and the ones the screens ask for (docs/11 §7.2).
-      await lib.prepare(asset.hash, [
-        cropVariant(value.ICON, SLOT_WIDTH.ICON),
-        cropVariant(value.ICON, artWidthFor(ROSTER_ICON)),
-        cropVariant(value.ICON, artWidthFor(FEED_ICON)),
-        cropVariant(value.CARD, SLOT_WIDTH.CARD),
-        cropVariant(value.CARD, artWidthFor(CARD_PX)),
-      ]);
+      await prepareMain(lib, asset.hash, value.ICON, value.CARD);
     });
 
   const onDrop = (e: DragEvent<HTMLDivElement>) => {
@@ -201,7 +189,16 @@ export function VisualTab({
   };
   const slotLine = (s: ArtSlot) => {
     const a = art[s];
-    if (s === 'STAND') return t('visual.slot.later');
+    if (s === 'STAND') {
+      // The variants (docs/11 §3): shown in the event screens with T6-02.
+      const live = data.history.filter((v) => v.active && v.variant !== '');
+      const expr = live.filter((v) => v.slot === 'STAND' && isExpression(v.variant)).length;
+      const outfit = live.filter((v) => !isExpression(v.variant)).length;
+      const base = a ? `✔ ${nameOf(a.hash)}` : t('visual.slot.none');
+      return expr + outfit > 0
+        ? `${base}（${t('visual.slot.variants', { expr: expr + (a ? 1 : 0), outfit })}）`
+        : base;
+    }
     if (!a) return t('visual.slot.none');
     if (s !== 'MAIN' && art.MAIN && a.hash === art.MAIN.hash && a.crop)
       return t('visual.slot.fromMain');
@@ -277,6 +274,13 @@ export function VisualTab({
           )}
         </div>
       </div>
+
+      <BulkAdd
+        busy={busy}
+        now={now}
+        run={run}
+        onSave={async (slots) => setData(await actions.save(slots))}
+      />
 
       {check && (
         <section className="card" aria-label={t('visual.check')}>

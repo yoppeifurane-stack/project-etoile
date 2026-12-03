@@ -111,7 +111,7 @@ describe('visual tab (T3-12)', () => {
       </ArtContext.Provider>,
     );
     await screen.findByRole('heading', { name: 'スロット' });
-    expect(screen.getAllByText('なし（自動生成の肖像）')).toHaveLength(3);
+    expect(screen.getAllByText('なし（自動生成の肖像）')).toHaveLength(4);
     expect(screen.getByText(/成人女性/)).toBeTruthy();
 
     // A file that is not a picture stops at the check.
@@ -158,7 +158,7 @@ describe('visual tab (T3-12)', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: '自動生成に戻す' }));
     });
-    await waitFor(() => expect(screen.getAllByText('なし（自動生成の肖像）')).toHaveLength(3));
+    await waitFor(() => expect(screen.getAllByText('なし（自動生成の肖像）')).toHaveLength(4));
     await act(async () => {
       fireEvent.click(within(hist).getAllByRole('button', { name: 'これを使う' })[0]!);
     });

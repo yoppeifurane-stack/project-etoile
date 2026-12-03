@@ -40,6 +40,8 @@ import { Roster } from './players/Roster.tsx';
 import { PlayerDetail } from './players/PlayerDetail.tsx';
 import type { VisualActions } from './players/VisualTab.tsx';
 import { VisualStatus } from './players/VisualStatus.tsx';
+import { saveMainFromFile } from './players/BulkAdd.tsx';
+import { useArt } from './art/library.ts';
 
 /** The sections that have a screen so far (docs/06 §3; the rest come with T3-05 and later). */
 const AVAILABLE: ReadonlySet<Section> = new Set([
@@ -120,6 +122,7 @@ export function App({
       (await jobs!.run({ kind: 'gameplanPreview', plan })).preview,
     [jobs],
   );
+  const art = useArt();
   /** The visual tab's jobs per player (T3-12); a change refreshes the roster. */
   const visualActions = useMemo(() => {
     const cache = new Map<string, VisualActions>();
@@ -410,6 +413,10 @@ export function App({
                 <Roster
                   data={roster}
                   onOpen={(id) => setScreen({ name: 'game', section: 'ROSTER', player: id })}
+                  onDropMain={async (id, file) => {
+                    const a = visualActions(id);
+                    if (a) await saveMainFromFile(art, file, now(), a.save);
+                  }}
                 />
               </>
             );
