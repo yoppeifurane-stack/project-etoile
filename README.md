@@ -105,5 +105,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 2 | T2-16 プレスナップの読みがスナップ後に効く仕組み、司令塔・守備の司令塔・偽装の名手を U に（M2 ① 達成）→ `docs/calibration/T2-16.md` | ✅ |
 | Phase 3 | T3-00 32球団の名前の点検（実在のプロ球団と重なる・紛らわしい愛称を変更）| ✅ |
 | Phase 3 | T3-01 デスクトップの骨組み（Tauri 2＋React＋Vite、Web Worker、UI 経由の DB 中継、Rust の SQL 実行器） | ✅ |
+| Phase 3 | T3-02 永続化（移行の仕組み、Phase 3 の表、node:sqlite の実行器、新しいゲームの書き込みと球団の読み込み） | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。

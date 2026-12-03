@@ -9,7 +9,7 @@
  */
 import type { LeagueTeam, Positions, RosterGroup } from '@etoile/content';
 import { initialProficiency } from '../players/positions.ts';
-import { generatePlayer, type GenerationContent } from '../players/generate.ts';
+import { generatePlayer, type GenerationContent, type PlayerProfile } from '../players/generate.ts';
 import {
   ATTR_CODES,
   createRng,
@@ -45,6 +45,21 @@ export function leagueRoster(
   positions?: Positions,
   gen?: GenerationContent,
 ): TeamSnapshot {
+  return leagueRosterWithProfiles(team, seed, positions, gen).team;
+}
+
+/**
+ * The same roster with each generated player's profile (name, age, region, hidden growth type and
+ * potential, …) by player id, for saving a new game (T3-02). Same draws as `leagueRoster`.
+ * @see docs/02 §4.2, docs/08 §4
+ */
+export function leagueRosterWithProfiles(
+  team: LeagueTeam,
+  seed: bigint,
+  positions?: Positions,
+  gen?: GenerationContent,
+): { readonly team: TeamSnapshot; readonly profiles: ReadonlyMap<string, PlayerProfile> } {
+  const profiles = new Map<string, PlayerProfile>();
   const base = standardTeam(team.id);
   const rng = createRng(seed, `roster-${team.id}`);
   const starters = new Set(
@@ -69,6 +84,7 @@ export function leagueRoster(
         gen,
         rng,
       );
+      profiles.set(g.player.id, g.profile);
       return { ...g.player, ...fit };
     }
     const attrs = Object.fromEntries(
@@ -81,7 +97,7 @@ export function leagueRoster(
     return { ...p, attrs, ...fit };
   });
   const r = team.coach;
-  return {
+  const snapshot: TeamSnapshot = {
     ...base,
     players,
     coach: {
@@ -106,4 +122,5 @@ export function leagueRoster(
       baseFront: team.plan.baseFront,
     },
   };
+  return { team: snapshot, profiles };
 }

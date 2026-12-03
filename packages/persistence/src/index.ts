@@ -24,3 +24,6 @@ export interface SqlExecutor {
   /** Runs the statements in one transaction (all or none). */
   execBatch(statements: readonly SqlStatement[]): Promise<void>;
 }
+
+export * from './migrate.ts';
+export * from './world.ts';

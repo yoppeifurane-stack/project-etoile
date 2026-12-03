@@ -106,7 +106,17 @@ importers:
         specifier: workspace:*
         version: link:../content
 
-  packages/persistence: {}
+  packages/persistence:
+    dependencies:
+      '@etoile/content':
+        specifier: workspace:*
+        version: link:../content
+      '@etoile/core':
+        specifier: workspace:*
+        version: link:../core
+      '@etoile/engine':
+        specifier: workspace:*
+        version: link:../engine
 
 packages:
 

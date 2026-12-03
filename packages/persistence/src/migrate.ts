@@ -1,0 +1,39 @@
+/**
+ * Migrations (docs/08 §15): `PRAGMA user_version` is the schema version; each pending migration
+ * runs in one batch together with the new version, so a failed migration leaves the save as it
+ * was. (The backup copy before a migration is the app's job, docs/08 §15.)
+ * @see docs/08_data_model.md §15
+ */
+import type { SqlExecutor } from './index.ts';
+import { MIGRATION_0001 } from './migrations/0001_phase3.ts';
+
+/** Migrations in order; index + 1 is the version each one brings. */
+export const MIGRATIONS: readonly (readonly string[])[] = [MIGRATION_0001];
+
+/** The schema version of the latest migration. */
+export const SCHEMA_VERSION = MIGRATIONS.length;
+
+/** The save's schema version (0 = empty). */
+export async function schemaVersion(db: SqlExecutor): Promise<number> {
+  const [row] = await db.query('PRAGMA user_version');
+  return Number(row?.['user_version'] ?? 0);
+}
+
+/**
+ * Brings the save up to SCHEMA_VERSION; returns the versions applied. A save newer than this
+ * build is refused.
+ */
+export async function migrate(db: SqlExecutor): Promise<number[]> {
+  const from = await schemaVersion(db);
+  if (from > SCHEMA_VERSION)
+    throw new Error(`the save is schema ${from}, newer than this build (${SCHEMA_VERSION})`);
+  const applied: number[] = [];
+  for (let v = from + 1; v <= SCHEMA_VERSION; v++) {
+    await db.execBatch([
+      ...MIGRATIONS[v - 1]!.map((sql) => ({ sql })),
+      { sql: `PRAGMA user_version = ${v}` },
+    ]);
+    applied.push(v);
+  }
+  return applied;
+}

@@ -154,7 +154,7 @@
 |---|---|---|
 | T3-00 | **（ユーザーの指示）** 32球団の名前の点検：実在のプロ球団（NFL・WNBA・NWSL・女子アメフトのリーグなど）と照らし、同じ・紛らわしい名前を変える（Chicago Ravens の「Ravens」は NFL の Baltimore Ravens の愛称で CLAUDE.md に反する）。ユーザーのチームの仮名 Las Vegas Étoiles はそのまま。`content/league.json`・`league-gen` の禁止リスト・`02` §4.1。**結果**：済み（主要4球団と生成7球団の愛称を変えた。禁止リスト `REAL_TEAM_NICKNAMES` を全球団に） | `02` §4.1、ADR-004、D-01 |
 | T3-01 | Tauri 2＋React＋Vite雛形、Web Worker、UIスレッド中継のIPC（WorkerからのIPC可否を最初に検証）、Rust側SQL実行器。**結果**：済み（`07` §3.3 の実装メモ。ワーカーからの IPC の確認は Mac で、`docs/mac-checks.md`） | `07` §3.3 |
-| T3-02 | persistence：SqlExecutor（Tauri版・node:sqlite版）、マイグレーション基盤、Phase 3のテーブル | `08`, `07` §3.3 |
+| T3-02 | persistence：SqlExecutor（Tauri版・node:sqlite版）、マイグレーション基盤、Phase 3のテーブル。**結果**：済み（`08` §15 の実装メモ。Tauri 版は T3-01、node:sqlite 版・移行・Phase 3 の表・新しいゲームの書き込みと球団の読み込み） | `08`, `07` §3.3 |
 | T3-03 | ニューゲーム（初期データ生成）・セーブ／ロード・自動セーブ | `02` §4.2, §13 |
 | T3-04 | 共通レイアウト・ダッシュボード（仮） | `06` §3, §4.1 |
 | T3-05 | ロースター・選手カード・選手詳細 | `06` §4.2〜4.4 |
