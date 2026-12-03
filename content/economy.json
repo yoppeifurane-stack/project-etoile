@@ -201,22 +201,24 @@
       "turns": [
         "O5",
         "O7",
+        "O8",
+        "W7",
         "W8",
         "W9",
         "W10",
         "W11"
       ],
       "buy": {
-        "CONTEND": 0.5,
-        "MIDDLE": 0.15,
+        "CONTEND": 0.9,
+        "MIDDLE": 0.7,
         "REBUILD": 0
       },
       "sellers": [
         "REBUILD",
         "MIDDLE"
       ],
-      "upgrade": 3,
-      "candidates": 4,
+      "upgrade": 2,
+      "candidates": 12,
       "maxAssets": 3,
       "youngAge": 25
     }
@@ -300,17 +302,18 @@
     },
     "cycle": {
       "contend": {
-        "keep": 0.45,
+        "keep": 0.5,
         "maxYears": 4
       },
       "rebuild": {
-        "minYears": 2,
-        "maxYears": 3,
-        "win": 0.5
+        "minYears": 1,
+        "maxYears": 2,
+        "win": 0.55,
+        "middle": 0.45
       },
       "middle": {
         "contend": 0.55,
-        "rebuild": 0.38
+        "rebuild": 0.33
       },
       "oldAge": 30.0,
       "youngAge": 26.5

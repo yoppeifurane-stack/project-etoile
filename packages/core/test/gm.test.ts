@@ -110,8 +110,9 @@ describe('AI GM colours and cycle (T4-15, ADR-007)', () => {
     assert.deepEqual(nextGmCycle(c0, s(0.6, C.oldAge, 2031), eco), { mode: 'REBUILD', since: 2031 });
     assert.equal(nextGmCycle(c0, s(0.3, 27, 2031), eco).mode, 'REBUILD');
     const r0: GmCycle = { mode: 'REBUILD', since: 2030 };
-    assert.equal(nextGmCycle(r0, s(0.8, 24, 2031), eco), r0);
-    assert.equal(nextGmCycle(r0, s(0.6, 27, 2030 + C.rebuild.minYears), eco).mode, 'CONTEND');
+    assert.equal(nextGmCycle(r0, s(0.8, 24, 2030 + C.rebuild.minYears - 1), eco), r0);
+    assert.equal(nextGmCycle(r0, s(C.rebuild.win, 27, 2030 + C.rebuild.minYears), eco).mode, 'CONTEND');
+    assert.equal(nextGmCycle(r0, s(C.rebuild.middle, 28, 2030 + C.rebuild.minYears), eco).mode, 'MIDDLE');
     assert.equal(nextGmCycle(r0, s(0.3, 28, 2030 + C.rebuild.minYears), eco), r0);
     assert.equal(nextGmCycle(r0, s(0.3, 28, 2030 + C.rebuild.maxYears), eco).mode, 'MIDDLE');
     const m0: GmCycle = { mode: 'MIDDLE', since: 2030 };

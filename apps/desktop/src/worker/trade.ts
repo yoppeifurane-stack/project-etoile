@@ -561,7 +561,7 @@ function packageFor(
   const eco = economy();
   const A = eco.trade.ai;
   const sellerView = w.views.get(seller)!;
-  const want = tradeValue(target, sellerView, eco) * eco.trade.threshold.NORMAL;
+  const want = tradeValue(target, sellerView, eco) * eco.trade.threshold.ROOKIE;
   const mine = (w.rows.get(buyer) ?? []).map((p) => w.players.get(p.playerId)!);
   const untouch = untouchables(w, buyer);
   const depth = new Set<number>();
@@ -597,7 +597,7 @@ function packageFor(
  * AI–AI trades (T4-16, ADR-007): on the turns before the deadline and around the draft, each AI
  * club may (by its mode's chance) try one deal: a seller's player who clearly upgrades its
  * starter, paid with young depth and picks. Both clubs judge it as they judge the user's offers
- * (NORMAL); a club makes one deal a turn. The trades go to the news. @see docs/02 §7.5
+ * (with the threshold 1.0: each side gets at least what it gives); a club makes one deal a turn. The trades go to the news. @see docs/02 §7.5
  */
 export async function aiTrades(
   db: SqlExecutor,
@@ -633,9 +633,9 @@ export async function aiTrades(
     for (const { p, s } of targets) {
       const deal = packageFor(w, buyer, s, p);
       if (!deal) continue;
-      const sv = await verdictBetween(db, w, s, buyer, deal.players, [p.id], deal.picks, [], 0, 'NORMAL');
+      const sv = await verdictBetween(db, w, s, buyer, deal.players, [p.id], deal.picks, [], 0, 'ROOKIE');
       if (!sv.accept) continue;
-      const bv = await verdictBetween(db, w, buyer, s, [p.id], deal.players, [], deal.picks, 0, 'NORMAL');
+      const bv = await verdictBetween(db, w, buyer, s, [p.id], deal.players, [], deal.picks, 0, 'ROOKIE');
       if (!bv.accept) continue;
       out.push(
         ...recordStatements(w, buyer, s, buyer, 'ACCEPTED', deal.players, [p.id], bv, st.turnIndex, deal.picks, []),

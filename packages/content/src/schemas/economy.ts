@@ -186,11 +186,12 @@ export const EconomySchema = z.strictObject({
      * (win share ≥ contend.keep) for up to contend.maxYears, then rebuilds if it is old or losing,
      * else is middle; a rebuild lasts rebuild.minYears at least and opens its window when the
      * team is young or winning, or after rebuild.maxYears; a middle club goes for it at
-     * middle.contend+ and rebuilds at middle.rebuild- or when old.
+     * middle.contend+ and rebuilds at middle.rebuild- or when old. A rebuild that wins rebuild.middle+
+     * (or has lasted maxYears) becomes middle; rebuild.win+ or a young team goes straight to contend.
      */
     cycle: z.strictObject({
       contend: z.strictObject({ keep: z.number(), maxYears: z.number().int().min(1) }),
-      rebuild: z.strictObject({ minYears: z.number().int().min(1), maxYears: z.number().int().min(1), win: z.number() }),
+      rebuild: z.strictObject({ minYears: z.number().int().min(1), maxYears: z.number().int().min(1), win: z.number(), middle: z.number() }),
       middle: z.strictObject({ contend: z.number(), rebuild: z.number() }),
       oldAge: z.number(),
       youngAge: z.number(),
