@@ -31,6 +31,8 @@ export interface SlotInfo {
 export interface SaveStore {
   /** The open game's database (stable: it follows new games and loads). */
   readonly executor: SqlExecutor;
+  /** learning.db (T5-04, docs/08 §11): shared by every save. */
+  readonly learning?: SqlExecutor;
   /** Opens the working database; `fresh` empties it first (a new game). */
   openGame(fresh: boolean): Promise<void>;
   /** Writes the open game into a slot (`auto`: the autosave rotation); returns the slot used. */
@@ -46,6 +48,7 @@ export interface SaveStore {
 export function tauriSaveStore(): SaveStore {
   return {
     executor: tauriSqlExecutor(),
+    learning: tauriSqlExecutor('learning'),
     openGame: (fresh) => invoke('game_open', { fresh }),
     save: (slot) => invoke<SlotName>('save_write', { slot }),
     load: (slot) => invoke('save_load', { slot }),

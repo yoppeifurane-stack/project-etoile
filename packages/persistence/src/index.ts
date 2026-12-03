@@ -35,3 +35,6 @@ export * from './week.ts';
 export * from './development.ts';
 export * from './practice.ts';
 export * from './contracts.ts';
+export * from './learning/schema.ts';
+export * from './learning/repo.ts';
+export * from './learning/spend.ts';

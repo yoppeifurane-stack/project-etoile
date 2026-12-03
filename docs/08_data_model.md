@@ -896,6 +896,14 @@ SQLiteのWALモードでは、ATTACHした複数DBにまたがるトランザク
 3. 学習DB：`wallet_ledger` を `CONFIRMED` に更新。
 4. 起動時の照合：`PENDING` のまま残った `ref` について、セーブ側に `APPLIED` があれば `CONFIRMED`、なければ `CANCELLED` にして残高を戻す。
 
+**実装（T5-04）**：`packages/persistence/src/learning/`（`schema.ts`・`repo.ts`・`spend.ts`）、セーブ側はマイグレーション 0018（`learning_spends`）。
+- ファイル：`<ユーザーデータ>/learning.db`。Rust のコマンド `learning_query`・`learning_exec_batch`（セーブとは別の接続、最初に使うときに開く）。ブラウザのプレビューではメモリ上（再読み込みで消える）。
+- 起動時：マイグレーション（`PRAGMA user_version`、セーブと同じ方式で別の一覧）と、内蔵デッキの投入（新しい語だけ足す）。
+- 学習DBに足した列（**判断**）：`vocab_items` の `plural_only`・`feminine`・`example_form`・`notes`（出題に使う）、`vocab_cards.learning_steps`、`daily_learning` の `capped`（上限に数えた値）と `rested_rate`。
+- `wallet_ledger.save_slot` には、スロット名ではなく**ゲームの鍵**（`save_meta` の `master_seed@created_at`）を入れる（スロットをまたいで同じゲームを見分けるため）。照合は、開いたゲームの鍵の `PENDING` だけを対象にする（別のゲームのものは、そのゲームを開いたときに照合）。
+- 照合はゲームを開くたび（続きから・ロード・ニューゲームのあと）。2段目（セーブ側）が失敗したときは、その場で取り消して残高を戻す。
+- **判断**：確定した使用は取り消さない（古いスロットをロードしても戻らない。ゲーム内のほかの行動と同じ）。
+
 ---
 
 ## 12. コンテンツJSON（同梱・読み取り専用）

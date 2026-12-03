@@ -309,6 +309,9 @@ importers:
       '@etoile/engine':
         specifier: workspace:*
         version: link:../engine
+      '@etoile/learning':
+        specifier: workspace:*
+        version: link:../learning
 
 packages:
 

@@ -49,6 +49,8 @@ const isSlot = (s: string): s is SlotName => {
 
 export function browserSaveStore(SQL: SqlJsStatic): SaveStore {
   let current: Database = new SQL.Database();
+  // learning.db of the browser preview: in memory (a reload forgets it).
+  const learning: Database = new SQL.Database();
   const slots = new Map<SlotName, { bytes: Uint8Array; at: number }>();
   let clock = 0;
   const check = (slot: string): SlotName => {
@@ -69,6 +71,7 @@ export function browserSaveStore(SQL: SqlJsStatic): SaveStore {
   };
   return {
     executor: sqlJsExecutor(() => current),
+    learning: sqlJsExecutor(() => learning),
     openGame: async (fresh) => {
       if (fresh) {
         current.close();

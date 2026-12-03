@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Persistence: the SQL executor interface, schema and migrations, repositories (docs/08, docs/07 \u00a73.3)",
+  "description": "Persistence: the SQL executor interface, schema and migrations, repositories (docs/08, docs/07 §3.3)",
   "exports": {
     ".": "./src/index.ts",
     "./node": "./src/node.ts"
@@ -11,6 +11,7 @@
   "dependencies": {
     "@etoile/content": "workspace:*",
     "@etoile/core": "workspace:*",
-    "@etoile/engine": "workspace:*"
+    "@etoile/engine": "workspace:*",
+    "@etoile/learning": "workspace:*"
   }
 }

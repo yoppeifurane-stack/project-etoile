@@ -1,0 +1,304 @@
+/**
+ * learning.db repositories (T5-04): decks into cards, the day's queue, a review (schedule,
+ * points, the day, the wallet), and the two-phase spend across learning.db and a save.
+ * Times and the local date come from the caller.
+ * @see docs/08_data_model.md §11, §11.1, docs/02_gdd.md §10.3–10.5
+ */
+import {
+  addToWallet,
+  answerPoints,
+  cardModes,
+  countingDay,
+  creditDay,
+  dailyQueue,
+  newCardCap,
+  newCardMemory,
+  rateAnswer,
+  RATINGS,
+  reviewCard,
+  speedLines,
+  startDay,
+  type BonusStrength,
+  type CardMemory,
+  type DayState,
+  type Mode,
+  type PartOfSpeech,
+  type PointType,
+  type QueueCard,
+  type RewardConfig,
+  type SrsConfig,
+  type SrsRating,
+  type Verdict,
+  type VocabItem,
+  type Wallet,
+} from '@etoile/learning';
+import type { SqlExecutor, SqlRow, SqlStatement, SqlValue } from '../index.ts';
+import { migrate } from '../migrate.ts';
+import { LEARNING_MIGRATIONS } from './schema.ts';
+
+/** The numbers of `content/learning.json`. */
+export interface LearningNumbers {
+  readonly srs: SrsConfig;
+  readonly rewards: RewardConfig;
+}
+
+/** Brings learning.db up to date. */
+export const migrateLearning = (db: SqlExecutor) => migrate(db, LEARNING_MIGRATIONS);
+
+/** A deck as in `content/vocab/*.json` (or made from a user's CSV). */
+export interface DeckInput {
+  readonly id: string;
+  readonly name: string;
+  readonly source: 'BUILTIN' | 'USER';
+  readonly cefr?: string;
+  readonly dataSource?: string;
+  readonly license?: string;
+  readonly items: readonly Omit<VocabItem, 'deckId'>[];
+}
+
+const n = (v: SqlValue | undefined) => Number(v ?? 0);
+const s = (v: SqlValue | undefined) => (v === null || v === undefined ? null : String(v));
+
+/**
+ * Puts a deck in (or adds its new words): the words, and a New card for each of their forms.
+ * Words already there keep their cards. Returns the cards added.
+ * @see docs/08 §11
+ */
+export async function installDeck(db: SqlExecutor, deck: DeckInput, now: string): Promise<number> {
+  const before = n((await db.query('SELECT COUNT(*) AS c FROM vocab_cards'))[0]?.['c']);
+  const m = newCardMemory(now);
+  const st: SqlStatement[] = [
+    { sql: 'INSERT OR IGNORE INTO vocab_decks (deck_id, name, source) VALUES (?, ?, ?)', params: [deck.id, deck.name, deck.source] },
+  ];
+  for (const x of deck.items) {
+    st.push({
+      sql: `INSERT OR IGNORE INTO vocab_items (item_id, deck_id, lemma, pos, gender, plural, plural_only, feminine, ipa,
+              meanings_ja_json, example_fr, example_ja, example_form, cefr, freq_rank, notes, tags_json, source, license)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      params: [
+        x.id, deck.id, x.lemma, x.pos, x.gender ?? null, x.plural ?? null, x.pluralOnly ? 1 : 0, x.feminine ?? null, x.ipa ?? null,
+        JSON.stringify(x.meanings), x.exampleFr ?? null, x.exampleJa ?? null, x.exampleForm ?? null, x.cefr ?? deck.cefr ?? null,
+        x.freqRank ?? null, x.notes ?? null, x.tags ? JSON.stringify(x.tags) : null, deck.dataSource ?? null, deck.license ?? null,
+      ],
+    });
+    for (const mode of cardModes({ ...x, deckId: deck.id }))
+      st.push({
+        sql: `INSERT OR IGNORE INTO vocab_cards (item_id, mode, due, stability, difficulty, elapsed_days, scheduled_days,
+                learning_steps, reps, lapses, state, last_review) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        params: [x.id, mode, m.due, m.stability, m.difficulty, m.elapsedDays, m.scheduledDays, m.learningSteps, m.reps, m.lapses, m.state, m.lastReview],
+      });
+  }
+  await db.execBatch(st);
+  return n((await db.query('SELECT COUNT(*) AS c FROM vocab_cards'))[0]?.['c']) - before;
+}
+
+const itemOf = (r: SqlRow): VocabItem => ({
+  id: String(r['item_id']),
+  deckId: String(r['deck_id']),
+  lemma: String(r['lemma']),
+  pos: String(r['pos']) as PartOfSpeech,
+  gender: s(r['gender']) as 'm' | 'f' | null,
+  plural: s(r['plural']),
+  pluralOnly: n(r['plural_only']) === 1,
+  feminine: s(r['feminine']),
+  ipa: s(r['ipa']),
+  meanings: JSON.parse(String(r['meanings_ja_json'])) as string[],
+  exampleFr: s(r['example_fr']),
+  exampleJa: s(r['example_ja']),
+  exampleForm: s(r['example_form']),
+  cefr: s(r['cefr']),
+  freqRank: r['freq_rank'] === null ? null : n(r['freq_rank']),
+  notes: s(r['notes']),
+  ...(r['tags_json'] ? { tags: JSON.parse(String(r['tags_json'])) as string[] } : {}),
+});
+
+/** The words of the enabled decks (the choices of the questions are drawn from them). */
+export async function enabledItems(db: SqlExecutor): Promise<VocabItem[]> {
+  const rows = await db.query(
+    `SELECT i.* FROM vocab_items i JOIN vocab_decks d ON d.deck_id = i.deck_id WHERE d.enabled = 1 ORDER BY i.item_id`,
+  );
+  return rows.map(itemOf);
+}
+
+const memoryOf = (r: SqlRow): CardMemory => ({
+  due: String(r['due']),
+  stability: n(r['stability']),
+  difficulty: n(r['difficulty']),
+  elapsedDays: n(r['elapsed_days']),
+  scheduledDays: n(r['scheduled_days']),
+  learningSteps: n(r['learning_steps']),
+  reps: n(r['reps']),
+  lapses: n(r['lapses']),
+  state: n(r['state']),
+  lastReview: s(r['last_review']),
+});
+
+/** The learner's settings (`learning_profile.settings_json`). */
+export interface LearningSettings {
+  readonly bonusStrength: BonusStrength;
+  readonly newPerDay: number;
+}
+
+export async function learningSettings(db: SqlExecutor, cfg: LearningNumbers): Promise<LearningSettings> {
+  const [row] = await db.query('SELECT settings_json FROM learning_profile WHERE id = 1');
+  const raw = JSON.parse(String(row?.['settings_json'] ?? '{}')) as Partial<LearningSettings>;
+  return { bonusStrength: raw.bonusStrength ?? 'STANDARD', newPerDay: newCardCap(raw.newPerDay, cfg.srs) };
+}
+
+export async function saveLearningSettings(db: SqlExecutor, v: LearningSettings): Promise<void> {
+  await db.execBatch([{ sql: 'UPDATE learning_profile SET settings_json = ? WHERE id = 1', params: [JSON.stringify(v)] }]);
+}
+
+/** The day's row, or a new day's counters (with its rested bonus). */
+async function dayState(db: SqlExecutor, date: string, cfg: LearningNumbers): Promise<DayState & { exists: boolean; newCards: number }> {
+  const [row] = await db.query('SELECT * FROM daily_learning WHERE local_date = ?', [date]);
+  if (row)
+    return {
+      date,
+      capped: n(row['capped']),
+      restedLeft: n(row['rested_bonus_left']),
+      restedRate: n(row['rested_rate']),
+      exists: true,
+      newCards: n(row['new_cards']),
+    };
+  const [last] = await db.query('SELECT MAX(local_date) AS d FROM daily_learning WHERE local_date < ? AND reviews > 0', [date]);
+  return { ...startDay(date, s(last?.['d']), cfg.rewards), exists: false, newCards: 0 };
+}
+
+/**
+ * Today's cards: those due, then new ones up to the cap (setting) less those started today.
+ * @see docs/02 §10.3
+ */
+export async function todaysCards(db: SqlExecutor, now: string, localDate: string, cfg: LearningNumbers): Promise<{ due: QueueCard[]; fresh: QueueCard[] }> {
+  const rows = await db.query(
+    `SELECT c.*, i.freq_rank FROM vocab_cards c JOIN vocab_items i ON i.item_id = c.item_id
+       JOIN vocab_decks d ON d.deck_id = i.deck_id WHERE d.enabled = 1 AND c.suspended = 0`,
+  );
+  const cards: QueueCard[] = rows.map((r) => ({
+    cardId: n(r['card_id']),
+    itemId: String(r['item_id']),
+    mode: String(r['mode']) as Mode,
+    memory: memoryOf(r),
+    rank: r['freq_rank'] === null ? 1e9 : n(r['freq_rank']),
+  }));
+  const settings = await learningSettings(db, cfg);
+  const day = countingDay(localDate, await maxSeenDate(db), cfg.rewards) ?? localDate;
+  const { newCards } = await dayState(db, day, cfg);
+  return dailyQueue(cards, now, settings.newPerDay, newCards);
+}
+
+async function maxSeenDate(db: SqlExecutor): Promise<string | null> {
+  const [row] = await db.query('SELECT max_seen_date FROM learning_profile WHERE id = 1');
+  return s(row?.['max_seen_date']);
+}
+
+export async function walletBalances(db: SqlExecutor): Promise<Wallet> {
+  const rows = await db.query('SELECT point_type, balance FROM wallet');
+  const get = (t: string) => n(rows.find((r) => r['point_type'] === t)?.['balance']);
+  return { IT: get('IT'), TD: get('TD'), MP: get('MP'), ETOILE: get('ETOILE') };
+}
+
+/** What a review did. */
+export interface ReviewOutcome {
+  readonly rating: SrsRating;
+  readonly type: PointType;
+  /** Points of the answer before the day (0 for an early card), and what reached the wallet. */
+  readonly points: number;
+  readonly earned: number;
+  readonly overflow: number;
+  readonly memory: CardMemory;
+}
+
+/**
+ * Records an answer: the rating (from the verdict and the speed), the card's next date, the
+ * points (capped by the day, with the rested bonus and the bonus strength), the wallet.
+ * One transaction. `localDate` is the device's date; the date guard applies (docs/05 §8.2).
+ * @see docs/02 §10.3–10.5
+ */
+export async function recordReview(
+  db: SqlExecutor,
+  a: { cardId: number; verdict: Verdict; responseMs: number; answerText?: string; now: string; localDate: string },
+  cfg: LearningNumbers,
+): Promise<ReviewOutcome> {
+  const [row] = await db.query('SELECT * FROM vocab_cards WHERE card_id = ?', [a.cardId]);
+  if (!row) throw new Error(`no card ${a.cardId}`);
+  const mode = String(row['mode']) as Mode;
+  const memory = memoryOf(row);
+  const wasNew = memory.state === 0;
+  const wasDue = !wasNew && Date.parse(memory.due) <= Date.parse(a.now);
+  const times = await db.query(
+    `SELECT response_ms FROM (SELECT log_id, response_ms FROM review_logs WHERE mode = ? AND correct = 1 ORDER BY log_id DESC LIMIT ?) ORDER BY log_id`,
+    [mode, cfg.srs.speed.window],
+  );
+  const rating = rateAnswer(a.verdict, a.responseMs, speedLines(times.map((t) => n(t['response_ms'])), cfg.srs));
+  const next = reviewCard(memory, rating, a.now, cfg.srs);
+  const { type, points } = answerPoints({ mode, rating, wasDue, wasNew }, cfg.rewards);
+
+  const maxSeen = await maxSeenDate(db);
+  const date = countingDay(a.localDate, maxSeen, cfg.rewards);
+  const settings = await learningSettings(db, cfg);
+  let earned = 0;
+  let overflow = 0;
+  const st: SqlStatement[] = [
+    {
+      sql: `UPDATE vocab_cards SET due = ?, stability = ?, difficulty = ?, elapsed_days = ?, scheduled_days = ?, learning_steps = ?,
+              reps = ?, lapses = ?, state = ?, last_review = ? WHERE card_id = ?`,
+      params: [next.due, next.stability, next.difficulty, next.elapsedDays, next.scheduledDays, next.learningSteps, next.reps, next.lapses, next.state, next.lastReview, a.cardId],
+    },
+  ];
+  if (date !== null) {
+    const day = await dayState(db, date, cfg);
+    const credit = creditDay(day, points, settings.bonusStrength, cfg.rewards);
+    earned = credit.earned;
+    const col = `points_${type.toLowerCase()}`;
+    if (!day.exists)
+      st.push({
+        sql: 'INSERT INTO daily_learning (local_date, rested_bonus_left, rested_rate) VALUES (?, ?, ?)',
+        params: [date, day.restedLeft, day.restedRate],
+      });
+    st.push({
+      sql: `UPDATE daily_learning SET ${col} = ${col} + ?, capped = ?, rested_bonus_left = ?, reviews = reviews + 1,
+              new_cards = new_cards + ? WHERE local_date = ?`,
+      params: [earned, credit.day.capped, credit.day.restedLeft, wasNew ? 1 : 0, date],
+    });
+    if (maxSeen === null || date > maxSeen) st.push({ sql: 'UPDATE learning_profile SET max_seen_date = ? WHERE id = 1', params: [date] });
+    if (earned > 0) {
+      const w = await walletBalances(db);
+      const added = addToWallet(w, type, earned, cfg.rewards);
+      overflow = added.overflow;
+      st.push(
+        { sql: 'UPDATE wallet SET balance = ?, lifetime_earned = lifetime_earned + ? WHERE point_type = ?', params: [added.wallet[type], earned, type] },
+        { sql: `INSERT INTO wallet_ledger (at, point_type, delta, reason) VALUES (?, ?, ?, 'EARN')`, params: [a.now, type, earned - overflow * cfg.rewards.overflowRate] },
+      );
+      if (overflow > 0)
+        st.push(
+          { sql: `UPDATE wallet SET balance = balance + ?, lifetime_earned = lifetime_earned + ? WHERE point_type = 'ETOILE'`, params: [overflow, overflow] },
+          { sql: `INSERT INTO wallet_ledger (at, point_type, delta, reason) VALUES (?, 'ETOILE', ?, 'OVERFLOW')`, params: [a.now, overflow] },
+        );
+    }
+  }
+  st.push({
+    sql: `INSERT INTO review_logs (card_id, reviewed_at, local_date, mode, correct, accent_only_error, answer_text, response_ms,
+            rating, was_due, was_new, points, point_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    params: [
+      a.cardId, a.now, date ?? a.localDate, mode, a.verdict === 'WRONG' ? 0 : 1, a.verdict === 'ACCENT' ? 1 : 0, a.answerText ?? null,
+      Math.round(a.responseMs), RATINGS.indexOf(rating) + 1, wasDue ? 1 : 0, wasNew ? 1 : 0, earned, earned > 0 ? type : null,
+    ],
+  });
+  await db.execBatch(st);
+  return { rating, type, points, earned, overflow, memory: next };
+}
+
+/** Exchanges points between types (docs/02 §10.4); false when not possible. */
+export async function exchangePoints(db: SqlExecutor, from: PointType, to: PointType, get: number, now: string, cfg: LearningNumbers): Promise<boolean> {
+  const w = await walletBalances(db);
+  const cost = get * cfg.rewards.exchangeRate;
+  if (from === to || get <= 0 || w[from] < cost || w[to] + get > cfg.rewards.walletCap) return false;
+  await db.execBatch([
+    { sql: 'UPDATE wallet SET balance = balance - ? WHERE point_type = ?', params: [cost, from] },
+    { sql: 'UPDATE wallet SET balance = balance + ? WHERE point_type = ?', params: [get, to] },
+    { sql: `INSERT INTO wallet_ledger (at, point_type, delta, reason) VALUES (?, ?, ?, 'EXCHANGE')`, params: [now, from, -cost] },
+    { sql: `INSERT INTO wallet_ledger (at, point_type, delta, reason) VALUES (?, ?, ?, 'EXCHANGE')`, params: [now, to, get] },
+  ]);
+  return true;
+}
