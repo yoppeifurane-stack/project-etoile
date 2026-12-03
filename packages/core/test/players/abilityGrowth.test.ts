@@ -56,7 +56,7 @@ describe('ability growth (T4-12, docs/04 §12)', () => {
     assert.equal(line!.chance, g.promotion.RARE.chance);
     assert.equal(promotionLines(p, { games: 5, awards: [] }, c.abilities, g)[0]!.chance, 0);
     assert.equal(promotionLines({ ...p, attrs: attrs(70) }, { games: 17, awards: [] }, c.abilities, g)[0]!.chance, 0);
-    const e = { ...p, attrs: attrs(88), abilities: ['QB_SURGEON'] };
+    const e = { ...p, attrs: attrs(79), abilities: ['QB_SURGEON'] };
     const lines = promotionLines(e, { games: 17, awards: [] }, c.abilities, g);
     assert.deepEqual(lines.map((l) => [l.kind, l.to, l.chance]), [
       ['PROMOTION', 'QB_MAESTRO', 0],

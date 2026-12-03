@@ -3,9 +3,18 @@
   "maxPositive": 5,
   "epiphany": {
     "rarities": {
-      "UNCOMMON": { "minLevel": 72, "chance": 0.003 },
-      "RARE": { "minLevel": 80, "chance": 0.0015 },
-      "ELITE": { "minLevel": 88, "chance": 0.0005 }
+      "UNCOMMON": {
+        "minLevel": 70,
+        "chance": 0.012
+      },
+      "RARE": {
+        "minLevel": 74,
+        "chance": 0.008
+      },
+      "ELITE": {
+        "minLevel": 78,
+        "chance": 0.008
+      }
     },
     "minSnapShare": 0.5,
     "practiceMatch": 1.5,
@@ -13,12 +22,25 @@
     "veteranSkill": 1.5
   },
   "promotion": {
-    "RARE": { "minLevel": 85, "minGames": 12, "chance": 0.5 },
-    "ELITE": { "minLevel": 92, "minGames": 14, "chance": 0.2 }
+    "RARE": {
+      "minLevel": 75,
+      "minGames": 10,
+      "chance": 0.5
+    },
+    "ELITE": {
+      "minLevel": 80,
+      "minGames": 12,
+      "chance": 0.2
+    }
   },
   "awakening": {
-    "awards": ["MVP", "OPOY", "DPOY", "ALL_LEAGUE_1"],
-    "minLevel": 85,
+    "awards": [
+      "MVP",
+      "OPOY",
+      "DPOY",
+      "ALL_LEAGUE_1"
+    ],
+    "minLevel": 78,
     "chance": 0.25
   },
   "loss": {
