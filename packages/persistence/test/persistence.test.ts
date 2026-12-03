@@ -20,6 +20,7 @@ import {
   writeNewGame,
   leagueClubs,
   playerBios,
+  saveDepth,
   seasonMatches,
   type GeneratedRoster,
 } from '../src/index.ts';
@@ -200,7 +201,10 @@ describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', a
   it('player bios by engine id, with jersey numbers (T3-05)', async () => {
     const team = await loadTeam(db, 'LVE', c);
     const bios = await playerBios(db, 'LVE');
-    assert.deepEqual([...bios.keys()], team.players.map((p) => p.id));
+    assert.deepEqual(
+      [...bios.keys()],
+      team.players.map((p) => p.id),
+    );
     const b = bios.get(team.players[0]!.id)!;
     assert.equal(`${b.firstName} ${b.lastName}`, team.players[0]!.name);
     assert.ok(b.birthYear > 1980 && b.birthYear < 2010);
@@ -209,5 +213,14 @@ describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', a
     assert.ok(nums.every((n) => n !== undefined && n >= 0 && n <= 99));
     assert.equal(new Set(nums).size, nums.length);
   });
-});
 
+  it('a saved depth chart comes back in order (T3-06)', async () => {
+    const team = await loadTeam(db, 'LVE', c);
+    const qbs = team.depth.QB!;
+    const swapped = { ...team.depth, QB: [...qbs].reverse() };
+    await saveDepth(db, 'LVE', swapped);
+    assert.deepEqual((await loadTeam(db, 'LVE', c)).depth, swapped);
+    await saveDepth(db, 'LVE', team.depth);
+    await assert.rejects(saveDepth(db, 'LVE', { QB: ['bad'] }), /not a player id/);
+  });
+});

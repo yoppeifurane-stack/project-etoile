@@ -6,6 +6,9 @@
  */
 import {
   archetype,
+  autoDepth,
+  depthIssues,
+  slotScore,
   defaultPlans,
   displayStats,
   expectedWinPct,
@@ -22,16 +25,19 @@ import {
   ATTR_CODES,
   hash64,
   pairKey,
+  positionFitPenalty,
   parseSeed,
   simulateMatch,
   teamStrength,
   type Position,
 } from '@etoile/engine';
+import { POSITIONS } from '@etoile/content';
 import {
   leagueClubs,
   loadTeam,
   migrate,
   playerBios,
+  saveDepth,
   saveSummary,
   seasonMatches,
   writeNewGame,
@@ -45,6 +51,8 @@ import type {
   JobResult,
   RosterData,
   RosterPlayer,
+  DepthChart,
+  DepthData,
   WorkerJob,
 } from '../ipc/protocol.ts';
 import { content } from './content.ts';
@@ -280,6 +288,55 @@ async function roster(db: SqlExecutor): Promise<RosterData> {
   return { club: ref(club), players };
 }
 
+/** The user's club, loaded (the depth chart's jobs). */
+async function userTeam(db: SqlExecutor) {
+  const c = content();
+  const club = (await leagueClubs(db)).find((x) => x.user);
+  if (!club) throw new Error('no game open');
+  return { c, club, team: await loadTeam(db, club.abbr, c) };
+}
+
+/** The depth chart screen's data (docs/06 §4.2). @see docs/06 §4.2 */
+async function depth(db: SqlExecutor): Promise<DepthData> {
+  const { c, club, team } = await userTeam(db);
+  const bios = await playerBios(db, club.abbr);
+  return {
+    club: ref(club),
+    players: team.players.map((p) => ({
+      id: p.id,
+      name: p.name ?? p.id,
+      ...(bios.get(p.id)?.jersey !== undefined ? { jersey: bios.get(p.id)!.jersey! } : {}),
+      position: p.position,
+      ovr: ovr(p, c.ratings),
+      ovrAt: Object.fromEntries(POSITIONS.map((pos) => [pos, ovr(p, c.ratings, pos)])) as Record<
+        Position,
+        number
+      >,
+      scoreAt: Object.fromEntries(
+        POSITIONS.map((pos) => [
+          pos,
+          round1(ovr(p, c.ratings, pos) + positionFitPenalty(p.fit[pos] ?? 0, c.balance)),
+        ]),
+      ) as Record<Position, number>,
+      fit: p.fit,
+      returner: Math.round(slotScore(p, 'KR', c)),
+    })),
+    depth: team.depth,
+  };
+}
+
+/** Saves a depth chart after checking it has no errors (empty slots, unknown players). */
+async function saveDepthJob(db: SqlExecutor, chart: DepthChart): Promise<DepthData> {
+  const { club, team } = await userTeam(db);
+  const errors = depthIssues(team, chart).filter(
+    (i) => i.kind === 'EMPTY' || i.kind === 'UNKNOWN_PLAYER',
+  );
+  if (errors.length)
+    throw new Error(`depth chart: ${errors.map((e) => `${e.kind} ${e.slot}`).join(', ')}`);
+  await saveDepth(db, club.abbr, chart);
+  return depth(db);
+}
+
 export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult> {
   switch (job.kind) {
     case 'demoMatch':
@@ -290,5 +347,13 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'dashboard', data: await dashboard(db) };
     case 'roster':
       return { kind: 'roster', data: await roster(db) };
+    case 'depth':
+      return { kind: 'depth', data: await depth(db) };
+    case 'autoDepth': {
+      const { c, team } = await userTeam(db);
+      return { kind: 'autoDepth', depth: autoDepth(team, c) };
+    }
+    case 'saveDepth':
+      return { kind: 'saveDepth', data: await saveDepthJob(db, job.depth) };
   }
 }

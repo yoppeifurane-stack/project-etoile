@@ -17,7 +17,8 @@ import { NewGame, type NewGameChoice } from './screens/NewGame.tsx';
 import { SlotList } from './screens/SlotList.tsx';
 import { Layout, type Section } from './screens/Layout.tsx';
 import { Dashboard } from './screens/Dashboard.tsx';
-import type { DashboardData, RosterData } from './ipc/protocol.ts';
+import type { DashboardData, DepthData, RosterData } from './ipc/protocol.ts';
+import { DepthChart } from './players/DepthChart.tsx';
 import { Roster } from './players/Roster.tsx';
 import { PlayerDetail } from './players/PlayerDetail.tsx';
 
@@ -51,6 +52,8 @@ type Screen =
       readonly slots?: 'save' | 'load';
       /** The player open in the detail (roster). */
       readonly player?: string;
+      /** The roster's sub-screen. */
+      readonly sub?: 'list' | 'depth';
     };
 
 export function App({
@@ -69,6 +72,9 @@ export function App({
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<DashboardData | null>(null);
   const [roster, setRoster] = useState<RosterData | null>(null);
+  const [depth, setDepth] = useState<DepthData | null>(null);
+  /** The working file holds a game (title 「つづきから」). */
+  const [resumable, setResumable] = useState<string | null>(null);
 
   useEffect(() => {
     let w: Worker | null = null;
@@ -80,6 +86,13 @@ export function App({
         relaySql(w, s.executor);
         setStore(s);
         setJobs(jobClient(w));
+        // The working file from the last session (docs/02 §13): offer to continue it.
+        s.openGame(false)
+          .then(() => saveSummary(s.executor))
+          .then(
+            (sum) => live && setResumable(sum ? sum.team : null),
+            () => live && setResumable(null),
+          );
       },
       (e: unknown) => setError(String(e)),
     );
@@ -121,6 +134,7 @@ export function App({
     const r = await jobs!.run({ kind: 'dashboard' });
     setData(r.data);
     setRoster(null);
+    setDepth(null);
     setScreen({ name: 'game', section: 'DASHBOARD' });
   }, [jobs]);
 
@@ -141,6 +155,11 @@ export function App({
       case 'title':
         return (
           <nav className="title-menu">
+            {resumable && (
+              <button type="button" onClick={() => run(openGame)} disabled={busy}>
+                {t('title.continue', { team: resumable })}
+              </button>
+            )}
             <button type="button" onClick={() => setScreen({ name: 'newGame' })}>
               {t('title.newGame')}
             </button>
@@ -201,24 +220,72 @@ export function App({
                 >
                   {t('settings.load')}
                 </button>
-                <button type="button" onClick={() => setScreen({ name: 'title' })}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (data) setResumable(data.user.name);
+                    setScreen({ name: 'title' });
+                  }}
+                >
                   {t('settings.toTitle')}
                 </button>
               </div>
             </section>
           );
         else if (screen.section === 'ROSTER') {
+          const sub = screen.sub ?? 'list';
           const p = screen.player && roster?.players.find((x) => x.id === screen.player);
-          main = !roster ? (
-            <p>{t('app.loading')}</p>
-          ) : p ? (
-            <PlayerDetail p={p} club={roster.club} onBack={() => go('ROSTER')} />
-          ) : (
-            <Roster
-              data={roster}
-              onOpen={(id) => setScreen({ name: 'game', section: 'ROSTER', player: id })}
-            />
+          const openSub = (x: 'list' | 'depth') => {
+            setScreen({ name: 'game', section: 'ROSTER', sub: x });
+            if (x === 'depth' && !depth)
+              run(async () => setDepth((await jobs.run({ kind: 'depth' })).data));
+          };
+          const tabs = (
+            <div role="tablist" className="tabs">
+              {(['list', 'depth'] as const).map((x) => (
+                <button
+                  key={x}
+                  type="button"
+                  role="tab"
+                  aria-selected={sub === x && !p}
+                  onClick={() => openSub(x)}
+                >
+                  {t(x === 'list' ? 'roster.sub.list' : 'roster.sub.depth')}
+                </button>
+              ))}
+            </div>
           );
+          main =
+            sub === 'depth' ? (
+              <>
+                {tabs}
+                {depth ? (
+                  <DepthChart
+                    data={depth}
+                    onAuto={async () => (await jobs.run({ kind: 'autoDepth' })).depth}
+                    onSave={async (chart) => {
+                      const d = (await jobs.run({ kind: 'saveDepth', depth: chart })).data;
+                      setDepth(d);
+                      return d;
+                    }}
+                  />
+                ) : (
+                  <p>{t('app.loading')}</p>
+                )}
+              </>
+            ) : !roster ? (
+              <p>{t('app.loading')}</p>
+            ) : p ? (
+              <PlayerDetail p={p} club={roster.club} onBack={() => go('ROSTER')} />
+            ) : (
+              <>
+                {tabs}
+                <Roster
+                  data={roster}
+                  onOpen={(id) => setScreen({ name: 'game', section: 'ROSTER', player: id })}
+                />
+              </>
+            );
         } else main = data ? <Dashboard data={data} /> : <p>{t('app.loading')}</p>;
         return (
           <Layout data={data} section={screen.section} available={AVAILABLE} onNavigate={go}>

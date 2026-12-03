@@ -5,6 +5,7 @@
  * @see docs/07_tech_architecture.md §3.3
  */
 import type { Difficulty } from '@etoile/core';
+import type { Position, Slot } from '@etoile/engine';
 import type { SaveSummary, SqlRow, SqlStatement, SqlValue } from '@etoile/persistence';
 
 /** UI → worker: a job. */
@@ -21,7 +22,36 @@ export type WorkerJob =
       readonly now: string;
     }
   | { readonly kind: 'dashboard' }
-  | { readonly kind: 'roster' };
+  | { readonly kind: 'roster' }
+  | { readonly kind: 'depth' }
+  | { readonly kind: 'autoDepth' }
+  | { readonly kind: 'saveDepth'; readonly depth: DepthChart };
+
+/** Slot → player ids, starter first (docs/08 depth_charts). */
+export type DepthChart = Readonly<Partial<Record<Slot, readonly string[]>>>;
+
+/** A player as the depth chart shows him (T3-06). */
+export interface DepthPlayer {
+  readonly id: string;
+  readonly name: string;
+  readonly jersey?: number;
+  readonly position: Position;
+  readonly ovr: number;
+  /** OVR at every position. */
+  readonly ovrAt: Readonly<Record<Position, number>>;
+  /** OVR minus the engine's fit penalty at every position: how the automatic chart ranks. */
+  readonly scoreAt: Readonly<Record<Position, number>>;
+  /** Proficiency 0–100 by position. */
+  readonly fit: Readonly<Partial<Record<Position, number>>>;
+  /** Returner score (speed, acceleration, elusiveness, vision). */
+  readonly returner: number;
+}
+
+export interface DepthData {
+  readonly club: ClubRef;
+  readonly players: readonly DepthPlayer[];
+  readonly depth: DepthChart;
+}
 
 /** A special ability as the card shows it (docs/06 §4.3–4.4). */
 export interface AbilityView {
@@ -134,7 +164,10 @@ export type JobResult =
   | { readonly kind: 'demoMatch'; readonly match: DemoMatchSummary }
   | { readonly kind: 'newGame'; readonly summary: SaveSummary }
   | { readonly kind: 'dashboard'; readonly data: DashboardData }
-  | { readonly kind: 'roster'; readonly data: RosterData };
+  | { readonly kind: 'roster'; readonly data: RosterData }
+  | { readonly kind: 'depth'; readonly data: DepthData }
+  | { readonly kind: 'autoDepth'; readonly depth: DepthChart }
+  | { readonly kind: 'saveDepth'; readonly data: DepthData };
 
 /** A short summary of a demo match (for the skeleton screen). */
 export interface DemoMatchSummary {
