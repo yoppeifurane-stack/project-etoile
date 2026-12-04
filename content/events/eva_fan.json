@@ -1,0 +1,462 @@
+{
+  "id": "eva_fan",
+  "events": [
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_fan_01",
+      "kind": "FANSERVICE",
+      "romance": 0,
+      "repeatable": true,
+      "titleJa": "ワンピースのQB",
+      "trigger": "TALK",
+      "fanService": 1,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "球団のファンイベントの夜。会場の入り口に、見慣れない水色のワンピース姿の長身が立っていた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……笑わないでください。マヤとソフィーに無理やり選ばれたんです。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "スカートって、どう歩けばいいんですか。ドロップバックより難しい。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "fine",
+          "textJa": "よく似合ってる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そうですか。じゃあ、今夜だけは我慢します。今夜だけですよ。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "walk",
+          "textJa": "いつもどおり堂々と歩けばいい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "堂々と……ハドルに入るときみたいに。はい、やってみます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_fan_02",
+      "kind": "FANSERVICE",
+      "romance": 0,
+      "repeatable": true,
+      "titleJa": "笑顔が撮れない撮影会",
+      "trigger": "AUTO",
+      "fanService": 1,
+      "cooldownDays": 120,
+      "when": {
+        "dayKinds": [
+          "OFF",
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "球団の宣材写真の撮影日。カメラの前のエヴァは、試合前のような顔で固まっている。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "笑ってください、って言われても……。笑うのって、どうやるんでしたっけ。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "カメラマンが困り顔でGMを振り返った。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "pie",
+          "textJa": "「撮影のあとはチェリーパイだ」",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "一瞬で表情がほどけた。シャッターの音が続けて鳴る。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……今の、卑怯じゃないですか。絶対ゆるんだ顔してたでしょう。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "leave",
+          "textJa": "邪魔しないよう席を外す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あ、行かないで……いえ、何でもないです。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "type": "COSTUME",
+          "role": "A",
+          "outfit": "EVENT_3"
+        }
+      ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_fan_03",
+      "kind": "FANSERVICE",
+      "romance": 1,
+      "repeatable": true,
+      "titleJa": "砂浜の腹筋",
+      "trigger": "AUTO",
+      "fanService": 2,
+      "cooldownDays": 150,
+      "when": {
+        "phases": [
+          "OFFSEASON",
+          "PRESEASON"
+        ],
+        "dayKinds": [
+          "OFF",
+          "RECOVERY"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "チームで出かけた海辺。休むはずの日なのに、スポーツタイプの水着のエヴァは砂の上で腹筋を始めていた。",
+          "location": "beach"
+        },
+        {
+          "speaker": "A",
+          "textJa": "砂の上だと、体幹に効くんです。……GM、足を押さえてもらえます？",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "近くでマヤが「あ、それ近いやつ〜」と囃し立てる。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ち、近くないです。トレーニングです。これは純粋に体幹のためです。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hold",
+          "textJa": "足首を押さえる",
+          "intimate": true,
+          "acceptLevel": 3,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……やっぱり、自分でやります。気にしないでください。",
+              "expression": "NORMAL"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "起き上がるたびに、エヴァの顔が近づいては離れる。三十回目で、エヴァが先に目をそらした。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……今日はこのくらいにしておきます。集中できないので。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "maya",
+          "textJa": "マヤに頼んで、自分はパラソルへ",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "マヤ、手加減して……って、なんで全力で押さえてるの！",
+              "expression": "FRUSTRATED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_fan_04",
+      "kind": "FANSERVICE",
+      "romance": 1,
+      "repeatable": true,
+      "titleJa": "ベンチプレスの補助",
+      "trigger": "TALK",
+      "fanService": 2,
+      "cooldownDays": 150,
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のジム。タンクトップ姿のエヴァが、バーベルの前で手招きしている。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "補助、お願いできますか。今日は自己ベストに挑戦したいので。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……頭の上に立つんですから、変なところ見ないでくださいね。冗談です。半分は。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "spot",
+          "textJa": "バーに手を添えて補助する",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "最後の一回、バーがぐらりと揺れる。GMの手が添えられ、エヴァはそれを押し切った。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……上がった。真上に顔があるの、思ったより緊張しますね。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "trainer",
+          "textJa": "トレーナーを呼んでくる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あ、そうですね。そのほうが確実です。……べつに、残念じゃないですよ。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_fan_05",
+      "kind": "FANSERVICE",
+      "romance": 0,
+      "repeatable": true,
+      "titleJa": "ルームキーの取り違え",
+      "trigger": "AUTO",
+      "fanService": 3,
+      "cooldownDays": 180,
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先のホテル。フロントで渡されたキーが、エヴァの部屋のものと入れ替わっていた。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ノックすると、ドアが開いた。バスローブに、頭にはタオル。湯上がりのエヴァが固まっている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM？ な、なんで。今、ちょうどお風呂から……！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "待ってください、ローブ、ちゃんと結んでありますから。……ありますよね？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "turn",
+          "textJa": "背を向けてキーだけ差し出す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがとうございます。こっちがGMのキーです。振り向かないでくださいね。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日の朝のミーティング、目を合わせられる自信がありません。",
+              "expression": "FRUSTRATED"
+            }
+          ]
+        },
+        {
+          "id": "desk",
+          "textJa": "「フロントに預けておく」と言ってすぐ離れる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ドアの向こうから、小さな笑い声が聞こえた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……逃げ足、わたしのスクランブルより速いですね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

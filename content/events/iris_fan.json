@@ -1,0 +1,470 @@
+{
+  "id": "iris_fan",
+  "events": [
+    {
+      "id": "iris_fan_01",
+      "kind": "FANSERVICE",
+      "trigger": "TALK",
+      "titleJa": "静電気の朝",
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [],
+        "level": {}
+      },
+      "fanService": 1,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の朝。クラブハウスに忘れ物を取りに来たアイリスは、大きな手編みのセーターを着ていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "おはようございます。……何か、ついてますか。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "セーターを脱いだ拍子の静電気で、プラチナブロンドの髪がふわりと四方に広がっている。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell",
+          "textJa": "髪のことを、そっと教える",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……え。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "乾燥してるんです、この街。……見なかったことにしてください。いま、手順どおりに直しますから。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "mirror",
+          "textJa": "黙って手鏡を差し出す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがとうございます。言葉にされるより、こっちのほうが恥ずかしくない、です。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_fan_02",
+      "kind": "FANSERVICE",
+      "trigger": "TALK",
+      "titleJa": "眼鏡の夜",
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [],
+        "level": {}
+      },
+      "fanService": 1,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のクラブハウス。部屋着にカーディガン姿のアイリスが、ラウンジの棚の前で首をかしげている。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "こんばんは、えっと……コート掛けさん？",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "GMだよ。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……。コンタクトを外したあとなんです。眼鏡、部屋に置いてきてしまって。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "guide",
+          "textJa": "部屋まで送っていこう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "お願いします。……廊下の段差が三つあるのは覚えてます。数えるのは得意なので。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "laugh",
+          "textJa": "コート掛けにしては背が高いだろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "そういう種類のコート掛けかと。……明日、ちゃんと眼鏡を持ち歩く手順を追加します。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_fan_03",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "日焼け止めの約束",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [],
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの日、チームで海辺に来た。大きな麦わら帽子をかぶった水着姿のアイリスが、パラソルの下から動かない。",
+          "location": "beach"
+        },
+        {
+          "speaker": "A",
+          "textJa": "北欧の肌は、この日差しに三十分ももちません。日焼け止めは二時間ごとに塗り直す。それが手順です。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……でも、背中だけは自分で届かないんです。GM、ちょっとだけ、お願いしてもいいですか。肩のところだけ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "help",
+          "textJa": "肩のところだけ、手伝う",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ボトルを受け取り、言われた範囲にだけ手早く塗る。アイリスは帽子のつばを下げて、顔を隠していた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ありがとうございます。思ったより、くすぐったかったです。次は、自分で届く道具を買っておきます。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "call",
+          "textJa": "チームメイトを呼んでくる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そうですね。そのほうが、お互いに落ち着いていられそう。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、頼もうと思った相手がGMだったことは、内緒にしておいてください。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_fan_04",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "ひとつの毛布",
+      "when": {
+        "phases": [
+          "PRESEASON"
+        ],
+        "dayKinds": [
+          "PRACTICE",
+          "OFF"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [],
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 2,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "キャンプ地の夜。宿舎の裏の丘で、アイリスが毛布にくるまって流れ星を待っている。",
+          "location": "camp"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。ペルセウス座の流星群、今夜がいちばん多いんです。……でも、思ったより冷えますね。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "アイリスは毛布の端を少し持ち上げた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……半分、どうぞ。体を冷やすと、明日の練習に響きますから。そういう理由です。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "share",
+          "textJa": "毛布の端に入れてもらう",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "肩が触れるくらいの距離で、ふたりは夜空を見上げた。すっと、光の筋が流れる。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……あ。願いごと、言いそびれました。近くて、それどころじゃなかったので。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "jacket",
+          "textJa": "上着を取ってくると言って、いったん戻る",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そうですね。それがいいです。流れ星の数は、戻るまでわたしが数えておきます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_fan_05",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "サウナあがり",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [],
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 3,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 180,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先のホテル。明日の集合時間が変わったことを伝えに、GMはアイリスの部屋をノックした。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "扉が開く。バスローブ姿で、頭にタオルを巻いたアイリスが、湯気をまとって立っていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、GM。ホテルのサウナ、とても良かったです。スウェーデンでは、サウナのあとはこのくらい普通——",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……。普通、なんですけど。ここはスウェーデンじゃなかったですね。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "explain",
+          "textJa": "目線を上に保ったまま、手短に用件を伝える",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "GM",
+              "textJa": "明日の集合、三十分早まった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……予定の変更と、この格好。今夜は苦手なものが二つ重なりました。——五分ください。着替えてから、ちゃんと聞きます。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "扉がそっと閉まった。"
+            }
+          ]
+        },
+        {
+          "id": "leave",
+          "textJa": "メモを扉の下に差し込んで、すぐに立ち去る",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがとうございます。そういう気の回し方、紅茶一杯分くらい好きです。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

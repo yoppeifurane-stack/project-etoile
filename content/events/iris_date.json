@@ -1,0 +1,556 @@
+{
+  "id": "iris_date",
+  "events": [
+    {
+      "id": "iris_date_01",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "動かない絵",
+      "when": {
+        "locations": [
+          "museum"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [],
+        "level": {}
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "平日の美術館は静かだった。アイリスは一枚の風景画の前で、もう十分以上動かない。",
+          "location": "museum"
+        },
+        {
+          "speaker": "A",
+          "textJa": "北の海の絵です。……この灰色、スウェーデンの十一月の空にそっくり。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "絵はいいですね。何年たっても、同じ場所で、同じ顔をして待っていてくれる。予定を変えたりしない。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "wait",
+          "textJa": "気が済むまで、ここで待つ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがとうございます。急かされないって、贅沢ですね。あと五分だけ。たぶん、十分。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "next",
+          "textJa": "となりの部屋に星の絵があるらしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "星の絵。……それは、見ないと帰れません。順路を変更します。自分で決めた変更なら平気なので。",
+              "expression": "SURPRISED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_date_02",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "砂漠の縁で",
+      "when": {
+        "locations": [
+          "night_view"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [],
+        "level": {}
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "街の明かりを見下ろす高台。振り返れば、砂漠の上に星が広がっている。",
+          "location": "night_view"
+        },
+        {
+          "speaker": "A",
+          "textJa": "下には光の海、上には星の海。……どっちを見ればいいか、迷いますね。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたしは上にします。下の光は毎晩形が変わるけど、上はずっと同じだから。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "name",
+          "textJa": "あの明るい星は？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あれは……飛行機ですね。点滅してるので。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、着眼点はいいです。そのすぐ左の、少し暗いほうが本物。……ほら、瞬いてるでしょう。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "team",
+          "textJa": "チームのみんなも連れてきたいな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいですね。ただし、静かにできる人だけ。……マヤは、がんばってもらわないと。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_date_03",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "助走は三歩",
+      "when": {
+        "locations": [
+          "bowling"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [],
+        "level": {}
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "週末のボウリング場。音楽とピンの倒れる音が、絶え間なく響いている。",
+          "location": "bowling"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……うるさいですね。正直に言うと、来る前から少し後悔してました。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "一投目はガター。二投目もガター。アイリスは黙ってレーンを見つめたあと、三歩下がって、二歩横へ動いた。"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "三投目——ストライク。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……。手順は、どこでも通用するみたいです。",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "cheer",
+          "textJa": "思わず拍手する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "やめてください、目立ちます。……でも、もう一ゲームだけ、やってもいいですよ。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "rival",
+          "textJa": "次は負けない",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいですよ。ただし、わたしが投げる前は静かにしてくださいね。そういう手順なので。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_date_04",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "冷えた指先",
+      "when": {
+        "locations": [
+          "night_view"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [],
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 100,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の展望台。日が落ちると、砂漠の風は急に冷たくなる。",
+          "location": "night_view"
+        },
+        {
+          "speaker": "A",
+          "textJa": "砂漠の夜って、こんなに冷えるんですね。……スウェーデン育ちなのに、手袋を忘れました。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "アイリスは指先に息を吹きかけながら、ちらりとGMのほうを見た。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……べつに、何でもないです。星を見てたら、たまたまGMの方角だっただけで。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "gloves",
+          "textJa": "自分の手袋を貸す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……大きい。指が余ります。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、あったかいです。返すのは、もう少しあとでもいいですか。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "cocoa",
+          "textJa": "温かい飲み物を買ってくる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "紅茶があれば、紅茶で。……GMが戻ってくるまで、同じ星を見て待ってます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_date_05",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "街の灯りが見えないところまで",
+      "when": {
+        "locations": [
+          "drive"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [],
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 100,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "街を離れて一時間。車を止めてライトを消すと、空いっぱいに天の川が浮かび上がった。",
+          "location": "drive"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……すごい。こんなにはっきり見えたの、故郷を出てからはじめてです。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GMと来られて、よかった。……あ、いえ。運転してくれる人がいて、という意味で。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "tease",
+          "textJa": "本当にそれだけ？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……星の数を数えてるので、話しかけないでください。いま、どこまで数えたか忘れました。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "quiet",
+          "textJa": "黙って一緒に空を見る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "長い沈黙のあと、助手席から小さな声がした。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "こういう静かな時間を、誰かと過ごせるの、悪くないです。……誰とでもじゃ、ないですけど。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_date_06",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "星の並び",
+      "when": {
+        "locations": [
+          "night_view"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [
+          "iris_story_08"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "fanService": 0,
+      "romance": 2,
+      "repeatable": false,
+      "cooldownDays": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "いつもの展望台。アイリスはしばらく黙っていたが、やがて手すりを握って、GMのほうに向き直った。",
+          "location": "night_view"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。わたし、今夜は手順を決めずに来ました。……決めてしまうと、言えなくなりそうだったから。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あなたのことが好きです。紅茶を淹れるときも、ボールの前に立つときも、気がつくと、あなたがどこにいるか探してる。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "答えは、急がなくていいです。……でも、星の並びは悪くないと、わたしは思ってます。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "自分も、同じ気持ちだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、明日からの手順に、ひとつ増やしてもいいですか。「夜、ふたりで空を見る」。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "大切に思っている。でも、今の関係のままでいたい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。わかりました。言えただけで、わたしにとっては大きな一歩なので。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日も、同じ時間に練習場にいます。いつもどおりに。それは変わりません。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

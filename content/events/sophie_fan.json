@@ -1,0 +1,470 @@
+{
+  "id": "sophie_fan",
+  "events": [
+    {
+      "id": "sophie_fan_01",
+      "kind": "FANSERVICE",
+      "trigger": "TALK",
+      "titleJa": "オフの日の眼鏡",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 1,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 100,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日のクラブハウス。忘れ物を取りに来た{A}は、大きめのニットに眼鏡姿だった。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……っ、見ないで。今日は誰にも会わない予定だったの。コンタクトも入れてないし。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "いつもの『余裕のあるソフィー』は、今日はお休み。……何か言いたそうな顔ね？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "suits",
+          "textJa": "眼鏡も似合ってる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そういうのは、ちゃんと準備した日に言って。調子が狂うじゃない。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "forget",
+          "textJa": "何も見なかったことにする",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ふふ、優しい嘘。じゃあわたしも、あなたの寝ぐせは見なかったことにしてあげる。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_fan_02",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "カフェ・クレームの染み",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 1,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "食堂で、{A}の手からカップが滑った。白いブラウスに、カフェ・クレームの染みが広がる。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "Oh là là（オ・ラ・ラ）……最悪。このブラウス、気に入ってたのに。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ちょっと、じろじろ見ないで。染みがどこまで広がったか、自分で確かめるから。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hoodie",
+          "textJa": "チームのパーカーを差し出す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがとう。袖が長すぎるけど。ふふ、これ、しばらく借りておくわね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "away",
+          "textJa": "背を向けて、タオルを取ってくる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "紳士ね。……『Oh là là』の使い方、今ので分かったでしょう？",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_fan_03",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "海辺の日焼け止め",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 2,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフシーズンのチームのビーチデー。パラソルの下で、水着姿の{A}が手招きしていた。",
+          "location": "beach"
+        },
+        {
+          "speaker": "A",
+          "textJa": "どう？　この水着、リヨンで買ったの。感想は三秒以内でお願い。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それと……背中に日焼け止め、塗ってくれない？　手が届かないの。ふふ、冗談だと思った？",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "apply",
+          "textJa": "……背中だけ、なら",
+          "intimate": true,
+          "acceptLevel": 3,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……やっぱり、今のは冗談。そんな真剣な顔されたら、こっちが照れるじゃない。",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ふふ、手が震えてる。……冗談よ、半分はね。ありがとう、ちゃんと塗れたわ。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "teammate",
+          "textJa": "チームメイトを呼んでくる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら、逃げるのね。……まあ、あなたらしいけど。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "compliment",
+          "textJa": "水着、よく似合ってる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "三秒以内。合格ね。……顔、赤いわよ？　日焼けかしら。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_fan_04",
+      "kind": "FANSERVICE",
+      "trigger": "TALK",
+      "titleJa": "ひとつの傘",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 2,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 140,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ラスベガスには珍しい夕立。クラブハウスの軒先で、{A}が濡れた髪をかき上げていた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "傘、一本しかないの？　……じゃあ、入れてもらうしかないわね。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "肩が触れるほど近い。{A}はわざと、もう半歩こちらに寄った。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "濡れないためよ。他意はないわ。……たぶんね。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "close",
+          "textJa": "このまま駐車場まで歩こう",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ゆっくり歩いて。急かされるのは嫌いだって、知ってるでしょう？",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "give",
+          "textJa": "傘を渡して、自分は走る",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ちょっと！　……もう。明日風邪をひいてたら、授業は倍にするから。",
+              "expression": "FRUSTRATED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_fan_05",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "バスローブと作戦ノート",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 3,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 180,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先のホテル。明日のルート変更を伝えに部屋をノックすると、ドアが少しだけ開いた。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM？　ごめんなさい、お風呂から上がったところなの。髪もまだ濡れてて。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "バスローブの襟元をきゅっと押さえて、{A}がいたずらっぽく目を細めた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ふふ、目のやり場に困ってる顔。……で、話はここで？　それとも、紅茶でも淹れる？",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "tea",
+          "textJa": "……一杯だけ、もらおうか",
+          "intimate": true,
+          "acceptLevel": 4,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……なんて、冗談。今夜はここまで。ルートの話は、ドア越しで十分でしょう？",
+              "expression": "SMILE"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "どうぞ。言っておくけど、話すのは明日のルートだけよ。……本当に、ね？",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "静かにドアが閉まり、廊下には紅茶の香りだけが残った。"
+            }
+          ]
+        },
+        {
+          "id": "door",
+          "textJa": "要点だけ、ドア越しに伝える",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "了解、GM。……ふふ、ドアの向こうで真っ赤になってるの、見えてるわよ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "later",
+          "textJa": "着替えてからロビーで話そう",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "十分待って。……急かさないでね？",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

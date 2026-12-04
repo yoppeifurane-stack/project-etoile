@@ -1,0 +1,522 @@
+{
+  "id": "sophie_date",
+  "events": [
+    {
+      "id": "sophie_date_01",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "注文はフランス語で",
+      "when": {
+        "locations": [
+          "cafe"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "{A}お気に入りの小さなカフェ。窓際の席で、メニューを渡された。",
+          "location": "cafe"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日のルール。注文はフランス語で。店員さん、少しだけ分かる人だから安心して。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "『Un café crème, s'il vous plaît（アン・カフェ・クレーム、シルヴプレ）』。ほら、言ってみて？",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "order",
+          "textJa": "アン・カフェ・クレーム、シルヴプレ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "店員が笑顔でうなずいた。{A}が小さく拍手をする。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "通じたわね。おめでとう、今日からあなたもこの店の常連よ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "help",
+          "textJa": "最初はお手本を頼む",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "仕方ないわね。……ほら、今のをそのまま真似して。恥ずかしがるほうが恥ずかしいんだから。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_date_02",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "名画座の夜",
+      "when": {
+        "locations": [
+          "cinema"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 80,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "古い映画を上映する名画座。客席はまばらで、{A}はいちばん真ん中の席を選んだ。",
+          "location": "cinema"
+        },
+        {
+          "speaker": "A",
+          "textJa": "この映画、リヨンの小さな映画館で初めて観たの。十五のときだったかしら。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "上映が終わり、明かりがつく。{A}はしばらく黙ってエンドロールを見ていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……どうだった？　正直に言って。退屈だった、でも怒らないから。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "loved",
+          "textJa": "最後の場面の台詞が好きだった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あそこ、字幕だと意味が少し違うの。本当はもっと意地悪で、もっと優しい言葉。……今度、教えてあげる。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "honest",
+          "textJa": "正直、少し眠くなった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "知ってる。横で三回、船をこいでたもの。……正直な人は好きよ、生徒としてね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_date_03",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "遊園地は急かしてくる",
+      "when": {
+        "locations": [
+          "amusement_park"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 100,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "にぎやかな遊園地。入場ゲートをくぐったところで、{A}が足を止めた。",
+          "location": "amusement_park"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……音楽も、行列も、アナウンスも、全部が『早く、早く』って急かしてくる。わたし、ここ苦手なの。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ところが射的の屋台の前で、{A}の目つきが変わった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "待って。あの的、動きのパターンが読める。ディフェンスのカバーと同じよ。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "cheer",
+          "textJa": "全部倒してしまえ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "五発、五中。景品の大きなぬいぐるみを抱えて、{A}が澄ました顔で振り返った。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ね？　苦手な場所でも、読めれば勝てるの。これ、あなたが持って帰って。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "quiet",
+          "textJa": "静かなベンチで休もう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとう。……ここから眺めるだけなら、きらきらしてて悪くないわね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_date_04",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "レイトショーの肘掛け",
+      "when": {
+        "locations": [
+          "cinema"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 100,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "最終上映のスクリーン。恋人たちが別れる場面で、{A}が肘掛けに手を置いた。",
+          "location": "cinema"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "こちらの手と、指先がかすかに触れる。{A}は前を向いたまま、手を引かなかった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……字幕、見てなくていいの？　大事な台詞よ、今の。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "screen",
+          "textJa": "いま、ちゃんと見ている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……嘘つき。でも、その嘘、今夜は聞かなかったことにしてあげる。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "move",
+          "textJa": "そっと手を引く",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "映画が終わると、{A}はいつもより少し早口で感想を話し始めた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ねえ、さっきのこと。……何でもない。忘れて。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_date_05",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "光の砂漠",
+      "when": {
+        "locations": [
+          "night_view"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 110,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "街を見下ろす高台。砂漠の真ん中に、光の海が広がっていた。",
+          "location": "night_view"
+        },
+        {
+          "speaker": "A",
+          "textJa": "リヨンの夜景はね、川沿いの灯りが静かに揺れるの。ここは真逆。うるさいくらい光ってる。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……でも最近、この光を見ると『帰ってきた』って思うのよ。不思議でしょう？",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "どうしてかは、聞かないで。答えたら、たぶんからかえなくなるから。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "no_ask",
+          "textJa": "聞かないでおく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そういうところ。本当に、そういうところよ、あなたは。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "tease",
+          "textJa": "からかわない君も見てみたいけどな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "な……っ。今の、反則。生徒が先生をからかうなんて、百年早いわ。",
+              "expression": "SURPRISED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_date_06",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "いちばん大事な単語",
+      "when": {
+        "locations": [
+          "cafe"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 5
+        },
+        "after": [
+          "sophie_story_08"
+        ]
+      },
+      "fanService": 0,
+      "romance": 2,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "閉店間際のカフェ。最初に注文の練習をした、あの窓際の席。",
+          "location": "cafe"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今夜は、最後の授業をしようと思って来たの。……いいえ、最後じゃない。いちばん大事な授業。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "『Je t'aime bien』は、好意。『Je t'aime（ジュ・テーム）』は……もっと深い意味。違いが分かる？",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたしが言いたいのは、後のほう。あなたに。……返事は、急がなくていい。急かされるのが嫌いなのは、わたしだから。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "answer",
+          "textJa": "ジュ・テーム。……発音、合ってるかな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "FLAG",
+              "flag": "sophie_dating",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……合ってる。今まででいちばん、きれいな発音。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ふふ、先生を泣かせるなんて。とんでもない生徒ね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "大切だからこそ、今の関係のままでいたい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そう。うん、ちゃんと受け取った。あなたが本気で考えてくれたことも。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ明日も、いつもどおり授業ね。遅刻したら、単語十個の宿題よ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

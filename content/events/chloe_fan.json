@@ -1,0 +1,450 @@
+{
+  "id": "chloe_fan",
+  "events": [
+    {
+      "id": "chloe_fan_01",
+      "kind": "FANSERVICE",
+      "trigger": "TALK",
+      "titleJa": "粉砂糖の鼻",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "fanService": 1,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休みの日。差し入れの礼を言いに寮のキッチンをのぞくと、ゆったりしたニットにエプロン姿のクロエがオーブンの前にいた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、GM。ちょうどいいところに。焼き上がりまであと五分なんです。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "振り向いた彼女の鼻の頭に、粉砂糖がちょこんと載っている。本人はまったく気づいていない。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell",
+          "textJa": "鼻に粉砂糖がついていると教える",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えっ……やだ、いつから？ さっき後輩とすれ違ったのに、誰も言ってくれなかった……。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "mirror",
+          "textJa": "黙ってオーブンの窓を指差す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "オーブン？ ……あっ。映ってる。もう、普通に言ってくださいよ。恥ずかしいなあ。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_fan_02",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "スプリンクラーの反乱",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ],
+        "weather": [
+          "clear"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "fanService": 1,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "晴れた休日の昼。クラブハウスの裏の花壇で、Tシャツにデニムのオーバーオール姿のクロエが、スプリンクラーの調子を見ている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ノズルが詰まってるみたいで。ここをこうして……",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "次の瞬間、水が勢いよく噴き出し、クロエは頭からびしょ濡れになった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "…………直りました。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "towel",
+          "textJa": "急いでタオルを取ってくる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとうございます。……ふふ、でも、この暑さなら五分で乾きそう。花たちは大喜びですね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "laugh",
+          "textJa": "思わず笑ってしまう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "笑いましたね？ ……まあ、自分でもおかしいですけど。このノズル、次はGMに直してもらいます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_fan_03",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "日焼け止めの頼みごと",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 2,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの日、チームで出かけた海辺。紺色のワンピースの水着に着替えたクロエが、パラソルの下で日焼け止めのボトルを振っている。",
+          "location": "beach"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ベルギー人の肌に、この日差しは強すぎます。放っておいたら、明日にはゆでたエビですよ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……背中だけ、手が届かなくて。GM、お願いしてもいいですか？ なんて。ふふ、顔に「困った」って書いてありますよ。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "help_back",
+          "textJa": "じゃあ、肩のあたりだけ",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あ、冷たい。思ったより、ずっと丁寧なんですね。……ありがとうございます。もう大丈夫、です。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "call_teammate",
+          "textJa": "チームメイトを呼んでくる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ふふ、そう来ると思いました。からかってごめんなさい。……でも、真面目なところ、嫌いじゃないですよ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ],
+      "romance": 1
+    },
+    {
+      "id": "chloe_fan_04",
+      "kind": "FANSERVICE",
+      "trigger": "TALK",
+      "titleJa": "ストレッチの補助",
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 2,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のジム。スポーツブラにショートパンツ姿のクロエが、マットの上で長い脚を伸ばしている。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、GM。ハムストリングスがどうしても硬くて。脚、ちょっと押さえててもらえませんか？",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……そんなに固まらなくても。トレーナーさんにはいつも頼んでることですよ？",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "assist",
+          "textJa": "足首を持って、ゆっくり押す",
+          "intimate": true,
+          "acceptLevel": 3,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "そう、その角度……。あの、GM。顔、近いです。……いえ、やめなくていいですけど。",
+              "expression": "SHY"
+            }
+          ],
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……やっぱり、トレーナーさんにお願いしようかな。言い出しておいて、ごめんなさい。急に照れくさくなっちゃって。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "get_trainer",
+          "textJa": "トレーナーを呼んでくる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい、お願いします。……ふふ、GMって、変なところで律儀ですよね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_fan_05",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "遠征ホテルのバスローブ",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 3,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 180,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先のホテル。明日の修正したプレー表を届けようとノックすると、ドアが勢いよく開いた。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はーい、ルームサービス早かっ――",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "湯上がりのバスローブに、頭にはタオルを巻いたクロエ。手にはなぜか、ホテルの小さなポットを持っている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。ルームサービスじゃ、なかったですね。",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "look_away",
+          "textJa": "目をそらしてプレー表だけ渡す",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あ、ありがとうございます。……ちゃんと読んでおきます。おやすみなさい！",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "ドアが閉まる直前、中から「焦った、焦った……」という小さな声が聞こえた。"
+            }
+          ]
+        },
+        {
+          "id": "tea",
+          "textJa": "「お茶を淹れていたのか」と話を続ける",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ええ、カモミールを。……よかったら一杯、って言いかけましたけど、この格好じゃだめですね。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "五分ください。着替えて、ロビーまで持っていきます。プレー表の話は、そこで。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "leave",
+          "textJa": "「出直す」と言って立ち去る",
+          "decline": true,
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "は、はい！ プレー表はドアの下から入れておいてください！",
+              "expression": "SURPRISED"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,433 @@
+{
+  "id": "camille_fan",
+  "events": [
+    {
+      "id": "camille_fan_01",
+      "kind": "FANSERVICE",
+      "trigger": "TALK",
+      "titleJa": "女騎士、参上",
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "romance": 0,
+      "fanService": 1,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールームの扉を開けると、マントをひるがえした女騎士が剣を構えていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "我こそは銀の盾の……って、GM!? み、見ないでください、まだ衣装合わせの途中なんです！",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……で、でも、せっかくなので聞きます。どうですか、この衣装。正直に！",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "fits",
+          "textJa": "よく似合っている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……えへへ。正直にって言ったの、わたしでしたね。顔があつい……。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "stance",
+          "textJa": "剣の構えがCBの構えに似ている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えっ、ほんとだ。重心低めで、腰を落として……。これ、練習になるかも!?",
+              "expression": "SURPRISED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_fan_02",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "ツインテール救出作戦",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "PRACTICE",
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "romance": 0,
+      "fanService": 1,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "朝の事務所の前。カミーユが首をかしげたまま、妙な角度で固まっていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、助けてください……！ ジャケットのファスナーに髪がはさまっちゃって、首が回らないんです。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "help",
+          "textJa": "そっと外してあげる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "髪を引っぱらないよう、ゆっくりとファスナーを下ろしていく。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……取れた！ ありがとうございます。……こんなに近くで見られるの、ちょっと照れますね。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "staff",
+          "textJa": "トレーナーを呼んでくる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "お願いします！ ……このポーズのまま待つの、地味につらい……！",
+              "expression": "FRUSTRATED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_fan_03",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "ビーチ・フラッグ",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの日のビーチ。チームの何人かが、砂浜でフラッグフットボールを始めていた。",
+          "location": "beach"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、こっちこっち！ 水着でやるフラッグフット、最高ですよ！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "鮮やかなオレンジの水着姿で、カミーユがツインテールを揺らしながら駆け寄ってくる。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あ、今ちょっと見ましたね？ ふふん、この水着、新しいんです。感想は試合のあとで聞きますね！",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "referee",
+          "textJa": "審判をやる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GMが審判なら公平ですね！ ……わたしのチームにちょっとだけ甘くても、いいんですよ？",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "shade",
+          "textJa": "パラソルの下で見ている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えー！ じゃあ、ちゃんと見ててくださいね。わたしのインターセプト！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_fan_04",
+      "kind": "FANSERVICE",
+      "trigger": "TALK",
+      "titleJa": "ホラーゲームと腕一本",
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 1,
+      "fanService": 2,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の休憩室。カミーユがホラーゲームの画面を前に、コントローラーを握りしめていた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、いいところに！ ここから先、一人じゃ無理なんです。隣、座ってください！",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "画面に何かが飛び出した瞬間、カミーユはGMの腕にしがみついた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ひゃあっ！ ……ご、ごめんなさい！ でも離すとまた来そうで……もうちょっとだけ、このままでいいですか？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "腕を貸したままにする",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがとうございます。なんか、すごく安心します。……あっ、今の、変な意味じゃないですよ!?",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "cushion",
+          "textJa": "クッションを渡して、少し離れて座る",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "クッション……！ これなら抱きしめ放題ですね。GMが隣にいてくれるだけで、心強いです。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_fan_05",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "ドアの向こうはバスローブ",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 3,
+      "repeatable": true,
+      "cooldownDays": 180,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先のホテル。カミーユがバスにゲーム機を置き忘れていたので、GMは部屋まで届けに来た。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ノックすると、ドアが勢いよく開いた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ルームサービス、はやっ！ ……え、GM!?",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "風呂上がりのバスローブ姿。頭にはタオルが巻かれ、いつものツインテールはほどかれている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ち、ちがうんです！ パンケーキを頼んだから、てっきり……！ わああ、見ないでください！",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hand",
+          "textJa": "目をそらして、ゲーム機だけ差し出す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あ、わたしのゲーム機！ 届けに来てくれたんですね。ありがとうございます……でも今のは、忘れてください！",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "ドアが閉まる直前、小さな声で「おやすみなさい」と聞こえた。"
+            }
+          ]
+        },
+        {
+          "id": "leave",
+          "textJa": "ドアノブに掛けて、すぐ立ち去る",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "背中越しに、ドアの向こうでカミーユがじたばたする音が聞こえた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "GM、紳士すぎます……！ 明日、ちゃんとお礼言いますから！",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

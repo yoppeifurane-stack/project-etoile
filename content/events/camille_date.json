@@ -1,0 +1,522 @@
+{
+  "id": "camille_date",
+  "events": [
+    {
+      "id": "camille_date_01",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "九十分待ちの札",
+      "when": {
+        "locations": [
+          "amusement_park"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の遊園地。人気のコースターには「九十分待ち」の札が立っていた。",
+          "location": "amusement_park"
+        },
+        {
+          "speaker": "A",
+          "textJa": "九十分……！ GM、ここで九十分も立ってたら、わたし溶けちゃいます。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あっ、見てください、あっちに射的があります！ 並ぶ前にひと勝負しませんか？",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "shoot",
+          "textJa": "射的で勝負だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "やった！ CBの動体視力、なめないでくださいね！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "大きなぬいぐるみを抱えたカミーユは、コースターの行列のことをすっかり忘れていた。"
+            }
+          ]
+        },
+        {
+          "id": "talk",
+          "textJa": "話していればすぐだよ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "じゃあ九十分ぶんの話題、用意してくださいね！ ……あれ、もう半分来てる。GM、話し上手ですね。",
+              "expression": "SURPRISED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_date_02",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "ガターの先のストライク",
+      "when": {
+        "locations": [
+          "bowling"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 75,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ボウリング場。カミーユの一投目は、見事にガターへ吸い込まれた。",
+          "location": "bowling"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あれ!? まっすぐ投げたのに！ ……今のは練習です、練習！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "二投目も、三投目もガター。それでもカミーユは笑っている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "分かってきました。わたし、離す瞬間に手首をひねってる。次、見ててください！",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "watch",
+          "textJa": "ちゃんと見ている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "四投目。ピンが派手な音を立てて、一本残らず倒れた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ストライクー！ ほら、ガターのぶんだけ近づいてたんですよ！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "lighter",
+          "textJa": "ボールを軽いのに変えてみたら？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "重いほうがかっこいいと思ってたんですけど……あ、軽いのすごく投げやすい！ 見栄は捨てます！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_date_03",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "静かな展示室の鎧",
+      "when": {
+        "locations": [
+          "museum"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "美術館の入り口で、カミーユはそわそわと足踏みをしていた。",
+          "location": "museum"
+        },
+        {
+          "speaker": "A",
+          "textJa": "静かにしなきゃいけない場所、ちょっと苦手なんです。……くしゃみとか出たらどうしよう。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ところが中世の展示室に入ったとたん、彼女はひとつのガラスケースの前で動かなくなった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM……この鎧、見てください。肩の板の重なり方、ずっと衣装で再現したかったやつです……！",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sketch",
+          "textJa": "スケッチしていこう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "天才ですか！ ……すみません、小声で言い直します。天才ですか。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "結局、閉館の音楽が流れるまで、カミーユはガラスケースの前から離れなかった。"
+            }
+          ]
+        },
+        {
+          "id": "move",
+          "textJa": "これで動けたのかな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ほんとだ、これじゃバックペダルは無理ですね。……CBの防具って、すごく進化してるんだなあ。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_date_04",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "メープルクレープ半分こ",
+      "when": {
+        "locations": [
+          "food_stall"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の屋台通り。甘い匂いに誘われて、カミーユが一軒の前で立ち止まった。",
+          "location": "food_stall"
+        },
+        {
+          "speaker": "A",
+          "textJa": "メープル味のクレープ……！ GM、半分こしませんか？ 一人で一個食べたら、ほかのが食べられなくなっちゃうので。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ひと口かじって差し出したところで、カミーユの手がぴたりと止まった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あ。これって、その……いや、なんでもないです！ 何も考えてません！",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "ありがたくいただく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……どうですか？ ……ですよね、おいしいですよね！ ……なんでわたしが照れてるんだろ。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "next",
+          "textJa": "次の屋台も見に行こう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい！ ……GMって、ときどきすごく優しいですよね。気づかないふりをしてくれるところとか。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_date_05",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "お化け屋敷の袖",
+      "when": {
+        "locations": [
+          "amusement_park"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 100,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遊園地のお化け屋敷。入る前は「ぜんぜん平気です！」と胸を張っていたカミーユが、今はGMの袖をぎゅっとつかんでいる。",
+          "location": "amusement_park"
+        },
+        {
+          "speaker": "A",
+          "textJa": "へ、平気です！ これはその、GMがはぐれないようにしてるだけで……ひゃっ！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "出口の光が見えたところで、彼女はようやく手を離した。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……今のは、チームのみんなには内緒にしてください。特に、袖のところ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "promise",
+          "textJa": "約束する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "約束ですよ！ ……でも、ちょっと心強かったです。それも内緒です。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "again",
+          "textJa": "もう一周する？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "しません！ ……いや、GMがどうしてもって言うなら……やっぱりしません！",
+              "expression": "FRUSTRATED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_date_06",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "待たないと決めた夜",
+      "when": {
+        "locations": [
+          "night_view"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 5
+        },
+        "after": [
+          "camille_story_08"
+        ]
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "街を見下ろす丘の上。いつもはよく喋るカミーユが、さっきから黙ったままだ。",
+          "location": "night_view"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。わたしが待つのが苦手なの、知ってますよね。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから、もう待たないことにしました。……わたし、GMのことが好きです。選手としてじゃなくて、ひとりの人として。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だめでも、それもちゃんとノートに書きます。……やってみなきゃ、分かんないから。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "together",
+          "textJa": "ありがとう。これからは、一緒に歩いていきたい",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ほんとに？ ……えへへ、どうしよう。うれしすぎて、言葉が出てこないです。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "これは失敗ノートじゃなくて、別のノートに書きます。……大事なことだけ書くほうに。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "今は、GMと選手のままでいさせてほしい",
+          "decline": true,
+          "effects": [],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そっか。うん、言えてよかったです。すっきりしました！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日からも、いつもどおりでお願いしますね。わたし、立ち直りは早いので！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -122,10 +122,18 @@ for (;;) {
   if (cal.actionSlot && s.character) {
     const u = unit('action', cal.date, cal.slot);
     if (u < 0.7 && s.outing && u >= 0.55) {
-      // An outing: one of the first five offered (the main characters first), a spot by the seed.
-      const partners = s.outing.partners.slice(0, 5);
-      const partner = partners[Math.floor(unit('partner', cal.date) * partners.length)]!.playerId;
-      const spot = s.outing.spots[Math.floor(unit('spot', cal.date) * s.outing.spots.length)]!.id;
+      // An outing: one of the main characters (else the first five offered), a spot by the seed.
+      const mains = s.outing.partners.filter((p) => p.unique);
+      const partners = mains.length ? mains : s.outing.partners.slice(0, 5);
+      const who = partners[Math.floor(unit('partner', cal.date) * partners.length)]!;
+      const partner = who.playerId;
+      // The GM learns her tastes (docs/02 §11.9): 70% a spot she likes, else any spot.
+      const personality = c.characters.find((x) => x.nicknameJa === who.name)?.personality;
+      const tastes = personality ? (c.dates.tastes[personality] ?? {}) : {};
+      const tags = new Map(c.dates.spots.map((x) => [x.id, x.tags]));
+      const liked = s.outing.spots.filter((x) => (tags.get(x.id) ?? []).reduce((a, t) => a + (tastes[t] ?? 0), 0) > 0);
+      const from = liked.length && unit('liked', cal.date) < 0.7 ? liked : s.outing.spots;
+      const spot = from[Math.floor(unit('spot', cal.date) * from.length)]!.id;
       const r = await job<ActionData>({ kind: 'stageAction', action: 'OUTING', partner, spot });
       if (r.event) {
         count(r.event, cal.phase);

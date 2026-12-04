@@ -1,0 +1,524 @@
+{
+  "id": "mio_fan",
+  "events": [
+    {
+      "id": "mio_fan_01",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "猫柄のセーター",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [],
+        "level": {}
+      },
+      "fanService": 1,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休みの日の昼、街の書店。将棋の棚の前に、見覚えのある黒いショートカットがいた。",
+          "location": "city"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ぶかぶかのセーターの胸には、大きな猫の顔が編み込まれている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "これは、母が送ってきたやつで。……私服を見られるのは、想定外でした。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "nice",
+          "textJa": "いいセーターじゃないか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……こはだに、似てるんです。この猫。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "チームのみんなには、内緒でお願いします。特に、ニコには。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "book",
+          "textJa": "何の本を探していたんだ？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……話をそらしてくれて、ありがとうございます。詰将棋の新刊です。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_fan_02",
+      "kind": "FANSERVICE",
+      "trigger": "TALK",
+      "titleJa": "抹茶のひげ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [],
+        "level": {}
+      },
+      "fanService": 1,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "食堂。チームのために置かれた抹茶ラテの試作品を、{A}が真剣な顔で味見していた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。これは、合格です。甘さが半分になってる。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "真剣な顔の上、鼻の下に、くっきりと緑の泡のひげがついている。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell",
+          "textJa": "ミオ、口のところ……",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……え。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "いつから。……いえ、言わないでください。今のは、見なかったことに。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "napkin",
+          "textJa": "黙って紙ナプキンを差し出す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがとうございます。GMの気づかい、読めました。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "そして、少し笑いをこらえてるのも、読めました。",
+              "expression": "FRUSTRATED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_fan_03",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "ラッシュガードの攻防",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ],
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        },
+        {
+          "role": "B",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [],
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフシーズンのチームの浜辺での休日。日差しの下で、{A}だけが長袖のラッシュガードを首元まで閉めていた。",
+          "location": "beach"
+        },
+        {
+          "speaker": "B",
+          "textJa": "ミオ、それ暑くない？　せっかく水着買ったって言ってたじゃん。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……日焼けは、余計な疲労の原因になるので。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "B",
+          "textJa": "はいはい。GM来たよ、ほら、見せちゃえ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "{B}がファスナーを下ろすと、紺色のシンプルな水着が現れた。{A}は、両腕で自分を抱えるようにして固まっている。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "compliment",
+          "textJa": "似合っている、と素直に伝える",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そう、ですか。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ニコ、日焼け止め、塗るのを手伝ってください。……背中だけ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "B",
+              "textJa": "え、ミオが頼ってくれた！　見とれてた、GM？",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "away",
+          "textJa": "目をそらして、パラソルを差し出す",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがとうございます。日陰、助かります。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "B",
+              "textJa": "もー、GMまでまじめなんだから。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_fan_04",
+      "kind": "FANSERVICE",
+      "trigger": "TALK",
+      "titleJa": "肩に落ちた読み",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [],
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 2,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のフィルムルーム。相手チームの映像を見始めて二時間がたった。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……次の形、たぶん、トリップスの……",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "言葉が途切れたと思うと、{A}の頭がこてんとGMの肩に落ちてきた。小さな寝息が聞こえる。"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "画面の中では、相手のクォーターバックがまだスナップを待っていた。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "let",
+          "textJa": "しばらくそのまま寝かせておく",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "十分ほどして、{A}がはっと顔を上げた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……今の、読まれてました？　いえ、わたしが寝てたの、気づいてました？",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……忘れてください。映像、巻き戻します。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "wake",
+          "textJa": "そっと声をかけて起こす",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あ。すみません、寝てました。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今日は帰ります。続きは明日、目を開けたまま見ます。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_fan_05",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "閉め出されたバスローブ",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "TRAVEL"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [],
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 3,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 180,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先のホテル。夜遅く、GMの部屋のドアが控えめにノックされた。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "立っていたのは{A}だった。湯上がりらしく、ホテルのバスローブ姿で、黒髪の先からまだしずくが落ちている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……カードキーを部屋に置いたまま、氷を取りに出ました。ドアは、自動で閉まりました。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "三手先まで読んでたのに、ドアの一手だけ読み落としました。……フロントの番号、分かりますか。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "wait_in",
+          "textJa": "ドアを開けたまま、部屋の入口の椅子で待ってもらう",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "{A}は開け放したドアのすぐそばの椅子に、バスローブの襟をしっかり押さえたまま、浅く腰かけた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……この状況は、誰にも言わないでください。とくにニコには。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "数分後、フロントの係がスペアキーを持ってくるまで、ふたりは天気の話だけをしていた。"
+            }
+          ]
+        },
+        {
+          "id": "hallway",
+          "textJa": "フロントに電話して、自分は廊下で一緒に待つ",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……助かります。あと、そのジャケット、お借りしてもいいですか。廊下、冷房が強いので。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日の朝には、この件は想定内だったことにします。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
