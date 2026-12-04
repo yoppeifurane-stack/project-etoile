@@ -847,7 +847,7 @@ describe('the league and its history (T4-13)', () => {
 });
 
 describe('the expansion start (T6-01)', () => {
-  it('the departed club, the main characters, the news; the club can be renamed', { timeout: 120_000 }, async () => {
+  it('the departed club, the main characters and the rivals, the news; the club can be renamed', { timeout: 120_000 }, async () => {
     const { db, run } = await newGame();
     const [former] = await db.query('SELECT abbr, left_year FROM former_teams');
     expect(former).toMatchObject({ abbr: content().expansion.departed.id });
@@ -855,6 +855,14 @@ describe('the expansion start (T6-01)', () => {
       `SELECT c.content_key FROM characters c JOIN players p USING (player_id) JOIN save_meta m ON p.team_id = m.user_team_id WHERE c.role = 'MAIN'`,
     );
     expect(chars).toHaveLength(content().characters.filter((ch) => ch.role === 'MAIN').length);
+    // T6-08: the seven rivals, each on her club under her own name.
+    const rivals = await db.query(
+      `SELECT c.content_key, t.abbr, p.first_name, p.last_name FROM characters c JOIN players p USING (player_id) JOIN teams t ON t.team_id = p.team_id WHERE c.role = 'RIVAL' ORDER BY c.content_key`,
+    );
+    const defs = content().characters.filter((ch) => ch.role === 'RIVAL').sort((a, b) => (a.id < b.id ? -1 : 1));
+    expect(rivals.map((r) => [r['content_key'], r['abbr'], `${String(r['first_name'])} ${String(r['last_name'])}`])).toEqual(
+      defs.map((ch) => [ch.id, ch.team, `${ch.firstName} ${ch.lastName}`]),
+    );
     const d = (await run({ kind: 'dashboard' })).data;
     expect(d.news.some((n) => n.kind === 'EXPANSION')).toBe(true);
     const renamed = (await run({ kind: 'renameClub', nickname: 'Lumières' })).data;

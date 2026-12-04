@@ -13,6 +13,7 @@ import { generateHistory } from '../history/generate.ts';
 import { buildExpansion, historyLeague, type ExpansionResult } from './expansion.ts';
 import type { PlayerProfile } from '../players/generate.ts';
 import { startingChemistry } from '../team/chemistry.ts';
+import { ovr } from '../players/ratings.ts';
 import { leagueRosterWithProfiles } from './roster.ts';
 import { initialPlaces, nflSchedule, scheduleLeague } from './nfl-schedule.ts';
 
@@ -104,8 +105,44 @@ export function newGameLeague(o: NewGameOptions): NewGameLeague {
   const rosters = new Map(
     [...expansion.rosters].map(([id, r]) => [id, { ...r, team: { ...r.team, chemistry: startingChemistry(r.team, c.balance) } }] as const),
   );
+  placeRivals(rosters, c);
   const schedule = seasonFixtures(league, 0, initialPlaces(league), o.masterSeed);
   return { league, userTeam: user.id, rosters, schedule, expansion };
+}
+
+type Rosters = Map<string, { readonly team: TeamSnapshot; readonly profiles: ReadonlyMap<string, PlayerProfile> }>;
+
+/**
+ * The other clubs' unique characters (docs/02 §11.1, T6-08): each takes the place of her club's
+ * best player at her position after the expansion draft, with that player's ratings and abilities
+ * (the club's strength does not change) and her own name, age, birthplace and nature.
+ * @see docs/02 §11.1
+ */
+function placeRivals(rosters: Rosters, c: LoadedContent): void {
+  for (const ch of c.characters.filter((x) => x.role === 'RIVAL').sort((a, b) => (a.id < b.id ? -1 : 1))) {
+    const r = rosters.get(ch.team);
+    if (!r) continue;
+    const best = r.team.players
+      .filter((p) => p.position === ch.position)
+      .sort((a, b) => ovr(b, c.ratings) - ovr(a, c.ratings) || (a.id < b.id ? -1 : 1))[0];
+    if (!best) continue;
+    const profile = r.profiles.get(best.id)!;
+    const profiles = new Map(r.profiles);
+    profiles.set(best.id, {
+      ...profile,
+      firstName: ch.firstName,
+      lastName: ch.lastName,
+      age: ch.age,
+      heightCm: ch.heightCm,
+      region: ch.region,
+      nativeLang: ch.nativeLang,
+      growthType: ch.growthType,
+      potential: ch.potential,
+      personality: ch.personality,
+    });
+    const players = r.team.players.map((p) => (p.id === best.id ? { ...p, name: `${ch.firstName} ${ch.lastName}` } : p));
+    rosters.set(ch.team, { team: { ...r.team, players }, profiles });
+  }
 }
 
 /**

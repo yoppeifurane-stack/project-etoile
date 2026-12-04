@@ -1644,3 +1644,45 @@ label.block {
   justify-content: center;
   height: calc(100vh - 100px);
 }
+
+/* The characters (T6-08, docs/06 §4.14). */
+.character-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+}
+.character-grid.small {
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+}
+.character-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  padding: 6px;
+  background: none;
+  color: inherit;
+  border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  border-radius: 6px;
+}
+button.character-card {
+  cursor: pointer;
+}
+.character-name {
+  font-weight: 700;
+}
+.character-profile-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+.character-facts th {
+  text-align: left;
+  padding-right: 1em;
+  white-space: nowrap;
+  vertical-align: top;
+}

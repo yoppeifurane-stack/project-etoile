@@ -1,0 +1,42 @@
+{
+  "id": "imogen",
+  "role": "RIVAL",
+  "team": "NYR",
+  "firstName": "Imogen",
+  "lastName": "Hart",
+  "nameJa": "イモジェン・ハート",
+  "nicknameJa": "イモジェン",
+  "age": 29,
+  "birthday": "05-05",
+  "heightCm": 183,
+  "position": "OG",
+  "region": "GB",
+  "nativeLang": "en",
+  "hometownJa": "イギリス・マンチェスター",
+  "potential": "C",
+  "growthType": "LASTING",
+  "personality": "LEADER",
+  "rivalOf": "chloe",
+  "personalityJa": "礼儀正しいが、勝負には容赦がない。若手に厳しく優しい。",
+  "hobbiesJa": [
+    "紅茶",
+    "園芸"
+  ],
+  "likesJa": [
+    "アールグレイ",
+    "バラの庭"
+  ],
+  "dislikesJa": [
+    "遅刻",
+    "品のない言葉"
+  ],
+  "backgroundJa": "マンチェスター出身。英国代表の主将を務め、ニューヨークで長く先発を続けるベテラン。",
+  "goalJa": "引退する前に、もう一度優勝を。",
+  "catchphraseJa": "紳士淑女らしく、勝ちましょう",
+  "storyJa": "クロエとは欧州代表で共に戦った仲。再挑戦するクロエを、敵として試す。",
+  "looks": {
+    "hairJa": "黒髪のきっちりしたシニヨン",
+    "eyesJa": "茶",
+    "vibeJa": "背筋の伸びた、凛とした姿勢"
+  }
+}

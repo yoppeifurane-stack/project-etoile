@@ -24,7 +24,7 @@ import { Vocabulary, type Voice } from './learning/Vocabulary.tsx';
 const VOICE: Voice = { available: audioAvailable, speak: (text) => speak(text) };
 import { ClubName } from './screens/ClubName.tsx';
 import { Stage } from './stage/Stage.tsx';
-import { Album } from './album/Album.tsx';
+import { Characters } from './characters/Characters.tsx';
 import { NewGame, type NewGameChoice } from './screens/NewGame.tsx';
 import { SlotList } from './screens/SlotList.tsx';
 import { Layout, type Section } from './screens/Layout.tsx';
@@ -34,6 +34,7 @@ import type {
   CalendarData,
   StageData,
   AlbumData,
+  CharactersData,
   DashboardData,
   DayData,
   DepthData,
@@ -161,6 +162,7 @@ export function App({
   const [calendar, setCalendar] = useState<CalendarData | null>(null);
   const [stage, setStage] = useState<StageData | null>(null);
   const [album, setAlbum] = useState<AlbumData | null>(null);
+  const [characters, setCharacters] = useState<CharactersData | null>(null);
   const [roster, setRoster] = useState<RosterData | null>(null);
   const [depth, setDepth] = useState<DepthData | null>(null);
   const [playbook, setPlaybook] = useState<PlaybookData | null>(null);
@@ -433,7 +435,11 @@ export function App({
             run(async () => setFinance((await jobs.run({ kind: 'finance' })).data));
           if (section === 'LEAGUE') run(async () => setLeague((await jobs.run({ kind: 'league' })).data));
           if (section === 'HISTORY') run(async () => setHistory((await jobs.run({ kind: 'history' })).data));
-          if (section === 'CHARACTERS') run(async () => setAlbum((await jobs.run({ kind: 'album' })).data));
+          if (section === 'CHARACTERS')
+            run(async () => {
+              setCharacters((await jobs.run({ kind: 'characters' })).data);
+              setAlbum((await jobs.run({ kind: 'album' })).data);
+            });
           if (section === 'MATCHES') {
             setReport(null);
             run(async () => setSchedule((await jobs.run({ kind: 'schedule' })).data));
@@ -839,7 +845,7 @@ export function App({
           ) : (
             <p>{t('app.loading')}</p>
           );
-        else if (screen.section === 'CHARACTERS') main = album ? <Album data={album} /> : <p>{t('app.loading')}</p>;
+        else if (screen.section === 'CHARACTERS') main = characters ? <Characters data={characters} album={album} /> : <p>{t('app.loading')}</p>;
         else if (screen.section === 'VOCABULARY')
           main = learning ? <Vocabulary api={learning} voice={VOICE} uses={uses} /> : <p>{t('learn.noDatabase')}</p>;
         else if (screen.section === 'MATCHES')

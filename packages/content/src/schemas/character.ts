@@ -29,8 +29,29 @@ export const CharacterSchema = z.strictObject({
   potential: z.enum(POTENTIAL_GRADES),
   growthType: z.enum(GROWTH_TYPES),
   personality: z.enum(PERSONALITIES),
-  /** Starting OVR at the position (the main nine: raw now, with room to grow). */
-  ovr: z.number().int().min(40).max(95),
+  /**
+   * Starting OVR at the position (the main nine: raw now, with room to grow). A rival has none:
+   * she takes the place and the ratings of her club's best at her position (T6-08).
+   */
+  ovr: z.number().int().min(40).max(95).optional(),
   jersey: z.number().int().min(0).max(99).optional(),
+  // The profile (docs/02 §11.2, T6-08).
+  /** 'MM-DD'. */
+  birthday: z.string().regex(/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/),
+  heightCm: z.number().int().min(150).max(205),
+  /** A rival's main character (the story between them). */
+  rivalOf: z.string().optional(),
+  personalityJa: z.string().min(1),
+  hobbiesJa: z.array(z.string().min(1)).min(1),
+  likesJa: z.array(z.string().min(1)).min(1),
+  dislikesJa: z.array(z.string().min(1)).min(1),
+  backgroundJa: z.string().min(1),
+  goalJa: z.string().min(1),
+  /** The catchphrase (the lines' templates use it). */
+  catchphraseJa: z.string().min(1),
+  /** The story's axis. */
+  storyJa: z.string().min(1),
+  /** The provisional looks (docs/11 §5.1): hair, eyes, the air about her. */
+  looks: z.strictObject({ hairJa: z.string().min(1), eyesJa: z.string().min(1), vibeJa: z.string().min(1) }),
 });
 export type CharacterDef = z.infer<typeof CharacterSchema>;

@@ -203,14 +203,21 @@ export function buildExpansion(o: {
   };
 }
 
+/** A main character's starting OVR (content lint requires one). */
+function mainOvr(ch: CharacterDef): number {
+  if (ch.ovr === undefined) throw new Error(`character ${ch.id} has no starting OVR`);
+  return ch.ovr;
+}
+
 /** A main character as a player: the character's position, age and OVR, her name and nature. */
 function characterPlayer(ch: CharacterDef, c: LoadedContent, rng: ReturnType<typeof createRng>) {
-  const g = generatePlayer({ id: `CHAR-${ch.id}`, position: ch.position, ovr: ch.ovr, age: ch.age }, c, rng);
+  const g = generatePlayer({ id: `CHAR-${ch.id}`, position: ch.position, ovr: mainOvr(ch), age: ch.age }, c, rng);
   const profile: PlayerProfile = {
     ...g.profile,
     firstName: ch.firstName,
     lastName: ch.lastName,
     age: ch.age,
+    heightCm: ch.heightCm,
     region: ch.region,
     nativeLang: ch.nativeLang,
     growthType: ch.growthType,

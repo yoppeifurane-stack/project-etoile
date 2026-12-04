@@ -85,6 +85,7 @@ export interface PlayerBio {
   readonly firstName: string;
   readonly lastName: string;
   readonly birthYear: number;
+  readonly position: string;
   readonly jersey?: number;
   readonly region: string;
   readonly nativeLang: string;
@@ -120,6 +121,7 @@ export async function playerBios(db: SqlExecutor, abbr: string): Promise<Map<str
           firstName: String(r['first_name']),
           lastName: String(r['last_name']),
           birthYear: Number(r['birth_year']),
+          position: String(r['position']),
           ...(r['jersey_no'] !== null ? { jersey: Number(r['jersey_no']) } : {}),
           region: String(r['region']),
           nativeLang: String(r['native_lang']),

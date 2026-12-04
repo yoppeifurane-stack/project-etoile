@@ -1,0 +1,42 @@
+{
+  "id": "amara",
+  "role": "RIVAL",
+  "team": "DEN",
+  "firstName": "Amara",
+  "lastName": "Okafor",
+  "nameJa": "アマラ・オコーフォー",
+  "nicknameJa": "アマラ",
+  "age": 22,
+  "birthday": "11-25",
+  "heightCm": 176,
+  "position": "OLB",
+  "region": "NG",
+  "nativeLang": "en",
+  "hometownJa": "ナイジェリア・ラゴス",
+  "potential": "S",
+  "growthType": "LATE",
+  "personality": "SENSITIVE",
+  "rivalOf": "mio",
+  "personalityJa": "繊細で考え込みやすいが、フィールドでは誰より速い。",
+  "hobbiesJa": [
+    "詩を書くこと",
+    "写真"
+  ],
+  "likesJa": [
+    "夕焼け",
+    "ジョロフライス"
+  ],
+  "dislikesJa": [
+    "大きな音",
+    "比べられること"
+  ],
+  "backgroundJa": "ラゴス出身。陸上の短距離からフットボールに転向した2年目。デンバーの守備の新星。",
+  "goalJa": "自分の言葉と自分のプレーで、迷いを越える。",
+  "catchphraseJa": "……もう一度、見せて",
+  "storyJa": "ミオの読みに憧れ、同時に越えたいと思っている。試合のたびにミオのプレーを研究する。",
+  "looks": {
+    "hairJa": "黒の短いドレッドヘア",
+    "eyesJa": "濃い茶",
+    "vibeJa": "長い手足と、はにかんだ表情"
+  }
+}

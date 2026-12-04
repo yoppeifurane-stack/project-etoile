@@ -7,6 +7,8 @@
   "nameJa": "早瀬 美桜",
   "nicknameJa": "ミオ",
   "age": 24,
+  "birthday": "02-26",
+  "heightCm": 165,
   "position": "ILB",
   "region": "JP",
   "nativeLang": "en",
@@ -14,5 +16,27 @@
   "potential": "A",
   "growthType": "NORMAL",
   "personality": "GENIUS",
-  "ovr": 61
+  "ovr": 61,
+  "personalityJa": "クールで無口な守備の頭脳。相手の癖を一目で読む。",
+  "hobbiesJa": [
+    "将棋",
+    "猫と遊ぶこと"
+  ],
+  "likesJa": [
+    "猫",
+    "抹茶"
+  ],
+  "dislikesJa": [
+    "予想外の出来事",
+    "人混み"
+  ],
+  "backgroundJa": "大阪出身。日本の社会人リーグから単身で渡米した。英語は読みは得意だが、話すのは苦手。",
+  "goalJa": "言葉より読みで、このチームの守備を一つにする。",
+  "catchphraseJa": "……想定内",
+  "storyJa": "単身で渡米。言葉より読みで仲間とつながる。",
+  "looks": {
+    "hairJa": "黒のショートカット",
+    "eyesJa": "黒",
+    "vibeJa": "表情の少ない、鋭いまなざし"
+  }
 }

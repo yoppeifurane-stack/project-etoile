@@ -56,6 +56,7 @@ export type WorkerJob =
   | { readonly kind: 'calendar' }
   | { readonly kind: 'stage' }
   | { readonly kind: 'album' }
+  | { readonly kind: 'characters' }
   | { readonly kind: 'advanceDay'; readonly action?: DayAction }
   | { readonly kind: 'nextStop' }
   | { readonly kind: 'setSetting'; readonly key: 'passGameDays'; readonly value: string }
@@ -553,6 +554,7 @@ export type JobResult =
   | { readonly kind: 'calendar'; readonly data: CalendarData }
   | { readonly kind: 'stage'; readonly data: StageData }
   | { readonly kind: 'album'; readonly data: AlbumData }
+  | { readonly kind: 'characters'; readonly data: CharactersData }
   | { readonly kind: 'advanceDay'; readonly data: DayData }
   | { readonly kind: 'nextStop'; readonly data: DayData }
   | { readonly kind: 'setSetting'; readonly data: CalendarData }
@@ -1345,4 +1347,52 @@ export interface AlbumData {
     /** The events read (replayed in the recollection, without effects). */
     readonly events: readonly { readonly id: string; readonly date: string; readonly times: number; readonly title?: string }[];
   }[];
+}
+
+/** A character's picture as the picture components need it. */
+interface CharacterPicture {
+  readonly portrait?: { readonly seed: number; readonly appearance: Appearance };
+  readonly art?: PlayerArt;
+  readonly jersey?: number;
+}
+
+/** The characters (T6-08, docs/06 §4.14): the sixteen unique ones (main nine first) and the user's generated players. */
+export interface CharactersData {
+  readonly userClub: ClubRef;
+  readonly unique: readonly (CharacterPicture & {
+    readonly id: string;
+    readonly role: 'MAIN' | 'RIVAL';
+    readonly nameJa: string;
+    readonly nickname: string;
+    /** Her club now (none if she has left the league). */
+    readonly club?: ClubRef;
+    readonly position: string;
+    readonly age: number;
+    readonly playerId?: string;
+    readonly profile: {
+      readonly birthday: string;
+      readonly heightCm: number;
+      readonly hometownJa: string;
+      readonly region: string;
+      readonly speaksFrench: boolean;
+      readonly personalityJa: string;
+      readonly hobbiesJa: readonly string[];
+      readonly likesJa: readonly string[];
+      readonly dislikesJa: readonly string[];
+      readonly backgroundJa: string;
+      readonly goalJa: string;
+      readonly catchphraseJa: string;
+      readonly storyJa: string;
+      readonly looks: { readonly hairJa: string; readonly eyesJa: string; readonly vibeJa: string };
+      /** A rival's main character (her nickname). */
+      readonly rivalOf?: string;
+    };
+  })[];
+  readonly generated: readonly (CharacterPicture & {
+    readonly playerId: string;
+    readonly name: string;
+    readonly position: string;
+    readonly age: number;
+    readonly region: string;
+  })[];
 }

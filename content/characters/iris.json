@@ -7,6 +7,8 @@
   "nameJa": "アイリス・ノルドストローム",
   "nicknameJa": "アイリス",
   "age": 27,
+  "birthday": "03-21",
+  "heightCm": 175,
   "position": "K",
   "region": "SE",
   "nativeLang": "en",
@@ -14,5 +16,27 @@
   "potential": "A",
   "growthType": "LASTING",
   "personality": "COOL",
-  "ovr": 63
+  "ovr": 63,
+  "personalityJa": "掴みどころがなく、ルーティンにこだわる。",
+  "hobbiesJa": [
+    "天体観測",
+    "紅茶を淹れること"
+  ],
+  "likesJa": [
+    "冬の星座",
+    "決まった手順"
+  ],
+  "dislikesJa": [
+    "予定の変更",
+    "騒がしい観客"
+  ],
+  "backgroundJa": "スウェーデンの女子サッカーの元代表候補。キックの正確さを買われてフットボールに転向した。",
+  "goalJa": "決勝のキックを、いつもどおりに決める。",
+  "catchphraseJa": "星の並びは悪くない",
+  "storyJa": "サッカーからの転向。決勝キックの重圧。",
+  "looks": {
+    "hairJa": "銀に近いプラチナブロンドの長髪",
+    "eyesJa": "淡い青",
+    "vibeJa": "どこか遠くを見ているような、静かな雰囲気"
+  }
 }

@@ -1,0 +1,42 @@
+{
+  "id": "valeria",
+  "role": "RIVAL",
+  "team": "MIA",
+  "firstName": "Valeria",
+  "lastName": "Ríos",
+  "nameJa": "バレリア・リオス",
+  "nicknameJa": "バレリア",
+  "age": 23,
+  "birthday": "09-16",
+  "heightCm": 178,
+  "position": "OLB",
+  "region": "MX",
+  "nativeLang": "en",
+  "hometownJa": "メキシコ・グアダラハラ",
+  "potential": "A",
+  "growthType": "EARLY",
+  "personality": "FIERY",
+  "rivalOf": "eva",
+  "personalityJa": "熱くまっすぐ。狙った QB は逃さない。",
+  "hobbiesJa": [
+    "ルチャリブレ観戦",
+    "料理"
+  ],
+  "likesJa": [
+    "辛いサルサ",
+    "マリアッチ"
+  ],
+  "dislikesJa": [
+    "負けること",
+    "味の薄い料理"
+  ],
+  "backgroundJa": "グアダラハラ出身。大学時代にエヴァを何度もサックし、ドラフト上位でマイアミに入った。",
+  "goalJa": "エヴァに、プロでも勝つ。",
+  "catchphraseJa": "逃がさないから！",
+  "storyJa": "エヴァの大学時代からの宿敵。エヴァの再起を誰より意識している。",
+  "looks": {
+    "hairJa": "黒のロングを高い位置で結んだ髪",
+    "eyesJa": "黒",
+    "vibeJa": "鋭い目つきと、はじけるような笑顔"
+  }
+}
