@@ -105,6 +105,11 @@
               "type": "AFFINITY",
               "role": "A",
               "size": "M"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
             }
           ],
           "reply": [
@@ -476,6 +481,78 @@
             {
               "speaker": "A",
               "textJa": "結局フットボールの話になっちゃいますね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_extra_reps",
+      "kind": "PRACTICE",
+      "trigger": "AUTO",
+      "titleJa": "居残りの反復",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 10,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "全体練習のあと、{A}がひとりで同じ動きを繰り返している。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あと少しで、何かつかめそうなんです。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "watch",
+          "textJa": "最後まで見届ける",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……今の、わかりましたか？ これです！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "stop",
+          "textJa": "けがをする前に切り上げよう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。続きは明日にします。",
               "expression": "NORMAL"
             }
           ]

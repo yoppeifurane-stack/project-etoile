@@ -155,6 +155,8 @@ export interface EventDeltas {
   readonly morale: ReadonlyMap<string, number>;
   /** `GLOBAL:<flag>` or `<playerId>:<flag>`. */
   readonly flags: readonly string[];
+  /** Player id → knack levels (docs/02 §11.10). */
+  readonly knacks: ReadonlyMap<string, number>;
 }
 
 /** What a list of effects does, with the cast in place and the amounts of `relationship.json`. */
@@ -162,6 +164,7 @@ export function eventDeltas(effects: readonly EventEffect[], cast: Readonly<Reco
   const affinity = new Map<string, number>();
   const morale = new Map<string, number>();
   const flags: string[] = [];
+  const knacks = new Map<string, number>();
   for (const x of effects) {
     if (x.type === 'AFFINITY') {
       const id = cast[x.role]!;
@@ -169,7 +172,10 @@ export function eventDeltas(effects: readonly EventEffect[], cast: Readonly<Reco
     } else if (x.type === 'MORALE') {
       const id = x.role ? cast[x.role]! : 'TEAM';
       morale.set(id, (morale.get(id) ?? 0) + rel.morale[x.size]);
+    } else if (x.type === 'KNACK') {
+      const id = cast[x.role]!;
+      knacks.set(id, (knacks.get(id) ?? 0) + x.levels);
     } else flags.push(`${x.role ? cast[x.role]! : 'GLOBAL'}:${x.flag}`);
   }
-  return { affinity, morale, flags };
+  return { affinity, morale, flags, knacks };
 }

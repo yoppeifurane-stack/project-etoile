@@ -621,6 +621,12 @@ export function App({
                 {...(visualActions(p.id) ? { visual: visualActions(p.id)! } : {})}
                 now={now}
                 {...(sub === 'visual' ? { initialTab: 'visual' as const } : {})}
+                onKnackFocus={(ability) =>
+                  run(async () => {
+                    await jobs.run({ kind: 'setKnackFocus', playerId: p.id, ...(ability ? { ability } : {}) });
+                    setRoster((await jobs.run({ kind: 'roster' })).data);
+                  })
+                }
               />
             ) : (
               <>

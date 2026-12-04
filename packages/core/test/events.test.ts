@@ -129,3 +129,38 @@ describe('an outing (T6-10, docs/02 §11.9)', async () => {
     assert.deepEqual(dateResult({ seed: 9n, date: '2027-04-03', slot: 'NIGHT', partner: { playerId: 'P2', personality: 'FIERY', level: 3 }, spot: 'gym' }, dates), a);
   });
 });
+
+describe('knacks (T6-11, docs/02 §11.10)', async () => {
+  const { knackTarget, takesKnack, epiphanyCandidates } = await import('../src/index.ts');
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const { AbilitySchema, AbilityGrowthSchema } = await import('@etoile/content');
+  const dir = new URL('../../../content/abilities/', import.meta.url);
+  const abilities = readdirSync(dir).flatMap((f) => {
+    const j = JSON.parse(readFileSync(new URL(f, dir), 'utf8')) as unknown;
+    return (Array.isArray(j) ? j : [j]).map((x) => AbilitySchema.parse(x));
+  });
+  const g = AbilityGrowthSchema.parse(JSON.parse(readFileSync(new URL('../../../content/ability_growth.json', import.meta.url), 'utf8')));
+  it('positive U/R/E abilities take knacks; the chosen one, else the nearest epiphany', () => {
+    assert.ok(abilities.filter(takesKnack).every((a) => a.category === 'POSITIVE' && a.rarity !== 'LEGENDARY'));
+    const cands = [
+      { id: 'A1', chance: 0, level: 60, minLevel: 70 },
+      { id: 'A2', chance: 0, level: 69, minLevel: 70 },
+    ];
+    const defs = [
+      { ...abilities.find(takesKnack)!, id: 'A1' },
+      { ...abilities.find(takesKnack)!, id: 'A2' },
+    ];
+    assert.equal(knackTarget(cands, defs), 'A2');
+    assert.equal(knackTarget(cands, defs, 'A1'), 'A1');
+    assert.equal(knackTarget(cands, defs, 'NOPE'), 'A2');
+    assert.equal(knackTarget([], defs), undefined);
+  });
+  it('a knack multiplies the ability’s epiphany chance by 1 + perLevel × Lv', () => {
+    const a = abilities.find((x) => takesKnack(x) && x.rarity === 'UNCOMMON')!;
+    const attrs = Object.fromEntries(a.relatedAttrs.map((k) => [k, 99])) as never;
+    const holder = { position: a.positions[0]!, age: 25, attrs, abilities: [] };
+    const base = epiphanyCandidates(holder, { snapShare: 1, practiced: new Set() }, abilities, g).find((x) => x.id === a.id)!;
+    const k = epiphanyCandidates(holder, { snapShare: 1, practiced: new Set(), knacks: new Map([[a.id, 4]]) }, abilities, g).find((x) => x.id === a.id)!;
+    assert.ok(Math.abs(k.chance - base.chance * (1 + g.knack.perLevel * 4)) < 1e-12);
+  });
+});

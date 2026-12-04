@@ -144,3 +144,31 @@ describe('learning point uses (T5-08)', () => {
     expect(r.data.abilities?.some((x) => x.kind === 'OVERCOME') ?? false).toBe(!still);
   }, 120_000);
 });
+
+describe('knacks (T6-11)', () => {
+  it("an event's knack goes to the chosen ability; at Lv5 the special training teaches it", async () => {
+    const { db, api } = await setup({ IT: 100 });
+    const { addKnack, knackCandidates } = await import('./knacks.ts');
+    const roster = async () => ((await runJob({ kind: 'roster' }, db)) as { data: import('../ipc/protocol.ts').RosterData }).data;
+    const p = (await roster()).players.find((x) => x.growth.knackChoices.length >= 2)!;
+    expect(p).toBeDefined();
+    const choice = p.growth.knackChoices[1]!.id;
+    await runJob({ kind: 'setKnackFocus', playerId: p.id, ability: choice }, db);
+    expect((await addKnack(db, p.id, 2))?.ability).toBe(choice);
+    const after = (await roster()).players.find((x) => x.id === p.id)!;
+    expect(after.growth.knackFocus).toBe(choice);
+    expect(after.growth.knacks).toEqual([{ id: choice, nameJa: p.growth.knackChoices[1]!.nameJa, level: 2 }]);
+    // Not yet at the top: the training cannot teach it.
+    const id = Number(p.id.slice(1));
+    expect(await api.spend('SPECIAL_TRAINING', { playerId: id, menu: 'SPEED', knack: choice })).toBe('BAD_TARGET');
+    await addKnack(db, p.id, 2);
+    await addKnack(db, p.id, 2);
+    const data = await api.load();
+    expect(data.players.find((x) => x.id === id)?.knacks?.map((k) => k.id)).toEqual([choice]);
+    expect(await api.spend('SPECIAL_TRAINING', { playerId: id, menu: 'SPEED', knack: choice })).toBe('OK');
+    expect(await db.query('SELECT acquired_via FROM player_abilities WHERE player_id = ? AND ability_id = ?', [id, choice])).toEqual([{ acquired_via: 'KNACK' }]);
+    expect(await db.query('SELECT * FROM player_knacks WHERE player_id = ?', [id])).toEqual([]);
+    expect((await knackCandidates(db, p.id)).some((x) => x.id === choice)).toBe(false);
+  });
+});
+

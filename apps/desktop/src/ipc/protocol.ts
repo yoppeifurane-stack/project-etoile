@@ -64,6 +64,8 @@ export type WorkerJob =
   /** The choice of the event on the stage (none: the event has no choice). */
   | { readonly kind: 'chooseEvent'; readonly choice?: string }
   | { readonly kind: 'replayEvent'; readonly id: string }
+  /** Points a player's knacks at an ability (none: her nearest epiphany; T6-11). */
+  | { readonly kind: 'setKnackFocus'; readonly playerId: string; readonly ability?: string }
   | { readonly kind: 'setSetting'; readonly key: 'passGameDays'; readonly value: string }
   | { readonly kind: 'roster' }
   | { readonly kind: 'depth' }
@@ -359,6 +361,10 @@ export interface RosterPlayer {
    */
   readonly growth: {
     readonly candidates: readonly { readonly nameJa: string; readonly rarity: string; readonly level: number; readonly minLevel: number }[];
+    /** Knacks (T6-11): by ability, the level; what she can learn (the knacks' choices) and the one chosen. */
+    readonly knacks: readonly { readonly id: string; readonly nameJa: string; readonly level: number }[];
+    readonly knackChoices: readonly { readonly id: string; readonly nameJa: string }[];
+    readonly knackFocus?: string;
     readonly lines: readonly {
       readonly from: string;
       readonly to: string;
@@ -565,6 +571,7 @@ export type JobResult =
   | { readonly kind: 'stageAction'; readonly data: ActionData }
   | { readonly kind: 'chooseEvent'; readonly data: ActionData }
   | { readonly kind: 'replayEvent'; readonly data: ReplayData }
+  | { readonly kind: 'setKnackFocus'; readonly data: { readonly ok: true } }
   | { readonly kind: 'setSetting'; readonly data: CalendarData }
   | { readonly kind: 'roster'; readonly data: RosterData }
   | { readonly kind: 'depth'; readonly data: DepthData }
@@ -882,7 +889,8 @@ export interface LearningUsesData {
   readonly weekly: Readonly<Record<'IT' | 'TD' | 'MP', number>>;
   readonly used: Readonly<Record<'IT' | 'TD' | 'MP', number>>;
   readonly actions: Readonly<Partial<Record<SpendAction, { readonly type: 'IT' | 'TD' | 'MP'; readonly cost: number }>>>;
-  readonly players: readonly { readonly id: number; readonly name: string; readonly position: string }[];
+  /** `knacks`: the abilities a top-level knack lets the special training teach her (T6-11). */
+  readonly players: readonly { readonly id: number; readonly name: string; readonly position: string; readonly knacks?: readonly { readonly id: string; readonly name: string }[] }[];
   readonly menus: readonly string[];
   readonly chemistry: readonly { readonly kind: string; readonly value: number }[];
   readonly familiarity: { readonly OFF: number; readonly DEF: number };
@@ -1361,7 +1369,9 @@ export interface EventOutcome {
   /** The character said no herself (her level was under the choice's). */
   readonly refused: boolean;
   readonly lines: readonly {
-    readonly kind: 'AFFINITY' | 'MORALE';
+    readonly kind: 'AFFINITY' | 'MORALE' | 'KNACK';
+    /** KNACK: the ability's name (`level` = the knack's level, `points` = the levels gained). */
+    readonly ability?: string;
     /** '' = the whole club. */
     readonly name: string;
     readonly points: number;

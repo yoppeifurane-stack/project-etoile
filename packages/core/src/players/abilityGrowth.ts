@@ -35,6 +35,8 @@ export interface EpiphanyWeek {
   readonly practiced: ReadonlySet<string>;
   /** × on every chance (the thermostat of docs/05 §7.2; 1 by default). */
   readonly scale?: number;
+  /** Her knacks by ability: the level (docs/02 §11.10). */
+  readonly knacks?: ReadonlyMap<string, number>;
 }
 
 export interface EpiphanyChance {
@@ -77,10 +79,32 @@ export function epiphanyCandidates(
       chance = r.chance * (week.scale ?? 1);
       if (a.relatedAttrs.some((k) => week.practiced.has(k))) chance *= E.practiceMatch;
       if (p.age >= E.veteranAge && !isPhysicalAbility(a)) chance *= E.veteranSkill;
+      // A knack (docs/02 §11.10): × (1 + perLevel × Lv).
+      const knack = week.knacks?.get(a.id) ?? 0;
+      if (knack > 0) chance *= 1 + g.knack.perLevel * knack;
     }
     out.push({ id: a.id, chance: Math.min(1, chance), level, minLevel: r.minLevel });
   }
   return out;
+}
+
+/** Whether an ability takes a knack: a positive U/R/E one, unless it says not (docs/02 §11.10). */
+export function takesKnack(a: AbilityDef): boolean {
+  return a.knack !== false && a.category === 'POSITIVE' && (a.rarity === 'UNCOMMON' || a.rarity === 'RARE' || a.rarity === 'ELITE');
+}
+
+/**
+ * Where a knack goes: the chosen ability if it is still one she can learn, else her nearest
+ * epiphany (the closest to its level, then by id), or none (§11.10).
+ */
+export function knackTarget(candidates: readonly EpiphanyChance[], abilities: readonly AbilityDef[], focus?: string): string | undefined {
+  const defs = new Map(abilities.map((a) => [a.id, a]));
+  const ok = candidates.filter((c) => {
+    const d = defs.get(c.id);
+    return d !== undefined && takesKnack(d);
+  });
+  if (focus && ok.some((c) => c.id === focus)) return focus;
+  return [...ok].sort((a, b) => b.level - b.minLevel - (a.level - a.minLevel) || (a.id < b.id ? -1 : 1))[0]?.id;
 }
 
 /** The week's epiphany: at most one ability, the first candidate (by id) whose draw succeeds. */

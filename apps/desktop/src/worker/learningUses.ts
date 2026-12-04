@@ -10,6 +10,7 @@ import { turnState, type SqlExecutor, type SqlStatement } from '@etoile/persiste
 import learningJson from '../../../../content/learning.json';
 import type { LearningSpendJob, LearningUsesData, SpendAction } from '../ipc/protocol.ts';
 import { content } from './content.ts';
+import { knacksReady } from './knacks.ts';
 import { ensureStaff } from './staff.ts';
 import { startProgram, teachingOptions, type TeachingDef } from './teaching.ts';
 
@@ -93,11 +94,25 @@ export async function learningUsesData(db: SqlExecutor): Promise<LearningUsesDat
     [tid],
   );
   const negative = new Set(content().abilities.filter((a) => a.category === 'NEGATIVE').map((a) => a.id));
+  // Players with a top-level knack (T6-11): the special training can teach it.
+  const readyKnacks = new Set(
+    (await db.query('SELECT DISTINCT player_id FROM player_knacks WHERE level >= ?', [content().abilityGrowth.knack.maxLevel])).map((r) => n(r['player_id'])),
+  );
   return {
     weekly: USES.weekly,
     used,
     actions: Object.fromEntries(Object.entries(USES.actions).map(([k, v]) => [k, { type: v.type, cost: v.cost }])) as LearningUsesData['actions'],
-    players: players.map((r) => ({ id: n(r['player_id']), name: `${String(r['first_name'])} ${String(r['last_name'])}`, position: String(r['position']) })),
+    players: await Promise.all(
+      players.map(async (r) => {
+        const ready = readyKnacks.has(n(r['player_id'])) ? await knacksReady(db, `P${n(r['player_id'])}`) : [];
+        return {
+          id: n(r['player_id']),
+          name: `${String(r['first_name'])} ${String(r['last_name'])}`,
+          position: String(r['position']),
+          ...(ready.length ? { knacks: ready.map((id) => ({ id, name: abilityName(id) })) } : {}),
+        };
+      }),
+    ),
     menus: Object.keys(content().development.practice.menus).sort(),
     chemistry: chem.map((r) => ({ kind: String(r['kind']), value: Math.round(n(r['v']) * 10) / 10 })),
     familiarity: { OFF: n(team?.['scheme_fam_off']), DEF: n(team?.['scheme_fam_def']) },
@@ -172,7 +187,24 @@ async function effectOf(db: SqlExecutor, action: SpendAction, target: Record<str
       const [row] = await db.query('SELECT exp_json FROM player_attribute_exp WHERE player_id = ?', [id]);
       const exp = row ? (JSON.parse(String(row['exp_json'])) as Record<string, number>) : {};
       for (const a of attrs) exp[a] = (exp[a] ?? 0) + (def.exp ?? 0);
+      // A top-level knack (docs/02 §11.10): the training teaches the ability for sure.
+      const knack = str('knack');
+      const teach: SqlStatement[] = [];
+      if (knack) {
+        if (!(await knacksReady(db, `P${id}`)).includes(knack)) return 'BAD_TARGET';
+        const used = new Set((await db.query('SELECT slot FROM player_abilities WHERE player_id = ?', [id])).map((r) => n(r['slot'])));
+        let slot = 1;
+        while (used.has(slot)) slot++;
+        teach.push(
+          {
+            sql: `INSERT INTO player_abilities (player_id, ability_id, slot, acquired_season_id, acquired_via) VALUES (?, ?, ?, ?, 'KNACK')`,
+            params: [id, knack, slot, st.seasonId],
+          },
+          { sql: 'DELETE FROM player_knacks WHERE player_id = ? AND ability_id = ?', params: [id, knack] },
+        );
+      }
       return [
+        ...teach,
         {
           sql: `INSERT INTO player_attribute_exp (player_id, exp_json) VALUES (?, ?)
                 ON CONFLICT (player_id) DO UPDATE SET exp_json = excluded.exp_json`,

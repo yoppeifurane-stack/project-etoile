@@ -46,6 +46,8 @@ export const EffectSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('AFFINITY'), role: Role, size: Size }),
   /** The cast member's morale, or the whole club's (`role` absent). */
   z.strictObject({ type: z.literal('MORALE'), role: Role.optional(), size: Size }),
+  /** A knack level (docs/02 §11.10, T6-11) for the cast member's chosen ability (else her nearest epiphany). */
+  z.strictObject({ type: z.literal('KNACK'), role: Role, levels: z.number().int().min(1).max(2) }),
   /** A story flag, the cast member's (`role`) or the save's. */
   z.strictObject({ type: z.literal('FLAG'), flag: Flag, role: Role.optional() }),
 ]);

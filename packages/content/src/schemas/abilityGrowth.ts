@@ -44,6 +44,12 @@ export const AbilityGrowthSchema = z.strictObject({
   thermostat: z.strictObject({ LEGENDARY: Thermo, ELITE: Thermo, RARE: Thermo, NEGATIVE: Thermo, positivePerStarter: Thermo }),
   /** By rarity: a physical ability goes once its physical attributes' mean is under this, in decline. */
   loss: z.strictObject({ UNCOMMON: Level, RARE: Level, ELITE: Level, LEGENDARY: Level }),
+  /**
+   * Knacks (docs/02 §11.10, T6-11): × (1 + `perLevel` × Lv) on the ability's epiphany; at `maxLevel`
+   * the special training (learning points) teaches it for sure. The AI clubs' players get a level
+   * a week with `aiPerWeek` (on the week an epiphany could happen), the user's from the events.
+   */
+  knack: z.strictObject({ perLevel: z.number().min(0), maxLevel: z.number().int().positive(), aiPerWeek: Share }),
 });
 
 export type AbilityGrowth = z.infer<typeof AbilityGrowthSchema>;
