@@ -13,6 +13,9 @@ import { FxPlayer } from './scene/FxPlayer.tsx';
 import { AssetStatus } from './scene/AssetStatus.tsx';
 import { director, LAYER } from './scene/director.ts';
 import { turnMoments } from './scene/moments.ts';
+import { AssistantGuide } from './help/AssistantGuide.tsx';
+import { HelpPanel } from './help/HelpPanel.tsx';
+import { guideLines } from './help/glossary.ts';
 import { jobClient, type JobClient } from './ipc/jobs-client.ts';
 import { relaySql } from './ipc/relay.ts';
 import { inTauri } from './ipc/tauri-sql.ts';
@@ -41,6 +44,7 @@ import { Layout, type Section } from './screens/Layout.tsx';
 import { Dashboard } from './screens/Dashboard.tsx';
 import type {
   AdvanceData,
+  TutorialData,
   CalendarData,
   StageData,
   AlbumData,
@@ -350,6 +354,7 @@ export function App({
     setData(r.data);
     setCalendar((await jobs!.run({ kind: 'calendar' })).data);
     setStage((await jobs!.run({ kind: 'stage' })).data);
+    setTutorial((await jobs!.run({ kind: 'tutorial' })).data);
     setRoster(null);
     setVisualStatus(null);
     setDepth(null);
@@ -363,6 +368,14 @@ export function App({
   /** Watches the next game: autosave first (docs/02 §13), then the first half. */
   /** 「次へ進む」 (T4-01): the rest of the turn, then the dashboard again; autosave after. */
   const [notice, setNotice] = useState<string | null>(null);
+  /** The tutorial (T7-04): the guides seen; the help panel open (its first tab). */
+  const [tutorial, setTutorial] = useState<TutorialData | null>(null);
+  const [help, setHelp] = useState<'screen' | 'glossary' | null>(null);
+  /** A screen's guide when it has not been read and the guides show (the first season, or asked again). */
+  const guideFor = (screen: string): readonly string[] | undefined =>
+    tutorial?.active && !tutorial.seen.includes(screen) ? guideLines(screen) : undefined;
+  const seen = (screen: string) =>
+    void jobs?.run({ kind: 'tutorialSeen', screen }).then((r) => setTutorial(r.data), (e: unknown) => console.error('tutorial', e));
   /** After a turn's processing (the old 「次へ進む」 or a day that crossed a turn): the notices and fresh screens. */
   const afterTurn = async (r: AdvanceData) => {
       const lines = [
@@ -564,6 +577,16 @@ export function App({
               <button type="button" onClick={() => setScreen({ name: 'game', section: 'SETTINGS', sub: 'assets' })}>
                 {t('assets.open')}
               </button>
+              {/* The tutorial again, the glossary (T7-04, docs/02 §15). */}
+              <div className="actions">
+                <button type="button" disabled={busy} onClick={() => void run(async () => setTutorial((await jobs.run({ kind: 'tutorialReset' })).data))}>
+                  {t('settings.tutorial')}
+                </button>
+                <button type="button" onClick={() => setHelp('glossary')}>
+                  {t('settings.glossary')}
+                </button>
+              </div>
+              {tutorial?.active && tutorial.seen.length === 0 && <p className="help">{t('settings.tutorialDone')}</p>}
               {calendar && (
                 <label className="choice">
                   <input
@@ -1064,6 +1087,7 @@ export function App({
                 {notice && <p role="status">{notice}</p>}
                 <Stage
                   data={stage}
+                  {...(guideFor('DASHBOARD') ? { guide: { lines: guideFor('DASHBOARD')!, onDone: () => seen('DASHBOARD') } } : {})}
                   partnerLine={partnerSay}
                   dashboard={data}
                   busy={busy}
@@ -1110,9 +1134,22 @@ export function App({
               }}
             />
           );
+        // The assistant GM's guide on a screen's first visit (T7-04; the stage has her on it, the
+        // first game the 「なぜ？」 panel's).
+        const guideKey = match ? 'MATCH_WHY' : screen.section === 'DASHBOARD' && !screen.sub ? undefined : screen.section;
+        const guide = guideKey ? guideFor(guideKey) : undefined;
         return (
-          <Layout data={data} section={screen.section} available={AVAILABLE} onNavigate={go}>
+          <Layout data={data} section={screen.section} available={AVAILABLE} onNavigate={go} onHelp={() => setHelp('screen')}>
+            {guide && guideKey && data && <AssistantGuide lines={guide} club={data.user} onDone={() => seen(guideKey)} />}
             {main}
+            {help && (
+              <HelpPanel
+                screen={match ? 'MATCH_WHY' : screen.section}
+                club={data?.user ?? { colors: { primary: '#23407a', secondary: '#c99a2e' } }}
+                tab={help}
+                onClose={() => setHelp(null)}
+              />
+            )}
           </Layout>
         );
       }

@@ -4,6 +4,7 @@
  * loop so tests can run the jobs in-process.
  * @see docs/07_tech_architecture.md §3.3
  */
+import { markSeen, resetTutorial, tutorialData } from './tutorial.ts';
 import {
   archetype,
   autoDepth,
@@ -798,6 +799,12 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       await db.execBatch([{ sql: 'UPDATE teams SET nickname = ? WHERE is_user = 1', params: [name] }]);
       return { kind: 'renameClub', data: await dashboard(db) };
     }
+    case 'tutorial':
+      return { kind: 'tutorial', data: await tutorialData(db) };
+    case 'tutorialSeen':
+      return { kind: 'tutorialSeen', data: await markSeen(db, job.screen) };
+    case 'tutorialReset':
+      return { kind: 'tutorialReset', data: await resetTutorial(db) };
     case 'roster':
       return { kind: 'roster', data: await roster(db) };
     case 'depth':

@@ -4,6 +4,7 @@
  * generated portrait (T3-11); the potential stays unknown until scouting (the true grade is hidden, docs/02 §6.2).
  * @see docs/06_ui_ux.md §4.3
  */
+import { Term } from '../help/Term.tsx';
 import type { ClubRef, RosterPlayer } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { AbilityChip, RankBadge, Stars, tk } from './parts.tsx';
@@ -52,7 +53,9 @@ export function PlayerCard({
             <tbody>
               {p.stats.map((s) => (
                 <tr key={s.key}>
-                  <th>{s.ja}</th>
+                  <th>
+                    <Term id={`ATTR_${s.key}`}>{s.ja}</Term>
+                  </th>
                   <td>
                     <RankBadge rank={s.rank} /> {s.value}
                   </td>

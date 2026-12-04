@@ -15,7 +15,7 @@ import { createServer } from 'vite';
 type Loc = { click(o?: object): Promise<void>; count(): Promise<number>; waitFor(o?: object): Promise<void>; first(): Loc };
 type Page = {
   goto(url: string): Promise<unknown>;
-  getByRole(role: string, o: { name: string | RegExp; exact?: boolean }): { click(o?: object): Promise<void>; waitFor(o?: object): Promise<void>; first(): { click(o?: object): Promise<void> } };
+  getByRole(role: string, o: { name: string | RegExp; exact?: boolean }): Loc;
   locator(sel: string, o?: { hasText: string | RegExp }): Loc;
   evaluate<T>(f: () => T): Promise<T>;
   screenshot(o: { path: string }): Promise<unknown>;
@@ -103,10 +103,15 @@ async function main() {
         }
       };
       await check('stage', true);
+      // The assistant GM's guide on the first visit (T7-04): read through, as a player does.
+      for (let i = 0; i < 5 && (await page.locator('.guide-dialogue').count()) > 0; i++) {
+        await page.locator('.guide-dialogue .choices button').click();
+        await page.waitForTimeout(200);
+      }
       const open = async (tab: string, section: RegExp, region: string | RegExp) => {
         if (v.name === 'portrait') await page.locator('.tabbar button', { hasText: new RegExp(`^${tab}$`) }).click();
         else await page.getByRole('button', { name: section }).first().click();
-        await page.getByRole('region', { name: region }).waitFor({ timeout: 60_000 });
+        await page.getByRole('region', { name: region }).first().waitFor({ timeout: 60_000 });
       };
       await open('チーム', /^ROSTER/, /^ロースター/);
       await check('roster', false);
