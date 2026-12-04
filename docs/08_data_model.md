@@ -1127,7 +1127,7 @@ advanceTurn():
 | その他 | 数MB | 数十MB |
 | 合計 | — | 280〜320MB。目標（300MB 未満）を超えるときは、`match_plays` の全件を直近2シーズンにする（約 −18MB）か、古いシーズンのキープレーの基準を絞る。T4 の永続化で実測して決める |
 
-**実測（T7-02、league-sim の30年、全球団 AI）**：T7-02 の前は 377MB（`match_plays` 249MB＝1シーズン 約8MB、`match_player_stats` 35MB＋索引 16MB、`player_attribute_history` 22MB、`finance_ledger` 8MB、`player_position_fit` 4MB＋索引 5MB）。T7-02 の丸め・配列化と古いシーズンの間引きのあとの値は `docs/calibration/T7-02.md`。
+**実測（T7-02、league-sim の30年、全球団 AI）**：T7-02 の前は 377MB（`match_plays` 249MB＝1シーズン 約8MB、`match_player_stats` 35MB＋索引 16MB、`player_attribute_history` 22MB、`finance_ledger` 8MB、`player_position_fit` 4MB＋索引 5MB）。T7-02 の丸め・配列化と古いシーズンの間引きのあとは **265MB**（`match_plays` 249MB → 136MB。ほかの表は同じ）で、目標の 300MB 未満。詳しくは `docs/calibration/T7-02.md`。
 
 **実装メモ（T3-12、マイグレーション 0004）**：`player_visual`・`player_visual_slots` を `11` §7.3 のとおり作成。`crop_json` は `{"x","y","w","h","focal":[fx,fy]}`（画像に対する割合。MAIN は focal だけ）。保存のたびに版を1つ増やして前の版を非アクティブにする。`art.db` は Rust 側が開くときに作る（`PRAGMA user_version = 1`）。
 
