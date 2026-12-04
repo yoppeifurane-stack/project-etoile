@@ -157,5 +157,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 6 | T6-03 日単位カレンダー（日中・夜、次の予定へ、プレシーズン3試合、1年目は2月下旬から） | ✅ |
 | Phase 6 | T6-04 時間帯と天気（表示用、気候帯、決定論） | ✅ |
 | Phase 6 | T6-05 舞台画面（横） | ✅ |
+| Phase 6 | T6-06 縦レイアウトとタッチ操作 | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
