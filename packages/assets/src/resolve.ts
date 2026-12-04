@@ -1,0 +1,107 @@
+/**
+ * The fallbacks (docs/12 §6): what a scene uses when the exact asset is missing, and the rotation
+ * of numbered alternates. No randomness: an alternate is chosen by how many times the key was asked.
+ * @see docs/12_assets.md §6
+ */
+import type { Manifest, ManifestEntry, Vocabulary } from './types.ts';
+
+/** What a resolver remembers in a session: calls per key, files that failed to load. */
+export interface ResolveState {
+  readonly calls: Map<string, number>;
+  readonly failed: Set<string>;
+}
+
+export function newResolveState(): ResolveState {
+  return { calls: new Map(), failed: new Set() };
+}
+
+/** Records a file that could not be loaded; it is not used again in the session. */
+export function markFailed(state: ResolveState, file: string): void {
+  state.failed.add(file);
+}
+
+/** The next usable alternate of a key (rotating), or undefined when none is usable. */
+export function pick(entries: readonly ManifestEntry[] | undefined, key: string, state: ResolveState): ManifestEntry | undefined {
+  const usable = (entries ?? []).filter((e) => !state.failed.has(e.file));
+  if (usable.length === 0) return undefined;
+  const n = state.calls.get(key) ?? 0;
+  state.calls.set(key, n + 1);
+  return usable[n % usable.length];
+}
+
+/** A background resolved: the entry and the key it came from, or the gradient. */
+export type BgResult = { readonly kind: 'asset'; readonly key: string; readonly entry: ManifestEntry } | { readonly kind: 'gradient' };
+
+/** The keys tried for a background, in order (exported for the to-do list and the tests). */
+export function bgCandidates(location: string, time: string, weather: string, v: Vocabulary): string[] {
+  const times = v.bg.times;
+  const ti = times.indexOf(time);
+  // the other times of day, nearest first (ties: the earlier one)
+  const others = times
+    .map((t, i) => ({ t, d: Math.abs(i - ti) }))
+    .filter((x) => x.t !== time)
+    .sort((a, b) => a.d - b.d || times.indexOf(a.t) - times.indexOf(b.t))
+    .map((x) => x.t);
+  const forPlace = (loc: string): string[] => {
+    const out: string[] = [];
+    const w = weather && weather !== 'clear' ? weather : '';
+    if (w) out.push(`${loc}_${time}_${w}`);
+    out.push(`${loc}_${time}`);
+    for (const t of others) out.push(`${loc}_${t}`);
+    return out;
+  };
+  const near = v.bg.near[location];
+  return [...forPlace(location), ...(near && near !== location ? forPlace(near) : [])];
+}
+
+/**
+ * Resolves a background: exact → no weather → other times → the near place → the gradient.
+ * @see docs/12 §6
+ */
+export function resolveBg(m: Manifest, v: Vocabulary, state: ResolveState, location: string, time: string, weather: string): BgResult {
+  for (const key of bgCandidates(location, time, weather, v)) {
+    const entry = pick(m.bg[key], key, state);
+    if (entry) return { kind: 'asset', key, entry };
+  }
+  return { kind: 'gradient' };
+}
+
+/** The keys tried for music, in order. */
+export function bgmCandidates(scene: string, mood: string, v: Vocabulary): string[] {
+  const out: string[] = [];
+  const add = (k: string): void => {
+    if (!out.includes(k)) out.push(k);
+  };
+  if (mood) add(`${scene}_${mood}`);
+  for (const m of (mood && v.bgm.nearMoods[mood]) || []) add(`${scene}_${m}`);
+  add(scene);
+  for (const m of v.bgm.moods) add(`${scene}_${m}`);
+  return out;
+}
+
+/** Music resolved: a track, keep the current one, or silence. */
+export type BgmResult =
+  | { readonly kind: 'asset'; readonly key: string; readonly entry: ManifestEntry }
+  | { readonly kind: 'keep' }
+  | { readonly kind: 'silence' };
+
+/**
+ * Resolves music: exact → other moods of the scene → keep the current track → silence.
+ * A key already playing is kept (no rotation while it loops).
+ * @see docs/12 §6
+ */
+export function resolveBgm(m: Manifest, v: Vocabulary, state: ResolveState, scene: string, mood: string, current: string | undefined): BgmResult {
+  for (const key of bgmCandidates(scene, mood, v)) {
+    const entries = m.bgm[key];
+    if (!entries || entries.every((e) => state.failed.has(e.file))) continue;
+    if (current !== undefined && current === key) return { kind: 'keep' };
+    const entry = pick(entries, key, state);
+    if (entry) return { kind: 'asset', key, entry };
+  }
+  return current !== undefined ? { kind: 'keep' } : { kind: 'silence' };
+}
+
+/** A jingle or an effect resolved: the file, or nothing (silence / the text banner). */
+export function resolveOne(entries: Readonly<Record<string, readonly ManifestEntry[]>>, state: ResolveState, key: string, kind: 'jingle' | 'fx'): ManifestEntry | undefined {
+  return pick(entries[key], `${kind}:${key}`, state);
+}

@@ -274,6 +274,8 @@ importers:
         specifier: ^3.2.7
         version: 3.2.7(@types/node@22.20.7)(jsdom@26.1.0)
 
+  packages/assets: {}
+
   packages/content:
     dependencies:
       zod:
