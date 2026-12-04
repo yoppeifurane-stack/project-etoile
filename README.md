@@ -181,5 +181,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 7 | AS-06 SceneDirector・useScene | ✅ |
 | Phase 7 | AS-07 AudioManager・音量 | ✅ |
 | Phase 7 | AS-08 背景のクロスフェード | ✅ |
+| Phase 7 | AS-09 FxPlayer | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
