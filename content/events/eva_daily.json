@@ -802,6 +802,7 @@
       "when": {
         "birthdayOf": "A"
       },
+      "weight": 30,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -1139,6 +1140,7 @@
           "NIGHT"
         ]
       },
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",

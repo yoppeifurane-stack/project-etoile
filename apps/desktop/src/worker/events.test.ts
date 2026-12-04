@@ -137,3 +137,22 @@ describe('the settings (T6-12)', () => {
     await expect(runJob({ kind: 'setSetting', key: 'fanService', value: '4' }, db)).rejects.toThrow();
   });
 });
+
+describe('the last match in the event context (T6-19, when.result)', () => {
+  it('none before a match, then the user club result of the latest final match', { timeout: 120_000 }, async () => {
+    const { eventContext } = await import('./events.ts');
+    const { calendarData } = await import('./day.ts');
+    const db = browserSaveStore(await sqlJs).executor;
+    await runJob({ kind: 'newGame', masterSeed: '20270301', difficulty: 'NORMAL', now: '2027-03-01T10:00:00Z', start: 'O1' }, db);
+    const ctx = async () => eventContext(db, await calendarData(db), 'AUTO');
+    expect((await ctx()).result).toBeUndefined();
+    const [m] = await db.query(
+      'SELECT m.match_id, m.home_team_id = t.team_id AS home FROM matches m JOIN teams t ON t.is_user = 1 AND t.team_id IN (m.home_team_id, m.away_team_id) ORDER BY m.season_id, m.match_id LIMIT 2',
+    );
+    const home = Number(m!['home']) === 1;
+    await db.execBatch([{ sql: "UPDATE matches SET status = 'FINAL', home_score = ?, away_score = ? WHERE match_id = ?", params: [home ? 21 : 7, home ? 7 : 21, Number(m!['match_id'])] }]);
+    expect((await ctx()).result).toBe('W');
+    await db.execBatch([{ sql: 'UPDATE matches SET home_score = 10, away_score = 10 WHERE match_id = ?', params: [Number(m!['match_id'])] }]);
+    expect((await ctx()).result).toBe('T');
+  });
+});

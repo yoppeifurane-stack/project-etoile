@@ -96,6 +96,8 @@ export const EventSchema = z.strictObject({
       weather: z.array(z.enum(['clear', 'rain', 'snow', 'fog'])).min(1).optional(),
       /** On the birthday of cast role A. */
       birthdayOf: Role.optional(),
+      /** The result of the user's most recent match (T6-19). */
+      result: z.array(z.enum(['W', 'L', 'T'])).min(1).optional(),
     })
     .default({}),
   cast: z.array(CastSchema).default([]),

@@ -823,6 +823,7 @@
       "fanService": 0,
       "repeatable": true,
       "cooldownDays": 300,
+      "weight": 30,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -1165,6 +1166,7 @@
       "fanService": 0,
       "repeatable": true,
       "cooldownDays": 40,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",

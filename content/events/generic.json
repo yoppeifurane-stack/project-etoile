@@ -1,0 +1,5251 @@
+{
+  "id": "generic",
+  "events": [
+    {
+      "id": "generic_leader_01",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "ハドルで言う言葉",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "LEADER"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 45,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のロッカールーム。{A}が鏡の前で、小さな声で何かを繰り返している。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……「ここで止めるぞ」。いや、「全員で止める」のほうがいいか。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、GM。聞かれてましたか。次の試合、ハドルで最初に言う言葉を考えていて。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "short",
+          "textJa": "短いほうが、よく届く",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "たしかに。息が上がっているときに長い話は入りませんね。三語に削ります。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "own",
+          "textJa": "君の言葉なら、何でも届く",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そう言われると、かえって責任重大です。でも、腹は決まりました。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_leader_02",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "サインの復習",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "LEADER"
+            ],
+            "unique": false
+          }
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 50,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "全体練習のあと、{A}が{B}を呼び止めて、ハンドサインをひとつずつ確認している。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "これが「カバー2」、こっちが「ブリッツ」。試合中は声が通らないから、目で覚えて。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "B",
+          "textJa": "は、はい。……すみません、何度も。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "謝らなくていい。何度でも付き合うよ。それがわたしの仕事だから。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "leave",
+          "textJa": "ふたりに任せて見守る",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "夕日の中、ふたりの手が同じ形を何度もつくっていた。"
+            }
+          ]
+        },
+        {
+          "id": "join",
+          "textJa": "自分もサインを覚えに加わる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GMも？ じゃあ三人で。間違えたら腕立て五回ですからね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "GMが一番間違えてる……！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_leader_03",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "厳しすぎるだろうか",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "LEADER"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 50,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "クラブハウスの廊下。{A}が自販機の前で、缶を手にしたまま立ち止まっていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。少しだけいいですか。今日、練習で若い子に強く言いすぎた気がして。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "言ったことは間違ってない。でも、言い方は……わたし、厳しすぎますか。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "honest",
+          "textJa": "明日、ひと言かけてみたら",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "そうですね。言いっぱなしにしないのも、上に立つ者の責任です。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "trust",
+          "textJa": "みんな、君の本気はわかってる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがとうございます。そう信じて、明日もちゃんと声を出します。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_leader_04",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "最後に灯りを消す人",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "LEADER"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 40,
+      "weight": 1,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合の夜。ロッカールームに残っているのは、散らばったテープを拾う{A}だけだった。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "みんなには先に帰ってもらいました。今日はよく体を張ってくれたので。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ここを片づけて、明日の朝いちばんに来て、また「おはよう」って言うんです。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "help",
+          "textJa": "拾うのを手伝う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GMにゴミ拾いをさせたなんて言ったら、みんなに怒られそうですね。……助かります。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "thanks",
+          "textJa": "チームを代表して礼を言う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "やめてください、照れます。……でも、聞けてよかった。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_leader_05",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "搭乗口の点呼",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "LEADER"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 45,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "空港の搭乗口。{A}がクリップボードを手に、ひとりずつ名前を呼んでいる。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ひとり足りない。GM、少し待っていてください。売店のほうを見てきます。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "数分後、両手に菓子袋を抱えた選手を連れて、{A}が戻ってきた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "全員そろいました。遠征は、ここからもう試合です。",
+          "expression": "SMILE"
+        }
+      ],
+      "effects": [
+        {
+          "type": "MORALE",
+          "size": "S"
+        },
+        {
+          "type": "AFFINITY",
+          "role": "A",
+          "size": "S"
+        }
+      ]
+    },
+    {
+      "id": "generic_leader_06",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "選手からの進言",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "LEADER"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "GM室のドアがノックされた。{A}がメモを手に入ってくる。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "みんなの声をまとめてきました。試合前日のフィルムを、あと三十分ほしいという意見が多くて。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたし個人の希望じゃありません。チームとしての相談です。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "consider",
+          "textJa": "コーチと相談してみる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとうございます。結果がどうでも、聞いてもらえたことはみんなに伝えます。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "voice",
+          "textJa": "その声、君から全体に話してほしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "わたしから、ですか。……わかりました。みんなで決めたほうが、きっと守れますね。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_leader_07",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "回復日のストレッチ",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "LEADER"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 35,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "回復日のジム。{A}の声で、ばらばらに過ごしていた選手たちが輪になっていく。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はい、集合。今日はがんばらない日。ゆっくり伸ばして、ちゃんと休む。それも練習だよ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "輪の真ん中で、{A}がいちばん丁寧に体を伸ばしていた。"
+        }
+      ],
+      "effects": [
+        {
+          "type": "MORALE",
+          "size": "S"
+        },
+        {
+          "type": "MORALE",
+          "role": "A",
+          "size": "S"
+        }
+      ]
+    },
+    {
+      "id": "generic_leader_08",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "頼られる人の休み方",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "LEADER"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習後の観客席。{A}がひとり、誰もいないフィールドを見下ろしていた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "みんなの前では、平気な顔をしていないといけない気がして。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GMにだけ言います。今日は、少しだけ疲れました。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "lean",
+          "textJa": "ここでは肩の力を抜いていい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……じゃあ、五分だけ。五分たったら、またいつものわたしに戻ります。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "share",
+          "textJa": "次は誰かに荷物を分けよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "分ける、か。全部ひとりで背負うのがキャプテンだと思ってました。考えてみます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_fiery_01",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "もっと本数を",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "FIERY"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 40,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のGM室に、{A}が勢いよく飛び込んできた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM！ 練習の本数、もっとください！ 今のままじゃ先発に追いつけない！",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わかってます、順番があるのは。でも、じっとしてるのは性に合わないんです！",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "earn",
+          "textJa": "結果で奪いにいけ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "言われなくても！ 次の練習で、コーチの目を全部こっちに向けさせます！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "quality",
+          "textJa": "本数より一本の質だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "一本の質……。くっ、正論すぎて言い返せない。いいですよ、一本ずつ全力です！",
+              "expression": "FRUSTRATED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_fiery_02",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "火花の散る一対一",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "FIERY"
+            ],
+            "unique": false
+          }
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 45,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "一対一の練習。{A}と{B}が三本続けて組み合い、四本目で同時に笑い出した。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今の、わたしの勝ちでしょ！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "どこが！ 完全に押し込んでたし！",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "じゃあもう一本！ 負けたほうが片づけ当番！",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "save",
+          "textJa": "その熱は試合までとっておけ",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はーい。でも、とっておいても減らないから大丈夫です！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "judge",
+          "textJa": "今のは引き分けだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えーっ！ ……まあ、GMがそう言うなら。次で決着つけるからね！",
+              "expression": "FRUSTRATED"
+            },
+            {
+              "speaker": "B",
+              "textJa": "望むところ！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_fiery_03",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "サンドバッグの夜",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "FIERY"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 40,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のジムに、鈍い打撃音が響いている。{A}がサンドバッグを叩いていた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……今日の練習、同じミスを二回やったんです。二回も！",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "頭ではわかってるのに、体が勝手に前に出る。腹が立って眠れそうにない！",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hold",
+          "textJa": "もう十発だけ付き合う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "GMがミットを構えると、{A}は目を丸くして、それから思いきり笑った。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "手、痛くなっても知りませんよ！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "film",
+          "textJa": "その悔しさ、明日の映像で晴らそう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そうですね。叩いても映像は変わらない。朝いちばんで見ます。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_fiery_04",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "負けた夜は座れない",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "FIERY"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 40,
+      "weight": 1,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "敗戦の夜。ロッカールームで、{A}だけがまだユニフォームを脱いでいなかった。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "座ったら負けを認める気がして。……いや、負けたんですけどね。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、今から映像見られませんか。今日のうちに、次の手を見つけたいんです。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "tomorrow",
+          "textJa": "今夜は休んで、明日一緒に見よう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……わかりました。そのかわり、明日は一番乗りしますから。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "ten",
+          "textJa": "十分だけ、要点だけ見よう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "十分！ 十分あれば十分です！ ……今の、ちょっと面白くなかったですか。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_fiery_05",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "パンチングマシン",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "FIERY"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の街。ゲームセンターの前に人だかりができている。中心にいたのは{A}だった。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あっ、GM！ 見てください、今日の最高記録、わたしです！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "せっかくだし、勝負しましょうよ。負けたほうがジュースおごり！",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "play",
+          "textJa": "受けて立つ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "結果は言うまでもなかった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "へへっ、ごちそうさまです！ でもGM、思ったより腰が入ってましたよ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "watch",
+          "textJa": "今日は応援に回る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "じゃあ見ててください、記録をもう一回塗りかえますから！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_fiery_06",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "ホワイトボードの宣言",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "FIERY"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 50,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールームのホワイトボードに、大きな字で「次は勝つ」と書かれている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "書いたのはわたしです。消さないでくださいね。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "毎朝これを見て、腹の底に火を入れるんです。チームのみんなにも見てほしくて。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sign",
+          "textJa": "自分も名前を書き添える",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GMのサイン入り！ これで負けたら全員で走り込みですね！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "praise",
+          "textJa": "いい字だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "字じゃなくて中身を見てください！ ……でも、ありがとうございます。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_fiery_07",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "休めない人",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "FIERY"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 40,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "回復日の朝。ランニングシューズの紐を結ぶ{A}を、GMが見つけた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ……。いや、軽く走るだけです。軽く。ほんとに。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "じっとしてると、昨日のプレーばっかり頭に浮かんでくるんですよ。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "rest",
+          "textJa": "休むのも勝負のうちだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……勝負って言われたら、負けるわけにいきませんね。今日は全力で休みます！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "walk",
+          "textJa": "走るのはなし、歩くだけなら",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "歩くだけ……。わかりました。そのかわりGMも一緒に歩いてください。見張り役で。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_fiery_08",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "熱すぎるのは悪いこと？",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "FIERY"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習後のベンチ。{A}が珍しく、膝を抱えて座っていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "コーチに「もう少し落ち着け」って言われました。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、この熱さがなくなったら、わたしに何が残るんだろうって。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "control",
+          "textJa": "火は消さずに、向きを決めよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "向き……。燃やす場所を選べってことですね。それなら、できる気がします！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "textJa": "その熱がチームを動かしてる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ほんとですか？ ……よし、じゃあ落ち着くのは、試合が終わってからにします！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_cool_01",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "ヘッドホンの向こう",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "COOL"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 45,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールームの隅。{A}がヘッドホンをつけたまま、スパイクの泥を落としている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "Bonsoir、{A}。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……。（片耳だけ外して）Bonsoir。発音、前より悪くない。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "用件は？ なければ、それでもいいけど。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "music",
+          "textJa": "何を聴いているのか聞く",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "音楽じゃない。今日の練習の、自分の足音を録ったやつ。……変？",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "リズムが崩れると、音でわかる。それだけ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "just",
+          "textJa": "ただ顔を見に来ただけだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そう。じゃあ、もう見たでしょ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "そう言いながら、{A}はヘッドホンを首にかけたままにしていた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_cool_02",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "涼しい顔の完璧",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "COOL"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 35,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ドリルの最後の一本。{A}が一度もコーンに触れずに駆け抜けると、周りから小さなどよめきが起きた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……なに。普通に走っただけ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "そっけなく水を飲む{A}の口元が、ほんの少しだけゆるんでいた。"
+        }
+      ],
+      "effects": [
+        {
+          "type": "MORALE",
+          "size": "S"
+        },
+        {
+          "type": "MORALE",
+          "role": "A",
+          "size": "S"
+        }
+      ]
+    },
+    {
+      "id": "generic_cool_03",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "顔に出ないだけ",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "COOL"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "食堂の窓際。{A}がトレーを前に、箸を止めていた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。わたし、怖いって言われた。チームの子に。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "怒ってないし、嫌ってもない。ただ、どういう顔をすればいいのか、わからない。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "words",
+          "textJa": "顔の代わりに、ひと言添えてみたら",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ひと言……「ナイス」とか？ それくらいなら、言える。たぶん。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "fine",
+          "textJa": "そのままの君でいい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そう言ってくれる人がいるなら、別に困らない。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_cool_04",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "ホテルのロビーで",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "COOL"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 50,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先のホテル。消灯前のロビーで、{A}がひとり、プレーブックを読んでいた。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "A",
+          "textJa": "眠れないわけじゃない。部屋より、ここのほうが静かなだけ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……緊張？ してないとは言わない。顔に出ないだけ。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sit",
+          "textJa": "隣で少し本を読む",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "しばらく、ページをめくる音だけが続いた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……GMがいると、案外落ち着く。言わないけど。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "night",
+          "textJa": "明日は君の足を信じてる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "知ってる。だから、あと一回だけ読んで寝る。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_cool_05",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "ブラックのまま",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "COOL"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の昼。街角のカフェで、{A}が窓の外を眺めていた。",
+          "location": "cafe"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。座れば。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ここのコーヒー、苦い。砂糖も入れない。……それがいい。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "same",
+          "textJa": "同じものを頼む",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……顔、しかめてる。無理しなくていいのに。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、同じものを頼む人は、嫌いじゃない。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "ask",
+          "textJa": "休みの日は、いつもここに？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "たまに。誰にも話しかけられないから。……今日は例外。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_cool_06",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "誰もいない客席",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "COOL"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 45,
+      "weight": 1,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "勝利の夜。片づけの終わったスタジアムの客席に、{A}がひとりで座っていた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……みんなの前で喜ぶの、得意じゃないから。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ここで、ひとりで噛みしめてた。見られたなら、仕方ない。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "quiet",
+          "textJa": "黙って隣に座る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "照明が一つずつ落ちていく。{A}が小さく「勝ったね」とつぶやいた。"
+            }
+          ]
+        },
+        {
+          "id": "say",
+          "textJa": "今日の君のプレー、よかった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……知ってる。でも、GMに言われると、ちょっとうれしい。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_cool_07",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "ひと言の助言",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "COOL"
+            ],
+            "unique": false
+          }
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習後のフィールド。{B}が{A}に頭を下げている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "B",
+          "textJa": "{A}さんに言われた「腰を落として半拍待て」、あれで今日、初めてうまくいきました！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……言っただけ。やったのはそっち。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、この子、伸びる。ちゃんと見てあげて。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "both",
+          "textJa": "ふたりともよくやった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "わたしは何も。……でも、教えるのも悪くないかも。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "B",
+              "textJa": "また教えてください！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "more",
+          "textJa": "次は君自身の伸びしろだな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……わかってる。人に言ったことは、自分もやらないと格好がつかない。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_easygoing_01",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "昼寝の達人",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "EASYGOING"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 40,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールームのベンチで、{A}がタオルを顔にのせて寝転がっている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ん〜……あ、GM。寝てないよ。目を休ませてただけ〜。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "休むのも練習のうちって、誰かが言ってた気がするんだよね。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "agree",
+          "textJa": "それは一理ある",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "でしょ〜？ GMは話がわかるなあ。じゃ、あと五分だけ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "home",
+          "textJa": "寝るならちゃんと帰って寝よう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はーい。GMってたまにトレーナーみたいなこと言うよね。……あ、褒めてるよ？",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_easygoing_02",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "フードトラックの誘い",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "EASYGOING"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の街。フードトラックの列に並んでいた{A}が、GMに気づいて大きく手を振った。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM〜！ ちょうどよかった、ここのタコス、二つ頼むとひとつおまけなんだよ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "三つは食べきれないし、半分こしよ？",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "share",
+          "textJa": "ありがたくいただく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ね、おいしいでしょ。休みの日は、こういうのでいいんだよね〜。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "treat",
+          "textJa": "お礼に飲み物をおごる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "やった、得しちゃった。今日はいい日だなあ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_easygoing_03",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "慌てない理由",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "EASYGOING"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 50,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "クラブハウスのラウンジ。{A}がソファでのんびりお茶を飲んでいる。",
+          "location": "office"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "試合の終盤でも、君は落ち着いているな。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ん〜、だって焦っても、プレークロックは速くならないし。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、でも心の中ではけっこう「わ〜っ」ってなってるよ？ ほんとほんと。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "teach",
+          "textJa": "その落ち着き、みんなに教えてほしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "教えるのは苦手だなあ。でも、隣でのんびりしてるくらいならできるかも。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "use",
+          "textJa": "その余裕を、もう一歩先の読みに使おう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "おっ、GMが真面目モードだ。……うん、ちょっとやってみる。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_easygoing_04",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "張りつめた空気に",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "EASYGOING"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 40,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ミスの続く練習。重い空気の中、誰もが黙り込んでいた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえねえ、いまのボール、空に吸いこまれたかと思った〜。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "誰かが吹き出し、つられて笑いが広がった。次のプレーから、足の動きが戻っていった。"
+        }
+      ],
+      "effects": [
+        {
+          "type": "MORALE",
+          "size": "S"
+        },
+        {
+          "type": "AFFINITY",
+          "role": "A",
+          "size": "S"
+        }
+      ]
+    },
+    {
+      "id": "generic_easygoing_05",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "マイペースの代償",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "EASYGOING"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ミーティングに五分遅れてきた{A}が、終わったあとGM室に顔を出した。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "さっきはごめんなさい。猫が道を渡るのを見届けてたら、つい……。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "言い訳だよね。うん、わかってる。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "rule",
+          "textJa": "時間だけは、チームとの約束だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "うん。のんびりは、わたしひとりのときだけにする。約束。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "alarm",
+          "textJa": "次からアラームを二つかけよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "二つ……三つにしとく。GM、優しく叱るのうまいね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_easygoing_06",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "欠航のトランプ",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "EASYGOING"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "空港のロビー。乗り継ぎ便が遅れ、選手たちの顔に疲れがにじんでいた。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "じゃーん。トランプ持ってきた〜。どうせ待つなら、楽しく待と？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "気づけば輪ができ、{A}の負けっぷりにみんなが笑っていた。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "join",
+          "textJa": "輪に加わる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GMも入る？ 負けた人は、着いたら荷物運びね〜。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "watch",
+          "textJa": "少し離れて見守る",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "出発のアナウンスが流れるころには、誰の顔からも疲れが消えていた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_easygoing_07",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "夜の食堂でお茶を",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "EASYGOING"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 40,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "回復日の夜。食堂で{A}が人数分のマグカップを並べていた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あったかいの飲むと、筋肉もゆるむ気がするんだよね〜。根拠はないけど。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GMの分もあるよ。はちみつ入り。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "drink",
+          "textJa": "いただこう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ね、ほっとするでしょ。明日もがんばりすぎないで、がんばろ〜。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "carry",
+          "textJa": "配るのを手伝う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "湯気の立つマグを受け取った選手たちから、次々に「ありがとう」の声が上がった。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_hardworker_01",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "最後のひとり",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "HARDWORKER"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 40,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "照明の落ちかけた練習場。ラダーの上で、{A}の足がまだ細かく刻まれている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あっ、GM。お疲れさまです。すみません、もう少しだけ……。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日のドリル、三本に一本、左足が遅れたんです。体に覚えさせないと。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "count",
+          "textJa": "回数を数えてやる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ほんとですか！ じゃあ、あと二十本。……GMに数えてもらうと、一本ずつが重いです。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "stop",
+          "textJa": "今日はここまで。続きは明日だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。明日の一本目を、今日の最後の一本より速くします。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_hardworker_02",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "一番乗り",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "HARDWORKER"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 35,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "朝の練習場。集合時間の一時間前なのに、コーンはもう等間隔に並べられていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "おはようございます！ 準備、しておきました。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "早く来ると、芝の状態がよくわかるんです。今日は少し滑りますよ。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "effects": [
+        {
+          "type": "MORALE",
+          "size": "S"
+        },
+        {
+          "type": "AFFINITY",
+          "role": "A",
+          "size": "S"
+        }
+      ]
+    },
+    {
+      "id": "generic_hardworker_03",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "「努力」はフランス語で",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "HARDWORKER"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "GM室。机の上のフランス語の単語帳を、{A}がのぞきこんでいる。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、フランス語を勉強してるんですよね。「努力」って、なんて言うんですか？",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "l'effort（レフォール）。英語とほとんど同じだ。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "レフォール……。いい響きですね。ヘルメットの内側に書いておこうかな。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "write",
+          "textJa": "いい言葉を選んだな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "毎日かぶるたびに目に入りますから。サボれなくなりますね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "learn",
+          "textJa": "一緒に、もうひとつ覚えよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "GM",
+              "textJa": "persévérance（ペルセヴェランス）。粘り強さ、だ。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ペ、ペルセ……。これは、覚えるのに努力が要りますね！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_hardworker_04",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "回復日のウェイト室",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "HARDWORKER"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 40,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "回復日。誰もいないはずのウェイト室から、バーベルの音が聞こえた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……見つかっちゃいましたか。軽い重さです、ほんとに。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "何もしないでいると、置いていかれる気がして。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "rest",
+          "textJa": "回復も、強くなる仕事のひとつだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "回復も仕事……。そう考えたら、ちゃんとやれそうです。今日はストレッチだけにします。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "mobility",
+          "textJa": "重さはやめて、可動域の練習にしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "それなら回復の邪魔にならないですね。……むしろ、こっちのほうが課題でした。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_hardworker_05",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "数字が動かない",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "HARDWORKER"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "クラブハウスの廊下。{A}が掲示された測定結果の前で、立ち尽くしていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "四十ヤード走、先月と同じタイムです。こんなにやってるのに。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "やり方が間違ってるのかな。それとも、わたしの限界なのかな。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hidden",
+          "textJa": "数字に出ない伸びもある",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "映像だと、スタートの一歩目は変わってる……。ほんとだ、自分じゃ気づかなかった。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "plan",
+          "textJa": "やり方をトレーナーと見直そう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。がむしゃらだけじゃなくて、頭も使います。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_hardworker_06",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "廊下のイメージ練習",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "HARDWORKER"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 50,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先のホテルの廊下。{A}が目を閉じたまま、小さくステップを踏んでいる。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ……。明日のプレーを、頭の中で一本ずつ通してたんです。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "フィールドが違っても、やることは同じ。そう思うと落ち着くんです。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "one",
+          "textJa": "最後の一本だけ見せてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "{A}は目を閉じ、迷いのない三歩を踏んだ。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……これで寝られます。おやすみなさい、GM。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "sleep",
+          "textJa": "続きは夢の中でやろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "夢の中でも練習しちゃいそうですね。おやすみなさい。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_hardworker_07",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "休みの過ごし方",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "HARDWORKER"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の昼。クラブハウスの前を、{A}が所在なさげに行ったり来たりしている。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM……。休みの日って、何をすればいいんでしょう。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "練習場は閉まってるし、部屋にいると落ち着かなくて。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "walk",
+          "textJa": "街を散歩してみたら",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "散歩……目的のない歩き。練習だと思ってやってみます。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "後日、{A}はお気に入りのパン屋を見つけたと報告に来た。"
+            }
+          ]
+        },
+        {
+          "id": "book",
+          "textJa": "フットボール以外の本を読もう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "おすすめ、ありますか？ ……ちゃんと最後まで読みます！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_hardworker_08",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "氷と反省ノート",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "HARDWORKER"
+            ],
+            "unique": false
+          }
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 45,
+      "weight": 1,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合の夜。氷のうを膝にのせた{A}が、ノートに今日のプレーを書き出していた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "B",
+          "textJa": "まだ書いてるの？ 先に帰るよ……って、それ、わたしのプレーまで書いてない？",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、うん。{B}のブロック、よかったから。忘れないうちにと思って。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "share",
+          "textJa": "そのノート、二人で見返したらいい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "……ちょっと読ませて。うわ、細かい！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "えへへ。次の練習で答え合わせしよう。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "textJa": "今夜は書き終えたら休もう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。最後に一行だけ。「明日も、今日より一歩」。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_genius_01",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "4thダウンの期待値",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "GENIUS"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 50,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "GM室に、{A}が手書きのグラフを何枚も抱えてやってきた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、聞いてください。敵陣40ヤード、残り2ヤード以内の4thダウン。統計的には、パントより攻めるほうが期待値が高いんです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "風、残り時間、点差を変数にして……あ、まだ三ページあります。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "listen",
+          "textJa": "最後まで聞こう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "本当に？ ……三ページ目が一番面白いんですよ。ほら、ここの曲線。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "coach",
+          "textJa": "結論を一枚にまとめて、コーチに出そう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "一枚……。削るのは苦手ですけど、伝わらなければ意味がないですね。やってみます。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_genius_02",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "映像の中の癖",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "GENIUS"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 45,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習前のフィルムルーム。{A}が一時停止した画面を指さしている。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "見えますか、この右足。相手のガード、ランのときだけ体重がかかとに乗るんです。十二プレー中、十一回。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あれ、みんな、ついてきてます？ 早すぎました？",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "slow",
+          "textJa": "もう一度、ゆっくり頼む",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。じゃあ、一プレーずつ。……ここ。ね、見えたでしょう？",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "drill",
+          "textJa": "それを今日の練習に入れよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "実戦で確かめられるんですね。仮説が検証に変わる瞬間、大好きです。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_genius_03",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "退屈なドリル",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "GENIUS"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 50,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールーム。{A}がヘルメットを指先でくるくる回している。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "正直に言っていいですか。今日のドリル、三本目で全部わかっちゃって。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "残りの十七本、ずっと別のことを考えてました。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "challenge",
+          "textJa": "なら次は、目を閉じて読みを当ててみろ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "目を閉じて……音と気配だけで？ ふふ、それは考えたことなかった。面白いです。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "why",
+          "textJa": "繰り返すのは、頭じゃなく体のためだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "わかってるけど、体のほうが、わたしの頭に追いついてないってことですね。……反論できない。",
+              "expression": "FRUSTRATED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_genius_04",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "時差の計算",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "GENIUS"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "空港のベンチ。{A}がタブレットに、全員分の睡眠スケジュールを打ちこんでいた。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "到着時刻と試合開始から逆算すると、機内で寝るのは後半の二時間が最適です。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "カフェインは着陸の四時間前まで。……誰も頼んでないのは知ってます。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "share",
+          "textJa": "全員に配っておこう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "本当ですか。……誰かの役に立つ計算って、ちょっとうれしいですね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "self",
+          "textJa": "君自身もちゃんと眠るように",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……計算に夢中で、自分の分を入れ忘れてました。",
+              "expression": "SURPRISED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_genius_05",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "フランス語の構造",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "GENIUS"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "食堂のテーブル。GMの広げたフランス語の教本を、{A}がめくっている。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "名詞に性別があるんですね。le ballon、ボールは男性。la défense、守備は女性。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "規則性は……語尾で七割は予測できます。GM、表にしましょうか？",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "please",
+          "textJa": "ぜひ頼む",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "明日までに。例外の一覧もつけておきます。例外のほうが面白いので。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "slow",
+          "textJa": "ゆっくり覚えるのも楽しいんだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そういう学び方もあるんですね。じゃあ、表はわたしだけが持っておきます。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_genius_06",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "説明できない勝因",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "GENIUS"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 40,
+      "weight": 1,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合の夜。ロッカールームで、{A}がスタッツ表をにらんでいた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "おかしいんです。今日の数字だけ見ると、こういう結果になる理由が説明しきれない。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "どこかに見落としてる変数があるはずで……。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "feel",
+          "textJa": "数字にならないものもある",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……気持ち、とか？ 非科学的です。でも、今日は少しだけ信じてもいいかも。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "tomorrow",
+          "textJa": "その答え探しは明日にしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。寝ているあいだに脳が整理してくれる、という研究もありますし。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_genius_07",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "伝わらない説明",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "GENIUS"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習場のベンチ。{A}がめずらしく肩を落としていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "チームの子に、カバーの読み方を説明したんです。そしたら「ごめん、全然わかんない」って。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたしの中では、こんなに単純なのに。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "picture",
+          "textJa": "図をひとつだけ描いてみたら",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ひとつだけ……。矢印を三本に減らせば、いけるかも。明日、試してみます。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "ask",
+          "textJa": "相手がどこで迷うか、先に聞こう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "相手のつまずきを先に知る……。それ、守備の読みと同じですね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_moodmaker_01",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "ホワイトボードの似顔絵",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "MOODMAKER"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 45,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ミーティングルームのホワイトボードに、眉間にしわを寄せた似顔絵が描かれている。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、見つかった！ それ、GMです。作戦を考えてるときの顔！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "似てるでしょ？ みんなに見せたら大ウケだったんですよ〜。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "laugh",
+          "textJa": "もう少し優しい顔に描いてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "注文が入りました〜！ 次はキラキラの目にしときますね！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "textJa": "消さずに残しておこう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えっ、いいんですか？ じゃあ横に吹き出しで「Allez!」って書き足しちゃお。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_moodmaker_02",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "走り込みの掛け声",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "MOODMAKER"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 35,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "最後のシャトルラン。足が止まりかけた選手たちの間で、{A}の声が弾けた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あと一本〜！ 終わったらアイス！ たぶん！ 誰かのおごりで！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "笑いながら走り出した列の先頭で、{A}がいちばん苦しそうな顔をしていた。"
+        }
+      ],
+      "effects": [
+        {
+          "type": "MORALE",
+          "size": "S"
+        },
+        {
+          "type": "MORALE",
+          "role": "A",
+          "size": "S"
+        }
+      ]
+    },
+    {
+      "id": "generic_moodmaker_03",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "元気の電池切れ",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "MOODMAKER"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の練習場。いつも誰かと笑っている{A}が、ひとりでフェンスにもたれていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、GM〜。……ばれちゃった？ 今日はちょっと、電池切れなんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたしが暗いと、みんなも暗くなる気がして。だから、ここで充電中。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "allow",
+          "textJa": "いつも明るくなくていい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そっか。そう言ってもらえると、明日はほんとに笑える気がする。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "charge",
+          "textJa": "充電、ここで付き合おう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "しばらく二人で、夜空を眺めた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "よし、八十パーセント！ 残りは明日の朝ごはんで満タンにします！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_moodmaker_04",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "バスのDJ",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "MOODMAKER"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征のバス。後ろの席から、ノリのいい曲が流れはじめた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "本日のDJは{A}でお送りしまーす！ リクエストは手を挙げてどうぞ〜！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "眠そうだった車内に、手拍子と笑い声が広がっていく。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "request",
+          "textJa": "一曲リクエストする",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "おっ、GMからリクエスト！ ……渋い！ でも、みんな歌えるやつだ〜！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "quiet",
+          "textJa": "着く前に少し静かな曲を頼む",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "了解です！ 試合前のクールダウン、選曲もプロですから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_moodmaker_05",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "サプライズの相談",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "MOODMAKER"
+            ],
+            "unique": false
+          }
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 90,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "GM室のドアから、{A}が顔だけ出してあたりをうかがった。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、内緒の相談です。{B}、最近ずっと練習で調子いいでしょ？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "練習のあとに、みんなでこっそり労いたいんです。ケーキは小さいのにしますから！",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ok",
+          "textJa": "場所は食堂を使っていい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "翌日。食堂の扉を開けた{B}を、クラッカーの音が迎えた。",
+              "location": "cafeteria"
+            },
+            {
+              "speaker": "B",
+              "textJa": "な、なにこれ……！ ずるい、泣きそう。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "after",
+          "textJa": "次の試合のあとに、まとめて祝おう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "なるほど、勝ってからのほうが盛り上がる！ じゃあ準備だけ、先に進めときます！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_moodmaker_06",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "負けた夜の冗談",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "MOODMAKER"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 40,
+      "weight": 1,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "敗戦の夜。静まり返ったロッカールームで、{A}が大げさにため息をついた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はあ〜。今日のわたし、タックルより転んだ回数のほうが多かった気がする。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "誰かが小さく笑った。{A}はGMのほうを見て、目だけで助けを求めていた。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "help",
+          "textJa": "「次はいい転び方を教えてやる」と返す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GMまで〜！ ……でも、みんな笑った。よかった。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "later",
+          "textJa": "あとで、ひとりのときに声をかける",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……気づいてたんだ。ほんとは、わたしも悔しかったです。",
+              "expression": "FRUSTRATED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、明日にはまた笑いますね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_moodmaker_07",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "街で見つかる",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "MOODMAKER"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の街。{A}がファンに囲まれて、一緒に写真を撮っていた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あっ、GM！ みなさーん、この人がうちのGMですよ〜！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "あっという間に、GMも写真の輪の中に引っぱりこまれた。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "pose",
+          "textJa": "一緒にポーズを決める",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい、ラスベガスの〜……！ GM、ちゃんと笑って！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "thank",
+          "textJa": "ファンにチームの応援を頼む",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GM、かっこいい〜！ ……わたしも見習って、今度ちゃんと言おう。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_moodmaker_08",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "フランス語でエールを",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "MOODMAKER"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールーム。{A}がGMのフランス語の単語帳を勝手にめくっている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえGM、フランス語で「がんばれ」ってなんて言うんですか？ チームの掛け声にしたくて！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "Allez !（アレ）。「行け」に近いかな。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "アレ！ 短い！ 叫びやすい！ 最高じゃないですか！",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "try",
+          "textJa": "試しに叫んでみよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "二人の「Allez!」が、ロッカールームに響いた。廊下から誰かが顔を出した。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ほら、もう広まりはじめてる！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "more",
+          "textJa": "「On y va（オニヴァ）」も教える",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "「さあ行こう」！ ハドルの最後はこれにしよう。……GM、フランス語の先生にもなれますね！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_sensitive_01",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "眠れない夜",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "SENSITIVE"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 45,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のクラブハウス。廊下のベンチに、パーカーのフードをかぶった{A}が座っていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。すみません、眠れなくて。次の試合のこと、考えすぎてしまって。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "失敗したらどうしようって、悪いほうにばかり想像してしまうんです。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "good",
+          "textJa": "いいプレーのほうも想像してみよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいほう……。ボールが手に吸いつく感じ、とか。……少しだけ、楽になりました。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "stay",
+          "textJa": "眠くなるまで、ここで話そう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "とりとめのない話をしているうちに、{A}の肩から力が抜けていった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ふあ。眠くなってきました。ありがとうございます。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_sensitive_02",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "謝りすぎる日",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "SENSITIVE"
+            ],
+            "unique": false
+          }
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 40,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "パス練習。ボールをこぼした{A}が、何度も頭を下げている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ごめんなさい、ごめんなさい……！ わたしのせいで、流れが……。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "ストップ。一回落としたら、一回取ればいいだけ。ほら、次いくよ。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "nod",
+          "textJa": "{B}の言うとおりだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。次、取ります。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "次のボールは、しっかりと{A}の胸に収まった。"
+            }
+          ]
+        },
+        {
+          "id": "watch",
+          "textJa": "黙って次のプレーを待つ",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "{A}は深呼吸をひとつして、もう一度ルートを走り出した。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_sensitive_03",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "気づいてしまった",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "SENSITIVE"
+            ],
+            "unique": false
+          }
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習後の食堂。{A}が、空いた席をちらちらと気にしていた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。今日、{B}の元気がなかった気がするんです。いつもより、笑うのが一秒遅くて。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたしの気のせいかもしれないし、余計なお世話かもしれないけど……。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "textJa": "君から声をかけてみたら",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。「大丈夫？」じゃなくて、「一緒にごはん食べよう」って言ってみます。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "gm",
+          "textJa": "わかった、気にかけておく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとうございます。……気づけてよかった、って思っていいんでしょうか。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_sensitive_04",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "感謝のメモ",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "SENSITIVE"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "回復日のトレーナー室。扉に、小さなメモが何枚も貼られていた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "「いつもテーピングありがとうございます。足首、今日も元気です」——{A}の字だった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あっ……。直接言うのは恥ずかしくて。見られちゃいましたね。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "good",
+          "textJa": "トレーナーたち、喜んでいたぞ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ほんとですか……！ よかった。言葉にしてよかったです。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "spread",
+          "textJa": "いい習慣だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "翌週、扉のメモは{A}のもの以外にも増えていた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_sensitive_05",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "褒められ慣れていない",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "SENSITIVE"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 50,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習後の通路。GMに呼び止められた{A}が、びくりと肩を震わせた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "今日のカバー、一歩目が早かった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "えっ……わたし、ですか？ たまたま、だと思います。たぶん……。",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "again",
+          "textJa": "たまたまは三回続かない。三回見た",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "三回……。見ててくれたんですね。じゃあ、四回目も、がんばってみます。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "accept",
+          "textJa": "「ありがとう」で受け取っていい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あ、ありがとうございます。……慣れないです、でも、うれしい。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_sensitive_06",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "知らない部屋",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "SENSITIVE"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 50,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先のホテル。ロビーのソファで、{A}が膝を抱えていた。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "A",
+          "textJa": "部屋の空調の音が、いつもと違って……。気になって、出てきちゃいました。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "変ですよね。……いえ、言い訳です。少し不安なだけです。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "same",
+          "textJa": "明日のフィールドは、いつもと同じ百ヤードだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……同じ百ヤード。そう思ったら、ちょっと落ち着きました。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "tea",
+          "textJa": "温かいものを飲んでから戻ろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ロビーの自販機のココアを二人で飲んだ。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "甘い……。これで眠れそうです。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic_sensitive_07",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "小さな自信",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "personalities": [
+              "SENSITIVE"
+            ],
+            "unique": false
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "weight": 0.3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のGM室。{A}がノックのあと、少しだけ胸を張って入ってきた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、報告です。今日のドリル、最後まで一度も迷わずに走れました。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "たいしたことじゃないのはわかってます。でも、誰かに言いたくて。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "big",
+          "textJa": "たいしたことだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そう言ってもらえるなら、明日も報告に来ていいですか？",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "next",
+          "textJa": "次は試合でも見せてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "試合で……。はい。迷いそうになったら、今日のことを思い出します。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
