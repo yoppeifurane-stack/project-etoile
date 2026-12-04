@@ -160,5 +160,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 6 | T6-06 縦レイアウトとタッチ操作 | ✅ |
 | Phase 6 | T6-07 1枚絵の差分・アルバム・回想 | ✅ |
 | Phase 6 | T6-08 固有キャラ16人・一覧とプロフィール | ✅ |
+| Phase 6 | T6-09 親密度・会話・イベントエンジン | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
