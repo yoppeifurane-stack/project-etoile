@@ -10,7 +10,7 @@ const rel = RelationshipSchema.parse({
   talkBase: 2,
   coachingBase: 1,
   morale: { S: 2, M: 4, L: 8 },
-  autoChance: { season: 1, offseason: 1 },
+  autoChance: { season: 1, offseason: 1, gameNight: 1 },
   actionEventChance: 1,
   minimalKinds: ['PRACTICE', 'MATCH', 'SEASON'],
   defaults: { fanService: 1, romance: 1 },
@@ -80,6 +80,11 @@ describe('the event engine (T6-09, docs/02 §11.8)', () => {
     }
     assert.ok((counts.get('y') ?? 0) > (counts.get('x') ?? 0));
     assert.equal(pickEvent(events, ctx(), { ...rel, actionEventChance: 0 }), undefined);
+    // The night of a game has its own chance (T6-20).
+    const auto = [ev({ id: 'g', trigger: 'AUTO', cast: [{ role: 'A', char: 'sophie' }] })];
+    const night = ctx({ trigger: 'AUTO', dayKind: 'GAME', slot: 'NIGHT', phase: 'REGULAR' });
+    assert.equal(pickEvent(auto, night, { ...rel, autoChance: { season: 1, offseason: 1, gameNight: 0 } }), undefined);
+    assert.equal(pickEvent(auto, night, { ...rel, autoChance: { season: 0, offseason: 0, gameNight: 1 } })?.event.id, 'g');
   });
   it('levels, her own refusal and the effects', () => {
     assert.deepEqual([0, 19, 20, 99, 100, 170, 999].map((p) => affinityLevel(p, rel)), [1, 1, 2, 3, 4, 5, 5]);

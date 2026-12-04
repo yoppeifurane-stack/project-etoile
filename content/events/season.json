@@ -1,0 +1,2208 @@
+{
+  "id": "season",
+  "events": [
+    {
+      "id": "season_01",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "一年のはじまり",
+      "when": {
+        "months": [
+          2
+        ],
+        "phases": [
+          "OFFSEASON"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "2月の終わり。リーグの新しい一年が、ひっそりと動き出した。誰もいない練習場に、乾いた風が吹いている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。……まだ誰も走っていないフィールドって、なんだか好きなんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ここから一年が始まるんだなって。足跡、まだ一つもないでしょう？",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "goal",
+          "textJa": "今年の目標は？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "まずは、自分にできることを一つずつ。……GMの目標は、シーズンの最後に聞かせてください。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "walk",
+          "textJa": "少し歩こうか",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "二人でサイドラインを、エンドゾーンからエンドゾーンまで歩いた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "100ヤードって、歩くと意外と遠いですね。走るときは、あっという間なのに。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "season_02",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "みんなへのチョコレート",
+      "when": {
+        "months": [
+          2
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールームの真ん中に、大きな箱が置かれていた。リボンには「チームのみんなへ」と書いてある。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "バレンタインなので、みんなの分です。GMの分も、ちゃんとありますよ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "待って、これ全部手作り？ {A}、ポジション変えたほうがいいんじゃない？ パティシエに。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……それ、褒めてるんだよね？",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "eat",
+          "textJa": "ありがたくいただく",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "どうぞ。食べすぎて、明日の体重計に怒られないように。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "merci",
+          "textJa": "「メルシー」と言ってみる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あ、フランス語。……発音、前よりずっと自然になってますよ。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "B",
+              "textJa": "GM、勉強の成果がこんなところで。わたしも言っとこ。メルシー！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "season_03",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "FAの季節",
+      "when": {
+        "months": [
+          3
+        ],
+        "phases": [
+          "OFFSEASON"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "3月。新しいリーグイヤーが近づき、FAの季節がやってきた。オフィスの電話は朝から鳴りやまない。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、廊下まで聞こえてますよ、電話の音。……どこのチームも本気ですね。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "新しい人が来たら、ロッカーの場所、空けておきます。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sign",
+          "textJa": "いい選手を連れてくる",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "楽しみにしてます。……でも、わたしだって簡単に場所は譲りませんから。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "mood",
+          "textJa": "チームの空気も大事にする",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "数字だけで選ばないってことですよね。そういうところ、GMらしいです。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "season_04",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "砂漠の春",
+      "when": {
+        "months": [
+          3,
+          4
+        ],
+        "phases": [
+          "OFFSEASON"
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "雨の少ない街に、珍しく通り雨が降った翌朝。街はずれの荒れ地が、小さな黄色い花で埋まっていた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、見てください。走ってたら、急にこうなってて。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "砂漠にも、ちゃんと春ってあるんですね。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "photo",
+          "textJa": "写真を撮っておこう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、GMも一緒に。……はい、花より前に出ないでくださいね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "course",
+          "textJa": "明日もこの道を走るといい",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "そうします。数日で散っちゃうらしいので、今のうちに。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "season_05",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "40ヤードの数字",
+      "when": {
+        "months": [
+          4
+        ],
+        "phases": [
+          "OFFSEASON"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の食堂。テレビでは、コンバインの40ヤード走が流れている。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "4秒4……速い。ストップウォッチの数字って、なんでこんなに容赦がないんでしょうね。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、試合で走るのは、まっすぐな40ヤードだけじゃないですから。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "more",
+          "textJa": "数字に出ない強さもある",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "そう言ってもらえると、明日の練習がちょっと楽しみになります。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "start",
+          "textJa": "新人には負けられないな",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "もちろんです。わたしも、スタートの一歩目から見直します。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "season_06",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "ドラフトの夜",
+      "when": {
+        "months": [
+          4
+        ],
+        "phases": [
+          "OFFSEASON"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ドラフトの夜。作戦室のボードには、名前の札がびっしりと並んでいる。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "差し入れです。……うわ、この部屋、試合の前より空気が張りつめてますね。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "次の指名、もう決まってるんですか？ ……あ、言えないですよね。すみません。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "board",
+          "textJa": "ボードの見方を教える",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ポジションごとに列があって、上から順に……GMの頭の中って、こうなってるんですね。",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "thanks",
+          "textJa": "差し入れで元気が出た",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "よかった。みんなも廊下で結果を待ってますよ。伝えてきますね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "season_07",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "手書きの名札",
+      "when": {
+        "months": [
+          5
+        ],
+        "phases": [
+          "OFFSEASON"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "新人たちが合流する日。{A}がロッカーの前にしゃがんで、マスキングテープに名前を書いていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "名札の印刷が間に合ってないって聞いて。手書きのほうが、あったかいかなって。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "最初の日って、自分のロッカーに名前があるだけで、ちょっと安心するんですよ。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "help",
+          "textJa": "手伝おう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "二人で並んで、新しい名前を一つずつ書いていった。"
+            }
+          ]
+        },
+        {
+          "id": "good",
+          "textJa": "いい出迎えになる",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えへへ。字が少し曲がってるのは、内緒にしておいてください。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "season_08",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "パッドのない練習",
+      "when": {
+        "months": [
+          5,
+          6
+        ],
+        "phases": [
+          "OFFSEASON"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "OTAが始まった。パッドをつけない軽い練習でも、フィールドには久しぶりの掛け声が戻ってきた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "当たりがない分、足の運びがごまかせないんですよね。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "体が覚えているうちに、細かいところをもう一回詰めておきたいんです。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "basics",
+          "textJa": "基礎から見直そう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。構えから、一歩目から、もう一回。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "easy",
+          "textJa": "焦らず体を戻していこう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "そうですね。開幕は、まだずっと先ですもんね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "season_09",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "6月の暑さ",
+      "when": {
+        "months": [
+          6
+        ],
+        "phases": [
+          "OFFSEASON"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "6月のラスベガス。朝の練習が始まる時点で、気温はもう30度を超えていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "水、もう三本目です……。砂漠の夏、なめてました。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ヘルメットの中、サウナみたいになってますよ。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "early",
+          "textJa": "練習を一時間早める",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "助かります！ みんなに伝えてきます。早起きは、ちょっとつらいですけど。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "water",
+          "textJa": "給水の回数を増やす",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとうございます。……あと、日陰のテントも、もう一つ欲しいです。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "season_10",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "ミニキャンプの最後の夜",
+      "when": {
+        "months": [
+          6
+        ],
+        "phases": [
+          "OFFSEASON"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ミニキャンプの日程が終わりに近づいた夜。もうすぐ、チームは夏休みに入る。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、夏休みの間にやっておくこと、メニューをもらえませんか。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "休むのも仕事だって、分かってはいるんですけど。何もしないと落ち着かなくて。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "menu",
+          "textJa": "メニューを渡す",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとうございます。キャンプで、変わったところを見せます。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "textJa": "しっかり休むのが今の課題だ",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。じゃあ、ちゃんと休む練習をします。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "season_11",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "屋上の花火",
+      "when": {
+        "months": [
+          7
+        ],
+        "phases": [
+          "OFFSEASON"
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "7月の夜。街の空に花火が上がった。クラブハウスの屋上に、何人かが集まっている。",
+          "location": "night_view"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、こっちです！ ここ、特等席なんですよ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "音がお腹に響く……。満員のスタジアムの歓声みたい。",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "next",
+          "textJa": "来年もここで見よう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "約束ですよ。そのときは、もっとたくさん呼びましょう。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "drink",
+          "textJa": "冷たい飲み物を買ってくる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "えっ、いいんですか。……じゃあ、次の大きいのが上がる前に戻ってきてくださいね。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "season_12",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "夏休みの計画",
+      "when": {
+        "months": [
+          7
+        ],
+        "phases": [
+          "OFFSEASON"
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夏休みに入ったクラブハウス。{A}が、日焼け止めのボトルを片手にオフィスへ顔を出した。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、明日から何日か、海のほうへ行ってきます。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "フットボールのことを考えない一日、っていうのを一回やってみたくて。……できるかな。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "gift",
+          "textJa": "土産話を楽しみにしてる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい！ 写真、いっぱい撮ってきます。たぶん、半分は空と海ですけど。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "sun",
+          "textJa": "日焼けには気をつけて",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "了解です。キャンプに真っ赤な顔で戻ったら、笑ってやってください。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "season_13",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "夏休みのジム",
+      "when": {
+        "months": [
+          7
+        ],
+        "phases": [
+          "OFFSEASON"
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夏休みのクラブハウスは、空調の音しかしない。……と思ったら、ジムからバーベルの音が聞こえてきた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、GM。見つかっちゃいました。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "休めって言われてるのは分かってます。でも、軽くです。ほんとに、軽く。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "spot",
+          "textJa": "補助に入る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GMが補助だと、あと一回いける気がします。……よし、あと一回！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "limit",
+          "textJa": "30分だけな",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はーい。タイマー、セットしておきます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "season_14",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "キャンプの相部屋",
+      "when": {
+        "months": [
+          7,
+          8
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "トレーニングキャンプの朝。合宿所の白い建物の前に、選手たちの荷物が並んでいる。",
+          "location": "camp"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、相部屋の割り当て、見ました。……あ、先に言っておきますけど、わたし、いびきはかきませんから。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "たぶん。自分では聞こえないので。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "one",
+          "textJa": "このキャンプでチームを一つにする",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい！ まずは今夜の食堂の席取りからですね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "sleep",
+          "textJa": "よく眠るのも練習のうちだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、耳栓は同室の子の分も用意しておきます。念のため。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "season_15",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "消灯前の自販機",
+      "when": {
+        "months": [
+          7,
+          8
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "合宿所の消灯前。廊下の自動販売機の前で、{A}と{B}が氷の袋をひざに乗せて座り込んでいた。",
+          "location": "camp"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、ちょうどいいところに。今日のスクリメージ、どっちが勝ったと思います？",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "B",
+          "textJa": "答えなくていいですよ、GM。{A}、まだ根に持ってるだけなので。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "both",
+          "textJa": "両方とも良かった",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ずるい答え……。でも、ちょっと嬉しいです。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "tomorrow",
+          "textJa": "決着は明日つけよう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "望むところです。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ消灯！ 早く寝たほうが勝ちですからね！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "season_16",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "最後の枠",
+      "when": {
+        "months": [
+          7,
+          8
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロースターの確定が近づくにつれ、キャンプの朝の口数が減っていく。",
+          "location": "camp"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。……仲のいい子と、同じ枠を争ってるんです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "どっちが残っても恨みっこなし、って二人で決めました。決めたんですけど。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "full",
+          "textJa": "全力を出すことが、その子への敬意だ",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。手を抜いたら、あの子に怒られますね。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "job",
+          "textJa": "決めるのはこちらの仕事だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "そうですよね。わたしは、目の前の一本だけ見ます。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "season_17",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "数字に残らない一戦",
+      "when": {
+        "months": [
+          8
+        ],
+        "phases": [
+          "PRESEASON"
+        ],
+        "dayKinds": [
+          "PRESEASON_GAME"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "プレシーズンの試合の日。成績に残らない一戦でも、スタンドには少しずつ観客が入り始めている。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "結果は残らないって分かってても、緊張しますね。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……でも、ここで見せられなかったら、9月のフィールドには立てない。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "usual",
+          "textJa": "いつもどおりでいい",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いつもどおり。……はい、それなら、できます。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "try",
+          "textJa": "試したいことは全部試せ",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。失敗しても、今日なら取り返せますから。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "season_18",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "9月の土曜の夜",
+      "when": {
+        "months": [
+          9
+        ],
+        "phases": [
+          "REGULAR"
+        ],
+        "dayKinds": [
+          "TRAVEL"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "9月。夜風がほんの少しだけ涼しくなった。明日は試合だ。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "シーズンが始まると、一週間があっという間ですね。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "月曜に振り返って、水曜から準備して、気づいたらもう土曜の夜。……この感じ、嫌いじゃないです。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "every",
+          "textJa": "毎週が勝負だ",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。17回、全部勝ちにいきましょう。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "sleep",
+          "textJa": "今夜は眠れそうか？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ホットミルクを飲んでから寝ます。それがいちばん効くので。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "season_19",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "ハロウィンの仮装",
+      "when": {
+        "months": [
+          10
+        ],
+        "dayKinds": [
+          "PRACTICE",
+          "OFF",
+          "RECOVERY"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "10月。クラブハウスのラウンジが、カボチャとクモの巣の飾りで埋まっていた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM！ トリック・オア・トリート！ ……ちなみにこれ、審判の仮装です。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "お菓子をくれないと、イエローフラッグ投げますよ？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "わたしはカボチャです。顔が出てないので、誰なのか当ててください。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "candy",
+          "textJa": "お菓子を配る",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "フラッグはしまっておきます。ナイス・プレー、GM！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "foul",
+          "textJa": "反則の内容を聞く",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えーと……お菓子不所持。15ヤードの罰退です！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "そんな反則、ルールブックのどこにもないよ……。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "season_20",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "感謝祭のテーブル",
+      "when": {
+        "months": [
+          11
+        ],
+        "dayKinds": [
+          "PRACTICE",
+          "OFF",
+          "RECOVERY"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "11月。クラブの感謝祭ディナーの夜。食堂の長いテーブルに、七面鳥とパイが並んだ。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、乾杯の前に一言お願いします。……短めで。お腹すいてるので。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "そのあと、一人ずつ「感謝してること」を言うんですよね？ 何にしよう……。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "round",
+          "textJa": "一人ずつ聞かせてほしい",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "テーブルを一周するあいだに、笑い声と、少しだけ涙が混じった。"
+            }
+          ]
+        },
+        {
+          "id": "short",
+          "textJa": "「乾杯」とだけ言う",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "完璧なスピーチでした。いただきます！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "season_21",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "雪の遠征",
+      "when": {
+        "months": [
+          11,
+          12,
+          1,
+          2
+        ],
+        "dayKinds": [
+          "TRAVEL"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "locations": [
+          "hotel"
+        ],
+        "weather": [
+          "snow"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先の街は雪だった。ホテルの窓の外で、駐車場の車が少しずつ白く埋もれていく。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "A",
+          "textJa": "明日は雪の中の試合ですね。ボール、滑りそう……。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "手袋、予備を持ってきておいてよかった。砂漠の街じゃ、一度も使わなかったのに。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "same",
+          "textJa": "雪でも、やることは同じだ",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ですよね。足元だけ気をつけて、あとはいつもどおり。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "morning",
+          "textJa": "朝、少し早く外で体を慣らそう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。雪の上の一歩目、先に確かめておきます。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "season_22",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "ツリーのてっぺん",
+      "when": {
+        "months": [
+          12
+        ],
+        "dayKinds": [
+          "PRACTICE",
+          "OFF",
+          "RECOVERY"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "12月。クラブハウスの入り口に、天井まで届きそうなツリーが運び込まれた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、てっぺんの星をお願いします。いちばん大事なところなので。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "星って、フランス語だと「エトワール」でしたっけ。うちのリーグの名前と同じですね。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "star",
+          "textJa": "星を付ける",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ばっちりです！ これで、いい年の瀬になりそう。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "together",
+          "textJa": "みんなで飾りつけよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "じゃあ、GMは高いところ担当で。わたしたちは、下のほうを全部やります。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "season_23",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "プレゼント交換",
+      "when": {
+        "months": [
+          12
+        ],
+        "dayKinds": [
+          "PRACTICE",
+          "OFF",
+          "RECOVERY"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "年末のパーティー。くじで選んだ相手にこっそり贈る、プレゼント交換の時間になった。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……手編みのレッグウォーマー？ 誰ですか、これ選んだの。めちゃくちゃ嬉しいんですけど。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "次、GMの番ですよ。早く開けてください！",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "open",
+          "textJa": "その場で開ける",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "包みの中から出てきたのは、フランス語の単語カードだった。"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……贈り主、だいたい想像がつきますね。来年もがんばれ、ってことです。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "later",
+          "textJa": "みんなの分を先に見よう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、わたしのを見せびらかしてきます！ これ、絶対に練習着の下に履きますから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "season_24",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "今年の抱負",
+      "when": {
+        "months": [
+          1
+        ],
+        "dayKinds": [
+          "PRACTICE",
+          "OFF",
+          "RECOVERY"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "年が明けた。ロッカールームのホワイトボードに、いつの間にか「今年の抱負」の欄ができている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、まだ書いてないの、GMだけですよ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ちなみに、いちばん上の「Bonne année」は抱負じゃなくて、ただの挨拶です。「よい年を」だそうです。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "win",
+          "textJa": "「勝つ」と大きく書く",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "シンプル！ でも、そういうのがいちばん効くんですよね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "french",
+          "textJa": "「フランス語」と書く",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "じゃあ来年は、抱負もフランス語で書けるようになっててくださいね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "season_25",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "画面の向こうの舞台",
+      "when": {
+        "months": [
+          2
+        ],
+        "phases": [
+          "PLAYOFF"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "2月。食堂のテレビでは、エトワールボウルの特集が流れている。今季、自分たちの試合はもうない。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……テレビで見ると、あのトロフィー、ずいぶん遠くに見えますね。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "来年は、あれを最後に掲げる側にいたいです。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "next",
+          "textJa": "来年は掲げる側だ",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。……今の言葉、ちゃんと覚えておきますからね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "watch",
+          "textJa": "最後まで一緒に見よう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "番組が終わるまで、二人は黙って画面を見ていた。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
