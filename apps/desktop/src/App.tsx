@@ -10,6 +10,7 @@ import league from '../../../content/league.json';
 import { useScene } from './scene/useScene.ts';
 import { AudioSettings } from './audio/AudioSettings.tsx';
 import { FxPlayer } from './scene/FxPlayer.tsx';
+import { AssetStatus } from './scene/AssetStatus.tsx';
 import { LAYER } from './scene/director.ts';
 import { jobClient, type JobClient } from './ipc/jobs-client.ts';
 import { relaySql } from './ipc/relay.ts';
@@ -141,7 +142,7 @@ type Screen =
       /** The player open in the detail (roster). */
       readonly player?: string;
       /** The section's sub-screen (roster: list / depth; tactics: gameplan / playbook / scouting). */
-      readonly sub?: 'list' | 'depth' | 'visual' | 'contracts' | 'fa' | 'trade' | 'money' | 'staff' | 'detail' | ScoutingTab | TacticsSub;
+      readonly sub?: 'list' | 'depth' | 'visual' | 'contracts' | 'fa' | 'trade' | 'money' | 'staff' | 'detail' | 'assets' | ScoutingTab | TacticsSub;
     };
 
 /** The recollection (docs/02 §11.12): the event as it was read, with no effect. */
@@ -551,11 +552,15 @@ export function App({
               onBack={() => go('SETTINGS')}
             />
           );
+        else if (screen.section === 'SETTINGS' && screen.sub === 'assets') main = <AssetStatus onBack={() => go('SETTINGS')} />;
         else if (screen.section === 'SETTINGS')
           main = (
             <section className="settings">
               <h2>{t('settings.heading')}</h2>
               <AudioSettings />
+              <button type="button" onClick={() => setScreen({ name: 'game', section: 'SETTINGS', sub: 'assets' })}>
+                {t('assets.open')}
+              </button>
               {calendar && (
                 <label className="choice">
                   <input
