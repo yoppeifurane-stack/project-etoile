@@ -4,6 +4,7 @@
  * executor (Tauri in the desktop app, sql.js in a plain browser).
  * @see docs/06_ui_ux.md §2, docs/07_tech_architecture.md §3.3, docs/02_gdd.md §13
  */
+import { AccessibilitySettings } from './a11y/AccessibilitySettings.tsx';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { migrate, OldFormatError, saveSummary, touchSave } from '@etoile/persistence';
 import league from '../../../content/league.json';
@@ -574,6 +575,7 @@ export function App({
             <section className="settings">
               <h2>{t('settings.heading')}</h2>
               <AudioSettings />
+              <AccessibilitySettings />
               <button type="button" onClick={() => setScreen({ name: 'game', section: 'SETTINGS', sub: 'assets' })}>
                 {t('assets.open')}
               </button>

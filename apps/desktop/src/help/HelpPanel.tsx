@@ -3,7 +3,7 @@
  * screen again — and the glossary (search, categories).
  * @see docs/06_ui_ux.md §8
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ClubRef } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { AssistantPortrait } from './AssistantGuide.tsx';
@@ -24,9 +24,21 @@ export function HelpPanel({
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
   const terms = searchTerms(q, cat || undefined);
+  // The keyboard (docs/06 §7): the panel takes the focus, Escape closes it.
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    panel.current?.focus();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', key);
+    return () => document.removeEventListener('keydown', key);
+  }, [onClose]);
   return (
     <div className="help-backdrop" onClick={onClose}>
       <section
+        ref={panel}
+        tabIndex={-1}
         className="help-panel"
         role="dialog"
         aria-modal="true"
