@@ -1,0 +1,17 @@
+{
+  "id": "HVY_DUO",
+  "name": "Duo",
+  "nameJa": "デュオ",
+  "formation": "HEAVY",
+  "personnel": "13",
+  "kind": "RUN",
+  "family": "RUN_INSIDE",
+  "run": {
+    "concept": "DUO",
+    "carrier": "RB"
+  },
+  "aiTags": [
+    "shortYardage"
+  ],
+  "baseWeight": 3
+}

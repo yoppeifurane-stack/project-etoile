@@ -1,0 +1,40 @@
+{
+  "id": "EMPTY_SAIL",
+  "name": "Sail",
+  "nameJa": "セイル",
+  "formation": "EMPTY",
+  "personnel": "10",
+  "kind": "PASS",
+  "family": "INTERMEDIATE",
+  "drop": "SG_5",
+  "protection": "FIVE",
+  "routes": {
+    "X": {
+      "route": "GO"
+    },
+    "SL": {
+      "route": "SAIL"
+    },
+    "RB": {
+      "route": "ARROW"
+    },
+    "SR": {
+      "route": "SHALLOW"
+    },
+    "Z": {
+      "route": "CURL"
+    }
+  },
+  "progression": [
+    "SL",
+    "SR",
+    "Z",
+    "RB",
+    "X"
+  ],
+  "aiTags": [
+    "vsCover3",
+    "3rdLong"
+  ],
+  "baseWeight": 2
+}

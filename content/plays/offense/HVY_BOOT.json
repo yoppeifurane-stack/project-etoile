@@ -1,0 +1,32 @@
+{
+  "id": "HVY_BOOT",
+  "name": "Boot",
+  "nameJa": "ブーツ",
+  "formation": "HEAVY",
+  "personnel": "13",
+  "kind": "PASS",
+  "family": "PLAY_ACTION",
+  "drop": "BOOT",
+  "protection": "MAX_7",
+  "routes": {
+    "Y3": {
+      "route": "CROSS"
+    },
+    "Y": {
+      "route": "SAIL"
+    },
+    "X": {
+      "route": "POST"
+    }
+  },
+  "progression": [
+    "Y",
+    "Y3",
+    "X"
+  ],
+  "aiTags": [
+    "vsLoadedBox",
+    "1stDown"
+  ],
+  "baseWeight": 2
+}

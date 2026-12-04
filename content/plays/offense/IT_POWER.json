@@ -1,0 +1,17 @@
+{
+  "id": "IT_POWER",
+  "name": "Power",
+  "nameJa": "パワー",
+  "formation": "I_TIGHT",
+  "personnel": "22",
+  "kind": "RUN",
+  "family": "RUN_INSIDE",
+  "run": {
+    "concept": "POWER",
+    "carrier": "RB"
+  },
+  "aiTags": [
+    "shortYardage"
+  ],
+  "baseWeight": 3
+}

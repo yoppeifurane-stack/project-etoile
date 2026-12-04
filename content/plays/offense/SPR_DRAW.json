@@ -1,0 +1,18 @@
+{
+  "id": "SPR_DRAW",
+  "name": "Draw",
+  "nameJa": "ドロー",
+  "formation": "SPREAD",
+  "personnel": "10",
+  "kind": "RUN",
+  "family": "DRAW",
+  "run": {
+    "concept": "DRAW",
+    "carrier": "RB"
+  },
+  "aiTags": [
+    "3rdLong",
+    "vsBlitz"
+  ],
+  "baseWeight": 2
+}

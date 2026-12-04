@@ -1,0 +1,18 @@
+{
+  "id": "BUN_DRAW",
+  "name": "Draw",
+  "nameJa": "ドロー",
+  "formation": "BUNCH",
+  "personnel": "11",
+  "kind": "RUN",
+  "family": "DRAW",
+  "run": {
+    "concept": "DRAW",
+    "carrier": "RB"
+  },
+  "aiTags": [
+    "3rdLong",
+    "vsBlitz"
+  ],
+  "baseWeight": 2
+}

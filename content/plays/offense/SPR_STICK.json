@@ -1,0 +1,41 @@
+{
+  "id": "SPR_STICK",
+  "name": "Stick",
+  "nameJa": "スティック",
+  "formation": "SPREAD",
+  "personnel": "10",
+  "kind": "PASS",
+  "family": "QUICK",
+  "drop": "SG_3",
+  "protection": "SLIDE_6",
+  "routes": {
+    "X": {
+      "route": "HITCH"
+    },
+    "SL": {
+      "route": "STICK"
+    },
+    "SR": {
+      "route": "FLAT"
+    },
+    "Z": {
+      "route": "GO"
+    },
+    "RB": {
+      "route": "CHECK",
+      "blitzCheck": true
+    }
+  },
+  "progression": [
+    "SL",
+    "SR",
+    "X",
+    "Z",
+    "RB"
+  ],
+  "aiTags": [
+    "vsCover3",
+    "3rdShort"
+  ],
+  "baseWeight": 3
+}

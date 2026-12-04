@@ -1,0 +1,41 @@
+{
+  "id": "PAC_CURL",
+  "name": "Curl-Flat",
+  "nameJa": "カール・フラット",
+  "formation": "PISTOL_ACE",
+  "personnel": "12",
+  "kind": "PASS",
+  "family": "INTERMEDIATE",
+  "drop": "SG_5",
+  "protection": "SLIDE_6",
+  "routes": {
+    "X": {
+      "route": "CURL"
+    },
+    "Z": {
+      "route": "CURL"
+    },
+    "Y": {
+      "route": "SEAM"
+    },
+    "Y2": {
+      "route": "FLAT"
+    },
+    "RB": {
+      "route": "CHECK",
+      "blitzCheck": true
+    }
+  },
+  "progression": [
+    "X",
+    "Y2",
+    "Z",
+    "Y",
+    "RB"
+  ],
+  "aiTags": [
+    "vsCover2",
+    "3rdMedium"
+  ],
+  "baseWeight": 1
+}

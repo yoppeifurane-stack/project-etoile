@@ -231,6 +231,10 @@ describe('App (T3-03, T3-04)', () => {
     fireEvent.click(toggle);
     fireEvent.change(screen.getAllByRole('slider')[1]!, { target: { value: '5' } });
     expect(screen.getByText('保存していない変更があります。')).toBeTruthy();
+    // About 90 plays (T7-06), at most 40 adopted: trim to the 40 with the highest weight.
+    expect((button('保存') as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(button('重みの高い40プレーに絞る'));
+    expect(screen.getByText('採用 40/40')).toBeTruthy();
     fireEvent.click(button('保存'));
     await screen.findByText('保存しました。');
     const rows = await store.executor.query(

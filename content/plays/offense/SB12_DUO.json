@@ -1,0 +1,17 @@
+{
+  "id": "SB12_DUO",
+  "name": "Duo",
+  "nameJa": "デュオ",
+  "formation": "SINGLEBACK",
+  "personnel": "12",
+  "kind": "RUN",
+  "family": "RUN_INSIDE",
+  "run": {
+    "concept": "DUO",
+    "carrier": "RB"
+  },
+  "aiTags": [
+    "shortYardage"
+  ],
+  "baseWeight": 3
+}

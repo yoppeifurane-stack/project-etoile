@@ -1,0 +1,21 @@
+{
+  "id": "I_TIGHT",
+  "name": "I Tight",
+  "nameJa": "Iタイト",
+  "qb": "UNDER_CENTER",
+  "variants": {
+    "22": {
+      "QB": "BF",
+      "FB": "BF",
+      "RB": "BF",
+      "X": "WL",
+      "Y2": "INLINE_L",
+      "Y": "INLINE_R",
+      "LT": "OL",
+      "LG": "OL",
+      "C": "OL",
+      "RG": "OL",
+      "RT": "OL"
+    }
+  }
+}

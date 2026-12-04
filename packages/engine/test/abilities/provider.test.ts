@@ -260,14 +260,14 @@ describe('in a match', () => {
     let triggers = 0;
     let comp = [0, 0];
     let base = [0, 0];
-    for (let s = 1n; s <= 6n; s++) {
+    for (let s = 1n; s <= 16n; s++) {
       const r = play(s, strong, allWrs);
       triggers += r.abilityTriggers.filter((t) => t.abilityId === 'TEST_HANDS').length;
       comp = [comp[0]! + r.box.HOME.completions, comp[1]! + r.box.HOME.passAttempts];
       const b = play(s, undefined, allWrs);
       base = [base[0]! + b.box.HOME.completions, base[1]! + b.box.HOME.passAttempts];
     }
-    assert.ok(triggers > 50, `${triggers}`);
+    assert.ok(triggers > 130, `${triggers}`);
     assert.ok(comp[0]! / comp[1]! > base[0]! / base[1]! + 0.015, `${comp} vs ${base}`);
   });
 });

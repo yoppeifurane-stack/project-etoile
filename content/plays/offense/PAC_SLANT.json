@@ -1,0 +1,41 @@
+{
+  "id": "PAC_SLANT",
+  "name": "Slants",
+  "nameJa": "スラント",
+  "formation": "PISTOL_ACE",
+  "personnel": "12",
+  "kind": "PASS",
+  "family": "QUICK",
+  "drop": "SG_3",
+  "protection": "SLIDE_6",
+  "routes": {
+    "X": {
+      "route": "SLANT"
+    },
+    "Z": {
+      "route": "SLANT"
+    },
+    "Y": {
+      "route": "ARROW"
+    },
+    "Y2": {
+      "route": "FLAT"
+    },
+    "RB": {
+      "route": "CHECK",
+      "blitzCheck": true
+    }
+  },
+  "progression": [
+    "X",
+    "Z",
+    "Y",
+    "Y2",
+    "RB"
+  ],
+  "aiTags": [
+    "vsCover3",
+    "3rdShort"
+  ],
+  "baseWeight": 3
+}

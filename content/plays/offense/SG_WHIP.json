@@ -1,0 +1,39 @@
+{
+  "id": "SG_WHIP",
+  "name": "Whip",
+  "nameJa": "ウィップ",
+  "formation": "SHOTGUN",
+  "personnel": "11",
+  "kind": "PASS",
+  "family": "QUICK",
+  "drop": "SG_QUICK",
+  "protection": "FIVE",
+  "routes": {
+    "SL": {
+      "route": "WHIP"
+    },
+    "X": {
+      "route": "SLANT"
+    },
+    "Y": {
+      "route": "QUICK_OUT"
+    },
+    "Z": {
+      "route": "HITCH"
+    },
+    "RB": {
+      "route": "CHECK"
+    }
+  },
+  "progression": [
+    "SL",
+    "X",
+    "Y",
+    "Z",
+    "RB"
+  ],
+  "aiTags": [
+    "vsCover1"
+  ],
+  "baseWeight": 3
+}

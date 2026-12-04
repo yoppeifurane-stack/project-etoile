@@ -1,0 +1,41 @@
+{
+  "id": "BUN_WHIP",
+  "name": "Bunch Whip",
+  "nameJa": "バンチ・ウィップ",
+  "formation": "BUNCH",
+  "personnel": "11",
+  "kind": "PASS",
+  "family": "QUICK",
+  "drop": "SG_QUICK",
+  "protection": "SLIDE_6",
+  "routes": {
+    "Z": {
+      "route": "FLAT"
+    },
+    "SR": {
+      "route": "WHIP"
+    },
+    "Y": {
+      "route": "STICK"
+    },
+    "X": {
+      "route": "SLANT"
+    },
+    "RB": {
+      "route": "CHECK",
+      "blitzCheck": true
+    }
+  },
+  "progression": [
+    "SR",
+    "Y",
+    "Z",
+    "X",
+    "RB"
+  ],
+  "aiTags": [
+    "vsCover1",
+    "3rdShort"
+  ],
+  "baseWeight": 3
+}

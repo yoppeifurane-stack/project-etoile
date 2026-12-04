@@ -59,7 +59,9 @@
         "bounce": -0.3,
         "cutback": -0.4
       },
-      "pullers": ["BACKSIDE_G"]
+      "pullers": [
+        "BACKSIDE_G"
+      ]
     },
     {
       "id": "COUNTER",
@@ -81,7 +83,10 @@
         "bounce": -0.2,
         "cutback": -0.4
       },
-      "pullers": ["BACKSIDE_G", "BACKSIDE_T"]
+      "pullers": [
+        "BACKSIDE_G",
+        "BACKSIDE_T"
+      ]
     },
     {
       "id": "DRAW",
@@ -140,6 +145,85 @@
         "main": 0.4,
         "bounce": -1.0,
         "cutback": -1.0
+      }
+    },
+    {
+      "id": "TRAP",
+      "name": "Trap",
+      "nameJa": "トラップ",
+      "scheme": "GAP",
+      "targetGaps": [
+        {
+          "side": "STRONG",
+          "gap": "A"
+        }
+      ],
+      "laneBase": {
+        "main": 0.3,
+        "bounce": -0.3,
+        "cutback": -0.4
+      },
+      "pullers": [
+        "BACKSIDE_G"
+      ]
+    },
+    {
+      "id": "DUO",
+      "name": "Duo",
+      "nameJa": "デュオ",
+      "scheme": "GAP",
+      "targetGaps": [
+        {
+          "side": "STRONG",
+          "gap": "A"
+        },
+        {
+          "side": "STRONG",
+          "gap": "B"
+        }
+      ],
+      "laneBase": {
+        "main": 0.25,
+        "bounce": -0.3,
+        "cutback": -0.1
+      }
+    },
+    {
+      "id": "STRETCH",
+      "name": "Stretch",
+      "nameJa": "ストレッチ",
+      "scheme": "ZONE",
+      "targetGaps": [
+        {
+          "side": "STRONG",
+          "gap": "EDGE"
+        }
+      ],
+      "laneBase": {
+        "main": 0.1,
+        "bounce": 0.1,
+        "cutback": -0.1
+      }
+    },
+    {
+      "id": "ZONE_READ",
+      "name": "Zone Read (keep)",
+      "nameJa": "ゾーンリード（キープ）",
+      "scheme": "ZONE",
+      "targetGaps": [
+        {
+          "side": "WEAK",
+          "gap": "C"
+        },
+        {
+          "side": "WEAK",
+          "gap": "EDGE"
+        }
+      ],
+      "laneBase": {
+        "main": 0.15,
+        "bounce": 0.0,
+        "cutback": -0.3
       }
     }
   ]

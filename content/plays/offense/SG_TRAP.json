@@ -1,0 +1,17 @@
+{
+  "id": "SG_TRAP",
+  "name": "Trap",
+  "nameJa": "トラップ",
+  "formation": "SHOTGUN",
+  "personnel": "11",
+  "kind": "RUN",
+  "family": "RUN_INSIDE",
+  "run": {
+    "concept": "TRAP",
+    "carrier": "RB"
+  },
+  "aiTags": [
+    "vsBlitz"
+  ],
+  "baseWeight": 2
+}

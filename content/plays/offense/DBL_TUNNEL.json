@@ -1,0 +1,39 @@
+{
+  "id": "DBL_TUNNEL",
+  "name": "Tunnel Screen",
+  "nameJa": "トンネルスクリーン",
+  "formation": "DOUBLES",
+  "personnel": "11",
+  "kind": "PASS",
+  "family": "SCREEN",
+  "drop": "SG_QUICK",
+  "protection": "FIVE",
+  "routes": {
+    "Z": {
+      "route": "TUNNEL"
+    },
+    "X": {
+      "route": "HITCH"
+    },
+    "Y": {
+      "route": "HITCH"
+    },
+    "SR": {
+      "route": "SLANT"
+    },
+    "RB": {
+      "route": "CHECK"
+    }
+  },
+  "progression": [
+    "Z",
+    "X",
+    "Y",
+    "SR",
+    "RB"
+  ],
+  "aiTags": [
+    "vsBlitz"
+  ],
+  "baseWeight": 2
+}

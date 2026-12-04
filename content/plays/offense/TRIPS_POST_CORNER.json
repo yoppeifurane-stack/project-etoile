@@ -1,0 +1,40 @@
+{
+  "id": "TRIPS_POST_CORNER",
+  "name": "Post-Corner",
+  "nameJa": "ポストコーナー",
+  "formation": "TRIPS",
+  "personnel": "11",
+  "kind": "PASS",
+  "family": "DEEP_SHOT",
+  "drop": "SG_5",
+  "protection": "SLIDE_6",
+  "routes": {
+    "X": {
+      "route": "GO"
+    },
+    "SR": {
+      "route": "POST_CORNER"
+    },
+    "Y": {
+      "route": "SAIL"
+    },
+    "Z": {
+      "route": "FLAT"
+    },
+    "RB": {
+      "route": "CHECK",
+      "blitzCheck": true
+    }
+  },
+  "progression": [
+    "SR",
+    "Y",
+    "X",
+    "Z",
+    "RB"
+  ],
+  "aiTags": [
+    "vsCover3"
+  ],
+  "baseWeight": 2
+}

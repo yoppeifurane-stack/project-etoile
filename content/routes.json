@@ -324,6 +324,113 @@
       "yacBase": 6.0,
       "sideline": false,
       "screenOl": 3
+    },
+    {
+      "id": "WHIP",
+      "name": "Whip",
+      "nameJa": "ウィップ",
+      "depth": 5,
+      "readyTime": 1.4,
+      "lateral": {
+        "dir": "OUT",
+        "cols": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      "class": "SHORT",
+      "baseMan": 1.2,
+      "zoneBonus": 0,
+      "yacBase": 2.0,
+      "sideline": true
+    },
+    {
+      "id": "ARROW",
+      "name": "Arrow",
+      "nameJa": "アロー",
+      "depth": 3,
+      "readyTime": 0.9,
+      "lateral": {
+        "dir": "OUT",
+        "cols": {
+          "min": 2,
+          "max": 2
+        }
+      },
+      "class": "SHORT",
+      "baseMan": 1.3,
+      "zoneBonus": 0,
+      "yacBase": 3.0,
+      "sideline": true
+    },
+    {
+      "id": "SHALLOW",
+      "name": "Shallow Cross",
+      "nameJa": "シャロークロス",
+      "depth": 3,
+      "readyTime": 1.7,
+      "lateral": {
+        "dir": "CROSS"
+      },
+      "class": "SHORT",
+      "baseMan": 1.2,
+      "zoneBonus": 0,
+      "yacBase": 3.5,
+      "sideline": false
+    },
+    {
+      "id": "SAIL",
+      "name": "Sail",
+      "nameJa": "セイル",
+      "depth": 16,
+      "readyTime": 2.4,
+      "lateral": {
+        "dir": "OUT",
+        "cols": {
+          "min": 2,
+          "max": 2
+        }
+      },
+      "class": "INTER",
+      "baseMan": 1.0,
+      "zoneBonus": 0,
+      "yacBase": 1.5,
+      "sideline": true
+    },
+    {
+      "id": "POST_CORNER",
+      "name": "Post-Corner",
+      "nameJa": "ポストコーナー",
+      "depth": 22,
+      "readyTime": 2.9,
+      "lateral": {
+        "dir": "OUT",
+        "cols": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      "class": "DEEP",
+      "baseMan": 1.0,
+      "zoneBonus": 0,
+      "yacBase": 2.0,
+      "sideline": true
+    },
+    {
+      "id": "TUNNEL",
+      "name": "Tunnel Screen",
+      "nameJa": "トンネルスクリーン",
+      "depth": -1,
+      "readyTime": 0.8,
+      "lateral": {
+        "dir": "IN"
+      },
+      "class": "SCREEN",
+      "baseMan": null,
+      "zoneBonus": null,
+      "yacBase": 4.5,
+      "sideline": false,
+      "screenOl": 2
     }
   ]
 }

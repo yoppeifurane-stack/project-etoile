@@ -46,6 +46,29 @@ const clampW = (w: number) => Math.min(5, Math.max(1, Math.round(w)));
 const entryOf = (entries: Entries, p: PlaybookPlay | PlaybookCall): PlaybookEntry =>
   entries[p.id] ?? { enabled: true, weight: clampW(p.baseWeight) };
 
+/**
+ * The plays kept by "trim to the limit" (T7-06): the adopted plays with the highest weight (ties
+ * by id), at most `max`; on offense the runs and passes keep their share of the adopted plays.
+ */
+export function trimToMax(
+  plays: readonly (PlaybookPlay | PlaybookCall)[],
+  entries: Entries,
+  max: number,
+  offense: boolean,
+): Set<string> {
+  const on = plays.filter((p) => entryOf(entries, p).enabled);
+  const rank = (xs: readonly (PlaybookPlay | PlaybookCall)[]) =>
+    [...xs].sort(
+      (a, b) => entryOf(entries, b).weight - entryOf(entries, a).weight || (a.id < b.id ? -1 : 1),
+    );
+  if (!offense) return new Set(rank(on).slice(0, max).map((p) => p.id));
+  const runs = on.filter((p) => (p as PlaybookPlay).kind === 'RUN');
+  const passes = on.filter((p) => (p as PlaybookPlay).kind !== 'RUN');
+  const nRun = Math.min(runs.length, Math.max(1, Math.round((max * runs.length) / on.length)));
+  const nPass = Math.min(passes.length, max - nRun);
+  return new Set([...rank(runs).slice(0, nRun), ...rank(passes).slice(0, nPass)].map((p) => p.id));
+}
+
 /** The coach's read from the tags: good against (vs*), bad against (badVs*). */
 function coachRead(tags: readonly string[]) {
   const good = tags.filter((x) => /^vs[A-Z]/.test(x)).map((x) => tk(`tag.${x}`));
@@ -109,6 +132,16 @@ export function Playbook({
           p.id,
           { enabled: entryOf(x[side], p).enabled, weight: clampW(presetWeight(side, preset, p)) },
         ]),
+      ),
+    }));
+  };
+  const trim = () => {
+    setMessage(null);
+    const keep = trimToMax(plays, entries[side], ADOPTED_MAX[side], side === 'offense');
+    setEntries((x) => ({
+      ...x,
+      [side]: Object.fromEntries(
+        plays.map((p) => [p.id, { ...entryOf(x[side], p), enabled: keep.has(p.id) }]),
       ),
     }));
   };
@@ -187,7 +220,10 @@ export function Playbook({
       )}
       {overMax && (
         <p className="warn" role="alert">
-          {t('playbook.overMax', { max: ADOPTED_MAX[side], n: adopted - ADOPTED_MAX[side] })}
+          {t('playbook.overMax', { max: ADOPTED_MAX[side], n: adopted - ADOPTED_MAX[side] })}{' '}
+          <button type="button" onClick={trim}>
+            {t('playbook.trim', { max: ADOPTED_MAX[side] })}
+          </button>
         </p>
       )}
       {(noRun || noPass) && (

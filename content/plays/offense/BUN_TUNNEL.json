@@ -1,0 +1,39 @@
+{
+  "id": "BUN_TUNNEL",
+  "name": "Tunnel Screen",
+  "nameJa": "トンネルスクリーン",
+  "formation": "BUNCH",
+  "personnel": "11",
+  "kind": "PASS",
+  "family": "SCREEN",
+  "drop": "SG_QUICK",
+  "protection": "FIVE",
+  "routes": {
+    "SR": {
+      "route": "TUNNEL"
+    },
+    "Z": {
+      "route": "HITCH"
+    },
+    "Y": {
+      "route": "FLAT"
+    },
+    "X": {
+      "route": "GO"
+    },
+    "RB": {
+      "route": "CHECK"
+    }
+  },
+  "progression": [
+    "SR",
+    "Z",
+    "Y",
+    "X",
+    "RB"
+  ],
+  "aiTags": [
+    "vsBlitz"
+  ],
+  "baseWeight": 2
+}

@@ -1,0 +1,32 @@
+{
+  "id": "IT_PA_DEEP",
+  "name": "PA Deep",
+  "nameJa": "PAディープ",
+  "formation": "I_TIGHT",
+  "personnel": "22",
+  "kind": "PASS",
+  "family": "PLAY_ACTION",
+  "drop": "PA_UC",
+  "protection": "MAX_7",
+  "routes": {
+    "X": {
+      "route": "GO"
+    },
+    "Y": {
+      "route": "SEAM"
+    },
+    "Y2": {
+      "route": "FLAT"
+    }
+  },
+  "progression": [
+    "X",
+    "Y",
+    "Y2"
+  ],
+  "aiTags": [
+    "vsLoadedBox",
+    "1stDown"
+  ],
+  "baseWeight": 2
+}

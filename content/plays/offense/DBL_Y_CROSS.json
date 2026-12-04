@@ -1,0 +1,41 @@
+{
+  "id": "DBL_Y_CROSS",
+  "name": "Y-Cross",
+  "nameJa": "Yクロス",
+  "formation": "DOUBLES",
+  "personnel": "11",
+  "kind": "PASS",
+  "family": "INTERMEDIATE",
+  "drop": "SG_3",
+  "protection": "SLIDE_6",
+  "routes": {
+    "X": {
+      "route": "DIG"
+    },
+    "Y": {
+      "route": "CROSS"
+    },
+    "SR": {
+      "route": "SHALLOW"
+    },
+    "Z": {
+      "route": "GO"
+    },
+    "RB": {
+      "route": "CHECK",
+      "blitzCheck": true
+    }
+  },
+  "progression": [
+    "Y",
+    "X",
+    "SR",
+    "Z",
+    "RB"
+  ],
+  "aiTags": [
+    "vsCover1",
+    "3rdLong"
+  ],
+  "baseWeight": 1
+}
