@@ -40,9 +40,16 @@ class FxQueue implements FxSink {
 export const fxQueue = new FxQueue();
 director.fx = fxQueue;
 
+/** The moments shown in gold (docs/06 §3.1, T7-03): an ability learned, a title. */
+export const GOLD_FX: ReadonlySet<string> = new Set(['ability', 'champion']);
+
 function reducedMotion(): boolean {
   try {
-    return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof document !== 'undefined' && document.documentElement.dataset['motion'] === 'reduce')
+      return true;
+    return (
+      typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
   } catch {
     return false;
   }
@@ -76,8 +83,9 @@ export function FxPlayer() {
           }}
         />
       ) : (
-        <p className="fx-banner" role="status">
+        <p className={GOLD_FX.has(fx.key) ? 'fx-banner fx-gold' : 'fx-banner'} role="status">
           {t(`fx.${fx.key}` as MessageKey)}
+          {fx.detail && <span className="fx-sub">{fx.detail}</span>}
         </p>
       )}
     </div>

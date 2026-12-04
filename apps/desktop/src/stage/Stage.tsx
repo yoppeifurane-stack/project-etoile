@@ -181,7 +181,7 @@ export function Stage({
   const picture = (
     <div className="stage-picture">
       {who ? (
-        <StagePicture who={who} club={user} />
+        <StagePicture key={who.name} who={who} club={user} />
       ) : data.memorial ? (
         <img className="stage-art stage-memorial" src={lib.url(data.memorial, 'orig')} alt={t('memorial.heading')} draggable={false} />
       ) : null}

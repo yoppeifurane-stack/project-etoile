@@ -18,7 +18,13 @@ export interface AudioSink {
 
 /** Where the effects go (the FxPlayer, AS-09): no `url` means the text banner. */
 export interface FxSink {
-  play(fx: { readonly key: string; readonly url?: string; readonly poster?: string; readonly file?: string }): void;
+  play(fx: {
+    readonly key: string;
+    readonly url?: string;
+    readonly poster?: string;
+    readonly file?: string;
+    readonly detail?: string;
+  }): void;
 }
 
 /** What the screens show now. */
@@ -77,17 +83,31 @@ export class SceneDirector {
     if (this.layers.delete(id)) this.apply();
   }
 
-  /** Plays a scene's moment: its jingle and its effect (an effect without a file is a banner). */
-  cue(key: string, ctx: SceneContext): void {
+  /**
+   * Plays a scene's moment: its jingle and its effect (an effect without a file is a banner).
+   * `detail`: a line under the banner (who learned what, T7-03).
+   */
+  cue(key: string, ctx: SceneContext, detail?: string): void {
     const names = sceneAssets(key, ctx, this.provider.scenes);
     if (names.jingle) {
       const e = this.provider.one('jingle', names.jingle);
-      if (e) this.audio?.jingle({ key: names.jingle, url: this.provider.url(e.file), file: e.file });
+      if (e)
+        this.audio?.jingle({ key: names.jingle, url: this.provider.url(e.file), file: e.file });
     }
     // only the effects' events have a moment on screen (a field goal is a jingle only)
     if (names.fx && this.provider.vocabulary.fx.events.includes(names.fx)) {
       const e = this.provider.one('fx', names.fx);
-      this.fx?.play({ key: names.fx, ...(e ? { url: this.provider.url(e.file), file: e.file, ...(e.poster ? { poster: this.provider.url(e.poster) } : {}) } : {}) });
+      this.fx?.play({
+        key: names.fx,
+        ...(detail ? { detail } : {}),
+        ...(e
+          ? {
+              url: this.provider.url(e.file),
+              file: e.file,
+              ...(e.poster ? { poster: this.provider.url(e.poster) } : {}),
+            }
+          : {}),
+      });
     }
   }
 
@@ -95,7 +115,10 @@ export class SceneDirector {
   fail(file: string): void {
     this.provider.fail(file);
     if (this.snapshot.background?.file === file) this.bgName = undefined;
-    if (this.snapshot.music !== undefined && this.provider.manifest.bgm[this.snapshot.music]?.some((e) => e.file === file)) {
+    if (
+      this.snapshot.music !== undefined &&
+      this.provider.manifest.bgm[this.snapshot.music]?.some((e) => e.file === file)
+    ) {
       const { music: _gone, ...rest } = this.snapshot;
       this.snapshot = rest;
     }
@@ -112,13 +135,19 @@ export class SceneDirector {
 
   private top(): Layer | undefined {
     let best: Layer | undefined;
-    for (const l of this.layers.values()) if (!best || l.priority > best.priority || (l.priority === best.priority && l.seq > best.seq)) best = l;
+    for (const l of this.layers.values())
+      if (!best || l.priority > best.priority || (l.priority === best.priority && l.seq > best.seq))
+        best = l;
     return best;
   }
 
   private apply(): void {
     const top = this.top();
-    const next: { scene?: string; background?: NonNullable<SceneSnapshot['background']>; music?: string } = {};
+    const next: {
+      scene?: string;
+      background?: NonNullable<SceneSnapshot['background']>;
+      music?: string;
+    } = {};
     if (this.snapshot.music !== undefined) next.music = this.snapshot.music;
     if (!top) {
       this.bgName = undefined;
@@ -135,7 +164,8 @@ export class SceneDirector {
     } else {
       const r = this.provider.background(names.bg);
       this.bgName = names.bg;
-      if (r.kind === 'asset') next.background = { key: r.key, url: this.provider.url(r.entry.file), file: r.entry.file };
+      if (r.kind === 'asset')
+        next.background = { key: r.key, url: this.provider.url(r.entry.file), file: r.entry.file };
     }
     if (names.bgm !== undefined) {
       const r = this.provider.music(names.bgm, this.snapshot.music);
@@ -152,7 +182,13 @@ export class SceneDirector {
 
   private set(next: SceneSnapshot): void {
     const a = this.snapshot;
-    if (a.scene === next.scene && a.music === next.music && a.background?.file === next.background?.file && a.background?.url === next.background?.url) return;
+    if (
+      a.scene === next.scene &&
+      a.music === next.music &&
+      a.background?.file === next.background?.file &&
+      a.background?.url === next.background?.url
+    )
+      return;
     this.snapshot = next;
     for (const f of this.listeners) f();
   }

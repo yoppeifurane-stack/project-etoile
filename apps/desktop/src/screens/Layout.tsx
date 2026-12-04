@@ -93,16 +93,29 @@ export function Layout({
             );
           })}
         </nav>
-        <div className="main">{children}</div>
+        {/* The section's screen comes in softly (T7-03). */}
+        <div className="main screen-in" key={section}>
+          {children}
+        </div>
       </div>
       {/* The portrait screen's tabs (docs/06 §4.0, §9): home, team, games, learning, the rest. */}
       <nav className="tabbar" aria-label={t('tab.label')}>
         {TABS.map(([s, key]) => (
-          <button key={s} type="button" className={s === section && !menu ? 'active' : ''} onClick={() => navigate(s)}>
+          <button
+            key={s}
+            type="button"
+            className={s === section && !menu ? 'active' : ''}
+            onClick={() => navigate(s)}
+          >
             {t(key)}
           </button>
         ))}
-        <button type="button" className={menu ? 'active' : ''} aria-expanded={menu} onClick={() => setMenu(!menu)}>
+        <button
+          type="button"
+          className={menu ? 'active' : ''}
+          aria-expanded={menu}
+          onClick={() => setMenu(!menu)}
+        >
           {t('tab.more')}
         </button>
       </nav>
