@@ -23,12 +23,16 @@ import { Vocabulary, type Voice } from './learning/Vocabulary.tsx';
 
 const VOICE: Voice = { available: audioAvailable, speak: (text) => speak(text) };
 import { ClubName } from './screens/ClubName.tsx';
+import { DayBar } from './screens/DayBar.tsx';
 import { NewGame, type NewGameChoice } from './screens/NewGame.tsx';
 import { SlotList } from './screens/SlotList.tsx';
 import { Layout, type Section } from './screens/Layout.tsx';
 import { Dashboard } from './screens/Dashboard.tsx';
 import type {
+  AdvanceData,
+  CalendarData,
   DashboardData,
+  DayData,
   DepthData,
   GameplanData,
   PracticeData,
@@ -150,6 +154,7 @@ export function App({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<DashboardData | null>(null);
+  const [calendar, setCalendar] = useState<CalendarData | null>(null);
   const [roster, setRoster] = useState<RosterData | null>(null);
   const [depth, setDepth] = useState<DepthData | null>(null);
   const [playbook, setPlaybook] = useState<PlaybookData | null>(null);
@@ -266,6 +271,7 @@ export function App({
         difficulty: c.difficulty,
         nickname: c.nickname,
         now: now(),
+        start: 'O1',
       });
       // Autosave at the start (docs/02 §13: the week's start; a new game starts one).
       await store!.save('auto');
@@ -277,6 +283,7 @@ export function App({
     if (store?.learning) await settleSpends(store.learning, store.executor, now()).catch((e: unknown) => console.error('learning spends', e));
     const r = await jobs!.run({ kind: 'dashboard' });
     setData(r.data);
+    setCalendar((await jobs!.run({ kind: 'calendar' })).data);
     setRoster(null);
     setVisualStatus(null);
     setDepth(null);
@@ -290,9 +297,8 @@ export function App({
   /** Watches the next game: autosave first (docs/02 §13), then the first half. */
   /** 「次へ進む」 (T4-01): the rest of the turn, then the dashboard again; autosave after. */
   const [notice, setNotice] = useState<string | null>(null);
-  const advance = (auto: boolean) =>
-    run(async () => {
-      const r = (await jobs!.run({ kind: 'advanceTurn', auto })).data;
+  /** After a turn's processing (the old 「次へ進む」 or a day that crossed a turn): the notices and fresh screens. */
+  const afterTurn = async (r: AdvanceData) => {
       const lines = [
         t('dash.advanced', { from: formatTurn(r.from), to: formatTurn(r.to), n: r.played }),
         ...(r.champion ? [t('dash.champion', { team: r.champion })] : []),
@@ -327,6 +333,21 @@ export function App({
       setLeague(null);
       setHistory(null);
       await store!.save('auto');
+  };
+
+  const advance = (auto: boolean) =>
+    run(async () => {
+      await afterTurn((await jobs!.run({ kind: 'advanceTurn', auto })).data);
+      setCalendar((await jobs!.run({ kind: 'calendar' })).data);
+    });
+
+  /** A day on, or 「次の予定へ」 (T6-03). */
+  const day = (next: () => Promise<DayData>) =>
+    run(async () => {
+      const d = await next();
+      setCalendar(d.calendar);
+      if (d.turn) await afterTurn(d.turn);
+      else setNotice(null);
     });
 
   const watch = () =>
@@ -424,6 +445,20 @@ export function App({
           main = (
             <section className="settings">
               <h2>{t('settings.heading')}</h2>
+              {calendar && (
+                <label className="choice">
+                  <input
+                    type="checkbox"
+                    checked={calendar.passGameDays}
+                    disabled={busy}
+                    onChange={(e) => {
+                      const value = e.target.checked ? '1' : '0';
+                      void run(async () => setCalendar((await jobs.run({ kind: 'setSetting', key: 'passGameDays', value })).data));
+                    }}
+                  />
+                  {t('settings.passGameDays')}
+                </label>
+              )}
               {data && (
                 <ClubName
                   current={data.user.name}
@@ -808,6 +843,14 @@ export function App({
           main = data ? (
             <>
               {notice && <p role="status">{notice}</p>}
+              {calendar && (
+                <DayBar
+                  data={calendar}
+                  busy={busy}
+                  onAdvance={(action) => day(async () => (await jobs.run({ kind: 'advanceDay', ...(action ? { action } : {}) })).data)}
+                  onNextStop={() => day(async () => (await jobs.run({ kind: 'nextStop' })).data)}
+                />
+              )}
               <Dashboard data={data} busy={busy} onWatch={watch} onAdvance={advance} />
             </>
           ) : (

@@ -40,6 +40,7 @@ import {
   type Position,
   type TeamSnapshot,
 } from '@etoile/engine';
+import { advanceDay, calendarData, nextStop, syncCalendar } from './day.ts';
 import { isRealNickname, POSITIONS } from '@etoile/content';
 import {
   leagueClubs,
@@ -164,6 +165,13 @@ async function newGame(job: Extract<WorkerJob, { kind: 'newGame' }>, db: SqlExec
     schedule: g.schedule,
   });
   await db.execBatch(await expansionStatements(db, g, c));
+  // The app starts in late February, the expansion club's first O1 (T6-03, docs/02 §16.1).
+  if (job.start === 'O1') {
+    await db.execBatch([
+      { sql: "UPDATE save_meta SET turn_index = 0, turn_code = 'O1' WHERE id = 1" },
+      { sql: "UPDATE news SET turn_index = 0, refs_json = json_set(refs_json, '$.turnCode', 'O1') WHERE kind = 'EXPANSION'" },
+    ]);
+  }
   const summary = await saveSummary(db);
   if (!summary) throw new Error('the new game was not written');
   return summary;
@@ -677,6 +685,15 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
     }
     case 'dashboard':
       return { kind: 'dashboard', data: await dashboard(db) };
+    case 'calendar':
+      return { kind: 'calendar', data: await calendarData(db) };
+    case 'advanceDay':
+      return { kind: 'advanceDay', data: await advanceDay(db, job.action) };
+    case 'nextStop':
+      return { kind: 'nextStop', data: await nextStop(db) };
+    case 'setSetting':
+      await db.execBatch([{ sql: 'INSERT OR REPLACE INTO game_settings (key, value) VALUES (?, ?)', params: [job.key, job.value] }]);
+      return { kind: 'setSetting', data: await calendarData(db) };
     case 'renameClub': {
       // The club's name can be changed in the settings (T6-01, docs/02 §4.3).
       const name = job.nickname.trim();
@@ -790,8 +807,11 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'matchStart', data: await matchStart(db) };
     case 'matchFinish':
       return { kind: 'matchFinish', data: await matchFinish(db, job.plan) };
-    case 'advanceTurn':
-      return { kind: 'advanceTurn', data: await advanceTurn(db, job.auto ?? false) };
+    case 'advanceTurn': {
+      const data = await advanceTurn(db, job.auto ?? false);
+      await syncCalendar(db);
+      return { kind: 'advanceTurn', data };
+    }
     case 'schedule':
       return { kind: 'schedule', data: await schedule(db) };
     case 'matchReport':

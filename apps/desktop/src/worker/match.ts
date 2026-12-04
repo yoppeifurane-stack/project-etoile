@@ -581,3 +581,16 @@ export async function matchReport(db: SqlExecutor, matchId: number): Promise<Mat
     reasonsFor,
   };
 }
+
+/**
+ * A preseason game (T6-03, docs/02 §16.1): played here, not on the week's pool, and kept out of the
+ * standings, the stats, the injuries and the match KPIs (an exhibition). Returns the score.
+ * @see docs/02_gdd.md §16.1
+ */
+export async function exhibition(db: SqlExecutor, home: string, away: string, seed: string): Promise<{ home: number; away: number }> {
+  const c = content();
+  const h = await withClub(db, playable(await loadTeam(db, home, c, { opponent: away, available: true }), c));
+  const a = await withClub(db, playable(await loadTeam(db, away, c, { opponent: home, available: true }), c));
+  const r = simulateMatch(setupOf(seed, h, a));
+  return { home: r.finalScore.home, away: r.finalScore.away };
+}

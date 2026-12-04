@@ -25,6 +25,7 @@ import { MIGRATION_0017 } from './migrations/0017_news.ts';
 import { MIGRATION_0018 } from './migrations/0018_learning_spends.ts';
 import { MIGRATION_0019 } from './migrations/0019_teaching.ts';
 import { MIGRATION_0020 } from './migrations/0020_expansion.ts';
+import { MIGRATION_0021 } from './migrations/0021_calendar.ts';
 
 /** Migrations in order; index + 1 is the version each one brings. */
 export const MIGRATIONS: readonly (readonly string[])[] = [
@@ -48,6 +49,7 @@ export const MIGRATIONS: readonly (readonly string[])[] = [
   MIGRATION_0018,
   MIGRATION_0019,
   MIGRATION_0020,
+  MIGRATION_0021,
 ];
 
 /**

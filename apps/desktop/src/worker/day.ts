@@ -1,0 +1,198 @@
+/**
+ * The year by the day (docs/02 §16, T6-03, ADR-008): the save's date and slot, the day's kind, the
+ * night's and the day off's action, the preseason games, and 「次の予定へ」. The week's processing
+ * (`advanceTurn`) runs unchanged at the turn's boundary (its next turn's first day, or the day after a
+ * Monday-night game); every other day only moves the calendar (docs/02 §16.3: ≤ 100 ms).
+ * @see docs/02_gdd.md §16
+ */
+import {
+  actionSlot,
+  addDays,
+  dayKind,
+  dayNumber,
+  gameDate,
+  nextTurnStart,
+  preseasonDates,
+  turnPhase,
+  turnStarts,
+  weekday,
+  type DayAction,
+  type DayKind,
+  type DaySlot,
+} from '@etoile/core';
+import { hash64, parseSeed } from '@etoile/engine';
+import { seasonMatches, turnState, type SqlExecutor, type TurnState } from '@etoile/persistence';
+import type { AdvanceData, CalendarData, DayData } from '../ipc/protocol.ts';
+import { content } from './content.ts';
+import { exhibition } from './match.ts';
+import { advanceTurn } from './week.ts';
+
+/** The user's game of the current turn, if any. */
+async function userGame(db: SqlExecutor, st: TurnState) {
+  const [u] = await db.query('SELECT abbr FROM teams WHERE is_user = 1');
+  const user = u ? String(u['abbr']) : '';
+  const g = (await seasonMatches(db)).find((m) => m.turnCode === st.turnCode && (m.home === user || m.away === user));
+  if (!g) return undefined;
+  const date = gameDate(parseSeed(st.masterSeed), st.year, st.turnCode, content().calendar.gameDay);
+  return { date, user, opponent: g.home === user ? g.away : g.home, home: g.home === user, played: g.status === 'FINAL' };
+}
+
+/** The first day after the current turn: its week's processing runs that morning. */
+function boundary(st: TurnState, game: string | undefined): string {
+  const next = nextTurnStart(st.year, st.turnCode);
+  return game !== undefined && dayNumber(game) >= dayNumber(next) ? addDays(game, 1) : next;
+}
+
+/** The save's date and slot (a save without one starts on its turn's first day). */
+async function ensureCalendar(db: SqlExecutor, st: TurnState): Promise<{ date: string; slot: DaySlot }> {
+  const [r] = await db.query('SELECT date, slot FROM calendar_state WHERE id = 1');
+  if (r) return { date: String(r['date']), slot: String(r['slot']) as DaySlot };
+  const date = turnStarts(st.year).get(st.turnCode)!;
+  await db.execBatch([{ sql: "INSERT INTO calendar_state (id, date, slot) VALUES (1, ?, 'DAY')", params: [date] }]);
+  return { date, slot: 'DAY' };
+}
+
+/** After a whole turn is advanced (the tools, the old 「次へ進む」): the date to the new turn's first day. */
+export async function syncCalendar(db: SqlExecutor): Promise<void> {
+  const st = await turnState(db);
+  const { date } = await ensureCalendar(db, st);
+  const start = turnStarts(st.year).get(st.turnCode)!;
+  if (dayNumber(date) < dayNumber(start))
+    await db.execBatch([{ sql: "UPDATE calendar_state SET date = ?, slot = 'DAY' WHERE id = 1", params: [start] }]);
+}
+
+/** A setting of the game (`game_settings`), as a string. */
+export async function setting(db: SqlExecutor, key: string): Promise<string | undefined> {
+  const [r] = await db.query('SELECT value FROM game_settings WHERE key = ?', [key]);
+  return r ? String(r['value']) : undefined;
+}
+
+/** The day as the stage shows it. @see docs/02 §16.2 */
+export async function calendarData(db: SqlExecutor): Promise<CalendarData> {
+  const st = await turnState(db);
+  const { date, slot } = await ensureCalendar(db, st);
+  const game = await userGame(db, st);
+  const kind: DayKind = dayKind(date, st.year, st.turnCode, game?.date);
+  const [log] = await db.query('SELECT action FROM day_log WHERE date = ? AND slot = ?', [date, slot]);
+  const pre = preseasonDates(st.year).indexOf(date);
+  const [preRow] =
+    pre >= 0
+      ? await db.query(
+          `SELECT t.abbr, p.is_home, p.user_score, p.opponent_score FROM preseason_games p JOIN teams t ON t.team_id = p.opponent_team_id
+            WHERE p.year = ? AND p.game_no = ?`,
+          [st.year, pre + 1],
+        )
+      : [];
+  return {
+    date,
+    slot,
+    weekday: weekday(date),
+    year: st.year,
+    turnCode: st.turnCode,
+    phase: turnPhase(st.turnCode),
+    kind,
+    actionSlot: actionSlot(kind, slot),
+    ...(log ? { action: String(log['action']) as DayAction } : {}),
+    ...(game ? { game: { date: game.date, opponent: game.opponent, home: game.home, played: game.played, today: game.date === date } } : {}),
+    ...(preRow
+      ? {
+          preseason: {
+            opponent: String(preRow['abbr']),
+            home: Number(preRow['is_home']) === 1,
+            userScore: Number(preRow['user_score']),
+            opponentScore: Number(preRow['opponent_score']),
+          },
+        }
+      : {}),
+    nextTurn: boundary(st, game?.date),
+    passGameDays: (await setting(db, 'passGameDays')) === '1',
+  };
+}
+
+/** The preseason game of the day, played once (an exhibition against an AI club by the seed). */
+async function playPreseason(db: SqlExecutor, st: TurnState, date: string): Promise<void> {
+  const n = preseasonDates(st.year).indexOf(date);
+  if (n < 0) return;
+  const [done] = await db.query('SELECT 1 AS x FROM preseason_games WHERE year = ? AND game_no = ?', [st.year, n + 1]);
+  if (done) return;
+  const clubs = (await db.query('SELECT team_id, abbr, is_user FROM teams ORDER BY abbr')).map((r) => ({
+    id: Number(r['team_id']),
+    abbr: String(r['abbr']),
+    user: Number(r['is_user']) === 1,
+  }));
+  const user = clubs.find((c) => c.user);
+  if (!user) return;
+  const others = clubs.filter((c) => !c.user);
+  const seed = hash64(parseSeed(st.masterSeed), 'preseason', st.year, n);
+  const opp = others[Number(seed % BigInt(others.length))]!;
+  const home = n % 2 === 0;
+  const r = await exhibition(db, home ? user.abbr : opp.abbr, home ? opp.abbr : user.abbr, String(seed));
+  await db.execBatch([
+    {
+      sql: `INSERT INTO preseason_games (year, game_no, date, opponent_team_id, is_home, user_score, opponent_score)
+            VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      params: [st.year, n + 1, date, opp.id, home ? 1 : 0, home ? r.home : r.away, home ? r.away : r.home],
+    },
+  ]);
+}
+
+/**
+ * One slot on: the action of a night or a day off is logged (resting when none is given); the
+ * preseason game is played when its day ends; the morning after the turn's last day runs the
+ * week's processing (`advanceTurn`, the user's game played automatically if it was not watched).
+ * @see docs/02 §16.2, §16.3
+ */
+export async function advanceDay(db: SqlExecutor, action?: DayAction): Promise<DayData> {
+  const st = await turnState(db);
+  const { date, slot } = await ensureCalendar(db, st);
+  const game = await userGame(db, st);
+  const kind = dayKind(date, st.year, st.turnCode, game?.date);
+  const statements = [];
+  if (actionSlot(kind, slot))
+    statements.push({ sql: 'INSERT OR REPLACE INTO day_log (date, slot, action) VALUES (?, ?, ?)', params: [date, slot, action ?? 'REST'] });
+  if (kind === 'PRESEASON_GAME' && slot === 'DAY') await playPreseason(db, st, date);
+  let turn: AdvanceData | undefined;
+  let next = { date, slot: 'NIGHT' as DaySlot };
+  if (slot === 'NIGHT') {
+    next = { date: addDays(date, 1), slot: 'DAY' };
+    if (dayNumber(next.date) >= dayNumber(boundary(st, game?.date))) {
+      if (statements.length) await db.execBatch(statements.splice(0));
+      turn = await advanceTurn(db, true);
+      // The next turn starts on its first day (or the day after a Monday-night game).
+      const st2 = await turnState(db);
+      const start = turnStarts(st2.year).get(st2.turnCode)!;
+      if (dayNumber(start) > dayNumber(next.date)) next = { date: start, slot: 'DAY' };
+    }
+  }
+  statements.push({ sql: 'UPDATE calendar_state SET date = ?, slot = ? WHERE id = 1', params: [next.date, next.slot] });
+  await db.execBatch(statements);
+  return { calendar: await calendarData(db), ...(turn ? { turn } : {}) };
+}
+
+/** Turns whose start the player should see (decisions and phases; docs/02 §16.3). */
+const STOP_TURNS = new Set(['O1', 'O2', 'O3', 'O5', 'O6', 'O7', 'O8', 'P1', 'W1', 'PO1', 'PO2', 'PO3', 'PO4']);
+
+/** Whether a processed turn has something the user must see. */
+function noteworthy(t: AdvanceData): boolean {
+  return Boolean(t.tradeOffers || t.signed || t.emergencySigned || t.cutdown || t.abilities || t.staffLeft || t.hallOfFame || t.champion);
+}
+
+/**
+ * 「次の予定へ」: on, resting through the nights, to the next day with a decision or an event: the
+ * user's game day (unless the setting says not to stop), a preseason game, a turn worth seeing.
+ * @see docs/02 §16.3
+ */
+export async function nextStop(db: SqlExecutor): Promise<DayData> {
+  const passGames = (await setting(db, 'passGameDays')) === '1';
+  let last: DayData | undefined;
+  const turns: AdvanceData[] = [];
+  for (let i = 0; i < 800; i++) {
+    last = await advanceDay(db);
+    if (last.turn) turns.push(last.turn);
+    const c = last.calendar;
+    if (last.turn && (STOP_TURNS.has(c.turnCode) || noteworthy(last.turn))) break;
+    if (c.slot === 'DAY' && c.kind === 'PRESEASON_GAME') break;
+    if (c.slot === 'DAY' && c.game?.today && !c.game.played && !passGames) break;
+  }
+  return { ...last!, ...(turns.length ? { turn: turns.at(-1)!, turns: turns.length } : {}) };
+}
