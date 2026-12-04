@@ -907,7 +907,7 @@
       "POOR": -2,
       "AWFUL": -4
     },
-    "homeMental": 1,
+    "homeMental": 2,
     "clutch": {
       "k": 0.06,
       "center": 70,
