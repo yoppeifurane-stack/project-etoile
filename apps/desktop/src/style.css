@@ -1437,8 +1437,23 @@ label.block {
   color: #f4f6fa;
   border-radius: 8px;
 }
+.event-dialogue .event-title {
+  margin: 0;
+  font-size: 0.8em;
+}
+.event-dialogue .event-speaker {
+  margin: 0;
+  font-weight: bold;
+}
+.event-dialogue .event-narration {
+  font-style: italic;
+}
+.replay {
+  height: calc(100vh - 100px);
+}
 .stage-dialogue .choices {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.6rem;
 }

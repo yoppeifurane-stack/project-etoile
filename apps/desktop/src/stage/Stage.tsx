@@ -6,12 +6,13 @@
  */
 import { useEffect, useState } from 'react';
 import { artFor, dayNumber, type DayAction } from '@etoile/core';
-import type { ClubRef, DashboardData, StageData, StageNotice } from '../ipc/protocol.ts';
+import type { ClubRef, DashboardData, EventOutcome, EventView, StageData, StageNotice } from '../ipc/protocol.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { useArt } from '../art/library.ts';
 import { Portrait } from '../players/Portrait.tsx';
 import { playBgm, playSe } from './audio.ts';
 import { sceneBackground } from './background.ts';
+import { EventPlayer, eventFigure, outcomeLines } from './EventPlayer.tsx';
 
 /** 'YYYY-MM-DD' → 「M月D日（曜）」. */
 export function dayLabel(date: string, weekday: number): string {
@@ -36,7 +37,7 @@ function noticeText(n: StageNotice): string {
 
 
 /** The character's picture: the imported MAIN (the base picture), else the generated portrait. */
-function StagePicture({ who, club }: { who: NonNullable<StageData['character']>; club: Pick<ClubRef, 'colors'> }) {
+export function StagePicture({ who, club }: { who: Pick<NonNullable<StageData['character']>, 'name' | 'portrait' | 'art' | 'jersey'>; club: Pick<ClubRef, 'colors'> }) {
   const lib = useArt();
   const art = artFor(who.art, 'MAIN');
   const [failed, setFailed] = useState<string | null>(null);
@@ -57,6 +58,10 @@ export function Stage({
   onNextStop,
   onWatch,
   onOpen,
+  outcome,
+  onAction,
+  onChoose,
+  onDismiss,
 }: {
   data: StageData;
   dashboard: DashboardData;
@@ -65,15 +70,25 @@ export function Stage({
   onNextStop: () => void;
   onWatch: () => void;
   onOpen: (target: StageTarget) => void;
+  /** What came of the last choice or talk (with the cast it was played by), until dismissed. */
+  outcome?: { readonly outcome: EventOutcome; readonly cast: EventView['cast'] } | null;
+  onAction: (action: 'TALK' | 'COACHING') => void;
+  onChoose: (choice?: string) => void;
+  onDismiss: () => void;
 }) {
   const [pictureOnly, setPictureOnly] = useState(false);
+  const [line, setLine] = useState<string | undefined>(undefined);
   const c = data.calendar;
   useEffect(() => playBgm(data.scene.key), [data.scene.key]);
-  const who = data.character;
+  const event = data.event;
+  const shownOutcome = outcome && outcomeLines(outcome.outcome).length > 0 ? outcome : null;
+  const playing = event ?? (shownOutcome ? { cast: shownOutcome.cast } : undefined);
+  const who = playing ? (eventFigure(playing, line) ?? data.character) : data.character;
+  const locked = busy || Boolean(event) || Boolean(shownOutcome);
   const user = dashboard.user;
   const nm = dashboard.nextMatch;
   const watchable = Boolean(c.game?.today && !c.game.played && nm?.thisTurn);
-  const line = who
+  const greeting = who
     ? t('stage.greeting', { name: who.name, line: t(`stage.line.${data.scene.time}` as MessageKey) })
     : t(`stage.narration.${data.scene.location}` as MessageKey);
   const press = (f: () => void) => () => {
@@ -141,20 +156,26 @@ export function Stage({
           {t('stage.pictureOnly')}
         </button>
       </div>
-      <div className="stage-dialogue" role="log">
-        <p>{line}</p>
-        {watchable && (
-          <div className="choices">
-            <button type="button" disabled={busy} onClick={press(onWatch)}>
-              ▶ {t('stage.watch')}
-            </button>
-          </div>
-        )}
-      </div>
+      {event ? (
+        <EventPlayer title={event.title} lines={event.scenes} choices={event.choices} busy={busy} onSpeaker={setLine} onChoose={onChoose} />
+      ) : shownOutcome ? (
+        <EventPlayer lines={outcomeLines(shownOutcome.outcome)} busy={busy} onSpeaker={setLine} onClose={onDismiss} />
+      ) : (
+        <div className="stage-dialogue" role="log">
+          <p>{greeting}</p>
+          {watchable && (
+            <div className="choices">
+              <button type="button" disabled={busy} onClick={press(onWatch)}>
+                ▶ {t('stage.watch')}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
       <nav className="stage-commands" aria-label={t('day.actions')}>
         {c.actionSlot &&
           (['TALK', 'OUTING', 'COACHING'] as const).map((a) => (
-            <button key={a} type="button" disabled={busy} onClick={press(() => onAdvance(a))}>
+            <button key={a} type="button" disabled={locked} onClick={press(() => (a === 'OUTING' ? onAdvance(a) : onAction(a)))}>
               {t(`day.action.${a}`)}
             </button>
           ))}
@@ -171,15 +192,15 @@ export function Stage({
           {t('stage.detail')}
         </button>
         {c.actionSlot ? (
-          <button type="button" disabled={busy} onClick={press(() => onAdvance('REST'))}>
+          <button type="button" disabled={locked} onClick={press(() => onAdvance('REST'))}>
             {t('day.action.REST')}
           </button>
         ) : (
-          <button type="button" disabled={busy} onClick={press(() => onAdvance())}>
+          <button type="button" disabled={locked} onClick={press(() => onAdvance())}>
             {t('day.next')}
           </button>
         )}
-        <button type="button" className="primary" disabled={busy} onClick={press(onNextStop)}>
+        <button type="button" className="primary" disabled={locked} onClick={press(onNextStop)}>
           {t('day.nextStop')} ▶
         </button>
       </nav>

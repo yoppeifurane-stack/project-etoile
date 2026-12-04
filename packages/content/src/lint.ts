@@ -41,6 +41,8 @@ import { LearningSchema } from './schemas/learning.ts';
 import { ExpansionSchema, type Expansion } from './schemas/expansion.ts';
 import { CalendarSchema, type Calendar } from './schemas/calendar.ts';
 import { CharacterSchema, type CharacterDef } from './schemas/character.ts';
+import { checkEvents } from './eventLint.ts';
+import { EventPackSchema, RelationshipSchema, type EventDef, type EventPack, type Relationship } from './schemas/events.ts';
 
 /** A content file: path relative to content/ with `/` separators, and its text. */
 export interface ContentFile {
@@ -78,6 +80,7 @@ const SINGLE_FILES = {
   'learning.json': LearningSchema,
   'expansion.json': ExpansionSchema,
   'calendar.json': CalendarSchema,
+  'relationship.json': RelationshipSchema,
 } as const;
 type SingleName = keyof typeof SINGLE_FILES;
 
@@ -88,6 +91,7 @@ const ITEM_DIRS = {
   'plays/defense': DefCallSchema,
   abilities: AbilitySchema,
   characters: CharacterSchema,
+  events: EventPackSchema,
 } as const;
 type ItemDir = keyof typeof ITEM_DIRS;
 
@@ -98,6 +102,7 @@ const NAMESPACE: Record<ItemDir, string> = {
   'plays/defense': 'plays',
   abilities: 'abilities',
   characters: 'characters',
+  events: 'event-packs',
 };
 
 /** Formats a Zod issue path like `routes[0].depth`. */
@@ -263,6 +268,9 @@ export interface LoadedContent {
   readonly calendar: Calendar;
   /** Unique characters (docs/02 §11.7, T6-01 / T6-08). */
   readonly characters: readonly CharacterDef[];
+  /** Events, from every pack (docs/02 §11.8, T6-09). */
+  readonly events: readonly EventDef[];
+  readonly relationship: Relationship;
 }
 
 /**
@@ -289,7 +297,7 @@ function analyze(files: readonly ContentFile[]): {
     out.push({ severity: 'error', file, where, message });
   const parsed: Parsed = {
     single: {},
-    items: { formations: [], 'plays/offense': [], 'plays/defense': [], abilities: [], characters: [] },
+    items: { formations: [], 'plays/offense': [], 'plays/defense': [], abilities: [], characters: [], events: [] },
   };
 
   for (const f of [...files].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))) {
@@ -391,6 +399,8 @@ function analyze(files: readonly ContentFile[]): {
     expansion: parsed.single['expansion.json'] as Expansion,
     calendar: parsed.single['calendar.json'] as Calendar,
     characters: items<CharacterDef>('characters'),
+    events: items<EventPack>('events').flatMap((p) => p.events),
+    relationship: parsed.single['relationship.json'] as Relationship,
   };
   // finance.json (T4-10): a market for every club, and only for clubs.
   const clubs = new Set(loaded.league.teams.map((t) => t.id));
@@ -453,5 +463,9 @@ function analyze(files: readonly ContentFile[]): {
       .filter(([, z]) => !climate.zones[z])
       .map(([id, z]) => ({ file: 'calendar.json', where: `climate.clubs.${id}`, message: `unknown zone ${z}`, severity: 'error' as const })),
   ];
-  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues], loaded };
+  const eventIssues = checkEvents(
+    parsed.items.events.flatMap((p) => (p.data as unknown as EventPack).events.map((event) => ({ pack: p.data.id, event }))),
+    loaded.characters,
+  );
+  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues], loaded };
 }

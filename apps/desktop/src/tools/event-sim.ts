@@ -1,0 +1,179 @@
+/**
+ * `pnpm event-sim` (T6-09, docs/05 §13): goes through whole years of a new game day by day the way
+ * the stage does (the same worker code over sql.js), the GM choosing the actions by a fixed policy
+ * (talk to the one on the stage, a session now and then, a rest) and the choices by the seed, and
+ * writes how many events happen a year (by kind and trigger, a day in season and off it), the share
+ * of the events not seen yet, and how the characters are cast.
+ * Run with vite-node (the worker's content is bundled by Vite):
+ *   pnpm event-sim [--seasons 3] [--seed 20270301] [--fanService 1] [--romance 1] [--workers N] [--out reports]
+ * @see docs/05_balance.md §13
+ */
+import { createRequire } from 'node:module';
+import { dirname, join, resolve } from 'node:path';
+import initSqlJs from 'sql.js';
+import { hash64, parseSeed, type MatchSetup } from '@etoile/engine';
+import { createMatchPool, defaultWorkers } from '../../../../tools/lib/match-pool.ts';
+import { arg, intArg } from '../../../../tools/lib/cli.ts';
+import { mdTable, writeReports } from '../../../../tools/lib/report.ts';
+import type { ActionData, DayData, EventView, StageData } from '../ipc/protocol.ts';
+import { sqlJsExecutor } from '../save-slots/browser-store.ts';
+import { content } from '../worker/content.ts';
+import { setAutopilot } from '../worker/contracts.ts';
+import { runJob } from '../worker/jobs.ts';
+import { setMatchSimulator } from '../worker/match.ts';
+
+const seasons = intArg('seasons', 3);
+const seed = arg('seed', '20270301');
+/** The settings (0 allowed; absent = the defaults of relationship.json). */
+const level = (name: string) => {
+  const v = arg(name, '');
+  if (v === '') return -1;
+  if (!/^[0-3]$/.test(v)) throw new Error(`--${name} must be 0–3`);
+  return Number(v);
+};
+const fanService = level('fanService');
+const romance = level('romance');
+const workers = intArg('workers', defaultWorkers());
+const out0 = arg('out', '');
+const root = resolve(dirname(new URL(import.meta.url).pathname), '../../../..');
+const out = out0 ? resolve(process.env['INIT_CWD'] ?? process.cwd(), out0) : join(root, 'reports');
+
+const require = createRequire(import.meta.url);
+const SQL = await initSqlJs({ locateFile: (f: string) => join(dirname(require.resolve('sql.js/dist/sql-wasm.wasm')), f) });
+const file = new SQL.Database();
+const db = sqlJsExecutor(() => file);
+const c = content();
+const pool = createMatchPool(join(root, 'content'), c, workers);
+setMatchSimulator((setups: readonly MatchSetup[]) => pool.simulateMany(setups));
+setAutopilot(true);
+const job = async <T>(j: Parameters<typeof runJob>[0]) => ((await runJob(j, db)) as unknown as { data: T }).data;
+
+await runJob({ kind: 'newGame', masterSeed: seed, difficulty: 'NORMAL', now: '2027-03-01T10:00:00Z', start: 'O1' }, db);
+const settings = [
+  ...(fanService >= 0 ? [{ sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('fanService', ?)", params: [String(fanService)] }] : []),
+  ...(romance >= 0 ? [{ sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('romance', ?)", params: [String(romance)] }] : []),
+];
+if (settings.length) await db.execBatch(settings);
+const s0 = parseSeed(seed);
+const unit = (...p: (string | number)[]) => Number(hash64(s0, 'event-sim', ...p) % 1000000n) / 1000000;
+const kindOf = new Map(c.events.map((e) => [e.id, e.kind]));
+const triggerOf = new Map(c.events.map((e) => [e.id, e.trigger]));
+
+interface Year {
+  year: number;
+  events: number;
+  byKind: Map<string, number>;
+  byTrigger: Map<string, number>;
+  seasonDays: number;
+  seasonEvents: number;
+  offDays: number;
+  offEvents: number;
+  newSeen: number;
+  slotMs: number[];
+}
+const seen = new Set<string>();
+const cast = new Map<string, number>();
+const years: Year[] = [];
+const year0 = (await job<StageData>({ kind: 'stage' })).calendar.year;
+let y: Year | undefined;
+const t0 = performance.now();
+
+/** Plays an event to its end: a choice by the seed. */
+async function play(e: EventView, date: string): Promise<ActionData> {
+  const n = e.choices.length;
+  const pick = n ? e.choices[Math.floor(unit('choice', e.id, date) * n)]! : undefined;
+  return job<ActionData>({ kind: 'chooseEvent', ...(pick ? { choice: pick.id } : {}) });
+}
+function count(e: EventView, phase: string) {
+  if (!y) return;
+  y.events++;
+  const k = kindOf.get(e.id) ?? '?';
+  y.byKind.set(k, (y.byKind.get(k) ?? 0) + 1);
+  const tr = triggerOf.get(e.id) ?? '?';
+  y.byTrigger.set(tr, (y.byTrigger.get(tr) ?? 0) + 1);
+  if (phase === 'REGULAR' || phase === 'PLAYOFF') y.seasonEvents++;
+  else y.offEvents++;
+  if (!seen.has(e.id)) {
+    seen.add(e.id);
+    y.newSeen++;
+  }
+  for (const who of Object.values(e.cast)) cast.set(who.name, (cast.get(who.name) ?? 0) + 1);
+}
+
+for (;;) {
+  const s = await job<StageData>({ kind: 'stage' });
+  const cal = s.calendar;
+  if (cal.year - year0 >= seasons) break;
+  if (!y || y.year !== cal.year) {
+    y = { year: cal.year, events: 0, byKind: new Map(), byTrigger: new Map(), seasonDays: 0, seasonEvents: 0, offDays: 0, offEvents: 0, newSeen: 0, slotMs: [] };
+    years.push(y);
+    console.log(`year ${cal.year} (${((performance.now() - t0) / 1000).toFixed(0)}s)`);
+  }
+  if (cal.slot === 'DAY') {
+    if (cal.phase === 'REGULAR' || cal.phase === 'PLAYOFF') y.seasonDays++;
+    else y.offDays++;
+  }
+  if (s.event) {
+    count(s.event, cal.phase);
+    await play(s.event, cal.date);
+    continue;
+  }
+  const t = performance.now();
+  if (cal.actionSlot && s.character) {
+    const u = unit('action', cal.date, cal.slot);
+    if (u < 0.85) {
+      const r = await job<ActionData>({ kind: 'stageAction', action: u < 0.65 ? 'TALK' : 'COACHING' });
+      if (r.event) {
+        count(r.event, cal.phase);
+        await play(r.event, cal.date);
+      }
+    } else await job<DayData>({ kind: 'advanceDay', action: 'REST' });
+  } else {
+    const d = await job<DayData>({ kind: 'advanceDay' });
+    if (!d.turn) y.slotMs.push(performance.now() - t);
+  }
+}
+await pool.close();
+
+const total = c.events.length;
+const pct = (a: number, b: number) => (b ? ((100 * a) / b).toFixed(0) : '0');
+const kinds = [...new Set(c.events.map((e) => e.kind))].sort();
+let cumulative = 0;
+const rows = years.map((x) => {
+  cumulative += x.newSeen;
+  const ms = [...x.slotMs].sort((a, b) => a - b);
+  return [
+    String(x.year),
+    String(x.events),
+    (x.seasonEvents / Math.max(1, x.seasonDays)).toFixed(2),
+    (x.offEvents / Math.max(1, x.offDays)).toFixed(2),
+    `${pct(cumulative, total)}%`,
+    `${pct(total - cumulative, total)}%`,
+    ...kinds.map((k) => String(x.byKind.get(k) ?? 0)),
+    ms.length ? ms[Math.floor(ms.length * 0.95)]!.toFixed(0) : '',
+  ];
+});
+const castRows = [...cast].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 20).map(([n, k]) => [n, String(k)]);
+const never = c.events.filter((e) => !seen.has(e.id)).map((e) => e.id);
+const text = [
+  '# Events (pnpm event-sim)',
+  '',
+  `${seasons} years, seed ${seed}, ${total} events in the content, settings fanService ${fanService >= 0 ? fanService : 'default'} / romance ${romance >= 0 ? romance : 'default'}, ${((performance.now() - t0) / 1000).toFixed(0)}s.`,
+  'The GM talks to the one on the stage (65% of the action slots), holds a session (20%) or rests; the choices by the seed.',
+  '',
+  '## By year',
+  '',
+  mdTable(['year', 'events', '/day in season', '/day off-season', 'seen (cumulative)', 'not seen', ...kinds, 'p95 ms a slot'], rows),
+  '',
+  '## Who is cast (top 20)',
+  '',
+  mdTable(['who', 'times'], castRows),
+  '',
+  `## Not seen in ${seasons} years (${never.length})`,
+  '',
+  never.length ? never.join(', ') : '(none)',
+  '',
+].join('\n');
+const json = { years: years.map(({ slotMs: _ms, ...x }) => ({ ...x, byKind: Object.fromEntries(x.byKind), byTrigger: Object.fromEntries(x.byTrigger) })), never };
+writeReports(out, { 'event-sim.md': text, 'event-sim.json': `${JSON.stringify(json, null, 2)}\n` });
+console.log(text);

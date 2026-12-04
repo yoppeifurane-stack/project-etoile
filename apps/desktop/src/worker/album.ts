@@ -16,6 +16,7 @@ export async function albumData(db: SqlExecutor): Promise<AlbumData> {
   const keys = new Set<string>((await db.query('SELECT content_key FROM characters ORDER BY content_key')).map((r) => String(r['content_key'])));
   for (const r of [...pictures, ...events]) if (r['character_key'] !== null) keys.add(String(r['character_key']));
   const defs = new Map(content().characters.map((c) => [c.id, c]));
+  const titles = new Map(content().events.map((e) => [e.id, e.titleJa]));
   return {
     characters: [...keys]
       .sort()
@@ -32,7 +33,10 @@ export async function albumData(db: SqlExecutor): Promise<AlbumData> {
           })),
         events: events
           .filter((r) => String(r['character_key']) === id)
-          .map((r) => ({ id: String(r['event_id']), date: String(r['first_date']), times: Number(r['times']) })),
+          .map((r) => {
+            const title = titles.get(String(r['event_id']));
+            return { id: String(r['event_id']), date: String(r['first_date']), times: Number(r['times']), ...(title ? { title } : {}) };
+          }),
       })),
   };
 }

@@ -41,6 +41,8 @@ import {
   type TeamSnapshot,
 } from '@etoile/engine';
 import { advanceDay, calendarData, nextStop, syncCalendar } from './day.ts';
+import { stageAction, chooseEvent } from './eventFlow.ts';
+import { replayEvent } from './events.ts';
 import { stageData } from './stage.ts';
 import { albumData } from './album.ts';
 import { charactersData } from './characters.ts';
@@ -703,6 +705,12 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'advanceDay', data: await advanceDay(db, job.action) };
     case 'nextStop':
       return { kind: 'nextStop', data: await nextStop(db) };
+    case 'stageAction':
+      return { kind: 'stageAction', data: await stageAction(db, job.action, job.partner) };
+    case 'chooseEvent':
+      return { kind: 'chooseEvent', data: await chooseEvent(db, job.choice) };
+    case 'replayEvent':
+      return { kind: 'replayEvent', data: await replayEvent(db, job.id) };
     case 'setSetting':
       await db.execBatch([{ sql: 'INSERT OR REPLACE INTO game_settings (key, value) VALUES (?, ?)', params: [job.key, job.value] }]);
       return { kind: 'setSetting', data: await calendarData(db) };

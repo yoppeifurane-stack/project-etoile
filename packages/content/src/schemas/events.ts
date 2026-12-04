@@ -1,0 +1,148 @@
+/**
+ * Events and relationships (docs/02 §11.4, §11.5, §11.8, ADR-008, T6-09): packs of events
+ * (`content/events/<pack>.json`, the text in Japanese inside the content) and the amounts of the
+ * relationship layer (`relationship.json`; the match engine's `balance.json` stays the engine's).
+ * @see docs/02_gdd.md §11.8
+ */
+import { z } from 'zod';
+import { PERSONALITIES } from './generation.ts';
+import { PositionSchema } from './ratings.ts';
+
+export const EVENT_KINDS = ['STORY', 'DAILY', 'DATE', 'FANSERVICE', 'GENERIC', 'PRACTICE', 'MATCH', 'SEASON', 'GROUP', 'RIVAL'] as const;
+/** How an event starts: an action of a night or a day off, or on its own when a slot begins. */
+export const EVENT_TRIGGERS = ['TALK', 'OUTING', 'COACHING', 'AUTO'] as const;
+export const EVENT_LOCATIONS = [
+  'office', 'locker', 'practice_field', 'stadium', 'gym', 'cafeteria', 'city', 'cafe', 'hotel', 'airport', 'beach', 'camp',
+] as const; // prettier-ignore
+export const EVENT_EXPRESSIONS = ['NORMAL', 'SMILE', 'SERIOUS', 'FRUSTRATED', 'SHY', 'SURPRISED'] as const;
+const DAY_KINDS = ['RECOVERY', 'OFF', 'PRACTICE', 'TRAVEL', 'GAME', 'PRESEASON_GAME'] as const;
+const PHASES = ['OFFSEASON', 'PRESEASON', 'REGULAR', 'PLAYOFF'] as const;
+/** A cast role: `A`, `B`, … */
+const Role = z.string().regex(/^[A-Z]$/);
+const Id = z.string().regex(/^[a-z][a-z0-9_]*$/);
+const Flag = z.string().regex(/^[a-z][a-z0-9_]*$/);
+/** The size of an effect: the amounts are in `relationship.json`. */
+const Size = z.enum(['S', 'M', 'L']);
+
+/** A cast member: a fixed character, or anyone of the user's club who fits. */
+const CastSchema = z.union([
+  z.strictObject({ role: Role, char: Id }),
+  z.strictObject({
+    role: Role,
+    where: z.strictObject({
+      positions: z.array(PositionSchema).min(1).optional(),
+      personalities: z.array(z.enum(PERSONALITIES)).min(1).optional(),
+      /** Unique characters only (true), generated players only (false), or either (absent). */
+      unique: z.boolean().optional(),
+      /** At least this affinity level with the GM. */
+      minLevel: z.number().int().min(1).max(5).optional(),
+    }),
+  }),
+]);
+
+export const EffectSchema = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('AFFINITY'), role: Role, size: Size }),
+  /** The cast member's morale, or the whole club's (`role` absent). */
+  z.strictObject({ type: z.literal('MORALE'), role: Role.optional(), size: Size }),
+  /** A story flag, the cast member's (`role`) or the save's. */
+  z.strictObject({ type: z.literal('FLAG'), flag: Flag, role: Role.optional() }),
+]);
+export type EventEffect = z.infer<typeof EffectSchema>;
+
+/** A line: the speaker (a cast role, the GM or the narration), the text, the face. */
+export const SceneSchema = z.strictObject({
+  speaker: z.union([Role, z.literal('GM'), z.literal('NARRATION')]),
+  textJa: z.string().min(1),
+  expression: z.enum(EVENT_EXPRESSIONS).optional(),
+  location: z.enum(EVENT_LOCATIONS).optional(),
+});
+
+export const ChoiceSchema = z.strictObject({
+  id: Id,
+  textJa: z.string().min(1),
+  /** Leads to an intimate turn: the event must also offer a choice that declines (docs/02 §11.5). */
+  intimate: z.boolean().optional(),
+  /** Declines; never penalised. */
+  decline: z.boolean().optional(),
+  /** The character herself says no below this affinity level (her own will, §11.5). */
+  acceptLevel: z.number().int().min(1).max(5).optional(),
+  effects: z.array(EffectSchema).default([]),
+  /** What follows the choice. */
+  reply: z.array(SceneSchema).default([]),
+  /** What she says when she says no (with `acceptLevel`). */
+  refusal: z.array(SceneSchema).optional(),
+});
+
+export const EventSchema = z.strictObject({
+  id: Id,
+  kind: z.enum(EVENT_KINDS),
+  trigger: z.enum(EVENT_TRIGGERS),
+  /** The title in the recollection. */
+  titleJa: z.string().min(1),
+  when: z
+    .strictObject({
+      phases: z.array(z.enum(PHASES)).min(1).optional(),
+      dayKinds: z.array(z.enum(DAY_KINDS)).min(1).optional(),
+      slots: z.array(z.enum(['DAY', 'NIGHT'])).min(1).optional(),
+      months: z.array(z.number().int().min(1).max(12)).min(1).optional(),
+      weekdays: z.array(z.number().int().min(0).max(6)).min(1).optional(),
+      locations: z.array(z.enum(EVENT_LOCATIONS)).min(1).optional(),
+      weather: z.array(z.enum(['clear', 'rain', 'snow', 'fog'])).min(1).optional(),
+      /** On the birthday of cast role A. */
+      birthdayOf: Role.optional(),
+    })
+    .default({}),
+  cast: z.array(CastSchema).default([]),
+  requires: z
+    .strictObject({
+      flags: z.array(Flag).default([]),
+      notFlags: z.array(Flag).default([]),
+      /** Events read before this one. */
+      after: z.array(Id).default([]),
+      /** At least this affinity level, by cast role. */
+      level: z.record(Role, z.number().int().min(1).max(5)).default({}),
+    })
+    .default({ flags: [], notFlags: [], after: [], level: {} }),
+  /** The settings it needs (docs/02 §14.1): it never happens above the player's. */
+  fanService: z.number().int().min(0).max(3).default(0),
+  romance: z.number().int().min(0).max(2).default(0),
+  repeatable: z.boolean().default(false),
+  /** Days before it can happen again (repeatable ones). */
+  cooldownDays: z.number().int().min(0).default(0),
+  weight: z.number().positive().default(1),
+  scenes: z.array(SceneSchema).min(1),
+  choices: z.array(ChoiceSchema).default([]),
+  /** The effects when there is no choice (or before the choice's). */
+  effects: z.array(EffectSchema).default([]),
+});
+export type EventDef = z.infer<typeof EventSchema>;
+export type EventChoice = z.infer<typeof ChoiceSchema>;
+export type EventScene = z.infer<typeof SceneSchema>;
+
+/** A file of events (`content/events/<id>.json`). */
+export const EventPackSchema = z.strictObject({
+  id: z.string().regex(/^[a-z][a-z0-9_-]*$/),
+  events: z.array(EventSchema).min(1),
+});
+export type EventPack = z.infer<typeof EventPackSchema>;
+
+/** The relationship layer's amounts (docs/02 §11.4, §11.8, T6-09). */
+export const RelationshipSchema = z.strictObject({
+  version: z.string(),
+  /** Affinity points to reach Lv2…Lv5 (Lv1 from 0). */
+  levels: z.array(z.number().int().positive()).length(4),
+  /** Affinity points by effect size. */
+  affinity: z.strictObject({ S: z.number().int(), M: z.number().int(), L: z.number().int() }),
+  /** A talk or a session without an event still gives this much. */
+  talkBase: z.number().int().min(0),
+  coachingBase: z.number().int().min(0),
+  /** Morale points by effect size (morale is 0–100). */
+  morale: z.strictObject({ S: z.number(), M: z.number(), L: z.number() }),
+  /** The chance that an event starts on its own as a slot begins (in season, off-season). */
+  autoChance: z.strictObject({ season: z.number().min(0).max(1), offseason: z.number().min(0).max(1) }),
+  /** The chance that a talk or a session finds an event (else the plain one). */
+  actionEventChance: z.number().min(0).max(1),
+  /** The settings of a new game until the player chooses (docs/02 §14.1, T6-12). */
+  defaults: z.strictObject({ fanService: z.number().int().min(0).max(3), romance: z.number().int().min(0).max(2) }),
+});
+export type Relationship = z.infer<typeof RelationshipSchema>;

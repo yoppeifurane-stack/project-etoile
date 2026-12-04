@@ -23,7 +23,8 @@ import { Vocabulary, type Voice } from './learning/Vocabulary.tsx';
 
 const VOICE: Voice = { available: audioAvailable, speak: (text) => speak(text) };
 import { ClubName } from './screens/ClubName.tsx';
-import { Stage } from './stage/Stage.tsx';
+import { Stage, StagePicture } from './stage/Stage.tsx';
+import { EventPlayer, eventFigure } from './stage/EventPlayer.tsx';
 import { Characters } from './characters/Characters.tsx';
 import { NewGame, type NewGameChoice } from './screens/NewGame.tsx';
 import { SlotList } from './screens/SlotList.tsx';
@@ -34,6 +35,10 @@ import type {
   CalendarData,
   StageData,
   AlbumData,
+  ActionData,
+  EventOutcome,
+  EventView,
+  ReplayData,
   CharactersData,
   DashboardData,
   DayData,
@@ -129,6 +134,20 @@ type Screen =
       readonly sub?: 'list' | 'depth' | 'visual' | 'contracts' | 'fa' | 'trade' | 'money' | 'staff' | 'detail' | ScoutingTab | TacticsSub;
     };
 
+/** The recollection (docs/02 §11.12): the event as it was read, with no effect. */
+function Replay({ data, club, onClose }: { data: ReplayData; club: DashboardData['user'] | undefined; onClose: () => void }) {
+  const [line, setLine] = useState<string | undefined>(undefined);
+  const who = eventFigure(data, line);
+  return (
+    <section className="stage replay" aria-label={t('event.replay')}>
+      <div className="stage-middle">
+        <div className="stage-picture">{who && club ? <StagePicture who={who} club={club} /> : null}</div>
+      </div>
+      <EventPlayer title={data.title} lines={[...data.scenes, ...data.after]} busy={false} onSpeaker={setLine} onClose={onClose} />
+    </section>
+  );
+}
+
 export function App({
   makeWorker = defaultWorker,
   makeStore = defaultStore,
@@ -162,6 +181,8 @@ export function App({
   const [calendar, setCalendar] = useState<CalendarData | null>(null);
   const [stage, setStage] = useState<StageData | null>(null);
   const [album, setAlbum] = useState<AlbumData | null>(null);
+  const [outcome, setOutcome] = useState<{ outcome: EventOutcome; cast: EventView['cast'] } | null>(null);
+  const [replay, setReplay] = useState<ReplayData | null>(null);
   const [characters, setCharacters] = useState<CharactersData | null>(null);
   const [roster, setRoster] = useState<RosterData | null>(null);
   const [depth, setDepth] = useState<DepthData | null>(null);
@@ -358,6 +379,20 @@ export function App({
       setCalendar(d.calendar);
       if (d.turn) await afterTurn(d.turn);
       else setNotice(null);
+      setStage((await jobs!.run({ kind: 'stage' })).data);
+    });
+
+  /** A talk, a session or a choice (T6-09): the event to play, or what came of it and the day on. */
+  const act = (job: () => Promise<ActionData>) =>
+    run(async () => {
+      const cast = stage?.event?.cast ?? {};
+      const r = await job();
+      if (r.outcome) setOutcome({ outcome: r.outcome, cast: r.event?.cast ?? cast });
+      if (r.day) {
+        setCalendar(r.day.calendar);
+        if (r.day.turn) await afterTurn(r.day.turn);
+        else setNotice(null);
+      }
       setStage((await jobs!.run({ kind: 'stage' })).data);
     });
 
@@ -845,7 +880,11 @@ export function App({
           ) : (
             <p>{t('app.loading')}</p>
           );
-        else if (screen.section === 'CHARACTERS') main = characters ? <Characters data={characters} album={album} /> : <p>{t('app.loading')}</p>;
+        else if (screen.section === 'CHARACTERS') main = characters ? <Characters
+                data={characters}
+                album={album}
+                onReplay={(id) => run(async () => setReplay((await jobs.run({ kind: 'replayEvent', id })).data))}
+              /> : <p>{t('app.loading')}</p>;
         else if (screen.section === 'VOCABULARY')
           main = learning ? <Vocabulary api={learning} voice={VOICE} uses={uses} /> : <p>{t('learn.noDatabase')}</p>;
         else if (screen.section === 'MATCHES')
@@ -883,11 +922,17 @@ export function App({
                   onOpen={(target) =>
                     target === 'DASHBOARD_DETAIL' ? setScreen({ name: 'game', section: 'DASHBOARD', sub: 'detail' }) : go(target)
                   }
+                  outcome={outcome}
+                  onAction={(action) => act(async () => (await jobs.run({ kind: 'stageAction', action })).data)}
+                  onChoose={(choice) => act(async () => (await jobs.run({ kind: 'chooseEvent', ...(choice ? { choice } : {}) })).data)}
+                  onDismiss={() => setOutcome(null)}
                 />
               </>
             ) : (
               <p>{t('app.loading')}</p>
             );
+        if (replay)
+          main = <Replay data={replay} club={data?.user} onClose={() => setReplay(null)} />;
         if (match)
           main = (
             <MatchViewer

@@ -1,0 +1,248 @@
+/**
+ * Events on the stage (docs/02 §11.4, §11.5, §11.8, T6-09): the context of the slot read from the
+ * save, a talk or a session (with an event, or the plain one), the events that start on their own
+ * as a slot begins, the choice and its effects, and the recollection (no effects).
+ * @see docs/02_gdd.md §11.8
+ */
+import { affinityLevel, eventDeltas, pickEvent, refuses, stageLocation, type EventContext, type EventPerson, type EventPick, type EventTrigger } from '@etoile/core';
+import type { EventDef, EventScene } from '@etoile/content';
+import { parseSeed } from '@etoile/engine';
+import { clubArt, playerBios, turnState, type SqlExecutor } from '@etoile/persistence';
+import type { CalendarData, EventOutcome, EventView, ReplayData } from '../ipc/protocol.ts';
+import { content } from './content.ts';
+
+const pid = (n: unknown) => `P${Number(n)}`;
+const num = (id: string) => Number(id.slice(1));
+
+/** The settings of the character layer (docs/02 §14.1; T6-12 makes them changeable). */
+export async function eventSettings(db: SqlExecutor): Promise<{ fanService: number; romance: number }> {
+  const d = content().relationship.defaults;
+  const rows = await db.query("SELECT key, value FROM game_settings WHERE key IN ('fanService', 'romance')");
+  const get = (k: string, x: number) => {
+    const r = rows.find((y) => y['key'] === k);
+    return r ? Number(r['value']) : x;
+  };
+  return { fanService: get('fanService', d.fanService), romance: get('romance', d.romance) };
+}
+
+/** The people who can be cast: the user's active players and the rivals. */
+async function people(db: SqlExecutor, year: number): Promise<EventPerson[]> {
+  const defs = new Map(content().characters.map((c) => [c.id, c]));
+  const rows = await db.query(
+    `SELECT p.player_id, p.position, p.personality, p.birth_year, t.is_user, c.content_key, COALESCE(r.level, 1) AS level
+       FROM players p JOIN teams t ON t.team_id = p.team_id
+       LEFT JOIN characters c ON c.player_id = p.player_id
+       LEFT JOIN relationships r ON r.player_id = p.player_id
+      WHERE p.status = 'ACTIVE' AND (t.is_user = 1 OR c.role = 'RIVAL')
+      ORDER BY p.player_id`,
+  );
+  return rows.map((r) => {
+    const char = r['content_key'] === null ? undefined : String(r['content_key']);
+    const def = char ? defs.get(char) : undefined;
+    return {
+      playerId: pid(r['player_id']),
+      ...(char ? { char } : {}),
+      position: String(r['position']),
+      personality: String(r['personality']),
+      age: year - Number(r['birth_year']),
+      level: Number(r['level']),
+      ...(def ? { birthday: def.birthday } : {}),
+      home: Number(r['is_user']) === 1,
+    };
+  });
+}
+
+/** The context of the current slot for a trigger. */
+export async function eventContext(db: SqlExecutor, calendar: CalendarData, trigger: EventTrigger, partner?: string): Promise<EventContext> {
+  const st = await turnState(db);
+  const seed = parseSeed(st.masterSeed);
+  const location = stageLocation({ seed, date: calendar.date, slot: calendar.slot, kind: calendar.kind, turnCode: calendar.turnCode, away: calendar.away });
+  const flags = new Set((await db.query('SELECT scope, flag FROM story_flags')).map((r) => `${String(r['scope'])}:${String(r['flag'])}`));
+  const seen = new Map(
+    (await db.query('SELECT event_id, COUNT(*) AS n, MAX(date) AS last FROM event_log GROUP BY event_id')).map((r) => [
+      String(r['event_id']),
+      { count: Number(r['n']), last: String(r['last']) },
+    ]),
+  );
+  return {
+    seed,
+    date: calendar.date,
+    slot: calendar.slot,
+    dayKind: calendar.kind,
+    phase: calendar.phase,
+    location,
+    weather: calendar.weather,
+    trigger,
+    ...(partner ? { partner } : {}),
+    settings: await eventSettings(db),
+    people: await people(db, st.year),
+    flags,
+    seen,
+  };
+}
+
+/** Draws the slot's event for a trigger and keeps it on the stage until its choice. */
+export async function drawEvent(db: SqlExecutor, calendar: CalendarData, trigger: EventTrigger, partner?: string): Promise<EventPick | undefined> {
+  const pick = pickEvent(content().events, await eventContext(db, calendar, trigger, partner), content().relationship);
+  if (pick)
+    await db.execBatch([
+      {
+        sql: 'INSERT OR REPLACE INTO pending_event (id, event_id, trigger, cast_json, date, slot) VALUES (1, ?, ?, ?, ?, ?)',
+        params: [pick.event.id, trigger, JSON.stringify(pick.cast), calendar.date, calendar.slot],
+      },
+    ]);
+  return pick;
+}
+
+/** The event waiting on the stage, if any. */
+export async function pendingEvent(db: SqlExecutor): Promise<{ event: EventDef; trigger: EventTrigger; cast: Record<string, string> } | undefined> {
+  const [r] = await db.query('SELECT event_id, trigger, cast_json FROM pending_event WHERE id = 1');
+  if (!r) return undefined;
+  const event = content().events.find((e) => e.id === String(r['event_id']));
+  if (!event) {
+    // The content changed under the save: the event is dropped.
+    await db.execBatch([{ sql: 'DELETE FROM pending_event WHERE id = 1', params: [] }]);
+    return undefined;
+  }
+  return { event, trigger: String(r['trigger']) as EventTrigger, cast: JSON.parse(String(r['cast_json'])) as Record<string, string> };
+}
+
+/** The cast as the stage shows them: names (a unique character's nickname) and pictures. */
+async function castView(db: SqlExecutor, cast: Readonly<Record<string, string>>): Promise<EventView['cast']> {
+  const defs = new Map(content().characters.map((c) => [c.id, c]));
+  const out: Record<string, EventView['cast'][string]> = {};
+  const clubs = new Map<string, { bios: Awaited<ReturnType<typeof playerBios>>; arts: Awaited<ReturnType<typeof clubArt>> }>();
+  for (const [role, id] of Object.entries(cast).sort()) {
+    const [r] = await db.query(
+      `SELECT t.abbr, c.content_key FROM players p JOIN teams t ON t.team_id = p.team_id LEFT JOIN characters c ON c.player_id = p.player_id WHERE p.player_id = ?`,
+      [num(id)],
+    );
+    if (!r) continue;
+    const abbr = String(r['abbr']);
+    if (!clubs.has(abbr)) clubs.set(abbr, { bios: await playerBios(db, abbr), arts: await clubArt(db, abbr) });
+    const c = clubs.get(abbr)!;
+    const bio = c.bios.get(id);
+    if (!bio) continue;
+    const def = r['content_key'] === null ? undefined : defs.get(String(r['content_key']));
+    const art = c.arts.get(id);
+    out[role] = {
+      playerId: id,
+      name: def?.nicknameJa ?? bio.firstName,
+      portrait: { seed: bio.portraitSeed, appearance: bio.appearance },
+      ...(art ? { art } : {}),
+      ...(bio.jersey !== undefined ? { jersey: bio.jersey } : {}),
+    };
+  }
+  return out;
+}
+
+/** `{A}`, `{B}` → the cast's names. */
+const fill = (text: string, cast: EventView['cast']) => text.replace(/\{([A-Z])\}/g, (m, r: string) => cast[r]?.name ?? m);
+
+function scenes(list: readonly EventScene[], cast: EventView['cast']): EventView['scenes'] {
+  return list.map((s) => ({
+    speaker: s.speaker,
+    ...(s.speaker !== 'GM' && s.speaker !== 'NARRATION' && cast[s.speaker] ? { name: cast[s.speaker]!.name } : {}),
+    text: fill(s.textJa, cast),
+    ...(s.expression ? { expression: s.expression } : {}),
+  }));
+}
+
+/** The event as the stage plays it. */
+export async function eventView(db: SqlExecutor, e: EventDef, castIds: Readonly<Record<string, string>>): Promise<EventView> {
+  const cast = await castView(db, castIds);
+  return {
+    id: e.id,
+    title: e.titleJa,
+    kind: e.kind,
+    cast,
+    scenes: scenes(e.scenes, cast),
+    choices: e.choices.map((c) => ({ id: c.id, text: fill(c.textJa, cast) })),
+  };
+}
+
+/** Adds affinity points (and the level) for a player. */
+async function addAffinity(db: SqlExecutor, id: string, points: number) {
+  const [r] = await db.query('SELECT points, level FROM relationships WHERE player_id = ?', [num(id)]);
+  const before = r ? Number(r['points']) : 0;
+  const from = r ? Number(r['level']) : 1;
+  const after = Math.max(0, before + points);
+  const level = affinityLevel(after, content().relationship);
+  await db.execBatch([{ sql: 'INSERT OR REPLACE INTO relationships (player_id, points, level) VALUES (?, ?, ?)', params: [num(id), after, level] }]);
+  return { points: after, level, levelUp: level > from };
+}
+
+/** A plain talk or session (no event): the base affinity. */
+export async function plainAction(db: SqlExecutor, partner: string, points: number): Promise<EventOutcome> {
+  const [p] = await db.query('SELECT first_name FROM players WHERE player_id = ?', [num(partner)]);
+  const [c] = await db.query('SELECT content_key FROM characters WHERE player_id = ?', [num(partner)]);
+  const name = c ? (content().characters.find((x) => x.id === String(c['content_key']))?.nicknameJa ?? String(p?.['first_name'])) : String(p?.['first_name']);
+  const a = await addAffinity(db, partner, points);
+  return { reply: [], refused: false, lines: points > 0 ? [{ kind: 'AFFINITY', name, points, level: a.level, levelUp: a.levelUp }] : [] };
+}
+
+/**
+ * The choice of the waiting event (none when it has no choice, or when it is skipped: then the
+ * declining choice, else the first): the character's own refusal, the effects, the log.
+ * @see docs/02 §11.5, §11.8
+ */
+export async function resolveEvent(db: SqlExecutor, choiceId: string | undefined, calendar: CalendarData): Promise<{ outcome: EventOutcome; trigger: EventTrigger } | undefined> {
+  const p = await pendingEvent(db);
+  if (!p) return undefined;
+  const { event: e, cast: ids } = p;
+  const cast = await castView(db, ids);
+  const choice = e.choices.length === 0 ? undefined : (e.choices.find((c) => c.id === choiceId) ?? e.choices.find((c) => c.decline) ?? e.choices[0]!);
+  const partnerLevel = ids['A'] ? Number((await db.query('SELECT level FROM relationships WHERE player_id = ?', [num(ids['A'])]))[0]?.['level'] ?? 1) : 1;
+  const refused = choice ? refuses(choice, partnerLevel) : false;
+  const effects = [...e.effects, ...(choice && !refused ? choice.effects : [])];
+  const d = eventDeltas(effects, ids, content().relationship);
+  const lines: EventOutcome['lines'][number][] = [];
+  const nameOf = (id: string) => Object.values(cast).find((x) => x.playerId === id)?.name ?? id;
+  for (const [id, pts] of [...d.affinity].sort()) {
+    const a = await addAffinity(db, id, pts);
+    lines.push({ kind: 'AFFINITY', name: nameOf(id), points: pts, level: a.level, levelUp: a.levelUp });
+  }
+  const st = [];
+  for (const [id, pts] of [...d.morale].sort()) {
+    if (id === 'TEAM')
+      st.push({
+        sql: 'UPDATE players SET morale = MIN(100, morale + ?) WHERE status = ? AND team_id = (SELECT team_id FROM teams WHERE is_user = 1)',
+        params: [pts, 'ACTIVE'],
+      });
+    else st.push({ sql: 'UPDATE players SET morale = MIN(100, morale + ?) WHERE player_id = ?', params: [pts, num(id)] });
+    lines.push({ kind: 'MORALE', name: id === 'TEAM' ? '' : nameOf(id), points: pts, level: 0, levelUp: false });
+  }
+  for (const f of d.flags) {
+    const at = f.indexOf(':');
+    st.push({ sql: 'INSERT OR REPLACE INTO story_flags (scope, flag, value) VALUES (?, ?, 1)', params: [f.slice(0, at), f.slice(at + 1)] });
+  }
+  const [aChar] = ids['A'] ? await db.query('SELECT content_key FROM characters WHERE player_id = ?', [num(ids['A'])]) : [];
+  st.push(
+    {
+      sql: `INSERT INTO event_log (event_id, date, slot, cast_json, choice, refused, effects_json) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      params: [e.id, calendar.date, calendar.slot, JSON.stringify(ids), choice?.id ?? null, refused ? 1 : 0, JSON.stringify({ affinity: [...d.affinity], morale: [...d.morale], flags: d.flags })],
+    },
+    {
+      sql: `INSERT INTO seen_events (event_id, character_key, first_date, times) VALUES (?, ?, ?, 1)
+            ON CONFLICT(event_id) DO UPDATE SET times = times + 1`,
+      params: [e.id, aChar ? String(aChar['content_key']) : null, calendar.date],
+    },
+    { sql: 'DELETE FROM pending_event WHERE id = 1', params: [] },
+  );
+  await db.execBatch(st);
+  const reply = choice ? (refused ? (choice.refusal ?? []) : choice.reply) : [];
+  return { outcome: { reply: scenes(reply, cast), refused, lines }, trigger: p.trigger };
+}
+
+/** The recollection (docs/02 §11.12): the event as it was played, with the choice made, and no effects. */
+export async function replayEvent(db: SqlExecutor, eventId: string): Promise<ReplayData> {
+  const e = content().events.find((x) => x.id === eventId);
+  if (!e) throw new Error(`unknown event ${eventId}`);
+  const [log] = await db.query('SELECT cast_json, choice, refused FROM event_log WHERE event_id = ? ORDER BY log_id LIMIT 1', [eventId]);
+  if (!log) throw new Error(`event ${eventId} was not read`);
+  const ids = JSON.parse(String(log['cast_json'])) as Record<string, string>;
+  const view = await eventView(db, e, ids);
+  const choice = e.choices.find((c) => c.id === log['choice']);
+  const after = choice ? (Number(log['refused']) === 1 ? (choice.refusal ?? []) : choice.reply) : [];
+  return { ...view, choices: [], after: scenes(after, view.cast) };
+}

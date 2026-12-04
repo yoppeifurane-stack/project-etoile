@@ -1,0 +1,152 @@
+{
+  "id": "basics",
+  "events": [
+    {
+      "id": "talk_daily_tired",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "練習のあとで",
+      "cast": [{ "role": "A", "where": {} }],
+      "repeatable": true,
+      "cooldownDays": 14,
+      "weight": 2,
+      "scenes": [
+        { "speaker": "NARRATION", "textJa": "夜のロッカールーム。{A}がひとり、テーピングをほどいている。", "location": "locker" },
+        { "speaker": "A", "textJa": "あ、GM。……今日の練習、ちょっときつかったです。", "expression": "NORMAL" }
+      ],
+      "choices": [
+        {
+          "id": "praise",
+          "textJa": "よく食らいついていた",
+          "effects": [{ "type": "AFFINITY", "role": "A", "size": "S" }, { "type": "MORALE", "role": "A", "size": "S" }],
+          "reply": [{ "speaker": "A", "textJa": "見ててくれたんですね。明日もがんばります。", "expression": "SMILE" }]
+        },
+        {
+          "id": "rest",
+          "textJa": "今夜は早く休もう",
+          "effects": [{ "type": "AFFINITY", "role": "A", "size": "S" }],
+          "reply": [{ "speaker": "A", "textJa": "はい。おやすみなさい、GM。", "expression": "NORMAL" }]
+        }
+      ]
+    },
+    {
+      "id": "coaching_film_room",
+      "kind": "PRACTICE",
+      "trigger": "COACHING",
+      "titleJa": "フィルムルームの夜",
+      "cast": [{ "role": "A", "where": {} }],
+      "repeatable": true,
+      "cooldownDays": 21,
+      "scenes": [
+        { "speaker": "NARRATION", "textJa": "フィルムルームに明かりがついている。{A}が先週の試合を見返していた。", "location": "office" },
+        { "speaker": "A", "textJa": "GM、このプレー……わたし、どこで読み違えたんでしょう。", "expression": "SERIOUS" }
+      ],
+      "choices": [
+        {
+          "id": "together",
+          "textJa": "一緒に最初から見よう",
+          "effects": [{ "type": "AFFINITY", "role": "A", "size": "M" }],
+          "reply": [{ "speaker": "A", "textJa": "……ここです。ここで一歩、遅れてた。ありがとうございます。", "expression": "SMILE" }]
+        },
+        {
+          "id": "coach",
+          "textJa": "コーチに聞いてみよう",
+          "effects": [{ "type": "MORALE", "role": "A", "size": "S" }],
+          "reply": [{ "speaker": "A", "textJa": "そうですね。明日、聞いてみます。", "expression": "NORMAL" }]
+        }
+      ]
+    },
+    {
+      "id": "auto_rain_practice",
+      "kind": "GENERIC",
+      "trigger": "AUTO",
+      "titleJa": "雨の練習場",
+      "when": { "slots": ["DAY"], "dayKinds": ["PRACTICE"], "weather": ["rain"] },
+      "cast": [{ "role": "A", "where": {} }],
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        { "speaker": "NARRATION", "textJa": "朝から雨。それでも練習場には、{A}の掛け声が響いていた。", "location": "practice_field" },
+        { "speaker": "A", "textJa": "雨の日の試合だってありますから！", "expression": "SMILE" }
+      ],
+      "effects": [{ "type": "MORALE", "size": "S" }]
+    },
+    {
+      "id": "auto_team_dinner",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "チームの食卓",
+      "when": { "slots": ["NIGHT"], "dayKinds": ["RECOVERY", "OFF"] },
+      "cast": [{ "role": "A", "where": { "personalities": ["MOODMAKER", "EASYGOING", "LEADER"] } }, { "role": "B", "where": {} }],
+      "repeatable": true,
+      "cooldownDays": 28,
+      "scenes": [
+        { "speaker": "NARRATION", "textJa": "{A}の呼びかけで、何人かが食堂に集まった。", "location": "cafeteria" },
+        { "speaker": "A", "textJa": "GMも座ってください！ {B}が作ったんですよ、これ。", "expression": "SMILE" },
+        { "speaker": "B", "textJa": "ちょっと、言わないでって言ったのに……。", "expression": "SHY" }
+      ],
+      "choices": [
+        {
+          "id": "join",
+          "textJa": "いただきます",
+          "effects": [{ "type": "AFFINITY", "role": "B", "size": "S" }, { "type": "MORALE", "size": "S" }],
+          "reply": [{ "speaker": "B", "textJa": "……おいしいなら、よかったです。", "expression": "SMILE" }]
+        },
+        {
+          "id": "work",
+          "textJa": "仕事が残っているので",
+          "decline": true,
+          "reply": [{ "speaker": "A", "textJa": "じゃあ、取っておきますね！", "expression": "NORMAL" }]
+        }
+      ]
+    },
+    {
+      "id": "sophie_first_talk",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "ソフィーの手帳",
+      "cast": [{ "role": "A", "char": "sophie" }],
+      "scenes": [
+        { "speaker": "NARRATION", "textJa": "クラブハウスの片隅で、{A}が小さな手帳に何か書き込んでいる。", "location": "office" },
+        { "speaker": "A", "textJa": "……ルートの踏み出し、全部メモしてるんです。笑わないでくださいね。", "expression": "SHY" }
+      ],
+      "choices": [
+        {
+          "id": "respect",
+          "textJa": "それが強さなんだな",
+          "effects": [{ "type": "AFFINITY", "role": "A", "size": "M" }, { "type": "FLAG", "flag": "notebook", "role": "A" }],
+          "reply": [{ "speaker": "A", "textJa": "……そう言ってもらえたの、初めてです。", "expression": "SMILE" }]
+        },
+        {
+          "id": "peek",
+          "textJa": "少し見せてくれる？",
+          "acceptLevel": 2,
+          "effects": [{ "type": "AFFINITY", "role": "A", "size": "L" }, { "type": "FLAG", "flag": "notebook", "role": "A" }],
+          "reply": [{ "speaker": "A", "textJa": "……GMだけ、ですよ。", "expression": "SHY" }],
+          "refusal": [{ "speaker": "A", "textJa": "それは、まだ……ごめんなさい。", "expression": "SHY" }]
+        }
+      ]
+    },
+    {
+      "id": "sophie_notebook_more",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "手帳の続き",
+      "cast": [{ "role": "A", "char": "sophie" }],
+      "requires": { "flags": ["notebook"], "after": ["sophie_first_talk"], "level": { "A": 2 } },
+      "scenes": [
+        { "speaker": "A", "textJa": "GM、手帳……一冊、終わっちゃいました。", "expression": "SMILE" },
+        { "speaker": "GM", "textJa": "もう一冊目を使い切ったのか。" },
+        { "speaker": "A", "textJa": "次の一冊、最初のページはGMに書いてほしくて。", "expression": "SHY" }
+      ],
+      "choices": [
+        {
+          "id": "write",
+          "textJa": "「今日の一歩が、明日の一歩」",
+          "effects": [{ "type": "AFFINITY", "role": "A", "size": "M" }, { "type": "MORALE", "role": "A", "size": "M" }],
+          "reply": [{ "speaker": "A", "textJa": "……大事にします。", "expression": "SMILE" }]
+        }
+      ]
+    }
+  ]
+}

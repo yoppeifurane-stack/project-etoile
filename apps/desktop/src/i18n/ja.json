@@ -1550,5 +1550,16 @@
   "chars.background": "経歴",
   "chars.goal": "目標",
   "chars.story": "ストーリー",
-  "chars.album": "アルバム（{n}枚）"
+  "chars.album": "アルバム（{n}枚）",
+  "event.heading": "イベント",
+  "event.gm": "GM",
+  "event.next": "次へ",
+  "event.continue": "続ける",
+  "event.close": "閉じる",
+  "event.affinity": "{name}の親密度 +{points}",
+  "event.levelUp": "{name}との親密度が Lv{level} になった",
+  "event.morale": "{name}の士気 +{points}",
+  "event.moraleTeam": "チームの士気 +{points}",
+  "event.replay": "回想",
+  "event.replayBack": "回想を閉じる"
 }

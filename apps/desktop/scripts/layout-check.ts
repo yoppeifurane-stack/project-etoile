@@ -1,6 +1,6 @@
 /**
  * The layouts' check (docs/06 §9, T6-06): the app in a real browser at 1280×800 (landscape) and
- * 390×844 (portrait). A new game; then the stage, the roster, the learning screen, the schedule and
+ * 390×844 (portrait). A new game; then the stage, an event (T6-09), the roster, the learning screen, the schedule and
  * the match viewer (week 1, watched on the portrait screen and turned):
  * the page never scrolls sideways, the stage's commands are on screen, and on the portrait screen
  * the tabs are there and every tap target of the stage and the tabs is at least 44 px.
@@ -12,10 +12,11 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { createServer } from 'vite';
 
+type Loc = { click(o?: object): Promise<void>; count(): Promise<number>; waitFor(o?: object): Promise<void>; first(): Loc };
 type Page = {
   goto(url: string): Promise<unknown>;
   getByRole(role: string, o: { name: string | RegExp; exact?: boolean }): { click(o?: object): Promise<void>; waitFor(o?: object): Promise<void>; first(): { click(o?: object): Promise<void> } };
-  locator(sel: string, o?: { hasText: string | RegExp }): { click(o?: object): Promise<void> };
+  locator(sel: string, o?: { hasText: string | RegExp }): Loc;
   evaluate<T>(f: () => T): Promise<T>;
   screenshot(o: { path: string }): Promise<unknown>;
   setViewportSize(v: { width: number; height: number }): Promise<void>;
@@ -115,6 +116,19 @@ async function main() {
       await check('matches', false);
       await open('ホーム', /^DASHBOARD/, '舞台');
       await check('stage-again', true);
+      // An event (or what came of a plain talk) in the dialogue box (T6-09): a talk on the first night.
+      for (let i = 0; i < 4 && (await page.locator('.event-dialogue').count()) === 0; i++) {
+        const talk = page.locator('.stage-commands button', { hasText: /^会話$/ });
+        if ((await talk.count()) > 0) await talk.click();
+        else await page.locator('.stage-commands button', { hasText: /^次へ$/ }).click();
+        await page.waitForTimeout(500);
+      }
+      await page.locator('.event-dialogue').waitFor({ timeout: 60_000 });
+      await check('event', true);
+      for (let i = 0; i < 12 && (await page.locator('.event-dialogue .choices button').count()) > 0; i++) {
+        await page.locator('.event-dialogue .choices button').first().click();
+        await page.waitForTimeout(300);
+      }
       if (v.name === 'portrait') {
         // The match viewer: on through the off-season to week 1, watched on the portrait screen, then turned.
         await page.getByRole('button', { name: 'チームの状況' }).click();
@@ -134,7 +148,7 @@ async function main() {
     await server.close();
   }
   for (const f of failures) console.log(`✗ ${f}`);
-  console.log(failures.length ? `✗ ${failures.length} problem(s)` : '✓ the stage, the roster, the learning screen, the schedule and the match viewer fit both layouts');
+  console.log(failures.length ? `✗ ${failures.length} problem(s)` : '✓ the stage, an event, the roster, the learning screen, the schedule and the match viewer fit both layouts');
   process.exit(failures.length ? 1 : 0);
 }
 

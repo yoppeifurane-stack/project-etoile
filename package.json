@@ -25,6 +25,7 @@
     "season": "node apps/cli/src/season.ts",
     "tts-build": "node tools/tts-build.ts",
     "league-sim": "pnpm --filter @etoile/desktop exec vite-node src/tools/league-sim.ts --",
+    "event-sim": "pnpm --filter @etoile/desktop exec vite-node src/tools/event-sim.ts --",
     "league-gen": "node tools/league-gen.ts",
     "bench": "node tools/bench.ts",
     "check:golden-jsc": "node tools/golden-cross-engine.ts",

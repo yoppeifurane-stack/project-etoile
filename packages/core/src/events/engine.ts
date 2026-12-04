@@ -1,0 +1,175 @@
+/**
+ * The event engine (docs/02 §11.4, §11.5, §11.8, T6-09): which events can happen now, who plays
+ * them, the draw (its own stream, never the match's or the commentary's), the character's own
+ * refusal and the effects. Pure; the worker reads and writes the save.
+ * @see docs/02_gdd.md §11.8
+ */
+import { hash64 } from '@etoile/engine';
+import type { EventChoice, EventDef, EventEffect, Relationship } from '@etoile/content';
+import { dayNumber, weekday as weekdayOf, type DayKind, type DaySlot } from '../week/days.ts';
+
+export type EventTrigger = EventDef['trigger'];
+
+/** Someone who can be cast: the user's club's players, and the rivals (`home: false`). */
+export interface EventPerson {
+  readonly playerId: string;
+  /** The unique character's id. */
+  readonly char?: string;
+  readonly position: string;
+  readonly personality: string;
+  readonly age: number;
+  /** Affinity level with the GM (1–5). */
+  readonly level: number;
+  /** 'MM-DD' (unique characters). */
+  readonly birthday?: string;
+  readonly home: boolean;
+}
+
+export interface EventContext {
+  readonly seed: bigint;
+  readonly date: string;
+  readonly slot: DaySlot;
+  readonly dayKind: DayKind;
+  readonly phase: 'OFFSEASON' | 'PRESEASON' | 'REGULAR' | 'PLAYOFF';
+  readonly location: string;
+  readonly weather: string;
+  readonly trigger: EventTrigger;
+  /** The one the GM talks with or takes out (TALK, OUTING): cast role A. */
+  readonly partner?: string;
+  readonly settings: { readonly fanService: number; readonly romance: number };
+  readonly people: readonly EventPerson[];
+  /** `GLOBAL:<flag>` and `<playerId>:<flag>`. */
+  readonly flags: ReadonlySet<string>;
+  /** Events already read: how often and the last day. */
+  readonly seen: ReadonlyMap<string, { readonly count: number; readonly last: string }>;
+}
+
+export interface EventPick {
+  readonly event: EventDef;
+  /** Cast role → player id. */
+  readonly cast: Readonly<Record<string, string>>;
+}
+
+const unit = (seed: bigint, ...parts: readonly (string | number)[]) => Number(hash64(seed, 'event', ...parts) % 1000000n) / 1000000;
+const ADULT = 20;
+
+/** Whether the day, the settings and what was read let the event happen (before the cast). */
+export function eventOpen(e: EventDef, ctx: EventContext): boolean {
+  if (e.trigger !== ctx.trigger) return false;
+  if (e.fanService > ctx.settings.fanService || e.romance > ctx.settings.romance) return false;
+  const w = e.when;
+  const month = Number(ctx.date.slice(5, 7));
+  const weekday = weekdayOf(ctx.date);
+  if (w.phases && !w.phases.includes(ctx.phase)) return false;
+  if (w.dayKinds && !w.dayKinds.includes(ctx.dayKind)) return false;
+  if (w.slots && !w.slots.includes(ctx.slot)) return false;
+  if (w.months && !w.months.includes(month)) return false;
+  if (w.weekdays && !w.weekdays.includes(weekday)) return false;
+  if (w.locations && !w.locations.includes(ctx.location as (typeof w.locations)[number])) return false;
+  if (w.weather && !w.weather.includes(ctx.weather as (typeof w.weather)[number])) return false;
+  const seen = ctx.seen.get(e.id);
+  if (seen && !e.repeatable) return false;
+  if (seen && e.cooldownDays > 0 && dayNumber(ctx.date) - dayNumber(seen.last) < e.cooldownDays) return false;
+  if (e.requires.after.some((a) => !ctx.seen.has(a))) return false;
+  if (e.requires.notFlags.some((f) => ctx.flags.has(`GLOBAL:${f}`))) return false;
+  return true;
+}
+
+/**
+ * Who plays the event, or undefined when nobody fits: role A is the partner of a talk or an
+ * outing; a fixed character must be on the user's club (a rival, anywhere); the others are drawn
+ * from the user's club. Fan service casts adults only.
+ */
+export function eventCast(e: EventDef, ctx: EventContext): Record<string, string> | undefined {
+  const cast: Record<string, string> = {};
+  const used = new Set<string>();
+  for (const c of [...e.cast].sort((a, b) => (a.role < b.role ? -1 : 1))) {
+    let pool: EventPerson[];
+    if ('char' in c) pool = ctx.people.filter((p) => p.char === c.char && (p.home || e.kind === 'RIVAL'));
+    else
+      pool = ctx.people.filter(
+        (p) =>
+          p.home &&
+          (!c.where.positions || c.where.positions.includes(p.position as never)) &&
+          (!c.where.personalities || c.where.personalities.includes(p.personality as never)) &&
+          (c.where.unique === undefined || c.where.unique === (p.char !== undefined)) &&
+          (c.where.minLevel === undefined || p.level >= c.where.minLevel),
+      );
+    pool = pool.filter((p) => !used.has(p.playerId) && (e.fanService === 0 || p.age >= ADULT));
+    const need = e.requires.level[c.role];
+    if (need !== undefined) pool = pool.filter((p) => p.level >= need);
+    if (c.role === 'A' && (e.trigger === 'TALK' || e.trigger === 'OUTING')) pool = pool.filter((p) => p.playerId === ctx.partner);
+    if (e.when.birthdayOf === c.role) pool = pool.filter((p) => p.birthday === ctx.date.slice(5));
+    if (pool.length === 0) return undefined;
+    pool.sort((a, b) => (a.playerId < b.playerId ? -1 : 1));
+    const p = pool[Math.min(pool.length - 1, Math.floor(unit(ctx.seed, 'cast', e.id, ctx.date, ctx.slot, c.role) * pool.length))]!;
+    cast[c.role] = p.playerId;
+    used.add(p.playerId);
+  }
+  // A required flag: the save's, or one of the cast's.
+  for (const f of e.requires.flags)
+    if (!ctx.flags.has(`GLOBAL:${f}`) && !Object.values(cast).some((id) => ctx.flags.has(`${id}:${f}`))) return undefined;
+  return cast;
+}
+
+/**
+ * The event of a slot, or undefined. A talk, an outing or a session finds one with
+ * `actionEventChance`; a slot starts one on its own with `autoChance`. The draw is weighted, among
+ * the events that can happen with a cast, on the event stream.
+ * @see docs/02 §11.8
+ */
+export function pickEvent(events: readonly EventDef[], ctx: EventContext, rel: Relationship): EventPick | undefined {
+  const chance =
+    ctx.trigger === 'AUTO' ? (ctx.phase === 'REGULAR' || ctx.phase === 'PLAYOFF' ? rel.autoChance.season : rel.autoChance.offseason) : rel.actionEventChance;
+  if (unit(ctx.seed, 'happens', ctx.trigger, ctx.date, ctx.slot) >= chance) return undefined;
+  const open: EventPick[] = [];
+  for (const e of [...events].sort((a, b) => (a.id < b.id ? -1 : 1))) {
+    if (!eventOpen(e, ctx)) continue;
+    const cast = eventCast(e, ctx);
+    if (cast) open.push({ event: e, cast });
+  }
+  const total = open.reduce((s, x) => s + x.event.weight, 0);
+  if (total <= 0) return undefined;
+  let u = unit(ctx.seed, 'which', ctx.trigger, ctx.date, ctx.slot) * total;
+  for (const x of open) {
+    if (u < x.event.weight) return x;
+    u -= x.event.weight;
+  }
+  return open.at(-1);
+}
+
+/** The affinity level of some points (Lv1 from 0, then `levels`). @see docs/02 §11.4 */
+export function affinityLevel(points: number, rel: Relationship): number {
+  return 1 + rel.levels.filter((x) => points >= x).length;
+}
+
+/** Whether the character says no to a choice herself (her level is under its `acceptLevel`). §11.5 */
+export function refuses(choice: EventChoice, partnerLevel: number): boolean {
+  return choice.acceptLevel !== undefined && partnerLevel < choice.acceptLevel;
+}
+
+export interface EventDeltas {
+  /** Player id → affinity points. */
+  readonly affinity: ReadonlyMap<string, number>;
+  /** Player id (or 'TEAM') → morale points. */
+  readonly morale: ReadonlyMap<string, number>;
+  /** `GLOBAL:<flag>` or `<playerId>:<flag>`. */
+  readonly flags: readonly string[];
+}
+
+/** What a list of effects does, with the cast in place and the amounts of `relationship.json`. */
+export function eventDeltas(effects: readonly EventEffect[], cast: Readonly<Record<string, string>>, rel: Relationship): EventDeltas {
+  const affinity = new Map<string, number>();
+  const morale = new Map<string, number>();
+  const flags: string[] = [];
+  for (const x of effects) {
+    if (x.type === 'AFFINITY') {
+      const id = cast[x.role]!;
+      affinity.set(id, (affinity.get(id) ?? 0) + rel.affinity[x.size]);
+    } else if (x.type === 'MORALE') {
+      const id = x.role ? cast[x.role]! : 'TEAM';
+      morale.set(id, (morale.get(id) ?? 0) + rel.morale[x.size]);
+    } else flags.push(`${x.role ? cast[x.role]! : 'GLOBAL'}:${x.flag}`);
+  }
+  return { affinity, morale, flags };
+}
