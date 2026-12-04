@@ -19,6 +19,7 @@
 | 10 | [open_decisions](10_open_decisions.md) | ユーザーが判断すべき論点（D-01〜D-19）と推奨案 | — |
 | 11 | [art_pipeline](11_art_pipeline.md) | キャラクタービジュアル：画像のインポート、切り抜き、プロンプト補助、自動生成肖像、保存方式 | — |
 | 12 | [assets](12_assets.md) | アセット基盤：背景・BGM・ジングル・演出動画の取り込み（GitHub Actions）、場面と素材の対応、代わりの選び方 | ADR-009 |
+| ― | [release](release.md) | 配布ビルド：Mac・Windows の前提と手順、データの置き場所と移行、v1.0 の完了条件（T7-07） | `07` §8 |
 | — | [../CLAUDE.md](../CLAUDE.md) | Claude Code向けの開発ルール（リポジトリ直下に置く） | — |
 
 ## ラベル

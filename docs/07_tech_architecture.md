@@ -213,6 +213,7 @@ interface SqlExecutor {
 - 必要な環境：Rust（rustup）。Mac：Xcode Command Line Tools。Windows：Microsoft C++ Build Tools と WebView2（Windows 11は標準搭載）。
 - 配布：`pnpm tauri build` で Mac（Apple Silicon）とWindowsのインストーラ。個人利用ならコード署名は任意。
 - 自動アップデートは不要（オフライン前提）。
+- **実装（T7-07、判断）**：配布ビルドはユーザーが手元の Mac・Windows で `pnpm tauri build` で作る（クラウドの macOS・Windows のランナーは使わない。署名・公証なし）。Mac は .app と .dmg（Apple Silicon、macOS 11 以降）、Windows は NSIS のインストーラ（管理者の権限なし・自分のユーザーに入れる、日本語）。設定は `tauri.conf.json`（共通、版 1.0.0）と `tauri.macos.conf.json`・`tauri.windows.conf.json`（OS ごと。Tauri が自動で重ねる）。前提・手順・データの置き場所（`app_data_dir` の `saves/`・`learning.db`・`art/`）・移行・v1.0 の完了条件は `docs/release.md`、起動の確認は `docs/mac-checks.md`。
 - CI（任意）：GitHub Actions でエンジンの単体テスト・黄金テストを macOS と Windows のランナーで実行（決定論の確認）。
 
 ---

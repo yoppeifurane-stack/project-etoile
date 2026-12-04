@@ -6,6 +6,7 @@
 試合はプレー単位の自動シミュレーション。フランス語の語彙学習が選手育成と球団運営に結びつく。
 
 - 設計書：[`docs/`](docs/README.md)（仕様の正）
+- 配布ビルド（Mac の .dmg・Windows のインストーラ）：[`docs/release.md`](docs/release.md)
 - 開発ルール（Claude Code向け）：[`CLAUDE.md`](CLAUDE.md)
 - 技術：Tauri 2 ＋ React ＋ TypeScript ＋ SQLite（[ADR-001](docs/adr/ADR-001-tech-stack.md)）
 

@@ -104,6 +104,60 @@ pnpm year-bench --store file
 
 2. アプリでの計測（体感の確認）：アプリを起動して「ニューゲーム」。左の「設定」にある「「次の予定へ」で試合の日も止まらない」にチェックを入れてから、舞台の「次の予定へ」を押し続け、2027年の O1 から2028年の O1 に着くまでの時間をストップウォッチで測る（イベントが出たら最初の選択肢を選ぶ）。合計の秒数と、とくに長く待たされた場面（例：「第1週」「O7」）を送ってほしい。
 
+## 配布ビルド（T7-07、初回 20〜40分）
+
+アプリを1つのファイル（Mac は .dmg、Windows はインストーラ）にして入れる。詳しくは `docs/release.md`。
+
+**Mac**（「1. 毎回」でアプリが起動できる状態で）：
+
+```bash
+cd ~/project-etoile
+```
+
+```bash
+git pull && pnpm install
+```
+
+```bash
+pnpm tauri build
+```
+
+終わったら、できたファイルの場所を Finder で開く：
+
+```bash
+open "apps/desktop/src-tauri/target/release/bundle/dmg"
+```
+
+`PROJECT ÉTOILE_1.0.0_aarch64.dmg` をダブルクリックし、出てきたウィンドウで `PROJECT ÉTOILE` を「Applications」に引っ張って入れる。「アプリケーション」フォルダから起動する。
+
+データのフォルダ（セーブ・学習・取り込んだ画像）を開く：
+
+```bash
+open ~/Library/Application\ Support/app.etoile.desktop
+```
+
+**Windows**（`docs/release.md` の「2. 前提」を入れたあと、PowerShell で、リポジトリのフォルダに移ってから）：
+
+```bash
+git pull
+```
+
+```bash
+pnpm install
+```
+
+```bash
+pnpm tauri build
+```
+
+できたインストーラを開く：
+
+```bash
+explorer "apps\desktop\src-tauri\target\release\bundle\nsis"
+```
+
+`PROJECT ÉTOILE_1.0.0_x64-setup.exe` を実行して入れ、スタートメニューから起動する。データのフォルダはエクスプローラーのアドレス欄に `%APPDATA%\app.etoile.desktop` と入れると開く。
+
 ## 結果の伝え方
 
 項目ごとに「○」か「×（何が起きたか）」を返してほしい。見た目がおかしいときは、`command`＋`shift`＋`4` で範囲を選んで撮ったスクリーンショット（デスクトップに保存される）を添えてもらえると直しやすい。
@@ -163,4 +217,9 @@ pnpm year-bench --store file
 | T7-02 | 上の「性能の計測」の2つ。「次の予定へ」で1年が、以前（クラウドの計測で約70秒）より短くなっているか（目安：30秒前後）。途中でエラーの表示が出ず、2028年の O1 まで進む | |
 | T7-02 | 30年ほど続けたセーブがあれば、「設定」→「セーブ」で保存したあと、Finder でセーブのファイル（`~/Library/Application Support/` の中の、このアプリのフォルダの `saves`）の大きさを見る（目安：300MB 未満） | |
 | T7-05 | 「設定」→「見やすさ・操作」で文字の大きさを「大」、画面の拡大率を 130% にし、舞台・ロスターが読めて操作できるか。アプリを閉じて開き直しても同じか。「動きを減らす」で画面の切り替えがふわっとしなくなるか | |
+| T7-07 | Mac：上の「配布ビルド」で .dmg ができ、「アプリケーション」から起動する。タイトル画面が出て、ニューゲーム → 舞台 → 「次の予定へ」が動く。ウィンドウの名前が「PROJECT ÉTOILE」 | |
+| T7-07 | Mac：配布ビルドで、開発中（`pnpm tauri dev`）に作ったセーブが「ロード」に並び、開ける（同じデータのフォルダを使う）。学習の記録（復習待ちの枚数）も同じ | |
+| T7-07 | Windows：インストーラで入れて起動し、タイトル画面 → ニューゲーム → 舞台 → 「次の予定へ」が動く | |
+| T7-07 | セーブの互換：Mac のデータのフォルダ（`~/Library/Application Support/app.etoile.desktop`）の `saves` と `learning.db` を、Windows の `%APPDATA%\app.etoile.desktop` にコピーし（両方ともアプリを閉じて）、Windows で同じセーブが開けて続きから遊べる | |
+| T7-07 | v1.0：配布ビルドで10シーズンほど続けて遊び、止まる・進めなくなる不具合がない（気づいたことがあればメモ） | |
 | T3-01 | （開発者向け）ワーカーから Tauri の IPC を直接呼べないことの確認。開発者ツールのコンソールで確かめる手順を後で書く | |
