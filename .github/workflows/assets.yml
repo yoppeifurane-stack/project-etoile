@@ -1,0 +1,90 @@
+# Converts uploaded assets (docs/12_assets.md §3, ADR-009).
+# The user uploads files to raw_assets/{bg,bgm,jingle,fx}/ from the GitHub web page; this job converts
+# them, commits the outputs, the manifest and the to-do list to main, deletes the processed raw files,
+# and reports bad names and warnings in one Issue labelled "assets".
+# Ubuntu only (no macOS/Windows runners). The bot's push does not start this workflow again
+# (pushes made with GITHUB_TOKEN never trigger workflows).
+name: assets
+
+on:
+  push:
+    branches: [main]
+    paths: ['raw_assets/**']
+  workflow_dispatch:
+
+concurrency:
+  group: assets
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+
+      - name: Install ffmpeg and libwebp
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg webp
+
+      # No pnpm install: the build uses only Node and the repository's own TypeScript.
+      - name: Convert (pnpm assets:build)
+        id: build
+        run: pnpm assets:build
+
+      - name: Commit and push the results
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A apps/desktop/public/assets content/assets/manifest.generated.json docs/assets-todo.md raw_assets
+          if git diff --cached --quiet; then
+            echo 'nothing to commit'
+            exit 0
+          fi
+          git commit -q -m "assets: ${{ steps.build.outputs.added }} file(s) converted" -m 'By the assets workflow (pnpm assets:build). See docs/assets-todo.md.'
+          for i in 1 2 3 4; do
+            if git push -q origin HEAD:main; then exit 0; fi
+            sleep $((i * 5))
+            git pull -q --rebase origin main
+          done
+          echo 'push failed' >&2
+          exit 1
+
+      - name: Report in the assets Issue
+        if: always() && steps.build.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ steps.build.outputs.issue }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          body=tools/assets/out/summary.md
+          if [ ! -f "$body" ]; then
+            printf '## The asset build failed\n\nSee the log: %s\n' "$RUN_URL" > "$body"
+            ISSUE=true
+          fi
+          printf '\n---\n%s\n' "$RUN_URL" >> "$body"
+          gh label create assets --color 5319e7 --description 'Asset pipeline (raw_assets/)' --force >/dev/null
+          open=$(gh issue list --label assets --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ "$ISSUE" = 'true' ]; then
+            if [ -n "$open" ]; then
+              gh issue edit "$open" --body-file "$body"
+            else
+              gh issue create --title 'Assets: names to fix or warnings' --label assets --body-file "$body"
+            fi
+          elif [ -n "$open" ]; then
+            gh issue edit "$open" --body-file "$body"
+            gh issue close "$open" --comment 'All uploaded files were converted. Closing.'
+          fi
