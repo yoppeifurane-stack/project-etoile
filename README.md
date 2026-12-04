@@ -188,5 +188,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 7 | T7-06c 能力カタログ112種 | ✅ |
 | Phase 7 | T7-06a 攻撃コンテンツ（13隊形・25ルート・91プレー） | ✅ |
 | Phase 7 | T7-06b 守備コンテンツ（7フロント・10カバレッジ・46コール） | ✅ |
+| Phase 7 | T7-01 バランスの総仕上げ（KPI・先発 OVR・コツ・Legendary・D-21） | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
