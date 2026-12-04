@@ -167,5 +167,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 6 | T6-13 記念絵 | ✅ |
 | Phase 6 | T6-14 学習パートナー | ✅ |
 | Phase 6 | T6-15 衣装・着せ替え・エトワール | ✅ |
+| Phase 6 | T6-16 個別ストーリー 72件 | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
