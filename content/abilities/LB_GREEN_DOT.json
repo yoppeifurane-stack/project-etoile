@@ -58,6 +58,7 @@
     "logTemplate": "{player}が守備を整えた"
   },
   "mvp": true,
+  "upgradeTo": "LB_MIND_READER",
   "appliesTo": ["PASS", "RUN"],
   "counters": [
     {

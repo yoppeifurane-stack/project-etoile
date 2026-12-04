@@ -22,6 +22,7 @@
     "logTemplate": "{player}が相手をシャットアウト"
   },
   "mvp": true,
+  "upgradeTo": "CB_LOCKDOWN",
   "appliesTo": ["PASS"],
   "counters": [
     {
