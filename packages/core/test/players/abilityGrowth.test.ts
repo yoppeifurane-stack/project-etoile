@@ -110,7 +110,7 @@ describe('the ability thermostat (docs/05 §7.2)', () => {
       epiphanyScale: 0.5,
     });
     assert.deepEqual(abilityThermostat({ ...sh, legendaryCount: 20, elitePct: 16, rarePct: 50, redPct: 40, positivePerStarter: 1.2 }, g), {
-      rarityScale: { RARE: 0.85, ELITE: 0.7, LEGENDARY: 0.5, NEGATIVE: 0.8 },
+      rarityScale: { RARE: 0.85, ELITE: 0.7, LEGENDARY: 0.25, NEGATIVE: 0.8 },
       epiphanyScale: 1.5,
     });
   });
