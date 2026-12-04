@@ -21,7 +21,7 @@ import { turnState, type SqlExecutor, type SqlStatement, type TurnState } from '
 import type { StaffData, StaffView } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { teamIds, userAbbr } from './contracts.ts';
-import { ensureFinance, facilityLevels } from './finance.ts';
+import { ensureFinance, facilityLevels, scaleOf } from './finance.ts';
 
 export interface StaffRow {
   readonly id: number;
@@ -189,7 +189,8 @@ export async function scoutsOf(db: SqlExecutor, abbr: string): Promise<StaffRow[
 export async function staffPayroll(db: SqlExecutor, scale: number): Promise<Map<string, number>> {
   const s = content().staff;
   const out = new Map<string, number>([...(await teamIds(db)).keys()].map((t) => [t, s.salary.otherStaff * scale]));
-  for (const r of await staffRows(db)) if (r.team) out.set(r.team, (out.get(r.team) ?? 0) + r.salary);
+  // Salaries are kept in $M of the first year's cap and paid × this year's scale (T7-01b).
+  for (const r of await staffRows(db)) if (r.team) out.set(r.team, (out.get(r.team) ?? 0) + r.salary * scale);
   return out;
 }
 
@@ -314,7 +315,7 @@ export async function staffStatements(
   return { statements: out, left };
 }
 
-const view = (r: StaffRow): StaffView => ({
+const view = (r: StaffRow, scale = 1): StaffView => ({
   id: r.id,
   name: r.name,
   age: r.age,
@@ -323,7 +324,7 @@ const view = (r: StaffRow): StaffView => ({
   ratings: r.ratings,
   teachable: r.teachable.map((a) => ({ ...a, name: content().abilities.find((x) => x.id === a.id)?.nameJa ?? a.id })),
   personality: r.personality,
-  salary: r.salary,
+  salary: Math.round(r.salary * scale * 100) / 100,
   yearsLeft: r.yearsLeft,
   former: r.former,
 });
@@ -335,12 +336,14 @@ export async function staffData(db: SqlExecutor): Promise<StaffData> {
   const user = await userAbbr(db);
   const rows = await staffRows(db);
   const mine = rows.filter((r) => r.team === user);
+  // This year's $M (T7-01b): the stored salaries and the asks are in $M of the first year's cap.
+  const scale = await scaleOf(db, st.seasonId);
   return {
     year: st.year,
-    staff: mine.map(view),
+    staff: mine.map((r) => view(r, scale)),
     market: rows
       .filter((r) => !r.team)
-      .map((r) => ({ ...view(r), ask: staffSalary(r.role, overallOf(r.role, r.ratings), s) }))
+      .map((r) => ({ ...view(r, scale), ask: Math.round(staffSalary(r.role, overallOf(r.role, r.ratings), s) * scale * 100) / 100 }))
       .sort((a, b) => STAFF_ROLES.indexOf(a.role) - STAFF_ROLES.indexOf(b.role) || b.overall - a.overall || a.id - b.id),
     roles: Object.fromEntries(STAFF_ROLES.map((r) => [r, { n: mine.filter((x) => x.role === r).length, ...s.roles[r] }])) as StaffData['roles'],
     severance: s.salary.severance,
@@ -377,7 +380,7 @@ export async function fireStaff(db: SqlExecutor, staffId: number): Promise<Staff
   const user = await userAbbr(db);
   const r = (await staffRows(db)).find((x) => x.id === staffId && x.team === user);
   if (!r) throw new Error('not on the staff');
-  const pay = Math.round(r.salary * Math.max(0, r.yearsLeft) * s.salary.severance * 100) / 100;
+  const pay = Math.round(r.salary * (await scaleOf(db, st.seasonId)) * Math.max(0, r.yearsLeft) * s.salary.severance * 100) / 100;
   const tid = (await teamIds(db)).get(user)!;
   await db.execBatch([
     leaveStatement(r.id),

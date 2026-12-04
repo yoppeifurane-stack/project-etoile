@@ -6,7 +6,7 @@ import { Finance } from './Finance.tsx';
 
 const data: FinanceData = {
   year: 2027, cash: 32.5, loan: 0, loanMax: 50, loanRate: 0.05, crisis: false, popularity: 65, market: 5,
-  budget: { value: 4, min: 2, max: 8 }, cap: { cap: 160, floor: 136, payroll: 144 },
+  budget: { value: 4, min: 2, max: 8, scale: 1 }, cap: { cap: 160, floor: 136, payroll: 144 },
   season: { rows: [{ category: 'MEDIA', amount: 6.11 }, { category: 'CONSTRUCTION', amount: -18 }], net: -11.89 },
   turns: [{ turn: 6, net: -18.5 }, { turn: 7, net: 1.2 }], upkeep: 8,
   facilities: [

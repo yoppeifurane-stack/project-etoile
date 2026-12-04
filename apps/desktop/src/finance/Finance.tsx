@@ -100,7 +100,7 @@ export function Finance({
             >
               {Array.from({ length: Math.round((data.budget.max - data.budget.min) * 2) + 1 }, (_, i) => data.budget.min + i / 2).map((v) => (
                 <option key={v} value={v}>
-                  {m(v)}
+                  {m(v * data.budget.scale)}
                 </option>
               ))}
             </select>
