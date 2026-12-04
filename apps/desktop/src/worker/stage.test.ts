@@ -46,7 +46,9 @@ describe('the stage picture and the album (T6-07)', () => {
       params: [id, variant, hash],
     });
     // Every main character: a base picture and a casual outfit (hashes by player).
-    await db.execBatch(ids.flatMap((id) => [slot(id, '', `base${id}`), slot(id, 'CASUAL', `casual${id}`), slot(id, 'PRACTICE', `practice${id}`)]));
+    await db.execBatch(ids.flatMap((id) => [slot(id, '', `base${id}`), slot(id, 'CASUAL', `casual${id}`), slot(id, 'PRACTICE', `practice${id}`), slot(id, 'FREE_2', `free${id}`)]));
+    // The casual outfit is hers from Lv2 (docs/02 §11.4, T6-15); FREE_2 (bought with étoiles) is not, so it never shows.
+    await db.execBatch(ids.map((id) => ({ sql: 'INSERT OR REPLACE INTO relationships (player_id, points, level) VALUES (?, 20, 2)', params: [id] })));
     const seen = new Map<string, string>();
     for (let i = 0; i < 6; i++) {
       const s = ((await runJob({ kind: 'stage' }, db)) as { data: StageData }).data;

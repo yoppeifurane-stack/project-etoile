@@ -3,7 +3,8 @@
  * the background and the sound are asked by), who stands on it, and the notices beside it.
  * @see docs/06_ui_ux.md §4.0
  */
-import { addDays, sceneKey, stageCharacter, stageDress, stageLocation, stageVariant, type DaySlot, type PlayerArt } from '@etoile/core';
+import { addDays, sceneKey, stageCharacter, stageDress, stageLocation, stageVariant, variantOutfit, type DaySlot, type PlayerArt } from '@etoile/core';
+import { chosenOutfit, unlockedOutfits } from './costumes.ts';
 import { parseSeed } from '@etoile/engine';
 import { clubArt, playerBios, turnState, type SqlExecutor } from '@etoile/persistence';
 import type { StageData, StageNotice } from '../ipc/protocol.ts';
@@ -91,9 +92,16 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
     const def = content().characters.find((x) => x.id === who);
     // The picture of the day (docs/11 §3.2): the MAIN variant for the dress, else the base picture.
     const base = (await clubArt(db, abbr)).get(playerId);
-    const mains = await mainVariants(db, Number(row['player_id']));
+    const all = await mainVariants(db, Number(row['player_id']));
+    // Only the outfits she has (T6-15); the expressions of the base picture always.
+    const have = await unlockedOutfits(db, Number(row['player_id']));
+    const mains = new Map([...all].filter(([v]) => !variantOutfit(v) || have.has(variantOutfit(v))));
     const home = !calendar.away;
-    const variant = stageVariant(new Set(mains.keys()), stageDress(calendar.kind, calendar.slot, home));
+    const day = stageDress(calendar.kind, calendar.slot, home);
+    const month = Number(calendar.date.slice(5, 7));
+    const season = content().costumes.outfits.find((o) => o.id.startsWith('SEASON_') && o.months?.includes(month) && have.has(o.id) && mains.has(o.id));
+    const dress = day === 'CASUAL' && season ? { season: season.id.slice('SEASON_'.length) } : day;
+    const variant = stageVariant(new Set(mains.keys()), dress, undefined, await chosenOutfit(db, Number(row['player_id'])));
     const shown = mains.get(variant);
     const art: PlayerArt | undefined = shown ? { ...base, MAIN: shown } : base;
     if (art?.MAIN)

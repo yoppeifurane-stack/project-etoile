@@ -48,6 +48,7 @@ import { replayEvent } from './events.ts';
 import { setKnackFocus } from './knacks.ts';
 import { stageData } from './stage.ts';
 import { albumData } from './album.ts';
+import { buyCostume, setDress, wardrobeData } from './costumes.ts';
 import { partnerData, partnerSession, setLearningPartner } from './partner.ts';
 import { memorialData, setMemorialImage, setMemorialStyle, setStageMemorial } from './memorials.ts';
 import { charactersData } from './characters.ts';
@@ -741,6 +742,12 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'stage', data: await stageData(db) };
     case 'album':
       return { kind: 'album', data: await albumData(db) };
+    case 'wardrobe':
+      return { kind: 'wardrobe', data: await wardrobeData(db, job.player) };
+    case 'setDress':
+      return { kind: 'setDress', data: await setDress(db, job.player, job.outfit) };
+    case 'buyCostume':
+      return { kind: 'buyCostume', data: await buyCostume(db, job) };
     case 'partner':
       return { kind: 'partner', data: await partnerData(db) };
     case 'setLearningPartner':

@@ -1,0 +1,19 @@
+{
+  "version": "1",
+  "outfits": [
+    { "id": "UNIFORM_HOME", "nameJa": "ホームのユニフォーム", "unlock": { "type": "BASE" } },
+    { "id": "UNIFORM_AWAY", "nameJa": "アウェイのユニフォーム", "unlock": { "type": "BASE" } },
+    { "id": "PRACTICE", "nameJa": "練習着", "unlock": { "type": "BASE" } },
+    { "id": "CASUAL", "nameJa": "私服", "unlock": { "type": "LEVEL", "level": 2 } },
+    { "id": "FREE_1", "nameJa": "お気に入りの服", "unlock": { "type": "LEVEL", "level": 4 } },
+    { "id": "FREE_2", "nameJa": "よそ行きの服", "unlock": { "type": "ETOILE", "cost": 60 } },
+    { "id": "FREE_3", "nameJa": "パーティードレス", "unlock": { "type": "ETOILE", "cost": 120 } },
+    { "id": "SEASON_SUMMER", "nameJa": "夏の装い", "unlock": { "type": "ETOILE", "cost": 40 }, "months": [6, 7, 8] },
+    { "id": "SEASON_HALLOWEEN", "nameJa": "ハロウィンの仮装", "unlock": { "type": "ETOILE", "cost": 40 }, "months": [10] },
+    { "id": "SEASON_WINTER", "nameJa": "冬の装い", "unlock": { "type": "ETOILE", "cost": 40 }, "months": [12, 1, 2] },
+    { "id": "EVENT_1", "nameJa": "優勝記念の衣装", "unlock": { "type": "CHAMPION" } },
+    { "id": "EVENT_2", "nameJa": "ファンイベントの衣装", "unlock": { "type": "EVENT" } },
+    { "id": "EVENT_3", "nameJa": "記念撮影の衣装", "unlock": { "type": "EVENT" } }
+  ],
+  "popularity": 2
+}

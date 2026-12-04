@@ -60,6 +60,9 @@ export type WorkerJob =
   | { readonly kind: 'album' }
   | { readonly kind: 'memorials' }
   | { readonly kind: 'partner' }
+  | { readonly kind: 'wardrobe'; readonly player: string }
+  | { readonly kind: 'setDress'; readonly player: string; readonly outfit: string | null }
+  | { readonly kind: 'buyCostume'; readonly ref: string; readonly player: string; readonly outfit: string; readonly amount: number }
   | { readonly kind: 'setLearningPartner'; readonly player: string | null }
   | { readonly kind: 'partnerSession' }
   | { readonly kind: 'setMemorialImage'; readonly id: number; readonly hash: string }
@@ -576,6 +579,9 @@ export type JobResult =
   | { readonly kind: 'album'; readonly data: AlbumData }
   | { readonly kind: 'memorials'; readonly data: MemorialData }
   | { readonly kind: 'partner'; readonly data: PartnerData }
+  | { readonly kind: 'wardrobe'; readonly data: WardrobeData }
+  | { readonly kind: 'setDress'; readonly data: WardrobeData }
+  | { readonly kind: 'buyCostume'; readonly data: { readonly ok: boolean; readonly reason?: string } }
   | { readonly kind: 'setLearningPartner'; readonly data: PartnerData }
   | { readonly kind: 'partnerSession'; readonly data: { readonly data: PartnerData; readonly outcome?: EventOutcome } }
   | { readonly kind: 'setMemorialImage'; readonly data: MemorialData }
@@ -1412,6 +1418,27 @@ export interface EventView {
   readonly partnerWord?: boolean;
 }
 
+/** A player's outfits (T6-15, docs/02 §11.3). */
+export interface WardrobeData {
+  readonly player: string;
+  /** One of the user's club (only they can be dressed or bought for). */
+  readonly mine: boolean;
+  /** The outfit chosen for days off and nights. */
+  readonly dress?: string;
+  readonly outfits: readonly {
+    readonly id: string;
+    readonly name: string;
+    readonly unlocked: boolean;
+    /** The user imported a MAIN picture of it. */
+    readonly picture: boolean;
+    readonly unlock:
+      | { readonly type: 'BASE' | 'CHAMPION' | 'EVENT' }
+      | { readonly type: 'LEVEL'; readonly level: number }
+      | { readonly type: 'ETOILE'; readonly cost: number };
+    readonly months?: readonly number[];
+  }[];
+}
+
 /** The learning partner (T6-14, docs/02 §10.8). */
 export interface PartnerData {
   readonly partner?: EventView['cast'][string];
@@ -1431,8 +1458,8 @@ export interface EventOutcome {
   /** The character said no herself (her level was under the choice's). */
   readonly refused: boolean;
   readonly lines: readonly {
-    readonly kind: 'AFFINITY' | 'MORALE' | 'KNACK';
-    /** KNACK: the ability's name (`level` = the knack's level, `points` = the levels gained). */
+    readonly kind: 'AFFINITY' | 'MORALE' | 'KNACK' | 'COSTUME';
+    /** KNACK: the ability's name (`level` = the knack's level, `points` = the levels gained); COSTUME: the outfit's name. */
     readonly ability?: string;
     /** '' = the whole club. */
     readonly name: string;

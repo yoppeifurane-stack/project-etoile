@@ -23,10 +23,17 @@ const freeNo = (v: string) => Number(/^FREE_(\d+)$/.exec(v)?.[1] ?? NaN);
  * practice → `PRACTICE`; a game → the home or away uniform; a day off, a night, a date → `CASUAL`,
  * then `FREE_<n>` (the smallest first); a season's event → `SEASON_<id>`, then `CASUAL`. The
  * expression of a line: `<outfit>.<expression>`, then `<expression>` (the base picture's), else
- * the outfit without it.
- * @see docs/11 §3.2
+ * the outfit without it. `chosen` (the outfit the GM dressed her in, T6-15) comes first on a day
+ * off, a night or a date.
+ * @see docs/11 §3.2, docs/02 §11.3
  */
-export function stageVariant(variants: ReadonlySet<string>, dress: StageDress, expression?: string): string {
+/** The outfit part of a MAIN variant ('' for an expression of the base picture). */
+export function variantOutfit(v: string): string {
+  const head = v.split('.')[0]!;
+  return /^(UNIFORM_HOME|UNIFORM_AWAY|PRACTICE|CASUAL|FREE_\d+|SEASON_[A-Z0-9]+|EVENT_\d+)$/.test(head) ? head : '';
+}
+
+export function stageVariant(variants: ReadonlySet<string>, dress: StageDress, expression?: string, chosen?: string): string {
   const order: string[] =
     typeof dress === 'object'
       ? [`SEASON_${dress.season}`, 'CASUAL']
@@ -42,6 +49,7 @@ export function stageVariant(variants: ReadonlySet<string>, dress: StageDress, e
                   .filter((v) => Number.isFinite(freeNo(v)))
                   .sort((a, b) => freeNo(a) - freeNo(b)),
               ];
+  if (chosen && (dress === 'CASUAL' || typeof dress === 'object')) order.unshift(chosen);
   const outfit = order.find((v) => variants.has(v)) ?? '';
   if (expression && expression !== 'NORMAL') {
     if (outfit && variants.has(`${outfit}.${expression}`)) return `${outfit}.${expression}`;

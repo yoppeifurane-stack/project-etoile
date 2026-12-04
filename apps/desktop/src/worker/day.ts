@@ -30,6 +30,7 @@ import { exhibition } from './match.ts';
 import { drawEvent, eventView, pendingEvent, resolveEvent } from './events.ts';
 import { advanceTurn } from './week.ts';
 import { detectMemorials } from './memorials.ts';
+import { syncCostumes } from './costumes.ts';
 
 /** The user's game of the current turn, if any. */
 async function userGame(db: SqlExecutor, st: TurnState) {
@@ -187,6 +188,8 @@ export async function advanceDay(db: SqlExecutor, action?: DayAction): Promise<D
   const calendar = await calendarData(db);
   // Milestones reached (a game, an event settled, the week's processing) keep their memorial prompt (T6-13).
   const memorials = await detectMemorials(db, date, calendar.weather, Boolean(turn));
+  // Outfits reached (an affinity level, a won Étoile Bowl; T6-15).
+  await syncCostumes(db, date);
   // The new slot may begin with an event of its own (docs/02 §11.8).
   const auto = await drawEvent(db, calendar, 'AUTO');
   const event = auto ? await eventView(db, auto.event, auto.cast) : undefined;

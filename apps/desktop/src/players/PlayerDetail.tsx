@@ -11,6 +11,7 @@ import { t } from '../i18n/index.ts';
 import { PlayerCard } from './PlayerCard.tsx';
 import { AbilityChip, RankBadge, tk } from './parts.tsx';
 import { VisualTab, type VisualActions } from './VisualTab.tsx';
+import { Wardrobe, type WardrobeApi } from './Wardrobe.tsx';
 
 /** docs/04 §2 groups, by their first attribute code (the order of ATTR_CODES). */
 const GROUPS: readonly (readonly [string, number])[] = [
@@ -21,7 +22,7 @@ const GROUPS: readonly (readonly [string, number])[] = [
 /** Positions shown in the fit list besides the own: proficiency from this value (judgement, T3-05). */
 const FIT_SHOWN = 50;
 
-const TABS = ['overview', 'attrs', 'abilities', 'chemistry', 'visual'] as const;
+const TABS = ['overview', 'attrs', 'abilities', 'chemistry', 'visual', 'costume'] as const;
 const LATER = ['growth', 'stats', 'character', 'history'] as const;
 type Tab = (typeof TABS)[number];
 
@@ -33,6 +34,7 @@ export function PlayerDetail({
   now = () => new Date().toISOString(),
   initialTab = 'overview',
   onKnackFocus,
+  wardrobe,
 }: {
   p: RosterPlayer;
   club: ClubRef;
@@ -43,6 +45,8 @@ export function PlayerDetail({
   initialTab?: Tab;
   /** Points her knacks at an ability (none: her nearest epiphany; T6-11). */
   onKnackFocus?: (ability: string | undefined) => void;
+  /** Her outfits (T6-15). */
+  wardrobe?: WardrobeApi;
 }) {
   const [tab, setTab] = useState<Tab>(initialTab);
   let at = 0;
@@ -66,7 +70,7 @@ export function PlayerDetail({
             type="button"
             role="tab"
             aria-selected={tab === x}
-            disabled={x === 'visual' && !visual}
+            disabled={(x === 'visual' && !visual) || (x === 'costume' && !wardrobe)}
             onClick={() => setTab(x)}
           >
             {tk(`player.tab.${x}`)}
@@ -248,6 +252,7 @@ export function PlayerDetail({
             ))}
           </ul>
         ))}
+      {tab === 'costume' && wardrobe && <Wardrobe api={wardrobe} />}
       {tab === 'visual' && visual && (
         <VisualTab key={p.id} p={p} club={club} actions={visual} now={now} />
       )}

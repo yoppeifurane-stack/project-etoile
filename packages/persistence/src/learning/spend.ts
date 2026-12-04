@@ -19,7 +19,7 @@ export async function gameKey(save: SqlExecutor): Promise<string> {
 /** A use of points in a game (docs/02 §10.6). */
 export interface Spend {
   readonly ref: string;
-  readonly type: PointType;
+  readonly type: PointType | 'ETOILE';
   readonly amount: number;
   readonly action: string;
   readonly target: unknown;

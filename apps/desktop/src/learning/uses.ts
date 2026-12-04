@@ -50,3 +50,31 @@ export function usesApi(
     },
   };
 }
+
+/**
+ * Buying an outfit with étoiles (T6-15, docs/02 §11.3): the same three phases as the other uses —
+ * learning.db PENDING, the worker's outfit and record, CONFIRMED; a refusal gives them back.
+ * @see docs/08_data_model.md §11.1
+ */
+export async function buyWithEtoiles(
+  learning: SqlExecutor,
+  save: SqlExecutor,
+  buy: (job: { readonly ref: string; readonly amount: number }) => Promise<{ ok: boolean; reason?: string }>,
+  amount: number,
+  clock: () => Date = () => new Date(),
+): Promise<SpendResult> {
+  const sp = { ref: newRef(), type: 'ETOILE' as const, amount, action: 'COSTUME', target: {}, now: clock().toISOString() };
+  if (!(await beginSpend(learning, sp, await gameKey(save)))) return 'SHORT';
+  try {
+    const r = await buy({ ref: sp.ref, amount });
+    if (!r.ok) {
+      await reconcileSpends(learning, save);
+      return r.reason ?? 'REFUSED';
+    }
+  } catch (e) {
+    await reconcileSpends(learning, save);
+    throw e;
+  }
+  await confirmSpend(learning, sp.ref);
+  return 'OK';
+}

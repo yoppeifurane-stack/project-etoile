@@ -176,3 +176,10 @@ describe('the least character layer (T6-12, docs/02 §14.1)', () => {
     assert.ok(pickEvent([daily], ctx({ trigger: 'AUTO' }), rel));
   });
 });
+
+describe('costume effects (T6-15)', () => {
+  it('an event outfit goes to the cast member', () => {
+    const d = eventDeltas([{ type: 'COSTUME', role: 'A', outfit: 'EVENT_2' }], { A: 'P9' }, rel);
+    assert.deepEqual(d.costumes, ['P9:EVENT_2']);
+  });
+});
