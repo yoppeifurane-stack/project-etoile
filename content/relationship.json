@@ -7,5 +7,6 @@
   "morale": { "S": 2, "M": 4, "L": 8 },
   "autoChance": { "season": 0.35, "offseason": 0.18 },
   "actionEventChance": 0.75,
+  "minimalKinds": ["PRACTICE", "MATCH", "SEASON"],
   "defaults": { "fanService": 1, "romance": 1 }
 }

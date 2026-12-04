@@ -68,7 +68,10 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
   const userId = Number(u?.['team_id'] ?? 0);
   const abbr = String(u?.['abbr'] ?? '');
   // ③ The main characters on the roster (① the event cast and ② a milestone come with T6-09).
-  const cast = await db.query(
+  // The character layer at its least (docs/02 §14.1, T6-12): nobody on the stage, no outing.
+  const settings = await eventSettings(db);
+  const minimal = settings.display === 'MINIMAL';
+  const cast = minimal ? [] : await db.query(
     `SELECT c.content_key, c.player_id FROM characters c JOIN players p ON p.player_id = c.player_id
       WHERE c.role = 'MAIN' AND p.team_id = ? ORDER BY c.content_key`,
     [userId],
@@ -128,9 +131,9 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
   );
   if (Number(ending?.['n'] ?? 0) > 0) notices.push({ kind: 'CONTRACT', count: Number(ending!['n']) });
   const pending = await pendingEvent(db);
-  const outing = calendar.actionSlot ? await outingChoices(db, userId) : undefined;
+  const outing = calendar.actionSlot && !minimal ? await outingChoices(db, userId) : undefined;
   return {
-    settings: await eventSettings(db),
+    settings,
     ...(outing ? { outing } : {}),
     calendar,
     scene: { location, time: calendar.time, weather: calendar.weather, key: sceneKey(location, calendar.time, calendar.weather) },

@@ -6,10 +6,12 @@
 import { useState } from 'react';
 import { DIFFICULTIES, validNickname, type Difficulty } from '@etoile/core';
 import { t } from '../i18n/index.ts';
+import { CharacterSettings, type CharacterChoice } from './CharacterSettings.tsx';
 
 export interface NewGameChoice {
   readonly difficulty: Difficulty;
   readonly nickname: string;
+  readonly character: CharacterChoice;
 }
 
 export function NewGame({
@@ -27,13 +29,14 @@ export function NewGame({
 }) {
   const [nickname, setNickname] = useState(defaultNickname);
   const [difficulty, setDifficulty] = useState<Difficulty>('NORMAL');
+  const [character, setCharacter] = useState<CharacterChoice>({ fanService: 1, romance: 1, display: 'FULL' });
   const ok = validNickname(nickname);
   return (
     <form
       className="new-game"
       onSubmit={(e) => {
         e.preventDefault();
-        if (ok && !busy) onStart({ difficulty, nickname: nickname.trim() });
+        if (ok && !busy) onStart({ difficulty, nickname: nickname.trim(), character });
       }}
     >
       <h2>{t('newGame.heading')}</h2>
@@ -67,6 +70,8 @@ export function NewGame({
           </label>
         ))}
       </fieldset>
+      <h3>{t('newGame.character')}</h3>
+      <CharacterSettings value={character} busy={busy} onChange={setCharacter} />
       <div className="actions">
         <button type="submit" disabled={!ok || busy}>
           {busy ? t('newGame.creating') : t('newGame.start')}

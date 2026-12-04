@@ -37,7 +37,7 @@ const base: StageData = {
     { kind: 'INJURY', name: 'Mio Sato', weeks: 2 },
     { kind: 'CONTRACT', count: 3 },
   ],
-  settings: { fanService: 1, romance: 1 },
+  settings: { fanService: 1, romance: 1, display: 'FULL', difficulty: 'NORMAL' },
   outing: {
     partners: [
       { playerId: 'P12', name: 'ソフィー', position: 'WR', level: 2, unique: true },
@@ -106,7 +106,7 @@ describe('the stage (T6-05)', () => {
   });
   it('a game day without anyone on the stage: the narration, a plain day on, 「観戦する」', () => {
     const h = show({
-      settings: { fanService: 1, romance: 1 },
+      settings: { fanService: 1, romance: 1, display: 'FULL', difficulty: 'NORMAL' },
       cash: 1,
       calendar: { ...calendar, slot: 'DAY', kind: 'GAME', actionSlot: false, weekday: 6, date: '2027-09-19', time: 'day', game: { ...calendar.game!, date: '2027-09-19', today: true } },
       scene: { location: 'stadium', time: 'day', weather: 'clear', key: 'stadium.day.clear' },
@@ -139,12 +139,21 @@ describe('an outing (T6-10)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Dana Kimと水族館へ' }));
     expect(h.onOuting).toHaveBeenLastCalledWith('P40', 'aquarium');
     cleanup();
-    show({ ...base, settings: { fanService: 0, romance: 0 } });
+    show({ ...base, settings: { fanService: 0, romance: 0, display: 'FULL', difficulty: 'NORMAL' } });
     expect(screen.getByRole('button', { name: 'お出かけ' })).toBeTruthy();
   });
   it("an outing's outcome is shown at the spot", () => {
     show(base, { cast: {}, place: 'aquarium', outcome: { reply: [{ speaker: 'A', name: 'Dana Kim', text: '水族館、楽しかった！' }], refused: false, lines: [] } });
     expect(screen.getByRole('region', { name: '舞台' }).getAttribute('data-scene')).toBe('aquarium.night.rain');
+  });
+});
+
+describe('the least character layer (T6-12)', () => {
+  it('only the session among the actions', () => {
+    show({ ...base, character: undefined as never, settings: { fanService: 0, romance: 0, display: 'MINIMAL', difficulty: 'NORMAL' } });
+    expect(screen.queryByRole('button', { name: '会話' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /外出|お出かけ/ })).toBeNull();
+    expect(screen.getByRole('button', { name: '自主トレ指導' })).toBeTruthy();
   });
 });
 

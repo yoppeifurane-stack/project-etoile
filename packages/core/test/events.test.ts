@@ -12,6 +12,7 @@ const rel = RelationshipSchema.parse({
   morale: { S: 2, M: 4, L: 8 },
   autoChance: { season: 1, offseason: 1 },
   actionEventChance: 1,
+  minimalKinds: ['PRACTICE', 'MATCH', 'SEASON'],
   defaults: { fanService: 1, romance: 1 },
 });
 const ev = (o: Record<string, unknown>): EventDef => EventSchema.parse({ kind: 'DAILY', trigger: 'TALK', titleJa: 't', scenes: [{ speaker: 'A', textJa: 'x' }], ...o });
@@ -162,5 +163,15 @@ describe('knacks (T6-11, docs/02 §11.10)', async () => {
     const base = epiphanyCandidates(holder, { snapShare: 1, practiced: new Set() }, abilities, g).find((x) => x.id === a.id)!;
     const k = epiphanyCandidates(holder, { snapShare: 1, practiced: new Set(), knacks: new Map([[a.id, 4]]) }, abilities, g).find((x) => x.id === a.id)!;
     assert.ok(Math.abs(k.chance - base.chance * (1 + g.knack.perLevel * 4)) < 1e-12);
+  });
+});
+
+describe('the least character layer (T6-12, docs/02 §14.1)', () => {
+  it('only the minimal kinds happen', () => {
+    const daily = ev({ id: 'd', trigger: 'AUTO', cast: [{ role: 'A', where: {} }] });
+    const practice = ev({ id: 'p', kind: 'PRACTICE', trigger: 'AUTO', cast: [{ role: 'A', where: {} }] });
+    assert.equal(pickEvent([daily], ctx({ trigger: 'AUTO', minimal: true }), rel), undefined);
+    assert.equal(pickEvent([daily, practice], ctx({ trigger: 'AUTO', minimal: true }), rel)?.event.id, 'p');
+    assert.ok(pickEvent([daily], ctx({ trigger: 'AUTO' }), rel));
   });
 });

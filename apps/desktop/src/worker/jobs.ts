@@ -27,6 +27,7 @@ import {
   takesKnack,
   promotionLines,
   validNickname,
+  DIFFICULTIES,
 } from '@etoile/core';
 import {
   ATTR_CODES,
@@ -145,6 +146,21 @@ function demoMatch(job: Extract<WorkerJob, { kind: 'demoMatch' }>): DemoMatchSum
   };
 }
 
+/** A setting written (docs/02 §14.1): the difficulty in the save's meta, the others in `game_settings`. */
+function settingStatement(key: Extract<WorkerJob, { kind: 'setSetting' }>['key'], value: string) {
+  const ok: Record<typeof key, (v: string) => boolean> = {
+    passGameDays: (v) => v === '0' || v === '1',
+    fanService: (v) => /^[0-3]$/.test(v),
+    romance: (v) => /^[0-2]$/.test(v),
+    display: (v) => v === 'FULL' || v === 'MINIMAL',
+    difficulty: (v) => (DIFFICULTIES as readonly string[]).includes(v),
+  };
+  if (!ok[key](value)) throw new Error(`bad setting ${key}=${value}`);
+  return key === 'difficulty'
+    ? { sql: 'UPDATE save_meta SET difficulty = ? WHERE id = 1', params: [value] }
+    : { sql: 'INSERT OR REPLACE INTO game_settings (key, value) VALUES (?, ?)', params: [key, value] };
+}
+
 /**
  * A new game (docs/02 §4.2, §13): the league with every roster, written into the open (empty)
  * database. @see docs/02 §4.2
@@ -179,6 +195,12 @@ async function newGame(job: Extract<WorkerJob, { kind: 'newGame' }>, db: SqlExec
       { sql: "UPDATE news SET turn_index = 0, refs_json = json_set(refs_json, '$.turnCode', 'O1') WHERE kind = 'EXPANSION'" },
     ]);
   }
+  if (job.settings)
+    await db.execBatch([
+      settingStatement('fanService', String(job.settings.fanService)),
+      settingStatement('romance', String(job.settings.romance)),
+      settingStatement('display', job.settings.display),
+    ]);
   const summary = await saveSummary(db);
   if (!summary) throw new Error('the new game was not written');
   return summary;
@@ -733,7 +755,7 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
     case 'replayEvent':
       return { kind: 'replayEvent', data: await replayEvent(db, job.id) };
     case 'setSetting':
-      await db.execBatch([{ sql: 'INSERT OR REPLACE INTO game_settings (key, value) VALUES (?, ?)', params: [job.key, job.value] }]);
+      await db.execBatch([settingStatement(job.key, job.value)]);
       return { kind: 'setSetting', data: await calendarData(db) };
     case 'renameClub': {
       // The club's name can be changed in the settings (T6-01, docs/02 §4.3).
