@@ -107,6 +107,15 @@ describe('lintContent on broken content', () => {
     expectError(issues, 'events', 'generic_leader_01', /role A can never be cast/);
   });
 
+  it('reports an asset place that is not a place of the game (docs/12 §2)', () => {
+    const issues = lintContent(
+      withFile('assets/vocabulary.json', (j) => {
+        (j.bg as { locations: string[] }).locations.push('moon');
+      }),
+    );
+    expectError(issues, 'assets/vocabulary.json', 'bg.locations', /moon is not a place/);
+  });
+
   it('reports a reference to a route that does not exist', () => {
     const issues = lintContent(
       withFile('plays/offense/SG_MESH.json', (j) => {

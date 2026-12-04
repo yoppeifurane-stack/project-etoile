@@ -1,0 +1,102 @@
+{
+  "version": "1.0.0",
+  "bg": {
+    "template": "Background illustration for a visual novel scene: {place}, {time}{weather}. Widescreen 16:9, at least 2560 pixels wide. No people, no text, no logos, no real sports teams or real brands (a fictional league). Leave the center and the right side of the picture calm and uncluttered: a character will stand there. Composition with depth, eye level. Style: semi-realistic high-quality anime-style illustration, soft detailed lighting, to match painted character portraits.",
+    "places": {
+      "office": "a modern general manager office of a professional football club, desk with tactics papers, large window over the city",
+      "locker": "a professional football team locker room with wooden lockers and team jerseys hanging, benches",
+      "practice_field": "an outdoor football practice field with goal posts, tackling sleds and cones, training facility buildings",
+      "stadium": "a large professional football stadium seen from the sideline, full stands, bright field lines",
+      "gym": "a professional athletes weight room with racks, dumbbells and rubber floor",
+      "cafeteria": "a sports club cafeteria with long tables and a buffet counter",
+      "city": "a downtown street of an American city with shops and crosswalks",
+      "cafe": "a cozy cafe interior with wooden tables, warm lamps and a counter",
+      "hotel": "a hotel room for a traveling team, neat bed and window with city view",
+      "airport": "an airport departure lounge with large windows and planes outside",
+      "beach": "a sandy beach with gentle waves and a boardwalk",
+      "camp": "a summer training camp: dormitory buildings beside practice fields in the countryside",
+      "cinema": "a movie theater lobby with posters (no readable text) and soft lights",
+      "aquarium": "an aquarium tunnel with fish and blue light",
+      "night_view": "a hilltop overlook with a city skyline in the distance",
+      "shopping": "a lively shopping street with boutique windows",
+      "amusement_park": "an amusement park with a Ferris wheel and colorful rides",
+      "museum": "an art museum gallery with paintings and a polished floor",
+      "bowling": "a bowling alley with lanes and colorful lighting",
+      "food_stall": "a street food market with stalls and paper lanterns",
+      "drive": "a coastal road along the sea seen from a car"
+    },
+    "times": {
+      "day": "in the daytime with natural light",
+      "evening": "at dusk with orange sunset light",
+      "night": "at night with artificial lights"
+    },
+    "weathers": {
+      "": "",
+      "rain": ", rainy with wet reflections",
+      "snow": ", snowing with light snow cover",
+      "fog": ", foggy and misty"
+    }
+  },
+  "bgm": {
+    "template": "Instrumental background music for a sports management game with a visual novel style: {scene}, mood: {mood}. Length 90 to 150 seconds, seamless loop (the end flows back into the start, no fade in or out, no long silence). No vocals. Moderate dynamics so dialogue text can be read over it.",
+    "scenes": {
+      "title": "the title screen",
+      "home": "the everyday home screen of a football club's general manager",
+      "office": "management work: contracts, roster and finances",
+      "event": "a story scene with a player",
+      "date": "a date in town",
+      "learning": "studying French vocabulary",
+      "match": "watching a live American football game",
+      "result": "the moments after the game",
+      "offseason": "the quiet off-season",
+      "playoff": "the playoffs",
+      "draft": "draft day",
+      "credits": "the ending credits"
+    },
+    "moods": {
+      "calm": "calm and relaxed",
+      "bright": "bright and hopeful",
+      "warm": "warm and gentle",
+      "tense": "tense and driving",
+      "sad": "sad but not hopeless",
+      "triumphant": "triumphant and grand",
+      "romantic": "tender and romantic",
+      "playful": "playful and light",
+      "night": "quiet night time"
+    }
+  },
+  "jingle": {
+    "template": "A short instrumental jingle (2 to 5 seconds) for a sports game: {event}. Clear start, clean ending, no vocals.",
+    "events": {
+      "touchdown": "the team scores a touchdown",
+      "field_goal": "a field goal is good",
+      "safety": "a safety",
+      "turnover": "the defense takes the ball away",
+      "win": "the team wins the game",
+      "loss": "the team loses the game",
+      "tie": "the game ends in a tie",
+      "playoff_berth": "the team clinches a playoff spot",
+      "champion": "the team wins the championship",
+      "level_up": "a player's bond level goes up",
+      "knack": "a player gets the knack of a skill",
+      "ability": "a player learns a special ability",
+      "memorial": "a memorable milestone",
+      "new_season": "a new season begins",
+      "signing": "a player signs a contract",
+      "notice": "a gentle notification"
+    }
+  },
+  "fx": {
+    "template": "A short overlay animation (2 to 6 seconds, 16:9, at least 1280 pixels wide) for a sports game: {event}. Transparent-looking dark background, light effects and particles, no text, no logos, no people.",
+    "events": {
+      "touchdown": "a touchdown celebration burst",
+      "win": "a victory celebration with confetti",
+      "loss": "a quiet fade after a loss",
+      "champion": "a championship celebration with golden confetti and fireworks",
+      "level_up": "soft sparkles for a deeper bond",
+      "ability": "a golden flash for a new special ability",
+      "memorial": "a gentle glow for a memorable moment",
+      "playoff_berth": "a glowing banner sweep for clinching the playoffs"
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "version": "1.0.0",
+  "variables": {
+    "timeMood": {
+      "from": "time",
+      "map": {
+        "day": "bright",
+        "evening": "warm",
+        "night": "calm"
+      }
+    },
+    "resultMood": {
+      "from": "result",
+      "map": {
+        "W": "triumphant",
+        "L": "sad",
+        "T": "calm"
+      }
+    },
+    "matchMood": {
+      "from": "state",
+      "map": {
+        "close": "tense",
+        "ahead": "bright",
+        "behind": "tense",
+        "late": "tense",
+        "normal": "tense"
+      }
+    },
+    "eventMood": {
+      "from": "kind",
+      "map": {
+        "STORY": "warm",
+        "DAILY": "bright",
+        "DATE": "romantic",
+        "FANSERVICE": "playful",
+        "GENERIC": "bright",
+        "PRACTICE": "bright",
+        "MATCH": "tense",
+        "SEASON": "calm",
+        "GROUP": "playful",
+        "RIVAL": "tense"
+      }
+    }
+  },
+  "scenes": {
+    "title": {
+      "bg": "stadium_night",
+      "bgm": "title_{timeMood}"
+    },
+    "stage": {
+      "bg": "{location}_{time}_{weather}",
+      "bgm": "home_{timeMood}"
+    },
+    "office": {
+      "bg": "office_{time}",
+      "bgm": "office_calm"
+    },
+    "event": {
+      "bg": "{location}_{time}_{weather}",
+      "bgm": "event_{eventMood}"
+    },
+    "date": {
+      "bg": "{location}_{time}_{weather}",
+      "bgm": "date_romantic"
+    },
+    "learning": {
+      "bg": "cafe_{time}",
+      "bgm": "learning_calm"
+    },
+    "match": {
+      "bg": "stadium_{time}_{weather}",
+      "bgm": "match_{matchMood}"
+    },
+    "match.score": {
+      "jingle": "{event}",
+      "fx": "{event}"
+    },
+    "match.end": {
+      "bg": "stadium_{time}_{weather}",
+      "bgm": "result_{resultMood}",
+      "jingle": "{outcome}",
+      "fx": "{outcome}"
+    },
+    "offseason": {
+      "bg": "office_{time}",
+      "bgm": "offseason_calm"
+    },
+    "draft": {
+      "bg": "office_night",
+      "bgm": "draft_tense"
+    },
+    "playoff": {
+      "bg": "stadium_night",
+      "bgm": "playoff_tense"
+    },
+    "milestone": {
+      "jingle": "{event}",
+      "fx": "{event}"
+    }
+  },
+  "first": [
+    "office_day",
+    "stadium_night",
+    "practice_field_day",
+    "locker_day",
+    "office_night",
+    "home_bright",
+    "home_calm",
+    "match_tense",
+    "touchdown",
+    "win"
+  ]
+}

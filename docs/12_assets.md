@@ -1,0 +1,106 @@
+# 12. アセット基盤（背景・BGM・ジングル・演出動画）
+
+ADR-009。ユーザーは素材を作って GitHub のブラウザ画面から `raw_assets/` にアップロードするだけ。変換と組み込みは GitHub Actions が自動で行う。ゲームは場面に合わせて素材を切り替え、素材が無いときは決まった順で代わりを選ぶ。**キャラクターの画像は対象外**（ユーザーデータ、`11`・ルール10）。実行時のネットワーク通信はしない（ルール8）：素材はアプリに同梱する。
+
+## 1. 素材の種類
+
+| 種類 | アップロード先 | 入力 | 出力（`apps/desktop/public/assets/`） |
+|---|---|---|---|
+| 背景 | `raw_assets/bg/` | PNG・JPEG・WebP | `bg/<名前>.webp`（長辺2560px、品質85）と `bg/thumb/<名前>.webp`（長辺480px） |
+| BGM | `raw_assets/bgm/` | MP3・WAV・OGG・M4A・FLAC | `bgm/<名前>.mp3`（192kbps、−18 LUFS、トゥルーピーク −1.5 dBTP） |
+| ジングル | `raw_assets/jingle/` | 同上 | `jingle/<名前>.mp3`（−16 LUFS、−1.5 dBTP） |
+| 演出動画 | `raw_assets/fx/` | MP4・MOV・WebM・GIF | `fx/<名前>.mp4`（H.264、幅1280px、音なし）と `fx/<名前>.webp`（最初のコマ）。8秒を超えたら警告 |
+
+1ファイル25MBまで（GitHub のブラウザからのアップロードの上限）。素材の合計が700MBを超えたら警告する（アプリの大きさ）。
+
+## 2. 名前の規則
+
+英小文字・数字・アンダースコアだけ。拡張子は小文字・大文字どちらでもよい。語の一覧は `content/assets/vocabulary.json`。
+
+| 種類 | 形 | 例 |
+|---|---|---|
+| 背景 | `場所_時間帯[_天気][_番号]` | `stadium_night_rain.png`、`cafe_day.png`、`city_evening_2.jpg` |
+| BGM | `場面[_雰囲気][_番号]` | `home_calm.mp3`、`match_tense_2.wav` |
+| ジングル | `出来事[_番号]` | `touchdown.mp3`、`win_2.mp3` |
+| 演出動画 | `出来事[_番号]` | `win.mp4`、`touchdown_2.gif` |
+
+- 場所はゲームの場所ID（舞台の12か所と外出の9か所、計21）：office・locker・practice_field・stadium・gym・cafeteria・city・cafe・hotel・airport・beach・camp・cinema・aquarium・night_view・shopping・amusement_park・museum・bowling・food_stall・drive。アンダースコアを含む場所があるので、名前は**一覧の語に最長で合わせて**読む（`practice_field_day` は場所 `practice_field`・時間帯 `day`）。
+- 時間帯は `day`・`evening`・`night`。天気は `rain`・`snow`・`fog`（晴れは書かない）。
+- BGM の場面・雰囲気、ジングル・演出動画の出来事は `vocabulary.json` の一覧から。
+- 番号つき（`_2`、`_3`…）は同じ条件の差し替え候補。番号なしは1番目。表示のたびに順に使う。
+- 名前の「キー」は番号を除いた部分（`city_evening_2` のキーは `city_evening`）。
+
+## 3. 変換パイプライン（`.github/workflows/assets.yml`）
+
+- きっかけ：main への push のうち `raw_assets/**` の変更、と手動実行（workflow_dispatch）。`concurrency` で1本ずつ。ランナーは Ubuntu だけ。
+- 手順：ffmpeg と libwebp（cwebp）を入れ、`pnpm assets:build` を動かす。
+- `pnpm assets:build`（`tools/assets/build.ts`）：
+  1. `raw_assets/{bg,bgm,jingle,fx}/` のファイルを、名前の規則で読む（`packages/assets`）。README.md と `.gitkeep` は無視。
+  2. 合うものを変換して `apps/desktop/public/assets/` に書く（同じ名前は置き換え）。
+  3. `content/assets/manifest.generated.json`（素材の一覧）と `docs/assets-todo.md`（足りない素材と Gemini プロンプト）を作り直す。
+  4. 処理した元ファイルを `raw_assets/` から消す。合わないファイル・変換できないファイルは残す。
+  5. 結果を `tools/assets/out/summary.md`（追加したもの、警告、合わない名前と近い正しい名前の候補、素材の合計サイズ）に書く。
+- 変換できたら、出力・manifest・`assets-todo.md`・消した元ファイルを1つのコミットにして main に push する（ボットのコミットは `raw_assets/**` を変えるが、push したのが Actions なので次の実行は起きない）。
+- 名前が規則に合わないファイルや警告があれば、ラベル `assets` の Issue を1つ開く（開いたものがあれば本文を更新）。追加したものの要約も同じ Issue に書く。
+- permissions は `contents: write` と `issues: write`。
+- ローカルでも同じコマンドで動く（ffmpeg と cwebp が要る）。`--dry-run` で変換せずに名前の確認だけ。
+
+## 4. manifest（`content/assets/manifest.generated.json`、手で編集しない）
+
+```json
+{
+  "version": 1,
+  "totalBytes": 123456,
+  "bg": { "stadium_night": [{ "file": "bg/stadium_night.webp", "thumb": "bg/thumb/stadium_night.webp", "width": 2560, "height": 1440, "bytes": 456789 }] },
+  "bgm": { "home_calm": [{ "file": "bgm/home_calm.mp3", "bytes": 3456789, "seconds": 120.5 }] },
+  "jingle": { "touchdown": [{ "file": "jingle/touchdown.mp3", "bytes": 45678, "seconds": 3.2 }] },
+  "fx": { "win": [{ "file": "fx/win.mp4", "poster": "fx/win.webp", "bytes": 567890, "seconds": 4.0 }] }
+}
+```
+
+キーごとに、番号の順に並べる。パスは `public/assets/` からの相対。
+
+## 5. 場面と素材の対応（`content/assets/scenes.json`）
+
+画面は**場面キー**と文脈（日付・場所・時間帯・天気・会場・試合の状況・結果・出来事）を渡すだけ。`scenes.json` が場面キーから背景・BGM・ジングル・演出動画の名前を決める。
+
+- 名前の型は `{変数}` を差し込む：`{location}`・`{time}`・`{weather}`（`clear` のときは空、前のアンダースコアごと消える）・`{event}`・`{outcome}` など。
+- `variables` は文脈から雰囲気などを引く表（例：`timeMood` は時間帯から day→bright、evening→warm、night→calm）。
+- 場面キーの一覧：title・stage・office・event・date・learning・match・match.score・match.end・offseason・draft・playoff・milestone。
+- `first`：最初に作ると効果の大きい素材（`assets-todo.md` の先頭に出す）。
+
+## 6. 代わりの選び方（`packages/assets` の `resolve*`）
+
+| 種類 | 順番 |
+|---|---|
+| 背景 | そのまま → 天気を外す → 時間帯を外す（同じ場所のほかの時間帯：day・evening・night の近い順）→ 近い場所（`vocabulary.json` の `near`、1段）で同じ順 → チームカラーのグラデーション |
+| BGM | そのまま → 同じ場面の別の雰囲気（`nearMoods` の順、それから一覧の順）→ 今の曲を続ける → 無音 |
+| ジングル | そのまま → 無音 |
+| 演出動画 | そのまま → 文字のバナー |
+
+- 番号つきの候補は、同じキーで呼ばれるたびに順に使う（キーごとの回数で選ぶ。乱数は使わない）。
+- 読み込めないファイルは記録し、そのセッションでは以後使わない（次の候補へ）。
+
+## 7. ゲーム側
+
+- **AssetProvider**：manifest を読み、名前からファイルの URL を返す。読めなかったファイルを覚える。
+- **SceneDirector と `useScene(key, context)`**：場面キーから背景・BGM・ジングル・演出を決めて、背景（`registerBackground` の代わりに直接）・`AudioManager`・`FxPlayer` に渡す。舞台（T6-05）の `playBgm`・`playSe`・背景の差し込み口はここにつなぐ。
+- **背景**：切り替えのときクロスフェード（0.6秒）。素材が無ければ今までのグラデーション（場所の色、時間帯と天気の色を重ねる）。
+- **AudioManager（Web Audio）**：
+  - 最初のクリックかタップで音を有効にする（ブラウザの自動再生の制限）。
+  - ループの継ぎ目は、曲の終わりの前で次の再生を重ねるクロスフェードで隠す（MP3 の前後の無音）。曲の切り替えは1.5秒のクロスフェード。
+  - ジングルの間は BGM の音量を下げる（ダッキング）。
+  - 音量は全体・BGM・ジングル・効果の4つとミュート。アプリの設定（`game_settings` ではなく端末ごとの設定）に保存する。
+  - ウィンドウが裏に回ったら止め、戻ったら続ける。
+- **FxPlayer**：演出動画を画面の上に重ねて1回再生する（音なし）。OS の「視差効果を減らす」（`prefers-reduced-motion`）がオンなら、文字のバナーにする。動画が無いときも文字のバナー。
+- **素材の状況の画面**：場面ごとに、使っている素材・足りない素材・その Gemini プロンプト（コピーボタンつき）。
+
+## 8. プロンプト（`content/assets/prompts.json`）
+
+- 背景：16:9、2560px 以上、人物なし、文字やロゴなし、画面の中央から右にキャラクターが立つ前提の構図、写実寄りの高品質なイラスト（キャラクターの1枚絵に合わせる）、架空のリーグ（実在の球団・ロゴは出さない）。場所・時間帯・天気の言い回しを差し込む。
+- BGM：場面と雰囲気、長さ（90〜150秒）、ループしやすいこと（終わりが始まりにつながる、フェードなし）、歌なし。
+- ジングル：2〜5秒、出来事。演出動画：2〜6秒、文字・ロゴ・人物なし。
+
+## 9. 足りない素材の一覧（`docs/assets-todo.md`、自動生成）
+
+`scenes.json` から呼ばれうる名前のうち、manifest に無いもの。背景は場所×時間帯（天気は任意として後ろに）、BGM は場面×呼ばれうる雰囲気、ジングル・演出は出来事の一覧。先頭に `first` の10個。各行に名前（拡張子なし）とプロンプト。

@@ -42,7 +42,8 @@ import { ExpansionSchema, type Expansion } from './schemas/expansion.ts';
 import { CalendarSchema, type Calendar } from './schemas/calendar.ts';
 import { CharacterSchema, type CharacterDef } from './schemas/character.ts';
 import { checkEvents } from './eventLint.ts';
-import { CostumesSchema, DatesSchema, EventPackSchema, MemorialPromptsSchema, type Costumes, RelationshipSchema, type Dates, type EventDef, type EventPack, type MemorialPrompts, type Relationship } from './schemas/events.ts';
+import { EVENT_LOCATIONS, CostumesSchema, DatesSchema, EventPackSchema, MemorialPromptsSchema, type Costumes, RelationshipSchema, type Dates, type EventDef, type EventPack, type MemorialPrompts, type Relationship } from './schemas/events.ts';
+import { AssetManifestSchema, AssetPromptsSchema, AssetScenesSchema, AssetVocabularySchema, type AssetVocabulary } from './schemas/assets.ts';
 
 /** A content file: path relative to content/ with `/` separators, and its text. */
 export interface ContentFile {
@@ -84,6 +85,10 @@ const SINGLE_FILES = {
   'dates.json': DatesSchema,
   'memorial_prompts.json': MemorialPromptsSchema,
   'costumes.json': CostumesSchema,
+  'assets/vocabulary.json': AssetVocabularySchema,
+  'assets/scenes.json': AssetScenesSchema,
+  'assets/prompts.json': AssetPromptsSchema,
+  'assets/manifest.generated.json': AssetManifestSchema,
 } as const;
 type SingleName = keyof typeof SINGLE_FILES;
 
@@ -500,6 +505,18 @@ function analyze(files: readonly ContentFile[]): {
       .filter((ch) => (ch.dateLikes ?? []).some((id) => (ch.dateDislikes ?? []).includes(id)))
       .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'dateDislikes', message: 'a spot both liked and disliked' })),
   ].map((x) => ({ severity: 'error' as const, ...x }));
+  // The asset vocabulary (docs/12 §2): its places are the game's, its near places and moods its own.
+  const av = parsed.single['assets/vocabulary.json'] as AssetVocabulary;
+  const assetIssues = [
+    ...EVENT_LOCATIONS.filter((l) => !av.bg.locations.includes(l)).map((l) => ({ where: 'bg.locations', message: `the place ${l} is missing` })),
+    ...av.bg.locations.filter((l) => !(EVENT_LOCATIONS as readonly string[]).includes(l)).map((l) => ({ where: 'bg.locations', message: `${l} is not a place of the game` })),
+    ...Object.entries(av.bg.near)
+      .filter(([a, b]) => !av.bg.locations.includes(a) || !av.bg.locations.includes(b))
+      .map(([a]) => ({ where: `bg.near.${a}`, message: 'unknown place' })),
+    ...Object.entries(av.bgm.nearMoods)
+      .filter(([a, b]) => !av.bgm.moods.includes(a) || b.some((m) => !av.bgm.moods.includes(m)))
+      .map(([a]) => ({ where: `bgm.nearMoods.${a}`, message: 'unknown mood' })),
+  ].map((x) => ({ severity: 'error' as const, file: 'assets/vocabulary.json', ...x }));
   // costumes.json (T6-15): ids once each; an event outfit given by an event is one unlocked by events.
   const outfitIds = loaded.costumes.outfits.map((o) => o.id);
   const eventOutfits = new Set(loaded.costumes.outfits.filter((o) => o.unlock.type === 'EVENT').map((o) => o.id));
@@ -511,5 +528,5 @@ function analyze(files: readonly ContentFile[]): {
         .map((x) => ({ file: 'events', where: e.id, message: `the outfit ${x.type === 'COSTUME' ? x.outfit : ''} is not one events give (costumes.json, unlock EVENT)` })),
     ),
   ].map((x) => ({ severity: 'error' as const, ...x }));
-  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues, ...talkIssues, ...dateIssues, ...costumeIssues], loaded };
+  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues, ...talkIssues, ...assetIssues, ...dateIssues, ...costumeIssues], loaded };
 }

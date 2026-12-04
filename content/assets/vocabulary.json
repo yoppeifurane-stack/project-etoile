@@ -1,0 +1,156 @@
+{
+  "version": "1.0.0",
+  "bg": {
+    "locations": [
+      "office",
+      "locker",
+      "practice_field",
+      "stadium",
+      "gym",
+      "cafeteria",
+      "city",
+      "cafe",
+      "hotel",
+      "airport",
+      "beach",
+      "camp",
+      "cinema",
+      "aquarium",
+      "night_view",
+      "shopping",
+      "amusement_park",
+      "museum",
+      "bowling",
+      "food_stall",
+      "drive"
+    ],
+    "times": [
+      "day",
+      "evening",
+      "night"
+    ],
+    "weathers": [
+      "rain",
+      "snow",
+      "fog"
+    ],
+    "near": {
+      "office": "locker",
+      "locker": "office",
+      "practice_field": "stadium",
+      "stadium": "practice_field",
+      "gym": "locker",
+      "cafeteria": "locker",
+      "city": "office",
+      "cafe": "city",
+      "hotel": "city",
+      "airport": "city",
+      "beach": "drive",
+      "camp": "practice_field",
+      "cinema": "city",
+      "aquarium": "museum",
+      "night_view": "city",
+      "shopping": "city",
+      "amusement_park": "city",
+      "museum": "city",
+      "bowling": "gym",
+      "food_stall": "city",
+      "drive": "city"
+    }
+  },
+  "bgm": {
+    "scenes": [
+      "title",
+      "home",
+      "office",
+      "event",
+      "date",
+      "learning",
+      "match",
+      "result",
+      "offseason",
+      "playoff",
+      "draft",
+      "credits"
+    ],
+    "moods": [
+      "calm",
+      "bright",
+      "warm",
+      "tense",
+      "sad",
+      "triumphant",
+      "romantic",
+      "playful",
+      "night"
+    ],
+    "nearMoods": {
+      "calm": [
+        "warm",
+        "night"
+      ],
+      "bright": [
+        "playful",
+        "warm"
+      ],
+      "warm": [
+        "calm",
+        "bright"
+      ],
+      "tense": [
+        "calm"
+      ],
+      "sad": [
+        "calm",
+        "night"
+      ],
+      "triumphant": [
+        "bright"
+      ],
+      "romantic": [
+        "warm",
+        "calm"
+      ],
+      "playful": [
+        "bright",
+        "warm"
+      ],
+      "night": [
+        "calm",
+        "warm"
+      ]
+    }
+  },
+  "jingle": {
+    "events": [
+      "touchdown",
+      "field_goal",
+      "safety",
+      "turnover",
+      "win",
+      "loss",
+      "tie",
+      "playoff_berth",
+      "champion",
+      "level_up",
+      "knack",
+      "ability",
+      "memorial",
+      "new_season",
+      "signing",
+      "notice"
+    ]
+  },
+  "fx": {
+    "events": [
+      "touchdown",
+      "win",
+      "loss",
+      "champion",
+      "level_up",
+      "ability",
+      "memorial",
+      "playoff_berth"
+    ]
+  }
+}
