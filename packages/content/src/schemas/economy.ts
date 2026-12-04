@@ -185,6 +185,13 @@ export const EconomySchema = z.strictObject({
       faBid: z.record(z.string(), z.number().positive()),
       faBidStyle: z.record(z.string(), z.number().positive()),
       youthStyle: z.record(z.string(), z.number()),
+      /**
+       * The front office's quality (D-21, T6-02; the GM's acumen −1…1 drives it): the practice and
+       * coaching's growth × (1 + growth·q), the payroll used + payroll·q of the cap, and the
+       * re-signing price × (1 − resign·q) (a good front signs its core early and well), the yearly
+       * decline × (1 − decline·q) (its conditioning and medical work).
+       */
+      front: z.strictObject({ growth: z.number().min(0), payroll: z.number().min(0), resign: z.number().min(0).max(0.5), decline: z.number().min(0).max(1) }),
     }),
     /**
      * The contend–rebuild cycle (T4-15), decided at O1: a contender stays while it wins

@@ -101,7 +101,7 @@ export function League({ data, onClub }: { data: LeagueData; onClub: (team: stri
           </label>
           {club && (
             <p className="help">
-              {t('league.clubPlan', { mode: t(`league.mode.${club.mode}`), style: t(`league.style.${club.style}`) })}
+              {t('league.clubPlan', { mode: t(`league.mode.${club.mode}`), style: t(`league.style.${club.style}`), front: club.front })}
             </p>
           )}
           {club && (

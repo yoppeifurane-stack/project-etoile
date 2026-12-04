@@ -143,9 +143,33 @@ export function gmEyeSd(profile: GmProfile, market: 'FA' | 'DRAFT', eco: Economy
 }
 
 /** The share of the cap the club spends up to, by mode and style. @see docs/02 §7.6 (T4-15) */
-export function gmPayrollShare(mode: TeamMode, style: GmStyle, eco: Economy): number {
+export function gmPayrollShare(mode: TeamMode, style: GmStyle, eco: Economy, acumen = 0): number {
   const P = eco.gm.profile;
-  return Math.min(1, (P.payroll[mode] ?? 1) + (P.payrollStyle[style] ?? 0));
+  return Math.min(1, (P.payroll[mode] ?? 1) + (P.payrollStyle[style] ?? 0) + P.front.payroll * acumen);
+}
+
+/**
+ * The front office's development (D-21, T6-02): the practice and coaching of an AI club grow its
+ * players × this (a good front's plans and staff work; the user's club has its own choices).
+ * @see docs/05 §11 (D-21)
+ */
+export function frontGrowth(profile: GmProfile, eco: Economy): number {
+  return 1 + eco.gm.profile.front.growth * profile.acumen;
+}
+
+/** The front office's grade as the league sees it (S best … D), from the GM's acumen (D-21). */
+export function frontGrade(acumen: number): 'S' | 'A' | 'B' | 'C' | 'D' {
+  return acumen >= 0.6 ? 'S' : acumen >= 0.2 ? 'A' : acumen >= -0.2 ? 'B' : acumen >= -0.6 ? 'C' : 'D';
+}
+
+/** The yearly decline × for an AI club's front: its conditioning and medical work (D-21, T6-02). */
+export function frontDecline(profile: GmProfile, eco: Economy): number {
+  return Math.max(0, 1 - eco.gm.profile.front.decline * profile.acumen);
+}
+
+/** The re-signing price × for an AI club's front (D-21, T6-02). @see docs/05 §11 (D-21) */
+export function frontResign(profile: GmProfile, eco: Economy): number {
+  return 1 - eco.gm.profile.front.resign * profile.acumen;
 }
 
 /** The AI's FA offer as a multiple of the ask, by mode and style. @see docs/02 §7.6 (T4-15) */

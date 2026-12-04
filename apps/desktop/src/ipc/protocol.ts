@@ -974,6 +974,8 @@ export interface ClubPlayersData {
   /** The AI club's mode (CONTEND / MIDDLE / REBUILD) and style (FA / DRAFT / BALANCED), T4-15. */
   readonly mode: 'CONTEND' | 'MIDDLE' | 'REBUILD';
   readonly style: 'FA' | 'DRAFT' | 'BALANCED';
+  /** The front office's grade (D-21, T6-02): development, contracts, conditioning, scouting. */
+  readonly front: 'S' | 'A' | 'B' | 'C' | 'D';
   readonly players: readonly {
     readonly id: number;
     readonly name: string;

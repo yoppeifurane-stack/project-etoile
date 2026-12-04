@@ -319,7 +319,7 @@ export async function faResolution(
     const roster = b.roster.get(team) ?? [];
     const needs = rosterNeeds(roster.map((p) => p.position), eco);
     const bid = gmFaBid(mode, profile.style, eco);
-    let room = gmPayrollShare(mode, profile.style, eco) * b.cap - (b.payroll.get(team) ?? 0) - (reserve.get(team) ?? 0);
+    let room = gmPayrollShare(mode, profile.style, eco, profile.acumen) * b.cap - (b.payroll.get(team) ?? 0) - (reserve.get(team) ?? 0);
     let n = 0;
     for (const p of [...fas].sort((a, c) => appeal(c) - appeal(a) || a.playerId - c.playerId)) {
       if (n >= eco.fa.aiOffers || roster.length + n >= rosterMax(st.turnCode)) break;

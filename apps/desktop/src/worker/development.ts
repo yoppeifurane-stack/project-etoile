@@ -27,6 +27,8 @@ import {
   weeklyGrowth,
   type Award,
   type LeagueAbilityShares,
+  frontGrowth,
+  frontDecline as frontDeclineOf,
 } from '@etoile/core';
 import { ATTR_CODES, createRng, type AttrCode, type Attrs, type PlayerSnapshot, type Position } from '@etoile/engine';
 import {
@@ -44,8 +46,10 @@ import {
   type SqlStatement,
   type TurnState,
 } from '@etoile/persistence';
-import { content } from './content.ts';
+import { content, economy } from './content.ts';
 import { facilityLevels } from './finance.ts';
+import { gmProfiles } from './gm.ts';
+import { userAbbr } from './contracts.ts';
 import { growthFactors } from './staff.ts';
 import { practiceOf, type PlayerPractice } from './practice.ts';
 import { USES } from './learningUses.ts';
@@ -112,6 +116,12 @@ export async function developmentWeek(
   const levels = await facilityLevels(db);
   // The coaches' development (docs/02 §6.2 コーチ係数, T4-11).
   const coaching = await growthFactors(db);
+  // The AI clubs' front office (D-21, T6-02): how well their practice and coaching develop players.
+  const user = await userAbbr(db);
+  const eco = economy();
+  const aiProfiles = [...(await gmProfiles(db, st))].filter(([t]) => t !== user);
+  const front = new Map(aiProfiles.map(([t, pr]) => [t, frontGrowth(pr, eco)]));
+  const frontDecline = new Map(aiProfiles.map(([t, pr]) => [t, frontDeclineOf(pr, eco)]));
   const serious = o1 ? await seriouslyInjured(db, st.seasonId - 1, dev.retirement.seriousWeeks) : new Set<number>();
   const games = (await seasonGames(db, st.seasonId)).filter(
     (g) => g.turnCode === st.turnCode && g.status === 'FINAL',
@@ -211,13 +221,17 @@ export async function developmentWeek(
         { age, growthType: p.growthType, potential: p.potential, attrs, caps, exp },
         line?.snaps ?? 0,
         dev,
-        trained(pr?.effect.exp ?? 1, facilityEffect('TRAINING', levels.get(p.team)?.TRAINING ?? 1, c.finance) * (coaching.get(p.team)?.(p.position) ?? 1)),
+        trained(pr?.effect.exp ?? 1, facilityEffect('TRAINING', levels.get(p.team)?.TRAINING ?? 1, c.finance) * (coaching.get(p.team)?.(p.position) ?? 1) * (front.get(p.team) ?? 1)),
       );
       attrs = g.attrs;
       exp = g.exp;
     }
     if (o1) {
-      attrs = annualDecline({ age, position: p.position, growthType: p.growthType, attrs }, dev, rng);
+      const before = attrs;
+      const declined = annualDecline({ age, position: p.position, growthType: p.growthType, attrs }, dev, rng);
+      // The front office's conditioning (D-21, T6-02): a good one slows the decline, a poor one hastens it.
+      const keep = frontDecline.get(p.team) ?? 1;
+      attrs = keep === 1 ? declined : (Object.fromEntries(ATTR_CODES.map((a) => [a, Math.round(before[a] - (before[a] - declined[a]) * keep)])) as typeof attrs);
       statements.push(historyStatement(p.playerId, st.seasonId, 'O1', attrs, ovr(snap(attrs), c.ratings)));
       const chance = retirementChance(
         { age, ovr: ovr(snap(attrs), c.ratings), seriousInjury: serious.has(p.playerId), personality: p.personality },

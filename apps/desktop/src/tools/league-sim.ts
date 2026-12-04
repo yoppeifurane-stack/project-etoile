@@ -23,7 +23,7 @@ import { content } from '../worker/content.ts';
 import { setAutopilot } from '../worker/contracts.ts';
 import { runJob } from '../worker/jobs.ts';
 import { setMatchSimulator } from '../worker/match.ts';
-import { offTarget, seasonHealth, type SeasonHealth } from './leagueHealth.ts';
+import { correlation, offTarget, seasonHealth, type SeasonHealth } from './leagueHealth.ts';
 
 const seasons = intArg('seasons', 30);
 const seed = arg('seed', '20270301');
@@ -81,7 +81,7 @@ while (reports.length < seasons) {
   kpi = emptyKpiTotals();
   const v = (id: string) => h.lines.find((l) => l.id === id)!.value;
   console.log(
-    `${h.year} ${secs.toFixed(0)}s champion ${h.champion}  starters ${v('startersOvr').toFixed(1)}  L ${v('legendaryCount').toFixed(0)} E/R/red ${v('elitePct').toFixed(1)}/${v('rarePct').toFixed(1)}/${v('redPct').toFixed(1)}%  net ${v('netMin').toFixed(0)}…${v('netMax').toFixed(0)}`,
+    `${h.year} ${secs.toFixed(0)}s champion ${h.champion}  starters ${v('startersOvr').toFixed(1)}  L ${v('legendaryCount').toFixed(0)} E/R/red ${v('elitePct').toFixed(1)}/${v('rarePct').toFixed(1)}/${v('redPct').toFixed(1)}%  net ${v('netMin').toFixed(0)}…${v('netMax').toFixed(0)}  TSI sd ${v('tsiSpread').toFixed(2)} wins ${v('winsMin')}–${v('winsMax')}`,
   );
 }
 await pool.close();
@@ -98,6 +98,13 @@ const meanOf = (id: string) => last.reduce((s, r) => s + r.h.lines.find((l) => l
 const titles = new Map<string, number>();
 for (const r of reports) titles.set(r.h.champion, (titles.get(r.h.champion) ?? 0) + 1);
 const playoffClubs = new Set(reports.map((r) => r.h.champion)).size;
+// Do strong clubs stay strong (D-21)? Each season's wins against the season before's, the AI clubs.
+const persistence = reports.slice(1).map((r, i) => {
+  const prev = reports[i]!.h.wins;
+  const clubs = [...r.h.wins.keys()].filter((t) => prev.has(t)).sort();
+  return correlation(clubs.map((t) => prev.get(t)!), clubs.map((t) => r.h.wins.get(t)!));
+});
+const persistenceMean = persistence.length ? persistence.reduce((a, b) => a + b, 0) / persistence.length : 0;
 const summary = ids.map((id) => {
   const t = reports[0]!.h.lines.find((l) => l.id === id)!.target;
   const m = meanOf(id);
@@ -119,6 +126,8 @@ const text = [
     ['KPI', 'value', 'target'],
     kpiRows(kpiLater).map((k) => [k.id, k.inRange ? k.value.toFixed(k.digits) : `**${k.value.toFixed(k.digits)}⚠**`, `${k.min}〜${k.max}`]),
   ),
+  '',
+  `Wins from one season to the next (the AI clubs, D-21): correlation ${persistenceMean.toFixed(2)} (${persistence.map((x) => x.toFixed(2)).join(', ') || '—'}).`,
   '',
   `Champions: ${playoffClubs} clubs in ${reports.length} seasons; most titles ${Math.max(...titles.values())} (${[...titles].filter(([, n]) => n === Math.max(...titles.values())).map(([t]) => t).join(', ')}).`,
   '',

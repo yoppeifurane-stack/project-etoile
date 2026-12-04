@@ -4,7 +4,7 @@
  * decade's and the save's games together), the Hall of Fame and the club's drafts.
  * @see docs/06_ui_ux.md §4.10, §4.16, docs/02_gdd.md §12
  */
-import { LEADER_STATS } from '@etoile/core';
+import { frontGrade, LEADER_STATS } from '@etoile/core';
 import { hash64, parseSeed } from '@etoile/engine';
 import { leagueClubs, seasonPlayerLines, turnState, type LeagueClub, type SqlExecutor } from '@etoile/persistence';
 import type { ClubPlayersData, ClubRef, HistoryData, LeagueData, NewsItem } from '../ipc/protocol.ts';
@@ -141,6 +141,7 @@ export async function clubPlayers(db: SqlExecutor, team: string): Promise<ClubPl
     club: ref(club),
     mode: (await gmModes(db, st)).get(team) ?? 'MIDDLE',
     style: (await gmProfiles(db, st)).get(team)?.style ?? 'BALANCED',
+    front: frontGrade((await gmProfiles(db, st)).get(team)?.acumen ?? 0),
     players: rows.map((r) => {
       const id = Number(r['player_id']);
       const ovr = Number(r['ovr']);
