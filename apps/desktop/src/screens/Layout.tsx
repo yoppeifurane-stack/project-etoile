@@ -2,9 +2,11 @@
  * The common layout (docs/06 §3): the header (season, the club's record and place, money, cap,
  * learning, notifications, next week) over the left menu and the main area. Sections without a
  * screen yet are shown but disabled. The team colour is used only in the header band (§3.1).
- * @see docs/06_ui_ux.md §3, §3.1
+ * On a portrait screen (T6-06, docs/06 §9) the menu gives way to the tabs at the bottom; 「他」
+ * opens the whole menu.
+ * @see docs/06_ui_ux.md §3, §3.1, §9
  */
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { DashboardData } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { formatRecord, formatTurn } from '../i18n/format.ts';
@@ -14,6 +16,14 @@ export const SECTIONS = [
   'CONTRACTS', 'FINANCE', 'CHARACTERS', 'VOCABULARY', 'HISTORY', 'SETTINGS',
 ] as const; // prettier-ignore
 export type Section = (typeof SECTIONS)[number];
+
+/** The portrait screen's tabs (docs/06 §4.0): home, team, games, learning (the rest under 「他」). */
+const TABS = [
+  ['DASHBOARD', 'tab.home'],
+  ['ROSTER', 'tab.team'],
+  ['MATCHES', 'tab.matches'],
+  ['VOCABULARY', 'tab.learning'],
+] as const;
 
 export function Layout({
   data,
@@ -30,8 +40,13 @@ export function Layout({
   children: ReactNode;
 }) {
   const u = data?.user;
+  const [menu, setMenu] = useState(false);
+  const navigate = (s: Section) => {
+    setMenu(false);
+    onNavigate(s);
+  };
   return (
-    <div className="layout">
+    <div className={menu ? 'layout menu-open' : 'layout'}>
       <header
         className="topbar"
         style={u ? { borderTopColor: u.colors.primary, borderBottomColor: u.colors.secondary } : {}}
@@ -70,7 +85,7 @@ export function Layout({
                 aria-current={s === section ? 'page' : undefined}
                 disabled={!ok}
                 title={ok ? t(`nav.${s}`) : `${t(`nav.${s}`)}（${t('layout.soon')}）`}
-                onClick={() => onNavigate(s)}
+                onClick={() => navigate(s)}
               >
                 <span className="nav-code">{s}</span>
                 <span className="nav-name">{t(`nav.${s}`)}</span>
@@ -80,6 +95,17 @@ export function Layout({
         </nav>
         <div className="main">{children}</div>
       </div>
+      {/* The portrait screen's tabs (docs/06 §4.0, §9): home, team, games, learning, the rest. */}
+      <nav className="tabbar" aria-label={t('tab.label')}>
+        {TABS.map(([s, key]) => (
+          <button key={s} type="button" className={s === section && !menu ? 'active' : ''} onClick={() => navigate(s)}>
+            {t(key)}
+          </button>
+        ))}
+        <button type="button" className={menu ? 'active' : ''} aria-expanded={menu} onClick={() => setMenu(!menu)}>
+          {t('tab.more')}
+        </button>
+      </nav>
     </div>
   );
 }

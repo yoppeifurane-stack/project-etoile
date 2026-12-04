@@ -97,21 +97,26 @@ export function Stage({
     <section className="stage" style={{ background: sceneBackground(data.scene) }} data-scene={data.scene.key} aria-label={t('stage.heading')}>
       <header className="stage-header">
         <p>
-          <strong>{dayLabel(c.date, c.weekday)}</strong> {t(`day.kind.${c.kind}`)}・{t(`day.slot.${c.slot}`)}　
-          {t('day.sky', { weather: t(`day.weather.${c.weather}`), temp: c.temperature })}　{t(`stage.place.${data.scene.location}` as MessageKey)}
-          　{t('stage.record', { turn: c.turnCode, w: user.wins, l: user.losses, place: user.place })}
+          <span>
+            <strong>{dayLabel(c.date, c.weekday)}</strong> {t(`day.kind.${c.kind}`)}・{t(`day.slot.${c.slot}`)}
+          </span>
+          <span>{t('day.sky', { weather: t(`day.weather.${c.weather}`), temp: c.temperature })}</span>
+          <span>{t(`stage.place.${data.scene.location}` as MessageKey)}</span>
+          <span>{t('stage.record', { turn: c.turnCode, w: user.wins, l: user.losses, place: user.place })}</span>
         </p>
         <p>
-          {c.game && !c.game.played
-            ? t('stage.nextGame', {
-                team: c.game.opponent,
-                venue: t(c.game.home ? 'stage.home' : 'stage.away'),
-                days: Math.max(0, dayNumber(c.game.date) - dayNumber(c.date)),
-              })
-            : nm
-              ? t('stage.nextMatch', { turn: nm.turnCode, team: nm.opponent.abbr })
-              : ''}
-          　{t('stage.cash', { cash: data.cash.toFixed(1) })}
+          <span>
+            {c.game && !c.game.played
+              ? t('stage.nextGame', {
+                  team: c.game.opponent,
+                  venue: t(c.game.home ? 'stage.home' : 'stage.away'),
+                  days: Math.max(0, dayNumber(c.game.date) - dayNumber(c.date)),
+                })
+              : nm
+                ? t('stage.nextMatch', { turn: nm.turnCode, team: nm.opponent.abbr })
+                : ''}
+          </span>
+          <span>{t('stage.cash', { cash: data.cash.toFixed(1) })}</span>
         </p>
       </header>
       <div className="stage-middle">

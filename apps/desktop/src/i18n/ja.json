@@ -1491,5 +1491,11 @@
   "stage.narration.hotel": "遠征先のホテル。明日に備えて早めに休もう。",
   "stage.narration.airport": "空港のロビーで搭乗を待つ。",
   "stage.narration.beach": "潮風が気持ちいい。",
-  "stage.narration.camp": "キャンプ地の朝は早い。"
+  "stage.narration.camp": "キャンプ地の朝は早い。",
+  "tab.label": "タブ",
+  "tab.home": "ホーム",
+  "tab.team": "チーム",
+  "tab.matches": "試合",
+  "tab.learning": "学習",
+  "tab.more": "他"
 }
