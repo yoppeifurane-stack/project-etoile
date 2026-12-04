@@ -1,0 +1,550 @@
+{
+  "id": "nico_date",
+  "events": [
+    {
+      "id": "nico_date_01",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "GM改造計画",
+      "when": {
+        "locations": [
+          "shopping"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日のショッピングモール。{A}は店に入るなり、迷いなくラックをかき分けはじめた。",
+          "location": "shopping"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日はあたしの買い物じゃないからね。GMの改造計画。紺のポロシャツから卒業させる日。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はい、これとこれ。あとこのジャケット。試着室、行ってらっしゃい。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "カーテンを開けると、{A}が腕を組んで、プロの目つきでうなずいた。",
+          "location": "shopping"
+        }
+      ],
+      "choices": [
+        {
+          "id": "buy",
+          "textJa": "言われたとおり全部買う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "素直でよろしい。ほら、鏡見て。三歳くらい若く見えるでしょ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日それ着てきたら、ロッカーのみんなの反応、教えてあげる。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "one",
+          "textJa": "ジャケット一枚から始めさせてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "慎重派だなあ。でも一枚から始めるのは正解。いいものを一つ、が基本だからね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_date_02",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "力自慢の屋台",
+      "when": {
+        "locations": [
+          "amusement_park"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕方の遊園地。絶叫マシンを三周したあと、{A}がハンマーを振り下ろすゲームの前で足を止めた。",
+          "location": "amusement_park"
+        },
+        {
+          "speaker": "A",
+          "textJa": "見て、最高記録の名前。「ビッグ・マイク」だって。……抜いていい？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ハンマーが振り下ろされ、鐘が派手に鳴った。表示はビッグ・マイクの一つ上。周りの客から拍手が起きる。",
+          "location": "amusement_park"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ふふん。これがエッジの腰の回転。GMもやってみなよ、笑わないから。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "try",
+          "textJa": "挑戦する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "鐘はまったく鳴らなかった。",
+              "location": "amusement_park"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……笑わないって言ったけど、ごめん、無理。あはは！ 景品はあたしが取ったぬいぐるみ、半分あげる。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "watch",
+          "textJa": "記録係に徹する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ずるい。……じゃあ次はジェットコースター四周目ね。記録係なら最前列で撮って。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_date_03",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "肖像画の戦士",
+      "when": {
+        "locations": [
+          "museum"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "美術館の静かな展示室。来る前から{A}はずっと不満げだった。",
+          "location": "museum"
+        },
+        {
+          "speaker": "A",
+          "textJa": "正直、こういうとこ苦手。静かにしてなきゃいけないし、何が良いのか全然わかんないし。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ところが、ある肖像画の前で、{A}の足がぴたりと止まった。鎧の上に、豪華な首飾りをつけた女の人の絵だ。",
+          "location": "museum"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……この人、戦う格好なのに、めちゃくちゃおしゃれしてる。綺麗で強い。どっちかじゃなくて。",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "like_you",
+          "textJa": "少し君に似ている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……何それ。急にそういうこと言う。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、何百年も前から、こういう人はいたんだね。ポストカード、買って帰る。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "title",
+          "textJa": "説明書きを一緒に読もう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "「勝利のあとに描かせた」……だって。わかる。勝った日のあたしも、一番いい顔してるもん。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_date_04",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "試着室の一着",
+      "when": {
+        "locations": [
+          "shopping"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ブティックの試着室。カーテンの向こうから、{A}の声がする。",
+          "location": "shopping"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえ、GM。……ちょっと、これ、どう思う？",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "現れたのは、いつもの派手な服とは違う、落ち着いた深い青のワンピースだった。",
+          "location": "shopping"
+        },
+        {
+          "speaker": "A",
+          "textJa": "普段は選ばない色なんだけど。……なんで今日、これ着てみようと思ったのか、自分でもよくわかんない。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "beautiful",
+          "textJa": "よく似合っている。綺麗だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ。いつもなら「見とれてた？」って言うとこなのに、言葉が出てこないんだけど。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "これ、買う。今日の記念。……理由は聞かないで。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "usual",
+          "textJa": "いつもの派手な服も好きだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……もう。わかった、両方買う。どっちのあたしも見せてあげる。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_date_05",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "投稿しない夜",
+      "when": {
+        "locations": [
+          "night_view"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 100,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "丘の上の展望台。眼下に、ラスベガスの光が地平線まで広がっていた。",
+          "location": "night_view"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "{A}はスマホを取り出しかけて、そのままポケットにしまった。",
+          "location": "night_view"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……今日は撮らない。こういう景色って、撮った瞬間に「投稿用」になっちゃうから。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あたしにも、誰にも見せない時間があってもいいかなって。……GMとなら、そういうのも悪くない。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "quiet",
+          "textJa": "黙って一緒に景色を眺める",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "しばらく、風の音だけがしていた。",
+              "location": "night_view"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ありがと。なんか、変に緊張する。こういうの、慣れてないんだってば。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "memory",
+          "textJa": "覚えておけば、それで十分だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "うん。……覚えとく。ちゃんと、あたしの中だけに。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_date_06",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "観覧車のてっぺんで",
+      "when": {
+        "locations": [
+          "amusement_park"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "after": [
+          "nico_story_08"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "cooldownDays": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "閉園間際の観覧車。ゴンドラがゆっくりと昇っていく。{A}はずっと窓の外を見ていた。",
+          "location": "amusement_park"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あのさ。サック王のトロフィーより先に、言っておきたいことがあって。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あたし、ずっと「見られる」側だった。でも、ちゃんと「見てくれた」のは、GMが初めてだった。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……好き。選手としてじゃなくて、ニコとして。いつもの決め台詞、今日は逆に聞きたい。……あたしに、見とれてくれる？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "自分も同じ気持ちだ。ずっと見ていた",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ほんと？ 嘘だったら、次の練習でサックするからね。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……よかった。てっぺん、ちょうど今だ。この景色は、二人だけの秘密にしよ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "気持ちは嬉しい。でも、今の関係を大切にしたい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そっか。うん、言えてすっきりした。断られたって、あたしはあたしだし。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "これからも、いちばん近くで見ててよね。それは変わらないでしょ？",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

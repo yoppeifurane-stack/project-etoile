@@ -1,0 +1,478 @@
+{
+  "id": "maya_fan",
+  "events": [
+    {
+      "id": "maya_fan_01",
+      "kind": "FANSERVICE",
+      "trigger": "TALK",
+      "titleJa": "いつもとちがう服",
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "romance": 0,
+      "fanService": 1,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "チームのパーティーの夜。会場の入口で、見慣れない黄色のワンピースの選手が手を振った。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM、何その顔。わたしだよ、マヤ！",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "アダが「たまにはジャージ以外も着なよ」って勝手に送ってきたの。スカートとか、大学の卒業式以来なんだけど……変じゃない？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "nice",
+          "textJa": "よく似合っている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ、ストレートに言わないでよ。ブレイドまで熱くなってきた。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、ありがと。アダに「好評でした」って報告しとく。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "dance",
+          "textJa": "今夜はそれで踊るのか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "もちろん！ スカートが回るの、ちょっと楽しみにしてたんだ。見ててね！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_fan_02",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "小麦粉の嵐",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF",
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "romance": 0,
+      "fanService": 1,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のチームキッチン。コーンブレッドを焼くと張り切っていたマヤのほうから、ぼふっ、と白い煙が上がった。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "けほっ……袋、開けたら破れちゃった。GM、見ないで！ 今わたし、雪だるま！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "黒いブレイドも、エプロンも、Tシャツも真っ白。マヤは両手で顔を隠して笑い出した。",
+          "location": "cafeteria"
+        }
+      ],
+      "choices": [
+        {
+          "id": "towel",
+          "textJa": "タオルを持ってくる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがと……。ふふ、弟たちが見たら一生ネタにされるやつだ。写真は禁止ね！",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "help_bake",
+          "textJa": "粉を払ったら、続きを手伝おう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ほんと？ じゃあ計量係をお願い。わたしはもう袋に触らない！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_fan_03",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "浜辺の日焼け止め",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "months": [
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "チームの休日のビーチ。オレンジの水着に着替えたマヤが、ビーチバレーのボールを抱えて駆けてきた。",
+          "location": "beach"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、試合しよ！ ……あ、その前に。背中の日焼け止め、手が届かなくて。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……って、あれ。これ、頼んじゃいけないやつ？ 自分で言っといて、急に恥ずかしくなってきた！",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "help",
+          "textJa": "背中だけなら",
+          "intimate": true,
+          "acceptLevel": 3,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……ごめん、やっぱ自分でやる！ スプレーのやつ持ってた！",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "う、うん。……ひゃっ、冷たい！ 笑っちゃうからそっとね、そっと！",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "はい終わり！ この話はおしまい！ ボール行くよー！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "spray",
+          "textJa": "スプレータイプを渡して、ボールを受け取る",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あ、スプレー！ その手があった。……じゃ、サーブはわたしからね。手加減しないよ！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_fan_04",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "肩を貸した帰り道",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 1,
+      "fanService": 2,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征帰りの飛行機。隣の席のマヤは、離陸前からうとうとしていた。",
+          "location": "airport"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "機体が揺れた拍子に、ブレイドの重みごと、マヤの頭がこちらの肩に乗った。小さな寝息が聞こえる。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……むにゃ……あと五分……チキン、もう一個……。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "let_sleep",
+          "textJa": "そのまま寝かせておく",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "着陸のアナウンスで、マヤがはっと目を覚ました。",
+              "location": "airport"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……え。わたし、ずっとGMの肩で……？ うそ、よだれ出てない!? 見ないで、今の全部忘れて！",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "pillow",
+          "textJa": "そっと頭を戻して、ネックピローを当てる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ん。あれ、ピロー？ ……GMが？ ありがと。……ぐっすり寝ちゃった。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_fan_05",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "バスローブで締め出し",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 3,
+      "repeatable": true,
+      "cooldownDays": 180,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先のホテル。夜、廊下で氷を取りに出ると、バスローブ姿のマヤがドアの前で固まっていた。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。違うの。お風呂上がりにアイス買いに出ただけなの。そしたらドアがカチャって。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "カードキー、部屋の中……。ねえ、笑わないで！ わたし今、人生でいちばん情けない！",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "front",
+          "textJa": "目をそらして、すぐフロントに電話する",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "助かった……。あ、こっち向かなくていいからね！ 襟、ちゃんと押さえてるから！",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……アイス、溶けちゃった。明日の朝、一個おごって。口止め料ね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "jacket",
+          "textJa": "上着を貸して、フロントまで一緒に行く",
+          "intimate": true,
+          "acceptLevel": 3,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "い、いい！ 一緒に歩くほうが恥ずかしいから！ 電話だけお願い！",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "上着、あったかい……。ありがと。その、廊下で誰にも会いませんように！",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "エレベーターの扉が開くと、そこにはチームメイトたちがずらり。マヤの悲鳴が廊下に響いた。",
+              "location": "hotel"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,524 @@
+{
+  "id": "chloe_date",
+  "events": [
+    {
+      "id": "chloe_date_01",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "ワッフル採点会",
+      "when": {
+        "locations": [
+          "cafe"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "街のカフェ。「ベルギーワッフルあります」の看板を見つけたクロエが、迷わず扉を開けた。",
+          "location": "cafe"
+        },
+        {
+          "speaker": "A",
+          "textJa": "これは確かめないといけません。ベルギー人として、責任がありますから。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "運ばれてきたのは、生クリームとフルーツが山盛りになったワッフル。クロエはひと口食べて、真剣な顔で考えこんだ。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……生地は悪くない。でも、上に載せすぎ。ワッフルは粉砂糖だけで勝負するものなんです。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "score",
+          "textJa": "で、点数は？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "うーん……十点満点で、六点。でも、クリームがおいしいから一点おまけして七点。ふふ、わたし甘いですね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "yours_better",
+          "textJa": "君が焼いたほうがうまい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "当然です。……なんて、お店の人に聞こえたら怒られちゃう。でも、ありがとう。今度、焼きたてを持っていきますね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_date_02",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "クラゲの水槽の前で",
+      "when": {
+        "locations": [
+          "aquarium"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "薄暗い水族館の一角。青い光の中を、たくさんのクラゲがゆっくりと漂っている。",
+          "location": "aquarium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "見てるだけで、呼吸が深くなりますね。試合の前の日に来たいくらい。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "子どものころ、北海の浜辺でクラゲを見つけては、ずっとしゃがんで眺めてたんです。冷たい海で、灰色の空で……でも好きでした。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ここの海は、色が明るすぎて少し照れくさい。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay_longer",
+          "textJa": "もう少しここにいよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいんですか？ じゃあ、あそこのベンチに座りましょう。急ぐ理由なんて、何もないですから。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "north_sea",
+          "textJa": "北海の話をもっと聞かせて",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "面白い話なんてないですよ？ 風が強くて、フライドポテトが砂だらけになって……ふふ、それでも聞きます？",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_date_03",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "観覧車は静かだから",
+      "when": {
+        "locations": [
+          "amusement_park"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遊園地。絶叫マシンから響く悲鳴に、クロエが少しだけ肩をすくめた。",
+          "location": "amusement_park"
+        },
+        {
+          "speaker": "A",
+          "textJa": "正直に言うと、にぎやかな場所はあまり得意じゃなくて。……でも、射的なら負けません。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "五発中五発。景品の大きなクマのぬいぐるみを抱えて、クロエは困ったように笑った。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "取れちゃった。どうしよう、これ。ロッカーに入らないですよね。",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ferris",
+          "textJa": "観覧車なら静かだよ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ゴンドラがゆっくり上がっていく。下のざわめきが遠くなると、クロエはほっと息をついた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ここ、いいですね。遊園地の中に、こんな静かな場所があったなんて。クマも景色が見えて嬉しそう。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "rookie_gift",
+          "textJa": "クマは新人の誰かにあげたら？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいですね。最近落ち込んでた子がいるんです。「クロエ姉さんからの勲章」って渡そうかな。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_date_04",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "フランドルの光",
+      "when": {
+        "locations": [
+          "museum"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "美術館の企画展。古いフランドル絵画の前で、クロエが足を止めた。窓から差しこむ光の中で、女性が静かに手紙を読んでいる絵だ。",
+          "location": "museum"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ゲントの大聖堂にも、こういう古い絵があるんです。子どものころは、怖くて母の後ろに隠れてました。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも今見ると、すごく穏やかですね。この人、誰からの手紙を読んでるんだろう。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ふと横を見ると、クロエがこちらを見ていた。目が合うと、彼女は慌てて絵のほうへ視線を戻した。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "guess",
+          "textJa": "大切な人からの手紙だろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そうですね。きっと、そう。返事を書くとき、ちょっと手が震えちゃうような相手から。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "ask_why",
+          "textJa": "今、こっちを見ていた？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "見てません。……絵の、額縁を見てたんです。GMのほうにあったから。それだけ。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_date_05",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "砂漠の向こうの灯り",
+      "when": {
+        "locations": [
+          "night_view"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 100,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "街はずれの高台。砂漠の暗がりの向こうに、ラスベガスの灯りが宝石箱のように広がっている。",
+          "location": "night_view"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ゲントの夜景は、もっと小さくてオレンジ色なんです。運河に街灯が映って、ゆらゆらして。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ここに来たばかりのころは、この明るさが落ち着かなかった。でも最近は……ちょっと好きになってきました。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "なんでだろう。……一緒に見る人のせい、かもしれませんね。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "same",
+          "textJa": "こちらも、この景色が好きになった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そうですか。じゃあ、おあいこですね。風、冷たくなってきました。もう少しだけ、ここにいましょう。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "jacket",
+          "textJa": "上着を貸す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あ……ありがとうございます。大きいですね、GMの上着。わたしでも袖が余るなんて、ちょっと新鮮です。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_date_06",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "水槽の青と、ひとつの言葉",
+      "when": {
+        "locations": [
+          "aquarium"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "after": [
+          "chloe_story_08"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "romance": 2,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "閉館間際の水族館。人のいなくなった大水槽の前で、クロエが立ち止まった。",
+          "location": "aquarium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。今日は、ひとつだけ言いたいことがあって誘ったんです。焦らないって決めてたんですけど……花が咲く前に、言っておきたくて。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "箱にしまったスパイクをもう一度履けたのも、怖いときに逃げずにいられたのも、あなたがいたからです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……好きです。GMとしてだけじゃなくて、ひとりの人として。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "答えは、今じゃなくてもいいです。どんな答えでも、わたしはこのチームで、ちゃんとプレーしますから。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "ありがとう。気持ちを受け取りたい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "FLAG",
+              "flag": "chloe_dating",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……本当に？ どうしよう、ワッフルの生地より膝が震えてる。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、改めて。これからもよろしくお願いします。今度は、ふたりで静かな朝を過ごしましょうね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "as_we_are",
+          "textJa": "大切に思っている。でも、今の関係のままでいたい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。ちゃんと答えてくれて、ありがとうございます。言えてよかった。すっきりしました。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日からも、いつもどおりですよ。練習で手を抜いたら、承知しませんから。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

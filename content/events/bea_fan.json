@@ -1,0 +1,431 @@
+{
+  "id": "bea_fan",
+  "events": [
+    {
+      "id": "bea_fan_01",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "はじめてのワンピース",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "romance": 0,
+      "fanService": 1,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの日の街角。見慣れない花柄のワンピース姿で、ビーが落ち着かなげに立っている。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ニコとマヤに、無理やり着せられたの。「たまには脚を出しなさい」って。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "こういうの、似合わないでしょ。肩幅、ラインメンだし。……そんなに見ないで。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "suits",
+          "textJa": "似合っている。いつもと違って新鮮だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ほんとに？ じゃあ、今日一日だけ、このままでいる。一日だけね。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "away",
+          "textJa": "目をそらして、行き先の話をする",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがとう。そうしてくれると、助かる。でも、ちょっとだけ残念、かも。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_fan_02",
+      "kind": "FANSERVICE",
+      "trigger": "TALK",
+      "titleJa": "毛糸の迷路",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "romance": 0,
+      "fanService": 1,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールームで、ビーの毛糸玉が床を転がっていく。拾おうとしたGMの足に、糸がくるくると絡んだ。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あっ、動かないで！ 今ほどくから……あれ、こっちが、こう……？",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "気づけば二人とも、赤い毛糸でゆるくつながれていた。ビーの顔が、毛糸と同じ色になる。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "still",
+          "textJa": "じっとして、ほどいてもらう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……できた。ご、ごめんね。近かったよね。わたし、大きいから余計に。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "laugh",
+          "textJa": "「これじゃ二人で一つのラインだな」",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ふふっ。ダブルチームだね。もう、笑わせないで。指がほどけなくなる。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_fan_03",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "浜辺のチームデー",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ],
+        "months": [
+          6,
+          7
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": true,
+      "cooldownDays": 180,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夏休みのチームデー。浜辺ではしゃぐ選手たちの中で、ビーだけが大きなタオルにくるまっている。",
+          "location": "beach"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……水着、マヤが選んでくれたんだけど。こんなに背中が開いてるなんて、聞いてない。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、こっち見ないで……って言いたいけど、それも変だよね。う、うう。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "compliment",
+          "textJa": "堂々としていい。よく似合っている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ビーはしばらく迷ってから、そっとタオルを肩から外した。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……き、今日だけだからね。泳いでるあいだは、たぶん平気。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "parasol",
+          "textJa": "パラソルの陰で、海を眺める係を代わろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "え、いいの？ ……じゃあ、少しだけ泳いでくる。荷物と、このタオル、お願い。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_fan_04",
+      "kind": "FANSERVICE",
+      "trigger": "TALK",
+      "titleJa": "満員のエレベーター",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 1,
+      "fanService": 2,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先のホテル。満員のエレベーターで、GMはビーと壁の間に押し込まれた。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ご、ごめん……。後ろの人に押されて。大丈夫？ つぶれてない？",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ビーは両腕を壁につき、自分の体で周りの圧からGMをかばっている。顔がすぐ近い。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……こういうのは、パスプロテクションと同じだから。動かないでね。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "thanks",
+          "textJa": "「守られるのは、悪くないな」",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "な、何言ってるの……。ほら、着いた。早く降りて。……耳、見ないで。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "next_one",
+          "textJa": "次の階で降りて、階段で行こう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "うん、そうしよ。……息、止めてたの、ばれてた？",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_fan_05",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "部屋番号の間違い",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 3,
+      "repeatable": true,
+      "cooldownDays": 180,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先のホテル。資料を届けに来たGMがドアをノックすると、湯気の匂いと一緒にドアが開いた。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はーい、マヤ？ シャンプー返しに……え。じ、GM……！？",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "白いバスローブに、頭にはタオル。ほどいた赤毛が肩に落ちている。ビーは固まったまま、耳まで真っ赤になった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ち、違うの、てっきりマヤだと思って……！ い、今閉めるから！",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "look_away",
+          "textJa": "すぐに目をそらし、謝ってドアの前を離れる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ドアが勢いよく閉まる。数秒後、内側から小さな声が聞こえた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ご、ごめんね。資料、ドアの下から入れておいて。……明日、普通の顔できるかな。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "hair",
+          "textJa": "「髪、ちゃんと乾かさないと風邪をひくぞ」と言い残す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ、うん。乾かす。乾かすから、もう行って。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "ドアの向こうでドライヤーの音がする。翌朝のビーは、いつもより少しだけ髪がふわふわしていた。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

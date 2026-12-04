@@ -1,0 +1,529 @@
+{
+  "id": "bea_date",
+  "events": [
+    {
+      "id": "bea_date_01",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "夕暮れの波打ち際",
+      "when": {
+        "locations": [
+          "beach"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕方の海辺。ビーは靴を脱いで手に提げ、波打ち際をゆっくり歩いている。",
+          "location": "beach"
+        },
+        {
+          "speaker": "A",
+          "textJa": "海って、モンタナにはないから。初めて見たのは、大学の遠征のときだった。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "空と水の境目が分からないくらい広くて……なんだか、牧場の朝に似てるんだ。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "walk",
+          "textJa": "端まで歩いてみよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "砂に残る二人分の足跡。ビーの歩幅は大きく、GMは少し早足になる。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "あ、ごめん。……合わせるね。今日は急がなくていい日だから。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "sit",
+          "textJa": "座って、日が沈むまで見ていよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "うん。……ラインの話も、試合の話もしないで、ただ見てるの。こういうの、久しぶり。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_date_02",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "大水槽の前で",
+      "when": {
+        "locations": [
+          "aquarium"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "水族館の大水槽。青い光の中を、大きなエイがゆったりと横切っていく。",
+          "location": "aquarium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……見て。あの子、わたしみたい。大きいのに、ゆっくりで、端っこが好き。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ここは静かで、みんな水槽を見てるから、誰もわたしを見ない。それが落ち着くの。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "jelly",
+          "textJa": "クラゲのコーナーにも行ってみよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ふわふわしてて、力が全然入ってない。……わたしも、オフの日くらいはこうなりたいな。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "stay",
+          "textJa": "もう少しここで見ていよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ベンチに並んで座る。ビーは水槽の光を映した目で、長いあいだエイを追っていた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……誘ってくれて、ありがとう。明日の練習、たぶんいつもより力が抜ける。いい意味でね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_date_03",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "観覧車からの眺め",
+      "when": {
+        "locations": [
+          "amusement_park"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の遊園地。歓声と音楽の中で、ビーの肩が少しずつ縮こまっていく。",
+          "location": "amusement_park"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……人、多いね。絶叫系の列、身長制限の看板の前で、みんながわたしを見てる気がする。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ご、ごめん。せっかく誘ってくれたのに。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "wheel",
+          "textJa": "観覧車なら静かだよ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ゆっくりと上がるゴンドラ。窓の外に、砂漠の地平線までが広がった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……わあ。上から見ると、空がこんなに広い。ここだけは、また来たいかも。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "snack",
+          "textJa": "ベンチでチュロスでも食べて帰ろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "うん、それがいい。……チュロス二本ね。一本じゃ、ラインメンには足りないから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_date_04",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "ペンギンのぬいぐるみ",
+      "when": {
+        "locations": [
+          "aquarium"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 100,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "水族館の売店。ビーが、手のひらに乗るペンギンのぬいぐるみを二つ見比べている。",
+          "location": "aquarium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "この子たち、ペアなんだって。……あ、いや、べつに深い意味はなくて。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "一つはロッカーに置こうかなって。もう一つは……その、GMの机に、とか。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ビーの耳が、見る見るうちに赤く染まっていく。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "take",
+          "textJa": "ありがたく、机に飾らせてもらう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ほんと？ ……よかった。じゃあ、毎朝おはようって言ってあげてね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……わたしのほうの子にも、言うから。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "pay",
+          "textJa": "二つともプレゼントさせて",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "え、そんな……。う、うん。じゃあ、大事にする。シーズンが終わっても、ずっと。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_date_05",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "砂漠の手前の灯り",
+      "when": {
+        "locations": [
+          "night_view"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 100,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "街を見下ろす丘の上。眼下に、ラスベガスの灯りが海のように広がっている。",
+          "location": "night_view"
+        },
+        {
+          "speaker": "A",
+          "textJa": "街の灯りって、苦手だと思ってた。渋滞も、人混みも、全部あの光の中にあるから。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、ここから見ると静かだね。……それとも、誰と見てるかで、違って見えるのかな。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "言ってから、ビーは慌てて夜景のほうへ顔をそむけた。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "agree",
+          "textJa": "一緒だと、景色が違って見える",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ。そ、そういうこと、さらっと言わないで。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも……うん。わたしも、そう思った。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "stars",
+          "textJa": "街の向こうの、星も探してみよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あっちの暗いところ……一つ見つけた。ふふ、今日はそれで十分。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_date_06",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "朝焼けの約束",
+      "when": {
+        "locations": [
+          "beach"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "after": [
+          "bea_story_08"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "cooldownDays": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜明け前の海辺。ビーは編みかけのマフラーを肩にかけ、水平線を見つめている。",
+          "location": "beach"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。今日は、ちゃんと言おうと思って誘ったの。スピーチより、ずっと緊張してる。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "最初は、見てくれてることが嬉しかった。いつの間にか、見てほしいのがGMだけになってた。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……好きです。わたしと、付き合ってくれませんか。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "水平線が白み始める。ビーは耳まで赤くして、それでも目をそらさなかった。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "yes",
+          "textJa": "「ありがとう。……こちらこそ、よろしく」",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ほんと？ よかった……。足、震えてた。テイラとぶつかるときより。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "フィールドではいつもどおり。でもオフの日は、隣を歩いてね。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "「その気持ちは大事にしたい。でも今は、今のままでいさせてほしい」",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。分かった。言えただけで、わたしは十分。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日からも、真ん中で守るよ。それは、何も変わらないから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

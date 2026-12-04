@@ -1,0 +1,544 @@
+{
+  "id": "maya_date",
+  "events": [
+    {
+      "id": "maya_date_01",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "屋台はしご大作戦",
+      "when": {
+        "locations": [
+          "food_stall"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の屋台通り。湯気と焼ける肉のにおいの中を、マヤが迷いなく進んでいく。",
+          "location": "food_stall"
+        },
+        {
+          "speaker": "A",
+          "textJa": "作戦はこう。一軒目でタコス、二軒目で串焼き、三軒目で揚げパン。シェアすれば全部食べられる！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ひとりだと一軒で終わっちゃうでしょ？ 二人だと倍楽しめる。食べ歩きはチーム戦なの！",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "all_in",
+          "textJa": "最後まで付き合おう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "さすがGM！ ……あ、四軒目にマンゴーのかき氷を発見。作戦変更、追加でーす！",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "pace",
+          "textJa": "ペース配分は大事だぞ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "分かってるって。RBはスタミナ配分が命だからね。……でもこのタコス、もう一個だけ。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_date_02",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "絶叫マシンの順番待ち",
+      "when": {
+        "locations": [
+          "amusement_park"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 75,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の遊園地。マヤはいちばん高いコースターの列に、迷わず並んだ。",
+          "location": "amusement_park"
+        },
+        {
+          "speaker": "A",
+          "textJa": "弟たちを連れてくると、わたしはいつも荷物番だったの。下で手を振るだけ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから今日は乗る側！ ……って、近くで見るとめちゃくちゃ高いね、これ。",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ride",
+          "textJa": "一緒に乗ろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "きゃーっ！ ……はあ、はあ。最高！ もう一回！ 今度はいちばん前！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "hold_bags",
+          "textJa": "今日は荷物番を代わろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "え、いいの？ ……じゃあ下から手を振ってて。わたし、ちゃんと楽しんでくるから！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_date_03",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "静かな場所は苦手だけど",
+      "when": {
+        "locations": [
+          "museum"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "美術館の展示室。しんとした空気の中、マヤが小声でささやく。",
+          "location": "museum"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM、ここ、くしゃみしたら怒られそう。わたし、静かな場所ってほんと苦手で。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ところが、ある大きな絵の前で、マヤの足が止まった。大勢の人が踊り、食卓を囲む、色あふれる祭りの絵だった。",
+          "location": "museum"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……これ、うちの家族のバーベキューみたい。音楽が聞こえてきそう。",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "しばらくこの絵の前にいよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "うん。……不思議。静かなのに、この絵の前だけ、にぎやか。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "美術館、ちょっとだけ見直した。ちょっとだけね！",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "cafe",
+          "textJa": "ミュージアムカフェで休憩しよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "賛成！ ……あ、ここのケーキ、さっきの絵みたいにカラフル。来てよかったかも。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_date_04",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "観覧車のてっぺんで",
+      "when": {
+        "locations": [
+          "amusement_park"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕暮れの遊園地。はしゃぎ疲れたマヤが、最後に観覧車を指さした。",
+          "location": "amusement_park"
+        },
+        {
+          "speaker": "A",
+          "textJa": "最後はこれ。……ほら、ゴンドラって二人きりになるでしょ。なんか、急に静かだね。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ゆっくりと上がっていくゴンドラ。街の灯りがひとつずつ増えていく。",
+          "location": "amusement_park"
+        },
+        {
+          "speaker": "A",
+          "textJa": "いつもうるさいわたしが黙ってたら、変？ ……今日は、なんか言葉が出てこないの。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "quiet",
+          "textJa": "黙っていても、楽しい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そっか。そういうの、いいね。わたし、にぎやかなのが好きだと思ってたけど。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "GMと一緒の静かなのも、好きかも。……今の、聞かなかったことにして！",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "view",
+          "textJa": "あの辺りがスタジアムだな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あ、ほんとだ！ ……ふふ、こんなとこまで来て仕事の話。でも、GMらしくて好きだよ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_date_05",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "ストライクの約束",
+      "when": {
+        "locations": [
+          "bowling"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ボウリング場。マヤが派手なピンクのボールを手に、助走のステップを確かめている。",
+          "location": "bowling"
+        },
+        {
+          "speaker": "A",
+          "textJa": "勝負しよ！ 負けたほうが、次のごはんをおごる。……あとね、もうひとつ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたしがストライク出したら、ハイタッチじゃなくて……その、手、つないでいい？ ちょっとだけ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ok",
+          "textJa": "ストライクが出たらな",
+          "intimate": true,
+          "acceptLevel": 3,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……やっぱ今のなし！ 恥ずかしすぎる。ハイタッチで！",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "マヤの投げたボールが、ピンをきれいに弾き飛ばした。",
+              "location": "bowling"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……出ちゃった。えっと、じゃあ、約束。……ちょっとだけ、ね。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "high_five",
+          "textJa": "ハイタッチで勘弁してくれ",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えー、ケチ！ ……なんてね。言ってみただけ。ハイタッチも、うれしいよ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_date_06",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "屋台通りの告白",
+      "when": {
+        "locations": [
+          "food_stall"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 5
+        },
+        "after": [
+          "maya_story_08"
+        ]
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "いつもの屋台通り。いつもなら次の店へ走り出すマヤが、今夜は串を持ったまま立ち止まっていた。",
+          "location": "food_stall"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえGM。わたし、自分のための夢を見つけたでしょ。1,000ヤードと、ダンスと、いつかのお店。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それでね、自分のために欲しいもの、もうひとつ見つけちゃったの。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GMと、こうやってごはんを食べる毎日。仕事の人としてじゃなくて、特別な人として。好きです。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "返事、急がなくていいよ。わたしが言いたかっただけだから。……まかせて、なんて言えないや、これだけは。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "自分も、同じ気持ちだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ほんと？ ほんとに？ やった……どうしよう、うれしくて串落としそう。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、次の屋台はわたしのおごり。記念日だもん！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "大切に思っている。でも、今の関係のままでいたい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そっか。うん、ちゃんと答えてくれてありがと。言えてよかった。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日からも、いつものわたしでいるから。ほら、次の店行こ！ 今夜はまだ二軒目なんだから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

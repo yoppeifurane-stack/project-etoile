@@ -1,0 +1,456 @@
+{
+  "id": "nico_fan",
+  "events": [
+    {
+      "id": "nico_fan_01",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "すっぴんの朝",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "OFF",
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "fanService": 1,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "早朝の食堂。大きなパーカーのフードを深くかぶった誰かが、コーヒーを注いでいる。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "振り向いたのは{A}だった。いつもの華やかなメイクはなく、眼鏡をかけている。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……っ！ なんでこんな時間にいるの！ 今日は誰にも会わない予定だったのに。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "見ないで。いや、見てもいいけど、記憶からは消して。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "fine",
+          "textJa": "その眼鏡も似合っている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そういうの、反則。メイクしてるときより照れるんだけど。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "leave",
+          "textJa": "コーヒーだけ取って退散する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "助かる……。あとで完璧なあたしで挨拶しに行くから、それまでは見てないことにして。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_fan_02",
+      "kind": "FANSERVICE",
+      "trigger": "TALK",
+      "titleJa": "カレンダー撮影のハプニング",
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "fanService": 1,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "チームカレンダーの撮影現場。ドレス姿の{A}が、ハイヒールでセットの階段を降りてくる。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "どう？ 八月のページはあたしで決まり——きゃっ！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ヒールのかかとが折れ、{A}はバランスを崩した。とっさに差し出した腕に、なんとかつかまる。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……セーフ。いい反応じゃん、GM。ディフェンスやれるよ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ok",
+          "textJa": "けがはないか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ないない。足首は大事にしてるから。……でも、片方裸足で撮影は締まらないなあ。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "barefoot",
+          "textJa": "いっそ裸足で撮ろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……それ、いいかも。芝の上で裸足のドレス。カメラマンさん、ちょっと聞いてみて！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "type": "COSTUME",
+          "role": "A",
+          "outfit": "EVENT_3"
+        }
+      ]
+    },
+    {
+      "id": "nico_fan_03",
+      "kind": "FANSERVICE",
+      "trigger": "TALK",
+      "titleJa": "日焼け止めの頼みごと",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフシーズンの海辺。チームのビーチトレーニングの合間、水着姿の{A}がパラソルの下で手招きしている。",
+          "location": "beach"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、日焼け止め持ってる？ あたし、背中だけ手が届かなくて。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……なに固まってんの。見とれてた？ ふふ、冗談だって。顔、赤いよ。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "apply",
+          "textJa": "背中だけなら手伝う",
+          "intimate": true,
+          "acceptLevel": 3,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "あはは、本気にした？ からかっただけ。ボトルだけちょうだい。",
+              "expression": "SMILE"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あ、やっぱり待って。自分で言っといてなんだけど、ちょっと恥ずかしくなってきた。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ボトルだけ貸して。ほら、あっち向いてて。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "bottle",
+          "textJa": "ボトルを渡して、目をそらす",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "紳士だなあ。……そういうとこ、けっこう好感度高いよ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_fan_04",
+      "kind": "FANSERVICE",
+      "trigger": "TALK",
+      "titleJa": "鏡越しのツーショット",
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 2,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のトレーニングルーム。大きな鏡の前で、トレーニングウェアの{A}がスマホを構えている。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、こっち来て。ツーショット撮ろ。フレームに入んないから、もっと寄って。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……近いって？ 当たり前じゃん、鏡越しなんだから。ほら、肩、くっつけて。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "pose",
+          "textJa": "言われたとおりに並ぶ",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい、撮れた。うわ、自分で誘っといて、あたしの顔のほうが赤い。これは投稿しない。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "camera",
+          "textJa": "撮影係に回る",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えー、つまんない。……でも、いい角度。GM、撮るの上手くなったね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_fan_05",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "バスローブとパック",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 3,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 180,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先のホテル。明日の守備の資料を届けに、{A}の部屋をノックした。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ドアを開けたのは、湯上がりのバスローブ姿に、真っ白なシートマスクを顔に貼った{A}だった。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はーい……って、GM！？ ちょっと、今のあたし、人に見せる状態じゃないんだけど！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……今、バスローブよりマスクに驚いたでしょ。見とれてたんじゃなくて、引いてたでしょ！",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "chat",
+          "textJa": "資料のことを少しだけ話す",
+          "intimate": true,
+          "acceptLevel": 4,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "だめ。今夜はここまで。資料はドアの隙間から入れて！",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ドアのとこで、五分だけね。マスク取ったら、顔見せないから。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "廊下越しの短い打ち合わせは、{A}の「おやすみ！」という声と、勢いよく閉まるドアで終わった。",
+              "location": "hotel"
+            }
+          ]
+        },
+        {
+          "id": "leave",
+          "textJa": "資料を渡して、すぐに失礼する",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん、ありがと。明日は完璧なあたしで会うから、今夜のは忘れて。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,599 @@
+{
+  "id": "mio_date",
+  "events": [
+    {
+      "id": "mio_date_01",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "額縁の中の陣形",
+      "when": {
+        "locations": [
+          "museum"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [],
+        "level": {}
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 75,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "平日の美術館は静かだった。{A}は一枚の大きな抽象画の前で、もう十分以上立ち止まっている。",
+          "location": "museum"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……この絵、左下から見ると、全部の線が右上の一点に集まります。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "画家は、見る人の目がどこを通るか、全部読んで描いてる。守備の配置と同じです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "こういう場所、好きなんです。誰も急かさないので。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask",
+          "textJa": "ほかの絵も、ミオの読み方で解説してくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいですよ。次の部屋の彫刻は、たぶん、重心が嘘をついてます。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "quiet",
+          "textJa": "今日はゆっくり見て回ろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。閉館まで、まだ三時間あります。全部、読めます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_date_02",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "群れの守備",
+      "when": {
+        "locations": [
+          "aquarium"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [],
+        "level": {}
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 80,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "水族館の大水槽。銀色の魚の群れが、ひとつの生き物のように向きを変えた。",
+          "location": "aquarium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……誰も合図してないのに、全員が同時に曲がりました。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "隣の一匹だけを見て、自分の位置を決めてるんだと思います。ゾーンの守備も、本当はこうありたい。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ガラスに映る{A}の顔は、練習場で見るときよりも、ずっとやわらかかった。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "film",
+          "textJa": "これ、守備のみんなにも見せたいな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "動画、撮っておきます。ニコは「魚じゃん」って言うと思いますけど。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "stay",
+          "textJa": "もう少し、ここで見ていこう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。群れが崩れる瞬間を見たいので。そこに、たぶん答えがあります。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_date_03",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "想定外のジェットコースター",
+      "when": {
+        "locations": [
+          "amusement_park"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [],
+        "level": {}
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 100,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "週末の遊園地。入口の人波を前に、{A}は一瞬だけ固まった。",
+          "location": "amusement_park"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……大丈夫です。来る前に、待ち時間の傾向を調べてきました。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "彼女の読みどおりに回ると、本当に列はほとんどなかった。最後に残ったのは、園でいちばん高いジェットコースターだった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ここまでは全部、想定内です。……ここまでは。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ride",
+          "textJa": "一緒に乗ってみよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "降りてきた{A}は、しばらく何も言わなかった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……落ちる場所が分かってても、怖いもんは怖いんですね。でも、もう一回なら、乗ってもいいです。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "skip",
+          "textJa": "無理はしなくていい。下から見ていよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがとうございます。乗ってる人の悲鳴のタイミング、全部当てられます。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "人混みは苦手でしたけど、今日は読みがうまくいったので、ちょっと楽しかったです。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_date_04",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "クラゲの部屋",
+      "when": {
+        "locations": [
+          "aquarium"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [],
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 100,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜間開館の水族館。照明を落とした部屋で、クラゲがゆっくりと光りながら漂っている。",
+          "location": "aquarium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……クラゲは、読めません。どこに行くつもりなのか、全然分からない。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、読めないのに、ずっと見ていたくなる。……こういうの、初めてかもしれません。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "暗がりの中、{A}は水槽ではなく、隣に立つGMの横顔をちらりと見て、すぐに目をそらした。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "same",
+          "textJa": "自分も、ずっと見ていたくなる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……それは、クラゲの話ですよね。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "いえ、いいです。答えは、聞かないでおきます。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "photo",
+          "textJa": "記念に一枚、写真を撮ろうか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……写真、苦手なんですけど。今日の顔は、たぶん、いつもと違うので。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "一枚だけ、です。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_date_05",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "本物の一服",
+      "when": {
+        "locations": [
+          "cafe"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [],
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 100,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "街外れの小さな日本茶のカフェ。GMが探し当てた店で、{A}は茶碗を両手で包んでいた。",
+          "location": "cafe"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……本物の抹茶です。ちゃんと苦い。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "大阪の祖母が、よく点ててくれました。渡米してから、一度も飲めてなかったんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "この店、GMがひとりで探したんですか。……わたしのために。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "yes",
+          "textJa": "ミオが飲みたいと言っていたからな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……覚えてたんですね。そういうの、読めませんでした。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "胸のあたりが、少しあったかいです。お茶のせい、ということにしておきます。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "team",
+          "textJa": "チームの食堂にも置けないか聞いてみよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……それは、うれしいです。でも、この店のことは、もう少しだけ内緒にしておきたいかも。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_date_06",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "読めなかった一手",
+      "when": {
+        "locations": [
+          "night_view"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [
+          "mio_story_08"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "fanService": 0,
+      "romance": 2,
+      "repeatable": false,
+      "cooldownDays": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "街を見下ろす高台。眼下には、砂漠の中に光の盤面が広がっていた。",
+          "location": "night_view"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。今日は、ひとつ言わなきゃいけないことがあって来ました。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ずっと、自分の気持ちを読もうとしてたんです。でも、これだけは何回読んでも、答えが同じでした。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたし、GMのことが好きです。……仕事のことも、チームのことも、全部分かったうえで、言っています。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "答えは、今じゃなくてもいいです。読めないままでも、わたしは平気なので。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "……ありがとう。自分も、同じ気持ちだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "想定内、って言おうと思ってたのに。……全然、言えませんね。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "夜景の光の中で、{A}は初めて、はっきりと笑った。"
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "textJa": "気持ちはうれしい。でも、今の関係を大切にしたい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。そう言われるのも、ちゃんと考えてました。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "言えてよかったです。明日からも、いつもどおり。守備の頭脳として、よろしくお願いします。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
