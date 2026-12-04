@@ -24,7 +24,7 @@ export const CharacterSchema = z.strictObject({
   age: z.number().int().min(20).max(40),
   position: PositionSchema,
   region: z.string().regex(/^[A-Z]{2}$/),
-  nativeLang: z.enum(['en', 'fr']),
+  nativeLang: z.enum(['en', 'fr', 'ja']),
   hometownJa: z.string().min(1),
   potential: z.enum(POTENTIAL_GRADES),
   growthType: z.enum(GROWTH_TYPES),
