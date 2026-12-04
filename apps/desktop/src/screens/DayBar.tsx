@@ -27,7 +27,8 @@ export function DayBar({
   return (
     <section className="day-bar" aria-label={t('day.heading')}>
       <p>
-        <strong>{dayLabel(data.date, data.weekday)}</strong> {t(`day.slot.${data.slot}`)}　{t(`day.kind.${data.kind}`)}
+        <strong>{dayLabel(data.date, data.weekday)}</strong> {t(`day.slot.${data.slot}`)}　{t(`day.kind.${data.kind}`)}　
+        {t('day.sky', { weather: t(`day.weather.${data.weather}`), temp: data.temperature })}
         {data.game?.today && !data.game.played ? `　${t('day.gameToday', { team: data.game.opponent })}` : ''}
         {data.preseason
           ? `　${t('day.preseason', { team: data.preseason.opponent, us: data.preseason.userScore, them: data.preseason.opponentScore })}`

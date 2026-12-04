@@ -10,6 +10,11 @@ const base: CalendarData = {
   date: '2027-09-14',
   slot: 'NIGHT',
   weekday: 1,
+  place: 'LVE',
+  away: false,
+  time: 'night',
+  weather: 'rain',
+  temperature: 18,
   year: 2027,
   turnCode: 'W1',
   phase: 'REGULAR',
@@ -25,6 +30,7 @@ describe('DayBar (T6-03)', () => {
     const onNextStop = vi.fn();
     render(<DayBar data={base} busy={false} onAdvance={onAdvance} onNextStop={onNextStop} />);
     expect(screen.getByText('9月14日（火）')).toBeTruthy();
+    expect(screen.getByText(/雨 18℃/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '会話' }));
     expect(onAdvance).toHaveBeenCalledWith('TALK');
     expect(screen.queryByRole('button', { name: '次へ' })).toBeNull();

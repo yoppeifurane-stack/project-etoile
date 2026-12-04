@@ -1438,5 +1438,10 @@
   "day.nextStop": "次の予定へ",
   "day.gameToday": "今日は {team} 戦",
   "day.preseason": "プレシーズン {team} 戦 {us}－{them}",
-  "settings.passGameDays": "「次の予定へ」で試合の日も止まらない"
+  "settings.passGameDays": "「次の予定へ」で試合の日も止まらない",
+  "day.sky": "{weather} {temp}℃",
+  "day.weather.clear": "晴れ",
+  "day.weather.rain": "雨",
+  "day.weather.snow": "雪",
+  "day.weather.fog": "霧"
 }
