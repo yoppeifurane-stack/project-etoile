@@ -1,0 +1,18 @@
+{
+  "id": "camille",
+  "role": "MAIN",
+  "team": "USER",
+  "firstName": "Camille",
+  "lastName": "Tremblay",
+  "nameJa": "カミーユ・トランブレ",
+  "nicknameJa": "カミーユ",
+  "age": 21,
+  "position": "CB",
+  "region": "QC",
+  "nativeLang": "fr",
+  "hometownJa": "カナダ・モントリオール",
+  "potential": "S",
+  "growthType": "LATE",
+  "personality": "MOODMAKER",
+  "ovr": 58
+}

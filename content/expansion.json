@@ -1,0 +1,24 @@
+{
+  "version": "1.0.0",
+  "departed": {
+    "id": "SLS",
+    "city": "Salt Lake",
+    "nickname": "Prospectors",
+    "colors": {
+      "primary": "#2F4F6F",
+      "secondary": "#C0C0C0",
+      "accent": "#E87722"
+    }
+  },
+  "draft": {
+    "protect": 40,
+    "maxPerClub": 2,
+    "picks": 30
+  },
+  "udfa": {
+    "level": 50,
+    "sd": 3
+  },
+  "minCap": 45,
+  "maxCap": 90
+}

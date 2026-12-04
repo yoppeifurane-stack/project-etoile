@@ -1,0 +1,18 @@
+{
+  "id": "maya",
+  "role": "MAIN",
+  "team": "USER",
+  "firstName": "Maya",
+  "lastName": "Okonkwo",
+  "nameJa": "マヤ・オコンクォ",
+  "nicknameJa": "マヤ",
+  "age": 22,
+  "position": "RB",
+  "region": "US",
+  "nativeLang": "en",
+  "hometownJa": "米アトランタ",
+  "potential": "A",
+  "growthType": "NORMAL",
+  "personality": "MOODMAKER",
+  "ovr": 61
+}

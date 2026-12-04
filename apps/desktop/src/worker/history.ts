@@ -3,7 +3,7 @@
  * finished season's final standings, champion and main awards, and the Hall of Fame at O1.
  * @see docs/02_gdd.md §12, docs/06_ui_ux.md §4.16
  */
-import { generateHistory, PLAYOFF_RESULT_BY_ROUND, type Award, type PlayoffResult } from '@etoile/core';
+import { generateHistory, historyLeague, PLAYOFF_RESULT_BY_ROUND, type Award, type PlayoffResult } from '@etoile/core';
 import { parseSeed } from '@etoile/engine';
 import { seasonGames, turnState, type SqlExecutor, type SqlStatement, type TurnState } from '@etoile/persistence';
 import { content } from './content.ts';
@@ -22,40 +22,45 @@ export async function ensureHistory(db: SqlExecutor): Promise<void> {
   const st = await turnState(db);
   const [first] = await db.query('SELECT MIN(year) AS y FROM seasons');
   const h = generateHistory({
-    league: c.league,
+    // ADR-008: the departed club holds the user's slot through the decade.
+    league: historyLeague(c.league, c),
     firstYear: Number(first!['y']),
     masterSeed: parseSeed(st.masterSeed),
     history: c.history,
     generation: c.generation,
   });
+  const ids = new Map<string, number>();
+  for (const r of await db.query('SELECT team_id, abbr FROM teams UNION ALL SELECT team_id, abbr FROM former_teams'))
+    ids.set(String(r['abbr']), Number(r['team_id']));
+  const id = (abbr: string) => ids.get(abbr) ?? null;
   const out: SqlStatement[] = [];
   for (const y of h.years) {
     out.push({
-      sql: `INSERT INTO league_years (year, champion_team_id, runner_up_team_id, generated) VALUES (?, ${TEAM}, ${TEAM}, 1)`,
-      params: [y.year, y.champion, y.runnerUp],
+      sql: `INSERT INTO league_years (year, champion_team_id, runner_up_team_id, generated) VALUES (?, ?, ?, 1)`,
+      params: [y.year, id(y.champion), id(y.runnerUp)],
     });
     for (const r of y.standings)
       out.push({
         sql: `INSERT INTO history_standings (year, team_id, wins, losses, ties, pf, pa, division_place, seed, playoff_result)
-              VALUES (?, ${TEAM}, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        params: [y.year, r.team, r.wins, r.losses, r.ties, r.pointsFor, r.pointsAgainst, r.divisionPlace, r.seed ?? null, r.playoff ?? null],
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        params: [y.year, id(r.team), r.wins, r.losses, r.ties, r.pointsFor, r.pointsAgainst, r.divisionPlace, r.seed ?? null, r.playoff ?? null],
       });
     for (const a of y.awards)
       out.push({
-        sql: `INSERT INTO history_awards (year, type, name, position, team_id) VALUES (?, ?, ?, ?, ${TEAM})`,
-        params: [y.year, a.type, a.name, a.position, a.team],
+        sql: `INSERT INTO history_awards (year, type, name, position, team_id) VALUES (?, ?, ?, ?, ?)`,
+        params: [y.year, a.type, a.name, a.position, id(a.team)],
       });
   }
   for (const r of h.records)
     out.push({
-      sql: `INSERT INTO history_records (scope, stat_key, value, name, team_id, year) VALUES (?, ?, ?, ?, ${TEAM}, ?)`,
-      params: [r.scope, r.stat, r.value, r.name, r.team, r.year],
+      sql: `INSERT INTO history_records (scope, stat_key, value, name, team_id, year) VALUES (?, ?, ?, ?, ?, ?)`,
+      params: [r.scope, r.stat, r.value, r.name, id(r.team), r.year],
     });
   for (const l of h.hallOfFame)
     out.push({
       sql: `INSERT INTO hall_of_fame (player_id, name, position, primary_team_id, inducted_year, career_value, generated)
-            VALUES (NULL, ?, ?, ${TEAM}, ?, ?, 1)`,
-      params: [l.name, l.position, l.team, l.inducted, l.value],
+            VALUES (NULL, ?, ?, ?, ?, ?, 1)`,
+      params: [l.name, l.position, id(l.team), l.inducted, l.value],
     });
   await db.execBatch(out);
 }

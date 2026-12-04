@@ -5,7 +5,7 @@
  * @see docs/06_ui_ux.md §2, docs/07_tech_architecture.md §3.3, docs/02_gdd.md §13
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { saveSummary, touchSave } from '@etoile/persistence';
+import { migrate, OldFormatError, saveSummary, touchSave } from '@etoile/persistence';
 import league from '../../../content/league.json';
 import { jobClient, type JobClient } from './ipc/jobs-client.ts';
 import { relaySql } from './ipc/relay.ts';
@@ -22,6 +22,7 @@ import { audioAvailable, speak } from './learning/speech.ts';
 import { Vocabulary, type Voice } from './learning/Vocabulary.tsx';
 
 const VOICE: Voice = { available: audioAvailable, speak: (text) => speak(text) };
+import { ClubName } from './screens/ClubName.tsx';
 import { NewGame, type NewGameChoice } from './screens/NewGame.tsx';
 import { SlotList } from './screens/SlotList.tsx';
 import { Layout, type Section } from './screens/Layout.tsx';
@@ -223,11 +224,17 @@ export function App({
         // learning.db (T5-04): ready before the learning screen is used; a failure is shown there.
         if (s.learning) void prepareLearning(s.learning, now()).catch((e: unknown) => console.error('learning.db', e));
         // The working file from the last session (docs/02 §13): offer to continue it.
+        // A save of Phase 4–5 is refused (ADR-008); a Phase 6 one is brought up to this build.
         s.openGame(false)
+          .then(() => migrate(s.executor))
           .then(() => saveSummary(s.executor))
           .then(
             (sum) => live && setResumable(sum ? sum.team : null),
-            () => live && setResumable(null),
+            (e: unknown) => {
+              if (!live) return;
+              setResumable(null);
+              if (e instanceof OldFormatError) setError(t('app.oldFormat'));
+            },
           );
       },
       (e: unknown) => setError(String(e)),
@@ -244,7 +251,7 @@ export function App({
     try {
       await f();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(e instanceof OldFormatError ? t('app.oldFormat') : e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(false);
     }
@@ -331,6 +338,7 @@ export function App({
 
   const loadSlot = async (slot: SlotName) => {
     await store!.load(slot);
+    await migrate(store!.executor);
     if (!(await saveSummary(store!.executor))) throw new Error('no game in the save');
     await openGame();
   };
@@ -416,6 +424,13 @@ export function App({
           main = (
             <section className="settings">
               <h2>{t('settings.heading')}</h2>
+              {data && (
+                <ClubName
+                  current={data.user.name}
+                  busy={busy}
+                  onRename={(nickname) => run(async () => setData((await jobs.run({ kind: 'renameClub', nickname })).data))}
+                />
+              )}
               <div className="actions">
                 <button
                   type="button"

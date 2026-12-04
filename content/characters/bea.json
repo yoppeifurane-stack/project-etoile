@@ -1,0 +1,18 @@
+{
+  "id": "bea",
+  "role": "MAIN",
+  "team": "USER",
+  "firstName": "Beatrice",
+  "lastName": "Lowe",
+  "nameJa": "ベアトリス・ロウ",
+  "nicknameJa": "ビー",
+  "age": 28,
+  "position": "C",
+  "region": "US",
+  "nativeLang": "en",
+  "hometownJa": "米モンタナ",
+  "potential": "B",
+  "growthType": "LASTING",
+  "personality": "SENSITIVE",
+  "ovr": 64
+}

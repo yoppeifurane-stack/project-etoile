@@ -1,12 +1,16 @@
 /**
  * A new game's league (docs/02 §4.2, ADR-004, T3-03): every club's generated roster (with the
- * players' profiles) and starting chemistry, the user's club in the Las Vegas slot with its
- * starting strength set by the difficulty (docs/02 §14) and an optional nickname. Pure: the
- * caller writes it (persistence `writeNewGame`).
- * @see docs/02_gdd.md §4.2, §14
+ * players' profiles) and starting chemistry, and the user's club in the Las Vegas slot with an
+ * optional nickname. Since ADR-008 (T6-01) the user's club is a new expansion club: the club in
+ * that slot through the generated decade leaves, and the user's roster comes from the expansion
+ * draft, the main characters and undrafted rookies at the difficulty's starting TSI
+ * (`buildExpansion`). Pure: the caller writes it (persistence `writeNewGame`).
+ * @see docs/02_gdd.md §4.2, §4.3, §14
  */
 import type { League, LeagueTeam, LoadedContent } from '@etoile/content';
 import { hash64, type TeamSnapshot } from '@etoile/engine';
+import { generateHistory } from '../history/generate.ts';
+import { buildExpansion, historyLeague, type ExpansionResult } from './expansion.ts';
 import type { PlayerProfile } from '../players/generate.ts';
 import { startingChemistry } from '../team/chemistry.ts';
 import { leagueRosterWithProfiles } from './roster.ts';
@@ -15,17 +19,6 @@ import { initialPlaces, nflSchedule, scheduleLeague } from './nfl-schedule.ts';
 export const DIFFICULTIES = ['ROOKIE', 'NORMAL', 'VETERAN', 'LEGEND'] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
-/**
- * The user's club's starting strength by difficulty (docs/02 §14: 強化 / 標準 / 標準 / 弱化), as
- * points on the roster level (judgement, T3-03: ±3, about the gap between a mid club and the
- * strongest).
- */
-export const USER_LEVEL_SHIFT: Readonly<Record<Difficulty, number>> = {
-  ROOKIE: 3,
-  NORMAL: 0,
-  VETERAN: 0,
-  LEGEND: -3,
-};
 
 export interface NewGameOptions {
   readonly content: LoadedContent;
@@ -33,6 +26,8 @@ export interface NewGameOptions {
   readonly difficulty: Difficulty;
   /** The user's club's nickname (default: the provisional one in content, D-01). */
   readonly nickname?: string;
+  /** The first season's year (the generated decade ends the year before; default 2027). */
+  readonly firstYear?: number;
 }
 
 export interface NewGameLeague {
@@ -44,6 +39,8 @@ export interface NewGameLeague {
     string,
     { readonly team: TeamSnapshot; readonly profiles: ReadonlyMap<string, PlayerProfile> }
   >;
+  /** The expansion club's start (T6-01): dispersal, picks, characters, starting TSI. */
+  readonly expansion: ExpansionResult;
   /** The first regular season (T3-04): 17 games per club in 18 weeks, each with its seed. */
   readonly schedule: readonly {
     readonly week: number;
@@ -66,27 +63,49 @@ export function newGameLeague(o: NewGameOptions): NewGameLeague {
   const nickname = o.nickname?.trim();
   if (nickname !== undefined && !validNickname(nickname))
     throw new Error(`not a valid nickname: ${o.nickname}`);
-  const shift = USER_LEVEL_SHIFT[o.difficulty];
   const userTeam: LeagueTeam = {
     ...user,
     ...(nickname ? { nickname, name: `${user.city} ${nickname}` } : {}),
-    roster: { ...user.roster, level: user.roster.level + shift },
   };
   const league: League = {
     ...c.league,
     teams: c.league.teams.map((t) => (t.id === user.id ? userTeam : t)),
   };
+  const rosterOf = (t: LeagueTeam) => {
+    const r = leagueRosterWithProfiles(t, hash64(o.masterSeed, 'roster', t.id), c.positions, c);
+    return { ...r, team: { ...r.team, chemistry: startingChemistry(r.team, c.balance) } };
+  };
+  const ai = new Map(league.teams.filter((t) => t.id !== user.id).map((t) => [t.id, rosterOf(t)] as const));
+  // The departed club (ADR-008): the user's slot through the generated decade.
+  const before = historyLeague(c.league, c);
+  const departed = before.teams.find((t) => t.id === c.expansion.departed.id)!;
+  const history = generateHistory({
+    league: before,
+    firstYear: o.firstYear ?? 2027,
+    masterSeed: o.masterSeed,
+    history: c.history,
+    generation: c.generation,
+  });
+  const last = history.years[history.years.length - 1]!;
+  const order = [...last.standings]
+    .filter((r) => r.team !== departed.id)
+    .sort((a, b) => a.wins - b.wins || a.pointsFor - a.pointsAgainst - (b.pointsFor - b.pointsAgainst) || (a.team < b.team ? -1 : 1))
+    .map((r) => r.team);
+  const expansion = buildExpansion({
+    content: c,
+    masterSeed: o.masterSeed,
+    difficulty: o.difficulty,
+    userTeam,
+    userBase: rosterOf(userTeam).team,
+    ai,
+    departed: rosterOf(departed),
+    order,
+  });
   const rosters = new Map(
-    league.teams.map((t) => {
-      const r = leagueRosterWithProfiles(t, hash64(o.masterSeed, 'roster', t.id), c.positions, c);
-      return [
-        t.id,
-        { ...r, team: { ...r.team, chemistry: startingChemistry(r.team, c.balance) } },
-      ] as const;
-    }),
+    [...expansion.rosters].map(([id, r]) => [id, { ...r, team: { ...r.team, chemistry: startingChemistry(r.team, c.balance) } }] as const),
   );
   const schedule = seasonFixtures(league, 0, initialPlaces(league), o.masterSeed);
-  return { league, userTeam: user.id, rosters, schedule };
+  return { league, userTeam: user.id, rosters, schedule, expansion };
 }
 
 /**

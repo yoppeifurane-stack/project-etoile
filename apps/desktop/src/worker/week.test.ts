@@ -10,7 +10,7 @@ import { loadAwards, seasonGames, turnState } from '@etoile/persistence';
 import { browserSaveStore } from '../save-slots/browser-store.ts';
 import { runJob } from './jobs.ts';
 import { staffStatements } from './staff.ts';
-import { content } from './content.ts';
+import { content, economy } from './content.ts';
 import type { JobResult, WorkerJob } from '../ipc/protocol.ts';
 
 const require = createRequire(import.meta.url);
@@ -67,6 +67,10 @@ describe('the year (T4-01)', () => {
           )[0]!['s'],
         );
       const young0 = await ovrSum('p.birth_year >= (SELECT MAX(year) FROM seasons) - 23');
+      // The expansion club (T6-01) has nobody who would lift an AI starter: any player will do.
+      const tr = economy().trade as unknown as { proposalUpgrade: number };
+      const upgrade = tr.proposalUpgrade;
+      tr.proposalUpgrade = -99;
       for (let i = 0; i < 3; i++) await run({ kind: 'advanceTurn' });
       // W1 … W18 with the user's games simulated.
       for (let w = 1; w <= 18; w++) {
@@ -76,6 +80,7 @@ describe('the year (T4-01)', () => {
       const st = await turnState(db);
       expect(st.turnCode).toBe('PO1');
       // AI clubs proposed trades to the user now and then (T4-07); unanswered ones expired.
+      tr.proposalUpgrade = upgrade;
       const [offers] = await db.query("SELECT COUNT(*) AS n FROM trades WHERE status = 'EXPIRED'");
       expect(Number(offers!['n'])).toBeGreaterThan(0);
       let games = await seasonGames(db, st.seasonId);
@@ -709,12 +714,14 @@ describe('abilities after creation (T4-12)', () => {
   it('epiphany in a played week; at O1 loss in decline and the awakening of a historic season', { timeout: 300_000 }, async () => {
     const { db, run } = await newGame();
     const g = content().abilityGrowth as unknown as {
-      epiphany: { rarities: { UNCOMMON: { chance: number } } };
+      epiphany: { rarities: { UNCOMMON: { chance: number; minLevel: number } } };
       awakening: { chance: number };
     };
-    const saved = { e: g.epiphany.rarities.UNCOMMON.chance, a: g.awakening.chance };
+    const saved = { e: g.epiphany.rarities.UNCOMMON.chance, m: g.epiphany.rarities.UNCOMMON.minLevel, a: g.awakening.chance };
     try {
       g.epiphany.rarities.UNCOMMON.chance = 1;
+      // The expansion club's starters (T6-01) are under the usual level.
+      g.epiphany.rarities.UNCOMMON.minLevel = 0;
       g.awakening.chance = 1;
       // The roster shows each player's candidates.
       const roster = (await run({ kind: 'roster' })).data;
@@ -759,6 +766,7 @@ describe('abilities after creation (T4-12)', () => {
       }
     } finally {
       g.epiphany.rarities.UNCOMMON.chance = saved.e;
+      g.epiphany.rarities.UNCOMMON.minLevel = saved.m;
       g.awakening.chance = saved.a;
     }
   });
@@ -797,8 +805,11 @@ describe('the league and its history (T4-13)', () => {
     const h0 = (await run({ kind: 'history' })).data;
     expect(h0.almanac).toHaveLength(10);
     expect(h0.almanac.every((y) => y.generated && y.champion && y.awards.some((a) => a.type === 'MVP'))).toBe(true);
-    expect(h0.seasons).toHaveLength(10);
-    expect(h0.seasons.every((s) => s.wins + s.losses + s.ties === 17)).toBe(true);
+    // The expansion club (T6-01) has no past seasons; the other clubs have the decade.
+    expect(h0.seasons).toHaveLength(0);
+    const old = (await run({ kind: 'history', team: h0.clubs.find((c) => c.abbr !== h0.club.abbr)!.abbr })).data;
+    expect(old.seasons).toHaveLength(10);
+    expect(old.seasons.every((s) => s.wins + s.losses + s.ties === 17)).toBe(true);
     expect(h0.records.some((r) => r.scope === 'SEASON' && r.stat === 'pass_yds')).toBe(true);
     expect(h0.hallOfFame.length).toBeGreaterThan(0);
     // Asking again does not generate twice.
@@ -832,5 +843,22 @@ describe('the league and its history (T4-13)', () => {
     expect(last.awards.some((a) => a.type === 'MVP')).toBe(true);
     expect(h1.seasons.at(-1)).toMatchObject({ year: 2027, generated: false });
     expect(h1.seasons.at(-1)!.wins + h1.seasons.at(-1)!.losses + h1.seasons.at(-1)!.ties).toBe(17);
+  });
+});
+
+describe('the expansion start (T6-01)', () => {
+  it('the departed club, the main characters, the news; the club can be renamed', { timeout: 120_000 }, async () => {
+    const { db, run } = await newGame();
+    const [former] = await db.query('SELECT abbr, left_year FROM former_teams');
+    expect(former).toMatchObject({ abbr: content().expansion.departed.id });
+    const chars = await db.query(
+      `SELECT c.content_key FROM characters c JOIN players p USING (player_id) JOIN save_meta m ON p.team_id = m.user_team_id WHERE c.role = 'MAIN'`,
+    );
+    expect(chars).toHaveLength(content().characters.filter((ch) => ch.role === 'MAIN').length);
+    const d = (await run({ kind: 'dashboard' })).data;
+    expect(d.news.some((n) => n.kind === 'EXPANSION')).toBe(true);
+    const renamed = (await run({ kind: 'renameClub', nickname: 'Lumières' })).data;
+    expect(renamed.user.name).toMatch(/Lumières$/);
+    await expect(run({ kind: 'renameClub', nickname: '!!' })).rejects.toThrow('INVALID_NICKNAME');
   });
 });

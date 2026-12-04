@@ -1,0 +1,18 @@
+{
+  "id": "iris",
+  "role": "MAIN",
+  "team": "USER",
+  "firstName": "Iris",
+  "lastName": "Nordström",
+  "nameJa": "アイリス・ノルドストローム",
+  "nicknameJa": "アイリス",
+  "age": 27,
+  "position": "K",
+  "region": "SE",
+  "nativeLang": "en",
+  "hometownJa": "スウェーデン",
+  "potential": "A",
+  "growthType": "LASTING",
+  "personality": "COOL",
+  "ovr": 63
+}

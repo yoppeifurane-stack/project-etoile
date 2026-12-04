@@ -48,6 +48,12 @@ export async function latestNews(db: SqlExecutor, limit = 8): Promise<NewsItem[]
       if (c) out.push({ id: Number(r['news_id']), kind: 'BAILOUT', turnCode: refs.turnCode ?? '', club: ref(c), amount: refs.amount ?? 0, user: refs.team === user });
       continue;
     }
+    if (r['kind'] === 'EXPANSION') {
+      const x = refs as { departed?: string; picks?: number };
+      const c = user ? byAbbr.get(user) : undefined;
+      if (c) out.push({ id: Number(r['news_id']), kind: 'EXPANSION', turnCode: refs.turnCode ?? '', departed: x.departed ?? '', club: ref(c), picks: x.picks ?? 0, user: true });
+      continue;
+    }
     if (r['kind'] !== 'TRADE' || refs.tradeId === undefined) continue;
     const t = await tradeSummary(db, refs.tradeId, byAbbr);
     out.push({ id: Number(r['news_id']), kind: 'TRADE', turnCode: refs.turnCode ?? '', ...t, user: t.a.abbr === user || t.b.abbr === user });
@@ -162,6 +168,13 @@ export async function historyData(db: SqlExecutor, team?: string): Promise<Histo
     const c = clubs.find((x) => x.abbr === r['abbr']);
     if (c) byId.set(Number(r['team_id']), c);
   }
+  // Former clubs (ADR-008: the club that left after the generated decade) in the almanac and records.
+  for (const r of await db.query('SELECT * FROM former_teams ORDER BY team_id'))
+    byId.set(Number(r['team_id']), {
+      abbr: String(r['abbr']),
+      name: `${String(r['city'])} ${String(r['nickname'])}`,
+      colors: { primary: String(r['color_primary']), secondary: String(r['color_secondary']), ...(r['color_accent'] ? { accent: String(r['color_accent']) } : {}) },
+    } as LeagueClub);
   const abbrOf = (id: unknown) => (id === null || id === undefined ? undefined : byId.get(Number(id))?.abbr);
   const club = clubs.find((x) => x.abbr === team) ?? clubs.find((x) => x.user)!;
   const seasons = (

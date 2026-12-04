@@ -1,0 +1,18 @@
+{
+  "id": "eva",
+  "role": "MAIN",
+  "team": "USER",
+  "firstName": "Eva",
+  "lastName": "Carlisle",
+  "nameJa": "エヴァ・カーライル",
+  "nicknameJa": "エヴァ",
+  "age": 24,
+  "position": "QB",
+  "region": "US",
+  "nativeLang": "en",
+  "hometownJa": "米テキサス",
+  "potential": "S",
+  "growthType": "LATE",
+  "personality": "HARDWORKER",
+  "ovr": 62
+}

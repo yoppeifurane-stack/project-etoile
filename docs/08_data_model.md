@@ -783,6 +783,11 @@ CREATE TABLE album_seen (
 ```
 
 - 設定（チーム名・難易度・ファンサービス・恋愛・表示量・記念絵の画風）は `meta` の設定の行に持つ（ゲームの途中でも変えられる）。
+- **実装（T6-01、マイグレーション 0020）**：
+  - 旧形式の判定は `PRAGMA user_version`。20 未満（Phase 4〜5）のセーブは `OldFormatError`（UI は「旧形式のため読み込めません」）。ロード・つづきからのときに `migrate` を通す。
+  - `former_teams`（撤退した球団。team_id は32球団の後、city・nickname・abbr・配色・left_year）。`league_years`・`history_standings`・`history_awards`・`history_records`・`hall_of_fame` は `teams` への外部キーを外して作り直した（撤退球団の id を持つため）。
+  - `characters` はこの時点では最小の形：`character_id`・`content_key`（`content/characters/*.json` の id、UNIQUE）・`player_id`（UNIQUE、選手が消えたら NULL）・`role`（MAIN/RIVAL）。上の §9 のプロフィールの列は content から読むので持たない。関係・イベントの表は T6-08・T6-09 で足す。
+  - チーム名の変更は `teams.nickname` を直接書き換える（設定画面）。
 
 ---
 
