@@ -26,7 +26,8 @@ interface Found {
   readonly detail?: string;
 }
 
-const ids = (rows: readonly Record<string, unknown>[], col = 'player_id') => rows.map((r) => Number(r[col]));
+const ids = (rows: readonly Record<string, unknown>[], col = 'player_id') =>
+  rows.map((r) => Number(r[col]));
 
 /** The user's players closest to the GM (affinity, then OVR), for a team milestone. */
 async function closest(db: SqlExecutor, n: number): Promise<number[]> {
@@ -49,11 +50,51 @@ async function regularOver(db: SqlExecutor, seasonId: number): Promise<boolean> 
   return Number(r?.['n'] ?? 0) > 0 && Number(r?.['n']) === Number(r?.['done']);
 }
 
+interface Best {
+  readonly v: number;
+  readonly player: number;
+}
+/** The better of two season lines: more, then the lower player id (the order of the record query). */
+const better = (a: Best | undefined, b: Best): Best =>
+  !a || b.v > a.v || (b.v === a.v && b.player < a.player) ? b : a;
+const bestKey = (stat: string) => `cache.seasonBest.${stat}`;
+
+/**
+ * The best regular-season line of `stat` before `seasonId` (T7-02). Kept in `game_settings` with the
+ * last season it covers; read from every season's games only when that is missing or old.
+ */
+async function bestBefore(
+  db: SqlExecutor,
+  stat: string,
+  seasonId: number,
+): Promise<Best | undefined> {
+  const [r] = await db.query('SELECT value FROM game_settings WHERE key = ?', [bestKey(stat)]);
+  if (r) {
+    const kept = JSON.parse(String(r['value'])) as { through: number; best: Best | null };
+    if (kept.through === seasonId - 1) return kept.best ?? undefined;
+  }
+  const [b] = await db.query(
+    `SELECT s.player_id, SUM(s.${stat}) AS v FROM match_player_stats s JOIN matches m USING (match_id)
+      WHERE m.status = 'FINAL' AND m.kind = 'REGULAR' AND m.season_id < ? GROUP BY s.player_id, m.season_id ORDER BY v DESC, s.player_id LIMIT 1`,
+    [seasonId],
+  );
+  return b ? { v: Number(b['v']), player: Number(b['player_id']) } : undefined;
+}
+
+async function keepBest(db: SqlExecutor, stat: string, through: number, best: Best): Promise<void> {
+  await db.execBatch([
+    {
+      sql: 'INSERT OR REPLACE INTO game_settings (key, value) VALUES (?, ?)',
+      params: [bestKey(stat), JSON.stringify({ through, best })],
+    },
+  ]);
+}
+
 /** The milestones reached so far (the keys already kept are skipped by the caller). */
 async function milestones(db: SqlExecutor, records: boolean): Promise<Found[]> {
   const out: Found[] = [];
   const st = await turnState(db);
-  const user = "(SELECT team_id FROM teams WHERE is_user = 1)";
+  const user = '(SELECT team_id FROM teams WHERE is_user = 1)';
   const won = `m.status = 'FINAL' AND ((m.home_team_id = ${user} AND m.home_score > m.away_score) OR (m.away_team_id = ${user} AND m.away_score > m.home_score))`;
   const [first] = await db.query(`SELECT m.match_id FROM matches m WHERE ${won} LIMIT 1`);
   if (first) out.push({ key: 'FIRST_WIN', kind: 'FIRST_WIN', cast: await closest(db, 3) });
@@ -61,33 +102,70 @@ async function milestones(db: SqlExecutor, records: boolean): Promise<Found[]> {
     `SELECT m.match_id FROM matches m WHERE m.kind = 'PLAYOFF' AND (m.home_team_id = ${user} OR m.away_team_id = ${user}) LIMIT 1`,
   );
   if (po) out.push({ key: 'FIRST_PLAYOFF', kind: 'FIRST_PLAYOFF', cast: await closest(db, 3) });
-  for (const r of await db.query(`SELECT m.season_id FROM matches m WHERE m.turn_code = 'PO4' AND ${won} ORDER BY m.season_id`))
+  for (const r of await db.query(
+    `SELECT m.season_id FROM matches m WHERE m.turn_code = 'PO4' AND ${won} ORDER BY m.season_id`,
+  ))
     out.push({ key: `BOWL:${String(r['season_id'])}`, kind: 'BOWL', cast: await closest(db, 3) });
   for (const r of await db.query(
     `SELECT year, type, player_id FROM history_awards WHERE team_id = ${user} AND player_id IS NOT NULL ORDER BY year, type, player_id`,
   ))
     if (AWARDS.includes(String(r['type'])))
-      out.push({ key: `AWARD:${String(r['year'])}:${String(r['type'])}:${String(r['player_id'])}`, kind: 'AWARD', cast: [Number(r['player_id'])], detail: String(r['type']) });
+      out.push({
+        key: `AWARD:${String(r['year'])}:${String(r['type'])}:${String(r['player_id'])}`,
+        kind: 'AWARD',
+        cast: [Number(r['player_id'])],
+        detail: String(r['type']),
+      });
   // A season record, once the regular season is over (the best ever, held by one of the user's).
   // Checked on the turn it ends (PO1) only: the season's lines do not change after it, and each
   // check reads every season's games (T7-02: it slowed every later turn of a long game).
   if (records && st.turnCode === 'PO1' && (await regularOver(db, st.seasonId)))
     for (const stat of RECORD_STATS) {
-      const [best] = await db.query(
-        `SELECT s.player_id, m.season_id, SUM(s.${stat}) AS v, MAX(s.team_id = ${user}) AS mine FROM match_player_stats s JOIN matches m USING (match_id)
-          WHERE m.status = 'FINAL' AND m.kind = 'REGULAR' GROUP BY s.player_id, m.season_id ORDER BY v DESC, s.player_id LIMIT 1`,
+      // This season's best line, then the best of the seasons before (kept, T7-02): the same
+      // as the best of every season's lines, ties to the lower player id.
+      const [cur] = await db.query(
+        `SELECT s.player_id, SUM(s.${stat}) AS v, MAX(s.team_id = ${user}) AS mine FROM match_player_stats s
+          WHERE s.match_id IN (SELECT match_id FROM matches WHERE status = 'FINAL' AND kind = 'REGULAR' AND season_id = ?) GROUP BY s.player_id ORDER BY v DESC, s.player_id LIMIT 1`,
+        [st.seasonId],
       );
-      if (!best || Number(best['season_id']) !== st.seasonId || Number(best['mine']) !== 1 || Number(best['v']) <= 0) continue;
-      const [old] = await db.query(`SELECT MAX(value) AS v FROM history_records WHERE scope = 'SEASON' AND stat_key = ?`, [stat]);
-      if (old && old['v'] !== null && Number(old['v']) >= Number(best['v'])) continue;
-      out.push({ key: `RECORD:${st.year}:${stat}`, kind: 'RECORD', cast: [Number(best['player_id'])], detail: stat });
+      const before = await bestBefore(db, stat, st.seasonId);
+      if (cur)
+        await keepBest(
+          db,
+          stat,
+          st.seasonId,
+          better(before, { v: Number(cur['v']), player: Number(cur['player_id']) }),
+        );
+      if (!cur || Number(cur['mine']) !== 1 || Number(cur['v']) <= 0) continue;
+      if (
+        before &&
+        better(before, { v: Number(cur['v']), player: Number(cur['player_id']) }) === before
+      )
+        continue;
+      const [old] = await db.query(
+        `SELECT MAX(value) AS v FROM history_records WHERE scope = 'SEASON' AND stat_key = ?`,
+        [stat],
+      );
+      if (old && old['v'] !== null && Number(old['v']) >= Number(cur['v'])) continue;
+      out.push({
+        key: `RECORD:${st.year}:${stat}`,
+        kind: 'RECORD',
+        cast: [Number(cur['player_id'])],
+        detail: stat,
+      });
     }
   for (const r of await db.query(
     `SELECT r.player_id FROM relationships r JOIN players p ON p.player_id = r.player_id JOIN teams t ON t.team_id = p.team_id AND t.is_user = 1
       WHERE r.level = 5 ORDER BY r.player_id`,
   ))
-    out.push({ key: `BOND5:${String(r['player_id'])}`, kind: 'BOND5', cast: [Number(r['player_id'])] });
-  for (const r of await db.query("SELECT scope FROM story_flags WHERE flag = 'story_complete' AND scope LIKE 'P%' ORDER BY scope")) {
+    out.push({
+      key: `BOND5:${String(r['player_id'])}`,
+      kind: 'BOND5',
+      cast: [Number(r['player_id'])],
+    });
+  for (const r of await db.query(
+    "SELECT scope FROM story_flags WHERE flag = 'story_complete' AND scope LIKE 'P%' ORDER BY scope",
+  )) {
     const id = Number(String(r['scope']).slice(1));
     out.push({ key: `FINALE:${id}`, kind: 'FINALE', cast: [id] });
   }
@@ -96,7 +174,11 @@ async function milestones(db: SqlExecutor, records: boolean): Promise<Found[]> {
     `SELECT p.player_id FROM players p LEFT JOIN characters c ON c.player_id = p.player_id LEFT JOIN relationships r ON r.player_id = p.player_id
       WHERE p.status = 'RETIRED' AND p.team_id = ${user} AND (c.player_id IS NOT NULL OR COALESCE(r.level, 1) >= 3) ORDER BY p.player_id`,
   ))
-    out.push({ key: `RETIRE:${String(r['player_id'])}`, kind: 'RETIRE', cast: [Number(r['player_id'])] });
+    out.push({
+      key: `RETIRE:${String(r['player_id'])}`,
+      kind: 'RETIRE',
+      cast: [Number(r['player_id'])],
+    });
   for (const r of await db.query(
     `SELECT hof_id, player_id FROM hall_of_fame WHERE primary_team_id = ${user} AND player_id IS NOT NULL ORDER BY hof_id`,
   ))
@@ -105,12 +187,20 @@ async function milestones(db: SqlExecutor, records: boolean): Promise<Found[]> {
 }
 
 /** The prompt of a memorial (the user's style, else the template's). @see docs/11 §5.3 */
-async function promptOf(db: SqlExecutor, kind: string, cast: readonly number[], detail: string, weather: string): Promise<string> {
+async function promptOf(
+  db: SqlExecutor,
+  kind: string,
+  cast: readonly number[],
+  detail: string,
+  weather: string,
+): Promise<string> {
   const club = (await leagueClubs(db)).find((x) => x.user)!;
   const year = (await turnState(db)).year;
   const people = [];
   for (const id of cast) {
-    const [p] = await db.query('SELECT position, birth_year FROM players WHERE player_id = ?', [id]);
+    const [p] = await db.query('SELECT position, birth_year FROM players WHERE player_id = ?', [
+      id,
+    ]);
     if (!p) continue;
     const profile = await playerProfile(db, `P${id}`);
     people.push({
@@ -140,8 +230,15 @@ async function promptOf(db: SqlExecutor, kind: string, cast: readonly number[], 
  * `records` (the week's processing).
  * @see docs/02 §11.11
  */
-export async function detectMemorials(db: SqlExecutor, date: string, weather: string, records = true): Promise<MemorialNotice[]> {
-  const known = new Set((await db.query('SELECT memorial_key FROM memorial_art')).map((r) => String(r['memorial_key'])));
+export async function detectMemorials(
+  db: SqlExecutor,
+  date: string,
+  weather: string,
+  records = true,
+): Promise<MemorialNotice[]> {
+  const known = new Set(
+    (await db.query('SELECT memorial_key FROM memorial_art')).map((r) => String(r['memorial_key'])),
+  );
   const fresh = (await milestones(db, records)).filter((f) => !known.has(f.key));
   const out: MemorialNotice[] = [];
   for (const f of fresh) {
@@ -149,7 +246,16 @@ export async function detectMemorials(db: SqlExecutor, date: string, weather: st
     await db.execBatch([
       {
         sql: `INSERT OR IGNORE INTO memorial_art (memorial_key, kind, date, cast_json, detail, weather, prompt_en, unlocked_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        params: [f.key, f.kind, date, JSON.stringify(f.cast.map((id) => `P${id}`)), f.detail ?? '', weather, prompt, date],
+        params: [
+          f.key,
+          f.kind,
+          date,
+          JSON.stringify(f.cast.map((id) => `P${id}`)),
+          f.detail ?? '',
+          weather,
+          prompt,
+          date,
+        ],
       },
     ]);
     out.push({ kind: f.kind, names: await namesOf(db, f.cast) });
@@ -165,12 +271,17 @@ async function namesOf(db: SqlExecutor, cast: readonly number[]): Promise<string
       'SELECT p.first_name, c.content_key FROM players p LEFT JOIN characters c ON c.player_id = p.player_id WHERE p.player_id = ?',
       [id],
     );
-    if (r) out.push((r['content_key'] !== null ? defs.get(String(r['content_key'])) : undefined) ?? String(r['first_name']));
+    if (r)
+      out.push(
+        (r['content_key'] !== null ? defs.get(String(r['content_key'])) : undefined) ??
+          String(r['first_name']),
+      );
   }
   return out;
 }
 
-const castOf = (json: unknown): number[] => (JSON.parse(String(json)) as string[]).map((s) => Number(s.slice(1)));
+const castOf = (json: unknown): number[] =>
+  (JSON.parse(String(json)) as string[]).map((s) => Number(s.slice(1)));
 
 /** The memorials for the album, newest first. @see docs/02 §11.11, §11.12 */
 export async function memorialData(db: SqlExecutor): Promise<MemorialData> {
@@ -200,15 +311,26 @@ export async function memorialData(db: SqlExecutor): Promise<MemorialData> {
  * the memorial and put in the album under each character in it (saved at once).
  * @see docs/11 §5.3
  */
-export async function setMemorialImage(db: SqlExecutor, id: number, hash: string): Promise<MemorialData> {
-  const [r] = await db.query('SELECT cast_json, date FROM memorial_art WHERE memorial_id = ?', [id]);
+export async function setMemorialImage(
+  db: SqlExecutor,
+  id: number,
+  hash: string,
+): Promise<MemorialData> {
+  const [r] = await db.query('SELECT cast_json, date FROM memorial_art WHERE memorial_id = ?', [
+    id,
+  ]);
   if (!r) throw new Error(`no memorial ${id}`);
-  const st: { sql: string; params: (string | number)[] }[] = [{ sql: 'UPDATE memorial_art SET asset_hash = ? WHERE memorial_id = ?', params: [hash, id] }];
+  const st: { sql: string; params: (string | number)[] }[] = [
+    { sql: 'UPDATE memorial_art SET asset_hash = ? WHERE memorial_id = ?', params: [hash, id] },
+  ];
   const [today] = await db.query('SELECT date FROM calendar_state WHERE id = 1');
   const date = String(today?.['date'] ?? r['date']);
   const cast = castOf(r['cast_json']);
   const [first] = cast;
-  const [ch] = first === undefined ? [] : await db.query('SELECT content_key FROM characters WHERE player_id = ?', [first]);
+  const [ch] =
+    first === undefined
+      ? []
+      : await db.query('SELECT content_key FROM characters WHERE player_id = ?', [first]);
   // A unique character's page of the album shows it too (every memorial is in the memorial list).
   if (ch)
     st.push({
@@ -221,21 +343,45 @@ export async function setMemorialImage(db: SqlExecutor, id: number, hash: string
 
 /** The user's style block (empty: the template's); the prompts not yet used are written again. */
 export async function setMemorialStyle(db: SqlExecutor, style: string): Promise<MemorialData> {
-  await db.execBatch([{ sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('memorialStyle', ?)", params: [style.trim()] }]);
-  for (const r of await db.query('SELECT * FROM memorial_art WHERE asset_hash IS NULL ORDER BY memorial_id')) {
-    const prompt = await promptOf(db, String(r['kind']), castOf(r['cast_json']), String(r['detail']), String(r['weather']));
-    await db.execBatch([{ sql: 'UPDATE memorial_art SET prompt_en = ? WHERE memorial_id = ?', params: [prompt, Number(r['memorial_id'])] }]);
+  await db.execBatch([
+    {
+      sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('memorialStyle', ?)",
+      params: [style.trim()],
+    },
+  ]);
+  for (const r of await db.query(
+    'SELECT * FROM memorial_art WHERE asset_hash IS NULL ORDER BY memorial_id',
+  )) {
+    const prompt = await promptOf(
+      db,
+      String(r['kind']),
+      castOf(r['cast_json']),
+      String(r['detail']),
+      String(r['weather']),
+    );
+    await db.execBatch([
+      {
+        sql: 'UPDATE memorial_art SET prompt_en = ? WHERE memorial_id = ?',
+        params: [prompt, Number(r['memorial_id'])],
+      },
+    ]);
   }
   return memorialData(db);
 }
 
 /** Hangs a memorial picture on the stage (null: takes it down). @see docs/11 §5.3 */
 export async function setStageMemorial(db: SqlExecutor, id: number | null): Promise<MemorialData> {
-  if (id === null) await db.execBatch([{ sql: "DELETE FROM game_settings WHERE key = 'stageMemorial'" }]);
+  if (id === null)
+    await db.execBatch([{ sql: "DELETE FROM game_settings WHERE key = 'stageMemorial'" }]);
   else {
     const [r] = await db.query('SELECT asset_hash FROM memorial_art WHERE memorial_id = ?', [id]);
     if (!r || r['asset_hash'] === null) throw new Error(`memorial ${id} has no picture`);
-    await db.execBatch([{ sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('stageMemorial', ?)", params: [String(id)] }]);
+    await db.execBatch([
+      {
+        sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('stageMemorial', ?)",
+        params: [String(id)],
+      },
+    ]);
   }
   return memorialData(db);
 }

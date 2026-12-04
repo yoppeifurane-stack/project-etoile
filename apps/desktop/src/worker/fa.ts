@@ -53,7 +53,12 @@ function rosterMax(turnCode: string): number {
 }
 
 /** A free agent's ask this turn (O4 and later: lower by the second turn's drop). */
-function faAsk(p: DevRow, st: TurnState, master: bigint, rar: ReadonlyMap<number, string[]>): number {
+function faAsk(
+  p: DevRow,
+  st: TurnState,
+  master: bigint,
+  rar: ReadonlyMap<number, string[]>,
+): number {
   const ask = askOf(p, st.year, rar);
   if (st.turnCode === 'O3') return ask;
   const drop = secondTurnDrop(createRng(master, `fa-drop-${st.year}-${p.playerId}`), economy());
@@ -95,8 +100,10 @@ async function contexts(db: SqlExecutor, st: TurnState, b: Books) {
   const former = new Map(
     (
       await db.query(
+        // Each player's last contract (T7-02: a join on the grouped table, not a subquery a row).
         `SELECT c.player_id, t.abbr FROM contracts c JOIN teams t USING (team_id)
-          WHERE c.contract_id = (SELECT MAX(x.contract_id) FROM contracts x WHERE x.player_id = c.player_id)
+           JOIN (SELECT player_id, MAX(contract_id) AS last_id FROM contracts GROUP BY player_id) x
+             ON x.last_id = c.contract_id
           ORDER BY c.player_id`,
       )
     ).map((r) => [Number(r['player_id']), String(r['abbr'])]),
@@ -105,10 +112,14 @@ async function contexts(db: SqlExecutor, st: TurnState, b: Books) {
   const levels = await facilityLevels(db);
   const appeal = (team: string) => {
     const l = levels.get(team);
-    return l ? (Object.values(l).reduce((t, x) => t + x, 0) / Object.values(l).length - 1) / 4 : economy().fa.facilities;
+    return l
+      ? (Object.values(l).reduce((t, x) => t + x, 0) / Object.values(l).length - 1) / 4
+      : economy().fa.facilities;
   };
   return (team: string, p: DevRow): OfferContext => {
-    const better = (b.roster.get(team) ?? []).filter((x) => x.position === p.position && x.ovr > p.ovr).length;
+    const better = (b.roster.get(team) ?? []).filter(
+      (x) => x.position === p.position && x.ovr > p.ovr,
+    ).length;
     return {
       win: games.get(team) ? wins.get(team)! / games.get(team)! : 0.5,
       time: better === 0 ? 1 : better === 1 ? 0.5 : 0.2,
@@ -175,11 +186,17 @@ export async function freeAgentsData(db: SqlExecutor): Promise<FreeAgentsData> {
       )
     ).map((r) => [
       Number(r['player_id']),
-      { salary: Number(r['salary_m']), years: Number(r['years']), guarantee: Number(r['guarantee_pct']) },
+      {
+        salary: Number(r['salary_m']),
+        years: Number(r['years']),
+        guarantee: Number(r['guarantee_pct']),
+      },
     ]),
   );
   const pending = [...mine.values()].reduce((t, o) => t + o.salary, 0);
-  const fas = (await loadDevRows(db, 'FA')).sort((a, b2) => b2.ovr - a.ovr || a.playerId - b2.playerId);
+  const fas = (await loadDevRows(db, 'FA')).sort(
+    (a, b2) => b2.ovr - a.ovr || a.playerId - b2.playerId,
+  );
   return {
     turnCode: st.turnCode,
     bidding: bidding(st.turnCode),
@@ -215,11 +232,13 @@ export async function faOffer(
 ): Promise<{ readonly answer?: Answer; readonly data: FreeAgentsData }> {
   const eco = economy();
   const st = await turnState(db);
-  const [row] = await db.query("SELECT status FROM players WHERE player_id = ?", [playerId]);
+  const [row] = await db.query('SELECT status FROM players WHERE player_id = ?', [playerId]);
   if (row?.['status'] !== 'FA') throw new Error('not a free agent');
-  if (offer.years < 1 || offer.years > eco.negotiation.maxYears) throw new Error('years out of range');
+  if (offer.years < 1 || offer.years > eco.negotiation.maxYears)
+    throw new Error('years out of range');
   if (offer.salary < eco.minSalary) throw new Error('below the minimum salary');
-  if (offer.salary > eco.minSalary + 1e-9 && (await inCrisis(db, await userAbbr(db)))) throw new Error('crisis');
+  if (offer.salary > eco.minSalary + 1e-9 && (await inCrisis(db, await userAbbr(db))))
+    throw new Error('crisis');
   const before = await freeAgentsData(db);
   const prior = before.players.find((p) => p.id === playerId)!.offer;
   if (offer.salary - (prior?.salary ?? 0) > before.space + 1e-9) throw new Error('over the cap');
@@ -235,7 +254,15 @@ export async function faOffer(
       {
         sql: `INSERT INTO fa_offers (player_id, team_id, season_id, turn_code, salary_m, years, guarantee_pct, status)
                 VALUES (?, ?, ?, ?, ?, ?, ?, 'PENDING')`,
-        params: [playerId, ids.get(user)!, st.seasonId, st.turnCode, money(offer.salary), offer.years, offer.guarantee],
+        params: [
+          playerId,
+          ids.get(user)!,
+          st.seasonId,
+          st.turnCode,
+          money(offer.salary),
+          offer.years,
+          offer.guarantee,
+        ],
       },
     ]);
     return { data: await freeAgentsData(db) };
@@ -270,7 +297,10 @@ export async function faWithdraw(db: SqlExecutor, playerId: number): Promise<Fre
 export async function faResolution(
   db: SqlExecutor,
   st: TurnState,
-): Promise<{ readonly statements: SqlStatement[]; readonly signed: readonly { readonly team: string; readonly name: string }[] }> {
+): Promise<{
+  readonly statements: SqlStatement[];
+  readonly signed: readonly { readonly team: string; readonly name: string }[];
+}> {
   if (!bidding(st.turnCode)) return { statements: [], signed: [] };
   const eco = economy();
   const master = BigInt(st.masterSeed);
@@ -279,7 +309,9 @@ export async function faResolution(
   const b = await books(db, st);
   const ctxOf = await contexts(db, st, b);
   const rar = await rarities(db);
-  const fas = (await loadDevRows(db, 'FA')).sort((a, c) => c.ovr - a.ovr || a.playerId - c.playerId);
+  const fas = (await loadDevRows(db, 'FA')).sort(
+    (a, c) => c.ovr - a.ovr || a.playerId - c.playerId,
+  );
   const ask = new Map(fas.map((p) => [p.playerId, faAsk(p, st, master, rar)]));
   type Bid = { team: string; offer: Offer; ctx: OfferContext; order: number; id?: number };
   const bids = new Map<number, Bid[]>();
@@ -295,7 +327,11 @@ export async function faResolution(
     const team = String(r['abbr']);
     add(p.playerId, {
       team,
-      offer: { salary: Number(r['salary_m']), years: Number(r['years']), guarantee: Number(r['guarantee_pct']) },
+      offer: {
+        salary: Number(r['salary_m']),
+        years: Number(r['years']),
+        guarantee: Number(r['guarantee_pct']),
+      },
       ctx: ctxOf(team, p),
       order: ids.get(team)!,
       id: Number(r['offer_id']),
@@ -314,26 +350,47 @@ export async function faResolution(
     const profile = profiles.get(team) ?? { style: 'BALANCED' as const, acumen: 0 };
     // The GM's eye (T4-15): its misjudgement of each free agent's OVR this year.
     const sd = gmEyeSd(profile, 'FA', eco);
-    const seen = new Map(fas.map((p) => [p.playerId, p.ovr + createRng(master, `fa-eye-${team}-${p.playerId}-${st.year}`).normal(0, sd)]));
-    const appeal = (p: DevRow) => gmFaScore({ ovr: seen.get(p.playerId)!, age: ageIn(p.birthYear, st.year) }, mode, eco);
+    const seen = new Map(
+      fas.map((p) => [
+        p.playerId,
+        p.ovr + createRng(master, `fa-eye-${team}-${p.playerId}-${st.year}`).normal(0, sd),
+      ]),
+    );
+    const appeal = (p: DevRow) =>
+      gmFaScore({ ovr: seen.get(p.playerId)!, age: ageIn(p.birthYear, st.year) }, mode, eco);
     const roster = b.roster.get(team) ?? [];
-    const needs = rosterNeeds(roster.map((p) => p.position), eco);
+    const needs = rosterNeeds(
+      roster.map((p) => p.position),
+      eco,
+    );
     const bid = gmFaBid(mode, profile.style, eco);
-    let room = gmPayrollShare(mode, profile.style, eco, profile.acumen) * b.cap - (b.payroll.get(team) ?? 0) - (reserve.get(team) ?? 0);
+    let room =
+      gmPayrollShare(mode, profile.style, eco, profile.acumen) * b.cap -
+      (b.payroll.get(team) ?? 0) -
+      (reserve.get(team) ?? 0);
     let n = 0;
     for (const p of [...fas].sort((a, c) => appeal(c) - appeal(a) || a.playerId - c.playerId)) {
       if (n >= eco.fa.aiOffers || roster.length + n >= rosterMax(st.turnCode)) break;
       if (p.ovr < eco.fa.aiMinOvr || !needs.includes(rosterGroup(p.position))) continue;
       // It prices the player it sees (T4-15): an overrated free agent is overpaid.
-      const misjudged = askOf({ ...p, ovr: seen.get(p.playerId)! }, st.year, rar) / Math.max(eco.minSalary, askOf(p, st.year, rar));
-      const over = Math.min(eco.fa.aiMaxOverAsk, misjudged * bid * rng.uniform(eco.fa.aiOverAsk[0], eco.fa.aiOverAsk[1]));
+      const misjudged =
+        askOf({ ...p, ovr: seen.get(p.playerId)! }, st.year, rar) /
+        Math.max(eco.minSalary, askOf(p, st.year, rar));
+      const over = Math.min(
+        eco.fa.aiMaxOverAsk,
+        misjudged * bid * rng.uniform(eco.fa.aiOverAsk[0], eco.fa.aiOverAsk[1]),
+      );
       const salary = money(Math.max(eco.minSalary, ask.get(p.playerId)! * over));
       if (salary > room) continue;
       // The crisis: only minimum contracts (docs/02 §8.3).
       if (crisis.has(team) && salary > eco.minSalary) continue;
       add(p.playerId, {
         team,
-        offer: { salary, years: wantedYears(ageIn(p.birthYear, st.year), eco), guarantee: eco.negotiation.guaranteeBase },
+        offer: {
+          salary,
+          years: wantedYears(ageIn(p.birthYear, st.year), eco),
+          guarantee: eco.negotiation.guaranteeBase,
+        },
         ctx: ctxOf(team, p),
         order: ids.get(team)!,
       });
