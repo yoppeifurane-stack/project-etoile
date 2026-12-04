@@ -4,13 +4,15 @@
  * hides the rest; the old dashboard and the other screens are reached from the commands.
  * @see docs/06_ui_ux.md §4.0
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { artFor, dayNumber, type DayAction, type SceneLocation } from '@etoile/core';
 import type { ClubRef, DashboardData, EventOutcome, EventView, StageData, StageNotice } from '../ipc/protocol.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { useArt } from '../art/library.ts';
 import { Portrait } from '../players/Portrait.tsx';
-import { playBgm, playSe } from './audio.ts';
+import { playSe } from './audio.ts';
+import { useScene, useSceneSnapshot } from '../scene/useScene.ts';
+import { LAYER } from '../scene/director.ts';
 import { sceneBackground } from './background.ts';
 import { EventPlayer, eventFigure, outcomeLines } from './EventPlayer.tsx';
 
@@ -137,7 +139,6 @@ export function Stage({
   /** The outing being arranged: picking the partner (no partner yet), then the spot. */
   const [inviting, setInviting] = useState<{ partner?: string } | null>(null);
   const c = data.calendar;
-  useEffect(() => playBgm(data.scene.key), [data.scene.key]);
   const event = data.event;
   const shownOutcome = outcome && outcomeLines(outcome.outcome).length > 0 ? outcome : null;
   const playing = event ?? (shownOutcome ? { cast: shownOutcome.cast } : undefined);
@@ -146,6 +147,11 @@ export function Stage({
   // An outing's event or outcome is shown at its spot.
   const place = event?.location ?? shownOutcome?.place;
   const scene = place ? { ...data.scene, location: place as SceneLocation, key: `${place}.${data.scene.time}.${data.scene.weather}` } : data.scene;
+  // The scene (docs/12 §5): the stage, or the event (a date) played on it.
+  const sceneKey = event ? (event.kind === 'DATE' ? 'date' : 'event') : 'stage';
+  useScene(sceneKey, { location: scene.location, time: scene.time, weather: scene.weather, kind: event?.kind }, event ? LAYER.event : LAYER.stage);
+  const shown = useSceneSnapshot();
+  const backdrop = shown.scene === sceneKey ? shown.background?.url : undefined;
   const outingLabel = t(data.settings.romance === 0 ? 'day.action.OUTING_FRIEND' : 'day.action.OUTING');
   const user = dashboard.user;
   const nm = dashboard.nextMatch;
@@ -168,14 +174,14 @@ export function Stage({
   );
   if (pictureOnly)
     return (
-      <section className="stage picture-only" style={{ background: sceneBackground(scene) }} data-scene={scene.key}>
+      <section className="stage picture-only" style={{ background: sceneBackground(scene, backdrop) }} data-scene={scene.key}>
         <button type="button" className="stage-back" aria-label={t('stage.showUi')} onClick={() => setPictureOnly(false)}>
           {picture}
         </button>
       </section>
     );
   return (
-    <section className="stage" style={{ background: sceneBackground(scene) }} data-scene={scene.key} aria-label={t('stage.heading')}>
+    <section className="stage" style={{ background: sceneBackground(scene, backdrop) }} data-scene={scene.key} aria-label={t('stage.heading')}>
       <header className="stage-header">
         <p>
           <span>

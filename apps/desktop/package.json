@@ -11,6 +11,7 @@
     "tauri": "tauri"
   },
   "dependencies": {
+    "@etoile/assets": "workspace:*",
     "@etoile/content": "workspace:*",
     "@etoile/core": "workspace:*",
     "@etoile/engine": "workspace:*",

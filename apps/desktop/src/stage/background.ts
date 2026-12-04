@@ -1,8 +1,8 @@
 /**
- * The stage's background (docs/06 §4.0, T6-05): asked by the scene key. Until the pictures come, a
- * gradient of the place's colour by the time of day, tinted by the weather. `registerBackground` is
- * the hook a picture is put in by.
+ * The stage's background (docs/06 §4.0, T6-05): the picture the SceneDirector chose (docs/12 §6),
+ * or, without one, a gradient of the place's colour by the time of day, tinted by the weather.
  * @see docs/06_ui_ux.md §4.0
+ * @see docs/12_assets.md §6
  */
 import type { SceneLocation, TimeOfDay, Weather } from '@etoile/core';
 
@@ -46,18 +46,14 @@ const WEATHER: Record<Weather, string> = {
   fog: 'rgba(200,205,210,0.5)',
 };
 
-const pictures = new Map<string, string>();
-
-/** Puts a picture in for a scene key (or a place, `<location>`, for every time and sky). */
-export function registerBackground(key: string, url: string): void {
-  pictures.set(key, url);
-}
-
 /** The CSS background of a scene. @see docs/06 §4.0 */
-export function sceneBackground(scene: { readonly location: SceneLocation; readonly time: TimeOfDay; readonly weather: Weather; readonly key: string }): string {
+export function sceneBackground(
+  scene: { readonly location: SceneLocation; readonly time: TimeOfDay; readonly weather: Weather },
+  picture?: string,
+): string {
+  // A picture is drawn for its time and sky already: no tint over it.
+  if (picture) return `url("${picture}") center / cover`;
   const tint = `linear-gradient(${TIME[scene.time]}, ${TIME[scene.time]}), linear-gradient(${WEATHER[scene.weather]}, ${WEATHER[scene.weather]})`;
-  const picture = pictures.get(scene.key) ?? pictures.get(scene.location);
-  if (picture) return `${tint}, url("${picture}") center / cover`;
   const [top, bottom] = PLACE[scene.location] ?? PLACE.city;
   return `${tint}, linear-gradient(180deg, ${top}, ${bottom})`;
 }
