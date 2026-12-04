@@ -304,13 +304,13 @@ export async function loadLeagueRows(db: SqlExecutor): Promise<LeagueRows> {
     fit: byTeam(
       await db.query(
         `SELECT p.team_id, f.player_id, f.position, f.proficiency FROM player_position_fit f
-           JOIN players p USING (player_id) WHERE p.team_id IS NOT NULL ORDER BY f.player_id, f.position`,
+           JOIN players p USING (player_id) WHERE p.status = 'ACTIVE' ORDER BY f.player_id, f.position`,
       ),
     ),
     abilities: byTeam(
       await db.query(
         `SELECT p.team_id, b.player_id, b.ability_id, b.inherited FROM player_abilities b
-           JOIN players p USING (player_id) WHERE p.team_id IS NOT NULL ORDER BY b.player_id, b.slot`,
+           JOIN players p USING (player_id) WHERE p.status = 'ACTIVE' ORDER BY b.player_id, b.slot`,
       ),
     ),
     depth: byTeam(

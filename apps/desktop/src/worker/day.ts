@@ -189,7 +189,7 @@ export async function advanceDay(db: SqlExecutor, action?: DayAction): Promise<D
   // Milestones reached (a game, an event settled, the week's processing) keep their memorial prompt (T6-13).
   const memorials = await detectMemorials(db, date, calendar.weather, Boolean(turn));
   // Outfits reached (an affinity level, a won Étoile Bowl; T6-15).
-  await syncCostumes(db, date);
+  await syncCostumes(db, date, Boolean(turn));
   // The new slot may begin with an event of its own (docs/02 §11.8).
   const auto = await drawEvent(db, calendar, 'AUTO');
   const event = auto ? await eventView(db, auto.event, auto.cast) : undefined;

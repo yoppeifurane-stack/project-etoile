@@ -37,7 +37,12 @@ function unlock(rows: readonly { player: number; outfit: string; source: string 
  * The outfits reached since the last look: an affinity level, a won Étoile Bowl played in.
  * @see docs/02 §11.3, §11.4
  */
-export async function syncCostumes(db: SqlExecutor, date: string): Promise<void> {
+export async function syncCostumes(
+  db: SqlExecutor,
+  date: string,
+  /** Whether a turn was processed (only then can a final have been won; T7-02: not every slot). */
+  afterTurn = true,
+): Promise<void> {
   const have = new Set((await db.query('SELECT player_id, outfit FROM player_costumes')).map((r) => `${String(r['player_id'])}:${String(r['outfit'])}`));
   const fresh: { player: number; outfit: string; source: string }[] = [];
   const add = (player: number, outfit: string, source: string) => {
@@ -53,7 +58,7 @@ export async function syncCostumes(db: SqlExecutor, date: string): Promise<void>
   for (const o of outfits())
     if (o.unlock.type === 'LEVEL') for (const r of levels) if (Number(r['level']) >= o.unlock.level) add(Number(r['player_id']), o.id, 'LEVEL');
   const champion = outfits().filter((o) => o.unlock.type === 'CHAMPION');
-  if (champion.length) {
+  if (champion.length && afterTurn) {
     const user = '(SELECT team_id FROM teams WHERE is_user = 1)';
     const rows = await db.query(
       `SELECT DISTINCT s.player_id FROM matches m JOIN match_player_stats s ON s.match_id = m.match_id AND s.team_id = ${user}

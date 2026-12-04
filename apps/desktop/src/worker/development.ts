@@ -112,9 +112,9 @@ export async function developmentWeek(
   const fits = new Map<string, number>();
   if (practicing)
     for (const r of await db.query(
-      // Not the retired (most of the table in a long game, T7-02).
+      // Only the players who practise (the rows above; T7-02: not the whole table).
       `SELECT f.player_id, f.position, f.proficiency FROM player_position_fit f JOIN players p USING (player_id)
-        WHERE p.status <> 'RETIRED' ORDER BY f.player_id`,
+        WHERE p.status IN ('ACTIVE', 'PRACTICE') ORDER BY f.player_id`,
     ))
       fits.set(`${Number(r['player_id'])}|${String(r['position'])}`, Number(r['proficiency']));
   const lines = await turnLines(db, st.seasonId, st.turnCode);

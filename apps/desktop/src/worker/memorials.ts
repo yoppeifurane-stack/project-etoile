@@ -69,7 +69,9 @@ async function milestones(db: SqlExecutor, records: boolean): Promise<Found[]> {
     if (AWARDS.includes(String(r['type'])))
       out.push({ key: `AWARD:${String(r['year'])}:${String(r['type'])}:${String(r['player_id'])}`, kind: 'AWARD', cast: [Number(r['player_id'])], detail: String(r['type']) });
   // A season record, once the regular season is over (the best ever, held by one of the user's).
-  if (records && (await regularOver(db, st.seasonId)))
+  // Checked on the turn it ends (PO1) only: the season's lines do not change after it, and each
+  // check reads every season's games (T7-02: it slowed every later turn of a long game).
+  if (records && st.turnCode === 'PO1' && (await regularOver(db, st.seasonId)))
     for (const stat of RECORD_STATS) {
       const [best] = await db.query(
         `SELECT s.player_id, m.season_id, SUM(s.${stat}) AS v, MAX(s.team_id = ${user}) AS mine FROM match_player_stats s JOIN matches m USING (match_id)

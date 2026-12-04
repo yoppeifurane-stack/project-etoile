@@ -27,18 +27,16 @@ describe('cachedReads', () => {
     inner.close();
   });
 
-  it('hands out copies', async () => {
+  it('hands out frozen rows in a list of its own', async () => {
     const inner = nodeSqliteExecutor();
-    await inner.execBatch([
-      { sql: 'CREATE TABLE t (v INTEGER)' },
-      { sql: 'INSERT INTO t VALUES (1)' },
-    ]);
+    await inner.execBatch([{ sql: 'CREATE TABLE t (v INTEGER)' }, { sql: 'INSERT INTO t VALUES (1), (2)' }]);
     const db = cachedReads(inner);
-    const [a] = (await db.query('SELECT v FROM t')) as Record<string, unknown>[];
-    a!['v'] = 99;
-    const [b] = (await db.query('SELECT v FROM t')) as Record<string, unknown>[];
-    b!['v'] = 98;
-    assert.deepEqual(await db.query('SELECT v FROM t'), [{ v: 1 }]);
+    const a = (await db.query('SELECT v FROM t ORDER BY v')) as Record<string, unknown>[];
+    assert.throws(() => {
+      a[0]!['v'] = 99;
+    });
+    a.reverse();
+    assert.deepEqual(await db.query('SELECT v FROM t ORDER BY v'), [{ v: 1 }, { v: 2 }]);
     inner.close();
   });
 
