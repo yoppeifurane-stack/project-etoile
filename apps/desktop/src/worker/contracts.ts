@@ -8,6 +8,7 @@ import {
   answerOffer,
   askingSalary,
   deadCap,
+  frontResign,
   gmPayrollShare,
   gmResign,
   money,
@@ -396,12 +397,15 @@ export async function expiryStatements(db: SqlExecutor, st: TurnState): Promise<
     // The AI GM (T4-09): the core first, no overpaying the rest, a rebuilding club lets the old go.
     const value = askingSalary({ ovr: p.ovr, position: p.position, age: ageIn(p.birthYear, st.year), rarities: rar.get(p.playerId) ?? [], popularity: 0, personality: 'LEADER', morale: 100 }, eco);
     const roster = rows.filter((x) => x.team === c.team).map(gmOf);
+    // The front office (D-21, T6-02): a good one keeps its players for less, a poor one pays more.
+    const profile = profiles.get(c.team) ?? { style: 'BALANCED' as const, acumen: 0 };
+    const price = c.team === user ? ask : money(Math.max(eco.minSalary, ask * frontResign(profile, eco)));
     const keep =
       c.team !== user &&
       !(crisis.has(c.team) && ask > eco.minSalary) &&
       gmResign({ ...gmOf(p), ask, value }, roster, modes.get(c.team) ?? 'MIDDLE', eco) &&
-      used + ask + (reserve.get(c.team) ?? 0) <=
-        cap * gmPayrollShare(modes.get(c.team) ?? 'MIDDLE', profiles.get(c.team)?.style ?? 'BALANCED', eco);
+      used + price + (reserve.get(c.team) ?? 0) <=
+        cap * gmPayrollShare(modes.get(c.team) ?? 'MIDDLE', profile.style, eco, profile.acumen);
     if (keep) {
       const age = ageIn(p.birthYear, st.year);
       const years = wantedYears(age, eco);
@@ -412,12 +416,12 @@ export async function expiryStatements(db: SqlExecutor, st: TurnState): Promise<
           type: 'STANDARD',
           seasonId: st.seasonId,
           years,
-          salary: ask,
+          salary: price,
           guarantee: eco.negotiation.guaranteeBase,
           turnIndex: st.turnIndex,
         }),
       );
-      payroll.set(c.team, (payroll.get(c.team) ?? 0) + ask);
+      payroll.set(c.team, (payroll.get(c.team) ?? 0) + price);
     } else out.push(...toFreeAgentStatements(c.playerId));
   }
   return out;

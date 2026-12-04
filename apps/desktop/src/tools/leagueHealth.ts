@@ -6,9 +6,10 @@
  */
 import { ovr } from '@etoile/core';
 import { teamStrength } from '@etoile/engine';
-import { loadTeam, type SqlExecutor } from '@etoile/persistence';
+import { loadTeam, turnState, type SqlExecutor } from '@etoile/persistence';
 import { content } from '../worker/content.ts';
 import { leagueAbilityShares } from '../worker/development.ts';
+import { gmProfiles } from '../worker/gm.ts';
 
 export interface HealthLine {
   readonly id: string;
@@ -24,6 +25,7 @@ export interface SeasonHealth {
   readonly lines: readonly HealthLine[];
   /** Each club's money over the season ($M, income less spending). */
   readonly net: ReadonlyMap<string, number>;
+  /** The AI clubs' regular-season wins (the user's club left out, D-21). */
   readonly wins: ReadonlyMap<string, number>;
 }
 
@@ -44,6 +46,21 @@ const sd = (xs: readonly number[]) => {
   const m = mean(xs);
   return Math.sqrt(mean(xs.map((x) => (x - m) * (x - m))));
 };
+
+/** Pearson's correlation of paired values (0 when either side does not vary). */
+export function correlation(xs: readonly number[], ys: readonly number[]): number {
+  const mx = mean(xs);
+  const my = mean(ys);
+  let sxy = 0;
+  let sxx = 0;
+  let syy = 0;
+  xs.forEach((x, i) => {
+    sxy += (x - mx) * (ys[i]! - my);
+    sxx += (x - mx) * (x - mx);
+    syy += (ys[i]! - my) * (ys[i]! - my);
+  });
+  return sxx === 0 || syy === 0 ? 0 : sxy / Math.sqrt(sxx * syy);
+}
 
 /** The Gini coefficient of non-negative values (0 = equal). */
 export function gini(xs: readonly number[]): number {
@@ -77,8 +94,12 @@ export async function seasonHealth(db: SqlExecutor, seasonId: number): Promise<S
       WHERE d.depth = 1 AND p.status = 'ACTIVE' ORDER BY d.player_id`,
   );
   add('startersOvr', mean(starters.map((r) => num(r['ovr']))));
+  // The user's club (the expansion club, ADR-008) is left out of the clubs' balance (D-21).
+  const [u] = await db.query('SELECT abbr FROM teams WHERE is_user = 1');
+  const userAbbr = u ? String(u['abbr']) : '';
   const byClub = new Map<string, number[]>();
-  for (const r of starters) byClub.set(String(r['abbr']), [...(byClub.get(String(r['abbr'])) ?? []), num(r['ovr'])]);
+  for (const r of starters)
+    if (String(r['abbr']) !== userAbbr) byClub.set(String(r['abbr']), [...(byClub.get(String(r['abbr'])) ?? []), num(r['ovr'])]);
   add('clubSpread', sd([...byClub.values()].map(mean)));
   // The clubs' TSI (docs/05 §3, the weighted starters; T4-15: the spread's target is on this).
   const c = content();
@@ -88,6 +109,9 @@ export async function seasonHealth(db: SqlExecutor, seasonId: number): Promise<S
     tsi.push(teamStrength(team, (p) => ovr(p, c.ratings)));
   }
   add('tsiSpread', sd(tsi));
+  // How much the front office (D-21: the GM's acumen) explains the clubs' strength.
+  const profiles = await gmProfiles(db, await turnState(db));
+  add('frontTsiCorr', correlation([...byClub.keys()].sort().map((t) => profiles.get(t)?.acumen ?? 0), tsi));
 
   // Ages: the roster, the retired of the season, the rookies and the fourth-year players.
   const roster = await db.query(
@@ -145,9 +169,11 @@ export async function seasonHealth(db: SqlExecutor, seasonId: number): Promise<S
       WHERE m.season_id = ? AND m.kind = 'REGULAR' AND m.status = 'FINAL' GROUP BY t.abbr ORDER BY t.abbr`,
     [seasonId],
   ))
-    wins.set(String(r['abbr']), num(r['w']));
+    if (String(r['abbr']) !== userAbbr) wins.set(String(r['abbr']), num(r['w']));
   add('winsGini', gini([...wins.values()]));
   add('winsSd', sd([...wins.values()]));
+  add('winsMax', Math.max(...wins.values()));
+  add('winsMin', Math.min(...wins.values()));
 
   // Money: payroll against the cap, each club's net for the season.
   const [cap] = await db.query('SELECT salary_cap_m FROM seasons WHERE season_id = ?', [seasonId]);

@@ -297,6 +297,12 @@
         "FA": -1,
         "DRAFT": 2,
         "BALANCED": 0
+      },
+      "front": {
+        "growth": 0.6,
+        "payroll": 0.1,
+        "resign": 0.3,
+        "decline": 0.5
       }
     },
     "cycle": {

@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import { rosterGroup } from '@etoile/content';
 import { createRng } from '@etoile/engine';
 import {
+  frontDecline,
+  frontGrade,
+  frontGrowth,
+  frontResign,
   gmCutdown,
   gmEyeSd,
   gmFaBid,
@@ -120,5 +124,23 @@ describe('AI GM colours and cycle (T4-15, ADR-007)', () => {
     assert.equal(nextGmCycle(m0, s(0.3, 27, 2031), eco).mode, 'REBUILD');
     assert.equal(nextGmCycle(m0, s(0.5, 27, 2031), eco), m0);
     assert.equal(nextGmCycle(undefined, s(0.7, 27, 2031), eco).mode, 'CONTEND');
+  });
+});
+
+describe('the front office (D-21, T6-02)', () => {
+  const eco = content().economy;
+  const good = { style: 'BALANCED' as const, acumen: 1 };
+  const poor = { style: 'BALANCED' as const, acumen: -1 };
+  const avg = { style: 'BALANCED' as const, acumen: 0 };
+  it('a good front develops faster, keeps its players for less, slows the decline and uses more of the cap', () => {
+    assert.ok(frontGrowth(good, eco) > frontGrowth(avg, eco) && frontGrowth(avg, eco) > frontGrowth(poor, eco));
+    assert.equal(frontGrowth(avg, eco), 1);
+    assert.ok(frontResign(good, eco) < 1 && frontResign(poor, eco) > 1);
+    assert.ok(frontDecline(good, eco) < 1 && frontDecline(poor, eco) > 1 && frontDecline(good, eco) >= 0);
+    assert.ok(gmPayrollShare('MIDDLE', 'BALANCED', eco, 1) > gmPayrollShare('MIDDLE', 'BALANCED', eco, -1));
+    assert.ok(gmPayrollShare('CONTEND', 'FA', eco, 1) <= 1);
+  });
+  it('the grade the league sees', () => {
+    assert.deepEqual([1, 0.4, 0, -0.4, -1].map(frontGrade), ['S', 'A', 'B', 'C', 'D']);
   });
 });
