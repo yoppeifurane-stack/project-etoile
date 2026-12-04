@@ -789,6 +789,7 @@ CREATE TABLE album_seen (
   - `characters` はこの時点では最小の形：`character_id`・`content_key`（`content/characters/*.json` の id、UNIQUE）・`player_id`（UNIQUE、選手が消えたら NULL）・`role`（MAIN/RIVAL）。上の §9 のプロフィールの列は content から読むので持たない。関係・イベントの表は T6-08・T6-09 で足す。
   - チーム名の変更は `teams.nickname` を直接書き換える（設定画面）。
 - **実装（T6-03、マイグレーション 0021）**：`calendar_state`（上の定義どおり）、`day_log`（date・slot・action、行動の記録）、`preseason_games`（year・game_no・date・opponent_team_id・is_home・user_score・opponent_score）、`game_settings`（key → value。いまは `passGameDays`。T6-12 の設定もここに置く）。カレンダーの行がないセーブは、いまのターンの最初の日から始める。
+- **実装（T6-07、マイグレーション 0022）**：`album_pictures`（asset_hash を主キーに、player_id・character_key・variant・kind（STAGE／EVENT／MEMORIAL）・first_date。舞台やイベントで初めて見た日に1回だけ入る）、`seen_events`（event_id・character_key・first_date・times。回想の一覧。T6-09 から書く）。
 
 ---
 

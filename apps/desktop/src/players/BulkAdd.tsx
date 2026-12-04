@@ -51,7 +51,10 @@ function issueText(i: ImageIssue | undefined): string {
 
 /** The text of a variant (`EVENT_2` → 「イベント衣装2」). */
 export function variantText(v: string): string {
+  if (v.includes('.')) return v.split('.').map(variantText).join('・');
   if (isEventOutfit(v)) return t('visual.variant.EVENT', { n: v.slice('EVENT_'.length) });
+  if (/^FREE_\d+$/.test(v)) return t('visual.variant.FREE', { n: v.slice('FREE_'.length) });
+  if (v.startsWith('SEASON_')) return t('visual.variant.SEASON', { id: v.slice('SEASON_'.length) });
   return tk(`visual.variant.${v}`);
 }
 
@@ -66,7 +69,9 @@ export function targetText(x: ArtTarget): string {
 export function bulkSlots(rows: readonly { asset: ArtAsset; target: ArtTarget }[]) {
   const out: VisualSlotInput[] = [];
   for (const { asset, target } of rows) {
-    if (target.slot === 'MAIN') out.push(...defaultMainSlots(asset));
+    // A MAIN variant (an outfit or an expression of the stage picture, docs/11 §3.2) has no crops.
+    if (target.slot === 'MAIN' && target.variant) out.push({ slot: 'MAIN', variant: target.variant, hash: asset.hash, crop: null });
+    else if (target.slot === 'MAIN') out.push(...defaultMainSlots(asset));
     else if (target.slot === 'CARD')
       out.push({
         slot: 'CARD',

@@ -20,9 +20,34 @@ export const OUTFITS = ['UNIFORM_HOME', 'UNIFORM_AWAY', 'PRACTICE', 'CASUAL'] as
 export type ExpressionCode = (typeof EXPRESSIONS)[number];
 export type OutfitCode = (typeof OUTFITS)[number];
 
-/** Which variants a slot takes (docs/11 §3: STAND expressions, CARD and STAND outfits). */
+/** An outfit of the stage's picture (docs/11 §3.2): the basic ones, `FREE_<n>`, `SEASON_<id>`, `EVENT_<n>`. */
+export function isMainOutfit(v: string): boolean {
+  return (OUTFITS as readonly string[]).includes(v) || /^(FREE|EVENT)_[1-9]\d*$/.test(v) || /^SEASON_[A-Z0-9]+$/.test(v);
+}
+
+/** A MAIN variant (docs/11 §3.2): an outfit, an expression (not NORMAL), or `<outfit>.<expression>`. */
+export function isMainVariant(v: string): boolean {
+  const expr = (e: string) => e !== 'NORMAL' && (EXPRESSIONS as readonly string[]).includes(e);
+  const [outfit, face, more] = v.split('.');
+  if (more !== undefined || outfit === undefined) return false;
+  if (face === undefined) return isMainOutfit(outfit) || expr(outfit);
+  return isMainOutfit(outfit) && expr(face);
+}
+
+/**
+ * A MAIN variant written in a file name (`casual_smile` → `CASUAL.SMILE`): the expression is the
+ * last word after an outfit.
+ */
+export function mainVariantOfName(v: string): string {
+  const m = /^(.+)_([A-Z]+)$/.exec(v);
+  if (m && isMainOutfit(m[1]!) && isMainVariant(`${m[1]}.${m[2]}`)) return `${m[1]}.${m[2]}`;
+  return v;
+}
+
+/** Which variants a slot takes (docs/11 §3: STAND expressions, CARD and STAND outfits, §3.2 MAIN). */
 export function variantAllowed(slot: ArtSlot, variant: string): boolean {
   if (variant === '') return true;
+  if (slot === 'MAIN') return isMainVariant(variant);
   if ((OUTFITS as readonly string[]).includes(variant)) return slot === 'CARD' || slot === 'STAND';
   if ((EXPRESSIONS as readonly string[]).includes(variant)) return slot === 'STAND';
   // Event outfits (docs/11 §3; T3-14): EVENT_1, EVENT_2, … like the basic outfits.
@@ -62,10 +87,11 @@ export function parseArtFilename(file: string): ParsedArtName | undefined {
   const at = parts.findIndex((x, i) => i > 0 && SLOT_WORDS[x.toLowerCase()] !== undefined);
   if (at < 1) return undefined;
   const slot = SLOT_WORDS[parts[at]!.toLowerCase()]!;
-  const variant = parts
+  const words = parts
     .slice(at + 1)
     .join('_')
     .toUpperCase();
+  const variant = slot === 'MAIN' ? mainVariantOfName(words) : words;
   const head = parts.slice(0, at);
   const key =
     head.length === 1 && /^\d{1,2}$/.test(head[0]!)

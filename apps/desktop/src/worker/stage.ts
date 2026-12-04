@@ -3,7 +3,7 @@
  * the background and the sound are asked by), who stands on it, and the notices beside it.
  * @see docs/06_ui_ux.md §4.0
  */
-import { addDays, sceneKey, stageCharacter, stageLocation, type DaySlot } from '@etoile/core';
+import { addDays, sceneKey, stageCharacter, stageDress, stageLocation, stageVariant, type DaySlot, type PlayerArt } from '@etoile/core';
 import { parseSeed } from '@etoile/engine';
 import { clubArt, playerBios, turnState, type SqlExecutor } from '@etoile/persistence';
 import type { StageData, StageNotice } from '../ipc/protocol.ts';
@@ -12,6 +12,20 @@ import { content } from './content.ts';
 
 /** The slot before (the night before a day, the day before a night). */
 const previousSlot = (date: string, slot: DaySlot) => (slot === 'NIGHT' ? { date, slot: 'DAY' as const } : { date: addDays(date, -1), slot: 'NIGHT' as const });
+
+/** A player's active MAIN pictures by variant ('' = the base picture). */
+async function mainVariants(db: SqlExecutor, playerId: number): Promise<Map<string, { hash: string; crop: null; focal?: readonly [number, number] }>> {
+  const rows = await db.query(
+    "SELECT variant, asset_hash, crop_json FROM player_visual_slots WHERE player_id = ? AND slot = 'MAIN' AND active = 1",
+    [playerId],
+  );
+  return new Map(
+    rows.map((r) => {
+      const crop = r['crop_json'] ? (JSON.parse(String(r['crop_json'])) as { focal?: [number, number] }) : {};
+      return [String(r['variant']), { hash: String(r['asset_hash']), crop: null, ...(crop.focal ? { focal: crop.focal } : {}) }];
+    }),
+  );
+}
 
 /** @see docs/06 §4.0 */
 export async function stageData(db: SqlExecutor): Promise<StageData> {
@@ -47,8 +61,22 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
     const row = cast.find((r) => String(r['content_key']) === who)!;
     const playerId = `P${Number(row['player_id'])}`;
     const bio = (await playerBios(db, abbr)).get(playerId);
-    const art = (await clubArt(db, abbr)).get(playerId);
     const def = content().characters.find((x) => x.id === who);
+    // The picture of the day (docs/11 §3.2): the MAIN variant for the dress, else the base picture.
+    const base = (await clubArt(db, abbr)).get(playerId);
+    const mains = await mainVariants(db, Number(row['player_id']));
+    const home = !calendar.away;
+    const variant = stageVariant(new Set(mains.keys()), stageDress(calendar.kind, calendar.slot, home));
+    const shown = mains.get(variant);
+    const art: PlayerArt | undefined = shown ? { ...base, MAIN: shown } : base;
+    if (art?.MAIN)
+      await db.execBatch([
+        {
+          sql: `INSERT OR IGNORE INTO album_pictures (asset_hash, player_id, character_key, variant, kind, first_date)
+                VALUES (?, ?, ?, ?, 'STAGE', ?)`,
+          params: [art.MAIN.hash, Number(row['player_id']), who, shown ? variant : '', calendar.date],
+        },
+      ]);
     if (bio)
       character = {
         id: who,

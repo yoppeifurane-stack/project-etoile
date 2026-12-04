@@ -109,7 +109,8 @@ describe('choices and keys', () => {
     assert.deepEqual(parseTargetKey('MAIN'), { slot: 'MAIN', variant: '' });
     assert.equal(parseTargetKey(''), undefined);
     assert.equal(parseTargetKey('FACE'), undefined);
-    assert.equal(variantAllowed('MAIN', 'EVENT_1'), false);
+    assert.equal(variantAllowed('MAIN', 'EVENT_1'), true);
+    assert.equal(variantAllowed('MAIN', 'NORMAL'), false);
     assert.equal(variantAllowed('CARD', 'EVENT_0'), false);
   });
 });
