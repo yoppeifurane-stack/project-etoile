@@ -5,7 +5,7 @@
  * @see docs/07_tech_architecture.md §3.3
  */
 import type { FacilityKind, Menu, StaffRole } from '@etoile/content';
-import type { Answer, DayAction, DayKind, DaySlot, Difficulty, Offer, PracticePlan, TimeOfDay, TradeVerdict, Weather } from '@etoile/core';
+import type { Answer, DayAction, DayKind, DaySlot, Difficulty, Location, Offer, PracticePlan, TimeOfDay, TradeVerdict, Weather } from '@etoile/core';
 import type {
   DefensePlan,
   OffensePlan,
@@ -54,6 +54,7 @@ export type WorkerJob =
   | { readonly kind: 'dashboard' }
   | { readonly kind: 'renameClub'; readonly nickname: string }
   | { readonly kind: 'calendar' }
+  | { readonly kind: 'stage' }
   | { readonly kind: 'advanceDay'; readonly action?: DayAction }
   | { readonly kind: 'nextStop' }
   | { readonly kind: 'setSetting'; readonly key: 'passGameDays'; readonly value: string }
@@ -549,6 +550,7 @@ export type JobResult =
   | { readonly kind: 'dashboard'; readonly data: DashboardData }
   | { readonly kind: 'renameClub'; readonly data: DashboardData }
   | { readonly kind: 'calendar'; readonly data: CalendarData }
+  | { readonly kind: 'stage'; readonly data: StageData }
   | { readonly kind: 'advanceDay'; readonly data: DayData }
   | { readonly kind: 'nextStop'; readonly data: DayData }
   | { readonly kind: 'setSetting'; readonly data: CalendarData }
@@ -1304,4 +1306,29 @@ export interface DayData {
   readonly turn?: AdvanceData;
   /** How many turns 「次の予定へ」 went through. */
   readonly turns?: number;
+}
+
+/** A notice beside the stage (docs/06 §4.0): ▲ the injured, ◆ the contracts, the trade offers. */
+export type StageNotice =
+  | { readonly kind: 'INJURY'; readonly name: string; readonly weeks: number }
+  | { readonly kind: 'TRADE'; readonly count: number }
+  | { readonly kind: 'CONTRACT'; readonly count: number };
+
+/** The stage (T6-05, docs/06 §4.0): the day, the scene, who stands on it, the cash and the notices. */
+export interface StageData {
+  readonly calendar: CalendarData;
+  /** The background and the sound are asked by `key` (`<location>.<time>.<weather>`). */
+  readonly scene: { readonly location: Location; readonly time: TimeOfDay; readonly weather: Weather; readonly key: string };
+  readonly character?: {
+    /** The character's content id. */
+    readonly id: string;
+    readonly playerId: string;
+    readonly name: string;
+    readonly portrait: { readonly seed: number; readonly appearance: Appearance };
+    readonly art?: PlayerArt;
+    readonly jersey?: number;
+  };
+  /** The club's cash ($M). */
+  readonly cash: number;
+  readonly notices: readonly StageNotice[];
 }

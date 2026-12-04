@@ -1,0 +1,183 @@
+/**
+ * The stage (docs/06 §4.0, ADR-008, T6-05): the home screen. The day's header, the notices, one
+ * picture of a character the height of the screen, the dialogue box and the commands. 「絵だけ見る」
+ * hides the rest; the old dashboard and the other screens are reached from the commands.
+ * @see docs/06_ui_ux.md §4.0
+ */
+import { useEffect, useState } from 'react';
+import { artFor, dayNumber, type DayAction } from '@etoile/core';
+import type { ClubRef, DashboardData, StageData, StageNotice } from '../ipc/protocol.ts';
+import { t, type MessageKey } from '../i18n/index.ts';
+import { useArt } from '../art/library.ts';
+import { Portrait } from '../players/Portrait.tsx';
+import { playBgm, playSe } from './audio.ts';
+import { sceneBackground } from './background.ts';
+
+/** 'YYYY-MM-DD' → 「M月D日（曜）」. */
+export function dayLabel(date: string, weekday: number): string {
+  const [, m, d] = date.split('-');
+  return t('day.date', { m: Number(m), d: Number(d), w: t(`day.weekday.${weekday}` as MessageKey) });
+}
+
+export type StageTarget = 'VOCABULARY' | 'ROSTER' | 'CONTRACTS' | 'DASHBOARD_DETAIL';
+
+const NOTICE_MARK: Record<StageNotice['kind'], string> = { INJURY: '▲', CONTRACT: '◆', TRADE: '◆' };
+
+function noticeText(n: StageNotice): string {
+  switch (n.kind) {
+    case 'INJURY':
+      return t('stage.notice.INJURY', { name: n.name, weeks: n.weeks });
+    case 'TRADE':
+      return t('stage.notice.TRADE', { n: n.count });
+    case 'CONTRACT':
+      return t('stage.notice.CONTRACT', { n: n.count });
+  }
+}
+
+
+/** The character's picture: the imported MAIN (the base picture), else the generated portrait. */
+function StagePicture({ who, club }: { who: NonNullable<StageData['character']>; club: Pick<ClubRef, 'colors'> }) {
+  const lib = useArt();
+  const art = artFor(who.art, 'MAIN');
+  const [failed, setFailed] = useState<string | null>(null);
+  if (art && failed !== art.hash)
+    return <img className="stage-art" src={lib.url(art.hash, 'orig')} alt={who.name} draggable={false} onError={() => setFailed(art.hash)} />;
+  return (
+    <span className="stage-portrait">
+      <Portrait seed={who.portrait.seed} appearance={who.portrait.appearance} club={club} {...(who.jersey !== undefined ? { jersey: who.jersey } : {})} size={360} label={who.name} />
+    </span>
+  );
+}
+
+export function Stage({
+  data,
+  dashboard,
+  busy,
+  onAdvance,
+  onNextStop,
+  onWatch,
+  onOpen,
+}: {
+  data: StageData;
+  dashboard: DashboardData;
+  busy: boolean;
+  onAdvance: (action?: DayAction) => void;
+  onNextStop: () => void;
+  onWatch: () => void;
+  onOpen: (target: StageTarget) => void;
+}) {
+  const [pictureOnly, setPictureOnly] = useState(false);
+  const c = data.calendar;
+  useEffect(() => playBgm(data.scene.key), [data.scene.key]);
+  const who = data.character;
+  const user = dashboard.user;
+  const nm = dashboard.nextMatch;
+  const watchable = Boolean(c.game?.today && !c.game.played && nm?.thisTurn);
+  const line = who
+    ? t('stage.greeting', { name: who.name, line: t(`stage.line.${data.scene.time}` as MessageKey) })
+    : t(`stage.narration.${data.scene.location}` as MessageKey);
+  const press = (f: () => void) => () => {
+    playSe('click');
+    f();
+  };
+  const picture = (
+    <div className="stage-picture">
+      {who ? <StagePicture who={who} club={user} /> : null}
+    </div>
+  );
+  if (pictureOnly)
+    return (
+      <section className="stage picture-only" style={{ background: sceneBackground(data.scene) }} data-scene={data.scene.key}>
+        <button type="button" className="stage-back" aria-label={t('stage.showUi')} onClick={() => setPictureOnly(false)}>
+          {picture}
+        </button>
+      </section>
+    );
+  return (
+    <section className="stage" style={{ background: sceneBackground(data.scene) }} data-scene={data.scene.key} aria-label={t('stage.heading')}>
+      <header className="stage-header">
+        <p>
+          <strong>{dayLabel(c.date, c.weekday)}</strong> {t(`day.kind.${c.kind}`)}・{t(`day.slot.${c.slot}`)}　
+          {t('day.sky', { weather: t(`day.weather.${c.weather}`), temp: c.temperature })}　{t(`stage.place.${data.scene.location}` as MessageKey)}
+          　{t('stage.record', { turn: c.turnCode, w: user.wins, l: user.losses, place: user.place })}
+        </p>
+        <p>
+          {c.game && !c.game.played
+            ? t('stage.nextGame', {
+                team: c.game.opponent,
+                venue: t(c.game.home ? 'stage.home' : 'stage.away'),
+                days: Math.max(0, dayNumber(c.game.date) - dayNumber(c.date)),
+              })
+            : nm
+              ? t('stage.nextMatch', { turn: nm.turnCode, team: nm.opponent.abbr })
+              : ''}
+          　{t('stage.cash', { cash: data.cash.toFixed(1) })}
+        </p>
+      </header>
+      <div className="stage-middle">
+        <aside className="stage-notices" aria-label={t('stage.notices')}>
+          {data.notices.length === 0 ? (
+            <p className="muted">{t('stage.noNotices')}</p>
+          ) : (
+            <ul>
+              {data.notices.map((n, i) => (
+                <li key={i}>
+                  <button type="button" onClick={press(() => onOpen(n.kind === 'INJURY' ? 'ROSTER' : 'CONTRACTS'))}>
+                    {NOTICE_MARK[n.kind]} {noticeText(n)}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {c.preseason && <p>{t('day.preseason', { team: c.preseason.opponent, us: c.preseason.userScore, them: c.preseason.opponentScore })}</p>}
+        </aside>
+        {picture}
+        <button type="button" className="stage-picture-only" onClick={() => setPictureOnly(true)}>
+          {t('stage.pictureOnly')}
+        </button>
+      </div>
+      <div className="stage-dialogue" role="log">
+        <p>{line}</p>
+        {watchable && (
+          <div className="choices">
+            <button type="button" disabled={busy} onClick={press(onWatch)}>
+              ▶ {t('stage.watch')}
+            </button>
+          </div>
+        )}
+      </div>
+      <nav className="stage-commands" aria-label={t('day.actions')}>
+        {c.actionSlot &&
+          (['TALK', 'OUTING', 'COACHING'] as const).map((a) => (
+            <button key={a} type="button" disabled={busy} onClick={press(() => onAdvance(a))}>
+              {t(`day.action.${a}`)}
+            </button>
+          ))}
+        <button type="button" onClick={press(() => onOpen('VOCABULARY'))}>
+          {t('stage.french')}
+        </button>
+        <button type="button" onClick={press(() => onOpen('ROSTER'))}>
+          {t('stage.team')}
+        </button>
+        <button type="button" onClick={press(() => onOpen('CONTRACTS'))}>
+          {t('stage.office')}
+        </button>
+        <button type="button" onClick={press(() => onOpen('DASHBOARD_DETAIL'))}>
+          {t('stage.detail')}
+        </button>
+        {c.actionSlot ? (
+          <button type="button" disabled={busy} onClick={press(() => onAdvance('REST'))}>
+            {t('day.action.REST')}
+          </button>
+        ) : (
+          <button type="button" disabled={busy} onClick={press(() => onAdvance())}>
+            {t('day.next')}
+          </button>
+        )}
+        <button type="button" className="primary" disabled={busy} onClick={press(onNextStop)}>
+          {t('day.nextStop')} ▶
+        </button>
+      </nav>
+    </section>
+  );
+}

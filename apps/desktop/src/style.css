@@ -1352,3 +1352,105 @@ label.block {
 .learn-feedback.wrong { border-color: #c62828; }
 .learn-footer { justify-content: space-between; margin-top: 12px; }
 .learn-stats table { margin: 8px 0; }
+
+/* The stage (T6-05, docs/06 §4.0): the picture the height of the screen, the dialogue box, the commands. */
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  min-height: calc(100vh - 2rem);
+  color: #1b2330;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.stage-header {
+  padding: 0.4rem 0.8rem;
+  background: rgba(255, 255, 255, 0.82);
+}
+.stage-header p {
+  margin: 0.1rem 0;
+}
+.stage-middle {
+  position: relative;
+  display: grid;
+  grid-template-columns: 14rem 1fr;
+  min-height: 0;
+}
+.stage-notices {
+  align-self: start;
+  margin: 0.6rem;
+  padding: 0.4rem 0.6rem;
+  background: rgba(255, 255, 255, 0.82);
+  border-radius: 6px;
+}
+.stage-notices ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.stage-notices button {
+  background: none;
+  border: none;
+  text-align: left;
+  padding: 0.2rem 0;
+  cursor: pointer;
+}
+.stage-picture {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  min-height: 0;
+  height: 100%;
+}
+.stage-art {
+  max-height: calc(100vh - 14rem);
+  max-width: 100%;
+  object-fit: contain;
+}
+.stage-portrait img {
+  height: calc(100vh - 16rem);
+  width: auto;
+  max-height: 520px;
+}
+.stage-picture-only {
+  position: absolute;
+  right: 0.8rem;
+  bottom: 0.8rem;
+}
+.stage-dialogue {
+  margin: 0 0.8rem;
+  padding: 0.6rem 1rem;
+  min-height: 4.5rem;
+  background: rgba(16, 22, 36, 0.86);
+  color: #f4f6fa;
+  border-radius: 8px;
+}
+.stage-dialogue .choices {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+.stage-commands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.6rem 0.8rem;
+  background: rgba(255, 255, 255, 0.82);
+}
+.stage-commands .primary {
+  margin-left: auto;
+  font-weight: bold;
+}
+.stage.picture-only {
+  grid-template-rows: 1fr;
+}
+.stage-back {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  height: 100%;
+}
+.stage.picture-only .stage-art {
+  max-height: calc(100vh - 2rem);
+}

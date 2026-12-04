@@ -41,6 +41,7 @@ import {
   type TeamSnapshot,
 } from '@etoile/engine';
 import { advanceDay, calendarData, nextStop, syncCalendar } from './day.ts';
+import { stageData } from './stage.ts';
 import { isRealNickname, POSITIONS } from '@etoile/content';
 import {
   leagueClubs,
@@ -687,6 +688,8 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'dashboard', data: await dashboard(db) };
     case 'calendar':
       return { kind: 'calendar', data: await calendarData(db) };
+    case 'stage':
+      return { kind: 'stage', data: await stageData(db) };
     case 'advanceDay':
       return { kind: 'advanceDay', data: await advanceDay(db, job.action) };
     case 'nextStop':
