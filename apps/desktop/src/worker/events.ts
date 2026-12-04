@@ -11,6 +11,7 @@ import { clubArt, playerBios, turnState, type SqlExecutor } from '@etoile/persis
 import type { CalendarData, EventOutcome, EventView, GameSettings, ReplayData } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { addKnack } from './knacks.ts';
+import { eventCostumes } from './costumes.ts';
 
 const pid = (n: unknown) => `P${Number(n)}`;
 const num = (id: string) => Number(id.slice(1));
@@ -232,6 +233,13 @@ export async function resolveEvent(db: SqlExecutor, choiceId: string | undefined
       });
     else st.push({ sql: 'UPDATE players SET morale = MIN(100, morale + ?) WHERE player_id = ?', params: [pts, num(id)] });
     lines.push({ kind: 'MORALE', name: id === 'TEAM' ? '' : nameOf(id), points: pts, level: 0, levelUp: false });
+  }
+  // Event outfits (T6-15).
+  st.push(...eventCostumes(d.costumes, calendar.date));
+  for (const x of d.costumes) {
+    const at = x.indexOf(':');
+    const outfit = content().costumes.outfits.find((o) => o.id === x.slice(at + 1));
+    lines.push({ kind: 'COSTUME', name: nameOf(x.slice(0, at)), points: 0, level: 0, levelUp: false, ability: outfit?.nameJa ?? x.slice(at + 1) });
   }
   for (const f of d.flags) {
     const at = f.indexOf(':');

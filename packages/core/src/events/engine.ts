@@ -160,6 +160,8 @@ export interface EventDeltas {
   readonly flags: readonly string[];
   /** Player id → knack levels (docs/02 §11.10). */
   readonly knacks: ReadonlyMap<string, number>;
+  /** `<playerId>:<outfit>`: event outfits given (docs/02 §11.3). */
+  readonly costumes: readonly string[];
 }
 
 /** What a list of effects does, with the cast in place and the amounts of `relationship.json`. */
@@ -168,6 +170,7 @@ export function eventDeltas(effects: readonly EventEffect[], cast: Readonly<Reco
   const morale = new Map<string, number>();
   const flags: string[] = [];
   const knacks = new Map<string, number>();
+  const costumes: string[] = [];
   for (const x of effects) {
     if (x.type === 'AFFINITY') {
       const id = cast[x.role]!;
@@ -178,7 +181,8 @@ export function eventDeltas(effects: readonly EventEffect[], cast: Readonly<Reco
     } else if (x.type === 'KNACK') {
       const id = cast[x.role]!;
       knacks.set(id, (knacks.get(id) ?? 0) + x.levels);
-    } else flags.push(`${x.role ? cast[x.role]! : 'GLOBAL'}:${x.flag}`);
+    } else if (x.type === 'COSTUME') costumes.push(`${cast[x.role]!}:${x.outfit}`);
+    else flags.push(`${x.role ? cast[x.role]! : 'GLOBAL'}:${x.flag}`);
   }
-  return { affinity, morale, flags, knacks };
+  return { affinity, morale, flags, knacks, costumes };
 }

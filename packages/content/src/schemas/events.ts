@@ -48,6 +48,8 @@ export const EffectSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('MORALE'), role: Role.optional(), size: Size }),
   /** A knack level (docs/02 §11.10, T6-11) for the cast member's chosen ability (else her nearest epiphany). */
   z.strictObject({ type: z.literal('KNACK'), role: Role, levels: z.number().int().min(1).max(2) }),
+  /** An event outfit given to a cast member (`costumes.json`, unlock EVENT; docs/02 §11.3, T6-15). */
+  z.strictObject({ type: z.literal('COSTUME'), role: Role, outfit: z.string().regex(/^EVENT_\d+$/) }),
   /** A story flag, the cast member's (`role`) or the save's. */
   z.strictObject({ type: z.literal('FLAG'), flag: Flag, role: Role.optional() }),
 ]);
@@ -242,3 +244,31 @@ export const MemorialPromptsSchema = z.strictObject({
 });
 export type MemorialPrompts = z.infer<typeof MemorialPromptsSchema>;
 export type DateReaction = (typeof DATE_REACTIONS)[number];
+
+/**
+ * The outfits (`costumes.json`, docs/02 §11.3, T6-15): the MAIN variants (docs/11 §3.2) a player
+ * may wear, and how each is unlocked: from the start, an affinity level, a win in the Étoile Bowl,
+ * an event, or étoiles (the learning wallet's overflow). A seasonal one is worn in its months.
+ */
+export const CostumesSchema = z.strictObject({
+  version: z.string(),
+  outfits: z
+    .array(
+      z.strictObject({
+        id: z.string().regex(/^(UNIFORM_HOME|UNIFORM_AWAY|PRACTICE|CASUAL|FREE_\d+|SEASON_[A-Z0-9]+|EVENT_\d+)$/),
+        nameJa: z.string().min(1),
+        unlock: z.discriminatedUnion('type', [
+          z.strictObject({ type: z.literal('BASE') }),
+          z.strictObject({ type: z.literal('LEVEL'), level: z.number().int().min(2).max(5) }),
+          z.strictObject({ type: z.literal('CHAMPION') }),
+          z.strictObject({ type: z.literal('EVENT') }),
+          z.strictObject({ type: z.literal('ETOILE'), cost: z.number().int().positive() }),
+        ]),
+        months: z.array(z.number().int().min(1).max(12)).min(1).optional(),
+      }),
+    )
+    .min(1),
+  /** The player's popularity a new outfit gives (docs/02 §11.3). */
+  popularity: z.number().int().min(0),
+});
+export type Costumes = z.infer<typeof CostumesSchema>;

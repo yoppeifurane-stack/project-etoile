@@ -42,7 +42,7 @@ import { ExpansionSchema, type Expansion } from './schemas/expansion.ts';
 import { CalendarSchema, type Calendar } from './schemas/calendar.ts';
 import { CharacterSchema, type CharacterDef } from './schemas/character.ts';
 import { checkEvents } from './eventLint.ts';
-import { DatesSchema, EventPackSchema, MemorialPromptsSchema, RelationshipSchema, type Dates, type EventDef, type EventPack, type MemorialPrompts, type Relationship } from './schemas/events.ts';
+import { CostumesSchema, DatesSchema, EventPackSchema, MemorialPromptsSchema, type Costumes, RelationshipSchema, type Dates, type EventDef, type EventPack, type MemorialPrompts, type Relationship } from './schemas/events.ts';
 
 /** A content file: path relative to content/ with `/` separators, and its text. */
 export interface ContentFile {
@@ -83,6 +83,7 @@ const SINGLE_FILES = {
   'relationship.json': RelationshipSchema,
   'dates.json': DatesSchema,
   'memorial_prompts.json': MemorialPromptsSchema,
+  'costumes.json': CostumesSchema,
 } as const;
 type SingleName = keyof typeof SINGLE_FILES;
 
@@ -276,6 +277,8 @@ export interface LoadedContent {
   readonly dates: Dates;
   /** Memorial prompts (docs/11 §5.3, T6-13). */
   readonly memorials: MemorialPrompts;
+  /** Outfits (docs/02 §11.3, T6-15). */
+  readonly costumes: Costumes;
 }
 
 /**
@@ -408,6 +411,7 @@ function analyze(files: readonly ContentFile[]): {
     relationship: parsed.single['relationship.json'] as Relationship,
     dates: parsed.single['dates.json'] as Dates,
     memorials: parsed.single['memorial_prompts.json'] as MemorialPrompts,
+    costumes: parsed.single['costumes.json'] as Costumes,
   };
   // finance.json (T4-10): a market for every club, and only for clubs.
   const clubs = new Set(loaded.league.teams.map((t) => t.id));
@@ -487,5 +491,16 @@ function analyze(files: readonly ContentFile[]): {
       .filter((ch) => (ch.dateLikes ?? []).some((id) => (ch.dateDislikes ?? []).includes(id)))
       .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'dateDislikes', message: 'a spot both liked and disliked' })),
   ].map((x) => ({ severity: 'error' as const, ...x }));
-  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues, ...dateIssues], loaded };
+  // costumes.json (T6-15): ids once each; an event outfit given by an event is one unlocked by events.
+  const outfitIds = loaded.costumes.outfits.map((o) => o.id);
+  const eventOutfits = new Set(loaded.costumes.outfits.filter((o) => o.unlock.type === 'EVENT').map((o) => o.id));
+  const costumeIssues = [
+    ...outfitIds.filter((id, i) => outfitIds.indexOf(id) !== i).map((id) => ({ file: 'costumes.json', where: `outfits.${id}`, message: 'the outfit id is used twice' })),
+    ...loaded.events.flatMap((e) =>
+      [...(e.effects ?? []), ...e.choices.flatMap((c) => c.effects ?? [])]
+        .filter((x) => x.type === 'COSTUME' && !eventOutfits.has(x.outfit))
+        .map((x) => ({ file: 'events', where: e.id, message: `the outfit ${x.type === 'COSTUME' ? x.outfit : ''} is not one events give (costumes.json, unlock EVENT)` })),
+    ),
+  ].map((x) => ({ severity: 'error' as const, ...x }));
+  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues, ...dateIssues, ...costumeIssues], loaded };
 }

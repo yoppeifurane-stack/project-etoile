@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { isMainVariant, matchArtFiles, stageDress, stageVariant, variantAllowed } from '../../src/index.ts';
+import { isMainVariant, matchArtFiles, stageDress, stageVariant, variantAllowed, variantOutfit } from '../../src/index.ts';
 
 describe('the stage picture (T6-07, docs/11 §3.2)', () => {
   it('MAIN takes outfits, expressions and their pairs', () => {
@@ -39,5 +39,15 @@ describe('the stage picture (T6-07, docs/11 §3.2)', () => {
     assert.equal(stageVariant(all, 'CASUAL', 'SMILE'), 'SMILE');
     assert.equal(stageVariant(all, 'PRACTICE', 'SURPRISED'), 'PRACTICE');
     assert.equal(stageVariant(new Set(), 'CASUAL', 'SMILE'), '');
+  });
+  it('the outfit the GM chose comes first off duty, never over a uniform (T6-15)', () => {
+    const all = new Set(['PRACTICE', 'CASUAL', 'FREE_2', 'FREE_2.SHY', 'SEASON_SUMMER']);
+    assert.equal(stageVariant(all, 'CASUAL', undefined, 'FREE_2'), 'FREE_2');
+    assert.equal(stageVariant(all, 'CASUAL', 'SHY', 'FREE_2'), 'FREE_2.SHY');
+    assert.equal(stageVariant(all, { season: 'SUMMER' }, undefined, 'FREE_2'), 'FREE_2');
+    assert.equal(stageVariant(all, 'PRACTICE', undefined, 'FREE_2'), 'PRACTICE');
+    assert.equal(stageVariant(all, 'CASUAL', undefined, 'FREE_9'), 'CASUAL');
+    assert.equal(variantOutfit('FREE_2.SHY'), 'FREE_2');
+    assert.equal(variantOutfit('SMILE'), '');
   });
 });

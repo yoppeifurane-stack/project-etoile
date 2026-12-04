@@ -18,7 +18,7 @@ import { loadBrowserStore } from './save-slots/browser-store.ts';
 import { prepareLearning, settleSpends } from './learning/setup.ts';
 import { learningApi } from './learning/api.ts';
 import { partnerLine, pickBy } from './learning/partnerLines.ts';
-import { usesApi } from './learning/uses.ts';
+import { buyWithEtoiles, usesApi } from './learning/uses.ts';
 import { audioAvailable, speak } from './learning/speech.ts';
 import { Vocabulary, type Voice } from './learning/Vocabulary.tsx';
 
@@ -697,6 +697,15 @@ export function App({
                 {...(visualActions(p.id) ? { visual: visualActions(p.id)! } : {})}
                 now={now}
                 {...(sub === 'visual' ? { initialTab: 'visual' as const } : {})}
+                wardrobe={{
+                  load: async () => (await jobs.run({ kind: 'wardrobe', player: p.id })).data,
+                  dress: async (outfit) => (await jobs.run({ kind: 'setDress', player: p.id, outfit })).data,
+                  buy: async (outfit, cost) =>
+                    store?.learning
+                      ? buyWithEtoiles(store.learning, store.executor, async ({ ref, amount }) => (await jobs.run({ kind: 'buyCostume', ref, player: p.id, outfit, amount })).data, cost)
+                      : 'SHORT',
+                  etoiles: async () => (learning ? (await learning.today(false)).wallet.ETOILE : null),
+                }}
                 onKnackFocus={(ability) =>
                   run(async () => {
                     await jobs.run({ kind: 'setKnackFocus', playerId: p.id, ...(ability ? { ability } : {}) });

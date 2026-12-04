@@ -25,6 +25,8 @@ export function outcomeLines(o: EventOutcome): EventLine[] {
           ]
         : x.kind === 'KNACK'
           ? [{ speaker: 'NARRATION', text: t('event.knack', { name: x.name, ability: x.ability ?? '', level: x.level }) }]
+          : x.kind === 'COSTUME'
+            ? [{ speaker: 'NARRATION', text: t('event.costume', { name: x.name, outfit: x.ability ?? '' }) }]
           : [{ speaker: 'NARRATION', text: x.name ? t('event.morale', { name: x.name, points: x.points }) : t('event.moraleTeam', { points: x.points }) }],
     ),
   ];
