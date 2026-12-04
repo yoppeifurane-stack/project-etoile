@@ -38,5 +38,12 @@
     "hairJa": "ダークブロンドのショートボブ",
     "eyesJa": "灰色がかった青",
     "vibeJa": "大人びた、穏やかなまなざし"
-  }
+  },
+  "dateLikes": [
+    "cafe",
+    "aquarium"
+  ],
+  "dateDislikes": [
+    "amusement_park"
+  ]
 }

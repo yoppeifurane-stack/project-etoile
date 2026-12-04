@@ -38,5 +38,12 @@
     "hairJa": "黒のボックスブレイド",
     "eyesJa": "濃い茶",
     "vibeJa": "よく笑う、がっしりした体つき"
-  }
+  },
+  "dateLikes": [
+    "food_stall",
+    "amusement_park"
+  ],
+  "dateDislikes": [
+    "museum"
+  ]
 }

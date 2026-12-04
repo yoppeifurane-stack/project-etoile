@@ -1,7 +1,7 @@
 /**
  * `pnpm event-sim` (T6-09, docs/05 §13): goes through whole years of a new game day by day the way
  * the stage does (the same worker code over sql.js), the GM choosing the actions by a fixed policy
- * (talk to the one on the stage, a session now and then, a rest) and the choices by the seed, and
+ * (talk to the one on the stage, an outing or a session now and then, a rest) and the choices by the seed, and
  * writes how many events happen a year (by kind and trigger, a day in season and off it), the share
  * of the events not seen yet, and how the characters are cast.
  * Run with vite-node (the worker's content is bundled by Vite):
@@ -121,8 +121,18 @@ for (;;) {
   const t = performance.now();
   if (cal.actionSlot && s.character) {
     const u = unit('action', cal.date, cal.slot);
-    if (u < 0.85) {
-      const r = await job<ActionData>({ kind: 'stageAction', action: u < 0.65 ? 'TALK' : 'COACHING' });
+    if (u < 0.7 && s.outing && u >= 0.55) {
+      // An outing: one of the first five offered (the main characters first), a spot by the seed.
+      const partners = s.outing.partners.slice(0, 5);
+      const partner = partners[Math.floor(unit('partner', cal.date) * partners.length)]!.playerId;
+      const spot = s.outing.spots[Math.floor(unit('spot', cal.date) * s.outing.spots.length)]!.id;
+      const r = await job<ActionData>({ kind: 'stageAction', action: 'OUTING', partner, spot });
+      if (r.event) {
+        count(r.event, cal.phase);
+        await play(r.event, cal.date);
+      }
+    } else if (u < 0.85) {
+      const r = await job<ActionData>({ kind: 'stageAction', action: u < 0.55 ? 'TALK' : 'COACHING' });
       if (r.event) {
         count(r.event, cal.phase);
         await play(r.event, cal.date);
@@ -159,7 +169,7 @@ const text = [
   '# Events (pnpm event-sim)',
   '',
   `${seasons} years, seed ${seed}, ${total} events in the content, settings fanService ${fanService >= 0 ? fanService : 'default'} / romance ${romance >= 0 ? romance : 'default'}, ${((performance.now() - t0) / 1000).toFixed(0)}s.`,
-  'The GM talks to the one on the stage (65% of the action slots), holds a session (20%) or rests; the choices by the seed.',
+  'The GM talks to the one on the stage (55% of the action slots), takes someone out (15%), holds a session (15%) or rests; the choices by the seed.',
   '',
   '## By year',
   '',

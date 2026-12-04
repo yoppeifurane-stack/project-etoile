@@ -39,5 +39,12 @@
     "hairJa": "栗色のゆるい巻き髪",
     "eyesJa": "緑",
     "vibeJa": "すらりとした、余裕のある微笑み"
-  }
+  },
+  "dateLikes": [
+    "cafe",
+    "cinema"
+  ],
+  "dateDislikes": [
+    "amusement_park"
+  ]
 }

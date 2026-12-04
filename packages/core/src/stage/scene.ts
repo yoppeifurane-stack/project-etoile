@@ -24,6 +24,11 @@ export const LOCATIONS = [
   'camp',
 ] as const;
 export type Location = (typeof LOCATIONS)[number];
+/** The places only an outing goes to (docs/02 §11.9, T6-10): a scene, never a day's draw. */
+export const DATE_LOCATIONS = ['cinema', 'aquarium', 'night_view', 'shopping', 'amusement_park', 'museum', 'bowling', 'food_stall', 'drive'] as const;
+/** Every place a scene can be in. */
+export const SCENE_LOCATIONS = [...LOCATIONS, ...DATE_LOCATIONS] as const;
+export type SceneLocation = (typeof SCENE_LOCATIONS)[number];
 
 const unit = (seed: bigint, ...parts: readonly (string | number)[]) => Number(hash64(seed, 'stage', ...parts) % 1000000n) / 1000000;
 const pick = <T>(xs: readonly T[], u: number): T => xs[Math.min(xs.length - 1, Math.floor(u * xs.length))]!;

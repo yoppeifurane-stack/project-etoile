@@ -53,5 +53,8 @@ export const CharacterSchema = z.strictObject({
   storyJa: z.string().min(1),
   /** The provisional looks (docs/11 §5.1): hair, eyes, the air about her. */
   looks: z.strictObject({ hairJa: z.string().min(1), eyesJa: z.string().min(1), vibeJa: z.string().min(1) }),
+  /** The outings' spots (ids of `dates.json`) she likes and dislikes (docs/02 §11.9, T6-10; the main nine). */
+  dateLikes: z.array(z.string()).optional(),
+  dateDislikes: z.array(z.string()).optional(),
 });
 export type CharacterDef = z.infer<typeof CharacterSchema>;

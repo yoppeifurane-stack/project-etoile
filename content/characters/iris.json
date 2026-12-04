@@ -38,5 +38,13 @@
     "hairJa": "銀に近いプラチナブロンドの長髪",
     "eyesJa": "淡い青",
     "vibeJa": "どこか遠くを見ているような、静かな雰囲気"
-  }
+  },
+  "dateLikes": [
+    "night_view",
+    "museum"
+  ],
+  "dateDislikes": [
+    "amusement_park",
+    "bowling"
+  ]
 }

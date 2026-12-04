@@ -1451,6 +1451,16 @@ label.block {
 .replay {
   height: calc(100vh - 100px);
 }
+.outing-picker .outing-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  max-height: 9rem;
+  overflow-y: auto;
+}
+.outing-picker .outing-list .unique {
+  font-weight: bold;
+}
 .stage-dialogue .choices {
   display: flex;
   flex-wrap: wrap;

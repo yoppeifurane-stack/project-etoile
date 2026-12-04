@@ -37,6 +37,17 @@ const base: StageData = {
     { kind: 'INJURY', name: 'Mio Sato', weeks: 2 },
     { kind: 'CONTRACT', count: 3 },
   ],
+  settings: { fanService: 1, romance: 1 },
+  outing: {
+    partners: [
+      { playerId: 'P12', name: 'ソフィー', position: 'WR', level: 2, unique: true },
+      { playerId: 'P40', name: 'Dana Kim', position: 'CB', level: 1, unique: false },
+    ],
+    spots: [
+      { id: 'cafe', name: 'カフェ', location: 'cafe' },
+      { id: 'aquarium', name: '水族館', location: 'aquarium' },
+    ],
+  },
 };
 const dashboard = {
   year: 2027,
@@ -49,7 +60,7 @@ const dashboard = {
 } as unknown as DashboardData;
 
 function show(data: StageData = base, outcome: Parameters<typeof Stage>[0]['outcome'] = null) {
-  const h = { onAdvance: vi.fn(), onNextStop: vi.fn(), onWatch: vi.fn(), onOpen: vi.fn(), onAction: vi.fn(), onChoose: vi.fn(), onDismiss: vi.fn() };
+  const h = { onAdvance: vi.fn(), onNextStop: vi.fn(), onWatch: vi.fn(), onOpen: vi.fn(), onAction: vi.fn(), onOuting: vi.fn(), onChoose: vi.fn(), onDismiss: vi.fn() };
   render(<Stage data={data} dashboard={dashboard} busy={false} outcome={outcome} {...h} />);
   return h;
 }
@@ -95,6 +106,7 @@ describe('the stage (T6-05)', () => {
   });
   it('a game day without anyone on the stage: the narration, a plain day on, 「観戦する」', () => {
     const h = show({
+      settings: { fanService: 1, romance: 1 },
       cash: 1,
       calendar: { ...calendar, slot: 'DAY', kind: 'GAME', actionSlot: false, weekday: 6, date: '2027-09-19', time: 'day', game: { ...calendar.game!, date: '2027-09-19', today: true } },
       scene: { location: 'stadium', time: 'day', weather: 'clear', key: 'stadium.day.clear' },
@@ -114,6 +126,25 @@ describe('the stage (T6-05)', () => {
     expect(sceneBackground(scene)).toContain('url("bg/city.png")');
     registerBackground('city.night.rain', 'bg/city-night-rain.png');
     expect(sceneBackground(scene)).toContain('city-night-rain.png');
+  });
+});
+
+describe('an outing (T6-10)', () => {
+  it('whom, then where; romance 0 calls it 「お出かけ」', () => {
+    const h = show();
+    fireEvent.click(screen.getByRole('button', { name: '外出・デート' }));
+    expect(screen.getByRole('dialog', { name: '誰を誘う？' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '休む' })).toHaveProperty('disabled', true);
+    fireEvent.click(screen.getByRole('button', { name: /Dana Kim/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Dana Kimと水族館へ' }));
+    expect(h.onOuting).toHaveBeenLastCalledWith('P40', 'aquarium');
+    cleanup();
+    show({ ...base, settings: { fanService: 0, romance: 0 } });
+    expect(screen.getByRole('button', { name: 'お出かけ' })).toBeTruthy();
+  });
+  it("an outing's outcome is shown at the spot", () => {
+    show(base, { cast: {}, place: 'aquarium', outcome: { reply: [{ speaker: 'A', name: 'Dana Kim', text: '水族館、楽しかった！' }], refused: false, lines: [] } });
+    expect(screen.getByRole('region', { name: '舞台' }).getAttribute('data-scene')).toBe('aquarium.night.rain');
   });
 });
 

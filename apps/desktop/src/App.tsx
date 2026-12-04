@@ -181,7 +181,7 @@ export function App({
   const [calendar, setCalendar] = useState<CalendarData | null>(null);
   const [stage, setStage] = useState<StageData | null>(null);
   const [album, setAlbum] = useState<AlbumData | null>(null);
-  const [outcome, setOutcome] = useState<{ outcome: EventOutcome; cast: EventView['cast'] } | null>(null);
+  const [outcome, setOutcome] = useState<{ outcome: EventOutcome; cast: EventView['cast']; place?: string } | null>(null);
   const [replay, setReplay] = useState<ReplayData | null>(null);
   const [characters, setCharacters] = useState<CharactersData | null>(null);
   const [roster, setRoster] = useState<RosterData | null>(null);
@@ -387,7 +387,8 @@ export function App({
     run(async () => {
       const cast = stage?.event?.cast ?? {};
       const r = await job();
-      if (r.outcome) setOutcome({ outcome: r.outcome, cast: r.event?.cast ?? cast });
+      const place = r.place ?? stage?.event?.location;
+      if (r.outcome) setOutcome({ outcome: r.outcome, cast: r.event?.cast ?? r.cast ?? cast, ...(place ? { place } : {}) });
       if (r.day) {
         setCalendar(r.day.calendar);
         if (r.day.turn) await afterTurn(r.day.turn);
@@ -924,6 +925,7 @@ export function App({
                   }
                   outcome={outcome}
                   onAction={(action) => act(async () => (await jobs.run({ kind: 'stageAction', action })).data)}
+                  onOuting={(partner, spot) => act(async () => (await jobs.run({ kind: 'stageAction', action: 'OUTING', partner, spot })).data)}
                   onChoose={(choice) => act(async () => (await jobs.run({ kind: 'chooseEvent', ...(choice ? { choice } : {}) })).data)}
                   onDismiss={() => setOutcome(null)}
                 />

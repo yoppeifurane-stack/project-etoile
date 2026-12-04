@@ -5,7 +5,7 @@
  * @see docs/06_ui_ux.md §4.0
  */
 import { useEffect, useState } from 'react';
-import { artFor, dayNumber, type DayAction } from '@etoile/core';
+import { artFor, dayNumber, type DayAction, type SceneLocation } from '@etoile/core';
 import type { ClubRef, DashboardData, EventOutcome, EventView, StageData, StageNotice } from '../ipc/protocol.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { useArt } from '../art/library.ts';
@@ -50,6 +50,48 @@ export function StagePicture({ who, club }: { who: Pick<NonNullable<StageData['c
   );
 }
 
+/** Arranging an outing (docs/02 §11.9): whom (the main characters first), then where. */
+function OutingPicker({
+  outing,
+  partner,
+  busy,
+  onPartner,
+  onSpot,
+  onBack,
+}: {
+  outing: NonNullable<StageData['outing']>;
+  partner: string | undefined;
+  busy: boolean;
+  onPartner: (id: string) => void;
+  onSpot: (id: string) => void;
+  onBack: () => void;
+}) {
+  const who = outing.partners.find((p) => p.playerId === partner);
+  return (
+    <div className="stage-dialogue outing-picker" role="dialog" aria-label={t(who ? 'outing.where' : 'outing.heading')}>
+      <p>{t(who ? 'outing.where' : 'outing.heading')}</p>
+      <div className="outing-list">
+        {who
+          ? outing.spots.map((x) => (
+              <button key={x.id} type="button" disabled={busy} onClick={() => onSpot(x.id)} aria-label={t('outing.go', { name: who.name, spot: x.name })}>
+                {x.name}
+              </button>
+            ))
+          : outing.partners.map((p) => (
+              <button key={p.playerId} type="button" className={p.unique ? 'unique' : undefined} onClick={() => onPartner(p.playerId)}>
+                <span>{p.name}</span> <span className="muted">{p.position}・{t('outing.level', { level: p.level })}</span>
+              </button>
+            ))}
+      </div>
+      <div className="choices">
+        <button type="button" onClick={onBack}>
+          {t(who ? 'outing.back' : 'outing.cancel')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function Stage({
   data,
   dashboard,
@@ -60,6 +102,7 @@ export function Stage({
   onOpen,
   outcome,
   onAction,
+  onOuting,
   onChoose,
   onDismiss,
 }: {
@@ -71,20 +114,28 @@ export function Stage({
   onWatch: () => void;
   onOpen: (target: StageTarget) => void;
   /** What came of the last choice or talk (with the cast it was played by), until dismissed. */
-  outcome?: { readonly outcome: EventOutcome; readonly cast: EventView['cast'] } | null;
+  outcome?: { readonly outcome: EventOutcome; readonly cast: EventView['cast']; readonly place?: string } | null;
   onAction: (action: 'TALK' | 'COACHING') => void;
+  /** An outing (T6-10): whom, and where. */
+  onOuting: (partner: string, spot: string) => void;
   onChoose: (choice?: string) => void;
   onDismiss: () => void;
 }) {
   const [pictureOnly, setPictureOnly] = useState(false);
   const [line, setLine] = useState<string | undefined>(undefined);
+  /** The outing being arranged: picking the partner (no partner yet), then the spot. */
+  const [inviting, setInviting] = useState<{ partner?: string } | null>(null);
   const c = data.calendar;
   useEffect(() => playBgm(data.scene.key), [data.scene.key]);
   const event = data.event;
   const shownOutcome = outcome && outcomeLines(outcome.outcome).length > 0 ? outcome : null;
   const playing = event ?? (shownOutcome ? { cast: shownOutcome.cast } : undefined);
   const who = playing ? (eventFigure(playing, line) ?? data.character) : data.character;
-  const locked = busy || Boolean(event) || Boolean(shownOutcome);
+  const locked = busy || Boolean(event) || Boolean(shownOutcome) || inviting !== null;
+  // An outing's event or outcome is shown at its spot.
+  const place = event?.location ?? shownOutcome?.place;
+  const scene = place ? { ...data.scene, location: place as SceneLocation, key: `${place}.${data.scene.time}.${data.scene.weather}` } : data.scene;
+  const outingLabel = t(data.settings.romance === 0 ? 'day.action.OUTING_FRIEND' : 'day.action.OUTING');
   const user = dashboard.user;
   const nm = dashboard.nextMatch;
   const watchable = Boolean(c.game?.today && !c.game.played && nm?.thisTurn);
@@ -102,14 +153,14 @@ export function Stage({
   );
   if (pictureOnly)
     return (
-      <section className="stage picture-only" style={{ background: sceneBackground(data.scene) }} data-scene={data.scene.key}>
+      <section className="stage picture-only" style={{ background: sceneBackground(scene) }} data-scene={scene.key}>
         <button type="button" className="stage-back" aria-label={t('stage.showUi')} onClick={() => setPictureOnly(false)}>
           {picture}
         </button>
       </section>
     );
   return (
-    <section className="stage" style={{ background: sceneBackground(data.scene) }} data-scene={data.scene.key} aria-label={t('stage.heading')}>
+    <section className="stage" style={{ background: sceneBackground(scene) }} data-scene={scene.key} aria-label={t('stage.heading')}>
       <header className="stage-header">
         <p>
           <span>
@@ -156,7 +207,20 @@ export function Stage({
           {t('stage.pictureOnly')}
         </button>
       </div>
-      {event ? (
+      {inviting && data.outing ? (
+        <OutingPicker
+          outing={data.outing}
+          partner={inviting.partner}
+          busy={busy}
+          onPartner={(partner) => setInviting({ partner })}
+          onSpot={(spot) => {
+            const partner = inviting.partner!;
+            setInviting(null);
+            onOuting(partner, spot);
+          }}
+          onBack={() => setInviting(inviting.partner ? {} : null)}
+        />
+      ) : event ? (
         <EventPlayer title={event.title} lines={event.scenes} choices={event.choices} busy={busy} onSpeaker={setLine} onChoose={onChoose} />
       ) : shownOutcome ? (
         <EventPlayer lines={outcomeLines(shownOutcome.outcome)} busy={busy} onSpeaker={setLine} onClose={onDismiss} />
@@ -175,8 +239,13 @@ export function Stage({
       <nav className="stage-commands" aria-label={t('day.actions')}>
         {c.actionSlot &&
           (['TALK', 'OUTING', 'COACHING'] as const).map((a) => (
-            <button key={a} type="button" disabled={locked} onClick={press(() => (a === 'OUTING' ? onAdvance(a) : onAction(a)))}>
-              {t(`day.action.${a}`)}
+            <button
+              key={a}
+              type="button"
+              disabled={locked || (a === 'OUTING' && !data.outing?.partners.length)}
+              onClick={press(() => (a === 'OUTING' ? setInviting({}) : onAction(a)))}
+            >
+              {a === 'OUTING' ? outingLabel : t(`day.action.${a}`)}
             </button>
           ))}
         <button type="button" onClick={press(() => onOpen('VOCABULARY'))}>

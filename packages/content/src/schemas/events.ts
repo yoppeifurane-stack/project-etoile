@@ -13,6 +13,8 @@ export const EVENT_KINDS = ['STORY', 'DAILY', 'DATE', 'FANSERVICE', 'GENERIC', '
 export const EVENT_TRIGGERS = ['TALK', 'OUTING', 'COACHING', 'AUTO'] as const;
 export const EVENT_LOCATIONS = [
   'office', 'locker', 'practice_field', 'stadium', 'gym', 'cafeteria', 'city', 'cafe', 'hotel', 'airport', 'beach', 'camp',
+  // The outings' places (docs/02 §11.9, T6-10).
+  'cinema', 'aquarium', 'night_view', 'shopping', 'amusement_park', 'museum', 'bowling', 'food_stall', 'drive',
 ] as const; // prettier-ignore
 export const EVENT_EXPRESSIONS = ['NORMAL', 'SMILE', 'SERIOUS', 'FRUSTRATED', 'SHY', 'SURPRISED'] as const;
 const DAY_KINDS = ['RECOVERY', 'OFF', 'PRACTICE', 'TRAVEL', 'GAME', 'PRESEASON_GAME'] as const;
@@ -146,3 +148,52 @@ export const RelationshipSchema = z.strictObject({
   defaults: z.strictObject({ fanService: z.number().int().min(0).max(3), romance: z.number().int().min(0).max(2) }),
 });
 export type Relationship = z.infer<typeof RelationshipSchema>;
+
+/** The tastes an outing's spot appeals to (docs/02 §11.9). */
+export const SPOT_TAGS = ['quiet', 'lively', 'food', 'art', 'nature', 'night', 'active', 'style'] as const;
+const DATE_REACTIONS = ['GREAT', 'GOOD', 'OK', 'BAD'] as const;
+const DateLine = z.strictObject({ textJa: z.string().min(1), expression: z.enum(EVENT_EXPRESSIONS).optional() });
+
+/** The outings (`dates.json`, docs/02 §11.9, T6-10): the spots, the tastes by personality, the rules and the lines. */
+export const DatesSchema = z.strictObject({
+  version: z.string(),
+  spots: z
+    .array(
+      z.strictObject({
+        id: Id,
+        nameJa: z.string().min(1),
+        location: z.enum(EVENT_LOCATIONS),
+        tags: z.array(z.enum(SPOT_TAGS)).min(1),
+      }),
+    )
+    .min(1),
+  /** How much a personality likes a taste (summed over the spot's tags). */
+  tastes: z.record(z.enum(PERSONALITIES), z.partialRecord(z.enum(SPOT_TAGS), z.number())),
+  rules: z.strictObject({
+    /** The chance she says yes at Lv1, the more a level, the less on a spot she dislikes. */
+    acceptBase: z.number().min(0).max(1),
+    acceptPerLevel: z.number().min(0).max(1),
+    acceptDislike: z.number().min(0).max(1),
+    /** The score: the tastes, a spot she likes (her profile), one she dislikes, the level, the luck (±). */
+    likeBonus: z.number(),
+    dislikePenalty: z.number(),
+    levelBonus: z.number(),
+    luck: z.number().min(0),
+    /** The least score of each reaction (GREAT > GOOD > OK; below OK, BAD). */
+    great: z.number(),
+    good: z.number(),
+    ok: z.number(),
+  }),
+  /** The affinity a reaction gives (an effect size; BAD none). */
+  affinity: z.strictObject({ GREAT: Size, GOOD: Size, OK: Size }),
+  /** What she says (`{spot}` = the spot's name): a yes by reaction, and a no. */
+  lines: z.strictObject({
+    GREAT: z.array(DateLine).min(1),
+    GOOD: z.array(DateLine).min(1),
+    OK: z.array(DateLine).min(1),
+    BAD: z.array(DateLine).min(1),
+    REFUSE: z.array(DateLine).min(1),
+  }),
+});
+export type Dates = z.infer<typeof DatesSchema>;
+export type DateReaction = (typeof DATE_REACTIONS)[number];

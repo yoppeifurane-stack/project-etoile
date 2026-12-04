@@ -42,7 +42,7 @@ import { ExpansionSchema, type Expansion } from './schemas/expansion.ts';
 import { CalendarSchema, type Calendar } from './schemas/calendar.ts';
 import { CharacterSchema, type CharacterDef } from './schemas/character.ts';
 import { checkEvents } from './eventLint.ts';
-import { EventPackSchema, RelationshipSchema, type EventDef, type EventPack, type Relationship } from './schemas/events.ts';
+import { DatesSchema, EventPackSchema, RelationshipSchema, type Dates, type EventDef, type EventPack, type Relationship } from './schemas/events.ts';
 
 /** A content file: path relative to content/ with `/` separators, and its text. */
 export interface ContentFile {
@@ -81,6 +81,7 @@ const SINGLE_FILES = {
   'expansion.json': ExpansionSchema,
   'calendar.json': CalendarSchema,
   'relationship.json': RelationshipSchema,
+  'dates.json': DatesSchema,
 } as const;
 type SingleName = keyof typeof SINGLE_FILES;
 
@@ -271,6 +272,7 @@ export interface LoadedContent {
   /** Events, from every pack (docs/02 §11.8, T6-09). */
   readonly events: readonly EventDef[];
   readonly relationship: Relationship;
+  readonly dates: Dates;
 }
 
 /**
@@ -401,6 +403,7 @@ function analyze(files: readonly ContentFile[]): {
     characters: items<CharacterDef>('characters'),
     events: items<EventPack>('events').flatMap((p) => p.events),
     relationship: parsed.single['relationship.json'] as Relationship,
+    dates: parsed.single['dates.json'] as Dates,
   };
   // finance.json (T4-10): a market for every club, and only for clubs.
   const clubs = new Set(loaded.league.teams.map((t) => t.id));
@@ -467,5 +470,18 @@ function analyze(files: readonly ContentFile[]): {
     parsed.items.events.flatMap((p) => (p.data as unknown as EventPack).events.map((event) => ({ pack: p.data.id, event }))),
     loaded.characters,
   );
-  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues], loaded };
+  // The outings (T6-10): unique spots; the characters' liked and disliked spots exist.
+  const spotIds = loaded.dates.spots.map((x) => x.id);
+  const dateIssues = [
+    ...spotIds.filter((id, i) => spotIds.indexOf(id) !== i).map((id) => ({ file: 'dates.json', where: `spots.${id}`, message: 'the spot id is used twice' })),
+    ...loaded.characters.flatMap((ch) =>
+      [...(ch.dateLikes ?? []), ...(ch.dateDislikes ?? [])]
+        .filter((id) => !spotIds.includes(id))
+        .map((id) => ({ file: `characters/${ch.id}.json`, where: 'dateLikes', message: `unknown spot ${id}` })),
+    ),
+    ...loaded.characters
+      .filter((ch) => (ch.dateLikes ?? []).some((id) => (ch.dateDislikes ?? []).includes(id)))
+      .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'dateDislikes', message: 'a spot both liked and disliked' })),
+  ].map((x) => ({ severity: 'error' as const, ...x }));
+  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues, ...dateIssues], loaded };
 }

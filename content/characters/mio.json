@@ -38,5 +38,13 @@
     "hairJa": "黒のショートカット",
     "eyesJa": "黒",
     "vibeJa": "表情の少ない、鋭いまなざし"
-  }
+  },
+  "dateLikes": [
+    "museum",
+    "aquarium"
+  ],
+  "dateDislikes": [
+    "shopping",
+    "amusement_park"
+  ]
 }

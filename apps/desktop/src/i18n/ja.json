@@ -1561,5 +1561,22 @@
   "event.morale": "{name}の士気 +{points}",
   "event.moraleTeam": "チームの士気 +{points}",
   "event.replay": "回想",
-  "event.replayBack": "回想を閉じる"
+  "event.replayBack": "回想を閉じる",
+  "day.action.OUTING_FRIEND": "お出かけ",
+  "outing.heading": "誰を誘う？",
+  "outing.where": "どこへ行く？",
+  "outing.level": "Lv{level}",
+  "outing.cancel": "やめる",
+  "outing.back": "戻る",
+  "outing.go": "{name}と{spot}へ",
+  "stage.place.cinema": "映画館",
+  "stage.place.aquarium": "水族館",
+  "stage.place.night_view": "夜景の見える丘",
+  "stage.place.shopping": "ショッピング街",
+  "stage.place.amusement_park": "遊園地",
+  "stage.place.museum": "美術館",
+  "stage.place.bowling": "ボウリング場",
+  "stage.place.food_stall": "屋台",
+  "stage.place.drive": "海沿いの道",
+  "event.refused": "今回は断られた。"
 }

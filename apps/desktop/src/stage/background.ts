@@ -4,10 +4,10 @@
  * the hook a picture is put in by.
  * @see docs/06_ui_ux.md §4.0
  */
-import type { Location, TimeOfDay, Weather } from '@etoile/core';
+import type { SceneLocation, TimeOfDay, Weather } from '@etoile/core';
 
 /** The place's colours (top, bottom) by day. */
-const PLACE: Record<Location, readonly [string, string]> = {
+const PLACE: Record<SceneLocation, readonly [string, string]> = {
   office: ['#c9d3df', '#7d8fa6'],
   locker: ['#9fb1c4', '#3e5168'],
   practice_field: ['#a9d6f5', '#5f9c4f'],
@@ -20,6 +20,16 @@ const PLACE: Record<Location, readonly [string, string]> = {
   airport: ['#cfe3f5', '#8297ab'],
   beach: ['#9fdcf7', '#f0d9a6'],
   camp: ['#b8dcef', '#6c9a5a'],
+  // The outings' places (T6-10).
+  cinema: ['#5a4a6e', '#1e1a2c'],
+  aquarium: ['#7fd0e8', '#1f5f8a'],
+  night_view: ['#3a4a7a', '#141a33'],
+  shopping: ['#f3d6e4', '#a0708a'],
+  amusement_park: ['#ffd9a0', '#d77a8c'],
+  museum: ['#ece6da', '#9b8f7a'],
+  bowling: ['#c9b8f0', '#5a4a8a'],
+  food_stall: ['#ffcf8a', '#8a4a2a'],
+  drive: ['#a8c8e8', '#5a6a7a'],
 };
 
 /** How the time of day changes the light: an overlay. */
@@ -44,10 +54,10 @@ export function registerBackground(key: string, url: string): void {
 }
 
 /** The CSS background of a scene. @see docs/06 §4.0 */
-export function sceneBackground(scene: { readonly location: Location; readonly time: TimeOfDay; readonly weather: Weather; readonly key: string }): string {
+export function sceneBackground(scene: { readonly location: SceneLocation; readonly time: TimeOfDay; readonly weather: Weather; readonly key: string }): string {
   const tint = `linear-gradient(${TIME[scene.time]}, ${TIME[scene.time]}), linear-gradient(${WEATHER[scene.weather]}, ${WEATHER[scene.weather]})`;
   const picture = pictures.get(scene.key) ?? pictures.get(scene.location);
   if (picture) return `${tint}, url("${picture}") center / cover`;
-  const [top, bottom] = PLACE[scene.location];
+  const [top, bottom] = PLACE[scene.location] ?? PLACE.city;
   return `${tint}, linear-gradient(180deg, ${top}, ${bottom})`;
 }
