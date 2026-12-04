@@ -1,0 +1,118 @@
+/** T6-05: the stage (docs/06 §4.0). */
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { DashboardData, StageData } from '../ipc/protocol.ts';
+import { Stage } from './Stage.tsx';
+import { currentBgm } from './audio.ts';
+import { registerBackground, sceneBackground } from './background.ts';
+
+afterEach(cleanup);
+
+const calendar: StageData['calendar'] = {
+  date: '2027-09-14',
+  slot: 'NIGHT',
+  weekday: 1,
+  place: 'LVE',
+  away: false,
+  time: 'night',
+  weather: 'rain',
+  temperature: 18,
+  year: 2027,
+  turnCode: 'W1',
+  phase: 'REGULAR',
+  kind: 'OFF',
+  actionSlot: true,
+  nextTurn: '2027-09-20',
+  passGameDays: false,
+  game: { date: '2027-09-19', opponent: 'DEN', home: false, played: false, today: false },
+};
+const scene = { location: 'city', time: 'night', weather: 'rain', key: 'city.night.rain' } as const;
+const appearance = { hairColor: 'BLACK', hairStyle: 'STRAIGHT', hairLength: 'LONG', eyeColor: 'BROWN', skinTone: 3, build: 'ATHLETIC', features: [] } as unknown as NonNullable<StageData['character']>['portrait']['appearance'];
+const base: StageData = {
+  calendar,
+  scene,
+  character: { id: 'sophie', playerId: '12', name: 'ソフィー', portrait: { seed: 7, appearance } },
+  cash: 12.4,
+  notices: [
+    { kind: 'INJURY', name: 'Mio Sato', weeks: 2 },
+    { kind: 'CONTRACT', count: 3 },
+  ],
+};
+const dashboard = {
+  year: 2027,
+  turnCode: 'W1',
+  user: { abbr: 'LVE', city: 'Las Vegas', nickname: 'Étoiles', colors: { primary: '#123456', secondary: '#abcdef' }, divisionName: 'West', wins: 2, losses: 0, ties: 0, place: 2, tsi: 70, players: 53 },
+  division: [],
+  canAdvance: false,
+  awards: [],
+  news: [],
+} as unknown as DashboardData;
+
+function show(data: StageData = base) {
+  const h = { onAdvance: vi.fn(), onNextStop: vi.fn(), onWatch: vi.fn(), onOpen: vi.fn() };
+  render(<Stage data={data} dashboard={dashboard} busy={false} {...h} />);
+  return h;
+}
+
+describe('the stage (T6-05)', () => {
+  it('the header, the notices, the character and her line, the commands of a night', () => {
+    const h = show();
+    const stage = screen.getByRole('region', { name: '舞台' });
+    expect(stage.getAttribute('data-scene')).toBe('city.night.rain');
+    expect(currentBgm()).toBe('city.night.rain');
+    expect(screen.getByText('9月14日（火）')).toBeTruthy();
+    expect(stage.textContent).toContain('雨 18℃');
+    expect(stage.textContent).toContain('2勝0敗 地区2位');
+    expect(stage.textContent).toContain('vs DEN（アウェイ）あと5日');
+    expect(stage.textContent).toContain('資金 $12.4M');
+    expect(screen.getByRole('img', { name: 'ソフィー' })).toBeTruthy();
+    expect(screen.getByRole('log').textContent).toContain('ソフィー「');
+    fireEvent.click(screen.getByRole('button', { name: /負傷：Mio Sato（2週）/ }));
+    expect(h.onOpen).toHaveBeenLastCalledWith('ROSTER');
+    fireEvent.click(screen.getByRole('button', { name: /契約/ }));
+    expect(h.onOpen).toHaveBeenLastCalledWith('CONTRACTS');
+    fireEvent.click(screen.getByRole('button', { name: '会話' }));
+    expect(h.onAdvance).toHaveBeenLastCalledWith('TALK');
+    fireEvent.click(screen.getByRole('button', { name: '休む' }));
+    expect(h.onAdvance).toHaveBeenLastCalledWith('REST');
+    expect(screen.queryByRole('button', { name: '次へ' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'フランス語' }));
+    expect(h.onOpen).toHaveBeenLastCalledWith('VOCABULARY');
+    fireEvent.click(screen.getByRole('button', { name: '経営' }));
+    expect(h.onOpen).toHaveBeenLastCalledWith('CONTRACTS');
+    fireEvent.click(screen.getByRole('button', { name: 'チームの状況' }));
+    expect(h.onOpen).toHaveBeenLastCalledWith('DASHBOARD_DETAIL');
+    fireEvent.click(screen.getByRole('button', { name: /次の予定へ/ }));
+    expect(h.onNextStop).toHaveBeenCalled();
+  });
+  it('「絵だけ見る」 hides the rest; a tap brings it back', () => {
+    show();
+    fireEvent.click(screen.getByRole('button', { name: '絵だけ見る' }));
+    expect(screen.queryByRole('log')).toBeNull();
+    expect(screen.queryByRole('button', { name: '会話' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '表示を戻す' }));
+    expect(screen.getByRole('log')).toBeTruthy();
+  });
+  it('a game day without anyone on the stage: the narration, a plain day on, 「観戦する」', () => {
+    const h = show({
+      cash: 1,
+      calendar: { ...calendar, slot: 'DAY', kind: 'GAME', actionSlot: false, weekday: 6, date: '2027-09-19', time: 'day', game: { ...calendar.game!, date: '2027-09-19', today: true } },
+      scene: { location: 'stadium', time: 'day', weather: 'clear', key: 'stadium.day.clear' },
+      notices: [],
+    });
+    expect(screen.getByRole('log').textContent).toBe('スタジアムの照明がフィールドを照らしている。');
+    expect(screen.getByText('通知はありません')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '会話' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '次へ' }));
+    expect(h.onAdvance).toHaveBeenLastCalledWith();
+    // 「観戦する」 needs the dashboard's game of this turn.
+    expect(screen.queryByRole('button', { name: /観戦する/ })).toBeNull();
+  });
+  it('the background: a gradient by the place, the time and the sky; a picture put in by the hook', () => {
+    expect(sceneBackground(scene)).toContain('linear-gradient(180deg');
+    registerBackground('city', 'bg/city.png');
+    expect(sceneBackground(scene)).toContain('url("bg/city.png")');
+    registerBackground('city.night.rain', 'bg/city-night-rain.png');
+    expect(sceneBackground(scene)).toContain('city-night-rain.png');
+  });
+});

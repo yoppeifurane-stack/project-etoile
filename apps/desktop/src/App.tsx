@@ -23,7 +23,7 @@ import { Vocabulary, type Voice } from './learning/Vocabulary.tsx';
 
 const VOICE: Voice = { available: audioAvailable, speak: (text) => speak(text) };
 import { ClubName } from './screens/ClubName.tsx';
-import { DayBar } from './screens/DayBar.tsx';
+import { Stage } from './stage/Stage.tsx';
 import { NewGame, type NewGameChoice } from './screens/NewGame.tsx';
 import { SlotList } from './screens/SlotList.tsx';
 import { Layout, type Section } from './screens/Layout.tsx';
@@ -31,6 +31,7 @@ import { Dashboard } from './screens/Dashboard.tsx';
 import type {
   AdvanceData,
   CalendarData,
+  StageData,
   DashboardData,
   DayData,
   DepthData,
@@ -121,7 +122,7 @@ type Screen =
       /** The player open in the detail (roster). */
       readonly player?: string;
       /** The section's sub-screen (roster: list / depth; tactics: gameplan / playbook / scouting). */
-      readonly sub?: 'list' | 'depth' | 'visual' | 'contracts' | 'fa' | 'trade' | 'money' | 'staff' | ScoutingTab | TacticsSub;
+      readonly sub?: 'list' | 'depth' | 'visual' | 'contracts' | 'fa' | 'trade' | 'money' | 'staff' | 'detail' | ScoutingTab | TacticsSub;
     };
 
 export function App({
@@ -155,6 +156,7 @@ export function App({
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<DashboardData | null>(null);
   const [calendar, setCalendar] = useState<CalendarData | null>(null);
+  const [stage, setStage] = useState<StageData | null>(null);
   const [roster, setRoster] = useState<RosterData | null>(null);
   const [depth, setDepth] = useState<DepthData | null>(null);
   const [playbook, setPlaybook] = useState<PlaybookData | null>(null);
@@ -284,6 +286,7 @@ export function App({
     const r = await jobs!.run({ kind: 'dashboard' });
     setData(r.data);
     setCalendar((await jobs!.run({ kind: 'calendar' })).data);
+    setStage((await jobs!.run({ kind: 'stage' })).data);
     setRoster(null);
     setVisualStatus(null);
     setDepth(null);
@@ -339,6 +342,7 @@ export function App({
     run(async () => {
       await afterTurn((await jobs!.run({ kind: 'advanceTurn', auto })).data);
       setCalendar((await jobs!.run({ kind: 'calendar' })).data);
+      setStage((await jobs!.run({ kind: 'stage' })).data);
     });
 
   /** A day on, or 「次の予定へ」 (T6-03). */
@@ -348,6 +352,7 @@ export function App({
       setCalendar(d.calendar);
       if (d.turn) await afterTurn(d.turn);
       else setNotice(null);
+      setStage((await jobs!.run({ kind: 'stage' })).data);
     });
 
   const watch = () =>
@@ -839,23 +844,38 @@ export function App({
           ) : (
             <p>{t('app.loading')}</p>
           );
-        else
+        else if (screen.sub === 'detail')
           main = data ? (
             <>
+              <button type="button" onClick={() => setScreen({ name: 'game', section: 'DASHBOARD' })}>
+                {t('stage.back')}
+              </button>
               {notice && <p role="status">{notice}</p>}
-              {calendar && (
-                <DayBar
-                  data={calendar}
-                  busy={busy}
-                  onAdvance={(action) => day(async () => (await jobs.run({ kind: 'advanceDay', ...(action ? { action } : {}) })).data)}
-                  onNextStop={() => day(async () => (await jobs.run({ kind: 'nextStop' })).data)}
-                />
-              )}
               <Dashboard data={data} busy={busy} onWatch={watch} onAdvance={advance} />
             </>
           ) : (
             <p>{t('app.loading')}</p>
           );
+        else
+          main =
+            data && stage ? (
+              <>
+                {notice && <p role="status">{notice}</p>}
+                <Stage
+                  data={stage}
+                  dashboard={data}
+                  busy={busy}
+                  onAdvance={(action) => day(async () => (await jobs.run({ kind: 'advanceDay', ...(action ? { action } : {}) })).data)}
+                  onNextStop={() => day(async () => (await jobs.run({ kind: 'nextStop' })).data)}
+                  onWatch={watch}
+                  onOpen={(target) =>
+                    target === 'DASHBOARD_DETAIL' ? setScreen({ name: 'game', section: 'DASHBOARD', sub: 'detail' }) : go(target)
+                  }
+                />
+              </>
+            ) : (
+              <p>{t('app.loading')}</p>
+            );
         if (match)
           main = (
             <MatchViewer

@@ -69,7 +69,9 @@ describe('App (T3-03, T3-04)', () => {
     fireEvent.click(screen.getByRole('radio', { name: /Veteran/ }));
     fireEvent.click(button('この設定で始める'));
     // The dashboard (T3-04): header, next match, the division table.
-    await screen.findByRole('region', { name: '次の試合' }, { timeout: 30_000 });
+    await screen.findByRole('region', { name: '舞台' }, { timeout: 30_000 });
+    fireEvent.click(button('チームの状況'));
+    await screen.findByRole('region', { name: '次の試合' });
     expect(screen.getByText('2027シーズン オフシーズン 1')).toBeTruthy();
     expect(screen.getByText(/^LVE 0-0・Lune West \d位$/)).toBeTruthy();
     expect(screen.getByText(/^第\d+週 (vs|@) .+（(ホーム|アウェー)）$/)).toBeTruthy();
@@ -96,7 +98,7 @@ describe('App (T3-03, T3-04)', () => {
     await screen.findByRole('button', { name: 'ロード' });
     // The open game can be continued from the title.
     fireEvent.click(button('つづきから（Las Vegas Comets）'));
-    await screen.findByRole('region', { name: '次の試合' });
+    await screen.findByRole('region', { name: '舞台' });
     fireEvent.click(button(/SETTINGS/));
     fireEvent.click(button('タイトルへ'));
 
@@ -108,7 +110,8 @@ describe('App (T3-03, T3-04)', () => {
     });
     expect(screen.getByRole('button', { name: /自動セーブ 1/ })).toBeTruthy();
     fireEvent.click(slot);
-    await screen.findByRole('region', { name: '次の試合' });
+    await screen.findByRole('region', { name: '舞台' });
+    fireEvent.click(button('チームの状況'));
     expect(screen.getByRole('region', { name: /^順位/ }).textContent).toContain('Las Vegas Comets');
   }, 60_000);
 
@@ -131,7 +134,7 @@ describe('App (T3-03, T3-04)', () => {
     await setup();
     fireEvent.click(button('ニューゲーム'));
     fireEvent.click(button('この設定で始める'));
-    await screen.findByRole('region', { name: '次の試合' }, { timeout: 30_000 });
+    await screen.findByRole('region', { name: '舞台' }, { timeout: 30_000 });
     fireEvent.click(button(/ROSTER/));
     const table = await screen.findByRole('region', { name: 'ロースター（45人）' });
     const rows = () => [...table.querySelectorAll('tbody tr')] as HTMLTableRowElement[];
@@ -169,7 +172,7 @@ describe('App (T3-03, T3-04)', () => {
     const { store } = await setup();
     fireEvent.click(button('ニューゲーム'));
     fireEvent.click(button('この設定で始める'));
-    await screen.findByRole('region', { name: '次の試合' }, { timeout: 30_000 });
+    await screen.findByRole('region', { name: '舞台' }, { timeout: 30_000 });
     fireEvent.click(button(/ROSTER/));
     fireEvent.click(await screen.findByRole('tab', { name: 'デプスチャート' }));
     await screen.findByRole('region', { name: 'デプスチャート' });
@@ -217,7 +220,7 @@ describe('App (T3-03, T3-04)', () => {
     const { store } = await setup();
     fireEvent.click(button('ニューゲーム'));
     fireEvent.click(button('この設定で始める'));
-    await screen.findByRole('region', { name: '次の試合' }, { timeout: 30_000 });
+    await screen.findByRole('region', { name: '舞台' }, { timeout: 30_000 });
     fireEvent.click(button(/TACTICS/));
     fireEvent.click(await screen.findByRole('tab', { name: 'プレーブック' }));
     await screen.findByRole('region', { name: 'プレーブック' });
@@ -265,7 +268,7 @@ describe('App (T3-03, T3-04)', () => {
     const { store } = await setup();
     fireEvent.click(button('ニューゲーム'));
     fireEvent.click(button('この設定で始める'));
-    await screen.findByRole('region', { name: '次の試合' }, { timeout: 30_000 });
+    await screen.findByRole('region', { name: '舞台' }, { timeout: 30_000 });
     fireEvent.click(button(/TACTICS/));
     await screen.findByRole('region', { name: 'ゲームプラン' });
     expect(screen.getByText(/^W1 (ホーム|アウェイ) 相手：/)).toBeTruthy();
@@ -310,7 +313,9 @@ describe('App (T3-03, T3-04)', () => {
     const { store } = await setup();
     fireEvent.click(button('ニューゲーム'));
     fireEvent.click(button('この設定で始める'));
-    const next = await screen.findByRole('region', { name: '次の試合' }, { timeout: 30_000 });
+    await screen.findByRole('region', { name: '舞台' }, { timeout: 30_000 });
+    fireEvent.click(button('チームの状況'));
+    const next = await screen.findByRole('region', { name: '次の試合' });
     const week = /第(\d+)週/.exec(next.textContent!)![1];
     // T4-01: the game can be watched in its own turn (T6-03: from O1 through the off-season and the preseason to week 1).
     expect(screen.queryByRole('button', { name: '観戦する' })).toBeNull();
@@ -361,7 +366,9 @@ describe('App (T3-03, T3-04)', () => {
     expect(sched.textContent).toMatch(/[○●△] \d+-\d+/);
     expect(screen.getAllByRole('button', { name: '結果を見る' })).toHaveLength(1);
     fireEvent.click(button(/DASHBOARD/));
-    const after = await screen.findByRole('region', { name: '次の試合' }, { timeout: 30_000 });
+    await screen.findByRole('region', { name: '舞台' }, { timeout: 30_000 });
+    fireEvent.click(button('チームの状況'));
+    const after = await screen.findByRole('region', { name: '次の試合' });
     expect(/第(\d+)週/.exec(after.textContent!)![1]).toBe(String(Number(week) + 1));
   }, 90_000);
 });
