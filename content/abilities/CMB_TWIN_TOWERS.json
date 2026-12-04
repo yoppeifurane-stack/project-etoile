@@ -1,0 +1,71 @@
+{
+  "id": "CMB_TWIN_TOWERS",
+  "name": "Twin Towers",
+  "nameJa": "ツインタワー",
+  "description": "レッドゾーンで高い2人が空中を支配する。",
+  "rarity": "ELITE",
+  "category": "COMBO",
+  "positions": [
+    "QB",
+    "RB",
+    "FB",
+    "WR",
+    "TE",
+    "OT",
+    "OG",
+    "C",
+    "DE",
+    "DT",
+    "OLB",
+    "ILB",
+    "CB",
+    "S",
+    "K",
+    "P"
+  ],
+  "hooks": [
+    "CATCH"
+  ],
+  "conditions": [
+    {
+      "type": "ANY",
+      "conditions": [
+        {
+          "type": "FIELD_ZONE",
+          "zone": "RED_ZONE"
+        },
+        {
+          "type": "FIELD_ZONE",
+          "zone": "GOAL_LINE"
+        }
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "CIT",
+      "value": 6
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "CIT"
+  ],
+  "ui": {
+    "icon": "tower",
+    "logTemplate": "ツインタワーが空を制した"
+  },
+  "mvp": false,
+  "combo": {
+    "parts": [
+      [
+        "TE_MISMATCH"
+      ],
+      [
+        "WR_MOSSED"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "OL_PULLER",
+  "name": "Pulling Guard",
+  "nameJa": "機動ガード",
+  "description": "引いて走り、外のブロックを決める。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": [
+    "OG",
+    "OT",
+    "C"
+  ],
+  "hooks": [
+    "RUN_BLOCK"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "IMB",
+      "value": 8
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "IMB"
+  ],
+  "ui": {
+    "icon": "arrow",
+    "logTemplate": "{player}がプルして道を開けた"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "RUN"
+  ]
+}

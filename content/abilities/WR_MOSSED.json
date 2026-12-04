@@ -1,0 +1,51 @@
+{
+  "id": "WR_MOSSED",
+  "name": "Jump Ball",
+  "nameJa": "空中戦の覇者",
+  "description": "競り合いの球を空中で奪い取る。",
+  "rarity": "ELITE",
+  "category": "POSITIVE",
+  "positions": [
+    "WR",
+    "TE"
+  ],
+  "hooks": [
+    "CATCH"
+  ],
+  "conditions": [
+    {
+      "type": "TARGETED"
+    }
+  ],
+  "effects": [
+    {
+      "op": "REROLL",
+      "check": "catch",
+      "mode": "ADVANTAGE"
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "passDefense",
+      "value": -0.5
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "CIT",
+      "value": 8
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "CIT",
+    "JMP"
+  ],
+  "ui": {
+    "icon": "jump",
+    "logTemplate": "{player}が空中戦を制した"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "PASS"
+  ]
+}

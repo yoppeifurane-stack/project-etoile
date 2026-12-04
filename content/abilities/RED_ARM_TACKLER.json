@@ -1,0 +1,42 @@
+{
+  "id": "RED_ARM_TACKLER",
+  "name": "Arm Tackler",
+  "nameJa": "腕だけタックル",
+  "description": "腕だけで止めにいき、外される。",
+  "rarity": "NEGATIVE",
+  "category": "NEGATIVE",
+  "positions": [
+    "DE",
+    "DT",
+    "OLB",
+    "ILB",
+    "CB",
+    "S"
+  ],
+  "hooks": [
+    "CONTACT",
+    "YAC"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "tackle",
+      "value": -0.4
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "TAK"
+  ],
+  "ui": {
+    "icon": "arm",
+    "logTemplate": "{player}のタックルが外れた"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "RUN",
+    "PASS"
+  ]
+}

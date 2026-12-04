@@ -1,0 +1,57 @@
+{
+  "id": "CMB_PICK_SQUAD",
+  "name": "Pick Squad",
+  "nameJa": "ピック部隊",
+  "description": "2人で球を狙い、弾いた球も拾う。",
+  "rarity": "ELITE",
+  "category": "COMBO",
+  "positions": [
+    "QB",
+    "RB",
+    "FB",
+    "WR",
+    "TE",
+    "OT",
+    "OG",
+    "C",
+    "DE",
+    "DT",
+    "OLB",
+    "ILB",
+    "CB",
+    "S",
+    "K",
+    "P"
+  ],
+  "hooks": [
+    "CATCH"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "interception",
+      "value": 0.15
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "BSK"
+  ],
+  "ui": {
+    "icon": "hawk",
+    "logTemplate": "ピック部隊が奪った"
+  },
+  "mvp": false,
+  "combo": {
+    "parts": [
+      [
+        "CB_BALL_HAWK"
+      ],
+      [
+        "S_ROBBER"
+      ]
+    ]
+  }
+}

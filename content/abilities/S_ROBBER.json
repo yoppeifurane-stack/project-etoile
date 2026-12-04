@@ -1,0 +1,56 @@
+{
+  "id": "S_ROBBER",
+  "name": "Robber",
+  "nameJa": "ロバー",
+  "description": "中間の球を狙い撃つ。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": [
+    "S",
+    "CB"
+  ],
+  "hooks": [
+    "ROUTE_SEP",
+    "CATCH"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "SHIFT_ATTENTION",
+      "target": "INTER",
+      "value": 0.4,
+      "hook": "ROUTE_SEP"
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "interception",
+      "value": 0.3,
+      "hook": "CATCH"
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "ZCV",
+      "value": 8,
+      "hook": "ROUTE_SEP"
+    },
+    {
+      "op": "ADD_SEP",
+      "value": -0.2,
+      "hook": "ROUTE_SEP"
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "ZCV",
+    "BSK"
+  ],
+  "ui": {
+    "icon": "mask",
+    "logTemplate": "{player}が中央を奪った"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "PASS"
+  ]
+}

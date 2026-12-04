@@ -1,0 +1,42 @@
+{
+  "id": "QB_MOONBALL",
+  "name": "Moonball",
+  "nameJa": "ムーンボール",
+  "description": "深いルートへ山なりの球を落とす。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": [
+    "QB"
+  ],
+  "hooks": [
+    "THROW"
+  ],
+  "conditions": [
+    {
+      "type": "ROUTE_CLASS",
+      "classes": [
+        "DEEP"
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "DAC",
+      "value": 4
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "DAC"
+  ],
+  "ui": {
+    "icon": "moon",
+    "logTemplate": "{player}の山なりの一投"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "PASS"
+  ]
+}

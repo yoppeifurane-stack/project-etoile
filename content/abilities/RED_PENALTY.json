@@ -1,0 +1,77 @@
+{
+  "id": "RED_PENALTY",
+  "name": "Penalty Prone",
+  "nameJa": "反則常習",
+  "description": "反則が多い。",
+  "rarity": "NEGATIVE",
+  "category": "NEGATIVE",
+  "positions": [
+    "QB",
+    "RB",
+    "FB",
+    "WR",
+    "TE",
+    "OT",
+    "OG",
+    "C",
+    "DE",
+    "DT",
+    "OLB",
+    "ILB",
+    "CB",
+    "S",
+    "K",
+    "P"
+  ],
+  "hooks": [
+    "PENALTY"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "falseStart",
+      "value": 0.6
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "offside",
+      "value": 0.6
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "offensiveHolding",
+      "value": 0.6
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "defensiveHolding",
+      "value": 0.6
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "passInterference",
+      "value": 0.6
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "offensivePassInterference",
+      "value": 0.6
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "roughingThePasser",
+      "value": 0.6
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "DSC"
+  ],
+  "ui": {
+    "icon": "flag",
+    "logTemplate": "{player}にまた反則"
+  },
+  "mvp": false
+}

@@ -1,0 +1,43 @@
+{
+  "id": "RED_TUNNEL",
+  "name": "Tunnel Vision",
+  "nameJa": "一点凝視",
+  "description": "最初の受け手ばかり見て、守備に読まれる。",
+  "rarity": "NEGATIVE",
+  "category": "NEGATIVE",
+  "positions": [
+    "QB"
+  ],
+  "hooks": [
+    "QB_READ",
+    "THROW",
+    "CATCH"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "RDP",
+      "value": -8
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "interception",
+      "value": 0.2,
+      "hook": "CATCH"
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "RDP"
+  ],
+  "ui": {
+    "icon": "eye",
+    "logTemplate": "{player}の視線が読まれた"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "PASS"
+  ]
+}

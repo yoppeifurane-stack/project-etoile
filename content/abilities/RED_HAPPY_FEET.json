@@ -1,0 +1,43 @@
+{
+  "id": "RED_HAPPY_FEET",
+  "name": "Happy Feet",
+  "nameJa": "浮き足立つ",
+  "description": "圧力を早く感じ、慌てて判断を誤る。",
+  "rarity": "NEGATIVE",
+  "category": "NEGATIVE",
+  "positions": [
+    "QB"
+  ],
+  "hooks": [
+    "QB_READ",
+    "THROW",
+    "PASS_RUSH"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_TIME",
+      "target": "HURRY_WINDOW",
+      "seconds": 0.4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "DEC",
+      "value": -6
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "PKT",
+    "DEC"
+  ],
+  "ui": {
+    "icon": "feet",
+    "logTemplate": "{player}が浮き足立った"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "PASS"
+  ]
+}

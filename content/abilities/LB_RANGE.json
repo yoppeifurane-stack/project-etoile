@@ -1,0 +1,45 @@
+{
+  "id": "LB_RANGE",
+  "name": "Sideline-to-Sideline",
+  "nameJa": "縦横無尽",
+  "description": "フィールドの端から端まで追いかける。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": [
+    "OLB",
+    "ILB",
+    "S"
+  ],
+  "hooks": [
+    "CONTACT",
+    "YAC"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "PUR",
+      "value": 6
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "rally",
+      "value": 0.2
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "PUR",
+    "SPD"
+  ],
+  "ui": {
+    "icon": "wing",
+    "logTemplate": "{player}が端まで追った"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "RUN",
+    "PASS"
+  ]
+}

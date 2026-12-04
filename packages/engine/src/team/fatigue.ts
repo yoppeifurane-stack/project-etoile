@@ -30,18 +30,20 @@ export type HeavyCost = keyof BalanceConfig['fatigue']['special'];
 
 /**
  * Energy one play costs (§12.1): BASE_COST of the group (or the heavy case: pass rush, deep
- * coverage, deep route, carry, scramble) × (costBase − STA / costStaDiv).
+ * coverage, deep route, carry, scramble) × (costBase − (STA + staBonus) / costStaDiv).
+ * `staBonus`: STA from FATIGUE abilities (T7-06), for the cost only.
  */
 export function playCost(
   p: PlayerSnapshot,
   heavy: HeavyCost | null,
   balance: BalanceConfig,
+  staBonus = 0,
 ): number {
   const F = balance.fatigue;
   const g = fatigueGroup(p);
   if (!g) return 0;
   const base = heavy ? F.special[heavy] : F.baseCost[g];
-  return base * (F.costBase - p.attrs.STA / F.costStaDiv);
+  return base * Math.max(0, F.costBase - (p.attrs.STA + staBonus) / F.costStaDiv);
 }
 
 /** Energy back per play on the sideline: sidelineRecovery × (recoveryBase + STA / recoveryStaDiv). */

@@ -1,0 +1,51 @@
+{
+  "id": "K_LEGEND",
+  "name": "Legendary Leg",
+  "nameJa": "伝説の脚",
+  "description": "遠い距離も、決勝点のFGも決める。",
+  "rarity": "LEGENDARY",
+  "category": "POSITIVE",
+  "positions": [
+    "K"
+  ],
+  "hooks": [
+    "KICK"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "fieldGoal",
+      "value": 0.6
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "fieldGoal",
+      "value": 0.4,
+      "when": [
+        {
+          "type": "CLUTCH"
+        }
+      ]
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "KPW",
+      "value": 8
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "KPW",
+    "KAC"
+  ],
+  "ui": {
+    "icon": "boot",
+    "logTemplate": "{player}の伝説の一蹴！"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "KICK"
+  ]
+}

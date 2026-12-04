@@ -7,7 +7,7 @@
  * @see docs/03_football_engine.md §6
  */
 import type { ContentPack, DefCall, DefSlot, OffPlay, OffSlot, Route } from '@etoile/content';
-import { collectHooks, collectModifiers } from '../../abilities/apply.ts';
+import { collectHooks, collectModifiers, yardsBonus } from '../../abilities/apply.ts';
 import {
   NO_ABILITIES,
   type HookContext,
@@ -564,7 +564,16 @@ function resolvePassPlay(
       type: 'TURNOVER',
       kind: 'INTERCEPTION',
       at10: state.ballOn10 + Math.round(air * TENTHS),
-      return10: Math.round(rng.exponential(balance.pass.intReturnMean) * TENTHS),
+      // RETURN abilities of the interceptor (T7-06: Pick-Six) add yards to the return.
+      return10: Math.round(
+        Math.max(
+          0,
+          rng.exponential(balance.pass.intReturnMean) +
+            (defender
+              ? yardsBonus(collectFor({ involved: [defender.id], facts }, 'RETURN'), 'INT_RETURN', defender.id)
+              : 0),
+        ) * TENTHS,
+      ),
       seconds: secs(T.incomplete),
     };
     return { outcome, type: 'INTERCEPTION', yards: 0, qbHit: false, detail };

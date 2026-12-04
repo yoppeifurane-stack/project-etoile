@@ -1,0 +1,47 @@
+{
+  "id": "WR_SIDELINE",
+  "name": "Sideline Artist",
+  "nameJa": "足技",
+  "description": "サイドライン際で足を残して捕る。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": [
+    "WR",
+    "TE"
+  ],
+  "hooks": [
+    "CATCH"
+  ],
+  "conditions": [
+    {
+      "type": "TARGETED"
+    },
+    {
+      "type": "ROUTE_CLASS",
+      "classes": [
+        "INTER",
+        "DEEP"
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "catch",
+      "value": 0.3
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "CTH"
+  ],
+  "ui": {
+    "icon": "feet",
+    "logTemplate": "{player}が足を残した"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "PASS"
+  ]
+}

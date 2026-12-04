@@ -1,0 +1,37 @@
+{
+  "id": "DL_STRIP",
+  "name": "Strip Sack",
+  "nameJa": "ストリップ職人",
+  "description": "サックと同時にボールをかき出す。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": [
+    "DE",
+    "DT",
+    "OLB"
+  ],
+  "hooks": [
+    "PRESSURE"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "strip",
+      "value": 0.8
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "HIT"
+  ],
+  "ui": {
+    "icon": "hand",
+    "logTemplate": "{player}がボールをかき出した"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "PASS"
+  ]
+}

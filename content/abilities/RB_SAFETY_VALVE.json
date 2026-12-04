@@ -1,0 +1,55 @@
+{
+  "id": "RB_SAFETY_VALVE",
+  "name": "Safety Valve",
+  "nameJa": "頼れる出口",
+  "description": "短いチェックダウンを確実に捕り、少し前に出る。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": [
+    "RB",
+    "FB"
+  ],
+  "hooks": [
+    "CATCH",
+    "YAC"
+  ],
+  "conditions": [
+    {
+      "type": "TARGETED"
+    },
+    {
+      "type": "ROUTE_CLASS",
+      "classes": [
+        "SHORT",
+        "SCREEN"
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "CTH",
+      "value": 5,
+      "hook": "CATCH"
+    },
+    {
+      "op": "ADD_YARDS",
+      "target": "YAC_BASE",
+      "yards": 1,
+      "hook": "YAC"
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "CTH"
+  ],
+  "ui": {
+    "icon": "lifebuoy",
+    "logTemplate": "{player}が出口になった"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "PASS"
+  ]
+}

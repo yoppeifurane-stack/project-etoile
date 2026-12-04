@@ -1,0 +1,69 @@
+{
+  "id": "OL_FORTRESS",
+  "name": "Fortress",
+  "nameJa": "要塞",
+  "description": "ライン全体を固め、ランでは1ドライブ1回ブロックを押し切る。",
+  "rarity": "LEGENDARY",
+  "category": "POSITIVE",
+  "positions": [
+    "OT",
+    "OG",
+    "C"
+  ],
+  "hooks": [
+    "PASS_RUSH",
+    "RUN_BLOCK"
+  ],
+  "conditions": [
+    {
+      "type": "ON_FIELD"
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "PBP",
+      "value": 4,
+      "to": "TEAM",
+      "hook": "PASS_RUSH"
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "PBF",
+      "value": 4,
+      "to": "TEAM",
+      "hook": "PASS_RUSH"
+    },
+    {
+      "op": "ADD_TIME",
+      "target": "BLOCK_HOLD",
+      "seconds": 0.5,
+      "hook": "PASS_RUSH"
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "runBlock",
+      "value": 1.0,
+      "hook": "RUN_BLOCK",
+      "limits": {
+        "perDrive": 1
+      }
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "PBP",
+    "PBF",
+    "RBP"
+  ],
+  "ui": {
+    "icon": "castle",
+    "logTemplate": "要塞が道を開く"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "PASS",
+    "RUN"
+  ]
+}

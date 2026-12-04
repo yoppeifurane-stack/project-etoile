@@ -41,13 +41,20 @@ const provider = (home: TeamSnapshot, away = standardTeam('AWAY'), playoff = fal
   createAbilityProvider({ abilities: c.abilities, home, away, balance, playoff });
 
 describe('red abilities (docs/04 §9)', () => {
-  it('the four MVP red abilities: negative, MVP', () => {
+  it('the eleven red abilities of docs/04 §9 (four MVP, seven T7-06): negative', () => {
     const red = c.abilities.filter((a) => a.category === 'NEGATIVE');
     assert.deepEqual(red.map((a) => a.id).sort(), [
+      'RED_ARM_TACKLER',
       'RED_BUTTERFINGERS',
       'RED_CHOKER',
       'RED_FUMBLER',
+      'RED_GAMBLER',
       'RED_GLASS',
+      'RED_HAPPY_FEET',
+      'RED_INCONSISTENT',
+      'RED_PENALTY',
+      'RED_SLOW_START',
+      'RED_TUNNEL',
     ]);
     for (const a of red) assert.equal(a.rarity, 'NEGATIVE');
   });
@@ -158,11 +165,16 @@ describe('combos (docs/04 §10)', () => {
   it('the MVP combos and the chemistry ones (T2-09); a COMBO needs its parts', () => {
     const combos = c.abilities.filter((a) => a.category === 'COMBO');
     assert.deepEqual(combos.map((a) => a.id).sort(), [
+      'CMB_CLUTCH_BATTERY',
+      'CMB_GROUND_POUND',
       'CMB_IRON_CURTAIN',
       'CMB_MIND_MELD',
       'CMB_MOONSHOT',
       'CMB_NO_FLY',
+      'CMB_PICK_SQUAD',
       'CMB_SACK_PARTY',
+      'CMB_THUNDER',
+      'CMB_TWIN_TOWERS',
     ]);
     for (const k of combos)
       for (const group of k.combo!.parts)

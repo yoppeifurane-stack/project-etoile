@@ -1,0 +1,43 @@
+{
+  "id": "QB_HOUDINI",
+  "name": "Houdini",
+  "nameJa": "消える魔術師",
+  "description": "包囲されても消えるように抜け出す（1ハーフ2回）。",
+  "rarity": "ELITE",
+  "category": "POSITIVE",
+  "positions": [
+    "QB"
+  ],
+  "hooks": [
+    "PRESSURE"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "escape",
+      "value": 1.0
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "ELU",
+      "value": 6
+    }
+  ],
+  "procChance": 1,
+  "limits": {
+    "perHalf": 2
+  },
+  "relatedAttrs": [
+    "AGI",
+    "ELU"
+  ],
+  "ui": {
+    "icon": "sparkle",
+    "logTemplate": "{player}が包囲から消えた"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "PASS"
+  ]
+}

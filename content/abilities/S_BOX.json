@@ -1,0 +1,44 @@
+{
+  "id": "S_BOX",
+  "name": "Box Safety",
+  "nameJa": "ボックスの守護者",
+  "description": "ボックスに上がってランを止める。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": [
+    "S"
+  ],
+  "hooks": [
+    "RUN_LANE",
+    "RUN_BLOCK",
+    "CONTACT"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "PRC",
+      "value": 6,
+      "hook": "RUN_LANE"
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "TAK",
+      "value": 4
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "PRC",
+    "TAK"
+  ],
+  "ui": {
+    "icon": "box",
+    "logTemplate": "{player}がボックスで止めた"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "RUN"
+  ]
+}

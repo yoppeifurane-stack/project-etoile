@@ -1,0 +1,40 @@
+{
+  "id": "QB_POCKET_ROCK",
+  "name": "Pocket Rock",
+  "nameJa": "不動のポケット",
+  "description": "ポケットで動じず、圧力の到達を遅らせる。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": [
+    "QB"
+  ],
+  "hooks": [
+    "PASS_RUSH"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_TIME",
+      "target": "POCKET",
+      "seconds": 0.06
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "PKT",
+      "value": 4
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "PKT"
+  ],
+  "ui": {
+    "icon": "rock",
+    "logTemplate": "{player}がポケットで動じない"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "PASS"
+  ]
+}

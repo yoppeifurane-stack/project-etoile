@@ -1,0 +1,67 @@
+{
+  "id": "S_DISGUISE",
+  "name": "Disguise Master",
+  "nameJa": "偽装の達人",
+  "description": "守備の形を隠し、QBに読ませない。",
+  "rarity": "ELITE",
+  "category": "POSITIVE",
+  "positions": [
+    "S",
+    "CB"
+  ],
+  "hooks": [
+    "PRE_SNAP_READ",
+    "ROUTE_SEP"
+  ],
+  "conditions": [
+    {
+      "type": "ON_FIELD"
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "coverageRead",
+      "value": -1.0,
+      "to": "TEAM",
+      "hook": "PRE_SNAP_READ"
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "blitzRead",
+      "value": -0.5,
+      "to": "TEAM",
+      "hook": "PRE_SNAP_READ"
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "ZCV",
+      "value": 8,
+      "hook": "ROUTE_SEP"
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "MCV",
+      "value": 8,
+      "hook": "ROUTE_SEP"
+    },
+    {
+      "op": "ADD_SEP",
+      "value": -0.3,
+      "hook": "ROUTE_SEP"
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "AWR"
+  ],
+  "ui": {
+    "icon": "mask",
+    "logTemplate": "{player}が守備の形を隠した"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "PASS"
+  ]
+}

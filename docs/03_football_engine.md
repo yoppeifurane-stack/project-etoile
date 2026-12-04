@@ -430,7 +430,7 @@ const caught = rng.next() < p.value;                  // p.value = 1/(1+exp(-Σ)
 | `FUMBLE` | ボール保持 | ファンブル率、リカバー |
 | `KICK` / `RETURN` | 特殊チーム | 成功率、飛距離、リターン |
 | `PENALTY` | 反則判定 | 反則率 |
-| `FATIGUE` / `INJURY` | プレー後 | 消耗・回復・負傷率 |
+| `FATIGUE` / `INJURY` | プレー後 | 消耗・回復・負傷率。FATIGUE の `ADD_ATTR STA` は消耗の計算だけに使う STA（上限 ±15 の外。選手ごとに最初のプレーで1回集める。T7-06、無尽蔵・不屈のモーター） |
 
 修正子の種類（能力定義のJSONで使う語彙）：
 
@@ -440,7 +440,7 @@ const caught = rng.next() < p.value;                  // p.value = 1/(1+exp(-Σ)
 | `ADD_LOGIT(check, v)` | 特定判定のロジットに加算 | `CATCH +0.4` |
 | `ADD_SEP(v)` | 分離ヤードに加算 | `+0.6yd` |
 | `ADD_TIME(target, s)` | 時間の加減 | ラッシュ勝利 `-0.3s`、ポケット `+0.5s`、フリー時の到達 `FREE_ARRIVAL -0.15s`（T2-10d） |
-| `ADD_YARDS(target, yd)` | ヤードの基準に加算（T2-10d） | 捕球後の走りの基準 `YAC_BASE +1`（ルートの `yacBase` と同じく `yac.baseScale` を掛ける。持ち主がボールを持つときだけ）。ブレイクアウェイの平均 `BREAKAWAY +8`（ラン・捕球後とも。T2-22、一発屋） |
+| `ADD_YARDS(target, yd)` | ヤードの基準に加算（T2-10d） | 捕球後の走りの基準 `YAC_BASE +1`（ルートの `yacBase` と同じく `yac.baseScale` を掛ける。持ち主がボールを持つときだけ）。ブレイクアウェイの平均 `BREAKAWAY +8`（ラン・捕球後とも。T2-22、一発屋）。インターセプトのリターン `INT_RETURN +12`（奪った選手の RETURN フック。T7-06、一撃必殺） |
 | `SET_POLICY(policy)` | 判断方針の変更 | QBが投げ捨てを優先、RBがカットバックを優先 |
 | `REROLL(check, mode)` | 判定の振り直し（有利／不利） | 捕球判定を有利で振り直し |
 | `SHIFT_ATTENTION(target, v)` | 守備の注意配分を移動 | セーフティを深いレシーバーへ引き寄せる |

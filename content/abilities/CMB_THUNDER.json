@@ -1,0 +1,73 @@
+{
+  "id": "CMB_THUNDER",
+  "name": "Thunder & Lightning",
+  "nameJa": "雷と稲妻",
+  "description": "第4Q、2人のRBが交互に守備を削る。",
+  "rarity": "ELITE",
+  "category": "COMBO",
+  "positions": [
+    "QB",
+    "RB",
+    "FB",
+    "WR",
+    "TE",
+    "OT",
+    "OG",
+    "C",
+    "DE",
+    "DT",
+    "OLB",
+    "ILB",
+    "CB",
+    "S",
+    "K",
+    "P"
+  ],
+  "hooks": [
+    "CONTACT",
+    "YAC"
+  ],
+  "conditions": [
+    {
+      "type": "PERIOD",
+      "periods": [
+        4,
+        5,
+        6
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "BTK",
+      "value": 4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "ELU",
+      "value": 4
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "BTK",
+    "ELU"
+  ],
+  "ui": {
+    "icon": "bolt",
+    "logTemplate": "雷と稲妻"
+  },
+  "mvp": false,
+  "combo": {
+    "parts": [
+      [
+        "RB_BULLDOZER"
+      ],
+      [
+        "RB_ELUSIVE"
+      ]
+    ]
+  }
+}

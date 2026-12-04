@@ -1,0 +1,75 @@
+{
+  "id": "CMB_GROUND_POUND",
+  "name": "Ground & Pound",
+  "nameJa": "地上戦",
+  "description": "第4Qのリードでランを押し込み続ける。",
+  "rarity": "ELITE",
+  "category": "COMBO",
+  "positions": [
+    "QB",
+    "RB",
+    "FB",
+    "WR",
+    "TE",
+    "OT",
+    "OG",
+    "C",
+    "DE",
+    "DT",
+    "OLB",
+    "ILB",
+    "CB",
+    "S",
+    "K",
+    "P"
+  ],
+  "hooks": [
+    "RUN_BLOCK"
+  ],
+  "conditions": [
+    {
+      "type": "PERIOD",
+      "periods": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "type": "LEADING"
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "RBP",
+      "value": 4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "RBF",
+      "value": 4
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "RBP",
+    "RBF"
+  ],
+  "ui": {
+    "icon": "hammer",
+    "logTemplate": "地上戦で押し切る"
+  },
+  "mvp": false,
+  "combo": {
+    "parts": [
+      [
+        "RB_WORKHORSE"
+      ],
+      [
+        "OL_ROAD_GRADER"
+      ]
+    ]
+  }
+}
