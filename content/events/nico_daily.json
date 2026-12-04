@@ -1,0 +1,1222 @@
+{
+  "id": "nico_daily",
+  "events": [
+    {
+      "id": "nico_daily_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "新作の一足",
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "クラブハウスの廊下。{A}が箱を抱えて、上機嫌で歩いてくる。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、見て見て。発売日に並んで買った新作。このソールの色、チームカラーにぴったりじゃない？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "練習には履かないよ、もったいないから。眺めて、撮って、たまに部屋で履く。それが正しい楽しみ方。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "nice",
+          "textJa": "よく似合いそうだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "でしょ？ センスある人に褒められると、テンション上がるなあ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "cleats",
+          "textJa": "スパイクにもそのくらい熱心だと助かる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "失礼な。スパイクは毎晩磨いてるし。……戦う靴と見せる靴、どっちも大事なの。",
+              "expression": "FRUSTRATED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_daily_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "撮影係はGM",
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕暮れの練習場。{A}にスマホを手渡された。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "お願い、一枚だけ撮って。夕日を背中にして、ヘルメットを片手に持つから。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "撮った写真を見せると、{A}の眉がぴくりと動いた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ねえ。なんであたしの頭が切れてて、ゴールポストだけ完璧なの？",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "retry",
+          "textJa": "もう一回撮らせてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいよ、何回でも。しゃがんで、下から。そう、脚が長く見える角度。……うん、今のは合格。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "art",
+          "textJa": "ゴールポストが主役の芸術写真だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あはは、何それ。……でも面白いから、それも投稿しよ。「撮影：GM」って書いとくね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_daily_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "決め台詞をフランス語で",
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "GMが単語帳をめくっていると、{A}が後ろからのぞき込んできた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "フランス語？ 熱心だね。ねえ、あたしの決め台詞もフランス語にできない？「見とれてた？」ってやつ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "「Tu me regardais ?」……かな。ソフィーに確かめてみないと自信はないけど。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "テュ・ム・ルギャルデ……。響き、めちゃくちゃおしゃれじゃん。今度のサックのあとにカメラに言ってやろ。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "practice",
+          "textJa": "発音、一緒に練習しよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "先生がGMで大丈夫？ ……冗談。間違えてたら、ソフィーに二人まとめて直してもらお。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "sack_first",
+          "textJa": "まずはサックを取らないと言えないぞ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "わかってる。だから言わせてよね、次の試合で。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_daily_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "地味な服の判定",
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の夕方。私服の{A}が、GMの格好を上から下まで眺めた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM、その紺のポロシャツ、何枚持ってるの？ 先週も見たよ、それ。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "悪くはないの。悪くはないけど、地味。仕事ができる人ほど、服で損しちゃだめだって。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "advice",
+          "textJa": "じゃあ、何を着ればいい？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "待ってました。まず色を一つだけ足すの。靴下でもいい。……今度、ちゃんと選んであげる。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "uniform",
+          "textJa": "これが仕事着なんだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "出た、制服主義。……まあ、ブレないのは嫌いじゃないけどね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_daily_05",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "スナップへの反応",
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "全体練習のあと。{A}がひとりで、スナップに合わせた飛び出しを繰り返している。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、ちょうどよかった。ボールの動きに合わせて手を叩いてくれる？ タイミングはランダムで。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あたしのスピードは、0.1秒早く出られるから意味があるの。遅れたらただの綺麗な走り。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "clap",
+          "textJa": "何十本でも付き合う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "手を叩くたび、{A}の体が低く鋭く飛び出していく。最後の一本は、音より先に動いたように見えた。",
+              "location": "practice_field"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……今の、つかんだかも。ありがと、GM。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "textJa": "今日はここまでにしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えー。……まあ、足を残すのも仕事か。明日またお願いね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_daily_06",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "サックの順位表",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "{A}がロッカーの扉の内側に、手書きの表を貼っている。リーグのサック数の上位十人だ。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今、あたしは七番目。上の六人の名前、毎朝見てから練習に行くの。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "一人ずつ線で消していくつもり。……性格悪い？ でも、これがいちばん燃えるんだよね。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "fire",
+          "textJa": "それでいい。燃料にしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "話がわかる。じゃあ今週は、五番目の人を消すのが目標。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "pressure",
+          "textJa": "サック以外のプレッシャーも数えておこう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……QBを急がせた回数、ってこと？ たしかに、それも仕事だもんね。欄、増やしとく。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_daily_07",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "内と外の約束",
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        },
+        {
+          "role": "B",
+          "char": "mio"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "フィルムルーム。{A}と{B}がスタントの映像を前に、並んで座っている。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あたしが外に出て、ミオが内側を抜ける。……ってことでいいんだよね？ ミオ、さっきから二語しか喋ってないけど。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……ガード、右足に重心。だから内。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ほらね。でも、この二語がだいたい当たるのがすごいの。GMはどう思う？",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "drill_both",
+          "textJa": "明日の練習で、二人のスタントを試そう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "……想定内。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "はいはい、想定内ね。あたしは想定外に速く行くから、ちゃんと合わせてよ？",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "trust",
+          "textJa": "二人の感覚を信じる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "丸投げ？ ……ま、いっか。あたしとミオなら、言葉はいらないってことで。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_daily_08",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "一通の手紙",
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "{A}が封筒を手に、いつになく静かな顔をしている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ファンレター。社会人の草リーグでエッジをやってる人から。あたしのラッシュの映像を見て、三十歳でフットボールを始めたんだって。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "「あなたの顔じゃなくて、最初の一歩に惚れました」……だってさ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "reply",
+          "textJa": "返事を書いてあげたらどうだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "うん、書く。サイン入りの手袋もつけちゃおうかな。……こういうのが一番効くんだよね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "textJa": "それはロッカーに飾っておこう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいね、順位表の隣に貼っとく。落ち込んだ日に読み返す用。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_daily_09",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "爪とテーピング",
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "トレーナー室の前で、{A}が自分の指先を見つめている。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "トレーナーに怒られた。「その爪じゃテーピングが巻けない」って。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから短く切ったの。代わりにチームカラーで塗った。短くても可愛いでしょ、これ。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "cute",
+          "textJa": "短いほうがラッシャーらしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "でしょ？ 手でタックルの腕をはたくとき、気分が上がるんだよね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "respect",
+          "textJa": "試合に合わせて工夫するのは立派だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そう言われると照れる。おしゃれも勝つためにやってるんだからね、あたし。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_daily_10",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "前夜の戦化粧",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合前夜のホテル。ロビーのソファで、{A}が化粧品を並べてにらめっこしていた。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "A",
+          "textJa": "明日のメイクを決めてるの。アイラインは強め。相手のタックルが目を合わせたくなくなるくらい。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "これ、あたしの戦化粧。ヘルメットをかぶる前に、気持ちのスイッチを入れる儀式なの。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "fierce",
+          "textJa": "いちばん強そうなのにしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "了解。じゃあ赤を差して……うん、明日のあたしは怖いよ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "sleep",
+          "textJa": "ほどほどにして、今夜は早く寝よう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はーい。睡眠はいちばんの美容液、ってね。おやすみ、GM。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_daily_11",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "練習場の挑発",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ワン・オン・ワンのドリル。{A}がタックル陣の前で、ヘルメットを指でトントンと叩いた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ほら、誰か来なよ。あたしを止められたら、今日のランチおごるから。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "勢いよく前に出たタックルを、{A}は一歩目で置き去りにした。周りから口笛と悲鳴が上がる。",
+          "location": "practice_field"
+        }
+      ],
+      "choices": [
+        {
+          "id": "again",
+          "textJa": "もう一本だ。今度は内に切り返せ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "注文が多いなあ。……はい、内。どう？ 今の、映像で残しといてよね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "lunch",
+          "textJa": "ランチは誰のおごりになった？",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あたしの全勝。タックルのみんな、ごちそうさま！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_daily_12",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "氷水と自撮り",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "リカバリーの日のトレーニングルーム。アイスバスに肩まで浸かった{A}が、震えながらスマホを構えている。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "つ、冷たっ……。でも、この震えてる顔も、ファンには需要あるの。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、カウントして。三分。……あと何秒？ え、まだ二十秒？ 嘘でしょ。",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "count",
+          "textJa": "声に出して数えてやる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "百七十九、百八十！ ……生きてる。ほら、震え顔の自撮り、ちゃんと撮れてた。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "towel",
+          "textJa": "タオルを用意しておく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "気が利く……。こういうの、地味に一番ありがたい。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_daily_13",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "空港はランウェイ",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征の朝の空港。ジャージ姿のチームの中に、ひとりだけサングラスにロングコートの{A}がいた。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "移動日だからって手を抜くと思った？ 空港はランウェイ。誰かが必ず撮ってるんだから。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "案の定、待合のあちこちでスマホが向けられている。チームメイトたちは苦笑いだ。",
+          "location": "airport"
+        }
+      ],
+      "choices": [
+        {
+          "id": "wave",
+          "textJa": "手を振ってあげたらどうだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "もちろん。チームの宣伝もあたしの仕事だしね。ほら、みんなも並んで並んで！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "bags",
+          "textJa": "そのコートで荷物は持てるのか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "持てるよ。……ちょっと重いけど。GM、半分持ってくれたら、次のスナップは倍速で出る。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_daily_14",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "試合のあとの数字",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合の夜。ロッカールームで、{A}がスタッツのシートを指でなぞっている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "プレッシャー四回、サックは……ゼロか。惜しいのはあったんだけどな。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "QBが投げたのが、あたしの手の0.3秒前。この0.3秒を、来週までに削る。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "good",
+          "textJa": "四回も急がせた。いい試合だった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そっか。数字に出ない仕事も、見ててくれたんだ。じゃあ今夜は、ちょっとだけ自分を褒める。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "film_tomorrow",
+          "textJa": "明日、その0.3秒を映像で探そう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "うん。逃した分は、映像で取り返す。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_daily_15",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "スニーカーのケーキ",
+      "when": {
+        "birthdayOf": "A",
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の食堂。明かりがつくと、チームメイトたちが一斉にクラッカーを鳴らした。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "テーブルの真ん中には、新作スニーカーをかたどったケーキ。靴ひもまでクリームで描いてある。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "え、待って、何これ。……今日が誕生日って、誰がバラしたの？",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "しかもこれ、あたしが欲しがってたモデルじゃん……。ちょっと、撮るからまだ切らないで！",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "gift",
+          "textJa": "本物の箱も用意してある",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うそ。サイズまで合ってる。GM、これ、ずるいよ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "最高の誕生日。この一年で、絶対サック王になってお返しするから。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "photo",
+          "textJa": "みんなで記念写真を撮ろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいね！ 主役は真ん中ね。……はい、全員「見とれてた？」の顔で！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

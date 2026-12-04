@@ -1,0 +1,1204 @@
+{
+  "id": "eva_daily",
+  "events": [
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_daily_01",
+      "kind": "DAILY",
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "trigger": "TALK",
+      "titleJa": "チェリーパイの箱",
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "食堂のテーブルに、白い紙箱がひとつ。エヴァがそわそわとフタを押さえている。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "街外れのダイナーで見つけたんです。チェリーパイ。テキサスの味に、かなり近い。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ひと切れ、食べます？ 余ったら困るので。いえ、余らないんですけど。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "eat",
+          "textJa": "ありがたくいただく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "どうです？ 酸っぱさがちょうどいいでしょう。……でしょう？",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "half",
+          "textJa": "半分こにしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "半分……。そういう分け方、母さんもしてました。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_daily_02",
+      "kind": "DAILY",
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "trigger": "TALK",
+      "titleJa": "甘いもの巡りのリスト",
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフィスに来たエヴァが、スマホのメモを見せてくる。店の名前がずらりと並んでいた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ラスベガスの甘いもの巡りリストです。チェック済みが12軒。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "トレーナーには内緒ですよ。週に一軒だけって決めてますから。……たぶん。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "recommend",
+          "textJa": "オフィス近くのドーナツ屋を勧める",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "え、そこ知らない。リストに入れます。……13軒目。",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "tease",
+          "textJa": "「たぶん」が気になる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……週に一軒半、です。試合に勝った週だけ。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_daily_03",
+      "kind": "DAILY",
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "trigger": "TALK",
+      "titleJa": "白黒の名QB",
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "フィルムルームで、エヴァが粒子の粗い古い試合映像を止めては戻している。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "何十年も前の試合です。このQB、ドロップバックの3歩目で、もう投げる先を決めてる。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今の選手より足は遅い。でも、迷いがない。わたしが欲しいのは、これなんです。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "drill",
+          "textJa": "3歩目で決める練習をしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。明日、ステップだけ100本やります。カウントしてください。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "ask",
+          "textJa": "どうしてそんな古い映像を？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "古い試合は、ごまかしがないから。カメラが一台しかなくて、全部映ってるんです。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "id": "eva_daily_04",
+      "kind": "DAILY",
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "trigger": "TALK",
+      "titleJa": "言い訳と、言い分",
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習後の廊下。エヴァと{B}が向き合っている。空気が少し硬い。",
+          "location": "locker"
+        },
+        {
+          "speaker": "B",
+          "textJa": "ルートが浅くなったのは、芝がぬかるんでて……。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それ、言い訳だよ。試合でも芝は選べない。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "{B}が黙りこむ。エヴァも、言いすぎたという顔をしていた。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "both",
+          "textJa": "二人とも正しい。芝の対策を考えよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ごめん、{B}。言い方がきつかった。スパイク、替えてみようか。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "B",
+              "textJa": "ううん。わたしも、明日は浅くしない。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "later",
+          "textJa": "エヴァにあとで話そうと目で合図する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……分かってます。言い訳が嫌いでも、言い分は聞かないとですね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_daily_05",
+      "kind": "DAILY",
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "trigger": "TALK",
+      "titleJa": "テキサス訛りのフランス語",
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "GMが単語帳をめくっていると、エヴァが横からのぞきこんできた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "フランス語ですか。ソフィーに習ってるって聞きました。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたしも一つ教わったんです。「アレ！」……あれ、違う？ 発音、テキサスっぽいって笑われました。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "allez",
+          "textJa": "「Allez」は「行け」だ。ハドルにぴったり",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "行け、か。いいですね。次の試合、ブレイクの掛け声にしようかな。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "together",
+          "textJa": "一緒に練習しよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ボン……クラージュ？ 「がんばって」。……GMのほうが上手いの、悔しいです。",
+              "expression": "FRUSTRATED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_daily_06",
+      "kind": "DAILY",
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "trigger": "TALK",
+      "titleJa": "金曜の夜の明かり",
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の練習場の照明を見上げて、エヴァが足を止めた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "テキサスの高校フットボールって、金曜の夜は町じゅうがスタジアムに来るんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "お店も閉まる。母さんはスタンドで、いつもいちばん大きな声を出してました。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……最近、電話できてないな。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "call",
+          "textJa": "今夜、電話してみたら",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "そうします。たぶん、パイの焼き方の話を30分されますけど。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "invite",
+          "textJa": "ホームゲームに招待しよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "本当ですか。……じゃあ、負けられない試合がまたひとつ増えますね。",
+              "expression": "SURPRISED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_daily_07",
+      "kind": "DAILY",
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "trigger": "TALK",
+      "titleJa": "誰もいないロッカーのコール",
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "消灯前のロッカールームから、低い声が聞こえる。「セット……ハット！」",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ……聞かれた。スナップカウントの練習です。ハードカウントで相手を跳ばせたくて。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "声の高さと間で、オフサイドを誘うんです。ビーに合わせてもらう前に、自分の型を作っておきたい。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "listen",
+          "textJa": "相手DL役で聞いてみる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "三度目のコールで、GMの肩がぴくりと動いた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今、動きましたね。……よし、これです。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "bea",
+          "textJa": "ビーと合わせてみたら",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "明日、早めに来てもらいます。ビーなら、黙って付き合ってくれるはず。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_daily_08",
+      "kind": "DAILY",
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "trigger": "TALK",
+      "titleJa": "「大丈夫です」の早さ",
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "負けた試合から二日。エヴァはいつもどおり、誰より早く練習場に来ていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "大丈夫です。切り替えました。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "返事が、少しだけ早すぎた。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "wait",
+          "textJa": "何も言わずに隣に立つ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "しばらくして、エヴァが小さく息を吐いた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……最後のパス、ずっと頭に残ってます。でも、言ったら少し軽くなりました。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "ok",
+          "textJa": "分かった。信じる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。……信じられたら、本当に大丈夫にするしかないですね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_daily_09",
+      "kind": "DAILY",
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "trigger": "TALK",
+      "titleJa": "ネオンを知らないQB",
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "窓の外に、ストリップのネオンが瞬いている。エヴァがそれを不思議そうに眺めていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ラスベガスに来て何か月も経つのに、あの通り、まだ歩いたことないんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "練習場と家と、甘いものの店の往復で。……あ、最後のは聞かなかったことに。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "fountain",
+          "textJa": "噴水ショーくらいは見ておくべきだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "噴水……。じゃあオフの日に。みんなを誘ってみます。マヤが張り切りそう。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "focus",
+          "textJa": "ぶれないのは君らしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "褒めてます？ ……褒めてるってことにしておきます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_daily_10",
+      "kind": "DAILY",
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "trigger": "TALK",
+      "titleJa": "手書きのプレーブック",
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "机の上に、エヴァのノートが開いたまま置いてある。びっしりと書かれたプレー図。",
+          "location": "office"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "……その余白に、パイの絵が三つ描かれていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あっ。見ました？ 見ましたよね。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "考えごとをすると、手が勝手に描くんです。チェリーパイ。……忘れてください。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "cute",
+          "textJa": "上手い絵だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そこを褒められるとは思いませんでした。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "play",
+          "textJa": "このルート図、面白いな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "でしょう？ 3人目のレシーバーが、ゾーンの継ぎ目に座るんです。パイはその隣です。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_daily_11",
+      "kind": "DAILY",
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "trigger": "AUTO",
+      "titleJa": "誕生日のチェリーパイ",
+      "cooldownDays": 300,
+      "when": {
+        "birthdayOf": "A"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "食堂の明かりが消え、ろうそくの灯ったチェリーパイが運ばれてきた。仲間たちの歌声。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "え……ちょっと、誰ですか。わたし、誰にも言ってないのに。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "マヤがGMを指さし、ソフィーが「Joyeux anniversaire」と微笑む。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……強がれないじゃないですか、こんなの。ありがとう、みんな。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "wish",
+          "textJa": "願いごとは？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "言ったら叶わないんでしょう？ ……でも、ボウルの舞台、とだけ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "cut",
+          "textJa": "最初のひと切れは主役から",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いただきます。……うん。今年いちばんおいしいパイです。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_daily_12",
+      "kind": "DAILY",
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "trigger": "AUTO",
+      "titleJa": "朝露のフィールド",
+      "cooldownDays": 40,
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "朝の練習場。芝にはまだ露が残っている。そのなかに、もう汗だくのエヴァがいた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "おはようございます。朝の芝が好きなんです。誰の足跡もついてないから。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日の最初の足跡は、わたしのドロップバックです。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "time",
+          "textJa": "ステップのテンポを計ってやる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "1.4秒……もう少し削れる。もう一本、お願いします。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "water",
+          "textJa": "水を差し入れる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとうございます。……ちゃんと飲みます。トレーナーに怒られるので。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_daily_13",
+      "kind": "DAILY",
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "trigger": "AUTO",
+      "titleJa": "搭乗口のタブレット",
+      "cooldownDays": 45,
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ]
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "空港の搭乗口。エヴァはタブレットで相手チームの映像を見ながら、グミを一粒ずつ口に運んでいる。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "次の相手、3rdダウンで必ずブリッツを入れてくるんです。……グミ、いります？",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "移動の日は甘いもの解禁日って、自分で決めてるので。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "gummy",
+          "textJa": "もらいながら一緒に映像を見る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ここです。左のLBが半歩前に出たら、来ます。……覚えました？",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "textJa": "機内では寝ておけ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。着いたらまた見ます。グミは持っていきますけど。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_daily_14",
+      "kind": "DAILY",
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "trigger": "AUTO",
+      "titleJa": "雨の日のアイシング",
+      "cooldownDays": 60,
+      "when": {
+        "dayKinds": [
+          "RECOVERY",
+          "OFF"
+        ],
+        "weather": [
+          "rain"
+        ]
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "窓を叩く雨。ジムの隅で、エヴァが右ひざに氷のうを当てていた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "雨の日は、どうしても古傷がうずくんです。……これ、嫌いなことの一位です。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "平気ですよ。こうして冷やしておけば、明日には戻ります。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sit",
+          "textJa": "隣で付き合う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ひとりで冷やしてると、余計なことを考えるので。助かります。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "trainer",
+          "textJa": "トレーナーに温める治療も聞こう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "そうですね。ちゃんと聞きます。隠すのは、もうやめたので。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_daily_15",
+      "kind": "DAILY",
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "trigger": "AUTO",
+      "titleJa": "試合のあとの一球",
+      "cooldownDays": 40,
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合の夜。スタジアムの通路で、エヴァがスコアシートを握ったまま立っていた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "第3クォーターのあの1球。ターゲットがもう半歩外にいたら、タッチダウンでした。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……いえ。終わった試合です。次の1プレーに持っていきます。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "good",
+          "textJa": "今日の君は良かった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがとうございます。それは、ちゃんと受け取っておきます。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "film",
+          "textJa": "明日、その1球を一緒に見よう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。今夜は見ません。約束します。……見たくなったら、パイで我慢します。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

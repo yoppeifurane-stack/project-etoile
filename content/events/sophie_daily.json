@@ -1,0 +1,1201 @@
+{
+  "id": "sophie_daily",
+  "events": [
+    {
+      "id": "sophie_daily_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "自販機のコーヒー",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "クラブハウスの自販機の前で、{A}が紙コップを睨んでいる。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえGM、これ、本当にコーヒー？　砂糖の味しかしないの。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "朝はカフェ・クレームがいいの。ミルクはたっぷり、甘さはなし。それだけのことなのに。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "machine",
+          "textJa": "フロントにマシンを相談してみる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "本当に？　……あなた、GMの権限をこういうことに使うの、嫌いじゃないわ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "tease",
+          "textJa": "甘いのも慣れれば悪くない",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "Jamais（ジャメ）。絶対にない、って意味。覚えておいて、たぶん一生使うから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_daily_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "白黒のスクリーン",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールームのベンチ。{A}がタブレットで古い白黒映画を観ていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "六十年以上前のフランス映画。台詞がね、ため息みたいに美しいの。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あなたもどう？　字幕なしで観たら、きっと半分も分からないでしょうけど。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "watch",
+          "textJa": "字幕なしで挑戦する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ふふ、勇敢ね。分からない台詞があったら、わたしが耳元で訳してあげる。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "recommend",
+          "textJa": "おすすめを一本教えてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "じゃあ宿題。週末に一本観て、感想をフランス語でひとこと。『Magnifique（マニフィック）』だけは禁止よ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_daily_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ラスベガスの熱",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕方になっても気温が下がらない。練習場の日陰で、{A}が首にタオルを巻いて座っていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "リヨンの夏も暑いけど、ここは別物ね。空気がオーブンみたい。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日の単語。『Chaleur（シャルール）』、暑さ。ゆっくりでいいから、繰り返して。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "say",
+          "textJa": "シャルール",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……惜しい。最後の『ル』は舌じゃなくて喉で。暑さのせいにしていいわよ、今日だけは。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "water",
+          "textJa": "まず水を飲め",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はいはい、GM。……ふふ、授業より選手の体調が先、ね。正しいわ。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_daily_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "一歩目の角度",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 35,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "フィルムルーム。{A}が自分のルートを一コマずつ止めて見ていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "見て。カムバックの切り返し、一歩目が外に流れてる。だからコーナーに読まれるの。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "自分の映像を見るのって、鏡で発音を確かめるのに似てる。嫌な癖ほど、よく見えるのよ。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "together",
+          "textJa": "最後まで一緒に見よう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ここ。腰を落とすのが半拍遅い。見つけたわ。明日、確かめてみる。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "coach",
+          "textJa": "レシーバーコーチの意見も聞こう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "そうね。わたしの説明が伝わるか、それも練習だし。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_daily_05",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "せかさないで",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "広報担当が去ったあと、廊下に{A}が腕を組んで立っていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "撮影、五分で着替えて三十秒で笑え、だって。……わたし、急かされるのが本当に苦手なの。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "いいプレーも、いい言葉も、いいコーヒーも。少し待つから美味しいのに。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "talk_pr",
+          "textJa": "広報には自分から伝えておく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとう。……でも、あまり怒らないであげて。向こうも仕事だから。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "wait",
+          "textJa": "ここで少し休んでいくといい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ふふ、あなたは急かさないのね。だからあなたの前だと、つい余計なことまで話しちゃう。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_daily_06",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "英語の添削",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のクラブハウス。{A}がスマートフォンの画面をこちらに向けてきた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "大家さんへのメッセージ。水道が壊れたって書いたつもりなんだけど……失礼な英語になってない？",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "フランス語なら、皮肉も冗談も思いのままなのに。英語だと、単語を並べただけの報告書みたいで嫌になる。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "fix",
+          "textJa": "一か所だけ直せば完璧だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "一か所だけ？　……ふふ、先生に褒められるのって、こういう気分なのね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "praise",
+          "textJa": "皮肉が書けないぶん、まっすぐで伝わる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "まっすぐ、ね。……悪くない言い方。今度フランス語での言い方も教えてあげる。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_daily_07",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "喉で鳴らすR",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "GM室。{A}が勝手にソファに座り、単語帳をめくっていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日は『Grenouille（グルヌイユ）』。カエル。Rが二回も出てくるのよ、楽しいでしょう？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ほら、言ってみて？　うがいするみたいに、喉の奥で。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "gargle",
+          "textJa": "グ……グルヌイユ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ふふっ、ごめんなさい、今の顔……。いいの、反応が素直なのはいい生徒の証拠よ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "example",
+          "textJa": "先にお手本を聞かせてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "Grenouille。……ね、簡単でしょう？　ほら、逃げないの。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_daily_08",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "夜のジャグマシン",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "照明を一列だけ点けた練習場。ジャグマシンから飛ぶボールを、{A}が黙々と捕っていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "百本目。……落としたのは三本。今日は指先の感覚がいいの。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえ、マシンの角度を変えてくれない？　背中越しのボール、もう少し練習したいの。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "adjust",
+          "textJa": "角度を変えて付き合う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そう、その高さ。ありがとう、GM。手のひらが覚えたわ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "enough",
+          "textJa": "今日はここまでにしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "百本で終われる日は、いい日。……そうね、明日に残しておく。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_daily_09",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "リヨンからの電話",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "クラブハウスの外のベンチ。通話を終えた{A}が、空を見上げていた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "母から。リヨンはいま朝の七時。パン屋の匂いがするって、わざわざ言うのよ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……寂しくなんてないわ。少し、クロワッサンが恋しいだけ。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "bakery",
+          "textJa": "この街で美味しいパン屋を探そう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "探すなら本気でね。わたしの採点、厳しいから。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "family",
+          "textJa": "お母さんに、活躍していると伝えてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ふふ、もう伝えてる。『GMが毎晩、発音を間違えてる』ってことも。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_daily_10",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ハドルの合言葉",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールーム。{A}が{B}に何かを教えていて、二人の笑い声が響いていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、ちょうどいいところに。{B}にハドルの掛け声を教えてたの。『Allez（アレ）』、行け、って。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "アレ……？　これで合ってます？　ソフィー、さっきから笑ってばかりで教えてくれなくて。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "join",
+          "textJa": "一緒に言ってみよう。アレ！",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "アレ！　……あ、今のはちょっと気持ちよかったです。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ほらね。言葉って、声に出した人のものになるのよ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "teacher",
+          "textJa": "ソフィーは厳しい先生だぞ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら、心外。わたしはあなたにしか厳しくないわ、GM。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_daily_11",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "四月十四日",
+      "when": {
+        "birthdayOf": "A"
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "朝のクラブハウス。{A}のロッカーに、誰かが小さなリボンを結んでいた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……今日がわたしの誕生日だって、誰に聞いたの？　隠してたのに。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "Joyeux anniversaire（ジョワイユー・ザニヴェルセール）。お誕生日おめでとう、って意味。……言える？　長いわよ。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "say",
+          "textJa": "ジョワイユー・ザニヴェルセール、ソフィー",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "…………長い言葉を一回で。今日の授業料は免除してあげる。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "coffee",
+          "textJa": "カフェ・クレームをご馳走させてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ミルクたっぷり、甘さなし。覚えててくれたのね。……それが一番のプレゼント。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_daily_12",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "タイミングの一致",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        },
+        {
+          "role": "B",
+          "where": {
+            "positions": [
+              "QB"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "午前の練習。{A}と{B}が、同じルートを何度も繰り返していた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "B",
+          "textJa": "ソフィー、今のは早かった？　それともわたしが遅かった？",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "どっちでもない。目線が合ってなかったの。もう一回。……ほら、投げてみて？",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "watch",
+          "textJa": "最後まで見届ける",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "十本目。ボールは{A}の胸に、吸い込まれるように収まった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今の。GM、見てた？　これで合わせたのよ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "praise_b",
+          "textJa": "二人とも、いい練習だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "ありがとうございます！　ソフィーのおかげです。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_daily_13",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "搭乗ゲートの映画",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征の日。空港の搭乗ゲートで、{A}がイヤホンを片方差し出してきた。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "搭乗まで四十分。ちょうど古い短編が一本観られるわ。片耳、貸してあげる。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、今のアナウンス。『Embarquement（アンバルクマン）』、搭乗。フランス語なら、こう言うの。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "share",
+          "textJa": "片耳、借りる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "字幕は英語ね。わたしにはそっちが勉強になるの。お互い様。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "repeat",
+          "textJa": "アンバルクマン",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら、上出来。……機内では眠らないでね、続きの単語があるから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_daily_14",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "回復日のストレッチ",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合翌日のジム。{A}がストレッチマットの上で、ゆっくり脚を伸ばしていた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "回復日って好きよ。急がなくていい日だもの。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GMもやってみる？　デスクワークで背中、固まってるでしょう。……ほら、もっと前に。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "try",
+          "textJa": "やってみる……痛い",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ふふ、その顔、今日いちばんの収穫。毎日やれば、そのうち床に手が届くわ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "watch",
+          "textJa": "見ているだけにしておく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "つまらない人。……でも、見てくれる人がいるとサボれないから、まあいいわ。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_daily_15",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "試合の夜の反省会",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 35,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合の夜。ロッカールームに最後まで残っていたのは{A}だった。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日のキャッチ、五本。でも覚えてるのは、落とした一本だけ。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……レシーバーってそういう生き物なの。あなたは、どの一本を覚えてる？",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "best",
+          "textJa": "三クォーター目のサイドライン際",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あれ、つま先が残ってたか自分でも怪しかったの。あなたが覚えてるなら、いいキャッチだったのね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "tomorrow",
+          "textJa": "落とした一本は明日の練習で取り返そう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "それ、わたしが言うつもりだった。……今夜はちゃんと眠るわ。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

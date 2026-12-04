@@ -1,0 +1,1192 @@
+{
+  "id": "chloe_daily",
+  "events": [
+    {
+      "id": "chloe_daily_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "リエージュ風の差し入れ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "カフェテリアのテーブルに、紙袋に入った小ぶりのワッフルがずらりと並んでいる。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "リエージュ風です。生地にパールシュガーを混ぜて焼くから、表面がカリッとするんですよ。おひとつどうぞ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "四角くてふわっとしたほうはブリュッセル風。ベルギーでは、どっちが本物かでよく揉めるんです。……わたしは、喧嘩になる前に両方焼きますけど。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "eat",
+          "textJa": "ひとつもらう。……うまい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "でしょう？ 砂糖が溶けて固まるところがいちばんおいしいんです。もうひとつ、ポケットに入れていっていいですよ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "recipe",
+          "textJa": "作り方を教えてほしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいですよ。ただし、生地は一晩寝かせます。そこだけは近道なし。焦らないのがコツです。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_daily_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "セプタントとナノント",
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "GMのフランス語の単語帳を、クロエが横からのぞきこんでいる。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "70は soixante-dix（ソワサンディス）……ええ、フランスではそう数えますね。でもベルギーでは septante（セプタント）って言うんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "90は nonante（ノナント）。60足す10、なんて回りくどいことはしません。ベルギー人は合理的なんですよ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "ソフィーに教わったのと違うな……。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "both",
+          "textJa": "両方覚えておくよ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えらい。ソフィーには内緒にしておいてくださいね。きっと「それは方言です」って澄ました顔で言うから。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "test",
+          "textJa": "じゃあ、背番号で練習させてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいですね。じゃあ88番の子は？ ……quatre-vingt-huit（キャトルヴァンユイット）。そこはベルギーでも同じなんです。ややこしいでしょう？",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_daily_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "窓辺のハーブ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "クラブハウスの窓辺に、いつのまにか小さな鉢植えが並んでいる。クロエがじょうろを手に、葉の様子を見ていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "バジルとミントとローズマリー。ここは日差しが強すぎるから、午後はカーテンを半分閉めてあげないと。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "植物って、毎日ちゃんと見てると機嫌が分かるんです。選手と同じですね。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "help_water",
+          "textJa": "水やり、手伝おうか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとうございます。あ、ローズマリーは乾き気味が好きなので、そっちはなしで。やりすぎも毒なんですよ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "players",
+          "textJa": "選手の機嫌も分かるのか？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "なんとなく、ですけどね。今日はセーフティの子が元気なかったかな。あとで声をかけておきます。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_daily_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "相談室クロエ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールームのベンチで、{B}がクロエの隣に座り、うつむいて何か話している。",
+          "location": "locker"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……だから、もう自分がチームにいていいのか分からなくて。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "うん、うん。今日のミスは一回だけ。いいプレーは三回あった。わたしはちゃんと数えてたよ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "クロエがこちらに気づき、目だけで「少し待って」と合図した。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "wait",
+          "textJa": "邪魔をせず、話が終わるのを待つ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "お待たせしました。あの子、もう大丈夫です。気をつかってくれて、ありがとうございます。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "join",
+          "textJa": "{B}に声をかける。「三回のいいプレー、見ていたよ」",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "GMも……見ててくれたんですか。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ほらね。ちゃんと見てる人は、ここにもいるでしょう？",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_daily_05",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "大声はやめて",
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールームから、言い争う声が聞こえてくる。カバーの責任をめぐって、ディフェンスの選手たちがもめているらしい。",
+          "location": "locker"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "クロエが廊下で、壁にもたれて小さくため息をついた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……大声の口論って、どうしても苦手で。胃のあたりがきゅっとなるんです。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、放っておくのはもっと嫌。GM、少しだけ付き合ってもらえます？",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "together",
+          "textJa": "一緒に入ろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "クロエは両手をぱんと叩いて、静かな声で言った。「はい、一回座ろう。続きはフィルムを見ながら」。それだけで、部屋の空気がほどけた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ふう。GMが後ろにいてくれたから、声が震えずにすみました。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "leave_to_her",
+          "textJa": "君なら大丈夫。ここで待っている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "信用されちゃった。……じゃあ、行ってきます。終わったら、温かいお茶をおごってくださいね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_daily_06",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "カップ麺の夜",
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜遅くのGM室。契約書の山の横で、カップ麺にお湯を注いだところに、クロエが顔を出した。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。それ、晩ごはんですか？",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "インスタントは、どうも好きになれなくて。わたしの前で食べるなら、せめて野菜を足してください。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ちょうど作りすぎたスープがあるんです。トマトとレンズ豆の。持ってきましょうか。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "soup",
+          "textJa": "ありがたくいただく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい、どうぞ。カップ麺は……明日の非常食にしましょう。GMが倒れたら、チームが困りますから。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "busy",
+          "textJa": "今夜だけは見逃してくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "今夜だけ、ですよ。……スープは冷蔵庫に入れておきます。明日の朝、ちゃんと温めて飲んでくださいね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_daily_07",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ブロックの角度",
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "フィルムルーム。クロエが同じプレーを何度も巻き戻している。画面の中で、彼女のブロックが相手のエッジに押し込まれていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ここ。最初の一歩が外に開きすぎてるんです。だから内側に入られる。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "筋力じゃなくて角度の問題。分かってはいるんですけど、体が昔の癖を覚えてて。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "drill",
+          "textJa": "最初の一歩だけ、明日の朝から反復しよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "一歩だけ、百回。地味ですけど、そういうのは得意です。ふふ、楽しみになってきた。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "watch_more",
+          "textJa": "相手のエッジの癖も一緒に見よう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あ……この人、内に切るときに必ず肩が下がりますね。こういうのはミオが得意そう。明日、聞いてみます。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_daily_08",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "照明の下のシームルート",
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の練習場。ジャグマシンから飛び出すボールを、クロエがシームルートを走りながら捕っている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、GM。ちょうどいいところに。マシンだと、ボールの高さがいつも同じで練習にならなくて。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "何球か、投げてもらえません？ 下手でもいいんです。むしろ、そのほうが実戦っぽいので。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "throw",
+          "textJa": "ボールを受け取って投げる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "大きくそれたボールに、クロエは長い腕をいっぱいに伸ばして飛びついた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……捕れた！ GM、今のはひどい球でしたよ。でも、おかげでいい練習になりました。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "call_qb",
+          "textJa": "エヴァを呼んでこよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "それは贅沢すぎますよ。……でも、来てくれるなら嬉しいかな。エヴァ、たぶんまだフィルムを見てるはず。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_daily_09",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ゲントからの電話",
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習帰りの夜道。街灯の下のベンチで、クロエが電話に向かって、聞き慣れない言葉でやわらかく話している。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ja, ja, tot ziens（トット・ズィーンス）。――あ、ごめんなさい。母です。今のはオランダ語。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ゲントの家ではオランダ語、学校や友だちとはフランス語。行ったり来たりしてたから、頭の中に引き出しが二つあるんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "母は毎回、「ちゃんと食べてるの」しか聞かないんですよ。26にもなって。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "homesick",
+          "textJa": "家が恋しくならない？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "なりますよ。雨の匂いとか、運河の鐘の音とか。でも、ここにも帰る場所ができてきたので。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "word",
+          "textJa": "フランス語だと「またね」は？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "フランスなら à bientôt（ア・ビアント）。ベルギーでは à tantôt（ア・タント）もよく使います。じゃあ、GM、à tantôt。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_daily_10",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "静かな朝のコーヒー",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休みの日の朝。まだ誰もいないカフェテリアで、クロエが窓際の席にひとり座っている。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "おはようございます。休みの日の朝って、好きなんです。誰の声もしなくて、コーヒーの音だけが聞こえる。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あ、GMが邪魔だって意味じゃないですよ。静かな人なら大歓迎です。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sit_quiet",
+          "textJa": "黙って向かいに座る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "しばらく、ふたりとも何も言わなかった。窓の外で、スプリンクラーがゆっくり回っている。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……いい朝ですね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "let_be",
+          "textJa": "邪魔しないよ。いい休日を",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとうございます。GMも、たまには仕事を忘れてくださいね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_daily_11",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "クロエの誕生日",
+      "when": {
+        "birthdayOf": "A"
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 300,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "クラブハウスの食堂。チームメイトたちが、クロエを囲んで手を叩いている。テーブルの真ん中には大きなケーキ。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "みんな、ありがとう。……でもこのケーキ、焼いたのわたしなんです。誰も作れないって言うから。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "自分の誕生日ケーキを自分で焼くのは、もう慣れっこです。ろうそくの数だけは、誰かに数えないでほしいけど。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "present",
+          "textJa": "小さな植木鉢をプレゼントする",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "わあ、ラベンダー……！ 覚えててくれたんですね、ガーデニングのこと。窓辺のいちばんいい場所に置きます。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "next_year",
+          "textJa": "来年はこちらでケーキを用意する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "本当ですか？ じゃあ、来年までもここにいないといけませんね。……楽しみにしてます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_daily_12",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "新人TEの居残り",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習のあと。クロエが{B}の後ろに回り、構えた腰の位置を手で直している。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "もう少し低く。そう、お尻を引くんじゃなくて、膝で沈むの。手は胸の内側。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "B",
+          "textJa": "クロエさん、教えるの上手ですね……。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "教えると、自分の癖も見えるからね。わたしのほうが得してるくらい。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "keep_going",
+          "textJa": "もう少し続けてもらおう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            },
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "了解です。じゃあ、あと十本。終わったら、ちゃんとストレッチまでね。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "thank",
+          "textJa": "コーチ陣より頼りになるな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "それ、コーチの前では言わないでくださいね。わたしが気まずいので。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_daily_13",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "回復日のルーティン",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合翌日のジム。クロエがアイスバスの横で、膝のまわりを時間をかけてほぐしている。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "回復日は、わたしにとっていちばん大事な練習日なんです。若いころは、ここをさぼってました。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "冷やして、ほぐして、よく寝る。地味だけど、膝はちゃんと応えてくれるので。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "example",
+          "textJa": "その習慣、若手にも広めてほしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、来週から回復日の朝はみんなでストレッチ会にしましょうか。お茶とお菓子つきで。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "rest_well",
+          "textJa": "今日はしっかり休んでくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。午後は部屋で、鉢植えの植え替えでもしてのんびりします。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_daily_14",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "機内のスペキュロス",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征に向かう空港の搭乗口。クロエが大きな缶を抱えて、チームメイトに配って回っている。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "スペキュロス、焼いてきました。シナモンのクッキーです。空港の売店のお菓子だと、みんな同じのばかり食べるから。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "飛行機の中って、なんだか落ち着かないでしょう。甘いものがあると、少しだけ眠りやすくなるんですよ。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "take_one",
+          "textJa": "ひとつもらう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい、GMの分。……ちょっと大きめのを選んでおきました。内緒ですよ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "help_hand_out",
+          "textJa": "配るのを手伝う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "助かります。オフェンスラインの子たちは二枚ずつね。体が大きい分、甘いものも要るので。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_daily_15",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "試合の夜の見回り",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合が終わった夜。ほとんど人のいないロッカールームで、{B}がまだユニフォームのまま座りこんでいる。その隣に、クロエが温かいマグを置いた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ホットチョコ。飲んだら着替えよう。今日のことは、明日フィルムを見てから考えればいいの。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……はい。ありがとうございます、クロエさん。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、すみません。わたしは試合の夜、いつもこうやって見回るんです。誰かひとりで落ち込んでないかなって。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "thanks",
+          "textJa": "いつもありがとう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "好きでやってることですから。……でも、お礼を言われると、やっぱり嬉しいですね。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "your_turn",
+          "textJa": "君自身は大丈夫か？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "わたし？ ……ふふ、そう聞いてくれる人がいるから、大丈夫なんです。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

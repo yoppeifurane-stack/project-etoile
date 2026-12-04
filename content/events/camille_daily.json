@@ -1,0 +1,1210 @@
+{
+  "id": "camille_daily",
+  "events": [
+    {
+      "id": "camille_daily_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "メープルシロップは万能",
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "食堂。カミーユがパンケーキ……ではなく、ゆで卵にメープルシロップをかけていた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GMもどうぞ！ 実家から一缶送ってもらったんです。モントリオールでは、なんにでもかけますよ！",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "egg",
+          "textJa": "ゆで卵にも？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "卵にも、ベーコンにも、雪にも！ 雪の上で固めたのは tire d'érable（タイヤ・デラブル）っていうんです。冬になったら作ってあげますね！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "taste",
+          "textJa": "少しだけもらう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "どうです!? ……あれ、微妙な顔。じゃあ次はベーコンで再挑戦です！",
+              "expression": "SURPRISED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_daily_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "発売日まであと三日",
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "カミーユがスマホのカウントダウンをにらみながら、ロッカーの前を行ったり来たりしている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、三日って何時間か知ってます？ 七十二時間です。新作が出るまで、七十二時間も待たなきゃいけないんです……！",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "practice",
+          "textJa": "三日あれば練習が六回できる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……それだ！ 練習してたら、三日なんてあっという間ですね。よし、走ってきます！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "what",
+          "textJa": "どんなゲームなんだ？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "よくぞ聞いてくれました！ 騎士になって、仲間を集めてお城を取り戻すんです。仲間の育成がすっごく大事で……",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……あれ？ それって、GMのお仕事とそっくりじゃないですか？",
+              "expression": "SURPRISED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_daily_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "衣装づくりの夜",
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "食堂の大きなテーブルに、布と型紙が広がっていた。真ん中で、カミーユが針を持ってうなっている。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今度のイベントで、ゲームの女騎士のコスプレをするんです。でも、マントの裾がどうしても揃わなくて……。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "bea",
+          "textJa": "ビーに相談してみたら？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ビーさん、編み物の達人ですもんね！ 裁縫もいけるかな……ちょっと行ってきます！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "show",
+          "textJa": "完成したら見せてほしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "もちろんです！ じゃあ当日の撮影係、GMにお願いしちゃおうかな。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_daily_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ケベックのフランス語",
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "GMは覚えたてのフランス語で、カミーユに話しかけてみた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "Ça va, カミーユ？"
+        },
+        {
+          "speaker": "A",
+          "textJa": "Ça va bien! ……あれ、GM、ソフィーに習ってます？ 発音がパリっぽい！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたしのはケベックのフランス語なんです。車のことを「voiture」じゃなくて「char」って言ったり。よくソフィーに笑われるんですよ。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "learn",
+          "textJa": "ケベックの言い方も教えてほしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "やった！ じゃあまずは「C'est correct」。「大丈夫、問題ない」って意味です。失敗したときに便利ですよ！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "both",
+          "textJa": "どっちも同じくらい素敵だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えへへ。それ、ソフィーにも言ってやってください。……Merci, GM.",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_daily_05",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "苦いのは反則",
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のフィルムルーム。カミーユがブラックコーヒーの紙コップを前に、真剣な顔をしていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "眠気覚ましに買ったんですけど……これ、本当に飲み物ですか？ 苦すぎて、目が覚める前に涙が出ます。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "maple",
+          "textJa": "メープルシロップを足したら？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "その手があった！ ……GM、わたしのこと、だいぶ分かってきましたね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "enough",
+          "textJa": "無理せず今夜はここまでにしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。じゃあ最後にこのプレーだけ！ あと一回だけ見たら帰ります！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "その「一回」は、結局五回になった。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_daily_06",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ジャムの間合い",
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の練習場。カミーユがダミー相手に、プレスで手を出すタイミングを繰り返している。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、プレスってタイミングが全部ですよね。早すぎると空振りするし、遅いと置いていかれるし。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ちょっとだけ、レシーバー役をやってくれませんか？ ゆっくりでいいので！",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "run",
+          "textJa": "ゆっくり走ってみる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……今の！ 一歩目が出る瞬間に手を出すと、ちゃんと止まる！ もう一回お願いします！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "watch",
+          "textJa": "スーツなので、見る役で",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ですよねー。じゃあ、わたしの手が早いか遅いか、ちゃんと見ててください！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_daily_07",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "QBの目線",
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        },
+        {
+          "role": "B",
+          "char": "mio"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習のあと。ミオがカミーユの前で、黙ってボールを投げるふりを繰り返していた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……投げる前に、目が先に動く。QBの目線を見れば、半歩早く出られる。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "半歩って、言うのは簡単ですけど……GM、どう思います？",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "follow",
+          "textJa": "ミオの言うとおりにやってみよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あっ、今、投げる前に分かった！ ミオさん、もう一回！",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……想定内。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "jump",
+          "textJa": "外れてもいい、思い切って跳べ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "了解です！ 外れても、ミオさんに笑われるだけですもんね！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……笑わない。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_daily_08",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "画面の上から見るゾーン",
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休憩室で、カミーユが携帯ゲーム機を握りしめていた。画面にはアメフトのゲーム。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "サボってませんよ!? 次の相手と同じ守備を組んで、どこが空くか試してるんです。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ゾーンの継ぎ目って、ゲームだとすごくよく見えるんですよね。上から見てるから。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "study",
+          "textJa": "それは立派な研究だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "でしょでしょ！ ……あ、さっきまで普通に遊んでたのは内緒でお願いします。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "match",
+          "textJa": "一回勝負しよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GMが攻撃側ですね！ 言っておきますけど、手加減しませんよ？",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "三十分後。GMのパスは、ことごとくカミーユに読まれていた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_daily_09",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "モントリオールの雪",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の街。ショーウィンドウの前で、カミーユがぼんやり立ち止まっていた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、GM。……さっき、ママから写真が届いたんです。モントリオール、もう雪だって。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ラスベガスは雪、降らないですもんね。……ちょっとだけ、さみしくなっちゃいました。えへへ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "video",
+          "textJa": "家族に試合の映像を送ったら？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "それいい！ ……あ、でも、いいプレーのだけ選ばなきゃ。抜かれたのは送りません！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "warm",
+          "textJa": "温かいものでも飲みに行こう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "行きます！ ……苦くないやつで、お願いします。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_daily_10",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ゲームナイト",
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休みの前の夜。休憩室のテレビに、カミーユがゲーム機をつないでいた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、今夜はゲームナイトです！ {B}を誘ったら、意外とノリノリで。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……一回だけって言ったのに、もう三時間目なんだけど。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "join",
+          "textJa": "一試合だけ混ざる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GM参戦！ じゃあチーム分けは、わたしと{B}対GMで！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "それ、GMに勝ち目ある？",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "early",
+          "textJa": "明日に響かない程度にな",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はーい！ 次で最後にします！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "それ、もう三回目。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_daily_11",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "着地は十点満点",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "午前の練習。切り返しの瞬間、カミーユが芝の上に派手に転がった。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "一瞬、練習場が静まる。だが彼女はすぐに跳ね起き、両手を高く上げた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今の、着地は十点満点でした！ もう一本お願いします！",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hurt",
+          "textJa": "けがはないか？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ぜんぜん平気です！ 芝がやわらかくて助かりました。……ちょっと緑色になっちゃったけど。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "switch",
+          "textJa": "いい切り替えだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "失敗したら、すぐ次！ それがわたしの取り柄ですから！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_daily_12",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "アイスバスの三分間",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合翌日のジム。アイスバスの前で、チームメイトたちが尻込みしている。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "みんな、これくらい平気ですって！ モントリオールの一月に比べたら、ぬるいくらいです！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "真っ先に浸かったカミーユは、三十秒後、壁のタイマーをにらみはじめた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……冷たいのはいいんです。この、ただ待つだけの時間がつらい……GM、何か話してください！",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "opponent",
+          "textJa": "次の相手の話をしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "それなら何時間でも！ 向こうのエース、ダブルムーブが得意で……え、もう三分？ はやっ！",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "shiritori",
+          "textJa": "しりとりでもするか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "やります！ じゃあわたしから……「タッチダウン」！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "しりとりは、一手目で終わった。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_daily_13",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "搭乗口のロード画面",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征の日の空港。電光掲示板に「遅延」の文字が光った。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "二時間遅れ……!? GM、二時間ですよ。映画なら一本、ゲームならボス三体ぶんです！",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "カミーユは鞄をあさると、携帯ゲーム機を三台取り出した。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "こういうときのために持ってきたんです。みんなで対戦しましょう！",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "play",
+          "textJa": "一台借りる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GMは初心者なので、ハンデつけてあげますね！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "搭乗のアナウンスが流れるころには、待合の一角がちょっとした大会になっていた。"
+            }
+          ]
+        },
+        {
+          "id": "nap",
+          "textJa": "少し眠っておいたら？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "寝る……。その発想はなかったです。……おやすみなさい。三分で起きますけど。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_daily_14",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "リトライボタン",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合が終わって数時間。照明の落ちたロッカールームに、タブレットの光がひとつ。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ……GM。今日の第3クォーターのあのプレーが、どうしても気になって。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "頭の中で何回もやり直してるんです。ゲームみたいにリトライできたらいいのに。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "next",
+          "textJa": "リトライは来週の試合でできる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……来週。そっか、リトライボタンは来週にあるんだ。じゃあ今日は寝ます！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "memo",
+          "textJa": "メモに書いたら、今日は終わりにしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。……書いたら、ちょっとすっきりしました。おやすみなさい、GM。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_daily_15",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "十二月十二日",
+      "when": {
+        "birthdayOf": "A"
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "クラブハウスに来ると、カミーユのロッカーに色とりどりの風船が結ばれていた。今日は彼女の誕生日だ。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM！ 見てください、みんなが飾ってくれたんです！ 誕生日って、いくつになってもうれしいですね！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……でも、ケーキは夜まで待てって言われて。待つの、ほんとに苦手なのに……！",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "gift",
+          "textJa": "メープルのお菓子を用意してある",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えっ、わたしの好きなもの、覚えててくれたんですか!? Merci beaucoup！ これで夜まで待てます！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "distract",
+          "textJa": "おめでとう。夜まで練習で気を紛らわそう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "さすがGM、作戦がうまい！ よーし、体を動かしてたら夜なんてすぐです！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

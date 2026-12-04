@@ -89,7 +89,8 @@
       "requires": {},
       "romance": 0,
       "fanService": 0,
-      "repeatable": false
+      "repeatable": false,
+      "weight": 8
     },
     {
       "cast": [
@@ -194,7 +195,8 @@
       },
       "romance": 0,
       "fanService": 0,
-      "repeatable": false
+      "repeatable": false,
+      "weight": 8
     },
     {
       "cast": [
@@ -295,7 +297,8 @@
       },
       "romance": 0,
       "fanService": 0,
-      "repeatable": false
+      "repeatable": false,
+      "weight": 8
     },
     {
       "cast": [
@@ -402,7 +405,8 @@
       },
       "romance": 0,
       "fanService": 0,
-      "repeatable": false
+      "repeatable": false,
+      "weight": 8
     },
     {
       "cast": [
@@ -509,7 +513,8 @@
       },
       "romance": 0,
       "fanService": 0,
-      "repeatable": false
+      "repeatable": false,
+      "weight": 8
     },
     {
       "cast": [
@@ -611,7 +616,8 @@
       },
       "romance": 0,
       "fanService": 0,
-      "repeatable": false
+      "repeatable": false,
+      "weight": 8
     },
     {
       "cast": [
@@ -719,7 +725,8 @@
       },
       "romance": 0,
       "fanService": 0,
-      "repeatable": false
+      "repeatable": false,
+      "weight": 8
     },
     {
       "cast": [
@@ -835,7 +842,8 @@
       },
       "romance": 0,
       "fanService": 0,
-      "repeatable": false
+      "repeatable": false,
+      "weight": 8
     }
   ]
 }
