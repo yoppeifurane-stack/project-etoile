@@ -28,8 +28,23 @@ import { nodeSqliteExecutor } from '../src/node.ts';
 
 const root = new URL('../../../content/', import.meta.url);
 const cfg = JSON.parse(readFileSync(new URL('learning.json', root), 'utf8')) as LearningNumbers;
-const raw = JSON.parse(readFileSync(new URL('vocab/core_a1.json', root), 'utf8')) as { id: string; name: string; cefr: string; source: string; license: string; items: DeckInput['items'] };
-const deck: DeckInput = { id: raw.id, name: raw.name, source: 'BUILTIN', cefr: raw.cefr, dataSource: raw.source, license: raw.license, items: raw.items };
+const raw = JSON.parse(readFileSync(new URL('vocab/core_a1.json', root), 'utf8')) as {
+  id: string;
+  name: string;
+  cefr: string;
+  source: string;
+  license: string;
+  items: DeckInput['items'];
+};
+const deck: DeckInput = {
+  id: raw.id,
+  name: raw.name,
+  source: 'BUILTIN',
+  cefr: raw.cefr,
+  dataSource: raw.source,
+  license: raw.license,
+  items: raw.items,
+};
 const NOW = '2027-01-05T09:00:00.000Z';
 const later = (min: number) => new Date(Date.parse(NOW) + min * 60_000).toISOString();
 
@@ -79,13 +94,33 @@ describe('learning.db', () => {
     const db = await learningDb();
     await installDeck(db, deck, NOW);
     const first = (await todaysCards(db, NOW, '2027-01-05', cfg)).fresh[0]!;
-    const r = await recordReview(db, { cardId: first.cardId, verdict: 'CORRECT', responseMs: 2000, now: NOW, localDate: '2027-01-05' }, cfg);
+    const r = await recordReview(
+      db,
+      {
+        cardId: first.cardId,
+        verdict: 'CORRECT',
+        responseMs: 2000,
+        now: NOW,
+        localDate: '2027-01-05',
+      },
+      cfg,
+    );
     assert.equal(r.rating, 'GOOD');
     assert.equal(r.type, 'IT');
     assert.equal(r.earned, 3);
     assert.equal((await walletBalances(db)).IT, 3);
     // The same card again before it is due: free practice.
-    const again = await recordReview(db, { cardId: first.cardId, verdict: 'CORRECT', responseMs: 2000, now: later(1), localDate: '2027-01-05' }, cfg);
+    const again = await recordReview(
+      db,
+      {
+        cardId: first.cardId,
+        verdict: 'CORRECT',
+        responseMs: 2000,
+        now: later(1),
+        localDate: '2027-01-05',
+      },
+      cfg,
+    );
     assert.equal(again.earned, 0);
     const q = await todaysCards(db, later(2), '2027-01-05', cfg);
     assert.equal(q.fresh.length, 14, 'one new card started today');
@@ -97,12 +132,39 @@ describe('learning.db', () => {
     const db = await learningDb();
     await installDeck(db, deck, NOW);
     await saveLearningSettings(db, { bonusStrength: 'STANDARD', newPerDay: 40 });
-    const cards = await db.query(`SELECT card_id FROM vocab_cards WHERE mode = 'RECOG' ORDER BY card_id LIMIT 80`);
+    const cards = await db.query(
+      `SELECT card_id FROM vocab_cards WHERE mode = 'RECOG' ORDER BY card_id LIMIT 80`,
+    );
     let total = 0;
-    for (const c of cards) total += (await recordReview(db, { cardId: Number(c['card_id']), verdict: 'CORRECT', responseMs: 2000, now: NOW, localDate: '2027-01-05' }, cfg)).earned;
+    for (const c of cards)
+      total += (
+        await recordReview(
+          db,
+          {
+            cardId: Number(c['card_id']),
+            verdict: 'CORRECT',
+            responseMs: 2000,
+            now: NOW,
+            localDate: '2027-01-05',
+          },
+          cfg,
+        )
+      ).earned;
     assert.equal(total, 150);
-    const [more] = await db.query(`SELECT card_id FROM vocab_cards WHERE state = 0 AND mode = 'RECOG' LIMIT 1`);
-    const back = await recordReview(db, { cardId: Number(more!['card_id']), verdict: 'CORRECT', responseMs: 2000, now: NOW, localDate: '2027-01-02' }, cfg);
+    const [more] = await db.query(
+      `SELECT card_id FROM vocab_cards WHERE state = 0 AND mode = 'RECOG' LIMIT 1`,
+    );
+    const back = await recordReview(
+      db,
+      {
+        cardId: Number(more!['card_id']),
+        verdict: 'CORRECT',
+        responseMs: 2000,
+        now: NOW,
+        localDate: '2027-01-02',
+      },
+      cfg,
+    );
     assert.equal(back.earned, 0, 'the date put back is on the 5th, already capped');
   });
 
@@ -120,22 +182,52 @@ describe('the two-phase spend (docs/08 §11.1)', () => {
     const learn = await learningDb();
     const save = await tinySave();
     await learn.execBatch([{ sql: `UPDATE wallet SET balance = 100 WHERE point_type = 'IT'` }]);
-    const sp = { ref: 'r1', type: 'IT' as const, amount: 30, action: 'SPECIAL_TRAINING', target: { playerId: 9 }, now: NOW };
-    assert.equal(await spendPoints(learn, save, sp, [{ sql: 'CREATE TABLE effect_done (x)' }]), true);
+    const sp = {
+      ref: 'r1',
+      type: 'IT' as const,
+      amount: 30,
+      action: 'SPECIAL_TRAINING',
+      target: { playerId: 9 },
+      now: NOW,
+    };
+    assert.equal(
+      await spendPoints(learn, save, sp, [{ sql: 'CREATE TABLE effect_done (x)' }]),
+      true,
+    );
     assert.equal((await walletBalances(learn)).IT, 70);
-    assert.deepEqual(await learn.query(`SELECT status FROM wallet_ledger WHERE ref = 'r1'`), [{ status: 'CONFIRMED' }]);
-    assert.deepEqual(await save.query(`SELECT status, turn_index, amount FROM learning_spends WHERE ref = 'r1'`), [{ status: 'APPLIED', turn_index: 3, amount: 30 }]);
-    assert.equal(await spendPoints(learn, save, { ...sp, ref: 'r2', amount: 80 }, []), false, 'short');
+    assert.deepEqual(await learn.query(`SELECT status FROM wallet_ledger WHERE ref = 'r1'`), [
+      { status: 'CONFIRMED' },
+    ]);
+    assert.deepEqual(
+      await save.query(`SELECT status, turn_index, amount FROM learning_spends WHERE ref = 'r1'`),
+      [{ status: 'APPLIED', turn_index: 3, amount: 30 }],
+    );
+    assert.equal(
+      await spendPoints(learn, save, { ...sp, ref: 'r2', amount: 80 }, []),
+      false,
+      'short',
+    );
   });
 
   it('a failed save batch gives the points back', async () => {
     const learn = await learningDb();
     const save = await tinySave();
     await learn.execBatch([{ sql: `UPDATE wallet SET balance = 50 WHERE point_type = 'TD'` }]);
-    const sp = { ref: 'r3', type: 'TD' as const, amount: 40, action: 'CHEMISTRY', target: {}, now: NOW };
-    await assert.rejects(spendPoints(learn, save, sp, [{ sql: 'INSERT INTO no_such_table VALUES (1)' }]));
+    const sp = {
+      ref: 'r3',
+      type: 'TD' as const,
+      amount: 40,
+      action: 'CHEMISTRY',
+      target: {},
+      now: NOW,
+    };
+    await assert.rejects(
+      spendPoints(learn, save, sp, [{ sql: 'INSERT INTO no_such_table VALUES (1)' }]),
+    );
     assert.equal((await walletBalances(learn)).TD, 50);
-    assert.deepEqual(await learn.query(`SELECT status FROM wallet_ledger WHERE ref = 'r3'`), [{ status: 'CANCELLED' }]);
+    assert.deepEqual(await learn.query(`SELECT status FROM wallet_ledger WHERE ref = 'r3'`), [
+      { status: 'CANCELLED' },
+    ]);
   });
 
   it('on start: a pending spend the save has is confirmed; one it lacks is refunded; other games wait', async () => {
@@ -143,9 +235,20 @@ describe('the two-phase spend (docs/08 §11.1)', () => {
     const save = await tinySave();
     const key = await gameKey(save);
     await learn.execBatch([{ sql: `UPDATE wallet SET balance = 200 WHERE point_type = 'MP'` }]);
-    const sp = (ref: string) => ({ ref, type: 'MP' as const, amount: 40, action: 'SCOUT', target: {}, now: NOW });
+    const sp = (ref: string) => ({
+      ref,
+      type: 'MP' as const,
+      amount: 40,
+      action: 'SCOUT',
+      target: {},
+      now: NOW,
+    });
     await beginSpend(learn, sp('a'), key); // crashed after the save's batch
-    await save.execBatch([{ sql: `INSERT INTO learning_spends (ref, team_id, season_id, turn_index, point_type, amount, action, target_json, status) VALUES ('a', 1, 1, 3, 'MP', 40, 'SCOUT', '{}', 'APPLIED')` }]);
+    await save.execBatch([
+      {
+        sql: `INSERT INTO learning_spends (ref, team_id, season_id, turn_index, point_type, amount, action, target_json, status) VALUES ('a', 1, 1, 3, 'MP', 40, 'SCOUT', '{}', 'APPLIED')`,
+      },
+    ]);
     await beginSpend(learn, sp('b'), key); // crashed before it
     await beginSpend(learn, sp('c'), 'another-game');
     assert.deepEqual(await reconcileSpends(learn, save), { confirmed: 1, cancelled: 1 });

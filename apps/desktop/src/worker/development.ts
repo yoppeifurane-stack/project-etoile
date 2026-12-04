@@ -111,7 +111,11 @@ export async function developmentWeek(
   const practice = practicing ? await practiceOf(db, rows) : new Map<number, PlayerPractice>();
   const fits = new Map<string, number>();
   if (practicing)
-    for (const r of await db.query('SELECT player_id, position, proficiency FROM player_position_fit ORDER BY player_id'))
+    for (const r of await db.query(
+      // Not the retired (most of the table in a long game, T7-02).
+      `SELECT f.player_id, f.position, f.proficiency FROM player_position_fit f JOIN players p USING (player_id)
+        WHERE p.status <> 'RETIRED' ORDER BY f.player_id`,
+    ))
       fits.set(`${Number(r['player_id'])}|${String(r['position'])}`, Number(r['proficiency']));
   const lines = await turnLines(db, st.seasonId, st.turnCode);
   const hurt = await activeInjuries(db);
@@ -165,7 +169,10 @@ export async function developmentWeek(
 
   // Abilities (T4-12): what each holds, by slot; at O1 last season's games and awards.
   const held = new Map<number, { id: string; slot: number }[]>();
-  for (const r of await db.query('SELECT player_id, ability_id, slot FROM player_abilities ORDER BY player_id, slot'))
+  for (const r of await db.query(
+    `SELECT b.player_id, b.ability_id, b.slot FROM player_abilities b JOIN players p USING (player_id)
+      WHERE p.status <> 'RETIRED' ORDER BY b.player_id, b.slot`,
+  ))
     held.set(Number(r['player_id']), [...(held.get(Number(r['player_id'])) ?? []), { id: String(r['ability_id']), slot: Number(r['slot']) }]);
   const lastGames = o1 ? await gamesPlayed(db, st.seasonId - 1) : new Map<string, number>();
   const lastAwards = new Map<number, string[]>();

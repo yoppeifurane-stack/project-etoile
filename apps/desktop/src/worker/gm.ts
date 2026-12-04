@@ -27,6 +27,7 @@ import {
   activeContracts,
   deadMoney,
   loadDevRows,
+  loadLeagueRows,
   loadTeam,
   newPlayerStatements,
   saveDepth,
@@ -368,8 +369,10 @@ export async function refreshAiDepth(db: SqlExecutor, st: TurnState): Promise<nu
     )
   ).map((r) => String(r['abbr']));
   const c = content();
+  // One read of every club (T7-02); a club's write below touches only its own depth chart.
+  const league = stale.length > 1 ? await loadLeagueRows(db) : undefined;
   for (const abbr of stale) {
-    const team = await loadTeam(db, abbr, c);
+    const team = await loadTeam(db, abbr, c, league ? { league } : {});
     await saveDepth(db, abbr, autoDepth(team, c));
   }
   return stale.length;

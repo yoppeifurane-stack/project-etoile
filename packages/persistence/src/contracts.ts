@@ -55,12 +55,17 @@ export async function seasonCap(
   return { cap: Number(r?.['salary_cap_m'] ?? 0), floor: Number(r?.['cap_floor_m'] ?? 0) };
 }
 
-/** Dead money of a season by club abbreviation. */
+/**
+ * Dead money of a season by club abbreviation: the season's own rows and the `RELEASE_NEXT` rows
+ * of the season before (kept on the season of the release, migration 0029).
+ */
 export async function deadMoney(db: SqlExecutor, seasonId: number): Promise<Map<string, number>> {
   const rows = await db.query(
     `SELECT t.abbr, SUM(d.amount_m) AS m FROM dead_cap d JOIN teams t USING (team_id)
-      WHERE d.season_id = ? GROUP BY t.abbr ORDER BY t.abbr`,
-    [seasonId],
+      WHERE (d.season_id = ? AND d.reason <> 'RELEASE_NEXT')
+         OR (d.season_id = ? - 1 AND d.reason = 'RELEASE_NEXT')
+      GROUP BY t.abbr ORDER BY t.abbr`,
+    [seasonId, seasonId],
   );
   return new Map(rows.map((r) => [String(r['abbr']), Number(r['m'])]));
 }
@@ -83,7 +88,10 @@ export function signStatement(c: {
 }
 
 export function endContractStatement(contractId: number, status: string): SqlStatement {
-  return { sql: 'UPDATE contracts SET status = ? WHERE contract_id = ?', params: [status, contractId] };
+  return {
+    sql: 'UPDATE contracts SET status = ? WHERE contract_id = ?',
+    params: [status, contractId],
+  };
 }
 
 export function deadCapStatement(
@@ -116,7 +124,11 @@ export interface NegotiationRow {
   readonly round: number;
   readonly status: string;
   readonly ask: number;
-  readonly lastOffer?: { readonly salary: number; readonly years: number; readonly guarantee: number };
+  readonly lastOffer?: {
+    readonly salary: number;
+    readonly years: number;
+    readonly guarantee: number;
+  };
 }
 
 /** This turn's re-signing talk with a player, if any. */
@@ -137,7 +149,10 @@ export async function negotiationOf(
     status: String(r['status']),
     ask: (JSON.parse(String(r['ask_json'])) as { salary: number }).salary,
     ...(r['last_offer_json']
-      ? { lastOffer: JSON.parse(String(r['last_offer_json'])) as NegotiationRow['lastOffer'] & object }
+      ? {
+          lastOffer: JSON.parse(String(r['last_offer_json'])) as NegotiationRow['lastOffer'] &
+            object,
+        }
       : {}),
   };
 }

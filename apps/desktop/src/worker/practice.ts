@@ -60,7 +60,10 @@ export async function practiceOf(
   const menus = await loadMenus(db);
   const fast = fastLearnerIds();
   const held = new Map<number, string[]>();
-  for (const r of await db.query('SELECT player_id, ability_id FROM player_abilities ORDER BY player_id, slot')) {
+  for (const r of await db.query(
+    `SELECT b.player_id, b.ability_id FROM player_abilities b JOIN players p USING (player_id)
+      WHERE p.status <> 'RETIRED' ORDER BY b.player_id, b.slot`,
+  )) {
     const id = Number(r['player_id']);
     held.set(id, [...(held.get(id) ?? []), String(r['ability_id'])]);
   }

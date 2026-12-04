@@ -21,7 +21,15 @@ export function nodeSqliteExecutor(path = ':memory:'): SqlExecutor & { close(): 
     execBatch: async (statements: readonly SqlStatement[]) => {
       db.exec('BEGIN');
       try {
-        for (const s of statements) db.prepare(s.sql).run(...bind(s.params));
+        for (const s of statements)
+          try {
+            db.prepare(s.sql).run(...bind(s.params));
+          } catch (e) {
+            // The statement in the message, as the Tauri executor does.
+            throw new Error(`${(e as Error).message} (in: ${s.sql.replace(/\s+/g, ' ')})`, {
+              cause: e,
+            });
+          }
         db.exec('COMMIT');
       } catch (e) {
         db.exec('ROLLBACK');

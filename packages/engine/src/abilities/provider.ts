@@ -58,7 +58,8 @@ interface Holder {
 /** An inherited ability (taught by a coach) is held as `ID~` (docs/04 §12 ⑦, T5-09). */
 export const INHERITED = '~';
 /** The ability id without the inherited mark. */
-export const baseAbilityId = (id: string) => (id.endsWith(INHERITED) ? id.slice(0, -INHERITED.length) : id);
+export const baseAbilityId = (id: string) =>
+  id.endsWith(INHERITED) ? id.slice(0, -INHERITED.length) : id;
 
 /** The provider for one match. @see docs/04 §7.3 */
 export function createAbilityProvider(input: AbilityProviderInput): ModifierProvider {
@@ -116,6 +117,25 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
   /** The plays an ability already counted a use on (one use per play). */
   const counted = new Set<string>();
 
+  /** An effect's modifier without its routing fields, built once (T7-02). */
+  const bare = new WeakMap<object, Modifier>();
+  const modifierOf = (e: AbilityDef['effects'][number]): Modifier => {
+    let m = bare.get(e);
+    if (!m) {
+      const { hook: _h, to: _t, when: _w, limits: _l, grow: _g, ...rest } = e;
+      void _h;
+      void _t;
+      void _w;
+      void _l;
+      void _g;
+      bare.set(e, (m = rest as Modifier));
+    }
+    return m;
+  };
+  /** The players who hold one of a combo part's abilities (by the part's list). */
+  const groupHolders = new WeakMap<readonly string[], Set<PlayerId>>();
+  /** The players of each side on the field, in id order, by lineup (a lineup is not changed). */
+  const fieldOf = new WeakMap<object, Map<TeamSide, PlayerId[]>>();
   /** The other member while a combo's conditions are checked. */
   let comboPartner: PlayerId | undefined;
   const condition = (c: AbilityCondition, h: Holder, ctx: HookContext): boolean => {
@@ -239,6 +259,26 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
   return {
     collect(ctx: HookContext, rng: Rng): readonly ActiveModifier[] {
       const out: ActiveModifier[] = [];
+      /** The players of one side on the field, in id order (built once a call, T7-02). */
+      const lineupNow = ctx.lineup;
+      let sideIds = lineupNow ? fieldOf.get(lineupNow) : undefined;
+      if (!sideIds) {
+        sideIds = new Map<TeamSide, PlayerId[]>();
+        if (lineupNow) fieldOf.set(lineupNow, sideIds);
+      }
+      const onField = (side: TeamSide): PlayerId[] => {
+        let l = sideIds.get(side);
+        if (!l)
+          sideIds.set(
+            side,
+            (l = Object.keys(ctx.lineup ?? {})
+              .filter((id) => sideOf.get(id) === side)
+              .sort()),
+          );
+        return l;
+      };
+      const matesOf = (h: Holder): readonly PlayerId[] =>
+        ctx.lineup ? onField(h.side) : [h.playerId];
       /** Team-wide abilities already counted at this hook, by side (one holder per team). */
       const teamDone = new Set<string>();
       for (const h of byHook.get(ctx.hook) ?? []) {
@@ -255,43 +295,43 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
         const key = `${h.playerId}\u0000${a.id}`;
         if (!allowed(key, a.limits, ctx)) continue;
         // The effects that can apply now (their own hook, conditions and uses, T2-07).
-        const effects = a.effects
-          .map((e, i) => ({ e, i, key: `${key}\u0000${i}` }))
-          .filter(
-            ({ e, key: ek }) =>
-              (e.hook === undefined || e.hook === ctx.hook) &&
-              (e.when ?? []).every((c) => condition(c, h, ctx)) &&
-              allowed(ek, e.limits, ctx),
-          );
+        // (The use key of an effect is only built when the effect has limits, T7-02.)
+        const effects: { e: (typeof a.effects)[number]; i: number; key: string }[] = [];
+        for (let i = 0; i < a.effects.length; i++) {
+          const e = a.effects[i]!;
+          if (e.hook !== undefined && e.hook !== ctx.hook) continue;
+          if (e.when && !e.when.every((c) => condition(c, h, ctx))) continue;
+          const ek = e.limits ? `${key}\u0000${i}` : '';
+          if (e.limits && !allowed(ek, e.limits, ctx)) continue;
+          effects.push({ e, i, key: ek });
+        }
         if (effects.length === 0) continue;
         if (a.procChance < 1 && !(rng.next() < a.procChance)) continue;
         use(key, a.limits, ctx);
         if (team) teamDone.add(`${h.side}\u0000${a.id}`);
-        const mates = Object.keys(ctx.lineup ?? { [h.playerId]: '' })
-          .filter((id) => sideOf.get(id) === h.side)
-          .sort();
         for (const { e, i, key: ek } of effects) {
           use(ek, e.limits, ctx);
-          const { hook: _h, to, when: _w, limits: _l, grow, ...modifier } = e;
-          void _h;
-          void _w;
-          void _l;
-          let m = modifier as Modifier;
+          const { to, grow } = e;
+          let m = modifierOf(e);
           if (grow) {
             growing.add(h.playerId);
             const extra = Math.min(grow.max, grow.onCatch * (catches.get(h.playerId) ?? 0));
             if ('value' in m) m = { ...m, value: m.value + extra } as Modifier;
           }
           if (h.scale !== 1 && 'value' in m) m = { ...m, value: m.value * h.scale } as Modifier;
-          for (const playerId of to === 'TEAM' ? mates : [h.playerId])
-            out.push({
-              playerId,
-              abilityId: a.id,
-              hook: ctx.hook,
-              modifier: m,
-              effect: i,
-              ...(playerId !== h.playerId ? { holder: h.playerId } : {}),
-            });
+          for (const playerId of to === 'TEAM' ? matesOf(h) : [h.playerId])
+            out.push(
+              playerId !== h.playerId
+                ? {
+                    playerId,
+                    abilityId: a.id,
+                    hook: ctx.hook,
+                    modifier: m,
+                    effect: i,
+                    holder: h.playerId,
+                  }
+                : { playerId, abilityId: a.id, hook: ctx.hook, modifier: m, effect: i },
+            );
         }
       }
       // Combos (T2-08): two different players of one team on the field, one ability of each part.
@@ -300,10 +340,17 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
         const lineup = ctx.lineup;
         const parts = combo.combo!.parts;
         for (const side of ['AWAY', 'HOME'] as const) {
-          const holding = (group: readonly string[]) =>
-            Object.keys(lineup)
-              .filter((id) => sideOf.get(id) === side && group.some((g) => has.get(id)?.has(g)))
-              .sort();
+          const holding = (group: readonly string[]) => {
+            let who = groupHolders.get(group);
+            if (!who)
+              groupHolders.set(
+                group,
+                (who = new Set(
+                  [...has].filter(([, a]) => group.some((g) => a.has(g))).map(([id]) => id),
+                )),
+              );
+            return onField(side).filter((id) => who.has(id));
+          };
           // The first pair (in id order) that stands right and meets the conditions.
           const meets = (a: PlayerId, b: PlayerId) => {
             comboPartner = b;
@@ -314,8 +361,9 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
             return ok;
           };
           let pair: [PlayerId, PlayerId] | null = null;
+          const second = holding(parts[1]!);
           for (const a of holding(parts[0]!))
-            for (const b of holding(parts[1]!))
+            for (const b of second)
               if (
                 !pair &&
                 a !== b &&
@@ -338,20 +386,9 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
           if (combo.procChance < 1 && !(rng.next() < combo.procChance)) continue;
           use(key, combo.limits, ctx);
           for (const { e, i } of effects) {
-            const { hook: _h, to: _t, when: _w, limits: _l, grow: _g, ...modifier } = e;
-            void _h;
-            void _t;
-            void _w;
-            void _l;
-            void _g;
+            const modifier = modifierOf(e);
             for (const playerId of pair)
-              out.push({
-                playerId,
-                abilityId: combo.id,
-                hook: ctx.hook,
-                modifier: modifier as Modifier,
-                effect: i,
-              });
+              out.push({ playerId, abilityId: combo.id, hook: ctx.hook, modifier, effect: i });
           }
         }
       }

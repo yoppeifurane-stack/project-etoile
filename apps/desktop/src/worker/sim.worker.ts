@@ -5,6 +5,7 @@
  */
 /// <reference lib="webworker" />
 import type { FromWorker, ToWorker } from '../ipc/protocol.ts';
+import { cachedReads } from '@etoile/persistence';
 import { workerSqlExecutor } from '../ipc/relay.ts';
 import { runJob } from './jobs.ts';
 import { setMatchSimulator } from './match.ts';
@@ -13,7 +14,8 @@ import { matchPool } from './matchPool.ts';
 declare const self: DedicatedWorkerGlobalScope;
 
 const post = (m: FromWorker) => self.postMessage(m);
-const db = workerSqlExecutor(self);
+// Repeated reads between writes come from the cache (T7-02, docs/07 §10).
+const db = cachedReads(workerSqlExecutor(self));
 
 // The week's other games on the spare cores (T4-14). Without nested workers, in place.
 const cores = Math.min(4, (self.navigator.hardwareConcurrency || 1) - 1);
@@ -29,6 +31,8 @@ if (cores >= 2 && typeof Worker !== 'undefined')
 self.addEventListener('message', (e: MessageEvent<ToWorker>) => {
   const m = e.data;
   if (m.type !== 'job') return;
+  // The database may have been loaded or changed by the UI thread since the last job.
+  db.clear();
   runJob(m.job, db).then(
     (result) => post({ type: 'jobDone', id: m.id, result }),
     (err: unknown) =>

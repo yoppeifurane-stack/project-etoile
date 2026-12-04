@@ -97,7 +97,11 @@ export async function userAbbr(db: SqlExecutor): Promise<string> {
 export async function rarities(db: SqlExecutor): Promise<Map<number, string[]>> {
   const byId = new Map(content().abilities.map((a) => [a.id, a]));
   const out = new Map<number, string[]>();
-  for (const r of await db.query('SELECT player_id, ability_id FROM player_abilities ORDER BY player_id, slot')) {
+  for (const r of await db.query(
+    // Not the retired (T7-02): nobody signs or trades them.
+    `SELECT b.player_id, b.ability_id FROM player_abilities b JOIN players p USING (player_id)
+      WHERE p.status <> 'RETIRED' ORDER BY b.player_id, b.slot`,
+  )) {
     const a = byId.get(String(r['ability_id']));
     if (!a || a.category !== 'POSITIVE') continue;
     const id = Number(r['player_id']);
@@ -342,11 +346,8 @@ export function releaseStatements(c: ContractRow, st: TurnState): SqlStatement[]
   const statements: SqlStatement[] = [endContractStatement(c.contractId, 'RELEASED'), ...toFreeAgentStatements(c.playerId)];
   if (d.now > 0) statements.push(deadCapStatement(c.teamId, st.seasonId, c.playerId, d.now, 'RELEASE'));
   if (d.next > 0)
-    statements.push({
-      sql: `INSERT INTO dead_cap (team_id, season_id, player_id, amount_m, reason)
-              VALUES (?, ? + 1, ?, ?, 'RELEASE_NEXT')`,
-      params: [c.teamId, st.seasonId, c.playerId, d.next],
-    });
+    // On this season's row: next season's does not exist yet (`deadMoney` counts it a season on).
+    statements.push(deadCapStatement(c.teamId, st.seasonId, c.playerId, d.next, 'RELEASE_NEXT'));
   return statements;
 }
 

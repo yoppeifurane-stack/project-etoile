@@ -29,7 +29,7 @@ import {
   type TeamSnapshot,
   type PlaybookEntry,
 } from '@etoile/engine';
-import type { SqlExecutor, SqlStatement, SqlValue } from './index.ts';
+import type { SqlExecutor, SqlRow, SqlStatement, SqlValue } from './index.ts';
 import { SCHEMA_VERSION } from './migrate.ts';
 import { loadPlans } from './practice.ts';
 
@@ -258,6 +258,81 @@ export async function writeNewGame(db: SqlExecutor, input: NewGameInput): Promis
 }
 
 /** A club of the save as the engine's TeamSnapshot (its id is the club's league id). */
+/**
+ * The rows `loadTeam` reads, for every club at once, by `team_id` (T7-02): a week's games load
+ * all 32 clubs, and one query a table is much less than 32 (in the app each is a round trip).
+ * Each club's rows come in the order of `loadTeam`'s own queries. Good until the next write.
+ */
+export interface LeagueRows {
+  readonly hurt: ReadonlyMap<number, readonly SqlRow[]>;
+  readonly players: ReadonlyMap<number, readonly SqlRow[]>;
+  readonly fit: ReadonlyMap<number, readonly SqlRow[]>;
+  readonly abilities: ReadonlyMap<number, readonly SqlRow[]>;
+  readonly depth: ReadonlyMap<number, readonly SqlRow[]>;
+  readonly chemistry: ReadonlyMap<number, readonly SqlRow[]>;
+  readonly playbook: ReadonlyMap<number, readonly SqlRow[]>;
+}
+
+const byTeam = (rows: readonly SqlRow[]): Map<number, SqlRow[]> => {
+  const m = new Map<number, SqlRow[]>();
+  for (const r of rows) {
+    if (r['team_id'] === null) continue;
+    const t = Number(r['team_id']);
+    let l = m.get(t);
+    if (!l) m.set(t, (l = []));
+    l.push(r);
+  }
+  return m;
+};
+
+/** @see LeagueRows */
+export async function loadLeagueRows(db: SqlExecutor): Promise<LeagueRows> {
+  return {
+    hurt: byTeam(
+      await db.query(
+        `SELECT DISTINCT p.team_id, i.player_id FROM injuries i JOIN players p USING (player_id), save_meta m
+          WHERE m.id = 1 AND i.resolved = 0 AND i.return_turn_index > m.turn_index`,
+      ),
+    ),
+    players: byTeam(
+      await db.query(
+        `SELECT p.team_id, p.player_id, p.first_name, p.last_name, p.position, p.condition, p.season_fatigue, a.*
+           FROM players p JOIN player_attributes a USING (player_id)
+          WHERE p.status = 'ACTIVE' ORDER BY p.player_id`,
+      ),
+    ),
+    fit: byTeam(
+      await db.query(
+        `SELECT p.team_id, f.player_id, f.position, f.proficiency FROM player_position_fit f
+           JOIN players p USING (player_id) WHERE p.team_id IS NOT NULL ORDER BY f.player_id, f.position`,
+      ),
+    ),
+    abilities: byTeam(
+      await db.query(
+        `SELECT p.team_id, b.player_id, b.ability_id, b.inherited FROM player_abilities b
+           JOIN players p USING (player_id) WHERE p.team_id IS NOT NULL ORDER BY b.player_id, b.slot`,
+      ),
+    ),
+    depth: byTeam(
+      await db.query(
+        'SELECT team_id, slot, player_id FROM depth_charts ORDER BY team_id, slot, depth',
+      ),
+    ),
+    chemistry: byTeam(
+      await db.query(
+        `SELECT p.team_id, c.player_a_id, c.player_b_id, c.value FROM chemistry c
+           JOIN players p ON p.player_id = c.player_a_id WHERE p.team_id IS NOT NULL
+          ORDER BY c.player_a_id, c.player_b_id`,
+      ),
+    ),
+    playbook: byTeam(
+      await db.query(
+        'SELECT team_id, side, play_id, enabled, weight FROM team_playbooks ORDER BY team_id, side, play_id',
+      ),
+    ),
+  };
+}
+
 export async function loadTeam(
   db: SqlExecutor,
   abbr: string,
@@ -265,42 +340,55 @@ export async function loadTeam(
   /**
    * The plan saved for this opponent is used when there is one (docs/06 §4.6, T3-08b).
    * `available`: without the injured players (a game's lineup, T4-02).
+   * `league`: the rows already read for every club (`loadLeagueRows`, the same snapshot).
    */
-  options: { readonly opponent?: string; readonly available?: boolean } = {},
+  options: {
+    readonly opponent?: string;
+    readonly available?: boolean;
+    readonly league?: LeagueRows;
+  } = {},
 ): Promise<TeamSnapshot> {
   const [team] = await db.query('SELECT team_id FROM teams WHERE abbr = ?', [abbr]);
   if (!team) throw new Error(`no club ${abbr} in the save`);
   const tid = Number(team['team_id']);
+  const league = options.league;
   const out = options.available
     ? new Set(
-        (
-          await db.query(
-            `SELECT DISTINCT i.player_id FROM injuries i JOIN players p USING (player_id), save_meta m
-              WHERE m.id = 1 AND p.team_id = ? AND i.resolved = 0
-                AND i.return_turn_index > m.turn_index`,
-            [tid],
-          )
+        (league
+          ? (league.hurt.get(tid) ?? [])
+          : await db.query(
+              `SELECT DISTINCT i.player_id FROM injuries i JOIN players p USING (player_id), save_meta m
+                WHERE m.id = 1 AND p.team_id = ? AND i.resolved = 0
+                  AND i.return_turn_index > m.turn_index`,
+              [tid],
+            )
         ).map((r) => Number(r['player_id'])),
       )
     : new Set<number>();
   const rows = (
-    await db.query(
-      `SELECT p.player_id, p.first_name, p.last_name, p.position, p.condition, p.season_fatigue, a.*
-         FROM players p JOIN player_attributes a USING (player_id)
-        WHERE p.team_id = ? AND p.status = 'ACTIVE' ORDER BY p.player_id`,
-      [tid],
-    )
+    league
+      ? (league.players.get(tid) ?? [])
+      : await db.query(
+          `SELECT p.player_id, p.first_name, p.last_name, p.position, p.condition, p.season_fatigue, a.*
+             FROM players p JOIN player_attributes a USING (player_id)
+            WHERE p.team_id = ? AND p.status = 'ACTIVE' ORDER BY p.player_id`,
+          [tid],
+        )
   ).filter((r) => !out.has(Number(r['player_id'])));
-  const fit = await db.query(
-    `SELECT f.player_id, f.position, f.proficiency FROM player_position_fit f
-       JOIN players p USING (player_id) WHERE p.team_id = ? ORDER BY f.player_id, f.position`,
-    [tid],
-  );
-  const abilities = await db.query(
-    `SELECT b.player_id, b.ability_id, b.inherited FROM player_abilities b
-       JOIN players p USING (player_id) WHERE p.team_id = ? ORDER BY b.player_id, b.slot`,
-    [tid],
-  );
+  const fit = league
+    ? (league.fit.get(tid) ?? [])
+    : await db.query(
+        `SELECT f.player_id, f.position, f.proficiency FROM player_position_fit f
+           JOIN players p USING (player_id) WHERE p.team_id = ? ORDER BY f.player_id, f.position`,
+        [tid],
+      );
+  const abilities = league
+    ? (league.abilities.get(tid) ?? [])
+    : await db.query(
+        `SELECT b.player_id, b.ability_id, b.inherited FROM player_abilities b
+           JOIN players p USING (player_id) WHERE p.team_id = ? ORDER BY b.player_id, b.slot`,
+        [tid],
+      );
   const fitOf = new Map<number, Partial<Record<Position, number>>>();
   for (const r of fit) {
     const id = Number(r['player_id']);
@@ -319,7 +407,8 @@ export async function loadTeam(
   let gameDay: ((p: Position, fatigue: number, attrs: Record<string, number>) => void) | undefined;
   if (options.available) {
     const stored = (await loadPlans(db)).get(tid);
-    const mean = rows.reduce((t, r) => t + Number(r['season_fatigue']), 0) / Math.max(1, rows.length);
+    const mean =
+      rows.reduce((t, r) => t + Number(r['season_fatigue']), 0) / Math.max(1, rows.length);
     const plan = stored && !stored.auto ? stored : autoPlan(mean, dev);
     const I = content.balance.injury;
     gameDay = (pos, fatigue, attrs) => {
@@ -331,7 +420,10 @@ export async function loadTeam(
   }
   const players: PlayerSnapshot[] = rows.map((r) => {
     const id = Number(r['player_id']);
-    const attrs = Object.fromEntries(ATTR_CODES.map((a) => [a, Number(r[a])])) as Record<string, number>;
+    const attrs = Object.fromEntries(ATTR_CODES.map((a) => [a, Number(r[a])])) as Record<
+      string,
+      number
+    >;
     gameDay?.(String(r['position']) as Position, Number(r['season_fatigue']), attrs);
     return {
       id: playerKey(id),
@@ -343,10 +435,12 @@ export async function loadTeam(
       abilities: abOf.get(id) ?? [],
     };
   });
-  const depthRows = await db.query(
-    'SELECT slot, player_id FROM depth_charts WHERE team_id = ? ORDER BY slot, depth',
-    [tid],
-  );
+  const depthRows = league
+    ? (league.depth.get(tid) ?? [])
+    : await db.query(
+        'SELECT slot, player_id FROM depth_charts WHERE team_id = ? ORDER BY slot, depth',
+        [tid],
+      );
   const depth: Partial<Record<Slot, string[]>> = {};
   for (const r of depthRows) {
     // A slot whose players are all hurt stays (empty): the engine fills it by fit (§11.8).
@@ -354,21 +448,25 @@ export async function loadTeam(
     if (!out.has(Number(r['player_id']))) list.push(playerKey(Number(r['player_id'])));
   }
   const plan = (await loadPlan(db, abbr, options.opponent)).plan;
-  const chemRows = await db.query(
-    `SELECT c.player_a_id, c.player_b_id, c.value FROM chemistry c
-       JOIN players p ON p.player_id = c.player_a_id WHERE p.team_id = ?
-      ORDER BY c.player_a_id, c.player_b_id`,
-    [tid],
-  );
+  const chemRows = league
+    ? (league.chemistry.get(tid) ?? [])
+    : await db.query(
+        `SELECT c.player_a_id, c.player_b_id, c.value FROM chemistry c
+           JOIN players p ON p.player_id = c.player_a_id WHERE p.team_id = ?
+          ORDER BY c.player_a_id, c.player_b_id`,
+        [tid],
+      );
   const chemistry: Record<string, number> = {};
   for (const r of chemRows)
     chemistry[pairKey(playerKey(Number(r['player_a_id'])), playerKey(Number(r['player_b_id'])))] =
       Number(r['value']);
   // The GM's playbook (T3-07): rows only for the plays the user has set.
-  const pbRows = await db.query(
-    'SELECT side, play_id, enabled, weight FROM team_playbooks WHERE team_id = ? ORDER BY side, play_id',
-    [tid],
-  );
+  const pbRows = league
+    ? (league.playbook.get(tid) ?? [])
+    : await db.query(
+        'SELECT side, play_id, enabled, weight FROM team_playbooks WHERE team_id = ? ORDER BY side, play_id',
+        [tid],
+      );
   const playbook: {
     offense: Record<string, PlaybookEntry>;
     defense: Record<string, PlaybookEntry>;
@@ -551,7 +649,11 @@ export function newPlayerStatements(
     [pid, ...ATTR_CODES.map((a) => p.attrs[a]), ovr(p, c.ratings), n.turnIndex],
   );
   for (const [pos, v] of Object.entries(p.fit).sort(([a], [b]) => (a < b ? -1 : 1)))
-    add('INSERT INTO player_position_fit (player_id, position, proficiency) VALUES (?, ?, ?)', [pid, pos, v!]);
+    add('INSERT INTO player_position_fit (player_id, position, proficiency) VALUES (?, ?, ?)', [
+      pid,
+      pos,
+      v!,
+    ]);
   let pos = 1;
   let neg = 101;
   for (const ab of p.abilities) {

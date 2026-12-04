@@ -36,7 +36,7 @@ import { syncCostumes } from './costumes.ts';
 async function userGame(db: SqlExecutor, st: TurnState) {
   const [u] = await db.query('SELECT abbr FROM teams WHERE is_user = 1');
   const user = u ? String(u['abbr']) : '';
-  const g = (await seasonMatches(db)).find((m) => m.turnCode === st.turnCode && (m.home === user || m.away === user));
+  const g = (await seasonMatches(db, { turnCode: st.turnCode, team: user })).find((m) => m.turnCode === st.turnCode && (m.home === user || m.away === user));
   if (!g) return undefined;
   const date = gameDate(parseSeed(st.masterSeed), st.year, st.turnCode, content().calendar.gameDay);
   return { date, user, opponent: g.home === user ? g.away : g.home, home: g.home === user, played: g.status === 'FINAL' };

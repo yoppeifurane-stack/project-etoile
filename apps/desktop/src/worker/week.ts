@@ -29,6 +29,7 @@ import {
   gamesPlayed,
   healStatement,
   leagueClubs,
+  loadLeagueRows,
   loadTeam,
   matchStatements,
   newSeasonStatements,
@@ -97,8 +98,9 @@ async function awardsOf(
   }));
   // The coach of the year: the record against what the roster's strength promised.
   const tsi = new Map<string, number>();
+  const league = await loadLeagueRows(db);
   for (const r of table.rows) {
-    const team = await loadTeam(db, r.team, c);
+    const team = await loadTeam(db, r.team, c, { league });
     tsi.set(
       r.team,
       teamStrength(team, (p) => ovr(p, c.ratings)),
