@@ -2047,9 +2047,6 @@
       "trigger": "AUTO",
       "titleJa": "キャンプの水分補給",
       "when": {
-        "phases": [
-          "OFFSEASON"
-        ],
         "months": [
           7,
           8
@@ -2071,6 +2068,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 300,
+      "weight": 5,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -2128,9 +2126,6 @@
       "trigger": "AUTO",
       "titleJa": "インストールの日",
       "when": {
-        "phases": [
-          "OFFSEASON"
-        ],
         "months": [
           7,
           8
@@ -2152,6 +2147,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 300,
+      "weight": 5,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -2213,9 +2209,6 @@
       "trigger": "AUTO",
       "titleJa": "デプスチャート",
       "when": {
-        "phases": [
-          "OFFSEASON"
-        ],
         "months": [
           7,
           8
@@ -2237,6 +2230,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 300,
+      "weight": 5,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -3005,9 +2999,6 @@
       "trigger": "AUTO",
       "titleJa": "最後の一本",
       "when": {
-        "phases": [
-          "OFFSEASON"
-        ],
         "months": [
           7,
           8
@@ -3029,6 +3020,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 300,
+      "weight": 5,
       "scenes": [
         {
           "speaker": "NARRATION",

@@ -147,7 +147,12 @@ export const RelationshipSchema = z.strictObject({
   /** Morale points by effect size (morale is 0–100). */
   morale: z.strictObject({ S: z.number(), M: z.number(), L: z.number() }),
   /** The chance that an event starts on its own as a slot begins (in season, off-season). */
-  autoChance: z.strictObject({ season: z.number().min(0).max(1), offseason: z.number().min(0).max(1) }),
+  autoChance: z.strictObject({
+    season: z.number().min(0).max(1),
+    offseason: z.number().min(0).max(1),
+    /** The night of the user's game (the post-game moment, T6-20). */
+    gameNight: z.number().min(0).max(1),
+  }),
   /** The chance that a talk or a session finds an event (else the plain one). */
   actionEventChance: z.number().min(0).max(1),
   /** The settings of a new game until the player chooses (docs/02 §14.1, T6-12). */

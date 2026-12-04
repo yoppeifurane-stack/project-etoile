@@ -125,7 +125,13 @@ export function eventCast(e: EventDef, ctx: EventContext): Record<string, string
  */
 export function pickEvent(events: readonly EventDef[], ctx: EventContext, rel: Relationship): EventPick | undefined {
   const chance =
-    ctx.trigger === 'AUTO' ? (ctx.phase === 'REGULAR' || ctx.phase === 'PLAYOFF' ? rel.autoChance.season : rel.autoChance.offseason) : rel.actionEventChance;
+    ctx.trigger !== 'AUTO'
+      ? rel.actionEventChance
+      : ctx.dayKind === 'GAME' && ctx.slot === 'NIGHT'
+        ? rel.autoChance.gameNight
+        : ctx.phase === 'REGULAR' || ctx.phase === 'PLAYOFF'
+          ? rel.autoChance.season
+          : rel.autoChance.offseason;
   if (unit(ctx.seed, 'happens', ctx.trigger, ctx.date, ctx.slot) >= chance) return undefined;
   const open: EventPick[] = [];
   for (const e of [...events].sort((a, b) => (a.id < b.id ? -1 : 1))) {

@@ -27,6 +27,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 30,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -117,6 +118,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 30,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -196,6 +198,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 30,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -270,6 +273,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 30,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -347,6 +351,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 30,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -432,6 +437,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 30,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -506,6 +512,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 30,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -583,6 +590,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 30,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -667,6 +675,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 20,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -740,6 +749,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 30,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -817,6 +827,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 30,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -904,6 +915,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 30,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -982,6 +994,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 30,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -1059,6 +1072,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 30,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -1138,6 +1152,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 30,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -1223,6 +1238,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 30,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -1315,6 +1331,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 30,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -1396,6 +1413,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 30,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -1478,6 +1496,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 30,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -1562,6 +1581,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 90,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -1652,6 +1672,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 45,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -1740,6 +1761,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 45,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -1822,6 +1844,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 45,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -1908,6 +1931,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 60,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -1997,6 +2021,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 45,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -2077,6 +2102,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 45,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -2160,6 +2186,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 45,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -2382,6 +2409,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 90,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -2477,6 +2505,7 @@
       "romance": 0,
       "repeatable": true,
       "cooldownDays": 90,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",

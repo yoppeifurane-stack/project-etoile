@@ -20,7 +20,8 @@
   },
   "autoChance": {
     "season": 0.35,
-    "offseason": 0.18
+    "offseason": 0.08,
+    "gameNight": 0.8
   },
   "actionEventChance": 0.75,
   "minimalKinds": [

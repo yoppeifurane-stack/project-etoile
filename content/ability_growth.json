@@ -56,5 +56,5 @@
     "ELITE": 78,
     "LEGENDARY": 80
   },
-  "knack": { "perLevel": 0.25, "maxLevel": 5, "aiPerWeek": 0.02 }
+  "knack": { "perLevel": 0.25, "maxLevel": 5, "aiPerWeek": 0.3 }
 }
