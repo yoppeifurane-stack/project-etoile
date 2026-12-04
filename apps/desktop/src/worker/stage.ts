@@ -9,7 +9,7 @@ import { clubArt, playerBios, turnState, type SqlExecutor } from '@etoile/persis
 import type { StageData, StageNotice } from '../ipc/protocol.ts';
 import { calendarData } from './day.ts';
 import { content } from './content.ts';
-import { eventView, pendingEvent } from './events.ts';
+import { eventSettings, eventView, pendingEvent } from './events.ts';
 
 /** The slot before (the night before a day, the day before a night). */
 const previousSlot = (date: string, slot: DaySlot) => (slot === 'NIGHT' ? { date, slot: 'DAY' as const } : { date: addDays(date, -1), slot: 'NIGHT' as const });
@@ -26,6 +26,29 @@ async function mainVariants(db: SqlExecutor, playerId: number): Promise<Map<stri
       return [String(r['variant']), { hash: String(r['asset_hash']), crop: null, ...(crop.focal ? { focal: crop.focal } : {}) }];
     }),
   );
+}
+
+/** Whom the GM can take out (the main characters first, then by level and name) and where. §11.9 */
+async function outingChoices(db: SqlExecutor, userId: number): Promise<NonNullable<StageData['outing']>> {
+  const defs = new Map(content().characters.map((c) => [c.id, c]));
+  const rows = await db.query(
+    `SELECT p.player_id, p.first_name, p.last_name, p.position, c.content_key, COALESCE(r.level, 1) AS level
+       FROM players p LEFT JOIN characters c ON c.player_id = p.player_id LEFT JOIN relationships r ON r.player_id = p.player_id
+      WHERE p.team_id = ? AND p.status = 'ACTIVE'`,
+    [userId],
+  );
+  const partners = rows.map((r) => {
+    const def = r['content_key'] === null ? undefined : defs.get(String(r['content_key']));
+    return {
+      playerId: `P${Number(r['player_id'])}`,
+      name: def?.nicknameJa ?? `${String(r['first_name'])} ${String(r['last_name'])}`,
+      position: String(r['position']),
+      level: Number(r['level']),
+      unique: def !== undefined,
+    };
+  });
+  partners.sort((a, b) => Number(b.unique) - Number(a.unique) || b.level - a.level || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  return { partners, spots: content().dates.spots.map((x) => ({ id: x.id, name: x.nameJa, location: x.location })) };
 }
 
 /** @see docs/06 §4.0 */
@@ -105,12 +128,15 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
   );
   if (Number(ending?.['n'] ?? 0) > 0) notices.push({ kind: 'CONTRACT', count: Number(ending!['n']) });
   const pending = await pendingEvent(db);
+  const outing = calendar.actionSlot ? await outingChoices(db, userId) : undefined;
   return {
+    settings: await eventSettings(db),
+    ...(outing ? { outing } : {}),
     calendar,
     scene: { location, time: calendar.time, weather: calendar.weather, key: sceneKey(location, calendar.time, calendar.weather) },
     ...(character ? { character } : {}),
     cash: Number(u?.['cash_m'] ?? 0),
     notices,
-    ...(pending ? { event: await eventView(db, pending.event, pending.cast) } : {}),
+    ...(pending ? { event: await eventView(db, pending.event, pending.cast, pending.place) } : {}),
   };
 }

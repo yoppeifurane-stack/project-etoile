@@ -38,5 +38,12 @@
     "hairJa": "明るい茶色のツインテール",
     "eyesJa": "茶",
     "vibeJa": "小柄で、くるくる変わる表情"
-  }
+  },
+  "dateLikes": [
+    "amusement_park",
+    "bowling"
+  ],
+  "dateDislikes": [
+    "museum"
+  ]
 }

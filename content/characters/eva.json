@@ -38,5 +38,12 @@
     "hairJa": "明るい金髪のポニーテール",
     "eyesJa": "青",
     "vibeJa": "きりっとした眉の、鍛えた長身"
-  }
+  },
+  "dateLikes": [
+    "food_stall",
+    "gym"
+  ],
+  "dateDislikes": [
+    "shopping"
+  ]
 }

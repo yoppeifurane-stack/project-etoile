@@ -95,3 +95,37 @@ describe('the event engine (T6-09, docs/02 §11.8)', () => {
     assert.deepEqual(d.flags, ['P1:met', 'GLOBAL:season_started']);
   });
 });
+
+describe('an outing (T6-10, docs/02 §11.9)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { DatesSchema } = await import('@etoile/content');
+  const { dateResult } = await import('../src/index.ts');
+  const dates = DatesSchema.parse(JSON.parse(readFileSync(new URL('../../../content/dates.json', import.meta.url), 'utf8')));
+  const run = (partner: Parameters<typeof dateResult>[0]['partner'], spot: string, n = 400) => {
+    const out = { refused: 0, GREAT: 0, GOOD: 0, OK: 0, BAD: 0, score: 0 };
+    for (let i = 0; i < n; i++) {
+      const r = dateResult({ seed: BigInt(i + 1), date: '2027-04-03', slot: 'NIGHT', partner, spot }, dates);
+      if (!r.accepted) out.refused++;
+      else {
+        out[r.reaction!]++;
+        out.score += r.score;
+      }
+    }
+    return out;
+  };
+  it('says no more at a low level and on a spot she dislikes', () => {
+    const low = run({ playerId: 'P1', personality: 'COOL', level: 1, dislikes: ['amusement_park'] }, 'amusement_park');
+    const high = run({ playerId: 'P1', personality: 'COOL', level: 5 }, 'cafe');
+    assert.ok(low.refused > high.refused * 2, JSON.stringify({ low, high }));
+    assert.ok(high.refused < 40);
+  });
+  it('enjoys a spot of her tastes and her likes more', () => {
+    const fits = run({ playerId: 'P1', personality: 'COOL', level: 2, likes: ['cinema'] }, 'cinema');
+    const not = run({ playerId: 'P1', personality: 'COOL', level: 2, dislikes: ['bowling'] }, 'bowling');
+    assert.ok(fits.GREAT > not.GREAT && not.BAD > fits.BAD, JSON.stringify({ fits, not }));
+  });
+  it('is the same for the same day and the same seed', () => {
+    const a = dateResult({ seed: 9n, date: '2027-04-03', slot: 'NIGHT', partner: { playerId: 'P2', personality: 'FIERY', level: 3 }, spot: 'gym' }, dates);
+    assert.deepEqual(dateResult({ seed: 9n, date: '2027-04-03', slot: 'NIGHT', partner: { playerId: 'P2', personality: 'FIERY', level: 3 }, spot: 'gym' }, dates), a);
+  });
+});

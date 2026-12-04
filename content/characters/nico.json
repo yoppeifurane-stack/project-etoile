@@ -38,5 +38,12 @@
     "hairJa": "黒のロングにハイライト",
     "eyesJa": "琥珀色",
     "vibeJa": "華やかなメイクと自信に満ちた笑み"
-  }
+  },
+  "dateLikes": [
+    "shopping",
+    "amusement_park"
+  ],
+  "dateDislikes": [
+    "museum"
+  ]
 }

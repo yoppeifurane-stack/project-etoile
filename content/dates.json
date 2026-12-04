@@ -1,0 +1,62 @@
+{
+  "version": "0.1.0",
+  "spots": [
+    { "id": "cafe", "nameJa": "カフェ", "location": "cafe", "tags": ["quiet", "food"] },
+    { "id": "cinema", "nameJa": "映画", "location": "cinema", "tags": ["quiet", "art"] },
+    { "id": "aquarium", "nameJa": "水族館", "location": "aquarium", "tags": ["quiet", "nature"] },
+    { "id": "beach", "nameJa": "海辺", "location": "beach", "tags": ["nature", "active"] },
+    { "id": "night_view", "nameJa": "夜景", "location": "night_view", "tags": ["night", "quiet"] },
+    { "id": "shopping", "nameJa": "ショッピング", "location": "shopping", "tags": ["style", "lively"] },
+    { "id": "amusement_park", "nameJa": "遊園地", "location": "amusement_park", "tags": ["lively", "active"] },
+    { "id": "museum", "nameJa": "美術館", "location": "museum", "tags": ["art", "quiet"] },
+    { "id": "bowling", "nameJa": "ボウリング", "location": "bowling", "tags": ["active", "lively"] },
+    { "id": "food_stall", "nameJa": "屋台", "location": "food_stall", "tags": ["food", "lively", "night"] },
+    { "id": "gym", "nameJa": "ジム", "location": "gym", "tags": ["active"] },
+    { "id": "drive", "nameJa": "ドライブ", "location": "drive", "tags": ["nature", "night"] }
+  ],
+  "tastes": {
+    "LEADER": { "active": 1, "lively": 0.5, "food": 0.5 },
+    "FIERY": { "active": 1.5, "lively": 1, "style": 0.5, "quiet": -0.5 },
+    "COOL": { "quiet": 1, "art": 1, "night": 0.5, "lively": -0.5 },
+    "EASYGOING": { "food": 1, "nature": 1, "quiet": 0.5 },
+    "HARDWORKER": { "active": 1, "food": 0.5, "style": -0.5 },
+    "GENIUS": { "art": 1, "quiet": 1, "lively": -1 },
+    "MOODMAKER": { "lively": 1.5, "food": 1, "quiet": -0.5 },
+    "SENSITIVE": { "quiet": 1, "nature": 1, "lively": -1 }
+  },
+  "rules": {
+    "acceptBase": 0.55,
+    "acceptPerLevel": 0.1,
+    "acceptDislike": 0.25,
+    "likeBonus": 2,
+    "dislikePenalty": 2,
+    "levelBonus": 0.3,
+    "luck": 1,
+    "great": 2.5,
+    "good": 1.2,
+    "ok": 0
+  },
+  "affinity": { "GREAT": "L", "GOOD": "M", "OK": "S" },
+  "lines": {
+    "GREAT": [
+      { "textJa": "{spot}、すごく楽しかったです！ また来たいな。", "expression": "SMILE" },
+      { "textJa": "……今日のこと、たぶんずっと覚えてます。誘ってくれてありがとうございます。", "expression": "SHY" }
+    ],
+    "GOOD": [
+      { "textJa": "{spot}、いい気分転換になりました。", "expression": "SMILE" },
+      { "textJa": "来てよかったです。明日の練習、がんばれそう。", "expression": "NORMAL" }
+    ],
+    "OK": [
+      { "textJa": "{spot}……まあ、悪くなかったです。", "expression": "NORMAL" },
+      { "textJa": "たまにはこういうのもいいですね。", "expression": "NORMAL" }
+    ],
+    "BAD": [
+      { "textJa": "{spot}はあんまり得意じゃなくて……ごめんなさい。", "expression": "FRUSTRATED" },
+      { "textJa": "……次は、別のところがいいかもしれません。", "expression": "NORMAL" }
+    ],
+    "REFUSE": [
+      { "textJa": "ごめんなさい、今夜は先約があって。", "expression": "NORMAL" },
+      { "textJa": "今日はゆっくり休みたい気分なんです。また今度、誘ってください。", "expression": "NORMAL" }
+    ]
+  }
+}

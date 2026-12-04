@@ -60,7 +60,7 @@ export type WorkerJob =
   | { readonly kind: 'advanceDay'; readonly action?: DayAction }
   | { readonly kind: 'nextStop' }
   /** A talk or a session with a player (T6-09): an event, or the plain one and the slot on. */
-  | { readonly kind: 'stageAction'; readonly action: 'TALK' | 'COACHING'; readonly partner?: string }
+  | { readonly kind: 'stageAction'; readonly action: 'TALK' | 'COACHING' | 'OUTING'; readonly partner?: string; readonly spot?: string }
   /** The choice of the event on the stage (none: the event has no choice). */
   | { readonly kind: 'chooseEvent'; readonly choice?: string }
   | { readonly kind: 'replayEvent'; readonly id: string }
@@ -1336,6 +1336,8 @@ export interface EventView {
   readonly id: string;
   readonly title: string;
   readonly kind: string;
+  /** The place it is played in (an outing's spot, the first scene's), for the background. */
+  readonly location?: string;
   /** Cast role → who, with the picture. */
   readonly cast: Readonly<
     Record<
@@ -1371,6 +1373,10 @@ export interface EventOutcome {
 /** A talk, a session or a choice: the event to play now, or what came of it and the slot on. */
 export interface ActionData {
   readonly event?: EventView;
+  /** Where the outcome is shown (an outing's spot). */
+  readonly place?: string;
+  /** Who the outcome is with (an outing's partner). */
+  readonly cast?: EventView['cast'];
   readonly outcome?: EventOutcome;
   readonly day?: DayData;
 }
@@ -1405,6 +1411,13 @@ export interface StageData {
   readonly notices: readonly StageNotice[];
   /** The event waiting on the stage (a reload, or one begun as the slot began). */
   readonly event?: EventView;
+  /** The settings of the character layer (docs/02 §14.1): romance 0 makes an outing a friends' one. */
+  readonly settings: { readonly fanService: number; readonly romance: number };
+  /** An action slot: whom the GM can take out, and where (docs/02 §11.9, T6-10). */
+  readonly outing?: {
+    readonly partners: readonly { readonly playerId: string; readonly name: string; readonly position: string; readonly level: number; readonly unique: boolean }[];
+    readonly spots: readonly { readonly id: string; readonly name: string; readonly location: string }[];
+  };
 }
 
 /** The album and the recollection (T6-07, docs/02 §11.12), by character. */

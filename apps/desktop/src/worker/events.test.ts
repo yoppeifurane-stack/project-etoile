@@ -66,3 +66,42 @@ describe('the events (T6-09)', () => {
     expect(autos).toBeGreaterThanOrEqual(0);
   });
 });
+
+describe('the outings (T6-10)', () => {
+  it('whom and where: a yes (her reaction or a date event), a no, logged; the slot goes on', { timeout: 240_000 }, async () => {
+    const db = browserSaveStore(await sqlJs).executor;
+    await runJob({ kind: 'newGame', masterSeed: '20270301', difficulty: 'NORMAL', now: '2027-03-01T10:00:00Z', start: 'O1' }, db);
+    const stage = async () => ((await runJob({ kind: 'stage' }, db)) as { data: StageData }).data;
+    let tries = 0;
+    for (let i = 0; i < 60 && tries < 14; i++) {
+      const s = await stage();
+      if (s.event) {
+        await runJob({ kind: 'chooseEvent', ...(s.event.choices[0] ? { choice: s.event.choices[0].id } : {}) }, db);
+        continue;
+      }
+      if (!s.calendar.actionSlot) {
+        await runJob({ kind: 'advanceDay' }, db);
+        continue;
+      }
+      expect(s.outing?.spots.length).toBe(12);
+      expect(s.outing?.partners[0]?.unique).toBe(true);
+      const partner = s.outing!.partners[tries % 3]!.playerId;
+      const spot = ['aquarium', 'cafe', 'amusement_park'][tries % 3]!;
+      tries++;
+      const r = ((await runJob({ kind: 'stageAction', action: 'OUTING', partner, spot }, db)) as { data: ActionData }).data;
+      if (r.event) {
+        expect(r.event.location).toBe(spot === 'aquarium' ? 'aquarium' : r.event.location);
+        expect(r.event.cast['A']?.playerId).toBe(partner);
+        const c = ((await runJob({ kind: 'chooseEvent', ...(r.event.choices[0] ? { choice: r.event.choices[0].id } : {}) }, db)) as { data: ActionData }).data;
+        expect(c.day).toBeDefined();
+      } else {
+        expect(r.cast?.['A']?.playerId).toBe(partner);
+        expect(r.day).toBeDefined();
+        expect(r.outcome?.reply[0]?.text).not.toContain('{spot}');
+      }
+    }
+    const rows = await db.query('SELECT accepted, reaction, event_id FROM outings');
+    expect(rows.length).toBe(14);
+    expect(rows.some((x) => Number(x['accepted']) === 1)).toBe(true);
+  });
+});

@@ -53,10 +53,10 @@ async function people(db: SqlExecutor, year: number): Promise<EventPerson[]> {
 }
 
 /** The context of the current slot for a trigger. */
-export async function eventContext(db: SqlExecutor, calendar: CalendarData, trigger: EventTrigger, partner?: string): Promise<EventContext> {
+export async function eventContext(db: SqlExecutor, calendar: CalendarData, trigger: EventTrigger, partner?: string, place?: string): Promise<EventContext> {
   const st = await turnState(db);
   const seed = parseSeed(st.masterSeed);
-  const location = stageLocation({ seed, date: calendar.date, slot: calendar.slot, kind: calendar.kind, turnCode: calendar.turnCode, away: calendar.away });
+  const location = place ?? stageLocation({ seed, date: calendar.date, slot: calendar.slot, kind: calendar.kind, turnCode: calendar.turnCode, away: calendar.away });
   const flags = new Set((await db.query('SELECT scope, flag FROM story_flags')).map((r) => `${String(r['scope'])}:${String(r['flag'])}`));
   const seen = new Map(
     (await db.query('SELECT event_id, COUNT(*) AS n, MAX(date) AS last FROM event_log GROUP BY event_id')).map((r) => [
@@ -82,21 +82,21 @@ export async function eventContext(db: SqlExecutor, calendar: CalendarData, trig
 }
 
 /** Draws the slot's event for a trigger and keeps it on the stage until its choice. */
-export async function drawEvent(db: SqlExecutor, calendar: CalendarData, trigger: EventTrigger, partner?: string): Promise<EventPick | undefined> {
-  const pick = pickEvent(content().events, await eventContext(db, calendar, trigger, partner), content().relationship);
+export async function drawEvent(db: SqlExecutor, calendar: CalendarData, trigger: EventTrigger, partner?: string, place?: string): Promise<EventPick | undefined> {
+  const pick = pickEvent(content().events, await eventContext(db, calendar, trigger, partner, place), content().relationship);
   if (pick)
     await db.execBatch([
       {
-        sql: 'INSERT OR REPLACE INTO pending_event (id, event_id, trigger, cast_json, date, slot) VALUES (1, ?, ?, ?, ?, ?)',
-        params: [pick.event.id, trigger, JSON.stringify(pick.cast), calendar.date, calendar.slot],
+        sql: 'INSERT OR REPLACE INTO pending_event (id, event_id, trigger, cast_json, date, slot, place) VALUES (1, ?, ?, ?, ?, ?, ?)',
+        params: [pick.event.id, trigger, JSON.stringify(pick.cast), calendar.date, calendar.slot, place ?? null],
       },
     ]);
   return pick;
 }
 
 /** The event waiting on the stage, if any. */
-export async function pendingEvent(db: SqlExecutor): Promise<{ event: EventDef; trigger: EventTrigger; cast: Record<string, string> } | undefined> {
-  const [r] = await db.query('SELECT event_id, trigger, cast_json FROM pending_event WHERE id = 1');
+export async function pendingEvent(db: SqlExecutor): Promise<{ event: EventDef; trigger: EventTrigger; cast: Record<string, string>; place?: string } | undefined> {
+  const [r] = await db.query('SELECT event_id, trigger, cast_json, place FROM pending_event WHERE id = 1');
   if (!r) return undefined;
   const event = content().events.find((e) => e.id === String(r['event_id']));
   if (!event) {
@@ -104,11 +104,16 @@ export async function pendingEvent(db: SqlExecutor): Promise<{ event: EventDef; 
     await db.execBatch([{ sql: 'DELETE FROM pending_event WHERE id = 1', params: [] }]);
     return undefined;
   }
-  return { event, trigger: String(r['trigger']) as EventTrigger, cast: JSON.parse(String(r['cast_json'])) as Record<string, string> };
+  return {
+    event,
+    trigger: String(r['trigger']) as EventTrigger,
+    cast: JSON.parse(String(r['cast_json'])) as Record<string, string>,
+    ...(r['place'] !== null && r['place'] !== undefined ? { place: String(r['place']) } : {}),
+  };
 }
 
 /** The cast as the stage shows them: names (a unique character's nickname) and pictures. */
-async function castView(db: SqlExecutor, cast: Readonly<Record<string, string>>): Promise<EventView['cast']> {
+export async function castView(db: SqlExecutor, cast: Readonly<Record<string, string>>): Promise<EventView['cast']> {
   const defs = new Map(content().characters.map((c) => [c.id, c]));
   const out: Record<string, EventView['cast'][string]> = {};
   const clubs = new Map<string, { bios: Awaited<ReturnType<typeof playerBios>>; arts: Awaited<ReturnType<typeof clubArt>> }>();
@@ -137,7 +142,7 @@ async function castView(db: SqlExecutor, cast: Readonly<Record<string, string>>)
 }
 
 /** `{A}`, `{B}` → the cast's names. */
-const fill = (text: string, cast: EventView['cast']) => text.replace(/\{([A-Z])\}/g, (m, r: string) => cast[r]?.name ?? m);
+export const fill = (text: string, cast: EventView['cast']) => text.replace(/\{([A-Z])\}/g, (m, r: string) => cast[r]?.name ?? m);
 
 function scenes(list: readonly EventScene[], cast: EventView['cast']): EventView['scenes'] {
   return list.map((s) => ({
@@ -149,9 +154,11 @@ function scenes(list: readonly EventScene[], cast: EventView['cast']): EventView
 }
 
 /** The event as the stage plays it. */
-export async function eventView(db: SqlExecutor, e: EventDef, castIds: Readonly<Record<string, string>>): Promise<EventView> {
+export async function eventView(db: SqlExecutor, e: EventDef, castIds: Readonly<Record<string, string>>, place?: string): Promise<EventView> {
   const cast = await castView(db, castIds);
+  const location = place ?? e.scenes.find((x) => x.location)?.location;
   return {
+    ...(location ? { location } : {}),
     id: e.id,
     title: e.titleJa,
     kind: e.kind,
@@ -162,7 +169,7 @@ export async function eventView(db: SqlExecutor, e: EventDef, castIds: Readonly<
 }
 
 /** Adds affinity points (and the level) for a player. */
-async function addAffinity(db: SqlExecutor, id: string, points: number) {
+export async function addAffinity(db: SqlExecutor, id: string, points: number) {
   const [r] = await db.query('SELECT points, level FROM relationships WHERE player_id = ?', [num(id)]);
   const before = r ? Number(r['points']) : 0;
   const from = r ? Number(r['level']) : 1;
