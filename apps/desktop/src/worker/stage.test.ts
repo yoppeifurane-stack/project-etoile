@@ -62,7 +62,7 @@ describe('the stage picture and the album (T6-07)', () => {
     const inAlbum = album.characters.flatMap((c) => c.pictures.map((p) => [p.hash, c.id] as const));
     expect(new Map(inAlbum)).toEqual(seen);
     expect(inAlbum.length).toBe(seen.size);
-    expect(album.characters.every((c) => c.events.length === 0)).toBe(true);
+    // The album's events are not checked here: the days may start an event of their own (T6-18).
   });
 });
 
