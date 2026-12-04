@@ -4,6 +4,7 @@
  * @see docs/12_assets.md §5
  */
 import type { Scenes } from './types.ts';
+import { fill } from './needs.ts';
 
 /** The context a screen passes (all strings; a missing value expands to ''). */
 export type SceneContext = Readonly<Record<string, string | undefined>>;
@@ -27,13 +28,7 @@ export function expand(pattern: string, ctx: SceneContext, scenes: Scenes): stri
     const raw = ctx[name] ?? '';
     return name === 'weather' && raw === 'clear' ? '' : raw;
   };
-  return pattern
-    .replace(/_?\{([a-zA-Z]+)\}/g, (m, name: string) => {
-      const val = value(name);
-      if (val === '') return '';
-      return m.startsWith('_') ? `_${val}` : val;
-    })
-    .replace(/^_+/, '');
+  return fill(pattern, value);
 }
 
 /** The asset names of a scene with a context; an unknown scene asks for nothing. */
