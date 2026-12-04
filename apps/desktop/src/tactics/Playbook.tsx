@@ -5,6 +5,7 @@
  * only from plays that are ON, with these weights (docs/03 §11.2–11.3).
  * @see docs/06_ui_ux.md §4.5
  */
+import { Term } from '../help/Term.tsx';
 import { useMemo, useState } from 'react';
 import type { PlaybookEntry } from '@etoile/engine';
 import type { PlaybookCall, PlaybookData, PlaybookPlay } from '../ipc/protocol.ts';
@@ -247,7 +248,7 @@ export function Playbook({
                   setSelected(null);
                 }}
               >
-                {g.nameJa} <span className="count">{g.n}</span>
+                <Term>{g.nameJa}</Term> <span className="count">{g.n}</span>
               </button>
             </li>
           ))}

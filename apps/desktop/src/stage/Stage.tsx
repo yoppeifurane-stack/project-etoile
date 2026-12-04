@@ -4,6 +4,7 @@
  * hides the rest; the old dashboard and the other screens are reached from the commands.
  * @see docs/06_ui_ux.md §4.0
  */
+import { AssistantGuide, AssistantPortrait } from '../help/AssistantGuide.tsx';
 import { useEffect, useState } from 'react';
 import { artFor, dayNumber, type DayAction, type SceneLocation } from '@etoile/core';
 import type { ClubRef, DashboardData, EventOutcome, EventView, StageData, StageNotice } from '../ipc/protocol.ts';
@@ -124,6 +125,7 @@ export function Stage({
   onChoose,
   onDismiss,
   partnerLine,
+  guide,
 }: {
   data: StageData;
   dashboard: DashboardData;
@@ -141,6 +143,8 @@ export function Stage({
   onDismiss: () => void;
   /** The learning partner's line with a learned word, added to her own scene (T6-14). */
   partnerLine?: string | undefined;
+  /** The assistant GM's guide to the stage on the first visit (T7-04, docs/02 §15): she stands on it. */
+  guide?: { readonly lines: readonly string[]; readonly onDone: () => void };
 }) {
   const [pictureOnly, setPictureOnly] = useState(false);
   const lib = useArt();
@@ -152,7 +156,8 @@ export function Stage({
   const shownOutcome = outcome && outcomeLines(outcome.outcome).length > 0 ? outcome : null;
   const playing = event ?? (shownOutcome ? { cast: shownOutcome.cast } : undefined);
   const who = playing ? (eventFigure(playing, line) ?? data.character) : data.character;
-  const locked = busy || Boolean(event) || Boolean(shownOutcome) || inviting !== null;
+  const guiding = guide && !event && !shownOutcome && inviting === null ? guide : undefined;
+  const locked = busy || Boolean(event) || Boolean(shownOutcome) || inviting !== null || Boolean(guiding);
   // An outing's event or outcome is shown at its spot.
   const place = event?.location ?? shownOutcome?.place;
   const scene = place ? { ...data.scene, location: place as SceneLocation, key: `${place}.${data.scene.time}.${data.scene.weather}` } : data.scene;
@@ -180,7 +185,11 @@ export function Stage({
   };
   const picture = (
     <div className="stage-picture">
-      {who ? (
+      {guiding && dashboard.user ? (
+        <span className="stage-portrait" key="assistant">
+          <AssistantPortrait club={dashboard.user} size={360} />
+        </span>
+      ) : who ? (
         <StagePicture key={who.name} who={who} club={user} />
       ) : data.memorial ? (
         <img className="stage-art stage-memorial" src={lib.url(data.memorial, 'orig')} alt={t('memorial.heading')} draggable={false} />
@@ -262,6 +271,8 @@ export function Stage({
         <EventPlayer title={event.title} lines={withPartner(event, partnerLine)} choices={event.choices} busy={busy} onSpeaker={setLine} onChoose={onChoose} />
       ) : shownOutcome ? (
         <EventPlayer lines={outcomeLines(shownOutcome.outcome)} busy={busy} onSpeaker={setLine} onClose={onDismiss} />
+      ) : guiding && dashboard.user ? (
+        <AssistantGuide variant="stage" lines={guiding.lines} club={dashboard.user} onDone={guiding.onDone} />
       ) : (
         <div className="stage-dialogue" role="log">
           <p>{greeting}</p>

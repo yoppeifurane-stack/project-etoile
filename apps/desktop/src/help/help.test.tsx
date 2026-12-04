@@ -1,0 +1,106 @@
+/** The glossary, the assistant GM's guides and the help (T7-04, docs/02 §15, docs/06 §8). */
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import initSqlJs from 'sql.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { EYE_COLORS, FEATURES, HAIR_COLORS, HAIR_STYLES, LENGTH_OF } from '@etoile/core';
+import { browserSaveStore } from '../save-slots/browser-store.ts';
+import { runJob } from '../worker/jobs.ts';
+import type { JobResult, WorkerJob } from '../ipc/protocol.ts';
+import { SECTIONS } from '../screens/Layout.tsx';
+import { findTerm, GLOSSARY, guideLines, searchTerms, TUTORIAL } from './glossary.ts';
+import { AssistantGuide } from './AssistantGuide.tsx';
+import { HelpPanel } from './HelpPanel.tsx';
+import { Term } from './Term.tsx';
+
+const require = createRequire(import.meta.url);
+const dist = dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
+const club = { colors: { primary: '#23407a', secondary: '#c99a2e' } };
+
+afterEach(cleanup);
+
+describe('the glossary (docs/06 §8)', () => {
+  it('about 120 terms and more, found by id, term or alias, searched by any word', () => {
+    expect(GLOSSARY.length).toBeGreaterThanOrEqual(120);
+    expect(findTerm('COVER3')?.term).toBe('カバー3');
+    expect(findTerm('Cover 3')?.id).toBe('COVER3');
+    expect(findTerm('QB')?.term).toBe('クォーターバック');
+    expect(findTerm('SPD')?.category).toBe('RATING');
+    expect(findTerm('nothing')).toBeUndefined();
+    expect(searchTerms('深い 3人').map((x) => x.id)).toContain('COVER3');
+    expect(searchTerms('', 'ROUTE').every((x) => x.category === 'ROUTE')).toBe(true);
+  });
+  it('a term explains itself on hover; a word not in it stays plain', () => {
+    render(
+      <p>
+        <Term>Cover 3</Term> <Term>ふつう</Term>
+      </p>,
+    );
+    expect(screen.getByText('Cover 3').closest('.term')?.getAttribute('title')).toContain(
+      '深い守備を3人',
+    );
+    expect(screen.getByText('ふつう').closest('.term')).toBeNull();
+  });
+});
+
+describe('the assistant GM (docs/02 §15)', () => {
+  it('an adult with a valid generated portrait; three lines at most on every screen', () => {
+    const a = TUTORIAL.assistant;
+    expect(a.age).toBeGreaterThanOrEqual(25);
+    expect(HAIR_COLORS).toContain(a.portrait.appearance.hairColor);
+    expect(HAIR_STYLES).toContain(a.portrait.appearance.hairStyle);
+    expect(LENGTH_OF[a.portrait.appearance.hairStyle as keyof typeof LENGTH_OF]).toBe(
+      a.portrait.appearance.hairLength,
+    );
+    expect(EYE_COLORS).toContain(a.portrait.appearance.eyeColor);
+    for (const f of a.portrait.appearance.features) expect(FEATURES).toContain(f);
+    for (const s of [...SECTIONS, 'MATCH_WHY']) {
+      expect(guideLines(s).length, s).toBeGreaterThan(0);
+      expect(guideLines(s).length, s).toBeLessThanOrEqual(3);
+    }
+  });
+  it('a card shows all her lines at once; on the stage they come one by one', () => {
+    const done = vi.fn();
+    const a = render(<AssistantGuide lines={['一行目', '二行目']} club={club} onDone={done} />);
+    expect(screen.getByText('一行目')).toBeTruthy();
+    expect(screen.getByText('二行目')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'わかった' }));
+    expect(done).toHaveBeenCalledTimes(1);
+    a.unmount();
+    render(
+      <AssistantGuide variant="stage" lines={['一行目', '二行目']} club={club} onDone={done} />,
+    );
+    expect(screen.queryByText('二行目')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '次へ ▼' }));
+    expect(screen.getByText('二行目')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'わかった' }));
+    expect(done).toHaveBeenCalledTimes(2);
+  });
+  it('the help: the screen guide again, and the glossary searched', () => {
+    render(<HelpPanel screen="ROSTER" club={club} onClose={() => {}} />);
+    expect(screen.getByText(guideLines('ROSTER')[0]!)).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: '用語集' }));
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'スラント' } });
+    expect(screen.getByText('数歩で内へ斜めに切れ込む短いルート。速く投げられる。')).toBeTruthy();
+    expect(screen.getByText('1語')).toBeTruthy();
+  });
+});
+
+describe('the tutorial state (worker)', () => {
+  it('the first season shows the guides; one read is kept in the save; asked again, all of them', async () => {
+    const store = browserSaveStore(await initSqlJs({ locateFile: (f: string) => join(dist, f) }));
+    const run = <K extends WorkerJob['kind']>(job: Extract<WorkerJob, { kind: K }>) =>
+      runJob(job, store.executor) as Promise<Extract<JobResult, { kind: K }>>;
+    await run({
+      kind: 'newGame',
+      masterSeed: '20270301',
+      difficulty: 'NORMAL',
+      now: '2027-03-01T10:00:00Z',
+    });
+    expect((await run({ kind: 'tutorial' })).data).toEqual({ active: true, seen: [] });
+    await run({ kind: 'tutorialSeen', screen: 'ROSTER' });
+    expect((await run({ kind: 'tutorialSeen', screen: 'ROSTER' })).data.seen).toEqual(['ROSTER']);
+    expect((await run({ kind: 'tutorialReset' })).data).toEqual({ active: true, seen: [] });
+  });
+});

@@ -4,6 +4,7 @@
  * and visual-setup sets with Phase 4 and T3-13. A row opens the player detail.
  * @see docs/06_ui_ux.md §4.2
  */
+import { Term } from '../help/Term.tsx';
 import { useMemo, useState, type DragEvent } from 'react';
 import type { RosterData, RosterPlayer } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
@@ -262,7 +263,9 @@ export function Roster({
                     </button>
                   </span>
                 </td>
-                <td>{p.position}</td>
+                <td>
+                  <Term>{p.position}</Term>
+                </td>
                 <td>{p.age}</td>
                 <td>
                   {p.ovr} <Stars n={p.stars} />

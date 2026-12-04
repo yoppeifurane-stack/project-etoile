@@ -42,6 +42,7 @@ import { ExpansionSchema, type Expansion } from './schemas/expansion.ts';
 import { CalendarSchema, type Calendar } from './schemas/calendar.ts';
 import { CharacterSchema, type CharacterDef } from './schemas/character.ts';
 import { checkEvents } from './eventLint.ts';
+import { GlossarySchema, TutorialSchema, type Glossary } from './schemas/help.ts';
 import { EVENT_LOCATIONS, CostumesSchema, DatesSchema, EventPackSchema, MemorialPromptsSchema, type Costumes, RelationshipSchema, type Dates, type EventDef, type EventPack, type MemorialPrompts, type Relationship } from './schemas/events.ts';
 import { AssetManifestSchema, AssetPromptsSchema, AssetScenesSchema, AssetVocabularySchema, type AssetVocabulary } from './schemas/assets.ts';
 
@@ -85,6 +86,8 @@ const SINGLE_FILES = {
   'dates.json': DatesSchema,
   'memorial_prompts.json': MemorialPromptsSchema,
   'costumes.json': CostumesSchema,
+  'glossary.ja.json': GlossarySchema,
+  'tutorial.json': TutorialSchema,
   'assets/vocabulary.json': AssetVocabularySchema,
   'assets/scenes.json': AssetScenesSchema,
   'assets/prompts.json': AssetPromptsSchema,
@@ -528,5 +531,13 @@ function analyze(files: readonly ContentFile[]): {
         .map((x) => ({ file: 'events', where: e.id, message: `the outfit ${x.type === 'COSTUME' ? x.outfit : ''} is not one events give (costumes.json, unlock EVENT)` })),
     ),
   ].map((x) => ({ severity: 'error' as const, ...x }));
-  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues, ...talkIssues, ...assetIssues, ...dateIssues, ...costumeIssues], loaded };
+  // glossary.ja.json (T7-04): ids and terms once each.
+  const glossary = parsed.single['glossary.ja.json'] as Glossary | undefined;
+  const termIds = glossary?.terms.map((x) => x.id) ?? [];
+  const termNames = glossary?.terms.flatMap((x) => [x.term, ...(x.aliases ?? [])]) ?? [];
+  const glossaryIssues = [
+    ...termIds.filter((id, i) => termIds.indexOf(id) !== i).map((id) => ({ where: `terms.${id}`, message: 'the term id is used twice' })),
+    ...termNames.filter((n, i) => termNames.indexOf(n) !== i).map((n) => ({ where: n, message: 'the term (or alias) is used twice' })),
+  ].map((x) => ({ severity: 'error' as const, file: 'glossary.ja.json', ...x }));
+  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues, ...talkIssues, ...assetIssues, ...dateIssues, ...costumeIssues, ...glossaryIssues], loaded };
 }

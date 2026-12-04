@@ -1,0 +1,1348 @@
+{
+  "version": "1",
+  "categories": [
+    {
+      "id": "RULES",
+      "nameJa": "ルール"
+    },
+    {
+      "id": "POSITION",
+      "nameJa": "ポジション"
+    },
+    {
+      "id": "FORMATION",
+      "nameJa": "フォーメーション"
+    },
+    {
+      "id": "DEFENSE",
+      "nameJa": "守備・カバレッジ"
+    },
+    {
+      "id": "ROUTE",
+      "nameJa": "ルート"
+    },
+    {
+      "id": "OFFENSE",
+      "nameJa": "攻撃の考え方"
+    },
+    {
+      "id": "RATING",
+      "nameJa": "能力値"
+    },
+    {
+      "id": "SYSTEM",
+      "nameJa": "ゲームの仕組み"
+    }
+  ],
+  "terms": [
+    {
+      "id": "DOWN",
+      "term": "ダウン",
+      "category": "RULES",
+      "text": "攻撃の1回のプレー。4回（4thダウン）までに10ヤード進めば、また1stダウンから攻撃を続けられる。"
+    },
+    {
+      "id": "FIRST_DOWN",
+      "term": "ファーストダウン",
+      "category": "RULES",
+      "text": "10ヤード進んで攻撃権を更新すること。次の4回の攻撃が始まる。",
+      "aliases": [
+        "1stダウン"
+      ]
+    },
+    {
+      "id": "THIRD_DOWN",
+      "term": "3rdダウン",
+      "category": "RULES",
+      "text": "3回目の攻撃。ここで更新できないと、4thダウンでパントかFGかギャンブルを選ぶことになる。勝負どころ。",
+      "aliases": [
+        "サードダウン"
+      ]
+    },
+    {
+      "id": "FOURTH_DOWN_TRY",
+      "term": "4thダウンギャンブル",
+      "category": "RULES",
+      "text": "4thダウンでパントやFGをせず、更新を狙ってプレーすること。失敗するとその場所で相手の攻撃になる。",
+      "aliases": [
+        "ギャンブル"
+      ]
+    },
+    {
+      "id": "TOUCHDOWN",
+      "term": "タッチダウン",
+      "category": "RULES",
+      "text": "ボールを持って相手のエンドゾーンに入るか、エンドゾーンで捕球すること。6点。",
+      "aliases": [
+        "TD"
+      ]
+    },
+    {
+      "id": "FIELD_GOAL",
+      "term": "フィールドゴール",
+      "category": "RULES",
+      "text": "キックでボールをゴールポストの間に通すこと。3点。",
+      "aliases": [
+        "FG"
+      ]
+    },
+    {
+      "id": "EXTRA_POINT",
+      "term": "エクストラポイント",
+      "category": "RULES",
+      "text": "タッチダウンのあとの追加点のキック。1点。",
+      "aliases": [
+        "PAT",
+        "XP"
+      ]
+    },
+    {
+      "id": "TWO_POINT",
+      "term": "2ポイントコンバージョン",
+      "category": "RULES",
+      "text": "タッチダウンのあと、キックの代わりに短い距離からプレーして2点を狙うこと。"
+    },
+    {
+      "id": "SAFETY_SCORE",
+      "term": "セーフティ（得点）",
+      "category": "RULES",
+      "text": "攻撃側が自陣のエンドゾーンでタックルされること。守備側に2点が入り、さらにボールも得る。"
+    },
+    {
+      "id": "PUNT",
+      "term": "パント",
+      "category": "RULES",
+      "text": "4thダウンなどで、ボールを蹴って相手陣の奥へ下げること。攻撃権は相手に移る。"
+    },
+    {
+      "id": "KICKOFF",
+      "term": "キックオフ",
+      "category": "RULES",
+      "text": "前半・後半の始めと得点のあとに、ボールを蹴って相手に渡すプレー。"
+    },
+    {
+      "id": "TOUCHBACK",
+      "term": "タッチバック",
+      "category": "RULES",
+      "text": "キックがエンドゾーンに入って返されないとき、決まった位置から攻撃を始めること。"
+    },
+    {
+      "id": "TURNOVER",
+      "term": "ターンオーバー",
+      "category": "RULES",
+      "text": "インターセプトやファンブルで、攻撃権が相手に移ること。勝敗に直結しやすい。"
+    },
+    {
+      "id": "INTERCEPTION",
+      "term": "インターセプト",
+      "category": "RULES",
+      "text": "守備側がパスを捕ること。攻撃権が守備側に移る。",
+      "aliases": [
+        "INT"
+      ]
+    },
+    {
+      "id": "FUMBLE",
+      "term": "ファンブル",
+      "category": "RULES",
+      "text": "ボールを持った選手がボールを落とすこと。拾った側のボールになる。"
+    },
+    {
+      "id": "SACK",
+      "term": "サック",
+      "category": "RULES",
+      "text": "パスを投げる前のQBをスクリメージラインの後ろで倒すこと。大きく下がる。"
+    },
+    {
+      "id": "RED_ZONE",
+      "term": "レッドゾーン",
+      "category": "RULES",
+      "text": "相手のゴールまで20ヤード以内のこと。ここでタッチダウンを取れるかが得点力を分ける。"
+    },
+    {
+      "id": "LINE_OF_SCRIMMAGE",
+      "term": "スクリメージライン",
+      "category": "RULES",
+      "text": "プレーの始めにボールが置かれた線。攻撃と守備はこの線を挟んで並ぶ。",
+      "aliases": [
+        "LOS"
+      ]
+    },
+    {
+      "id": "END_ZONE",
+      "term": "エンドゾーン",
+      "category": "RULES",
+      "text": "フィールドの両端にある得点のための区域。"
+    },
+    {
+      "id": "PENALTY",
+      "term": "反則",
+      "category": "RULES",
+      "text": "ルール違反。距離を罰として進められたり下げられたりする。選手の規律（DSC）で減る。",
+      "aliases": [
+        "ペナルティ"
+      ]
+    },
+    {
+      "id": "HOLDING",
+      "term": "ホールディング",
+      "category": "RULES",
+      "text": "相手をつかんで止める反則。攻撃側なら10ヤード下がる。"
+    },
+    {
+      "id": "PASS_INTERFERENCE",
+      "term": "パスインターフェアランス",
+      "category": "RULES",
+      "text": "捕球を妨げる反則。守備側なら反則の地点からの攻撃になり、大きく進む。",
+      "aliases": [
+        "PI"
+      ]
+    },
+    {
+      "id": "FALSE_START",
+      "term": "フォルススタート",
+      "category": "RULES",
+      "text": "プレーの始まる前に攻撃側の選手が動く反則。5ヤード下がる。"
+    },
+    {
+      "id": "OFFSIDE",
+      "term": "オフサイド",
+      "category": "RULES",
+      "text": "プレーの始まる前に守備側がスクリメージラインを越える反則。5ヤード進む。"
+    },
+    {
+      "id": "TWO_MINUTE",
+      "term": "2ミニッツ",
+      "category": "RULES",
+      "text": "前半・後半の残り2分。時間を止めながら急いで攻める場面。"
+    },
+    {
+      "id": "TIMEOUT",
+      "term": "タイムアウト",
+      "category": "RULES",
+      "text": "時計を止める休み。前半・後半に3回ずつ使える。"
+    },
+    {
+      "id": "QB",
+      "term": "クォーターバック",
+      "category": "POSITION",
+      "text": "攻撃の司令塔。ボールを受けてパスを投げるか、ランの選手に渡す。",
+      "aliases": [
+        "QB"
+      ]
+    },
+    {
+      "id": "RB",
+      "term": "ランニングバック",
+      "category": "POSITION",
+      "text": "ボールを持って走る選手。パスを捕る役やブロックも担う。",
+      "aliases": [
+        "RB",
+        "HB"
+      ]
+    },
+    {
+      "id": "FB",
+      "term": "フルバック",
+      "category": "POSITION",
+      "text": "RBの前に立ってブロックで道を開く選手。短い距離を走ることもある。",
+      "aliases": [
+        "FB"
+      ]
+    },
+    {
+      "id": "WR",
+      "term": "ワイドレシーバー",
+      "category": "POSITION",
+      "text": "外側に並び、ルートを走ってパスを捕る選手。",
+      "aliases": [
+        "WR"
+      ]
+    },
+    {
+      "id": "SLOT",
+      "term": "スロット",
+      "category": "POSITION",
+      "text": "外側のレシーバーと攻撃ラインの間に並ぶ位置。短いルートで速く空く。"
+    },
+    {
+      "id": "TE",
+      "term": "タイトエンド",
+      "category": "POSITION",
+      "text": "攻撃ラインの端に並び、ブロックもパスの捕球もこなす選手。",
+      "aliases": [
+        "TE"
+      ]
+    },
+    {
+      "id": "OL",
+      "term": "オフェンシブライン",
+      "category": "POSITION",
+      "text": "QBを守り、ランの道を開く5人。OT・OG・Cからなる。",
+      "aliases": [
+        "OL"
+      ]
+    },
+    {
+      "id": "OT",
+      "term": "タックル（攻撃）",
+      "category": "POSITION",
+      "text": "攻撃ラインの両端。外からのラッシュを止める。",
+      "aliases": [
+        "OT"
+      ]
+    },
+    {
+      "id": "OG",
+      "term": "ガード",
+      "category": "POSITION",
+      "text": "センターの両隣。中央のランとパスブロックを担う。",
+      "aliases": [
+        "OG"
+      ]
+    },
+    {
+      "id": "C",
+      "term": "センター",
+      "category": "POSITION",
+      "text": "攻撃ラインの中央。QBにボールを渡し（スナップ）、ブロックの指示も出す。",
+      "aliases": [
+        "C"
+      ]
+    },
+    {
+      "id": "DL",
+      "term": "ディフェンシブライン",
+      "category": "POSITION",
+      "text": "守備の最前列。ランを止め、QBにラッシュをかける。DEとDTからなる。",
+      "aliases": [
+        "DL"
+      ]
+    },
+    {
+      "id": "DE",
+      "term": "ディフェンシブエンド",
+      "category": "POSITION",
+      "text": "守備ラインの端。外からQBを追う。",
+      "aliases": [
+        "DE",
+        "エッジ"
+      ]
+    },
+    {
+      "id": "DT",
+      "term": "ディフェンシブタックル",
+      "category": "POSITION",
+      "text": "守備ラインの中央。ランを止め、中から押し込む。",
+      "aliases": [
+        "DT"
+      ]
+    },
+    {
+      "id": "LB",
+      "term": "ラインバッカー",
+      "category": "POSITION",
+      "text": "守備の2列目。ランを止め、パスのカバーとブリッツもこなす。MLBとOLBがいる。",
+      "aliases": [
+        "LB",
+        "MLB",
+        "OLB"
+      ]
+    },
+    {
+      "id": "CB",
+      "term": "コーナーバック",
+      "category": "POSITION",
+      "text": "外側のレシーバーをカバーする守備の選手。",
+      "aliases": [
+        "CB"
+      ]
+    },
+    {
+      "id": "S",
+      "term": "セーフティ",
+      "category": "POSITION",
+      "text": "守備の最後列。深いパスを守り、ランにも上がる。FSとSSがいる。",
+      "aliases": [
+        "FS",
+        "SS"
+      ]
+    },
+    {
+      "id": "K",
+      "term": "キッカー",
+      "category": "POSITION",
+      "text": "フィールドゴールとキックオフを蹴る選手。",
+      "aliases": [
+        "K"
+      ]
+    },
+    {
+      "id": "PK",
+      "term": "パンター",
+      "category": "POSITION",
+      "text": "パントを蹴る選手。",
+      "aliases": [
+        "P"
+      ]
+    },
+    {
+      "id": "LS",
+      "term": "ロングスナッパー",
+      "category": "POSITION",
+      "text": "パントとフィールドゴールで、後ろへ長くボールを渡す（スナップする）専門の選手。",
+      "aliases": [
+        "LS"
+      ]
+    },
+    {
+      "id": "FORMATION",
+      "term": "フォーメーション",
+      "category": "FORMATION",
+      "text": "攻撃の選手の並び方。どこに何人いるかで、できるプレーと守備の読みが変わる。"
+    },
+    {
+      "id": "PERSONNEL",
+      "term": "パーソネル",
+      "category": "FORMATION",
+      "text": "フィールドにいるRBとTEの人数。「11」はRB1人・TE1人（WRは3人）、「12」はRB1人・TE2人。"
+    },
+    {
+      "id": "SHOTGUN",
+      "term": "ショットガン",
+      "category": "FORMATION",
+      "text": "QBがセンターから離れて立つ並び。パスの準備がしやすい。"
+    },
+    {
+      "id": "PISTOL",
+      "term": "ピストル",
+      "category": "FORMATION",
+      "text": "QBがやや離れ、その真後ろにRBが立つ並び。ランとパスの両方に向く。"
+    },
+    {
+      "id": "I_FORM",
+      "term": "Iフォーメーション",
+      "category": "FORMATION",
+      "text": "QBの後ろにFBとRBが縦に並ぶ並び。力のランに向く。"
+    },
+    {
+      "id": "SINGLEBACK",
+      "term": "シングルバック",
+      "category": "FORMATION",
+      "text": "QBの後ろにRBが1人だけの並び。バランスがよい。",
+      "aliases": [
+        "エース"
+      ]
+    },
+    {
+      "id": "TRIPS",
+      "term": "トリップス",
+      "category": "FORMATION",
+      "text": "片側にレシーバーを3人並べる並び。守備に数合わせを迫る。"
+    },
+    {
+      "id": "BUNCH",
+      "term": "バンチ",
+      "category": "FORMATION",
+      "text": "レシーバーを固めて並べる並び。マンカバーでぶつかり合いを起こしやすい。"
+    },
+    {
+      "id": "EMPTY",
+      "term": "エンプティ",
+      "category": "FORMATION",
+      "text": "バックフィールドにRBを置かない並び。5人がパスに出られるが、ブロックは薄い。"
+    },
+    {
+      "id": "GOAL_LINE",
+      "term": "ゴールライン",
+      "category": "FORMATION",
+      "text": "ゴール前の短い距離で大きな選手を集める並び。"
+    },
+    {
+      "id": "MOTION",
+      "term": "モーション",
+      "category": "FORMATION",
+      "text": "プレーの始まる前に選手が横に動くこと。守備がマンかゾーンかを見分ける手がかりになる。"
+    },
+    {
+      "id": "MAN",
+      "term": "マンカバー",
+      "category": "DEFENSE",
+      "text": "守備の選手がそれぞれ決まったレシーバーにつくカバー。1対1の強さが出る。",
+      "aliases": [
+        "マンツーマン"
+      ]
+    },
+    {
+      "id": "ZONE",
+      "term": "ゾーンカバー",
+      "category": "DEFENSE",
+      "text": "守備の選手が担当の区域を守るカバー。区域の境目と人数が弱点になる。"
+    },
+    {
+      "id": "COVER0",
+      "term": "カバー0",
+      "category": "DEFENSE",
+      "text": "深い守りを置かずに全員をマンにしてブリッツするカバー。決まれば大きいが、抜かれると一気に失点。",
+      "aliases": [
+        "Cover 0"
+      ]
+    },
+    {
+      "id": "COVER1",
+      "term": "カバー1",
+      "category": "DEFENSE",
+      "text": "深い守り1人とマンの組み合わせ。マンの強さで勝負する。",
+      "aliases": [
+        "Cover 1"
+      ]
+    },
+    {
+      "id": "COVER2",
+      "term": "カバー2",
+      "category": "DEFENSE",
+      "text": "深い守り2人のゾーン。短いパスに強いが、真ん中の深いところが空きやすい。",
+      "aliases": [
+        "Cover 2"
+      ]
+    },
+    {
+      "id": "COVER3",
+      "term": "カバー3",
+      "category": "DEFENSE",
+      "text": "深い守備を3人で分担するゾーン。深いパスに強く、短い外側が空きやすい。",
+      "aliases": [
+        "Cover 3"
+      ]
+    },
+    {
+      "id": "COVER4",
+      "term": "カバー4",
+      "category": "DEFENSE",
+      "text": "深い守りを4人で分担するゾーン。深いパスを消すが、ランと短いパスに人が足りない。",
+      "aliases": [
+        "Cover 4",
+        "クォーターズ"
+      ]
+    },
+    {
+      "id": "COVER6",
+      "term": "カバー6",
+      "category": "DEFENSE",
+      "text": "片側をカバー4、反対側をカバー2で守る組み合わせ。",
+      "aliases": [
+        "Cover 6"
+      ]
+    },
+    {
+      "id": "BLITZ",
+      "term": "ブリッツ",
+      "category": "DEFENSE",
+      "text": "LBやDBもQBに襲いかかること。速く圧力をかけるが、カバーの人数が減る。"
+    },
+    {
+      "id": "BOX",
+      "term": "ボックス",
+      "category": "DEFENSE",
+      "text": "スクリメージライン近くの守備の区域。ボックスの人数が多いほどランに強い。"
+    },
+    {
+      "id": "FRONT",
+      "term": "フロント",
+      "category": "DEFENSE",
+      "text": "守備の前の並び（4-3・3-4など）。最初の数字が守備ライン、次がLBの人数。"
+    },
+    {
+      "id": "NICKEL",
+      "term": "ニッケル",
+      "category": "DEFENSE",
+      "text": "DBを5人にする守備。パスの多い場面向け。"
+    },
+    {
+      "id": "DIME",
+      "term": "ダイム",
+      "category": "DEFENSE",
+      "text": "DBを6人にする守備。長いパスが必要な場面向け。"
+    },
+    {
+      "id": "SHELL",
+      "term": "シェル",
+      "category": "DEFENSE",
+      "text": "プレーの前に見せる深い守りの形。2人なら2ハイ、1人なら1ハイ。"
+    },
+    {
+      "id": "DISGUISE",
+      "term": "ディスガイズ",
+      "category": "DEFENSE",
+      "text": "プレーの前と違うカバーに動くこと。QBの読みを狂わせる。"
+    },
+    {
+      "id": "PRESS",
+      "term": "プレス",
+      "category": "DEFENSE",
+      "text": "スクリメージラインでレシーバーの出足を押さえること。リリースの技術との勝負になる。"
+    },
+    {
+      "id": "PASS_RUSH",
+      "term": "パスラッシュ",
+      "category": "DEFENSE",
+      "text": "QBに向かって押し込むこと。パワームーブとフィネスムーブがある。",
+      "aliases": [
+        "ラッシュ"
+      ]
+    },
+    {
+      "id": "RUN_FIT",
+      "term": "ランフィット",
+      "category": "DEFENSE",
+      "text": "ランに対して守備の選手がそれぞれの穴（ギャップ）を埋めること。"
+    },
+    {
+      "id": "ROUTE",
+      "term": "ルート",
+      "category": "ROUTE",
+      "text": "レシーバーが走る道筋。深さと向きで、空くまでの時間が変わる。"
+    },
+    {
+      "id": "FLAT",
+      "term": "フラット",
+      "category": "ROUTE",
+      "text": "すぐ外へ出る短いルート。"
+    },
+    {
+      "id": "SLANT",
+      "term": "スラント",
+      "category": "ROUTE",
+      "text": "数歩で内へ斜めに切れ込む短いルート。速く投げられる。"
+    },
+    {
+      "id": "HITCH",
+      "term": "ヒッチ",
+      "category": "ROUTE",
+      "text": "数歩走って振り返る短いルート。",
+      "aliases": [
+        "カムバック"
+      ]
+    },
+    {
+      "id": "CURL",
+      "term": "カール",
+      "category": "ROUTE",
+      "text": "中くらい走って内へ戻る形で止まるルート。"
+    },
+    {
+      "id": "OUT_ROUTE",
+      "term": "アウト",
+      "category": "ROUTE",
+      "text": "まっすぐ走ってから外へ直角に切れるルート。"
+    },
+    {
+      "id": "DIG",
+      "term": "ディグ",
+      "category": "ROUTE",
+      "text": "深めに走ってから内へ直角に切れるルート。",
+      "aliases": [
+        "イン"
+      ]
+    },
+    {
+      "id": "CROSS",
+      "term": "クロス",
+      "category": "ROUTE",
+      "text": "フィールドを横切るルート。マンのカバーを振り切りやすい。",
+      "aliases": [
+        "ドラッグ"
+      ]
+    },
+    {
+      "id": "POST",
+      "term": "ポスト",
+      "category": "ROUTE",
+      "text": "深く走ってから真ん中へ斜めに切れるルート。"
+    },
+    {
+      "id": "CORNER",
+      "term": "コーナー",
+      "category": "ROUTE",
+      "text": "深く走ってから外の奥へ斜めに切れるルート。"
+    },
+    {
+      "id": "GO",
+      "term": "ゴー",
+      "category": "ROUTE",
+      "text": "まっすぐ深く走るルート。スピード勝負。",
+      "aliases": [
+        "フライ",
+        "ストリーク"
+      ]
+    },
+    {
+      "id": "SEAM",
+      "term": "シーム",
+      "category": "ROUTE",
+      "text": "ゾーンの境目をまっすぐ深く上がるルート。"
+    },
+    {
+      "id": "WHEEL",
+      "term": "ホイール",
+      "category": "ROUTE",
+      "text": "外へ出てから縦に上がるルート。RBがLBを振り切るのに使う。"
+    },
+    {
+      "id": "SCREEN",
+      "term": "スクリーン",
+      "category": "ROUTE",
+      "text": "後ろの選手に短く投げ、前にブロックの壁を作って走らせるパス。"
+    },
+    {
+      "id": "PLAY_ACTION",
+      "term": "プレーアクション",
+      "category": "OFFENSE",
+      "text": "ランのふりをしてからパスを投げること。守備がランに食いつくほど効く。",
+      "aliases": [
+        "PA"
+      ]
+    },
+    {
+      "id": "PRE_SNAP",
+      "term": "プレースナップリード",
+      "category": "OFFENSE",
+      "text": "プレーの前に守備の並びを見て、カバーやブリッツを読むこと。QBの状況把握で精度が変わる。"
+    },
+    {
+      "id": "AUDIBLE",
+      "term": "オーディブル",
+      "category": "OFFENSE",
+      "text": "プレーの前にQBがプレーを変えること。"
+    },
+    {
+      "id": "ZONE_RUN",
+      "term": "ゾーンブロック",
+      "category": "OFFENSE",
+      "text": "ブロックの選手が担当の区域を横に動いて押さえるランの形。RBが空いた穴を選ぶ。",
+      "aliases": [
+        "アウトサイドゾーン",
+        "インサイドゾーン"
+      ]
+    },
+    {
+      "id": "GAP_RUN",
+      "term": "ギャップスキーム",
+      "category": "OFFENSE",
+      "text": "決まった穴に向けて人数をかけるランの形。パワーやカウンターなど。",
+      "aliases": [
+        "パワー"
+      ]
+    },
+    {
+      "id": "DRAW",
+      "term": "ドロー",
+      "category": "OFFENSE",
+      "text": "パスのふりをしてから走るラン。ラッシュをかける守備に効く。"
+    },
+    {
+      "id": "YAC",
+      "term": "YAC",
+      "category": "OFFENSE",
+      "text": "捕ってから走った距離（Yards After Catch）。"
+    },
+    {
+      "id": "AIR_YARDS",
+      "term": "エアヤード",
+      "category": "OFFENSE",
+      "text": "パスが空中で進んだ距離。深く投げるほど大きいが、成功しにくい。"
+    },
+    {
+      "id": "COMPLETION",
+      "term": "パス成功率",
+      "category": "OFFENSE",
+      "text": "投げたパスのうち、捕られた割合。",
+      "aliases": [
+        "完了率"
+      ]
+    },
+    {
+      "id": "EPA",
+      "term": "期待得点",
+      "category": "OFFENSE",
+      "text": "その場面（ダウン・残り距離・位置）から平均で何点取れるか。プレーの価値をこの増減で測る。",
+      "aliases": [
+        "EP",
+        "EPA"
+      ]
+    },
+    {
+      "id": "PROGRESSION",
+      "term": "プログレッション",
+      "category": "OFFENSE",
+      "text": "QBがレシーバーを決まった順に見ていくこと。読みの速さで投げられる時間が変わる。"
+    },
+    {
+      "id": "OVR",
+      "term": "OVR",
+      "category": "SYSTEM",
+      "text": "ポジションごとに能力値をまとめた総合値。同じポジションの選手を比べる目安。",
+      "aliases": [
+        "総合値"
+      ]
+    },
+    {
+      "id": "RATING_RANK",
+      "term": "能力値ランク",
+      "category": "SYSTEM",
+      "text": "能力値をS〜Gの7段階で表した印。Sが最も高い。"
+    },
+    {
+      "id": "ABILITY",
+      "term": "特殊能力",
+      "category": "SYSTEM",
+      "text": "特定の場面で効く選手の個性。持っている選手が場面に関わったときだけ働く。"
+    },
+    {
+      "id": "RARITY",
+      "term": "レア度",
+      "category": "SYSTEM",
+      "text": "特殊能力の格。Uncommon（緑）・Rare（青）・Elite（紫）・Legendary（金）。赤はマイナスの能力。"
+    },
+    {
+      "id": "RED_ABILITY",
+      "term": "赤の能力",
+      "category": "SYSTEM",
+      "text": "マイナスに働く特殊能力。練習で克服できることがある。"
+    },
+    {
+      "id": "EPIPHANY",
+      "term": "閃き",
+      "category": "SYSTEM",
+      "text": "関係する能力値が伸びたとき、特殊能力を身につけること。"
+    },
+    {
+      "id": "PROMOTION",
+      "term": "昇格",
+      "category": "SYSTEM",
+      "text": "特殊能力が上のレア度に上がること。"
+    },
+    {
+      "id": "KNACK",
+      "term": "コツ",
+      "category": "SYSTEM",
+      "text": "自主トレ指導などでたまる、特殊能力に近づく手応え。たまると能力の習得につながる。"
+    },
+    {
+      "id": "SCHEME_FIT",
+      "term": "スキーム適合",
+      "category": "SYSTEM",
+      "text": "選手の能力が、球団の戦術（スキーム）にどれだけ合っているか。"
+    },
+    {
+      "id": "POSITION_FIT",
+      "term": "ポジション適性",
+      "category": "SYSTEM",
+      "text": "そのポジションをどれだけこなせるか。本来と違うポジションでは力を出しにくい。"
+    },
+    {
+      "id": "CHEMISTRY",
+      "term": "連携",
+      "category": "SYSTEM",
+      "text": "一緒に出場した選手どうしの息の合い方。続けて組むほど上がる。",
+      "aliases": [
+        "ケミストリー"
+      ]
+    },
+    {
+      "id": "FATIGUE",
+      "term": "疲労",
+      "category": "SYSTEM",
+      "text": "シーズンを通してたまる疲れ。高いと力が落ち、けがもしやすい。"
+    },
+    {
+      "id": "CONDITION",
+      "term": "コンディション",
+      "category": "SYSTEM",
+      "text": "その週の調子。練習の強さと休みで変わる。"
+    },
+    {
+      "id": "DEPTH_CHART",
+      "term": "デプスチャート",
+      "category": "SYSTEM",
+      "text": "ポジションごとの出場の順番。1番手が先発になる。"
+    },
+    {
+      "id": "GAME_PLAN",
+      "term": "ゲームプラン",
+      "category": "SYSTEM",
+      "text": "試合に向けた戦術の方針。ランとパスの割合、守備の攻め方などを決める。"
+    },
+    {
+      "id": "SALARY_CAP",
+      "term": "サラリーキャップ",
+      "category": "SYSTEM",
+      "text": "1球団が選手の年俸に使える上限。超えると契約できない。",
+      "aliases": [
+        "キャップ"
+      ]
+    },
+    {
+      "id": "DEAD_MONEY",
+      "term": "デッドマネー",
+      "category": "SYSTEM",
+      "text": "放出した選手の、保証された年俸の残り。キャップに残る。"
+    },
+    {
+      "id": "FREE_AGENT",
+      "term": "FA",
+      "category": "SYSTEM",
+      "text": "契約の切れた選手。どの球団とも契約できる。",
+      "aliases": [
+        "フリーエージェント"
+      ]
+    },
+    {
+      "id": "DRAFT",
+      "term": "ドラフト",
+      "category": "SYSTEM",
+      "text": "新人選手を順番に指名する場。成績の低い球団から指名する。"
+    },
+    {
+      "id": "PRACTICE_SQUAD",
+      "term": "プラクティス・スクワッド",
+      "category": "SYSTEM",
+      "text": "試合に出ない練習生の枠。必要になれば昇格できる。",
+      "aliases": [
+        "PS"
+      ]
+    },
+    {
+      "id": "ATTR_SPD",
+      "term": "スピード",
+      "category": "RATING",
+      "text": "能力値（SPD）。最高速度。",
+      "aliases": [
+        "SPD"
+      ]
+    },
+    {
+      "id": "ATTR_ACC",
+      "term": "加速",
+      "category": "RATING",
+      "text": "能力値（ACC）。初速。",
+      "aliases": [
+        "ACC"
+      ]
+    },
+    {
+      "id": "ATTR_AGI",
+      "term": "敏捷性",
+      "category": "RATING",
+      "text": "能力値（AGI）。方向転換。",
+      "aliases": [
+        "AGI"
+      ]
+    },
+    {
+      "id": "ATTR_STR",
+      "term": "パワー（能力値）",
+      "category": "RATING",
+      "text": "能力値（STR）。体の強さ。",
+      "aliases": [
+        "STR"
+      ]
+    },
+    {
+      "id": "ATTR_JMP",
+      "term": "ジャンプ",
+      "category": "RATING",
+      "text": "能力値（JMP）。跳躍。",
+      "aliases": [
+        "JMP"
+      ]
+    },
+    {
+      "id": "ATTR_STA",
+      "term": "スタミナ",
+      "category": "RATING",
+      "text": "能力値（STA）。消耗の速さ。",
+      "aliases": [
+        "STA"
+      ]
+    },
+    {
+      "id": "ATTR_INJ",
+      "term": "頑丈さ",
+      "category": "RATING",
+      "text": "能力値（INJ）。負傷耐性。",
+      "aliases": [
+        "INJ"
+      ]
+    },
+    {
+      "id": "ATTR_AWR",
+      "term": "状況把握",
+      "category": "RATING",
+      "text": "能力値（AWR）。攻撃側の認識力。",
+      "aliases": [
+        "AWR"
+      ]
+    },
+    {
+      "id": "ATTR_PRC",
+      "term": "プレー認識",
+      "category": "RATING",
+      "text": "能力値（PRC）。守備側の読み。",
+      "aliases": [
+        "PRC"
+      ]
+    },
+    {
+      "id": "ATTR_CMP",
+      "term": "冷静さ",
+      "category": "RATING",
+      "text": "能力値（CMP）。重圧下の安定。",
+      "aliases": [
+        "CMP"
+      ]
+    },
+    {
+      "id": "ATTR_DSC",
+      "term": "規律",
+      "category": "RATING",
+      "text": "能力値（DSC）。反則の少なさ。",
+      "aliases": [
+        "DSC"
+      ]
+    },
+    {
+      "id": "ATTR_BCV",
+      "term": "ラン視野",
+      "category": "RATING",
+      "text": "能力値（BCV）。穴を見る力。",
+      "aliases": [
+        "BCV"
+      ]
+    },
+    {
+      "id": "ATTR_ELU",
+      "term": "回避",
+      "category": "RATING",
+      "text": "能力値（ELU）。かわす技術。",
+      "aliases": [
+        "ELU"
+      ]
+    },
+    {
+      "id": "ATTR_BTK",
+      "term": "突破力",
+      "category": "RATING",
+      "text": "能力値（BTK）。タックルを弾く。",
+      "aliases": [
+        "BTK"
+      ]
+    },
+    {
+      "id": "ATTR_CAR",
+      "term": "ボール保持",
+      "category": "RATING",
+      "text": "能力値（CAR）。ファンブルしにくさ。",
+      "aliases": [
+        "CAR"
+      ]
+    },
+    {
+      "id": "ATTR_CTH",
+      "term": "捕球",
+      "category": "RATING",
+      "text": "能力値（CTH）。基本の捕球。",
+      "aliases": [
+        "CTH"
+      ]
+    },
+    {
+      "id": "ATTR_CIT",
+      "term": "競り合い捕球",
+      "category": "RATING",
+      "text": "能力値（CIT）。接触下の捕球。",
+      "aliases": [
+        "CIT"
+      ]
+    },
+    {
+      "id": "ATTR_SRR",
+      "term": "ショートルート",
+      "category": "RATING",
+      "text": "能力値（SRR）。0〜9yd。",
+      "aliases": [
+        "SRR"
+      ]
+    },
+    {
+      "id": "ATTR_MRR",
+      "term": "ミドルルート",
+      "category": "RATING",
+      "text": "能力値（MRR）。10〜19yd。",
+      "aliases": [
+        "MRR"
+      ]
+    },
+    {
+      "id": "ATTR_DRR",
+      "term": "ディープルート",
+      "category": "RATING",
+      "text": "能力値（DRR）。20yd〜。",
+      "aliases": [
+        "DRR"
+      ]
+    },
+    {
+      "id": "ATTR_RLS",
+      "term": "リリース",
+      "category": "RATING",
+      "text": "能力値（RLS）。プレスを外す。",
+      "aliases": [
+        "RLS"
+      ]
+    },
+    {
+      "id": "ATTR_THP",
+      "term": "肩の強さ",
+      "category": "RATING",
+      "text": "能力値（THP）。球速・射程。",
+      "aliases": [
+        "THP"
+      ]
+    },
+    {
+      "id": "ATTR_SAC",
+      "term": "短距離精度",
+      "category": "RATING",
+      "text": "能力値（SAC）。0〜9yd。",
+      "aliases": [
+        "SAC"
+      ]
+    },
+    {
+      "id": "ATTR_MAC",
+      "term": "中距離精度",
+      "category": "RATING",
+      "text": "能力値（MAC）。10〜19yd。",
+      "aliases": [
+        "MAC"
+      ]
+    },
+    {
+      "id": "ATTR_DAC",
+      "term": "長距離精度",
+      "category": "RATING",
+      "text": "能力値（DAC）。20yd〜。",
+      "aliases": [
+        "DAC"
+      ]
+    },
+    {
+      "id": "ATTR_TUP",
+      "term": "重圧下の投球",
+      "category": "RATING",
+      "text": "能力値（TUP）。プレッシャー時。",
+      "aliases": [
+        "TUP"
+      ]
+    },
+    {
+      "id": "ATTR_TOR",
+      "term": "移動中の投球",
+      "category": "RATING",
+      "text": "能力値（TOR）。ポケット外。",
+      "aliases": [
+        "TOR"
+      ]
+    },
+    {
+      "id": "ATTR_PAC",
+      "term": "プレーアクション（能力値）",
+      "category": "RATING",
+      "text": "能力値（PAC）。フェイク技術。",
+      "aliases": [
+        "PAC"
+      ]
+    },
+    {
+      "id": "ATTR_PKT",
+      "term": "ポケット感覚",
+      "category": "RATING",
+      "text": "能力値（PKT）。圧力を感じて動く。",
+      "aliases": [
+        "PKT"
+      ]
+    },
+    {
+      "id": "ATTR_DEC",
+      "term": "判断力",
+      "category": "RATING",
+      "text": "能力値（DEC）。投げる／捨てる判断。",
+      "aliases": [
+        "DEC"
+      ]
+    },
+    {
+      "id": "ATTR_RDP",
+      "term": "読みの速さ",
+      "category": "RATING",
+      "text": "能力値（RDP）。プログレッション。",
+      "aliases": [
+        "RDP"
+      ]
+    },
+    {
+      "id": "ATTR_PBP",
+      "term": "パスブロック（力）",
+      "category": "RATING",
+      "text": "能力値（PBP）。パワーラッシュへの対抗。",
+      "aliases": [
+        "PBP"
+      ]
+    },
+    {
+      "id": "ATTR_PBF",
+      "term": "パスブロック（技）",
+      "category": "RATING",
+      "text": "能力値（PBF）。フィネスラッシュへの対抗。",
+      "aliases": [
+        "PBF"
+      ]
+    },
+    {
+      "id": "ATTR_RBP",
+      "term": "ランブロック（力）",
+      "category": "RATING",
+      "text": "能力値（RBP）。押し込み。",
+      "aliases": [
+        "RBP"
+      ]
+    },
+    {
+      "id": "ATTR_RBF",
+      "term": "ランブロック（技）",
+      "category": "RATING",
+      "text": "能力値（RBF）。位置取り。",
+      "aliases": [
+        "RBF"
+      ]
+    },
+    {
+      "id": "ATTR_IMB",
+      "term": "インパクトブロック",
+      "category": "RATING",
+      "text": "能力値（IMB）。プル・リード・2列目。",
+      "aliases": [
+        "IMB"
+      ]
+    },
+    {
+      "id": "ATTR_TAK",
+      "term": "タックル",
+      "category": "RATING",
+      "text": "能力値（TAK）。倒す技術。",
+      "aliases": [
+        "TAK"
+      ]
+    },
+    {
+      "id": "ATTR_HIT",
+      "term": "ヒットパワー",
+      "category": "RATING",
+      "text": "能力値（HIT）。当たりの強さ。",
+      "aliases": [
+        "HIT"
+      ]
+    },
+    {
+      "id": "ATTR_PUR",
+      "term": "追走",
+      "category": "RATING",
+      "text": "能力値（PUR）。角度とハッスル。",
+      "aliases": [
+        "PUR"
+      ]
+    },
+    {
+      "id": "ATTR_BSH",
+      "term": "ブロック外し",
+      "category": "RATING",
+      "text": "能力値（BSH）。ブロックを外す。",
+      "aliases": [
+        "BSH"
+      ]
+    },
+    {
+      "id": "ATTR_PMV",
+      "term": "パワームーブ",
+      "category": "RATING",
+      "text": "能力値（PMV）。力のラッシュ。",
+      "aliases": [
+        "PMV"
+      ]
+    },
+    {
+      "id": "ATTR_FMV",
+      "term": "フィネスムーブ",
+      "category": "RATING",
+      "text": "能力値（FMV）。技のラッシュ。",
+      "aliases": [
+        "FMV"
+      ]
+    },
+    {
+      "id": "ATTR_MCV",
+      "term": "マンカバー（能力値）",
+      "category": "RATING",
+      "text": "能力値（MCV）。1対1。",
+      "aliases": [
+        "MCV"
+      ]
+    },
+    {
+      "id": "ATTR_ZCV",
+      "term": "ゾーンカバー（能力値）",
+      "category": "RATING",
+      "text": "能力値（ZCV）。担当範囲。",
+      "aliases": [
+        "ZCV"
+      ]
+    },
+    {
+      "id": "ATTR_PRS",
+      "term": "プレス（能力値）",
+      "category": "RATING",
+      "text": "能力値（PRS）。押さえ込み。",
+      "aliases": [
+        "PRS"
+      ]
+    },
+    {
+      "id": "ATTR_BSK",
+      "term": "ボールスキル",
+      "category": "RATING",
+      "text": "能力値（BSK）。奪う技術。",
+      "aliases": [
+        "BSK"
+      ]
+    },
+    {
+      "id": "ATTR_KPW",
+      "term": "キック力",
+      "category": "RATING",
+      "text": "能力値（KPW）。飛距離。",
+      "aliases": [
+        "KPW"
+      ]
+    },
+    {
+      "id": "ATTR_KAC",
+      "term": "キック精度",
+      "category": "RATING",
+      "text": "能力値（KAC）。正確さ。",
+      "aliases": [
+        "KAC"
+      ]
+    }
+  ]
+}

@@ -79,6 +79,10 @@ export type WorkerJob =
   /** Points a player's knacks at an ability (none: her nearest epiphany; T6-11). */
   | { readonly kind: 'setKnackFocus'; readonly playerId: string; readonly ability?: string }
   | { readonly kind: 'setSetting'; readonly key: 'passGameDays' | 'fanService' | 'romance' | 'display' | 'difficulty'; readonly value: string }
+  /** The tutorial (T7-04, docs/02 §15): the state, a guide read, the guides again. */
+  | { readonly kind: 'tutorial' }
+  | { readonly kind: 'tutorialSeen'; readonly screen: string }
+  | { readonly kind: 'tutorialReset' }
   | { readonly kind: 'roster' }
   | { readonly kind: 'depth' }
   | { readonly kind: 'autoDepth' }
@@ -569,6 +573,13 @@ export interface AdvanceData {
   readonly userInPlayoffs?: boolean;
 }
 
+/** The tutorial (T7-04, docs/02 §15): whether the guides show, and the screens already guided. */
+export interface TutorialData {
+  /** The first season, or the user asked to see the guides again. */
+  readonly active: boolean;
+  readonly seen: readonly string[];
+}
+
 /** Worker → UI: a job's result. */
 export type JobResult =
   | { readonly kind: 'demoMatch'; readonly match: DemoMatchSummary }
@@ -596,6 +607,9 @@ export type JobResult =
   | { readonly kind: 'replayEvent'; readonly data: ReplayData }
   | { readonly kind: 'setKnackFocus'; readonly data: { readonly ok: true } }
   | { readonly kind: 'setSetting'; readonly data: CalendarData }
+  | { readonly kind: 'tutorial'; readonly data: TutorialData }
+  | { readonly kind: 'tutorialSeen'; readonly data: TutorialData }
+  | { readonly kind: 'tutorialReset'; readonly data: TutorialData }
   | { readonly kind: 'roster'; readonly data: RosterData }
   | { readonly kind: 'depth'; readonly data: DepthData }
   | { readonly kind: 'autoDepth'; readonly depth: DepthChart }

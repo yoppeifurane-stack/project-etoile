@@ -30,6 +30,7 @@ export function Layout({
   section,
   available,
   onNavigate,
+  onHelp,
   children,
 }: {
   data: DashboardData | null;
@@ -37,6 +38,8 @@ export function Layout({
   /** The sections that have a screen. */
   available: ReadonlySet<Section>;
   onNavigate: (s: Section) => void;
+  /** The screen's 「？」 (T7-04, docs/06 §8): its help and the glossary. */
+  onHelp?: () => void;
   children: ReactNode;
 }) {
   const u = data?.user;
@@ -69,6 +72,11 @@ export function Layout({
         <span>{t('layout.cap', { value: t('layout.notSet') })}</span>
         <span>{t('layout.learning', { value: t('layout.notSet') })}</span>
         <span>{t('layout.notifications', { n: 0 })}</span>
+        {onHelp && (
+          <button type="button" className="help-button" onClick={onHelp} aria-label={t('help.openLabel')} title={t('help.openLabel')}>
+            {t('help.open')}
+          </button>
+        )}
         <button type="button" disabled title={t('layout.nextWeekBlocked')}>
           {t('layout.nextWeek')}
         </button>

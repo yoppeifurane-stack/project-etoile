@@ -1723,5 +1723,22 @@
   "assets.scene.offseason": "オフシーズン",
   "assets.scene.draft": "ドラフト",
   "assets.scene.playoff": "プレーオフ",
-  "assets.scene.milestone": "節目"
+  "assets.scene.milestone": "節目",
+  "glossary.hint": "{term}：{text}",
+  "guide.label": "{name}の案内",
+  "guide.ok": "わかった",
+  "guide.next": "次へ ▼",
+  "help.heading": "ヘルプ",
+  "help.open": "？",
+  "help.openLabel": "この画面のヘルプと用語集",
+  "help.close": "閉じる",
+  "help.screen": "この画面",
+  "help.glossary": "用語集",
+  "help.search": "用語を探す",
+  "help.category": "分類",
+  "help.allCategories": "すべての分類",
+  "help.count": "{n}語",
+  "settings.tutorial": "チュートリアルをもう一度見る",
+  "settings.tutorialDone": "次に各画面を開いたとき、アシスタントGMがもう一度案内します。",
+  "settings.glossary": "用語集"
 }
