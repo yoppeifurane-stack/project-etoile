@@ -173,5 +173,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 6 | T6-19 汎用・練習 100件 | ✅ |
 | Phase 6 | T6-20 試合・季節・グループ・ライバル 96件 | ✅ |
 | Phase 7 | T7-00 ADR-009・設計書 | ✅ |
+| Phase 7 | AS-01 アセットの仕様 | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
