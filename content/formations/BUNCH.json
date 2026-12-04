@@ -1,0 +1,21 @@
+{
+  "id": "BUNCH",
+  "name": "Bunch",
+  "nameJa": "バンチ",
+  "qb": "SHOTGUN",
+  "variants": {
+    "11": {
+      "QB": "BF",
+      "RB": "BF",
+      "X": "WL",
+      "Y": "INLINE_R",
+      "SR": "SR",
+      "Z": "SR",
+      "LT": "OL",
+      "LG": "OL",
+      "C": "OL",
+      "RG": "OL",
+      "RT": "OL"
+    }
+  }
+}

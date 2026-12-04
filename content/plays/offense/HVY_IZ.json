@@ -1,0 +1,17 @@
+{
+  "id": "HVY_IZ",
+  "name": "Inside Zone",
+  "nameJa": "インサイドゾーン",
+  "formation": "HEAVY",
+  "personnel": "13",
+  "kind": "RUN",
+  "family": "RUN_INSIDE",
+  "run": {
+    "concept": "IZ",
+    "carrier": "RB"
+  },
+  "aiTags": [
+    "shortYardage"
+  ],
+  "baseWeight": 3
+}

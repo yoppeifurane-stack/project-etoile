@@ -1,0 +1,41 @@
+{
+  "id": "SG_SHALLOW",
+  "name": "Shallow Cross",
+  "nameJa": "シャロークロス",
+  "formation": "SHOTGUN",
+  "personnel": "11",
+  "kind": "PASS",
+  "family": "INTERMEDIATE",
+  "drop": "SG_3",
+  "protection": "SLIDE_6",
+  "routes": {
+    "X": {
+      "route": "DIG"
+    },
+    "SL": {
+      "route": "SHALLOW"
+    },
+    "Y": {
+      "route": "SEAM"
+    },
+    "Z": {
+      "route": "CURL"
+    },
+    "RB": {
+      "route": "CHECK",
+      "blitzCheck": true
+    }
+  },
+  "progression": [
+    "SL",
+    "X",
+    "Y",
+    "Z",
+    "RB"
+  ],
+  "aiTags": [
+    "vsCover1",
+    "3rdMedium"
+  ],
+  "baseWeight": 1
+}

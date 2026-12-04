@@ -1,0 +1,41 @@
+{
+  "id": "BUN_FLOOD",
+  "name": "Bunch Flood",
+  "nameJa": "バンチ・フラッド",
+  "formation": "BUNCH",
+  "personnel": "11",
+  "kind": "PASS",
+  "family": "INTERMEDIATE",
+  "drop": "SG_5",
+  "protection": "SLIDE_6",
+  "routes": {
+    "SR": {
+      "route": "GO"
+    },
+    "Y": {
+      "route": "SAIL"
+    },
+    "Z": {
+      "route": "FLAT"
+    },
+    "X": {
+      "route": "DIG"
+    },
+    "RB": {
+      "route": "CHECK",
+      "blitzCheck": true
+    }
+  },
+  "progression": [
+    "Y",
+    "Z",
+    "X",
+    "SR",
+    "RB"
+  ],
+  "aiTags": [
+    "vsCover3",
+    "3rdMedium"
+  ],
+  "baseWeight": 2
+}

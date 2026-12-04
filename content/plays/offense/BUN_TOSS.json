@@ -1,0 +1,15 @@
+{
+  "id": "BUN_TOSS",
+  "name": "Toss",
+  "nameJa": "トス",
+  "formation": "BUNCH",
+  "personnel": "11",
+  "kind": "RUN",
+  "family": "RUN_OUTSIDE",
+  "run": {
+    "concept": "TOSS",
+    "carrier": "RB"
+  },
+  "aiTags": [],
+  "baseWeight": 2
+}

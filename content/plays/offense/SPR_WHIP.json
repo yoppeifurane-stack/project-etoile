@@ -1,0 +1,40 @@
+{
+  "id": "SPR_WHIP",
+  "name": "Whip",
+  "nameJa": "ウィップ",
+  "formation": "SPREAD",
+  "personnel": "10",
+  "kind": "PASS",
+  "family": "QUICK",
+  "drop": "SG_QUICK",
+  "protection": "FIVE",
+  "routes": {
+    "X": {
+      "route": "HITCH"
+    },
+    "SL": {
+      "route": "WHIP"
+    },
+    "SR": {
+      "route": "WHIP"
+    },
+    "Z": {
+      "route": "HITCH"
+    },
+    "RB": {
+      "route": "ARROW"
+    }
+  },
+  "progression": [
+    "SL",
+    "SR",
+    "X",
+    "Z",
+    "RB"
+  ],
+  "aiTags": [
+    "vsCover1",
+    "3rdShort"
+  ],
+  "baseWeight": 3
+}

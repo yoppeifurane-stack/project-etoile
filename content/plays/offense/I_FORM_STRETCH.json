@@ -1,0 +1,15 @@
+{
+  "id": "I_FORM_STRETCH",
+  "name": "Stretch",
+  "nameJa": "ストレッチ",
+  "formation": "I_FORM",
+  "personnel": "21",
+  "kind": "RUN",
+  "family": "RUN_OUTSIDE",
+  "run": {
+    "concept": "STRETCH",
+    "carrier": "RB"
+  },
+  "aiTags": [],
+  "baseWeight": 2
+}

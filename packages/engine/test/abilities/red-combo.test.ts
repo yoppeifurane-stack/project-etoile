@@ -131,7 +131,7 @@ describe('red abilities (docs/04 §9)', () => {
       );
     const count = (id: string | null) => {
       let n = 0;
-      for (let s = 1n; s <= 8n; s++) {
+      for (let s = 1n; s <= 16n; s++) {
         const home = id ? everyone(standardTeam('HOME'), id) : standardTeam('HOME');
         const away = id ? everyone(standardTeam('AWAY'), id) : standardTeam('AWAY');
         n += simulateMatch({

@@ -1,0 +1,21 @@
+{
+  "id": "PISTOL_ACE",
+  "name": "Pistol Ace",
+  "nameJa": "ピストル・エース",
+  "qb": "PISTOL",
+  "variants": {
+    "12": {
+      "QB": "BF",
+      "RB": "BF",
+      "X": "WL",
+      "Y2": "INLINE_L",
+      "Y": "INLINE_R",
+      "Z": "WR",
+      "LT": "OL",
+      "LG": "OL",
+      "C": "OL",
+      "RG": "OL",
+      "RT": "OL"
+    }
+  }
+}

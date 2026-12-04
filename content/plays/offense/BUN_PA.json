@@ -1,0 +1,41 @@
+{
+  "id": "BUN_PA",
+  "name": "PA Cross",
+  "nameJa": "PAクロス",
+  "formation": "BUNCH",
+  "personnel": "11",
+  "kind": "PASS",
+  "family": "PLAY_ACTION",
+  "drop": "PA_SG",
+  "protection": "SLIDE_6",
+  "routes": {
+    "SR": {
+      "route": "CROSS"
+    },
+    "Z": {
+      "route": "CORNER"
+    },
+    "Y": {
+      "route": "FLAT"
+    },
+    "X": {
+      "route": "POST"
+    },
+    "RB": {
+      "route": "CHECK",
+      "blitzCheck": true
+    }
+  },
+  "progression": [
+    "SR",
+    "Z",
+    "X",
+    "Y",
+    "RB"
+  ],
+  "aiTags": [
+    "vsCover3",
+    "1stDown"
+  ],
+  "baseWeight": 2
+}

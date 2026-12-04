@@ -1,0 +1,17 @@
+{
+  "id": "SPR_ZONE_READ",
+  "name": "Zone Read",
+  "nameJa": "ゾーンリード",
+  "formation": "SPREAD",
+  "personnel": "10",
+  "kind": "RUN",
+  "family": "RUN_OUTSIDE",
+  "run": {
+    "concept": "ZONE_READ",
+    "carrier": "QB"
+  },
+  "aiTags": [
+    "vsLoadedBox"
+  ],
+  "baseWeight": 1
+}

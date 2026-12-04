@@ -1,0 +1,15 @@
+{
+  "id": "PAC_STRETCH",
+  "name": "Stretch",
+  "nameJa": "ストレッチ",
+  "formation": "PISTOL_ACE",
+  "personnel": "12",
+  "kind": "RUN",
+  "family": "RUN_OUTSIDE",
+  "run": {
+    "concept": "STRETCH",
+    "carrier": "RB"
+  },
+  "aiTags": [],
+  "baseWeight": 2
+}

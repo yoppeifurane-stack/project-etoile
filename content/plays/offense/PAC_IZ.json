@@ -1,0 +1,17 @@
+{
+  "id": "PAC_IZ",
+  "name": "Inside Zone",
+  "nameJa": "インサイドゾーン",
+  "formation": "PISTOL_ACE",
+  "personnel": "12",
+  "kind": "RUN",
+  "family": "RUN_INSIDE",
+  "run": {
+    "concept": "IZ",
+    "carrier": "RB"
+  },
+  "aiTags": [
+    "1stDown"
+  ],
+  "baseWeight": 3
+}

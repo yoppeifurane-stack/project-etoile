@@ -47,16 +47,22 @@ describe('content/formations (docs/03 §3.4)', () => {
     .filter((f) => f.endsWith('.json'))
     .sort();
 
-  it('has the 7 MVP formations, one file each, named after the id', () => {
+  it('has the 13 formations (7 MVP + 6 of T7-06), one file each, named after the id', () => {
     const loaded = files.map((f) => [f, load(FormationSchema, `formations/${f}`)] as const);
     for (const [file, f] of loaded) assert.equal(file, `${f.id}.json`);
     assert.deepEqual(ids(loaded.map(([, f]) => f)), [
+      'BUNCH',
+      'DOUBLES',
       'EMPTY',
       'GOAL_LINE',
+      'HEAVY',
       'I_FORM',
+      'I_TIGHT',
       'PISTOL',
+      'PISTOL_ACE',
       'SHOTGUN',
       'SINGLEBACK',
+      'SPREAD',
       'TRIPS',
     ]);
   });
@@ -70,6 +76,12 @@ describe('content/formations (docs/03 §3.4)', () => {
       TRIPS: ['11'],
       EMPTY: ['00', '10'],
       GOAL_LINE: ['13', '22'],
+      DOUBLES: ['11'],
+      SPREAD: ['10'],
+      BUNCH: ['11'],
+      HEAVY: ['13'],
+      PISTOL_ACE: ['12'],
+      I_TIGHT: ['22'],
     };
     for (const f of files) {
       const formation = load(FormationSchema, `formations/${f}`);
@@ -100,9 +112,10 @@ describe('content/fronts.json (docs/03 §3.5)', () => {
 });
 
 describe('content/routes.json (docs/03 §6.1)', () => {
-  it('has the 19 routes of the table', () => {
+  it('has the 25 routes of the table (19 MVP + 6 of T7-06)', () => {
     const { routes } = load(RoutesFileSchema, 'routes.json');
     assert.deepEqual(ids(routes), [
+      'ARROW',
       'BUBBLE',
       'CHECK',
       'COMEBACK',
@@ -116,12 +129,17 @@ describe('content/routes.json (docs/03 §6.1)', () => {
       'HITCH',
       'OUT',
       'POST',
+      'POST_CORNER',
       'QUICK_OUT',
+      'SAIL',
       'SCREEN',
       'SEAM',
+      'SHALLOW',
       'SLANT',
       'STICK',
+      'TUNNEL',
       'WHEEL',
+      'WHIP',
     ]);
   });
 
@@ -135,13 +153,14 @@ describe('content/routes.json (docs/03 §6.1)', () => {
     assert.deepEqual(go?.catchDepth, { min: 25, max: 40 });
   });
 
-  it('bubble screens are blocked by receivers only; the RB screen by 3 linemen (T1-11)', () => {
+  it('bubble screens are blocked by receivers only; the RB screen by 3 linemen (T1-11), the tunnel by 2', () => {
     const { routes } = load(RoutesFileSchema, 'routes.json');
     assert.deepEqual(
       routes.filter((r) => r.class === 'SCREEN').map((r) => [r.id, r.screenOl]),
       [
         ['BUBBLE', 0],
         ['SCREEN', 3],
+        ['TUNNEL', 2],
       ],
     );
   });
@@ -164,9 +183,21 @@ describe('content/coverages.json (docs/03 §6.5)', () => {
 });
 
 describe('content/run_concepts.json (docs/03 §7.1, §7.4)', () => {
-  it('has the 7 MVP concepts with lane base values', () => {
+  it('has the 11 concepts (7 MVP + 4 of T7-06) with lane base values', () => {
     const { concepts } = load(RunConceptsFileSchema, 'run_concepts.json');
-    assert.deepEqual(ids(concepts), ['COUNTER', 'DRAW', 'IZ', 'OZ', 'POWER', 'SNEAK', 'TOSS']);
+    assert.deepEqual(ids(concepts), [
+      'COUNTER',
+      'DRAW',
+      'DUO',
+      'IZ',
+      'OZ',
+      'POWER',
+      'SNEAK',
+      'STRETCH',
+      'TOSS',
+      'TRAP',
+      'ZONE_READ',
+    ]);
     const iz = concepts.find((c) => c.id === 'IZ');
     assert.deepEqual(iz?.laneBase, { main: 0.3, bounce: -0.2, cutback: 0.0 });
   });
@@ -200,8 +231,8 @@ function loadPack(): ContentPack {
 describe('content/plays (docs/03 §16)', () => {
   const pack = loadPack();
 
-  it('has about 36 offensive plays and about 20 defensive calls', () => {
-    assert.ok(pack.offPlays.length >= 32 && pack.offPlays.length <= 40, `${pack.offPlays.length}`);
+  it('has about 90 offensive plays (T7-06) and about 20 defensive calls', () => {
+    assert.ok(pack.offPlays.length >= 85 && pack.offPlays.length <= 95, `${pack.offPlays.length}`);
     assert.ok(pack.defCalls.length >= 18 && pack.defCalls.length <= 24, `${pack.defCalls.length}`);
   });
 

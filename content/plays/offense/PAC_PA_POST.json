@@ -1,0 +1,31 @@
+{
+  "id": "PAC_PA_POST",
+  "name": "PA Post",
+  "nameJa": "PAポスト",
+  "formation": "PISTOL_ACE",
+  "personnel": "12",
+  "kind": "PASS",
+  "family": "PLAY_ACTION",
+  "drop": "PA_SG",
+  "protection": "MAX_7",
+  "routes": {
+    "X": {
+      "route": "POST"
+    },
+    "Z": {
+      "route": "DIG"
+    },
+    "Y": {
+      "route": "SAIL"
+    }
+  },
+  "progression": [
+    "X",
+    "Z",
+    "Y"
+  ],
+  "aiTags": [
+    "vsCover3"
+  ],
+  "baseWeight": 3
+}

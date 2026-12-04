@@ -1,0 +1,40 @@
+{
+  "id": "DBL_POST_CORNER",
+  "name": "Post-Corner",
+  "nameJa": "ポストコーナー",
+  "formation": "DOUBLES",
+  "personnel": "11",
+  "kind": "PASS",
+  "family": "DEEP_SHOT",
+  "drop": "SG_5",
+  "protection": "SLIDE_6",
+  "routes": {
+    "X": {
+      "route": "POST_CORNER"
+    },
+    "Z": {
+      "route": "POST"
+    },
+    "Y": {
+      "route": "SEAM"
+    },
+    "SR": {
+      "route": "SHALLOW"
+    },
+    "RB": {
+      "route": "CHECK",
+      "blitzCheck": true
+    }
+  },
+  "progression": [
+    "X",
+    "Z",
+    "Y",
+    "SR",
+    "RB"
+  ],
+  "aiTags": [
+    "vsCover4"
+  ],
+  "baseWeight": 2
+}

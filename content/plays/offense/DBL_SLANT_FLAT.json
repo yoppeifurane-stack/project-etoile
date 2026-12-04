@@ -1,0 +1,40 @@
+{
+  "id": "DBL_SLANT_FLAT",
+  "name": "Slant-Flat",
+  "nameJa": "スラント・フラット",
+  "formation": "DOUBLES",
+  "personnel": "11",
+  "kind": "PASS",
+  "family": "QUICK",
+  "drop": "SG_QUICK",
+  "protection": "FIVE",
+  "routes": {
+    "X": {
+      "route": "SLANT"
+    },
+    "Y": {
+      "route": "FLAT"
+    },
+    "SR": {
+      "route": "SLANT"
+    },
+    "Z": {
+      "route": "HITCH"
+    },
+    "RB": {
+      "route": "CHECK"
+    }
+  },
+  "progression": [
+    "X",
+    "Y",
+    "SR",
+    "Z",
+    "RB"
+  ],
+  "aiTags": [
+    "vsCover3",
+    "3rdShort"
+  ],
+  "baseWeight": 3
+}

@@ -1,0 +1,39 @@
+{
+  "id": "SPR_BUBBLE",
+  "name": "Bubble",
+  "nameJa": "バブル",
+  "formation": "SPREAD",
+  "personnel": "10",
+  "kind": "PASS",
+  "family": "SCREEN",
+  "drop": "SG_QUICK",
+  "protection": "FIVE",
+  "routes": {
+    "SL": {
+      "route": "BUBBLE"
+    },
+    "X": {
+      "route": "HITCH"
+    },
+    "SR": {
+      "route": "SLANT"
+    },
+    "Z": {
+      "route": "SLANT"
+    },
+    "RB": {
+      "route": "CHECK"
+    }
+  },
+  "progression": [
+    "SL",
+    "SR",
+    "Z",
+    "X",
+    "RB"
+  ],
+  "aiTags": [
+    "vsLoadedBox"
+  ],
+  "baseWeight": 2
+}

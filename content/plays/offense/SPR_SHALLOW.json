@@ -1,0 +1,40 @@
+{
+  "id": "SPR_SHALLOW",
+  "name": "Shallow Cross",
+  "nameJa": "シャロークロス",
+  "formation": "SPREAD",
+  "personnel": "10",
+  "kind": "PASS",
+  "family": "INTERMEDIATE",
+  "drop": "SG_3",
+  "protection": "FIVE",
+  "routes": {
+    "X": {
+      "route": "DIG"
+    },
+    "SL": {
+      "route": "SHALLOW"
+    },
+    "SR": {
+      "route": "SEAM"
+    },
+    "Z": {
+      "route": "CURL"
+    },
+    "RB": {
+      "route": "CHECK"
+    }
+  },
+  "progression": [
+    "SL",
+    "X",
+    "SR",
+    "Z",
+    "RB"
+  ],
+  "aiTags": [
+    "vsCover1",
+    "3rdMedium"
+  ],
+  "baseWeight": 1
+}

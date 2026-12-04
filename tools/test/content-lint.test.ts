@@ -27,7 +27,7 @@ describe('pnpm content:lint', () => {
     const { status, out } = lint();
     assert.equal(status, 0, out);
     assert.match(out, /0 errors/);
-    assert.match(out, /⚠ content\/routes\.json/);
+    assert.match(out, /⚠ content\/coverages\.json/);
   });
 
   it('fails on broken content and says which file, where and why', () => {

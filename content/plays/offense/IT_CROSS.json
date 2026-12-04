@@ -1,0 +1,31 @@
+{
+  "id": "IT_CROSS",
+  "name": "TE Cross",
+  "nameJa": "TEクロス",
+  "formation": "I_TIGHT",
+  "personnel": "22",
+  "kind": "PASS",
+  "family": "INTERMEDIATE",
+  "drop": "UC_5",
+  "protection": "MAX_7",
+  "routes": {
+    "X": {
+      "route": "DIG"
+    },
+    "Y": {
+      "route": "CROSS"
+    },
+    "Y2": {
+      "route": "SAIL"
+    }
+  },
+  "progression": [
+    "Y",
+    "X",
+    "Y2"
+  ],
+  "aiTags": [
+    "vsCover1"
+  ],
+  "baseWeight": 1
+}

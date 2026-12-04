@@ -1,0 +1,17 @@
+{
+  "id": "PAC_ZONE_READ",
+  "name": "Zone Read",
+  "nameJa": "ゾーンリード",
+  "formation": "PISTOL_ACE",
+  "personnel": "12",
+  "kind": "RUN",
+  "family": "RUN_OUTSIDE",
+  "run": {
+    "concept": "ZONE_READ",
+    "carrier": "QB"
+  },
+  "aiTags": [
+    "vsLoadedBox"
+  ],
+  "baseWeight": 1
+}

@@ -1,0 +1,17 @@
+{
+  "id": "DBL_IZ",
+  "name": "Inside Zone",
+  "nameJa": "インサイドゾーン",
+  "formation": "DOUBLES",
+  "personnel": "11",
+  "kind": "RUN",
+  "family": "RUN_INSIDE",
+  "run": {
+    "concept": "IZ",
+    "carrier": "RB"
+  },
+  "aiTags": [
+    "1stDown"
+  ],
+  "baseWeight": 3
+}

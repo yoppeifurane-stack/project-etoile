@@ -1,0 +1,40 @@
+{
+  "id": "SPR_DEEP_CROSS",
+  "name": "Deep Cross",
+  "nameJa": "ディープクロス",
+  "formation": "SPREAD",
+  "personnel": "10",
+  "kind": "PASS",
+  "family": "DEEP_SHOT",
+  "drop": "SG_5",
+  "protection": "SLIDE_6",
+  "routes": {
+    "X": {
+      "route": "GO"
+    },
+    "SL": {
+      "route": "CROSS"
+    },
+    "SR": {
+      "route": "POST_CORNER"
+    },
+    "Z": {
+      "route": "DIG"
+    },
+    "RB": {
+      "route": "WHEEL",
+      "blitzCheck": true
+    }
+  },
+  "progression": [
+    "SR",
+    "SL",
+    "X",
+    "Z",
+    "RB"
+  ],
+  "aiTags": [
+    "vsCover3"
+  ],
+  "baseWeight": 2
+}

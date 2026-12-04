@@ -1,0 +1,21 @@
+{
+  "id": "HEAVY",
+  "name": "Heavy",
+  "nameJa": "ヘビー",
+  "qb": "UNDER_CENTER",
+  "variants": {
+    "13": {
+      "QB": "BF",
+      "RB": "BF",
+      "X": "WL",
+      "Y2": "INLINE_L",
+      "Y": "INLINE_R",
+      "Y3": "INLINE_R",
+      "LT": "OL",
+      "LG": "OL",
+      "C": "OL",
+      "RG": "OL",
+      "RT": "OL"
+    }
+  }
+}

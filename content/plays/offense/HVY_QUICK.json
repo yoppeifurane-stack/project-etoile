@@ -1,0 +1,32 @@
+{
+  "id": "HVY_QUICK",
+  "name": "Quick",
+  "nameJa": "クイック",
+  "formation": "HEAVY",
+  "personnel": "13",
+  "kind": "PASS",
+  "family": "QUICK",
+  "drop": "UC_3",
+  "protection": "MAX_7",
+  "routes": {
+    "X": {
+      "route": "SLANT"
+    },
+    "Y": {
+      "route": "FLAT"
+    },
+    "Y2": {
+      "route": "HITCH"
+    }
+  },
+  "progression": [
+    "X",
+    "Y",
+    "Y2"
+  ],
+  "aiTags": [
+    "vsBlitz",
+    "3rdShort"
+  ],
+  "baseWeight": 3
+}

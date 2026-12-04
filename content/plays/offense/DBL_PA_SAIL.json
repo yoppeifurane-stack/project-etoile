@@ -1,0 +1,41 @@
+{
+  "id": "DBL_PA_SAIL",
+  "name": "PA Sail",
+  "nameJa": "PAセイル",
+  "formation": "DOUBLES",
+  "personnel": "11",
+  "kind": "PASS",
+  "family": "PLAY_ACTION",
+  "drop": "PA_SG",
+  "protection": "SLIDE_6",
+  "routes": {
+    "X": {
+      "route": "POST"
+    },
+    "Y": {
+      "route": "SAIL"
+    },
+    "Z": {
+      "route": "COMEBACK"
+    },
+    "SR": {
+      "route": "FLAT"
+    },
+    "RB": {
+      "route": "CHECK",
+      "blitzCheck": true
+    }
+  },
+  "progression": [
+    "Y",
+    "X",
+    "Z",
+    "SR",
+    "RB"
+  ],
+  "aiTags": [
+    "vsCover3",
+    "1stDown"
+  ],
+  "baseWeight": 2
+}

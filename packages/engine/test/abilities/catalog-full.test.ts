@@ -108,8 +108,8 @@ describe('engine reads of the T7-06 abilities', () => {
     );
   });
 
-  it('Penalty Prone: more fouls by the holder, none added to the others', () => {
-    const lt = 'HOME-OT1';
+  it('Penalty Prone: more fouls by the holders, none added to the others', () => {
+    const line = ['HOME-OT1', 'HOME-OT2', 'HOME-OG1', 'HOME-OG2', 'HOME-C1'];
     const count = (home: TeamSnapshot) => {
       let mine = 0;
       let others = 0;
@@ -126,13 +126,15 @@ describe('engine reads of the T7-06 abilities', () => {
           options: { playoff: false },
         }).plays)
           for (const f of p.result.penalties ?? []) {
-            if (f.playerId === lt) mine++;
+            if (f.playerId && line.includes(f.playerId)) mine++;
             else if (f.playerId?.startsWith('HOME-')) others++;
           }
       return { mine, others };
     };
     const plain = count(standardTeam('HOME'));
-    const prone = count(give(standardTeam('HOME'), { [lt]: ['RED_PENALTY'] }));
+    const prone = count(
+      give(standardTeam('HOME'), Object.fromEntries(line.map((id) => [id, ['RED_PENALTY']]))),
+    );
     assert.ok(prone.mine > plain.mine * 1.3, `${prone.mine} vs ${plain.mine}`);
     assert.ok(Math.abs(prone.others - plain.others) < Math.max(8, plain.others * 0.35));
   });
