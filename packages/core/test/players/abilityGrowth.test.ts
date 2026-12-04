@@ -57,7 +57,7 @@ describe('ability growth (T4-12, docs/04 §12)', () => {
     assert.equal(line!.chance, g.promotion.RARE.chance);
     assert.equal(promotionLines(p, { games: 5, awards: [] }, c.abilities, g)[0]!.chance, 0);
     assert.equal(promotionLines({ ...p, attrs: attrs(70) }, { games: 17, awards: [] }, c.abilities, g)[0]!.chance, 0);
-    const e = { ...p, attrs: attrs(79), abilities: ['QB_SURGEON'] };
+    const e = { ...p, attrs: attrs(77), abilities: ['QB_SURGEON'] };
     const lines = promotionLines(e, { games: 17, awards: [] }, c.abilities, g);
     assert.deepEqual(lines.map((l) => [l.kind, l.to, l.chance]), [
       ['PROMOTION', 'QB_MAESTRO', 0],
@@ -87,7 +87,7 @@ describe('ability growth (T4-12, docs/04 §12)', () => {
 });
 
 describe('the ability thermostat (docs/05 §7.2)', () => {
-  it('Legendary by the number of holders (D-20), Elite, Rare and red (T4-18), ±20% epiphanies out of the targets', () => {
+  it('Legendary by the number of holders (D-20), Elite, Rare and red (T4-18), halved or ×1.5 epiphanies out of the band', () => {
     const g = c.abilityGrowth;
     const sh = { legendaryPct: 0.8, legendaryCount: 12, elitePct: 12, rarePct: 40, redPct: 30, positivePerStarter: 2 };
     assert.deepEqual(abilityThermostat(sh, g), {
@@ -96,11 +96,11 @@ describe('the ability thermostat (docs/05 §7.2)', () => {
     });
     assert.deepEqual(abilityThermostat({ ...sh, legendaryCount: 5, elitePct: 8, rarePct: 30, redPct: 22, positivePerStarter: 2.5 }, g), {
       rarityScale: { RARE: 1.2, ELITE: 1.6, LEGENDARY: 2, NEGATIVE: 1.25 },
-      epiphanyScale: 0.8,
+      epiphanyScale: 0.5,
     });
     assert.deepEqual(abilityThermostat({ ...sh, legendaryCount: 20, elitePct: 16, rarePct: 50, redPct: 40, positivePerStarter: 1.2 }, g), {
       rarityScale: { RARE: 0.85, ELITE: 0.7, LEGENDARY: 0.5, NEGATIVE: 0.8 },
-      epiphanyScale: 1.2,
+      epiphanyScale: 1.5,
     });
   });
 });

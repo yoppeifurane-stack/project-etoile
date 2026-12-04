@@ -4,15 +4,15 @@
   "epiphany": {
     "rarities": {
       "UNCOMMON": {
-        "minLevel": 70,
-        "chance": 0.004
+        "minLevel": 68,
+        "chance": 0.002
       },
       "RARE": {
-        "minLevel": 74,
-        "chance": 0.0025
+        "minLevel": 72,
+        "chance": 0.005
       },
       "ELITE": {
-        "minLevel": 78,
+        "minLevel": 76,
         "chance": 0.004
       }
     },
@@ -23,12 +23,12 @@
   },
   "promotion": {
     "RARE": {
-      "minLevel": 75,
+      "minLevel": 73,
       "minGames": 10,
       "chance": 0.5
     },
     "ELITE": {
-      "minLevel": 80,
+      "minLevel": 78,
       "minGames": 12,
       "chance": 0.2
     }
@@ -40,21 +40,21 @@
       "DPOY",
       "ALL_LEAGUE_1"
     ],
-    "minLevel": 78,
+    "minLevel": 76,
     "chance": 0.25
   },
   "thermostat": {
-    "LEGENDARY": { "range": [8, 15], "high": 0.5, "low": 2 },
+    "LEGENDARY": { "range": [10, 14], "high": 0.5, "low": 2 },
     "ELITE": { "range": [10, 15], "high": 0.7, "low": 1.6 },
     "RARE": { "range": [35, 45], "high": 0.85, "low": 1.2 },
     "NEGATIVE": { "range": [25, 35], "high": 0.8, "low": 1.25 },
-    "positivePerStarter": { "range": [1.6, 2.2], "high": 0.5, "low": 1.5 }
+    "positivePerStarter": { "range": [1.7, 2.1], "high": 0.5, "low": 1.5 }
   },
   "loss": {
-    "UNCOMMON": 70,
-    "RARE": 74,
-    "ELITE": 78,
-    "LEGENDARY": 80
+    "UNCOMMON": 68,
+    "RARE": 72,
+    "ELITE": 76,
+    "LEGENDARY": 78
   },
   "knack": { "perLevel": 0.25, "maxLevel": 5, "pointsPerLevel": 2, "aiPerWeek": 0.3 }
 }
