@@ -1,0 +1,874 @@
+{
+  "id": "mio_story",
+  "events": [
+    {
+      "id": "mio_story_01",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "書き込みだらけのプレーブック",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [],
+        "level": {}
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "チームミーティングが終わったあとの会議室。{A}だけが席に残り、プレーブックに細かな字で何かを書き込んでいる。",
+          "location": "office"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "ミオ、まだ残っていたのか。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……はい。さっきの説明、全部読み直してました。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "余白は英語の走り書きで埋まっていた。相手チームのフォーメーションごとに、矢印と短いメモが並んでいる。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "読むのは得意なんです。話すのは……ミーティングで一言も言えなかったの、見てたでしょう。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "notes",
+          "textJa": "このメモ、みんなにも見せてほしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……わたしのメモを？　字、汚いですよ。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、読んでもらえるなら……少し清書しておきます。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "pace",
+          "textJa": "話すのは自分のペースでいい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そんなふうに言われたの、初めてです。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ありがとうございます。まずは、プレーで覚えてもらいます。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_story_02",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "届かなかったコール",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [
+          "mio_story_01"
+        ],
+        "level": {}
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習場。スクリメージの一本で、守備の右サイドがきれいに抜かれた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習後、{A}はヘルメットを抱えたまま、ベンチから動かない。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……スナップの前に、分かってたんです。あのモーションはスクリーンやって。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、英語が口から出てくるまでに一秒かかった。一秒あったら、ボールはもう投げられてます。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "読みは合っていたんだな。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "合ってても、届かなかったら意味がありません。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "signal",
+          "textJa": "言葉じゃなくて、合図で伝えたらどうだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "合図……。手の形とか、指の本数とか。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "それなら、一秒もかからない。……少し、考えてみます。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "short",
+          "textJa": "一単語だけ決めておくのはどうだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "一単語。「スクリーン」なら、わたしでも叫べます。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……全部を言おうとしてたのが、間違いやったかもしれません。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_story_03",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "盤上の言葉",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [
+          "mio_story_02"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休みの夜、クラブハウスの休憩室。{A}が小さな将棋盤を広げ、駒の代わりに付箋を並べていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、ちょうどよかった。見てもらえますか。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "将棋では、相手の一手を見たら、次の三手くらいを考えます。守備も同じで、形を見たら、どこが空くか分かる。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それを、みんなに一瞬で渡す方法を作りました。手の合図が八つ。単語が三つだけ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "付箋には、ニコやカミーユの名前と、簡単な手の形の絵が描かれていた。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "try",
+          "textJa": "明日の練習で試そう。みんなに話を通しておく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがとうございます。説明は、わたしが絵でします。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "うまくいかなかったら、直します。それも計算のうちです。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "learn",
+          "textJa": "まずは自分が覚える。教えてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GMが？　……じゃあ、これが「左にスクリーン」。こっちが「ブリッツ取り消し」。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "教えると、自分の頭も整理されますね。もう一つ、足りない合図に気づきました。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_story_04",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "指先のコール",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [
+          "mio_story_03"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合の翌日。ロッカールームでは、昨日のインターセプトの話で持ちきりだった。",
+          "location": "locker"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "奪ったのはカミーユ。けれどその直前、{A}が指を二本立てていたのを、GMは見ていた。"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "あのパス、ミオの合図からだったな。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……カミーユが、ちゃんと見ててくれたからです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "初めて、読みがそのまま仲間に届きました。……想定内、って言いたいけど、ちょっと手が震えてました。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "credit",
+          "textJa": "今日のヒーローはふたりだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ふたり……。そういうふうに言ってもらえると、なんか、くすぐったいです。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "次は、もっと速く出します。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "team",
+          "textJa": "この合図、守備全体に広げよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。ニコにも、もう少し覚えてもらいます。あの人、三つ目から忘れるので。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……今の、ニコには内緒で。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_story_05",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "読まれた読み",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [
+          "mio_story_04"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "大敗の夜。誰もいないフィルムルームで、{A}が同じプレーを何度も巻き戻している。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……相手のコーディネーター、わたしの合図を読んでました。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わざと癖を見せて、わたしに読ませて、その裏を突いた。四回も。全部、わたしのせいです。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "画面の明かりの中で、彼女はめずらしく、言葉を探すように唇をかんだ。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "読みしか取り柄がないのに、その読みを逆に使われたら……わたし、ここにいる意味がありません。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "意味がないなんて思わない。今夜は一緒に見よう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ひとりで見てたら、たぶん朝までこうしてました。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "もう少しだけ。四回目の映像、もう一度お願いします。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "textJa": "相手がそこまで研究したのは、ミオが脅威だからだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "脅威……。そういう見方は、してませんでした。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……でも、今は休めそうにありません。もう少しだけ、ここにいさせてください。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_story_06",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "大阪からの電話",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [
+          "mio_story_05"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の練習場の観客席。{A}がスマートフォンを握ったまま、ぼんやりとフィールドを見下ろしていた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……母から電話でした。しんどかったら、いつでも帰っておいでって。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ひとりで来たから、ひとりで全部読まなあかんと思ってたんです。相手も、仲間も、自分の居場所も。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "フィールドの端では、ニコとカミーユが付箋だらけのノートを手に、合図の練習をしていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あれ、わたしの合図です。頼んでないのに、毎晩やってるって。",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "together",
+          "textJa": "ひとりで読まなくていい。みんなもミオを読んでいる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……わたしを、読んでる。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "それなら、裏をかかれても、誰かが気づく。……帰るのは、まだ先にします。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "join",
+          "textJa": "あそこに行って、一緒に練習してきたらどうだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 2
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。合図、ひとつ変えます。今度は、読まれても平気な形に。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "階段を下りていく{A}の背中に、カミーユの大きな声が飛んだ。{A}は、少しだけ手を振り返した。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_story_07",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "ハドルの真ん中で",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [
+          "mio_story_06"
+        ],
+        "level": {
+          "A": 4
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "大一番を前にした守備ミーティング。コーチに促されて、{A}がホワイトボードの前に立った。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……えっと。今週の相手は、三つの形しかありません。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "英語は途切れ途切れだった。それでも、言葉が詰まるたびに、誰かが合図の名前を口にして続きを埋めていく。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……みんな、わたしより先に言わないでください。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "部屋に笑いが起きた。ミーティングのあと、{A}はGMの隣で小さく息を吐いた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "全部ひとりで話せなくても、伝わるんですね。……これは、ほんまに想定外でした。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "proud",
+          "textJa": "今日のミーティングは、ミオのものだった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "わたしの、じゃなくて。……みんなの、です。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "next",
+          "textJa": "あとはフィールドで証明するだけだな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。日曜日、相手の一手目から、全部読みます。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……読めなかった分は、みんなに任せます。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_story_08",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "言葉より、読みで",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [
+          "mio_story_07"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "シーズンの終わり。片付けの済んだロッカールームで、{A}が自分のノートをGMに差し出した。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今年の全部です。相手の癖と、合図と……それから、仲間の癖も。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "最後のページには、チーム全員の名前が並び、ひとりひとりに短いメモが添えられていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "来たばかりのころ、ここで一言もしゃべれませんでした。今も、うまくはしゃべれません。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、守備はひとつになった。言葉より読みで。……それだけは、胸を張って言えます。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "来年も、ここで読ませてください。GMの考えてることも、だいぶ読めるようになったので。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "もちろんだ。来年もこのチームの頭脳でいてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。想定内の答えで、安心しました。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "read",
+          "textJa": "何が読めたか、聞いてもいいか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GMは、うれしいとき、少しだけ目をそらします。……今みたいに。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "これ以上は、来年の楽しみにしておきます。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

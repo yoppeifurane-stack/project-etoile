@@ -1,0 +1,842 @@
+{
+  "id": "maya_story",
+  "events": [
+    {
+      "id": "maya_story_01",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "「まかせて！」の人",
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {},
+      "romance": 0,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のロッカールーム。マヤが、両腕いっぱいにチームメイトの荷物を抱えて歩いてきた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、GM！ これ？ みんなのシューズとテーピング。洗い場まで運ぶだけだから、まかせて！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "それは用具係の仕事だろう。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "知ってる知ってる。でも手が空いてたし。……うち、弟と妹が五人いるの。長女ってさ、気づいたら体が動いちゃうんだよね。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "契約金もね、半分はもうアトランタに送った。ママ、電話の向こうで泣いてたよ。……えへへ、いい話でしょ？",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask_self",
+          "textJa": "残りの半分は、マヤ自身のために？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "え？ わたしの……ため？ ……うーん。ちょっと待って、すぐ出てこないや。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "変なの。家族のことなら百個でも言えるのに。宿題にしとく！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "help_carry",
+          "textJa": "半分持とう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えっ、GMが？ ……ふふ、じゃあお願い。誰かに手伝ってもらうの、なんか新鮮かも。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_story_02",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "合宿の夜の電話",
+      "when": {
+        "phases": [
+          "PRESEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "after": [
+          "maya_story_01"
+        ]
+      },
+      "romance": 0,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "合宿所の廊下の隅。消灯時間を過ぎても、マヤがスマホを耳に当てて小声で話している。",
+          "location": "camp"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……だからね、アダ、ここの答えはxが3。うん、分かった？ よし、えらい！ おやすみ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、GM……見つかっちゃった。妹がね、大学の願書と数学の宿題でパンクしてて。時差があるから、この時間しかないの。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "明日の朝練？ 六時集合だよね。……早起きは世界でいちばん嫌いだけど、なんとかなるって！",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sleep",
+          "textJa": "妹さんも大事だが、今夜はもう寝よう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。そうだね、わたしが寝坊したら、アダに笑われちゃう。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ありがと、GM。こういうとき止めてくれる人、今までいなかったな。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "schedule",
+          "textJa": "電話の時間を、昼の休憩に移せないか考えよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "昼休みにアトランタは夕方か……あ、それならアダも学校から帰ってる！ GM、天才？",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "さっそく明日、家族のグループに送っとく。まかせて！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_story_03",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "穴が開く瞬間",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "after": [
+          "maya_story_02"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合翌日の夜。カフェテリアで、マヤが試合のハイライトをスマホで何度も再生している。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "見て見て、この第3クォーターのラン！ 家族のグループ、通知が百件来てた。チディなんて、テレビの前で踊ってる動画まで送ってきたの。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "いいランだった。走っているとき、何を考えていた？"
+        },
+        {
+          "speaker": "A",
+          "textJa": "え？ ……うーん。ガードが引いて、ラインバッカーが一歩ずれて、そこに穴が開いて——",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "その瞬間ね、頭が真っ白になるの。誰の心配もしてない。世界にわたしとボールしかいない感じ。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "thats_yours",
+          "textJa": "その感覚は、マヤだけのものだな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "わたしだけの……。そっか。家族のためじゃなくて、あれは、わたしが好きなんだ。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "なんか照れる！ でも、ちょっとうれしいかも。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "film",
+          "textJa": "その感覚、映像で確かめてみよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "うん！ どの穴で真っ白になったか、数えてみる。……それ、わりと楽しそう。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_story_04",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "笑顔の裏側",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "after": [
+          "maya_story_03"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "チームの夕食会のあと。片づけを手伝っていたマヤが、皿を持ったまま動かなくなった。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、ごめんごめん、ぼーっとしてた。全然平気！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "平気な顔には見えない。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……パパのね、工場のシフトが減ったんだって。ママは心配しないでって言うけど、末っ子のジョジョ、来月から歯の矯正なの。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから、オフの日に何かバイトできないかなって。夜に配達とか。……GMには、言わないつもりだったんだけどな。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "listen",
+          "textJa": "まずは全部話してくれ。一緒に考えよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ずるいなあ、そういう言い方。泣いちゃうじゃん。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "うん。全部話す。……ひとりで抱えてるより、ずっと軽い。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "body",
+          "textJa": "体はマヤの仕事道具だ。夜のバイトには賛成できない",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……分かってる。走れなくなったら、それこそ全部止まっちゃうもんね。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ほかのやり方、考える。でも、ちゃんと止めてくれてありがと。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_story_05",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "わたしが倒れたら",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "after": [
+          "maya_story_04"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合の終盤、マヤは足首を押さえてサイドラインに下がった。精密検査の結果は捻挫。数週間で戻れる。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "その夜、トレーニングルーム。氷で冷やした足首を見つめたまま、マヤは顔を上げない。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……軽くてよかった、って、みんな言う。分かってるよ。でも、倒れた瞬間に思ったの。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたしが倒れたら、全部止まる。仕送りも、アダの学費も、ジョジョの矯正も。……わたし、走ってるんじゃなくて、走らされてるのかな。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "not_alone",
+          "textJa": "マヤが全部を背負う必要はない。家族にも、チームにも頼っていい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……頼る、か。長女になってから、一回もやったことないや。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今夜、アダに電話してみる。「お姉ちゃん、ちょっとしんどい」って。……言えるかな。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "rehab",
+          "textJa": "まずは治そう。リハビリは毎日見に来る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "毎日？ ……じゃあ、さぼれないね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ありがと。誰かに見ててもらえるの、思ってたよりずっと心強い。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_story_06",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "お姉ちゃんへ",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "after": [
+          "maya_story_05"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "リハビリを終えたマヤが、スマホを握りしめてオフィスに飛び込んできた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、聞いて！ アダがね、奨学金の一次審査に通ったの！ しかも、チディがバイト始めたって。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それでね、弟妹みんなで動画を撮って送ってきたの。「お姉ちゃん、もうわたしたちのために走らないで。自分のために走って」って。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ずっと守ってきたつもりだったのに、いつの間にか、みんな大きくなってた。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、自分のための夢って言われても……わたし、何がしたいんだろ。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "remember",
+          "textJa": "あの「穴が開く瞬間」を、もっと味わうのはどうだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あ。そうだ。真っ白になる、あの一瞬。あれをシーズンで何回味わえるか。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "決めた。ロッカーに書いとく。「1,000ヤード」。誰のためでもない、わたしの数字！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "take_time",
+          "textJa": "急がなくていい。見つかるまで一緒に探そう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "うん……。でもね、もう半分くらい見えてる気がする。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "走るのが好き。踊るのが好き。にぎやかなごはんが好き。……全部、わたしの「好き」だ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_story_07",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "自分のために走る日",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "after": [
+          "maya_story_06"
+        ],
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "大一番の前夜。人のいない練習場で、マヤがひとりカットバックの足運びを確かめていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。明日、家族がスタンドに来るの。ママが初めて飛行機に乗るんだって。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "前のわたしなら「家族のために勝つ！」って言ってた。でも、明日はちがう。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "明日は、わたしのために走る。だから……サイドラインから、わたしの走りを見届けて。GMにだけは、ちゃんと見ててほしいの。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "promise",
+          "textJa": "約束する。マヤの走りを見ている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "よし！ ……ふふ、言ってみるとすっきりするね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "穴が開いたら、まっすぐ行く。誰の顔も浮かべない。まかせて！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "enjoy",
+          "textJa": "楽しんでこい。それがいちばんだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "楽しむ……うん。ダンスと同じだね。リズムに乗ったら、勝手に体が動くんだ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_story_08",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "わたしにまかせて",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "after": [
+          "maya_story_07"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "シーズンが終わったオフの日。マヤに呼ばれて行くと、彼女は小さなチラシをひらひらさせていた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "じゃーん。ダンス教室、申し込んじゃった！ 平日の夜のクラス。月謝は、ちゃんとわたしのお給料から。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "仕送りもね、金額を決めたの。家族と話し合って。残りは、わたしの夢と、わたしの毎日に使う。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "来季の目標は1,000ヤード。その先は……いつか、引退したら、みんなが集まれるソウルフードの店も悪くないかなって。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ずっと「まかせて！」って言ってきたけど、これからは、わたしの人生をわたしにまかせる。GMのおかげだよ。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "proud",
+          "textJa": "マヤが自分で見つけた夢だ。誇りに思う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えへへ……そう言われると、泣きそうになるからやめて！",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "来季も、その次も、いちばん近くで見ててね。約束だよ、GM。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "first_customer",
+          "textJa": "店ができたら、最初の客になろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ほんと？ じゃあ予約席つくっとく。ひとりで食べさせたりしないからね！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……その前に、まずは1,000ヤード。見ててよ！",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

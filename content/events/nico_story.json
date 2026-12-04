@@ -1,0 +1,787 @@
+{
+  "id": "nico_story",
+  "events": [
+    {
+      "id": "nico_story_01",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "派手な新入り",
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {},
+      "romance": 0,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールームの鏡の前。{A}がスマホを掲げて、角度を変えながら何枚も自撮りしている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、GM。ちょうどいいとこに来た。新しいユニフォーム、あたしが着ると映えるでしょ？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……なに、じっと見ちゃって。見とれてた？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "冗談。あたし、ここに遊びに来たんじゃないから。このリーグのサック王になる。それだけ。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "show_me",
+          "textJa": "その言葉、フィールドで見せてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "もちろん。写真より速いあたしを見せてあげる。ちゃんと目で追ってよね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "like_it",
+          "textJa": "その自信、嫌いじゃない",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ふふ、わかってるじゃん。自信がなきゃ、こんなメイクで練習場に来ないって。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_story_02",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "「顔で選ばれた」",
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "after": [
+          "nico_story_01"
+        ]
+      },
+      "romance": 0,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のクラブハウス。{A}がスマホの画面をこちらに突きつけてきた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "この記事、読んだ？「新球団の補強はグッズ担当から」だって。名前、あたしなんだけど。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "マイアミにいたころからずっとこう。フォロワーが増えるほど「どうせ顔だけ」って言われんの。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ねえ、GM。正直に答えて。あたしを獲ったの、グッズが売れるから？",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "first_step",
+          "textJa": "大学の映像で、最初の一歩を見て決めた",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……最初の一歩？ スナップと同時に飛び出す、あれ？",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "へえ。そこを見てた人、初めてかも。……いいよ、その目が正しかったって証明してあげる。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "both",
+          "textJa": "グッズも売れるし、サックも取れる。両方だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あはは、欲張り。でも嫌いじゃない。じゃあ、サックの方で黙らせるから。数字は嘘つかないしね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_story_03",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "計算どおりの壁",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "after": [
+          "nico_story_02"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "シアトル戦の翌晩。{A}は練習場の隅で、ひとり黙ってブロッキング用のスレッドを押し込んでいた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ゼロ。サックもプレッシャーも、ゼロ。あのハンナ・ベッカーってタックル、一歩も動かなかった。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "試合のあと、記者になんて言ったと思う？「派手なだけのラッシュは計算しやすい」だって。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……挑発されたら燃えるほうだけどさ。今日は、燃える前に灰になった感じ。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "vent",
+          "textJa": "今夜は全部吐き出していい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがと。じゃあ遠慮なく言うけど、眼鏡の奥で笑ってたの、絶対許さないから。",
+              "expression": "FRUSTRATED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "はー、すっきりした。明日からまた考える。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "film",
+          "textJa": "「計算しやすい」の中身を、映像で確かめよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そうだね。悔しいけど、あの人が何を見てたのか知りたい。付き合ってくれる？",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_story_04",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "消えた投稿",
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "after": [
+          "nico_story_03"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "{A}のアカウントから、写真がほとんど消えていた。翌日の練習着は、無地の灰色のスウェットだった。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ああ、気づいた？ あたしがパンケーキされた映像、切り抜かれて回ってんの。「やっぱり顔だけ」って字幕つきで。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だからしばらく投稿もやめるし、メイクも服も地味にする。そしたら少しは「選手」として見てもらえるでしょ。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……似合わないって顔、しないでよ。自分がいちばんわかってるんだから。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "be_yourself",
+          "textJa": "君が君らしさを捨てる理由にはならない",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あたしらしさ、ね。それで負けてたら世話ないけど。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、灰色のスウェット、正直ずっと落ち着かなかった。……もうちょっとだけ考えさせて。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "textJa": "今は無理に答えを出さなくていい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "うん……。黙って横にいてくれるの、案外ありがたいかも。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_story_05",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "黙っていた足首",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "after": [
+          "nico_story_04"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のトレーニングルーム。照明を落とした部屋で、{A}が自分で足首にテーピングを巻き直していた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……見なかったことにして。三日前の練習でちょっとひねっただけ。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今休んだら、またなんて言われるかわかるでしょ。「ほら、やっぱり根性もない」って。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ここで抜けたら、あたしは本当に見た目だけで終わっちゃう気がするの。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "trainer",
+          "textJa": "明日の朝いちばんにトレーナーに診てもらおう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……命令？ ……ううん、わかってる。心配してくれてるんだよね。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "休む勇気ってやつ？ ダサいと思ってたけど、GMに言われると、ちょっと格好いい気がする。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "sit_with",
+          "textJa": "話を聞かせてくれ。そのうえで一緒に決めよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……じゃあ、聞いて。全部話したら、明日ちゃんと診てもらうから。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_story_06",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "二つ目の武器",
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "after": [
+          "nico_story_05"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "足首の腫れが引いた夜。フィルムルームで、{A}がシアトル戦の映像を何度も巻き戻している。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "見て、ここ。ハンナはあたしの外へのスピードしか待ってない。だから最初の二歩で勝負がついてた。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "なら、外を見せて内に切り返す。スピンを磨けば、計算の外に出られる。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それとね。投稿、また始めた。自撮りじゃなくて、朝五時のドリル。汗だくでノーメイクのやつ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "意外と反応いいの。「こんなに練習してたんだ」って。……見えてなかったのは、あたしが見せてなかったからかもね。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "drill",
+          "textJa": "今夜からスピンの反復に付き合う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "言ったね？ 百本いくから、カウントよろしく。サボったらすぐわかるからね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "post",
+          "textJa": "練習の投稿、いいと思う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "でしょ？ キラキラのあたしも、泥まみれのあたしも、両方本物だし。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_story_07",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "計算の外へ",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "after": [
+          "nico_story_06"
+        ],
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "シアトルとの再戦の翌晩。スタジアムの照明が落ちたあとも、{A}はフィールドの芝に座っていた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "第4クォーター、残り2分。外へ一歩、それから内へスピン。……ハンナの手が、空を切った。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "試合のあと、あの人のほうから来たんだよ。「今のは計算外でした。次は計算に入れます」って。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……悔しいけど、ちょっと嬉しかった。初めて、ちゃんと選手として見られた気がして。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえ、GM。最初に言ってた「最初の一歩」、今日のサックで返せたかな。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "proud",
+          "textJa": "最高のサックだった。誇りに思う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……もう、そういうことまっすぐ言う？ 泣かないからね。メイク崩れるし。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "チームのみんなにも言っといて。次はもっとすごいの見せるって。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "next",
+          "textJa": "ハンナはもう計算に入れてくる。次も勝とう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ふふ、わかってる。だから面白いんじゃん。次は三つ目の武器、用意しとく。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_story_08",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "見とれてた？",
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "after": [
+          "nico_story_07"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "シーズンの終わり。クラブハウスのソファで、{A}が一枚の写真を見せてきた。",
+          "location": "office"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "左半分はばっちりメイクの笑顔、右半分は芝と汗にまみれたヘルメット姿。添えられた言葉は「どっちもあたし」。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "この一年で、フォロワーの層が変わったの。「ラッシュの映像から来ました」って人が増えた。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "見た目で判断されるのは、たぶんこれからも変わらない。でも、もう黙らせ方は知ってる。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "来季はサック王。宣言しとく。……で、最後まで見ててくれた人に聞くけど。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あたしのこと、見とれてた？",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "every_play",
+          "textJa": "毎プレー、見とれてた",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ。そこは「調子に乗るな」って言うとこでしょ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ありがと、GM。あたしを最初に、ちゃんと見てくれた人。来季も特等席で見ててよね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "sack_queen",
+          "textJa": "サック王の授賞式で、もう一度聞いてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あはは、言うじゃん。いいよ、その日まで答えは預けとく。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "約束ね。トロフィー持って、とびきりの服で聞きに行くから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
