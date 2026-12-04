@@ -1666,5 +1666,12 @@
   "wardrobe.how.LEVEL": "親密度Lv{n}で",
   "wardrobe.how.CHAMPION": "エトワールボウル優勝（出場）で",
   "wardrobe.how.EVENT": "イベントで",
-  "wardrobe.how.ETOILE": "エトワール {n}"
+  "wardrobe.how.ETOILE": "エトワール {n}",
+  "audio.heading": "音量",
+  "audio.master": "全体",
+  "audio.bgm": "BGM",
+  "audio.jingle": "ジングル",
+  "audio.se": "効果音",
+  "audio.mute": "ミュート",
+  "audio.note": "この端末だけの設定です（セーブには入りません）。音は最初にクリックかタップをしたときから鳴ります。"
 }
