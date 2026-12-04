@@ -12,8 +12,8 @@ import { AssetProvider } from './provider.ts';
 /** Where the music and the jingles go (the AudioManager, AS-07). */
 export interface AudioSink {
   /** Play a track (crossfading from the current one), or `null` for silence. */
-  music(track: { readonly key: string; readonly url: string } | null): void;
-  jingle(clip: { readonly key: string; readonly url: string }): void;
+  music(track: { readonly key: string; readonly url: string; readonly file: string } | null): void;
+  jingle(clip: { readonly key: string; readonly url: string; readonly file: string }): void;
 }
 
 /** Where the effects go (the FxPlayer, AS-09): no `url` means the text banner. */
@@ -82,7 +82,7 @@ export class SceneDirector {
     const names = sceneAssets(key, ctx, this.provider.scenes);
     if (names.jingle) {
       const e = this.provider.one('jingle', names.jingle);
-      if (e) this.audio?.jingle({ key: names.jingle, url: this.provider.url(e.file) });
+      if (e) this.audio?.jingle({ key: names.jingle, url: this.provider.url(e.file), file: e.file });
     }
     if (names.fx) {
       const e = this.provider.one('fx', names.fx);
@@ -140,7 +140,7 @@ export class SceneDirector {
       const r = this.provider.music(names.bgm, this.snapshot.music);
       if (r.kind === 'asset') {
         next.music = r.key;
-        this.audio?.music({ key: r.key, url: this.provider.url(r.entry.file) });
+        this.audio?.music({ key: r.key, url: this.provider.url(r.entry.file), file: r.entry.file });
       } else if (r.kind === 'silence') {
         delete next.music;
         this.audio?.music(null);

@@ -5,6 +5,9 @@ import { App } from './App.tsx';
 import { ArtContext, memoryArtLibrary, tauriArtLibrary } from './art/library.ts';
 import { inTauri } from './ipc/tauri-sql.ts';
 import './style.css';
+import { installAudio } from './audio/index.ts';
+
+installAudio();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { migrate, OldFormatError, saveSummary, touchSave } from '@etoile/persistence';
 import league from '../../../content/league.json';
 import { useScene } from './scene/useScene.ts';
+import { AudioSettings } from './audio/AudioSettings.tsx';
 import { LAYER } from './scene/director.ts';
 import { jobClient, type JobClient } from './ipc/jobs-client.ts';
 import { relaySql } from './ipc/relay.ts';
@@ -553,6 +554,7 @@ export function App({
           main = (
             <section className="settings">
               <h2>{t('settings.heading')}</h2>
+              <AudioSettings />
               {calendar && (
                 <label className="choice">
                   <input
