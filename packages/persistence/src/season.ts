@@ -87,7 +87,26 @@ export async function newSeasonStatements(
                 FROM seasons WHERE season_id = ? - 1`,
         params: [seasonId, year, capGrowth, capGrowth, seasonId],
       },
+      thinPlaysStatement(seasonId),
     ],
+  };
+}
+
+/** Seasons whose saved plays keep every detail (the new one and the last ones, docs/08 §13.3). */
+export const FULL_PLAY_SEASONS = 3;
+
+/**
+ * Thins the saved plays of old seasons (docs/08 §13.3, T7-02): in the regular-season games of a
+ * season `FULL_PLAY_SEASONS` or more before `seasonId`, the plays that are not key plays keep their
+ * row (the play-by-play and the drive chart) but lose the detail (the factors, the probabilities,
+ * the abilities). Playoff games keep everything. Runs again harmlessly (only rows not yet thinned).
+ */
+export function thinPlaysStatement(seasonId: number): SqlStatement {
+  return {
+    sql: `UPDATE match_plays SET key_factors_json = NULL, probs_json = NULL, abilities_json = NULL
+           WHERE is_key = 0 AND abilities_json IS NOT NULL AND match_id IN
+                 (SELECT match_id FROM matches WHERE kind = 'REGULAR' AND season_id <= ?)`,
+    params: [seasonId - FULL_PLAY_SEASONS],
   };
 }
 

@@ -36,7 +36,7 @@ import { syncCostumes } from './costumes.ts';
 async function userGame(db: SqlExecutor, st: TurnState) {
   const [u] = await db.query('SELECT abbr FROM teams WHERE is_user = 1');
   const user = u ? String(u['abbr']) : '';
-  const g = (await seasonMatches(db)).find((m) => m.turnCode === st.turnCode && (m.home === user || m.away === user));
+  const g = (await seasonMatches(db, { turnCode: st.turnCode, team: user })).find((m) => m.turnCode === st.turnCode && (m.home === user || m.away === user));
   if (!g) return undefined;
   const date = gameDate(parseSeed(st.masterSeed), st.year, st.turnCode, content().calendar.gameDay);
   return { date, user, opponent: g.home === user ? g.away : g.home, home: g.home === user, played: g.status === 'FINAL' };
@@ -189,7 +189,7 @@ export async function advanceDay(db: SqlExecutor, action?: DayAction): Promise<D
   // Milestones reached (a game, an event settled, the week's processing) keep their memorial prompt (T6-13).
   const memorials = await detectMemorials(db, date, calendar.weather, Boolean(turn));
   // Outfits reached (an affinity level, a won Étoile Bowl; T6-15).
-  await syncCostumes(db, date);
+  await syncCostumes(db, date, Boolean(turn));
   // The new slot may begin with an event of its own (docs/02 §11.8).
   const auto = await drawEvent(db, calendar, 'AUTO');
   const event = auto ? await eventView(db, auto.event, auto.cast) : undefined;

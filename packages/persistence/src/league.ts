@@ -55,15 +55,25 @@ export interface SeasonMatch {
   readonly awayScore?: number;
 }
 
-/** The current season's games in week order (the open save's season). */
-export async function seasonMatches(db: SqlExecutor): Promise<SeasonMatch[]> {
+/**
+ * The current season's games in week order (the open save's season); with `filter`, only one
+ * turn's and/or one club's (T7-02: the calendar asks for the user's game of the turn every slot).
+ */
+export async function seasonMatches(
+  db: SqlExecutor,
+  filter: { readonly turnCode?: string; readonly team?: string } = {},
+): Promise<SeasonMatch[]> {
+  const turn = filter.turnCode ?? null;
+  const team = filter.team ?? null;
   const rows = await db.query(
     `SELECT m.match_id, m.turn_code, m.kind, h.abbr AS home, a.abbr AS away, m.status, m.seed,
             m.home_score, m.away_score
        FROM matches m JOIN teams h ON h.team_id = m.home_team_id
        JOIN teams a ON a.team_id = m.away_team_id
       WHERE m.season_id = (SELECT current_season_id FROM save_meta WHERE id = 1)
+        AND (? IS NULL OR m.turn_code = ?) AND (? IS NULL OR h.abbr = ? OR a.abbr = ?)
       ORDER BY m.match_id`,
+    [turn, turn, team, team, team],
   );
   return rows.map((r) => ({
     id: Number(r['match_id']),

@@ -56,6 +56,7 @@ import { isRealNickname, POSITIONS } from '@etoile/content';
 import {
   leagueClubs,
   loadPlan,
+  loadLeagueRows,
   loadTeam,
   savePlan,
   migrate,
@@ -268,8 +269,9 @@ async function dashboard(db: SqlExecutor): Promise<DashboardData> {
     hash64(parseSeed(summary.masterSeed), 'standings'),
   );
   const rowOf = new Map(table.rows.map((r) => [r.team, r]));
+  const league = await loadLeagueRows(db);
   const tsiOf = async (abbr: string) => {
-    const team = await loadTeam(db, abbr, c);
+    const team = await loadTeam(db, abbr, c, { league });
     return { team, tsi: teamStrength(team, (p) => ovr(p, c.ratings)) };
   };
   const mine = await tsiOf(user.abbr);
@@ -626,7 +628,7 @@ const withPlan = (team: TeamSnapshot, p: GameplanPlan): TeamSnapshot => ({ ...te
 
 /** The user's next game: opponent and venue (none after the season). */
 async function nextGame(db: SqlExecutor, user: string) {
-  const next = (await seasonMatches(db)).find(
+  const next = (await seasonMatches(db, { team: user })).find(
     (g) => g.status === 'SCHEDULED' && (g.home === user || g.away === user),
   );
   if (!next) return null;

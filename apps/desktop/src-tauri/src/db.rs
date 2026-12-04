@@ -49,7 +49,8 @@ fn to_json(v: ValueRef<'_>) -> Json {
 /// Runs one query; rows by column name.
 pub fn query(conn: &Connection, sql: &str, params: &[Json]) -> Result<Vec<Json>, String> {
     let values = params.iter().map(to_value).collect::<Result<Vec<_>, _>>()?;
-    let mut stmt = conn.prepare(sql).map_err(|e| e.to_string())?;
+    // Cached: the worker runs the same few statements thousands of times a year (T7-02).
+    let mut stmt = conn.prepare_cached(sql).map_err(|e| e.to_string())?;
     let names: Vec<String> = stmt.column_names().iter().map(|s| s.to_string()).collect();
     let mut rows = stmt
         .query(params_from_iter(values))
@@ -77,7 +78,8 @@ pub fn exec_batch(conn: &mut Connection, statements: &[Statement]) -> Result<(),
             .iter()
             .map(to_value)
             .collect::<Result<Vec<_>, _>>()?;
-        tx.execute(&s.sql, params_from_iter(values))
+        tx.prepare_cached(&s.sql)
+            .and_then(|mut st| st.execute(params_from_iter(values)))
             .map_err(|e| format!("{e} (in: {})", s.sql))?;
     }
     tx.commit().map_err(|e| e.to_string())
@@ -86,8 +88,12 @@ pub fn exec_batch(conn: &mut Connection, statements: &[Statement]) -> Result<(),
 /// Opens (or creates) a database file with the settings the game uses.
 pub fn open(path: &std::path::Path) -> Result<Connection, String> {
     let conn = Connection::open(path).map_err(|e| e.to_string())?;
-    conn.execute_batch("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;")
+    // WAL with synchronous NORMAL: no fsync on every commit (a crash keeps the file whole and may
+    // lose only the last turns, which the autosaves cover; T7-02). The statement cache is larger
+    // than rusqlite's default (16) for the worker's many distinct statements.
+    conn.execute_batch("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;")
         .map_err(|e| e.to_string())?;
+    conn.set_prepared_statement_cache_capacity(256);
     Ok(conn)
 }
 

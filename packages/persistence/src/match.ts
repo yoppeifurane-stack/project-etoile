@@ -279,6 +279,9 @@ async function playerStats(
   return out;
 }
 
+/** Rounds a number kept for display (`k` = 1000 keeps three decimals). */
+const round = (v: number, k: number) => Math.round(v * k) / k;
+
 function playRow(matchId: number, team: Record<TeamSide, number>, p: PlayRecord, epa: number) {
   const who = p.players;
   return [
@@ -308,9 +311,12 @@ function playRow(matchId: number, team: Record<TeamSide, number>, p: PlayRecord,
     pid(who.defender),
     pid(who.pressurer),
     JSON.stringify(who.tacklers.map((x) => playerIdOf(x))),
-    JSON.stringify(p.keyFactors),
-    JSON.stringify(p.probabilities),
-    JSON.stringify(p.abilities.map((a) => ({ ...a, playerId: playerIdOf(a.playerId) }))),
+    JSON.stringify(p.keyFactors.map((f) => ({ key: f.key, logit: round(f.logit, 1000) }))),
+    JSON.stringify(
+      Object.fromEntries(Object.entries(p.probabilities).map(([k, v]) => [k, round(v, 10000)])),
+    ),
+    // Tuples [player, ability, hook]: about half the size of objects (T7-02; objects still read).
+    JSON.stringify(p.abilities.map((a) => [playerIdOf(a.playerId), a.abilityId, a.hook])),
     Math.round(epa * 1000) / 1000,
     p.text,
     p.isKeyPlay ? 1 : 0,
@@ -516,12 +522,14 @@ export async function loadMatchReport(
     keyFactors: JSON.parse(String(r['key_factors_json'] ?? '[]')) as SavedPlay['keyFactors'],
     probabilities: JSON.parse(String(r['probs_json'] ?? '{}')) as SavedPlay['probabilities'],
     abilities: (
-      JSON.parse(String(r['abilities_json'] ?? '[]')) as {
-        playerId: number;
-        abilityId: string;
-        hook: string;
-      }[]
-    ).map((a) => ({ playerId: `P${a.playerId}`, abilityId: a.abilityId, hook: a.hook })),
+      JSON.parse(String(r['abilities_json'] ?? '[]')) as (
+        [number, string, string] | { playerId: number; abilityId: string; hook: string }
+      )[]
+    ).map((a) =>
+      Array.isArray(a)
+        ? { playerId: `P${a[0]}`, abilityId: a[1], hook: a[2] }
+        : { playerId: `P${a.playerId}`, abilityId: a.abilityId, hook: a.hook },
+    ),
     epa: num(r['epa']),
     text: String(r['text_ja']),
     key: num(r['is_key']) === 1,

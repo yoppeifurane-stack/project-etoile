@@ -39,3 +39,4 @@ export * from './learning/schema.ts';
 export * from './learning/repo.ts';
 export * from './learning/spend.ts';
 export * from './learning/stats.ts';
+export * from './readCache.ts';

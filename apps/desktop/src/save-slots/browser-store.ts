@@ -22,7 +22,15 @@ export function sqlJsExecutor(db: () => Database): SqlExecutor {
       try {
         st.bind([...params]);
         const rows: SqlRow[] = [];
-        while (st.step()) rows.push(st.getAsObject() as SqlRow);
+        // The column names once, not on every row as getAsObject does (T7-02).
+        let names: string[] | undefined;
+        while (st.step()) {
+          names ??= st.getColumnNames();
+          const v = st.get();
+          const row: Record<string, SqlValue> = {};
+          for (let i = 0; i < names.length; i++) row[names[i]!] = v[i] as SqlValue;
+          rows.push(row);
+        }
         return rows;
       } finally {
         st.free();

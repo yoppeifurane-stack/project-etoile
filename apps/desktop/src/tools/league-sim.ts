@@ -13,7 +13,7 @@ import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import initSqlJs from 'sql.js';
 import { addMatchKpis, emptyKpiTotals, kpiRows, type MatchResult, type MatchSetup } from '@etoile/engine';
-import { turnState } from '@etoile/persistence';
+import { cachedReads, turnState } from '@etoile/persistence';
 import { createMatchPool, defaultWorkers } from '../../../../tools/lib/match-pool.ts';
 import { arg, intArg } from '../../../../tools/lib/cli.ts';
 import { mdTable, writeReports } from '../../../../tools/lib/report.ts';
@@ -41,11 +41,12 @@ const raw = sqlJsExecutor(() => file);
 const check = (sql: string, params: readonly unknown[] = []) => {
   if (params.some((x) => x === undefined)) throw new Error(`undefined parameter in: ${sql.replace(/\s+/g, ' ').slice(0, 200)}`);
 };
-const db: typeof raw = {
+// The reads cached between writes, as in the app's worker (T7-02; the results are the same).
+const db = cachedReads({
   ...raw,
   query: (sql, params) => (check(sql, params), raw.query(sql, params)),
   execBatch: (st) => (st.forEach((x) => check(x.sql, x.params)), raw.execBatch(st)),
-};
+});
 const c = content();
 const pool = createMatchPool(join(root, 'content'), c, workers);
 let kpi = emptyKpiTotals();

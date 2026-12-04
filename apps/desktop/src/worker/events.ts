@@ -4,11 +4,27 @@
  * as a slot begins, the choice and its effects, and the recollection (no effects).
  * @see docs/02_gdd.md §11.8
  */
-import { affinityLevel, eventDeltas, pickEvent, refuses, stageLocation, type EventContext, type EventPerson, type EventPick, type EventTrigger } from '@etoile/core';
+import {
+  affinityLevel,
+  eventDeltas,
+  pickEvent,
+  refuses,
+  stageLocation,
+  type EventContext,
+  type EventPerson,
+  type EventPick,
+  type EventTrigger,
+} from '@etoile/core';
 import type { EventDef, EventScene } from '@etoile/content';
 import { parseSeed } from '@etoile/engine';
 import { clubArt, playerBios, turnState, type SqlExecutor } from '@etoile/persistence';
-import type { CalendarData, EventOutcome, EventView, GameSettings, ReplayData } from '../ipc/protocol.ts';
+import type {
+  CalendarData,
+  EventOutcome,
+  EventView,
+  GameSettings,
+  ReplayData,
+} from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { addKnack } from './knacks.ts';
 import { eventCostumes } from './costumes.ts';
@@ -19,7 +35,9 @@ const num = (id: string) => Number(id.slice(1));
 /** The settings of the character layer (docs/02 §14.1; T6-12 makes them changeable). */
 export async function eventSettings(db: SqlExecutor): Promise<GameSettings> {
   const d = content().relationship.defaults;
-  const rows = await db.query("SELECT key, value FROM game_settings WHERE key IN ('fanService', 'romance', 'display')");
+  const rows = await db.query(
+    "SELECT key, value FROM game_settings WHERE key IN ('fanService', 'romance', 'display')",
+  );
   const get = (k: string) => rows.find((y) => y['key'] === k)?.['value'];
   const [meta] = await db.query('SELECT difficulty FROM save_meta WHERE id = 1');
   return {
@@ -61,7 +79,11 @@ async function people(db: SqlExecutor, year: number): Promise<EventPerson[]> {
  * The result of the user's most recent match (T6-19, `when.result`). On a game day, only once the
  * day's game is played (watched; else it is played with the week's processing): before, none.
  */
-async function lastResult(db: SqlExecutor, calendar: CalendarData, st: { seasonId: number; turnCode: string }): Promise<'W' | 'L' | 'T' | undefined> {
+async function lastResult(
+  db: SqlExecutor,
+  calendar: CalendarData,
+  st: { seasonId: number; turnCode: string },
+): Promise<'W' | 'L' | 'T' | undefined> {
   if (calendar.kind === 'GAME') {
     const [today] = await db.query(
       `SELECT 1 AS x FROM matches m JOIN teams t ON t.is_user = 1 AND t.team_id IN (m.home_team_id, m.away_team_id)
@@ -74,23 +96,45 @@ async function lastResult(db: SqlExecutor, calendar: CalendarData, st: { seasonI
     `SELECT CASE WHEN m.home_score = m.away_score THEN 'T'
                  WHEN (m.home_team_id = t.team_id) = (m.home_score > m.away_score) THEN 'W' ELSE 'L' END AS r
        FROM matches m JOIN teams t ON t.is_user = 1 AND t.team_id IN (m.home_team_id, m.away_team_id)
-      WHERE m.status = 'FINAL' ORDER BY m.season_id DESC, m.match_id DESC LIMIT 1`,
+      WHERE m.status = 'FINAL' AND m.season_id >= ? ORDER BY m.season_id DESC, m.match_id DESC LIMIT 1`,
+    // This season's or the last (T7-02: not every season's games; the club plays each season).
+    [st.seasonId - 1],
   );
   return m ? (String(m['r']) as 'W' | 'L' | 'T') : undefined;
 }
 
 /** The context of the current slot for a trigger. */
-export async function eventContext(db: SqlExecutor, calendar: CalendarData, trigger: EventTrigger, partner?: string, place?: string): Promise<EventContext> {
+export async function eventContext(
+  db: SqlExecutor,
+  calendar: CalendarData,
+  trigger: EventTrigger,
+  partner?: string,
+  place?: string,
+): Promise<EventContext> {
   const st = await turnState(db);
   const seed = parseSeed(st.masterSeed);
-  const location = place ?? stageLocation({ seed, date: calendar.date, slot: calendar.slot, kind: calendar.kind, turnCode: calendar.turnCode, away: calendar.away });
+  const location =
+    place ??
+    stageLocation({
+      seed,
+      date: calendar.date,
+      slot: calendar.slot,
+      kind: calendar.kind,
+      turnCode: calendar.turnCode,
+      away: calendar.away,
+    });
   const s = await eventSettings(db);
-  const flags = new Set((await db.query('SELECT scope, flag FROM story_flags')).map((r) => `${String(r['scope'])}:${String(r['flag'])}`));
+  const flags = new Set(
+    (await db.query('SELECT scope, flag FROM story_flags')).map(
+      (r) => `${String(r['scope'])}:${String(r['flag'])}`,
+    ),
+  );
   const seen = new Map(
-    (await db.query('SELECT event_id, COUNT(*) AS n, MAX(date) AS last FROM event_log GROUP BY event_id')).map((r) => [
-      String(r['event_id']),
-      { count: Number(r['n']), last: String(r['last']) },
-    ]),
+    (
+      await db.query(
+        'SELECT event_id, COUNT(*) AS n, MAX(date) AS last FROM event_log GROUP BY event_id',
+      )
+    ).map((r) => [String(r['event_id']), { count: Number(r['n']), last: String(r['last']) }]),
   );
   const result = await lastResult(db, calendar, st);
   return {
@@ -113,21 +157,45 @@ export async function eventContext(db: SqlExecutor, calendar: CalendarData, trig
 }
 
 /** Draws the slot's event for a trigger and keeps it on the stage until its choice. */
-export async function drawEvent(db: SqlExecutor, calendar: CalendarData, trigger: EventTrigger, partner?: string, place?: string): Promise<EventPick | undefined> {
-  const pick = pickEvent(content().events, await eventContext(db, calendar, trigger, partner, place), content().relationship);
+export async function drawEvent(
+  db: SqlExecutor,
+  calendar: CalendarData,
+  trigger: EventTrigger,
+  partner?: string,
+  place?: string,
+): Promise<EventPick | undefined> {
+  const pick = pickEvent(
+    content().events,
+    await eventContext(db, calendar, trigger, partner, place),
+    content().relationship,
+  );
   if (pick)
     await db.execBatch([
       {
         sql: 'INSERT OR REPLACE INTO pending_event (id, event_id, trigger, cast_json, date, slot, place) VALUES (1, ?, ?, ?, ?, ?, ?)',
-        params: [pick.event.id, trigger, JSON.stringify(pick.cast), calendar.date, calendar.slot, place ?? null],
+        params: [
+          pick.event.id,
+          trigger,
+          JSON.stringify(pick.cast),
+          calendar.date,
+          calendar.slot,
+          place ?? null,
+        ],
       },
     ]);
   return pick;
 }
 
 /** The event waiting on the stage, if any. */
-export async function pendingEvent(db: SqlExecutor): Promise<{ event: EventDef; trigger: EventTrigger; cast: Record<string, string>; place?: string } | undefined> {
-  const [r] = await db.query('SELECT event_id, trigger, cast_json, place FROM pending_event WHERE id = 1');
+export async function pendingEvent(
+  db: SqlExecutor,
+): Promise<
+  | { event: EventDef; trigger: EventTrigger; cast: Record<string, string>; place?: string }
+  | undefined
+> {
+  const [r] = await db.query(
+    'SELECT event_id, trigger, cast_json, place FROM pending_event WHERE id = 1',
+  );
   if (!r) return undefined;
   const event = content().events.find((e) => e.id === String(r['event_id']));
   if (!event) {
@@ -144,10 +212,16 @@ export async function pendingEvent(db: SqlExecutor): Promise<{ event: EventDef; 
 }
 
 /** The cast as the stage shows them: names (a unique character's nickname) and pictures. */
-export async function castView(db: SqlExecutor, cast: Readonly<Record<string, string>>): Promise<EventView['cast']> {
+export async function castView(
+  db: SqlExecutor,
+  cast: Readonly<Record<string, string>>,
+): Promise<EventView['cast']> {
   const defs = new Map(content().characters.map((c) => [c.id, c]));
   const out: Record<string, EventView['cast'][string]> = {};
-  const clubs = new Map<string, { bios: Awaited<ReturnType<typeof playerBios>>; arts: Awaited<ReturnType<typeof clubArt>> }>();
+  const clubs = new Map<
+    string,
+    { bios: Awaited<ReturnType<typeof playerBios>>; arts: Awaited<ReturnType<typeof clubArt>> }
+  >();
   for (const [role, id] of Object.entries(cast).sort()) {
     const [r] = await db.query(
       `SELECT t.abbr, c.content_key FROM players p JOIN teams t ON t.team_id = p.team_id LEFT JOIN characters c ON c.player_id = p.player_id WHERE p.player_id = ?`,
@@ -155,7 +229,8 @@ export async function castView(db: SqlExecutor, cast: Readonly<Record<string, st
     );
     if (!r) continue;
     const abbr = String(r['abbr']);
-    if (!clubs.has(abbr)) clubs.set(abbr, { bios: await playerBios(db, abbr), arts: await clubArt(db, abbr) });
+    if (!clubs.has(abbr))
+      clubs.set(abbr, { bios: await playerBios(db, abbr), arts: await clubArt(db, abbr) });
     const c = clubs.get(abbr)!;
     const bio = c.bios.get(id);
     if (!bio) continue;
@@ -173,24 +248,36 @@ export async function castView(db: SqlExecutor, cast: Readonly<Record<string, st
 }
 
 /** `{A}`, `{B}` → the cast's names. */
-export const fill = (text: string, cast: EventView['cast']) => text.replace(/\{([A-Z])\}/g, (m, r: string) => cast[r]?.name ?? m);
+export const fill = (text: string, cast: EventView['cast']) =>
+  text.replace(/\{([A-Z])\}/g, (m, r: string) => cast[r]?.name ?? m);
 
 function scenes(list: readonly EventScene[], cast: EventView['cast']): EventView['scenes'] {
   return list.map((s) => ({
     speaker: s.speaker,
-    ...(s.speaker !== 'GM' && s.speaker !== 'NARRATION' && cast[s.speaker] ? { name: cast[s.speaker]!.name } : {}),
+    ...(s.speaker !== 'GM' && s.speaker !== 'NARRATION' && cast[s.speaker]
+      ? { name: cast[s.speaker]!.name }
+      : {}),
     text: fill(s.textJa, cast),
     ...(s.expression ? { expression: s.expression } : {}),
   }));
 }
 
 /** The event as the stage plays it. */
-export async function eventView(db: SqlExecutor, e: EventDef, castIds: Readonly<Record<string, string>>, place?: string): Promise<EventView> {
+export async function eventView(
+  db: SqlExecutor,
+  e: EventDef,
+  castIds: Readonly<Record<string, string>>,
+  place?: string,
+): Promise<EventView> {
   const cast = await castView(db, castIds);
   const location = place ?? e.scenes.find((x) => x.location)?.location;
   // Her own scene with the learning partner brings back a learned word (docs/02 §10.8, T6-14).
   const [partner] = await db.query("SELECT value FROM game_settings WHERE key = 'learningPartner'");
-  const partnerWord = Boolean(partner && castIds['A'] === String(partner['value']) && ['STORY', 'DAILY', 'DATE'].includes(e.kind));
+  const partnerWord = Boolean(
+    partner &&
+    castIds['A'] === String(partner['value']) &&
+    ['STORY', 'DAILY', 'DATE'].includes(e.kind),
+  );
   return {
     ...(partnerWord ? { partnerWord } : {}),
     ...(location ? { location } : {}),
@@ -205,22 +292,43 @@ export async function eventView(db: SqlExecutor, e: EventDef, castIds: Readonly<
 
 /** Adds affinity points (and the level) for a player. */
 export async function addAffinity(db: SqlExecutor, id: string, points: number) {
-  const [r] = await db.query('SELECT points, level FROM relationships WHERE player_id = ?', [num(id)]);
+  const [r] = await db.query('SELECT points, level FROM relationships WHERE player_id = ?', [
+    num(id),
+  ]);
   const before = r ? Number(r['points']) : 0;
   const from = r ? Number(r['level']) : 1;
   const after = Math.max(0, before + points);
   const level = affinityLevel(after, content().relationship);
-  await db.execBatch([{ sql: 'INSERT OR REPLACE INTO relationships (player_id, points, level) VALUES (?, ?, ?)', params: [num(id), after, level] }]);
+  await db.execBatch([
+    {
+      sql: 'INSERT OR REPLACE INTO relationships (player_id, points, level) VALUES (?, ?, ?)',
+      params: [num(id), after, level],
+    },
+  ]);
   return { points: after, level, levelUp: level > from };
 }
 
 /** A plain talk or session (no event): the base affinity. */
-export async function plainAction(db: SqlExecutor, partner: string, points: number): Promise<EventOutcome> {
+export async function plainAction(
+  db: SqlExecutor,
+  partner: string,
+  points: number,
+): Promise<EventOutcome> {
   const [p] = await db.query('SELECT first_name FROM players WHERE player_id = ?', [num(partner)]);
-  const [c] = await db.query('SELECT content_key FROM characters WHERE player_id = ?', [num(partner)]);
-  const name = c ? (content().characters.find((x) => x.id === String(c['content_key']))?.nicknameJa ?? String(p?.['first_name'])) : String(p?.['first_name']);
+  const [c] = await db.query('SELECT content_key FROM characters WHERE player_id = ?', [
+    num(partner),
+  ]);
+  const name = c
+    ? (content().characters.find((x) => x.id === String(c['content_key']))?.nicknameJa ??
+      String(p?.['first_name']))
+    : String(p?.['first_name']);
   const a = await addAffinity(db, partner, points);
-  return { reply: [], refused: false, lines: points > 0 ? [{ kind: 'AFFINITY', name, points, level: a.level, levelUp: a.levelUp }] : [] };
+  return {
+    reply: [],
+    refused: false,
+    lines:
+      points > 0 ? [{ kind: 'AFFINITY', name, points, level: a.level, levelUp: a.levelUp }] : [],
+  };
 }
 
 /**
@@ -228,13 +336,28 @@ export async function plainAction(db: SqlExecutor, partner: string, points: numb
  * declining choice, else the first): the character's own refusal, the effects, the log.
  * @see docs/02 §11.5, §11.8
  */
-export async function resolveEvent(db: SqlExecutor, choiceId: string | undefined, calendar: CalendarData): Promise<{ outcome: EventOutcome; trigger: EventTrigger } | undefined> {
+export async function resolveEvent(
+  db: SqlExecutor,
+  choiceId: string | undefined,
+  calendar: CalendarData,
+): Promise<{ outcome: EventOutcome; trigger: EventTrigger } | undefined> {
   const p = await pendingEvent(db);
   if (!p) return undefined;
   const { event: e, cast: ids } = p;
   const cast = await castView(db, ids);
-  const choice = e.choices.length === 0 ? undefined : (e.choices.find((c) => c.id === choiceId) ?? e.choices.find((c) => c.decline) ?? e.choices[0]!);
-  const partnerLevel = ids['A'] ? Number((await db.query('SELECT level FROM relationships WHERE player_id = ?', [num(ids['A'])]))[0]?.['level'] ?? 1) : 1;
+  const choice =
+    e.choices.length === 0
+      ? undefined
+      : (e.choices.find((c) => c.id === choiceId) ??
+        e.choices.find((c) => c.decline) ??
+        e.choices[0]!);
+  const partnerLevel = ids['A']
+    ? Number(
+        (
+          await db.query('SELECT level FROM relationships WHERE player_id = ?', [num(ids['A'])])
+        )[0]?.['level'] ?? 1,
+      )
+    : 1;
   const refused = choice ? refuses(choice, partnerLevel) : false;
   const effects = [...e.effects, ...(choice && !refused ? choice.effects : [])];
   const d = eventDeltas(effects, ids, content().relationship);
@@ -242,7 +365,13 @@ export async function resolveEvent(db: SqlExecutor, choiceId: string | undefined
   const nameOf = (id: string) => Object.values(cast).find((x) => x.playerId === id)?.name ?? id;
   for (const [id, pts] of [...d.affinity].sort()) {
     const a = await addAffinity(db, id, pts);
-    lines.push({ kind: 'AFFINITY', name: nameOf(id), points: pts, level: a.level, levelUp: a.levelUp });
+    lines.push({
+      kind: 'AFFINITY',
+      name: nameOf(id),
+      points: pts,
+      level: a.level,
+      levelUp: a.levelUp,
+    });
   }
   for (const [id, levels] of [...d.knacks].sort()) {
     const k = await addKnack(db, id, levels);
@@ -250,7 +379,8 @@ export async function resolveEvent(db: SqlExecutor, choiceId: string | undefined
       // T7-01: points make the levels; `levelUp` when this gain reached a new level, else how far.
       const per = content().abilityGrowth.knack.pointsPerLevel;
       const levelUp = Math.floor((k.points - levels) / per) < k.level;
-      const toNext = k.level < content().abilityGrowth.knack.maxLevel ? per - (k.points % per) : undefined;
+      const toNext =
+        k.level < content().abilityGrowth.knack.maxLevel ? per - (k.points % per) : undefined;
       lines.push({
         kind: 'KNACK',
         name: nameOf(id),
@@ -269,25 +399,60 @@ export async function resolveEvent(db: SqlExecutor, choiceId: string | undefined
         sql: 'UPDATE players SET morale = MIN(100, morale + ?) WHERE status = ? AND team_id = (SELECT team_id FROM teams WHERE is_user = 1)',
         params: [pts, 'ACTIVE'],
       });
-    else st.push({ sql: 'UPDATE players SET morale = MIN(100, morale + ?) WHERE player_id = ?', params: [pts, num(id)] });
-    lines.push({ kind: 'MORALE', name: id === 'TEAM' ? '' : nameOf(id), points: pts, level: 0, levelUp: false });
+    else
+      st.push({
+        sql: 'UPDATE players SET morale = MIN(100, morale + ?) WHERE player_id = ?',
+        params: [pts, num(id)],
+      });
+    lines.push({
+      kind: 'MORALE',
+      name: id === 'TEAM' ? '' : nameOf(id),
+      points: pts,
+      level: 0,
+      levelUp: false,
+    });
   }
   // Event outfits (T6-15).
   st.push(...eventCostumes(d.costumes, calendar.date));
   for (const x of d.costumes) {
     const at = x.indexOf(':');
     const outfit = content().costumes.outfits.find((o) => o.id === x.slice(at + 1));
-    lines.push({ kind: 'COSTUME', name: nameOf(x.slice(0, at)), points: 0, level: 0, levelUp: false, ability: outfit?.nameJa ?? x.slice(at + 1) });
+    lines.push({
+      kind: 'COSTUME',
+      name: nameOf(x.slice(0, at)),
+      points: 0,
+      level: 0,
+      levelUp: false,
+      ability: outfit?.nameJa ?? x.slice(at + 1),
+    });
   }
   for (const f of d.flags) {
     const at = f.indexOf(':');
-    st.push({ sql: 'INSERT OR REPLACE INTO story_flags (scope, flag, value) VALUES (?, ?, 1)', params: [f.slice(0, at), f.slice(at + 1)] });
+    st.push({
+      sql: 'INSERT OR REPLACE INTO story_flags (scope, flag, value) VALUES (?, ?, 1)',
+      params: [f.slice(0, at), f.slice(at + 1)],
+    });
   }
-  const [aChar] = ids['A'] ? await db.query('SELECT content_key FROM characters WHERE player_id = ?', [num(ids['A'])]) : [];
+  const [aChar] = ids['A']
+    ? await db.query('SELECT content_key FROM characters WHERE player_id = ?', [num(ids['A'])])
+    : [];
   st.push(
     {
       sql: `INSERT INTO event_log (event_id, date, slot, cast_json, choice, refused, effects_json) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      params: [e.id, calendar.date, calendar.slot, JSON.stringify(ids), choice?.id ?? null, refused ? 1 : 0, JSON.stringify({ affinity: [...d.affinity], morale: [...d.morale], flags: d.flags, knacks: [...d.knacks] })],
+      params: [
+        e.id,
+        calendar.date,
+        calendar.slot,
+        JSON.stringify(ids),
+        choice?.id ?? null,
+        refused ? 1 : 0,
+        JSON.stringify({
+          affinity: [...d.affinity],
+          morale: [...d.morale],
+          flags: d.flags,
+          knacks: [...d.knacks],
+        }),
+      ],
     },
     {
       sql: `INSERT INTO seen_events (event_id, character_key, first_date, times) VALUES (?, ?, ?, 1)
@@ -305,11 +470,18 @@ export async function resolveEvent(db: SqlExecutor, choiceId: string | undefined
 export async function replayEvent(db: SqlExecutor, eventId: string): Promise<ReplayData> {
   const e = content().events.find((x) => x.id === eventId);
   if (!e) throw new Error(`unknown event ${eventId}`);
-  const [log] = await db.query('SELECT cast_json, choice, refused FROM event_log WHERE event_id = ? ORDER BY log_id LIMIT 1', [eventId]);
+  const [log] = await db.query(
+    'SELECT cast_json, choice, refused FROM event_log WHERE event_id = ? ORDER BY log_id LIMIT 1',
+    [eventId],
+  );
   if (!log) throw new Error(`event ${eventId} was not read`);
   const ids = JSON.parse(String(log['cast_json'])) as Record<string, string>;
   const view = await eventView(db, e, ids);
   const choice = e.choices.find((c) => c.id === log['choice']);
-  const after = choice ? (Number(log['refused']) === 1 ? (choice.refusal ?? []) : choice.reply) : [];
+  const after = choice
+    ? Number(log['refused']) === 1
+      ? (choice.refusal ?? [])
+      : choice.reply
+    : [];
   return { ...view, choices: [], after: scenes(after, view.cast) };
 }

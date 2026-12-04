@@ -33,6 +33,7 @@ import { MIGRATION_0025 } from './migrations/0025_knacks.ts';
 import { MIGRATION_0026 } from './migrations/0026_memorials.ts';
 import { MIGRATION_0027 } from './migrations/0027_costumes.ts';
 import { MIGRATION_0028 } from './migrations/0028_knack_points.ts';
+import { MIGRATION_0029 } from './migrations/0029_dead_cap_next.ts';
 
 /** Migrations in order; index + 1 is the version each one brings. */
 export const MIGRATIONS: readonly (readonly string[])[] = [
@@ -64,6 +65,7 @@ export const MIGRATIONS: readonly (readonly string[])[] = [
   MIGRATION_0026,
   MIGRATION_0027,
   MIGRATION_0028,
+  MIGRATION_0029,
 ];
 
 /**
@@ -95,7 +97,10 @@ export async function schemaVersion(db: SqlExecutor): Promise<number> {
  * Brings the database up to the last of `migrations` (a save's by default; learning.db has its
  * own); returns the versions applied. A database newer than this build is refused.
  */
-export async function migrate(db: SqlExecutor, migrations: readonly (readonly string[])[] = MIGRATIONS): Promise<number[]> {
+export async function migrate(
+  db: SqlExecutor,
+  migrations: readonly (readonly string[])[] = MIGRATIONS,
+): Promise<number[]> {
   const from = await schemaVersion(db);
   const latest = migrations.length;
   if (from > latest)

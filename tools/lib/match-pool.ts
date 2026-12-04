@@ -36,22 +36,47 @@ export function createMatchPool(
     () => new Worker(new URL('./match-worker.ts', import.meta.url), { workerData: { contentDir } }),
   );
   let next = 0;
-  const waiting = new Map<number, (r: MatchResult) => void>();
-  const failed = new Map<number, (e: Error) => void>();
-  for (const w of workers) {
+  interface Task {
+    readonly setup: MatchSetup;
+    readonly resolve: (r: MatchResult) => void;
+    readonly reject: (e: Error) => void;
+  }
+  /** Games not handed out yet; each worker's game in progress (T7-02: an idle worker takes the next). */
+  const pending: Task[] = [];
+  const busy = new Map<number, Task>();
+  const working = workers.map(() => -1);
+  const pump = () => {
+    for (let slot = 0; slot < workers.length && pending.length; slot++) {
+      if (working[slot] !== -1) continue;
+      const t = pending.shift()!;
+      const id = next++;
+      working[slot] = id;
+      busy.set(id, t);
+      const s = t.setup;
+      workers[slot]!.postMessage({
+        id,
+        seed: s.seed,
+        home: s.home,
+        away: s.away,
+        options: s.options,
+        abilities: s.abilityDefs !== undefined,
+        epTable: s.epTable !== undefined,
+      });
+    }
+  };
+  workers.forEach((w, slot) => {
     w.on('message', (m: { id: number; result: MatchResult }) => {
-      waiting.get(m.id)?.(m.result);
-      waiting.delete(m.id);
-      failed.delete(m.id);
+      const t = busy.get(m.id);
+      busy.delete(m.id);
+      working[slot] = -1;
+      t?.resolve(m.result);
+      pump();
     });
     w.on('error', (e) => {
-      for (const reject of failed.values()) reject(e);
-      waiting.clear();
-      failed.clear();
+      for (const t of [...busy.values(), ...pending.splice(0)]) t.reject(e);
+      busy.clear();
     });
-  }
-  /** Each worker takes the next match when its last one is done. */
-  const queues = workers.map(() => Promise.resolve());
+  });
   const simulateMany = async (setups: readonly MatchSetup[]): Promise<MatchResult[]> => {
     for (const s of setups)
       if (
@@ -60,33 +85,14 @@ export function createMatchPool(
         (s.epTable !== undefined && s.epTable !== content.epTable)
       )
         throw new Error('the match pool plays only setups made from its own content');
-    return Promise.all(
-      setups.map((s, k) => {
-        const slot = k % workers.length;
-        const run = queues[slot]!.then(
-          () =>
-            new Promise<MatchResult>((resolve, reject) => {
-              const id = next++;
-              waiting.set(id, resolve);
-              failed.set(id, reject);
-              workers[slot]!.postMessage({
-                id,
-                seed: s.seed,
-                home: s.home,
-                away: s.away,
-                options: s.options,
-                abilities: s.abilityDefs !== undefined,
-                epTable: s.epTable !== undefined,
-              });
-            }),
-        );
-        queues[slot] = run.then(
-          () => undefined,
-          () => undefined,
-        );
-        return run;
-      }),
+    const all = Promise.all(
+      setups.map(
+        (setup) =>
+          new Promise<MatchResult>((resolve, reject) => pending.push({ setup, resolve, reject })),
+      ),
     );
+    pump();
+    return all;
   };
   return {
     simulateMany,

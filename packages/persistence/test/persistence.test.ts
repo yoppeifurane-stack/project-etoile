@@ -26,6 +26,9 @@ import {
   savePlan,
   saveMatchResult,
   loadMatchReport,
+  loadLeagueRows,
+  thinPlaysStatement,
+  FULL_PLAY_SEASONS,
   loadPlan,
   seasonMatches,
   saveVisual,
@@ -82,11 +85,34 @@ describe('migrations (docs/08 §15)', () => {
     // No player rows in this bare save: the foreign key is turned off (outside a transaction).
     await db.query('PRAGMA foreign_keys = OFF');
     await db.execBatch([
-      { sql: "INSERT INTO player_knacks (player_id, ability_id, level) VALUES (7, 'QB_POCKET', 3)" },
+      {
+        sql: "INSERT INTO player_knacks (player_id, ability_id, level) VALUES (7, 'QB_POCKET', 3)",
+      },
     ]);
-    assert.deepEqual(await migrate(db), [28]);
-    assert.deepEqual(await db.query('SELECT player_id, ability_id, points, level FROM player_knacks'), [
-      { player_id: 7, ability_id: 'QB_POCKET', points: 6, level: 3 },
+    assert.deepEqual(await migrate(db, MIGRATIONS.slice(0, 28)), [28]);
+    assert.deepEqual(
+      await db.query('SELECT player_id, ability_id, points, level FROM player_knacks'),
+      [{ player_id: 7, ability_id: 'QB_POCKET', points: 6, level: 3 }],
+    );
+    db.close();
+  });
+
+  it("0029 (T7-02): next season's dead money moves to the season of the release", async () => {
+    const db = nodeSqliteExecutor();
+    await migrate(db, MIGRATIONS.slice(0, 28));
+    await db.query('PRAGMA foreign_keys = OFF');
+    await db.execBatch([
+      {
+        sql: "INSERT INTO dead_cap (team_id, season_id, player_id, amount_m, reason) VALUES (1, 3, 9, 2.5, 'RELEASE')",
+      },
+      {
+        sql: "INSERT INTO dead_cap (team_id, season_id, player_id, amount_m, reason) VALUES (1, 4, 9, 1.5, 'RELEASE_NEXT')",
+      },
+    ]);
+    assert.deepEqual(await migrate(db), [29]);
+    assert.deepEqual(await db.query('SELECT season_id, reason FROM dead_cap ORDER BY entry_id'), [
+      { season_id: 3, reason: 'RELEASE' },
+      { season_id: 3, reason: 'RELEASE_NEXT' },
     ]);
     db.close();
   });
@@ -448,5 +474,31 @@ describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', a
         assert.equal(rep.players.find((p) => p.id === id)!.stats.pass_yds, s.passing.yards);
     assert.ok(rep.players.some((p) => p.stats.snaps_off > 0 && p.side === 'HOME'));
     assert.ok(rep.players.some((p) => p.stats.snaps_def > 0 && p.side === 'HOME'));
+    // The detail is kept compact (T7-02): the abilities as they fired, the numbers rounded.
+    const withAbility = r.plays.findIndex((p) => p.abilities.length > 0);
+    assert.ok(withAbility >= 0);
+    assert.deepEqual(rep.plays[withAbility]!.abilities, r.plays[withAbility]!.abilities);
+    for (const [k, v] of Object.entries(r.plays[withAbility]!.probabilities))
+      assert.ok(Math.abs(rep.plays[withAbility]!.probabilities[k]! - v) <= 0.00005, k);
+    // Three seasons on, the plays that are not key plays lose the detail, not the row (docs/08 §13.3).
+    await db.execBatch([thinPlaysStatement(1 + FULL_PLAY_SEASONS)]);
+    const thin = (await loadMatchReport(db, g!.id))!;
+    assert.equal(thin.plays.length, r.plays.length);
+    for (const [i, p] of thin.plays.entries()) {
+      assert.equal(p.text, r.plays[i]!.text);
+      if (p.key) assert.deepEqual(p.abilities, r.plays[i]!.abilities);
+      else assert.deepEqual([p.abilities, p.keyFactors, p.probabilities], [[], [], {}]);
+    }
+  });
+
+  it('a club from the rows of the whole league is the same club (T7-02)', async () => {
+    const league = await loadLeagueRows(db);
+    for (const abbr of ['LVE', 'NYR']) {
+      assert.deepEqual(await loadTeam(db, abbr, c, { league }), await loadTeam(db, abbr, c));
+      assert.deepEqual(
+        await loadTeam(db, abbr, c, { league, available: true, opponent: 'BOS' }),
+        await loadTeam(db, abbr, c, { available: true, opponent: 'BOS' }),
+      );
+    }
   });
 });

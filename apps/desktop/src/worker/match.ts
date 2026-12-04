@@ -32,6 +32,7 @@ import {
 import {
   leagueClubs,
   loadMatchReport,
+  loadLeagueRows,
   loadTeam,
   chemistryStatements,
   injuryStatements,
@@ -215,7 +216,7 @@ async function prepare(db: SqlExecutor) {
   const clubs = await leagueClubs(db);
   const club = clubs.find((x) => x.user);
   if (!club) throw new Error('no game open');
-  const match = (await seasonMatches(db)).find(
+  const match = (await seasonMatches(db, { team: club.abbr })).find(
     (g) => g.status === 'SCHEDULED' && (g.home === club.abbr || g.away === club.abbr),
   );
   if (!match) throw new Error('no game to play');
@@ -348,16 +349,19 @@ export async function turnGames(db: SqlExecutor, turnCode: string, userClub?: st
   const c = content();
   const results: MatchFinishData['others'][number][] = [];
   const statements: SqlStatement[] = [];
-  const week = (await seasonMatches(db)).filter(
+  const week = (await seasonMatches(db, { turnCode })).filter(
     (g) => g.turnCode === turnCode && g.status === 'SCHEDULED',
   );
   // The teams first, then the games at once (in parallel where a pool is set), then the saving
   // in the games' order: the same results as one by one (each depends only on its setup).
   const teams: { home: Awaited<ReturnType<typeof withClub>>; away: Awaited<ReturnType<typeof withClub>> }[] = [];
+  // Every club's rows in one read a table (T7-02), not two clubs' a game.
+  const league = week.length > 1 ? await loadLeagueRows(db) : undefined;
+  const opts = (opponent: string) => ({ opponent, available: true, ...(league ? { league } : {}) });
   for (const g of week)
     teams.push({
-      home: await withClub(db, playable(await loadTeam(db, g.home, c, { opponent: g.away, available: true }), c)),
-      away: await withClub(db, playable(await loadTeam(db, g.away, c, { opponent: g.home, available: true }), c)),
+      home: await withClub(db, playable(await loadTeam(db, g.home, c, opts(g.away)), c)),
+      away: await withClub(db, playable(await loadTeam(db, g.away, c, opts(g.home)), c)),
     });
   const played = await simulator(week.map((g, i) => setupOf(g.seed, teams[i]!.home, teams[i]!.away, g)));
   for (const [i, g] of week.entries()) {
@@ -435,7 +439,7 @@ export async function schedule(db: SqlExecutor): Promise<ScheduleData> {
   const clubs = await leagueClubs(db);
   const user = clubs.find((x) => x.user);
   if (!user) throw new Error('no game open');
-  const games = (await seasonMatches(db)).filter(
+  const games = (await seasonMatches(db, { team: user.abbr })).filter(
     (g) => g.home === user.abbr || g.away === user.abbr,
   );
   return {

@@ -23,7 +23,8 @@ describe('the asset status screen (AS-10)', () => {
     expect(String((writeText.mock.calls[0] as unknown[])[0])).toContain('No people, no text, no logos');
     fireEvent.click(screen.getByRole('button', { name: '設定へ戻る' }));
     expect(onBack).toHaveBeenCalled();
-  });
+    // About 4 s alone (every scene's thumbnail); more on a busy machine.
+  }, 30_000);
   it('every scene has a label; nothing stands in when there are no assets', () => {
     for (const k of Object.keys(scenes.scenes)) expect((ja as Record<string, string>)[`assets.scene.${k}`], k).toBeTruthy();
     expect(standIn({ kind: 'bg', key: 'cafe_day', optional: false })).toBeUndefined();
