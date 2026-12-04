@@ -238,7 +238,7 @@ export function Stage({
       )}
       <nav className="stage-commands" aria-label={t('day.actions')}>
         {c.actionSlot &&
-          (['TALK', 'OUTING', 'COACHING'] as const).map((a) => (
+          (data.settings.display === 'MINIMAL' ? (['COACHING'] as const) : (['TALK', 'OUTING', 'COACHING'] as const)).map((a) => (
             <button
               key={a}
               type="button"

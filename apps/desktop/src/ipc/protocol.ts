@@ -50,6 +50,8 @@ export type WorkerJob =
       readonly start?: 'O1' | 'O7';
       /** ISO time of creation (the UI's clock). */
       readonly now: string;
+      /** The character layer's settings chosen at the start (T6-12; absent: the defaults). */
+      readonly settings?: { readonly fanService: number; readonly romance: number; readonly display: 'FULL' | 'MINIMAL' };
     }
   | { readonly kind: 'dashboard' }
   | { readonly kind: 'renameClub'; readonly nickname: string }
@@ -66,7 +68,7 @@ export type WorkerJob =
   | { readonly kind: 'replayEvent'; readonly id: string }
   /** Points a player's knacks at an ability (none: her nearest epiphany; T6-11). */
   | { readonly kind: 'setKnackFocus'; readonly playerId: string; readonly ability?: string }
-  | { readonly kind: 'setSetting'; readonly key: 'passGameDays'; readonly value: string }
+  | { readonly kind: 'setSetting'; readonly key: 'passGameDays' | 'fanService' | 'romance' | 'display' | 'difficulty'; readonly value: string }
   | { readonly kind: 'roster' }
   | { readonly kind: 'depth' }
   | { readonly kind: 'autoDepth' }
@@ -1402,6 +1404,17 @@ export type StageNotice =
   | { readonly kind: 'TRADE'; readonly count: number }
   | { readonly kind: 'CONTRACT'; readonly count: number };
 
+/** The settings of the game (docs/02 §14.1, T6-12). */
+export interface GameSettings {
+  /** 0 none … 3 the most (never beyond). */
+  readonly fanService: number;
+  /** 0 friendship only, 1 liking, 2 confession and dating. */
+  readonly romance: number;
+  /** How much of the character layer shows: MINIMAL keeps the competitive game only. */
+  readonly display: 'FULL' | 'MINIMAL';
+  readonly difficulty: Difficulty;
+}
+
 /** The stage (T6-05, docs/06 §4.0): the day, the scene, who stands on it, the cash and the notices. */
 export interface StageData {
   readonly calendar: CalendarData;
@@ -1421,8 +1434,8 @@ export interface StageData {
   readonly notices: readonly StageNotice[];
   /** The event waiting on the stage (a reload, or one begun as the slot began). */
   readonly event?: EventView;
-  /** The settings of the character layer (docs/02 §14.1): romance 0 makes an outing a friends' one. */
-  readonly settings: { readonly fanService: number; readonly romance: number };
+  /** The settings (docs/02 §14.1): romance 0 makes an outing a friends' one; MINIMAL hides the characters. */
+  readonly settings: GameSettings;
   /** An action slot: whom the GM can take out, and where (docs/02 §11.9, T6-10). */
   readonly outing?: {
     readonly partners: readonly { readonly playerId: string; readonly name: string; readonly position: string; readonly level: number; readonly unique: boolean }[];

@@ -8,7 +8,7 @@ import { affinityLevel, eventDeltas, pickEvent, refuses, stageLocation, type Eve
 import type { EventDef, EventScene } from '@etoile/content';
 import { parseSeed } from '@etoile/engine';
 import { clubArt, playerBios, turnState, type SqlExecutor } from '@etoile/persistence';
-import type { CalendarData, EventOutcome, EventView, ReplayData } from '../ipc/protocol.ts';
+import type { CalendarData, EventOutcome, EventView, GameSettings, ReplayData } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { addKnack } from './knacks.ts';
 
@@ -16,14 +16,17 @@ const pid = (n: unknown) => `P${Number(n)}`;
 const num = (id: string) => Number(id.slice(1));
 
 /** The settings of the character layer (docs/02 §14.1; T6-12 makes them changeable). */
-export async function eventSettings(db: SqlExecutor): Promise<{ fanService: number; romance: number }> {
+export async function eventSettings(db: SqlExecutor): Promise<GameSettings> {
   const d = content().relationship.defaults;
-  const rows = await db.query("SELECT key, value FROM game_settings WHERE key IN ('fanService', 'romance')");
-  const get = (k: string, x: number) => {
-    const r = rows.find((y) => y['key'] === k);
-    return r ? Number(r['value']) : x;
+  const rows = await db.query("SELECT key, value FROM game_settings WHERE key IN ('fanService', 'romance', 'display')");
+  const get = (k: string) => rows.find((y) => y['key'] === k)?.['value'];
+  const [meta] = await db.query('SELECT difficulty FROM save_meta WHERE id = 1');
+  return {
+    fanService: get('fanService') === undefined ? d.fanService : Number(get('fanService')),
+    romance: get('romance') === undefined ? d.romance : Number(get('romance')),
+    display: get('display') === 'MINIMAL' ? 'MINIMAL' : 'FULL',
+    difficulty: String(meta?.['difficulty'] ?? 'NORMAL') as GameSettings['difficulty'],
   };
-  return { fanService: get('fanService', d.fanService), romance: get('romance', d.romance) };
 }
 
 /** The people who can be cast: the user's active players and the rivals. */
@@ -58,6 +61,7 @@ export async function eventContext(db: SqlExecutor, calendar: CalendarData, trig
   const st = await turnState(db);
   const seed = parseSeed(st.masterSeed);
   const location = place ?? stageLocation({ seed, date: calendar.date, slot: calendar.slot, kind: calendar.kind, turnCode: calendar.turnCode, away: calendar.away });
+  const s = await eventSettings(db);
   const flags = new Set((await db.query('SELECT scope, flag FROM story_flags')).map((r) => `${String(r['scope'])}:${String(r['flag'])}`));
   const seen = new Map(
     (await db.query('SELECT event_id, COUNT(*) AS n, MAX(date) AS last FROM event_log GROUP BY event_id')).map((r) => [
@@ -75,7 +79,8 @@ export async function eventContext(db: SqlExecutor, calendar: CalendarData, trig
     weather: calendar.weather,
     trigger,
     ...(partner ? { partner } : {}),
-    settings: await eventSettings(db),
+    settings: s,
+    minimal: s.display === 'MINIMAL',
     people: await people(db, st.year),
     flags,
     seen,

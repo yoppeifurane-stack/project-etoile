@@ -23,6 +23,8 @@ import { Vocabulary, type Voice } from './learning/Vocabulary.tsx';
 
 const VOICE: Voice = { available: audioAvailable, speak: (text) => speak(text) };
 import { ClubName } from './screens/ClubName.tsx';
+import { CharacterSettings } from './screens/CharacterSettings.tsx';
+import { DIFFICULTIES } from '@etoile/core';
 import { Stage, StagePicture } from './stage/Stage.tsx';
 import { EventPlayer, eventFigure } from './stage/EventPlayer.tsx';
 import { Characters } from './characters/Characters.tsx';
@@ -299,6 +301,7 @@ export function App({
         masterSeed: newSeed(),
         difficulty: c.difficulty,
         nickname: c.nickname,
+        settings: c.character,
         now: now(),
         start: 'O1',
       });
@@ -510,6 +513,42 @@ export function App({
                   />
                   {t('settings.passGameDays')}
                 </label>
+              )}
+              {stage && (
+                <>
+                  <h3>{t('settings.character')}</h3>
+                  <CharacterSettings
+                    value={stage.settings}
+                    busy={busy}
+                    onChange={(v) =>
+                      run(async () => {
+                        for (const key of ['fanService', 'romance', 'display'] as const)
+                          if (v[key] !== stage.settings[key]) await jobs.run({ kind: 'setSetting', key, value: String(v[key]) });
+                        setStage((await jobs.run({ kind: 'stage' })).data);
+                      })
+                    }
+                  />
+                  <fieldset>
+                    <legend>{t('settings.difficulty')}</legend>
+                    <select
+                      aria-label={t('settings.difficulty')}
+                      value={stage.settings.difficulty}
+                      disabled={busy}
+                      onChange={(e) =>
+                        run(async () => {
+                          await jobs.run({ kind: 'setSetting', key: 'difficulty', value: e.target.value });
+                          setStage((await jobs.run({ kind: 'stage' })).data);
+                        })
+                      }
+                    >
+                      {DIFFICULTIES.map((d) => (
+                        <option key={d} value={d}>
+                          {t(`difficulty.${d}`)}
+                        </option>
+                      ))}
+                    </select>
+                  </fieldset>
+                </>
               )}
               {data && (
                 <ClubName

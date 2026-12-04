@@ -105,3 +105,35 @@ describe('the outings (T6-10)', () => {
     expect(rows.some((x) => Number(x['accepted']) === 1)).toBe(true);
   });
 });
+
+describe('the settings (T6-12)', () => {
+  it('chosen at a new game, changed later; the least layer has nobody on the stage and only its kinds of events', { timeout: 240_000 }, async () => {
+    const db = browserSaveStore(await sqlJs).executor;
+    await runJob(
+      { kind: 'newGame', masterSeed: '20270301', difficulty: 'NORMAL', now: '2027-03-01T10:00:00Z', start: 'O1', settings: { fanService: 0, romance: 0, display: 'MINIMAL' } },
+      db,
+    );
+    const stage = async () => ((await runJob({ kind: 'stage' }, db)) as { data: StageData }).data;
+    let s = await stage();
+    expect(s.settings).toEqual({ fanService: 0, romance: 0, display: 'MINIMAL', difficulty: 'NORMAL' });
+    expect(s.character).toBeUndefined();
+    const { content } = await import('./content.ts');
+    const allowed = new Set(content().relationship.minimalKinds);
+    for (let i = 0; i < 40; i++) {
+      s = await stage();
+      expect(s.character).toBeUndefined();
+      expect(s.outing).toBeUndefined();
+      if (s.event) {
+        expect(allowed.has(content().events.find((e) => e.id === s.event!.id)!.kind)).toBe(true);
+        await runJob({ kind: 'chooseEvent', ...(s.event.choices[0] ? { choice: s.event.choices[0].id } : {}) }, db);
+      } else await runJob({ kind: 'advanceDay' }, db);
+    }
+    await runJob({ kind: 'setSetting', key: 'display', value: 'FULL' }, db);
+    await runJob({ kind: 'setSetting', key: 'romance', value: '2' }, db);
+    await runJob({ kind: 'setSetting', key: 'difficulty', value: 'LEGEND' }, db);
+    s = await stage();
+    expect(s.settings).toEqual({ fanService: 0, romance: 2, display: 'FULL', difficulty: 'LEGEND' });
+    expect(s.character).toBeDefined();
+    await expect(runJob({ kind: 'setSetting', key: 'fanService', value: '4' }, db)).rejects.toThrow();
+  });
+});

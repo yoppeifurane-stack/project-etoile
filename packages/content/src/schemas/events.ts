@@ -148,6 +148,8 @@ export const RelationshipSchema = z.strictObject({
   actionEventChance: z.number().min(0).max(1),
   /** The settings of a new game until the player chooses (docs/02 §14.1, T6-12). */
   defaults: z.strictObject({ fanService: z.number().int().min(0).max(3), romance: z.number().int().min(0).max(2) }),
+  /** With the character layer shown at its least (docs/02 §14.1): the only kinds of events that happen. */
+  minimalKinds: z.array(z.enum(EVENT_KINDS)).min(1),
 });
 export type Relationship = z.infer<typeof RelationshipSchema>;
 

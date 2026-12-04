@@ -37,6 +37,8 @@ export interface EventContext {
   /** The one the GM talks with or takes out (TALK, OUTING): cast role A. */
   readonly partner?: string;
   readonly settings: { readonly fanService: number; readonly romance: number };
+  /** The character layer shown at its least (docs/02 §14.1): only `relationship.minimalKinds` happen. */
+  readonly minimal?: boolean;
   readonly people: readonly EventPerson[];
   /** `GLOBAL:<flag>` and `<playerId>:<flag>`. */
   readonly flags: ReadonlySet<string>;
@@ -124,6 +126,7 @@ export function pickEvent(events: readonly EventDef[], ctx: EventContext, rel: R
   if (unit(ctx.seed, 'happens', ctx.trigger, ctx.date, ctx.slot) >= chance) return undefined;
   const open: EventPick[] = [];
   for (const e of [...events].sort((a, b) => (a.id < b.id ? -1 : 1))) {
+    if (ctx.minimal && !rel.minimalKinds.includes(e.kind)) continue;
     if (!eventOpen(e, ctx)) continue;
     const cast = eventCast(e, ctx);
     if (cast) open.push({ event: e, cast });
