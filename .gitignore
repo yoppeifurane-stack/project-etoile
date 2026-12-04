@@ -20,3 +20,6 @@ saves/
 userdata/
 *.etoile
 *.etoile.bak
+
+# asset build summary (pnpm assets:build)
+tools/assets/out/

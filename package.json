@@ -36,7 +36,8 @@
     "layout-check": "node apps/desktop/scripts/layout-check.ts",
     "test:rust": "cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --lib",
     "tauri": "pnpm --filter @etoile/desktop tauri",
-    "event-check": "node tools/event-check.ts"
+    "event-check": "node tools/event-check.ts",
+    "assets:build": "node tools/assets/build.ts"
   },
   "devDependencies": {
     "@types/node": "^22.18.0",

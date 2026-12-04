@@ -43,7 +43,10 @@ ADR-009。ユーザーは素材を作って GitHub のブラウザ画面から `
 - 変換できたら、出力・manifest・`assets-todo.md`・消した元ファイルを1つのコミットにして main に push する（ボットのコミットは `raw_assets/**` を変えるが、push したのが Actions なので次の実行は起きない）。
 - 名前が規則に合わないファイルや警告があれば、ラベル `assets` の Issue を1つ開く（開いたものがあれば本文を更新）。追加したものの要約も同じ Issue に書く。
 - permissions は `contents: write` と `issues: write`。
-- ローカルでも同じコマンドで動く（ffmpeg と cwebp が要る）。`--dry-run` で変換せずに名前の確認だけ。
+- ローカルでも同じコマンドで動く（ffmpeg・ffprobe・cwebp が要る）。`--dry-run` で変換せずに名前の確認だけ。
+- 実装：`tools/assets/build.ts`（手順）、`convert.ts`（ffmpeg・cwebp。音量は loudnorm の2パス）、`lib.ts`（読み取り・manifest・一覧・要約）、`ja.json`（生成する文書の文言）。`$GITHUB_OUTPUT` に `issue=true|false`（合わない名前・変換の失敗・警告があるか）と `added=<数>` を書く。
+- 拡大はしない（長辺が2560px より小さい背景はそのまま、警告だけ）。同じ名前・同じ番号のファイルが2つあれば、2つ目は合わない名前として残す。
+- manifest は出力フォルダから作り直す。前の manifest と同じファイル・同じ大きさの項目はそのまま使う（測り直さない）。
 
 ## 4. manifest（`content/assets/manifest.generated.json`、手で編集しない）
 
@@ -103,4 +106,4 @@ ADR-009。ユーザーは素材を作って GitHub のブラウザ画面から `
 
 ## 9. 足りない素材の一覧（`docs/assets-todo.md`、自動生成）
 
-`scenes.json` から呼ばれうる名前のうち、manifest に無いもの。背景は場所×時間帯（天気は任意として後ろに）、BGM は場面×呼ばれうる雰囲気、ジングル・演出は出来事の一覧。先頭に `first` の10個。各行に名前（拡張子なし）とプロンプト。
+`scenes.json` から呼ばれうる名前のうち、manifest に無いもの。背景は場所×時間帯（天気は任意として後ろに）、BGM は場面×呼ばれうる雰囲気、ジングル・演出は出来事の一覧。先頭に `first` の10個。各行に名前（拡張子なし）とプロンプト。`first` の語がジングルと演出動画の両方にあるとき（`touchdown`・`win`）は、ジングルだけを先頭に数える。
