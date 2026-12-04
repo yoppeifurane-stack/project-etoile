@@ -47,6 +47,11 @@ describe('the event engine (T6-09, docs/02 §11.8)', () => {
     assert.equal(eventOpen(e, ctx({ trigger: 'AUTO' })), false);
     assert.equal(eventOpen(ev({ id: 'f', fanService: 2, cast: [{ role: 'A', char: 'sophie' }] }), ctx()), false);
     assert.equal(eventOpen(e, ctx({ seen: new Map([['a', { count: 1, last: '2027-10-01' }]]) })), false);
+    // The last match's result (T6-19): none before the first match.
+    const w = ev({ id: 'w', cast: [{ role: 'A', char: 'sophie' }], when: { result: ['W', 'T'] } });
+    assert.equal(eventOpen(w, ctx()), false);
+    assert.equal(eventOpen(w, ctx({ result: 'W' })), true);
+    assert.equal(eventOpen(w, ctx({ result: 'L' })), false);
     const r = ev({ id: 'r', repeatable: true, cooldownDays: 7, cast: [{ role: 'A', char: 'sophie' }] });
     assert.equal(eventOpen(r, ctx({ seen: new Map([['r', { count: 1, last: '2027-10-01' }]]) })), false);
     assert.equal(eventOpen(r, ctx({ seen: new Map([['r', { count: 1, last: '2027-09-28' }]]) })), true);

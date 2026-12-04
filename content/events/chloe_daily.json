@@ -786,6 +786,7 @@
       ],
       "repeatable": true,
       "cooldownDays": 300,
+      "weight": 30,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -1122,6 +1123,7 @@
       ],
       "repeatable": true,
       "cooldownDays": 45,
+      "weight": 3,
       "scenes": [
         {
           "speaker": "NARRATION",

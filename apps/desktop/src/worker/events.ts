@@ -57,6 +57,28 @@ async function people(db: SqlExecutor, year: number): Promise<EventPerson[]> {
   });
 }
 
+/**
+ * The result of the user's most recent match (T6-19, `when.result`). On a game day, only once the
+ * day's game is played (watched; else it is played with the week's processing): before, none.
+ */
+async function lastResult(db: SqlExecutor, calendar: CalendarData, st: { seasonId: number; turnCode: string }): Promise<'W' | 'L' | 'T' | undefined> {
+  if (calendar.kind === 'GAME') {
+    const [today] = await db.query(
+      `SELECT 1 AS x FROM matches m JOIN teams t ON t.is_user = 1 AND t.team_id IN (m.home_team_id, m.away_team_id)
+        WHERE m.season_id = ? AND m.turn_code = ? AND m.status = 'FINAL'`,
+      [st.seasonId, st.turnCode],
+    );
+    if (!today) return undefined;
+  }
+  const [m] = await db.query(
+    `SELECT CASE WHEN m.home_score = m.away_score THEN 'T'
+                 WHEN (m.home_team_id = t.team_id) = (m.home_score > m.away_score) THEN 'W' ELSE 'L' END AS r
+       FROM matches m JOIN teams t ON t.is_user = 1 AND t.team_id IN (m.home_team_id, m.away_team_id)
+      WHERE m.status = 'FINAL' ORDER BY m.season_id DESC, m.match_id DESC LIMIT 1`,
+  );
+  return m ? (String(m['r']) as 'W' | 'L' | 'T') : undefined;
+}
+
 /** The context of the current slot for a trigger. */
 export async function eventContext(db: SqlExecutor, calendar: CalendarData, trigger: EventTrigger, partner?: string, place?: string): Promise<EventContext> {
   const st = await turnState(db);
@@ -70,8 +92,10 @@ export async function eventContext(db: SqlExecutor, calendar: CalendarData, trig
       { count: Number(r['n']), last: String(r['last']) },
     ]),
   );
+  const result = await lastResult(db, calendar, st);
   return {
     seed,
+    ...(result ? { result } : {}),
     date: calendar.date,
     slot: calendar.slot,
     dayKind: calendar.kind,

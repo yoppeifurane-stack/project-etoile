@@ -1,0 +1,3088 @@
+{
+  "id": "practice",
+  "events": [
+    {
+      "id": "practice_01",
+      "kind": "PRACTICE",
+      "trigger": "COACHING",
+      "titleJa": "ドロップバックの歩幅",
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "QB"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "照明を半分だけ落とした練習場。{A}がネットに向かって、黙々とボールを投げ込んでいる。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "3歩ドロップの最後の一歩が、毎回ちょっとずつ違う気がするんです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だからリリースのタイミングもずれる。……見ててもらえますか？",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "cones",
+          "textJa": "足元にコーンを置いて歩幅をそろえよう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……3本続けて同じ場所に着地できました。体が覚えてくれそうです。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "film",
+          "textJa": "スマホで横から撮ってみよう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "うわ、最後の一歩で体が浮いてる。こんなの自分じゃ気づけませんでした。",
+              "expression": "SURPRISED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_02",
+      "kind": "PRACTICE",
+      "trigger": "COACHING",
+      "titleJa": "カムバックの嘘",
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "WR"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のフィールドに、コーンが一列に並んでいる。{A}がルートを走り込んでいた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "カムバックで止まるとき、DBにばれてる気がして。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ディープに行くって、もっと信じさせたいんです。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stem",
+          "textJa": "ステムの最後まで全力で縦に走ろう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "止まる直前まで、本気で抜きに行くつもりで……こうですね！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "eyes",
+          "textJa": "目線も一緒に、奥を見てみたら",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "顔で嘘をつくんですね。DBは意外と目を見てますもんね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_03",
+      "kind": "PRACTICE",
+      "trigger": "COACHING",
+      "titleJa": "ミラーステップ",
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "CB"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "GMがレシーバー役になって、{A}の前に立つ。プレスカバーの練習だ。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ジャムの手を出すと、足が止まっちゃうんです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "手と足、どっちかしかできなくて。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "feet",
+          "textJa": "まず足だけ。手は使わずに鏡のように動こう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "足が先、手はあと。……うん、順番を決めたら楽になりました。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "hand",
+          "textJa": "出す手を片方に決めてしまおう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "外側の手だけ。迷いがひとつ減りました。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_04",
+      "kind": "PRACTICE",
+      "trigger": "COACHING",
+      "titleJa": "キックステップ",
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "OT",
+              "OG"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "GMがキックパッドを抱えて、エッジから走り込む役を買って出た。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "スピードのあるラッシャー相手だと、パスセットが間に合わなくて。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "じゃあ、何本でも走るよ。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM、明日筋肉痛になりますよ？",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "angle",
+          "textJa": "真後ろじゃなく斜め後ろに引いてみよう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "角度をつけたら、外を回られる前に追いつけました。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "more",
+          "textJa": "息が上がるまで、もう十本",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はぁ……最後の三本、足が勝手に出てました。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "GMも、おつかれさまです。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_05",
+      "kind": "PRACTICE",
+      "trigger": "COACHING",
+      "titleJa": "手の速さ",
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "DE",
+              "OLB"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ジムの隅で、{A}がブロッキングダミー相手にラッシュムーブを繰り返している。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "スイムもリップも、形はできてるはずなんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも試合だと、手を出す前につかまれちゃう。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "first",
+          "textJa": "相手より先に手を出すことだけ考えよう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "先に触ったほうが勝ち。シンプルなほうが体は動きますね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "combo",
+          "textJa": "ムーブを二つつなげてみよう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "リップで外して、そのままスイム。……つながった！",
+              "expression": "SURPRISED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_06",
+      "kind": "PRACTICE",
+      "trigger": "COACHING",
+      "titleJa": "助走の歩数",
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "K"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "誰もいないスタジアム。{A}がティーの後ろで、歩数を数えながら下がっていく。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "後ろに3歩、横に2歩。いつも同じはずなのに、今日は右に流れるんです。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "plant",
+          "textJa": "軸足の位置だけ見ていよう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……軸足がボールから遠かった？ 半足ぶん寄せたら、真っ直ぐ飛びました。",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "breath",
+          "textJa": "蹴る前にひと呼吸、リズムを作ろう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "吸って、吐いて、一歩目。リズムが決まると、ぶれませんね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_07",
+      "kind": "PRACTICE",
+      "trigger": "COACHING",
+      "titleJa": "ハングタイム",
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "P"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "GMがストップウォッチを手に、フィールドの端に立っている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "4秒5を超えたい。距離より、滞空時間です。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "カバーが間に合えば、リターンはさせません。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "drop",
+          "textJa": "ボールの落とし方をそろえよう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "高く上げずに、そっと置くように……4秒6！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "count",
+          "textJa": "一本ごとにタイムを読み上げるよ",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "数字があると燃えますね。もう一本お願いします！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_08",
+      "kind": "PRACTICE",
+      "trigger": "COACHING",
+      "titleJa": "ボールを守る腕",
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "RB"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "GMがパッドを構えて、通り道に立つ。{A}はボールを抱えて走り抜ける。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ファンブルだけは、もう絶対にしたくなくて。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "思いきり叩きにいくからね。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "points",
+          "textJa": "ボールの先端を指で覆って、肘で締める",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "五つの点で押さえる……指、手のひら、前腕、胸、肘。叩かれてもびくともしない！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "switch",
+          "textJa": "サイドラインと逆の手に持ち替える練習もしよう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "持ち替えるときがいちばん危ないんですよね。何度でもやります。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_09",
+      "kind": "PRACTICE",
+      "trigger": "COACHING",
+      "titleJa": "チップしてから",
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "TE"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の練習場。{A}がダミーに肩を当ててから、フラットへ抜け出す動きを繰り返している。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "エッジに一発当ててから出ると、どうしてもパスに遅れちゃって。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "short",
+          "textJa": "当てるのは一瞬でいい。押し切らない",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "止めるんじゃなくて、遅らせるだけ。……出るのが一歩早くなりました。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "look",
+          "textJa": "当てた瞬間にQBを見よう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "顔を上げるのが早ければ、ボールも早く来ますね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_10",
+      "kind": "PRACTICE",
+      "trigger": "COACHING",
+      "titleJa": "音のないスナップ",
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "C"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習場の中央。{A}がボールに手を置き、静かに構えている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "アウェーだと、声が全然届かないんです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "サイレントカウントで、ショットガンのスナップを合わせたくて。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "tap",
+          "textJa": "合図を決めて、何度も繰り返そう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ガードの合図から一拍で出す。体内時計みたいに覚えます。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "step",
+          "textJa": "スナップのあとの一歩目もセットで練習しよう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "投げて終わりじゃない。すぐブロックに入れる形で……はい！",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_11",
+      "kind": "PRACTICE",
+      "trigger": "COACHING",
+      "titleJa": "QBの目線",
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "S"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "フィルムルーム。{A}がタブレットで、相手QBの映像を何度も止めている。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "このQB、投げる前に一回だけ反対を見るんです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わかってるのに、つられちゃう。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "count",
+          "textJa": "フェイクの回数を数えてみよう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……一回見たら、次は本命。全部そうです。癖、見つけました。",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "feet",
+          "textJa": "目じゃなく、QBの足を見たら",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "足は嘘をつかない、か。投げる方向に、ちゃんと向いてますね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_12",
+      "kind": "PRACTICE",
+      "trigger": "COACHING",
+      "titleJa": "ガードを読む",
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "ILB"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "フィルムルームの明かりが遅くまでついている。{A}がプレーを巻き戻していた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ランかパスか、判断が半歩遅いんです。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "guard",
+          "textJa": "目の前のガードだけを見てみよう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "前に出てきたらラン、下がったらパス。ガードが教えてくれるんですね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "quiz",
+          "textJa": "プレーを止めて、当てっこしよう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ラン、パス、ラン……五問連続正解！ 次は試合で当てます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_13",
+      "kind": "PRACTICE",
+      "trigger": "COACHING",
+      "titleJa": "エッジを守る",
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "OLB",
+              "DE"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ランの反復。スカウトチームのランナーが外へ回り込もうとし、{A}がそれを押し返す。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ランが外に来たとき、内側に吸い込まれちゃうんです。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "outside",
+          "textJa": "外側の腕を自由にしておこう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "外の腕が空いてれば、ボールを内側に押し戻せる。そっか。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "low",
+          "textJa": "低く、相手より先に当たろう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "低いほうが勝つ。何回聞いても、結局そこですね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_14",
+      "kind": "PRACTICE",
+      "trigger": "COACHING",
+      "titleJa": "ボールで動く",
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "DT",
+              "DE"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "GMが棒の先にボールをつけて、{A}の前で構える。ゲットオフの練習だ。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ハードカウントに、ついつい反応しちゃって。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "声は聞かない。ボールだけ見て。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ball",
+          "textJa": "わざと声を出すから、ボールが動くまで我慢しよう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……動かない、動かない、今！ 声に惑わされなくなりました。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "first",
+          "textJa": "一歩目の幅を小さく速く",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "大きく出るより、小さく速く。そのほうが次の手も早いです。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_15",
+      "kind": "PRACTICE",
+      "trigger": "COACHING",
+      "titleJa": "タックルの形",
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習場の端で、{A}がタックリングリングを相手に、何度もぶつかっている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ターンオーバーのとき、誰がタックルするかわからないじゃないですか。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから、基本だけは身につけておきたいんです。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "head",
+          "textJa": "頭は横に、肩で当てて、腕で抱える",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "頭を横に……うん、首が楽です。これなら怖くない。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "legs",
+          "textJa": "当たったあとも足を止めない",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "倒すまでが一つの動き。足、動かし続けます！",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_16",
+      "kind": "PRACTICE",
+      "trigger": "COACHING",
+      "titleJa": "プレーブックのカード",
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフィスの机に、手書きのカードが山になっている。{A}がプレーの呼び名を覚えているところだ。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "プレーコールの単語、多すぎませんか？",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "わかるよ。フランス語の単語カードと同じ苦しみだ。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "quiz",
+          "textJa": "順番を混ぜて、出題しよう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "カードを混ぜられると、ほんとに覚えてるかわかりますね。……全問正解です！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "draw",
+          "textJa": "名前と一緒に、動きを図に描こう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "絵にすると、言葉がすっと入ってきます。GMの単語帳もそうしたら？",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_17",
+      "kind": "PRACTICE",
+      "trigger": "COACHING",
+      "titleJa": "手で捕る",
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "WR",
+              "TE"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ジャグマシンが、一定の間隔でボールを吐き出している。{A}が受け続けていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "競り合いになると、胸で受けちゃうんです。それで弾く。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hands",
+          "textJa": "指で三角を作って、手だけで捕ろう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ダイヤの形……胸から離れたところでも、ちゃんと吸いつきます。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "speed",
+          "textJa": "マシンの速さを上げてみよう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "速い！ でも、目が慣れてきました。最後まで見てから捕れてます。",
+              "expression": "SURPRISED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_18",
+      "kind": "PRACTICE",
+      "trigger": "COACHING",
+      "titleJa": "セーフティの深さ",
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "QB"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "GMがコーンをセーフティに見立てて、フィールドに並べている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "スナップ前に、カバー2かカバー3か見抜きたいんです。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "two",
+          "textJa": "セーフティが二人深ければ、まずカバー2を疑おう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "二人なら真ん中が空きやすい。一人ならサイドライン際……整理できました。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "move",
+          "textJa": "スナップ直前にコーンを動かすから、読み直して",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "最後に動かれても、もう一回見ればいい。焦らなければ読めますね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_19",
+      "kind": "PRACTICE",
+      "trigger": "COACHING",
+      "titleJa": "ラダーの夜",
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習場の隅。{A}がアジリティラダーを地面に広げていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "足がもつれると、方向転換が遅れるんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日は、最後まで付き合ってもらってもいいですか？",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "finish",
+          "textJa": "動けなくなるまで、付き合うよ",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 2
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "終わるころには、{A}の足音は最初よりずっと軽くなっていた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "はぁ、はぁ……今の、最後の一本。いちばん速かったです。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "limit",
+          "textJa": "本数を決めて、質を上げよう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "二十本だけ、全部本気で。そのほうが集中できました。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_20",
+      "kind": "PRACTICE",
+      "trigger": "COACHING",
+      "titleJa": "高い球",
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "CB",
+              "S"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "GMがボールを手に、少し気まずそうに立っている。投げるのは得意ではない。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GMの球、どこに来るかわからないから、逆にいい練習かも。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "high",
+          "textJa": "いちばん高いところで、先に触ろう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "レシーバーより先に、最高点で。……GMの暴投でも捕れました！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "turn",
+          "textJa": "振り向くタイミングを練習しよう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "レシーバーの手が上がったら振り向く。ボールを見る時間が増えます。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_21",
+      "kind": "PRACTICE",
+      "trigger": "AUTO",
+      "titleJa": "ハードカウント",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "DE",
+              "DT",
+              "OLB"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 25,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "11対11のセッション。オフェンスのハードカウントに、{A}がつられて飛び出した。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "笛が鳴る。オフサイドだ。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "またやっちゃった……。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ball",
+          "textJa": "ボールが動くまで、目を離さないで",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "声じゃなくてボール。次のプレーで取り返します。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "ok",
+          "textJa": "攻めた結果だ。気にしすぎない",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。でも次は、ちゃんと我慢します。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_22",
+      "kind": "PRACTICE",
+      "trigger": "AUTO",
+      "titleJa": "ゾーンの隙間",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "WR",
+              "TE"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "7対7。{A}がゾーンの間で足を止め、QBに体を向けた。そこへボールが届く。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "いまの、走り抜けるより座ったほうがいいと思って。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "right",
+          "textJa": "その判断がゾーン相手の正解だ",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ほんとですか？ じゃあ次は、もっと早く座ってみます。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "qb",
+          "textJa": "QBとも目を合わせておこう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "わたしがどこで止まるか、QBにも伝わってたほうがいいですもんね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_23",
+      "kind": "PRACTICE",
+      "trigger": "AUTO",
+      "titleJa": "1対1の負け",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "OT",
+              "OG",
+              "C"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 25,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ラインの1対1。{A}が外を警戒したところを、内側への切り返しで抜かれた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "外ばっかり気にしてました……。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "inside",
+          "textJa": "内側の手を残しておこう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "外に引きながら、内の手は置いておく。もう一回、お願いします！",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "again",
+          "textJa": "次の一本で取り返そう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "次の対戦で、{A}はラッシャーを正面で受け止めた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……よし。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_24",
+      "kind": "PRACTICE",
+      "trigger": "AUTO",
+      "titleJa": "2ミニッツドリル",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "QB"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "残り2分、タイムアウトなしの設定。{A}がハドルを省いて、ラインに指示を飛ばす。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "時計を止めたい。でも、スパイクで一回分を捨てるのはもったいない……。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sideline",
+          "textJa": "サイドラインへのパスで時計を止めよう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "外に出れば、ダウンを捨てずに止まる。そっちですね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "spike",
+          "textJa": "迷ったら止めて、落ち着いてから次を",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "一回分を払って、落ち着きを買う。それも作戦ですね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_25",
+      "kind": "PRACTICE",
+      "trigger": "AUTO",
+      "titleJa": "ガンナー",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "CB",
+              "WR",
+              "S"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "スペシャルチームの時間。パントカバーで、外側に並んだ{A}に二人がかりのブロックがつく。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ダブルチームなんて、抜けられませんよ！",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "release",
+          "textJa": "スナップの瞬間に、一人目をかわそう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "並ばれる前に、片方を置き去りにする。……抜けた！",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "value",
+          "textJa": "二人引きつけていること自体が仕事だ",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "わたしに二人来たら、内側が一人足りない……なるほど、それなら燃えます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_26",
+      "kind": "PRACTICE",
+      "trigger": "AUTO",
+      "titleJa": "ホルダーまでのスナップ",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "C"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "フィールドゴールの練習。{A}のロングスナップが、ホルダーの手元で少しだけ浮いた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "紐の向きまでそろえたいんです。キッカーのために。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "spin",
+          "textJa": "回転数をそろえれば、紐の向きもそろう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "毎回同じ回転……そうすれば、ホルダーは何もしなくていいんですね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "team",
+          "textJa": "ホルダーとキッカーと三人で話そう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "三人で一つのプレー、ですもんね。終わったら話してきます。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_27",
+      "kind": "PRACTICE",
+      "trigger": "AUTO",
+      "titleJa": "我慢のラン",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "RB"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "インサイドゾーンの反復。{A}が最初に見えた隙間に飛び込み、すぐに埋められた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "空いて見えたんです。一瞬だけ。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "patience",
+          "textJa": "ブロックが出来上がるまで、一拍待とう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "焦らず、ラインの背中を見て……今度は本当の穴が開きました。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "cut",
+          "textJa": "詰まったら、一回で切り返そう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "一回で決める。迷って二回切ると、止まっちゃいますもんね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_28",
+      "kind": "PRACTICE",
+      "trigger": "AUTO",
+      "titleJa": "キャンプの水分補給",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ],
+        "months": [
+          7,
+          8
+        ],
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "トレーニングキャンプ。真夏の日差しが、練習場の芝を白く光らせている。",
+          "location": "camp"
+        },
+        {
+          "speaker": "A",
+          "textJa": "まだ……いけます。休憩なしで、もう一本。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "water",
+          "textJa": "まず水だ。それから話そう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ふう。飲んだら、頭がはっきりしました。言うこと聞いてよかった。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "shade",
+          "textJa": "日陰で、次のメニューを一緒に確認しよう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "休みながら頭は動かす、ですね。次のドリルの狙い、わかりました。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_29",
+      "kind": "PRACTICE",
+      "trigger": "AUTO",
+      "titleJa": "インストールの日",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ],
+        "months": [
+          7,
+          8
+        ],
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "キャンプの午前中は、新しいプレーの導入。ミーティングルームのホワイトボードが矢印で埋まっていく。",
+          "location": "camp"
+        },
+        {
+          "speaker": "A",
+          "textJa": "覚えることが、一日で十個以上……。",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "walk",
+          "textJa": "昼休みに、歩きながら確認しよう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "{A}はフィールドを歩きながら、自分の動きを一つずつなぞった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "体を動かすと、頭に残りますね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "one",
+          "textJa": "今日は一つだけ、完璧にしよう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "全部じゃなくていい。まず一つ。そう思ったら落ち着きました。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_30",
+      "kind": "PRACTICE",
+      "trigger": "AUTO",
+      "titleJa": "デプスチャート",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ],
+        "months": [
+          7,
+          8
+        ],
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "キャンプも後半。ロッカーの前に、仮のデプスチャートが貼り出された。",
+          "location": "camp"
+        },
+        {
+          "speaker": "A",
+          "textJa": "自分の名前、どこにあるか見るのが怖いです。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "today",
+          "textJa": "紙じゃなく、今日の練習で決まる",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そうですね。見るのは練習が終わってからにします。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "seen",
+          "textJa": "コーチたちは、ちゃんと見ている",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GMにそう言われると、ちょっと安心します。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_31",
+      "kind": "PRACTICE",
+      "trigger": "AUTO",
+      "titleJa": "濡れたボール",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "weather": [
+          "rain"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "QB",
+              "C"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "雨の中の練習。センターとQBの受け渡しで、ボールが二度続けて地面に落ちた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "すべって、全然つかめない……。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "towel",
+          "textJa": "タオル係を決めて、毎回ボールを拭こう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "小さなことですけど、それだけで違いますね。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "reps",
+          "textJa": "雨の日だからこそ、受け渡しを五十本",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "五十本目には、ボールの音が小気味よく揃っていた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "雨の試合が来ても、もう慌てません。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_32",
+      "kind": "PRACTICE",
+      "trigger": "AUTO",
+      "titleJa": "止められた一コマ",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "朝のミーティング。コーチが映像を止めた。画面の中心にいるのは{A}だった。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……自分の担当、完全に間違えてますね。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "why",
+          "textJa": "なぜ間違えたか、あとで一緒に見よう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "合図を一つ聞き逃してました。理由がわかれば、次は大丈夫です。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "everyone",
+          "textJa": "誰でも一度は止められる",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "そうですよね。止められたぶん、みんなの勉強にもなったはず。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_33",
+      "kind": "PRACTICE",
+      "trigger": "AUTO",
+      "titleJa": "追う角度",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "ILB",
+              "OLB",
+              "S",
+              "CB"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "タックリングサーキット。{A}がボールキャリアに一直線に向かい、切り返されて空を切った。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "速く行きすぎました……。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "angle",
+          "textJa": "ボールの少し前を狙って、内側から追おう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "今いる場所じゃなくて、行く場所へ。……次はぴったり合いました。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "breakdown",
+          "textJa": "近づいたら細かく足を刻もう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "最後の数歩で減速する。そうすれば、どっちに来ても対応できます。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_34",
+      "kind": "PRACTICE",
+      "trigger": "AUTO",
+      "titleJa": "ブレイクのタイミング",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "WR",
+              "TE"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "QBとのルート合わせ。{A}が振り向く前に、ボールがもう空中にある。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "投げるの、早くないですか!?",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "steps",
+          "textJa": "ステムの歩数を数えて、QBと合わせよう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "五歩でブレイク。数を決めたら、ボールが向こうから来てくれました。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "trust",
+          "textJa": "QBは、そこに来ると信じて投げている",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "信じてもらってるなら、応えなきゃですね。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_35",
+      "kind": "PRACTICE",
+      "trigger": "AUTO",
+      "titleJa": "レッドゾーンの体",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "TE",
+              "WR"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "レッドゾーンの時間。エンドゾーンの隅へのパスを、{A}がDBと競り合って落とした。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "高さでは勝ってるのに……。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "box",
+          "textJa": "体で相手を締め出してから、跳ぼう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "先に場所を取る。リバウンドみたいに……今度は捕れました！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "textJa": "バックショルダーで、内側に戻ろう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "DBが前を向いたまま、ボールは後ろ。これは止められませんね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_36",
+      "kind": "PRACTICE",
+      "trigger": "AUTO",
+      "titleJa": "スカウトチーム",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "次の相手に備えた練習。{A}はスカウトチームで、相手のエースの動きを真似している。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "相手の癖、全部コピーするつもりでやってます。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "thanks",
+          "textJa": "おかげで、みんなの準備が進んでいる",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "本番で役に立ったら、わたしの手柄にしていいですか？",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "learn",
+          "textJa": "真似した動き、自分の武器にもしよう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……たしかに。いい動きは、いただいちゃいます。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_37",
+      "kind": "PRACTICE",
+      "trigger": "AUTO",
+      "titleJa": "ざわめきの中で",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "K"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習の最後。コーチの合図で、チーム全員がキッカーの周りで大声を上げ始めた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "うるさいっ……でも、試合はもっとうるさいですもんね。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "routine",
+          "textJa": "いつものルーティンだけに集中しよう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "歩数、呼吸、軸足。順番を守ったら、声が遠くなりました。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "again",
+          "textJa": "もう一本、みんなもっと騒いで！",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "さらに大きな声の中、ボールはまっすぐポールの間を抜けた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……入った！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_38",
+      "kind": "PRACTICE",
+      "trigger": "AUTO",
+      "titleJa": "コフィンコーナー",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "P"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "パントの練習。{A}がゴールライン手前の隅を狙って、サイドラインの外へ蹴り出そうとしている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "10ヤードより内側で出したいのに、エンドゾーンに入っちゃう。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "aim",
+          "textJa": "狙う点を、もう5ヤード手前に置こう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "転がるぶんを計算に入れて……7ヤード地点で出ました！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "angle",
+          "textJa": "体の向きから、蹴る方向を決めよう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "足だけでなく、全身で狙うんですね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_39",
+      "kind": "PRACTICE",
+      "trigger": "AUTO",
+      "titleJa": "ブリッツを拾う",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "RB"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "パスプロテクションの練習。ラインバッカーが二人、同時に突っ込んできた。{A}は一瞬迷った。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "どっちを止めればいいのか、わからなくて。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "inside",
+          "textJa": "内側から来る危険なほうが先だ",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "QBにいちばん近い人を止める。順番がわかれば、迷いません。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "call",
+          "textJa": "センターのコールをよく聞こう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "誰が誰を見るか、スナップ前に決まってるんですよね。耳も使います。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice_40",
+      "kind": "PRACTICE",
+      "trigger": "AUTO",
+      "titleJa": "最後の一本",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ],
+        "months": [
+          7,
+          8
+        ],
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "キャンプの一日の終わり。全身が重い。それでも{A}は、コーチに「もう一本」と言った。",
+          "location": "camp"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日いちばんいいのを、最後に出して終わりたいんです。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "textJa": "見ているよ。全力で",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 2
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "その一本は、今日のどの一本よりも速く、鋭かった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……今の。今のを、忘れないようにします。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "enough",
+          "textJa": "今日はもう十分だ。明日に取っておこう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。……明日の最初の一本、見ててくださいね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

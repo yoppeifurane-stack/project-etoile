@@ -98,6 +98,15 @@ describe('lintContent on broken content', () => {
     expectError(issues, 'balance.json', 'zone', /Z00/);
   });
 
+  it('reports a talk whose partner can never be cast (T6-19: the stage shows main characters only)', () => {
+    const issues = lintContent(
+      withFile('events/generic.json', (j) => {
+        (j.events as { trigger: string }[])[0]!.trigger = 'TALK';
+      }),
+    );
+    expectError(issues, 'events', 'generic_leader_01', /role A can never be cast/);
+  });
+
   it('reports a reference to a route that does not exist', () => {
     const issues = lintContent(
       withFile('plays/offense/SG_MESH.json', (j) => {

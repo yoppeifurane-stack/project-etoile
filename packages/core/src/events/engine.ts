@@ -34,6 +34,8 @@ export interface EventContext {
   readonly location: string;
   readonly weather: string;
   readonly trigger: EventTrigger;
+  /** The result of the user's most recent match (none before the first). */
+  readonly result?: 'W' | 'L' | 'T';
   /** The one the GM talks with or takes out (TALK, OUTING): cast role A. */
   readonly partner?: string;
   readonly settings: { readonly fanService: number; readonly romance: number };
@@ -69,6 +71,7 @@ export function eventOpen(e: EventDef, ctx: EventContext): boolean {
   if (w.weekdays && !w.weekdays.includes(weekday)) return false;
   if (w.locations && !w.locations.includes(ctx.location as (typeof w.locations)[number])) return false;
   if (w.weather && !w.weather.includes(ctx.weather as (typeof w.weather)[number])) return false;
+  if (w.result && (ctx.result === undefined || !w.result.includes(ctx.result))) return false;
   const seen = ctx.seen.get(e.id);
   if (seen && !e.repeatable) return false;
   if (seen && e.cooldownDays > 0 && dayNumber(ctx.date) - dayNumber(seen.last) < e.cooldownDays) return false;

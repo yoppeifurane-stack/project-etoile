@@ -100,6 +100,7 @@ function count(e: EventView, phase: string) {
   for (const who of Object.values(e.cast)) cast.set(who.name, (cast.get(who.name) ?? 0) + 1);
 }
 
+const watched = new Set<string>();
 for (;;) {
   const s = await job<StageData>({ kind: 'stage' });
   const cal = s.calendar;
@@ -112,6 +113,16 @@ for (;;) {
   if (cal.slot === 'DAY') {
     if (cal.phase === 'REGULAR' || cal.phase === 'PLAYOFF') y.seasonDays++;
     else y.offDays++;
+  }
+  // The GM watches the club's games (the result is known that night: `when.result`, T6-19).
+  if (cal.kind === 'GAME' && cal.slot === 'DAY' && !watched.has(cal.date)) {
+    watched.add(cal.date);
+    try {
+      await job({ kind: 'matchStart' });
+      await job({ kind: 'matchFinish' });
+    } catch {
+      // No game of the user's club to watch that day.
+    }
   }
   if (s.event) {
     count(s.event, cal.phase);

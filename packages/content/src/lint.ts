@@ -478,6 +478,15 @@ function analyze(files: readonly ContentFile[]): {
     parsed.items.events.flatMap((p) => (p.data as unknown as EventPack).events.map((event) => ({ pack: p.data.id, event }))),
     loaded.characters,
   );
+  // A talk is with the one on the stage, a main character (T6-19): its role A is one.
+  const mains = new Set(loaded.characters.filter((ch) => ch.role === 'MAIN').map((ch) => ch.id));
+  const talkIssues = loaded.events
+    .filter((e) => e.trigger === 'TALK')
+    .filter((e) => {
+      const a = e.cast.find((c) => c.role === 'A');
+      return a !== undefined && ('char' in a ? !mains.has(a.char) : a.where.unique === false);
+    })
+    .map((e) => ({ severity: 'error' as const, file: 'events', where: e.id, message: 'a talk is with a main character on the stage: role A can never be cast' }));
   // The outings (T6-10): unique spots; the characters' liked and disliked spots exist.
   const spotIds = loaded.dates.spots.map((x) => x.id);
   const dateIssues = [
@@ -502,5 +511,5 @@ function analyze(files: readonly ContentFile[]): {
         .map((x) => ({ file: 'events', where: e.id, message: `the outfit ${x.type === 'COSTUME' ? x.outfit : ''} is not one events give (costumes.json, unlock EVENT)` })),
     ),
   ].map((x) => ({ severity: 'error' as const, ...x }));
-  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues, ...dateIssues, ...costumeIssues], loaded };
+  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues, ...talkIssues, ...dateIssues, ...costumeIssues], loaded };
 }
