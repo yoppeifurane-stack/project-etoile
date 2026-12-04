@@ -193,14 +193,19 @@ export function VisualTab({
       // The variants (docs/11 §3): shown in the event screens with T6-02.
       const live = data.history.filter((v) => v.active && v.variant !== '');
       const expr = live.filter((v) => v.slot === 'STAND' && isExpression(v.variant)).length;
-      const outfit = live.filter((v) => !isExpression(v.variant)).length;
+      const outfit = live.filter((v) => v.slot !== 'MAIN' && !isExpression(v.variant)).length;
       const base = a ? `✔ ${nameOf(a.hash)}` : t('visual.slot.none');
       return expr + outfit > 0
         ? `${base}（${t('visual.slot.variants', { expr: expr + (a ? 1 : 0), outfit })}）`
         : base;
     }
     if (!a) return t('visual.slot.none');
-    if (s !== 'MAIN' && art.MAIN && a.hash === art.MAIN.hash && a.crop)
+    if (s === 'MAIN') {
+      // The stage picture's outfits and expressions (docs/11 §3.2, T6-07).
+      const n = data.history.filter((v) => v.active && v.slot === 'MAIN' && v.variant !== '').length;
+      return n > 0 ? `✔ ${nameOf(a.hash)}（${t('visual.slot.mainVariants', { n })}）` : `✔ ${nameOf(a.hash)}`;
+    }
+    if (art.MAIN && a.hash === art.MAIN.hash && a.crop)
       return t('visual.slot.fromMain');
     return `✔ ${nameOf(a.hash)}`;
   };

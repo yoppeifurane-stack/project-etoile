@@ -55,6 +55,7 @@ export type WorkerJob =
   | { readonly kind: 'renameClub'; readonly nickname: string }
   | { readonly kind: 'calendar' }
   | { readonly kind: 'stage' }
+  | { readonly kind: 'album' }
   | { readonly kind: 'advanceDay'; readonly action?: DayAction }
   | { readonly kind: 'nextStop' }
   | { readonly kind: 'setSetting'; readonly key: 'passGameDays'; readonly value: string }
@@ -551,6 +552,7 @@ export type JobResult =
   | { readonly kind: 'renameClub'; readonly data: DashboardData }
   | { readonly kind: 'calendar'; readonly data: CalendarData }
   | { readonly kind: 'stage'; readonly data: StageData }
+  | { readonly kind: 'album'; readonly data: AlbumData }
   | { readonly kind: 'advanceDay'; readonly data: DayData }
   | { readonly kind: 'nextStop'; readonly data: DayData }
   | { readonly kind: 'setSetting'; readonly data: CalendarData }
@@ -1331,4 +1333,16 @@ export interface StageData {
   /** The club's cash ($M). */
   readonly cash: number;
   readonly notices: readonly StageNotice[];
+}
+
+/** The album and the recollection (T6-07, docs/02 §11.12), by character. */
+export interface AlbumData {
+  readonly characters: readonly {
+    readonly id: string;
+    readonly name: string;
+    /** The pictures seen, in the order first seen. */
+    readonly pictures: readonly { readonly hash: string; readonly variant: string; readonly kind: 'STAGE' | 'EVENT' | 'MEMORIAL'; readonly date: string }[];
+    /** The events read (replayed in the recollection, without effects). */
+    readonly events: readonly { readonly id: string; readonly date: string; readonly times: number; readonly title?: string }[];
+  }[];
 }

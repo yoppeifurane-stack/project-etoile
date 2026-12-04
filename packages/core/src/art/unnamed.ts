@@ -95,8 +95,18 @@ export function assignUnnamedArt(files: readonly UnnamedArtFile[]): UnnamedAssig
 export function unnamedChoices(eventCount: number): ArtTarget[] {
   const list: ArtTarget[] = [cardTarget(0)];
   for (let i = 1; i <= OUTFITS.length - 1 + eventCount; i++) list.push(cardTarget(i));
-  return [...list, ...STAND_ORDER];
+  return [...list, ...MAIN_ORDER, ...STAND_ORDER];
 }
+
+/**
+ * The stage picture's variants offered by hand (docs/11 §3.2, T6-07): the basic outfits, three
+ * free outfits and the expressions. Pairs (`CASUAL.SMILE`) and season outfits come by file name.
+ */
+export const MAIN_ORDER: readonly ArtTarget[] = [
+  ...OUTFITS.map((o) => ({ slot: 'MAIN' as const, variant: o })),
+  ...[1, 2, 3].map((n) => ({ slot: 'MAIN' as const, variant: `FREE_${n}` })),
+  ...EXPRESSIONS.filter((e) => e !== 'NORMAL').map((e) => ({ slot: 'MAIN' as const, variant: e })),
+];
 
 /** The key of a target for selects and clashes (`CARD:PRACTICE`, `MAIN`). */
 export const targetKey = (t: ArtTarget): string => (t.variant ? `${t.slot}:${t.variant}` : t.slot);

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { LOCATIONS } from '@etoile/core';
 import { browserSaveStore } from '../save-slots/browser-store.ts';
 import { runJob } from './jobs.ts';
-import type { StageData } from '../ipc/protocol.ts';
+import type { AlbumData, StageData } from '../ipc/protocol.ts';
 
 const require = createRequire(import.meta.url);
 const dist = dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
@@ -33,5 +33,33 @@ describe('the stage (T6-05)', () => {
       await runJob({ kind: 'advanceDay' }, db);
     }
     expect(new Set(who).size).toBeGreaterThan(1);
+  });
+});
+
+describe('the stage picture and the album (T6-07)', () => {
+  it('the outfit of the day, else the base picture; each picture shown goes into the album once', { timeout: 120_000 }, async () => {
+    const db = browserSaveStore(await sqlJs).executor;
+    await runJob({ kind: 'newGame', masterSeed: '20270301', difficulty: 'NORMAL', now: '2027-03-01T10:00:00Z', start: 'O1' }, db);
+    const ids = (await db.query("SELECT c.player_id FROM characters c JOIN players p ON p.player_id = c.player_id JOIN teams t ON t.team_id = p.team_id WHERE t.is_user = 1")).map((r) => Number(r['player_id']));
+    const slot = (id: number, variant: string, hash: string) => ({
+      sql: `INSERT INTO player_visual_slots (player_id, slot, variant, version, asset_hash, crop_json, active, created_turn_index) VALUES (?, 'MAIN', ?, 1, ?, NULL, 1, 0)`,
+      params: [id, variant, hash],
+    });
+    // Every main character: a base picture and a casual outfit (hashes by player).
+    await db.execBatch(ids.flatMap((id) => [slot(id, '', `base${id}`), slot(id, 'CASUAL', `casual${id}`), slot(id, 'PRACTICE', `practice${id}`)]));
+    const seen = new Map<string, string>();
+    for (let i = 0; i < 6; i++) {
+      const s = ((await runJob({ kind: 'stage' }, db)) as { data: StageData }).data;
+      const pid = Number(s.character!.playerId.slice(1));
+      const dress = s.calendar.kind === 'PRACTICE' && s.calendar.slot === 'DAY' ? 'practice' : 'casual';
+      expect(s.character!.art?.MAIN?.hash).toBe(`${dress}${pid}`);
+      seen.set(`${dress}${pid}`, s.character!.id);
+      await runJob({ kind: 'advanceDay' }, db);
+    }
+    const album = ((await runJob({ kind: 'album' }, db)) as { data: AlbumData }).data;
+    const inAlbum = album.characters.flatMap((c) => c.pictures.map((p) => [p.hash, c.id] as const));
+    expect(new Map(inAlbum)).toEqual(seen);
+    expect(inAlbum.length).toBe(seen.size);
+    expect(album.characters.every((c) => c.events.length === 0)).toBe(true);
   });
 });

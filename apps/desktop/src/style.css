@@ -1598,3 +1598,49 @@ label.block {
   font-weight: normal;
   white-space: normal;
 }
+
+/* The album (T6-07, docs/02 §11.12). */
+.album-who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.album-who button[aria-pressed='true'] {
+  font-weight: 700;
+}
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+}
+.album-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  padding: 4px;
+  background: none;
+  border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.album-events {
+  list-style: none;
+  padding: 0;
+}
+.album-events li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1em;
+  align-items: center;
+  padding: 4px 0;
+}
+.album-viewer {
+  display: flex;
+  justify-content: center;
+  height: calc(100vh - 100px);
+}
