@@ -1,0 +1,10 @@
+{
+  "name": "@etoile/assets",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The asset pipeline's rules — file names, the manifest, the scenes and the fallbacks; pure TypeScript shared by the GitHub Actions build and the game (docs/12_assets.md)",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}
