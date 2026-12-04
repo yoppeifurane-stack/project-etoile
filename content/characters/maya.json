@@ -7,6 +7,8 @@
   "nameJa": "マヤ・オコンクォ",
   "nicknameJa": "マヤ",
   "age": 22,
+  "birthday": "06-21",
+  "heightCm": 168,
   "position": "RB",
   "region": "US",
   "nativeLang": "en",
@@ -14,5 +16,27 @@
   "potential": "A",
   "growthType": "NORMAL",
   "personality": "MOODMAKER",
-  "ovr": 61
+  "ovr": 61,
+  "personalityJa": "明るいムードメーカー。困っている人を放っておけない。",
+  "hobbiesJa": [
+    "食べ歩き",
+    "ダンス"
+  ],
+  "likesJa": [
+    "ソウルフード",
+    "にぎやかな食卓"
+  ],
+  "dislikesJa": [
+    "ひとりの夕食",
+    "早起き"
+  ],
+  "backgroundJa": "アトランタの大家族の長女。弟妹の世話をしながら大学でRBとして活躍した。",
+  "goalJa": "家族のためだけでなく、自分のための夢を見つける。",
+  "catchphraseJa": "まかせて！",
+  "storyJa": "大家族を支えてきた長女が、自分のための夢を見つける。",
+  "looks": {
+    "hairJa": "黒のボックスブレイド",
+    "eyesJa": "濃い茶",
+    "vibeJa": "よく笑う、がっしりした体つき"
+  }
 }

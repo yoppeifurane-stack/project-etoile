@@ -1,0 +1,42 @@
+{
+  "id": "seoyeon",
+  "role": "RIVAL",
+  "team": "KCY",
+  "firstName": "Seo-yeon",
+  "lastName": "Park",
+  "nameJa": "パク・ソヨン",
+  "nicknameJa": "ソヨン",
+  "age": 24,
+  "birthday": "04-02",
+  "heightCm": 170,
+  "position": "FB",
+  "region": "KR",
+  "nativeLang": "en",
+  "hometownJa": "韓国・釜山",
+  "potential": "B",
+  "growthType": "NORMAL",
+  "personality": "HARDWORKER",
+  "rivalOf": "maya",
+  "personalityJa": "寡黙な努力家。人のために道を開くことに誇りを持つ。",
+  "hobbiesJa": [
+    "登山",
+    "書道"
+  ],
+  "likesJa": [
+    "海鮮",
+    "朝の山道"
+  ],
+  "dislikesJa": [
+    "近道",
+    "騒がしい店"
+  ],
+  "backgroundJa": "釜山出身。韓国の大学リーグからカンザスシティに入り、ブロックで評価を上げた。",
+  "goalJa": "自分が開いた道で、チームのランを1位にする。",
+  "catchphraseJa": "道は、つくるもの",
+  "storyJa": "マヤとは同じ年のバックス。陽と陰のように違う二人が、互いの走りを認め合う。",
+  "looks": {
+    "hairJa": "黒髪のミディアムボブ",
+    "eyesJa": "黒",
+    "vibeJa": "物静かで、引き締まった体つき"
+  }
+}

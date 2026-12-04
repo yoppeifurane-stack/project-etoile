@@ -43,6 +43,7 @@ import {
 import { advanceDay, calendarData, nextStop, syncCalendar } from './day.ts';
 import { stageData } from './stage.ts';
 import { albumData } from './album.ts';
+import { charactersData } from './characters.ts';
 import { isRealNickname, POSITIONS } from '@etoile/content';
 import {
   leagueClubs,
@@ -194,11 +195,14 @@ async function expansionStatements(db: SqlExecutor, g: ReturnType<typeof newGame
       params: [Number(m!['m']) + 1, d.city, d.nickname, d.id, d.colors.primary, d.colors.secondary, d.colors.accent ?? null, FIRST_YEAR],
     },
   ];
+  // The unique characters linked to their players: the main nine on the user's club, the rivals on theirs (T6-08).
   const players = await db.query(
-    `SELECT p.player_id, p.first_name, p.last_name FROM players p JOIN teams t USING (team_id) WHERE t.is_user = 1 ORDER BY p.player_id`,
+    `SELECT p.player_id, p.first_name, p.last_name, t.abbr, t.is_user FROM players p JOIN teams t USING (team_id) ORDER BY p.player_id`,
   );
-  for (const ch of c.characters.filter((x) => x.role === 'MAIN').sort((a, b) => (a.id < b.id ? -1 : 1))) {
-    const p = players.find((r) => r['first_name'] === ch.firstName && r['last_name'] === ch.lastName);
+  for (const ch of [...c.characters].sort((a, b) => (a.id < b.id ? -1 : 1))) {
+    const p = players.find(
+      (r) => r['first_name'] === ch.firstName && r['last_name'] === ch.lastName && (ch.role === 'MAIN' ? Number(r['is_user']) === 1 : r['abbr'] === ch.team),
+    );
     out.push({ sql: 'INSERT INTO characters (content_key, player_id, role) VALUES (?, ?, ?)', params: [ch.id, p ? Number(p['player_id']) : null, ch.role] });
   }
   const st = await turnState(db);
@@ -693,6 +697,8 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'stage', data: await stageData(db) };
     case 'album':
       return { kind: 'album', data: await albumData(db) };
+    case 'characters':
+      return { kind: 'characters', data: await charactersData(db) };
     case 'advanceDay':
       return { kind: 'advanceDay', data: await advanceDay(db, job.action) };
     case 'nextStop':

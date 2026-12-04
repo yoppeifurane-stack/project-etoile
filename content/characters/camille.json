@@ -7,6 +7,8 @@
   "nameJa": "カミーユ・トランブレ",
   "nicknameJa": "カミーユ",
   "age": 21,
+  "birthday": "12-12",
+  "heightCm": 166,
   "position": "CB",
   "region": "QC",
   "nativeLang": "fr",
@@ -14,5 +16,27 @@
   "potential": "S",
   "growthType": "LATE",
   "personality": "MOODMAKER",
-  "ovr": 58
+  "ovr": 58,
+  "personalityJa": "天然で元気な最年少。失敗してもすぐ立ち直る。",
+  "hobbiesJa": [
+    "コスプレ",
+    "ゲーム"
+  ],
+  "likesJa": [
+    "メープルシロップ",
+    "新作ゲーム"
+  ],
+  "dislikesJa": [
+    "待つこと",
+    "苦いもの"
+  ],
+  "backgroundJa": "モントリオール出身の最年少。フランス語が母語。大学から直接プロに飛び込んだ。",
+  "goalJa": "失敗から学んで、リーグ一のCBになる。",
+  "catchphraseJa": "やってみなきゃ分かんない！",
+  "storyJa": "ルーキーの成長。失敗から学ぶ。",
+  "looks": {
+    "hairJa": "明るい茶色のツインテール",
+    "eyesJa": "茶",
+    "vibeJa": "小柄で、くるくる変わる表情"
+  }
 }

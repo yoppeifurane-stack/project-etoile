@@ -1,0 +1,140 @@
+/**
+ * The characters (docs/06 §4.14, docs/02 §11.1–11.2, T6-08): a gallery of the sixteen unique
+ * characters (the main nine on top, then the other clubs' seven) and the club's generated players;
+ * a profile; the album and the recollection. Affinity and knacks join the profile with T6-09 / T6-11.
+ * @see docs/06_ui_ux.md §4.14
+ */
+import { useState } from 'react';
+import type { AlbumData, CharactersData, ClubRef } from '../ipc/protocol.ts';
+import { t } from '../i18n/index.ts';
+import { tk } from '../players/parts.tsx';
+import { PlayerPicture } from '../players/Portrait.tsx';
+import { ArtImage } from '../art/ArtImage.tsx';
+import { Album } from '../album/Album.tsx';
+
+type Unique = CharactersData['unique'][number];
+type Tab = 'list' | 'album';
+
+function Card({ name, sub, club, who, onOpen }: { name: string; sub: string; club: Pick<ClubRef, 'colors'>; who: Unique | CharactersData['generated'][number]; onOpen?: () => void }) {
+  const body = (
+    <>
+      {who.portrait ? <PlayerPicture p={{ portrait: who.portrait, art: who.art, jersey: who.jersey }} slot="CARD" club={club} size={110} /> : null}
+      <span className="character-name">{name}</span>
+      <span className="muted">{sub}</span>
+    </>
+  );
+  return <li>{onOpen ? <button type="button" className="character-card" onClick={onOpen}>{body}</button> : <div className="character-card">{body}</div>}</li>;
+}
+
+function Profile({ c, club, album, onBack }: { c: Unique; club: ClubRef; album: AlbumData | null; onBack: () => void }) {
+  const p = c.profile;
+  const [m, d] = p.birthday.split('-');
+  const pictures = album?.characters.find((x) => x.id === c.id)?.pictures ?? [];
+  const rows: [string, string][] = [
+    [t('chars.club'), c.club ? c.club.name : t('chars.noClub')],
+    [t('chars.position'), c.position],
+    [t('chars.age'), t('chars.ageValue', { n: c.age })],
+    [t('chars.birthday'), t('chars.birthdayValue', { m: Number(m), d: Number(d) })],
+    [t('chars.height'), `${p.heightCm} cm`],
+    [t('chars.hometown'), `${p.hometownJa}（${tk(`region.${p.region}`)}）`],
+    [t('chars.personality'), p.personalityJa],
+    [t('chars.hobbies'), p.hobbiesJa.join('、')],
+    [t('chars.likes'), p.likesJa.join('、')],
+    [t('chars.dislikes'), p.dislikesJa.join('、')],
+    [t('chars.catchphrase'), `「${p.catchphraseJa}」`],
+    [t('chars.looks'), `${p.looks.hairJa}・${t('chars.eyes', { eyes: p.looks.eyesJa })}・${p.looks.vibeJa}`],
+  ];
+  if (p.speaksFrench) rows.push([t('chars.french'), t('chars.frenchYes')]);
+  if (p.rivalOf) rows.push([t('chars.rivalOf'), p.rivalOf]);
+  return (
+    <section className="character-profile" aria-label={t('chars.profile', { name: c.nickname })}>
+      <button type="button" onClick={onBack}>
+        {t('chars.back')}
+      </button>
+      <div className="character-profile-top">
+        {c.portrait ? <PlayerPicture p={{ portrait: c.portrait, art: c.art, jersey: c.jersey }} slot="CARD" club={c.club ?? club} size={220} label={c.nameJa} /> : null}
+        <div>
+          <h2>
+            {c.nameJa}（{c.nickname}）
+          </h2>
+          <table className="character-facts">
+            <tbody>
+              {rows.map(([k, v]) => (
+                <tr key={k}>
+                  <th>{k}</th>
+                  <td>{v}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <h3>{t('chars.background')}</h3>
+      <p>{p.backgroundJa}</p>
+      <h3>{t('chars.goal')}</h3>
+      <p>{p.goalJa}</p>
+      <h3>{t('chars.story')}</h3>
+      <p>{p.storyJa}</p>
+      <h3>{t('chars.album', { n: pictures.length })}</h3>
+      {pictures.length === 0 ? (
+        <p className="muted">{t('album.noPictures')}</p>
+      ) : (
+        <ul className="album-grid">
+          {pictures.map((x) => (
+            <li key={x.hash}>
+              <ArtImage hash={x.hash} crop={null} width={96} height={128} label="" />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+export function Characters({ data, album }: { data: CharactersData; album: AlbumData | null }) {
+  const [tab, setTab] = useState<Tab>('list');
+  const [open, setOpen] = useState<string | null>(null);
+  const shown = open ? data.unique.find((c) => c.id === open) : undefined;
+  if (shown) return <Profile c={shown} club={data.userClub} album={album} onBack={() => setOpen(null)} />;
+  const mains = data.unique.filter((c) => c.role === 'MAIN');
+  const rivals = data.unique.filter((c) => c.role === 'RIVAL');
+  return (
+    <section className="characters" aria-label={t('chars.heading')}>
+      <div className="tabs" role="tablist">
+        {(['list', 'album'] as const).map((x) => (
+          <button key={x} type="button" role="tab" aria-selected={tab === x} onClick={() => setTab(x)}>
+            {t(`chars.tab.${x}`)}
+          </button>
+        ))}
+      </div>
+      {tab === 'album' ? (
+        album ? (
+          <Album data={album} />
+        ) : (
+          <p>{t('app.loading')}</p>
+        )
+      ) : (
+        <>
+          <h3>{t('chars.mains', { n: mains.length })}</h3>
+          <ul className="character-grid">
+            {mains.map((c) => (
+              <Card key={c.id} name={c.nickname} sub={`${c.position}・${t('chars.ageValue', { n: c.age })}`} club={c.club ?? data.userClub} who={c} onOpen={() => setOpen(c.id)} />
+            ))}
+          </ul>
+          <h3>{t('chars.rivals', { n: rivals.length })}</h3>
+          <ul className="character-grid">
+            {rivals.map((c) => (
+              <Card key={c.id} name={c.nickname} sub={`${c.club?.abbr ?? '—'} ${c.position}`} club={c.club ?? data.userClub} who={c} onOpen={() => setOpen(c.id)} />
+            ))}
+          </ul>
+          <h3>{t('chars.generated', { n: data.generated.length })}</h3>
+          <ul className="character-grid small">
+            {data.generated.map((g) => (
+              <Card key={g.playerId} name={g.name} sub={`${g.position}・${t('chars.ageValue', { n: g.age })}`} club={data.userClub} who={g} />
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  );
+}

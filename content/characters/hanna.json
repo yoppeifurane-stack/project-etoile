@@ -1,0 +1,42 @@
+{
+  "id": "hanna",
+  "role": "RIVAL",
+  "team": "SEA",
+  "firstName": "Hanna",
+  "lastName": "Becker",
+  "nameJa": "ハンナ・ベッカー",
+  "nicknameJa": "ハンナ",
+  "age": 27,
+  "birthday": "10-19",
+  "heightCm": 185,
+  "position": "OT",
+  "region": "DE",
+  "nativeLang": "en",
+  "hometownJa": "ドイツ・ハンブルク",
+  "potential": "B",
+  "growthType": "LASTING",
+  "personality": "GENIUS",
+  "rivalOf": "nico",
+  "personalityJa": "理論派で几帳面。相手のラッシュをデータで分解する。",
+  "hobbiesJa": [
+    "チェス",
+    "鉄道模型"
+  ],
+  "likesJa": [
+    "時刻表",
+    "黒パン"
+  ],
+  "dislikesJa": [
+    "計画のない行動",
+    "派手な挑発"
+  ],
+  "backgroundJa": "ハンブルク出身。工学を学びながらドイツのリーグでプレーし、シアトルに招かれた。",
+  "goalJa": "一度も QB を倒させないシーズンを作る。",
+  "catchphraseJa": "計算どおりです",
+  "storyJa": "ニコの最大の壁。挑発に乗らない冷静さで、毎年ニコの前に立つ。",
+  "looks": {
+    "hairJa": "金髪をきっちり一つにまとめた髪",
+    "eyesJa": "灰色",
+    "vibeJa": "眼鏡の似合う、背の高い理知的な人"
+  }
+}

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { LOCATIONS } from '@etoile/core';
 import { browserSaveStore } from '../save-slots/browser-store.ts';
 import { runJob } from './jobs.ts';
-import type { AlbumData, StageData } from '../ipc/protocol.ts';
+import type { AlbumData, CharactersData, StageData } from '../ipc/protocol.ts';
 
 const require = createRequire(import.meta.url);
 const dist = dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
@@ -61,5 +61,22 @@ describe('the stage picture and the album (T6-07)', () => {
     expect(new Map(inAlbum)).toEqual(seen);
     expect(inAlbum.length).toBe(seen.size);
     expect(album.characters.every((c) => c.events.length === 0)).toBe(true);
+  });
+});
+
+describe('the characters (T6-08)', () => {
+  it('sixteen unique characters, the main nine first and on the user club; the generated players without them', { timeout: 120_000 }, async () => {
+    const db = browserSaveStore(await sqlJs).executor;
+    await runJob({ kind: 'newGame', masterSeed: '20270301', difficulty: 'NORMAL', now: '2027-03-01T10:00:00Z', start: 'O1' }, db);
+    const d = ((await runJob({ kind: 'characters' }, db)) as { data: CharactersData }).data;
+    expect(d.unique).toHaveLength(16);
+    expect(d.unique.slice(0, 9).every((c) => c.role === 'MAIN' && c.club?.abbr === d.userClub.abbr && c.playerId && c.portrait)).toBe(true);
+    const rivals = d.unique.slice(9);
+    expect(rivals.every((c) => c.role === 'RIVAL' && c.club && c.club.abbr !== d.userClub.abbr && c.playerId)).toBe(true);
+    expect(rivals.find((c) => c.id === 'valeria')!.profile.rivalOf).toBe('エヴァ');
+    expect(d.unique.find((c) => c.id === 'sophie')!.profile.speaksFrench).toBe(true);
+    const ids = new Set(d.unique.map((c) => c.playerId));
+    expect(d.generated.length).toBeGreaterThan(30);
+    expect(d.generated.some((g) => ids.has(g.playerId))).toBe(false);
   });
 });

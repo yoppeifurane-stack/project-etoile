@@ -1,0 +1,42 @@
+{
+  "id": "tayla",
+  "role": "RIVAL",
+  "team": "LAH",
+  "firstName": "Tayla",
+  "lastName": "Brennan",
+  "nameJa": "テイラ・ブレナン",
+  "nicknameJa": "テイラ",
+  "age": 26,
+  "birthday": "12-26",
+  "heightCm": 182,
+  "position": "DT",
+  "region": "AU",
+  "nativeLang": "en",
+  "hometownJa": "オーストラリア・メルボルン",
+  "potential": "B",
+  "growthType": "NORMAL",
+  "personality": "EASYGOING",
+  "rivalOf": "bea",
+  "personalityJa": "大らかで豪快。試合が終われば誰とでも笑い合う。",
+  "hobbiesJa": [
+    "ラグビー観戦",
+    "バーベキュー"
+  ],
+  "likesJa": [
+    "肉料理",
+    "夏のクリスマス"
+  ],
+  "dislikesJa": [
+    "細かい規則",
+    "湿っぽい空気"
+  ],
+  "backgroundJa": "メルボルン出身。ラグビーから転向し、パワーを武器に LA の守備の真ん中に立つ。",
+  "goalJa": "リーグで一番重い壁を押し込む。",
+  "catchphraseJa": "ノー・ウォーリーズ！",
+  "storyJa": "ビーとは毎試合ぶつかり合う中央の力比べ。試合後は一緒に食事に行く仲。",
+  "looks": {
+    "hairJa": "赤みがかった金髪のショート",
+    "eyesJa": "緑",
+    "vibeJa": "そばかすと、豪快な笑顔"
+  }
+}

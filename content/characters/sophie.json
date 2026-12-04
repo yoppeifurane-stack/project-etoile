@@ -7,6 +7,8 @@
   "nameJa": "ソフィー・マルタン",
   "nicknameJa": "ソフィー",
   "age": 23,
+  "birthday": "04-14",
+  "heightCm": 172,
   "position": "WR",
   "region": "FR",
   "nativeLang": "fr",
@@ -15,5 +17,27 @@
   "growthType": "NORMAL",
   "personality": "COOL",
   "ovr": 62,
-  "jersey": 12
+  "jersey": 12,
+  "personalityJa": "上品だが、からかい好き。相手の反応を見て楽しむ。",
+  "hobbiesJa": [
+    "カフェ巡り",
+    "映画"
+  ],
+  "likesJa": [
+    "カフェ・クレーム",
+    "古いフランス映画"
+  ],
+  "dislikesJa": [
+    "甘すぎるコーヒー",
+    "急かされること"
+  ],
+  "backgroundJa": "リヨン出身。欧州リーグで頭角を現し、海を渡った。英語はまだ勉強中。",
+  "goalJa": "言葉の壁を越えて、このリーグで一番のレシーバーになる。",
+  "catchphraseJa": "ほら、言ってみて？",
+  "storyJa": "異国でのプロ生活と言葉の壁。GM のフランス語の先生役になる。",
+  "looks": {
+    "hairJa": "栗色のゆるい巻き髪",
+    "eyesJa": "緑",
+    "vibeJa": "すらりとした、余裕のある微笑み"
+  }
 }

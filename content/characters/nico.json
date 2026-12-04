@@ -7,6 +7,8 @@
   "nameJa": "ニコール・ヴァレンテ",
   "nicknameJa": "ニコ",
   "age": 25,
+  "birthday": "08-08",
+  "heightCm": 180,
   "position": "DE",
   "region": "US",
   "nativeLang": "en",
@@ -14,5 +16,27 @@
   "potential": "A",
   "growthType": "NORMAL",
   "personality": "FIERY",
-  "ovr": 62
+  "ovr": 62,
+  "personalityJa": "華やかで自信家。挑発されるほど燃える。",
+  "hobbiesJa": [
+    "ファッション",
+    "SNS"
+  ],
+  "likesJa": [
+    "新作のスニーカー",
+    "注目されること"
+  ],
+  "dislikesJa": [
+    "見た目だけで判断されること",
+    "地味な服"
+  ],
+  "backgroundJa": "マイアミ出身。SNS で人気を集めたが「見た目だけ」と言われ続けた。",
+  "goalJa": "実力で黙らせる。リーグのサック王になる。",
+  "catchphraseJa": "見とれてた？",
+  "storyJa": "見た目で判断されることへの反発と、実力での証明。",
+  "looks": {
+    "hairJa": "黒のロングにハイライト",
+    "eyesJa": "琥珀色",
+    "vibeJa": "華やかなメイクと自信に満ちた笑み"
+  }
 }

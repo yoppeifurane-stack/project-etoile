@@ -1,0 +1,42 @@
+{
+  "id": "luana",
+  "role": "RIVAL",
+  "team": "DAL",
+  "firstName": "Luana",
+  "lastName": "Almeida",
+  "nameJa": "ルアナ・アルメイダ",
+  "nicknameJa": "ルアナ",
+  "age": 25,
+  "birthday": "07-02",
+  "heightCm": 172,
+  "position": "S",
+  "region": "BR",
+  "nativeLang": "en",
+  "hometownJa": "ブラジル・サンパウロ",
+  "potential": "A",
+  "growthType": "NORMAL",
+  "personality": "LEADER",
+  "rivalOf": "sophie",
+  "personalityJa": "情熱的な守備のリーダー。声で後ろから仲間を動かす。",
+  "hobbiesJa": [
+    "サーフィン",
+    "サンバ"
+  ],
+  "likesJa": [
+    "ビーチ",
+    "ブラジルのコーヒー"
+  ],
+  "dislikesJa": [
+    "寒さ",
+    "消極的なプレー"
+  ],
+  "backgroundJa": "サンパウロ出身。ビーチフットボールからアメリカの大学に進み、ダラスの守備の要になった。",
+  "goalJa": "リーグ最高のセーフティとして、どんなパスも通さない。",
+  "catchphraseJa": "ここは通さないよ",
+  "storyJa": "ソフィーとは欧州時代からの好敵手。試合では一歩も譲らない。",
+  "looks": {
+    "hairJa": "日に焼けた茶色のウェーブヘア",
+    "eyesJa": "濃い茶",
+    "vibeJa": "小麦色の肌と、よく通る声"
+  }
+}

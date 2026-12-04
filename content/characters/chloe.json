@@ -7,6 +7,8 @@
   "nameJa": "クロエ・デ・スメット",
   "nicknameJa": "クロエ",
   "age": 26,
+  "birthday": "09-30",
+  "heightCm": 182,
   "position": "TE",
   "region": "BE",
   "nativeLang": "fr",
@@ -14,5 +16,27 @@
   "potential": "A",
   "growthType": "LASTING",
   "personality": "EASYGOING",
-  "ovr": 63
+  "ovr": 63,
+  "personalityJa": "落ち着いた姉御肌。後輩の相談にはいつも乗る。",
+  "hobbiesJa": [
+    "お菓子作り",
+    "ガーデニング"
+  ],
+  "likesJa": [
+    "ワッフル",
+    "静かな朝"
+  ],
+  "dislikesJa": [
+    "大声の口論",
+    "インスタント食品"
+  ],
+  "backgroundJa": "ゲント出身。フランス語とオランダ語を話す。けがで一度は引退を決めかけたが、最後の挑戦としてアメリカに来た。",
+  "goalJa": "支える側から、主役としてもう一度輝く。",
+  "catchphraseJa": "焦らない、焦らない",
+  "storyJa": "引退しかけた選手の再挑戦。後輩を支える側から主役へ。",
+  "looks": {
+    "hairJa": "ダークブロンドのショートボブ",
+    "eyesJa": "灰色がかった青",
+    "vibeJa": "大人びた、穏やかなまなざし"
+  }
 }

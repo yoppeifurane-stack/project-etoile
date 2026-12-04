@@ -421,6 +421,20 @@ function analyze(files: readonly ContentFile[]): {
     ...loaded.characters
       .filter((ch) => (ch.role === 'MAIN') !== (ch.team === 'USER'))
       .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'role', message: 'MAIN characters are the user club\'s, RIVAL ones another club\'s' })),
+    // T6-08: a main character has a starting OVR; a rival's main character is a MAIN one; a rival's
+    // position is none of the main nine's (docs/02 §11.1); the user's club is not a rival's.
+    ...loaded.characters
+      .filter((ch) => ch.role === 'MAIN' && ch.ovr === undefined)
+      .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'ovr', message: 'a MAIN character needs a starting OVR' })),
+    ...loaded.characters
+      .filter((ch) => ch.rivalOf !== undefined && !loaded.characters.some((m) => m.id === ch.rivalOf && m.role === 'MAIN'))
+      .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'rivalOf', message: `${ch.rivalOf} is not a MAIN character` })),
+    ...loaded.characters
+      .filter((ch) => ch.role === 'RIVAL' && loaded.characters.some((m) => m.role === 'MAIN' && m.position === ch.position))
+      .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'position', message: `${ch.position} is a main character's position` })),
+    ...loaded.characters
+      .filter((ch) => ch.role === 'RIVAL' && loaded.league.teams.find((t) => t.id === ch.team)?.user)
+      .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'team', message: 'a rival plays for another club' })),
     ...(clubs.has(loaded.expansion.departed.id)
       ? [{ file: 'expansion.json', where: 'departed.id', message: `${loaded.expansion.departed.id} is a club of league.json` }]
       : []),

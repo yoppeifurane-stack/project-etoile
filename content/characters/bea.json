@@ -7,6 +7,8 @@
   "nameJa": "ベアトリス・ロウ",
   "nicknameJa": "ビー",
   "age": 28,
+  "birthday": "01-17",
+  "heightCm": 186,
   "position": "C",
   "region": "US",
   "nativeLang": "en",
@@ -14,5 +16,27 @@
   "potential": "B",
   "growthType": "LASTING",
   "personality": "SENSITIVE",
-  "ovr": 64
+  "ovr": 64,
+  "personalityJa": "大柄で恥ずかしがり屋。仲間を守ることには迷いがない。",
+  "hobbiesJa": [
+    "編み物",
+    "乗馬"
+  ],
+  "likesJa": [
+    "手編みのマフラー",
+    "広い空"
+  ],
+  "dislikesJa": [
+    "人前でのスピーチ",
+    "都会の渋滞"
+  ],
+  "backgroundJa": "モンタナの牧場育ち。チーム最年長。目立たない仕事を黙々と続けてきた。",
+  "goalJa": "このラインの真ん中で、最後までチームを守り抜く。",
+  "catchphraseJa": "……うん、守るよ",
+  "storyJa": "目立たない仕事への誇り。チーム最年長として皆を支える。",
+  "looks": {
+    "hairJa": "赤毛の太い三つ編み",
+    "eyesJa": "薄い茶",
+    "vibeJa": "大柄で、照れると耳まで赤くなる"
+  }
 }
