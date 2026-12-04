@@ -5,6 +5,7 @@
  * @see docs/08_data_model.md §12
  */
 export * from './schemas/common.ts';
+export * from './schemas/assets.ts';
 export * from './schemas/rules.ts';
 export * from './schemas/balance.ts';
 export * from './schemas/formation.ts';
