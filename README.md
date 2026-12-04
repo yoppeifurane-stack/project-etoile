@@ -152,5 +152,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 5 | T5-05 語彙 Core A1 500語 | ✅ |
 | Phase 5 | T5-09 コーチ伝授・克服特訓 | ✅ |
 | Phase 6 | T6-00 ADR-008（舞台中心）と設計書の更新 | ✅ |
+| Phase 6 | T6-01 拡張球団スタート（撤退・分配ドラフト・拡張ドラフト・主要キャラ9人・初期TSI） | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
