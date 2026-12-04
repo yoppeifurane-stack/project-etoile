@@ -19,12 +19,19 @@ export function PlayerCard({
   /** Cut the picture on screen (the crop editor's preview). */
   live?: boolean;
 }) {
+  // A Legendary holder's card has the ÉTOILE hologram frame (docs/06 §3.1).
+  const legendary = p.abilities.some((a) => a.rarity === 'LEGENDARY');
   return (
     <article
-      className="player-card"
-      style={{ borderTopColor: club.colors.primary }}
+      className={legendary ? 'player-card etoile-frame' : 'player-card'}
+      style={legendary ? {} : { borderTopColor: club.colors.primary }}
       aria-label={p.name}
     >
+      {legendary && (
+        <span className="etoile-mark" aria-hidden="true">
+          ÉTOILE
+        </span>
+      )}
       <header>
         <Stars n={p.stars} />
         <span className="card-no">

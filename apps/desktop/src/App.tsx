@@ -11,7 +11,8 @@ import { useScene } from './scene/useScene.ts';
 import { AudioSettings } from './audio/AudioSettings.tsx';
 import { FxPlayer } from './scene/FxPlayer.tsx';
 import { AssetStatus } from './scene/AssetStatus.tsx';
-import { LAYER } from './scene/director.ts';
+import { director, LAYER } from './scene/director.ts';
+import { turnMoments } from './scene/moments.ts';
 import { jobClient, type JobClient } from './ipc/jobs-client.ts';
 import { relaySql } from './ipc/relay.ts';
 import { inTauri } from './ipc/tauri-sql.ts';
@@ -384,6 +385,8 @@ export function App({
           : []),
       ];
       setNotice(lines.join(' '));
+      // The turn's moments over the screen (T7-03): an ability in gold, a title, a playoff berth.
+      for (const m of turnMoments(r, data?.user.abbr)) director.cue('milestone', { event: m.event }, m.detail);
       setData((await jobs!.run({ kind: 'dashboard' })).data);
       setRoster(null);
       setSchedule(null);
