@@ -208,7 +208,11 @@ export function PlayerDetail({
           ) : (
             <ul className="plain">
               {p.growth.knacks.map((k) => (
-                <li key={k.id}>{t('player.knack.line', { name: k.nameJa, level: k.level })}</li>
+                <li key={k.id}>
+                  {k.toNext === undefined
+                    ? t('player.knack.line', { name: k.nameJa, level: k.level })
+                    : t('player.knack.lineProgress', { name: k.nameJa, level: k.level, rest: k.toNext })}
+                </li>
               ))}
             </ul>
           )}

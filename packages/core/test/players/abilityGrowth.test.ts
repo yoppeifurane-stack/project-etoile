@@ -57,7 +57,7 @@ describe('ability growth (T4-12, docs/04 §12)', () => {
     assert.equal(line!.chance, g.promotion.RARE.chance);
     assert.equal(promotionLines(p, { games: 5, awards: [] }, c.abilities, g)[0]!.chance, 0);
     assert.equal(promotionLines({ ...p, attrs: attrs(70) }, { games: 17, awards: [] }, c.abilities, g)[0]!.chance, 0);
-    const e = { ...p, attrs: attrs(79), abilities: ['QB_SURGEON'] };
+    const e = { ...p, attrs: attrs(77), abilities: ['QB_SURGEON'] };
     const lines = promotionLines(e, { games: 17, awards: [] }, c.abilities, g);
     assert.deepEqual(lines.map((l) => [l.kind, l.to, l.chance]), [
       ['PROMOTION', 'QB_MAESTRO', 0],
@@ -82,12 +82,23 @@ describe('ability growth (T4-12, docs/04 §12)', () => {
     for (let i = 0; i < 400; i++)
       if (seasonEndChanges(star, { games: 17, awards: [] }, c.abilities, g, createRng(BigInt(i), 's')).some((x) => x.kind === 'PROMOTION' && x.to === 'WR_GLUE')) promoted++;
     assert.ok(Math.abs(promoted / 400 - g.promotion.RARE.chance) < 0.08, `${promoted}`);
+    // The thermostat's factor by the rarity the line goes to (T7-01): Elite halved, Legendary none.
+    let halved = 0;
+    for (let i = 0; i < 400; i++)
+      if (seasonEndChanges(star, { games: 17, awards: [] }, c.abilities, g, createRng(BigInt(i), 's'), { ELITE: 0.5 }).some((x) => x.kind === 'PROMOTION')) halved++;
+    assert.ok(Math.abs(halved / 400 - g.promotion.RARE.chance / 2) < 0.08, `${halved}`);
+    const elite = { ...star, abilities: ['WR_GLUE'] };
+    for (let i = 0; i < 50; i++)
+      assert.deepEqual(seasonEndChanges(elite, { games: 17, awards: ['MVP'] }, c.abilities, g, createRng(BigInt(i), 's'), { LEGENDARY: 0 }), []);
+    let up = 0;
+    for (let i = 0; i < 50; i++) if (seasonEndChanges(elite, { games: 17, awards: ['MVP'] }, c.abilities, g, createRng(BigInt(i), 's')).length) up++;
+    assert.ok(up > 0);
     assert.equal(abilityLevel({ relatedAttrs: ['SPD', 'ACC'] }, attrs(50, { SPD: 70 })), 60);
   });
 });
 
 describe('the ability thermostat (docs/05 §7.2)', () => {
-  it('Legendary by the number of holders (D-20), Elite, Rare and red (T4-18), ±20% epiphanies out of the targets', () => {
+  it('Legendary by the number of holders (D-20), Elite, Rare and red (T4-18), halved or ×1.5 epiphanies out of the band', () => {
     const g = c.abilityGrowth;
     const sh = { legendaryPct: 0.8, legendaryCount: 12, elitePct: 12, rarePct: 40, redPct: 30, positivePerStarter: 2 };
     assert.deepEqual(abilityThermostat(sh, g), {
@@ -96,11 +107,11 @@ describe('the ability thermostat (docs/05 §7.2)', () => {
     });
     assert.deepEqual(abilityThermostat({ ...sh, legendaryCount: 5, elitePct: 8, rarePct: 30, redPct: 22, positivePerStarter: 2.5 }, g), {
       rarityScale: { RARE: 1.2, ELITE: 1.6, LEGENDARY: 2, NEGATIVE: 1.25 },
-      epiphanyScale: 0.8,
+      epiphanyScale: 0.5,
     });
     assert.deepEqual(abilityThermostat({ ...sh, legendaryCount: 20, elitePct: 16, rarePct: 50, redPct: 40, positivePerStarter: 1.2 }, g), {
-      rarityScale: { RARE: 0.85, ELITE: 0.7, LEGENDARY: 0.5, NEGATIVE: 0.8 },
-      epiphanyScale: 1.2,
+      rarityScale: { RARE: 0.85, ELITE: 0.7, LEGENDARY: 0.25, NEGATIVE: 0.8 },
+      epiphanyScale: 1.5,
     });
   });
 });

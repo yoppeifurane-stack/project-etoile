@@ -3,7 +3,7 @@
  * (else her nearest epiphany); at the top level the special training teaches it for sure.
  * @see docs/02_gdd.md §11.10
  */
-import { epiphanyCandidates, knackTarget, takesKnack, type EpiphanyChance } from '@etoile/core';
+import { epiphanyCandidates, knackLevel, knackTarget, takesKnack, type EpiphanyChance } from '@etoile/core';
 import { loadTeam, type SqlExecutor } from '@etoile/persistence';
 import { content } from './content.ts';
 
@@ -34,14 +34,26 @@ export async function knacksOf(db: SqlExecutor, playerId: string): Promise<{ kna
   return { knacks: new Map(rows.map((x) => [String(x['ability_id']), Number(x['level'])])), ...(f ? { focus: String(f['ability_id']) } : {}) };
 }
 
-/** Knack levels from an event: where they went (none when she can learn nothing more). */
-export async function addKnack(db: SqlExecutor, playerId: string, levels: number): Promise<{ ability: string; level: number } | undefined> {
-  const { knacks, focus } = await knacksOf(db, playerId);
+/**
+ * Knack points from an event (its `levels`; T7-01: `knack.pointsPerLevel` points make a level):
+ * where they went and her level and points there (none when she can learn nothing more).
+ */
+export async function addKnack(
+  db: SqlExecutor,
+  playerId: string,
+  points: number,
+): Promise<{ ability: string; level: number; points: number } | undefined> {
+  const g = content().abilityGrowth;
+  const { focus } = await knacksOf(db, playerId);
   const target = knackTarget(await knackCandidates(db, playerId), content().abilities, focus);
   if (!target) return undefined;
-  const level = Math.min(content().abilityGrowth.knack.maxLevel, (knacks.get(target) ?? 0) + levels);
-  await db.execBatch([{ sql: 'INSERT OR REPLACE INTO player_knacks (player_id, ability_id, level) VALUES (?, ?, ?)', params: [num(playerId), target, level] }]);
-  return { ability: target, level };
+  const [r] = await db.query('SELECT points FROM player_knacks WHERE player_id = ? AND ability_id = ?', [num(playerId), target]);
+  const pts = Math.min(g.knack.maxLevel * g.knack.pointsPerLevel, Number(r?.['points'] ?? 0) + points);
+  const level = knackLevel(pts, g);
+  await db.execBatch([
+    { sql: 'INSERT OR REPLACE INTO player_knacks (player_id, ability_id, points, level) VALUES (?, ?, ?, ?)', params: [num(playerId), target, pts, level] },
+  ]);
+  return { ability: target, level, points: pts };
 }
 
 /** Points a player's knacks at an ability she can learn (or back to her nearest epiphany). */

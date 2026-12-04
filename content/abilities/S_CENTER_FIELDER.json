@@ -27,6 +27,7 @@
     "logTemplate": "{player}が深い中央を支配する"
   },
   "mvp": true,
+  "upgradeTo": "S_GUARDIAN",
   "appliesTo": ["PASS"],
   "counters": [
     {

@@ -190,7 +190,8 @@ export function promotionLines(
 /**
  * The season's end for her abilities: physical abilities lost once she is in decline and their
  * physical attributes fall under the rarity's requirement (§12.2), then the promotions and
- * awakenings (one draw a line; a line that succeeds by promotion skips the awakening).
+ * awakenings (one draw a line; a line that succeeds by promotion skips the awakening). `scale` is
+ * the ability thermostat's factor by the rarity a line goes to (Elite, Legendary; T7-01, docs/05 §7.2).
  * @see docs/04 §12 ⑤⑥, §12.2
  */
 export function seasonEndChanges(
@@ -199,6 +200,7 @@ export function seasonEndChanges(
   abilities: readonly AbilityDef[],
   g: AbilityGrowth,
   rng: Rng,
+  scale?: Readonly<Partial<Record<'ELITE' | 'LEGENDARY', number>>>,
 ): AbilityChange[] {
   const defs = new Map(abilities.map((a) => [a.id, a]));
   const out: AbilityChange[] = [];
@@ -219,7 +221,9 @@ export function seasonEndChanges(
   for (const l of promotionLines(kept, season, abilities, g)) {
     if (done.has(l.from) || l.chance <= 0) continue;
     if (legendary && defs.get(l.to)?.rarity === 'LEGENDARY') continue;
-    if (rng.chance(l.chance)) {
+    const to = defs.get(l.to)?.rarity;
+    const k = to === 'ELITE' || to === 'LEGENDARY' ? (scale?.[to] ?? 1) : 1;
+    if (rng.chance(Math.min(1, l.chance * k))) {
       done.add(l.from);
       if (defs.get(l.to)?.rarity === 'LEGENDARY') legendary = true;
       out.push({ kind: l.kind, from: l.from, to: l.to });
@@ -246,6 +250,14 @@ export interface AbilityThermostat {
   readonly rarityScale: { readonly RARE: number; readonly ELITE: number; readonly LEGENDARY: number; readonly NEGATIVE: number };
   /** × on every epiphany chance (EpiphanyWeek.scale). */
   readonly epiphanyScale: number;
+}
+
+/**
+ * A knack's level from its points (T7-01, ADR-009): `points / pointsPerLevel`, at most `maxLevel`.
+ * @see docs/02_gdd.md §11.10
+ */
+export function knackLevel(points: number, g: AbilityGrowth): number {
+  return Math.min(g.knack.maxLevel, Math.floor(points / g.knack.pointsPerLevel));
 }
 
 /**

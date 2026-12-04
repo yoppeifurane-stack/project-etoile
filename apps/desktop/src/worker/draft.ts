@@ -52,7 +52,7 @@ import { scoutsOf } from './staff.ts';
 import { teamIds, userAbbr } from './contracts.ts';
 import { gmModes, gmProfiles } from './gm.ts';
 import { winShares } from './trade.ts';
-import { leagueAbilityShares } from './development.ts';
+import { leagueAbilityShares, startersMean } from './development.ts';
 
 const PHYSICAL = ['SPD', 'ACC', 'AGI', 'STR', 'JMP'] as const;
 const REGIONS = ['US', 'FR', 'BE', 'QC'] as const;
@@ -76,14 +76,6 @@ async function demand(db: SqlExecutor, st: TurnState): Promise<Partial<Record<Po
     if (ageIn(p.birthYear, st.year) >= declineStart(p.position, p.growthType, dev) || ending.has(p.playerId))
       out[p.position] = (out[p.position] ?? 0) + 1;
   return out;
-}
-
-async function startersMean(db: SqlExecutor): Promise<number> {
-  const [r] = await db.query(
-    `SELECT AVG(a.ovr) AS m FROM (SELECT DISTINCT player_id FROM depth_charts WHERE depth = 1) d
-       JOIN player_attributes a USING (player_id) JOIN players p USING (player_id) WHERE p.status = 'ACTIVE'`,
-  );
-  return r?.['m'] == null ? content().draft.thermostat.target : Number(r['m']);
 }
 
 /**

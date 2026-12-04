@@ -66,6 +66,7 @@ if (!loadPath) await runJob({ kind: 'newGame', masterSeed: seed, difficulty: 'VE
 const startSeason = (await turnState(db)).seasonId;
 const t0 = performance.now();
 const reports: { h: SeasonHealth; kpiOff: string[]; secs: number }[] = [];
+let kpiFirst: ReturnType<typeof kpiRows> = [];
 let lap = performance.now();
 while (reports.length < seasons) {
   const before = await turnState(db);
@@ -75,6 +76,8 @@ while (reports.length < seasons) {
   firstSeason = false;
   const h = await seasonHealth(db, before.seasonId - 1);
   const kpiOff = kpiRows(kpi).filter((k) => !k.inRange).map((k) => `${k.id} ${k.value.toFixed(k.digits)}`);
+  // The first season's KPIs, for the year-1 check (T7-01: completion, plays, home wins).
+  if (reports.length === 0) kpiFirst = kpiRows(kpi);
   const secs = (performance.now() - lap) / 1000;
   lap = performance.now();
   reports.push({ h, kpiOff, secs });
@@ -125,6 +128,13 @@ const text = [
   mdTable(
     ['KPI', 'value', 'target'],
     kpiRows(kpiLater).map((k) => [k.id, k.inRange ? k.value.toFixed(k.digits) : `**${k.value.toFixed(k.digits)}⚠**`, `${k.min}〜${k.max}`]),
+  ),
+  '',
+  `## Match KPIs of the first season (${loadPath ? 'the first season played' : 'year 1, the generated league'})`,
+  '',
+  mdTable(
+    ['KPI', 'value', 'target'],
+    kpiFirst.map((k) => [k.id, k.inRange ? k.value.toFixed(k.digits) : `**${k.value.toFixed(k.digits)}⚠**`, `${k.min}〜${k.max}`]),
   ),
   '',
   `Wins from one season to the next (the AI clubs, D-21): correlation ${persistenceMean.toFixed(2)} (${persistence.map((x) => x.toFixed(2)).join(', ') || '—'}).`,

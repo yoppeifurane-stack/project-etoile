@@ -17,6 +17,16 @@ export function draftYearOf(turnCode: string, year: number): number {
   return m ? year : year + 1;
 }
 
+/**
+ * The new players' peak OVR shift from the league starters' mean OVR (the potential correction of
+ * docs/05 §7.1, T7-01): `clamp((target − mean) × potentialK, ±potentialMax)`.
+ * @see docs/05 §7.1
+ */
+export function potentialShift(startersMean: number, d: Draft): number {
+  const T = d.thermostat;
+  return Math.max(-T.potentialMax, Math.min(T.potentialMax, (T.target - startersMean) * T.potentialK));
+}
+
 /** The class's OVR shift from the league starters' mean OVR. @see docs/05 §7.1 */
 export function classShift(startersMean: number, d: Draft): number {
   const T = d.thermostat;

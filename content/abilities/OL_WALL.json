@@ -33,6 +33,7 @@
     "logTemplate": "{player}が鉄壁のブロック"
   },
   "mvp": true,
+  "upgradeTo": "OL_FORTRESS",
   "appliesTo": ["PASS"],
   "counters": [
     {

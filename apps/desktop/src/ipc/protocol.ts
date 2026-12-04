@@ -374,7 +374,8 @@ export interface RosterPlayer {
   readonly growth: {
     readonly candidates: readonly { readonly nameJa: string; readonly rarity: string; readonly level: number; readonly minLevel: number }[];
     /** Knacks (T6-11): by ability, the level; what she can learn (the knacks' choices) and the one chosen. */
-    readonly knacks: readonly { readonly id: string; readonly nameJa: string; readonly level: number }[];
+    /** Knacks: level, and points to the next level (none at the top; T7-01). */
+    readonly knacks: readonly { readonly id: string; readonly nameJa: string; readonly level: number; readonly toNext?: number }[];
     readonly knackChoices: readonly { readonly id: string; readonly nameJa: string }[];
     readonly knackFocus?: string;
     readonly lines: readonly {
@@ -1459,8 +1460,12 @@ export interface EventOutcome {
   readonly refused: boolean;
   readonly lines: readonly {
     readonly kind: 'AFFINITY' | 'MORALE' | 'KNACK' | 'COSTUME';
-    /** KNACK: the ability's name (`level` = the knack's level, `points` = the levels gained); COSTUME: the outfit's name. */
+    /**
+     * KNACK: the ability's name (`level` = the knack's level, `points` = the knack points gained,
+     * `levelUp` = they made a new level, `toNext` = points to the next level); COSTUME: the outfit's name.
+     */
     readonly ability?: string;
+    readonly toNext?: number;
     /** '' = the whole club. */
     readonly name: string;
     readonly points: number;

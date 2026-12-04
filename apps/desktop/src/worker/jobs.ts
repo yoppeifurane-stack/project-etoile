@@ -380,9 +380,13 @@ async function roster(db: SqlExecutor): Promise<RosterData> {
   // Epiphany candidates and promotion lines (T4-12): this season's games so far.
   const played = await gamesPlayed(db, (await turnState(db)).seasonId);
   const ja = (id: string) => abilityDefs.get(id)?.nameJa ?? id;
-  const knackRows = new Map<string, { id: string; level: number }[]>();
-  for (const r of await db.query('SELECT player_id, ability_id, level FROM player_knacks ORDER BY player_id, ability_id'))
-    knackRows.set(`P${Number(r['player_id'])}`, [...(knackRows.get(`P${Number(r['player_id'])}`) ?? []), { id: String(r['ability_id']), level: Number(r['level']) }]);
+  const knackRows = new Map<string, { id: string; level: number; points: number }[]>();
+  for (const r of await db.query('SELECT player_id, ability_id, level, points FROM player_knacks ORDER BY player_id, ability_id'))
+    knackRows.set(`P${Number(r['player_id'])}`, [
+      ...(knackRows.get(`P${Number(r['player_id'])}`) ?? []),
+      { id: String(r['ability_id']), level: Number(r['level']), points: Number(r['points']) },
+    ]);
+  const perKnackLevel = c.abilityGrowth.knack.pointsPerLevel;
   const knackFocus = new Map((await db.query('SELECT player_id, ability_id FROM knack_focus')).map((r) => [`P${Number(r['player_id'])}`, String(r['ability_id'])]));
   const growthOf = (p: (typeof team.players)[number], age: number): RosterPlayer['growth'] => {
     const holder = { position: p.position, age, attrs: p.attrs, abilities: p.abilities };
@@ -408,7 +412,12 @@ async function roster(db: SqlExecutor): Promise<RosterData> {
     return {
       candidates,
       lines,
-      knacks: mineK.map((k) => ({ id: k.id, nameJa: ja(k.id), level: k.level })),
+      knacks: mineK.map((k) => ({
+        id: k.id,
+        nameJa: ja(k.id),
+        level: k.level,
+        ...(k.level < c.abilityGrowth.knack.maxLevel ? { toNext: perKnackLevel - (k.points % perKnackLevel) } : {}),
+      })),
       knackChoices: choices,
       ...(focus ? { knackFocus: focus } : {}),
     };

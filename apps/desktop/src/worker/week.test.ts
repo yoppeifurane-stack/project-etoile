@@ -716,13 +716,16 @@ describe('abilities after creation (T4-12)', () => {
     const g = content().abilityGrowth as unknown as {
       epiphany: { rarities: { UNCOMMON: { chance: number; minLevel: number } } };
       awakening: { chance: number };
+      thermostat: { LEGENDARY: { high: number } };
     };
-    const saved = { e: g.epiphany.rarities.UNCOMMON.chance, m: g.epiphany.rarities.UNCOMMON.minLevel, a: g.awakening.chance };
+    const saved = { e: g.epiphany.rarities.UNCOMMON.chance, m: g.epiphany.rarities.UNCOMMON.minLevel, a: g.awakening.chance, h: g.thermostat.LEGENDARY.high };
     try {
       g.epiphany.rarities.UNCOMMON.chance = 1;
       // The expansion club's starters (T6-01) are under the usual level.
       g.epiphany.rarities.UNCOMMON.minLevel = 0;
       g.awakening.chance = 1;
+      // The generated league is over the Legendary band: no thermostat on the awakening (T7-01).
+      g.thermostat.LEGENDARY.high = 1;
       // The roster shows each player's candidates.
       const roster = (await run({ kind: 'roster' })).data;
       expect(roster.players.some((p) => p.growth.candidates.length > 0)).toBe(true);
@@ -768,6 +771,7 @@ describe('abilities after creation (T4-12)', () => {
       g.epiphany.rarities.UNCOMMON.chance = saved.e;
       g.epiphany.rarities.UNCOMMON.minLevel = saved.m;
       g.awakening.chance = saved.a;
+      g.thermostat.LEGENDARY.high = saved.h;
     }
   });
 });

@@ -42,5 +42,6 @@
     "icon": "check",
     "logTemplate": "{player}は確実に決める"
   },
+  "upgradeTo": "K_LEGEND",
   "appliesTo": ["KICK"]
 }

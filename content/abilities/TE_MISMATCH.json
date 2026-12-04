@@ -41,6 +41,7 @@
     "icon": "shield",
     "logTemplate": "{player}がミスマッチを突いた"
   },
+  "upgradeTo": "TE_UNICORN",
   "appliesTo": ["PASS"],
   "counters": [
     {

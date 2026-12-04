@@ -57,6 +57,9 @@ export const DraftSchema = z.strictObject({
     target: z.number(),
     k: z.number().min(0),
     max: z.number().min(0),
+    /** The potential shift (T7-01): × on the gap, and its limit, for the new players' peak OVR. */
+    potentialK: z.number().min(0),
+    potentialMax: z.number().min(0),
   }),
   scouting: z.strictObject({
     /** Scouts per club until the staff (T4-11). */

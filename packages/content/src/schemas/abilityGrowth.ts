@@ -66,6 +66,8 @@ export const AbilityGrowthSchema = z.strictObject({
   knack: z.strictObject({
     perLevel: z.number().min(0),
     maxLevel: z.number().int().positive(),
+    /** Knack points a level (T7-01, ADR-009): an event's levels and the AI's weekly knack are points. */
+    pointsPerLevel: z.number().int().positive(),
     aiPerWeek: Share,
   }),
 });

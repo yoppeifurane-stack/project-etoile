@@ -28,6 +28,7 @@
     "icon": "rocket",
     "logTemplate": "{player}が一気に抜け出した"
   },
+  "upgradeTo": "RB_BEAST_MODE",
   "appliesTo": ["RUN"],
   "counters": [
     {
