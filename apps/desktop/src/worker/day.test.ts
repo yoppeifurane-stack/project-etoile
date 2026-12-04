@@ -1,0 +1,83 @@
+/**
+ * The year by the day (T6-03): the save starts in late February, a day off and a night take an
+ * action, 「次の予定へ」 stops at decisions and game days, the preseason games are exhibitions, and a
+ * day that is not a turn's boundary is fast.
+ */
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import initSqlJs from 'sql.js';
+import { describe, expect, it } from 'vitest';
+import { browserSaveStore } from '../save-slots/browser-store.ts';
+import { runJob } from './jobs.ts';
+import type { JobResult, WorkerJob } from '../ipc/protocol.ts';
+
+const require = createRequire(import.meta.url);
+const dist = dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
+const sqlJs = initSqlJs({ locateFile: (f: string) => join(dist, f) });
+
+async function newGame() {
+  const store = browserSaveStore(await sqlJs);
+  const db = store.executor;
+  await runJob({ kind: 'newGame', masterSeed: '20270301', difficulty: 'NORMAL', now: '2027-03-01T10:00:00Z', start: 'O1' }, db);
+  const run = async <K extends WorkerJob['kind']>(job: Extract<WorkerJob, { kind: K }>) => {
+    await new Promise((r) => setTimeout(r, 0));
+    return (await runJob(job, db)) as Extract<JobResult, { kind: K }>;
+  };
+  return { db, run };
+}
+
+describe('the year by the day (T6-03)', () => {
+  it('starts in late February; days off and nights take an action; an ordinary day is fast', { timeout: 120_000 }, async () => {
+    const { db, run } = await newGame();
+    const c0 = (await run({ kind: 'calendar' })).data;
+    expect(c0).toMatchObject({ turnCode: 'O1', slot: 'DAY', kind: 'OFF', actionSlot: true, year: 2027 });
+    expect(c0.date >= '2027-02-19' && c0.date <= '2027-02-25').toBe(true);
+    const d1 = (await run({ kind: 'advanceDay', action: 'TALK' })).data;
+    expect(d1.calendar).toMatchObject({ date: c0.date, slot: 'NIGHT' });
+    const [log] = await db.query('SELECT action FROM day_log WHERE date = ? AND slot = ?', [c0.date, 'DAY']);
+    expect(log!['action']).toBe('TALK');
+    // Days inside a turn: only the calendar moves.
+    const times: number[] = [];
+    for (let i = 0; i < 6; i++) {
+      const t0 = performance.now();
+      const d = (await run({ kind: 'advanceDay' })).data;
+      times.push(performance.now() - t0);
+      expect(d.turn).toBeUndefined();
+    }
+    times.sort((a, b) => a - b);
+    expect(times[Math.floor(times.length / 2)]!).toBeLessThan(100);
+  });
+
+  it('「次の予定へ」 through the off-season, three preseason games, the game days, into the next year', { timeout: 900_000 }, async () => {
+    const { db, run } = await newGame();
+    await run({ kind: 'setSetting', key: 'passGameDays', value: '0' });
+    const seen: string[] = [];
+    let gameDayStops = 0;
+    let preseasonStops = 0;
+    for (let i = 0; i < 200; i++) {
+      const d = (await run({ kind: 'nextStop' })).data;
+      const c = d.calendar;
+      seen.push(`${c.turnCode}:${c.kind}`);
+      if (c.kind === 'GAME' && c.game?.today) {
+        gameDayStops++;
+        expect(c.game.played).toBe(false);
+      }
+      if (c.kind === 'PRESEASON_GAME') preseasonStops++;
+      if (c.year === 2028 && c.turnCode === 'O1') break;
+    }
+    expect(seen).toContain('O6:OFF');
+    expect(preseasonStops).toBe(3);
+    // The user's games (17 + playoffs if any) each stopped on its day.
+    expect(gameDayStops).toBeGreaterThanOrEqual(17);
+    const pre = await db.query('SELECT game_no, user_score, opponent_score FROM preseason_games WHERE year = 2027 ORDER BY game_no');
+    expect(pre).toHaveLength(3);
+    // Exhibitions: not in the matches, so not in the standings or the stats.
+    const [m] = await db.query("SELECT COUNT(*) AS n FROM matches WHERE season_id = 1 AND kind = 'REGULAR'");
+    expect(Number(m!['n'])).toBe(272);
+    // The expansion club picked first in its first draft.
+    const [first] = await db.query(
+      `SELECT t.is_user FROM draft_picks d JOIN teams t ON t.team_id = d.original_team_id WHERE d.year = 2027 AND d.round = 1 ORDER BY d.pick_no LIMIT 1`,
+    );
+    expect(Number(first!['is_user'])).toBe(1);
+  });
+});

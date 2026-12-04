@@ -5,7 +5,7 @@
  * @see docs/07_tech_architecture.md §3.3
  */
 import type { FacilityKind, Menu, StaffRole } from '@etoile/content';
-import type { Answer, Difficulty, Offer, PracticePlan, TradeVerdict } from '@etoile/core';
+import type { Answer, DayAction, DayKind, DaySlot, Difficulty, Offer, PracticePlan, TradeVerdict } from '@etoile/core';
 import type {
   DefensePlan,
   OffensePlan,
@@ -46,11 +46,17 @@ export type WorkerJob =
       readonly masterSeed: string;
       readonly difficulty: Difficulty;
       readonly nickname?: string;
+      /** The first turn: O1 (late February, the app; T6-03) or O7 (camp; the tools and older tests). */
+      readonly start?: 'O1' | 'O7';
       /** ISO time of creation (the UI's clock). */
       readonly now: string;
     }
   | { readonly kind: 'dashboard' }
   | { readonly kind: 'renameClub'; readonly nickname: string }
+  | { readonly kind: 'calendar' }
+  | { readonly kind: 'advanceDay'; readonly action?: DayAction }
+  | { readonly kind: 'nextStop' }
+  | { readonly kind: 'setSetting'; readonly key: 'passGameDays'; readonly value: string }
   | { readonly kind: 'roster' }
   | { readonly kind: 'depth' }
   | { readonly kind: 'autoDepth' }
@@ -542,6 +548,10 @@ export type JobResult =
   | { readonly kind: 'newGame'; readonly summary: SaveSummary }
   | { readonly kind: 'dashboard'; readonly data: DashboardData }
   | { readonly kind: 'renameClub'; readonly data: DashboardData }
+  | { readonly kind: 'calendar'; readonly data: CalendarData }
+  | { readonly kind: 'advanceDay'; readonly data: DayData }
+  | { readonly kind: 'nextStop'; readonly data: DayData }
+  | { readonly kind: 'setSetting'; readonly data: CalendarData }
   | { readonly kind: 'roster'; readonly data: RosterData }
   | { readonly kind: 'depth'; readonly data: DepthData }
   | { readonly kind: 'autoDepth'; readonly depth: DepthChart }
@@ -1256,4 +1266,35 @@ export interface DraftData {
   readonly picks: readonly DraftPickView[];
   readonly available: readonly ProspectView[];
   readonly done: boolean;
+}
+
+/** The day as the stage shows it (T6-03, docs/02 §16). */
+export interface CalendarData {
+  readonly date: string;
+  readonly slot: DaySlot;
+  /** 0 = Monday … 6 = Sunday. */
+  readonly weekday: number;
+  readonly year: number;
+  readonly turnCode: string;
+  readonly phase: 'OFFSEASON' | 'PRESEASON' | 'REGULAR' | 'PLAYOFF';
+  readonly kind: DayKind;
+  /** The player chooses an action now (a night or a day off). */
+  readonly actionSlot: boolean;
+  readonly action?: DayAction;
+  /** The user's game of the turn. */
+  readonly game?: { readonly date: string; readonly opponent: string; readonly home: boolean; readonly played: boolean; readonly today: boolean };
+  /** Today's preseason game, once played. */
+  readonly preseason?: { readonly opponent: string; readonly home: boolean; readonly userScore: number; readonly opponentScore: number };
+  /** The morning the week's processing runs. */
+  readonly nextTurn: string;
+  /** The setting: 「次の予定へ」 does not stop on game days. */
+  readonly passGameDays: boolean;
+}
+
+/** A day on (and the turn processed on the way, if one was). */
+export interface DayData {
+  readonly calendar: CalendarData;
+  readonly turn?: AdvanceData;
+  /** How many turns 「次の予定へ」 went through. */
+  readonly turns?: number;
 }

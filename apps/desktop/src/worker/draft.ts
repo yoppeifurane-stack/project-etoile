@@ -45,6 +45,7 @@ import {
   type TurnState,
 } from '@etoile/persistence';
 import type { DraftData, DraftPickView, ProspectView, ScoutTarget, ScoutingData } from '../ipc/protocol.ts';
+import { ensureHistory } from './history.ts';
 import { content, economy } from './content.ts';
 import { facilityLevels, scoutingBudgets } from './finance.ts';
 import { scoutsOf } from './staff.ts';
@@ -442,6 +443,22 @@ async function orderRows(db: SqlExecutor, seasonId: number, teams: readonly stri
       exit.set(l, round);
       if (round === 4) exit.set(w, 5);
     }
+  // The first year (T6-03, docs/02 §4.3): no games yet; the expansion club picks first, the others
+  // by the last generated season's records (worst first).
+  if (opp.size === 0) {
+    await ensureHistory(db);
+    const [u] = await db.query('SELECT abbr FROM teams WHERE is_user = 1');
+    const last = new Map(
+      (
+        await db.query(
+          `SELECT t.abbr, h.wins, h.losses, h.ties FROM history_standings h JOIN teams t ON t.team_id = h.team_id
+            WHERE h.year = (SELECT MAX(year) FROM history_standings) ORDER BY t.abbr`,
+        )
+      ).map((r) => [String(r['abbr']), (Number(r['wins']) + Number(r['ties']) / 2) / Math.max(1, Number(r['wins']) + Number(r['losses']) + Number(r['ties']))]),
+    );
+    if (last.size > 0)
+      return teams.map((t) => ({ team: t, pct: u && t === String(u['abbr']) ? -1 : (last.get(t) ?? 0.5), sos: 0.5, exit: 0 }));
+  }
   return teams.map((t) => {
     const o = opp.get(t) ?? [];
     return {

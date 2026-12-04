@@ -70,7 +70,7 @@ describe('App (T3-03, T3-04)', () => {
     fireEvent.click(button('この設定で始める'));
     // The dashboard (T3-04): header, next match, the division table.
     await screen.findByRole('region', { name: '次の試合' }, { timeout: 30_000 });
-    expect(screen.getByText('2027シーズン オフシーズン 7')).toBeTruthy();
+    expect(screen.getByText('2027シーズン オフシーズン 1')).toBeTruthy();
     expect(screen.getByText(/^LVE 0-0・Lune West \d位$/)).toBeTruthy();
     expect(screen.getByText(/^第\d+週 (vs|@) .+（(ホーム|アウェー)）$/)).toBeTruthy();
     expect(screen.getByText(/予想勝率 \d+%/)).toBeTruthy();
@@ -104,7 +104,7 @@ describe('App (T3-03, T3-04)', () => {
     await act(() => store.openGame(true));
     fireEvent.click(button('ロード'));
     const slot = await screen.findByRole('button', {
-      name: /スロット 1\s*Las Vegas Comets・2027年・オフシーズン 7/,
+      name: /スロット 1\s*Las Vegas Comets・2027年・オフシーズン 1/,
     });
     expect(screen.getByRole('button', { name: /自動セーブ 1/ })).toBeTruthy();
     fireEvent.click(slot);
@@ -312,9 +312,9 @@ describe('App (T3-03, T3-04)', () => {
     fireEvent.click(button('この設定で始める'));
     const next = await screen.findByRole('region', { name: '次の試合' }, { timeout: 30_000 });
     const week = /第(\d+)週/.exec(next.textContent!)![1];
-    // T4-01: the game can be watched in its own turn (off-season 7 → 8 → preseason → week 1).
+    // T4-01: the game can be watched in its own turn (T6-03: from O1 through the off-season and the preseason to week 1).
     expect(screen.queryByRole('button', { name: '観戦する' })).toBeNull();
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 9; i++) {
       fireEvent.click(screen.getByRole('button', { name: /^次へ進む/ }));
       await waitFor(() =>
         expect(screen.getByRole('status').textContent).toContain('試合を行いました'),

@@ -788,6 +788,7 @@ CREATE TABLE album_seen (
   - `former_teams`（撤退した球団。team_id は32球団の後、city・nickname・abbr・配色・left_year）。`league_years`・`history_standings`・`history_awards`・`history_records`・`hall_of_fame` は `teams` への外部キーを外して作り直した（撤退球団の id を持つため）。
   - `characters` はこの時点では最小の形：`character_id`・`content_key`（`content/characters/*.json` の id、UNIQUE）・`player_id`（UNIQUE、選手が消えたら NULL）・`role`（MAIN/RIVAL）。上の §9 のプロフィールの列は content から読むので持たない。関係・イベントの表は T6-08・T6-09 で足す。
   - チーム名の変更は `teams.nickname` を直接書き換える（設定画面）。
+- **実装（T6-03、マイグレーション 0021）**：`calendar_state`（上の定義どおり）、`day_log`（date・slot・action、行動の記録）、`preseason_games`（year・game_no・date・opponent_team_id・is_home・user_score・opponent_score）、`game_settings`（key → value。いまは `passGameDays`。T6-12 の設定もここに置く）。カレンダーの行がないセーブは、いまのターンの最初の日から始める。
 
 ---
 

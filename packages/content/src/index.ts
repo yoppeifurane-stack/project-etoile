@@ -35,3 +35,4 @@ export * from './schemas/vocab.ts';
 export * from './schemas/learning.ts';
 export * from './schemas/character.ts';
 export * from './schemas/expansion.ts';
+export * from './schemas/calendar.ts';

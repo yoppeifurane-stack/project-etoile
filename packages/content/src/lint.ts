@@ -39,6 +39,7 @@ import { RunConceptsFileSchema, type RunConceptsFile } from './schemas/run-conce
 import { VocabDeckSchema } from './schemas/vocab.ts';
 import { LearningSchema } from './schemas/learning.ts';
 import { ExpansionSchema, type Expansion } from './schemas/expansion.ts';
+import { CalendarSchema, type Calendar } from './schemas/calendar.ts';
 import { CharacterSchema, type CharacterDef } from './schemas/character.ts';
 
 /** A content file: path relative to content/ with `/` separators, and its text. */
@@ -76,6 +77,7 @@ const SINGLE_FILES = {
   'vocab/core_a1.json': VocabDeckSchema,
   'learning.json': LearningSchema,
   'expansion.json': ExpansionSchema,
+  'calendar.json': CalendarSchema,
 } as const;
 type SingleName = keyof typeof SINGLE_FILES;
 
@@ -258,6 +260,7 @@ export interface LoadedContent {
   readonly history: History;
   /** The expansion club's start (ADR-008, T6-01). */
   readonly expansion: Expansion;
+  readonly calendar: Calendar;
   /** Unique characters (docs/02 §11.7, T6-01 / T6-08). */
   readonly characters: readonly CharacterDef[];
 }
@@ -386,6 +389,7 @@ function analyze(files: readonly ContentFile[]): {
     positions: parsed.single['positions.json'] as Positions,
     abilities: items<AbilityDef>('abilities'),
     expansion: parsed.single['expansion.json'] as Expansion,
+    calendar: parsed.single['calendar.json'] as Calendar,
     characters: items<CharacterDef>('characters'),
   };
   // finance.json (T4-10): a market for every club, and only for clubs.
