@@ -42,7 +42,7 @@ import { ExpansionSchema, type Expansion } from './schemas/expansion.ts';
 import { CalendarSchema, type Calendar } from './schemas/calendar.ts';
 import { CharacterSchema, type CharacterDef } from './schemas/character.ts';
 import { checkEvents } from './eventLint.ts';
-import { DatesSchema, EventPackSchema, RelationshipSchema, type Dates, type EventDef, type EventPack, type Relationship } from './schemas/events.ts';
+import { DatesSchema, EventPackSchema, MemorialPromptsSchema, RelationshipSchema, type Dates, type EventDef, type EventPack, type MemorialPrompts, type Relationship } from './schemas/events.ts';
 
 /** A content file: path relative to content/ with `/` separators, and its text. */
 export interface ContentFile {
@@ -82,6 +82,7 @@ const SINGLE_FILES = {
   'calendar.json': CalendarSchema,
   'relationship.json': RelationshipSchema,
   'dates.json': DatesSchema,
+  'memorial_prompts.json': MemorialPromptsSchema,
 } as const;
 type SingleName = keyof typeof SINGLE_FILES;
 
@@ -273,6 +274,8 @@ export interface LoadedContent {
   readonly events: readonly EventDef[];
   readonly relationship: Relationship;
   readonly dates: Dates;
+  /** Memorial prompts (docs/11 §5.3, T6-13). */
+  readonly memorials: MemorialPrompts;
 }
 
 /**
@@ -404,6 +407,7 @@ function analyze(files: readonly ContentFile[]): {
     events: items<EventPack>('events').flatMap((p) => p.events),
     relationship: parsed.single['relationship.json'] as Relationship,
     dates: parsed.single['dates.json'] as Dates,
+    memorials: parsed.single['memorial_prompts.json'] as MemorialPrompts,
   };
   // finance.json (T4-10): a market for every club, and only for clubs.
   const clubs = new Set(loaded.league.teams.map((t) => t.id));

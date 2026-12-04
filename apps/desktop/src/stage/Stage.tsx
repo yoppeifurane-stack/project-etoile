@@ -122,6 +122,7 @@ export function Stage({
   onDismiss: () => void;
 }) {
   const [pictureOnly, setPictureOnly] = useState(false);
+  const lib = useArt();
   const [line, setLine] = useState<string | undefined>(undefined);
   /** The outing being arranged: picking the partner (no partner yet), then the spot. */
   const [inviting, setInviting] = useState<{ partner?: string } | null>(null);
@@ -148,7 +149,11 @@ export function Stage({
   };
   const picture = (
     <div className="stage-picture">
-      {who ? <StagePicture who={who} club={user} /> : null}
+      {who ? (
+        <StagePicture who={who} club={user} />
+      ) : data.memorial ? (
+        <img className="stage-art stage-memorial" src={lib.url(data.memorial, 'orig')} alt={t('memorial.heading')} draggable={false} />
+      ) : null}
     </div>
   );
   if (pictureOnly)
