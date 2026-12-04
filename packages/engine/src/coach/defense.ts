@@ -11,7 +11,7 @@ import { classifySituation } from '../situation/classify.ts';
 import type { DownDistance } from '../situation/down-distance.ts';
 import { TENTHS, type GameState } from '../state/game-state.ts';
 import { DEFAULT_COACH, DEFAULT_DEFENSE_PLAN, type TeamSnapshot } from '../team/types.ts';
-import { playbookFilter, playbookWeight } from '../team/playbook.ts';
+import { inPlaybook, playbookFilter, playbookWeight } from '../team/playbook.ts';
 
 /** The defense's memory of the offense (§11.4): runs and passes by situation and personnel. */
 export interface DefenseMemory {
@@ -86,6 +86,34 @@ export function chooseFront(
   return plan.baseFront;
 }
 
+/**
+ * An alternate front now and then (T7-06): a front whose `alternateOf` lists the front the
+ * personnel called for replaces it with chance `balance.ai.altFrontShare[id]` (one draw per
+ * alternate with a share above 0, in id order), if the team's playbook keeps one of its calls.
+ * @see docs/03_football_engine.md §11.3
+ */
+export function pickAlternateFront(
+  front: string,
+  team: TeamSnapshot,
+  content: ContentPack,
+  balance: BalanceConfig,
+  rng: Rng,
+): string {
+  const alts = content.fronts
+    .filter((f) => f.alternateOf?.includes(front))
+    .sort((a, b) => (a.id < b.id ? -1 : 1));
+  for (const alt of alts) {
+    const share = balance.ai.altFrontShare[alt.id] ?? 0;
+    if (share <= 0) continue;
+    const callable = content.defCalls.some(
+      (c) => c.front === alt.id && inPlaybook(team, 'defense', c.id),
+    );
+    if (!callable) continue;
+    if (rng.next() < share) return alt.id;
+  }
+  return front;
+}
+
 export interface CallDefenseInput {
   readonly state: GameState;
   /** The defending team. */
@@ -106,7 +134,8 @@ export interface DefenseCall {
 }
 
 /**
- * The defensive call (§11.3). Random draws: the pass estimate's noise, the blitz decision
+ * The defensive call (§11.3). Random draws: the alternate front (`pickAlternateFront`), the pass
+ * estimate's noise, the blitz decision
  * (plan.blitzRate × BLITZ_SIT), the call among the front's calls with that blitz-ness weighted by
  * baseWeight × COVERAGE_FIT × plan leans × (singleHighBoost when pPass < singleHighBelow), then
  * the disguise (disguiseBase + disguiseK × defPlaycalling).
@@ -116,7 +145,13 @@ export function callDefense(input: CallDefenseInput): DefenseCall {
   const A = balance.ai;
   const plan = team.defensePlan ?? DEFAULT_DEFENSE_PLAN;
   const coach = team.coach ?? DEFAULT_COACH;
-  const front = chooseFront(input.visible.personnel, state, team);
+  const front = pickAlternateFront(
+    chooseFront(input.visible.personnel, state, team),
+    team,
+    content,
+    balance,
+    rng,
+  );
   const bucket = bucketOf(state);
   const pPass = estimatePassProb(input.memory, state, input.visible.personnel, team, balance, rng);
   const blitz = rng.next() < clamp(plan.blitzRate * A.blitzSit[bucket], 0, 1);

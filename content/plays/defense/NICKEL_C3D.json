@@ -1,0 +1,52 @@
+{
+  "id": "NICKEL_C3D",
+  "name": "Nickel Drop 8",
+  "nameJa": "ニッケル ドロップ8",
+  "front": "NICKEL",
+  "coverage": "C3D",
+  "assignments": {
+    "DT_L": {
+      "role": "RUSH"
+    },
+    "DT_R": {
+      "role": "RUSH"
+    },
+    "DE_R": {
+      "role": "RUSH"
+    },
+    "DE_L": {
+      "role": "CF",
+      "side": "L"
+    },
+    "SS": {
+      "role": "CF",
+      "side": "R"
+    },
+    "ILB_L": {
+      "role": "HK",
+      "side": "L"
+    },
+    "CB3": {
+      "role": "HK",
+      "side": "R"
+    },
+    "ILB_R": {
+      "role": "MH",
+      "side": "M"
+    },
+    "CB1": {
+      "role": "D3",
+      "side": "L"
+    },
+    "CB2": {
+      "role": "D3",
+      "side": "R"
+    },
+    "FS": {
+      "role": "D3M",
+      "side": "M"
+    }
+  },
+  "aiTags": ["nickel", "3rdXLong"],
+  "baseWeight": 2
+}

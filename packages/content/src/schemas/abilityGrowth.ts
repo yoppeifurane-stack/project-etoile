@@ -15,7 +15,11 @@ const Thermo = z.strictObject({
   high: z.number().positive(),
   low: z.number().positive(),
 });
-const Promotion = z.strictObject({ minLevel: Level, minGames: z.number().int().min(0), chance: Share });
+const Promotion = z.strictObject({
+  minLevel: Level,
+  minGames: z.number().int().min(0),
+  chance: Share,
+});
 
 export const AbilityGrowthSchema = z.strictObject({
   version: VersionSchema,
@@ -35,13 +39,23 @@ export const AbilityGrowthSchema = z.strictObject({
   /** By the holder's rarity: the line to the next one (`upgradeTo`) at the season's end. */
   promotion: z.strictObject({ RARE: Promotion, ELITE: Promotion }),
   /** An Elite with a historic season (one of the awards) wakes to her line's Legendary. */
-  awakening: z.strictObject({ awards: z.array(z.string().min(1)).min(1), minLevel: Level, chance: Share }),
+  awakening: z.strictObject({
+    awards: z.array(z.string().min(1)).min(1),
+    minLevel: Level,
+    chance: Share,
+  }),
   /**
    * docs/05 §7.2: the league's holders of a rarity (% of the roster; LEGENDARY a number of players,
    * D-20) and positives a starter; out of `range`, × `high` (above) or × `low` (below) on the next
    * class's rate (RARE, ELITE, LEGENDARY, NEGATIVE = the red ability's rate, T4-18) / the week's epiphany.
    */
-  thermostat: z.strictObject({ LEGENDARY: Thermo, ELITE: Thermo, RARE: Thermo, NEGATIVE: Thermo, positivePerStarter: Thermo }),
+  thermostat: z.strictObject({
+    LEGENDARY: Thermo,
+    ELITE: Thermo,
+    RARE: Thermo,
+    NEGATIVE: Thermo,
+    positivePerStarter: Thermo,
+  }),
   /** By rarity: a physical ability goes once its physical attributes' mean is under this, in decline. */
   loss: z.strictObject({ UNCOMMON: Level, RARE: Level, ELITE: Level, LEGENDARY: Level }),
   /**
@@ -49,7 +63,11 @@ export const AbilityGrowthSchema = z.strictObject({
    * the special training (learning points) teaches it for sure. The AI clubs' players get a level
    * a week with `aiPerWeek` (on the week an epiphany could happen), the user's from the events.
    */
-  knack: z.strictObject({ perLevel: z.number().min(0), maxLevel: z.number().int().positive(), aiPerWeek: Share }),
+  knack: z.strictObject({
+    perLevel: z.number().min(0),
+    maxLevel: z.number().int().positive(),
+    aiPerWeek: Share,
+  }),
 });
 
 export type AbilityGrowth = z.infer<typeof AbilityGrowthSchema>;

@@ -32,6 +32,12 @@ export const FrontSchema = z
     box: z.number().int().min(4).max(11),
     /** Personnel this front is meant for (AI hint). */
     expectsPersonnel: z.array(PersonnelSchema).optional(),
+    /**
+     * The fronts this one replaces now and then (T7-06): when the personnel calls for one of
+     * them, the coach lines up in this front instead with chance `balance.ai.altFrontShare[id]`.
+     * @see docs/03 §11.3
+     */
+    alternateOf: z.array(IdSchema).optional(),
     slots: z.array(FrontSlotSchema),
   })
   .superRefine((f, ctx) => {
@@ -53,6 +59,19 @@ export type Front = z.infer<typeof FrontSchema>;
 
 export const FrontsFileSchema = z
   .strictObject({ version: VersionSchema, fronts: z.array(FrontSchema).min(1) })
-  .superRefine((f, ctx) => checkUniqueIds(f.fronts, 'fronts', ctx));
+  .superRefine((f, ctx) => {
+    checkUniqueIds(f.fronts, 'fronts', ctx);
+    const ids = new Set(f.fronts.map((x) => x.id));
+    f.fronts.forEach((x, i) =>
+      (x.alternateOf ?? []).forEach((of, j) => {
+        if (!ids.has(of) || of === x.id)
+          ctx.addIssue({
+            code: 'custom',
+            message: `alternateOf must name another front ("${of}")`,
+            path: ['fronts', i, 'alternateOf', j],
+          });
+      }),
+    );
+  });
 
 export type FrontsFile = z.infer<typeof FrontsFileSchema>;

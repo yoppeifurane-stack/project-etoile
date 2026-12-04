@@ -90,7 +90,8 @@ function shownBlockers(play: OffPlay, content: ContentPack): number {
 /**
  * The audible (§5.5 step 5), using coach knowledge only: a play tagged `badVs<coverage>` for the
  * perceived coverage, or a run into a box at least `presnap.audibleBoxMargin` bigger than its
- * blockers (front box + 1 with a single-high or zero look), checks to a play of the same formation and personnel — tagged for
+ * blockers (front box + 1 with a single-high or zero look, when the strong safety is not in the
+ * front's box already), checks to a play of the same formation and personnel — tagged for
  * that coverage (or `vsLoadedBox` against the box), else a quick pass. Null: it stays.
  */
 export function audibleFor(
@@ -104,7 +105,12 @@ export function audibleFor(
 ): OffPlay | null {
   const front = content.fronts.find((f) => f.id === call.front)!;
   const look = content.coverages.find((c) => c.id === perceived)!;
-  const box = front.box + (look.shell === 'SINGLE_HIGH' || look.shell === 'ZERO' ? 1 : 0);
+  // The strong safety comes down with a single-high or zero look, unless the front already has
+  // him in the box (the Bear, T7-06), as in runBox.
+  const ssDown =
+    (look.shell === 'SINGLE_HIGH' || look.shell === 'ZERO') &&
+    front.slots.some((s) => s.slot === 'SS' && !s.inBox);
+  const box = front.box + (ssDown ? 1 : 0);
   const badCoverage = play.aiTags.includes(`badVs${perceived.replace(/^C/, 'Cover')}`);
   const loadedBox =
     play.kind === 'RUN' &&

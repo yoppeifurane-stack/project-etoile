@@ -7,7 +7,10 @@ import { z } from 'zod';
 
 export const CalendarSchema = z.strictObject({
   version: z.string(),
-  gameDay: z.strictObject({ thursday: z.number().min(0).max(0.5), monday: z.number().min(0).max(0.5) }),
+  gameDay: z.strictObject({
+    thursday: z.number().min(0).max(0.5),
+    monday: z.number().min(0).max(0.5),
+  }),
   /**
    * The venues' climate (T6-04, display only): by zone, each month's (January first) chance of rain
    * and of snow and mean temperature (°C), and a chance of fog; each club's city in a zone.

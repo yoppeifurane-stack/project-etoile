@@ -8,7 +8,18 @@ import { z } from 'zod';
 import { PERSONALITIES } from './generation.ts';
 import { PositionSchema } from './ratings.ts';
 
-export const EVENT_KINDS = ['STORY', 'DAILY', 'DATE', 'FANSERVICE', 'GENERIC', 'PRACTICE', 'MATCH', 'SEASON', 'GROUP', 'RIVAL'] as const;
+export const EVENT_KINDS = [
+  'STORY',
+  'DAILY',
+  'DATE',
+  'FANSERVICE',
+  'GENERIC',
+  'PRACTICE',
+  'MATCH',
+  'SEASON',
+  'GROUP',
+  'RIVAL',
+] as const;
 /** How an event starts: an action of a night or a day off, or on its own when a slot begins. */
 export const EVENT_TRIGGERS = ['TALK', 'OUTING', 'COACHING', 'AUTO'] as const;
 export const EVENT_LOCATIONS = [
@@ -16,7 +27,14 @@ export const EVENT_LOCATIONS = [
   // The outings' places (docs/02 §11.9, T6-10).
   'cinema', 'aquarium', 'night_view', 'shopping', 'amusement_park', 'museum', 'bowling', 'food_stall', 'drive',
 ] as const; // prettier-ignore
-export const EVENT_EXPRESSIONS = ['NORMAL', 'SMILE', 'SERIOUS', 'FRUSTRATED', 'SHY', 'SURPRISED'] as const;
+export const EVENT_EXPRESSIONS = [
+  'NORMAL',
+  'SMILE',
+  'SERIOUS',
+  'FRUSTRATED',
+  'SHY',
+  'SURPRISED',
+] as const;
 const DAY_KINDS = ['RECOVERY', 'OFF', 'PRACTICE', 'TRAVEL', 'GAME', 'PRESEASON_GAME'] as const;
 const PHASES = ['OFFSEASON', 'PRESEASON', 'REGULAR', 'PLAYOFF'] as const;
 /** A cast role: `A`, `B`, … */
@@ -49,7 +67,11 @@ export const EffectSchema = z.discriminatedUnion('type', [
   /** A knack level (docs/02 §11.10, T6-11) for the cast member's chosen ability (else her nearest epiphany). */
   z.strictObject({ type: z.literal('KNACK'), role: Role, levels: z.number().int().min(1).max(2) }),
   /** An event outfit given to a cast member (`costumes.json`, unlock EVENT; docs/02 §11.3, T6-15). */
-  z.strictObject({ type: z.literal('COSTUME'), role: Role, outfit: z.string().regex(/^EVENT_\d+$/) }),
+  z.strictObject({
+    type: z.literal('COSTUME'),
+    role: Role,
+    outfit: z.string().regex(/^EVENT_\d+$/),
+  }),
   /** A story flag, the cast member's (`role`) or the save's. */
   z.strictObject({ type: z.literal('FLAG'), flag: Flag, role: Role.optional() }),
 ]);
@@ -89,15 +111,24 @@ export const EventSchema = z.strictObject({
     .strictObject({
       phases: z.array(z.enum(PHASES)).min(1).optional(),
       dayKinds: z.array(z.enum(DAY_KINDS)).min(1).optional(),
-      slots: z.array(z.enum(['DAY', 'NIGHT'])).min(1).optional(),
+      slots: z
+        .array(z.enum(['DAY', 'NIGHT']))
+        .min(1)
+        .optional(),
       months: z.array(z.number().int().min(1).max(12)).min(1).optional(),
       weekdays: z.array(z.number().int().min(0).max(6)).min(1).optional(),
       locations: z.array(z.enum(EVENT_LOCATIONS)).min(1).optional(),
-      weather: z.array(z.enum(['clear', 'rain', 'snow', 'fog'])).min(1).optional(),
+      weather: z
+        .array(z.enum(['clear', 'rain', 'snow', 'fog']))
+        .min(1)
+        .optional(),
       /** On the birthday of cast role A. */
       birthdayOf: Role.optional(),
       /** The result of the user's most recent match (T6-19). */
-      result: z.array(z.enum(['W', 'L', 'T'])).min(1).optional(),
+      result: z
+        .array(z.enum(['W', 'L', 'T']))
+        .min(1)
+        .optional(),
     })
     .default({}),
   cast: z.array(CastSchema).default([]),
@@ -156,7 +187,10 @@ export const RelationshipSchema = z.strictObject({
   /** The chance that a talk or a session finds an event (else the plain one). */
   actionEventChance: z.number().min(0).max(1),
   /** The settings of a new game until the player chooses (docs/02 §14.1, T6-12). */
-  defaults: z.strictObject({ fanService: z.number().int().min(0).max(3), romance: z.number().int().min(0).max(2) }),
+  defaults: z.strictObject({
+    fanService: z.number().int().min(0).max(3),
+    romance: z.number().int().min(0).max(2),
+  }),
   /** With the character layer shown at its least (docs/02 §14.1): the only kinds of events that happen. */
   minimalKinds: z.array(z.enum(EVENT_KINDS)).min(1),
   /**
@@ -177,9 +211,21 @@ export const RelationshipSchema = z.strictObject({
 export type Relationship = z.infer<typeof RelationshipSchema>;
 
 /** The tastes an outing's spot appeals to (docs/02 §11.9). */
-export const SPOT_TAGS = ['quiet', 'lively', 'food', 'art', 'nature', 'night', 'active', 'style'] as const;
+export const SPOT_TAGS = [
+  'quiet',
+  'lively',
+  'food',
+  'art',
+  'nature',
+  'night',
+  'active',
+  'style',
+] as const;
 const DATE_REACTIONS = ['GREAT', 'GOOD', 'OK', 'BAD'] as const;
-const DateLine = z.strictObject({ textJa: z.string().min(1), expression: z.enum(EVENT_EXPRESSIONS).optional() });
+const DateLine = z.strictObject({
+  textJa: z.string().min(1),
+  expression: z.enum(EVENT_EXPRESSIONS).optional(),
+});
 
 /** The outings (`dates.json`, docs/02 §11.9, T6-10): the spots, the tastes by personality, the rules and the lines. */
 export const DatesSchema = z.strictObject({
@@ -225,7 +271,17 @@ export const DatesSchema = z.strictObject({
 export type Dates = z.infer<typeof DatesSchema>;
 
 /** The milestones that make a memorial picture (docs/02 §11.11). */
-export const MEMORIAL_KINDS = ['FIRST_WIN', 'FIRST_PLAYOFF', 'BOWL', 'AWARD', 'RECORD', 'BOND5', 'FINALE', 'RETIRE', 'HOF'] as const;
+export const MEMORIAL_KINDS = [
+  'FIRST_WIN',
+  'FIRST_PLAYOFF',
+  'BOWL',
+  'AWARD',
+  'RECORD',
+  'BOND5',
+  'FINALE',
+  'RETIRE',
+  'HOF',
+] as const;
 export type MemorialKind = (typeof MEMORIAL_KINDS)[number];
 
 /**
@@ -262,7 +318,11 @@ export const CostumesSchema = z.strictObject({
   outfits: z
     .array(
       z.strictObject({
-        id: z.string().regex(/^(UNIFORM_HOME|UNIFORM_AWAY|PRACTICE|CASUAL|FREE_\d+|SEASON_[A-Z0-9]+|EVENT_\d+)$/),
+        id: z
+          .string()
+          .regex(
+            /^(UNIFORM_HOME|UNIFORM_AWAY|PRACTICE|CASUAL|FREE_\d+|SEASON_[A-Z0-9]+|EVENT_\d+)$/,
+          ),
         nameJa: z.string().min(1),
         unlock: z.discriminatedUnion('type', [
           z.strictObject({ type: z.literal('BASE') }),

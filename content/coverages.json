@@ -467,6 +467,136 @@
         }
       ],
       "disguiseAs": "C2"
+    },
+    {
+      "id": "C2T",
+      "name": "Tampa 2",
+      "nameJa": "タンパ2",
+      "shell": "TWO_HIGH",
+      "under": "ZONE",
+      "typicalRush": {
+        "min": 4,
+        "max": 4
+      },
+      "zones": [
+        {
+          "role": "D2",
+          "side": "L"
+        },
+        {
+          "role": "D2",
+          "side": "R"
+        },
+        {
+          "role": "CS",
+          "side": "L"
+        },
+        {
+          "role": "CS",
+          "side": "R"
+        },
+        {
+          "role": "HK",
+          "side": "L"
+        },
+        {
+          "role": "HK",
+          "side": "R"
+        },
+        {
+          "role": "MH",
+          "side": "M"
+        }
+      ],
+      "disguiseAs": "C3"
+    },
+    {
+      "id": "C6",
+      "name": "Cover 6",
+      "nameJa": "カバー6",
+      "shell": "TWO_HIGH",
+      "under": "ZONE",
+      "typicalRush": {
+        "min": 4,
+        "max": 4
+      },
+      "zones": [
+        {
+          "role": "D4",
+          "side": "L"
+        },
+        {
+          "role": "D4i",
+          "side": "L"
+        },
+        {
+          "role": "D2",
+          "side": "R"
+        },
+        {
+          "role": "CF",
+          "side": "L"
+        },
+        {
+          "role": "CS",
+          "side": "R"
+        },
+        {
+          "role": "HK",
+          "side": "M"
+        },
+        {
+          "role": "HK",
+          "side": "R"
+        }
+      ],
+      "disguiseAs": "C3"
+    },
+    {
+      "id": "C3D",
+      "name": "Drop 8",
+      "nameJa": "ドロップ8",
+      "shell": "SINGLE_HIGH",
+      "under": "ZONE",
+      "typicalRush": {
+        "min": 3,
+        "max": 3
+      },
+      "zones": [
+        {
+          "role": "D3",
+          "side": "L"
+        },
+        {
+          "role": "D3M",
+          "side": "M"
+        },
+        {
+          "role": "D3",
+          "side": "R"
+        },
+        {
+          "role": "CF",
+          "side": "L"
+        },
+        {
+          "role": "CF",
+          "side": "R"
+        },
+        {
+          "role": "HK",
+          "side": "L"
+        },
+        {
+          "role": "HK",
+          "side": "R"
+        },
+        {
+          "role": "MH",
+          "side": "M"
+        }
+      ],
+      "disguiseAs": "C4"
     }
   ]
 }

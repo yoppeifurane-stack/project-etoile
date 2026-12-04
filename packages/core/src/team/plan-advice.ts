@@ -34,8 +34,8 @@ export const ADVICE_LIMITS = {
   passHeavyRunPct: 38,
 } as const;
 
-const SINGLE_HIGH = new Set(['C0', 'C1', 'C3', 'FZ3']);
-const TWO_HIGH = new Set(['C2', 'C4', 'C2M']);
+const SINGLE_HIGH = new Set(['C0', 'C1', 'C3', 'FZ3', 'C3D']);
+const TWO_HIGH = new Set(['C2', 'C4', 'C2M', 'C2T', 'C6']);
 
 export type AdviceId =
   | 'QUICK_VS_BLITZ'

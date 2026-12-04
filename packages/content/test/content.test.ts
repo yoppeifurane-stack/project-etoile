@@ -91,10 +91,21 @@ describe('content/formations (docs/03 §3.4)', () => {
 });
 
 describe('content/fronts.json (docs/03 §3.5)', () => {
-  it('has the 5 MVP fronts with the documented box counts', () => {
+  it('has the 7 fronts (5 MVP + 2 of T7-06) with the documented box counts', () => {
     const { fronts } = load(FrontsFileSchema, 'fronts.json');
     const box = Object.fromEntries(fronts.map((f) => [f.id, f.box]));
-    assert.deepEqual(box, { BASE_43: 7, BASE_34: 7, NICKEL: 6, DIME: 5, GOAL_LINE_D: 8 });
+    assert.deepEqual(box, {
+      BASE_43: 7,
+      BASE_34: 7,
+      NICKEL: 6,
+      DIME: 5,
+      GOAL_LINE_D: 8,
+      NICKEL_335: 6,
+      BEAR: 8,
+    });
+    const alt = Object.fromEntries(fronts.map((f) => [f.id, f.alternateOf ?? []]));
+    assert.deepEqual(alt.NICKEL_335, ['NICKEL']);
+    assert.deepEqual(alt.BEAR, ['BASE_43', 'BASE_34']);
   });
 
   it('gives every box defender a distinct run-fit gap', () => {
@@ -167,9 +178,20 @@ describe('content/routes.json (docs/03 §6.1)', () => {
 });
 
 describe('content/coverages.json (docs/03 §6.5)', () => {
-  it('has the 7 MVP coverages', () => {
+  it('has the 10 coverages (7 MVP + Tampa 2, Cover 6 and Drop 8 of T7-06)', () => {
     const { coverages } = load(CoveragesFileSchema, 'coverages.json');
-    assert.deepEqual(ids(coverages), ['C0', 'C1', 'C2', 'C2M', 'C3', 'C4', 'FZ3']);
+    assert.deepEqual(ids(coverages), [
+      'C0',
+      'C1',
+      'C2',
+      'C2M',
+      'C2T',
+      'C3',
+      'C3D',
+      'C4',
+      'C6',
+      'FZ3',
+    ]);
   });
 
   it('accounts for 11 players: rush + zones (+ man defenders)', () => {
@@ -231,9 +253,11 @@ function loadPack(): ContentPack {
 describe('content/plays (docs/03 §16)', () => {
   const pack = loadPack();
 
-  it('has about 90 offensive plays (T7-06) and about 20 defensive calls', () => {
+  it('has about 90 offensive plays and about 45 defensive calls (T7-06)', () => {
     assert.ok(pack.offPlays.length >= 85 && pack.offPlays.length <= 95, `${pack.offPlays.length}`);
-    assert.ok(pack.defCalls.length >= 18 && pack.defCalls.length <= 24, `${pack.defCalls.length}`);
+    assert.ok(pack.defCalls.length >= 40 && pack.defCalls.length <= 50, `${pack.defCalls.length}`);
+    for (const f of pack.fronts)
+      assert.ok(pack.defCalls.filter((d) => d.front === f.id).length >= 2, f.id);
   });
 
   it('is consistent across files (formations, routes, fronts, coverages, rush counts)', () => {

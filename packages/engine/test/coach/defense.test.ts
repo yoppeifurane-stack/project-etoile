@@ -11,6 +11,7 @@ import {
   emptyDefenseMemory,
   estimatePassProb,
   initialState,
+  pickAlternateFront,
   rememberOffense,
   standardTeam,
   type CallDefenseInput,
@@ -57,6 +58,13 @@ const share = (
   return k / n;
 };
 const coverage = (r: ReturnType<typeof callDefense>) => r.call.coverage;
+const shellOf = (r: ReturnType<typeof callDefense>) =>
+  pack.coverages.find((c) => c.id === r.call.coverage)!.shell;
+/** The front chosen by personnel, or one of its alternates (fronts.json `alternateOf`). */
+const frontsFor = (front: string) => [
+  front,
+  ...pack.fronts.filter((f) => f.alternateOf?.includes(front)).map((f) => f.id),
+];
 
 describe('fronts by personnel (docs/03 §11.3)', () => {
   it('11 → Nickel, 10/00 → Dime, 21/12 → the plan’s base front, heavy sets at the goal → Goal Line', () => {
@@ -87,17 +95,46 @@ describe('fronts by personnel (docs/03 §11.3)', () => {
         const r = callDefense(
           input(base, BigInt(i), { visible: { personnel: p, formation: 'X' } }),
         );
-        assert.equal(r.call.front, chooseFront(p, base, away));
+        assert.ok(frontsFor(chooseFront(p, base, away)).includes(r.call.front), r.call.front);
       }
     }
+  });
+
+  it('lines up in an alternate front at about balance.ai.altFrontShare (3-3-5, Bear; T7-06)', () => {
+    const n = 4000;
+    const count = (front: string, alt: string, team = away) => {
+      let k = 0;
+      for (let i = 0; i < n; i++)
+        if (pickAlternateFront(front, team, pack, balance, createRng(BigInt(i), 'alt')) === alt)
+          k++;
+      return k / n;
+    };
+    assert.ok(Math.abs(count('NICKEL', 'NICKEL_335') - A.altFrontShare.NICKEL_335!) < 0.03);
+    assert.ok(Math.abs(count('BASE_43', 'BEAR') - A.altFrontShare.BEAR!) < 0.03);
+    assert.ok(Math.abs(count('BASE_34', 'BEAR') - A.altFrontShare.BEAR!) < 0.03);
+    assert.equal(count('DIME', 'NICKEL_335'), 0);
+    // A playbook that turns off every 3-3-5 call keeps the Nickel.
+    const off: TeamSnapshot = {
+      ...away,
+      playbook: {
+        defense: Object.fromEntries(
+          pack.defCalls
+            .filter((c) => c.front === 'NICKEL_335')
+            .map((c) => [c.id, { enabled: false, weight: c.baseWeight }]),
+        ),
+      },
+    };
+    assert.equal(count('NICKEL', 'NICKEL_335', off), 0);
   });
 });
 
 describe('coverage and blitz (docs/03 §11.3)', () => {
-  it('3rd & very long favours two-high zones and rarely sends Cover 0', () => {
+  it('3rd & very long favours two-high zones and Drop 8, and rarely sends Cover 0', () => {
     const xlong = at({ down: 3, distance10: 150 });
-    const twoHigh = share((r) => ['C2', 'C4', 'C2M'].includes(coverage(r)), xlong);
-    const firstDown = share((r) => ['C2', 'C4', 'C2M'].includes(coverage(r)), base);
+    const deep = (r: ReturnType<typeof callDefense>) =>
+      shellOf(r) === 'TWO_HIGH' || r.call.coverage === 'C3D';
+    const twoHigh = share(deep, xlong);
+    const firstDown = share(deep, base);
     assert.ok(twoHigh > firstDown + 0.1, `${twoHigh} vs ${firstDown}`);
     assert.ok(share((r) => coverage(r) === 'C0', xlong) < 0.05);
   });
@@ -122,8 +159,7 @@ describe('coverage and blitz (docs/03 §11.3)', () => {
   it('expecting a run, the defense leans single-high (a safety in the box)', () => {
     const m: DefenseMemory = emptyDefenseMemory();
     for (let i = 0; i < 40; i++) rememberOffense(m, base, '11', 'RUN');
-    const single = (r: ReturnType<typeof callDefense>) =>
-      ['C1', 'C3', 'FZ3', 'C0'].includes(coverage(r));
+    const single = (r: ReturnType<typeof callDefense>) => shellOf(r) !== 'TWO_HIGH';
     assert.ok(share(single, base, { memory: m }) > share(single, base) + 0.05);
   });
 

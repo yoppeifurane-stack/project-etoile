@@ -34,7 +34,11 @@ export const DraftSchema = z.strictObject({
     /** Potential A or better: how many, and the share of them that are S. */
     highPotential: z.strictObject({ count: IntRange, s: Share }),
     /** Hidden gems: low OVR, LATE growth, high potential. */
-    sleepers: z.strictObject({ count: IntRange, ovr: IntRange, potential: z.enum(POTENTIAL_GRADES) }),
+    sleepers: z.strictObject({
+      count: IntRange,
+      ovr: IntRange,
+      potential: z.enum(POTENTIAL_GRADES),
+    }),
     /** Potential grades of the rest (A and S only through the two groups above). */
     potential: Grades,
     udfaPotential: Grades,

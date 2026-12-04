@@ -7,7 +7,19 @@ import { z } from 'zod';
 import { VersionSchema } from './common.ts';
 
 /** The same list as `@etoile/learning` PARTS_OF_SPEECH. */
-export const VOCAB_POS = ['n', 'v', 'adj', 'adv', 'prep', 'conj', 'pron', 'det', 'num', 'interj', 'expr'] as const;
+export const VOCAB_POS = [
+  'n',
+  'v',
+  'adj',
+  'adv',
+  'prep',
+  'conj',
+  'pron',
+  'det',
+  'num',
+  'interj',
+  'expr',
+] as const;
 
 const Text = z.string().min(1);
 
@@ -23,7 +35,10 @@ export const VocabItemSchema = z
     pluralOnly: z.literal(true).optional(),
     feminine: Text.optional(),
     /** Broad IPA without slashes; ɡ (U+0261), not g. */
-    ipa: z.string().regex(/^[^/[\]g]+$/, 'IPA without slashes, with ɡ (U+0261)').optional(),
+    ipa: z
+      .string()
+      .regex(/^[^/[\]g]+$/, 'IPA without slashes, with ɡ (U+0261)')
+      .optional(),
     meanings: z.array(Text).min(1),
     exampleFr: Text,
     /** The exact text of exampleFr that is the word (once). */
@@ -34,10 +49,16 @@ export const VocabItemSchema = z
     tags: z.array(Text).optional(),
   })
   .superRefine((x, ctx) => {
-    if (x.gender !== undefined && x.pos !== 'n') ctx.addIssue({ code: 'custom', path: ['gender'], message: 'gender is for nouns only' });
-    if (x.pos === 'n' && x.gender === undefined) ctx.addIssue({ code: 'custom', path: ['gender'], message: 'a noun needs a gender' });
+    if (x.gender !== undefined && x.pos !== 'n')
+      ctx.addIssue({ code: 'custom', path: ['gender'], message: 'gender is for nouns only' });
+    if (x.pos === 'n' && x.gender === undefined)
+      ctx.addIssue({ code: 'custom', path: ['gender'], message: 'a noun needs a gender' });
     if (x.exampleFr.split(x.exampleForm).length !== 2)
-      ctx.addIssue({ code: 'custom', path: ['exampleForm'], message: 'must occur exactly once in exampleFr' });
+      ctx.addIssue({
+        code: 'custom',
+        path: ['exampleForm'],
+        message: 'must occur exactly once in exampleFr',
+      });
   });
 export type VocabItemContent = z.infer<typeof VocabItemSchema>;
 
@@ -56,7 +77,8 @@ export const VocabDeckSchema = z
     const seen = new Set<string>();
     d.items.forEach((x, i) => {
       for (const key of [x.id, `${x.lemma}|${x.pos}`]) {
-        if (seen.has(key)) ctx.addIssue({ code: 'custom', path: ['items', i], message: `duplicate ${key}` });
+        if (seen.has(key))
+          ctx.addIssue({ code: 'custom', path: ['items', i], message: `duplicate ${key}` });
         seen.add(key);
       }
     });

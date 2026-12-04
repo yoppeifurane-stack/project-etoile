@@ -539,6 +539,8 @@ export const BalanceSchema = z.strictObject({
     fitPower: C,
     /** Every pass play × passBias, so a balanced plan (50) gives the league's run/pass mix (calibration). */
     passBias: C,
+    /** Chance of lining up in an alternate front (fronts.json `alternateOf`), by front id (T7-06). */
+    altFrontShare: z.record(z.string(), z.number().finite().min(0).max(1)),
     /** Defense (T1-18): COVERAGE_FIT (coverage id × down & distance) and BLITZ_SIT of §11.3. */
     coverageFit: z.record(
       z.string(),
@@ -755,7 +757,12 @@ export const BalanceSchema = z.strictObject({
    */
   expansion: z
     .strictObject({
-      tsiGap: z.strictObject({ ROOKIE: z.number(), NORMAL: z.number(), VETERAN: z.number(), LEGEND: z.number() }),
+      tsiGap: z.strictObject({
+        ROOKIE: z.number(),
+        NORMAL: z.number(),
+        VETERAN: z.number(),
+        LEGEND: z.number(),
+      }),
       belowWorst: z.number().min(0),
     })
     .optional(),

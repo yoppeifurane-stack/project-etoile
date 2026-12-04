@@ -1,0 +1,52 @@
+{
+  "id": "BASE34_C3D",
+  "name": "3-4 Drop 8",
+  "nameJa": "3-4 ドロップ8",
+  "front": "BASE_34",
+  "coverage": "C3D",
+  "assignments": {
+    "DE_L": {
+      "role": "RUSH"
+    },
+    "NT": {
+      "role": "RUSH"
+    },
+    "DE_R": {
+      "role": "RUSH"
+    },
+    "OLB_L": {
+      "role": "CF",
+      "side": "L"
+    },
+    "SS": {
+      "role": "CF",
+      "side": "R"
+    },
+    "ILB_L": {
+      "role": "HK",
+      "side": "L"
+    },
+    "OLB_R": {
+      "role": "HK",
+      "side": "R"
+    },
+    "ILB_R": {
+      "role": "MH",
+      "side": "M"
+    },
+    "CB1": {
+      "role": "D3",
+      "side": "L"
+    },
+    "CB2": {
+      "role": "D3",
+      "side": "R"
+    },
+    "FS": {
+      "role": "D3M",
+      "side": "M"
+    }
+  },
+  "aiTags": ["base", "3rdXLong"],
+  "baseWeight": 2
+}
