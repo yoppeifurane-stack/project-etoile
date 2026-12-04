@@ -1095,7 +1095,8 @@ export interface FinanceData {
   readonly crisis: boolean;
   readonly popularity: number;
   readonly market: number;
-  readonly budget: { readonly value: number; readonly min: number; readonly max: number };
+  /** `value`・`min`・`max` in $M of the first year's cap; × `scale` (this year's cap ÷ the first's) is this year's $M (T7-01b). */
+  readonly budget: { readonly value: number; readonly min: number; readonly max: number; readonly scale: number };
   readonly cap: { readonly cap: number; readonly floor: number; readonly payroll: number };
   /** This season so far, by category (income positive). */
   readonly season: { readonly rows: readonly { readonly category: string; readonly amount: number }[]; readonly net: number };

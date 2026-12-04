@@ -47,7 +47,7 @@ import { staffPayroll } from './staff.ts';
 const r2 = (x: number) => Math.round(x * 100) / 100;
 
 /** cap / the first year's cap: the finance numbers grow with the cap. */
-async function scaleOf(db: SqlExecutor, seasonId: number): Promise<number> {
+export async function scaleOf(db: SqlExecutor, seasonId: number): Promise<number> {
   const { cap } = await seasonCap(db, seasonId);
   return cap > 0 ? cap / content().economy.cap.first : 1;
 }
@@ -221,7 +221,8 @@ export async function financeStatements(
         homeGames: home.get(abbr) ?? 0,
         payroll,
         playerPopularity: popularity.get(abbr) ?? [],
-        scoutingBudget: b.budget,
+        // The budget is set in $M of the first year's cap, like the content (T7-01b).
+        scoutingBudget: b.budget * scale,
         loan: b.loan,
         prize: prize.get(abbr) ?? 0,
         fine: st.turnCode === 'W18' && !isCrisis(b.cash, b.loan, f) ? capFloorFine(payroll, floor, 1) : 0,
@@ -375,7 +376,7 @@ export async function financeData(db: SqlExecutor): Promise<FinanceData> {
     crisis,
     popularity: b.popularity,
     market: b.market,
-    budget: { value: b.budget, min: f.expense.scouting.min, max: f.expense.scouting.max },
+    budget: { value: b.budget, min: f.expense.scouting.min, max: f.expense.scouting.max, scale },
     cap: { cap: cap.cap, floor: cap.floor, payroll: r2((await payrolls(db, st)).get(user) ?? 0) },
     season: { rows: season, net: net(season) },
     ...(before.length ? { last: { rows: last, net: net(last) } } : {}),
