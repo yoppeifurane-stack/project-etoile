@@ -1,0 +1,71 @@
+{
+  "id": "DL_MOTOR",
+  "name": "Relentless",
+  "nameJa": "不屈のモーター",
+  "description": "疲れにくく、第4Qも外から迫り続ける。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": [
+    "DE",
+    "DT",
+    "OLB"
+  ],
+  "hooks": [
+    "FATIGUE",
+    "PASS_RUSH"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "STA",
+      "value": 50,
+      "hook": "FATIGUE"
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "FMV",
+      "value": 3,
+      "hook": "PASS_RUSH",
+      "when": [
+        {
+          "type": "PERIOD",
+          "periods": [
+            4,
+            5,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "PMV",
+      "value": 3,
+      "hook": "PASS_RUSH",
+      "when": [
+        {
+          "type": "PERIOD",
+          "periods": [
+            4,
+            5,
+            6
+          ]
+        }
+      ]
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "STA"
+  ],
+  "ui": {
+    "icon": "engine",
+    "logTemplate": "{player}のモーターは止まらない"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "PASS"
+  ]
+}

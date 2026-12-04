@@ -1,0 +1,41 @@
+{
+  "id": "CB_LOCKDOWN",
+  "name": "Lockdown",
+  "nameJa": "完全封鎖",
+  "description": "マンで受け手を消し、1ドライブ1回はアイランドに閉じ込める。",
+  "rarity": "LEGENDARY",
+  "category": "POSITIVE",
+  "positions": [
+    "CB"
+  ],
+  "hooks": [
+    "ROUTE_SEP"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_SEP",
+      "value": -0.8
+    },
+    {
+      "op": "ADD_SEP",
+      "value": -0.6,
+      "limits": {
+        "perDrive": 1
+      }
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "MCV"
+  ],
+  "ui": {
+    "icon": "lock",
+    "logTemplate": "{player}がアイランドに閉じ込めた"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "PASS"
+  ]
+}

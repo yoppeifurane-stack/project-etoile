@@ -1,0 +1,49 @@
+{
+  "id": "TE_BLANKET",
+  "name": "Security Blanket",
+  "nameJa": "安心毛布",
+  "description": "QBが追われると確実な受け手になる。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": [
+    "TE",
+    "RB",
+    "FB"
+  ],
+  "hooks": [
+    "CATCH"
+  ],
+  "conditions": [
+    {
+      "type": "TARGETED"
+    },
+    {
+      "type": "HURRIED"
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "CTH",
+      "value": 4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "CIT",
+      "value": 4
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "CTH"
+  ],
+  "ui": {
+    "icon": "blanket",
+    "logTemplate": "{player}がQBを救った"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "PASS"
+  ]
+}

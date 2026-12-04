@@ -1,0 +1,44 @@
+{
+  "id": "RB_PATIENT",
+  "name": "Patient Runner",
+  "nameJa": "待てる走り",
+  "description": "ブロックが開くのを待ってから走る。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": [
+    "RB",
+    "FB"
+  ],
+  "hooks": [
+    "RUN_LANE",
+    "RUN_BLOCK"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "BCV",
+      "value": 3,
+      "hook": "RUN_LANE"
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "runBlock",
+      "value": 0.1,
+      "hook": "RUN_BLOCK"
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "BCV"
+  ],
+  "ui": {
+    "icon": "hourglass",
+    "logTemplate": "{player}がブロックを待った"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "RUN"
+  ]
+}

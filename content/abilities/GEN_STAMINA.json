@@ -1,0 +1,47 @@
+{
+  "id": "GEN_STAMINA",
+  "name": "Endless Stamina",
+  "nameJa": "無尽蔵",
+  "description": "ほとんど疲れない。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": [
+    "QB",
+    "RB",
+    "FB",
+    "WR",
+    "TE",
+    "OT",
+    "OG",
+    "C",
+    "DE",
+    "DT",
+    "OLB",
+    "ILB",
+    "CB",
+    "S",
+    "K",
+    "P"
+  ],
+  "hooks": [
+    "FATIGUE"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "STA",
+      "value": 40
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "STA"
+  ],
+  "ui": {
+    "icon": "battery",
+    "logTemplate": "{player}は疲れを知らない"
+  },
+  "mvp": false
+}

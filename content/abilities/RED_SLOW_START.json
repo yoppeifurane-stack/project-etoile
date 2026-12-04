@@ -1,0 +1,301 @@
+{
+  "id": "RED_SLOW_START",
+  "name": "Slow Starter",
+  "nameJa": "スロースターター",
+  "description": "第1Qは体が動かない。",
+  "rarity": "NEGATIVE",
+  "category": "NEGATIVE",
+  "positions": [
+    "QB",
+    "RB",
+    "FB",
+    "WR",
+    "TE",
+    "OT",
+    "OG",
+    "C",
+    "DE",
+    "DT",
+    "OLB",
+    "ILB",
+    "CB",
+    "S",
+    "K",
+    "P"
+  ],
+  "hooks": [
+    "PRE_SNAP_READ",
+    "PASS_RUSH",
+    "ROUTE_SEP",
+    "QB_READ",
+    "PRESSURE",
+    "THROW",
+    "CATCH",
+    "YAC",
+    "CONTACT",
+    "RUN_BLOCK",
+    "RUN_LANE",
+    "FUMBLE",
+    "KICK"
+  ],
+  "conditions": [
+    {
+      "type": "PERIOD",
+      "periods": [
+        1
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "SPD",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "ACC",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "AGI",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "STR",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "JMP",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "STA",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "INJ",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "AWR",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "PRC",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "CMP",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "DSC",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "BCV",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "ELU",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "BTK",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "CAR",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "CTH",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "CIT",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "SRR",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "MRR",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "DRR",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "RLS",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "THP",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "SAC",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "MAC",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "DAC",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "TUP",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "TOR",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "PAC",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "PKT",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "DEC",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "RDP",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "PBP",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "PBF",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "RBP",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "RBF",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "IMB",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "TAK",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "HIT",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "PUR",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "BSH",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "PMV",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "FMV",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "MCV",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "ZCV",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "PRS",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "BSK",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "KPW",
+      "value": -4
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "KAC",
+      "value": -4
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "AWR"
+  ],
+  "ui": {
+    "icon": "snail",
+    "logTemplate": "{player}はまだ目覚めていない"
+  },
+  "mvp": false
+}

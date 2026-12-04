@@ -1,0 +1,44 @@
+{
+  "id": "LB_RUN_DIAG",
+  "name": "Run Diagnoser",
+  "nameJa": "読みの鬼",
+  "description": "ランを一瞬で見抜いて穴に入る。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": [
+    "OLB",
+    "ILB",
+    "S"
+  ],
+  "hooks": [
+    "RUN_BLOCK",
+    "RUN_LANE"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "PRC",
+      "value": 6
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "BSH",
+      "value": 3,
+      "hook": "RUN_BLOCK"
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "PRC"
+  ],
+  "ui": {
+    "icon": "eye",
+    "logTemplate": "{player}がランを読んだ"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "RUN"
+  ]
+}

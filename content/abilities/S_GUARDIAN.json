@@ -1,0 +1,62 @@
+{
+  "id": "S_GUARDIAN",
+  "name": "Guardian Angel",
+  "nameJa": "守護天使",
+  "description": "1ハーフ1回、最後の一線で確実に止める。深い球も奪う。",
+  "rarity": "LEGENDARY",
+  "category": "POSITIVE",
+  "positions": [
+    "S"
+  ],
+  "hooks": [
+    "CONTACT",
+    "YAC",
+    "CATCH"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "tackle",
+      "value": 1.0,
+      "hook": "CONTACT",
+      "when": [
+        {
+          "type": "LAST_TACKLER"
+        }
+      ],
+      "limits": {
+        "perHalf": 1
+      }
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "interception",
+      "value": 0.2,
+      "hook": "CATCH",
+      "when": [
+        {
+          "type": "ROUTE_CLASS",
+          "classes": [
+            "DEEP"
+          ]
+        }
+      ]
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "TAK",
+    "ZCV"
+  ],
+  "ui": {
+    "icon": "angel",
+    "logTemplate": "{player}：最後の一線は越えさせない"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "RUN",
+    "PASS"
+  ]
+}

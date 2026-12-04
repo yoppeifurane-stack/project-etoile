@@ -385,6 +385,23 @@ export function createMatch(setup: MatchSetup): MatchSim {
     },
   };
   const observe = (play: PlayRecord) => given.observe?.(play);
+  /**
+   * STA for the energy cost from the player's FATIGUE abilities (T7-06: Endless Stamina,
+   * Relentless), collected once per player at its first play (conditions read then).
+   */
+  const stamina = new Map<PlayerId, number>();
+  const staminaOf = (id: PlayerId, state: GameState): number => {
+    let v = stamina.get(id);
+    if (v === undefined) {
+      v = 0;
+      // Not capped by maxAttrBonus: this STA only scales the cost (docs/04 §8: ×0.8 ≈ +40).
+      for (const m of given.collect({ hook: 'FATIGUE', state, involved: [id] }, sim))
+        if (m.playerId === id && m.modifier.op === 'ADD_ATTR' && m.modifier.attr === 'STA')
+          v += m.modifier.value;
+      stamina.set(id, v);
+    }
+    return v;
+  };
   let started = false;
   let lastHalf = 0;
   let lastDrive = -1;
@@ -903,7 +920,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
         for (const [id, p] of everyone) {
           const e = energy.get(id) ?? 100;
           const next_ = onField.has(id)
-            ? e - playCost(p, res.wear?.heavy[id] ?? null, setup.balance)
+            ? e - playCost(p, res.wear?.heavy[id] ?? null, setup.balance, staminaOf(id, atSnap))
             : e + recoveryPerPlay(p, setup.balance);
           energy.set(id, Math.min(100, Math.max(0, next_)));
         }

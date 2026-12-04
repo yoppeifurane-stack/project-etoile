@@ -1,0 +1,61 @@
+{
+  "id": "CB_SLOT_SPEC",
+  "name": "Nickel Specialist",
+  "nameJa": "スロットの番人",
+  "description": "スロットの受け手を抑え、短い球を止める。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": [
+    "CB",
+    "S"
+  ],
+  "hooks": [
+    "ROUTE_SEP",
+    "CONTACT",
+    "YAC"
+  ],
+  "conditions": [
+    {
+      "type": "ALIGNED",
+      "slots": [
+        "CB3",
+        "CB4"
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "MCV",
+      "value": 5,
+      "hook": "ROUTE_SEP"
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "ZCV",
+      "value": 5,
+      "hook": "ROUTE_SEP"
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "TAK",
+      "value": 5
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "MCV",
+    "ZCV",
+    "TAK"
+  ],
+  "ui": {
+    "icon": "shield",
+    "logTemplate": "{player}がスロットを抑えた"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "PASS",
+    "RUN"
+  ]
+}

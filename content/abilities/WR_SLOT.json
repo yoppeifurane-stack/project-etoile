@@ -1,0 +1,49 @@
+{
+  "id": "WR_SLOT",
+  "name": "Slot Maestro",
+  "nameJa": "スロットの魔術師",
+  "description": "スロットからゾーンの隙間を突く。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": [
+    "WR",
+    "TE"
+  ],
+  "hooks": [
+    "ROUTE_SEP"
+  ],
+  "conditions": [
+    {
+      "type": "ALIGNED",
+      "slots": [
+        "SL",
+        "SR",
+        "S3"
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_SEP",
+      "value": 0.3
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "SRR",
+      "value": 5
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "SRR"
+  ],
+  "ui": {
+    "icon": "slot",
+    "logTemplate": "{player}がスロットから抜けた"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "PASS"
+  ]
+}

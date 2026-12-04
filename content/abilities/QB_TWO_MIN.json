@@ -1,0 +1,55 @@
+{
+  "id": "QB_TWO_MIN",
+  "name": "Two-Minute Maestro",
+  "nameJa": "2分間の魔術師",
+  "description": "残り2分で読みが速く、短中距離が正確になる。",
+  "rarity": "ELITE",
+  "category": "POSITIVE",
+  "positions": [
+    "QB"
+  ],
+  "hooks": [
+    "QB_READ",
+    "THROW"
+  ],
+  "conditions": [
+    {
+      "type": "TWO_MIN"
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_TIME",
+      "target": "READ_TIME",
+      "seconds": -0.08,
+      "hook": "QB_READ"
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "SAC",
+      "value": 6,
+      "hook": "THROW"
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "MAC",
+      "value": 6,
+      "hook": "THROW"
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "SAC",
+    "MAC",
+    "RDP"
+  ],
+  "ui": {
+    "icon": "clock",
+    "logTemplate": "{player}の2分間ドリル"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "PASS"
+  ]
+}

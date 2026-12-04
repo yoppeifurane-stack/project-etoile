@@ -1,0 +1,46 @@
+{
+  "id": "QB_ICE",
+  "name": "Ice in Veins",
+  "nameJa": "氷の心",
+  "description": "勝負どころで冷静に投げ切る。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": [
+    "QB"
+  ],
+  "hooks": [
+    "THROW",
+    "QB_READ"
+  ],
+  "conditions": [
+    {
+      "type": "CLUTCH"
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "TUP",
+      "value": 8
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "DEC",
+      "value": 5
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "TUP",
+    "DEC"
+  ],
+  "ui": {
+    "icon": "snow",
+    "logTemplate": "{player}は動じない"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "PASS"
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "LB_MIND_READER",
+  "name": "Mind Reader",
+  "nameJa": "読心術",
+  "description": "1ドライブ1回、相手の狙いを読み切る。ただしフェイクには弱い（両刃）。",
+  "rarity": "LEGENDARY",
+  "category": "POSITIVE",
+  "positions": [
+    "OLB",
+    "ILB"
+  ],
+  "hooks": [
+    "PRE_SNAP_READ",
+    "RUN_BLOCK",
+    "CATCH",
+    "ROUTE_SEP"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "PRC",
+      "value": 12,
+      "hook": "RUN_BLOCK",
+      "limits": {
+        "perDrive": 1
+      }
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "interception",
+      "value": 0.3,
+      "hook": "CATCH",
+      "limits": {
+        "perDrive": 1
+      }
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "coverageRead",
+      "value": -0.4,
+      "hook": "PRE_SNAP_READ"
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "playActionBite",
+      "value": 0.3,
+      "hook": "ROUTE_SEP"
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "PRC",
+    "AWR"
+  ],
+  "ui": {
+    "icon": "brain",
+    "logTemplate": "{player}が読み切った！"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "RUN",
+    "PASS"
+  ]
+}

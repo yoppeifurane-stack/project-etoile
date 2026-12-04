@@ -1,0 +1,50 @@
+{
+  "id": "CB_ZONE_READER",
+  "name": "Zone Reader",
+  "nameJa": "読み",
+  "description": "ゾーンでパターンを読み、球に寄る。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": [
+    "CB",
+    "S"
+  ],
+  "hooks": [
+    "ROUTE_SEP",
+    "CATCH"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "ZCV",
+      "value": 6,
+      "hook": "ROUTE_SEP"
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "interception",
+      "value": 0.15,
+      "hook": "CATCH",
+      "when": [
+        {
+          "type": "COVERAGE_TYPE",
+          "coverage": "ZONE"
+        }
+      ]
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "ZCV"
+  ],
+  "ui": {
+    "icon": "eye",
+    "logTemplate": "{player}がパターンを読んだ"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "PASS"
+  ]
+}

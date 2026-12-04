@@ -23,6 +23,9 @@ export const LOGIT_CHECKS = [
   'screenBlock', 'sneak', 'strip', 'tackle', 'interception', 'injury',
   // Kicks (T2-05).
   'fieldGoal', 'kickoffDeep', 'kickoffShort', 'onside', 'puntFairCatch',
+  // Fouls (T7-06: the fouling player's own PENALTY abilities).
+  'falseStart', 'offside', 'offensiveHolding', 'defensiveHolding', 'passInterference',
+  'offensivePassInterference', 'roughingThePasser',
 ] as const; // prettier-ignore
 /** Checks REROLL can redo (T2-04). */
 export const REROLL_CHECKS = [

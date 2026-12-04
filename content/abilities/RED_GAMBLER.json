@@ -1,0 +1,49 @@
+{
+  "id": "RED_GAMBLER",
+  "name": "Gambler",
+  "nameJa": "ギャンブラー",
+  "description": "ゾーンでルートに飛び込む。当たればINT、外れれば大きく空く（両刃）。",
+  "rarity": "NEGATIVE",
+  "category": "NEGATIVE",
+  "positions": [
+    "CB",
+    "S"
+  ],
+  "hooks": [
+    "ROUTE_SEP",
+    "CATCH"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "interception",
+      "value": 0.2,
+      "hook": "CATCH",
+      "when": [
+        {
+          "type": "COVERAGE_TYPE",
+          "coverage": "ZONE"
+        }
+      ]
+    },
+    {
+      "op": "ADD_SEP",
+      "value": 0.4,
+      "hook": "ROUTE_SEP"
+    }
+  ],
+  "procChance": 0.15,
+  "limits": null,
+  "relatedAttrs": [
+    "ZCV"
+  ],
+  "ui": {
+    "icon": "dice",
+    "logTemplate": "{player}が賭けに出た"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "PASS"
+  ]
+}

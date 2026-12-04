@@ -1,0 +1,47 @@
+{
+  "id": "OL_CAPTAIN",
+  "name": "Line Captain",
+  "nameJa": "ライン司令",
+  "description": "割り当てを直してフリーのラッシャーを消す。",
+  "rarity": "ELITE",
+  "category": "POSITIVE",
+  "positions": [
+    "OT",
+    "OG",
+    "C"
+  ],
+  "hooks": [
+    "PASS_RUSH"
+  ],
+  "conditions": [
+    {
+      "type": "ON_FIELD"
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "pickup",
+      "value": 0.6,
+      "to": "TEAM"
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "AWR",
+      "value": 4
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "AWR"
+  ],
+  "ui": {
+    "icon": "megaphone",
+    "logTemplate": "{player}が割り当てを修正した"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "PASS"
+  ]
+}

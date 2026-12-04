@@ -1,0 +1,44 @@
+{
+  "id": "RB_BEAST_MODE",
+  "name": "Beast Mode",
+  "nameJa": "野獣モード",
+  "description": "1ハーフ1回、タックルをはね返し続ける。",
+  "rarity": "LEGENDARY",
+  "category": "POSITIVE",
+  "positions": [
+    "RB",
+    "FB"
+  ],
+  "hooks": [
+    "CONTACT"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "tackle",
+      "value": -1.0
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "BTK",
+      "value": 10
+    }
+  ],
+  "procChance": 1,
+  "limits": {
+    "perHalf": 1
+  },
+  "relatedAttrs": [
+    "STR",
+    "BTK"
+  ],
+  "ui": {
+    "icon": "flame",
+    "logTemplate": "{player}が止まらない！"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "RUN"
+  ]
+}

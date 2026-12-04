@@ -114,7 +114,8 @@ function check(
   const coach = coachLogit(ctx, who ? who.offense : true);
   if (coach !== 0) p = p.add(`${name}.coach`, coach);
   if (ctx.penaltyRate !== 1) p = p.add(`${name}.rate`, log(ctx.penaltyRate));
-  p = addAbilityLogits(p, ctx.mods, name, ctx.balance);
+  // Only the fouling player's own PENALTY abilities count (T7-06: RED_PENALTY); a team foul has none.
+  p = addAbilityLogits(p, ctx.mods, name, ctx.balance, who ? [who.player.id] : []);
   if (ctx.flog) p.record(ctx.flog);
   return ctx.rng.next() < p.value;
 }

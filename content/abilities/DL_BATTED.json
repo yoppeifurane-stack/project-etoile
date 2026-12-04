@@ -1,0 +1,45 @@
+{
+  "id": "DL_BATTED",
+  "name": "Bat Down",
+  "nameJa": "はたき落とし",
+  "description": "短いパスを手ではたき落とす。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": [
+    "DE",
+    "DT"
+  ],
+  "hooks": [
+    "THROW",
+    "CATCH"
+  ],
+  "conditions": [
+    {
+      "type": "ROUTE_CLASS",
+      "classes": [
+        "SHORT",
+        "SCREEN"
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "passDefense",
+      "value": 0.2
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "JMP"
+  ],
+  "ui": {
+    "icon": "hand",
+    "logTemplate": "{player}がパスをはたいた"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "PASS"
+  ]
+}

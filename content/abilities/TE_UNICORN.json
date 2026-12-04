@@ -1,0 +1,60 @@
+{
+  "id": "TE_UNICORN",
+  "name": "Unicorn",
+  "nameJa": "ユニコーン",
+  "description": "完全なブロッカーで、同じ見た目からのPAでは誰にも捕まらない（1ドライブ2回）。",
+  "rarity": "LEGENDARY",
+  "category": "POSITIVE",
+  "positions": [
+    "TE"
+  ],
+  "hooks": [
+    "RUN_BLOCK",
+    "ROUTE_SEP"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "RBP",
+      "value": 8,
+      "hook": "RUN_BLOCK"
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "RBF",
+      "value": 8,
+      "hook": "RUN_BLOCK"
+    },
+    {
+      "op": "ADD_SEP",
+      "value": 1.0,
+      "hook": "ROUTE_SEP",
+      "limits": {
+        "perDrive": 2
+      }
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "playActionBite",
+      "value": 0.4,
+      "hook": "ROUTE_SEP"
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "RBP",
+    "RBF",
+    "SRR"
+  ],
+  "ui": {
+    "icon": "unicorn",
+    "logTemplate": "{player}：ランかパスか、誰にもわからない"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "RUN",
+    "PASS"
+  ]
+}

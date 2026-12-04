@@ -1,0 +1,39 @@
+{
+  "id": "CB_PICK_SIX",
+  "name": "Pick-Six",
+  "nameJa": "一撃必殺",
+  "description": "インターセプトから一気に走り返す。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "positions": [
+    "CB",
+    "S",
+    "OLB",
+    "ILB"
+  ],
+  "hooks": [
+    "RETURN"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_YARDS",
+      "target": "INT_RETURN",
+      "yards": 12
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "BCV",
+    "SPD"
+  ],
+  "ui": {
+    "icon": "bolt",
+    "logTemplate": "{player}のピックシックス！"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "PASS"
+  ]
+}

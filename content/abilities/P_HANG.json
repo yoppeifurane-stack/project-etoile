@@ -1,0 +1,35 @@
+{
+  "id": "P_HANG",
+  "name": "Hang Time",
+  "nameJa": "滞空王",
+  "description": "高く蹴ってリターンを封じる。",
+  "rarity": "UNCOMMON",
+  "category": "POSITIVE",
+  "positions": [
+    "P"
+  ],
+  "hooks": [
+    "KICK"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_LOGIT",
+      "check": "puntFairCatch",
+      "value": 0.5
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "KPW"
+  ],
+  "ui": {
+    "icon": "cloud",
+    "logTemplate": "{player}の高いパント"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "KICK"
+  ]
+}
