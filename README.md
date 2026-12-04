@@ -191,5 +191,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 7 | T7-01 バランスの総仕上げ（KPI・先発 OVR・コツ・Legendary・D-21） | ✅ |
 | Phase 7 | T7-01b 財務の物価連動（スタッフ年俸・スカウト予算） | ✅ |
 | Phase 7 | T7-02 性能改善 | ✅ |
+| Phase 7 | T7-03 UI の仕上げ | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
