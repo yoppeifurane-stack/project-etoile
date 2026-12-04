@@ -60,25 +60,37 @@ const better = (a: Best | undefined, b: Best): Best =>
 const bestKey = (stat: string) => `cache.seasonBest.${stat}`;
 
 /**
- * The best regular-season line of `stat` before `seasonId` (T7-02). Kept in `game_settings` with the
- * last season it covers; read from every season's games only when that is missing or old.
+ * The best regular-season line of each record stat before `seasonId` (T7-02). Kept in
+ * `game_settings` with the last season it covers; the stats missing or old are read from every
+ * season's games in one pass (the lines summed by player and season, the best kept here).
  */
-async function bestBefore(
+async function bestsBefore(
   db: SqlExecutor,
-  stat: string,
   seasonId: number,
-): Promise<Best | undefined> {
-  const [r] = await db.query('SELECT value FROM game_settings WHERE key = ?', [bestKey(stat)]);
-  if (r) {
-    const kept = JSON.parse(String(r['value'])) as { through: number; best: Best | null };
-    if (kept.through === seasonId - 1) return kept.best ?? undefined;
+): Promise<Map<string, Best | undefined>> {
+  const out = new Map<string, Best | undefined>();
+  const stale: string[] = [];
+  for (const stat of RECORD_STATS) {
+    const [r] = await db.query('SELECT value FROM game_settings WHERE key = ?', [bestKey(stat)]);
+    const kept = r
+      ? (JSON.parse(String(r['value'])) as { through: number; best: Best | null })
+      : undefined;
+    if (kept?.through === seasonId - 1) out.set(stat, kept.best ?? undefined);
+    else stale.push(stat);
   }
-  const [b] = await db.query(
-    `SELECT s.player_id, SUM(s.${stat}) AS v FROM match_player_stats s JOIN matches m USING (match_id)
-      WHERE m.status = 'FINAL' AND m.kind = 'REGULAR' AND m.season_id < ? GROUP BY s.player_id, m.season_id ORDER BY v DESC, s.player_id LIMIT 1`,
+  if (!stale.length) return out;
+  const rows = await db.query(
+    `SELECT s.player_id, ${stale.map((x) => `SUM(s.${x}) AS ${x}`).join(', ')} FROM match_player_stats s JOIN matches m USING (match_id)
+      WHERE m.status = 'FINAL' AND m.kind = 'REGULAR' AND m.season_id < ? GROUP BY s.player_id, m.season_id`,
     [seasonId],
   );
-  return b ? { v: Number(b['v']), player: Number(b['player_id']) } : undefined;
+  for (const stat of stale) {
+    let best: Best | undefined;
+    for (const r of rows)
+      best = better(best, { v: Number(r[stat]), player: Number(r['player_id']) });
+    out.set(stat, best);
+  }
+  return out;
 }
 
 async function keepBest(db: SqlExecutor, stat: string, through: number, best: Best): Promise<void> {
@@ -119,7 +131,11 @@ async function milestones(db: SqlExecutor, records: boolean): Promise<Found[]> {
   // A season record, once the regular season is over (the best ever, held by one of the user's).
   // Checked on the turn it ends (PO1) only: the season's lines do not change after it, and each
   // check reads every season's games (T7-02: it slowed every later turn of a long game).
-  if (records && st.turnCode === 'PO1' && (await regularOver(db, st.seasonId)))
+  const bests =
+    records && st.turnCode === 'PO1' && (await regularOver(db, st.seasonId))
+      ? await bestsBefore(db, st.seasonId)
+      : undefined;
+  if (bests)
     for (const stat of RECORD_STATS) {
       // This season's best line, then the best of the seasons before (kept, T7-02): the same
       // as the best of every season's lines, ties to the lower player id.
@@ -128,7 +144,7 @@ async function milestones(db: SqlExecutor, records: boolean): Promise<Found[]> {
           WHERE s.match_id IN (SELECT match_id FROM matches WHERE status = 'FINAL' AND kind = 'REGULAR' AND season_id = ?) GROUP BY s.player_id ORDER BY v DESC, s.player_id LIMIT 1`,
         [st.seasonId],
       );
-      const before = await bestBefore(db, stat, st.seasonId);
+      const before = bests.get(stat);
       if (cur)
         await keepBest(
           db,
