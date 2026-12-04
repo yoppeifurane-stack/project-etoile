@@ -1,0 +1,97 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { EventSchema, RelationshipSchema, type EventDef } from '@etoile/content';
+import { affinityLevel, eventCast, eventDeltas, eventOpen, pickEvent, refuses, type EventContext } from '../src/index.ts';
+
+const rel = RelationshipSchema.parse({
+  version: 't',
+  levels: [20, 50, 100, 170],
+  affinity: { S: 2, M: 4, L: 8 },
+  talkBase: 2,
+  coachingBase: 1,
+  morale: { S: 2, M: 4, L: 8 },
+  autoChance: { season: 1, offseason: 1 },
+  actionEventChance: 1,
+  defaults: { fanService: 1, romance: 1 },
+});
+const ev = (o: Record<string, unknown>): EventDef => EventSchema.parse({ kind: 'DAILY', trigger: 'TALK', titleJa: 't', scenes: [{ speaker: 'A', textJa: 'x' }], ...o });
+const ctx = (o: Partial<EventContext> = {}): EventContext => ({
+  seed: 7n,
+  date: '2027-10-05',
+  slot: 'NIGHT',
+  dayKind: 'OFF',
+  phase: 'REGULAR',
+  location: 'cafe',
+  weather: 'clear',
+  trigger: 'TALK',
+  partner: 'P1',
+  settings: { fanService: 1, romance: 1 },
+  people: [
+    { playerId: 'P1', char: 'sophie', position: 'WR', personality: 'COOL', age: 23, level: 2, birthday: '04-14', home: true },
+    { playerId: 'P2', char: 'eva', position: 'QB', personality: 'HARDWORKER', age: 24, level: 1, birthday: '10-05', home: true },
+    { playerId: 'P3', position: 'WR', personality: 'FIERY', age: 26, level: 1, home: true },
+    { playerId: 'P9', char: 'valeria', position: 'OLB', personality: 'FIERY', age: 23, level: 1, home: false },
+  ],
+  flags: new Set(),
+  seen: new Map(),
+  ...o,
+});
+
+describe('the event engine (T6-09, docs/02 §11.8)', () => {
+  it('opens by the day, the settings, what was read and the cooldown', () => {
+    const e = ev({ id: 'a', cast: [{ role: 'A', char: 'sophie' }], when: { slots: ['NIGHT'], months: [10] } });
+    assert.equal(eventOpen(e, ctx()), true);
+    assert.equal(eventOpen(e, ctx({ slot: 'DAY' })), false);
+    assert.equal(eventOpen(e, ctx({ trigger: 'AUTO' })), false);
+    assert.equal(eventOpen(ev({ id: 'f', fanService: 2, cast: [{ role: 'A', char: 'sophie' }] }), ctx()), false);
+    assert.equal(eventOpen(e, ctx({ seen: new Map([['a', { count: 1, last: '2027-10-01' }]]) })), false);
+    const r = ev({ id: 'r', repeatable: true, cooldownDays: 7, cast: [{ role: 'A', char: 'sophie' }] });
+    assert.equal(eventOpen(r, ctx({ seen: new Map([['r', { count: 1, last: '2027-10-01' }]]) })), false);
+    assert.equal(eventOpen(r, ctx({ seen: new Map([['r', { count: 1, last: '2027-09-28' }]]) })), true);
+    assert.equal(eventOpen(ev({ id: 'b', requires: { after: ['a'] } }), ctx()), false);
+  });
+  it('casts the partner as A, fixed characters on the club (rivals anywhere), the rest by the rules', () => {
+    assert.deepEqual(eventCast(ev({ id: 'a', cast: [{ role: 'A', char: 'sophie' }] }), ctx()), { A: 'P1' });
+    assert.equal(eventCast(ev({ id: 'a', cast: [{ role: 'A', char: 'eva' }] }), ctx()), undefined);
+    assert.deepEqual(eventCast(ev({ id: 'w', cast: [{ role: 'A', where: { positions: ['WR'] } }, { role: 'B', where: { positions: ['WR'] } }] }), ctx()), { A: 'P1', B: 'P3' });
+    assert.equal(eventCast(ev({ id: 'v', kind: 'DAILY', trigger: 'AUTO', cast: [{ role: 'A', char: 'valeria' }] }), ctx({ trigger: 'AUTO' })), undefined);
+    assert.deepEqual(eventCast(ev({ id: 'v', kind: 'RIVAL', trigger: 'AUTO', cast: [{ role: 'A', char: 'valeria' }] }), ctx({ trigger: 'AUTO' })), { A: 'P9' });
+    assert.equal(eventCast(ev({ id: 'l', cast: [{ role: 'A', char: 'sophie' }], requires: { level: { A: 3 } } }), ctx()), undefined);
+    const bday = ev({ id: 'bd', trigger: 'AUTO', cast: [{ role: 'A', where: { unique: true } }], when: { birthdayOf: 'A' } });
+    assert.deepEqual(eventCast(bday, ctx({ trigger: 'AUTO' })), { A: 'P2' });
+    assert.equal(eventCast(ev({ id: 'fl', cast: [{ role: 'A', char: 'sophie' }], requires: { flags: ['met'] } }), ctx()), undefined);
+    assert.deepEqual(eventCast(ev({ id: 'fl', cast: [{ role: 'A', char: 'sophie' }], requires: { flags: ['met'] } }), ctx({ flags: new Set(['P1:met']) })), { A: 'P1' });
+  });
+  it('the draw is weighted and repeatable for the same day; nothing when the chance says no', () => {
+    const events = [ev({ id: 'x', weight: 1, cast: [{ role: 'A', char: 'sophie' }] }), ev({ id: 'y', weight: 3, cast: [{ role: 'A', char: 'sophie' }] })];
+    const counts = new Map<string, number>();
+    for (let d = 1; d <= 28; d++) {
+      const c = ctx({ date: `2027-10-${String(d).padStart(2, '0')}` });
+      const p = pickEvent(events, c, rel)!;
+      assert.equal(pickEvent(events, c, rel)!.event.id, p.event.id);
+      counts.set(p.event.id, (counts.get(p.event.id) ?? 0) + 1);
+    }
+    assert.ok((counts.get('y') ?? 0) > (counts.get('x') ?? 0));
+    assert.equal(pickEvent(events, ctx(), { ...rel, actionEventChance: 0 }), undefined);
+  });
+  it('levels, her own refusal and the effects', () => {
+    assert.deepEqual([0, 19, 20, 99, 100, 170, 999].map((p) => affinityLevel(p, rel)), [1, 1, 2, 3, 4, 5, 5]);
+    const choice = { id: 'c', textJa: 't', intimate: true, acceptLevel: 3, effects: [], reply: [], refusal: [{ speaker: 'A' as const, textJa: 'まだ早いよ' }] };
+    assert.equal(refuses(choice, 2), true);
+    assert.equal(refuses(choice, 3), false);
+    const d = eventDeltas(
+      [
+        { type: 'AFFINITY', role: 'A', size: 'M' },
+        { type: 'AFFINITY', role: 'A', size: 'S' },
+        { type: 'MORALE', size: 'L' },
+        { type: 'FLAG', flag: 'met', role: 'A' },
+        { type: 'FLAG', flag: 'season_started' },
+      ],
+      { A: 'P1' },
+      rel,
+    );
+    assert.equal(d.affinity.get('P1'), 6);
+    assert.equal(d.morale.get('TEAM'), 8);
+    assert.deepEqual(d.flags, ['P1:met', 'GLOBAL:season_started']);
+  });
+});

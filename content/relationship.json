@@ -1,0 +1,11 @@
+{
+  "version": "0.1.0",
+  "levels": [20, 50, 100, 170],
+  "affinity": { "S": 2, "M": 4, "L": 8 },
+  "talkBase": 2,
+  "coachingBase": 1,
+  "morale": { "S": 2, "M": 4, "L": 8 },
+  "autoChance": { "season": 0.35, "offseason": 0.18 },
+  "actionEventChance": 0.75,
+  "defaults": { "fanService": 1, "romance": 1 }
+}

@@ -48,9 +48,9 @@ const dashboard = {
   news: [],
 } as unknown as DashboardData;
 
-function show(data: StageData = base) {
-  const h = { onAdvance: vi.fn(), onNextStop: vi.fn(), onWatch: vi.fn(), onOpen: vi.fn() };
-  render(<Stage data={data} dashboard={dashboard} busy={false} {...h} />);
+function show(data: StageData = base, outcome: Parameters<typeof Stage>[0]['outcome'] = null) {
+  const h = { onAdvance: vi.fn(), onNextStop: vi.fn(), onWatch: vi.fn(), onOpen: vi.fn(), onAction: vi.fn(), onChoose: vi.fn(), onDismiss: vi.fn() };
+  render(<Stage data={data} dashboard={dashboard} busy={false} outcome={outcome} {...h} />);
   return h;
 }
 
@@ -72,7 +72,7 @@ describe('the stage (T6-05)', () => {
     fireEvent.click(screen.getByRole('button', { name: /契約/ }));
     expect(h.onOpen).toHaveBeenLastCalledWith('CONTRACTS');
     fireEvent.click(screen.getByRole('button', { name: '会話' }));
-    expect(h.onAdvance).toHaveBeenLastCalledWith('TALK');
+    expect(h.onAction).toHaveBeenLastCalledWith('TALK');
     fireEvent.click(screen.getByRole('button', { name: '休む' }));
     expect(h.onAdvance).toHaveBeenLastCalledWith('REST');
     expect(screen.queryByRole('button', { name: '次へ' })).toBeNull();
@@ -114,5 +114,51 @@ describe('the stage (T6-05)', () => {
     expect(sceneBackground(scene)).toContain('url("bg/city.png")');
     registerBackground('city.night.rain', 'bg/city-night-rain.png');
     expect(sceneBackground(scene)).toContain('city-night-rain.png');
+  });
+});
+
+describe('an event on the stage (T6-09)', () => {
+  const cast = { A: { playerId: 'P1', name: 'ソフィー', portrait: base.character!.portrait } };
+  const event = {
+    id: 'e',
+    title: 'ソフィーの手帳',
+    kind: 'STORY',
+    cast,
+    scenes: [
+      { speaker: 'NARRATION', text: '手帳に何か書いている。' },
+      { speaker: 'A', name: 'ソフィー', text: '笑わないでくださいね。' },
+    ],
+    choices: [
+      { id: 'respect', text: 'それが強さなんだな' },
+      { id: 'peek', text: '少し見せてくれる？' },
+    ],
+  };
+  it('the lines one by one, then the choices; the day waits', () => {
+    const h = show({ ...base, event });
+    expect(screen.getByRole('log').textContent).toContain('手帳に何か書いている。');
+    expect(screen.getByRole('button', { name: '会話' })).toHaveProperty('disabled', true);
+    expect(screen.getByRole('button', { name: /次の予定へ/ })).toHaveProperty('disabled', true);
+    fireEvent.click(screen.getByRole('button', { name: /次へ/ }));
+    expect(screen.getByRole('log').textContent).toContain('ソフィー');
+    expect(screen.getByRole('log').textContent).toContain('笑わないでくださいね。');
+    fireEvent.click(screen.getByRole('button', { name: /少し見せてくれる/ }));
+    expect(h.onChoose).toHaveBeenLastCalledWith('peek');
+  });
+  it('what came of it: the reply, the affinity and the level, then dismissed', () => {
+    const h = show(base, {
+      cast,
+      outcome: {
+        reply: [{ speaker: 'A', name: 'ソフィー', text: 'GMだけ、ですよ。' }],
+        refused: false,
+        lines: [{ kind: 'AFFINITY', name: 'ソフィー', points: 8, level: 2, levelUp: true }],
+      },
+    });
+    expect(screen.getByRole('log').textContent).toContain('GMだけ、ですよ。');
+    fireEvent.click(screen.getByRole('button', { name: /次へ/ }));
+    expect(screen.getByRole('log').textContent).toContain('ソフィーの親密度 +8');
+    fireEvent.click(screen.getByRole('button', { name: /次へ/ }));
+    expect(screen.getByRole('log').textContent).toContain('Lv2');
+    fireEvent.click(screen.getByRole('button', { name: '閉じる' }));
+    expect(h.onDismiss).toHaveBeenCalled();
   });
 });

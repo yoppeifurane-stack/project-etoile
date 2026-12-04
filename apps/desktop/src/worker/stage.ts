@@ -9,6 +9,7 @@ import { clubArt, playerBios, turnState, type SqlExecutor } from '@etoile/persis
 import type { StageData, StageNotice } from '../ipc/protocol.ts';
 import { calendarData } from './day.ts';
 import { content } from './content.ts';
+import { eventView, pendingEvent } from './events.ts';
 
 /** The slot before (the night before a day, the day before a night). */
 const previousSlot = (date: string, slot: DaySlot) => (slot === 'NIGHT' ? { date, slot: 'DAY' as const } : { date: addDays(date, -1), slot: 'NIGHT' as const });
@@ -103,11 +104,13 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
     [userId, st.year],
   );
   if (Number(ending?.['n'] ?? 0) > 0) notices.push({ kind: 'CONTRACT', count: Number(ending!['n']) });
+  const pending = await pendingEvent(db);
   return {
     calendar,
     scene: { location, time: calendar.time, weather: calendar.weather, key: sceneKey(location, calendar.time, calendar.weather) },
     ...(character ? { character } : {}),
     cash: Number(u?.['cash_m'] ?? 0),
     notices,
+    ...(pending ? { event: await eventView(db, pending.event, pending.cast) } : {}),
   };
 }

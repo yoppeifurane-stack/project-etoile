@@ -36,3 +36,5 @@ export * from './schemas/learning.ts';
 export * from './schemas/character.ts';
 export * from './schemas/expansion.ts';
 export * from './schemas/calendar.ts';
+export * from './schemas/events.ts';
+export { checkEvents, type EventIssue } from './eventLint.ts';

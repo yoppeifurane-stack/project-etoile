@@ -79,6 +79,7 @@ pnpm test:ui            # デスクトップ UI の Vitest（pnpm check に含�
 pnpm layout-check       # 縦（390×844）と横（1280×800）で主要画面が崩れないか（Playwright、T6-06）
 pnpm test:rust          # Rust（src-tauri）の単体テスト（Rust が要る）
 pnpm league-sim --seasons 30
+pnpm event-sim [--seasons 3]  # イベントの発生数・未読の割合・キャラの偏り（T6-09、docs/05 §13）
 pnpm tauri dev          # デスクトップアプリ（Phase 3〜）
 ```
 

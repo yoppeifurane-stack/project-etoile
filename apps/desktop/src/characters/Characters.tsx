@@ -91,7 +91,7 @@ function Profile({ c, club, album, onBack }: { c: Unique; club: ClubRef; album: 
   );
 }
 
-export function Characters({ data, album }: { data: CharactersData; album: AlbumData | null }) {
+export function Characters({ data, album, onReplay }: { data: CharactersData; album: AlbumData | null; onReplay?: (eventId: string) => void }) {
   const [tab, setTab] = useState<Tab>('list');
   const [open, setOpen] = useState<string | null>(null);
   const shown = open ? data.unique.find((c) => c.id === open) : undefined;
@@ -109,7 +109,7 @@ export function Characters({ data, album }: { data: CharactersData; album: Album
       </div>
       {tab === 'album' ? (
         album ? (
-          <Album data={album} />
+          <Album data={album} {...(onReplay ? { onReplay } : {})} />
         ) : (
           <p>{t('app.loading')}</p>
         )

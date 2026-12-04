@@ -27,6 +27,7 @@ import { seasonMatches, turnState, type SqlExecutor, type TurnState } from '@eto
 import type { AdvanceData, CalendarData, DayData } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { exhibition } from './match.ts';
+import { drawEvent, eventView, pendingEvent, resolveEvent } from './events.ts';
 import { advanceTurn } from './week.ts';
 
 /** The user's game of the current turn, if any. */
@@ -157,6 +158,8 @@ async function playPreseason(db: SqlExecutor, st: TurnState, date: string): Prom
  * @see docs/02 §16.2, §16.3
  */
 export async function advanceDay(db: SqlExecutor, action?: DayAction): Promise<DayData> {
+  // An event left on the stage is settled first (its declining choice, else its first; T6-09).
+  if (await pendingEvent(db)) await resolveEvent(db, undefined, await calendarData(db));
   const st = await turnState(db);
   const { date, slot } = await ensureCalendar(db, st);
   const game = await userGame(db, st);
@@ -180,7 +183,11 @@ export async function advanceDay(db: SqlExecutor, action?: DayAction): Promise<D
   }
   statements.push({ sql: 'UPDATE calendar_state SET date = ?, slot = ? WHERE id = 1', params: [next.date, next.slot] });
   await db.execBatch(statements);
-  return { calendar: await calendarData(db), ...(turn ? { turn } : {}) };
+  const calendar = await calendarData(db);
+  // The new slot may begin with an event of its own (docs/02 §11.8).
+  const auto = await drawEvent(db, calendar, 'AUTO');
+  const event = auto ? await eventView(db, auto.event, auto.cast) : undefined;
+  return { calendar, ...(turn ? { turn } : {}), ...(event ? { event } : {}) };
 }
 
 /** Turns whose start the player should see (decisions and phases; docs/02 §16.3). */
@@ -192,7 +199,8 @@ function noteworthy(t: AdvanceData): boolean {
 }
 
 /**
- * 「次の予定へ」: on, resting through the nights, to the next day with a decision or an event: the
+ * 「次の予定へ」: on, resting through the nights, to the next day with a decision or an event (one
+ * that begins on its own included): the
  * user's game day (unless the setting says not to stop), a preseason game, a turn worth seeing.
  * @see docs/02 §16.3
  */
@@ -205,6 +213,7 @@ export async function nextStop(db: SqlExecutor): Promise<DayData> {
     if (last.turn) turns.push(last.turn);
     const c = last.calendar;
     if (last.turn && (STOP_TURNS.has(c.turnCode) || noteworthy(last.turn))) break;
+    if (last.event) break;
     if (c.slot === 'DAY' && c.kind === 'PRESEASON_GAME') break;
     if (c.slot === 'DAY' && c.game?.today && !c.game.played && !passGames) break;
   }

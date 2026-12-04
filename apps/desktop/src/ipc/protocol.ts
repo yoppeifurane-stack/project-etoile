@@ -59,6 +59,11 @@ export type WorkerJob =
   | { readonly kind: 'characters' }
   | { readonly kind: 'advanceDay'; readonly action?: DayAction }
   | { readonly kind: 'nextStop' }
+  /** A talk or a session with a player (T6-09): an event, or the plain one and the slot on. */
+  | { readonly kind: 'stageAction'; readonly action: 'TALK' | 'COACHING'; readonly partner?: string }
+  /** The choice of the event on the stage (none: the event has no choice). */
+  | { readonly kind: 'chooseEvent'; readonly choice?: string }
+  | { readonly kind: 'replayEvent'; readonly id: string }
   | { readonly kind: 'setSetting'; readonly key: 'passGameDays'; readonly value: string }
   | { readonly kind: 'roster' }
   | { readonly kind: 'depth' }
@@ -557,6 +562,9 @@ export type JobResult =
   | { readonly kind: 'characters'; readonly data: CharactersData }
   | { readonly kind: 'advanceDay'; readonly data: DayData }
   | { readonly kind: 'nextStop'; readonly data: DayData }
+  | { readonly kind: 'stageAction'; readonly data: ActionData }
+  | { readonly kind: 'chooseEvent'; readonly data: ActionData }
+  | { readonly kind: 'replayEvent'; readonly data: ReplayData }
   | { readonly kind: 'setSetting'; readonly data: CalendarData }
   | { readonly kind: 'roster'; readonly data: RosterData }
   | { readonly kind: 'depth'; readonly data: DepthData }
@@ -1310,6 +1318,66 @@ export interface DayData {
   readonly turn?: AdvanceData;
   /** How many turns 「次の予定へ」 went through. */
   readonly turns?: number;
+  /** An event that started on its own as the slot began (T6-09). */
+  readonly event?: EventView;
+}
+
+/** A line of the event (docs/02 §11.8): a cast member, the GM or the narration. */
+export interface EventLine {
+  readonly speaker: string;
+  /** The speaker's name (a cast member). */
+  readonly name?: string;
+  readonly text: string;
+  readonly expression?: string;
+}
+
+/** An event as the stage plays it (T6-09). */
+export interface EventView {
+  readonly id: string;
+  readonly title: string;
+  readonly kind: string;
+  /** Cast role → who, with the picture. */
+  readonly cast: Readonly<
+    Record<
+      string,
+      {
+        readonly playerId: string;
+        readonly name: string;
+        readonly portrait: { readonly seed: number; readonly appearance: Appearance };
+        readonly art?: PlayerArt;
+        readonly jersey?: number;
+      }
+    >
+  >;
+  readonly scenes: readonly EventLine[];
+  readonly choices: readonly { readonly id: string; readonly text: string }[];
+}
+
+/** What came of an event or a plain talk: the reply, and the affinity and morale it moved. */
+export interface EventOutcome {
+  readonly reply: readonly EventLine[];
+  /** The character said no herself (her level was under the choice's). */
+  readonly refused: boolean;
+  readonly lines: readonly {
+    readonly kind: 'AFFINITY' | 'MORALE';
+    /** '' = the whole club. */
+    readonly name: string;
+    readonly points: number;
+    readonly level: number;
+    readonly levelUp: boolean;
+  }[];
+}
+
+/** A talk, a session or a choice: the event to play now, or what came of it and the slot on. */
+export interface ActionData {
+  readonly event?: EventView;
+  readonly outcome?: EventOutcome;
+  readonly day?: DayData;
+}
+
+/** The recollection: the event, and the lines after the choice that was made. */
+export interface ReplayData extends EventView {
+  readonly after: readonly EventLine[];
 }
 
 /** A notice beside the stage (docs/06 §4.0): ▲ the injured, ◆ the contracts, the trade offers. */
@@ -1335,6 +1403,8 @@ export interface StageData {
   /** The club's cash ($M). */
   readonly cash: number;
   readonly notices: readonly StageNotice[];
+  /** The event waiting on the stage (a reload, or one begun as the slot began). */
+  readonly event?: EventView;
 }
 
 /** The album and the recollection (T6-07, docs/02 §11.12), by character. */
