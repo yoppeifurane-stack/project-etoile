@@ -18,7 +18,7 @@ import { tmpdir } from 'node:os';
 import { nodeSqliteExecutor } from '@etoile/persistence/node';
 import initSqlJs from 'sql.js';
 import type { MatchSetup } from '@etoile/engine';
-import { cachedReads, type SqlStatement } from '@etoile/persistence';
+import { cachedReads, migrate, type SqlStatement } from '@etoile/persistence';
 import { createMatchPool, defaultWorkers } from '../../../../tools/lib/match-pool.ts';
 import { arg, intArg } from '../../../../tools/lib/cli.ts';
 import type { DayData, StageData } from '../ipc/protocol.ts';
@@ -110,6 +110,8 @@ const job = async <T>(j: Parameters<typeof runJob>[0]) => {
   return ((await runJob(j, db)) as unknown as { data: T }).data;
 };
 
+// A save from an older build is brought up first, as the app does when it opens one.
+if (loadPath) await migrate(db);
 if (!loadPath) {
   const t = performance.now();
   await runJob(

@@ -433,7 +433,7 @@ CREATE TABLE dead_cap (
   season_id INTEGER NOT NULL REFERENCES seasons(season_id),
   player_id INTEGER NOT NULL REFERENCES players(player_id),
   amount_m  REAL    NOT NULL,
-  reason    TEXT    NOT NULL
+  reason    TEXT    NOT NULL   -- RELEASE / RELEASE_NEXT（翌シーズン分。放出したシーズンの行に置き、翌シーズンに数える。T7-02、migration 0029）
 );
 
 CREATE TABLE negotiations (
@@ -1108,6 +1108,11 @@ advanceTurn():
 | `match_plays`（表示用の記録） | 直近3シーズンは全件。それ以前は「プレーオフ・決勝・自チームの試合」は全件、他は `is_key=1` のみ |
 | `match_player_stats`（試合別の個人成績） | 直近3シーズンは全件。それ以前は「プレーオフ・自チームの試合」だけ（ほかは `player_season_stats` の合計に残る。ADR-004） |
 
+**実装（T7-02、判断）**：
+- `match_plays` は自チームの試合だけに書く（T3-10 から。AI どうしの試合のプレーは保存しない）。行の大半は `abilities_json`（1プレーに平均 約24件の発動）・`probs_json`・`key_factors_json` だったので、書くときに確率を小数4桁・ロジットを3桁に丸め、能力を `[選手, 能力, フック]` の配列で持つ（読むときは前の形も読む）。
+- 新しいシーズンを作るとき（`newSeasonStatements`）、3シーズン以上前のレギュラーシーズンの試合で、キープレーでないプレーの3つの列を NULL にする（`thinPlaysStatement`）。行（実況の文・ドライブ・スコアの推移）は残るので、試合結果の画面のプレー一覧はそのまま。キープレーとプレーオフは「なぜ？」まで見られる。
+- `match_player_stats` は間引かない。通算・シーズンの記録と歴史の画面がこの表から集計していて、`player_season_stats` の表はまだない。30年で 約50MB（索引込み）で、下の §14 の合計は目標内に収まる。
+
 ---
 
 ## 14. データ量の見積もり
@@ -1121,6 +1126,8 @@ advanceTurn():
 | players（引退者含む） | +約440人/年 | 約14,000人 |
 | その他 | 数MB | 数十MB |
 | 合計 | — | 280〜320MB。目標（300MB 未満）を超えるときは、`match_plays` の全件を直近2シーズンにする（約 −18MB）か、古いシーズンのキープレーの基準を絞る。T4 の永続化で実測して決める |
+
+**実測（T7-02、league-sim の30年、全球団 AI）**：T7-02 の前は 377MB（`match_plays` 249MB＝1シーズン 約8MB、`match_player_stats` 35MB＋索引 16MB、`player_attribute_history` 22MB、`finance_ledger` 8MB、`player_position_fit` 4MB＋索引 5MB）。T7-02 の丸め・配列化と古いシーズンの間引きのあとの値は `docs/calibration/T7-02.md`。
 
 **実装メモ（T3-12、マイグレーション 0004）**：`player_visual`・`player_visual_slots` を `11` §7.3 のとおり作成。`crop_json` は `{"x","y","w","h","focal":[fx,fy]}`（画像に対する割合。MAIN は focal だけ）。保存のたびに版を1つ増やして前の版を非アクティブにする。`art.db` は Rust 側が開くときに作る（`PRAGMA user_version = 1`）。
 

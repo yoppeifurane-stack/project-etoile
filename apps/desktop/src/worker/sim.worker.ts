@@ -17,8 +17,9 @@ const post = (m: FromWorker) => self.postMessage(m);
 // Repeated reads between writes come from the cache (T7-02, docs/07 §10).
 const db = cachedReads(workerSqlExecutor(self));
 
-// The week's other games on the spare cores (T4-14). Without nested workers, in place.
-const cores = Math.min(4, (self.navigator.hardwareConcurrency || 1) - 1);
+// The week's other games on the spare cores (T4-14; up to 8 since T7-02, a Mac has 8–12).
+// Without nested workers, in place.
+const cores = Math.min(8, (self.navigator.hardwareConcurrency || 1) - 1);
 if (cores >= 2 && typeof Worker !== 'undefined')
   try {
     setMatchSimulator(
