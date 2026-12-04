@@ -151,9 +151,9 @@ describe('attention and quality (§6.5.3)', () => {
     close(patternMatch(elite, 'MLB', ctx), balance.zone.patternMax, 1e-12);
   });
 
-  it('the home defense reads better (+1 PRC); a neutral site has no home team', () => {
+  it('the home defense reads better (+homeMental PRC); a neutral site has no home team', () => {
     const home = { ...ctx, situation: { offenseHome: false, clutch: false } };
-    close(patternMatch(lb, 'MLB', home), 0.205, 1e-12);
+    close(patternMatch(lb, 'MLB', home), 0.2 + balance.eff.homeMental / 2 / balance.zone.patternScale, 1e-12);
   });
 
   it('splits attention among receivers in the area at the same time', () => {

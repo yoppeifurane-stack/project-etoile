@@ -56,8 +56,8 @@ describe('eff (docs/03 §5.2)', () => {
     assert.equal(eff(qb, 'AWR', { energy: 60 }, b1), 70);
   });
 
-  it('home field: +1 to mental attributes only', () => {
-    assert.equal(eff(qb, 'AWR', { homeField: true }, b1), 71);
+  it('home field: + homeMental to mental attributes only', () => {
+    assert.equal(eff(qb, 'AWR', { homeField: true }, b1), 70 + b1.eff.homeMental);
     assert.equal(eff(qb, 'SPD', { homeField: true }, b1), 70);
   });
 
