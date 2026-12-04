@@ -143,7 +143,7 @@ describe('an outing (T6-10, docs/02 §11.9)', async () => {
 });
 
 describe('knacks (T6-11, docs/02 §11.10)', async () => {
-  const { knackTarget, takesKnack, epiphanyCandidates } = await import('../src/index.ts');
+  const { knackLevel, knackTarget, takesKnack, epiphanyCandidates } = await import('../src/index.ts');
   const { readFileSync, readdirSync } = await import('node:fs');
   const { AbilitySchema, AbilityGrowthSchema } = await import('@etoile/content');
   const dir = new URL('../../../content/abilities/', import.meta.url);
@@ -174,6 +174,13 @@ describe('knacks (T6-11, docs/02 §11.10)', async () => {
     const base = epiphanyCandidates(holder, { snapShare: 1, practiced: new Set() }, abilities, g).find((x) => x.id === a.id)!;
     const k = epiphanyCandidates(holder, { snapShare: 1, practiced: new Set(), knacks: new Map([[a.id, 4]]) }, abilities, g).find((x) => x.id === a.id)!;
     assert.ok(Math.abs(k.chance - base.chance * (1 + g.knack.perLevel * 4)) < 1e-12);
+  });
+  it('knack points make the level (T7-01): points / pointsPerLevel, at most maxLevel', () => {
+    const per = g.knack.pointsPerLevel;
+    assert.equal(knackLevel(per - 1, g), 0);
+    assert.equal(knackLevel(per, g), 1);
+    assert.equal(knackLevel(per * 3 + 1, g), 3);
+    assert.equal(knackLevel(per * 99, g), g.knack.maxLevel);
   });
 });
 

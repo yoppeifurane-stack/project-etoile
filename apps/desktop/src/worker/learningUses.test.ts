@@ -157,12 +157,14 @@ describe('knacks (T6-11)', () => {
     expect((await addKnack(db, p.id, 2))?.ability).toBe(choice);
     const after = (await roster()).players.find((x) => x.id === p.id)!;
     expect(after.growth.knackFocus).toBe(choice);
-    expect(after.growth.knacks).toEqual([{ id: choice, nameJa: p.growth.knackChoices[1]!.nameJa, level: 2 }]);
+    // Two knack points make a level (T7-01, ADR-009).
+    expect(after.growth.knacks).toEqual([{ id: choice, nameJa: p.growth.knackChoices[1]!.nameJa, level: 1, toNext: 2 }]);
     // Not yet at the top: the training cannot teach it.
     const id = Number(p.id.slice(1));
     expect(await api.spend('SPECIAL_TRAINING', { playerId: id, menu: 'SPEED', knack: choice })).toBe('BAD_TARGET');
-    await addKnack(db, p.id, 2);
-    await addKnack(db, p.id, 2);
+    expect(await addKnack(db, p.id, 1)).toEqual({ ability: choice, level: 1, points: 3 });
+    await addKnack(db, p.id, 3);
+    expect(await addKnack(db, p.id, 4)).toEqual({ ability: choice, level: 5, points: 10 });
     const data = await api.load();
     expect(data.players.find((x) => x.id === id)?.knacks?.map((k) => k.id)).toEqual([choice]);
     expect(await api.spend('SPECIAL_TRAINING', { playerId: id, menu: 'SPEED', knack: choice })).toBe('OK');

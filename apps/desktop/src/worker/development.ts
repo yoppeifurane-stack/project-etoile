@@ -12,9 +12,11 @@ import {
   convertStep,
   declineStart,
   epiphanyCandidates,
+  knackLevel,
   knackTarget,
   facilityEffect,
   initialCaps,
+  potentialShift,
   initialProficiency,
   nextCondition,
   nextFatigue,
@@ -184,11 +186,16 @@ export async function developmentWeek(
   const overcomeChance = USES.actions['OVERCOME']?.chance ?? 0;
   const abilityRng = createRng(master, `abilities-${st.turnIndex}`);
   // Knacks (docs/02 §11.10, T6-11): by player and ability; the AI clubs' on their own stream.
+  // Levels for the epiphany chance, points for the AI's weekly knack (T7-01).
   const knacks = new Map<number, Map<string, number>>();
-  for (const r of await db.query('SELECT player_id, ability_id, level FROM player_knacks ORDER BY player_id, ability_id')) {
+  const knackPoints = new Map<number, Map<string, number>>();
+  for (const r of await db.query('SELECT player_id, ability_id, level, points FROM player_knacks ORDER BY player_id, ability_id')) {
     const m = knacks.get(Number(r['player_id'])) ?? new Map<string, number>();
     m.set(String(r['ability_id']), Number(r['level']));
     knacks.set(Number(r['player_id']), m);
+    const pts = knackPoints.get(Number(r['player_id'])) ?? new Map<string, number>();
+    pts.set(String(r['ability_id']), Number(r['points']));
+    knackPoints.set(Number(r['player_id']), pts);
   }
   const knackRng = createRng(master, `knacks-${st.turnIndex}`);
   // The epiphany thermostat (docs/05 §7.2): positives a starter in the league against the target.
@@ -207,6 +214,7 @@ export async function developmentWeek(
       if (faRng.chance(chance)) statements.push(...retireStatements(p.playerId, st.seasonId));
     }
   }
+  let peakShift: number | undefined;
   for (const p of rows) {
     const age = ageIn(p.birthYear, st.year);
     const snap = (attrs: Attrs): PlayerSnapshot => ({
@@ -217,8 +225,10 @@ export async function developmentWeek(
       fit: { [p.position]: 100 },
       abilities: [],
     });
+    // New players' caps: the talent thermostat's potential shift (docs/05 §7.1, T7-01).
+    peakShift ??= p.caps ? undefined : potentialShift(await startersMean(db), c.draft);
     const caps =
-      p.caps ?? initialCaps(p.attrs, p.ovr, p.potential, dev, createRng(master, `caps-${p.playerId}`));
+      p.caps ?? initialCaps(p.attrs, p.ovr, p.potential, dev, createRng(master, `caps-${p.playerId}`), peakShift ?? 0);
     let attrs = p.attrs;
     let exp = p.exp;
     const line = lines.get(p.playerId);
@@ -325,8 +335,11 @@ export async function developmentWeek(
       if (!got && p.team !== user && share >= c.abilityGrowth.epiphany.minSnapShare && knackRng.chance(c.abilityGrowth.knack.aiPerWeek)) {
         const target = knackTarget(candidates, c.abilities);
         if (target) {
-          const lv = Math.min(c.abilityGrowth.knack.maxLevel, (mineKnacks?.get(target) ?? 0) + 1);
-          statements.push({ sql: 'INSERT OR REPLACE INTO player_knacks (player_id, ability_id, level) VALUES (?, ?, ?)', params: [p.playerId, target, lv] });
+          const pts = Math.min(c.abilityGrowth.knack.maxLevel * c.abilityGrowth.knack.pointsPerLevel, (knackPoints.get(p.playerId)?.get(target) ?? 0) + 1);
+          statements.push({
+            sql: 'INSERT OR REPLACE INTO player_knacks (player_id, ability_id, points, level) VALUES (?, ?, ?, ?)',
+            params: [p.playerId, target, pts, knackLevel(pts, c.abilityGrowth)],
+          });
         }
       }
       if (got && mineKnacks?.has(got)) statements.push({ sql: 'DELETE FROM player_knacks WHERE player_id = ? AND ability_id = ?', params: [p.playerId, got] });
@@ -413,6 +426,15 @@ export async function developmentWeek(
     });
   }
   return { statements, retired, abilities: abilityEvents };
+}
+
+/** The league starters' mean OVR (depth 1), for the talent thermostat (docs/05 §7.1). */
+export async function startersMean(db: SqlExecutor): Promise<number> {
+  const [r] = await db.query(
+    `SELECT AVG(a.ovr) AS m FROM (SELECT DISTINCT player_id FROM depth_charts WHERE depth = 1) d
+       JOIN player_attributes a USING (player_id) JOIN players p USING (player_id) WHERE p.status = 'ACTIVE'`,
+  );
+  return r?.['m'] == null ? content().draft.thermostat.target : Number(r['m']);
 }
 
 /**

@@ -11,6 +11,7 @@ import { hash64, simulateMatch } from '@etoile/engine';
 import {
   loadTeam,
   migrate,
+  MIGRATIONS,
   saveSummary,
   touchSave,
   playerIdOf,
@@ -72,6 +73,21 @@ describe('migrations (docs/08 §15)', () => {
       'match_player_stats',
     ])
       assert.ok(tables.includes(t), t);
+    db.close();
+  });
+
+  it('0028 (T7-01): a knack level of an old save becomes points, the same level', async () => {
+    const db = nodeSqliteExecutor();
+    await migrate(db, MIGRATIONS.slice(0, 27));
+    // No player rows in this bare save: the foreign key is turned off (outside a transaction).
+    await db.query('PRAGMA foreign_keys = OFF');
+    await db.execBatch([
+      { sql: "INSERT INTO player_knacks (player_id, ability_id, level) VALUES (7, 'QB_POCKET', 3)" },
+    ]);
+    assert.deepEqual(await migrate(db), [28]);
+    assert.deepEqual(await db.query('SELECT player_id, ability_id, points, level FROM player_knacks'), [
+      { player_id: 7, ability_id: 'QB_POCKET', points: 6, level: 3 },
+    ]);
     db.close();
   });
 

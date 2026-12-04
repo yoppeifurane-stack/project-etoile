@@ -79,6 +79,11 @@ describe('development (T4-03, docs/02 §6)', () => {
     const sum = (a: Record<string, number>) => Object.values(a).reduce((x, y) => x + y, 0);
     for (const k of Object.keys(s)) assert.ok(s[k as 'SPD'] >= g.player.attrs[k as 'SPD']);
     assert.ok(sum(s) > sum(e));
+    // The talent thermostat's peak shift (docs/05 §7.1, T7-01) lowers the caps.
+    const at = (shift: number) =>
+      sum(initialCaps(g.player.attrs, 60, 'B', dev, createRng(9n, 'shift'), shift));
+    assert.ok(at(-2) < at(0));
+    assert.ok(at(2) > at(0));
   });
 
   it('retirement: none before minAge, everyone at maxAge, more with age and low OVR', () => {

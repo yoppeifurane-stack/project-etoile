@@ -177,7 +177,7 @@
     "k_sep": 1.1,
     "k_bsk": 0.03,
     "k_q": 1.2,
-    "intBase": 0.085,
+    "intBase": 0.08,
     "sepRef": 1.5,
     "intK": 0.004,
     "intBskCenter": 60,
@@ -268,7 +268,7 @@
     "expectCenter": 0.5
   },
   "run": {
-    "ybcBase": -0.4,
+    "ybcBase": -0.5,
     "ybcK": 2.0,
     "visionDiv": 40,
     "unblockedPen": 1.2,
@@ -474,7 +474,7 @@
     "tempBase": 1.3,
     "tempK": 0.008,
     "fitPower": 1.8,
-    "passBias": 0.76,
+    "passBias": 0.74,
     "featuredBonus": 1.25,
     "deepBias": {
       "LOW": 0.6,
@@ -948,8 +948,8 @@
       "max": 16
     },
     "normal": {
-      "min": 28,
-      "max": 36
+      "min": 29,
+      "max": 37
     },
     "milk": {
       "min": 37,

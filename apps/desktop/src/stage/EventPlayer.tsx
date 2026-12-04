@@ -24,7 +24,15 @@ export function outcomeLines(o: EventOutcome): EventLine[] {
             ...(x.levelUp ? [{ speaker: 'NARRATION', text: t('event.levelUp', { name: x.name, level: x.level }) }] : []),
           ]
         : x.kind === 'KNACK'
-          ? [{ speaker: 'NARRATION', text: t('event.knack', { name: x.name, ability: x.ability ?? '', level: x.level }) }]
+          ? [
+              {
+                speaker: 'NARRATION',
+                text:
+                  x.levelUp || x.toNext === undefined
+                    ? t('event.knack', { name: x.name, ability: x.ability ?? '', level: x.level })
+                    : t('event.knackProgress', { name: x.name, ability: x.ability ?? '', level: x.level, rest: x.toNext }),
+              },
+            ]
           : x.kind === 'COSTUME'
             ? [{ speaker: 'NARRATION', text: t('event.costume', { name: x.name, outfit: x.ability ?? '' }) }]
           : [{ speaker: 'NARRATION', text: x.name ? t('event.morale', { name: x.name, points: x.points }) : t('event.moraleTeam', { points: x.points }) }],

@@ -755,10 +755,13 @@ CREATE TABLE story_flags (
 );
 
 -- コツ（能力ごとの Lv1〜5、`02` §11.10）。AI 球団の選手も持つ
-CREATE TABLE ability_knacks (
+-- 実装の表名は player_knacks（マイグレーション 0025）。T7-01（0028）でポイントを足した：
+-- 得たコツはポイントで、Lv = points / knack.pointsPerLevel（2）、最大5。古いセーブの Lv は Lv×2 ポイントにする
+CREATE TABLE player_knacks (
   player_id   INTEGER NOT NULL REFERENCES players(player_id) ON DELETE CASCADE,
   ability_id  TEXT    NOT NULL,
-  level       INTEGER NOT NULL,             -- 1..5
+  points      INTEGER NOT NULL,             -- 1 以上
+  level       INTEGER NOT NULL,             -- 0..5（ポイントから決まる）
   PRIMARY KEY (player_id, ability_id)
 );
 

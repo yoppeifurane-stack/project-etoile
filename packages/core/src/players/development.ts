@@ -94,9 +94,10 @@ export function weeklyGrowth(
 }
 
 /**
- * Hidden caps for a player without them: the grade's peak OVR (uniform in its range) gives the
- * headroom over today's OVR; each attribute gets it with noise, never below today's value.
- * @see docs/04 §1 (hidden layer), docs/02 §6.2
+ * Hidden caps for a player without them: the grade's peak OVR (uniform in its range, moved by
+ * `peakShift`, the talent thermostat's potential shift of docs/05 §7.1) gives the headroom over
+ * today's OVR; each attribute gets it with noise, never below today's value.
+ * @see docs/04 §1 (hidden layer), docs/02 §6.2, docs/05 §7.1
  */
 export function initialCaps(
   attrs: Attrs,
@@ -104,9 +105,10 @@ export function initialCaps(
   potential: PotentialGrade,
   dev: Development,
   rng: Rng,
+  peakShift = 0,
 ): Attrs {
   const [lo, hi] = dev.caps.peak[potential] ?? [ovrNow, ovrNow];
-  const head = Math.max(0, rng.int(lo, hi) - ovrNow);
+  const head = Math.max(0, rng.int(lo, hi) + Math.round(peakShift) - ovrNow);
   return Object.fromEntries(
     ATTR_CODES.map((a) => [
       a,

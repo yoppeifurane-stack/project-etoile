@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   aiBoardScore,
   classShift,
+  potentialShift,
   draftOrder,
   draftYearOf,
   generateClass,
@@ -50,6 +51,12 @@ describe('the draft class (T4-08, docs/05 §7.3)', () => {
     const up = generateClass({ year: 2028, shift: 3 }, gen, d, 7n);
     const m = (xs: typeof cls) => xs.reduce((t, p) => t + ovr(p.player, c.ratings), 0) / xs.length;
     assert.ok(m(up) > m(cls) + 1.5);
+  });
+  it('the potential shift (T7-01): (target − mean) × potentialK, within ±potentialMax', () => {
+    assert.equal(potentialShift(70, d), 0);
+    assert.equal(potentialShift(72, d), -2 * d.thermostat.potentialK);
+    assert.equal(potentialShift(50, d), d.thermostat.potentialMax);
+    assert.equal(potentialShift(90, d), -d.thermostat.potentialMax);
   });
   it('position mix follows the demand', () => {
     const qb = (xs: typeof cls) => xs.filter((p) => p.player.position === 'QB').length;

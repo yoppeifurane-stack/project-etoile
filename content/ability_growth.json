@@ -5,15 +5,15 @@
     "rarities": {
       "UNCOMMON": {
         "minLevel": 70,
-        "chance": 0.008
+        "chance": 0.004
       },
       "RARE": {
         "minLevel": 74,
-        "chance": 0.005
+        "chance": 0.0025
       },
       "ELITE": {
         "minLevel": 78,
-        "chance": 0.008
+        "chance": 0.004
       }
     },
     "minSnapShare": 0.5,
@@ -48,7 +48,7 @@
     "ELITE": { "range": [10, 15], "high": 0.7, "low": 1.6 },
     "RARE": { "range": [35, 45], "high": 0.85, "low": 1.2 },
     "NEGATIVE": { "range": [25, 35], "high": 0.8, "low": 1.25 },
-    "positivePerStarter": { "range": [1.6, 2.2], "high": 0.8, "low": 1.2 }
+    "positivePerStarter": { "range": [1.6, 2.2], "high": 0.5, "low": 1.5 }
   },
   "loss": {
     "UNCOMMON": 70,
@@ -56,5 +56,5 @@
     "ELITE": 78,
     "LEGENDARY": 80
   },
-  "knack": { "perLevel": 0.25, "maxLevel": 5, "aiPerWeek": 0.3 }
+  "knack": { "perLevel": 0.25, "maxLevel": 5, "pointsPerLevel": 2, "aiPerWeek": 0.3 }
 }

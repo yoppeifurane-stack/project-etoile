@@ -246,7 +246,21 @@ export async function resolveEvent(db: SqlExecutor, choiceId: string | undefined
   }
   for (const [id, levels] of [...d.knacks].sort()) {
     const k = await addKnack(db, id, levels);
-    if (k) lines.push({ kind: 'KNACK', name: nameOf(id), points: levels, level: k.level, levelUp: false, ability: content().abilities.find((a) => a.id === k.ability)?.nameJa ?? k.ability });
+    if (k) {
+      // T7-01: points make the levels; `levelUp` when this gain reached a new level, else how far.
+      const per = content().abilityGrowth.knack.pointsPerLevel;
+      const levelUp = Math.floor((k.points - levels) / per) < k.level;
+      const toNext = k.level < content().abilityGrowth.knack.maxLevel ? per - (k.points % per) : undefined;
+      lines.push({
+        kind: 'KNACK',
+        name: nameOf(id),
+        points: levels,
+        level: k.level,
+        levelUp,
+        ...(toNext !== undefined ? { toNext } : {}),
+        ability: content().abilities.find((a) => a.id === k.ability)?.nameJa ?? k.ability,
+      });
+    }
   }
   const st = [];
   for (const [id, pts] of [...d.morale].sort()) {

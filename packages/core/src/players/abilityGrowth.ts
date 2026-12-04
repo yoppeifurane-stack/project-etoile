@@ -249,6 +249,14 @@ export interface AbilityThermostat {
 }
 
 /**
+ * A knack's level from its points (T7-01, ADR-009): `points / pointsPerLevel`, at most `maxLevel`.
+ * @see docs/02_gdd.md §11.10
+ */
+export function knackLevel(points: number, g: AbilityGrowth): number {
+  return Math.min(g.knack.maxLevel, Math.floor(points / g.knack.pointsPerLevel));
+}
+
+/**
  * The ability thermostat (docs/05 §7.2): the league's holders against the targets give the next
  * class's Rare, Elite and Legendary rates (Legendary by the number of holders, D-20), its red
  * ability's rate (T4-18) and the epiphany chance. @see docs/05 §7.2

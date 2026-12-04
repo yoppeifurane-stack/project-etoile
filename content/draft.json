@@ -15,7 +15,7 @@
     "foreign": { "share": [0.15, 0.2], "regions": { "FR": 0.45, "BE": 0.2, "QC": 0.35 } },
     "demand": 0.5
   },
-  "thermostat": { "target": 70, "k": 0.8, "max": 3 },
+  "thermostat": { "target": 70, "k": 0.8, "max": 3, "potentialK": 0.5, "potentialMax": 2 },
   "scouting": {
     "scouts": 2,
     "ability": 50,
