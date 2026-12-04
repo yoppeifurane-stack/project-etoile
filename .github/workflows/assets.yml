@@ -49,7 +49,9 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A apps/desktop/public/assets content/assets/manifest.generated.json docs/assets-todo.md raw_assets
+          for p in apps/desktop/public/assets content/assets/manifest.generated.json docs/assets-todo.md raw_assets; do
+            if [ -e "$p" ] || git ls-files --error-unmatch "$p" >/dev/null 2>&1; then git add -A -- "$p"; fi
+          done
           if git diff --cached --quiet; then
             echo 'nothing to commit'
             exit 0
