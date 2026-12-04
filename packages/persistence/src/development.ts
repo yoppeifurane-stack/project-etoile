@@ -5,13 +5,7 @@
  * @see docs/02_gdd.md §6, docs/08_data_model.md §4, §13.1
  */
 import type { GrowthType, Personality, PotentialGrade } from '@etoile/content';
-import {
-  ATTR_CODES,
-  type AttrCode,
-  type Attrs,
-  type Condition,
-  type Position,
-} from '@etoile/engine';
+import { ATTR_CODES, type AttrCode, type Attrs, type Condition, type Position } from '@etoile/engine';
 import type { SqlExecutor, SqlStatement } from './index.ts';
 
 export interface DevRow {

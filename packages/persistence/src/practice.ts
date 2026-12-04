@@ -48,15 +48,7 @@ export function planStatement(
   return {
     sql: `INSERT OR REPLACE INTO training_plans (team_id, season_id, turn_index, intensity, focus,
             unit_drills_json, auto) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    params: [
-      teamId,
-      seasonId,
-      turnIndex,
-      plan.intensity,
-      plan.focus,
-      JSON.stringify(plan.drills),
-      plan.auto ? 1 : 0,
-    ],
+    params: [teamId, seasonId, turnIndex, plan.intensity, plan.focus, JSON.stringify(plan.drills), plan.auto ? 1 : 0],
   };
 }
 
@@ -67,14 +59,9 @@ export function parseMenu(text: string, auto: boolean): StoredMenu {
 
 /** The players' menus set by the user (players without one follow the coach). */
 export async function loadMenus(db: SqlExecutor): Promise<Map<number, StoredMenu>> {
-  const rows = await db.query(
-    'SELECT player_id, menu, auto FROM player_training ORDER BY player_id',
-  );
+  const rows = await db.query('SELECT player_id, menu, auto FROM player_training ORDER BY player_id');
   return new Map(
-    rows.map((r) => [
-      Number(r['player_id']),
-      parseMenu(String(r['menu']), Number(r['auto']) === 1),
-    ]),
+    rows.map((r) => [Number(r['player_id']), parseMenu(String(r['menu']), Number(r['auto']) === 1)]),
   );
 }
 
