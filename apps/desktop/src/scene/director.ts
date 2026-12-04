@@ -18,7 +18,7 @@ export interface AudioSink {
 
 /** Where the effects go (the FxPlayer, AS-09): no `url` means the text banner. */
 export interface FxSink {
-  play(fx: { readonly key: string; readonly url?: string; readonly poster?: string }): void;
+  play(fx: { readonly key: string; readonly url?: string; readonly poster?: string; readonly file?: string }): void;
 }
 
 /** What the screens show now. */
@@ -84,9 +84,10 @@ export class SceneDirector {
       const e = this.provider.one('jingle', names.jingle);
       if (e) this.audio?.jingle({ key: names.jingle, url: this.provider.url(e.file), file: e.file });
     }
-    if (names.fx) {
+    // only the effects' events have a moment on screen (a field goal is a jingle only)
+    if (names.fx && this.provider.vocabulary.fx.events.includes(names.fx)) {
       const e = this.provider.one('fx', names.fx);
-      this.fx?.play({ key: names.fx, ...(e ? { url: this.provider.url(e.file), ...(e.poster ? { poster: this.provider.url(e.poster) } : {}) } : {}) });
+      this.fx?.play({ key: names.fx, ...(e ? { url: this.provider.url(e.file), file: e.file, ...(e.poster ? { poster: this.provider.url(e.poster) } : {}) } : {}) });
     }
   }
 
