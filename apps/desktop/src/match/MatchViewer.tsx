@@ -5,7 +5,9 @@
  * The first half is played when the viewer opens; the second half when the user leaves halftime.
  * @see docs/06_ui_ux.md §5
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { director, LAYER } from '../scene/director.ts';
+import { useScene } from '../scene/useScene.ts';
 import type { GameplanPlan, MatchFinishData, MatchStartData, PlayView } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { AbilityChip, tk } from '../players/parts.tsx';
@@ -29,6 +31,36 @@ export const DELAY: Readonly<Record<Speed, number>> = {
 };
 
 type Phase = 'first' | 'halftime' | 'second' | 'final';
+
+/** The game's state for the music (docs/12 §5 `matchMood`): late and close, close, ahead, behind. */
+export function matchState(last: PlayView | undefined, userSide: 'HOME' | 'AWAY'): 'late' | 'close' | 'ahead' | 'behind' | 'normal' {
+  if (!last) return 'normal';
+  const diff = userSide === 'HOME' ? last.score.home - last.score.away : last.score.away - last.score.home;
+  if (last.period >= 4 && last.clock <= 300 && Math.abs(diff) <= 8) return 'late';
+  if (Math.abs(diff) <= 7) return 'close';
+  return diff > 0 ? 'ahead' : 'behind';
+}
+
+const SCORE_EVENT: Readonly<Record<string, string>> = { TOUCHDOWN: 'touchdown', FIELD_GOAL: 'field_goal', SAFETY: 'safety' };
+
+/**
+ * The moments of the plays shown since the last time (docs/12 §5 `match.score`): the user's
+ * touchdowns, field goals and safeties, and the user's defense taking the ball away. None when the
+ * viewer jumps ahead (more than three plays at once).
+ */
+export function matchMoments(plays: readonly PlayView[], from: number, to: number, userSide: 'HOME' | 'AWAY'): string[] {
+  if (to - from > 3) return [];
+  const out: string[] = [];
+  for (let i = Math.max(from, 0); i < to; i++) {
+    const p = plays[i]!;
+    const before = i > 0 ? plays[i - 1]!.score : { home: 0, away: 0 };
+    const mine = (s: { home: number; away: number }) => (userSide === 'HOME' ? s.home : s.away);
+    const ev = p.scoreType ? SCORE_EVENT[p.scoreType] : undefined;
+    if (ev && mine(p.score) > mine(before)) out.push(ev);
+    else if (p.turnover && p.offense !== userSide) out.push('turnover');
+  }
+  return out;
+}
 
 const clockText = (sec: number) =>
   `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
@@ -382,6 +414,20 @@ export function MatchViewer({
 
   const userScore = start.userSide === 'HOME' ? score.home : score.away;
   const oppScore = start.userSide === 'HOME' ? score.away : score.home;
+
+  // The scene (docs/12 §5): the match, then its end; the moments as they are shown.
+  const finalDiff = finish ? (start.userSide === 'HOME' ? finish.final.home - finish.final.away : finish.final.away - finish.final.home) : 0;
+  const result = finish ? (finalDiff > 0 ? 'W' : finalDiff < 0 ? 'L' : 'T') : undefined;
+  const ended = phase === 'final' && finish !== null;
+  useScene(ended ? 'match.end' : 'match', { time: 'night', weather: 'clear', state: matchState(last, start.userSide), result }, LAYER.match);
+  const cued = useRef(shown);
+  useEffect(() => {
+    for (const event of matchMoments(plays, cued.current, shown, start.userSide)) director.cue('match.score', { event });
+    cued.current = shown;
+  }, [plays, shown, start.userSide]);
+  useEffect(() => {
+    if (ended && result) director.cue('match.end', { outcome: result === 'W' ? 'win' : result === 'L' ? 'loss' : 'tie' });
+  }, [ended, result]);
 
   return (
     <section className="match" aria-label={t('match.heading')}>

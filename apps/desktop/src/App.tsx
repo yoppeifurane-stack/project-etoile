@@ -7,6 +7,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { migrate, OldFormatError, saveSummary, touchSave } from '@etoile/persistence';
 import league from '../../../content/league.json';
+import { useScene } from './scene/useScene.ts';
+import { LAYER } from './scene/director.ts';
 import { jobClient, type JobClient } from './ipc/jobs-client.ts';
 import { relaySql } from './ipc/relay.ts';
 import { inTauri } from './ipc/tauri-sql.ts';
@@ -453,6 +455,20 @@ export function App({
     await touchSave(store!.executor, now());
     await store!.save(slot);
   };
+
+  // The base scene (docs/12 §5): the title, the office screens, the learning, the draft; the stage and
+  // the match put their own scenes over it.
+  const baseScene =
+    screen.name !== 'game'
+      ? 'title'
+      : screen.section === 'VOCABULARY'
+        ? 'learning'
+        : screen.section === 'SCOUTING' && screen.sub === 'draft'
+          ? 'draft'
+          : stage?.calendar.phase === 'OFFSEASON'
+            ? 'offseason'
+            : 'office';
+  useScene(baseScene, { time: stage?.scene.time ?? 'night' }, LAYER.base);
 
   const body = (() => {
     if (!store || !jobs) return <p>{t('app.loading')}</p>;

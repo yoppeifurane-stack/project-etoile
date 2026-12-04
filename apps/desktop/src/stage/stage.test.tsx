@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { DashboardData, StageData } from '../ipc/protocol.ts';
 import { Stage } from './Stage.tsx';
-import { currentBgm } from './audio.ts';
-import { registerBackground, sceneBackground } from './background.ts';
+import { director } from '../scene/director.ts';
+import { sceneBackground } from './background.ts';
 
 afterEach(cleanup);
 
@@ -70,7 +70,7 @@ describe('the stage (T6-05)', () => {
     const h = show();
     const stage = screen.getByRole('region', { name: '舞台' });
     expect(stage.getAttribute('data-scene')).toBe('city.night.rain');
-    expect(currentBgm()).toBe('city.night.rain');
+    expect(director.getSnapshot().scene).toBe('stage');
     expect(screen.getByText('9月14日（火）')).toBeTruthy();
     expect(stage.textContent).toContain('雨 18℃');
     expect(stage.textContent).toContain('2勝0敗 地区2位');
@@ -120,12 +120,9 @@ describe('the stage (T6-05)', () => {
     // 「観戦する」 needs the dashboard's game of this turn.
     expect(screen.queryByRole('button', { name: /観戦する/ })).toBeNull();
   });
-  it('the background: a gradient by the place, the time and the sky; a picture put in by the hook', () => {
+  it('the background: a gradient by the place, the time and the sky; the picture the director chose', () => {
     expect(sceneBackground(scene)).toContain('linear-gradient(180deg');
-    registerBackground('city', 'bg/city.png');
-    expect(sceneBackground(scene)).toContain('url("bg/city.png")');
-    registerBackground('city.night.rain', 'bg/city-night-rain.png');
-    expect(sceneBackground(scene)).toContain('city-night-rain.png');
+    expect(sceneBackground(scene, '/assets/bg/city_night_rain.webp')).toBe('url("/assets/bg/city_night_rain.webp") center / cover');
   });
 });
 

@@ -209,6 +209,9 @@ importers:
 
   apps/desktop:
     dependencies:
+      '@etoile/assets':
+        specifier: workspace:*
+        version: link:../../packages/assets
       '@etoile/content':
         specifier: workspace:*
         version: link:../../packages/content
