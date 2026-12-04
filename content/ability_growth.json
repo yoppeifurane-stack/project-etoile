@@ -30,7 +30,7 @@
     "ELITE": {
       "minLevel": 78,
       "minGames": 12,
-      "chance": 0.2
+      "chance": 0.1
     }
   },
   "awakening": {
