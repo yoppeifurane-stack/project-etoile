@@ -1,0 +1,1195 @@
+{
+  "id": "bea_daily",
+  "events": [
+    {
+      "id": "bea_daily_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "編み針の音",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールームの隅。ビーが太い指で、器用に編み針を動かしている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ……見られちゃった。これ、ルーキーの子のマフラー。誕生日が近いって聞いて。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "フィールドでは押してばっかりだから、手を動かして何かを作ってると、落ち着くんだ。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "color",
+          "textJa": "いい色だね",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "でしょ。あの子のユニフォームの番号と、同じ数だけ縞を入れてるの。……内緒ね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "teach",
+          "textJa": "今度、編み方を教えて",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GMが？ ……いいよ。最初は鎖編みから。指がつっても知らないよ？",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_daily_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ジュニパーの写真",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "食堂のテーブルで、ビーがスマートフォンの写真を眺めている。画面には栗毛の馬。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "うちの馬。ジュニパーっていうの。母さんが、今朝の写真を送ってくれて。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "朝、この子に乗って柵の見回りをしてた。空が広くて、どこまで行っても誰もいないの。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ride",
+          "textJa": "一度、乗ってみたいな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ほんと？ じゃあオフに来て。ジュニパー、知らない人には気難しいけど……GMなら、たぶん平気。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "miss",
+          "textJa": "帰りたくなる？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ちょっとだけ。……でも今は、ここのラインがわたしの柵だから。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_daily_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "プロテジェ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "廊下で単語カードをめくっていると、ビーが後ろからのぞき込んできた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "フランス語？ ソフィーに習ってるんだよね。……ねえ、「守る」って、なんて言うの？",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "「プロテジェ」。protéger だよ。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ぷ、ぷろてじぇ……。舌が回らない。ラインの合図より難しいね。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "again",
+          "textJa": "ゆっくり、もう一回",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "プロ、テ、ジェ。……言えた？ ソフィーに聞かせたら、また笑われそうだけど。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "motto",
+          "textJa": "ビーの口癖をフランス語にしてみよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "「……うん、守るよ」を？ ジュ・トゥ・プロテージュ……。これ、ロッカーに貼っておく。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_daily_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "渋滞の朝",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "朝のオフィス。ビーが珍しく、息を切らせて駆け込んできた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ごめん、遅れそうになった。ストリップ通りの渋滞、ほんとに動かないの。三十分で一ブロック。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "モンタナなら、信号より牛の行列のほうが多かったのに。……馬で通えたら、いいのにな。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "route",
+          "textJa": "裏道を一緒に探そう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "地図、見てくれるの？ ……この道、朝はがらがらなんだ。ありがとう、明日から試してみる。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "horse",
+          "textJa": "馬で来たら、駐車場で大騒ぎだな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ふふ。ジュニパーなら、ちゃんと白線の中に止まるよ。……たぶん。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_daily_05",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ショットガン・スナップ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 35,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の練習場。ビーとエヴァが、ショットガンの距離でスナップを繰り返している。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、ちょうどよかった。わたしのスナップ、エヴァの胸の高さからずれてないか見てて。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "高すぎると、エヴァが目線を切っちゃう。ほんの十センチで、プレーが一つ死ぬの。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "watch",
+          "textJa": "横から高さを確かめる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "二十球、三十球。GMの合図に合わせて、ボールの軌道が少しずつ揃っていく。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今の、全部同じところに行った。……体が覚えたかも。ありがとう。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "enough",
+          "textJa": "今夜はここまでにしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "うん、手首が熱くなってきた。エヴァ、あと三球だけ。……それで終わり。ほんとに。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_daily_06",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "手の位置",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のジム。ビーがブロッキング用のダミーに、低い姿勢から何度も手を打ち込んでいる。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "テイラみたいな力の強いタックルには、手の位置が勝負なの。胸の内側、ここ。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "外に開くと、腕ごと持っていかれる。……分かってるのに、疲れてくると開いちゃう。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "tape",
+          "textJa": "肘にテープで目印をつけてみよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "目印……開いたらすぐ分かるね。もう十本。数えてて。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……最後まで、閉じたままだった。これ、試合でも使える。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "textJa": "疲れたら休むのも練習だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。最年長が倒れたら、元も子もないもんね。ストレッチだけして帰る。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_daily_07",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ラインの鍋",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "食堂の厨房を借りて、ビーが大鍋をかき回している。豆と肉の香りが廊下まで流れてくる。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "牧場のチリ。ラインの子たちに、毎月一回作ってるの。体の大きい子ばっかりだから、量がすごくて。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "一緒にご飯を食べると、試合で隣の子の呼吸が分かるんだ。……GMも、食べていく？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "eat",
+          "textJa": "ぜひ、いただきます",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "大盛りにしておくね。……おかわりしたら、今日からGMも名誉ラインメンだよ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "help",
+          "textJa": "皿を並べるのを手伝うよ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "助かる。二十人分あるから。……GMが配膳してたら、みんなびっくりするね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_daily_08",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "戸口の高さ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ゴン、と鈍い音。オフィスの戸口で、ビーが額を押さえてうずくまっている。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……いたた。いつもかがむのに、今日は考えごとしてて。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "昔から、どこに行っても「大きいね」って言われるの。悪い意味じゃないって分かってても、ちょっと縮こまっちゃう。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ice",
+          "textJa": "氷を持ってくる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとう。……こぶ、できてない？ 明日のヘルメット、きつくなったら困るな。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "proud",
+          "textJa": "その大きさで、みんなを守っているんだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そっか。そう思うと、この身長も悪くないね。戸口だけは、いつまでも苦手だけど。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_daily_09",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "屋上の空",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のスタジアムの屋上。ビーが手すりにもたれて、空を見上げている。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "街の灯りで、星はあんまり見えないね。でも、砂漠のほうを向くと、空が少し広くなる。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "広い空を見てると、自分が小さくなった気がして好きなんだ。……わたしでも、だよ。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ciel",
+          "textJa": "フランス語で空は「ル・シエル」",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ル・シエル。……きれいな音。わたしの好きな言葉に入れておくね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "quiet",
+          "textJa": "黙って一緒に空を見る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "遠くで車の音がする。ビーは何も言わず、ゆっくりと深く息を吐いた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_daily_10",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "テイラからのメッセージ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールーム。ビーのスマートフォンが、短く何度も震えている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "テイラから。「来週の試合のあと、バーベキュー行こうぜ」だって。……まだ試合もしてないのに。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "フィールドでは一番の天敵なのに、終わったら一番気楽に話せる相手なの。変だよね。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "rival",
+          "textJa": "いい好敵手だね",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "うん。あの子に負けたくないから、わたしは毎週ジムに行けるんだと思う。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……返事は、試合に勝ってからにしようかな。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "reply",
+          "textJa": "「ノー・ウォーリーズ」って返しておけば？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "テイラの口癖を？ ……ふふ、きっと怒るよ。送っちゃえ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_daily_11",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "ビーの誕生日",
+      "when": {
+        "birthdayOf": "A"
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "一月の朝。ロッカールームの扉を開けたビーを、拍手と紙吹雪が迎えた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "え、え……？ なに、これ。わ、わたしの誕生日？ 誰が言ったの……！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "チームメイトたちが、ビーの背丈ほどもある寄せ書きを掲げている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……み、みんな、ありがとう。あの、スピーチとかは、ほんとに無理だから……！",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "save",
+          "textJa": "「主役はケーキを切るだけでいい」と助け舟を出す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……GM、ありがとう。うん、切るだけなら、できる。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "一番大きいの、ラインの子たちにね。それから……GMにも。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "gift",
+          "textJa": "用意していた毛糸を渡す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "モンタナの羊の毛糸……？ どこで見つけたの。……これで、何を編もうかな。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "最初の一本は、まだ秘密。できたら教えるね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_daily_12",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "手の取り合い",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習日の午後。オフェンスラインとディフェンスラインの一対一で、ビーの番が来た。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "お願い、もう一本。今の、手を先に取られた。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "相手の若いタックルも、汗をぬぐって構え直す。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "again",
+          "textJa": "もう一本、やらせよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "笛の音。今度はビーの両手が先に相手の胸に入り、そのまま押し返した。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……これだ。今の感覚、忘れないうちに、あと二本。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "swap",
+          "textJa": "相手を替えて、もっと強い選手と",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいね。強い子とやらないと、テイラには届かないから。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_daily_13",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "アイスバスの編み物",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合翌日の回復日。トレーナー室のアイスバスに、ビーが腰まで浸かっている。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "つ、冷たい……。でも、手は空いてるから。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "湯気ひとつ立たない氷水の中で、ビーは器用に編み針を動かしている。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "timer",
+          "textJa": "十分、時間を計ってあげよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとう。十分で一段……。冷たいほうが、なぜか目がそろうの。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "laugh",
+          "textJa": "寒そうなのに、手つきは見事だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "牧場の冬に比べたら、これくらい。……ううん、やっぱり冷たい。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_daily_14",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "狭い座席",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征の移動日。空港の搭乗口で、ビーが手元の搭乗券をじっと見つめている。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……窓側。また、膝が前の座席に当たるやつだ。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "人の多い空港も、正直ちょっと苦手。大きいから、どこにいても目立っちゃうし。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "aisle",
+          "textJa": "通路側の席と替わろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいの？ ……ありがとう。お礼に、機内で靴下の片方を編んであげる。もう片方は帰りの便でね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "wall",
+          "textJa": "ラインのみんなで囲めば目立たないさ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "気づけば大柄なラインメンたちが自然とビーの周りに集まり、壁のようになっていた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……これ、逆に目立ってない？ ふふ、でも落ち着く。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_daily_15",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "最後に出る人",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合の夜。みんなが帰ったロッカールームで、ビーが床のテープくずを拾い集めている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、GM。……若い子の膝のテーピング、ちゃんと外れてるか見てたの。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日も、誰もけがしなかった。それだけで、わたしは十分。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "thanks",
+          "textJa": "いつもありがとう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そういうの、急に言わないで。耳が赤くなるから。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "together",
+          "textJa": "残りは一緒に片づけよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "二人だと早いね。……電気、消すよ。おつかれさま、GM。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

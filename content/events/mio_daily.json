@@ -1,0 +1,1276 @@
+{
+  "id": "mio_daily",
+  "events": [
+    {
+      "id": "mio_daily_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "待ち受けの猫",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休憩室。{A}がスマートフォンの画面を見つめ、ほんの少しだけ口元をゆるめていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "何を見ているんだ？"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……実家の猫です。こはだ、っていいます。母が毎朝、写真を送ってくれるので。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日は、新聞の上で寝てました。読ませる気がないみたいです。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "name",
+          "textJa": "こはだって、魚の名前じゃないか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。拾った日、父がお寿司を食べてたので。……安直ですよね。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも本人は気に入ってます。たぶん。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "miss",
+          "textJa": "会いたくなるだろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……少し。でも、画面越しでも、ちゃんとこっちを見てくれるので。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_daily_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "甘すぎる抹茶",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "クラブハウスのラウンジ。{A}が緑色のカップを前に、眉をわずかにひそめている。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。これ、抹茶ラテって書いてあったんです。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "一口目で分かりました。これは抹茶の味がする砂糖です。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "find",
+          "textJa": "本物が飲める店、探しておこう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……本当ですか。見つけたら、将棋で一局分、恩に着ます。",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "drink",
+          "textJa": "せっかくだし、飲み切ったらどうだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……甘いものは、練習のあとならエネルギーになります。理屈では。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……やっぱり、甘いです。",
+              "expression": "FRUSTRATED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_daily_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "夜の一局",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の休憩室。{A}がタブレットで将棋を指している。相手は地球の裏側の誰かだ。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "大阪は今、お昼です。この時間の相手は強い人が多くて。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM、駒の動かし方、知ってますか。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "learn",
+          "textJa": "教えてくれるか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいですよ。歩は前に一つ。……戻れません。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ラインバッカーと同じです。迷ったら、前。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "watch",
+          "textJa": "横で見ていてもいいか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "どうぞ。……あ、今、相手が焦りました。この人、時間が減ると守りが薄くなる。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "はい、詰みです。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_daily_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ドライブスルーの攻防",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習後の駐車場。{A}が車の窓に額をつけるようにして、ため息をついている。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ドライブスルーで、アイスティーを頼んだんです。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "出てきたのは、アイスクリームが二つでした。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "メニューなら全部読めるのに。スピーカーに向かうと、舌が固まるんです。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "practice",
+          "textJa": "注文の練習、付き合おうか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……アイスティー、プリーズ。ノー、アイスクリーム。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今のは、想定より通じそうでした。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "ice",
+          "textJa": "アイスクリームも悪くないだろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "二つとも食べました。……悪くはなかったです。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_daily_05",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "フランス語の猫",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "廊下で、GMはフランス語の単語帳をめくっていた。通りかかった{A}が足を止める。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……それ、ソフィーに渡されたやつですか。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "このページ、読めます。chat。……シャ、って読むんですよね。猫。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "英語でもフランス語でも、猫の単語だけは最初に覚えました。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "teach",
+          "textJa": "ほかに知っている単語はあるか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "miaou。……猫の鳴き声です。ソフィーが教えてくれました。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今のは、聞かなかったことにしてください。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "same",
+          "textJa": "ミオも一緒に覚えないか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "読むだけなら。……しゃべるのは、英語でまだ精一杯です。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、GMが言い間違えたら、それは指摘します。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_daily_06",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "傾向表",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "フィルムルーム。{A}が方眼紙に、相手のプレーを一本ずつ書き写している。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "次の相手の、3rdダウンの傾向です。ショートなら、七割がこの形。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……残りの三割に、何か混ざってる気がするんです。まだ見えません。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "together",
+          "textJa": "その三割、一緒に洗い出そう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あ。全部、左のハッシュからです。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "見えました。GM、意外と目がいいですね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "coach",
+          "textJa": "守備コーチとも共有しておこう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。表は、明日までに清書しておきます。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_daily_07",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "追い足の角度",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        },
+        {
+          "role": "B",
+          "char": "bea"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習が終わったあとの練習場。{A}と{B}が、まだ残ってタックルの確認をしていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "B",
+          "textJa": "ミオ、今の角度だと、ボールキャリアに外へ逃げられちゃうよ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……分かってます。頭では、分かってるんですけど。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "GMも見てってよ。……うん、付き合うよ。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "angle",
+          "textJa": "一歩目を内側に入れてみたらどうだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……今の、外に逃げられませんでした。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "B",
+              "textJa": "ほら、いい角度。もう一本いこう。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "thanks",
+          "textJa": "ビーに付き合ってもらえて助かるな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "……えへへ。ミオは飲み込みが早いから。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ビーさんの教え方が、分かりやすいんです。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_daily_08",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "裏通りの地図",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休みの日の夕方。{A}が手描きの地図をGMに見せてきた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ストリップの近くに用事があるとき、この道を通ります。人が少ないので。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "人混みの中にいると、全員の動きを読もうとして、頭が疲れるんです。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "use",
+          "textJa": "今度その道、教えてもらおう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……誰にも教えたことないんですけど。GMなら、いいです。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "field",
+          "textJa": "フィールドの22人なら平気なのにな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "22人は、ルールどおりに動くので。観光客は、動きが読めなさすぎます。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_daily_09",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "無表情の練習",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        },
+        {
+          "role": "B",
+          "char": "nico"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールーム。{B}が鏡の前で、{A}の肩に手を回していた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "B",
+          "textJa": "ねえGM、ミオってさ、写真撮ると全部同じ顔なの。笑ってって言っても、これ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "笑ってます。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "B",
+          "textJa": "どこが！？",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "see",
+          "textJa": "よく見ると、口の端が上がっている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……GMは、読める人ですね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "え、待って、今の笑顔？　ずるい、もう一回！",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "field",
+          "textJa": "試合中のミオは、表情が読まれないから強いんだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。ポーカーフェイスも、ラインバッカーの仕事です。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "B",
+              "textJa": "ふーん。……今、見とれてた？　じゃあ私は、その分派手にいくから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_daily_10",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "三手先のGM",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "廊下で{A}とすれ違った。GMが口を開くより先に、彼女が言う。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "明日の練習、十分早めたいって話ですよね。……コーチにはもう伝えてあります。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "……まだ何も言っていないんだが。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "掲示板の予定表に、GMの字で付箋が貼ってありました。あとは読みです。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "impressed",
+          "textJa": "まいった。さすがだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……想定内、です。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "trick",
+          "textJa": "じゃあ、次に何を言うか当ててみてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……「ありがとう」。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ほら、顔に書いてあります。どういたしまして。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_daily_11",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "スナップより先に",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "午前の練習。スカウトチームの攻撃がセットした瞬間、{A}がひとりだけ左へ動き出した。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ボールはまさにその方向へ。ランニングバックは、一歩目で{A}に捕まった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……レシーバーの立ち方が、ランのときだけ浅いんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "今の、どこまで見えていた？"
+        },
+        {
+          "speaker": "A",
+          "textJa": "スナップの、二秒前から。……想定内です。",
+          "expression": "SMILE"
+        }
+      ],
+      "effects": [
+        {
+          "type": "AFFINITY",
+          "role": "A",
+          "size": "S"
+        },
+        {
+          "type": "KNACK",
+          "role": "A",
+          "levels": 1
+        }
+      ]
+    },
+    {
+      "id": "mio_daily_12",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "空港の隅で",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征の朝の空港。ロビーは人であふれている。",
+          "location": "airport"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ゲートからいちばん遠い隅のベンチで、{A}が耳栓をつけ、文庫本サイズの詰将棋の本を開いていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ここが、この空港でいちばん人の流れが少ない場所です。三回目で見つけました。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "搭乗の十分前には、ちゃんと並びます。GMも、ここで待ちますか。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sit",
+          "textJa": "隣で待たせてもらおう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "どうぞ。……この問題、七手詰めです。一緒に考えますか。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "coffee",
+          "textJa": "何か飲み物を買ってこよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……緑茶があれば。なければ、水で大丈夫です。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_daily_13",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "回復日の猫動画",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合翌日のジム。エアロバイクをこぐ{A}の前のタブレットに、猫の動画が流れていた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……回復日は、心拍を上げすぎないのが大事なので。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "猫を見ていると、ちょうどいい心拍になります。科学的には、たぶん。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "watch",
+          "textJa": "その猫、こはだか？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いえ、これは知らない猫です。でも、こはだに似てる。……ほら、この寝方。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "stretch",
+          "textJa": "終わったらストレッチも忘れずに",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。猫の伸びを参考にします。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_daily_14",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "試合の夜のノート",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "GAME"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合が終わった夜。ほかの選手が帰ったロッカールームで、{A}がノートに今日のプレーを書き出していた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "読み違えたのは、三つ。一つは、わたしが急ぎすぎました。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……忘れないうちに書いておかないと、眠れないんです。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "good",
+          "textJa": "読みが当たったプレーも書いておこう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……それは、数えたら十一ありました。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "そっちも書きます。たまには、自分を褒めるのも必要なので。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "sleep",
+          "textJa": "書き終わったら、早く休むんだぞ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。あと二行だけ。……おやすみなさい、GM。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_daily_15",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "早瀬美桜の誕生日",
+      "when": {
+        "birthdayOf": "A"
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "今日は{A}の誕生日。クラブハウスに入ると、ロッカーの前に小さな人だかりができていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "マヤが仕切って、チームのみんなが猫の形のケーキを用意していたらしい。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……誕生日、誰にも言ってなかったはずなんですけど。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "こういうの、苦手なんです。予想外のことは。……でも。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "gift",
+          "textJa": "抹茶を用意しておいた。誕生日おめでとう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……本物の、抹茶だ。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ありがとうございます。今年いちばんの想定外です。……いい意味で。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "words",
+          "textJa": "おめでとう、ミオ。みんな、ミオのことを読んでいたんだな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……読まれてたのは、わたしのほうでしたか。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ケーキ、耳から食べてもいいですか。猫の。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

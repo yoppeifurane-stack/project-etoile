@@ -1,0 +1,1233 @@
+{
+  "id": "maya_daily",
+  "events": [
+    {
+      "id": "maya_daily_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ソウルフード講座",
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "カフェテリア。マヤが、トレーの上のフライドチキンを真剣な顔で見つめている。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、これはね、まだ「惜しい」チキン。衣にもうひと手間ほしいの。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "アトランタのおばあちゃんのは、バターミルクに一晩漬けるんだよ。それにコラードグリーンとマカロニチーズ。これが正解！",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "want_try",
+          "textJa": "一度食べてみたいな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "言ったね？ 今度みんなの分まとめて作るから、お腹すかせて来てよ！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "ask_chef",
+          "textJa": "食堂のシェフに伝えてみよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ほんと!? じゃあレシピ書いとく。チームの食事が良くなったら、みんな元気になるもん。",
+              "expression": "SURPRISED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_daily_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "朝が来なければいいのに",
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のミーティングルーム。明日の予定表を見たマヤが、机に突っ伏した。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……明日、朝7時からフィルムセッション？ GM、これ、何かの間違いだよね？",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたし、朝だけはほんとにダメなの。目覚まし三つかけても、二つは夢の中で止めてる。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "coffee",
+          "textJa": "コーヒーを用意しておく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……それなら行ける。砂糖二つね。あ、ミルクも！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "early_bed",
+          "textJa": "今夜は早く寝ればいい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "正論すぎてぐうの音も出ない……。はーい、今夜は10時に寝まーす。たぶん。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_daily_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ロッカールームのステップ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールームから、低音の効いた音楽が漏れてくる。のぞくと、マヤが真ん中で踊っていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、GM！ ちょうどいいとこ。これ、タッチダウンを決めたときの新しいステップ。見てて！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "軽やかに刻まれる足と、大きく振られる腕。周りの選手たちも手拍子を始めた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はい、次GMの番！ 大丈夫、右、右、左、くるっ。まかせて、教えるから！",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "dance",
+          "textJa": "一回だけなら",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいじゃんいいじゃん！ ……くるっ、のとこ、逆回りだったけど。ふふ、それも味！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "clap",
+          "textJa": "手拍子で参加する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えー、ずるい！ でも手拍子のリズムはばっちり。次こそ踊ってもらうからね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_daily_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "おなかがすいた、をフランス語で",
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        },
+        {
+          "role": "B",
+          "char": "sophie"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習後の休憩スペース。マヤとソフィーが、ソファで向かい合っている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "B",
+          "textJa": "ほら、言ってみて？ 「J'ai faim」。おなかがすいた、っていう意味。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ジェ……ファン？ GM、聞いた？ わたし今、フランス語しゃべった！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえソフィー、「おいしい」は？ 食べ物の言葉から覚えたら、絶対忘れない気がする！",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "bon",
+          "textJa": "「Délicieux」だろう？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "あら、GMも勉強してるのね。発音は……まあ、合格にしてあげる。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "デリシュー！ よし、今夜の晩ごはんで使う！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "learn",
+          "textJa": "一緒に教わろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "やった、生徒が二人！ ソフィー先生、よろしくお願いしまーす！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……騒がしいクラスになりそうね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_daily_05",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ひとりの夕食禁止",
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のオフィス。デスクでサンドイッチをかじっていると、ドアが勢いよく開いた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM！ もしかして、ここでひとりで晩ごはん？ だめだめ、それはだめ！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ひとりで食べるごはんって、味がしないんだよ。うちは毎晩八人で取り合いだったからさ。……ほら、行こう！",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "textJa": "カフェテリアに行こう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "そうこなくっちゃ！ みんなのテーブル、まだにぎやかだよ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "stay",
+          "textJa": "仕事が残っている。ここで一緒に食べてくれるか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "しょうがないなあ。じゃあわたしのポテト、半分あげる。二人ならひとりじゃないもんね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_daily_06",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ブリッツを拾え",
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "フィルムルーム。マヤが一時停止した画面を指さす。相手のラインバッカーが、マヤの横をすり抜けてQBに迫っていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……これ、わたしのミス。エヴァ、あのあとすごい音で倒されてた。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ボールを持ってないときのRBって、地味でしょ？ でもパスプロで抜かれたら、全部台無しになる。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "read",
+          "textJa": "センターの合図と、ラインバッカーの足を一緒に見よう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ほんとだ。この子、ブリッツの前に、かかとが浮いてる。次は拾える！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "ask_bea",
+          "textJa": "ビーにブロックのコツを聞いてみたらどうだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ビーか！ 中で守ってるプロだもんね。お菓子持って聞きに行こ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_daily_07",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "アトランタからのビデオ通話",
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "廊下を歩いていると、マヤに手招きされた。スマホの画面には、にぎやかな食卓が映っている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、ちょっとだけ！ 弟たちが、「マヤのボス」を見たいって聞かなくて。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "画面の向こうから、いくつもの声が一斉に飛んでくる。「お姉ちゃん、ちゃんと働いてる？」「次の試合、何ヤード走る？」",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "こら、チディ！ ボスに失礼でしょ！ ……ごめんね、うちいつもこうなの。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "greet",
+          "textJa": "マヤはチームの元気の源です、と伝える",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ちょ、ちょっと！ ……もう、画面の向こうで全員ニヤニヤしてる。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、ママが笑ってた。ありがと、GM。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "yards",
+          "textJa": "次の試合で100ヤード走る、と答える",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "勝手に約束しないで！ ……って言いたいけど、やるしかなくなったじゃん。まかせて！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_daily_08",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "世話焼きのその先",
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の練習場の隅で、マヤが新人の選手とボールの受け渡しを繰り返していた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "よし、今のハンドオフ完璧！ 明日もこの感じでね。……あ、GM。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あの子、ずっと落ち込んでたから。放っておけなくて。わたし？ 平気平気、元気だけが取り柄だから。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "thanks",
+          "textJa": "ありがとう。でも、マヤも休んでくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はーい。言われると、ちょっと足が重かったかも。今日はお風呂長めにする。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "coach_role",
+          "textJa": "マヤの教え方はうまいな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ほんと？ 弟たちに自転車教えたときと同じだよ。できたら、大げさにほめる！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_daily_09",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ボールを抱きしめて",
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "居残りの練習場。マヤがボールを胸に抱えたまま、ダミーの間を何度も駆け抜けている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "この前の試合、ファンブルしかけたでしょ。あれ、夢にまで出てきたの。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、ちょっとそのパッドで、ボールめがけて叩いてみて。思いっきりね！",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hit",
+          "textJa": "パッドでボールを狙う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っと！ 落とさなかった！ 肘を締めて、指はボールの先。体が覚えてきた！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "enough",
+          "textJa": "今日はもう十分だ。続きは明日にしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えー、あと一本……。ううん、わかった。疲れてるときの練習は、変なクセがつくもんね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_daily_10",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "桃の国から来た",
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の街角。散歩の途中で、マヤが果物の屋台の前で足を止めた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、桃！ ……ラスベガスの桃って、なんか乾いてる気がする。アトランタのはね、かじったら汁が腕まで垂れてくるの。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "夏になると、ママがピーチコブラーを焼くんだ。家じゅう甘いにおいでさ。……あー、ちょっとホームシックかも。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "cobbler",
+          "textJa": "そのコブラー、チームの皆で作ってみないか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいね！ ママにレシピ聞いとく。ラスベガス版ピーチコブラー、まかせて！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "listen",
+          "textJa": "もっと故郷の話を聞かせてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいの？ じゃあ話すよ、長いよ？ まずは家の裏庭のバーベキューからね……。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_daily_11",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "主役はわたし？",
+      "when": {
+        "birthdayOf": "A"
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "マヤの誕生日。いつものように「今日はみんなでごはん行こう！」と言いかけた彼女の前で、照明が落ちた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ろうそくの灯ったケーキと、チームメイトたちの歌声。真ん中に立たされたマヤが、目を丸くする。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "え、え、うそ……わたし？ いつも準備する側だから、どうしていいか分かんない！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ありがとう。こんなににぎやかな誕生日、アトランタ以来だ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "wish",
+          "textJa": "願い事を、自分のために",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "自分のために……。うん、決めた。言わないけど、ちゃんとわたしのお願い！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "dance",
+          "textJa": "主役のダンスを見せてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "そう来なくっちゃ！ DJ、音量上げて！ 今日はわたしが主役だー！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_daily_12",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "カットバックの一歩",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "昼の練習。ランプレーの反復で、マヤが外へ流れたあと、急に内側へ切り返した。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今の見た？ 外に逃げると見せて、ディフェンスが流れた瞬間に……ぐっと戻る！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも三回に一回は、切り返しで足が滑るの。どこが悪いんだろ。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "plant",
+          "textJa": "踏み込む足が、体の外に出すぎている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あ、ほんとだ。足を体の下に置いたら、ぜんぜん滑らない！ ダンスの軸足と一緒だ！",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "cheer",
+          "textJa": "あの切り返しは武器になる。そのまま磨け",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "武器！ いい響き。じゃあ、百本やったら教えてね！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_daily_13",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "空港のおやつ係",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "早朝の空港。眠そうな選手たちの中で、マヤだけが大きな紙袋を抱えていた。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……おはよ。朝は無理だけど、おやつだけは昨日の夜に用意したの。グラノーラバーと、ナッツと、グミ！",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "移動の日ってさ、お腹すくとみんな機嫌悪くなるでしょ。……ふあぁ。ごめん、あくび止まんない。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "take",
+          "textJa": "ありがたくもらう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "どうぞどうぞ！ ……じゃ、わたしは飛行機で寝るから、着いたら起こしてね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "carry",
+          "textJa": "その袋は持つから、少し休め",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "助かる……。おやつ係、今日だけGMに任命します。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_daily_14",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "氷風呂とプレイリスト",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合翌日のトレーニングルーム。氷風呂の前で、マヤが腕を組んで立ち尽くしている。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……これに入るの、毎週の試練だよね。せーので行くから、GM、カウントして。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "スピーカーからは、マヤが選んだアップテンポの曲。ほかの選手たちも肩を揺らしている。",
+          "location": "gym"
+        }
+      ],
+      "choices": [
+        {
+          "id": "count",
+          "textJa": "カウントしてやる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いち、にの……つめたーい！ ほら、みんなも続いて！ 一人じゃないと耐えられるから！",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "music",
+          "textJa": "曲のおかげで、部屋が明るいな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "でしょ？ 回復の日こそ、気分を上げないとね。次の曲、GMのリクエストでもいいよ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_daily_15",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "試合が終わった夜",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合のあとのロッカールーム。勝っても負けても、最後に声を上げるのはいつもマヤだ。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はい、みんな注目！ 今日いちばんいいプレーをした人、それぞれ一人ずつ言ってこ！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたしから。左タックルの子の、あのダブルチーム。あれがなかったら、わたし一歩も進めてないから！",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "join",
+          "textJa": "自分からも、一人挙げる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいね、GMも参加！ ……ほら、名前呼ばれた子、照れてる照れてる。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "watch",
+          "textJa": "輪の外から見守る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GMは見てるだけ？ ……まあいっか。最後に「お疲れ」って言ってくれたら、それで締まるから。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

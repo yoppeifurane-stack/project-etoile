@@ -12,6 +12,7 @@
           "char": "chloe"
         }
       ],
+      "weight": 8,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -98,6 +99,7 @@
           "chloe_story_01"
         ]
       },
+      "weight": 8,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -185,6 +187,7 @@
           "A": 2
         }
       },
+      "weight": 8,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -282,6 +285,7 @@
           "A": 2
         }
       },
+      "weight": 8,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -381,6 +385,7 @@
           "A": 3
         }
       },
+      "weight": 8,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -476,6 +481,7 @@
           "A": 3
         }
       },
+      "weight": 8,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -580,6 +586,7 @@
           "A": 4
         }
       },
+      "weight": 8,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -674,6 +681,7 @@
           "A": 5
         }
       },
+      "weight": 8,
       "scenes": [
         {
           "speaker": "NARRATION",

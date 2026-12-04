@@ -1,0 +1,1200 @@
+{
+  "id": "iris_daily",
+  "events": [
+    {
+      "id": "iris_daily_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "三分三十秒の紅茶",
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールームの片隅で、アイリスが砂時計をひっくり返した。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "静かに。いま、蒸らしてるところなので。……三分三十秒。一秒でも長いと渋くなるんです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はい、できました。GMの分もありますよ。砂糖は入れないほうがおいしいです。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "drink",
+          "textJa": "ありがたくいただく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "どうですか。……顔を見ればわかります。悪くない、ですね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "sugar",
+          "textJa": "砂糖を探す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ひとつだけですよ。それ以上は、紅茶に失礼なので。",
+              "expression": "FRUSTRATED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_daily_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "エトワール",
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "事務所に寄ったアイリスが、GMの机の単語カードに目を留めた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ソフィーに習ってるフランス語ですね。……「étoile」。これ、どういう意味ですか。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "「星」だよ。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "星。……いい言葉ですね。口の中で、光が転がるみたいな音がする。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "teach",
+          "textJa": "ほかの星の言葉も調べてみる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "「ciel」が空、「nuit」が夜。……GMより先に覚えてしまったら、ごめんなさい。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "swedish",
+          "textJa": "スウェーデン語では？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "「stjärna」。シェーナ、に近い音です。……フランス語のほうがきれいって、言わないでくださいね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_daily_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "風のノート",
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習後のベンチで、アイリスが小さなノートに何か書き込んでいる。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日の風です。北西、毎秒四メートル。四十ヤードで左に半ヤード流れました。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "全部のキックを記録してるんです。風はいつも違うけど、記録すれば、少しは仲良くなれるので。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "analyze",
+          "textJa": "一緒に傾向を読んでみよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……午後になると、風が右に回りやすい。気づいてなかった。明日の狙いを、ボール半分ずらしてみます。",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "praise",
+          "textJa": "几帳面だな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "几帳面じゃなくて、怖がりなだけです。でも、そう言ってもらえるなら、そういうことにしておきます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_daily_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "予定は変わるもの",
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "掲示板の前。明日の練習時間が、一時間早まったと貼り出されている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……一時間。一時間ですか。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "いえ、文句じゃありません。ただ、目覚ましと紅茶と朝の散歩を、全部ずらさないといけないので。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sorry",
+          "textJa": "前日に急に変えて、すまない",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GMのせいじゃないのは知ってます。……でも、謝ってもらえると、少しだけ早起きしやすくなります。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "help",
+          "textJa": "朝の手順を、一緒に組み直そうか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "散歩を十分短くすれば、あとは全部そのまま。……解けました。数字のパズルみたいですね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_daily_05",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "冬の星座",
+      "when": {
+        "months": [
+          11,
+          12,
+          1,
+          2
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の駐車場。帰り際のアイリスが、立ち止まって空を見上げた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "このあたりは、冬でも暖かいですね。スウェーデンなら、もう息が真っ白です。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "冬の星座がいちばん好きなんです。空気が冷たいほど、星がくっきりするから。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "which",
+          "textJa": "どれがいちばん好き？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ぎょしゃ座。カペラが明るくて、黄色っぽいんです。……あそこ。わかりますか。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "desert",
+          "textJa": "郊外の砂漠なら、もっと見えるらしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……知ってます。もう地図に印をつけてありますから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_daily_06",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "丸いボール",
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールームで、アイリスがサッカーボールを足の甲に乗せたまま、ぴたりと止めている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "B",
+          "textJa": "すごい、落ちない！ アイリス、それ何回続くの？",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "数えたことはありません。終わらせたいときに終わるので。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "challenge",
+          "textJa": "{B}と勝負してみたら？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "よし、やる！ ……あっ、三回で落ちた。",
+              "expression": "FRUSTRATED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "最初はみんなそうです。膝の力を抜いて。……ほら、五回。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "old_days",
+          "textJa": "サッカーが恋しくなることは？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "たまに。でも、丸いボールに触ると、楕円のボールに戻りたくなるんです。不思議ですね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_daily_07",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "数を数える",
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "居残りのキック練習。アイリスが、助走のたびに小さく唇を動かしている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "数を数えてるんです。一、二、三で下がって、一、二で横。頭の中で声に出すと、周りの音が遠くなる。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GMも、何か数えながら仕事します？",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "count_with",
+          "textJa": "今日は一緒に数えてみる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ふたりの声が重なる。一、二、三。一、二。ボールは糸を引くように、ポストの真ん中を抜けた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……声がふたつだと、リズムが崩れないんですね。新しい発見です。",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "coffee",
+          "textJa": "コーヒーの杯数なら",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "それは数えないほうがいいやつです。……紅茶に替えません？",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_daily_08",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "騒がしいスピーカー",
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習場の脇に、大きなスピーカーが置かれている。観客の歓声とブーイングが、最大音量で流れていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたしが頼んだんです。騒がしい観客は苦手だから、苦手なまま慣れておこうと思って。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……正直、耳が痛いです。でも、本番はもっとひどいので。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "louder",
+          "textJa": "あと一段、上げてみる？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……やります。音が大きいほど、自分の数える声がはっきりする気がしてきました。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "break",
+          "textJa": "耳を休める時間も手順に入れよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "十本ごとに一分、無音。……いいですね。静けさがあると、騒がしさにも耐えられる。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_daily_09",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "フィーカの時間",
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "食堂のテーブルに、渦巻き型のパンがずらりと並んでいる。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "シナモンロールです。スウェーデンでは、お茶とお菓子で休むことを「フィーカ」っていうんです。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "焼きすぎました。……いえ、計量どおりです。量を間違えたのは、レシピの人数のほうです。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "share",
+          "textJa": "みんなを呼んでこよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "あっという間に人が集まり、パンは十分でなくなった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……予定より早く終わりましたね。こういう予定の変更なら、嫌いじゃないです。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "taste",
+          "textJa": "ひとつもらってもいい？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "どうぞ。カルダモンが入ってるのが、わたしの家の味です。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_daily_10",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "九時間の時差",
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の事務所の前。アイリスがスマートフォンを手に、廊下の時計を見ている。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "もうすぐ実家から電話が来るんです。向こうは朝の六時。母は早起きなので。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "毎週同じ曜日の、同じ時間。……これも、わたしの大事な手順のひとつです。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "room",
+          "textJa": "会議室を使っていい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとうございます。母に、上司が優しいって伝えておきます。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "hello",
+          "textJa": "お母さんによろしく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "伝えます。……たぶん、「ちゃんとご飯を食べてるか聞いて」って返されますけど。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_daily_11",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "春分の誕生日",
+      "when": {
+        "birthdayOf": "A"
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "今日はアイリスの誕生日。廊下で会うと、彼女はいつもと同じ顔で紅茶の缶を抱えていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "三月二十一日。だいたい春分の日なんです。昼と夜がちょうど同じ長さになる日。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "どちらにも偏らない日に生まれたから、わたし、掴みどころがないって言われるのかもしれませんね。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "celebrate",
+          "textJa": "おめでとう。今夜はチームでお祝いしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……騒がしいのは苦手ですけど。今日だけは、手順の外でもいいです。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "gift",
+          "textJa": "新しい茶葉を贈る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "アールグレイ……しかも、わたしが好きな店の。どうして知ってるんですか。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……星の並びは悪くない。今年もいい一年になりそうです。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_daily_12",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "同じ時刻の一本目",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "朝の練習場。集合時間の四十分前なのに、もうボールを蹴る音がしている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "おはようございます、GM。一本目は毎日、八時十二分に蹴ると決めてるんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "理由ですか。……特にありません。決めたから、です。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "watch",
+          "textJa": "今日の一本目を見届ける",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "八時十二分ちょうど。ボールは朝日の中を高く飛んでいった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "はい、今日も始まりました。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "early",
+          "textJa": "早起きだな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "早起きじゃなくて、決まった時間に起きてるだけです。たまたま、それが早いんです。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_daily_13",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "回復日のストレッチ",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合翌日のジム。アイリスがマットの上で、ゆっくりと脚を伸ばしている。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "右脚は三十秒を三回、左脚は二十秒を三回。蹴り足のほうが、たくさん働いてるので。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "キッカーはタックルされないから楽だって言われるけど、ひとつのキックに股関節を全部使うんですよ。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "trainer",
+          "textJa": "トレーナーにマッサージを頼んでおく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "助かります。……ちゃんと見てる人がいるって、キッカーにはけっこう大事なことです。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "join",
+          "textJa": "自分も隣でストレッチする",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GM、体かたいですね。……三十秒を三回からいきましょう。数は、わたしが数えます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_daily_14",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "遅れる便",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "空港の搭乗口。出発の表示が「遅延」に変わった。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……二時間遅れ。到着してからの夕食、ストレッチ、就寝。全部、ずれます。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "アイリスは小さく息をつき、鞄から保温ボトルを取り出した。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "こういうときのために、紅茶は持ってきてあります。せめて、これだけはいつもどおりに。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "share",
+          "textJa": "ひと口もらってもいい？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "どうぞ。……空港で飲む紅茶も、案外いけますね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "plan",
+          "textJa": "着いたら、手順を短縮版にしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "短縮版。……いいですね。それも手順として決めておけば、遅れも予定のうちになる。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_daily_15",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "試合のあとの空",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合が終わり、観客が帰ったあとのスタジアム。アイリスがフィールドの真ん中に寝転んでいた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "照明が消えるのを待ってたんです。最後に空を見るまでが、わたしの試合なので。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日のキック、どうでした？ ……いえ、言わなくていいです。星に聞いたほうが、正直なので。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "lie_down",
+          "textJa": "少しだけ隣で空を見る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あれが北斗七星。どこにいても見つけられるから、遠征の夜はいつも探すんです。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "good_game",
+          "textJa": "いいキックだった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……星と同じことを言いますね。じゃあ、きっとそうなんでしょう。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
