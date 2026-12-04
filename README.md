@@ -185,5 +185,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 7 | AS-10 素材の状況の画面 | ✅ |
 | Phase 7 | AS-11 Mac の確認手順（素材） | ✅ |
 | Phase 7 | ミオの母語 ja | ✅ |
+| Phase 7 | T7-06c 能力カタログ112種 | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
