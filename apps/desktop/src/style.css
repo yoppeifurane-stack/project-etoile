@@ -2269,3 +2269,43 @@ td.chips > * {
     min-height: 44px;
   }
 }
+
+/* T7-05 (docs/06 §7): the text size (the rem and em sizes follow the root), the skip link. */
+:root[data-text='S'] {
+  font-size: 87.5%;
+}
+/* The UI zoom (90–150%): the whole page, overlays included. */
+body {
+  zoom: var(--ui-zoom, 1);
+}
+:root[data-text='L'] {
+  font-size: 115%;
+}
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -48px;
+  z-index: 60;
+  padding: 8px 12px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: 6px;
+}
+.skip-link:focus {
+  top: 8px;
+}
+.main:focus {
+  outline: none;
+}
+.a11y-settings .choice {
+  grid-template-columns: 9em auto 1fr;
+}
+/* The right and the wrong choice by a mark too, not by the colour only (docs/06 §7). */
+.learn-choices button.right::after {
+  content: ' ✓';
+  font-weight: 700;
+}
+.learn-choices button.wrong::after {
+  content: ' ✗';
+  font-weight: 700;
+}

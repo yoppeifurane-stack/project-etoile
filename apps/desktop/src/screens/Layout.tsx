@@ -50,6 +50,10 @@ export function Layout({
   };
   return (
     <div className={menu ? 'layout menu-open' : 'layout'}>
+      {/* To the screen past the header and the menu by keyboard (docs/06 §7, T7-05). */}
+      <a className="skip-link" href="#main">
+        {t('a11y.skip')}
+      </a>
       <header
         className="topbar"
         style={u ? { borderTopColor: u.colors.primary, borderBottomColor: u.colors.secondary } : {}}
@@ -102,7 +106,7 @@ export function Layout({
           })}
         </nav>
         {/* The section's screen comes in softly (T7-03). */}
-        <div className="main screen-in" key={section}>
+        <div className="main screen-in" id="main" tabIndex={-1} key={section}>
           {children}
         </div>
       </div>

@@ -12,7 +12,7 @@ export function Term({ id, children }: { id?: string; children: ReactNode }) {
   const term = findTerm(id ?? (typeof children === 'string' ? children : ''));
   if (!term) return <>{children}</>;
   return (
-    <Hint className="term" text={t('glossary.hint', { term: term.term, text: term.text })}>
+    <Hint className="term" focusable text={t('glossary.hint', { term: term.term, text: term.text })}>
       {children}
     </Hint>
   );
