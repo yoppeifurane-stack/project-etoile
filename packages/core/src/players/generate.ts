@@ -50,7 +50,7 @@ export interface PlayerProfile {
   readonly lastName: string;
   readonly age: number;
   readonly region: string;
-  readonly nativeLang: 'en' | 'fr';
+  readonly nativeLang: 'en' | 'fr' | 'ja';
   readonly heightCm: number;
   readonly weightKg: number;
   readonly handedness: 'L' | 'R';
