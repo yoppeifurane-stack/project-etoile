@@ -32,6 +32,7 @@ export function PlayerDetail({
   visual,
   now = () => new Date().toISOString(),
   initialTab = 'overview',
+  onKnackFocus,
 }: {
   p: RosterPlayer;
   club: ClubRef;
@@ -40,6 +41,8 @@ export function PlayerDetail({
   visual?: VisualActions;
   now?: () => string;
   initialTab?: Tab;
+  /** Points her knacks at an ability (none: her nearest epiphany; T6-11). */
+  onKnackFocus?: (ability: string | undefined) => void;
 }) {
   const [tab, setTab] = useState<Tab>(initialTab);
   let at = 0;
@@ -193,6 +196,30 @@ export function PlayerDetail({
                 </li>
               ))}
             </ul>
+          )}
+          <h3>{t('player.knack.heading')}</h3>
+          <p className="help">{t('player.knack.help')}</p>
+          {p.growth.knacks.length === 0 ? (
+            <p>{t('player.knack.none')}</p>
+          ) : (
+            <ul className="plain">
+              {p.growth.knacks.map((k) => (
+                <li key={k.id}>{t('player.knack.line', { name: k.nameJa, level: k.level })}</li>
+              ))}
+            </ul>
+          )}
+          {p.growth.knackChoices.length > 0 && onKnackFocus && (
+            <label>
+              {t('player.knack.focus')}{' '}
+              <select value={p.growth.knackFocus ?? ''} onChange={(e) => onKnackFocus(e.target.value || undefined)}>
+                <option value="">{t('player.knack.auto')}</option>
+                {p.growth.knackChoices.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.nameJa}
+                  </option>
+                ))}
+              </select>
+            </label>
           )}
           {p.growth.lines.length > 0 && (
             <>

@@ -164,6 +164,8 @@ export const AbilitySchema = z
       .optional(),
     ui: z.strictObject({ icon: z.string().min(1), logTemplate: z.string().min(1) }),
     upgradeTo: IdSchema.optional(),
+    /** Takes a knack (docs/02 §11.10): every positive U/R/E ability does unless `false`. */
+    knack: z.boolean().optional(),
     /**
      * A combo (T2-08): nobody holds it; it fires when two different players of one team on the
      * field hold one ability of each group (adjacent: next to each other on the line).

@@ -94,6 +94,7 @@ function UseRow({
   const [learner, setLearner] = useState<number>(0);
   const pupil = lesson?.players.find((p) => p.id === learner) ?? lesson?.players[0];
   const [red, setRed] = useState<number>(0);
+  const [knack, setKnack] = useState<string>('');
   const nameOf = (id: number) => data.players.find((p) => p.id === id);
   const label = tk(`uses.${action}.name`);
   let picker: React.ReactNode = null;
@@ -116,9 +117,19 @@ function UseRow({
               </option>
             ))}
           </select>
+          {(nameOf(player)?.knacks?.length ?? 0) > 0 && (
+            <select aria-label={t('uses.knack')} value={knack} onChange={(e) => setKnack(e.target.value)}>
+              <option value="">{t('uses.knackNone')}</option>
+              {nameOf(player)!.knacks!.map((k) => (
+                <option key={k.id} value={k.id}>
+                  {t('uses.knackTeach', { name: k.name })}
+                </option>
+              ))}
+            </select>
+          )}
         </>
       );
-      target = player ? { playerId: player, menu } : null;
+      target = player ? { playerId: player, menu, ...(knack && nameOf(player)?.knacks?.some((k) => k.id === knack) ? { knack } : {}) } : null;
       break;
     case 'CHEMISTRY':
       picker = (

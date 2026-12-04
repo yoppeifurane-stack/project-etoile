@@ -12,6 +12,7 @@ import {
   convertStep,
   declineStart,
   epiphanyCandidates,
+  knackTarget,
   facilityEffect,
   initialCaps,
   initialProficiency,
@@ -182,6 +183,14 @@ export async function developmentWeek(
   const overcomeRng = createRng(master, `overcome-${st.turnIndex}`);
   const overcomeChance = USES.actions['OVERCOME']?.chance ?? 0;
   const abilityRng = createRng(master, `abilities-${st.turnIndex}`);
+  // Knacks (docs/02 §11.10, T6-11): by player and ability; the AI clubs' on their own stream.
+  const knacks = new Map<number, Map<string, number>>();
+  for (const r of await db.query('SELECT player_id, ability_id, level FROM player_knacks ORDER BY player_id, ability_id')) {
+    const m = knacks.get(Number(r['player_id'])) ?? new Map<string, number>();
+    m.set(String(r['ability_id']), Number(r['level']));
+    knacks.set(Number(r['player_id']), m);
+  }
+  const knackRng = createRng(master, `knacks-${st.turnIndex}`);
   // The epiphany thermostat (docs/05 §7.2): positives a starter in the league against the target.
   const epiphanyScale = practicing ? abilityThermostat(await leagueAbilityShares(db), c.abilityGrowth).epiphanyScale : 1;
 
@@ -304,15 +313,23 @@ export async function developmentWeek(
         ...(pr?.plan.drills ?? []).flatMap((d) => dev.practice.drills[d]?.attrs ?? []),
         ...((pr ? (dev.practice.menus as Readonly<Record<string, readonly string[]>>)[pr.menu.menu] : undefined) ?? []),
       ]);
-      const got = rollEpiphany(
-        epiphanyCandidates(
-          { position: p.position, age, attrs, abilities: mine.map((x) => x.id) },
-          { snapShare: share, practiced, scale: epiphanyScale },
-          c.abilities,
-          c.abilityGrowth,
-        ),
-        abilityRng,
+      const mineKnacks = knacks.get(p.playerId);
+      const candidates = epiphanyCandidates(
+        { position: p.position, age, attrs, abilities: mine.map((x) => x.id) },
+        { snapShare: share, practiced, scale: epiphanyScale, ...(mineKnacks ? { knacks: mineKnacks } : {}) },
+        c.abilities,
+        c.abilityGrowth,
       );
+      const got = rollEpiphany(candidates, abilityRng);
+      // An AI club's player picks up a knack as often as the user's do from the events (§11.10).
+      if (!got && p.team !== user && share >= c.abilityGrowth.epiphany.minSnapShare && knackRng.chance(c.abilityGrowth.knack.aiPerWeek)) {
+        const target = knackTarget(candidates, c.abilities);
+        if (target) {
+          const lv = Math.min(c.abilityGrowth.knack.maxLevel, (mineKnacks?.get(target) ?? 0) + 1);
+          statements.push({ sql: 'INSERT OR REPLACE INTO player_knacks (player_id, ability_id, level) VALUES (?, ?, ?)', params: [p.playerId, target, lv] });
+        }
+      }
+      if (got && mineKnacks?.has(got)) statements.push({ sql: 'DELETE FROM player_knacks WHERE player_id = ? AND ability_id = ?', params: [p.playerId, got] });
       if (got) {
         const used = new Set(mine.map((x) => x.slot));
         let slot = 1;

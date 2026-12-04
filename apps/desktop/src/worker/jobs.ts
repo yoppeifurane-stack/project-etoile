@@ -24,6 +24,7 @@ import {
   schemeUsage,
   starsOf,
   epiphanyCandidates,
+  takesKnack,
   promotionLines,
   validNickname,
 } from '@etoile/core';
@@ -43,6 +44,7 @@ import {
 import { advanceDay, calendarData, nextStop, syncCalendar } from './day.ts';
 import { stageAction, chooseEvent } from './eventFlow.ts';
 import { replayEvent } from './events.ts';
+import { setKnackFocus } from './knacks.ts';
 import { stageData } from './stage.ts';
 import { albumData } from './album.ts';
 import { charactersData } from './characters.ts';
@@ -353,6 +355,10 @@ async function roster(db: SqlExecutor): Promise<RosterData> {
   // Epiphany candidates and promotion lines (T4-12): this season's games so far.
   const played = await gamesPlayed(db, (await turnState(db)).seasonId);
   const ja = (id: string) => abilityDefs.get(id)?.nameJa ?? id;
+  const knackRows = new Map<string, { id: string; level: number }[]>();
+  for (const r of await db.query('SELECT player_id, ability_id, level FROM player_knacks ORDER BY player_id, ability_id'))
+    knackRows.set(`P${Number(r['player_id'])}`, [...(knackRows.get(`P${Number(r['player_id'])}`) ?? []), { id: String(r['ability_id']), level: Number(r['level']) }]);
+  const knackFocus = new Map((await db.query('SELECT player_id, ability_id FROM knack_focus')).map((r) => [`P${Number(r['player_id'])}`, String(r['ability_id'])]));
   const growthOf = (p: (typeof team.players)[number], age: number): RosterPlayer['growth'] => {
     const holder = { position: p.position, age, attrs: p.attrs, abilities: p.abilities };
     const candidates = epiphanyCandidates(holder, { snapShare: 1, practiced: new Set() }, c.abilities, c.abilityGrowth)
@@ -368,7 +374,19 @@ async function roster(db: SqlExecutor): Promise<RosterData> {
       games: l.games,
       minGames: l.minGames,
     }));
-    return { candidates, lines };
+    // Knacks (T6-11): what she holds, what they can be pointed at, the choice.
+    const mineK = knackRows.get(p.id) ?? [];
+    const choices = epiphanyCandidates(holder, { snapShare: 1, practiced: new Set() }, c.abilities, c.abilityGrowth)
+      .filter((x) => abilityDefs.get(x.id) && takesKnack(abilityDefs.get(x.id)!))
+      .map((x) => ({ id: x.id, nameJa: ja(x.id) }));
+    const focus = knackFocus.get(p.id);
+    return {
+      candidates,
+      lines,
+      knacks: mineK.map((k) => ({ id: k.id, nameJa: ja(k.id), level: k.level })),
+      knackChoices: choices,
+      ...(focus ? { knackFocus: focus } : {}),
+    };
   };
   const players = team.players.map((p): RosterPlayer => {
     const bio = bios.get(p.id)!;
@@ -709,6 +727,9 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'stageAction', data: await stageAction(db, job.action, job.partner, job.spot) };
     case 'chooseEvent':
       return { kind: 'chooseEvent', data: await chooseEvent(db, job.choice) };
+    case 'setKnackFocus':
+      await setKnackFocus(db, job.playerId, job.ability);
+      return { kind: 'setKnackFocus', data: { ok: true } };
     case 'replayEvent':
       return { kind: 'replayEvent', data: await replayEvent(db, job.id) };
     case 'setSetting':

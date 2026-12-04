@@ -10,6 +10,7 @@ import { parseSeed } from '@etoile/engine';
 import { clubArt, playerBios, turnState, type SqlExecutor } from '@etoile/persistence';
 import type { CalendarData, EventOutcome, EventView, ReplayData } from '../ipc/protocol.ts';
 import { content } from './content.ts';
+import { addKnack } from './knacks.ts';
 
 const pid = (n: unknown) => `P${Number(n)}`;
 const num = (id: string) => Number(id.slice(1));
@@ -209,6 +210,10 @@ export async function resolveEvent(db: SqlExecutor, choiceId: string | undefined
     const a = await addAffinity(db, id, pts);
     lines.push({ kind: 'AFFINITY', name: nameOf(id), points: pts, level: a.level, levelUp: a.levelUp });
   }
+  for (const [id, levels] of [...d.knacks].sort()) {
+    const k = await addKnack(db, id, levels);
+    if (k) lines.push({ kind: 'KNACK', name: nameOf(id), points: levels, level: k.level, levelUp: false, ability: content().abilities.find((a) => a.id === k.ability)?.nameJa ?? k.ability });
+  }
   const st = [];
   for (const [id, pts] of [...d.morale].sort()) {
     if (id === 'TEAM')
@@ -227,7 +232,7 @@ export async function resolveEvent(db: SqlExecutor, choiceId: string | undefined
   st.push(
     {
       sql: `INSERT INTO event_log (event_id, date, slot, cast_json, choice, refused, effects_json) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      params: [e.id, calendar.date, calendar.slot, JSON.stringify(ids), choice?.id ?? null, refused ? 1 : 0, JSON.stringify({ affinity: [...d.affinity], morale: [...d.morale], flags: d.flags })],
+      params: [e.id, calendar.date, calendar.slot, JSON.stringify(ids), choice?.id ?? null, refused ? 1 : 0, JSON.stringify({ affinity: [...d.affinity], morale: [...d.morale], flags: d.flags, knacks: [...d.knacks] })],
     },
     {
       sql: `INSERT INTO seen_events (event_id, character_key, first_date, times) VALUES (?, ?, ?, 1)
