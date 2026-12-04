@@ -1783,3 +1783,45 @@ button.character-card {
     animation: none;
   }
 }
+
+/* The asset status (docs/12 §7, AS-10). */
+.asset-status ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.3rem 0;
+}
+.asset-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid #e3e6ea;
+}
+.asset-row.missing code {
+  color: #8a3b3b;
+}
+.asset-kind {
+  min-width: 4.5em;
+  font-size: 0.85rem;
+  color: #5a6472;
+}
+.asset-thumb {
+  width: 96px;
+  height: 54px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.asset-prompt {
+  flex-basis: 100%;
+}
+.asset-prompt .prompt-text {
+  font-size: 0.85rem;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+.asset-scene > summary {
+  font-weight: 600;
+  padding: 0.4rem 0;
+  cursor: pointer;
+}
