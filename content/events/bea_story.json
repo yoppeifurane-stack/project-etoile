@@ -1,0 +1,844 @@
+{
+  "id": "bea_story",
+  "events": [
+    {
+      "id": "bea_story_01",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "誰もいない練習場で",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {},
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "全体練習が終わって一時間。照明の落ちかけた練習場で、ボールを股の下から送る音だけが続いている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あ。GM。ごめん、まだ使ってた。すぐ片づけるね。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "スナップの練習？ ひとりで？"
+        },
+        {
+          "speaker": "A",
+          "textJa": "うん。センターの仕事って、うまくいって当たり前なんだ。一回ずれたら、それだけで全部が止まる。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから、誰も見てないときにやっておくの。……チームでいちばん年上だし、これくらいはね。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "seen",
+          "textJa": "見ている人はいる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……え。あ、うん。……そう言われると、なんか、耳が熱い。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、ありがとう。明日も、同じ場所で同じことをするよ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "help",
+          "textJa": "ボールを拾うのを手伝おう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "転がったボールを二人で集める。カゴはすぐにいっぱいになった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "GMが球拾い？ ……ふふ。牧場で父さんと干し草を運んだの、思い出した。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_story_02",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "一言だけでいいから",
+      "when": {
+        "phases": [
+          "OFFSEASON",
+          "PRESEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "after": [
+          "bea_story_01"
+        ]
+      },
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "GMのオフィス。ノックのあと、大きな体が戸口で少しかがんで入ってくる。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、あの……来週の全体ミーティングで、最年長として一言って、コーチに言われて。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ラインの話なら一晩じゅうでもできるのに、みんなの前に立つと、頭が真っ白になるんだ。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……断ったら、だめかな。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "short",
+          "textJa": "三行だけ、一緒に考えよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "メモ帳に三行。消して、書いて、また消して。最後に残ったのは、短い言葉だった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "「前は、わたしたちが守る。だから前だけ見て走って」……これなら、言えるかも。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "no_words",
+          "textJa": "話さなくても伝わることはある",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。じゃあ、立って、頭を下げるだけにする。それでも、逃げたことにはならないよね。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "その代わり、練習ではいちばん大きな声を出すよ。……たぶん。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_story_03",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "柵を直す仕事",
+      "when": {
+        "phases": [
+          "REGULAR"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "after": [
+          "bea_story_02"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "勝利の翌日。ロッカールームの壁のモニターでは、エヴァとマヤのインタビューが繰り返し流れている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "二人とも、いい顔してる。……あ、GM。うん、わたしはいいの。映らないのが普通だから。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でもね、若いラインの子たちが「わたしたち、いてもいなくても同じですか」って。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "牧場で、父さんがよく言ってた。柵を直す仕事は誰にも気づかれない。でも、牛が逃げないのは柵のおかげだって。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それ、あの子たちにどう伝えたらいいんだろう。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "film",
+          "textJa": "ラインのプレーだけを集めた映像を作ろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ブロックだけの映像……それ、すごくいい。誰がどこで壁になったか、全部見える。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "上映会、わたしが仕切るね。……しゃべるのは少しだけだけど。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "tell_them",
+          "textJa": "その話を、そのまま聞かせてあげて",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "柵の話を？ ……笑われないかな。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ううん、笑われてもいいか。父さんの言葉なら、わたしより上手に伝わる気がする。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_story_04",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "中央の力比べ",
+      "when": {
+        "phases": [
+          "REGULAR"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "after": [
+          "bea_story_03"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "敗戦の夜。照明の消えたスタジアムのベンチに、ヘルメットを抱えたビーが座っている。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……テイラに、三回も真ん中を割られた。そのうち一回は、エヴァがまともに倒された。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あの子とは毎試合ぶつかってるのに、今日は全部読まれてた。わたしの足が、半歩遅い。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "守るって決めてるのに、守れなかった。……最年長が、何やってるんだろうね。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "今夜は隣に座っていよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "しばらく、二人とも何も言わなかった。砂漠の夜風が、芝の匂いを運んでくる。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ありがとう。ひとりだったら、朝までここにいたと思う。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日、映像を見る。逃げずに、全部。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "ask_eva",
+          "textJa": "エヴァは「ビーのせいじゃない」と言っていた",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "エヴァが……？ あの子、自分が倒されたのに、そんなこと。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、なおさら次は倒させない。……うん、守るよ。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_story_05",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "左手の痛み",
+      "when": {
+        "phases": [
+          "REGULAR"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "after": [
+          "bea_story_04"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "トレーナー室。氷で冷やした左手を、ビーがじっと見つめている。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "骨は大丈夫だって。軽い捻挫。……でもね、去年なら、こんなことでは痛めなかった。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたし、二十八だよ。ラインの中ではもう上のほう。若い子のほうが、きっと伸びる。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、正直に聞かせて。わたしが控えに回ったほうが、チームのためになる？",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "need",
+          "textJa": "真ん中には、まだビーが要る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ。そっか。……そっか。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、若い子に席を譲るんじゃなくて、横に並んで教える。わたしの知ってること、全部。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "her_choice",
+          "textJa": "ビー自身はどうしたい？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "わたしは……まだ真ん中にいたい。言っちゃった。わがままかな。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ううん、わがままでもいい。最後まで守り抜くって、決めて入ったんだもんね。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_story_06",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "声を出す仕事",
+      "when": {
+        "phases": [
+          "REGULAR"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "after": [
+          "bea_story_05"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の空っぽのスタジアム。センターの位置にひとり立ち、ビーが守備の並びを指さしている。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "「マイク、五十二番！」……だめだ、小さい。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "テイラの映像を見て分かったの。わたしが遅れたんじゃない。誰が誰を止めるか、コールが届いてなかった。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "センターは、壁で、それから声なんだって。……人前で話すのは苦手なのに、ね。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stands",
+          "textJa": "スタンドの一番上まで届かせてみよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "GMが最上段まで駆け上がる。何度目かで、ようやくはっきりとした声が届いた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "「マイク、五十二！ スライド、右！」……聞こえた？ ……やった。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "short_calls",
+          "textJa": "言葉を短く決めておこう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "一言ずつ、合図を決めておく……うん、それならスピーチじゃない。ただの仕事だ。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日、ラインのみんなと合わせてみる。最初はきっと、笑われるけど。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_story_07",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "ハドルの中心で",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "after": [
+          "bea_story_06"
+        ],
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "大一番の試合前。ロッカールームが静まり返り、全員の視線がビーに集まっている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。みんなが、今日はわたしに何か言えって。ど、どうしよう。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "大きな手が、かすかに震えている。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "nod",
+          "textJa": "黙ってうなずき、背中を押す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ビーが一歩前に出た。深く息を吸って、短く言う。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……前は、わたしたちが守る。だから、前だけ見て。……うん、守るよ。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "一瞬の静けさのあと、ロッカールームが割れんばかりの声で揺れた。"
+            }
+          ]
+        },
+        {
+          "id": "together",
+          "textJa": "「最初の一言だけ、一緒に言おう」",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "GM",
+              "textJa": "みんな、ビーの話を聞いてくれ。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ありがとう。もう大丈夫。――ライン、集まって。今日は一歩も下がらないよ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_story_08",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "モンタナの空の下で",
+      "when": {
+        "phases": [
+          "PLAYOFF",
+          "OFFSEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "after": [
+          "bea_story_07"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "シーズンの終わり。片づけの進むロッカールームで、ビーが小さな紙袋を差し出した。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "これ、GMに。シーズン中、移動の飛行機でずっと編んでたマフラー。ラスベガスでも、冬の夜は寒いから。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "最初は、目立たないままでいいと思ってた。でも、見てくれる人がいると、仕事がもっと好きになるんだね。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "来年も、その次も。このラインの真ん中で、最後までチームを守り抜くよ。……GMのことも、ね。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "wear",
+          "textJa": "さっそく首に巻く",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "わ、もう巻くの？ ……似合ってる。編んだかいがあった。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "オフになったら、モンタナの空を見せたいな。ここよりずっと、広いんだ。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "promise",
+          "textJa": "「来年も、真ん中は任せた」",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。任されました。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "次のシーズンは、若い子たちにも声の出し方を教える。わたしの次の真ん中を、育てておかないとね。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

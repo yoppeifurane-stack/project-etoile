@@ -1,0 +1,838 @@
+{
+  "id": "iris_story",
+  "events": [
+    {
+      "id": "iris_story_01",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "三歩下がって、二歩横へ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [],
+        "level": {}
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕暮れの練習場。誰もいないフィールドで、アイリスがボールの前に立っている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "三歩下がり、二歩左へ。芝を指で一度なで、空を見上げてから——蹴る。ボールはまっすぐ、ゴールポストの間を抜けた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。見てたんですか。いまのは数に入れないでください。手順の確認だけなので。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "サッカーのボールは丸いから、素直なんです。こっちの楕円は気まぐれで。だから、わたしのほうが毎回同じでいないと。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask_why",
+          "textJa": "どうしてフットボールに？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "キックの正確さを買われて、声をかけてもらいました。……理由は、それだけということにしておいてください。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "星の並びは悪くない。そういう気がしたんです。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "watch_more",
+          "textJa": "もう一本、見せてほしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……いいですよ。ただし、三歩下がるところから全部です。途中からは、やり直しになるので。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_story_02",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "崩れた時間割",
+      "when": {
+        "phases": [
+          "PRESEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [
+          "iris_story_01"
+        ],
+        "level": {}
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "キャンプ中盤。雷雨の予報で、午後の練習が夜に繰り下げられた。",
+          "location": "camp"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "宿舎の廊下で、アイリスが練習表を手に立ち尽くしている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "夕方に紅茶、六時にストレッチ、七時にキック。……全部、ずれました。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わかってるんです。天気には勝てない。でも、手順が崩れると、自分がどこに立っているのかわからなくなる。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "rebuild",
+          "textJa": "一緒に、今夜の手順を組み直そう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……紅茶は練習の九十分前。ストレッチは六十分前。時間じゃなくて、キックから逆に数えればいいんですね。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "それなら、ずれても崩れない。……ありがとうございます、GM。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "ask_root",
+          "textJa": "どうしてそこまで手順にこだわるんだ？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……昔、手順をなくした日があって。そのときのことを、まだ上手に話せないんです。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "いつか話します。たぶん。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_story_03",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "歓声のあとの空",
+      "when": {
+        "phases": [
+          "REGULAR"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [
+          "iris_story_02"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "アウェーの試合から数日。照明の落ちたスタジアムの観客席に、アイリスがひとりで座っていた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あの日の相手チームの観客、すごかったですね。キックの前になると、わざと大きな声を出して。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "全部決めましたよ。決めましたけど……見てください、まだ少し、指が覚えてる。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "静かな空はいいですね。星は、誰も急かさないから。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sit",
+          "textJa": "隣に座って、一緒に空を見る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "しばらく、ふたりとも何も言わなかった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……スウェーデンの冬は、四時にはもう暗いんです。だから星を見るのが、子どものころからの習慣で。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "praise",
+          "textJa": "全部決めたのは、君の手順が強いからだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "手順が強い……。そう言われたのは、はじめてです。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……覚えておきます。次に騒がしいスタジアムに行くときのために。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_story_04",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "あの夜のペナルティ",
+      "when": {
+        "phases": [
+          "REGULAR"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [
+          "iris_story_03"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のロッカールーム。アイリスがポットの紅茶をふたつのカップに注ぐ。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "前に、手順をなくした日があるって言いましたよね。……代表の候補だったころの話です。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "大事な試合のPK戦。五人目がわたしでした。スタンドがうるさくて、いつもの助走の歩数を、数え忘れた。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ボールはバーの上。それきり、代表には呼ばれませんでした。フットボールの誘いが来たのは、その一年後です。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ときどき思うんです。わたしは転向したんじゃなくて、逃げてきただけなんじゃないかって。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "not_escape",
+          "textJa": "逃げた人は、毎晩ひとりで蹴りに来ない",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "そう、ですね。ひとりで練習場に来るのは、逃げたい人の手順じゃない。……少し、軽くなりました。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "listen",
+          "textJa": "話してくれてありがとう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "誰かに話したのは、はじめてです。紅茶、冷めないうちにどうぞ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_story_05",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "右へ流れた一本",
+      "when": {
+        "phases": [
+          "REGULAR"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [
+          "iris_story_04"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合終了間際のフィールドゴールが、右へそれた。チームは1点差で敗れた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "二日後の夜。雨の練習場に、ボールを蹴る鈍い音だけが響いている。アイリスだった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。今日は、紅茶を淹れてません。星も見てない。手順を守っても外れるなら、手順に意味はあるのかなって。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "もう三十本目です。あと何本蹴れば、あの一本が消えるんでしょうね。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stop",
+          "textJa": "今夜はここまでにしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……止めてくれる人がいるのは、ありがたいですね。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日は、紅茶から始めます。順番どおりに。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "hold",
+          "textJa": "最後の一本は、手順を全部やってから蹴ろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "アイリスは目を閉じて息を吐き、三歩下がって、二歩横へ動いた。芝をなで、雨雲の空を見上げる。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……入りました。外れた一本は消えない。でも、次の一本はいつもどおりに蹴れる。それだけ、わかりました。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_story_06",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "手順はお守りじゃない",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [
+          "iris_story_05"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "朝の練習場。アイリスが、スナップを出す{B}とホルダーの位置を何度も確かめている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "B",
+          "textJa": "アイリス、今日は細かいね。ボールの縫い目の向きまで指定するなんて。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ごめんなさい。手順を、ひとつずつ見直してるんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。わたし、手順を「怖さを消すお守り」だと思ってたんです。でも違った。怖いまま蹴るための、足場なんですね。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "together",
+          "textJa": "{B}と三人で、手順を書き出そう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "じゃあスナップからホールドまで、0.1秒刻みで書くよ！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……そこまでは要りません。でも、三人で決めた手順なら、もっと強い気がします。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "trust",
+          "textJa": "君が決めた手順なら、チームは信じる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "チームが、信じる……。じゃあ、わたしも信じてみます。自分の三歩と二歩を。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_story_07",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "屋上の天体望遠鏡",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [
+          "iris_story_06"
+        ],
+        "level": {
+          "A": 4
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "大事な試合を控えた夜。クラブハウスの屋上に、アイリスが小さな天体望遠鏡を据えていた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、こっちです。いまならオリオン座がよく見えますよ。この街は明るいけど、真上なら少しはね。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……正直に言いますね。次の試合が怖いです。最後のキックがわたしに回ってくるかもしれないと思うと。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも前と違うのは、怖いって言える相手がいることです。それに、自分で選んでここに来たって、いまは思えるから。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "look",
+          "textJa": "望遠鏡をのぞかせてもらう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ベテルギウス、赤いでしょう。遠くて、古い光です。……どんな夜でも、同じ場所にいてくれる。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "わたしも、そういうキッカーになりたい。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "promise",
+          "textJa": "最後のキックを、いちばん近くで見ている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……サイドラインで、ですね。じゃあ、蹴る前に一度だけそっちを見ます。それも手順に入れておきます。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_story_08",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "いつもどおりの一本",
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [],
+        "after": [
+          "iris_story_07"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "よく晴れた夜。練習場のゴールポストの下で、アイリスが空を見上げている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。昨日、昔のチームメイトに電話したんです。あのPKのこと、はじめて自分から話しました。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "笑われました。「まだ気にしてたの」って。……わたし、ずっとあの夜に立ち止まってたんですね。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "最近は、最後のキックの前に、手が震えなくなりました。震えても、手順がわたしを運んでくれる。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "決勝のキックを、いつもどおりに決める。その日がいつ来てもいいように、明日も同じ時間にここにいます。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "proud",
+          "textJa": "ここまで来た君を誇りに思う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがとうございます。転向してよかった。この楕円のボールと、このチームと、GMに会えたから。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "星の並びは悪くない。今夜は、心からそう思えます。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "same_time",
+          "textJa": "明日も、同じ時間に見に来る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "それ、わたしの手順に書き足しておきますね。「GMが見に来る」。……いちばん大事な一行です。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

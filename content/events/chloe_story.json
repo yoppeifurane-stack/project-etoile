@@ -1,0 +1,763 @@
+{
+  "id": "chloe_story",
+  "events": [
+    {
+      "id": "chloe_story_01",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "最後の挑戦",
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習のあとのロッカールーム。みんなが帰ったあとも、クロエが散らかったテープの切れ端を拾い集めている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あら、GM。……ああ、これ？ 若い子たちは疲れてると片づけを忘れるから。ついでですよ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "いつも最後まで残っているね。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたし、26ですから。ここではお姉さんのほうなんです。……それに、たぶんこれが最後のチームだから。悔いのないようにしたくて。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ベルギーで一度、スパイクを箱にしまったんです。もう開けないつもりで。でも、どうしても捨てられなくて……気づいたら飛行機に乗ってました。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "welcome",
+          "textJa": "来てくれてよかった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ふふ、そう言ってもらえると、箱を開けた甲斐がありました。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "not_last",
+          "textJa": "最後かどうかは、まだ決めなくていい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "焦らない、焦らない……ですね。わたしの口癖、取られちゃった。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_story_02",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "ブロッカーの居場所",
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "after": [
+          "chloe_story_01"
+        ]
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の練習場。照明の下で、クロエがひとりブロッキングスレッドを押し続けている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "今日もブロックの練習か。パスキャッチの練習はしないのか？"
+        },
+        {
+          "speaker": "A",
+          "textJa": "TEはブロックが半分以上ですから。わたしが壁になれば、ランニングバックの子が走れるでしょう？",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ボールはもっと若くて速い子が捕ればいいんです。わたしは……支える側のほうが、性に合ってるので。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "そう言いながら、彼女の目はエンドゾーンのほうをちらりと見た。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "saw_that",
+          "textJa": "今、エンドゾーンを見ていたね",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……GMって、意地悪なところ見てますね。ええ、見てました。ほんの少しだけ。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "respect_block",
+          "textJa": "そのブロックがチームの土台だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとうございます。土台がしっかりしてれば、家は倒れませんから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_story_03",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "古いテーピング",
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "after": [
+          "chloe_story_02"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "トレーナー室の前。クロエが左膝に、ゆっくりと丁寧にテープを巻いている。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "見られちゃいましたね。23のとき、ここの靭帯を切ったんです。ゲントの雨の日の練習で、つまらない転び方をして。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "手術して、リハビリを一年。戻ってみたら、わたしの場所にはもう別の子がいました。それで、もういいかなって。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "引退してからは、パン屋で働いてたんです。朝早くにワッフルの生地をこねて……静かで、いい毎日でした。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、毎朝テレビで試合を見ちゃうんですよね。生地をこねる手が止まって。……それで店長に言われたんです。「あんたの手は、まだボールを探してる」って。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "good_boss",
+          "textJa": "いい店長だったんだね",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ええ。今でもときどき手紙をくれます。「ワッフルの焼き方、忘れてないだろうね」って。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "knee_care",
+          "textJa": "膝のケア、トレーナーと一緒に計画しよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。ひとりで抱えないほうがいいって、後輩には言ってるのに。自分のことになると、だめですね。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_story_04",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "初めてのタッチダウン",
+      "when": {
+        "phases": [
+          "PRESEASON",
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "after": [
+          "chloe_story_03"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合の数日後。カフェテリアの隅で、クロエが自分のタッチダウンの写真が載った記事を、困ったように眺めている。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ゴールライン前のプレーアクション。本当はおとりのはずだったんです。たまたまフリーになっただけで。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "記者の人にも言ったんですよ。「ラインの子たちが守ってくれたから」って。そしたら見出し、わたしの名前ばっかり。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "フリーになったのは、ルートの角度がよかったからだろう。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……スポットライトって、慣れてないんです。どんな顔をしていればいいのか、分からなくて。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept_it",
+          "textJa": "胸を張っていればいい。君が捕ったんだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "胸を張る……。じゃあ、この記事、切り抜いて取っておこうかな。誰にも内緒ですよ？",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "share_it",
+          "textJa": "みんなで喜べばいい。それも君らしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "そうですね。今度、ラインの子たちにワッフルを焼いていきます。お礼と、ちょっとだけ自慢を込めて。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_story_05",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "あの日と同じ音",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "after": [
+          "chloe_story_04"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合中、横からのタックルを受けたクロエは、左膝を押さえてしばらく立ち上がれなかった。その夜、トレーナー室の明かりはまだ消えていない。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "検査の結果は明日です。……大丈夫ですよ、たぶん。焦らない、焦らない。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "笑ってみせたが、膝の上で組んだ両手は小さく震えている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ごめんなさい、嘘です。倒れた瞬間、あの日と同じ音がした気がして。また全部なくなるんじゃないかって、怖くて。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "後輩には「焦るな」なんて偉そうに言ってるのに。いちばん焦ってるの、わたしですね。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "結果が出るまで、ここにいるよ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがとうございます。ひとりだと、時計の音ばっかり聞こえちゃって。少しだけ、話し相手になってください。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "allowed",
+          "textJa": "怖いと言っていい。支える側も、支えられていい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "支えられていい……。そんなこと、考えたこともなかった。……ちょっとだけ、泣いてもいいですか。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_story_06",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "譲るか、走るか",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "after": [
+          "chloe_story_05"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "検査の結果は骨挫傷。靭帯は無事だった。だが復帰してから、クロエのルートは目に見えて浅くなっていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、相談があります。レッドゾーンのターゲット、若い子に回してもらえませんか。あの子のほうが速いし、伸びしろもある。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたしはブロックに専念します。そのほうがチームのためだし……正直に言うと、もう一回あそこで倒れるのが怖いんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "それは、チームのためか。それとも、自分を守るためか。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ずるい質問ですね。分かってるくせに。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "run_again",
+          "textJa": "もう一度、ここを走ろう。付き合うから",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "その夜から、ふたりの居残り練習が始まった。最初は浅かったシームルートが、少しずつ深くなっていく。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……今の、届きましたね。膝、ちゃんと動いてる。焦らなくても、ちゃんと前に進めるんだ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "her_choice",
+          "textJa": "どちらを選んでも、君の決めたことを支える",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そう言われると、逃げ道がなくなっちゃうじゃないですか。一晩、考えさせてください。たぶん、答えはもう出てますけど。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_story_07",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "主役のワッフル",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "after": [
+          "chloe_story_06"
+        ],
+        "level": {
+          "A": 4
+        }
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "大一番を控えた夜。ロッカールームに、焼きたてのワッフルの甘い匂いが漂っている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "みんなの分、焼いてきたんです。ゲントの店長直伝。緊張すると、手を動かしたくなるので。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "コーチに言われました。明日の最初のドライブ、わたしがファーストリードだって。……ずっと、こういう日を待ってた気がします。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "前は、誰かを支えるのが自分の役目だと思ってました。でも今は、わたしが前に出ることで、みんなを引っぱれる気がするんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。明日、スタンドから見ていてくれますか。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "watching",
+          "textJa": "いちばんいい席で見ている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "約束ですよ。最初のパス、捕ったらそっちを指差しますから。見逃さないでくださいね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "team_speech",
+          "textJa": "そのワッフルと一緒に、みんなに一言どうだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えっ、わたしが？ ……もう、仕方ないですね。みんな、一個ずつ取って。明日は――焦らず、でも全力で。いきましょう。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_story_08",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "種をまく朝",
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "after": [
+          "chloe_story_07"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "静かな朝。クラブハウスの裏の小さな花壇で、クロエが土を整えている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "チューリップの球根です。ゲントの近くには、春になると一面の花畑があるんですよ。ここで咲くかどうかは、分からないけど。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "スパイクを箱にしまったとき、わたしは終わったんだと思ってました。でも、ただ土の中で冬を越してただけだったのかもしれない。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "後輩を支えるのも、エンドゾーンでボールを捕るのも、どっちもわたしです。やっと、両方を好きになれました。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "最後の挑戦のつもりで来たけど……もう少し、続けてもいいですか。ここで、GMのチームで。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "of_course",
+          "textJa": "もちろん。何年でも",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "何年でも、ですか。じゃあ、この花が咲くのも、毎年ここで見られますね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "plant_together",
+          "textJa": "まずは、その球根を一緒に植えよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ふふ、手が泥だらけになりますよ？ ……はい、どうぞ。深さは指の第二関節くらい。土はやさしくかぶせてあげてくださいね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,788 @@
+{
+  "id": "sophie_story",
+  "events": [
+    {
+      "id": "sophie_story_01",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "ほら、言ってみて？",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のGM室。単語帳を片手に小声で発音していると、ドアの隙間から笑い声がした。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ごめんなさい、聞こえちゃった。いまの『ボンジュール』……ずいぶん硬いのね。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "リヨンから来たソフィー・マルタン。背番号12。フランス語の発音なら、わたし、少しは役に立てると思うけど？",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ほら、言ってみて？　『Enchanté（アンシャンテ）』。はじめまして、っていう意味。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "try",
+          "textJa": "アンシャンテ……で合ってる？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "んー、鼻に抜ける音がまだ足りない。でも、逃げずに言ったのは合格。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "決めた。あなた、今日からわたしの生徒ね、GM。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "deal",
+          "textJa": "代わりに、英語の練習相手になろうか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あら。わたしの英語がまだ拙いこと、もう気づいてたの？",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "いいわ、交換授業。でも先生として厳しくいくから、覚悟して。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_story_02",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "聞き取れなかったコール",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "after": [
+          "sophie_story_01"
+        ]
+      },
+      "fanService": 0,
+      "romance": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習後の練習場。照明の下で、{A}がひとりボールを壁に投げ続けていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日のフォーメーション練習、見てた？　ハドルのコール、二回も聞き違えたの。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ルートの名前は全部わかってる。なのに早口の英語で混ざると、頭の中で一拍遅れるのよ。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "欧州では『上手い外国人』でいられた。ここでは、ただの『遅いレシーバー』。……笑えない冗談でしょう？",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "cards",
+          "textJa": "コールを一緒にカードにしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "カード？　……単語帳みたいに？　ふふ、あなたが毎晩やってるやつね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "いいわ。今度はわたしが生徒。ちゃんと教えてね、先生。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "slow",
+          "textJa": "焦らなくていい。君の足は本物だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……急かされるのは嫌い。でも、自分で自分を急かしてたのかも。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "Doucement（ドゥスマン）。ゆっくり、ね。今日の単語はそれにしてあげる。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_story_03",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "キャンプの交換授業",
+      "when": {
+        "phases": [
+          "OFFSEASON",
+          "PRESEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "after": [
+          "sophie_story_02"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "キャンプの夜。宿舎の食堂の隅で、{A}がプレーブックと仏語の単語帳を並べて待っていた。",
+          "location": "camp"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今夜の授業は二本立て。先にあなたのフランス語、そのあとわたしの英語。順番は譲らないわ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "『On y va（オニヴァ）』。行こう、って意味。ハドルを割るときに言いたいの。……英語でも、フランス語でも。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日はコールを一回も聞き違えなかった。気づいてた？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "noticed",
+          "textJa": "気づいてた。三本目のスラントは完璧だった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……見てたのね。ずるいわ、褒め言葉の準備までしてたなんて。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、ご褒美に発音を百回直してあげる。覚悟して。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "onyva",
+          "textJa": "オニヴァ。じゃあ授業を始めよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら、今のは悪くない。生徒の上達は先生の手柄ね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_story_04",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "取材のあとで",
+      "when": {
+        "phases": [
+          "REGULAR"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "after": [
+          "sophie_story_03"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合の翌々日。ロッカールームの照明は半分落ちていて、{A}はベンチで動かなかった。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ハンドシグナルの変更を聞き逃して、逆に走った。あのインターセプト、わたしのせいよ。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それに、試合後の取材。答えに詰まったら、記者が『通訳を呼びましょうか』って笑ったの。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……平気よ。わたし、こういうの、笑って流すのは得意だから。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "no_need",
+          "textJa": "笑って流さなくていい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そういうこと、言わないで。せっかく上手に笑ってたのに。",
+              "expression": "FRUSTRATED"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "しばらく黙っていた{A}が、小さく息を吐いた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ありがとう。……悔しかった。本当は、すごく。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "signal",
+          "textJa": "シグナルの確認方法を変えよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "M",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あなた、こういうとき仕事の話しかしないのね。でも、今はそれが一番助かる。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日、オフェンスコーディネーターのところへ一緒に来て。わたしの言葉で説明したいの。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_story_05",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "リヨンの石畳",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "after": [
+          "sophie_story_04"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "トレーナー室の前。太ももの裏をアイシングしながら、{A}は窓の外を見ていた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "張りがあるだけ。大げさにしないで。明日の練習には出るわ。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……リヨンの石畳の道でね、子どものころ、毎日ボールを追いかけてた。女の子がフットボールなんて、って何度も言われた。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "海を渡れば証明できると思ったの。なのに一試合のミスで、全部が崩れそうで怖い。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "rest",
+          "textJa": "明日は休め。これはGMとしての判断だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……命令されるのは嫌い。急かされるのと同じくらい。",
+              "expression": "FRUSTRATED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、あなたの判断は信じてる。Patience（パシアンス）……忍耐、ね。わたしがあなたに教えた単語なのに。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "listen",
+          "textJa": "その話、もう少し聞かせてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……長くなるわよ。カフェ・クレームを二杯ご馳走してくれるなら、話してあげる。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "その夜、{A}は初めて、リヨンにいる家族の話を最後まで話した。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_story_06",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "先生と生徒、逆転",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "after": [
+          "sophie_story_05"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "スケジュール表に、ダラスとの試合が載った夜。{A}がGM室のドアを叩いた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ダラスのセーフティ、ルアナ・アルメイダ。欧州時代からの好敵手よ。『あんたはアメリカじゃ通用しない』って言われたことがある。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今度の試合、ハドルでわたしが英語で声を出したいの。ルートの合図も、自分の口で。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから今夜は、あなたが先生。わたしの英語を聞いて、遠慮なく直して。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "say_it",
+          "textJa": "ほら、言ってみて？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 2
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ、それ、わたしの台詞。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "いいわ。一回で決めてみせる。……どう？　ちゃんと届いた？",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "その夜、GM室の明かりは遅くまで消えなかった。"
+            }
+          ]
+        },
+        {
+          "id": "team",
+          "textJa": "練習でチーム全員に聞かせよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いきなり全員の前で？　……あなた、意外とスパルタね。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、そのほうがいい。逃げ道を作らないのが、わたしのやり方だもの。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_story_07",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "わたしの言葉で",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "after": [
+          "sophie_story_06"
+        ],
+        "level": {
+          "A": 4
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ダラス戦の夜。決勝のタッチダウンを取った{A}が、取材を終えてトンネルを戻ってきた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "聞いてた？　英語で全部答えたの。最後だけ、フランス語で『Merci（メルシー）、ラスベガス』って。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ルアナがね、試合のあとに言ったの。『次は通さない』って。……最高の褒め言葉よ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。ハドルで声を出したとき、あなたの顔がサイドラインに見えた。不思議ね、それだけで落ち着いたの。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "proud",
+          "textJa": "誇らしかった。君の言葉だった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そういう台詞、ずるいのよ。今夜くらい、からかう余裕を残しておいてくれない？",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "merci",
+          "textJa": "メルシー、ソフィー",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら、発音、よくなった。『R』はまだ喉が硬いけど……今日は満点にしてあげる。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_story_08",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "つづきの授業",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "after": [
+          "sophie_story_07"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "シーズンの終わり。誰もいない練習場のベンチに、{A}がカフェ・クレームを二つ持って座っていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "代理人から、欧州に戻る話が来てたの。……断ったわ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "言葉の壁はまだある。でも、このリーグで一番のレシーバーになるって決めたのは、ここだから。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それに、あなたのフランス語、まだ途中でしょう？　先生が途中で生徒を放り出すわけにいかないもの。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "continue",
+          "textJa": "来季も授業を頼む",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "On continue（オン・コンティニュ）。続けましょう、っていう意味。……これは宿題じゃなくて、約束。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "best",
+          "textJa": "一番のレシーバーになるのを見届けたい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "見届けるだけ？　ふふ、あなたにも一緒に走ってもらうわ。GMの仕事でね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ほら、言ってみて？　『Ensemble（アンサンブル）』。……一緒に、よ。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "type": "FLAG",
+          "flag": "story_complete",
+          "role": "A"
+        }
+      ]
+    }
+  ]
+}

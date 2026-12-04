@@ -1,0 +1,807 @@
+{
+  "id": "camille_story",
+  "events": [
+    {
+      "id": "camille_story_01",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "最年少、ただいま参上",
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {},
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "事務所のドアが勢いよく開いた。明るい茶色のツインテールが跳ねる。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM！ カミーユ・トランブレ、今日からお世話になります！ 大学からそのまま来ました、チーム最年少です！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "プロのCBって、大学とは全然ちがうって聞きました。こわくないって言ったらうそになるけど……",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、やってみなきゃ分かんない！ ですよね？",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "expect",
+          "textJa": "その勢いに期待している",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えへへ、期待されちゃった。じゃあ初日から全力でいきます！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……あの、ところで練習場ってどっちでしたっけ？",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "speed",
+          "textJa": "まずはプロの速さに慣れよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "慣れるのは早いほうだと思います！ 失敗したら、そのぶん早く覚えますから！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_story_02",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "一対一の洗礼",
+      "when": {
+        "phases": [
+          "OFFSEASON",
+          "PRESEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        },
+        {
+          "role": "B",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "after": [
+          "camille_story_01"
+        ]
+      },
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "キャンプの一対一。カミーユは同じ相手に、三度続けて振り切られていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "B",
+          "textJa": "ふふ、またダブルムーブに引っかかった。カミーユ、目がわたしの肩ばかり追ってるわよ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "くっそー！ もう一回！ 次は絶対止めます！",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "四度目。またしても、ソフィーの背中が遠ざかっていった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あはは、また抜かれちゃった。でも平気です、次こそ――",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "why",
+          "textJa": "挑み続けるのはいい。でも、なぜ抜かれたか考えた？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "なぜ……？ えっと、足が遅かったから……じゃ、ない？",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ソフィーの肩、ずっと見てました。そっか、だから毎回同じフェイクに乗っちゃうんだ。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "ask",
+          "textJa": "ソフィーに聞いてみたら？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "あら、わたしが教えるのはフランス語だけじゃないのよ。Regarde mes hanches.（腰を見て）",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "腰……！ Merci、ソフィー！ ……って、なんでGMまでメモしてるんですか！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_story_03",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "「次！」が言えない夜",
+      "when": {
+        "phases": [
+          "REGULAR"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "after": [
+          "camille_story_02"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合のあとのロッカールーム。みんなが帰ったあとも、カミーユはベンチに座ったままだった。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……最後のタッチダウン、わたしの裏でした。完全に、わたしのせいです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "いつもみたいに「次！」って言いたいのに、なんだか声が出てこなくて。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "no_smile",
+          "textJa": "今夜は無理に笑わなくていい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ずるいなあ、GM。そんなこと言われたら、泣いちゃうじゃないですか。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "しばらくして、彼女は小さく鼻をすすり、顔を上げた。"
+            }
+          ]
+        },
+        {
+          "id": "review",
+          "textJa": "明日、そのプレーを一緒に見返そう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……見返すの、ちょっとこわいです。でも逃げたら、また同じことをしますよね。……はい、お願いします。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_story_04",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "失敗ノート",
+      "when": {
+        "phases": [
+          "REGULAR"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        },
+        {
+          "role": "B",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "after": [
+          "camille_story_03"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "フィルムルーム。カミーユの手元に、真新しいノートがあった。表紙には大きく「失敗ノート」。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、見てください！ 抜かれたプレーを全部書くことにしたんです。もう二十個になりました！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……三番目と十一番目。同じ癖。内側に入られる前に、重心が後ろに残ってる。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わっ、ミオさん、いつからいたんですか!? ……でも、ほんとだ。同じ失敗してる。",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "fix",
+          "textJa": "同じ失敗をまとめて直そう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "一個直せば、三つ消える……！ これ、ゲームの攻略と一緒です！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……想定内。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "progress",
+          "textJa": "書けたことが、もう進歩だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えへへ。失敗を数えるの、前は大きらいだったけど、今はちょっと楽しいです。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_story_05",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "止まった足",
+      "when": {
+        "phases": [
+          "REGULAR"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "after": [
+          "camille_story_04"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ここ数試合、カミーユのプレーから勢いが消えていた。抜かれないよう、いつも一歩深く下がって守っている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……失敗ノート、もう五十ページを超えちゃって。開くたびに、わたしってダメだなって思うんです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから最近、ボールに飛び込むのをやめました。下がっていれば、少なくとも裏は取られないし。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……でも、ぜんぜん楽しくない。GM、わたし、どうしたらいいんでしょう。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "purpose",
+          "textJa": "怖がるために書き始めたんじゃないだろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あ。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "そうだ。次にやってみるために書いてたんだ。わたし、いつの間にか逆になってた。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "close",
+          "textJa": "一度ノートを閉じて、思い切りやってみよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "閉じる……。ちょっと不安だけど、やってみなきゃ分かんない、ですよね。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……それ言ったの、すごく久しぶりな気がします。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_story_06",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "待つという練習",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "after": [
+          "camille_story_05"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習中、カミーユが太ももを押さえてうずくまった。検査の結果は軽い張り。それでも一週間はプレー禁止になった。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "一週間も!? 無理です無理です、わたし、待つのがいちばん苦手なんですよ！",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "みんなの練習を見てるだけなんて、ゲームのロード画面を一週間ながめてるようなものです……。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "watch",
+          "textJa": "見ているだけでも学べることはある",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "見るだけで……？ うーん……じゃあ、相手のレシーバーの癖、全部書き出してみます！",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "翌日から、サイドラインにはノートを広げたカミーユの姿があった。"
+            }
+          ]
+        },
+        {
+          "id": "patience",
+          "textJa": "焦って戻れば、もっと長く休むことになる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……それは、いやです。分かりました。今回は、ちゃんと待ちます。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "セーブポイントで休憩中だと思うことにします！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_story_07",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "大一番の前夜",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "after": [
+          "camille_story_06"
+        ],
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "大一番の前夜。誰もいないスタジアムに、カミーユがひとりで立っていた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "明日、ライバル球団のエースを、わたしがマンツーマンで見ることになりました。……言われたとき、正直、足が震えました。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "前のわたしなら「任せてください！」って即答してた。今は、抜かれたときの絵もちゃんと浮かぶんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それでも、やりたい。……変ですか？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "brave",
+          "textJa": "怖さを知って挑むほうが強い",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。こわいのも、ちゃんと持っていきます。それで、ノートに書いたこと全部で守ってみせます。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "team",
+          "textJa": "チーム全員が君を信じている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "みんなが……。じゃあ、わたしも信じます。わたしのことも、みんなのことも！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_story_08",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "リーグ一への一歩",
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "after": [
+          "camille_story_07"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習場のすみ。カミーユが、すっかり角の丸くなったノートをGMに差し出した。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、これ。最初のページ、読んでみてください。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "一ページ目には、大きな字でこう書かれていた。「抜かれた。くやしい。でも次は止める！」"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あのころのわたし、失敗したらすぐ忘れようとしてました。今は、ちゃんと覚えておいて、次に使えます。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから宣言します。わたし、リーグ一のCBになります。失敗の数なら、もう誰にも負けませんから！",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "closest",
+          "textJa": "その日を、いちばん近くで見ている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "約束ですよ！ ……あ、二冊目のノート、もう始めてるんです。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "表紙は「成功ノート」……にしようと思ったけど、やっぱり「失敗ノート２」にしました！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "bonne",
+          "textJa": "Bonne chance（がんばれ）、カミーユ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GMのフランス語、発音よくなりましたね！ ……Merci. 絶対にかなえます。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "type": "FLAG",
+          "flag": "story_complete",
+          "role": "A"
+        }
+      ]
+    }
+  ]
+}

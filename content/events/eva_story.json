@@ -1,0 +1,841 @@
+{
+  "id": "eva_story",
+  "events": [
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_story_01",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "夜明けのワンマン練習",
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜明け前の練習場。照明もついていないフィールドで、誰かがひとりでボールを投げている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM？ 見られてたか。トライアウト組は、朝くらいしか芝を独り占めできないので。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "「指名漏れのQB」。昨日、記者にそう書かれました。事実だから、別にいいんです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、ここに来たのは美談になるためじゃない。勝つためです。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "chosen",
+          "textJa": "このチームが選んだのは君だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ずるい言い方ですね。そう言われたら、投げるしかないじゃないですか。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "次の1プレー。まずは今日の最初のパスからです。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "catch",
+          "textJa": "ボールを受けようか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "GMの手に、回転のきれいなボールが吸い込まれた。指先がじんと痛む。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "いい手してますね。……明日も、この時間にいます。来なくていいですけど。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ],
+      "requires": {},
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_story_02",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "デプスチャートの二番目",
+      "when": {
+        "phases": [
+          "PRESEASON"
+        ]
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "キャンプの宿舎。掲示板に貼り出されたデプスチャートの前で、エヴァが腕を組んで立っている。",
+          "location": "camp"
+        },
+        {
+          "speaker": "A",
+          "textJa": "QB2。……分かってます。ベテランが一枚上なのは、数字を見れば当然です。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "悔しいなんて言いません。言ったら言い訳みたいになるから。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ただ、GMには聞いておきたい。わたしに足りないのは何ですか。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "honest",
+          "textJa": "読みの速さ。あと半拍だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "半拍……。はい、心当たりがあります。セーフティの位置を確かめてから投げてる。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今夜から映像で詰めます。半拍なら、取り返せる。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "nothing",
+          "textJa": "足りないのは試合の数だけだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……それ、いちばん自分じゃどうにもならないやつじゃないですか。",
+              "expression": "FRUSTRATED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、分かりました。出番が来た日に、全部見せます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ],
+      "requires": {
+        "after": [
+          "eva_story_01"
+        ]
+      },
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_story_03",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "巻き戻せないテープ",
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のフィルムルーム。画面には、どこかの大学の試合が映っている。背番号は、エヴァと同じ7。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "大学4年の秋です。このプレーで、ひざを持っていかれました。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ポケットが崩れ、背後から突っ込んできたディフェンダーと一緒に、画面の中のエヴァが倒れる。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "何百回も見ました。投げ急いだのか、残りすぎたのか。答えはまだ出てません。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……スカウトの評価は「ひざに不安」。それで、どこからも名前を呼ばれなかった。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stop",
+          "textJa": "今夜はもう止めよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "GMがリモコンを取ると、エヴァは少しだけ抵抗して、それから手を離した。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ありがとうございます。ひとりだと、止める理由が見つからなくて。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "watch",
+          "textJa": "最後まで一緒に見よう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "え……。いいんですか。楽しい映像じゃないですよ。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……見てください。ここ。左のガードが一歩遅れてる。わたしのせいだけじゃ、なかったのかな。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ],
+      "requires": {
+        "after": [
+          "eva_story_02"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_story_04",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "先発の前夜",
+      "when": {
+        "phases": [
+          "REGULAR"
+        ]
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールーム。明日の先発がエヴァに決まり、仲間たちが騒いで帰っていった後。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "みんなの前では「任せて」って言いましたけど。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ベンチに座ったエヴァの指先が、テーピングの端を何度もいじっている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……手、震えてます？ 見なかったことにしてください。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "州大会の決勝でも、こんなことはなかったのに。プロって、こういうことなんですね。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "first",
+          "textJa": "最初のプレーだけ決めておこう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "最初のプレー……短いスラントで、ビーのスナップを確かめてから。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "はい。それだけなら、震えてても投げられる。次の1プレー、ですね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "secret",
+          "textJa": "震えてるのは秘密にしておく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……助かります。強がりなのは、自分でも分かってるんです。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも明日のハドルでは、ちゃんと強がってみせますから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ],
+      "requires": {
+        "after": [
+          "eva_story_03"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_story_05",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "雨と古傷",
+      "when": {
+        "phases": [
+          "REGULAR"
+        ]
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "雨の試合の翌日。インターセプト3つ。試合の後半、エヴァは右ひざをかばって歩いていた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ひざは関係ありません。読みを間違えた。それだけです。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "トレーナーに診てもらえ？ ……今それを言ったら、雨のせいにしてるみたいじゃないですか。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ここで外されたら、また「ひざに不安」に戻る。それだけは、嫌なんです。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "check",
+          "textJa": "診てもらうのは言い訳じゃない",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "長い沈黙のあと、エヴァは濡れたタオルを握りしめたまま、小さくうなずいた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……分かりました。診てもらいます。結果がどうでも、逃げずに聞きます。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "GMが言ったんですからね。言い訳じゃないって。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "trust",
+          "textJa": "痛むなら、私にだけは正直に言ってほしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そういう言い方、反則です。",
+              "expression": "FRUSTRATED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "痛いです。雨の日はいつも。……初めて人に言いました。明日、トレーナー室に行きます。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ],
+      "requires": {
+        "after": [
+          "eva_story_04"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_story_06",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "ハドルで言ったこと",
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "検査の結果は軽い炎症だった。数日ぶりの練習を終えたロッカールームで、エヴァが待っていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日、ハドルで言ったんです。「雨の日はひざが痛む。だから雨の日は、みんなの足を借りる」って。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "マヤは「まかせて！」って即答で、ビーは黙ってうなずいて。ソフィーには「やっと言った」って笑われました。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "強がってたのは、わたしだけだったみたいです。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "captain",
+          "textJa": "それが、チームの顔の仕事だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "チームの顔……。まだ早いですよ、そんなの。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、今日のハドルはいつもより静かでした。みんな、ちゃんと聞いてくれてた。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "plan",
+          "textJa": "雨の日のプレーを一緒に作ろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "短いパスとラン中心の、雨用のパッケージ。いいですね、それ。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "古い試合映像に、雨のなかで勝ったチームがいるんです。明日、持ってきます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ],
+      "requires": {
+        "after": [
+          "eva_story_05"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_story_07",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "名前を呼ばなかった球団",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "次の相手は、ライバル球団。そのヘッドコーチは、かつてエヴァの面談で「ひざは戻らない」と言った人だった。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日の練習のあと、向こうのコーチと廊下ですれ違いました。目も合わせなかった。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "見返したい、って思ってる自分がいます。でもそれで投げたら、たぶん崩れる。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。わたしは、何のために投げればいいですか。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "team",
+          "textJa": "今の仲間のために",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そうですね。過去の誰かのためじゃなく、ハドルの10人のために。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "見返すのは、勝ったあとでスコアボードにやってもらいます。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "play",
+          "textJa": "次の1プレーのために",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "わたしの口癖、取らないでください。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……でも、それが答えですね。相手が誰でも、次の1プレーをやるだけ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ],
+      "requires": {
+        "after": [
+          "eva_story_06"
+        ],
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_story_08",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "ポスターの中のQB",
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ラスベガスの大通り。建物の壁に、新しい球団ポスターが貼られている。真ん中に立っているのは、エヴァだった。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……恥ずかしいんですけど。これ、誰が決めたんですか。GMですか。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "さっき、子どもに背番号7のジャージを見せられて、サインを頼まれました。手が震えました。先発の前夜より。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "指名漏れのQBが、球団の顔、か。テキサスの母に写真を送ったら、泣いてました。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、まだ終わりじゃない。ボウルの舞台に立つまでは。……一緒に、行ってくれますよね。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "together",
+          "textJa": "もちろん。次の1プレーから",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。次の1プレーから。……ずっと、そうやって来ましたから。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "ポスターの前で、エヴァは少しだけ胸を張った。"
+            }
+          ]
+        },
+        {
+          "id": "proud",
+          "textJa": "君がこのチームの顔だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……もう否定しません。ここまで連れてきてくれたのは、あなたとみんなですけど。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "顔になったからには、勝たせます。約束です。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ],
+      "requires": {
+        "after": [
+          "eva_story_07"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false
+    }
+  ]
+}
