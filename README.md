@@ -158,5 +158,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 6 | T6-04 時間帯と天気（表示用、気候帯、決定論） | ✅ |
 | Phase 6 | T6-05 舞台画面（横） | ✅ |
 | Phase 6 | T6-06 縦レイアウトとタッチ操作 | ✅ |
+| Phase 6 | T6-07 1枚絵の差分・アルバム・回想 | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
