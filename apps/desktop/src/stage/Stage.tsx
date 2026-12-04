@@ -13,6 +13,7 @@ import { Portrait } from '../players/Portrait.tsx';
 import { playSe } from './audio.ts';
 import { useScene, useSceneSnapshot } from '../scene/useScene.ts';
 import { LAYER } from '../scene/director.ts';
+import { SceneBackdrop } from '../scene/SceneBackdrop.tsx';
 import { sceneBackground } from './background.ts';
 import { EventPlayer, eventFigure, outcomeLines } from './EventPlayer.tsx';
 
@@ -151,7 +152,8 @@ export function Stage({
   const sceneKey = event ? (event.kind === 'DATE' ? 'date' : 'event') : 'stage';
   useScene(sceneKey, { location: scene.location, time: scene.time, weather: scene.weather, kind: event?.kind }, event ? LAYER.event : LAYER.stage);
   const shown = useSceneSnapshot();
-  const backdrop = shown.scene === sceneKey ? shown.background?.url : undefined;
+  const picked = shown.scene === sceneKey ? shown.background : undefined;
+  const backdrop = <SceneBackdrop css={sceneBackground(scene, picked?.url, dashboard.user?.colors?.primary)} file={picked?.file} url={picked?.url} />;
   const outingLabel = t(data.settings.romance === 0 ? 'day.action.OUTING_FRIEND' : 'day.action.OUTING');
   const user = dashboard.user;
   const nm = dashboard.nextMatch;
@@ -174,14 +176,16 @@ export function Stage({
   );
   if (pictureOnly)
     return (
-      <section className="stage picture-only" style={{ background: sceneBackground(scene, backdrop) }} data-scene={scene.key}>
+      <section className="stage picture-only" data-scene={scene.key}>
+        {backdrop}
         <button type="button" className="stage-back" aria-label={t('stage.showUi')} onClick={() => setPictureOnly(false)}>
           {picture}
         </button>
       </section>
     );
   return (
-    <section className="stage" style={{ background: sceneBackground(scene, backdrop) }} data-scene={scene.key} aria-label={t('stage.heading')}>
+    <section className="stage" data-scene={scene.key} aria-label={t('stage.heading')}>
+      {backdrop}
       <header className="stage-header">
         <p>
           <span>

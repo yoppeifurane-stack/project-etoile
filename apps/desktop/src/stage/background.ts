@@ -50,10 +50,13 @@ const WEATHER: Record<Weather, string> = {
 export function sceneBackground(
   scene: { readonly location: SceneLocation; readonly time: TimeOfDay; readonly weather: Weather },
   picture?: string,
+  teamColor?: string,
 ): string {
   // A picture is drawn for its time and sky already: no tint over it.
   if (picture) return `url("${picture}") center / cover`;
   const tint = `linear-gradient(${TIME[scene.time]}, ${TIME[scene.time]}), linear-gradient(${WEATHER[scene.weather]}, ${WEATHER[scene.weather]})`;
   const [top, bottom] = PLACE[scene.location] ?? PLACE.city;
-  return `${tint}, linear-gradient(180deg, ${top}, ${bottom})`;
+  // the last fallback (docs/12 §6): the place's gradient with the club's colour rising from below
+  const team = teamColor && /^#[0-9a-fA-F]{6}$/.test(teamColor) ? `linear-gradient(180deg, ${teamColor}00 55%, ${teamColor}66), ` : '';
+  return `${tint}, ${team}linear-gradient(180deg, ${top}, ${bottom})`;
 }
