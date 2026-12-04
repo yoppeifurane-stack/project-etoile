@@ -1,0 +1,2541 @@
+{
+  "id": "match",
+  "events": [
+    {
+      "id": "match_01",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "試合球の行方",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "勝利のあとのロッカールーム。歓声の中、試合球が{A}の手に渡された。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "え、わたしですか？ ……いや、これはラインのみんなに。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日、一回もQBが倒されなかったんですよ。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "line",
+          "textJa": "じゃあ、ラインに渡そう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ボールがラインの輪に投げ込まれ、ロッカールームがもう一段沸いた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ほら。こっちのほうが、ずっといい顔してる。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "textJa": "その気持ちごと、受け取っておいて",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……じゃあ、みんなのぶんも預かっておきます。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_02",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "眠れない夜",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "勝利の夜。夜風に当たりに出ると、{A}がひとりで街を歩いていた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "最後のドライブが、頭の中で何回も再生されるんです。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "うれしくて、全然眠れなくて。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "walk",
+          "textJa": "少しだけ一緒に歩こう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "一周したら帰ります。……今日は、いい夜ですね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "sleep",
+          "textJa": "体は疲れてる。今夜はちゃんと休もう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "そうでした。明日の朝、また思い出して喜びます。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_03",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "勝った日のフィルム",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ],
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "翌朝のフィルムセッション。勝った試合なのに、コーチは次々と映像を止めていく。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "勝っても、反省点はこんなにあるんですね。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "good",
+          "textJa": "勝ちながら直せるのが、いちばん強い",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "負けてから直すより、ずっといい。メモ、ちゃんと取っておきます。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "enjoy",
+          "textJa": "直すのは大事。でも、勝ったことも忘れずに",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。両方とも、ちゃんと覚えておきます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_04",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "アイスバス",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ],
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "リカバリーの日。ジムの奥で、{A}が氷水の浴槽に肩までつかっていた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "つ、つめたい……。でも、勝った次の日の筋肉痛は、ちょっと気持ちいいんです。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "timer",
+          "textJa": "あと一分。数えてあげる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……五十八、五十九、六十！ 出ます！ 今すぐ出ます！",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "recover",
+          "textJa": "しっかり回復して、次も頼むよ",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "任せてください。次の試合までに、体は元通りにしておきます。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_05",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "出口のファン",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "スタジアムの関係者出口。勝利に沸くファンが、まだ帰らずに待っていた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、サインってどこに書けばいいんでしょう。帽子？ シャツ？",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "all",
+          "textJa": "待ってくれた人には、全員に書こう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "最後の一人に書き終えたころには、駐車場の明かりもまばらになっていた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "手が疲れました。でも、それより嬉しいです。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "ask",
+          "textJa": "本人に聞けばいい。きっと喜ぶ",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……聞いてみます。「どこにしますか」って、ちょっと照れますね。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_06",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "勝利のごはん",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "カフェテリアの夜。{A}のトレーには、いつもの倍の量の料理が載っていた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "勝った日は、食べていい日なんです。自分ルールです。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "join",
+          "textJa": "じゃあ、こっちも同じ量で",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "え、GMも？ ……完食できなかったら、わたしが食べますね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "protein",
+          "textJa": "回復のためにも、たんぱく質を多めにね",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ちゃんと考えてますよ。……デザートは別腹ですけど。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_07",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "二十四時間",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ],
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合の翌日。{A}が早くも、次の相手のスカウティングリポートを開いていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "次の相手、ランが強いんですよね。もう気になっちゃって。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "rule",
+          "textJa": "勝っても負けても、喜ぶのは二十四時間まで。あと少し味わおう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "まだ二十四時間たってないですもんね。……じゃあ、もう少しだけ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "start",
+          "textJa": "その切り替えの早さは武器だ",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとうございます。相手のラン、少しだけ先に見ておきます。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_08",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "逆転の夜",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "後半に追いついての逆転勝ち。ロッカールームはまだ熱気に包まれている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ハーフタイムのとき、正直ちょっと諦めかけてました。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、誰も下を向いてなかった。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "team",
+          "textJa": "それがこのチームの強さだ",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "このチームの一員で、よかったです。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "you",
+          "textJa": "君も、下を向いてなかった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……見てたんですね。そう言われると、なんだか照れます。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_09",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "次のラウンドへ",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "W"
+        ],
+        "phases": [
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 20,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "プレーオフの勝利。シーズンは、まだ終わらない。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あと一週間、このチームでフットボールができる。それがいちばん嬉しいです。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "more",
+          "textJa": "もう一週、もう一週と続けよう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。最後の試合まで、全部勝ちましょう。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "textJa": "今夜だけは、何も考えずに休もう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "そうします。……目を閉じたら、すぐ寝ちゃいそう。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_10",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "苦い勝ち",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ],
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "リカバリーの日。スコアは勝ち。それでも{A}の表情は晴れない。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "勝ったけど、内容はひどかったです。わたし自身も。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "win",
+          "textJa": "内容が悪くても勝てた。それは力だ",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そういう考え方もありますね。少し肩の力が抜けました。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "fix",
+          "textJa": "どこが悪かったか、一つずつ書き出そう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "書いてみたら三つだけでした。三つなら、一週間で直せます。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_11",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "静かなロッカールーム",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "敗戦のあとのロッカールーム。誰も口を開かない。",
+          "location": "locker"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "その沈黙を破ったのは、{A}だった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……今日のことは、今日のうちに悔しがろう。明日からまた、やり直そう。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "textJa": "その言葉に、続けて声をかける",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ひとり、またひとりと顔が上がっていく。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "GM、ありがとうございます。一人じゃ、続けられなかったかも。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "quiet",
+          "textJa": "今は、その一言だけで十分だ",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ロッカールームに、少しずつ片付けの音が戻ってきた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_12",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "空っぽのスタンド",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "観客の帰ったスタジアム。{A}がベンチに座ったまま、フィールドを見つめていた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM……。もう少しだけ、ここにいてもいいですか。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sit",
+          "textJa": "黙って隣に座る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "しばらくして、{A}が小さく息を吐いた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……よし。帰ります。次はここで、勝って座ります。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "cold",
+          "textJa": "冷えるから、ほどほどにね",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。……あと五分だけ。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_13",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "ターンオーバーの映像",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ],
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "フィルムルーム。{A}が同じプレーを何度も巻き戻している。ボールを失った場面だ。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "何回見ても、結果は変わらないんですけどね。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "cause",
+          "textJa": "結果じゃなく、その一つ前を見よう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "一つ前……あ、ここで構えが崩れてる。原因はこっちでした。",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "stop",
+          "textJa": "三回見たら、もう十分だ",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そうですね。止めます。続きは練習で取り返します。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_14",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "最後のプレー",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカーの前で、{A}がうつむいたまま着替えの手を止めている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あの最後のプレー、わたしが止めていれば……。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sixty",
+          "textJa": "試合は六十分。一つのプレーで決まったわけじゃない",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そう、ですよね。最初の六十分の一から、ちゃんと見直します。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "own",
+          "textJa": "その悔しさは、次の一回のために取っておこう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。同じ場面が来たら、今度は止めます。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_15",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "重すぎるバーベル",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ],
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ジムに、バーベルを置く音が荒く響いている。{A}だった。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "動いてないと、いろいろ考えちゃって。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "light",
+          "textJa": "今日は回復の日だ。重さを半分にしよう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そうでした。けがをしたら、もっと悔しいですもんね。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "talk",
+          "textJa": "一緒にストレッチしながら話そう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "体をほぐすうちに、{A}の言葉も少しずつほどけていった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "話したら、すっきりしました。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_16",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "屋台の夜",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合の帰り道。屋台の前で、{B}が{A}に紙皿を差し出していた。",
+          "location": "food_stall"
+        },
+        {
+          "speaker": "B",
+          "textJa": "ほら、食べなよ。食べないと元気出ないって。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ありがとう。今日は、なんだか食欲なくて。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "three",
+          "textJa": "三人で食べよう。おごるよ",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "GM、太っ腹！ ほら、{A}も。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……じゃあ、一つだけ。おいしい。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "watch",
+          "textJa": "二人に任せて、そっと見守る",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "少し離れて振り返ると、{A}が{B}の冗談に笑っていた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_17",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "数字は嘘をつかない",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ],
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "翌朝のオフィス。{A}がスタッツシートを真剣な顔で読み込んでいる。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "負けたけど、サードダウンの成功率は今季いちばんなんです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "数字を見ると、悪いことばかりじゃなかったって思えて。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "share",
+          "textJa": "それ、チームのみんなにも伝えよう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい！ ミーティングで話してみます。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "detail",
+          "textJa": "他の数字も一緒に見よう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "レッドゾーンは……ここが課題ですね。次の練習で取り組みます。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_18",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "大敗の夜の冗談",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "点差の開いた敗戦。重い空気のロッカールームで、{A}がわざと明るい声を出した。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "いやー、今日は相手に花を持たせすぎましたね！ 次はわたしたちが持つ番です。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "何人かが、思わず吹き出した。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "laugh",
+          "textJa": "一緒に笑う",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……笑ってくれて、よかった。ほんとは、わたしも悔しいんですけど。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "thanks",
+          "textJa": "あとで、ありがとうと伝える",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "バレてました？ 誰かが言わないと、って思っただけです。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_19",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "ドゥマン",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ],
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "リカバリーの日。{A}がノートに、直すことを箇条書きにしていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、フランス語で「明日」ってなんて言うんでしたっけ？",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "たしか「ドゥマン」。demain だ。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "title",
+          "textJa": "そのノートの題にしたら",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "demain。……いいですね。明日やることのノートだから。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "list",
+          "textJa": "その箇条書き、一つずつ練習に落とし込もう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "書くだけじゃなくて、やるまでがセットですね。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_20",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "終わったシーズン",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "L"
+        ],
+        "phases": [
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "プレーオフの敗戦。今季の最後の試合が終わった。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……もう、このメンバーで試合はできないんですね。今年は。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、ここまで来られたことは誇りに思います。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "proud",
+          "textJa": "ここまで来たのは、君たちの力だ",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "来年は、もっと先まで行きましょう。約束です。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "textJa": "まずはゆっくり休んでほしい",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。……休んだら、また始めます。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_21",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "記者に囲まれて",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "QB"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合後の会見室。今日、数々のパスを通した{A}が、記者に囲まれていた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "えっと……レシーバーのみんなが、全部捕ってくれたので。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "credit",
+          "textJa": "チームを立てる、いい答えだった",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "本心ですよ。わたしは投げただけですから。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "yours",
+          "textJa": "今日くらい、自分を褒めてもいい",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……じゃあ、ほんの少しだけ。今日のわたし、よかったです。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_22",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "サックの夜",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "W",
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "DE",
+              "DT",
+              "OLB"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "この日、{A}は相手QBを何度も地面に倒した。ロッカールームでは、その話でもちきりだ。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "一回目のサックで、相手のタックルの癖がわかったんです。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "how",
+          "textJa": "どんな癖だった？",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "外を警戒すると、内側の足が浮くんです。そこを突きました。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "praise",
+          "textJa": "今日のディフェンスの主役だ",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "主役……いい響きですね。来週も狙います。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_23",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "負けても光った",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "敗戦の夜。それでも今日の{A}は、チームでいちばん輝いていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "自分がよくても、負けたら意味ないです。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "meaning",
+          "textJa": "意味はある。次に勝つための材料だ",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そうですね。今日の自分を、次はチームの勝ちにつなげます。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "remember",
+          "textJa": "今日の動き、体に覚えさせておこう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いい日の感覚、忘れないうちに。明日、もう一回やってみます。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_24",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "決勝のキック",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "K"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "残り数秒のフィールドゴール。{A}の蹴ったボールが、ポールの間を抜けて試合を決めた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "蹴った瞬間のこと、正直あんまり覚えてないんです。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "気づいたら、みんなの下敷きになってました。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "routine",
+          "textJa": "いつもどおり蹴れた証拠だ",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "体がルーティンを覚えてたんですね。練習しててよかった。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "hero",
+          "textJa": "今夜のヒーローだ",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ヒーロー……。でもホルダーとスナッパーも、ヒーローですからね。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_25",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "トレーナーテント",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "W",
+          "L",
+          "T"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合中、{A}が接触のあとしばらく立てず、トレーナーに付き添われてベンチへ下がった。",
+          "location": "locker"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "検査の結果は打撲。試合の後半には、もうフィールドに戻っていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "心配かけてすみません。もう、ほとんど痛くないです。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "honest",
+          "textJa": "痛むときは、ちゃんと言うこと",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "約束します。無理して長く休むほうが、もっと嫌ですから。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "relief",
+          "textJa": "大事なくて、本当によかった",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "わたしもです。……今夜はしっかり冷やします。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_26",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "ゴムバンドの日",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ],
+        "result": [
+          "W",
+          "L",
+          "T"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ジムの隅。{A}がトレーナーの指示で、ゴムバンドを使った地道なリハビリを続けている。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "みんなが走ってるのを見ると、早く戻りたくなっちゃって。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "steps",
+          "textJa": "今日の一回が、復帰への一歩だ",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "一回ずつ。……そう思うと、この地味な運動も悪くないです。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "film",
+          "textJa": "体を休める間に、頭を鍛えよう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "フィルムなら、今でも見られますね。戻ったときに、前より賢くなってます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_27",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "立ち上がるまで",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "W",
+          "L",
+          "T"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "この日の試合、プレーのあとに{B}がフィールドに倒れたまま動かなかった。",
+          "location": "locker"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "しばらくして自分の足で歩いて戻った。足がつっただけだった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "{B}が倒れたとき、息が止まるかと思いました。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "B",
+          "textJa": "大げさだなあ。ほら、もう平気だよ。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "both",
+          "textJa": "二人とも、今夜はゆっくり休んで",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。{B}も、ちゃんと水分とってね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "はいはい。心配性なんだから。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "care",
+          "textJa": "{B}、明日もう一度トレーナーに見てもらおう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "GMまで……わかりました、念のため行きます。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "よかった。それなら安心です。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_28",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "はじめての勝利",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        }
+      ],
+      "requires": {
+        "flags": [],
+        "notFlags": [
+          "match_first_win"
+        ],
+        "after": [],
+        "level": {}
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "weight": 20,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "クラブにとって、はじめての勝利。ロッカールームの騒ぎは、いつまでも収まらない。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM！ わたしたち、勝ちましたよ！ このクラブで、はじめて！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "この試合球、オフィスに飾りましょう。ずっと。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "shelf",
+          "textJa": "いちばん目立つ棚に飾ろう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "その夜、オフィスの棚に、日付と点数を書いたボールが置かれた。",
+              "location": "office"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ここから始まったって、いつでも思い出せますね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "sign",
+          "textJa": "全員のサインを入れてから",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ボールが回され、ロッカールームじゅうの名前が書き込まれていった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "これで、みんなの勝利です。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "type": "FLAG",
+          "flag": "match_first_win"
+        }
+      ]
+    },
+    {
+      "id": "match_29",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "独走",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "W",
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "WR",
+              "RB",
+              "CB",
+              "S"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "この日、{A}は誰にも触れられないまま、フィールドの端から端まで走り切った。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "振り返ったら、誰もいなくて。途中から、自分の足音しか聞こえませんでした。",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "blocks",
+          "textJa": "あの独走を作ったブロックにも、礼を言いに行こう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "そうですね！ 道を開けてくれた人がいたから、走れたんです。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "replay",
+          "textJa": "あとで映像を一緒に見よう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "最初の一歩で抜けてたんですね。この角度、覚えておきます。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match_30",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "ゴールライン・スタンド",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "W",
+          "L"
+        ],
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "positions": [
+              "DE",
+              "DT",
+              "ILB",
+              "OLB",
+              "CB",
+              "S"
+            ]
+          }
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "1ヤードを守った4回の攻撃。最後のプレーで、{A}たちのディフェンスがボールキャリアを押し返した。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あの4プレー、一生忘れません。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "1ヤードって、あんなに長いんですね。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "wall",
+          "textJa": "あれが、このチームの壁だ",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "壁、ですか。……来週も、その壁でいます。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "detail",
+          "textJa": "最後のプレー、何を読んでいた？",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ランナーの肩が下がったんです。だから、低く当たりにいきました。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

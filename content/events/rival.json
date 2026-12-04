@@ -1,0 +1,2124 @@
+{
+  "id": "rival",
+  "events": [
+    {
+      "id": "rival_luana_01",
+      "kind": "RIVAL",
+      "trigger": "AUTO",
+      "titleJa": "通さないよ",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "luana"
+        },
+        {
+          "role": "B",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合が終わって一時間。着替えを済ませた{B}が、スマートフォンの画面を見て小さく笑っていた。"
+        },
+        {
+          "speaker": "B",
+          "textJa": "GM、ちょっと見て。ライバル球団の{A}から。欧州のころからの腐れ縁なの。……英語だから、ちゃんと読めてるか自信がなくて。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "画面には短い英文。「いいキャッチだった。でも、あのルートの癖は欧州のころから変わってない。次は、ここは通さないよ」"
+        },
+        {
+          "speaker": "B",
+          "textJa": "癖、ですって。失礼しちゃう。……ほら、GM。返事の英語、言ってみて？",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "reply",
+          "textJa": "一緒に返事を考える",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "二人で辞書を引きながら、短い返事を作った。"
+            },
+            {
+              "speaker": "B",
+              "textJa": "「次も捕る」。……結局、シンプルがいちばんね。送信。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "film",
+          "textJa": "その癖、映像で確かめよう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "B",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "……悔しいけど、あの子の目は確かなのよ。明日、見せて。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rival_luana_02",
+      "kind": "RIVAL",
+      "trigger": "AUTO",
+      "titleJa": "コーヒーの流儀",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ],
+        "months": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "luana"
+        },
+        {
+          "role": "B",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "after": [
+          "rival_luana_01"
+        ]
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの昼下がり。{B}に呼ばれたカフェのテラスで、日に焼けた女性がこちらに手を振った。",
+          "location": "cafe"
+        },
+        {
+          "speaker": "A",
+          "textJa": "やあ、あなたがGM？ {A}。この子の天敵ってところかな。休暇でこっちに来たから、顔を見にね。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "天敵じゃなくて、腐れ縁。……{A}、またそんなに濃いコーヒー。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ブラジルのコーヒーはこうじゃなきゃ。あなたのカフェ・クレームこそ、ほとんどミルクじゃない。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……でもね、冬のあいだ、あなたのルートの映像ばかり見てた。言葉も分からない国に渡って、あれだけ捕るんだもの。ちょっと悔しかったよ。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask",
+          "textJa": "何を見ていたのか聞く",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "B",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "最後の一歩で、肩が先に開くの。……教えるのはこれっきり。次の試合じゃ、もう通さないからね。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "B",
+              "textJa": "Merci。お礼はフランス語で言ってあげる。意味は自分で調べて。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "europe",
+          "textJa": "欧州時代の話を聞く",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "雨の試合で、二人とも泥だらけになって……。ふふ、GMには内緒の話もあるけど。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rival_luana_03",
+      "kind": "RIVAL",
+      "trigger": "AUTO",
+      "titleJa": "寒い日のコーヒー豆",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "DAY"
+        ],
+        "months": [
+          11,
+          12,
+          1
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "luana"
+        },
+        {
+          "role": "B",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "after": [
+          "rival_luana_02"
+        ]
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "冷え込んだ試合の日。ロッカーに、{B}あての小さな包みが届いていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……{A}から。ブラジルのコーヒー豆と、カードが一枚。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "丸い字でこう書いてある。「寒い日は嫌い。でも、寒い日に縮こまったプレーをされるほうが、もっと嫌い。思いきり走って。ここは通さないけどね」"
+        },
+        {
+          "speaker": "B",
+          "textJa": "自分は寒いのが大の苦手なくせに。……GM、試合のあとで、これを淹れてくれる？ 砂糖はなしでね。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "after",
+          "textJa": "試合のあとで一緒に飲もう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "約束よ。……さあ、走ってくる。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "thanks",
+          "textJa": "お礼を送ろう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "フランス語で送ってやるわ。「Merci, mon amie」。……今度は、あの子が辞書を引く番。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rival_hanna_01",
+      "kind": "RIVAL",
+      "trigger": "AUTO",
+      "titleJa": "空港のスカウティング",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ],
+        "slots": [
+          "DAY"
+        ],
+        "locations": [
+          "airport"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "hanna"
+        },
+        {
+          "role": "B",
+          "char": "nico"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征の朝の空港。搭乗口のベンチで、背の高い眼鏡の女性が時刻表の冊子をめくっていた。",
+          "location": "airport"
+        },
+        {
+          "speaker": "B",
+          "textJa": "あら、{A}じゃない。乗り継ぎ？ ……さっきから、ずっとこっち見てたでしょ。見とれてた？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "いいえ。あなたの歩き方を見ていました。右足に体重が残る癖があります。スピンに入る前の、0.2秒。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "次に対戦するときは、そこを押さえます。計算どおりです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……は？ GM、今の聞いた？ 空港でスカウティングされたんだけど。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "calm",
+          "textJa": "挑発に乗るな",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "乗ってない。燃えてるだけ。……その計算、次は全部壊してあげる。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "fix",
+          "textJa": "癖を直すいい機会だ",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "B",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "……悔しいけど、聞いちゃったものは使う。明日、足の運びを見てくれる？",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rival_hanna_02",
+      "kind": "RIVAL",
+      "trigger": "AUTO",
+      "titleJa": "黒パンの店",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ],
+        "months": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "hanna"
+        },
+        {
+          "role": "B",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "after": [
+          "rival_hanna_01"
+        ]
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの日。{B}の買い物に付き合っていると、小さなドイツパンの店の前で、{B}が足を止めた。",
+          "location": "city"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……うそでしょ。なんでいるの。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "この街で黒パンが買えるのは、この店だけです。オフは毎年、この近くでトレーニングをしていますから。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "B",
+          "textJa": "ふうん。……ねえ。あんたも、わたしのこと「見た目だけ」って思ってる？",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "見た目はデータに入りません。わたしが見ているのは、あなたの一歩目の速さと、手の使い方だけです。そして、その数字は本物です。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "record",
+          "textJa": "今の言葉、録音しておけばよかったな",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "ほんとよ。SNSに載せたら、みんな黙るのに。……載せないけどね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "bread",
+          "textJa": "黒パンを三人分買う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "酸味が強いので、最初は薄く切ってください。計算どおりの味がします。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "B",
+              "textJa": "パンにまで計算って、ある？ ……ふふ、変な人。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rival_hanna_03",
+      "kind": "RIVAL",
+      "trigger": "AUTO",
+      "titleJa": "三十ページの分析",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "hanna"
+        },
+        {
+          "role": "B",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "after": [
+          "rival_hanna_02"
+        ]
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "その夜、{B}のメールに長い添付ファイルが届いた。差出人は{A}。"
+        },
+        {
+          "speaker": "B",
+          "textJa": "「今季のあなたのパスラッシュ全記録と分析」……三十ページもあるんだけど。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "最後のページに一行だけ。「あなたの見た目について書く欄はありません。データだけです。次の対戦を楽しみにしています」",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……なによ。こういうの、ずるくない？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "read",
+          "textJa": "一緒に読み込もう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "B",
+              "levels": 1
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "うん。あいつの目に映ってるわたし、ちょっと知りたい。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "field",
+          "textJa": "返事は試合でしよう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "当然。計算外の一歩、見せてあげる。……見とれてなさいよ、{A}。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rival_tayla_01",
+      "kind": "RIVAL",
+      "trigger": "AUTO",
+      "titleJa": "スタンドからの大声",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "DAY"
+        ],
+        "phases": [
+          "REGULAR"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "tayla"
+        },
+        {
+          "role": "B",
+          "char": "bea"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合前のウォームアップ。スタンドの最前列から、やけに大きな声が飛んできた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "おーい、{B}！ 今週はうちがバイだから、あんたのスナップを見に来たよ！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……{A}。声、大きい……。みんな、こっち見てる……。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "次に当たるときは、真ん中を押し込むからね！ 試合が終わったら肉食べに行こう！ ノー・ウォーリーズ！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……GM。あの人、いつもああなの。リーグでいちばん重たい相手。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "wave",
+          "textJa": "手を振り返してやれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "……小さくなら。……うん、振った。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "show",
+          "textJa": "いい偵察が来た。見せつけよう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "……うん。真ん中は、一歩も動かさない。守るよ。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rival_tayla_02",
+      "kind": "RIVAL",
+      "trigger": "AUTO",
+      "titleJa": "公園のバーベキュー",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ],
+        "months": [
+          6,
+          7
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "tayla"
+        },
+        {
+          "role": "B",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "after": [
+          "rival_tayla_01"
+        ]
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夏休みの公園。煙の向こうで、{A}がトングを振り回していた。{B}は「どうしても」と誘われたらしい。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GMも来たね！ 肉は焼けた順に食べる。ルールはそれだけ、細かいのはなし！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……わたし、こういう大勢の集まり、あんまり得意じゃなくて。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "知ってる。だから、木陰の端っこの席を取っておいた。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……{B}、あんたと組み合うとさ、押しても押しても動かないんだよ。派手じゃないけど、あれがいちばんすごいって、こっちはちゃんと分かってるから。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "treasure",
+          "textJa": "今の言葉、大事にしろよ",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "……うん。……誰かが見てくれてるなんて、思ってなかった。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "grill",
+          "textJa": "肉の焼き方を教わる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいね！ 焼き加減もスナップと一緒、タイミングが命！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……ふふ。それなら、わたし、得意かも。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rival_tayla_03",
+      "kind": "RIVAL",
+      "trigger": "AUTO",
+      "titleJa": "冬のクリスマスの箱",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "months": [
+          12
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "tayla"
+        },
+        {
+          "role": "B",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "after": [
+          "rival_tayla_02"
+        ]
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "12月の試合のあと。{B}の荷物の上に、大きな段ボール箱が置かれていた。送り主は{A}。"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……バーベキューソースが三本。それと、サンタの帽子をかぶったカンガルーのカード。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "カードにはこうある。「こっちのクリスマスは寒すぎ！ 夏のクリスマスが恋しいよ。でも、あんたが編んでくれたマフラーで乗り切る」"
+        },
+        {
+          "speaker": "B",
+          "textJa": "先週、手編みのマフラーを送ったの。……ちゃんと届いたんだ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "call",
+          "textJa": "お礼の電話をかけたらどうだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "電話の向こうから、大きな笑い声が漏れてきた。{B}は受話口を耳から少し離して、それでも笑っていた。"
+            }
+          ]
+        },
+        {
+          "id": "knit",
+          "textJa": "来年の分も編まないとな",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "……うん。次は帽子も。……試合では、手加減しないけど。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rival_imogen_01",
+      "kind": "RIVAL",
+      "trigger": "AUTO",
+      "titleJa": "封蝋の手紙",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "imogen"
+        },
+        {
+          "role": "B",
+          "char": "chloe"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合前のロッカールーム。{B}が、封蝋のついた手紙を手にしていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "B",
+          "textJa": "{A}からです。欧州代表で一緒だった主将の。……今どき手書きの手紙なんて、あの人らしい。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "端正な字でこう書かれていた。「あなたが戻ってきたこと、嬉しく思います。ただし、中途半端な覚悟なら、フィールドには立たないこと。紳士淑女らしく、勝ちましょう」"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……試されてますね、わたし。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "play",
+          "textJa": "覚悟はプレーで見せればいい",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "ええ。焦らない、焦らない。……でも今日は、少しだけ急ぎたい気分です。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "letter",
+          "textJa": "返事を書こう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "じゃあ、試合のあとで。便箋もちゃんとしたのを買わないと。あの人、そういうところに厳しいので。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rival_imogen_02",
+      "kind": "RIVAL",
+      "trigger": "AUTO",
+      "titleJa": "バラ園の紅茶",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ],
+        "months": [
+          5,
+          6
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "imogen"
+        },
+        {
+          "role": "B",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "after": [
+          "rival_imogen_01"
+        ]
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "街の植物園のバラ園。オフで訪れていた{A}を、{B}が案内していた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はじめまして、GM。{A}です。……{B}、あなたのワッフルは相変わらず見事ね。アールグレイによく合うわ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それで？ 今もまだ、支える側のままでいるつもり？ あなたはいつも、自分の番を人に譲る子だった。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……今度は譲りません。もう一度、自分で輝くために来たんです。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "answer",
+          "textJa": "聞いてのとおりです",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いい顔になったわね。……それなら次は、敵として全力で迎えるわ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "advice",
+          "textJa": "ブロックの助言を求める",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "B",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "手は内側、腰は低く。最初の一歩は短く。……教えるのは今日だけよ。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "B",
+              "textJa": "ありがとう、キャプテン。……やっぱり、そう呼んじゃいますね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rival_imogen_03",
+      "kind": "RIVAL",
+      "trigger": "AUTO",
+      "titleJa": "最後の一年",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ],
+        "months": [
+          2,
+          3
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "imogen"
+        },
+        {
+          "role": "B",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "after": [
+          "rival_imogen_02"
+        ]
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "シーズンを終えて間もないころ。{A}から{B}に電話があり、街のカフェで会うことになった。",
+          "location": "cafe"
+        },
+        {
+          "speaker": "A",
+          "textJa": "次のシーズンで、最後にしようかと思っているの。引退する前に、もう一度だけ優勝したい。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "B",
+          "textJa": "あら。あなたが弱気なんて、珍しい。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "わたしは一度、スパイクを箱にしまいました。それでも戻ってこられた。……焦らない、焦らない。決めるのは、最後の試合のあとでいいんです。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……昔は、わたしがあなたにそう言う側だったのにね。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "both",
+          "textJa": "二人とも、優勝を目指せばいい",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "ええ。だから来季は、お互い手加減なしです。紳士淑女らしく、ね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "tea",
+          "textJa": "紅茶をもう一杯頼む",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "アールグレイを。……ここのは少し薄いけれど、今日は文句を言わないでおくわ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rival_valeria_01",
+      "kind": "RIVAL",
+      "trigger": "AUTO",
+      "titleJa": "テレビ越しの宣戦布告",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "valeria"
+        },
+        {
+          "role": "B",
+          "char": "eva"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "自分たちの試合を終えたロッカールーム。テレビでは、別会場の試合後インタビューが流れていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "{B}？ 大学で何回倒したかなんて、もう数えてない。プロでも同じ。絶対、逃がさないから！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……相変わらず、声が大きい。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "B",
+          "textJa": "大学のとき、あの子には7回サックされました。数えてないのは向こうだけです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "B",
+          "textJa": "言い訳はしません。次に会ったら、次の1プレーで返すだけです。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "film",
+          "textJa": "あの子のブリッツの映像を集めておく",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "B",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "お願いします。外からの入り方に、きっと癖があるはずなんです。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "face",
+          "textJa": "いい顔をしている",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "……そんなに顔に出てました？ 気をつけます。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rival_valeria_02",
+      "kind": "RIVAL",
+      "trigger": "AUTO",
+      "titleJa": "早朝のグラウンド",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ],
+        "months": [
+          4,
+          5,
+          6
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "valeria"
+        },
+        {
+          "role": "B",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "after": [
+          "rival_valeria_01"
+        ]
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "まだ日の昇りきらない朝。{B}の自主練習に付き合って街の公園のグラウンドへ行くと、先客がいた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……なんでいるの、{B}。オフのあいだ、わたし、こっちのジムで鍛えてるんだけど。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "それはこっちの台詞です。ここ、わたしのチームの街ですから。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ひざ、もう平気なの。大学の最後の年に、あんたがひざを痛めたって聞いて。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それから何回勝っても、ぜんぜん嬉しくなかった。……だから、戻ってきてくれてよかった。言っとくけど、それだけだから！",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "run",
+          "textJa": "二人で走ったらどうだ",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "無言のまま、二人は並んで走り出した。どちらも、少しずつペースを上げていく。"
+            }
+          ]
+        },
+        {
+          "id": "say",
+          "textJa": "{B}、何か言ってやれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "……わたしも、あなたのいないリーグじゃ物足りなかったと思う。次の1プレーで、それを証明します。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rival_valeria_03",
+      "kind": "RIVAL",
+      "trigger": "AUTO",
+      "titleJa": "辛いサルサと甘いパイ",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ],
+        "months": [
+          7
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "valeria"
+        },
+        {
+          "role": "B",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "after": [
+          "rival_valeria_02"
+        ]
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夏の夜の屋台通り。辛い匂いが漂う一軒で、エプロン姿の{A}が手を振った。知り合いの店を手伝っているらしい。",
+          "location": "food_stall"
+        },
+        {
+          "speaker": "A",
+          "textJa": "{B}、GMも！ 食べてって。わたしのサルサ、いちばん辛いやつ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……ちょうどよかった。チェリーパイを焼いてきたんです。甘いもので中和します。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "甘いのと辛いの、交互に食べたら止まらないじゃん……。ずるい。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "来季も、たぶん何回かは倒されます。でも、そのたびに起き上がりますから。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "知ってる。だから、何回でも倒しに行く。……逃がさないから！",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "toast",
+          "textJa": "三人で乾杯しよう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "辛さで涙目になりながら、二人は同時にグラスを上げた。"
+            }
+          ]
+        },
+        {
+          "id": "spicy",
+          "textJa": "いちばん辛いのに挑戦する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "GM、無理しないで……あ、もう遅いですね。お水、どうぞ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rival_seoyeon_01",
+      "kind": "RIVAL",
+      "trigger": "AUTO",
+      "titleJa": "近道はしない",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ],
+        "months": [
+          3,
+          4,
+          5
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seoyeon"
+        },
+        {
+          "role": "B",
+          "char": "maya"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休みの日の夜明け前。「早起きは無理」とこぼしながら、{B}は街はずれの山道の入口までついてきた。",
+          "location": "city"
+        },
+        {
+          "speaker": "B",
+          "textJa": "GM、ほら、あっちの斜面をまっすぐ登れば近道だよ。まかせて！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……近道は、しないほうがいい。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "振り返ると、登山靴の女性が立っていた。ライバル球団のフルバック、{A}だった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "道は、つくるもの。……斜面を崩すと、あとから来る人が困る。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……な、なにそれ。初対面でいきなりお説教？",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "right",
+          "textJa": "彼女の言うとおりだ",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "……ちぇっ、わかったよ。……あの人のブロック、映像で見たことある。ほんとに、まっすぐ道を開ける人なんだよね。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "climb",
+          "textJa": "一緒に登らないか誘う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "三人で登った山道で、{A}はほとんど口をきかなかった。ただ、遅れた{B}を、頂上で黙って待っていた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rival_seoyeon_02",
+      "kind": "RIVAL",
+      "trigger": "AUTO",
+      "titleJa": "まっすぐな一本の道",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seoyeon"
+        },
+        {
+          "role": "B",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "after": [
+          "rival_seoyeon_01"
+        ]
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "キックオフまで、あと数時間。ロッカールームのテレビには、先に始まった別会場の試合が映っていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "B",
+          "textJa": "GM、今の見た!? {A}のリードブロック。ランナーの前に、道がまっすぐ一本できてた。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "自分は目立たなくても、後ろの人のために道を開ける。……ちょっと、かっこいいじゃん。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "よし、決めた。今日は、開けてもらった道を誰よりも速く駆け抜ける。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "eye",
+          "textJa": "穴が開く瞬間を見る目を磨こう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "B",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "うん。ブロックが当たる半歩前に、足を決める。……やってみる！",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "spirit",
+          "textJa": "その意気だ",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "まかせて！ ラインのみんなにも、今日はいっぱいお礼を言わなきゃ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rival_seoyeon_03",
+      "kind": "RIVAL",
+      "trigger": "AUTO",
+      "titleJa": "「道」の一文字",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ],
+        "months": [
+          6,
+          7
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seoyeon"
+        },
+        {
+          "role": "B",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "after": [
+          "rival_seoyeon_02"
+        ]
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夏休みの夜。{B}が予約したのは、いつものにぎやかな店ではなく、静かな海鮮料理の店だった。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ここ、静かでいい。わたしが騒がしい店を苦手なこと、どうして。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "B",
+          "textJa": "前に、あなたの記事で読んだの。わたし、こう見えて、人の話はちゃんと聞いてるんだから。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あなたの走りも、ずっと見てた。開けた道を、いつも少しだけ広く使う。……いいランナー。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "{A}は鞄から一枚の半紙を取り出した。墨で大きく「道」と書かれている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あげる。あなたは、自分の道を走って。誰かのためだけじゃなくて。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "keep",
+          "textJa": "大切に飾ろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "うん。……ロッカーのいちばん目につくところに貼る。毎朝、見るために。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "return",
+          "textJa": "{B}も何か返したらどうだ",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "じゃあ次は、わたしの好きな店に連れてく。……静かな席、ちゃんと取るから！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rival_amara_01",
+      "kind": "RIVAL",
+      "trigger": "AUTO",
+      "titleJa": "一枚の写真と詩",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "amara"
+        },
+        {
+          "role": "B",
+          "char": "mio"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "シャワーを終えた{B}のところへ、チームの広報担当がタブレットを持ってきた。"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ライバル球団の新星、{A}の投稿だった。{B}がパスを読んで飛び出した瞬間の写真に、短い英語の詩が添えられている。"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……「誰よりも先に、答えを知っている人」。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……想定外。……でも、この写真、角度がいい。",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "reply",
+          "textJa": "返事をしてみたらどうだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "……話すのは苦手。……書くなら、少し。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "長い時間をかけて、{B}は英語で一行だけ返した。「ありがとう。次は、あなたの読みを見せて」"
+            }
+          ]
+        },
+        {
+          "id": "film",
+          "textJa": "彼女の映像も見ておこう",
+          "effects": [
+            {
+              "type": "KNACK",
+              "role": "B",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "……うん。この人、速い。……でも、読みはまだ若い。こっちも、見ておく。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rival_amara_02",
+      "kind": "RIVAL",
+      "trigger": "AUTO",
+      "titleJa": "写真展の図解",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ],
+        "months": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "amara"
+        },
+        {
+          "role": "B",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "after": [
+          "rival_amara_01"
+        ]
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "静かな平日の美術館。写真展の会場で、{B}がふと足を止めた。カメラを首にかけた背の高い女性が、こちらを見て固まっている。",
+          "location": "museum"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あ。{B}、さん。わたし、{A}です。あの、写真の……。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ごめんなさい。記事でいつも、あなたと比べられて。……それが、少しだけ苦しくて。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……比べなくていい。読みは、人それぞれ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "{B}は手帳を取り出すと、言葉の代わりに、守備の配置図をさらさらと描き始めた。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "watch",
+          "textJa": "二人の図解を見守る",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "言葉はほとんどなかった。けれど、図の上の矢印は、二人のあいだを何度も行き来していた。"
+            }
+          ]
+        },
+        {
+          "id": "explain",
+          "textJa": "{B}の読みを話してやれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "……ここ。ガードの重心。……ここを見れば、ランかパスか、分かる。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……もう一度、見せて。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rival_amara_03",
+      "kind": "RIVAL",
+      "trigger": "AUTO",
+      "titleJa": "夕焼けの一枚",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ],
+        "months": [
+          6,
+          7
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "amara"
+        },
+        {
+          "role": "B",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "after": [
+          "rival_amara_02"
+        ]
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夏の夕暮れ。{A}に誘われて、{B}とGMは街を見下ろす丘に来ていた。",
+          "location": "night_view"
+        },
+        {
+          "speaker": "A",
+          "textJa": "夕焼け、好きなんです。……毎日違うのに、毎日ちゃんと来てくれるから。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "これ、あなたに。……わたしが撮った中で、いちばん好きな一枚です。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "写真には、パスを読み切って飛び出す{B}の背中が写っていた。裏には、短い詩が一行。"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……想定内。……でも、うれしい。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "次は、あなたの読みも、見せて。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sunset",
+          "textJa": "日が沈むまで三人で見ていよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "空が紫に変わるまで、誰も帰ろうとは言わなかった。"
+            }
+          ]
+        },
+        {
+          "id": "matcha",
+          "textJa": "お返しに抹茶をごちそうしたら？",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "……今度、家で点てる。……猫も、いる。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ねこ……！ 行きます、絶対。",
+              "expression": "SURPRISED"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

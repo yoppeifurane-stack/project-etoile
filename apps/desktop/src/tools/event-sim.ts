@@ -70,6 +70,8 @@ interface Year {
   offEvents: number;
   newSeen: number;
   slotMs: number[];
+  /** Knack levels the user's players got from the events (docs/02 §11.10). */
+  knacks: number;
 }
 const seen = new Set<string>();
 const cast = new Map<string, number>();
@@ -82,7 +84,9 @@ const t0 = performance.now();
 async function play(e: EventView, date: string): Promise<ActionData> {
   const n = e.choices.length;
   const pick = n ? e.choices[Math.floor(unit('choice', e.id, date) * n)]! : undefined;
-  return job<ActionData>({ kind: 'chooseEvent', ...(pick ? { choice: pick.id } : {}) });
+  const r = await job<ActionData>({ kind: 'chooseEvent', ...(pick ? { choice: pick.id } : {}) });
+  if (y) for (const l of r.outcome?.lines ?? []) if (l.kind === 'KNACK') y.knacks += l.points;
+  return r;
 }
 function count(e: EventView, phase: string) {
   if (!y) return;
@@ -106,7 +110,7 @@ for (;;) {
   const cal = s.calendar;
   if (cal.year - year0 >= seasons) break;
   if (!y || y.year !== cal.year) {
-    y = { year: cal.year, events: 0, byKind: new Map(), byTrigger: new Map(), seasonDays: 0, seasonEvents: 0, offDays: 0, offEvents: 0, newSeen: 0, slotMs: [] };
+    y = { year: cal.year, events: 0, byKind: new Map(), byTrigger: new Map(), seasonDays: 0, seasonEvents: 0, offDays: 0, offEvents: 0, newSeen: 0, slotMs: [], knacks: 0 };
     years.push(y);
     console.log(`year ${cal.year} (${((performance.now() - t0) / 1000).toFixed(0)}s)`);
   }
@@ -182,6 +186,25 @@ const rows = years.map((x) => {
     ms.length ? ms[Math.floor(ms.length * 0.95)]!.toFixed(0) : '',
   ];
 });
+// The knack rate the AI clubs should match (T6-20): the user's knack levels a year over the
+// user's player-weeks an AI player could get one in (a game with at least minSnapShare).
+const minShare = c.abilityGrowth.epiphany.minSnapShare;
+const weeksRows = await db.query(
+  `SELECT s.year, COUNT(*) AS n FROM (
+      SELECT m.season_id, x.player_id,
+             MAX(CASE WHEN mx.off > 0 THEN 1.0 * x.snaps_off / mx.off ELSE 0 END, CASE WHEN mx.def > 0 THEN 1.0 * x.snaps_def / mx.def ELSE 0 END) AS share
+        FROM match_player_stats x JOIN matches m ON m.match_id = x.match_id JOIN teams t ON t.team_id = x.team_id AND t.is_user = 1
+        JOIN (SELECT match_id, team_id, MAX(snaps_off) AS off, MAX(snaps_def) AS def FROM match_player_stats GROUP BY match_id, team_id) mx
+          ON mx.match_id = x.match_id AND mx.team_id = x.team_id
+       WHERE m.status = 'FINAL' AND m.kind IN ('REGULAR', 'PLAYOFF')) q JOIN seasons s ON s.season_id = q.season_id
+    WHERE q.share >= ? GROUP BY s.year`,
+  [minShare],
+);
+const weeks = new Map(weeksRows.map((r) => [Number(r['year']), Number(r['n'])]));
+const knackRows = years.map((x) => {
+  const w = weeks.get(x.year) ?? 0;
+  return [String(x.year), String(x.knacks), String(w), w ? (x.knacks / w).toFixed(4) : ''];
+});
 const castRows = [...cast].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 20).map(([n, k]) => [n, String(k)]);
 const never = c.events.filter((e) => !seen.has(e.id)).map((e) => e.id);
 const text = [
@@ -193,6 +216,12 @@ const text = [
   '## By year',
   '',
   mdTable(['year', 'events', '/day in season', '/day off-season', 'seen (cumulative)', 'not seen', ...kinds, 'p95 ms a slot'], rows),
+  '',
+  '## Knacks (docs/02 §11.10)',
+  '',
+  `The user's knack levels from the events, over the player-weeks with a snap share of ${minShare} or more: the rate an AI club's player gets one (\`ability_growth.json\` knack.aiPerWeek, now ${c.abilityGrowth.knack.aiPerWeek}).`,
+  '',
+  mdTable(['year', 'knack levels', 'player-weeks', 'per player-week'], knackRows),
   '',
   '## Who is cast (top 20)',
   '',
