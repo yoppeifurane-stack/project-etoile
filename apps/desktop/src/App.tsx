@@ -17,6 +17,7 @@ import { tauriSaveStore, type SaveStore, type SlotName } from './save-slots/stor
 import { loadBrowserStore } from './save-slots/browser-store.ts';
 import { prepareLearning, settleSpends } from './learning/setup.ts';
 import { learningApi } from './learning/api.ts';
+import { partnerLine, pickBy } from './learning/partnerLines.ts';
 import { usesApi } from './learning/uses.ts';
 import { audioAvailable, speak } from './learning/speech.ts';
 import { Vocabulary, type Voice } from './learning/Vocabulary.tsx';
@@ -39,6 +40,7 @@ import type {
   AlbumData,
   MemorialData,
   MemorialNotice,
+  PartnerData,
   ActionData,
   EventOutcome,
   EventView,
@@ -192,6 +194,22 @@ export function App({
   const [stage, setStage] = useState<StageData | null>(null);
   const [album, setAlbum] = useState<AlbumData | null>(null);
   const [memorials, setMemorials] = useState<MemorialData | null>(null);
+  const [partner, setPartner] = useState<PartnerData | null>(null);
+  /** Her line with a learned word in her own scene (T6-14). */
+  const [partnerSay, setPartnerSay] = useState<string | undefined>(undefined);
+  // The learning partner's own scene brings back a word the user learned (T6-14).
+  const partnerEvent = stage?.event?.partnerWord ? stage.event.id : undefined;
+  useEffect(() => {
+    setPartnerSay(undefined);
+    if (!partnerEvent || !learning || !stage?.event) return;
+    const lines = partner?.lines.EVENT ?? [];
+    void learning.learned(10).then((words) => {
+      const word = pickBy(words, partnerEvent);
+      const tpl = pickBy(lines, partnerEvent);
+      setPartnerSay(word && tpl ? partnerLine(tpl, word) : undefined);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [partnerEvent, learning, partner]);
   const [outcome, setOutcome] = useState<{ outcome: EventOutcome; cast: EventView['cast']; place?: string } | null>(null);
   const [replay, setReplay] = useState<ReplayData | null>(null);
   const [characters, setCharacters] = useState<CharactersData | null>(null);
@@ -483,6 +501,7 @@ export function App({
             run(async () => setGameplan((await jobs.run({ kind: 'gameplan' })).data));
           if (section === 'CONTRACTS')
             run(async () => setContracts((await jobs.run({ kind: 'contracts' })).data));
+          if (section === 'VOCABULARY') run(async () => setPartner((await jobs.run({ kind: 'partner' })).data));
           if (section === 'TRAINING')
             run(async () => setPractice((await jobs.run({ kind: 'practice' })).data));
           if (section === 'SCOUTING')
@@ -959,7 +978,29 @@ export function App({
                 }}
               /> : <p>{t('app.loading')}</p>;
         else if (screen.section === 'VOCABULARY')
-          main = learning ? <Vocabulary api={learning} voice={VOICE} uses={uses} /> : <p>{t('learn.noDatabase')}</p>;
+          main = learning ? (
+            <Vocabulary
+              api={learning}
+              voice={VOICE}
+              uses={uses}
+              partner={
+                partner && data
+                  ? {
+                      data: partner,
+                      club: data.user,
+                      choose: async (player) => setPartner((await jobs.run({ kind: 'setLearningPartner', player })).data),
+                      session: async () => {
+                        const r = (await jobs.run({ kind: 'partnerSession' })).data;
+                        setPartner(r.data);
+                        return r.outcome;
+                      },
+                    }
+                  : null
+              }
+            />
+          ) : (
+            <p>{t('learn.noDatabase')}</p>
+          );
         else if (screen.section === 'MATCHES')
           main = report ? (
             <MatchReport data={report} onBack={() => setReport(null)} />
@@ -987,6 +1028,7 @@ export function App({
                 {notice && <p role="status">{notice}</p>}
                 <Stage
                   data={stage}
+                  partnerLine={partnerSay}
                   dashboard={data}
                   busy={busy}
                   onAdvance={(action) => day(async () => (await jobs.run({ kind: 'advanceDay', ...(action ? { action } : {}) })).data)}

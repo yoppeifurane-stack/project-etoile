@@ -14,6 +14,7 @@ const rel = RelationshipSchema.parse({
   actionEventChance: 1,
   minimalKinds: ['PRACTICE', 'MATCH', 'SEASON'],
   defaults: { fanService: 1, romance: 1 },
+  partner: { points: 1, lines: { GREET: ['g'], DONE: ['d'], EXAMPLE: ['e'], EVENT: ['v'] } },
 });
 const ev = (o: Record<string, unknown>): EventDef => EventSchema.parse({ kind: 'DAILY', trigger: 'TALK', titleJa: 't', scenes: [{ speaker: 'A', textJa: 'x' }], ...o });
 const ctx = (o: Partial<EventContext> = {}): EventContext => ({

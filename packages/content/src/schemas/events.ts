@@ -150,6 +150,20 @@ export const RelationshipSchema = z.strictObject({
   defaults: z.strictObject({ fanService: z.number().int().min(0).max(3), romance: z.number().int().min(0).max(2) }),
   /** With the character layer shown at its least (docs/02 §14.1): the only kinds of events that happen. */
   minimalKinds: z.array(z.enum(EVENT_KINDS)).min(1),
+  /**
+   * The learning partner (docs/02 §10.8, T6-14): the affinity of a session with her (once a game
+   * day), and what she says on the learning screen and in her own events (`{word}`, `{meaning}`,
+   * `{example}`, `{exampleJa}` from a word the user has learned).
+   */
+  partner: z.strictObject({
+    points: z.number().int().min(0),
+    lines: z.strictObject({
+      GREET: z.array(z.string().min(1)).min(1),
+      DONE: z.array(z.string().min(1)).min(1),
+      EXAMPLE: z.array(z.string().min(1)).min(1),
+      EVENT: z.array(z.string().min(1)).min(1),
+    }),
+  }),
 });
 export type Relationship = z.infer<typeof RelationshipSchema>;
 

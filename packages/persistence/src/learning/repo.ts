@@ -113,6 +113,21 @@ const itemOf = (r: SqlRow): VocabItem => ({
 });
 
 /** The words of the enabled decks (the choices of the questions are drawn from them). */
+/**
+ * The words the user has answered right, the latest first (docs/02 §10.8: the learning partner
+ * brings them back in her lines).
+ */
+export async function learnedItems(db: SqlExecutor, limit: number): Promise<VocabItem[]> {
+  const rows = await db.query(
+    `SELECT i.* FROM vocab_items i JOIN (
+       SELECT c.item_id, MAX(l.reviewed_at) AS at FROM review_logs l JOIN vocab_cards c ON c.card_id = l.card_id
+        WHERE l.correct = 1 GROUP BY c.item_id
+     ) r ON r.item_id = i.item_id ORDER BY r.at DESC, i.item_id LIMIT ?`,
+    [limit],
+  );
+  return rows.map(itemOf);
+}
+
 export async function enabledItems(db: SqlExecutor): Promise<VocabItem[]> {
   const rows = await db.query(
     `SELECT i.* FROM vocab_items i JOIN vocab_decks d ON d.deck_id = i.deck_id WHERE d.enabled = 1 ORDER BY i.item_id`,

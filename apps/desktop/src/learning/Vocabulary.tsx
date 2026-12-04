@@ -19,6 +19,9 @@ import {
   type VocabItem,
 } from '@etoile/learning';
 import type { DeckRow, LearningSettings, LearningStats, ReviewOutcome } from '@etoile/persistence';
+import type { EventOutcome } from '../ipc/protocol.ts';
+import { PartnerBox, type PartnerApi } from './Partner.tsx';
+import { pickBy } from './partnerLines.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
 import type { LearningApi, TodayView } from './api.ts';
 import { Uses } from './Uses.tsx';
@@ -35,7 +38,7 @@ export interface Voice {
 const TABS = ['STUDY', 'USE', 'STATS', 'DECKS', 'SETTINGS'] as const;
 type Tab = (typeof TABS)[number];
 
-export function Vocabulary({ api, voice, uses = null }: { api: LearningApi; voice: Voice; uses?: UsesApi | null }) {
+export function Vocabulary({ api, voice, uses = null, partner = null }: { api: LearningApi; voice: Voice; uses?: UsesApi | null; partner?: PartnerApi | null }) {
   const [tab, setTab] = useState<Tab>('STUDY');
   return (
     <section className="vocabulary" aria-label={t('learn.heading')}>
@@ -47,7 +50,7 @@ export function Vocabulary({ api, voice, uses = null }: { api: LearningApi; voic
           </button>
         ))}
       </div>
-      {tab === 'STUDY' && <Study api={api} voice={voice} {...(uses ? { onUse: () => setTab('USE') } : {})} />}
+      {tab === 'STUDY' && <Study api={api} voice={voice} {...(uses ? { onUse: () => setTab('USE') } : {})} {...(partner ? { partner } : {})} />}
       {tab === 'USE' && uses && <Uses api={uses} wallet={async () => (await api.today(false)).wallet} />}
       {tab === 'STATS' && <Stats api={api} />}
       {tab === 'DECKS' && <Decks api={api} />}
@@ -71,7 +74,15 @@ interface Session {
   readonly answered: number;
 }
 
-function Study({ api, voice, onUse }: { api: LearningApi; voice: Voice; onUse?: () => void }) {
+function Study({ api, voice, onUse, partner }: { api: LearningApi; voice: Voice; onUse?: () => void; partner?: PartnerApi }) {
+  const [word, setWord] = useState<VocabItem | undefined>(undefined);
+  const [bond, setBond] = useState<EventOutcome | undefined>(undefined);
+  /** A session over: the partner reads an example of a word just learned; today's affinity (T6-14). */
+  const finish = async (answered: number) => {
+    if (!partner || answered === 0) return;
+    setWord(pickBy(await api.learned(5), new Date().toISOString().slice(0, 13)));
+    setBond(await partner.session());
+  };
   const [today, setToday] = useState<TodayView | null>(null);
   const [audio, setAudio] = useState(false);
   const [items, setItems] = useState<ReadonlyMap<string, VocabItem>>(new Map());
@@ -123,6 +134,7 @@ function Study({ api, voice, onUse }: { api: LearningApi; voice: Voice; onUse?: 
             setSession(null);
             setDone(earned);
             void refresh();
+            void finish(session.answered + 1);
           } else setSession({ ...session, queue, index, earned, answered: session.answered + 1 });
           if (outcome) setToday({ ...today, capped: today.capped + outcome.earned });
         }}
@@ -130,6 +142,7 @@ function Study({ api, voice, onUse }: { api: LearningApi; voice: Voice; onUse?: 
           setSession(null);
           setDone(session.earned);
           void refresh();
+          void finish(session.answered);
         }}
       />
     );
@@ -137,6 +150,15 @@ function Study({ api, voice, onUse }: { api: LearningApi; voice: Voice; onUse?: 
   const w = today.wallet;
   return (
     <div className="learn-start">
+      {partner && (
+        <PartnerBox
+          api={partner}
+          moment={done ? 'DONE' : 'GREET'}
+          word={done ? word : undefined}
+          outcome={done ? bond : undefined}
+          {...(audio ? { onSpeak: (s: string) => void voice.speak(s) } : {})}
+        />
+      )}
       {done && (
         <p role="status">
           {t('learn.done', { it: fmt(done.IT), td: fmt(done.TD), mp: fmt(done.MP) })}{' '}

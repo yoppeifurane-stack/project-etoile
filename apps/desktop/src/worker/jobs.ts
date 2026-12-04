@@ -48,6 +48,7 @@ import { replayEvent } from './events.ts';
 import { setKnackFocus } from './knacks.ts';
 import { stageData } from './stage.ts';
 import { albumData } from './album.ts';
+import { partnerData, partnerSession, setLearningPartner } from './partner.ts';
 import { memorialData, setMemorialImage, setMemorialStyle, setStageMemorial } from './memorials.ts';
 import { charactersData } from './characters.ts';
 import { isRealNickname, POSITIONS } from '@etoile/content';
@@ -740,6 +741,12 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'stage', data: await stageData(db) };
     case 'album':
       return { kind: 'album', data: await albumData(db) };
+    case 'partner':
+      return { kind: 'partner', data: await partnerData(db) };
+    case 'setLearningPartner':
+      return { kind: 'setLearningPartner', data: await setLearningPartner(db, job.player) };
+    case 'partnerSession':
+      return { kind: 'partnerSession', data: await partnerSession(db) };
     case 'memorials':
       return { kind: 'memorials', data: await memorialData(db) };
     case 'setMemorialImage':

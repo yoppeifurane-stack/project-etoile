@@ -163,7 +163,11 @@ function scenes(list: readonly EventScene[], cast: EventView['cast']): EventView
 export async function eventView(db: SqlExecutor, e: EventDef, castIds: Readonly<Record<string, string>>, place?: string): Promise<EventView> {
   const cast = await castView(db, castIds);
   const location = place ?? e.scenes.find((x) => x.location)?.location;
+  // Her own scene with the learning partner brings back a learned word (docs/02 §10.8, T6-14).
+  const [partner] = await db.query("SELECT value FROM game_settings WHERE key = 'learningPartner'");
+  const partnerWord = Boolean(partner && castIds['A'] === String(partner['value']) && ['STORY', 'DAILY', 'DATE'].includes(e.kind));
   return {
+    ...(partnerWord ? { partnerWord } : {}),
     ...(location ? { location } : {}),
     id: e.id,
     title: e.titleJa,

@@ -37,6 +37,13 @@ function noticeText(n: StageNotice): string {
 
 
 /** The character's picture: the imported MAIN (the base picture), else the generated portrait. */
+/** Her own scene with the learning partner: her line with a learned word, last before the choice (T6-14). */
+function withPartner(event: EventView, line: string | undefined): EventView['scenes'] {
+  const a = event.cast['A'];
+  if (!event.partnerWord || !line || !a) return event.scenes;
+  return [...event.scenes, { speaker: 'A', name: a.name, text: line, expression: 'SMILE' }];
+}
+
 export function StagePicture({ who, club }: { who: Pick<NonNullable<StageData['character']>, 'name' | 'portrait' | 'art' | 'jersey'>; club: Pick<ClubRef, 'colors'> }) {
   const lib = useArt();
   const art = artFor(who.art, 'MAIN');
@@ -105,6 +112,7 @@ export function Stage({
   onOuting,
   onChoose,
   onDismiss,
+  partnerLine,
 }: {
   data: StageData;
   dashboard: DashboardData;
@@ -120,6 +128,8 @@ export function Stage({
   onOuting: (partner: string, spot: string) => void;
   onChoose: (choice?: string) => void;
   onDismiss: () => void;
+  /** The learning partner's line with a learned word, added to her own scene (T6-14). */
+  partnerLine?: string | undefined;
 }) {
   const [pictureOnly, setPictureOnly] = useState(false);
   const lib = useArt();
@@ -226,7 +236,7 @@ export function Stage({
           onBack={() => setInviting(inviting.partner ? {} : null)}
         />
       ) : event ? (
-        <EventPlayer title={event.title} lines={event.scenes} choices={event.choices} busy={busy} onSpeaker={setLine} onChoose={onChoose} />
+        <EventPlayer title={event.title} lines={withPartner(event, partnerLine)} choices={event.choices} busy={busy} onSpeaker={setLine} onChoose={onChoose} />
       ) : shownOutcome ? (
         <EventPlayer lines={outcomeLines(shownOutcome.outcome)} busy={busy} onSpeaker={setLine} onClose={onDismiss} />
       ) : (
