@@ -170,5 +170,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 6 | T6-16 個別ストーリー 72件 | ✅ |
 | Phase 6 | T6-17 日常 135件 | ✅ |
 | Phase 6 | T6-18 デート・ファンサービス 99件 | ✅ |
+| Phase 6 | T6-19 汎用・練習 100件 | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
