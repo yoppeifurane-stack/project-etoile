@@ -176,5 +176,7 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 7 | AS-01 アセットの仕様 | ✅ |
 | Phase 7 | AS-02 packages/assets | ✅ |
 | Phase 7 | AS-03 pnpm assets:build | ✅ |
+| Phase 7 | AS-04 素材の変換ワークフロー | ✅ |
+| Phase 7 | AS-05 raw_assets の README・最初の一覧 | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
