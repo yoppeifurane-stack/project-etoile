@@ -24,6 +24,7 @@ import { MIGRATION_0016 } from './migrations/0016_gm_cycle.ts';
 import { MIGRATION_0017 } from './migrations/0017_news.ts';
 import { MIGRATION_0018 } from './migrations/0018_learning_spends.ts';
 import { MIGRATION_0019 } from './migrations/0019_teaching.ts';
+import { MIGRATION_0020 } from './migrations/0020_expansion.ts';
 
 /** Migrations in order; index + 1 is the version each one brings. */
 export const MIGRATIONS: readonly (readonly string[])[] = [
@@ -46,7 +47,24 @@ export const MIGRATIONS: readonly (readonly string[])[] = [
   MIGRATION_0017,
   MIGRATION_0018,
   MIGRATION_0019,
+  MIGRATION_0020,
 ];
+
+/**
+ * The first schema of Phase 6 (ADR-008): a save made before it (Phase 4–5) is refused with
+ * `OldFormatError` instead of migrated (the expansion start and the history changed).
+ */
+export const PHASE6_SCHEMA = 20;
+
+/** A save from before Phase 6 (ADR-008: 「旧形式のため読み込めません」). */
+export class OldFormatError extends Error {
+  readonly version: number;
+  constructor(version: number) {
+    super(`OLD_FORMAT: schema ${version} is from before Phase 6`);
+    this.name = 'OldFormatError';
+    this.version = version;
+  }
+}
 
 /** The schema version of the latest migration. */
 export const SCHEMA_VERSION = MIGRATIONS.length;
@@ -66,6 +84,8 @@ export async function migrate(db: SqlExecutor, migrations: readonly (readonly st
   const latest = migrations.length;
   if (from > latest)
     throw new Error(`the database is schema ${from}, newer than this build (${latest})`);
+  // A save of Phase 4–5 is not brought up (ADR-008); learning.db has its own migrations.
+  if (migrations === MIGRATIONS && from > 0 && from < PHASE6_SCHEMA) throw new OldFormatError(from);
   const applied: number[] = [];
   for (let v = from + 1; v <= latest; v++) {
     await db.execBatch([

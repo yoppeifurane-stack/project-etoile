@@ -1,0 +1,18 @@
+{
+  "id": "nico",
+  "role": "MAIN",
+  "team": "USER",
+  "firstName": "Nicole",
+  "lastName": "Valente",
+  "nameJa": "ニコール・ヴァレンテ",
+  "nicknameJa": "ニコ",
+  "age": 25,
+  "position": "DE",
+  "region": "US",
+  "nativeLang": "en",
+  "hometownJa": "米マイアミ",
+  "potential": "A",
+  "growthType": "NORMAL",
+  "personality": "FIERY",
+  "ovr": 62
+}

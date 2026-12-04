@@ -25,6 +25,7 @@ import {
   starsOf,
   epiphanyCandidates,
   promotionLines,
+  validNickname,
 } from '@etoile/core';
 import {
   ATTR_CODES,
@@ -39,7 +40,7 @@ import {
   type Position,
   type TeamSnapshot,
 } from '@etoile/engine';
-import { POSITIONS } from '@etoile/content';
+import { isRealNickname, POSITIONS } from '@etoile/content';
 import {
   leagueClubs,
   loadPlan,
@@ -55,6 +56,7 @@ import {
   writeNewGame,
   type LeagueClub,
   type SqlExecutor,
+  type SqlStatement,
   loadAwards,
   gamesPlayed,
   turnState,
@@ -147,6 +149,7 @@ async function newGame(job: Extract<WorkerJob, { kind: 'newGame' }>, db: SqlExec
     masterSeed,
     difficulty: job.difficulty,
     ...(job.nickname !== undefined ? { nickname: job.nickname } : {}),
+    firstYear: FIRST_YEAR,
   });
   await migrate(db);
   await writeNewGame(db, {
@@ -160,9 +163,40 @@ async function newGame(job: Extract<WorkerJob, { kind: 'newGame' }>, db: SqlExec
     now: job.now,
     schedule: g.schedule,
   });
+  await db.execBatch(await expansionStatements(db, g, c));
   const summary = await saveSummary(db);
   if (!summary) throw new Error('the new game was not written');
   return summary;
+}
+
+/**
+ * The expansion start in the save (T6-01, ADR-008): the departed club as a former club (its id
+ * after the league's clubs), the main characters linked to their players, and the news.
+ * @see docs/02 §4.3
+ */
+async function expansionStatements(db: SqlExecutor, g: ReturnType<typeof newGameLeague>, c: ReturnType<typeof content>): Promise<SqlStatement[]> {
+  const d = c.expansion.departed;
+  const [m] = await db.query('SELECT MAX(team_id) AS m FROM teams');
+  const out: SqlStatement[] = [
+    {
+      sql: `INSERT INTO former_teams (team_id, city, nickname, abbr, color_primary, color_secondary, color_accent, left_year)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      params: [Number(m!['m']) + 1, d.city, d.nickname, d.id, d.colors.primary, d.colors.secondary, d.colors.accent ?? null, FIRST_YEAR],
+    },
+  ];
+  const players = await db.query(
+    `SELECT p.player_id, p.first_name, p.last_name FROM players p JOIN teams t USING (team_id) WHERE t.is_user = 1 ORDER BY p.player_id`,
+  );
+  for (const ch of c.characters.filter((x) => x.role === 'MAIN').sort((a, b) => (a.id < b.id ? -1 : 1))) {
+    const p = players.find((r) => r['first_name'] === ch.firstName && r['last_name'] === ch.lastName);
+    out.push({ sql: 'INSERT INTO characters (content_key, player_id, role) VALUES (?, ?, ?)', params: [ch.id, p ? Number(p['player_id']) : null, ch.role] });
+  }
+  const st = await turnState(db);
+  out.push({
+    sql: `INSERT INTO news (season_id, turn_index, kind, importance, refs_json) VALUES (?, ?, 'EXPANSION', 3, ?)`,
+    params: [st.seasonId, st.turnIndex, JSON.stringify({ departed: `${d.city} ${d.nickname}`, picks: g.expansion.picks.length, turnCode: st.turnCode })],
+  });
+  return out;
 }
 
 const ref = (x: LeagueClub): ClubRef => ({ abbr: x.abbr, name: x.name, colors: x.colors });
@@ -643,6 +677,13 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
     }
     case 'dashboard':
       return { kind: 'dashboard', data: await dashboard(db) };
+    case 'renameClub': {
+      // The club's name can be changed in the settings (T6-01, docs/02 §4.3).
+      const name = job.nickname.trim();
+      if (!validNickname(name) || isRealNickname(name)) throw new Error('INVALID_NICKNAME');
+      await db.execBatch([{ sql: 'UPDATE teams SET nickname = ? WHERE is_user = 1', params: [name] }]);
+      return { kind: 'renameClub', data: await dashboard(db) };
+    }
     case 'roster':
       return { kind: 'roster', data: await roster(db) };
     case 'depth':

@@ -33,3 +33,5 @@ export * from './refs.ts';
 export * from './lint.ts';
 export * from './schemas/vocab.ts';
 export * from './schemas/learning.ts';
+export * from './schemas/character.ts';
+export * from './schemas/expansion.ts';

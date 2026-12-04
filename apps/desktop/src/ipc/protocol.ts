@@ -50,6 +50,7 @@ export type WorkerJob =
       readonly now: string;
     }
   | { readonly kind: 'dashboard' }
+  | { readonly kind: 'renameClub'; readonly nickname: string }
   | { readonly kind: 'roster' }
   | { readonly kind: 'depth' }
   | { readonly kind: 'autoDepth' }
@@ -438,7 +439,20 @@ export interface DashboardData {
 }
 
 /** A news item: trades (T4-16), the user's or between AI clubs, and owners' injections (T4-17). */
-export type NewsItem = TradeNews | BailoutNews;
+export type NewsItem = TradeNews | BailoutNews | ExpansionNews;
+
+/** The user's club joined the league in the departed club's slot (T6-01, ADR-008). */
+export interface ExpansionNews {
+  readonly id: number;
+  readonly kind: 'EXPANSION';
+  readonly turnCode: string;
+  /** The club that left (city and nickname). */
+  readonly departed: string;
+  readonly club: ClubRef;
+  /** Players picked in the expansion draft. */
+  readonly picks: number;
+  readonly user: true;
+}
 
 /** An owner put money in a club in the crisis (T4-17). */
 export interface BailoutNews {
@@ -527,6 +541,7 @@ export type JobResult =
   | { readonly kind: 'demoMatch'; readonly match: DemoMatchSummary }
   | { readonly kind: 'newGame'; readonly summary: SaveSummary }
   | { readonly kind: 'dashboard'; readonly data: DashboardData }
+  | { readonly kind: 'renameClub'; readonly data: DashboardData }
   | { readonly kind: 'roster'; readonly data: RosterData }
   | { readonly kind: 'depth'; readonly data: DepthData }
   | { readonly kind: 'autoDepth'; readonly depth: DepthChart }

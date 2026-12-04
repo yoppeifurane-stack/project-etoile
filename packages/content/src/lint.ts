@@ -11,7 +11,7 @@ import { BalanceSchema, type BalanceConfig } from './schemas/balance.ts';
 import { CommentarySchema, type Commentary } from './schemas/commentary.ts';
 import { FactorLabelsSchema, type FactorLabels } from './schemas/factors.ts';
 import { EpTableSchema, type EpTable } from './schemas/ep-table.ts';
-import { LeagueSchema, type League } from './schemas/league.ts';
+import { isRealNickname, LeagueSchema, type League } from './schemas/league.ts';
 import { RatingsSchema, type Ratings } from './schemas/ratings.ts';
 import {
   ArchetypesSchema,
@@ -38,6 +38,8 @@ import { RuleSetSchema, type RuleSet } from './schemas/rules.ts';
 import { RunConceptsFileSchema, type RunConceptsFile } from './schemas/run-concept.ts';
 import { VocabDeckSchema } from './schemas/vocab.ts';
 import { LearningSchema } from './schemas/learning.ts';
+import { ExpansionSchema, type Expansion } from './schemas/expansion.ts';
+import { CharacterSchema, type CharacterDef } from './schemas/character.ts';
 
 /** A content file: path relative to content/ with `/` separators, and its text. */
 export interface ContentFile {
@@ -73,6 +75,7 @@ const SINGLE_FILES = {
   'history.json': HistorySchema,
   'vocab/core_a1.json': VocabDeckSchema,
   'learning.json': LearningSchema,
+  'expansion.json': ExpansionSchema,
 } as const;
 type SingleName = keyof typeof SINGLE_FILES;
 
@@ -82,6 +85,7 @@ const ITEM_DIRS = {
   'plays/offense': OffPlaySchema,
   'plays/defense': DefCallSchema,
   abilities: AbilitySchema,
+  characters: CharacterSchema,
 } as const;
 type ItemDir = keyof typeof ITEM_DIRS;
 
@@ -91,6 +95,7 @@ const NAMESPACE: Record<ItemDir, string> = {
   'plays/offense': 'plays',
   'plays/defense': 'plays',
   abilities: 'abilities',
+  characters: 'characters',
 };
 
 /** Formats a Zod issue path like `routes[0].depth`. */
@@ -251,6 +256,10 @@ export interface LoadedContent {
   readonly abilityGrowth: AbilityGrowth;
   /** The generated decade, the Hall of Fame, other clubs (T4-13). */
   readonly history: History;
+  /** The expansion club's start (ADR-008, T6-01). */
+  readonly expansion: Expansion;
+  /** Unique characters (docs/02 §11.7, T6-01 / T6-08). */
+  readonly characters: readonly CharacterDef[];
 }
 
 /**
@@ -277,7 +286,7 @@ function analyze(files: readonly ContentFile[]): {
     out.push({ severity: 'error', file, where, message });
   const parsed: Parsed = {
     single: {},
-    items: { formations: [], 'plays/offense': [], 'plays/defense': [], abilities: [] },
+    items: { formations: [], 'plays/offense': [], 'plays/defense': [], abilities: [], characters: [] },
   };
 
   for (const f of [...files].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))) {
@@ -376,6 +385,8 @@ function analyze(files: readonly ContentFile[]): {
     schemes: parsed.single['schemes.json'] as Schemes,
     positions: parsed.single['positions.json'] as Positions,
     abilities: items<AbilityDef>('abilities'),
+    expansion: parsed.single['expansion.json'] as Expansion,
+    characters: items<CharacterDef>('characters'),
   };
   // finance.json (T4-10): a market for every club, and only for clubs.
   const clubs = new Set(loaded.league.teams.map((t) => t.id));
@@ -398,5 +409,21 @@ function analyze(files: readonly ContentFile[]): {
           : undefined;
     return msg ? [{ severity: 'error' as const, file: `abilities/${a.id}.json`, where: 'upgradeTo', message: msg }] : [];
   });
-  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues], loaded };
+  // Characters (ADR-008): a club of the league or the user's, unique names; the departed club is not a club.
+  const charIssues = [
+    ...loaded.characters
+      .filter((ch) => ch.team !== 'USER' && !clubs.has(ch.team))
+      .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'team', message: `unknown club ${ch.team}` })),
+    ...loaded.characters
+      .filter((ch) => (ch.role === 'MAIN') !== (ch.team === 'USER'))
+      .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'role', message: 'MAIN characters are the user club\'s, RIVAL ones another club\'s' })),
+    ...(clubs.has(loaded.expansion.departed.id)
+      ? [{ file: 'expansion.json', where: 'departed.id', message: `${loaded.expansion.departed.id} is a club of league.json` }]
+      : []),
+    ...(isRealNickname(loaded.expansion.departed.nickname)
+      ? [{ file: 'expansion.json', where: 'departed.nickname', message: 'a real team\'s nickname' }]
+      : []),
+    ...(loaded.expansion.minCap >= loaded.expansion.maxCap ? [{ file: 'expansion.json', where: 'minCap', message: 'minCap must be under maxCap' }] : []),
+  ].map((x) => ({ severity: 'error' as const, ...x }));
+  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues], loaded };
 }

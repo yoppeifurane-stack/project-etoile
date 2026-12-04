@@ -1,0 +1,18 @@
+{
+  "id": "mio",
+  "role": "MAIN",
+  "team": "USER",
+  "firstName": "Mio",
+  "lastName": "Hayase",
+  "nameJa": "早瀬 美桜",
+  "nicknameJa": "ミオ",
+  "age": 24,
+  "position": "ILB",
+  "region": "JP",
+  "nativeLang": "en",
+  "hometownJa": "日本・大阪",
+  "potential": "A",
+  "growthType": "NORMAL",
+  "personality": "GENIUS",
+  "ovr": 61
+}

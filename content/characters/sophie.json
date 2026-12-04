@@ -1,0 +1,19 @@
+{
+  "id": "sophie",
+  "role": "MAIN",
+  "team": "USER",
+  "firstName": "Sophie",
+  "lastName": "Martin",
+  "nameJa": "ソフィー・マルタン",
+  "nicknameJa": "ソフィー",
+  "age": 23,
+  "position": "WR",
+  "region": "FR",
+  "nativeLang": "fr",
+  "hometownJa": "仏リヨン",
+  "potential": "A",
+  "growthType": "NORMAL",
+  "personality": "COOL",
+  "ovr": 62,
+  "jersey": 12
+}

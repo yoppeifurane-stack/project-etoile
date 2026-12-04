@@ -922,5 +922,9 @@
       "max": 40
     },
     "oobRestartDiscount": 8
+  },
+  "expansion": {
+    "tsiGap": { "ROOKIE": -6, "NORMAL": -9, "VETERAN": -11, "LEGEND": -13 },
+    "belowWorst": 2
   }
 }

@@ -1,0 +1,18 @@
+{
+  "id": "chloe",
+  "role": "MAIN",
+  "team": "USER",
+  "firstName": "Chloé",
+  "lastName": "De Smet",
+  "nameJa": "クロエ・デ・スメット",
+  "nicknameJa": "クロエ",
+  "age": 26,
+  "position": "TE",
+  "region": "BE",
+  "nativeLang": "fr",
+  "hometownJa": "ベルギー・ゲント",
+  "potential": "A",
+  "growthType": "LASTING",
+  "personality": "EASYGOING",
+  "ovr": 63
+}
