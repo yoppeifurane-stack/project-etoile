@@ -1636,5 +1636,15 @@
   "memorial.kind.HOF": "殿堂入り",
   "album.tab.memorials": "記念絵",
   "memorial.hang": "舞台に飾る",
-  "memorial.unhang": "飾るのをやめる"
+  "memorial.unhang": "飾るのをやめる",
+  "partner.heading": "学習パートナー",
+  "partner.read": "例文を聞く",
+  "partner.affinity": "{name}の親密度 +{n}",
+  "partner.levelUp": "（Lv{n}に上がった）",
+  "partner.given": "今日のパートナーとの学習の親密度は、もう上がりました。",
+  "partner.bonus": "パートナーと学習すると、1日1回、親密度が上がります。",
+  "partner.none": "フランス語を話す選手を学習パートナーにすると、この画面に出てきて例文を読んでくれます。",
+  "partner.noSpeakers": "チームにフランス語を話す選手（フランス・ベルギー・ケベック出身）がいません。",
+  "partner.choose": "学習パートナー",
+  "partner.nobody": "なし"
 }

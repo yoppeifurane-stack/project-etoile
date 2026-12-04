@@ -59,6 +59,9 @@ export type WorkerJob =
   | { readonly kind: 'stage' }
   | { readonly kind: 'album' }
   | { readonly kind: 'memorials' }
+  | { readonly kind: 'partner' }
+  | { readonly kind: 'setLearningPartner'; readonly player: string | null }
+  | { readonly kind: 'partnerSession' }
   | { readonly kind: 'setMemorialImage'; readonly id: number; readonly hash: string }
   | { readonly kind: 'setMemorialStyle'; readonly style: string }
   | { readonly kind: 'setStageMemorial'; readonly id: number | null }
@@ -572,6 +575,9 @@ export type JobResult =
   | { readonly kind: 'stage'; readonly data: StageData }
   | { readonly kind: 'album'; readonly data: AlbumData }
   | { readonly kind: 'memorials'; readonly data: MemorialData }
+  | { readonly kind: 'partner'; readonly data: PartnerData }
+  | { readonly kind: 'setLearningPartner'; readonly data: PartnerData }
+  | { readonly kind: 'partnerSession'; readonly data: { readonly data: PartnerData; readonly outcome?: EventOutcome } }
   | { readonly kind: 'setMemorialImage'; readonly data: MemorialData }
   | { readonly kind: 'setMemorialStyle'; readonly data: MemorialData }
   | { readonly kind: 'setStageMemorial'; readonly data: MemorialData }
@@ -1402,6 +1408,21 @@ export interface EventView {
   >;
   readonly scenes: readonly EventLine[];
   readonly choices: readonly { readonly id: string; readonly text: string }[];
+  /** A: the learning partner, in her own scene: a learned word comes back in a line (T6-14). */
+  readonly partnerWord?: boolean;
+}
+
+/** The learning partner (T6-14, docs/02 §10.8). */
+export interface PartnerData {
+  readonly partner?: EventView['cast'][string];
+  /** The user's French speakers. */
+  readonly choices: readonly { readonly playerId: string; readonly name: string; readonly position: string; readonly level: number; readonly unique: boolean }[];
+  /** Today's affinity given already. */
+  readonly givenToday: boolean;
+  /** The affinity is given (the character layer shown). */
+  readonly affinityOn: boolean;
+  /** What she says (`{word}`, `{meaning}`, `{example}`, `{exampleJa}`). */
+  readonly lines: { readonly GREET: readonly string[]; readonly DONE: readonly string[]; readonly EXAMPLE: readonly string[]; readonly EVENT: readonly string[] };
 }
 
 /** What came of an event or a plain talk: the reply, and the affinity and morale it moved. */

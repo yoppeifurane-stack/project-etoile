@@ -1,12 +1,59 @@
 {
   "version": "0.1.0",
-  "levels": [20, 50, 100, 170],
-  "affinity": { "S": 2, "M": 4, "L": 8 },
+  "levels": [
+    20,
+    50,
+    100,
+    170
+  ],
+  "affinity": {
+    "S": 2,
+    "M": 4,
+    "L": 8
+  },
   "talkBase": 2,
   "coachingBase": 1,
-  "morale": { "S": 2, "M": 4, "L": 8 },
-  "autoChance": { "season": 0.35, "offseason": 0.18 },
+  "morale": {
+    "S": 2,
+    "M": 4,
+    "L": 8
+  },
+  "autoChance": {
+    "season": 0.35,
+    "offseason": 0.18
+  },
   "actionEventChance": 0.75,
-  "minimalKinds": ["PRACTICE", "MATCH", "SEASON"],
-  "defaults": { "fanService": 1, "romance": 1 }
+  "minimalKinds": [
+    "PRACTICE",
+    "MATCH",
+    "SEASON"
+  ],
+  "defaults": {
+    "fanService": 1,
+    "romance": 1
+  },
+  "partner": {
+    "points": 1,
+    "lines": {
+      "GREET": [
+        "今日もフランス語、いっしょにやりましょ。",
+        "少しずつでいいの。続けるのがいちばん。",
+        "準備はいい？ 声に出すと覚えやすいよ。"
+      ],
+      "DONE": [
+        "お疲れさま。今日の分、ちゃんと積み上がってる。",
+        "いい調子。明日もこの時間にね。",
+        "よくがんばりました。……Bravo !"
+      ],
+      "EXAMPLE": [
+        "例文、読むね。「{example}」——{exampleJa}",
+        "「{example}」。ゆっくり言うと、こう。意味は「{exampleJa}」。"
+      ],
+      "EVENT": [
+        "そういえば、『{word}』はもう覚えた？ 「{meaning}」って意味。",
+        "……あ、いまの、フランス語なら『{word}』ね。「{meaning}」。",
+        "『{word}』。この前いっしょにやった言葉、出てきたでしょ？"
+      ]
+    }
+  }
 }

@@ -15,6 +15,7 @@ import {
 import {
   dayPoints,
   enabledItems,
+  learnedItems,
   exchangePoints,
   installDeck,
   learningSettings,
@@ -50,6 +51,8 @@ export interface TodayView {
 export interface LearningApi {
   today(audio: boolean): Promise<TodayView>;
   items(): Promise<VocabItem[]>;
+  /** The words answered right, the latest first (the learning partner's lines, T6-14). */
+  learned(limit: number): Promise<VocabItem[]>;
   answer(cardId: number, verdict: Verdict, responseMs: number, answerText?: string): Promise<ReviewOutcome>;
   stats(): Promise<LearningStats>;
   decks(): Promise<DeckRow[]>;
@@ -76,6 +79,7 @@ export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date(
       return { due: q.due.filter(keep), fresh: q.fresh.filter(keep), capped: p.capped, cap: cfg.rewards.dailyCap, wallet: await walletBalances(db) };
     },
     items: async () => (await ready(), enabledItems(db)),
+    learned: async (limit) => (await ready(), learnedItems(db, limit)),
     answer: (cardId, verdict, responseMs, answerText) =>
       recordReview(db, { cardId, verdict, responseMs, ...(answerText !== undefined ? { answerText } : {}), now: now(), localDate: day() }, cfg),
     stats: async () => (await ready(), learningStats(db, now(), day())),
