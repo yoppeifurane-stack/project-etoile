@@ -429,5 +429,15 @@ function analyze(files: readonly ContentFile[]): {
       : []),
     ...(loaded.expansion.minCap >= loaded.expansion.maxCap ? [{ file: 'expansion.json', where: 'minCap', message: 'minCap must be under maxCap' }] : []),
   ].map((x) => ({ severity: 'error' as const, ...x }));
-  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues], loaded };
+  // Every club's city in a climate zone (T6-04); every zone known.
+  const climate = loaded.calendar.climate;
+  const climateIssues = [
+    ...loaded.league.teams
+      .filter((t) => !climate.clubs[t.id])
+      .map((t) => ({ file: 'calendar.json', where: `climate.clubs.${t.id}`, message: 'the club has no climate zone', severity: 'error' as const })),
+    ...Object.entries(climate.clubs)
+      .filter(([, z]) => !climate.zones[z])
+      .map(([id, z]) => ({ file: 'calendar.json', where: `climate.clubs.${id}`, message: `unknown zone ${z}`, severity: 'error' as const })),
+  ];
+  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues], loaded };
 }

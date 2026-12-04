@@ -32,6 +32,10 @@ describe('the year by the day (T6-03)', () => {
     const c0 = (await run({ kind: 'calendar' })).data;
     expect(c0).toMatchObject({ turnCode: 'O1', slot: 'DAY', kind: 'OFF', actionSlot: true, year: 2027 });
     expect(c0.date >= '2027-02-19' && c0.date <= '2027-02-25').toBe(true);
+    // T6-04: the sky and the time, for display, the same each time it is asked.
+    expect(['clear', 'rain', 'snow', 'fog']).toContain(c0.weather);
+    expect(c0).toMatchObject({ time: 'day', place: 'LVE', away: false });
+    expect((await run({ kind: 'calendar' })).data.weather).toBe(c0.weather);
     const d1 = (await run({ kind: 'advanceDay', action: 'TALK' })).data;
     expect(d1.calendar).toMatchObject({ date: c0.date, slot: 'NIGHT' });
     const [log] = await db.query('SELECT action FROM day_log WHERE date = ? AND slot = ?', [c0.date, 'DAY']);

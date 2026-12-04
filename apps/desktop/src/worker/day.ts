@@ -16,6 +16,8 @@ import {
   turnPhase,
   turnStarts,
   weekday,
+  timeOfDay,
+  weatherOf,
   type DayAction,
   type DayKind,
   type DaySlot,
@@ -83,10 +85,22 @@ export async function calendarData(db: SqlExecutor): Promise<CalendarData> {
           [st.year, pre + 1],
         )
       : [];
+  // Where the club is today (an away game's city on its eve and its day), the sky and the time (T6-04).
+  const [u] = await db.query('SELECT abbr FROM teams WHERE is_user = 1');
+  const home = u ? String(u['abbr']) : '';
+  const away = (kind === 'TRAVEL' || kind === 'GAME') && game && !game.home ? game.opponent : kind === 'PRESEASON_GAME' && preRow && Number(preRow['is_home']) === 0 ? String(preRow['abbr']) : undefined;
+  const place = away ?? home;
+  const sky = weatherOf(parseSeed(st.masterSeed), date, place, content().calendar.climate);
+  const nightGame = game !== undefined && game.date === date && weekday(date) !== 6;
   return {
     date,
     slot,
     weekday: weekday(date),
+    place,
+    away: away !== undefined,
+    time: timeOfDay(slot, kind, nightGame),
+    weather: sky.weather,
+    temperature: sky.temperature,
     year: st.year,
     turnCode: st.turnCode,
     phase: turnPhase(st.turnCode),

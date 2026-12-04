@@ -5,7 +5,7 @@
  * @see docs/07_tech_architecture.md §3.3
  */
 import type { FacilityKind, Menu, StaffRole } from '@etoile/content';
-import type { Answer, DayAction, DayKind, DaySlot, Difficulty, Offer, PracticePlan, TradeVerdict } from '@etoile/core';
+import type { Answer, DayAction, DayKind, DaySlot, Difficulty, Offer, PracticePlan, TimeOfDay, TradeVerdict, Weather } from '@etoile/core';
 import type {
   DefensePlan,
   OffensePlan,
@@ -1274,6 +1274,13 @@ export interface CalendarData {
   readonly slot: DaySlot;
   /** 0 = Monday … 6 = Sunday. */
   readonly weekday: number;
+  /** The city the club is in today (its own, or an away game's; T6-04). */
+  readonly place: string;
+  readonly away: boolean;
+  /** For display only (T6-04): the scene's time of day, the sky and the temperature (°C). */
+  readonly time: TimeOfDay;
+  readonly weather: Weather;
+  readonly temperature: number;
   readonly year: number;
   readonly turnCode: string;
   readonly phase: 'OFFSEASON' | 'PRESEASON' | 'REGULAR' | 'PLAYOFF';
