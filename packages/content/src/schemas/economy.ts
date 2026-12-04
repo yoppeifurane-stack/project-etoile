@@ -45,7 +45,9 @@ export const EconomySchema = z.strictObject({
     rounds: z.number().int().min(1),
     rejectMorale: z.number(),
     /** Years the player wants by age band (the same bands as `age`). */
-    years: z.array(z.strictObject({ maxAge: z.number().int(), years: z.number().int().min(1).max(5) })).min(1),
+    years: z
+      .array(z.strictObject({ maxAge: z.number().int(), years: z.number().int().min(1).max(5) }))
+      .min(1),
     /** Score × per year away from the wanted length. */
     yearsPenalty: z.number().min(0),
     /** Score + per guarantee point above `guaranteeBase` (and − below). */
@@ -114,7 +116,11 @@ export const EconomySchema = z.strictObject({
     /** Team mode from last season's win share: contend from `contend`, rebuild up to `rebuild`. */
     mode: z.strictObject({ contend: Share, rebuild: Share }),
     contend: z.strictObject({ young: z.number().positive(), old: z.number().positive() }),
-    rebuild: z.strictObject({ young: z.number().positive(), old: z.number().positive(), potential: z.number().positive() }),
+    rebuild: z.strictObject({
+      young: z.number().positive(),
+      old: z.number().positive(),
+      potential: z.number().positive(),
+    }),
     youngAge: z.number().int(),
     oldAge: z.number().int(),
     /** Anti-abuse: trades a season per AI club, the evaluation worsens per refused offer this turn, untouchable stars, extra players. */
@@ -156,7 +162,11 @@ export const EconomySchema = z.strictObject({
       coreRank: z.number().int().min(1),
     }),
     /** FA: a contender adds ageBonus OVR points to players of contendAge+, a rebuilding club to rebuildAge or younger. */
-    fa: z.strictObject({ contendAge: z.number().int(), rebuildAge: z.number().int(), ageBonus: z.number().min(0) }),
+    fa: z.strictObject({
+      contendAge: z.number().int(),
+      rebuildAge: z.number().int(),
+      ageBonus: z.number().min(0),
+    }),
     /** Undrafted rookies the AI signs at O7. */
     udfa: z.strictObject({ years: z.number().int().min(1) }),
     /** Who can be on the practice squad (D-17). */
@@ -165,9 +175,16 @@ export const EconomySchema = z.strictObject({
      * A street free agent (T4-16): when a club is below a group's minimum and no free agent of the
      * group is left in the league, a player of `position[group]` is made at OVR `ovr`, age `age`.
      */
-    street: z.strictObject({ ovr: z.number(), age: z.number().int(), position: z.record(z.string(), z.string()) }),
+    street: z.strictObject({
+      ovr: z.number(),
+      age: z.number().int(),
+      position: z.record(z.string(), z.string()),
+    }),
     /** The O8 cutdown: OVR + youth points by mode for players of youthAge or younger. */
-    cutdown: z.strictObject({ youth: z.record(z.string(), z.number()), youthAge: z.number().int() }),
+    cutdown: z.strictObject({
+      youth: z.record(z.string(), z.number()),
+      youthAge: z.number().int(),
+    }),
     /** First-round rookies' fifth-year option: the AI takes it at minOvr+; salary = max(rookie salary, ask × share). */
     option: z.strictObject({ minOvr: z.number(), share: z.number().positive() }),
     /**
@@ -178,8 +195,16 @@ export const EconomySchema = z.strictObject({
      */
     profile: z.strictObject({
       styleOf: z.record(z.string(), z.enum(['FA', 'DRAFT', 'BALANCED'])),
-      styleWeights: z.strictObject({ FA: z.number().min(0), DRAFT: z.number().min(0), BALANCED: z.number().min(0) }),
-      eye: z.strictObject({ best: z.number().min(0), worst: z.number().min(0), ownMarket: z.number().positive() }),
+      styleWeights: z.strictObject({
+        FA: z.number().min(0),
+        DRAFT: z.number().min(0),
+        BALANCED: z.number().min(0),
+      }),
+      eye: z.strictObject({
+        best: z.number().min(0),
+        worst: z.number().min(0),
+        ownMarket: z.number().positive(),
+      }),
       payroll: z.record(z.string(), z.number().positive()),
       payrollStyle: z.record(z.string(), z.number()),
       faBid: z.record(z.string(), z.number().positive()),
@@ -191,7 +216,12 @@ export const EconomySchema = z.strictObject({
        * re-signing price × (1 − resign·q) (a good front signs its core early and well), the yearly
        * decline × (1 − decline·q) (its conditioning and medical work).
        */
-      front: z.strictObject({ growth: z.number().min(0), payroll: z.number().min(0), resign: z.number().min(0).max(0.5), decline: z.number().min(0).max(1) }),
+      front: z.strictObject({
+        growth: z.number().min(0),
+        payroll: z.number().min(0),
+        resign: z.number().min(0).max(0.5),
+        decline: z.number().min(0).max(1),
+      }),
     }),
     /**
      * The contend–rebuild cycle (T4-15), decided at O1: a contender stays while it wins
@@ -203,7 +233,12 @@ export const EconomySchema = z.strictObject({
      */
     cycle: z.strictObject({
       contend: z.strictObject({ keep: z.number(), maxYears: z.number().int().min(1) }),
-      rebuild: z.strictObject({ minYears: z.number().int().min(1), maxYears: z.number().int().min(1), win: z.number(), middle: z.number() }),
+      rebuild: z.strictObject({
+        minYears: z.number().int().min(1),
+        maxYears: z.number().int().min(1),
+        win: z.number(),
+        middle: z.number(),
+      }),
       middle: z.strictObject({ contend: z.number(), rebuild: z.number() }),
       oldAge: z.number(),
       youngAge: z.number(),

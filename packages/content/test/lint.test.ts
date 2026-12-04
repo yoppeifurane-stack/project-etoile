@@ -60,7 +60,7 @@ describe('lintContent on the real content', () => {
     const warnings = lintContent(realFiles())
       .filter((i) => i.severity === 'warning')
       .map((i) => i.message);
-    for (const id of ['MH', 'SPY']) {
+    for (const id of ['SPY']) {
       assert.ok(
         warnings.some((m) => m.startsWith(`${id} `)),
         `${id}: ${warnings.join(', ')}`,

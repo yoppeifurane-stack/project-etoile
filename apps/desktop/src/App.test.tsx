@@ -247,14 +247,14 @@ describe('App (T3-03, T3-04)', () => {
       'checked',
       false,
     );
-    // Defense: 22 calls, at most 20 adopted (docs/02 §9.3); a zone call shows its zones.
+    // Defense: about 45 calls (T7-06), at most 20 adopted (docs/02 §9.3); a zone call shows its zones.
     fireEvent.click(screen.getByRole('tab', { name: '守備' }));
-    expect(screen.getByText('採用 22/20')).toBeTruthy();
+    expect(screen.getByText(/^採用 4\d\/20$/)).toBeTruthy();
     fireEvent.change(screen.getAllByRole('slider')[0]!, { target: { value: '4' } });
-    expect(screen.getByText(/あと2つOFFにすると保存できます/)).toBeTruthy();
+    expect(screen.getByText(/あと2\dつOFFにすると保存できます/)).toBeTruthy();
     expect((button('保存') as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(screen.getAllByRole('checkbox')[0]!);
-    fireEvent.click(screen.getAllByRole('checkbox')[1]!);
+    fireEvent.click(button('重みの高い20プレーに絞る'));
+    expect(screen.getByText('採用 20/20')).toBeTruthy();
     expect((button('保存') as HTMLButtonElement).disabled).toBe(false);
     for (const g of [...document.querySelectorAll('.pb-groups button')]) {
       fireEvent.click(g);

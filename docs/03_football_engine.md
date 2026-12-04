@@ -246,7 +246,7 @@ NFL表記：1桁目＝RB数、2桁目＝TE数。WRは残り。
 
 選手配置スロット：`QB, RB, FB, X(左ワイド), Z(右ワイド), SL(左スロット), SR(右スロット), S3(5人目のレシーバー：人員00のみ。左右どちらの列にも置ける), Y(TE1), Y2(TE2), Y3(TE3：人員13のみ), LT, LG, C, RG, RT`。
 
-### 3.5 守備フロント（MVP 5種）
+### 3.5 守備フロント（MVP 5種＋T7-06 の2種）
 
 | コード | 名称 | 構成 | 基本ボックス人数 | 想定する相手人員 |
 |---|---|---|---|---|
@@ -255,7 +255,10 @@ NFL表記：1桁目＝RB数、2桁目＝TE数。WRは残り。
 | `NICKEL` | Nickel 4-2-5 | DL4 LB2 CB3 S2 | 6 | 11 |
 | `DIME` | Dime 4-1-6 | DL4 LB1 CB4 S2 | 5 | 10 / 00 |
 | `GOAL_LINE_D` | Goal Line 6-2 | DL6 LB2 CB2 S1 | 8〜9 | 22 / 13 |
+| `NICKEL_335` | Nickel 3-3-5（T7-06） | DE2 NT1 LB3 CB3 S2 | 6 | 11（Nickel の代わり） |
+| `BEAR` | Bear 46（T7-06） | DE2 DT2 NT1 LB2 SS（ボックス）CB2 FS | 8 | 21 / 12（基本フロントの代わり） |
 
+- **代わりのフロント（T7-06）**：`content/fronts.json` の `alternateOf` に、置き換えるフロントを書く。人員から決まったフロントが `NICKEL` なら 3-3-5、`BASE_43`・`BASE_34` なら Bear に、`balance.ai.altFrontShare`（3-3-5 0.3、Bear 0.2）の確率で替える（§11.3）。
 - **シングルハイ**（Cover 1 / Cover 3 / Cover 0）ではSSがボックスに下がり **+1人**。
 
 **ランフィット（ボックス内の守備者が守る穴）【仮決定】**（`content/fronts.json`。強側＝インラインTE側、§4.3）
@@ -267,6 +270,8 @@ NFL表記：1桁目＝RB数、2桁目＝TE数。WRは残り。
 | `NICKEL` | — | DE_L | ILB_L | DT_L | ILB_R | DT_R | DE_R | — |
 | `DIME` | — | DE_L | — | DT_L | MLB | DT_R | DE_R | — |
 | `GOAL_LINE_D` | DE_L | ILB_L | DL_L | DT_L | DT_R | DL_R | ILB_R | DE_R |
+| `NICKEL_335` | OLB_L | DE_L | — | NT | MLB | OLB_R | DE_R | — |
+| `BEAR` | DE_L | OLB_L | DT_L | NT | MLB | DT_R | SS | DE_R |
 
 - 「—」の穴は、シングルハイで下がるSSや、CB／Sのフォースが受け持つ（エンジン側で割り当て。T1-12 で、ボックスに入ったランフィットのない守備者が強い側の外側から順に埋める形にした。§7.3 の実装メモ）。
 - 3-4のDE（DE_L/DE_R）はDT寄りなので、ポジションはDTとして扱う。
@@ -493,7 +498,7 @@ function resolvePreSnap(gs, offCall, defCall, off, def, rng, flog): PreSnapResul
 - **偽装**：カバレッジごとの「見せる形」を `content/coverages.json` の `disguiseAs` に持つ（シングルハイ ⇔ ツーハイ：C3 → C4、C4 → C3、C2 → C3、C1・C0 → C2M、C2M → C1、FZ3 → C2）。偽装するかは守備のコーチ（T1-18）。それまでは仮のコーチが20%の確率で偽装する。DC の `defPlaycalling` は T1-17 まで50。
 - **カバレッジの識別**：判定 `coverageRead`（寄与 `awareness`・`reading`・`disguise`）。読み違えると「見せた形」を信じる（偽装していなければ見せた形＝実際なので影響はない）。識別の結果は、オーディブルと、**スナップ後の読み**（T2-16）に使う：正しく読めた QB は各受け手の読み時間 `presnap.knownReadTime`（−0.12s）・分離の見え方のノイズ ×`presnap.knownNoise`（0.5）、読めなかった QB は `unknownReadTime`（+0.08s）・×`unknownNoise`（1.333）。リーグの読み率（約40%）を中心にしてあるので、平均は変わらず「読めたか」で差がつく（偽装が報われる）。読みの結果を渡さない計算（matchup の分析・テスト）では効果なし。
 - **ブリッツの識別**：`blitz` ラベルのある守備コールのときだけ判定 `blitzRead`（`presnap.blitzIdBase` ＋ `blitzIdK` ×（AWR − 70））。読めたら、**ホットルート**（ルートを走る選手のうち、スクリーンとブロックに残るチェックを除いて準備時間が最も短い人。同じならスロット順）を進行順の先頭に入れ、ピックアップの判定に `presnap.hotPickupBonus`（+0.5）。プロテクションの実際のスライド（担当の付け替え）はしない。
-- **オーディブル**：QB の AWR が `presnap.audibleMinAwr`（65）以上か、能力の `GRANT_OPTION('AUDIBLE')` があるとき。悪いプレー＝「`badVs<カバレッジ>` のタグが、認識したカバレッジに当たる」か「ランで、見えているボックス（フロントの人数＋シングルハイ・Cover 0 の見た目なら1）がブロッカーより `presnap.audibleBoxMargin`（2）人以上多い」。変更先は同じフォーメーション・人員のプレーで、`vs<カバレッジ>`（ボックスなら `vsLoadedBox`）のタグがあるもの、なければ系統 `QUICK` のパス。なければ変えない。ランからパスに変わったら、記録のプレーの種類も変わる。
+- **オーディブル**：QB の AWR が `presnap.audibleMinAwr`（65）以上か、能力の `GRANT_OPTION('AUDIBLE')` があるとき。悪いプレー＝「`badVs<カバレッジ>` のタグが、認識したカバレッジに当たる」か「ランで、見えているボックス（フロントの人数＋シングルハイ・Cover 0 の見た目なら1。SS がもともとフロントのボックスにいる Bear では足さない。T7-06 で §7.2 の `runBox` と数え方をそろえた）がブロッカーより `presnap.audibleBoxMargin`（2）人以上多い」。変更先は同じフォーメーション・人員のプレーで、`vs<カバレッジ>`（ボックスなら `vsLoadedBox`）のタグがあるもの、なければ系統 `QUICK` のパス。なければ変えない。ランからパスに変わったら、記録のプレーの種類も変わる。
 - 能力：`PRE_SNAP_READ` フック（`ADD_LOGIT` の `coverageRead`・`blitzRead`、`GRANT_OPTION('AUDIBLE')`）。
 - 記録：`PlayRecord.result.presnap`（偽装したか、正しく読んだか、ブリッツを読んだか、ホットルート、オーディブルの元と先）。
 
@@ -694,6 +699,11 @@ deepHelp = route.class==='DEEP' ? 0.8 * resp(helper, cell) * zoneQuality(helper)
 | `C4` | Cover 4 | `D4`×2 `D4i`×2 | `CF`×2 `HK` | 4 | 深いパス、ラン（セーフティが速く入る） | 下のハイロー、フラット、外へのラン |
 | `C2M` | 2-Man | `D2`×2 | 全員マン | 4 | 深いパス、3rd&long | QBスクランブル、ドラッグ、ラン |
 | `FZ3` | Fire Zone | `D3`×2 `D3M` | `CF`×2 `HK`（3人） | 5 | 3rd&medium、ショート | ホットが通ればビッグゲイン |
+| `C2T` | Tampa 2（T7-06） | `D2`×2 | `CS`×2 `HK`×2 `MH` | 4 | シーム中央、深い外側 | フラット、カール、ラン |
+| `C6` | Cover 6（T7-06） | 左 `D4` `D4i`、右 `D2` | `CF` `CS` `HK`×2 | 4 | 深いパス、片側のフラッド | 2の側のハイロー |
+| `C3D` | Drop 8（T7-06） | `D3`×2 `D3M` | `CF`×2 `HK`×2 `MH`（8人） | 3 | 3rd&long、深いパス | ラン、時間がかかるパス（ラッシュが3人） |
+
+- **T7-06 の判断**：完成版目標の例にあった Cover 2 Robber は、Cover 2 の `HK` を `ROB` に替えるだけで差が小さいので入れず、3人ラッシュの Drop 8 を入れた（ラッシュ人数の幅が広がる）。偽装の見せる形は C2T・C6 → C3、C3D → C4。
 
 - ロバー（`ROB`）やスパイ（`SPY`）を足せるのは、下がマンのカバレッジ（C0・C1・C2M）だけ。使うかどうかは守備コールごとに決める（`content/plays/defense`）。
 
@@ -1395,6 +1405,7 @@ function callDefense(gs, sit, visible /*人員・フォーメーション*/, pla
 **T3-07**：守備も同じく、フロントのコールのうちプレーブックで ON のものだけを候補にし（全部 OFF なら全コール）、重みは設定の1〜5（なければ `baseWeight`）。プレーブックがないチームは T3-07 の前と同じ結果（黄金テストは変わらない）。
 - 守備に見えるのは、攻撃の人員とフォーメーション（攻撃が先にコールする）。
 - **フロント**：11 → Nickel、10・00 → Dime、21・12 → プランの基本フロント（`TeamSnapshot.defensePlan.baseFront`、既定 4-3）。22・13 は、敵陣5yd 以内か残り1yd 以下なら Goal Line、それ以外は基本フロント。
+- **代わりのフロント（T7-06、`pickAlternateFront`）**：上で決まったフロントを `alternateOf` に持つフロント（ID 順）ごとに、`balance.ai.altFrontShare[ID]` の確率で替える（確率が0より大きいものだけ乱数を1回引く）。プレーブックでそのフロントのコールが全部 OFF なら替えない。
 - **カバレッジ**：そのフロントの守備コールのうち、ブリッツの有無が決めたとおりのもの（なければフロントの全コール）を、`baseWeight` × `COVERAGE_FIT[カバレッジ][ダウン距離]`（`balance.ai.coverageFit`、T1-18 で作成）× プランの傾き（`coverageLean` のマン／ゾーン、`shellLean` のシングルハイ／ツーハイに `ai.leanBoost`）×（予想パス率 < `ai.singleHighBelow` ならシングルハイ・Cover 0 に `ai.singleHighBoost`）の重みで選ぶ。4th down は同じ距離の 3rd down の列。
 - **ブリッツ**：`plan.blitzRate`（既定 0.22）× `BLITZ_SIT[ダウン距離]`（`balance.ai.blitzSit`、T1-18 で作成）の確率。式の `coach.aggression` は、コーチの能力にないので使わない（攻撃性はプランのブリッツ頻度で表す）。
 - **偽装**：上の式どおり `ai.disguiseBase` ＋ `ai.disguiseK` × defPlaycalling（50 なら35%）。プレスナップの識別の減点（§5.5）にも DC の defPlaycalling を使う。
@@ -1807,10 +1818,12 @@ interface PlayRecord {
 | ルート | 19 | 25（T7-06：25） |
 | ランコンセプト | 7 | 10〜12（オプション系含む。T7-06：11） |
 | 攻撃プレー（フォーメーション×コンセプト） | 約36 | 約90（T7-06：91） |
-| 守備フロント | 5 | 7 |
-| カバレッジ | 7 | 10（Tampa 2、Cover 6、Cover 2 Robberなど） |
-| 守備コール（フロント×カバレッジ×ブリッツ） | 約20 | 約45 |
-| 反則 | 8 | 12 |
+| 守備フロント | 5 | 7（T7-06：7。3-3-5・Bear） |
+| カバレッジ | 7 | 10（Tampa 2、Cover 6、Cover 2 Robberなど。T7-06：10。Robber の代わりに Drop 8） |
+| 守備コール（フロント×カバレッジ×ブリッツ） | 約20 | 約45（T7-06：46） |
+| 反則 | 8 | 12（T7-06 では増やさない。下の判断） |
+
+- **T7-06 の判断（反則）**：反則を12種に増やすには、新しい反則の種類・発生の判定・`rules.json` の罰則・適用の処理が要り、エンジンの変更になる。T7-06 の範囲（能力・プレー・フォーメーションのコンテンツ）を超えるので、8種のまま残した。必要になったら別のタスクで扱う。
 
 プレー定義の例（`content/plays/offense/SG_DBL_SMASH.json`）：
 

@@ -33,7 +33,12 @@ export const FinanceSchema = z.strictObject({
     cash: z.number(),
     /** The club's popularity at the start, by the club's personality (league.json). */
     popularity: z.record(z.string(), z.number().min(0).max(100)),
-    levels: z.strictObject(Object.fromEntries(FACILITY_KINDS.map((k) => [k, z.number().int().min(1).max(5)])) as Record<FacilityKind, z.ZodNumber>),
+    levels: z.strictObject(
+      Object.fromEntries(FACILITY_KINDS.map((k) => [k, z.number().int().min(1).max(5)])) as Record<
+        FacilityKind,
+        z.ZodNumber
+      >,
+    ),
   }),
   /** Market size 1–5 by club id (league.json). */
   markets: z.record(z.string(), z.number().int().min(1).max(5)),
@@ -53,9 +58,21 @@ export const FinanceSchema = z.strictObject({
         max: z.number(),
       }),
     }),
-    sponsor: z.strictObject({ base: z.number(), perMarket: z.number(), perPopularity: z.number(), min: M, max: M }),
+    sponsor: z.strictObject({
+      base: z.number(),
+      perMarket: z.number(),
+      perPopularity: z.number(),
+      min: M,
+      max: M,
+    }),
     /** The players' popularity: the top `top` weighted by decay^rank, × perPoint, + base, ≤ max. */
-    merch: z.strictObject({ base: M, top: z.number().int().positive(), decay: z.number().min(0).max(1), perPoint: M, max: M }),
+    merch: z.strictObject({
+      base: M,
+      top: z.number().int().positive(),
+      decay: z.number().min(0).max(1),
+      perPoint: M,
+      max: M,
+    }),
     prize: z.strictObject({ playoffs: M, final: M, champion: M }),
   }),
   expense: z.strictObject({
@@ -86,7 +103,12 @@ export const FinanceSchema = z.strictObject({
     min: z.number(),
     max: z.number(),
   }),
-  facilities: z.strictObject(Object.fromEntries(FACILITY_KINDS.map((k) => [k, Facility])) as Record<FacilityKind, typeof Facility>),
+  facilities: z.strictObject(
+    Object.fromEntries(FACILITY_KINDS.map((k) => [k, Facility])) as Record<
+      FacilityKind,
+      typeof Facility
+    >,
+  ),
   ai: z.strictObject({
     /** Cash the AI keeps after paying for an upgrade [$M]. */
     reserve: M,

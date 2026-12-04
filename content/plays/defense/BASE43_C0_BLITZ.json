@@ -1,0 +1,64 @@
+{
+  "id": "BASE43_C0_BLITZ",
+  "name": "4-3 Cover 0 Overload",
+  "nameJa": "4-3 カバー0 オーバーロード",
+  "front": "BASE_43",
+  "coverage": "C0",
+  "blitz": "OVERLOAD",
+  "assignments": {
+    "DE_L": {
+      "role": "RUSH"
+    },
+    "DT_L": {
+      "role": "RUSH"
+    },
+    "DT_R": {
+      "role": "RUSH"
+    },
+    "DE_R": {
+      "role": "RUSH"
+    },
+    "OLB_L": {
+      "role": "RUSH"
+    },
+    "MLB": {
+      "role": "RUSH"
+    },
+    "OLB_R": {
+      "role": "MAN",
+      "manTarget": {
+        "kind": "BACK"
+      }
+    },
+    "CB1": {
+      "role": "MAN",
+      "manTarget": {
+        "kind": "OUTSIDE",
+        "side": "L"
+      },
+      "press": true
+    },
+    "CB2": {
+      "role": "MAN",
+      "manTarget": {
+        "kind": "OUTSIDE",
+        "side": "R"
+      },
+      "press": true
+    },
+    "SS": {
+      "role": "MAN",
+      "manTarget": {
+        "kind": "TE"
+      }
+    },
+    "FS": {
+      "role": "MAN",
+      "manTarget": {
+        "kind": "SLOT"
+      }
+    }
+  },
+  "aiTags": ["blitz", "3rdShort"],
+  "baseWeight": 1
+}

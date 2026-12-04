@@ -379,6 +379,7 @@ export function balanceExample() {
       tempK: 0.008,
       fitPower: 1.8,
       passBias: 0.7,
+      altFrontShare: {},
       coverageFit: {
         C0: {
           '1_10': 0.3,

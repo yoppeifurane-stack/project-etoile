@@ -35,17 +35,27 @@ const Pattern = z.string().regex(/^[a-z0-9_{}A-Za-z]+$/);
 /** `content/assets/scenes.json`: what each scene key asks for. §5 */
 export const AssetScenesSchema = z.strictObject({
   version: z.string(),
-  variables: z.record(z.string(), z.strictObject({ from: z.string(), map: z.record(z.string(), Word) })),
+  variables: z.record(
+    z.string(),
+    z.strictObject({ from: z.string(), map: z.record(z.string(), Word) }),
+  ),
   scenes: z.record(
     z.string().regex(/^[a-z][a-z.]*$/),
-    z.strictObject({ bg: Pattern.optional(), bgm: Pattern.optional(), jingle: Pattern.optional(), fx: Pattern.optional() }),
+    z.strictObject({
+      bg: Pattern.optional(),
+      bgm: Pattern.optional(),
+      jingle: Pattern.optional(),
+      fx: Pattern.optional(),
+    }),
   ),
   /** The assets worth making first (docs/assets-todo.md). */
   first: z.array(Word),
 });
 export type AssetScenes = z.infer<typeof AssetScenesSchema>;
 
-const PromptKind = z.strictObject({ template: z.string().min(1) }).catchall(z.record(z.string(), z.string()));
+const PromptKind = z
+  .strictObject({ template: z.string().min(1) })
+  .catchall(z.record(z.string(), z.string()));
 
 /** `content/assets/prompts.json`: the prompt templates of the missing assets (English). §8 */
 export const AssetPromptsSchema = z.strictObject({

@@ -1,0 +1,51 @@
+{
+  "id": "BEAR_C3",
+  "name": "Bear Cover 3",
+  "nameJa": "ベア カバー3",
+  "front": "BEAR",
+  "coverage": "C3",
+  "assignments": {
+    "DE_L": {
+      "role": "RUSH"
+    },
+    "DT_L": {
+      "role": "RUSH"
+    },
+    "NT": {
+      "role": "RUSH"
+    },
+    "DT_R": {
+      "role": "RUSH"
+    },
+    "DE_R": {
+      "role": "CF",
+      "side": "R"
+    },
+    "OLB_L": {
+      "role": "CF",
+      "side": "L"
+    },
+    "MLB": {
+      "role": "HK",
+      "side": "L"
+    },
+    "SS": {
+      "role": "HK",
+      "side": "R"
+    },
+    "CB1": {
+      "role": "D3",
+      "side": "L"
+    },
+    "CB2": {
+      "role": "D3",
+      "side": "R"
+    },
+    "FS": {
+      "role": "D3M",
+      "side": "M"
+    }
+  },
+  "aiTags": ["base", "vsRun"],
+  "baseWeight": 2
+}

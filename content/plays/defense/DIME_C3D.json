@@ -1,0 +1,52 @@
+{
+  "id": "DIME_C3D",
+  "name": "Dime Drop 8",
+  "nameJa": "ダイム ドロップ8",
+  "front": "DIME",
+  "coverage": "C3D",
+  "assignments": {
+    "DE_L": {
+      "role": "RUSH"
+    },
+    "DT_L": {
+      "role": "RUSH"
+    },
+    "DT_R": {
+      "role": "RUSH"
+    },
+    "DE_R": {
+      "role": "HK",
+      "side": "R"
+    },
+    "MLB": {
+      "role": "MH",
+      "side": "M"
+    },
+    "SS": {
+      "role": "HK",
+      "side": "L"
+    },
+    "CB3": {
+      "role": "CF",
+      "side": "L"
+    },
+    "CB4": {
+      "role": "CF",
+      "side": "R"
+    },
+    "CB1": {
+      "role": "D3",
+      "side": "L"
+    },
+    "CB2": {
+      "role": "D3",
+      "side": "R"
+    },
+    "FS": {
+      "role": "D3M",
+      "side": "M"
+    }
+  },
+  "aiTags": ["dime", "3rdXLong"],
+  "baseWeight": 1
+}

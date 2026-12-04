@@ -1,0 +1,67 @@
+{
+  "id": "BEAR_C1",
+  "name": "Bear Cover 1",
+  "nameJa": "ベア カバー1",
+  "front": "BEAR",
+  "coverage": "C1",
+  "blitz": "BEAR",
+  "assignments": {
+    "DE_L": {
+      "role": "RUSH"
+    },
+    "DT_L": {
+      "role": "RUSH"
+    },
+    "NT": {
+      "role": "RUSH"
+    },
+    "DT_R": {
+      "role": "RUSH"
+    },
+    "DE_R": {
+      "role": "RUSH"
+    },
+    "OLB_L": {
+      "role": "MAN",
+      "manTarget": {
+        "kind": "BACK",
+        "side": "L"
+      }
+    },
+    "MLB": {
+      "role": "MAN",
+      "manTarget": {
+        "kind": "BACK",
+        "side": "R"
+      }
+    },
+    "SS": {
+      "role": "MAN",
+      "manTarget": {
+        "kind": "TE"
+      }
+    },
+    "CB1": {
+      "role": "MAN",
+      "manTarget": {
+        "kind": "OUTSIDE",
+        "side": "L"
+      },
+      "press": true
+    },
+    "CB2": {
+      "role": "MAN",
+      "manTarget": {
+        "kind": "OUTSIDE",
+        "side": "R"
+      },
+      "press": true
+    },
+    "FS": {
+      "role": "D3M",
+      "side": "M"
+    }
+  },
+  "aiTags": ["blitz", "vsRun"],
+  "baseWeight": 3
+}

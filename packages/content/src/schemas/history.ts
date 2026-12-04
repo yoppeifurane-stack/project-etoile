@@ -8,14 +8,28 @@ import { z } from 'zod';
 import { VersionSchema } from './common.ts';
 
 const MeanSd = z.tuple([z.number(), z.number().min(0)]);
-const Stat = z.enum(['pass_yds', 'pass_td', 'rush_yds', 'rush_td', 'rec', 'rec_yds', 'rec_td', 'sacks', 'ints']);
+const Stat = z.enum([
+  'pass_yds',
+  'pass_td',
+  'rush_yds',
+  'rush_td',
+  'rec',
+  'rec_yds',
+  'rec_td',
+  'sacks',
+  'ints',
+]);
 
 export const HistorySchema = z.strictObject({
   version: VersionSchema,
   /** Years generated before the first season (D-18). */
   years: z.number().int().min(0).max(30),
   /** A club's level drifts each year: × (1 − revert) toward its own level, + N(0, sd), within ±max. */
-  strength: z.strictObject({ sd: z.number().min(0), revert: z.number().min(0).max(1), max: z.number().min(0) }),
+  strength: z.strictObject({
+    sd: z.number().min(0),
+    revert: z.number().min(0).max(1),
+    max: z.number().min(0),
+  }),
   /** A generated game's points: base + perDiff × level difference (and home edge) + N(0, sd). */
   score: z.strictObject({ base: z.number(), perDiff: z.number(), sd: z.number().min(0) }),
   /** Each club's named stars (the award winners and record holders of the generated years). */

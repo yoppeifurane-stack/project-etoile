@@ -452,6 +452,192 @@
           "inBox": false
         }
       ]
+    },
+    {
+      "id": "NICKEL_335",
+      "name": "Nickel 3-3-5",
+      "nameJa": "ニッケル 3-3-5",
+      "box": 6,
+      "expectsPersonnel": ["11"],
+      "alternateOf": ["NICKEL"],
+      "slots": [
+        {
+          "slot": "DE_L",
+          "position": "DE",
+          "inBox": true,
+          "fit": {
+            "side": "WEAK",
+            "gap": "C"
+          }
+        },
+        {
+          "slot": "NT",
+          "position": "DT",
+          "inBox": true,
+          "fit": {
+            "side": "WEAK",
+            "gap": "A"
+          }
+        },
+        {
+          "slot": "DE_R",
+          "position": "DE",
+          "inBox": true,
+          "fit": {
+            "side": "STRONG",
+            "gap": "C"
+          }
+        },
+        {
+          "slot": "OLB_L",
+          "position": "LB",
+          "inBox": true,
+          "fit": {
+            "side": "WEAK",
+            "gap": "EDGE"
+          }
+        },
+        {
+          "slot": "MLB",
+          "position": "LB",
+          "inBox": true,
+          "fit": {
+            "side": "STRONG",
+            "gap": "A"
+          }
+        },
+        {
+          "slot": "OLB_R",
+          "position": "LB",
+          "inBox": true,
+          "fit": {
+            "side": "STRONG",
+            "gap": "B"
+          }
+        },
+        {
+          "slot": "CB1",
+          "position": "CB",
+          "inBox": false
+        },
+        {
+          "slot": "CB2",
+          "position": "CB",
+          "inBox": false
+        },
+        {
+          "slot": "CB3",
+          "position": "CB",
+          "inBox": false
+        },
+        {
+          "slot": "FS",
+          "position": "S",
+          "inBox": false
+        },
+        {
+          "slot": "SS",
+          "position": "S",
+          "inBox": false
+        }
+      ]
+    },
+    {
+      "id": "BEAR",
+      "name": "Bear 46",
+      "nameJa": "ベア 46",
+      "box": 8,
+      "expectsPersonnel": ["21", "12"],
+      "alternateOf": ["BASE_43", "BASE_34"],
+      "slots": [
+        {
+          "slot": "DE_L",
+          "position": "DE",
+          "inBox": true,
+          "fit": {
+            "side": "WEAK",
+            "gap": "EDGE"
+          }
+        },
+        {
+          "slot": "DT_L",
+          "position": "DT",
+          "inBox": true,
+          "fit": {
+            "side": "WEAK",
+            "gap": "B"
+          }
+        },
+        {
+          "slot": "NT",
+          "position": "DT",
+          "inBox": true,
+          "fit": {
+            "side": "WEAK",
+            "gap": "A"
+          }
+        },
+        {
+          "slot": "DT_R",
+          "position": "DT",
+          "inBox": true,
+          "fit": {
+            "side": "STRONG",
+            "gap": "B"
+          }
+        },
+        {
+          "slot": "DE_R",
+          "position": "DE",
+          "inBox": true,
+          "fit": {
+            "side": "STRONG",
+            "gap": "EDGE"
+          }
+        },
+        {
+          "slot": "OLB_L",
+          "position": "LB",
+          "inBox": true,
+          "fit": {
+            "side": "WEAK",
+            "gap": "C"
+          }
+        },
+        {
+          "slot": "MLB",
+          "position": "LB",
+          "inBox": true,
+          "fit": {
+            "side": "STRONG",
+            "gap": "A"
+          }
+        },
+        {
+          "slot": "SS",
+          "position": "S",
+          "inBox": true,
+          "fit": {
+            "side": "STRONG",
+            "gap": "C"
+          }
+        },
+        {
+          "slot": "CB1",
+          "position": "CB",
+          "inBox": false
+        },
+        {
+          "slot": "CB2",
+          "position": "CB",
+          "inBox": false
+        },
+        {
+          "slot": "FS",
+          "position": "S",
+          "inBox": false
+        }
+      ]
     }
   ]
 }

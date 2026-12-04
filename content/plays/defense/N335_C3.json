@@ -1,0 +1,51 @@
+{
+  "id": "N335_C3",
+  "name": "3-3-5 Cover 3",
+  "nameJa": "3-3-5 カバー3",
+  "front": "NICKEL_335",
+  "coverage": "C3",
+  "assignments": {
+    "DE_L": {
+      "role": "RUSH"
+    },
+    "NT": {
+      "role": "RUSH"
+    },
+    "DE_R": {
+      "role": "RUSH"
+    },
+    "OLB_R": {
+      "role": "RUSH"
+    },
+    "OLB_L": {
+      "role": "CF",
+      "side": "L"
+    },
+    "SS": {
+      "role": "CF",
+      "side": "R"
+    },
+    "MLB": {
+      "role": "HK",
+      "side": "L"
+    },
+    "CB3": {
+      "role": "HK",
+      "side": "R"
+    },
+    "CB1": {
+      "role": "D3",
+      "side": "L"
+    },
+    "CB2": {
+      "role": "D3",
+      "side": "R"
+    },
+    "FS": {
+      "role": "D3M",
+      "side": "M"
+    }
+  },
+  "aiTags": ["nickel", "1stDown"],
+  "baseWeight": 2
+}

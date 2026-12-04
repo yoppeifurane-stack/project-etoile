@@ -1,0 +1,67 @@
+{
+  "id": "BASE43_C2M",
+  "name": "4-3 2-Man",
+  "nameJa": "4-3 2マン",
+  "front": "BASE_43",
+  "coverage": "C2M",
+  "assignments": {
+    "DE_L": {
+      "role": "RUSH"
+    },
+    "DT_L": {
+      "role": "RUSH"
+    },
+    "DT_R": {
+      "role": "RUSH"
+    },
+    "DE_R": {
+      "role": "RUSH"
+    },
+    "OLB_L": {
+      "role": "MAN",
+      "manTarget": {
+        "kind": "BACK",
+        "side": "L"
+      }
+    },
+    "MLB": {
+      "role": "MAN",
+      "manTarget": {
+        "kind": "TE"
+      }
+    },
+    "OLB_R": {
+      "role": "MAN",
+      "manTarget": {
+        "kind": "BACK",
+        "side": "R"
+      }
+    },
+    "CB1": {
+      "role": "MAN",
+      "manTarget": {
+        "kind": "OUTSIDE",
+        "side": "L"
+      },
+      "press": true
+    },
+    "CB2": {
+      "role": "MAN",
+      "manTarget": {
+        "kind": "OUTSIDE",
+        "side": "R"
+      },
+      "press": true
+    },
+    "FS": {
+      "role": "D2",
+      "side": "L"
+    },
+    "SS": {
+      "role": "D2",
+      "side": "R"
+    }
+  },
+  "aiTags": ["base", "3rdLong"],
+  "baseWeight": 2
+}
