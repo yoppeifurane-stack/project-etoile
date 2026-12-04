@@ -215,6 +215,8 @@ export async function developmentWeek(
     }
   }
   let peakShift: number | undefined;
+  // The ability thermostat on the promotions to Elite and Legendary (docs/05 §7.2, T7-01).
+  const promotionScale = o1 ? abilityThermostat(await leagueAbilityShares(db), c.abilityGrowth).rarityScale : undefined;
   for (const p of rows) {
     const age = ageIn(p.birthYear, st.year);
     const snap = (attrs: Attrs): PlayerSnapshot => ({
@@ -275,6 +277,7 @@ export async function developmentWeek(
         c.abilities,
         c.abilityGrowth,
         abilityRng,
+        promotionScale,
       );
       for (const x of changes) {
         if (x.kind === 'LOSS')

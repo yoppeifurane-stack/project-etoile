@@ -23,7 +23,7 @@
   },
   "promotion": {
     "RARE": {
-      "minLevel": 73,
+      "minLevel": 75,
       "minGames": 10,
       "chance": 0.5
     },

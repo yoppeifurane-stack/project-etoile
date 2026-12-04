@@ -82,6 +82,17 @@ describe('ability growth (T4-12, docs/04 §12)', () => {
     for (let i = 0; i < 400; i++)
       if (seasonEndChanges(star, { games: 17, awards: [] }, c.abilities, g, createRng(BigInt(i), 's')).some((x) => x.kind === 'PROMOTION' && x.to === 'WR_GLUE')) promoted++;
     assert.ok(Math.abs(promoted / 400 - g.promotion.RARE.chance) < 0.08, `${promoted}`);
+    // The thermostat's factor by the rarity the line goes to (T7-01): Elite halved, Legendary none.
+    let halved = 0;
+    for (let i = 0; i < 400; i++)
+      if (seasonEndChanges(star, { games: 17, awards: [] }, c.abilities, g, createRng(BigInt(i), 's'), { ELITE: 0.5 }).some((x) => x.kind === 'PROMOTION')) halved++;
+    assert.ok(Math.abs(halved / 400 - g.promotion.RARE.chance / 2) < 0.08, `${halved}`);
+    const elite = { ...star, abilities: ['WR_GLUE'] };
+    for (let i = 0; i < 50; i++)
+      assert.deepEqual(seasonEndChanges(elite, { games: 17, awards: ['MVP'] }, c.abilities, g, createRng(BigInt(i), 's'), { LEGENDARY: 0 }), []);
+    let up = 0;
+    for (let i = 0; i < 50; i++) if (seasonEndChanges(elite, { games: 17, awards: ['MVP'] }, c.abilities, g, createRng(BigInt(i), 's')).length) up++;
+    assert.ok(up > 0);
     assert.equal(abilityLevel({ relatedAttrs: ['SPD', 'ACC'] }, attrs(50, { SPD: 70 })), 60);
   });
 });
