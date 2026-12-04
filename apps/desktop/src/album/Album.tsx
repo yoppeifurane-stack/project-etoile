@@ -4,18 +4,29 @@
  * @see docs/02_gdd.md §11.12
  */
 import { useState } from 'react';
-import type { AlbumData } from '../ipc/protocol.ts';
+import type { AlbumData, MemorialData } from '../ipc/protocol.ts';
+import { Memorials, type MemorialActions } from './Memorials.tsx';
 import { t } from '../i18n/index.ts';
 import { ArtImage } from '../art/ArtImage.tsx';
 import { useArt } from '../art/library.ts';
 import { dayLabel } from '../stage/Stage.tsx';
 import { weekday } from '@etoile/core';
 
-type Tab = 'pictures' | 'events';
+type Tab = 'pictures' | 'memorials' | 'events';
 
 const dateText = (d: string) => `${d.slice(0, 4)}・${dayLabel(d, weekday(d))}`;
 
-export function Album({ data, onReplay }: { data: AlbumData; onReplay?: (eventId: string) => void }) {
+export function Album({
+  data,
+  onReplay,
+  memorials,
+  memorialActions,
+}: {
+  data: AlbumData;
+  onReplay?: (eventId: string) => void;
+  memorials?: MemorialData | null;
+  memorialActions?: MemorialActions;
+}) {
   const [tab, setTab] = useState<Tab>('pictures');
   const [who, setWho] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -34,12 +45,16 @@ export function Album({ data, onReplay }: { data: AlbumData; onReplay?: (eventId
   return (
     <section className="album" aria-label={t('album.heading')}>
       <div className="tabs" role="tablist">
-        {(['pictures', 'events'] as const).map((x) => (
+        {(memorials && memorialActions ? (['pictures', 'memorials', 'events'] as const) : (['pictures', 'events'] as const)).map((x) => (
           <button key={x} type="button" role="tab" aria-selected={tab === x} onClick={() => setTab(x)}>
             {t(`album.tab.${x}`)}
           </button>
         ))}
       </div>
+      {tab === 'memorials' && memorials && memorialActions ? (
+        <Memorials data={memorials} actions={memorialActions} onOpen={setOpen} />
+      ) : (
+      <>
       <div className="album-who" role="group" aria-label={t('album.who')}>
         <button type="button" aria-pressed={who === null} onClick={() => setWho(null)}>
           {t('album.everyone')}
@@ -84,6 +99,8 @@ export function Album({ data, onReplay }: { data: AlbumData; onReplay?: (eventId
             </li>
           ))}
         </ul>
+      )}
+      </>
       )}
     </section>
   );

@@ -132,7 +132,12 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
   if (Number(ending?.['n'] ?? 0) > 0) notices.push({ kind: 'CONTRACT', count: Number(ending!['n']) });
   const pending = await pendingEvent(db);
   const outing = calendar.actionSlot && !minimal ? await outingChoices(db, userId) : undefined;
+  // The memorial picture the user hung on the stage (T6-13): shown while nobody stands there.
+  const [hung] = await db.query(
+    "SELECT m.asset_hash FROM game_settings g JOIN memorial_art m ON m.memorial_id = CAST(g.value AS INTEGER) WHERE g.key = 'stageMemorial' AND m.asset_hash IS NOT NULL",
+  );
   return {
+    ...(hung ? { memorial: String(hung['asset_hash']) } : {}),
     settings,
     ...(outing ? { outing } : {}),
     calendar,

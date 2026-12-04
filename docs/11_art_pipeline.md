@@ -233,6 +233,7 @@ wearing {team_name} {uniform_type} uniform in {color_primary} and {color_seconda
   5. 「登場人物は全員成人」という一文（`all characters are adults`）
   6. ポーズ・構図・演出は AI に任せる、という明記（細かく指定しすぎない）
 - 作った画像をインポートすると、その節目の記念絵としてアルバムに入り（`08` §9 `memorial_art`）、舞台にも出せる。画像はユーザーデータ（§7.1）。解放はすぐに保存する。
+- **実装（T6-13）**：組み立ては `packages/core/src/art/memorial.ts`（`memorialPrompt`）。行の順：画風／場面・場所・時間帯・天気（その日の天気）／キャラごとの見た目（§5.1 の変数。年齢は21歳未満を書かない、§8）／チームカラー（色名とカラーコード、白と金のアクセント、ロゴなし）／`all characters are adults`／`pose, composition and staging are left to the artist`。画風はユーザーの設定（`game_settings.memorialStyle`、空なら既定）。
 
 ---
 

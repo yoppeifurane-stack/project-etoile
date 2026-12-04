@@ -200,4 +200,31 @@ export const DatesSchema = z.strictObject({
   }),
 });
 export type Dates = z.infer<typeof DatesSchema>;
+
+/** The milestones that make a memorial picture (docs/02 §11.11). */
+export const MEMORIAL_KINDS = ['FIRST_WIN', 'FIRST_PLAYOFF', 'BOWL', 'AWARD', 'RECORD', 'BOND5', 'FINALE', 'RETIRE', 'HOF'] as const;
+export type MemorialKind = (typeof MEMORIAL_KINDS)[number];
+
+/**
+ * The memorial prompts (`memorial_prompts.json`, docs/11 §5.3, T6-13), in English: the style block
+ * (the user may replace it), the line of each character (the variables of `promptVars`), the
+ * team's colours, the adult statement, the freedom left to the artist, and each milestone's scene.
+ */
+export const MemorialPromptsSchema = z.strictObject({
+  version: z.string(),
+  style: z.string().min(1),
+  character: z.string().min(1),
+  /** When nobody is cast (a team milestone). */
+  team: z.string().min(1),
+  colors: z.string().min(1),
+  adults: z.string().min(1),
+  freedom: z.string().min(1),
+  kinds: z.record(
+    z.enum(MEMORIAL_KINDS),
+    z.strictObject({ scene: z.string().min(1), place: z.string().min(1), time: z.string().min(1) }),
+  ),
+  /** `{detail}` of an award or a record, by its code (others are written as they are). */
+  details: z.record(z.string(), z.string()),
+});
+export type MemorialPrompts = z.infer<typeof MemorialPromptsSchema>;
 export type DateReaction = (typeof DATE_REACTIONS)[number];

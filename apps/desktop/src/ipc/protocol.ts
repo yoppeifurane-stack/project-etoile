@@ -58,6 +58,10 @@ export type WorkerJob =
   | { readonly kind: 'calendar' }
   | { readonly kind: 'stage' }
   | { readonly kind: 'album' }
+  | { readonly kind: 'memorials' }
+  | { readonly kind: 'setMemorialImage'; readonly id: number; readonly hash: string }
+  | { readonly kind: 'setMemorialStyle'; readonly style: string }
+  | { readonly kind: 'setStageMemorial'; readonly id: number | null }
   | { readonly kind: 'characters' }
   | { readonly kind: 'advanceDay'; readonly action?: DayAction }
   | { readonly kind: 'nextStop' }
@@ -567,6 +571,10 @@ export type JobResult =
   | { readonly kind: 'calendar'; readonly data: CalendarData }
   | { readonly kind: 'stage'; readonly data: StageData }
   | { readonly kind: 'album'; readonly data: AlbumData }
+  | { readonly kind: 'memorials'; readonly data: MemorialData }
+  | { readonly kind: 'setMemorialImage'; readonly data: MemorialData }
+  | { readonly kind: 'setMemorialStyle'; readonly data: MemorialData }
+  | { readonly kind: 'setStageMemorial'; readonly data: MemorialData }
   | { readonly kind: 'characters'; readonly data: CharactersData }
   | { readonly kind: 'advanceDay'; readonly data: DayData }
   | { readonly kind: 'nextStop'; readonly data: DayData }
@@ -1330,6 +1338,37 @@ export interface DayData {
   readonly turns?: number;
   /** An event that started on its own as the slot began (T6-09). */
   readonly event?: EventView;
+  /** Milestones reached: their memorial prompts are ready in the album (T6-13). */
+  readonly memorials?: readonly MemorialNotice[];
+}
+
+/** The milestones of a memorial picture (docs/02 §11.11). */
+export type MemorialKind = 'FIRST_WIN' | 'FIRST_PLAYOFF' | 'BOWL' | 'AWARD' | 'RECORD' | 'BOND5' | 'FINALE' | 'RETIRE' | 'HOF';
+
+/** A milestone just reached (T6-13). */
+export interface MemorialNotice {
+  readonly kind: MemorialKind;
+  readonly names: readonly string[];
+}
+
+/** The memorials (T6-13, docs/11 §5.3): the prompt to copy, the picture once imported. */
+export interface MemorialData {
+  readonly items: readonly {
+    readonly id: number;
+    readonly kind: MemorialKind;
+    readonly date: string;
+    readonly names: readonly string[];
+    /** An award's or a record's code. */
+    readonly detail?: string;
+    readonly prompt: string;
+    /** The imported picture (art library hash). */
+    readonly hash?: string;
+  }[];
+  /** The user's style block (empty: the default). */
+  readonly style: string;
+  readonly defaultStyle: string;
+  /** The memorial hung on the stage. */
+  readonly onStage?: number;
 }
 
 /** A line of the event (docs/02 §11.8): a cast member, the GM or the narration. */
@@ -1418,6 +1457,8 @@ export interface GameSettings {
 /** The stage (T6-05, docs/06 §4.0): the day, the scene, who stands on it, the cash and the notices. */
 export interface StageData {
   readonly calendar: CalendarData;
+  /** The memorial picture hung on the stage (T6-13; art library hash). */
+  readonly memorial?: string;
   /** The background and the sound are asked by `key` (`<location>.<time>.<weather>`). */
   readonly scene: { readonly location: Location; readonly time: TimeOfDay; readonly weather: Weather; readonly key: string };
   readonly character?: {

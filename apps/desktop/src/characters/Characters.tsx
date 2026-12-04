@@ -5,12 +5,13 @@
  * @see docs/06_ui_ux.md §4.14
  */
 import { useState } from 'react';
-import type { AlbumData, CharactersData, ClubRef } from '../ipc/protocol.ts';
+import type { AlbumData, CharactersData, ClubRef, MemorialData } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { tk } from '../players/parts.tsx';
 import { PlayerPicture } from '../players/Portrait.tsx';
 import { ArtImage } from '../art/ArtImage.tsx';
 import { Album } from '../album/Album.tsx';
+import type { MemorialActions } from '../album/Memorials.tsx';
 
 type Unique = CharactersData['unique'][number];
 type Tab = 'list' | 'album';
@@ -91,7 +92,19 @@ function Profile({ c, club, album, onBack }: { c: Unique; club: ClubRef; album: 
   );
 }
 
-export function Characters({ data, album, onReplay }: { data: CharactersData; album: AlbumData | null; onReplay?: (eventId: string) => void }) {
+export function Characters({
+  data,
+  album,
+  onReplay,
+  memorials,
+  memorialActions,
+}: {
+  data: CharactersData;
+  album: AlbumData | null;
+  onReplay?: (eventId: string) => void;
+  memorials?: MemorialData | null;
+  memorialActions?: MemorialActions;
+}) {
   const [tab, setTab] = useState<Tab>('list');
   const [open, setOpen] = useState<string | null>(null);
   const shown = open ? data.unique.find((c) => c.id === open) : undefined;
@@ -109,7 +122,7 @@ export function Characters({ data, album, onReplay }: { data: CharactersData; al
       </div>
       {tab === 'album' ? (
         album ? (
-          <Album data={album} {...(onReplay ? { onReplay } : {})} />
+          <Album data={album} {...(onReplay ? { onReplay } : {})} {...(memorials && memorialActions ? { memorials, memorialActions } : {})} />
         ) : (
           <p>{t('app.loading')}</p>
         )

@@ -1,0 +1,37 @@
+{
+  "version": "1",
+  "style": "highly detailed semi-realistic illustration, soft cinematic lighting, rich colors, a single memorable scene",
+  "character": "adult woman, {age} years old, professional American football {position_en}, {hair_length} {hair_style} {hair_color} hair, {eye_color} eyes, {skin_tone} skin, {build} build, {features}, {memo}",
+  "team": "the players of the club together",
+  "colors": "team colors: {color_primary} ({primary_hex}) and {color_secondary} ({secondary_hex}), with white and gold accents; plain uniforms without logos or text",
+  "adults": "all characters are adults",
+  "freedom": "pose, composition and staging are left to the artist",
+  "kinds": {
+    "FIRST_WIN": { "scene": "the club's first ever win, celebrating together on the field after the final whistle", "place": "a packed football stadium", "time": "night, under the stadium lights" },
+    "FIRST_PLAYOFF": { "scene": "the club's first playoff game, waiting in the tunnel just before running out onto the field", "place": "the players' tunnel of a stadium", "time": "evening" },
+    "BOWL": { "scene": "winning the championship, the Etoile Bowl, lifting the trophy under falling confetti", "place": "the championship stadium", "time": "night" },
+    "AWARD": { "scene": "receiving the {detail} award at the league's ceremony, holding the trophy", "place": "an elegant awards hall", "time": "evening" },
+    "RECORD": { "scene": "the moment of breaking the league's single-season record for {detail}, the crowd on its feet", "place": "a football stadium", "time": "late afternoon" },
+    "BOND5": { "scene": "a quiet, warm moment of trust with the club's general manager, who is seen from behind or out of frame", "place": "the empty practice field", "time": "dusk" },
+    "FINALE": { "scene": "the end of her own story, looking ahead with quiet resolve", "place": "a place that means something to her", "time": "golden hour" },
+    "RETIRE": { "scene": "her farewell ceremony, waving to the fans one last time in her jersey", "place": "the home stadium", "time": "evening" },
+    "HOF": { "scene": "her induction into the league's hall of fame, in formal attire beside her bronze bust", "place": "the hall of fame", "time": "evening" }
+  },
+  "details": {
+    "MVP": "Most Valuable Player",
+    "OPOY": "Offensive Player of the Year",
+    "DPOY": "Defensive Player of the Year",
+    "ROY": "Rookie of the Year",
+    "COMEBACK": "Comeback Player of the Year",
+    "BOWL_MVP": "Etoile Bowl MVP",
+    "pass_yds": "passing yards",
+    "pass_td": "passing touchdowns",
+    "rush_yds": "rushing yards",
+    "rush_td": "rushing touchdowns",
+    "rec": "receptions",
+    "rec_yds": "receiving yards",
+    "rec_td": "receiving touchdowns",
+    "sacks": "sacks",
+    "ints": "interceptions"
+  }
+}

@@ -1,0 +1,239 @@
+/**
+ * Memorial pictures (docs/02 §11.11, docs/11 §5.3, T6-13): the milestones found in the save, once
+ * each (`memorial_art.memorial_key`), with the prompt the user copies to an image generator of
+ * their own; the picture they make is imported later and joins the album. Nothing is sent anywhere.
+ * @see docs/02_gdd.md §11.11, docs/11_art_pipeline.md §5.3
+ */
+import { leagueClubs, playerProfile, turnState, type SqlExecutor } from '@etoile/persistence';
+import { memorialPrompt } from '@etoile/core';
+import type { MemorialData, MemorialKind, MemorialNotice } from '../ipc/protocol.ts';
+import { content } from './content.ts';
+import { RECORD_STATS } from './leagueData.ts';
+
+/** A saved setting (`game_settings`). */
+async function setting(db: SqlExecutor, key: string): Promise<string | undefined> {
+  const [r] = await db.query('SELECT value FROM game_settings WHERE key = ?', [key]);
+  return r ? String(r['value']) : undefined;
+}
+
+/** The season awards that make a memorial (the almanac's). */
+const AWARDS = ['MVP', 'OPOY', 'DPOY', 'ROY', 'COMEBACK', 'BOWL_MVP'];
+
+interface Found {
+  readonly key: string;
+  readonly kind: MemorialKind;
+  readonly cast: readonly number[];
+  readonly detail?: string;
+}
+
+const ids = (rows: readonly Record<string, unknown>[], col = 'player_id') => rows.map((r) => Number(r[col]));
+
+/** The user's players closest to the GM (affinity, then OVR), for a team milestone. */
+async function closest(db: SqlExecutor, n: number): Promise<number[]> {
+  return ids(
+    await db.query(
+      `SELECT p.player_id FROM players p JOIN teams t ON t.team_id = p.team_id AND t.is_user = 1
+         LEFT JOIN relationships r ON r.player_id = p.player_id LEFT JOIN player_attributes a ON a.player_id = p.player_id
+        WHERE p.status = 'ACTIVE' ORDER BY COALESCE(r.level, 1) DESC, COALESCE(r.points, 0) DESC, a.ovr DESC, p.player_id LIMIT ?`,
+      [n],
+    ),
+  );
+}
+
+/** Whether the user's club's regular season of `seasonId` is over. */
+async function regularOver(db: SqlExecutor, seasonId: number): Promise<boolean> {
+  const [r] = await db.query(
+    `SELECT COUNT(*) AS n, SUM(status = 'FINAL') AS done FROM matches WHERE season_id = ? AND kind = 'REGULAR'`,
+    [seasonId],
+  );
+  return Number(r?.['n'] ?? 0) > 0 && Number(r?.['n']) === Number(r?.['done']);
+}
+
+/** The milestones reached so far (the keys already kept are skipped by the caller). */
+async function milestones(db: SqlExecutor, records: boolean): Promise<Found[]> {
+  const out: Found[] = [];
+  const st = await turnState(db);
+  const user = "(SELECT team_id FROM teams WHERE is_user = 1)";
+  const won = `m.status = 'FINAL' AND ((m.home_team_id = ${user} AND m.home_score > m.away_score) OR (m.away_team_id = ${user} AND m.away_score > m.home_score))`;
+  const [first] = await db.query(`SELECT m.match_id FROM matches m WHERE ${won} LIMIT 1`);
+  if (first) out.push({ key: 'FIRST_WIN', kind: 'FIRST_WIN', cast: await closest(db, 3) });
+  const [po] = await db.query(
+    `SELECT m.match_id FROM matches m WHERE m.kind = 'PLAYOFF' AND (m.home_team_id = ${user} OR m.away_team_id = ${user}) LIMIT 1`,
+  );
+  if (po) out.push({ key: 'FIRST_PLAYOFF', kind: 'FIRST_PLAYOFF', cast: await closest(db, 3) });
+  for (const r of await db.query(`SELECT m.season_id FROM matches m WHERE m.turn_code = 'PO4' AND ${won} ORDER BY m.season_id`))
+    out.push({ key: `BOWL:${String(r['season_id'])}`, kind: 'BOWL', cast: await closest(db, 3) });
+  for (const r of await db.query(
+    `SELECT year, type, player_id FROM history_awards WHERE team_id = ${user} AND player_id IS NOT NULL ORDER BY year, type, player_id`,
+  ))
+    if (AWARDS.includes(String(r['type'])))
+      out.push({ key: `AWARD:${String(r['year'])}:${String(r['type'])}:${String(r['player_id'])}`, kind: 'AWARD', cast: [Number(r['player_id'])], detail: String(r['type']) });
+  // A season record, once the regular season is over (the best ever, held by one of the user's).
+  if (records && (await regularOver(db, st.seasonId)))
+    for (const stat of RECORD_STATS) {
+      const [best] = await db.query(
+        `SELECT s.player_id, m.season_id, SUM(s.${stat}) AS v, MAX(s.team_id = ${user}) AS mine FROM match_player_stats s JOIN matches m USING (match_id)
+          WHERE m.status = 'FINAL' AND m.kind = 'REGULAR' GROUP BY s.player_id, m.season_id ORDER BY v DESC, s.player_id LIMIT 1`,
+      );
+      if (!best || Number(best['season_id']) !== st.seasonId || Number(best['mine']) !== 1 || Number(best['v']) <= 0) continue;
+      const [old] = await db.query(`SELECT MAX(value) AS v FROM history_records WHERE scope = 'SEASON' AND stat_key = ?`, [stat]);
+      if (old && old['v'] !== null && Number(old['v']) >= Number(best['v'])) continue;
+      out.push({ key: `RECORD:${st.year}:${stat}`, kind: 'RECORD', cast: [Number(best['player_id'])], detail: stat });
+    }
+  for (const r of await db.query(
+    `SELECT r.player_id FROM relationships r JOIN players p ON p.player_id = r.player_id JOIN teams t ON t.team_id = p.team_id AND t.is_user = 1
+      WHERE r.level = 5 ORDER BY r.player_id`,
+  ))
+    out.push({ key: `BOND5:${String(r['player_id'])}`, kind: 'BOND5', cast: [Number(r['player_id'])] });
+  for (const r of await db.query("SELECT scope FROM story_flags WHERE flag = 'story_complete' AND scope LIKE 'P%' ORDER BY scope")) {
+    const id = Number(String(r['scope']).slice(1));
+    out.push({ key: `FINALE:${id}`, kind: 'FINALE', cast: [id] });
+  }
+  // A retirement: a unique character, or a player close to the GM (Lv3 and up), who ended with the club.
+  for (const r of await db.query(
+    `SELECT p.player_id FROM players p LEFT JOIN characters c ON c.player_id = p.player_id LEFT JOIN relationships r ON r.player_id = p.player_id
+      WHERE p.status = 'RETIRED' AND p.team_id = ${user} AND (c.player_id IS NOT NULL OR COALESCE(r.level, 1) >= 3) ORDER BY p.player_id`,
+  ))
+    out.push({ key: `RETIRE:${String(r['player_id'])}`, kind: 'RETIRE', cast: [Number(r['player_id'])] });
+  for (const r of await db.query(
+    `SELECT hof_id, player_id FROM hall_of_fame WHERE primary_team_id = ${user} AND player_id IS NOT NULL ORDER BY hof_id`,
+  ))
+    out.push({ key: `HOF:${String(r['hof_id'])}`, kind: 'HOF', cast: [Number(r['player_id'])] });
+  return out;
+}
+
+/** The prompt of a memorial (the user's style, else the template's). @see docs/11 §5.3 */
+async function promptOf(db: SqlExecutor, kind: string, cast: readonly number[], detail: string, weather: string): Promise<string> {
+  const club = (await leagueClubs(db)).find((x) => x.user)!;
+  const year = (await turnState(db)).year;
+  const people = [];
+  for (const id of cast) {
+    const [p] = await db.query('SELECT position, birth_year FROM players WHERE player_id = ?', [id]);
+    if (!p) continue;
+    const profile = await playerProfile(db, `P${id}`);
+    people.push({
+      teamStyle: '',
+      uniformNote: '',
+      teamName: club.name,
+      colors: club.colors,
+      age: year - Number(p['birth_year']),
+      position: String(p['position']),
+      appearance: profile.appearance,
+      memo: profile.memo,
+    });
+  }
+  return memorialPrompt(content().memorials, {
+    kind,
+    detail,
+    style: (await setting(db, 'memorialStyle')) ?? '',
+    weather,
+    colors: club.colors,
+    cast: people,
+  });
+}
+
+/**
+ * Keeps the milestones reached since the last look, each once, with its prompt (saved at once,
+ * ADR-008). Returns the new ones for the notice. The season records (heavier) are looked at only when
+ * `records` (the week's processing).
+ * @see docs/02 §11.11
+ */
+export async function detectMemorials(db: SqlExecutor, date: string, weather: string, records = true): Promise<MemorialNotice[]> {
+  const known = new Set((await db.query('SELECT memorial_key FROM memorial_art')).map((r) => String(r['memorial_key'])));
+  const fresh = (await milestones(db, records)).filter((f) => !known.has(f.key));
+  const out: MemorialNotice[] = [];
+  for (const f of fresh) {
+    const prompt = await promptOf(db, f.kind, f.cast, f.detail ?? '', weather);
+    await db.execBatch([
+      {
+        sql: `INSERT OR IGNORE INTO memorial_art (memorial_key, kind, date, cast_json, detail, weather, prompt_en, unlocked_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        params: [f.key, f.kind, date, JSON.stringify(f.cast.map((id) => `P${id}`)), f.detail ?? '', weather, prompt, date],
+      },
+    ]);
+    out.push({ kind: f.kind, names: await namesOf(db, f.cast) });
+  }
+  return out;
+}
+
+async function namesOf(db: SqlExecutor, cast: readonly number[]): Promise<string[]> {
+  const defs = new Map(content().characters.map((c) => [c.id, c.nicknameJa]));
+  const out: string[] = [];
+  for (const id of cast) {
+    const [r] = await db.query(
+      'SELECT p.first_name, c.content_key FROM players p LEFT JOIN characters c ON c.player_id = p.player_id WHERE p.player_id = ?',
+      [id],
+    );
+    if (r) out.push((r['content_key'] !== null ? defs.get(String(r['content_key'])) : undefined) ?? String(r['first_name']));
+  }
+  return out;
+}
+
+const castOf = (json: unknown): number[] => (JSON.parse(String(json)) as string[]).map((s) => Number(s.slice(1)));
+
+/** The memorials for the album, newest first. @see docs/02 §11.11, §11.12 */
+export async function memorialData(db: SqlExecutor): Promise<MemorialData> {
+  const rows = await db.query('SELECT * FROM memorial_art ORDER BY date DESC, memorial_id DESC');
+  const items = [];
+  for (const r of rows)
+    items.push({
+      id: Number(r['memorial_id']),
+      kind: String(r['kind']) as MemorialKind,
+      date: String(r['date']),
+      names: await namesOf(db, castOf(r['cast_json'])),
+      prompt: String(r['prompt_en']),
+      ...(r['detail'] ? { detail: String(r['detail']) } : {}),
+      ...(r['asset_hash'] !== null ? { hash: String(r['asset_hash']) } : {}),
+    });
+  const hung = await setting(db, 'stageMemorial');
+  return {
+    items,
+    style: (await setting(db, 'memorialStyle')) ?? '',
+    defaultStyle: content().memorials.style,
+    ...(hung ? { onStage: Number(hung) } : {}),
+  };
+}
+
+/**
+ * The picture made from a memorial's prompt (imported into the art library by the UI): kept with
+ * the memorial and put in the album under each character in it (saved at once).
+ * @see docs/11 §5.3
+ */
+export async function setMemorialImage(db: SqlExecutor, id: number, hash: string): Promise<MemorialData> {
+  const [r] = await db.query('SELECT cast_json, date FROM memorial_art WHERE memorial_id = ?', [id]);
+  if (!r) throw new Error(`no memorial ${id}`);
+  const st: { sql: string; params: (string | number)[] }[] = [{ sql: 'UPDATE memorial_art SET asset_hash = ? WHERE memorial_id = ?', params: [hash, id] }];
+  const [today] = await db.query('SELECT date FROM calendar_state WHERE id = 1');
+  const date = String(today?.['date'] ?? r['date']);
+  const cast = castOf(r['cast_json']);
+  const [first] = cast;
+  const [ch] = first === undefined ? [] : await db.query('SELECT content_key FROM characters WHERE player_id = ?', [first]);
+  // A unique character's page of the album shows it too (every memorial is in the memorial list).
+  if (ch)
+    st.push({
+      sql: `INSERT OR REPLACE INTO album_pictures (asset_hash, player_id, character_key, variant, kind, first_date) VALUES (?, ?, ?, '', 'MEMORIAL', ?)`,
+      params: [hash, first!, String(ch['content_key']), date],
+    });
+  await db.execBatch(st);
+  return memorialData(db);
+}
+
+/** The user's style block (empty: the template's); the prompts not yet used are written again. */
+export async function setMemorialStyle(db: SqlExecutor, style: string): Promise<MemorialData> {
+  await db.execBatch([{ sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('memorialStyle', ?)", params: [style.trim()] }]);
+  for (const r of await db.query('SELECT * FROM memorial_art WHERE asset_hash IS NULL ORDER BY memorial_id')) {
+    const prompt = await promptOf(db, String(r['kind']), castOf(r['cast_json']), String(r['detail']), String(r['weather']));
+    await db.execBatch([{ sql: 'UPDATE memorial_art SET prompt_en = ? WHERE memorial_id = ?', params: [prompt, Number(r['memorial_id'])] }]);
+  }
+  return memorialData(db);
+}
+
+/** Hangs a memorial picture on the stage (null: takes it down). @see docs/11 §5.3 */
+export async function setStageMemorial(db: SqlExecutor, id: number | null): Promise<MemorialData> {
+  if (id === null) await db.execBatch([{ sql: "DELETE FROM game_settings WHERE key = 'stageMemorial'" }]);
+  else {
+    const [r] = await db.query('SELECT asset_hash FROM memorial_art WHERE memorial_id = ?', [id]);
+    if (!r || r['asset_hash'] === null) throw new Error(`memorial ${id} has no picture`);
+    await db.execBatch([{ sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('stageMemorial', ?)", params: [String(id)] }]);
+  }
+  return memorialData(db);
+}

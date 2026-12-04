@@ -29,6 +29,7 @@ import { content } from './content.ts';
 import { exhibition } from './match.ts';
 import { drawEvent, eventView, pendingEvent, resolveEvent } from './events.ts';
 import { advanceTurn } from './week.ts';
+import { detectMemorials } from './memorials.ts';
 
 /** The user's game of the current turn, if any. */
 async function userGame(db: SqlExecutor, st: TurnState) {
@@ -184,10 +185,12 @@ export async function advanceDay(db: SqlExecutor, action?: DayAction): Promise<D
   statements.push({ sql: 'UPDATE calendar_state SET date = ?, slot = ? WHERE id = 1', params: [next.date, next.slot] });
   await db.execBatch(statements);
   const calendar = await calendarData(db);
+  // Milestones reached (a game, an event settled, the week's processing) keep their memorial prompt (T6-13).
+  const memorials = await detectMemorials(db, date, calendar.weather, Boolean(turn));
   // The new slot may begin with an event of its own (docs/02 §11.8).
   const auto = await drawEvent(db, calendar, 'AUTO');
   const event = auto ? await eventView(db, auto.event, auto.cast) : undefined;
-  return { calendar, ...(turn ? { turn } : {}), ...(event ? { event } : {}) };
+  return { calendar, ...(turn ? { turn } : {}), ...(event ? { event } : {}), ...(memorials.length ? { memorials } : {}) };
 }
 
 /** Turns whose start the player should see (decisions and phases; docs/02 §16.3). */
@@ -213,7 +216,7 @@ export async function nextStop(db: SqlExecutor): Promise<DayData> {
     if (last.turn) turns.push(last.turn);
     const c = last.calendar;
     if (last.turn && (STOP_TURNS.has(c.turnCode) || noteworthy(last.turn))) break;
-    if (last.event) break;
+    if (last.event || last.memorials) break;
     if (c.slot === 'DAY' && c.kind === 'PRESEASON_GAME') break;
     if (c.slot === 'DAY' && c.game?.today && !c.game.played && !passGames) break;
   }

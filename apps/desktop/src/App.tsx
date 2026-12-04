@@ -37,6 +37,8 @@ import type {
   CalendarData,
   StageData,
   AlbumData,
+  MemorialData,
+  MemorialNotice,
   ActionData,
   EventOutcome,
   EventView,
@@ -150,6 +152,12 @@ function Replay({ data, club, onClose }: { data: ReplayData; club: DashboardData
   );
 }
 
+/** The notice of the milestones just reached (T6-13): their memorial prompts wait in the album. */
+function memorialNotice(list: readonly MemorialNotice[]): string {
+  const what = list.map((m) => t(`memorial.kind.${m.kind}`) + (m.names.length ? `（${m.names.join('・')}）` : '')).join('、');
+  return t('memorial.reached', { what });
+}
+
 export function App({
   makeWorker = defaultWorker,
   makeStore = defaultStore,
@@ -183,6 +191,7 @@ export function App({
   const [calendar, setCalendar] = useState<CalendarData | null>(null);
   const [stage, setStage] = useState<StageData | null>(null);
   const [album, setAlbum] = useState<AlbumData | null>(null);
+  const [memorials, setMemorials] = useState<MemorialData | null>(null);
   const [outcome, setOutcome] = useState<{ outcome: EventOutcome; cast: EventView['cast']; place?: string } | null>(null);
   const [replay, setReplay] = useState<ReplayData | null>(null);
   const [characters, setCharacters] = useState<CharactersData | null>(null);
@@ -382,6 +391,10 @@ export function App({
       setCalendar(d.calendar);
       if (d.turn) await afterTurn(d.turn);
       else setNotice(null);
+      if (d.memorials) {
+        const text = memorialNotice(d.memorials);
+        setNotice((n) => (n ? `${n} ${text}` : text));
+      }
       setStage((await jobs!.run({ kind: 'stage' })).data);
     });
 
@@ -396,6 +409,10 @@ export function App({
         setCalendar(r.day.calendar);
         if (r.day.turn) await afterTurn(r.day.turn);
         else setNotice(null);
+        if (r.day.memorials) {
+          const text = memorialNotice(r.day.memorials);
+          setNotice((n) => (n ? `${n} ${text}` : text));
+        }
       }
       setStage((await jobs!.run({ kind: 'stage' })).data);
     });
@@ -478,6 +495,7 @@ export function App({
             run(async () => {
               setCharacters((await jobs.run({ kind: 'characters' })).data);
               setAlbum((await jobs.run({ kind: 'album' })).data);
+              setMemorials((await jobs.run({ kind: 'memorials' })).data);
             });
           if (section === 'MATCHES') {
             setReport(null);
@@ -930,6 +948,15 @@ export function App({
                 data={characters}
                 album={album}
                 onReplay={(id) => run(async () => setReplay((await jobs.run({ kind: 'replayEvent', id })).data))}
+                memorials={memorials}
+                memorialActions={{
+                  onImage: async (id, hash) => {
+                    setMemorials((await jobs.run({ kind: 'setMemorialImage', id, hash })).data);
+                    setAlbum((await jobs.run({ kind: 'album' })).data);
+                  },
+                  onStyle: async (style) => setMemorials((await jobs.run({ kind: 'setMemorialStyle', style })).data),
+                  onStage: async (id) => setMemorials((await jobs.run({ kind: 'setStageMemorial', id })).data),
+                }}
               /> : <p>{t('app.loading')}</p>;
         else if (screen.section === 'VOCABULARY')
           main = learning ? <Vocabulary api={learning} voice={VOICE} uses={uses} /> : <p>{t('learn.noDatabase')}</p>;
