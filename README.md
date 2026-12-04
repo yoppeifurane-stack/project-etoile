@@ -165,5 +165,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 6 | T6-11 コツ | ✅ |
 | Phase 6 | T6-12 設定 | ✅ |
 | Phase 6 | T6-13 記念絵 | ✅ |
+| Phase 6 | T6-14 学習パートナー | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
