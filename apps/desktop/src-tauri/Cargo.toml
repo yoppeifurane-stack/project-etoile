@@ -1,6 +1,6 @@
 [package]
 name = "etoile-desktop"
-version = "0.1.0"
+version = "1.0.0"
 description = "PROJECT ÉTOILE desktop shell: SQL executor, files, images (docs/07 §3.3)"
 edition = "2021"
 rust-version = "1.77"
