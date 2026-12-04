@@ -1746,3 +1746,40 @@ button.character-card {
     animation: none;
   }
 }
+
+/* The effects over the screen (docs/12 §7, AS-09): never take a click. */
+.fx-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.fx-video {
+  width: min(100%, 1280px);
+  max-height: 100%;
+  object-fit: contain;
+  mix-blend-mode: screen;
+}
+.fx-banner {
+  margin: 0;
+  padding: 0.6rem 1.6rem;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(20, 24, 40, 0.78);
+  border-radius: 999px;
+  animation: fx-banner 1.8s ease both;
+}
+@keyframes fx-banner {
+  0% { opacity: 0; transform: scale(0.9); }
+  15% { opacity: 1; transform: scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-banner {
+    animation: none;
+  }
+}

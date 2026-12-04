@@ -1673,5 +1673,13 @@
   "audio.jingle": "ジングル",
   "audio.se": "効果音",
   "audio.mute": "ミュート",
-  "audio.note": "この端末だけの設定です（セーブには入りません）。音は最初にクリックかタップをしたときから鳴ります。"
+  "audio.note": "この端末だけの設定です（セーブには入りません）。音は最初にクリックかタップをしたときから鳴ります。",
+  "fx.touchdown": "タッチダウン！",
+  "fx.win": "勝利！",
+  "fx.loss": "敗戦",
+  "fx.champion": "優勝！",
+  "fx.level_up": "絆が深まった",
+  "fx.ability": "特殊能力を身につけた！",
+  "fx.memorial": "思い出の1枚",
+  "fx.playoff_berth": "プレーオフ進出！"
 }

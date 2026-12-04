@@ -4,7 +4,7 @@
  * hides the rest; the old dashboard and the other screens are reached from the commands.
  * @see docs/06_ui_ux.md §4.0
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { artFor, dayNumber, type DayAction, type SceneLocation } from '@etoile/core';
 import type { ClubRef, DashboardData, EventOutcome, EventView, StageData, StageNotice } from '../ipc/protocol.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
@@ -12,7 +12,7 @@ import { useArt } from '../art/library.ts';
 import { Portrait } from '../players/Portrait.tsx';
 import { playSe } from './audio.ts';
 import { useScene, useSceneSnapshot } from '../scene/useScene.ts';
-import { LAYER } from '../scene/director.ts';
+import { LAYER, director } from '../scene/director.ts';
 import { SceneBackdrop } from '../scene/SceneBackdrop.tsx';
 import { sceneBackground } from './background.ts';
 import { EventPlayer, eventFigure, outcomeLines } from './EventPlayer.tsx';
@@ -102,6 +102,14 @@ function OutingPicker({
   );
 }
 
+/** The moments of an event's outcome: `level_up` for a bond level, `knack` for a knack. */
+export function milestones(o: EventOutcome): string[] {
+  const out: string[] = [];
+  if (o.lines.some((x) => x.kind === 'AFFINITY' && x.levelUp)) out.push('level_up');
+  if (o.lines.some((x) => x.kind === 'KNACK')) out.push('knack');
+  return out;
+}
+
 export function Stage({
   data,
   dashboard,
@@ -152,6 +160,11 @@ export function Stage({
   const sceneKey = event ? (event.kind === 'DATE' ? 'date' : 'event') : 'stage';
   useScene(sceneKey, { location: scene.location, time: scene.time, weather: scene.weather, kind: event?.kind }, event ? LAYER.event : LAYER.stage);
   const shown = useSceneSnapshot();
+  // The milestones of what came of an event (docs/12 §5 `milestone`): a deeper bond, a knack.
+  useEffect(() => {
+    if (!outcome) return;
+    for (const event of milestones(outcome.outcome)) director.cue('milestone', { event });
+  }, [outcome]);
   const picked = shown.scene === sceneKey ? shown.background : undefined;
   const backdrop = <SceneBackdrop css={sceneBackground(scene, picked?.url, dashboard.user?.colors?.primary)} file={picked?.file} url={picked?.url} />;
   const outingLabel = t(data.settings.romance === 0 ? 'day.action.OUTING_FRIEND' : 'day.action.OUTING');

@@ -9,6 +9,7 @@ import { migrate, OldFormatError, saveSummary, touchSave } from '@etoile/persist
 import league from '../../../content/league.json';
 import { useScene } from './scene/useScene.ts';
 import { AudioSettings } from './audio/AudioSettings.tsx';
+import { FxPlayer } from './scene/FxPlayer.tsx';
 import { LAYER } from './scene/director.ts';
 import { jobClient, type JobClient } from './ipc/jobs-client.ts';
 import { relaySql } from './ipc/relay.ts';
@@ -1116,6 +1117,7 @@ export function App({
       <div className="app-game">
         {body}
         {alert}
+        <FxPlayer />
       </div>
     );
   return (
@@ -1127,6 +1129,7 @@ export function App({
       </header>
       {body}
       {alert}
+      <FxPlayer />
     </main>
   );
 }

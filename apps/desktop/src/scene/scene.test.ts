@@ -72,12 +72,13 @@ describe('the scene director (AS-06)', () => {
   it('moments: a jingle when there is one, an effect or its banner', () => {
     const { d, jingles, fx } = make();
     d.cue('match.score', { event: 'touchdown' });
+    d.cue('match.score', { event: 'field_goal' });
     d.cue('match.end', { outcome: 'win', time: 'night', weather: 'clear', result: 'W' });
     d.cue('match.end', { outcome: 'loss' });
     expect(jingles).toEqual(['/assets/jingle/touchdown.mp3']);
     expect(fx).toEqual([
       { key: 'touchdown' },
-      { key: 'win', url: '/assets/fx/win.mp4', poster: '/assets/fx/win.webp' },
+      { key: 'win', url: '/assets/fx/win.mp4', file: 'fx/win.mp4', poster: '/assets/fx/win.webp' },
       { key: 'loss' },
     ]);
   });
