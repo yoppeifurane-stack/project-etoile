@@ -268,7 +268,7 @@
 | T6-17 | 執筆：日常 135件。**結果**：済み（`content/events/<キャラ>_daily.json` 9人×15件。個別ストーリーの重みを8に。オフの1日あたりがシーズン中より多い点は、全件が揃う T6-20 で `autoChance` を合わせる） | 同上 |
 | T6-18 | 執筆：デート 54件、ファンサービス 45件。**結果**：済み（`content/events/<キャラ>_date.json` 54件・`_fan.json` 45件。ファンサービスは45件を通読し、段階2・3は §14.1 の範囲内（範囲を超えるものはなし）。event-sim の外出の方針を、メインキャラ全員から・好みのスポット7割に） | 同上 |
 | T6-19 | 執筆：汎用 60件、練習・コツ 40件。**結果**：済み（`content/events/generic.json` 60件・`practice.json` 40件。`when.result` を追加。汎用の会話は役Aを配役できないため自動に直し、lint に確認を追加。重み：汎用0.3・誕生日30・試合の夜3） | 同上 |
-| T6-20 | 執筆：試合 30件、季節 25件、グループ 20件、他球団の固有キャラ 約21件。**結果**：済み（`content/events/match.json` 30件・`season.json` 25件・`group.json` 20件・`rival.json` 21件。試合の夜の発生率 `autoChance.gameNight`、オフの発生率を 0.08 に。コツの `aiPerWeek` を event-sim の実測に合わせて 0.3 に（`02` §11.10）。event-sim にコツの量の表） | 同上 |
+| T6-20 | 執筆：試合 30件、季節 25件、グループ 20件、他球団の固有キャラ 約21件。**結果**：済み（`content/events/match.json` 30件・`season.json` 25件・`group.json` 20件・`rival.json` 21件。試合の夜の発生率 `autoChance.gameNight`、オフの発生率を 0.08 に。コツの `aiPerWeek` を event-sim の実測に合わせて 0.3 に（`02` §11.10）。M6 の確認は `docs/calibration/T6-20.md`。event-sim にコツの量の表） | 同上 |
 
 ---
 

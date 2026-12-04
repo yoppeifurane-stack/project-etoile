@@ -33,6 +33,9 @@ const level = (name: string) => {
 };
 const fanService = level('fanService');
 const romance = level('romance');
+/** The character layer shown (docs/02 §14.1): MINIMAL leaves only sessions and rests (M6). */
+const display = arg('display', 'FULL');
+if (display !== 'FULL' && display !== 'MINIMAL') throw new Error('--display must be FULL or MINIMAL');
 const workers = intArg('workers', defaultWorkers());
 const out0 = arg('out', '');
 const root = resolve(dirname(new URL(import.meta.url).pathname), '../../../..');
@@ -52,6 +55,7 @@ await runJob({ kind: 'newGame', masterSeed: seed, difficulty: 'NORMAL', now: '20
 const settings = [
   ...(fanService >= 0 ? [{ sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('fanService', ?)", params: [String(fanService)] }] : []),
   ...(romance >= 0 ? [{ sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('romance', ?)", params: [String(romance)] }] : []),
+  ...(display === 'MINIMAL' ? [{ sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('display', 'MINIMAL')" }] : []),
 ];
 if (settings.length) await db.execBatch(settings);
 const s0 = parseSeed(seed);
@@ -134,7 +138,16 @@ for (;;) {
     continue;
   }
   const t = performance.now();
-  if (cal.actionSlot && s.character) {
+  if (cal.actionSlot && display === 'MINIMAL') {
+    // Nobody on the stage: a session (15%, as in FULL) or a rest.
+    if (unit('action', cal.date, cal.slot) < 0.15) {
+      const r = await job<ActionData>({ kind: 'stageAction', action: 'COACHING' });
+      if (r.event) {
+        count(r.event, cal.phase);
+        await play(r.event, cal.date);
+      }
+    } else await job<DayData>({ kind: 'advanceDay', action: 'REST' });
+  } else if (cal.actionSlot && s.character) {
     const u = unit('action', cal.date, cal.slot);
     if (u < 0.7 && s.outing && u >= 0.55) {
       // An outing: one of the main characters (else the first five offered), a spot by the seed.
@@ -210,7 +223,7 @@ const never = c.events.filter((e) => !seen.has(e.id)).map((e) => e.id);
 const text = [
   '# Events (pnpm event-sim)',
   '',
-  `${seasons} years, seed ${seed}, ${total} events in the content, settings fanService ${fanService >= 0 ? fanService : 'default'} / romance ${romance >= 0 ? romance : 'default'}, ${((performance.now() - t0) / 1000).toFixed(0)}s.`,
+  `${seasons} years, seed ${seed}, ${total} events in the content, settings fanService ${fanService >= 0 ? fanService : 'default'} / romance ${romance >= 0 ? romance : 'default'} / display ${display}, ${((performance.now() - t0) / 1000).toFixed(0)}s.`,
   'The GM talks to the one on the stage (55% of the action slots), takes someone out (15%), holds a session (15%) or rests; the choices by the seed.',
   '',
   '## By year',
