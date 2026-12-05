@@ -1,0 +1,1031 @@
+{
+  "id": "seraphina_romance",
+  "events": [
+    {
+      "id": "seraphina_route_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ラウンジの恋の歌",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "seraphina_story_04"
+        ]
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "球団の後援会パーティーが終わったあとのホテル。夜更けのラウンジで、グランドピアノがひとつ、静かに鳴っていた。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "弾いていたのは{A}だった。古い恋の歌の最後の一小節で、指がふっと止まる。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。いつからそこに？ いいえ、答えなくて結構ですわ。今のは練習、ただの指ならしですの。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "昔、ピアノの先生に言われましたの。「あなたの恋の歌は正確すぎる。知らない国の地図を読んでいるみたい」って。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あの見出しが出た夜から、困ったことがあると、足が勝手にGM室のほうへ向かうの。……今夜も、この曲を弾いていたら、なぜか先生の言葉の意味が、少しだけわかった気がして。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……な、なんでもありませんわ！ 分析の途中ですの。結論が出るまで、口外は禁止です。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "listen",
+          "textJa": "もう一度、最初から聴かせてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……仕方ありませんわね。一度だけですわよ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "二度目の演奏は、さっきより少しだけ遅く、少しだけやわらかかった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……地図ではなくて、歩いたことのある道みたいに弾けましたわ。どうしてかしら。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "tea",
+          "textJa": "眠れないなら、温かいものでも頼もうか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ホテルのラウンジの紅茶は、たいてい薄いのですけれど……今夜は、それでかまいませんわ。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……あなたと飲むなら、薄くても。いえ、今のも分析の途中ですから、聞かなかったことに。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_route_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "最終バスの一本前",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "seraphina_route_01",
+          "seraphina_story_05"
+        ]
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の球団事務所の前。17番のバス停のベンチに、{A}がひとりで座っていた。ここ数日、GM室には報告書だけが届き、本人は顔を見せていなかった。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ごきげんよう、GM。避けていたわけではありませんわ。距離を測っていただけですの。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "父の秘書の件で、思い知りましたの。わたくしがGMの近くにいると、誰かがまた「お嬢様は特別扱い」と言うかもしれない。グラウンドでは、わたくしは選手で、あなたはGM。それは正しいことですわ。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、距離を空けたら空けたで、毎晩このベンチでバスを一本見送ってしまうの。……ばかみたいでしょう？",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "決めましたわ。この気持ちに、父の許可も、新聞の許可もいりません。これはわたくしのもの。グラウンドの外でまで、誰かに預けたりしませんわ。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "field",
+          "textJa": "グラウンドでは選手とGM。その線引きは正しい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ええ。だからグラウンドの外では、わたくしの好きにさせていただきますわ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……まずは、このバスが来るまで、隣に座っていてくださる？",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "wait",
+          "textJa": "何も言わず、バスが来るまで隣に座る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "遠くに、17番の行き先表示が見えてきた。{A}は立ち上がらず、もう一本見送るつもりの顔をしていた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……今夜は、見送ってもいい理由がありますもの。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_route_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "紙コップの命令文",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "seraphina_route_02",
+          "seraphina_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "OPEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "art": {
+        "scene": "holding out a paper coffee cup with a handwritten French note toward the general manager out of frame, chin raised proudly, cheeks flushed and eyes trembling",
+        "place": "a quiet café at closing time",
+        "time": "evening"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "閉店間際のカフェ。カウンターから戻ってきた{A}が、紙コップをひとつ、こちらに差し出した。",
+          "location": "cafe"
+        },
+        {
+          "speaker": "A",
+          "textJa": "自分で注文できるようになりましたの。サイズの呼び方も、ミルクの種類も。……それと、カップに名前を書いてもらう作法も。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "カップの横には、名前の代わりに、丁寧な筆記体のフランス語が書かれていた。«Sortez avec moi.»"
+        },
+        {
+          "speaker": "A",
+          "textJa": "読めまして？ 「わたくしとお付き合いなさい」。ソフィーに教わった、今どきの言い方ですわ。……丁寧語のところだけは、家庭教師仕込みのままですけれど。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "これは命令ですわ、GM。わたくしの恋人に……な、なりなさい。……い、いいえ、なって、くださる……？",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あら、何をそんなに見つめて……。声が震えているのは、カフェインのせいですわ。きっと。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "その命令、喜んで受ける",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "DATING",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ。そ、そう。当然の結果ですわね。わたくしが命じたのですもの。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……どうしましょう。命令が通ったあとのことを、何も考えていませんでしたわ。次の作法は、あなたが教えてくださいな。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "大切に思っている。今は、このままでいさせてほしい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そう。命令は却下、ですのね。ちゃんと目を見て答えてくださって、うれしいわ。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "このカップは記念に持って帰ります。わたくしが、はじめて自分の言葉で恋を伝えた記念ですもの。……明日も、いつもどおりに。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_route_03f",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "背中を預ける席",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "seraphina_route_02",
+          "seraphina_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "TAKEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "閉店間際のカフェ。{A}が、紙コップを二つ並べて待っていた。片方のカップには、筆記体のフランス語。«À notre alliance.»",
+          "location": "cafe"
+        },
+        {
+          "speaker": "A",
+          "textJa": "「わたくしたちの同盟に」。……読めまして？ フランス語の勉強、少しは進みましたのよ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それにね、わたくし、見る目はありますの。値札も、クォーターバックの目線も読めるのですもの。GMの隣に、もう大切な方がいることくらい、わかりますわ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "勘違いなさらないで。悲しい顔をしに来たのではありませんわ。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あなたの隣の席は、わたくしの席ではない。でも、背中を預けられる相手の席は、わたくしがいただきます。これは決定事項ですわよ。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ally",
+          "textJa": "その席は、ずっと君のものだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら、当然でしょう？ ……ふふ。言わせてしまいましたわね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "では盟友として、まずはこのカフェのいちばん甘いケーキを半分ずつ。作法ですわ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "thanks",
+          "textJa": "ありがとう。君の目は、いつも正しい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ええ。だから、わたくしの目を信じて。グラウンドでも、その外でも、あなたの背中はわたくしが守りますわ。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……さあ、冷めないうちに。乾杯、ですわね。紙コップで。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_route_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "観覧車の頂上の作法",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "art": {
+        "scene": "sitting in a Ferris wheel gondola near the top, eyes closed and chin tilted up bravely, hands clasped tightly on her knees, the general manager out of frame",
+        "place": "a Ferris wheel gondola above an amusement park",
+        "time": "sunset"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "恋人になってはじめての休日。{A}が選んだ行き先は、郊外の遊園地だった。",
+          "location": "amusement_park"
+        },
+        {
+          "speaker": "A",
+          "textJa": "恋人同士のお出かけの作法なら、すべて心得ていますわ。わたくし、こういうことには慣れておりますの。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ゴンドラがゆっくりと昇っていく。{A}は膝の上で両手を固く握りしめ、窓の外ばかり見ていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……頂上で、その、口づけをするのが作法なのでしょう？ 知っていますわ。当然……当然、ですわ。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……嘘ですわ。慣れてなんかいません。全部はじめてなの。でも、はじめてなら、あなたがいい。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "目を……閉じてくださる？ わたくしから、いたしますから。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "kiss",
+          "textJa": "目を閉じる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ゴンドラが頂上に差しかかる。ふわりと紅茶の香りがして、やわらかいものが一瞬だけ触れた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……っ。い、今のは、練習ですわ。……もう一回は、地上に着いてから考えます。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "slow",
+          "textJa": "ゆっくりでいい。手をつなごう",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ゆっくりで、いい。……そう、ですわね。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ふふ、本当はほっとしましたの。では今日は、手をつなぐ作法から。……離したら、承知しませんわよ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_lover_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "少し曲がったサンドイッチ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習のあとのGM室。ドアが閉まったのを確かめてから、{A}がバスケットを机に置いた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "恋人というものは、手づくりの軽食を差し入れるものなのでしょう？ 調べましたわ。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "中身はきゅうりのサンドイッチ。パンの耳の切り口は、どれも少しずつ斜めだった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "お屋敷のアフタヌーンティーの定番ですの。……見た目は、その、厳しく評価しないでくださる？ 味は自信がありますわ。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "グラウンドでは選手とGM。でも、このドアが閉まっている十五分だけは、わたくしの恋人ですわよ。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "eat",
+          "textJa": "ひと口食べて、うまいと言う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "でしょう？ ……ふふ。明日はスコーンにしますわ。焼いたことはありませんけれど。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "毎日は無理ですけれど、週に一度は。恋人の作法、ひとつずつ覚えていきますわ。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "share",
+          "textJa": "半分ずつ食べよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "半分ずつ。割り勘の作法の応用ですわね。気に入りましたわ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……向かい合って食べるの、思っていたより照れますわね。十五分が、短すぎますわ。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_lover_02",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "上品ではない気持ち",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "スポンサーの懇親会の帰り道。夜の街を並んで歩きながら、{A}がやけに背筋を伸ばしていた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あの広告代理店の方、ずいぶん話の上手な方でしたわね。GMも、ずいぶん楽しそうに笑っていらして。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……嫉妬などしておりませんわ。アシュコムの娘が嫉妬だなんて、ありえませんもの。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……いいえ、少しだけ。胸のこのあたりが、ちくちくしますの。これが嫉妬というものなのね。はじめて知りましたわ。あまり上品な気持ちではありませんわね。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あなたを縛るつもりはありませんの。誰と笑ってもかまいません。ただ……帰り道くらいは、わたくしの隣を歩いてくださる？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hand",
+          "textJa": "手を取って、ゆっくり歩く",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ。い、いきなりですわね。……でも、ちくちくが、どこかへ行きましたわ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "次の懇親会では、わたくしがあなたをいちばん笑わせてみせます。冗談、練習しておきますわ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "best",
+          "textJa": "今夜いちばん楽しかったのは、この帰り道だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ずるい答えですわね。そういうことを、さらりと言うのは。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "いいでしょう、許して差し上げます。今夜だけ、特別に。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_lover_03",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "スコーンと連弾",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "fanService": 1,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの午後。{A}の小さな部屋に、焼き菓子の香りが満ちていた。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "いらっしゃい。今日は、わたくしのアフタヌーンティーにご招待ですわ。スコーンも、自分で焼きましたのよ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "エプロン姿の{A}の鼻の頭に、小麦粉がひとすじ。本人はまったく気づいていない。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……何ですの、その顔。え、鼻に？ ……っ、もう、早く言ってくださいな！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "気を取り直して。紅茶のあとは、ピアノですわ。窓ぎわの電子ピアノ、狭いですけれど、ふたりなら座れますの。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "duet",
+          "textJa": "隣に座って、連弾に挑戦する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "右手はわたくし、左手はあなた。……肩が触れますけれど、それは、連弾の作法ですから。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "たどたどしい低音に、軽やかな旋律が寄り添う。途中で何度も止まって、そのたびに二人で笑った。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "世界一ひどい連弾ですわ。……でも、世界一楽しい連弾ですわね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "listen",
+          "textJa": "紅茶を飲みながら、演奏を聴く",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "では、リクエストを。……あら、恋の歌？ もう、いじわるですわね。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "昔は「正確なだけ」と言われましたけれど……今なら、ちゃんと弾けますわ。聴かせたい人が、目の前にいますもの。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_lover_04",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "時刻表の嘘",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 5
+        },
+        "after": [
+          "seraphina_lover_03"
+        ]
+      },
+      "romance": 2,
+      "fanService": 3,
+      "repeatable": false,
+      "weight": 3,
+      "art": {
+        "scene": "leaning on the general manager's shoulder by the window, rose-gold curls let down, wrapped in a soft cardigan, a quiet smile",
+        "place": "her small apartment by a window overlooking a bus stop",
+        "time": "late night"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの夜。{A}の部屋で夕食を終えると、窓の外を17番の最終バスが通り過ぎていった。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あら、行ってしまいましたわね、最終バス。……時刻表なら確認済みですわ。当然でしょう？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "湯上がりの{A}は、淡いシルクのパジャマにカーディガンを羽織っていた。ほどいた縦ロールが、まだ少し湿っている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "紅茶、もう一杯いかが？ ……あら、三杯目でしたわね。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ティーカップを持つ手が、かすかに震えて、受け皿がかちりと鳴った。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……見送った理由は、聞かないでくださる？ 今夜は、帰ってほしくないの。命令ではありませんわ。……お願い、ですの。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "「泊まっていく」と答える",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "{A}は小さくうなずいて、震える指で、そっと部屋の灯りに手を伸ばした。"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "――灯りが落ちる。"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "翌朝。窓の外を、始発の17番が通り過ぎていく。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "おはようございます。……紅茶、淹れましたわ。ミルクは後から。……ふふ、今朝は手が震えていませんのよ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "goodnight",
+          "textJa": "今夜は帰る。また来るよ",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そう、ですわね。わたくし、少し急ぎすぎましたわ。言えただけで、今夜は満点です。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "タクシーを呼びますわ。……おやすみなさい、GM。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "ドアの前で、{A}はいつもの背筋の伸びた姿で、小さく手を振った。少しだけ、名残惜しそうに。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

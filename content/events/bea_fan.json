@@ -426,6 +426,230 @@
           ]
         }
       ]
+    },
+    {
+      "id": "bea_fan_06",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "ストレッチの相方",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習のあとのジム。ほとんど人のいないマットの上で、ビーが開脚したまま前屈しようとして、うなっている。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ううん、届かない。いつもはエヴァが背中を押してくれるんだけど、今日はもう帰っちゃって。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、その……背中、押してくれない？ ちょっと、くっつくことになるけど。……い、嫌ならいいの。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "push",
+          "textJa": "後ろに回って、そっと背中を押す",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "練習着越しに、熱の残った背中が伝わってくる。ビーは息を吐きながら、ゆっくりと上体をマットへ近づけた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……い、痛くない。痛くないけど、近い。……あと十秒。数えるのは、わたしがやる。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ありがとう。体、すごく伸びた。……顔は、まだ見ないで。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "trainer",
+          "textJa": "トレーナーを呼んでくる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あ、そうだね。それがいい。……うん、そのほうが、ちゃんとしてる。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "呼びに行ってくれて、ありがとう。……ちょっとだけ、ほっとした。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_fan_07",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "夜更けのアライグマ",
+      "when": {
+        "phases": [
+          "PRESEASON"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "トレーニングキャンプの夜更け。宿舎の裏で物音がして、GMが様子を見に出ると、モップを構えた大きな影が先に立っていた。",
+          "location": "camp"
+        },
+        {
+          "speaker": "A",
+          "textJa": "しっ……GM、下がって。ルーキーの子たちの部屋の裏で、何かががさがさしてたの。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "茂みから飛び出したのは、一匹のアライグマだった。ゴミ箱のふたを鳴らして、闇の中へ逃げていく。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……アライグマ。……よかった。牧場でも、夜の見回りはわたしの係だったから、つい。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "湯上がりなのだろう。ほどいた髪は濡れたまま、キャミソールとショートパンツに、肩からタオルを一枚かけただけの姿だ。自分の格好に気づいたビーは、タオルの端をぎゅっと引き寄せた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……お、お風呂から、そのまま飛び出してきちゃった。……GM、あの子がまた来ないか、もう少しだけ見張ってたいの。隣に、いてくれる？ ……くっついてても、いい？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sit",
+          "textJa": "宿舎の階段に、並んで腰を下ろす",
+          "intimate": true,
+          "acceptLevel": 4,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "階段に並んで座る。ビーは少し迷ってから、湯上がりのぬくもりが残る肩を、そっとGMの肩に預けた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……守る側なのに、守ってもらってるみたい。変なの。でも、落ち着く。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "あの子、もう来ないね。……あと五分だけ。見張り、だから。",
+              "expression": "SMILE"
+            }
+          ],
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……っ、や、やっぱり無理！ この格好でくっつくのは、心臓がもたない……！",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ご、ごめんね。見張りは、ちゃんと服を着てからにする。……おやすみ、GM！",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "patrol",
+          "textJa": "「冷えるから部屋に戻って。見回りは引き受ける」",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん、お願い。GMに見回りを任せるの、なんだか不思議。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "タオル一枚で飛び出したの、みんなには内緒にしてね。……ほんとに。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
