@@ -150,6 +150,16 @@ export function pickEvent(events: readonly EventDef[], ctx: EventContext, rel: R
   return open.at(-1);
 }
 
+/**
+ * Whether a talk with this partner could start one of her story chapters now (the stage's draw
+ * favours her, `storyStageWeight`; T7-16).
+ * @see docs/02 §11.8
+ */
+export function storyReady(events: readonly EventDef[], ctx: EventContext, partner: string): boolean {
+  const c: EventContext = { ...ctx, trigger: 'TALK', partner };
+  return events.some((e) => e.kind === 'STORY' && e.trigger === 'TALK' && eventOpen(e, c) && eventCast(e, c) !== undefined);
+}
+
 /** The affinity level of some points (Lv1 from 0, then `levels`). @see docs/02 §11.4 */
 export function affinityLevel(points: number, rel: Relationship): number {
   return 1 + rel.levels.filter((x) => points >= x).length;
