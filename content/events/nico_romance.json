@@ -1,0 +1,925 @@
+{
+  "id": "nico_romance",
+  "events": [
+    {
+      "id": "nico_route_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "灰色の視線",
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "nico_story_04"
+        ]
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "日の暮れた練習場。灰色のスウェットの{A}が、ベンチでスマホを伏せたまま座っていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あ、GM。スポーツドリンク？ ありがと。今日は誰にも声かけられないと思ってた。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "変なの。何万人に見られても平気だったのに、この格好をGMひとりに見られるのが、いちばん落ち着かない。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "投稿をやめてから気づいたんだけどさ。あたし、フォロワーの反応より、GMが練習のあと何て言うかばっかり気にしてる。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……今のなし。なんでもない。ドリンク、ぬるくなる前に飲も。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "still_you",
+          "textJa": "灰色でも、ラッシュの一歩目は同じだった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そこ見てるんだ、相変わらず。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ずるいよ、そういうの。せっかく「なんでもない」ことにしたのに、なんでもなくなくなる。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "sit",
+          "textJa": "黙って隣に座る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。今はそれがいい。理由は、そのうち自分で考える。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_route_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "選手とGMのあいだ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "nico_route_01",
+          "nico_story_05"
+        ]
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の食堂。足首にアイスパックを巻いた{A}が、テーブルに頬杖をついていた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "トレーナーに言われた。「あと三日は走るな」だって。……ちゃんと言うこと聞いてるでしょ、あたし。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あのね、ずっと考えてたの。GMは全員を見る人で、あたしはその中の一人。特別に見てほしいなんて、虫がよすぎるって。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でもさ、この気持ちは誰かに採点されるものじゃない。顔で決められるのも嫌だけど、立場で決められるのも嫌。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから決めた。グラウンドでは選手とGM。それは絶対に崩さない。……そのかわり、この気持ちはあたしのものとして持っとく。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "respect",
+          "textJa": "君が決めたことなら、大事にする",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがと。何の気持ちか、あえて聞かないとこがGMっぽい。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "聞かれても、まだ答えないけどね。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "ice",
+          "textJa": "まずはその足首だ。アイスを替えよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "話そらした？ ……ううん、わかってる。そういう順番を守る人だから、安心して言えたんだ。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_route_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ノーメイクの告白",
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "nico_route_02",
+          "nico_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "OPEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "art": {
+        "scene": "sweaty and makeup-free in practice gear, phone lowered in one hand, a nervous but determined smile toward the club's general manager seen from behind",
+        "place": "empty practice field",
+        "time": "dawn"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "朝五時の練習場。スピンの反復を百本数え終えると、{A}は撮影中のスマホを止めて、ベンチに置いた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日の分、投稿はあとでいい。……ちょっとだけ、カメラなしで話したいことがあって。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "「見とれてた？」って、いつもあたしが聞く側だったでしょ。でも本当は、あたしの方がずっとGMを見てた。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "メイクもしてないし、汗だくだし、髪もぐしゃぐしゃ。でも、飾ったあたしで言ったらずるい気がしたから。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……好き。GMのこと。グラウンドの外では、ひとりの人として、隣にいたい。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "自分も、同じ気持ちだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "DATING",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ。今のは、ちゃんと録っとけばよかったかも。……嘘、誰にも見せない。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "グラウンドでは選手とGM。それ以外の時間は、あたしの恋人。……ふふ、口に出すと照れるね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "気持ちは嬉しい。今の関係を大切にしたい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そっか。うん、言えてよかった。すっぴんで振られるの、案外清々しいね。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日も五時に来てよ。カウント係は、GMじゃなきゃ調子出ないんだから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_route_03f",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "譲らない特等席",
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "nico_route_02",
+          "nico_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "TAKEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "朝五時の練習場。スピンの反復を数え終えると、{A}はスマホの録画を止めて、タオルを首にかけた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえGM。最近、スマホ見てちょっと笑ってること多いよね。……いいの、誰かは聞かない。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "そういうの、あたしはすぐわかるの。人に見られる仕事してると、見る方も得意になるから。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから、あたしはこう決めた。GMは、最初にあたしのラッシュを見てくれた人。その場所は、誰にも取られない。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "一番の味方で、一番の観客。それで十分。……ううん、十分すぎるくらい。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "always",
+          "textJa": "その席で、ずっと見ている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "約束ね。サック王の授賞式、最前列は空けとくから。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……あーもう、朝からしんみりした。ほら、あと五十本！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "thanks",
+          "textJa": "ありがとう。君は大事な仲間だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "仲間、ね。……うん、いい響き。あたし、その言葉に負けない選手になる。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_route_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "フラットシューズの夜",
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "art": {
+        "scene": "in a chic black outfit and flat shoes under neon lights, leaning in close with her eyes half-closed and a bold yet trembling smile, the club's general manager seen from behind",
+        "place": "city street at night",
+        "time": "night"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "恋人になって初めての休日の夜。待ち合わせ場所に、黒のセットアップを着こなした{A}が現れた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "お待たせ。……服、三時間迷った。一個だけ言っとくと、今日はヒールじゃないの。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ヒールを履くと、あたし190センチ近くなっちゃうでしょ。今日は見上げられるより、隣で同じ景色を見て歩きたかったから。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "食事のあと、ネオンの通りを並んで歩く。人通りが途切れたところで、{A}がふと足を止めた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえ。手、つないだし、ご飯も食べたし。……あとひとつ、あたしから言ってもいい？",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "キス、したい。……こういうの、自分から聞くの初めてなんだからね。まだ早いって思ったら、そう言って。それでも全然いいから。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "kiss",
+          "textJa": "目を閉じて、うなずく",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ネオンの光が、ほんの一瞬だけ遠くなった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ふふ。見とれてた？ って聞きたいけど、今はあたしの方が無理。顔、見ないで。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "slow",
+          "textJa": "ゆっくりでいい。今日は手をつないで帰ろう",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。ゆっくりでいい。急いだら、もったいない気もするし。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "そのかわり、この手は家まで離さないからね。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_lover_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ナイショの靴ひも",
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "昼休みのGMのオフィス。ノックもそこそこに、{A}が小さな紙袋を机に置いた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はい、プレゼント。中身は靴ひも。チームカラーの、ちょっといいやつ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あたしの新作スニーカーにも同じのを通してあるの。誰にもバレないペア。こういうの、一回やってみたかったんだよね。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、ここではちゃんと選手とGMだから。渡したら即退散。……でも、今夜は一緒に帰れる？",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "wear",
+          "textJa": "明日から通してくる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "やった。廊下ですれ違ったら、足元だけ見て。それで合図ね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "found_out",
+          "textJa": "もしバレたらどうする？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "チームカラーの靴ひもなんて、売店で売ってるし。言い訳は完璧。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……それに、バレるくらい似合ってたら、それはそれで自慢。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_lover_02",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "燃えたのは、少しだけ",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "リーグの交流パーティーの帰り。クラブハウスの前で、私服の{A}が腕を組んで待っていた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "おかえり。……さっきの写真、もう回ってるよ。よその球団のGMと楽しそうに話してるやつ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "別に気にしてないけど。あの人のジャケット、センスよかったね。……GMの紺のやつより、ずっと。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ごめん、今のは八つ当たり。誰と話したっていいの。仕事だし、GMの自由だし。ただ、ちょっとだけ燃えた。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから次のパーティーは、あたしに服を選ばせて。会場でいちばん格好いいGMにするのは、あたしの仕事にしたい。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "dress_me",
+          "textJa": "じゃあ、次は君に任せる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "任された。覚悟してよ、見とれられる側の気分、教えてあげるから。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "fire_face",
+          "textJa": "燃えてる顔も、悪くなかった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ、そういうとこ。挑発されると燃えるって、知っててやってるでしょ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "もういい。今夜は家まで送ってもらうから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_lover_03",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "小指の一色",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "fanService": 1,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の午後、{A}の部屋。壁一面の棚に、スニーカーが美術品みたいに並んでいる。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "大きなパーカーにショートパンツの{A}が、床に座ってマニキュアの瓶を並べていた。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日は爪の日。テーピングがあるから短いままだけど、色だけは毎週変えるの。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GMも塗ってみる？ 小指だけ。見えないとこに一色足すの、意外と気分上がるんだよ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、動かないで。……近い？ 当たり前じゃん、細かい作業なんだから。息、止めなくていいって。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "paint",
+          "textJa": "小指を差し出す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい、完成。チームカラーの小指。……あたしのとおそろい。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "乾くまで手、貸して。ほら、こうしてれば動かせないでしょ。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "watch",
+          "textJa": "君が塗るのを見ていたい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "見てるだけ？ ……まあいっか。好きな人に見られながらだと、いつもより丁寧に塗れる気がする。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_lover_04",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "素顔のままで",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 5
+        },
+        "after": [
+          "nico_lover_03"
+        ]
+      },
+      "romance": 2,
+      "fanService": 3,
+      "repeatable": false,
+      "weight": 3,
+      "art": {
+        "scene": "bare-faced after a shower, in a soft satin robe, leaning on the shoulder of the club's general manager (out of frame) by the window, a quiet sincere smile",
+        "place": "her apartment by the window",
+        "time": "late night"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜更けの{A}の部屋。シャワーの音が止んで、まだ髪の濡れた{A}がサテンのガウン姿で戻ってきた。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "お待たせ。……メイク、全部落としちゃった。すっぴんは前にも見られてるけど、夜に、自分から見せるのは初めてだからね。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "{A}は窓際のソファに座ると、GMの肩にそっと頭を預けた。眼下には、ラスベガスの灯りが滲んでいる。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あたし、ずっと「どう見えるか」ばっかり考えて生きてきた。でもGMの前だと、どう見えてもいいやって思えるの。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……だから、今夜は帰ってほしくない。って、言っていい？ 強がってないあたしで、朝まで隣にいたい。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "今夜は、ここにいる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "――灯りが落ちる。"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "翌朝。キッチンから、コーヒーの香りと、少し調子はずれの鼻歌が聞こえてくる。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "おはよ。……寝ぐせ、撮っていい？ 冗談。この写真は、ずっと非公開。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "goodnight",
+          "textJa": "今夜はおやすみを言って帰る",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん、わかった。言えただけで、なんか満たされちゃった。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "玄関まで送る。おやすみ、GM。……次は、あたしがGMの部屋に押しかけるから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

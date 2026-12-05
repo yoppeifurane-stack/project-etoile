@@ -553,6 +553,219 @@
           ]
         }
       ]
+    },
+    {
+      "id": "nico_date_07",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "プールサイドの招待状",
+      "when": {
+        "locations": [
+          "night_pool"
+        ],
+        "months": [
+          6,
+          7,
+          8
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夏の夜、ホテルの屋上のナイトプール。水面に色とりどりのライトが揺れて、音楽が低く響いている。",
+          "location": "night_pool"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "サマードレスの{A}は泳がずに、プールの縁に腰かけて、足先だけを水に浸していた。",
+          "location": "night_pool"
+        },
+        {
+          "speaker": "A",
+          "textJa": "マイアミにいたころ、こういうとこ、毎週のように呼ばれてたの。「映えるから来て」って。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でもね、誰もフットボールの話なんて聞いてこなかった。あたしは、プールの飾りのひとつ。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……今日は違うね。GM、さっきからずっと来週の相手のタックルの話してる。それが、なんか嬉しい。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "talk_more",
+          "textJa": "じゃあ、続きはスピンの話だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あはは、ナイトプールでスピンの話する人、世界でGMだけだよ。……いいよ、とことん付き合う。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "feet",
+          "textJa": "隣に座って、一緒に足を浸す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……冷たくて気持ちいいでしょ。飾りじゃないあたしと、飾らないGM。今夜はそれでいいや。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_date_08",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "甲板のファーストステップ",
+      "when": {
+        "locations": [
+          "cruise"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "art": {
+        "scene": "in an elegant evening dress on the deck, wind in her long highlighted hair, laughing as she leads the club's general manager (seen from behind) into a slow dance",
+        "place": "deck of a lake dinner cruise",
+        "time": "sunset"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "湖のディナークルーズ。夕日が水面を金色に染めて、甲板では生演奏のバンドがゆったりした曲を始めた。",
+          "location": "cruise"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえ、内緒の話していい？ まだ誰にも言ってない、引退したあとの夢。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "自分のブランドを作りたいの。走れて、戦えて、ちゃんとおしゃれなスポーツウェア。綺麗で強い、どっちかじゃなくて両方。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "最初のコレクションの名前、もう決めてる。「ファースト・ステップ」。……誰の言葉から取ったか、わかるでしょ。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はい、湿っぽいのおしまい。踊ろ。あたしがリードする。前に出るのがDEの仕事だから。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "dance",
+          "textJa": "手を取って、リードを任せる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "夕日の最後のひとかけらが沈むまで、二人の影は甲板の上でゆっくり揺れていた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ステップ、意外と悪くないじゃん。今の、あたしのブランドの広告にしたいくらい。誰にも見せないけど。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "first_customer",
+          "textJa": "最初の一着は、自分が買う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……もう。そういうこと言うから、夢が予定になっちゃうんだって。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "いいよ、一着目はGMの。紺じゃない色で作るからね。ほら、踊るよ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
