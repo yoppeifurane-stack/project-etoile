@@ -527,6 +527,196 @@
           ]
         }
       ]
+    },
+    {
+      "id": "chloe_date_07",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "手ぶらの遊覧船",
+      "when": {
+        "locations": [
+          "cruise"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕方の湖。遊覧船のデッキに出ると、乾いた風がクロエの長い髪を巻き上げた。",
+          "location": "cruise"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ゲントでは運河のボートによく乗ったんです。橋の下をくぐるたびに、頭を下げなきゃいけなくて。ここは空が広すぎて、下げる橋がひとつもない。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……気づきました？ 今日、わたし、何も持ってきてないんです。お菓子も、救急セットも、みんなの分の水筒も。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "出かけるときは、いつも誰かの分の荷物を持ってたから。手ぶらで誰かと出かけるの、初めてかもしれません。ちょっと落ち着かないけど……悪くないですね。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "cocoa",
+          "textJa": "売店で温かい飲み物を買ってくる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ホットチョコ……。誰かに買ってきてもらうなんて、いつぶりだろう。ありがとうございます。手、あったかい。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "suits_you",
+          "textJa": "手ぶらのクロエも、いいと思う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "そうですか？ じゃあ、たまにはこうしようかな。……その代わり、GMの隣は空けておいてくださいね。荷物の代わりに、わたしが乗るので。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_date_08",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "助手席の寝顔",
+      "when": {
+        "locations": [
+          "night_drive"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のドライブ。街の灯りを背にして砂漠の一本道を走るうちに、助手席が静かになった。見ると、クロエが窓にもたれて眠っている。",
+          "location": "night_drive"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "見晴らしのいい路肩に車を停め、後部座席のブランケットを肩に掛けると、彼女がゆっくり目を開けた。頭上には、こぼれそうな星。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……え、わたし、寝てました？ どれくらい？ ……やだ、人の隣で眠っちゃうなんて。遠征のバスでも、いつも最後まで起きてるのに。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "みんなが眠ったのを確かめてから目を閉じるのが、わたしの役目だったんです。……でも今日は、確かめる前に眠っちゃった。安心しきってたんですね。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえ、GM。いつか春に、ゲントへ一緒に行きませんか。花畑と、運河と、あのパン屋。あなたに見てほしいものが、まだたくさんあるんです。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "promise",
+          "textJa": "行こう。春のゲントへ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "約束ですよ。……あ、店長には先に手紙で知らせておかないと。たぶん、店の前で腕組みして待ってますから。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "帰り道、ギアに置いた手の上に、クロエの手がそっと重なった。"
+            }
+          ]
+        },
+        {
+          "id": "sleep_more",
+          "textJa": "帰りも、眠っていていい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……いいんですか？ じゃあ、お言葉に甘えて。着いたら起こしてくださいね。急がなくていいので。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "ブランケットにくるまったクロエは、数分もしないうちに、また静かな寝息を立てはじめた。"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "just waking in the passenger seat with a blanket over her shoulders, crimson hair tousled, smiling sleepily at the club's general manager in the driver's seat, out of frame",
+        "place": "a car parked at a desert highway pull-off under a sky full of stars",
+        "time": "night"
+      }
     }
   ]
 }

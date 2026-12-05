@@ -1,0 +1,975 @@
+{
+  "id": "klara_romance",
+  "events": [
+    {
+      "id": "klara_route_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "一枚だけ違うリボン",
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "klara_story_04"
+        ]
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕方のチームキッチン。クララが、焼き上がったクッキーを小袋に分けて、リボンで口を結んでいる。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あら、GM。明日の遠征用です。ひとり三枚ずつ。……はい、これで全員分ですねぇ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "並んだ小袋のリボンは、どれも白。その中にひとつだけ、若草色のリボンの袋がある。中のクッキーは、形のいいものばかりだった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……え？　それ、GMの分です。……あれ？　わたし、いつから、GMの分だけ先に選り分けてたんでしょう。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "割れてないのを、いちばん先に。リボンの色まで変えて……。ふふ、どうしてかしら。自分でも、わかりません。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ribbon",
+          "textJa": "若草色は、クララの目の色だな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ。そう言われると、なんだか、すごく恥ずかしいことをしてた気がしてきました。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、ほどかないでくださいね。……せっかく、結んだので。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "thanks",
+          "textJa": "ありがたくもらう。理由はゆっくりでいい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ゆっくり……はい。わたし、考えるのも話すのも、のんびりなので。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "わかったら……いつか、お話しするかもしれません。ふふ。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_route_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "しまっておけない気持ち",
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "klara_route_01",
+          "klara_story_05"
+        ]
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕暮れの街。製菓材料の店から出てきたクララが、小麦粉の袋を抱えたまま、こちらに気づいて立ち止まった。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM……。ちょうど、考えごとをしてたところなんです。少しだけ、一緒に歩いてもいいですか？",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GMは、みんなのGMです。わたしは、そのチームの選手のひとり。だから、この胸の中のものは、きれいに包んで、しまっておくべきなのかなって。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、この前、「痛い」って言えたでしょう？　言ってみたら、わたしの痛みは、ちゃんとわたしのものでした。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから……この気持ちも、誰かのためじゃない、わたしだけのものなんだと思います。まだ、名前はつけないでおきますけど。ふふ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "yours",
+          "textJa": "クララの気持ちは、クララが決めていい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。……わたしが決めていい。いい言葉ですねぇ、それ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "グラウンドでは、選手とGM。そこは、ちゃんと分けておきますから。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "carry",
+          "textJa": "小麦粉、持とうか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら、話の途中なのに。……ふふ、でも、お願いしちゃいます。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "重いものを誰かに預けるのも、少しずつ、練習中なんです。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_route_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "夜明けの編みパン",
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "klara_route_02",
+          "klara_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "OPEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "まだ暗い早朝。「少し早く来てもらえますか」と頼まれて、クラブハウスのキッチンへ行くと、オーブンの灯りの前にクララが立っていた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "おはようございます、GM。ふふ、四時半の世界へ、ようこそ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "天板の上には、三つ編みの形に編まれた、つやつやの大きなパンがひとつだけ。いつものかごは、どこにもない。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "これは、差し入れじゃないんです。みんなの分でもなくて。GMのためだけに、焼きました。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたし、ずっと迷ってました。GMはGMで、わたしは選手で、って。でも……迷うのは、やめることにしたんです。決めました。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GMのことが、好きです。……ふふ、言っちゃいました。でも、取り消しませんよ。ちゃんと、自分で決めたことなので。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "自分も、クララが好きだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "DATING",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……本当に？　あの、もう一回だけ……いえ、やっぱりいいです。ちゃんと聞こえました。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "パン、半分こしましょう。恋人になって最初の朝ごはんです。……わたし、今、すごくわがままな顔をしてると思います。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "大切に思っている。でも、今のままでいたい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。ちゃんと答えてくださって、ありがとうございます。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "言えたこと、後悔してません。このパンは、それでもGMのものですよ。焼きたてのうちに、どうぞ。ふふ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "holding out a braided loaf of fresh bread with both hands, cheeks flushed, a shy but determined smile, the club's general manager out of frame",
+        "place": "a quiet clubhouse kitchen lit by the oven glow",
+        "time": "before dawn"
+      }
+    },
+    {
+      "id": "klara_route_03f",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "味方でいるという決心",
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "klara_route_02",
+          "klara_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "TAKEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のオフィス。クララが、湯気の立つポットとマグをひとつ持って入ってきた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、遅くまでお疲れさまです。今夜はレモンバームのお茶ですよぉ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……最近のGM、ときどき、すごく優しいお顔でスマホを見てますね。ふふ、大事な人が、ちゃんといるんだなって。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "胸が少しだけ、きゅっとしました。でも、わたし、ゆっくり考えて、決めたんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "これからも、GMのいちばんの味方でいます。お茶を淹れて、困ったときは話を聞いて。それが、わたしが自分で選んだ場所です。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "trust",
+          "textJa": "ありがとう。クララを、心から信頼している",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "信頼……。ふふ、それは、とても大きなプレゼントです。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "わたしも、GMに困ったことがあったら、いちばんに聞かせてもらいますね。約束ですよ。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "tea",
+          "textJa": "これからも、ここへお茶を飲みに来てくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。次は、マグをふたつ持ってきます。わたしの分も、ちゃんと数に入れて。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_route_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "青いトンネルで",
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "閉館が近い水族館。恋人になって初めてのお出かけに、クララが選んだのは、ここだった。",
+          "location": "aquarium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "クラゲって、見てるだけで呼吸がゆっくりになりませんか？　ふわふわ、ふわふわ……ふふ、わたしのパントみたい。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "頭上を魚の群れが横切る、青いトンネル。人の気配が途切れたところで、クララが足を止め、こちらの袖をそっとつまんだ。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。今日の、わたしのわがまま……まだ言ってないんです。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……キス、してもいいですか。わたしから、したいんです。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "kiss",
+          "textJa": "目を閉じて、待つ",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "青い光の中で、柔らかい唇が、ほんの一瞬だけ触れた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ふふ。心臓の音、トンネルじゅうに響いてませんでしたか？",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "わがままって、言ってみるものですねぇ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "slow",
+          "textJa": "手をつなぐ。それは、もう少しゆっくりでもいいか",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい、ゆっくりでいいです。わたし、急ぐのは得意じゃないので。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今日は、手。……これだけで、もう十分、いい日ですから。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "standing close under the blue light of an aquarium tunnel, holding the general manager's sleeve, eyes half-closed and cheeks flushed, the general manager seen from behind",
+        "place": "an aquarium glass tunnel with schools of fish overhead",
+        "time": "near closing time"
+      }
+    },
+    {
+      "id": "klara_lover_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "交換のお弁当",
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "昼休みのオフィス。クララが、色違いのお弁当箱をふたつ、机の上に並べた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はい、GMの分です。今日はシュニッツェルのサンドイッチ。冷めてもおいしいように、ころもを薄くしました。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それでね……ひとつ、お願いがあるんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "明日は、GMが作ったお弁当を、食べてみたいです。上手じゃなくていいんです。GMが、わたしのために作ってくれたもの、が食べたくて。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "cook",
+          "textJa": "任せてくれ。何が食べたい？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "わたしが選んでいいんですか？　……じゃあ、卵焼き。甘いのがいいです。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ふふ、明日のお昼まで、ずっとそわそわしちゃいそうです。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "honest",
+          "textJa": "料理は苦手だ。それでもいいか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "もちろんです。焦げてても、ぺしゃんこでも。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……みんながパンを焼いてくれたとき、わかったんです。いびつなのが、いちばんおいしいって。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_lover_02",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "帰り道のむずむず",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜。家まで送る車の中で、助手席のクララがいつになく静かだった。",
+          "location": "drive"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。今日、ロッカーに差し入れられてたマフィン、おいしいって言ってましたね。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "みんながお菓子を焼けるようになったのは、すごくうれしいんです。本当に。……なのに、胸のあたりが、ちょっとだけ、むずむずして。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ふふ、変ですよね。わたし、自分にこんなわがままな気持ちがあるなんて、知りませんでした。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから……今度、GMが「おいしい」って言う一口目は、わたしの焼いたものにしてください。それだけで、いいので。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "promise",
+          "textJa": "約束する。一口目はクララのだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。……言ってみたら、むずむず、どこかへ行っちゃいました。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日の朝、いちばんに渡しますね。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "cute",
+          "textJa": "そういうクララも、悪くない",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……もう。そういうことを言われると、余計に頬が熱くなります。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、たまには、こういうわたしも出していきますね。ふふ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_lover_03",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "粉だらけの休日",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "fanService": 1,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の午後。クララが寮を出て借りたばかりの、小さな部屋。寮の窓辺からあふれていた鉢植えが、ここでは窓いっぱいに並び、壁には押し花の額がいくつも掛かっている。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "いらっしゃい、GM。パンを焼くたびに、クラブハウスのキッチンを借りてたでしょう？　自分のオーブンが、どうしても欲しくなって。……ふふ、わたしのための、わがままなお引っ越しです。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日はふたりで、パンを一から作りましょう。ここなら、誰の分も気にしなくていいので。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "大きめのセーターに、いつものエプロン。生地をこねるたびに三つ編みが揺れて、頬にも鼻の頭にも、白い粉がついていく。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あら……GM、笑ってます？　わたしの顔、粉だらけですか？　……ふふ、GMのほっぺにも、ついてますよぉ。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "生地はね、急かさないのがいちばんなんです。寝かせてる間は、一緒にのんびりしましょう。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "knead",
+          "textJa": "手を重ねて、一緒にこねる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あったかい手ですね。生地も、きっといい子に育ちます。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "焼き上がったら、最初の一切れはGMに……いえ、今日はわたしが先に食べます。わがままです。ふふ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "frames",
+          "textJa": "押し花の額を、ひとつずつ見せてもらう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "これは、こっちに来て最初に咲いた花で……こっちは、GMと出かけた日の花です。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "GMの日の額、だんだん増えてきちゃいました。壁、足りるかしら。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_lover_04",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "帰らないでのわがまま",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 5
+        },
+        "after": [
+          "klara_lover_03"
+        ]
+      },
+      "romance": 2,
+      "fanService": 3,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の夜。クララの部屋で夕食をごちそうになったあと、窓の外は静かな雨になっていた。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "シャワーを終えたクララが、ほどいた髪をタオルで押さえながら戻ってきた。薄いナイトウェアの上に、柔らかなカーディガンを羽織っている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "お待たせしました。……湯上がりの格好で、自分からGMの隣に座るなんて。前のわたしなら、考えられませんでした。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "隣に腰を下ろしたクララが、少し迷ってから、こちらの手に自分の指をそっと重ねた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。今夜は……帰らないでほしいです。ちゃんと考えて、わたしが決めたわがままです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "もちろん、帰ってもいいんですよ。そのときは、玄関まで送らせてくださいね。ふふ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "重ねられた手を、握り返す",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "クララが、安心したように肩へ頭を預けた。――灯りが落ちる。"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "翌朝。焼きたてのパンの香りと、窓辺に差す晴れた光で目が覚めた。",
+              "location": "apartment"
+            },
+            {
+              "speaker": "A",
+              "textJa": "おはようございます、GM。ふふ……今日も、いい日になりますように。もう、なってますけど。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "goodnight",
+          "textJa": "今夜は帰る。でも、もう少しだけここにいる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。もう少しだけ、ですね。……雨の音を聞きながら、のんびりしましょう。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "玄関で「おやすみなさい」を言えるのも、なんだか恋人っぽくて、うれしいです。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "leaning on the general manager's shoulder by a rain-streaked window, honey-brown hair unbraided, wrapped in a soft knit cardigan, a quiet smile, the general manager seen from behind",
+        "place": "her small apartment with potted plants on the windowsill",
+        "time": "a rainy night"
+      }
+    }
+  ]
+}
