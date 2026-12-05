@@ -1,6 +1,6 @@
 /**
- * The characters (docs/06 §4.14, docs/02 §11.1–11.2, T6-08): the sixteen unique characters (the
- * main nine first) with their profiles, and the user's club's generated players.
+ * The characters (docs/06 §4.14, docs/02 §11.1–11.2, T6-08): the twenty-two unique characters (the
+ * main fifteen first) with their profiles, and the user's club's generated players.
  * @see docs/06_ui_ux.md §4.14
  */
 import { clubArt, leagueClubs, playerBios, saveSummary, type SqlExecutor } from '@etoile/persistence';

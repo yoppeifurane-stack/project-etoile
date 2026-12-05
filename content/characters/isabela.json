@@ -1,0 +1,64 @@
+{
+  "id": "isabela",
+  "role": "MAIN",
+  "team": "USER",
+  "firstName": "Isabela",
+  "lastName": "Duarte",
+  "nameJa": "イサベラ・ドゥアルテ",
+  "nicknameJa": "イサ",
+  "age": 20,
+  "birthday": "10-11",
+  "heightCm": 176,
+  "position": "OLB",
+  "region": "AR",
+  "nativeLang": "en",
+  "hometownJa": "アルゼンチン・ブエノスアイレス",
+  "potential": "S",
+  "growthType": "NORMAL",
+  "personality": "SENSITIVE",
+  "ovr": 51,
+  "personalityJa": "人をからかうのが好きな小悪魔。色気は鎧で、本当は一途で、試合にはどこまでも真剣。",
+  "hobbiesJa": [
+    "タンゴ",
+    "アンティークのアクセサリー"
+  ],
+  "likesJa": [
+    "夜のミロンガ",
+    "古い銀の指輪"
+  ],
+  "dislikesJa": [
+    "見た目だけで決めつけられること",
+    "手を抜くこと"
+  ],
+  "backgroundJa": "ブエノスアイレス出身。以前はタンゴのダンサーとして舞台に立っていた。足さばきを買われてフットボールに転じ、拡張球団にやって来た。",
+  "goalJa": "誰にも見せない本当の自分で、フィールドに立つ。",
+  "catchphraseJa": "ねえ、私から目を離せる？",
+  "storyJa": "色気を鎧にしてきた彼女が、GMにだけ本当の自分を見せていく。",
+  "looks": {
+    "hairJa": "漆黒のロングウェーブ、銀のメッシュ一筋",
+    "eyesJa": "緑",
+    "skinJa": "明るいオリーブ、口元のほくろ",
+    "bodyJa": "長身、くびれ、とても大きな胸",
+    "vibeJa": "流し目と、いたずらっぽい微笑み",
+    "en": "long jet-black wavy hair with a single silver streak, green eyes, light olive skin with a beauty mark near her lips, tall with a narrow waist and very large bust, sidelong glance and teasing smile"
+  },
+  "appearance": {
+    "hairColor": "BLACK",
+    "hairStyle": "WAVY",
+    "hairLength": "LONG",
+    "eyeColor": "GREEN",
+    "skinTone": 4,
+    "build": "ATHLETIC",
+    "features": [
+      "BEAUTY_MARK"
+    ]
+  },
+  "ability": "SIG_TANGO_FEINT",
+  "dateLikes": [
+    "night_view",
+    "drive"
+  ],
+  "dateDislikes": [
+    "gym"
+  ]
+}

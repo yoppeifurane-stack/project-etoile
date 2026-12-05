@@ -1,0 +1,64 @@
+{
+  "id": "seraphina",
+  "role": "MAIN",
+  "team": "USER",
+  "firstName": "Seraphina",
+  "lastName": "Ashcombe",
+  "nameJa": "セラフィナ・アシュコム",
+  "nicknameJa": "セラフィナ",
+  "age": 20,
+  "birthday": "05-20",
+  "heightCm": 174,
+  "position": "S",
+  "region": "GB",
+  "nativeLang": "en",
+  "hometownJa": "英サリー",
+  "potential": "S",
+  "growthType": "LATE",
+  "personality": "HARDWORKER",
+  "ovr": 50,
+  "personalityJa": "気位が高く世間知らず。けれど根は誰より努力家で、できないことを放っておけない。",
+  "hobbiesJa": [
+    "フェンシング",
+    "ピアノ"
+  ],
+  "likesJa": [
+    "午後の紅茶",
+    "はじめて知ること"
+  ],
+  "dislikesJa": [
+    "家の名前で呼ばれること",
+    "負けを認めること"
+  ],
+  "backgroundJa": "サリー出身。高級ホテルを営む一族の令嬢。家の力を借りずに認められたくて、名前を隠すようにして拡張球団のトライアウトを受けた。バスもスーパーも料理も、ほとんど経験がない。",
+  "goalJa": "アシュコムの名ではなく、自分のプレーで認められる。",
+  "catchphraseJa": "あら、当然でしょう？",
+  "storyJa": "家の力に頼らず、自分の力を証明する。バス、スーパー、料理――はじめての「ふつうの暮らし」を知っていく。",
+  "looks": {
+    "hairJa": "ローズゴールドの縦ロール、黒いベルベットのリボン",
+    "eyesJa": "紫がかった青",
+    "skinJa": "陶器のような色白",
+    "bodyJa": "砂時計型",
+    "vibeJa": "背筋の伸びた、気品のある立ち姿",
+    "en": "rose-gold ringlet curls with a black velvet ribbon, violet-blue eyes, porcelain fair skin, hourglass figure, elegant upright posture"
+  },
+  "appearance": {
+    "hairColor": "PINK",
+    "hairStyle": "CURLY",
+    "hairLength": "MEDIUM",
+    "eyeColor": "BLUE",
+    "skinTone": 1,
+    "build": "ATHLETIC",
+    "features": [
+      "HAIR_CLIP"
+    ]
+  },
+  "ability": "SIG_NOBLESSE",
+  "dateLikes": [
+    "museum",
+    "food_stall"
+  ],
+  "dateDislikes": [
+    "bowling"
+  ]
+}

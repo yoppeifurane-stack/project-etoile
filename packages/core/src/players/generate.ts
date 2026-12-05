@@ -142,7 +142,7 @@ function startingAbilities(
     return Math.max(G.minWeight, 1 + G.affinity * (rel - mean));
   };
   const mine = [...c.abilities]
-    .filter((a) => a.positions.includes(p.position))
+    .filter((a) => a.positions.includes(p.position) && !a.signature)
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const held: AbilityDef[] = [];
   const free = (a: AbilityDef) =>

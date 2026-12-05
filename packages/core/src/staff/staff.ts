@@ -145,7 +145,7 @@ export function formerPlayerStaff(
     readonly awr: number;
     readonly prc: number;
     readonly personality: string;
-    readonly abilities: readonly { readonly id: string; readonly rarity: string }[];
+    readonly abilities: readonly { readonly id: string; readonly rarity: string; readonly signature?: boolean | undefined }[];
   },
   rng: Rng,
   s: Staff,
@@ -168,7 +168,9 @@ export function formerPlayerStaff(
     scouting: draw(),
     ...(role === 'SCOUT' ? { specialty: rng.pick(specialties) } : {}),
   };
+  // A main character's own ability (T7-12) is hers alone: not taught.
   const teachable = p.abilities.flatMap((a) => {
+    if (a.signature) return [];
     const to = F.teachRarity[a.rarity as keyof typeof F.teachRarity];
     return to ? [{ id: a.id, rarity: to }] : [];
   });

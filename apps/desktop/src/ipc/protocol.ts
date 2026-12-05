@@ -1571,7 +1571,7 @@ interface CharacterPicture {
   readonly jersey?: number;
 }
 
-/** The characters (T6-08, docs/06 §4.14): the sixteen unique ones (main nine first) and the user's generated players. */
+/** The characters (T6-08, docs/06 §4.14): the twenty-two unique ones (main fifteen first) and the user's generated players. */
 export interface CharactersData {
   readonly userClub: ClubRef;
   readonly unique: readonly (CharacterPicture & {

@@ -1,0 +1,63 @@
+{
+  "id": "mila",
+  "role": "MAIN",
+  "team": "USER",
+  "firstName": "Mila",
+  "lastName": "Brandt",
+  "nameJa": "ミラ・ブラント",
+  "nicknameJa": "ミラ",
+  "age": 20,
+  "birthday": "11-14",
+  "heightCm": 185,
+  "position": "DT",
+  "region": "DE",
+  "nativeLang": "en",
+  "hometownJa": "ドイツ・ハンブルク",
+  "potential": "S",
+  "growthType": "LATE",
+  "personality": "GENIUS",
+  "ovr": 49,
+  "personalityJa": "いつも眠そうなダウナー。本気を出すと誰にも止められない怪物になる。",
+  "hobbiesJa": [
+    "昼寝",
+    "ぬいぐるみ集め",
+    "ローファイの音楽"
+  ],
+  "likesJa": [
+    "ふかふかの毛布",
+    "雨の音"
+  ],
+  "dislikesJa": [
+    "早起き",
+    "がんばれと言われること"
+  ],
+  "backgroundJa": "ハンブルク出身。才能を持て余し、目立たないように力を隠してきた。誘われるまま拡張球団のトライアウトに来て、そのまま残った。",
+  "goalJa": "本気になる理由を、見つける。",
+  "catchphraseJa": "……あと5分……",
+  "storyJa": "才能を隠してきた彼女が、本気になる理由を見つける。",
+  "looks": {
+    "hairJa": "パステルミントのウルフカット",
+    "eyesJa": "眠たげなグレー",
+    "skinJa": "色白",
+    "bodyJa": "長身、豊かな曲線",
+    "vibeJa": "半分閉じたまぶたと、ゆるいパーカー",
+    "en": "pastel mint wolf-cut hair, sleepy gray eyes, fair skin, tall and curvy, half-lidded gaze and an oversized hoodie off the field"
+  },
+  "appearance": {
+    "hairColor": "ASH",
+    "hairStyle": "SIDE_SWEPT",
+    "hairLength": "MEDIUM",
+    "eyeColor": "GRAY",
+    "skinTone": 1,
+    "build": "STRONG",
+    "features": []
+  },
+  "ability": "SIG_WIDE_AWAKE",
+  "dateLikes": [
+    "aquarium",
+    "cinema"
+  ],
+  "dateDislikes": [
+    "gym"
+  ]
+}

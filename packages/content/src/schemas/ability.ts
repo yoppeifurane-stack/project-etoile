@@ -170,6 +170,11 @@ export const AbilitySchema = z
     /** Takes a knack (docs/02 §11.10): every positive U/R/E ability does unless `false`. */
     knack: z.boolean().optional(),
     /**
+     * A main character's own ability (T7-12, ADR-011): only she holds it (her character file's
+     * `ability`); never drawn, learned, upgraded into or taught.
+     */
+    signature: z.boolean().optional(),
+    /**
      * A combo (T2-08): nobody holds it; it fires when two different players of one team on the
      * field hold one ability of each group (adjacent: next to each other on the line).
      */

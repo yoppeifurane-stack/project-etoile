@@ -48,10 +48,11 @@ const provider = (home: TeamSnapshot) =>
   });
 
 describe('the full catalog (docs/04 §8–10, T7-06)', () => {
-  it('has 112 abilities: 91 positive, 11 red, 10 combos', () => {
-    const by = (cat: string) => c.abilities.filter((a) => a.category === cat).length;
-    assert.equal(c.abilities.length, 112);
+  it('has 118 abilities: 91 positive, 6 signature (T7-12), 11 red, 10 combos', () => {
+    const by = (cat: string) => c.abilities.filter((a) => a.category === cat && !a.signature).length;
+    assert.equal(c.abilities.length, 118);
     assert.equal(by('POSITIVE'), 91);
+    assert.equal(c.abilities.filter((a) => a.signature).length, 6);
     assert.equal(by('NEGATIVE'), 11);
     assert.equal(by('COMBO'), 10);
   });

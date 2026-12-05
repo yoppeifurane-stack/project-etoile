@@ -1,0 +1,64 @@
+{
+  "id": "klara",
+  "role": "MAIN",
+  "team": "USER",
+  "firstName": "Klara",
+  "lastName": "Hofer",
+  "nameJa": "クララ・ホーファー",
+  "nicknameJa": "クララ",
+  "age": 20,
+  "birthday": "04-28",
+  "heightCm": 170,
+  "position": "P",
+  "region": "AT",
+  "nativeLang": "en",
+  "hometownJa": "オーストリア・ザルツブルク",
+  "potential": "S",
+  "growthType": "LASTING",
+  "personality": "EASYGOING",
+  "ovr": 47,
+  "personalityJa": "おっとりした話し方の癒やし系で、みんなの世話を焼く。芯はとても強い。",
+  "hobbiesJa": [
+    "花",
+    "料理"
+  ],
+  "likesJa": [
+    "焼きたてのパン",
+    "晴れた朝の花壇"
+  ],
+  "dislikesJa": [
+    "けんか",
+    "自分のわがままを口にすること"
+  ],
+  "backgroundJa": "ザルツブルク出身。サッカーで鍛えた脚で、パンターとして拡張球団に加わった。差し入れのお菓子で、すぐにクラブハウスの人気者になった。",
+  "goalJa": "誰かのためだけでなく、自分のために一歩を踏み出す。",
+  "catchphraseJa": "ふふ、今日もいい日になりますように",
+  "storyJa": "いつも誰かを支えてきた彼女が、自分のための一歩を踏み出す。",
+  "looks": {
+    "hairJa": "ハニーブラウンのゆるい三つ編み、花の編み込み",
+    "eyesJa": "柔らかい緑",
+    "skinJa": "色白、赤い頬",
+    "bodyJa": "柔らかく豊満",
+    "vibeJa": "ふんわりした笑顔と、エプロンの似合う雰囲気",
+    "en": "honey-brown hair in a loose braid woven with flowers, soft green eyes, fair skin with rosy cheeks, soft voluptuous figure, gentle smile"
+  },
+  "appearance": {
+    "hairColor": "DARK_BLONDE",
+    "hairStyle": "BRAID",
+    "hairLength": "LONG",
+    "eyeColor": "GREEN",
+    "skinTone": 2,
+    "build": "ATHLETIC",
+    "features": [
+      "HAIR_CLIP"
+    ]
+  },
+  "ability": "SIG_SOFT_LANDING",
+  "dateLikes": [
+    "cafe",
+    "food_stall"
+  ],
+  "dateDislikes": [
+    "amusement_park"
+  ]
+}

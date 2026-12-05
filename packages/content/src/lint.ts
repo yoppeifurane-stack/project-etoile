@@ -501,7 +501,7 @@ function analyze(files: readonly ContentFile[]): {
       .filter((ch) => (ch.role === 'MAIN') !== (ch.team === 'USER'))
       .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'role', message: 'MAIN characters are the user club\'s, RIVAL ones another club\'s' })),
     // T6-08: a main character has a starting OVR; a rival's main character is a MAIN one; a rival's
-    // position is none of the main nine's (docs/02 §11.1); the user's club is not a rival's.
+    // position is not her own main character's (ADR-011); the user's club is not a rival's.
     ...loaded.characters
       .filter((ch) => ch.role === 'MAIN' && ch.looks.en === undefined)
       .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'looks.en', message: 'a MAIN character needs her looks in English (the memorial prompts)' })),
@@ -514,9 +514,22 @@ function analyze(files: readonly ContentFile[]): {
     ...loaded.characters
       .filter((ch) => ch.rivalOf !== undefined && !loaded.characters.some((m) => m.id === ch.rivalOf && m.role === 'MAIN'))
       .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'rivalOf', message: `${ch.rivalOf} is not a MAIN character` })),
+    // A rival is not at the position of the main character she is the rival of (T7-12: the
+    // fifteen mains share positions with the rivals of other clubs, ADR-011).
     ...loaded.characters
-      .filter((ch) => ch.role === 'RIVAL' && loaded.characters.some((m) => m.role === 'MAIN' && m.position === ch.position))
-      .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'position', message: `${ch.position} is a main character's position` })),
+      .filter((ch) => ch.role === 'RIVAL' && loaded.characters.some((m) => m.id === ch.rivalOf && m.position === ch.position))
+      .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'position', message: `${ch.position} is her main character's position` })),
+    // Signature abilities (T7-12): a character's own is a signature ability of her position, and
+    // each signature ability is exactly one character's; no upgrade line leads into or out of one.
+    ...loaded.characters
+      .filter((ch) => ch.ability !== undefined && !loaded.abilities.some((a) => a.id === ch.ability && a.signature && a.positions.includes(ch.position)))
+      .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'ability', message: `${ch.ability} is not a signature ability of ${ch.position}` })),
+    ...loaded.abilities
+      .filter((a) => a.signature && loaded.characters.filter((ch) => ch.ability === a.id).length !== 1)
+      .map((a) => ({ file: `abilities/${a.id}.json`, where: 'signature', message: 'a signature ability belongs to exactly one character' })),
+    ...loaded.abilities
+      .filter((a) => (a.signature && a.upgradeTo !== undefined) || (a.upgradeTo !== undefined && byId.get(a.upgradeTo)?.signature))
+      .map((a) => ({ file: `abilities/${a.id}.json`, where: 'upgradeTo', message: 'no upgrade line into or out of a signature ability' })),
     ...loaded.characters
       .filter((ch) => ch.role === 'RIVAL' && loaded.league.teams.find((t) => t.id === ch.team)?.user)
       .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'team', message: 'a rival plays for another club' })),

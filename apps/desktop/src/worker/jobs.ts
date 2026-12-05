@@ -247,7 +247,7 @@ async function expansionStatements(db: SqlExecutor, g: ReturnType<typeof newGame
       params: [Number(m!['m']) + 1, d.city, d.nickname, d.id, d.colors.primary, d.colors.secondary, d.colors.accent ?? null, FIRST_YEAR],
     },
   ];
-  // The unique characters linked to their players: the main nine on the user's club, the rivals on theirs (T6-08).
+  // The unique characters linked to their players: the main fifteen on the user's club, the rivals on theirs (T6-08).
   const players = await db.query(
     `SELECT p.player_id, p.first_name, p.last_name, p.jersey_no, p.position, t.abbr, t.is_user FROM players p JOIN teams t USING (team_id) ORDER BY p.player_id`,
   );
