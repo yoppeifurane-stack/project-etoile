@@ -525,6 +525,220 @@
           ]
         }
       ]
+    },
+    {
+      "id": "camille_date_07",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "汽笛と麦わら帽子",
+      "when": {
+        "locations": [
+          "cruise"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "湖をめぐるクルーズ船。出航の汽笛が鳴ったとたん、カミーユは甲板の先頭まで走っていった。",
+          "location": "cruise"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、見てください！ 水がきらきらしてる！ 砂漠の真ん中にこんな湖があるなんて、反則ですよ！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "その瞬間、強い風が吹いて、カミーユの麦わら帽子が宙に舞った。GMはとっさに手を伸ばし、つばをつかんだ。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ナイスキャッチ！ GM、CBにスカウトしたいくらいです！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……なんか今の、すごくデートっぽかったですね。……あっ、「っぽい」です！ っぽいだけです！",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hat",
+          "textJa": "帽子をかぶせ直してあげる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがとうございます。前髪、ぐちゃぐちゃになってません？ ……なってますね、その顔は。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、いいです。今日はこのままで。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "bell",
+          "textJa": "向こうで鐘を鳴らせるらしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "鐘!? 鳴らしたいです！ 船長さんに頼んできます！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "数分後、湖じゅうに、少し勢いのよすぎる鐘の音が響きわたった。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_date_08",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "足湯とおかわりの一戦",
+      "when": {
+        "locations": [
+          "onsen"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "fanService": 2,
+      "repeatable": false,
+      "art": {
+        "scene": "sitting shoulder to shoulder with the general manager at a steaming footbath in a yukata, cheeks rosy, laughing, the general manager seen from behind",
+        "place": "a hot spring inn's outdoor footbath",
+        "time": "dusk"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ふたりで出かけた温泉宿。浴衣に着替えたカミーユが、湯けむりの立つ足湯のふちに腰かけていた。",
+          "location": "onsen"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、こっちです！ 浴衣、ママに着付けを習ってきたんですよ。……ちょっと帯がゆるいけど、気にしないでください！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "昔、ママの実家の近くの温泉に連れていってもらったことがあって。いつか大好きな人と来たいなって、ずっと思ってたんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "肩が触れるほど近くに座ったカミーユは、お湯の中で足をぱたぱたさせている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたし、待つのもじっとしてるのも苦手なのに……GMとだと、こうしてのんびりしてるのが好きなんです。不思議ですね。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "pingpong",
+          "textJa": "あとで卓球で勝負しよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "温泉といえば卓球！ 浴衣のまま、本気でいきますよ！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "十一対三。カミーユは負けるたびに「もう一回！」と叫び、勝負は夕食の時間まで続いた。"
+            }
+          ]
+        },
+        {
+          "id": "lean",
+          "textJa": "もう少しだけ、このまま",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。もう少しだけ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "大事なことだけ書くノート、今日でまた一ページ増えます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

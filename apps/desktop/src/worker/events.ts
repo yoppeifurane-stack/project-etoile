@@ -57,7 +57,7 @@ export async function eventSettings(db: SqlExecutor): Promise<GameSettings> {
 }
 
 /**
- * A save from before T7-17 (no migration, ADR-012): a confession accepted then becomes dating from its
+ * A save from before T7-17 (no migration, ADR-013): a confession accepted then becomes dating from its
  * day, once (`game_settings.datingFromLog`).
  * @see docs/02 §11.5
  */

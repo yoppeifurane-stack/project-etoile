@@ -269,7 +269,7 @@ wearing {team_name} {uniform_type} uniform in {color_primary} and {color_seconda
 - 作った画像をインポートすると、その節目の記念絵としてアルバムに入り（`08` §9 `memorial_art`）、舞台にも出せる。画像はユーザーデータ（§7.1）。解放はすぐに保存する。
 - **実装（T6-13）**：組み立ては `packages/core/src/art/memorial.ts`（`memorialPrompt`）。行の順：画風／場面・場所・時間帯・天気（その日の天気）／キャラごとの見た目（§5.1 の変数。年齢は20歳未満を書かない、§8）／チームカラー（色名とカラーコード、白と金のアクセント、紋章の小さな金の星のほかはロゴなし）／`all characters are adults`／`pose, composition and staging are left to the artist`。画風はユーザーの設定（`game_settings.memorialStyle`、空なら既定）。
 - **固有キャラの見た目（T7-11）**：固有キャラは `characterLook`（`adult woman, {age} years old, professional American football {position_en}, {look}`、`{look}` は `looks.en`）で書く。テンプレートは版3。
-- **FACE SHEET とイベント絵（T7-17、ADR-012）**：
+- **FACE SHEET とイベント絵（T7-17、ADR-013）**：
   - 主要キャラのプロフィールに「FACE SHEET（顔の設定）」の欄があり、ユーザーが顔だちを英語で書ける（`game_settings.faceSheet:<キャラid>`）。書いてあれば、記念絵とイベント絵のプロンプトで `looks.en` のあとに `FACE SHEET (keep this exact face): …` として入れる（髪・体格は `looks.en` のまま）。空欄なら `looks.en` だけ。変えると、絵がまだ無いプロンプトを作り直す。
   - **判断**：FACE SHEET は見た目の定義を置き換えず、顔だけを優先させる（顔の欄なので、髪や体格まで消さない）。
   - イベント絵：親密な主要イベントの `art`（場面・場所・時間帯）を、記念絵の場面の代わりに使う（`memorialPrompt` の `scene`）。ほかの行（画風・見た目・チームカラー・成人の一文・構図は任せる）は記念絵と同じ。場面の文はイベントのファンサービスの段階の範囲で書く（裸や性的な描写を書かない）。
