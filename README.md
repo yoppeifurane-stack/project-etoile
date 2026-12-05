@@ -204,6 +204,7 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 7 | T7-14 イサベラとナオミのイベント | ✅ |
 | Phase 7 | T7-15 ミラとクララのイベント | ✅ |
 | Phase 7 | T7-16 グループイベント・エヴァの12話・event-sim の調整 | ✅ |
+| Phase 7 | T7-17 恋愛の仕組み（告白・交際・記念日・イベント絵・FACE SHEET） | ✅ |
 | Phase 8 | T8-01 iOS ターゲットの設定と保存場所（ADR-012） | ✅ |
 | Phase 8 | T8-02 データの受け渡し（画像の zip・セーブ・learning.db） | ✅ |
 
