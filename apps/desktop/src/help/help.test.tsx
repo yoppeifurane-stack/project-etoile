@@ -77,6 +77,14 @@ describe('the assistant GM (docs/02 §15)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'わかった' }));
     expect(done).toHaveBeenCalledTimes(2);
   });
+  it('Enter reads her on and closes (T9-07)', () => {
+    const done = vi.fn();
+    render(<AssistantGuide variant="stage" lines={['一行目', '二行目']} club={club} onDone={done} />);
+    fireEvent.keyDown(document.body, { key: 'Enter' });
+    expect(screen.getByText('二行目')).toBeTruthy();
+    fireEvent.keyDown(document.body, { key: ' ' });
+    expect(done).toHaveBeenCalledTimes(1);
+  });
   it('the help: the screen guide again, and the glossary searched', () => {
     render(<HelpPanel screen="ROSTER" club={club} onClose={() => {}} />);
     expect(screen.getByText(guideLines('ROSTER')[0]!)).toBeTruthy();

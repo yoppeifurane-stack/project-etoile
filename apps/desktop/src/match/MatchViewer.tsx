@@ -7,6 +7,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { director, LAYER } from '../scene/director.ts';
+import { KeyNext } from '../a11y/KeyNext.tsx';
 import { useScene } from '../scene/useScene.ts';
 import type { GameplanPlan, MatchFinishData, MatchStartData, PlayView } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
@@ -347,6 +348,7 @@ export function MatchViewer({
   onReport?: () => void;
   initialSpeed?: Speed;
 }) {
+  const finalBox = useRef<HTMLElement>(null);
   const [plays, setPlays] = useState<readonly PlayView[]>(start.plays);
   const [shown, setShown] = useState(0);
   const [speed, setSpeed] = useState<Speed>(initialSpeed);
@@ -509,7 +511,8 @@ export function MatchViewer({
         <Halftime start={start} plan={plan} setPlan={setPlan} busy={busy} onGo={secondHalf} />
       )}
       {phase === 'final' && finish && (
-        <section className="final card" aria-label={t('match.final')}>
+        <section ref={finalBox} className="final card" aria-label={t('match.final')}>
+          <KeyNext box={finalBox} onNext={onReport ?? onClose} />
           <h3>
             {t(finish.overtime ? 'match.finalOt' : 'match.final')} {start.home.abbr}{' '}
             {finish.final.home} ― {finish.final.away} {start.away.abbr}{' '}

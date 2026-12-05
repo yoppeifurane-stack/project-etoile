@@ -4,7 +4,8 @@
  * sits over a screen.
  * @see docs/02_gdd.md §15
  */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { KEY_LAYER, stepKeys, useKeyLayer } from '../a11y/keys.ts';
 import type { ClubRef } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { Portrait } from '../players/Portrait.tsx';
@@ -42,8 +43,13 @@ export function AssistantGuide({
   const [at, setAt] = useState(0);
   const last = variant === 'card' || at >= lines.length - 1;
   const shown = variant === 'card' ? lines : lines.slice(at, at + 1);
+  const go = () => (last ? onDone() : setAt(at + 1));
+  // Enter/Space reads on (T9-07): on the stage as a dialogue box; over a screen as the screen's own.
+  const ref = useRef<HTMLDivElement>(null);
+  useKeyLayer(variant === 'stage' ? KEY_LAYER.dialogue : KEY_LAYER.screen, (e) => stepKeys(e, ref.current, { next: go }));
   const box = (
     <div
+      ref={ref}
       className={variant === 'stage' ? 'stage-dialogue guide-dialogue' : 'guide-text'}
       role="note"
       aria-label={t('guide.label', { name: a.nicknameJa })}
@@ -58,7 +64,7 @@ export function AssistantGuide({
         </p>
       ))}
       <div className="choices">
-        <button type="button" className="primary" onClick={() => (last ? onDone() : setAt(at + 1))}>
+        <button type="button" className="primary" onClick={go}>
           {last ? t('guide.ok') : t('guide.next')}
         </button>
       </div>

@@ -5,7 +5,9 @@
  * @see docs/06_ui_ux.md §4.0
  */
 import { AssistantGuide, AssistantPortrait } from '../help/AssistantGuide.tsx';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { KEY_LAYER, choiceButtons, stepKeys, useKeyLayer } from '../a11y/keys.ts';
+import { loadPrefs } from '../a11y/prefs.ts';
 import { artFor, dayNumber, type DayAction, type SceneLocation } from '@etoile/core';
 import type { ClubRef, DashboardData, EventOutcome, EventView, StageData, StageNotice } from '../ipc/protocol.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
@@ -78,8 +80,17 @@ function OutingPicker({
   onBack: () => void;
 }) {
   const who = outing.partners.find((p) => p.playerId === partner);
+  // The numbers or ↑↓ pick whom and where; Esc goes back (T9-07).
+  const box = useRef<HTMLDivElement>(null);
+  useKeyLayer(KEY_LAYER.dialogue, (e) => {
+    if (e.key === 'Escape') {
+      onBack();
+      return 'taken';
+    }
+    return stepKeys(e, box.current, { choices: choiceButtons(box.current?.querySelector('.outing-list') as HTMLElement | null) });
+  });
   return (
-    <div className="stage-dialogue outing-picker" role="dialog" aria-label={t(who ? 'outing.where' : 'outing.heading')}>
+    <div ref={box} className="stage-dialogue outing-picker" role="dialog" aria-label={t(who ? 'outing.where' : 'outing.heading')}>
       <p>{t(who ? 'outing.where' : 'outing.heading')}</p>
       <div className="outing-list">
         {who
@@ -176,6 +187,17 @@ export function Stage({
   const user = dashboard.user;
   const nm = dashboard.nextMatch;
   const watchable = Boolean(c.game?.today && !c.game.played && nm?.thisTurn);
+  // The keys (T9-07): 1 watches today's game; Enter moves the day on only when the setting says so.
+  const [stageEnter] = useState(() => loadPrefs().stageEnter);
+  const plain = useRef<HTMLDivElement>(null);
+  const commands = useRef<HTMLElement>(null);
+  const idle = !inviting && !event && !shownOutcome && !guiding;
+  useKeyLayer(KEY_LAYER.screen, (e) => stepKeys(e, plain.current, { choices: watchable ? choiceButtons(plain.current?.querySelector('.choices') as HTMLElement | null) : [] }), idle && watchable);
+  useKeyLayer(
+    KEY_LAYER.stageCommands,
+    (e) => (locked || pictureOnly ? 'pass' : stepKeys(e, commands.current, { next: press(() => (c.actionSlot ? onAdvance('REST') : onAdvance())) })),
+    stageEnter,
+  );
   const greeting = who
     ? t('stage.greeting', { name: who.name, line: t(`stage.line.${data.scene.time}` as MessageKey) })
     : t(`stage.narration.${data.scene.location}` as MessageKey);
@@ -274,7 +296,7 @@ export function Stage({
       ) : guiding && dashboard.user ? (
         <AssistantGuide variant="stage" lines={guiding.lines} club={dashboard.user} onDone={guiding.onDone} />
       ) : (
-        <div className="stage-dialogue" role="log">
+        <div ref={plain} className="stage-dialogue" role="log">
           <p>{greeting}</p>
           {watchable && (
             <div className="choices">
@@ -285,7 +307,7 @@ export function Stage({
           )}
         </div>
       )}
-      <nav className="stage-commands" aria-label={t('day.actions')}>
+      <nav ref={commands} className="stage-commands" aria-label={t('day.actions')}>
         {c.actionSlot &&
           (data.settings.display === 'MINIMAL' ? (['COACHING'] as const) : (['TALK', 'OUTING', 'COACHING'] as const)).map((a) => (
             <button

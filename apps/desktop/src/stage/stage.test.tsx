@@ -199,3 +199,82 @@ describe('an event on the stage (T6-09)', () => {
     expect(h.onDismiss).toHaveBeenCalled();
   });
 });
+
+describe('the keys on the stage (T9-07)', () => {
+  const cast = { A: { playerId: 'P1', name: 'ソフィー', portrait: base.character!.portrait } };
+  const event = {
+    id: 'e',
+    title: 't',
+    kind: 'STORY',
+    cast,
+    scenes: [
+      { speaker: 'NARRATION', text: '一行目。' },
+      { speaker: 'A', name: 'ソフィー', text: '二行目。' },
+    ],
+    choices: [
+      { id: 'one', text: 'ひとつ目' },
+      { id: 'two', text: 'ふたつ目' },
+    ],
+  };
+  const key = (k: string, target: Element | Document = document.body) => fireEvent.keyDown(target, { key: k });
+  afterEach(() => localStorage.clear());
+
+  it('Enter and Space read on; a number chooses; the day never moves', () => {
+    const h = show({ ...base, event });
+    key('Enter');
+    expect(screen.getByRole('log').textContent).toContain('二行目。');
+    key('Enter');
+    expect(h.onChoose).not.toHaveBeenCalled();
+    key('2');
+    expect(h.onChoose).toHaveBeenLastCalledWith('two');
+    expect(h.onAdvance).not.toHaveBeenCalled();
+  });
+  it('↑↓ move among the choices, then Enter on the focused one chooses it', () => {
+    const h = show({ ...base, event });
+    key(' ');
+    key('ArrowDown');
+    key('ArrowDown', document.activeElement!);
+    expect(document.activeElement?.textContent).toContain('ふたつ目');
+    // the focused button takes Enter itself (the browser clicks it)
+    key('Enter', document.activeElement!);
+    expect(h.onChoose).not.toHaveBeenCalled();
+    fireEvent.click(document.activeElement!);
+    expect(h.onChoose).toHaveBeenLastCalledWith('two');
+  });
+  it('what came of it closes with Enter', () => {
+    const h = show(base, { cast, outcome: { reply: [{ speaker: 'A', name: 'ソフィー', text: 'うん。' }], refused: false, lines: [] } });
+    key('Enter');
+    expect(h.onDismiss).toHaveBeenCalled();
+  });
+  it('the plain stage: Enter does not move the day unless the setting says so', () => {
+    let h = show();
+    key('Enter');
+    key(' ');
+    expect(h.onAdvance).not.toHaveBeenCalled();
+    cleanup();
+    localStorage.setItem('etoile.a11y', JSON.stringify({ stageEnter: true }));
+    h = show();
+    key('Enter');
+    expect(h.onAdvance).toHaveBeenLastCalledWith('REST');
+  });
+  it('in a text box Enter is the box\'s own', () => {
+    localStorage.setItem('etoile.a11y', JSON.stringify({ stageEnter: true }));
+    const h = show();
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    key('Enter', input);
+    expect(h.onAdvance).not.toHaveBeenCalled();
+    input.remove();
+  });
+  it('the outing: a number picks whom, Esc goes back', () => {
+    const h = show();
+    fireEvent.click(screen.getByRole('button', { name: '外出・デート' }));
+    key('2');
+    expect(screen.getByText('どこへ行く？')).toBeTruthy();
+    key('Escape');
+    expect(screen.getByText('誰を誘う？')).toBeTruthy();
+    key('1');
+    key('1');
+    expect(h.onOuting).toHaveBeenLastCalledWith('P12', 'cafe');
+  });
+});

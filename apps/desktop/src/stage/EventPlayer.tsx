@@ -3,7 +3,8 @@
  * box, then the choices (or 「続ける」). The same box plays what came of it and the recollection.
  * @see docs/02_gdd.md §11.8
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { KEY_LAYER, choiceButtons, stepKeys, useKeyLayer } from '../a11y/keys.ts';
 import type { EventLine, EventOutcome, EventView } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { playSe } from './audio.ts';
@@ -72,8 +73,19 @@ export function EventPlayer({
     playSe('click');
     f();
   };
+  // Enter/Space for the next line, 「続ける」 or 「閉じる」; the numbers or ↑↓ for a choice (T9-07).
+  const box = useRef<HTMLDivElement>(null);
+  const asking = done && !!choices && !!onChoose && choices.length > 0;
+  const next = !done ? () => setI(i + 1) : choices && onChoose ? (choices.length > 0 ? undefined : () => onChoose()) : onClose;
+  useKeyLayer(KEY_LAYER.dialogue, (e) => {
+    if (busy && done) return e.key === 'Enter' || e.key === ' ' || /^[1-9]$/.test(e.key) ? 'taken' : 'pass';
+    return stepKeys(e, box.current, {
+      next: next && press(next),
+      choices: asking ? choiceButtons(box.current?.querySelector('.choices') as HTMLElement | null) : undefined,
+    });
+  });
   return (
-    <div className="stage-dialogue event-dialogue" role="log" aria-label={title ?? t('event.heading')}>
+    <div ref={box} className="stage-dialogue event-dialogue" role="log" aria-label={title ?? t('event.heading')}>
       {title && <p className="event-title muted">{title}</p>}
       {speaker && <p className="event-speaker">{speaker}</p>}
       <p className={line?.speaker === 'NARRATION' ? 'event-narration' : undefined}>{line?.text}</p>
