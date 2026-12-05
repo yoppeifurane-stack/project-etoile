@@ -33,18 +33,34 @@ const data: PartnerData = {
 const partner: PartnerApi = { data, club: { colors: { primary: '#000', secondary: '#fff' } } as never, choose: async () => {}, session: async () => undefined };
 const lib = { url: (h: string) => `art://${h}`, servesCrops: false } as never;
 
-async function open(voice: Voice = { available: async () => false, speak: async () => undefined }) {
+async function open(voice: Voice = { available: async () => false, speak: async () => undefined }, cues: string[] = []) {
   const store = browserSaveStore(await initSqlJs({ locateFile: (f: string) => join(dist, f) }));
   const api = learningApi(store.learning!, clock);
   render(
     <ArtContext.Provider value={lib}>
-      <Vocabulary api={api} voice={voice} partner={partner} />
+      <Vocabulary api={api} voice={voice} partner={partner} cue={(k, c) => cues.push(`${k}:${c.verdict ?? ''}`)} />
     </ArtContext.Provider>,
   );
   await screen.findByText(/今日：復習/);
   return api;
 }
 const shown = () => (screen.getByRole('img', { name: 'Sophie' }) as HTMLImageElement).src;
+
+describe('the learning jingles (T9-02)', () => {
+  it('an answer cues its verdict; quitting after an answer cues the end', async () => {
+    const cues: string[] = [];
+    await open(undefined, cues);
+    fireEvent.click(screen.getByRole('button', { name: '5分' }));
+    await screen.findByText('être');
+    fireEvent.click(screen.getAllByRole('button').find((b) => /^\d\. ～である$/.test(b.textContent ?? ''))!);
+    await screen.findByText('✔ 正解');
+    expect(cues).toEqual(['learning.answer:CORRECT']);
+    fireEvent.click(screen.getByRole('button', { name: '次へ ▶' }));
+    await waitFor(() => expect(screen.queryByText('✔ 正解')).toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: '終える' }));
+    await waitFor(() => expect(cues).toEqual(['learning.answer:CORRECT', 'learning.end:']));
+  });
+});
 
 describe('the partner in a session (T9-01)', () => {
   it('starts with a line; a right answer smiles and praises, the next card is back to normal', async () => {

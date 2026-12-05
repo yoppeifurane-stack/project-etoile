@@ -28,6 +28,8 @@ export const EVENT_LOCATIONS = [
   'cinema', 'aquarium', 'night_view', 'shopping', 'amusement_park', 'museum', 'bowling', 'food_stall', 'drive',
   // The romance's places (T7-17): new outings, the summer festival, her apartment.
   'night_drive', 'onsen', 'night_pool', 'cruise', 'festival', 'apartment',
+  // The learning screen's daytime place (T9-02).
+  'library',
 ] as const; // prettier-ignore
 export const EVENT_EXPRESSIONS = [
   'NORMAL',

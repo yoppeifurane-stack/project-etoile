@@ -28,7 +28,8 @@
       "night_pool",
       "cruise",
       "festival",
-      "apartment"
+      "apartment",
+      "library"
     ],
     "times": [
       "day",
@@ -67,7 +68,8 @@
       "night_pool": "beach",
       "cruise": "beach",
       "festival": "food_stall",
-      "apartment": "hotel"
+      "apartment": "hotel",
+      "library": "locker"
     }
   },
   "bgm": {
@@ -77,7 +79,7 @@
       "office",
       "event",
       "date",
-      "learning",
+      "study",
       "match",
       "result",
       "offseason",
@@ -150,7 +152,10 @@
       "memorial",
       "new_season",
       "signing",
-      "notice"
+      "notice",
+      "answer_correct",
+      "answer_wrong",
+      "session_complete"
     ]
   },
   "fx": {

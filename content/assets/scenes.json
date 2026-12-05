@@ -41,6 +41,30 @@
         "GROUP": "playful",
         "RIVAL": "tense"
       }
+    },
+    "studyPlace": {
+      "from": "time",
+      "map": {
+        "day": "library",
+        "evening": "cafe",
+        "night": "cafe"
+      }
+    },
+    "studyMood": {
+      "from": "time",
+      "map": {
+        "day": "calm",
+        "evening": "warm",
+        "night": "night"
+      }
+    },
+    "answerJingle": {
+      "from": "verdict",
+      "map": {
+        "CORRECT": "answer_correct",
+        "ACCENT": "answer_correct",
+        "WRONG": "answer_wrong"
+      }
     }
   },
   "scenes": {
@@ -65,8 +89,14 @@
       "bgm": "date_romantic"
     },
     "learning": {
-      "bg": "cafe_{time}",
-      "bgm": "learning_calm"
+      "bg": "{studyPlace}_{time}",
+      "bgm": "study_{studyMood}"
+    },
+    "learning.answer": {
+      "jingle": "{answerJingle}"
+    },
+    "learning.end": {
+      "jingle": "session_complete"
     },
     "match": {
       "bg": "stadium_{time}_{weather}",

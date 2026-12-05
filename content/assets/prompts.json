@@ -29,7 +29,8 @@
       "night_pool": "a luxurious rooftop pool at night lit with soft colored lights, palm trees and the city skyline behind",
       "cruise": "the deck of a small sightseeing boat on a wide lake between desert canyons",
       "festival": "a summer night festival street with paper lanterns, game stalls and fireworks in the sky",
-      "apartment": "a cozy, tidy one-bedroom apartment living room with a sofa, warm lamps and a window over the city lights"
+      "apartment": "a cozy, tidy one-bedroom apartment living room with a sofa, warm lamps and a window over the city lights",
+      "library": "a quiet library reading room with tall wooden bookshelves, long reading tables with green desk lamps and large arched windows"
     },
     "times": {
       "day": "in the daytime with natural light",
@@ -51,7 +52,7 @@
       "office": "management work: contracts, roster and finances",
       "event": "a story scene with a player",
       "date": "a date in town",
-      "learning": "studying French vocabulary",
+      "study": "studying French vocabulary together, gentle and focused, soft piano or acoustic guitar with light strings",
       "match": "watching a live American football game",
       "result": "the moments after the game",
       "offseason": "the quiet off-season",
@@ -72,7 +73,7 @@
     }
   },
   "jingle": {
-    "template": "A short instrumental jingle (2 to 5 seconds) for a sports game: {event}. Clear start, clean ending, no vocals.",
+    "template": "A short instrumental jingle (1 to 5 seconds) for a sports game: {event}. Clear start, clean ending, no vocals.",
     "events": {
       "touchdown": "the team scores a touchdown",
       "field_goal": "a field goal is good",
@@ -89,7 +90,10 @@
       "memorial": "a memorable milestone",
       "new_season": "a new season begins",
       "signing": "a player signs a contract",
-      "notice": "a gentle notification"
+      "notice": "a gentle notification",
+      "answer_correct": "a soft, very short chime for a right answer in a vocabulary quiz (under one second, gentle and subtle, not loud)",
+      "answer_wrong": "a soft, very short low tone for a wrong answer in a vocabulary quiz (under one second, gentle, not harsh or mocking)",
+      "session_complete": "a short, warm flourish for finishing a study session (about two seconds, gentle and pleasant)"
     }
   },
   "fx": {

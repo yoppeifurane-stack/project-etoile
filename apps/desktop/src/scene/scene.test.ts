@@ -112,3 +112,35 @@ describe('the match moments (AS-06)', async () => {
     expect(matchState(play({ score: { home: 3, away: 0 } }), 'HOME')).toBe('close');
   });
 });
+
+describe('the learning scene (T9-02)', () => {
+  const m: Manifest = {
+    ...EMPTY_MANIFEST,
+    bg: { locker_day: [e('bg/locker_day.webp')], cafe_night: [e('bg/cafe_night.webp')] },
+    bgm: { study_calm: [e('bgm/study_calm.mp3')] },
+    jingle: { answer_correct: [e('jingle/answer_correct.mp3')], answer_wrong: [e('jingle/answer_wrong.mp3')], session_complete: [e('jingle/session_complete.mp3')] },
+  };
+  const make2 = () => {
+    const d = new SceneDirector(new AssetProvider({ manifest: m, base: '/a/' }));
+    const music: (string | null)[] = [];
+    const jingles: string[] = [];
+    d.audio = { music: (t) => music.push(t ? t.url : null), jingle: (c) => jingles.push(c.url) };
+    return { d, music, jingles };
+  };
+  it('the library by day (the locker when it is missing), the cafe at night; the study music', () => {
+    const { d, music } = make2();
+    const id = d.push('learning', { time: 'day' }, LAYER.base);
+    expect(d.getSnapshot().background?.url).toBe('/a/bg/locker_day.webp');
+    expect(music).toEqual(['/a/bgm/study_calm.mp3']);
+    d.update(id, 'learning', { time: 'night' });
+    expect(d.getSnapshot().background?.url).toBe('/a/bg/cafe_night.webp');
+  });
+  it('an answer cues its jingle (an accent slip is right); the end of a session its own', () => {
+    const { d, jingles } = make2();
+    d.cue('learning.answer', { verdict: 'CORRECT' });
+    d.cue('learning.answer', { verdict: 'ACCENT' });
+    d.cue('learning.answer', { verdict: 'WRONG' });
+    d.cue('learning.end', {});
+    expect(jingles).toEqual(['/a/jingle/answer_correct.mp3', '/a/jingle/answer_correct.mp3', '/a/jingle/answer_wrong.mp3', '/a/jingle/session_complete.mp3']);
+  });
+});

@@ -26,6 +26,8 @@ import { pickBy } from './partnerLines.ts';
 import { TALK_START, afterAnswer, lineFor, loadLearnPrefs, saveLearnPrefs, type LearnPrefs, type TalkState } from './partnerTalk.ts';
 import type { PartnerLine, PartnerMoment } from '@etoile/content';
 import type { PartnerFace } from '../ipc/protocol.ts';
+import type { SceneContext } from '@etoile/assets';
+import { director } from '../scene/director.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
 import type { LearningApi, TodayView } from './api.ts';
 import { Uses } from './Uses.tsx';
@@ -42,7 +44,23 @@ export interface Voice {
 const TABS = ['STUDY', 'USE', 'STATS', 'DECKS', 'SETTINGS'] as const;
 type Tab = (typeof TABS)[number];
 
-export function Vocabulary({ api, voice, uses = null, partner = null }: { api: LearningApi; voice: Voice; uses?: UsesApi | null; partner?: PartnerApi | null }) {
+/** Plays a moment of the learning scene (a jingle, T9-02); the scene director by default. */
+export type Cue = (key: 'learning.answer' | 'learning.end', ctx: SceneContext) => void;
+const directorCue: Cue = (key, ctx) => director.cue(key, ctx);
+
+export function Vocabulary({
+  api,
+  voice,
+  uses = null,
+  partner = null,
+  cue = directorCue,
+}: {
+  api: LearningApi;
+  voice: Voice;
+  uses?: UsesApi | null;
+  partner?: PartnerApi | null;
+  cue?: Cue;
+}) {
   const [tab, setTab] = useState<Tab>('STUDY');
   const [prefs, setPrefsState] = useState<LearnPrefs>(() => loadLearnPrefs());
   const setPrefs = (p: LearnPrefs) => {
@@ -59,7 +77,7 @@ export function Vocabulary({ api, voice, uses = null, partner = null }: { api: L
           </button>
         ))}
       </div>
-      {tab === 'STUDY' && <Study api={api} voice={voice} prefs={prefs} {...(uses ? { onUse: () => setTab('USE') } : {})} {...(partner ? { partner } : {})} />}
+      {tab === 'STUDY' && <Study api={api} voice={voice} prefs={prefs} cue={cue} {...(uses ? { onUse: () => setTab('USE') } : {})} {...(partner ? { partner } : {})} />}
       {tab === 'USE' && uses && <Uses api={uses} wallet={async () => (await api.today(false)).wallet} />}
       {tab === 'STATS' && <Stats api={api} />}
       {tab === 'DECKS' && <Decks api={api} />}
@@ -83,7 +101,7 @@ interface Session {
   readonly answered: number;
 }
 
-function Study({ api, voice, prefs, onUse, partner }: { api: LearningApi; voice: Voice; prefs: LearnPrefs; onUse?: () => void; partner?: PartnerApi }) {
+function Study({ api, voice, prefs, cue, onUse, partner }: { api: LearningApi; voice: Voice; prefs: LearnPrefs; cue: Cue; onUse?: () => void; partner?: PartnerApi }) {
   // Her face and her last line during a session (T9-01).
   const [talk, setTalk] = useState<TalkState>(TALK_START);
   const [face, setFace] = useState<PartnerFace>('NORMAL');
@@ -103,6 +121,7 @@ function Study({ api, voice, prefs, onUse, partner }: { api: LearningApi; voice:
   const [bond, setBond] = useState<EventOutcome | undefined>(undefined);
   /** A session over: the partner reads an example of a word just learned; today's affinity (T6-14). */
   const finish = async (answered: number) => {
+    if (answered > 0) cue('learning.end', {});
     if (!partner || answered === 0) return;
     setWord(pickBy(await api.learned(5), new Date().toISOString().slice(0, 13)));
     setBond(await partner.session());
@@ -157,6 +176,7 @@ function Study({ api, voice, prefs, onUse, partner }: { api: LearningApi; voice:
           setTalk(next.state);
           setFace(next.face);
           if (next.moment) say(next.moment, String(session.index));
+          cue('learning.answer', { verdict });
           return api.answer(card.cardId, verdict, ms, text);
         }}
         onNext={(outcome) => {
