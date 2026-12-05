@@ -1877,5 +1877,11 @@
   "pager.prev": "前のページ",
   "pager.next": "次のページ",
   "pager.count": "{n}/{total}",
-  "sheet.close": "閉じる"
+  "sheet.close": "閉じる",
+  "status.rank": "ランク{rank}",
+  "status.up": "▲+{n}",
+  "status.down": "▼−{n}",
+  "status.fatigue": "疲労 {n}",
+  "status.morale": "士気 {n}",
+  "status.upBurst": "UP!"
 }

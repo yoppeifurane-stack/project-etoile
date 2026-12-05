@@ -109,7 +109,7 @@ export function PlayerDetail({
                 <caption>{tk(`attrGroup.${g}`)}</caption>
                 <tbody>
                   {rows.map((a) => (
-                    <tr key={a.key}>
+                    <tr key={a.key} className={`rank-${a.rank}`}>
                       <th>
                         {tk(`attr.${a.key}`)} <span className="help">{a.key}</span>
                       </th>

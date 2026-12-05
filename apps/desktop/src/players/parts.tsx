@@ -1,6 +1,6 @@
 /**
- * Small parts of the player screens (docs/06 §3.1): rank badges (neutral to navy, never the
- * ability colours), ability chips (colour and shape by rarity), stars.
+ * Small parts of the player screens (docs/06 §3.1): rank badges (`ui/status.tsx`), ability chips
+ * (colour and shape by rarity), stars.
  * @see docs/06_ui_ux.md §3.1
  */
 import type { AbilityView } from '../ipc/protocol.ts';
@@ -11,8 +11,23 @@ import { Hint } from '../screens/Hint.tsx';
 export const tk = (key: string, vars?: Readonly<Record<string, string | number>>) =>
   t(key as MessageKey, vars);
 
-export function RankBadge({ rank }: { rank: string }) {
-  return <span className={`rank rank-${rank}`}>{rank}</span>;
+export { RankBadge } from '../ui/status.tsx';
+
+/** The rarity's shape as a small drawing (ADR-015): the chip is told apart from a rank by its shape. */
+const SHAPE_PATH: Readonly<Record<string, string>> = {
+  UNCOMMON: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z',
+  RARE: 'M12 2 21 12 12 22 3 12z',
+  ELITE: 'm12 2 2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17l-5.9 3.2 1.3-6.6L2.5 9l6.6-.8z',
+  LEGENDARY: 'M12 1c1 6 5 10 11 11-6 1-10 5-11 11-1-6-5-10-11-11 6-1 10-5 11-11z',
+  NEGATIVE: 'M3 5h18L12 21z',
+};
+
+function Shape({ rarity }: { rarity: string }) {
+  return (
+    <svg className="ability-shape" viewBox="0 0 24 24" width="0.9em" height="0.9em" aria-hidden="true" focusable="false">
+      <path d={SHAPE_PATH[rarity] ?? SHAPE_PATH.UNCOMMON} fill="currentColor" />
+    </svg>
+  );
 }
 
 /** Shape by rarity, so colour is never the only cue (docs/06 §3.1). */
@@ -28,7 +43,7 @@ export function AbilityChip({ a }: { a: Pick<AbilityView, 'nameJa' | 'rarity' | 
   const title = `${a.nameJa}（${tk(`rarity.${a.rarity}`)}）：${a.description}`;
   return (
     <Hint className={`ability ability-${a.rarity}`} text={title}>
-      <span aria-hidden="true">{SHAPE[a.rarity] ?? '●'}</span> {a.nameJa}
+      <Shape rarity={a.rarity} /> {a.nameJa}
     </Hint>
   );
 }
