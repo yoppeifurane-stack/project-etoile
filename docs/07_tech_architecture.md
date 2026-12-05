@@ -117,6 +117,7 @@ learning ──▶ （依存なし）
 - DBへの書き込みは、週進行の結果をWorker内で溜めて**1回のバッチ（1トランザクション）**で送る。IPCの往復を1週あたり数回に抑える。
 - 自チームの試合：Workerが前半をシミュレートし `PlayRecord` を渡す → UIがアニメーション表示 → ハーフタイムで一時停止 → 修正したプランで後半をシミュレート（`createMatch/step` API）。
 - 他チームの試合：一括シミュレートして結果だけ保存。
+- **worker が読み込めないとき（T10-01、ADR-015）**：シミュレーションの worker の `error`・`messageerror` で、待っているジョブをすべて `WorkerBrokenError` で失敗にし、以後のジョブもすぐ失敗にする。画面は「計算の準備に失敗しました」と再読み込みのボタンだけを出す。試合の worker（`matchPool`）は `messageerror` でも `error` と同じくその場の計算に切り替える。
 
 ```ts
 // packages/persistence が依存する唯一のDBインターフェース

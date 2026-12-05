@@ -26,6 +26,7 @@ type Page = {
   getByRole(role: string, o: { name: string | RegExp; exact?: boolean }): Loc;
   locator(sel: string, o?: { hasText: string | RegExp }): Loc;
   evaluate<T>(f: () => T): Promise<T>;
+  evaluate<T, A>(f: (a: A) => T, arg: A): Promise<T>;
   screenshot(o: { path: string }): Promise<unknown>;
   setViewportSize(v: { width: number; height: number }): Promise<void>;
   waitForTimeout(ms: number): Promise<void>;
@@ -68,6 +69,10 @@ const VIEWS: readonly View[] = [
   { name: 'iphone-16', layout: 'portrait', width: 393, height: 852, phone: true },
   { name: 'iphone-16-pro-max', layout: 'portrait', width: 440, height: 956, phone: true },
 ];
+/** Where to write the no-scroll report (T10-02, ADR-015); with `--strict-scroll` a violation fails the run. */
+const reportAt = process.argv.indexOf('--scroll-report');
+const scrollReport = reportAt > 0 ? process.argv[reportAt + 1] : undefined;
+const strictScroll = process.argv.includes('--strict-scroll');
 const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1]!.split(',') : undefined;
 
 /** What a screen must hold, measured in the page. */
@@ -119,6 +124,41 @@ const measureViewer = () => {
   };
 };
 
+/**
+ * The no-scroll rule on a portrait screen (ADR-015): the document does not scroll either way; no
+ * element that scrolls (overflow auto / scroll) has more than it shows; nothing in the screen is
+ * wider than the screen (it would be cut off or overlap the next page).
+ */
+const scrollViolations = () => {
+  const out: string[] = [];
+  const name = (e: Element) => {
+    const label = e.getAttribute('aria-label') ?? '';
+    const cls = typeof e.className === 'string' ? e.className.split(/\s+/).filter(Boolean).slice(0, 2).join('.') : '';
+    return `${e.tagName.toLowerCase()}${cls ? `.${cls}` : ''}${label ? `「${label.slice(0, 20)}」` : ''}`;
+  };
+  const d = document.documentElement;
+  if (d.scrollHeight > window.innerHeight + 1) out.push(`page scrolls ↕ (${d.scrollHeight} > ${window.innerHeight})`);
+  if (d.scrollWidth > window.innerWidth + 1) out.push(`page scrolls ↔ (${d.scrollWidth} > ${window.innerWidth})`);
+  for (const e of document.querySelectorAll('body *')) {
+    if (e.closest('.image-viewer')) continue;
+    const r = e.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    const cs = getComputedStyle(e);
+    const scrolls = (o: string) => o === 'auto' || o === 'scroll';
+    if (scrolls(cs.overflowY) && e.scrollHeight > e.clientHeight + 1) out.push(`${name(e)} scrolls ↕ (${e.scrollHeight} > ${e.clientHeight})`);
+    if (scrolls(cs.overflowX) && e.scrollWidth > e.clientWidth + 1) out.push(`${name(e)} scrolls ↔ (${e.scrollWidth} > ${e.clientWidth})`);
+    // An element split over pages has one box a page: each must fit the screen's width.
+    const wide = Math.max(...[...e.getClientRects()].map((x) => x.width));
+    if (wide > window.innerWidth + 1 && e.closest('.main, .sheet')) out.push(`${name(e)} wider than the screen (${Math.round(wide)} > ${window.innerWidth})`);
+    // Content taller than a page cannot be seen past the page's foot.
+    if ((e.classList.contains('paged-flow-cols') || e.classList.contains('pager-view')) && e.scrollHeight > e.clientHeight + 1)
+      out.push(`${name(e)} cut at the foot (${e.scrollHeight} > ${e.clientHeight})`);
+    if (e.classList.contains('main') && e.scrollHeight > e.clientHeight + 1) out.push(`${name(e)} cut at the foot (${e.scrollHeight} > ${e.clientHeight})`);
+  }
+  // One line per element (the widest message first), nested wide elements counted once.
+  return [...new Set(out)].slice(0, 30);
+};
+
 const measure = () => {
   const visible = (e: Element) => {
     const r = e.getBoundingClientRect();
@@ -163,6 +203,7 @@ async function main() {
   const url = server.resolvedUrls!.local[0]!;
   const browser = await chromium.launch();
   const failures: string[] = [];
+  const scrollFound: { view: string; where: string; found: string[] }[] = [];
   try {
     for (const v of VIEWS.filter((x) => !only || only.includes(x.name))) {
       const page = await browser.newPage({
@@ -272,6 +313,65 @@ async function main() {
         await page.locator('.event-dialogue .choices button').first().click();
         await page.waitForTimeout(300);
       }
+      if (v.phone) {
+        // The no-scroll tour (T10-02, ADR-015): every section of the menu, the tabs in it, and a player's detail.
+        const record = async (where: string) => {
+          await page.waitForTimeout(400);
+          const found: string[] = await page.evaluate(scrollViolations);
+          scrollFound.push({ view: v.name, where, found });
+          if (out) await page.screenshot({ path: join(out, `${v.name}-tour-${where.replace(/[^\w-]+/g, '_')}.png`) });
+        };
+        const sections = ['DASHBOARD', 'ROSTER', 'PLAYERS', 'TACTICS', 'TRAINING', 'MATCHES', 'LEAGUE', 'SCOUTING', 'CONTRACTS', 'FINANCE', 'CHARACTERS', 'VOCABULARY', 'HISTORY', 'SETTINGS'];
+        for (const sec of sections) {
+          await page.locator('.tabbar button', { hasText: /^他$/ }).click();
+          const item = page.locator('.sidebar button:not([disabled])', { hasText: new RegExp(`^${sec}`) });
+          if ((await item.count()) === 0) {
+            await page.locator('.tabbar button', { hasText: /^他$/ }).click();
+            continue;
+          }
+          await item.first().click();
+          await page.waitForTimeout(600);
+          // The assistant GM's note on a first visit is read first.
+          for (let i = 0; i < 4; i++) {
+            const read = await page.evaluate(() => {
+              const b = document.querySelector<HTMLButtonElement>('.guide-card .choices button, .guide-dialogue .choices button');
+              b?.click();
+              return Boolean(b);
+            });
+            if (!read) break;
+            await page.waitForTimeout(200);
+          }
+          await record(sec);
+          const tabs: string[] = await page.evaluate(() =>
+            [...document.querySelectorAll('.main [role=tab]:not([disabled])')].map((e) => e.textContent?.trim() ?? '').filter(Boolean),
+          );
+          // Tabs are clicked in the page (one behind the tabs or off a page is still a screen to check).
+          const clickTab = (sel: string, i: number) =>
+            page.evaluate(([q, n]) => document.querySelectorAll<HTMLElement>(q)[n]?.click(), [sel, i] as const);
+          const clickNamed = (sel: string, text: string) =>
+            page.evaluate(([q, x]) => [...document.querySelectorAll<HTMLElement>(q)].find((e) => e.textContent?.trim() === x)?.click(), [sel, text] as const);
+          for (let i = 1; i < tabs.length; i++) {
+            await clickNamed('.main [role=tab]:not([disabled])', tabs[i]!);
+            await record(`${sec}/${tabs[i]}`);
+          }
+          if (sec === 'ROSTER') {
+            await clickTab('.main [role=tab]', 0);
+            const link = page.locator('.roster tbody button.link, .roster .pager-item button').first();
+            if ((await link.count()) > 0) {
+              await link.click();
+              await record('ROSTER/player');
+              const ptabs: string[] = await page.evaluate(() =>
+                [...document.querySelectorAll('.player-detail [role=tab]:not([disabled])')].map((e) => e.textContent?.trim() ?? '').filter(Boolean),
+              );
+              for (let i = 1; i < ptabs.length; i++) {
+                await clickNamed('.player-detail [role=tab]:not([disabled])', ptabs[i]!);
+                await record(`ROSTER/player/${ptabs[i]}`);
+              }
+            }
+          }
+        }
+        await page.locator('.tabbar button', { hasText: /^ホーム$/ }).click();
+      }
       if (v.match) {
         // The match viewer: on through the off-season to week 1, watched on the portrait screen, then turned.
         await page.getByRole('button', { name: 'チームの状況' }).click();
@@ -290,6 +390,23 @@ async function main() {
     await browser.close();
     await server.close();
   }
+  const bad = scrollFound.filter((x) => x.found.length);
+  if (scrollReport) {
+    const { writeFileSync } = await import('node:fs');
+    const lines = [
+      '# 縦画面のスクロールの違反（layout-check、ADR-015）',
+      '',
+      `画面の数：${scrollFound.length}、違反のある画面：${bad.length}`,
+      '',
+      '| 機種 | 画面 | 違反 |',
+      '|---|---|---|',
+      ...bad.map((x) => `| ${x.view} | ${x.where} | ${x.found.slice(0, 6).join('<br>')}${x.found.length > 6 ? `<br>…ほか${x.found.length - 6}` : ''} |`),
+      '',
+    ];
+    writeFileSync(scrollReport, lines.join('\n'));
+  }
+  if (scrollFound.length) console.log(`${bad.length ? '•' : '✓'} no-scroll: ${bad.length} of ${scrollFound.length} phone screens scroll or are too wide`);
+  if (strictScroll) for (const x of bad) failures.push(`${x.view} ${x.where}: ${x.found.join(' / ')}`);
   for (const f of failures) console.log(`✗ ${f}`);
   console.log(failures.length ? `✗ ${failures.length} problem(s)` : '✓ the stage, an event, the roster, the pictures full screen, the learning screen (start, session, answer, end), the schedule and the match viewer fit every screen');
   process.exit(failures.length ? 1 : 0);

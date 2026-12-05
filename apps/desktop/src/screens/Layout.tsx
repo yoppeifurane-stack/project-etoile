@@ -6,10 +6,12 @@
  * opens the whole menu.
  * @see docs/06_ui_ux.md §3, §3.1, §9
  */
-import { useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import type { DashboardData } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { formatRecord, formatTurn } from '../i18n/format.ts';
+import { usePortrait } from '../ui/media.ts';
+import { FlowControl, PagedFlow } from '../ui/PagedFlow.tsx';
 
 export const SECTIONS = [
   'DASHBOARD', 'ROSTER', 'PLAYERS', 'TACTICS', 'TRAINING', 'MATCHES', 'LEAGUE', 'SCOUTING',
@@ -44,6 +46,10 @@ export function Layout({
 }) {
   const u = data?.user;
   const [menu, setMenu] = useState(false);
+  // On a portrait screen the section is one screen (ADR-015): paged, unless it is one by itself.
+  const portrait = usePortrait();
+  const [fixed, setFixed] = useState(0);
+  const control = useCallback((on: boolean) => setFixed((n) => n + (on ? 1 : -1)), []);
   const navigate = (s: Section) => {
     setMenu(false);
     onNavigate(s);
@@ -107,7 +113,11 @@ export function Layout({
         </nav>
         {/* The section's screen comes in softly (T7-03). */}
         <div className="main screen-in" id="main" tabIndex={-1} key={section}>
-          {children}
+          <FlowControl.Provider value={control}>
+            <PagedFlow enabled={portrait && fixed === 0} className={fixed > 0 ? 'fixed-screen' : ''}>
+              {children}
+            </PagedFlow>
+          </FlowControl.Provider>
         </div>
       </div>
       {/* The portrait screen's tabs (docs/06 §4.0, §9): home, team, games, learning, the rest. */}
