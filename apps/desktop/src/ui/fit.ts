@@ -65,11 +65,19 @@ export function growTextarea(t: HTMLTextAreaElement) {
   t.style.height = `${t.scrollHeight + 2}px`;
 }
 
-/** A figure shrunk to the width (CSS zoom keeps it in the flow). */
+/**
+ * A figure shrunk to the width (CSS zoom keeps it in the flow). The zoom is also `--fit-zoom`, so a
+ * tap target inside can stay 44 px on the screen (T10-10).
+ */
 export function fitWide(e: HTMLElement, width: number) {
   e.style.zoom = '';
+  e.style.removeProperty('--fit-zoom');
   const w = e.scrollWidth;
-  if (w > width + 1) e.style.zoom = String(Math.max(0.4, width / w));
+  if (w > width + 1) {
+    const z = Math.max(0.4, width / w);
+    e.style.zoom = String(z);
+    e.style.setProperty('--fit-zoom', String(z));
+  }
 }
 
 /** Everything under `root` made to fit `width`. */

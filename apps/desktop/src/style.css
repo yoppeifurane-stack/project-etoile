@@ -4006,7 +4006,9 @@ body {
   }
   .stage-commands button {
     min-height: 44px;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
+    padding: 0 4px;
+    white-space: nowrap;
   }
 }
 
@@ -4067,5 +4069,26 @@ body {
   .main-actions .main-action,
   .playbook .warn .main-action {
     flex: 1 1 100%;
+  }
+}
+
+/* T10-10 (ADR-015): every tap target on a portrait screen is 44 px or more — a checkbox or a radio
+   button with its label, an open-and-close summary, a slot of the depth chart. */
+@media (max-width: 700px) {
+  label:has(> input[type='checkbox']),
+  label:has(> input[type='radio']) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  /* the depth chart's field is shrunk to the width (--fit-zoom): its slots stay 44 px on the screen */
+  .slot-card {
+    min-height: calc(45px / var(--fit-zoom, 1));
   }
 }
