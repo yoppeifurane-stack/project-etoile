@@ -75,3 +75,31 @@ describe('learning screen (T5-07)', () => {
     await waitFor(async () => expect((await api.settings()).bonusStrength).toBe('MODEST'));
   });
 });
+
+describe('the question forms (T9-09)', () => {
+  it('seven forms, four on by default; a form switched off is saved; the last one cannot go; the statistics show the forms asked', async () => {
+    const api = await setup();
+    render(<Vocabulary api={api} voice={silent} />);
+    fireEvent.click(screen.getByRole('tab', { name: '設定' }));
+    const box = (name: string) => screen.getByRole('checkbox', { name }) as HTMLInputElement;
+    await screen.findByText('出題する形式');
+    expect(['意味を選ぶ', 'フランス語で書く', '聞いて意味を選ぶ', '空所に入る語を選ぶ'].map((n) => box(n).checked)).toEqual([true, true, true, true]);
+    expect(['聞いて書く', '正しい発音を選ぶ', 'le か la か'].map((n) => box(n).checked)).toEqual([false, false, false]);
+    fireEvent.click(box('聞いて意味を選ぶ'));
+    await waitFor(async () => expect((await api.settings()).modes).toEqual(['RECOG', 'RECALL', 'CONTEXT']));
+    fireEvent.click(box('le か la か'));
+    await waitFor(async () => expect((await api.settings()).modes).toEqual(['RECOG', 'RECALL', 'GENDER', 'CONTEXT']));
+    fireEvent.click(screen.getByRole('tab', { name: '統計' }));
+    await screen.findByText('le か la か');
+    expect(screen.queryByText('聞いて意味を選ぶ')).toBeNull();
+    expect(screen.queryByText('正しい発音を選ぶ')).toBeNull();
+  });
+  it('the last form on cannot be switched off', async () => {
+    const api = await setup();
+    await api.saveSettings({ ...(await api.settings()), modes: ['RECALL'] });
+    render(<Vocabulary api={api} voice={silent} />);
+    fireEvent.click(screen.getByRole('tab', { name: '設定' }));
+    expect(((await screen.findByRole('checkbox', { name: 'フランス語で書く' })) as HTMLInputElement).disabled).toBe(true);
+    expect(screen.getByText(/新しい語は出ません/)).toBeTruthy();
+  });
+});
