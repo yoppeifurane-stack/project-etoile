@@ -1,0 +1,871 @@
+{
+  "id": "isabela_story",
+  "events": [
+    {
+      "id": "isabela_story_01",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "目を離せる？",
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "requires": {},
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "トライアウト合格者の初顔合わせ。ロッカールームの入口にもたれて、漆黒のウェーブに銀のメッシュを一筋走らせた長身の選手が、こちらを流し目で見ていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あなたがGM？ ふうん、思ってたより真面目そうな顔ね。……ねえ、私から目を離せる？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "今はテーピングの巻き方を見ていた。足首を二重にしているな。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あら。最初に足首を見られたの、初めてかも。たいていの人は、もっと上を見るのに。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "イサベラ・ドゥアルテ。イサでいいわ。ブエノスアイレスから来たの。OLB、よろしくね、GM。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ankle",
+          "textJa": "足首、古傷か？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "踊ってた頃のね。ステージの床って、意外と硬いのよ。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "心配してくれるの？ ……ふふ、変なGM。覚えておくわ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "tease_back",
+          "textJa": "からかうのは、試合でQBにやってくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら、言うじゃない。いいわ、QBの目を一番離させない女になってあげる。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_story_02",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "消灯後のステップ",
+      "when": {
+        "phases": [
+          "PRESEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "after": [
+          "isabela_story_01"
+        ]
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "合宿所の裏の芝生。消灯時間を過ぎた暗がりで、誰かがひとり、同じ一歩を何度も繰り返していた。",
+          "location": "camp"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "右へ踏み出すと見せて、くるりと左へ。外灯に浮かんだのは、汗で黒髪を頬に張りつかせたイサだった。",
+          "location": "camp"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……っ、GM。いつから見てたの？",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……なあに、その顔。夜にこっそり会いに来てくれたの？ だったら、うれしいけど。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "練習なんてしてないわ。ちょっと夜風に当たってただけ。……息、上がってるのは気のせいよ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "saw",
+          "textJa": "さっきの一歩、本気だったな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……見なかったことにしてくれない？ 努力してる顔って、あんまり見せたくないの。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、気づいてくれたのは……ちょっとだけ、うれしい。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "textJa": "続きは明日だ。もう休め",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はいはい、GMの言うとおり。……おやすみなさい。明日のドリルで、さっきの一歩、見せてあげる。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "寝不足の顔なんて、誰にも見せられないもの。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_story_03",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "見出しは「セクシーすぎる」",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "after": [
+          "isabela_story_02"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "勝利の翌朝。オフィスの机に置かれたスポーツ紙の見出しは、イサの写真と大きな文字で埋まっていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "「ラスベガスにセクシーすぎるOLB現る」……ね、悪くない写真でしょ？ 私、カメラにはいい角度を知ってるの。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "サック二つの記事が、三行しかない。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ええ。数えたわ、三行。私がQBを倒すまでに何回足を運んだか、誰も書かないの。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "慣れてるの。昔から、見た目で全部決められてきたから。笑ってれば、それで済む。……済むはずなのよ。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "film",
+          "textJa": "球団の公式映像で、あの二つのサックを解説しよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……解説？ 私の足さばきを？ 本気で言ってるの？",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "いいわ。一歩目から全部話してあげる。ちゃんと最後まで聞いてね、GM。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "ok_angry",
+          "textJa": "笑わなくていい。怒っていい場面だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……怒っていい、か。そんなこと、言われたことなかった。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、今だけ。……ほんと、腹が立つ。ふふ、言ったらすっきりしたわ。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_story_04",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "祖母の銀の指輪",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "after": [
+          "isabela_story_03"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "雨の夜のオフィス。ドアをノックしたイサは、首から下げた細い鎖の先の、古い銀の指輪を指先で転がしていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "雨の夜って、話したくなるの。……聞いてくれる？ 私が踊るのをやめた話。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "この指輪、祖母のよ。昔、ミロンガで一番の踊り手だったの。私も祖母みたいになりたくて、ずっと舞台に立ってた。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも演出家に言われたの。「お前の価値は、ステップじゃなくて見た目だ。客は脚と胸を見に来てる」って。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから笑って、色っぽく振る舞うことにした。そうすれば、傷ついてる顔は誰にも見えないでしょ。……鎧みたいなものよ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "listen",
+          "textJa": "話してくれてありがとう。続きを聞かせてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ずるい人。そんなふうに聞かれたら、全部話しちゃうじゃない。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "祖母はね、「足が嘘をつかない場所で生きなさい」って。フィールドは、そういう場所だと思ったの。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "steps",
+          "textJa": "フットボールに来たのは、ステップを見てもらうためか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ええ。ここなら、私の一歩がQBまでの距離で測られる。見た目じゃなくて。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "あなたが最初に足首を見た理由、今ならちょっと分かる気がするわ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_story_05",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "誰にも見せない顔",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "after": [
+          "isabela_story_04"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "接戦の終盤、イサは外へ流れすぎてランを通され、それが決勝点になった。試合後、彼女の姿はロッカーになかった。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "照明が半分落ちたスタンドの最上段。イサはひとり、膝を抱えてフィールドを見下ろしていた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。来ないでって、顔に書いてあるでしょう。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "カメラの前ではちゃんと笑ったわ。「次は勝つわよ」って、ウインクまでして。……でも本当は、自分が許せないの。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "私が欲張った。サックを狙って、外を空けた。手を抜いたわけじゃない。でも、いちばん嫌いなことをしたのと同じ。……見ないで、こんな顔。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "見ないで、とは言わせない。隣にいる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ほんと、ずるい。いつもは「私から目を離せる？」なんて言ってるくせにね、私。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "いいわ。少しだけ、このままで。……誰かに泣き顔を見せるの、何年ぶりかしら。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "review",
+          "textJa": "明日、あのプレーを一緒に見直そう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……見直す。そうね、泣いてても一歩も前に出られないもの。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "朝一番に行くわ。GMも寝坊しないでよ。……ありがとう。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_story_06",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "夜のミロンガ",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "after": [
+          "isabela_story_05"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの夜。イサに連れられて訪れたのは、街の外れの小さなホール。バンドネオンの音が、床からせり上がってくる。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ここ、私だけの秘密のミロンガ。誰も私をフットボール選手だなんて知らないの。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "知らない老紳士の手を取り、イサが踊り出す。色気を振りまく舞台の踊りではなく、相手の呼吸に耳を澄ませるような、静かなタンゴだった。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ねえ、見てた？ タンゴってね、相手が次にどこへ行きたいか、胸と足で聴く踊りなの。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "QBの前に立つときと同じ。相手の重心を聴いて、一歩先に置く。……見せるためじゃない、聴くための踊り。これを見せたの、あなたが初めてよ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "rush",
+          "textJa": "その「聴く」一歩を、パスラッシュにもっと使おう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "聴く一歩を、フィールドで……。ええ、分かる。タックルの重心、もう聴こえる気がする。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日のドリル、見てて。踊るみたいに崩してあげる。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "beautiful",
+          "textJa": "今の踊りが、いちばんイサらしかった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……やめて。そういうのは、からかう準備ができてるときに言って。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、覚えておく。今夜の私が、私らしいって。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_story_07",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "鎧を脱ぐ日",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "after": [
+          "isabela_story_06"
+        ],
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "大一番の前夜。誰もいない練習場で、イサがアイブラックを手にしたまま、じっと鏡代わりのスマホの画面を見ていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。明日の選手紹介、いつもみたいに投げキスとウインクをする予定だったの。カメラが一番喜ぶから。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、やめる。明日はまっすぐ前を見て、ただ走って出ていく。……怖いわ。笑わない私に、誰が価値をつけてくれるのか。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから、ひとつだけお願い。サイドラインから、鎧のない私を見てて。あなたが見ててくれるなら、立っていられる。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "watch",
+          "textJa": "約束する。最後のスナップまで見ている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ええ。じゃあ私も約束。QBの前まで、一度も目をそらさない。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ふふ、言ったら震えが止まった。あなたって、ほんと不思議な人。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "feet",
+          "textJa": "イサの価値は、その足が証明する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "足が、証明する……。祖母と同じことを言うのね。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "いいわ。明日は全部、ステップで語ってあげる。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_story_08",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "本当の私で",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "after": [
+          "isabela_story_07"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "シーズンが終わったオフ。イサに呼ばれて行くと、街を見下ろす丘の上で、彼女は風に銀のメッシュを揺らしていた。",
+          "location": "night_view"
+        },
+        {
+          "speaker": "A",
+          "textJa": "見て、これ。来季の宣材写真。笑ってないの。スリーポイントスタンスで、まっすぐ前を見てるだけ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "記事の見出しも変わったわ。「エトワールのOLB、魅惑のステップでサック量産」。見た目の話は一行もなし。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "色っぽい私も、やめるつもりはないの。あれも私だから。でも、もう鎧じゃない。着たいときに着る、ドレスみたいなもの。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ねえ、私から目を離せる？ 最初からずっと、本当は「離さないで」って意味だったの。気づいてた？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "never",
+          "textJa": "離さない。これからも、ずっと見ている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……言ったわね。もう取り消せないわよ、GM。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "来季も、その次も、本当の私でフィールドに立つ。いちばん近くで見ててね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "proud",
+          "textJa": "鎧を脱いだイサを、誇りに思う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "誇り……ふふ、祖母に聞かせたかったな。きっと「足が嘘をつかない子になったわね」って笑うわ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "この指輪、来季も試合の前にぎゅっと握ってから、フィールドに出る。見守っててね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

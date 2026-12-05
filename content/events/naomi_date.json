@@ -1,0 +1,569 @@
+{
+  "id": "naomi_date",
+  "events": [
+    {
+      "id": "naomi_date_01",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "分刻みの美術館",
+      "when": {
+        "locations": [
+          "museum"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の美術館。入口でナオミが、手書きの館内図を広げた。展示室ごとに、見る時間が分単位で書いてある。",
+          "location": "museum"
+        },
+        {
+          "speaker": "A",
+          "textJa": "第一室から第九室まで、合計百十分。閉館の一時間前に出られる計算です。完璧でしょう？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ところが第三室、一枚の肖像画の前で、ナオミの足が止まった。手紙を胸に抱いた女性が、窓の外を見つめている。",
+          "location": "museum"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……この人、きっと返事を待っているんです。来るか分からない手紙を。……あ、予定が、もう十分押しています。",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "予定は気にするな。好きなだけ見よう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……いいんでしょうか。では、この絵の時間を、第七室から借ります。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "予定どおりじゃない美術館なんて初めて。……でも、今日いちばんの収穫です。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "story",
+          "textJa": "その手紙、なんて書いてあると思う？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "それは……「待っていて」だと思います。わたし、こういう想像をしだすと止まらないんです。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_date_02",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "泣いていません",
+      "when": {
+        "locations": [
+          "cinema"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 75,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "週末の映画館。ナオミが選んだのは、宣伝ポスターに雨の中で抱き合う二人が描かれた恋愛映画だった。",
+          "location": "cinema"
+        },
+        {
+          "speaker": "A",
+          "textJa": "勘違いしないでください。原作の小説を読んでいて、映像化の出来を確かめたいだけです。批評のためです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "上映が終わり、明かりがついた。眼鏡を外したナオミが、ハンカチで目元を押さえている。",
+          "location": "cinema"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……原作より、駅のシーンがよかった。それだけです。泣いていません。これは、その、空調が。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "tissue",
+          "textJa": "黙ってハンカチをもう一枚渡す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがとうございます。GMは、こういうときに何も言わない人なんですね。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "それ、恋愛小説だと、かなり高評価の振る舞いです。……今のは忘れてください。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "review",
+          "textJa": "原作との違いを、もっと聞かせてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいんですか？ 長くなりますよ。まず、三章の手紙が映画では削られていて……カフェで話しましょう。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_date_03",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "ガターの規則",
+      "when": {
+        "locations": [
+          "bowling"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ボウリング場。チームの親睦会のあと、二人だけ同じレーンに残っていた。ナオミは、貸し靴を見下ろして眉を寄せている。",
+          "location": "bowling"
+        },
+        {
+          "speaker": "A",
+          "textJa": "正直に言います。ボウリングは苦手です。音が大きいし、ボールがどこへ行くか予測できないし。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ナオミの投げたボールは、まっすぐにガターへ吸い込まれていった。",
+          "location": "bowling"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ほら。規則どおりに投げているのに。助走は四歩、腕はまっすぐ、と本に書いてあったのに。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "free",
+          "textJa": "規則は忘れて、好きに投げてみたらどうだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "半ば投げやりに転がしたボールが、ゆっくりとピンを六本倒した。",
+              "location": "bowling"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……どうして。でたらめのほうが倒れるなんて。……ふふ。少しだけ、楽しいかもしれません。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "leave",
+          "textJa": "隣のカフェで休もうか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……正直、助かります。苦手なことを苦手と言える相手で、よかった。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_date_04",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "カバーのない一冊",
+      "when": {
+        "locations": [
+          "cafe"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "壁一面が本棚になった静かなカフェ。窓際の席で、ナオミが一冊の文庫本をテーブルに置いた。カバーはかかっていない。",
+          "location": "cafe"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日は、表紙を隠さずに持ってきました。わたしが最初に好きになった恋愛小説です。昔、ロンドンの古本屋で見つけて。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "規則ばかり守ってきたわたしが、こういう本を好きなのは、変だと思っていました。でも、GMの前では、もう隠さなくていい気がして。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ナオミはページを開き、何度も読んだらしい、角の折れた一ページをそっと指でなぞった。",
+          "location": "cafe"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ここ。主人公が「あなたといると、決まりごとが全部どうでもよくなる」って言うんです。昔は分からなかった。今は、少しだけ分かります。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "read",
+          "textJa": "その一冊、読んでみたい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……貸します。ただし、返却期限は二週間。感想は、口頭で、わたしにだけ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "どの場面で何を思ったか、全部聞きます。……楽しみにしていますね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "glad",
+          "textJa": "隠さずに見せてくれて、うれしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……わたしも、うれしいです。誰かに好きなものを見せるのって、こんなに温かいんですね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_date_05",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "スクリーンの暗がりで",
+      "when": {
+        "locations": [
+          "cinema"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の最終上映。客席はまばらで、ナオミとGMの列には、ほかに誰もいなかった。",
+          "location": "cinema"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。ひとつ、お願いがあります。規則にはない種類のお願いです。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "小説だと、こういうときに、肘掛けの上で手が触れるんです。……その、わたしから言うのは、とても恥ずかしいのですが。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "上映中だけ、手をつないでもいいですか。嫌なら、遠慮なく断ってください。それも、ちゃんとした答えですから。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hold",
+          "textJa": "肘掛けの上に、手を置く",
+          "intimate": true,
+          "acceptLevel": 3,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……ご、ごめんなさい。やっぱり、言ってみただけです。心臓が規則違反をしているので、今日はここまで。",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "暗がりの中で、少しためらってから、ナオミの指がそっと重なった。",
+              "location": "cinema"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……スクリーンの内容、半分も頭に入ってきません。こんなの、どの本にも書いていなかった。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "popcorn",
+          "textJa": "代わりに、ポップコーンを分けよう",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ふふ。そう来ましたか。では、真ん中に置いてください。半分ずつ。それも、悪くないですね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_date_06",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "結末は自分で書く",
+      "when": {
+        "locations": [
+          "museum"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 5
+        },
+        "after": [
+          "naomi_story_08"
+        ]
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "閉館間際の美術館。二人が初めて来た日に、ナオミが足を止めた肖像画の前。手紙を胸に抱いた女性が、今日も窓の外を見つめている。",
+          "location": "museum"
+        },
+        {
+          "speaker": "A",
+          "textJa": "覚えていますか。この人は返事を待っている、ってわたしが言ったこと。……あれから、ずっと考えていたんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたし、待つのはやめます。恋愛小説なら、ここは相手の言葉を待つ場面かもしれません。でも、わたしは規則を破れるようになったので。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。あなたが好きです。チームのGMとしてではなく、ひとりの人として。……ちゃんと、自分の言葉で言いたかった。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "返事は、急がなくていいです。結末を決めるのはあなたですから。わたしは、言えただけで十分。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "自分も、ナオミが好きだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ。本当ですか。……どうしましょう、どの本の台詞も思い出せません。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "では、ここから先は、わたしたちで書いていきましょう。第一章、今日の日付で。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "大切に思っている。でも、今の関係のままでいたい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……分かりました。ちゃんと答えてくださって、ありがとうございます。言えてよかった。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日からも、いつもどおりのまとめ役です。予定表、GMの昼休みの欄はちゃんと緑にしておきますね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
