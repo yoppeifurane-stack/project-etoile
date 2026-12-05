@@ -1065,6 +1065,7 @@ export function App({
             <Vocabulary
               api={learning}
               voice={VOICE}
+              time={stage?.scene.time}
               uses={uses}
               partner={
                 partner && data
