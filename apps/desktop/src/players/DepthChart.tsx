@@ -180,7 +180,7 @@ export function DepthChart({
       </div>
       {message && <p role="status">{message}</p>}
       <div className="depth-layout">
-        <div className={`field field-${unit}`}>
+        <div className={`field field-${unit} fit-width`}>
           {LAYOUT[unit].map(([s, col, row]) => {
             const first = (chart[s] ?? []).find((id) => byId.has(id));
             const p = first !== undefined ? byId.get(first) : undefined;

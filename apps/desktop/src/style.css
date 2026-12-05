@@ -2699,7 +2699,6 @@ body {
     column-gap: 0;
     column-fill: auto;
   }
-  .paged-flow.on .card,
   .paged-flow.on tr,
   .paged-flow.on li,
   .paged-flow.on .toolbar,
@@ -2707,7 +2706,6 @@ body {
   .paged-flow.on h3 {
     break-inside: avoid;
   }
-  .paged-flow.on h2,
   .paged-flow.on h3 {
     break-after: avoid;
   }
@@ -2754,5 +2752,61 @@ body {
     height: auto;
     flex: 1;
     min-height: 0;
+  }
+}
+
+/* T10-03 (ADR-015): a portrait screen's wide tables hide columns; a row with hidden columns opens a sheet. */
+@media (max-width: 700px) {
+  .main .col-hidden {
+    display: none;
+  }
+  .main table th,
+  .main table td {
+    white-space: normal;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+  .main table.has-hidden tbody tr {
+    cursor: pointer;
+  }
+  .main table.has-hidden tbody tr:not(.clickable) td:first-child::after {
+    content: ' ›';
+    opacity: 0.5;
+  }
+  .table-wrap {
+    overflow: visible;
+  }
+  .field {
+    overflow: visible;
+  }
+}
+.row-sheet {
+  margin: 0;
+}
+.row-sheet > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line, #ddd);
+  break-inside: avoid;
+}
+.row-sheet dt {
+  color: var(--muted, #666);
+}
+.row-sheet dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+@media (max-width: 700px) {
+  .app-game select,
+  .app-game input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']) {
+    min-height: 44px;
+  }
+  .app-game input[type='checkbox'],
+  .app-game input[type='radio'] {
+    width: 22px;
+    height: 22px;
   }
 }

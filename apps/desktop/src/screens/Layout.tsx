@@ -6,12 +6,14 @@
  * opens the whole menu.
  * @see docs/06_ui_ux.md §3, §3.1, §9
  */
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from 'react';
 import type { DashboardData } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { formatRecord, formatTurn } from '../i18n/format.ts';
 import { usePortrait } from '../ui/media.ts';
 import { FlowControl, PagedFlow } from '../ui/PagedFlow.tsx';
+import { fitAll, rowPairs } from '../ui/fit.ts';
+import { Sheet } from '../ui/Sheet.tsx';
 
 export const SECTIONS = [
   'DASHBOARD', 'ROSTER', 'PLAYERS', 'TACTICS', 'TRAINING', 'MATCHES', 'LEAGUE', 'SCOUTING',
@@ -26,6 +28,39 @@ const TABS = [
   ['MATCHES', 'tab.matches'],
   ['VOCABULARY', 'tab.learning'],
 ] as const;
+
+/** Keeps what is under `ref` fitted to its width on a portrait screen, as it changes (T10-03). */
+export function useFitWidth(ref: RefObject<HTMLElement | null>, on: boolean, again?: unknown) {
+  useEffect(() => {
+    const root = ref.current;
+    if (!root || !on) return;
+    let frame = 0;
+    let fitting = false;
+    const fit = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        // The width of a page (the flow's view), else the element's own.
+        const view = root.querySelector<HTMLElement>('.paged-flow-view') ?? root;
+        fitting = true;
+        fitAll(root, view.clientWidth);
+        fitting = false;
+      });
+    };
+    fit();
+    const mo = new MutationObserver(() => !fitting && fit());
+    mo.observe(root, { childList: true, subtree: true, characterData: true });
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
+    ro?.observe(root);
+    const typed = (e: Event) => e.target instanceof HTMLTextAreaElement && fit();
+    root.addEventListener('input', typed);
+    return () => {
+      cancelAnimationFrame(frame);
+      mo.disconnect();
+      ro?.disconnect();
+      root.removeEventListener('input', typed);
+    };
+  }, [ref, on, again]);
+}
 
 export function Layout({
   data,
@@ -50,6 +85,19 @@ export function Layout({
   const portrait = usePortrait();
   const [fixed, setFixed] = useState(0);
   const control = useCallback((on: boolean) => setFixed((n) => n + (on ? 1 : -1)), []);
+  // The width fitted (T10-03): wide tables lose columns, wide figures shrink, text boxes grow.
+  const mainRef = useRef<HTMLDivElement>(null);
+  useFitWidth(mainRef, portrait, section);
+  const [row, setRow] = useState<{ title: string; pairs: { label: string; value: string }[] } | null>(null);
+  const openRow = (e: MouseEvent<HTMLDivElement>) => {
+    if (!portrait) return;
+    const target = e.target as Element;
+    const tr = target.closest('tr');
+    if (!tr || !tr.closest('table.has-hidden tbody') || tr.classList.contains('clickable')) return;
+    if (target.closest('button, a, input, select, textarea, label')) return;
+    const pairs = rowPairs(tr as HTMLTableRowElement);
+    setRow({ title: pairs.find((p) => /[^\d\s.#-]/.test(p.value))?.value ?? pairs[0]?.value ?? '', pairs });
+  };
   const navigate = (s: Section) => {
     setMenu(false);
     onNavigate(s);
@@ -112,12 +160,24 @@ export function Layout({
           })}
         </nav>
         {/* The section's screen comes in softly (T7-03). */}
-        <div className="main screen-in" id="main" tabIndex={-1} key={section}>
+        <div className="main screen-in" id="main" tabIndex={-1} key={section} ref={mainRef} onClick={openRow}>
           <FlowControl.Provider value={control}>
             <PagedFlow enabled={portrait && fixed === 0} className={fixed > 0 ? 'fixed-screen' : ''}>
               {children}
             </PagedFlow>
           </FlowControl.Provider>
+          {row && (
+            <Sheet title={row.title} onClose={() => setRow(null)}>
+              <dl className="row-sheet">
+                {row.pairs.map((p, i) => (
+                  <div key={i}>
+                    <dt>{p.label}</dt>
+                    <dd>{p.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Sheet>
+          )}
         </div>
       </div>
       {/* The portrait screen's tabs (docs/06 §4.0, §9): home, team, games, learning, the rest. */}

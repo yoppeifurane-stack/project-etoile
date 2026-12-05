@@ -71,3 +71,15 @@
 | iphone-16-pro-max | ROSTER/player/ビジュアル | textarea.prompt-text「プロンプト」 scrolls ↕ (180 > 116) |
 | iphone-16-pro-max | SCOUTING/新人候補 | table.roster.prospects wider than the screen (456 > 440)<br>thead wider than the screen (452 > 440)<br>tr wider than the screen (452 > 440)<br>tbody wider than the screen (452 > 440) |
 | iphone-16-pro-max | VOCABULARY/ポイントを使う | select「新人候補（3人まで）」 scrolls ↕ (10640 > 95) |
+
+## 3. T10-03 の後（一覧の幅を合わせる）
+
+横に広い表は、縦画面では見出しの右から列を隠す（名前・POS・OVR・ランク・ボタンのある列は残す）。隠した列がある行をタップすると、全部の列の Sheet。デプスチャートは幅に縮める。テキストの入力欄は中身の高さに伸びる。残りは「ポイントを使う」の複数選択の select（T10-07 で作り直す）。
+
+画面の数：105、違反のある画面：3
+
+| 機種 | 画面 | 違反 |
+|---|---|---|
+| iphone-se | VOCABULARY/ポイントを使う | select「新人候補（3人まで）」 scrolls ↕ (10640 > 95) |
+| iphone-16 | VOCABULARY/ポイントを使う | select「新人候補（3人まで）」 scrolls ↕ (10640 > 95) |
+| iphone-16-pro-max | VOCABULARY/ポイントを使う | select「新人候補（3人まで）」 scrolls ↕ (10640 > 95) |
