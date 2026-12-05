@@ -1823,11 +1823,6 @@ label.block {
   align-items: center;
   padding: 4px 0;
 }
-.album-viewer {
-  display: flex;
-  justify-content: center;
-  height: calc(100vh - 100px);
-}
 
 /* The characters (T6-08, docs/06 §4.14). */
 .character-grid {
@@ -2454,4 +2449,100 @@ body {
   gap: 4px;
   font-size: 0.85em;
   text-align: center;
+}
+
+/* T9-10 (docs/11 §9.1.1): the pictures full screen. The picture fills the screen; the caption and buttons fade. */
+.image-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #000;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+.image-viewer-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  transform-origin: center;
+  will-change: transform;
+  pointer-events: none;
+}
+.image-viewer-ui > * {
+  position: absolute;
+  transition: opacity 0.4s var(--ease);
+}
+.image-viewer.quiet .image-viewer-ui > * {
+  opacity: 0;
+}
+.image-viewer.quiet .image-viewer-ui > :focus-visible {
+  opacity: 1;
+}
+.image-viewer-caption {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  color: #fff;
+  text-align: center;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+}
+.image-viewer-caption .muted {
+  color: rgba(255, 255, 255, 0.7);
+}
+.image-viewer-ui button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 1.6rem;
+  line-height: 1;
+  background: rgba(0, 0, 0, 0.45);
+}
+.image-viewer-close {
+  top: calc(10px + env(safe-area-inset-top));
+  right: 10px;
+}
+.image-viewer-prev,
+.image-viewer-next {
+  top: 50%;
+  transform: translateY(-50%);
+}
+.image-viewer-prev {
+  left: 10px;
+}
+.image-viewer-next {
+  right: 10px;
+}
+.visual-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.visual-images button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 96px;
+  padding: 4px;
+  font-size: 0.8em;
+  text-align: center;
+}
+.visual-images img {
+  object-fit: contain;
+  background: var(--surface-2);
 }

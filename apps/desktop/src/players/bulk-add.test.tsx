@@ -119,6 +119,20 @@ describe('bulk add (T3-14)', () => {
       fireEvent.click(apply);
     });
     await screen.findByText('5枚の画像を反映しました。');
+    // The pictures she has now, each with its name (T9-10): the icon and card cut from the main one are not listed.
+    const list = await screen.findByRole('region', { name: '取り込んだ画像（5枚）' });
+    expect(within(list).getAllByRole('button').map((b) => b.textContent)).toEqual([
+      'メイン',
+      'カード絵・イベント衣装1',
+      'カード絵・衣装：アウェイ',
+      '立ち絵・表情：通常',
+      '立ち絵・表情：笑顔',
+    ]);
+    fireEvent.click(within(list).getByRole('button', { name: '立ち絵・表情：笑顔を全画面で見る' }));
+    expect(screen.getByRole('dialog', { name: '立ち絵・表情：笑顔（全画面）' })).toBeTruthy();
+    expect(screen.getByText('5 / 5')).toBeTruthy();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
     const slots = saved[0] as { slot: string; variant?: string; crop: unknown }[];
     expect(slots.map((s) => (s.variant ? `${s.slot}:${s.variant}` : s.slot)).sort()).toEqual(
       ['CARD', 'CARD:EVENT_1', 'CARD:UNIFORM_AWAY', 'ICON', 'MAIN', 'STAND', 'STAND:SMILE'].sort(),

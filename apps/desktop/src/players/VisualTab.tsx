@@ -29,7 +29,8 @@ import { PlayerPicture } from './Portrait.tsx';
 import { AppearanceEditor } from './AppearanceEditor.tsx';
 import { PromptHelper } from '../art/PromptHelper.tsx';
 import { CARD_PX, FEED_ICON, ROSTER_ICON, mainSlots, prepareMain } from '../art/slots.ts';
-import { BulkAdd } from './BulkAdd.tsx';
+import { BulkAdd, targetText } from './BulkAdd.tsx';
+import { ImageViewer, type ViewerItem } from '../art/ImageViewer.tsx';
 
 export interface VisualActions {
   load(): Promise<VisualData>;
@@ -52,6 +53,22 @@ export function readBytes(file: File): Promise<Uint8Array> {
     r.onerror = () => reject(r.error ?? new Error('read failed'));
     r.readAsArrayBuffer(file);
   });
+}
+
+const SLOT_ORDER: readonly string[] = ['MAIN', 'CARD', 'STAND', 'ICON'];
+
+/**
+ * Every picture the player has now (T9-10): the base ones and the expressions and outfits, each
+ * with its variant's name; the icon and card cut from the main picture are not pictures of their own.
+ * @see docs/11 §9.1.1
+ */
+export function visualImages(history: VisualData['history']): (ViewerItem & { slot: string; variant: string })[] {
+  const main = history.find((v) => v.active && v.slot === 'MAIN' && v.variant === '');
+  return history
+    .filter((v) => v.active)
+    .filter((v) => !((v.slot === 'ICON' || v.slot === 'CARD') && v.variant === '' && v.crop && v.hash === main?.hash))
+    .sort((a, b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot) || (a.variant < b.variant ? -1 : a.variant > b.variant ? 1 : 0))
+    .map((v) => ({ hash: v.hash, slot: v.slot, variant: v.variant, label: targetText({ slot: v.slot, variant: v.variant }) }));
 }
 
 const isExpression = (v: string) => (EXPRESSIONS as readonly string[]).includes(v);
@@ -83,6 +100,7 @@ export function VisualTab({
   const [busy, setBusy] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [over, setOver] = useState(false);
+  const [viewing, setViewing] = useState<number | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -183,6 +201,7 @@ export function VisualTab({
       }
     : art;
   const preview: RosterPlayer = { ...p, art: shown };
+  const images = visualImages(data.history);
   const nameOf = (hash: string) => {
     const a = assets.get(hash);
     return a === null ? t('visual.missing') : (a?.originalName ?? hash.slice(0, 8));
@@ -279,6 +298,22 @@ export function VisualTab({
           )}
         </div>
       </div>
+
+      <section className="card" aria-label={t('visual.images', { n: images.length })}>
+        <h3>{t('visual.images', { n: images.length })}</h3>
+        {images.length > 0 && <p className="help">{t('visual.imagesHelp')}</p>}
+        <ul className="visual-images">
+          {images.map((x, i) => (
+            <li key={`${x.slot}:${x.variant}`}>
+              <button type="button" aria-label={t('visual.imageOpen', { name: x.label })} onClick={() => setViewing(i)}>
+                <ArtImage hash={x.hash} crop={null} width={88} height={117} label="" />
+                <span>{x.label}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+      {viewing !== null && <ImageViewer items={images} start={viewing} onClose={() => setViewing(null)} />}
 
       <BulkAdd
         busy={busy}

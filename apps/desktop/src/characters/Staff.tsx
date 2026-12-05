@@ -12,6 +12,7 @@ import { ASSISTANT_KEY, type ClubRef } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { useArt, type ArtLibrary } from '../art/library.ts';
 import { ArtImage } from '../art/ArtImage.tsx';
+import { ImageViewer } from '../art/ImageViewer.tsx';
 import { BulkAdd, targetText } from '../players/BulkAdd.tsx';
 import { prepareSlots } from '../art/slots.ts';
 import { TUTORIAL } from '../help/glossary.ts';
@@ -96,6 +97,7 @@ export function StaffProfile({
   const [error, setError] = useState<string | null>(null);
   const [text, setText] = useState(faceSheet);
   const [copied, setCopied] = useState<boolean | null>(null);
+  const [viewing, setViewing] = useState<number | null>(null);
   useEffect(() => setText(faceSheet), [faceSheet]);
   const run = async (f: () => Promise<void>) => {
     setBusy(true);
@@ -146,6 +148,9 @@ export function StaffProfile({
       </div>
       <h3>{t('chars.staff.pictures', { n: shown.length })}</h3>
       <p className="help">{t('chars.staff.picturesHelp')}</p>
+      {viewing !== null && (
+        <ImageViewer items={shown.map((p) => ({ hash: p.hash, label: targetText({ slot: p.slot, variant: p.variant }) }))} start={viewing} onClose={() => setViewing(null)} />
+      )}
       {shown.length === 0 ? (
         <p className="muted">{t('chars.staff.noPictures')}</p>
       ) : (
@@ -154,7 +159,9 @@ export function StaffProfile({
             const name = targetText({ slot: p.slot, variant: p.variant });
             return (
               <li key={targetKey(p)}>
-                <ArtImage hash={p.hash} crop={null} width={96} height={128} label={name} />
+                <button type="button" className="staff-picture" aria-label={t('visual.imageOpen', { name })} onClick={() => setViewing(shown.indexOf(p))}>
+                  <ArtImage hash={p.hash} crop={null} width={96} height={128} label="" />
+                </button>
                 <span className="muted">{name}</span>
                 <button type="button" disabled={busy} aria-label={t('chars.staff.removeOf', { name })} onClick={() => void remove(p.slot, p.variant)}>
                   {t('chars.staff.remove')}
