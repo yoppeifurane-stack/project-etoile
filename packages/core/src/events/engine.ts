@@ -36,6 +36,8 @@ export interface EventContext {
   readonly location: string;
   readonly weather: string;
   readonly trigger: EventTrigger;
+  /** The playoff round the user's club plays in this turn (T7-23), if any. */
+  readonly playoffRound?: 'WILD_CARD' | 'DIVISIONAL' | 'CONFERENCE' | 'BOWL';
   /** The result of the user's most recent match (none before the first). */
   readonly result?: 'W' | 'L' | 'T';
   /** The one the GM talks with or takes out (TALK, OUTING): cast role A. */
@@ -78,6 +80,7 @@ export function eventOpen(e: EventDef, ctx: EventContext): boolean {
   if (w.weekdays && !w.weekdays.includes(weekday)) return false;
   if (w.locations && !w.locations.includes(ctx.location as (typeof w.locations)[number])) return false;
   if (w.weather && !w.weather.includes(ctx.weather as (typeof w.weather)[number])) return false;
+  if (w.playoffRound && (ctx.playoffRound === undefined || !w.playoffRound.includes(ctx.playoffRound))) return false;
   if (w.result && (ctx.result === undefined || !w.result.includes(ctx.result))) return false;
   const seen = ctx.seen.get(e.id);
   if (seen && !e.repeatable) return false;
@@ -123,6 +126,12 @@ export function eventCast(e: EventDef, ctx: EventContext): Record<string, string
     // A yearly anniversary (T7-17): the same day, a year or more later.
     if (e.when.anniversaryOf === c.role) pool = pool.filter((p) => p.dating !== undefined && p.dating.slice(5) === ctx.date.slice(5) && p.dating < ctx.date);
     if (pool.length === 0) return undefined;
+    if ('where' in c && c.where.closest) {
+      // T7-23: the partner first, then the highest affinity level.
+      if (pool.some((p) => p.dating !== undefined)) pool = pool.filter((p) => p.dating !== undefined);
+      const top = Math.max(...pool.map((p) => p.level));
+      pool = pool.filter((p) => p.level === top);
+    }
     pool.sort((a, b) => (a.playerId < b.playerId ? -1 : 1));
     const p = pool[Math.min(pool.length - 1, Math.floor(unit(ctx.seed, 'cast', e.id, ctx.date, ctx.slot, c.role) * pool.length))]!;
     cast[c.role] = p.playerId;

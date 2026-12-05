@@ -58,6 +58,11 @@ const CastSchema = z.union([
       unique: z.boolean().optional(),
       /** At least this affinity level with the GM. */
       minLevel: z.number().int().min(1).max(5).optional(),
+      /**
+       * The one closest to the GM (T7-23): the GM's partner if one fits (several: the most
+       * affectionate of them), else the highest affinity level; ties drawn.
+       */
+      closest: z.literal(true).optional(),
     }),
   }),
 ]);
@@ -130,6 +135,8 @@ export const EventSchema = z.strictObject({
       birthdayOf: Role.optional(),
       /** On a yearly anniversary of the day the GM and this role started dating (T7-17). */
       anniversaryOf: Role.optional(),
+      /** The user's club plays a playoff game of this round in the turn (PO1–PO4; T7-23). */
+      playoffRound: z.array(z.enum(['WILD_CARD', 'DIVISIONAL', 'CONFERENCE', 'BOWL'])).min(1).optional(),
       /** The result of the user's most recent match (T6-19). */
       result: z
         .array(z.enum(['W', 'L', 'T']))

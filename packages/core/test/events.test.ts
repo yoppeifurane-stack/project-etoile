@@ -245,3 +245,28 @@ describe('romance: confession, dating, anniversary (T7-17, docs/02 §11.5)', () 
     assert.deepEqual(eventDeltas([{ type: 'DATING', role: 'A' }], { A: 'P2' }, rel).dating, ['P2']);
   });
 });
+
+describe('seasonal and playoff events (T7-23)', () => {
+  const people = [
+    { playerId: 'P1', char: 'sophie', position: 'WR', personality: 'COOL', age: 23, level: 3, home: true },
+    { playerId: 'P2', char: 'eva', position: 'QB', personality: 'HARDWORKER', age: 24, level: 4, home: true },
+    { playerId: 'P4', char: 'mio', position: 'CB', personality: 'COOL', age: 22, level: 4, home: true },
+    { playerId: 'P3', position: 'WR', personality: 'FIERY', age: 26, level: 5, home: true },
+  ];
+  const near = ev({ id: 'near', trigger: 'AUTO', cast: [{ role: 'A', where: { unique: true, closest: true } }] });
+  it('the closest: the highest affinity level, ties drawn among them only', () => {
+    const got = new Set<string>();
+    for (let d = 1; d <= 28; d++) got.add(eventCast(near, ctx({ trigger: 'AUTO', people, date: `2027-02-${String(d).padStart(2, '0')}` }))!['A']!);
+    assert.deepEqual([...got].sort(), ['P2', 'P4']);
+  });
+  it('the closest: the partner first, whatever the level', () => {
+    const withLover = people.map((p) => (p.playerId === 'P1' ? { ...p, dating: '2027-01-10' } : p));
+    assert.deepEqual(eventCast(near, ctx({ trigger: 'AUTO', people: withLover })), { A: 'P1' });
+  });
+  it('a playoff round: only when the club plays it this turn', () => {
+    const eve = ev({ id: 'eve', trigger: 'AUTO', when: { playoffRound: ['BOWL'] } });
+    assert.equal(eventOpen(eve, ctx({ trigger: 'AUTO' })), false);
+    assert.equal(eventOpen(eve, ctx({ trigger: 'AUTO', playoffRound: 'CONFERENCE' })), false);
+    assert.equal(eventOpen(eve, ctx({ trigger: 'AUTO', playoffRound: 'BOWL' })), true);
+  });
+});

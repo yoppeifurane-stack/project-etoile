@@ -157,3 +157,19 @@ describe('the last match in the event context (T6-19, when.result)', () => {
     expect((await ctx()).result).toBe('T');
   });
 });
+
+describe('the playoff round in the event context (T7-23, when.playoffRound)', () => {
+  it('the round of a PO turn only when the user club has a game in it', { timeout: 120_000 }, async () => {
+    const { playoffRound } = await import('./events.ts');
+    const db = browserSaveStore(await sqlJs).executor;
+    await runJob({ kind: 'newGame', masterSeed: '20270302', difficulty: 'NORMAL', now: '2027-03-01T10:00:00Z', start: 'O1' }, db);
+    const [m] = await db.query(
+      'SELECT m.match_id, m.season_id FROM matches m JOIN teams t ON t.is_user = 1 AND t.team_id IN (m.home_team_id, m.away_team_id) ORDER BY m.season_id, m.match_id LIMIT 1',
+    );
+    const seasonId = Number(m!['season_id']);
+    expect(await playoffRound(db, { seasonId, turnCode: 'PO4' })).toBeUndefined();
+    expect(await playoffRound(db, { seasonId, turnCode: 'R3' })).toBeUndefined();
+    await db.execBatch([{ sql: "UPDATE matches SET turn_code = 'PO4' WHERE match_id = ?", params: [Number(m!['match_id'])] }]);
+    expect(await playoffRound(db, { seasonId, turnCode: 'PO4' })).toBe('BOWL');
+  });
+});
