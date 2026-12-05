@@ -20,7 +20,9 @@ import { tmpdir } from 'node:os';
 import { nodeSqliteExecutor } from '@etoile/persistence/node';
 import initSqlJs from 'sql.js';
 import type { MatchSetup } from '@etoile/engine';
-import { cachedReads, migrate, type SqlStatement } from '@etoile/persistence';
+import { cachedReads, leagueClubs, loadLeagueRows, loadTeam, migrate, type SqlStatement } from '@etoile/persistence';
+import { ovr } from '@etoile/core';
+import { teamStrength } from '@etoile/engine';
 import { createMatchPool, defaultWorkers } from '../../../../tools/lib/match-pool.ts';
 import { arg, intArg } from '../../../../tools/lib/cli.ts';
 import type { DashboardData, DayData, RosterData, StageData } from '../ipc/protocol.ts';
@@ -153,6 +155,16 @@ const teamLine = async (label: string) => {
             SUM(CASE WHEN (m.home_team_id = t.team_id AND m.home_score < m.away_score) OR (m.away_team_id = t.team_id AND m.away_score < m.home_score) THEN 1 ELSE 0 END) AS l
        FROM matches m JOIN teams t ON t.is_user = 1 AND (m.home_team_id = t.team_id OR m.away_team_id = t.team_id)
       WHERE m.status = 'FINAL' AND m.turn_code LIKE 'W%' AND m.season_id = (SELECT current_season_id FROM save_meta WHERE id = 1) - 1`,
+  );
+  const league = await loadLeagueRows(db);
+  const clubs = await leagueClubs(db);
+  const tsi = [];
+  for (const k of clubs) tsi.push({ user: k.user, v: teamStrength(await loadTeam(db, k.abbr, c, { league }), (p) => ovr(p, c.ratings)) });
+  const ai = tsi.filter((x) => !x.user).map((x) => x.v);
+  const mine = tsi.find((x) => x.user)!.v;
+  const rank = 1 + tsi.filter((x) => x.v > mine).length;
+  console.log(
+    `  [team ${label}] AI TSI mean ${mean(ai).toFixed(1)} (min ${Math.min(...ai).toFixed(1)}, max ${Math.max(...ai).toFixed(1)}) · user rank ${rank}/32 by TSI (${mine.toFixed(1)})`,
   );
   console.log(
     `  [team ${label}] last season ${Number(rec?.['w'] ?? 0)}-${Number(rec?.['l'] ?? 0)} · TSI ${d.user.tsi.toFixed(1)} · best 24 OVR ${mean(ovrs.slice(0, 24)).toFixed(1)} · roster OVR ${mean(ovrs).toFixed(1)} · age ${mean(r.players.map((p) => p.age)).toFixed(1)}`,
