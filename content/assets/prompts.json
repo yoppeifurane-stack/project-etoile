@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "bg": {
-    "template": "Background illustration for a visual novel scene: {place}, {time}{weather}. Widescreen 16:9, at least 2560 pixels wide. No people, no text, no logos, no real sports teams or real brands (a fictional league). Leave the center and the right side of the picture calm and uncluttered: a character will stand there. Composition with depth, eye level. Style: semi-realistic high-quality anime-style illustration, soft detailed lighting, to match painted character portraits.",
+    "template": "Background illustration for a visual novel scene: {place}, {time}{weather}. Widescreen 16:9, at least 2560 pixels wide. No people, no text, no logos, no real sports teams or real brands (a fictional league). Leave the center and the right side of the picture calm and uncluttered: a character will stand there. Composition with depth, eye level. Style: high-end semi-realistic environment art leaning strongly toward realism — realistic materials, light and atmosphere, cinematic soft lighting — to match key visuals of realistically rendered characters. Not anime-style, not a photograph.",
     "places": {
       "office": "a modern general manager office of a professional football club, desk with tactics papers, large window over the city",
       "locker": "a professional football team locker room with wooden lockers and team jerseys hanging, benches",

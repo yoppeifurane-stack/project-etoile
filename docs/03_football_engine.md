@@ -705,7 +705,7 @@ deepHelp = route.class==='DEEP' ? 0.8 * resp(helper, cell) * zoneQuality(helper)
 
 - **T7-06 の判断**：完成版目標の例にあった Cover 2 Robber は、Cover 2 の `HK` を `ROB` に替えるだけで差が小さいので入れず、3人ラッシュの Drop 8 を入れた（ラッシュ人数の幅が広がる）。偽装の見せる形は C2T・C6 → C3、C3D → C4。
 
-- ロバー（`ROB`）やスパイ（`SPY`）を足せるのは、下がマンのカバレッジ（C0・C1・C2M）だけ。使うかどうかは守備コールごとに決める（`content/plays/defense`）。
+- ロバー（`ROB`）やスパイ（`SPY`）を足せるのは、下がマンのカバレッジ（C0・C1・C2M）だけ。使うかどうかは守備コールごとに決める（`content/plays/defense`）。スパイは守備のゲームプランの QB スパイ（T3-08a、`qbSpy`）がスナップの時点で付けるので、スパイの入った守備コールが無くても使われる（`content:lint` は `SPY` を未使用として数えない）。
 
 #### 6.5.3 注意配分（フラッドの表現）
 

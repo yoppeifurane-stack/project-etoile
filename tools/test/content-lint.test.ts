@@ -23,11 +23,10 @@ describe('pnpm content:lint', () => {
   const tmp = mkdtempSync(join(tmpdir(), 'etoile-content-'));
   after(() => rmSync(tmp, { recursive: true, force: true }));
 
-  it('passes on the real content (warnings only)', () => {
+  it('passes on the real content, with no warnings', () => {
     const { status, out } = lint();
     assert.equal(status, 0, out);
-    assert.match(out, /0 errors/);
-    assert.match(out, /⚠ content\/coverages\.json/);
+    assert.match(out, /0 errors, 0 warnings/);
   });
 
   it('fails on broken content and says which file, where and why', () => {

@@ -301,6 +301,7 @@ const castOf = (json: unknown): number[] =>
 
 /** The memorials for the album, newest first. @see docs/02 §11.11, §11.12 */
 export async function memorialData(db: SqlExecutor): Promise<MemorialData> {
+  if ((await setting(db, 'memorialTemplate')) !== content().memorials.version) await rewriteUnused(db);
   const rows = await db.query('SELECT * FROM memorial_art ORDER BY date DESC, memorial_id DESC');
   const items = [];
   for (const r of rows)
@@ -357,14 +358,12 @@ export async function setMemorialImage(
   return memorialData(db);
 }
 
-/** The user's style block (empty: the template's); the prompts not yet used are written again. */
-export async function setMemorialStyle(db: SqlExecutor, style: string): Promise<MemorialData> {
-  await db.execBatch([
-    {
-      sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('memorialStyle', ?)",
-      params: [style.trim()],
-    },
-  ]);
+/**
+ * Writes the prompts not yet used again (the user's style, else the template's), and notes the
+ * template's version: a new default style reaches the old saves' unused prompts, a user's style stays.
+ * @see docs/11 §5.3
+ */
+async function rewriteUnused(db: SqlExecutor): Promise<void> {
   for (const r of await db.query(
     'SELECT * FROM memorial_art WHERE asset_hash IS NULL ORDER BY memorial_id',
   )) {
@@ -382,6 +381,23 @@ export async function setMemorialStyle(db: SqlExecutor, style: string): Promise<
       },
     ]);
   }
+  await db.execBatch([
+    {
+      sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('memorialTemplate', ?)",
+      params: [content().memorials.version],
+    },
+  ]);
+}
+
+/** The user's style block (empty: the template's); the prompts not yet used are written again. */
+export async function setMemorialStyle(db: SqlExecutor, style: string): Promise<MemorialData> {
+  await db.execBatch([
+    {
+      sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('memorialStyle', ?)",
+      params: [style.trim()],
+    },
+  ]);
+  await rewriteUnused(db);
   return memorialData(db);
 }
 

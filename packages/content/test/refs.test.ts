@@ -166,4 +166,12 @@ describe('checkContentRefs', () => {
     );
     assert.ok(findUnusedContent(pack([quickSlant()])).every((i) => i.severity === 'warning'));
   });
+  it('the QB spy is used by the game plan, not by a call: never listed as unused', () => {
+    const base = pack([quickSlant()]);
+    const spy = { ...base.roles[0]!, id: 'SPY', kind: 'SPY' as const, cells: [] };
+    const odd = { ...spy, id: 'ODD' };
+    const unused = lines(findUnusedContent({ ...base, roles: [...base.roles, spy, odd] }));
+    assert.ok(unused.every((u) => !u.includes('SPY')), unused.join('\n'));
+    assert.ok(unused.some((u) => u.includes('ODD is not used by any coverage or call')));
+  });
 });
