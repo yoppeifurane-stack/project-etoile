@@ -1,0 +1,129 @@
+/**
+ * The end of a session (T9-05, docs/06 §4.15): the partner smiling with her closing line, the right
+ * answers and the time, the session's words (a tap reads one), the points by kind with one or two
+ * uses to suggest, the affinity, tomorrow's reviews, and five more minutes.
+ * @see docs/06_ui_ux.md §4.15
+ */
+import type { PartnerLine } from '@etoile/content';
+import { withArticle, type PointType, type VocabItem } from '@etoile/learning';
+import type { EventOutcome } from '../ipc/protocol.ts';
+import { t, type MessageKey } from '../i18n/index.ts';
+import { fmt } from './Card.tsx';
+import type { PartnerApi } from './Partner.tsx';
+import { PartnerStage } from './PartnerStage.tsx';
+import type { SessionSummary, UseSuggestion } from './endSummary.ts';
+
+const tk = (k: string) => t(k as MessageKey);
+
+export function EndScreen({
+  summary,
+  earned,
+  items,
+  suggestions,
+  tomorrow,
+  partner,
+  line,
+  example,
+  bond,
+  onSpeak,
+  onMore,
+  onUse,
+  onBack,
+}: {
+  summary: SessionSummary;
+  earned: Readonly<Record<PointType, number>>;
+  items: ReadonlyMap<string, VocabItem>;
+  suggestions: readonly UseSuggestion[];
+  /** Tomorrow's reviews (undefined while it is counted). */
+  tomorrow: number | undefined;
+  partner: PartnerApi | undefined;
+  /** Her closing line (none when the lines are off). */
+  line: PartnerLine | null;
+  /** Her example with a word of the session (T6-14). */
+  example: { readonly text: string; readonly speak?: string } | undefined;
+  bond: EventOutcome | undefined;
+  /** Reading French aloud, when there is a voice. */
+  onSpeak: ((text: string) => void) | null;
+  onMore: () => void;
+  onUse: (() => void) | undefined;
+  onBack: () => void;
+}) {
+  const words = summary.words.map((id) => items.get(id)).filter((w): w is VocabItem => w !== undefined);
+  return (
+    <div className="learn-session learn-end">
+      <div className="learn-main">
+        <section className="learn-end-body" aria-label={t('learn.end.heading')}>
+          <h3>{t('learn.end.heading')}</h3>
+          <p className="learn-end-stats">
+            <span>{t('learn.end.accuracy', { n: summary.accuracy, right: summary.right, of: summary.answered })}</span>
+            <span>{t('learn.end.time', { m: summary.minutes, s: summary.seconds })}</span>
+          </p>
+          <p className="learn-end-points">
+            {(['IT', 'TD', 'MP'] as const).map((k) => (
+              <span key={k} className={`learn-chip ${earned[k] > 0 ? '' : 'none'}`}>
+                {k} +{fmt(earned[k])}
+              </span>
+            ))}
+          </p>
+          {example && (
+            <p className="learn-end-example">
+              {example.text}
+              {onSpeak && example.speak && (
+                <button type="button" className="learn-speak" onClick={() => onSpeak(example.speak!)} aria-label={t('partner.read')}>
+                  🔊
+                </button>
+              )}
+            </p>
+          )}
+          {bond?.lines.map((l, i) => (
+            <p key={i} className="learn-end-bond" role="status">
+              {t('partner.affinity', { name: l.name, n: l.points })}
+              {l.levelUp ? ` ${t('partner.levelUp', { n: l.level })}` : ''}
+            </p>
+          ))}
+          {words.length > 0 && (
+            <>
+              <h4>{t('learn.end.words')}</h4>
+              <ul className="learn-end-words">
+                {words.map((w) => (
+                  <li key={w.id}>
+                    <button type="button" disabled={!onSpeak} onClick={() => onSpeak?.(withArticle(w))} aria-label={t('learn.end.hear', { w: withArticle(w) })}>
+                      <span lang="fr">{withArticle(w)}</span>
+                      {onSpeak && <span aria-hidden="true"> 🔊</span>}
+                    </button>
+                    <span className="learn-end-meaning">{w.meanings[0]}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {suggestions.length > 0 && (
+            <>
+              <h4>{t('learn.end.suggest')}</h4>
+              <ul className="learn-end-suggest">
+                {suggestions.map((s) => (
+                  <li key={s.action}>{t('learn.end.suggestUse', { name: tk(`uses.${s.action}.name`), type: s.type, cost: s.cost })}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          <p>{tomorrow === undefined ? '…' : t('learn.end.tomorrow', { n: tomorrow })}</p>
+          <div className="learn-end-actions">
+            <button type="button" className="learn-today" onClick={onMore}>
+              {t('learn.end.more')}
+            </button>
+            {onUse && (
+              <button type="button" onClick={onUse}>
+                {t('learn.end.use')}
+              </button>
+            )}
+            <button type="button" onClick={onBack}>
+              {t('learn.end.back')}
+            </button>
+          </div>
+        </section>
+      </div>
+      {partner?.data.partner && <PartnerStage data={partner.data} club={partner.club} face="SMILE" line={line} />}
+    </div>
+  );
+}

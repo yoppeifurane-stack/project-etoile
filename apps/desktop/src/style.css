@@ -1458,6 +1458,22 @@ label.block {
 :root[data-motion='reduce'] .learn-question { animation: none; }
 :root[data-motion='reduce'] .learn-bar > span { transition: none; }
 
+/* T9-05: the end of a session. */
+.learn-end-body h3 { margin-top: 0; }
+.learn-end-stats { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 1.1rem; font-weight: 700; }
+.learn-end-points { display: flex; gap: 8px; flex-wrap: wrap; }
+.learn-chip { padding: 2px 10px; border-radius: 999px; background: rgba(127, 127, 127, 0.15); font-weight: 700; }
+.learn-chip.none { opacity: 0.5; font-weight: 400; }
+.learn-end-bond { font-weight: 700; color: #ad1457; }
+@media (prefers-color-scheme: dark) { .learn-end-bond { color: #f48fb1; } }
+.learn-end-words { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 6px; }
+.learn-end-words li { display: flex; align-items: center; gap: 8px; }
+.learn-end-words button { min-height: 44px; font-size: 1.05rem; }
+.learn-end-meaning { opacity: 0.8; font-size: 0.9rem; }
+.learn-end-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.learn-end-actions .learn-today { width: auto; min-height: 56px; margin: 0; font-size: 1.2rem; }
+.learn-end-actions button { min-height: 44px; }
+
 /* T9-01: the partner beside the card — the right 40 % of a landscape screen, the top 40 % of a portrait one. */
 .learn-session { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: stretch; min-height: min(70vh, 640px); }
 .learn-main { min-width: 0; }
