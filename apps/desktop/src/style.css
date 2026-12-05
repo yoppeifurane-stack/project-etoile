@@ -1388,6 +1388,27 @@ label.block {
 .learn-footer { justify-content: space-between; margin-top: 12px; }
 .learn-stats table { margin: 8px 0; }
 
+/* T9-01: the partner beside the card — the right 40 % of a landscape screen, the top 40 % of a portrait one. */
+.learn-session { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: stretch; min-height: min(70vh, 640px); }
+.learn-main { min-width: 0; }
+.learn-partner { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; overflow: hidden; border-radius: 12px; }
+.learn-partner-art { flex: 1 1 auto; min-height: 0; display: flex; align-items: flex-end; justify-content: center; }
+.learn-partner-art .stage-art { max-height: min(70vh, 640px); width: 100%; object-fit: contain; object-position: bottom; }
+.learn-partner-line { background: rgba(0, 0, 0, 0.62); color: #fff; padding: 8px 12px; border-radius: 10px; margin: 0 8px 8px; }
+.learn-partner-name { font-size: 0.8rem; opacity: 0.8; }
+.learn-partner-fr { margin: 2px 0; font-size: 1.15rem; font-style: italic; }
+.learn-partner-ja { margin: 0; font-size: 0.9rem; opacity: 0.9; }
+.learn-partner[data-face] .learn-partner-art { animation: learn-face 160ms ease-out; }
+@keyframes learn-face { from { opacity: 0.6; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .learn-partner[data-face] .learn-partner-art { animation: none; } }
+:root[data-motion='reduce'] .learn-partner[data-face] .learn-partner-art { animation: none; }
+@media (orientation: portrait), (max-width: 700px) {
+  .learn-session { grid-template-columns: minmax(0, 1fr); grid-template-rows: 40vh auto; min-height: 0; }
+  .learn-partner { order: -1; height: 40vh; }
+  .learn-partner-art .stage-art { max-height: 40vh; }
+  .learn-partner-fr { font-size: 1rem; }
+}
+
 /* The stage (T6-05, docs/06 §4.0): the picture the height of the screen, the dialogue box, the commands. */
 .stage {
   position: relative;

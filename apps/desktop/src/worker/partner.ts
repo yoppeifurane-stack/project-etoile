@@ -6,9 +6,35 @@
  * @see docs/02_gdd.md §10.8
  */
 import type { SqlExecutor } from '@etoile/persistence';
-import type { EventOutcome, PartnerData } from '../ipc/protocol.ts';
+import { stageVariant, variantOutfit, type PlayerArt } from '@etoile/core';
+import type { EventOutcome, PartnerData, PartnerFace } from '../ipc/protocol.ts';
 import { content } from './content.ts';
+import { chosenOutfit, unlockedOutfits } from './costumes.ts';
 import { addAffinity, castView } from './events.ts';
+import { mainVariants } from './stage.ts';
+
+const FACES: readonly PartnerFace[] = ['NORMAL', 'SMILE', 'SHY', 'SURPRISED', 'FRUSTRATED'];
+
+/**
+ * Her picture for each expression (T9-01): studying is a casual evening, so the outfit she was
+ * dressed in, else casual, then the expression of that outfit or of the base picture
+ * (`stageVariant`, docs/11 §3.2), else the base picture.
+ * @see docs/11 §3.2, docs/06 §4.15
+ */
+async function partnerFaces(db: SqlExecutor, playerId: string, base: PlayerArt | undefined): Promise<PartnerData['faces']> {
+  const id = Number(playerId.slice(1));
+  const all = await mainVariants(db, id);
+  const have = await unlockedOutfits(db, id);
+  const mains = new Map([...all].filter(([v]) => !variantOutfit(v) || have.has(variantOutfit(v))));
+  const chosen = await chosenOutfit(db, id);
+  const out: Partial<Record<PartnerFace, PlayerArt>> = {};
+  for (const f of FACES) {
+    const shown = mains.get(stageVariant(new Set(mains.keys()), 'CASUAL', f, chosen));
+    const art = shown ? { ...base, MAIN: shown } : base;
+    if (art) out[f] = art;
+  }
+  return out;
+}
 
 
 async function setting(db: SqlExecutor, key: string): Promise<string | undefined> {
@@ -55,12 +81,17 @@ export async function partnerData(db: SqlExecutor): Promise<PartnerData> {
   const [cal] = await db.query('SELECT date FROM calendar_state WHERE id = 1');
   const today = String(cal?.['date'] ?? '');
   const cast = id ? (await castView(db, { A: id }))['A'] : undefined;
+  const [ck] = id ? await db.query('SELECT content_key FROM characters WHERE player_id = ?', [Number(id.slice(1))]) : [];
+  const sets = content().partnerLines.sets;
+  const talk = sets[String(ck?.['content_key'] ?? '')] ?? sets['default']!;
   return {
     choices: choices.map((c) => ({ playerId: c.id, name: c.name, position: c.position, level: c.level, unique: c.unique })),
     ...(cast ? { partner: cast } : {}),
     givenToday: (await setting(db, 'partnerDay')) === today,
     affinityOn: (await setting(db, 'display')) !== 'MINIMAL',
     lines: content().relationship.partner.lines,
+    talk,
+    faces: id && cast ? await partnerFaces(db, id, cast.art) : {},
   };
 }
 

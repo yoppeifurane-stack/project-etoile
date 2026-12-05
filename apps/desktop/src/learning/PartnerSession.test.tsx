@@ -1,0 +1,98 @@
+/** T9-01: the partner beside the card — her face follows the answers; lines at key points only, and off in the settings. */
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import initSqlJs from 'sql.js';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { ArtContext } from '../art/library.ts';
+import type { PartnerData, PartnerFace } from '../ipc/protocol.ts';
+import { browserSaveStore } from '../save-slots/browser-store.ts';
+import { learningApi } from './api.ts';
+import type { PartnerApi } from './Partner.tsx';
+import { Vocabulary, type Voice } from './Vocabulary.tsx';
+
+const require = createRequire(import.meta.url);
+const dist = dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
+const clock = () => new Date('2027-01-05T09:00:00.000Z');
+beforeEach(() => localStorage.clear());
+afterEach(cleanup);
+
+const lines = (tag: string) => Array.from({ length: 5 }, (_, i) => ({ fr: `${tag} fr ${i}`, ja: `${tag} ja ${i}` }));
+const talk = { START: lines('START'), CORRECT: lines('CORRECT'), STREAK: lines('STREAK'), WRONG: lines('WRONG'), END: lines('END'), MILESTONE: lines('MILESTONE') };
+const art = (hash: string) => ({ MAIN: { hash, crop: null } });
+const faces: Partial<Record<PartnerFace, ReturnType<typeof art>>> = { NORMAL: art('normal'), SMILE: art('smile'), SHY: art('shy'), SURPRISED: art('surprised'), FRUSTRATED: art('frustrated') };
+const data: PartnerData = {
+  partner: { playerId: 'p1', name: 'Sophie', portrait: { seed: 1, appearance: {} as never }, art: art('base') },
+  choices: [],
+  givenToday: false,
+  affinityOn: true,
+  lines: { GREET: ['Bonjour'], DONE: ['Bravo'], EXAMPLE: [], EVENT: [] },
+  talk,
+  faces,
+};
+const partner: PartnerApi = { data, club: { colors: { primary: '#000', secondary: '#fff' } } as never, choose: async () => {}, session: async () => undefined };
+const lib = { url: (h: string) => `art://${h}`, servesCrops: false } as never;
+
+async function open(voice: Voice = { available: async () => false, speak: async () => undefined }) {
+  const store = browserSaveStore(await initSqlJs({ locateFile: (f: string) => join(dist, f) }));
+  const api = learningApi(store.learning!, clock);
+  render(
+    <ArtContext.Provider value={lib}>
+      <Vocabulary api={api} voice={voice} partner={partner} />
+    </ArtContext.Provider>,
+  );
+  await screen.findByText(/今日：復習/);
+  return api;
+}
+const shown = () => (screen.getByRole('img', { name: 'Sophie' }) as HTMLImageElement).src;
+
+describe('the partner in a session (T9-01)', () => {
+  it('starts with a line; a right answer smiles and praises, the next card is back to normal', async () => {
+    await open();
+    fireEvent.click(screen.getByRole('button', { name: '5分' }));
+    await screen.findByText('être');
+    expect(shown()).toBe('art://normal');
+    expect(screen.getByText(/^START fr/)).toBeTruthy();
+    const right = screen.getAllByRole('button').find((b) => /^\d\. ～である$/.test(b.textContent ?? ''))!;
+    fireEvent.click(right);
+    await screen.findByText('✔ 正解');
+    expect(shown()).toBe('art://smile');
+    expect(screen.getByText(/^CORRECT fr/)).toBeTruthy();
+    expect(screen.getByText(/^CORRECT ja/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '次へ ▶' }));
+    await waitFor(() => expect(shown()).toBe('art://normal'));
+  });
+
+  it('a wrong answer: surprised, and an encouraging line read aloud', async () => {
+    const said: string[] = [];
+    await open({ available: async () => true, speak: async (s) => void said.push(s) });
+    fireEvent.click(screen.getByRole('button', { name: '5分' }));
+    await screen.findByText('être');
+    const wrong = screen.getAllByRole('button').find((b) => /^\d\. /.test(b.textContent ?? '') && !/～である/.test(b.textContent ?? ''))!;
+    fireEvent.click(wrong);
+    await screen.findByText(/✘/);
+    expect(shown()).toBe('art://surprised');
+    expect(screen.getByText(/^WRONG fr/)).toBeTruthy();
+    expect(said.some((s) => s.startsWith('START fr'))).toBe(true);
+    expect(said.some((s) => s.startsWith('WRONG fr'))).toBe(true);
+  });
+
+  it('the settings turn the lines off (her face still follows); read-aloud off speaks nothing', async () => {
+    const said: string[] = [];
+    await open({ available: async () => true, speak: async (s) => void said.push(s) });
+    fireEvent.click(screen.getByRole('tab', { name: '設定' }));
+    const speak = (await screen.findByLabelText('一言のフランス語を読み上げる')) as HTMLInputElement;
+    fireEvent.click(speak);
+    expect(speak.checked).toBe(false);
+    fireEvent.click(screen.getByLabelText('パートナーの一言を出す'));
+    expect(JSON.parse(localStorage.getItem('etoile.learnPrefs') ?? '{}')).toMatchObject({ lines: false, speak: false });
+    fireEvent.click(screen.getByRole('tab', { name: '学習' }));
+    fireEvent.click(await screen.findByRole('button', { name: '5分' }));
+    await screen.findByText('être');
+    fireEvent.click(screen.getAllByRole('button').find((b) => /^\d\. ～である$/.test(b.textContent ?? ''))!);
+    await screen.findByText('✔ 正解');
+    expect(shown()).toBe('art://smile');
+    expect(screen.queryByText(/ fr \d$/)).toBeNull();
+    expect(said).toEqual([]);
+  });
+});

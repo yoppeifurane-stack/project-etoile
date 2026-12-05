@@ -38,6 +38,7 @@ import { RuleSetSchema, type RuleSet } from './schemas/rules.ts';
 import { RunConceptsFileSchema, type RunConceptsFile } from './schemas/run-concept.ts';
 import { VocabDeckSchema, type VocabDeck } from './schemas/vocab.ts';
 import { LearningSchema } from './schemas/learning.ts';
+import { PartnerLinesSchema, type PartnerLines } from './schemas/partnerLines.ts';
 import { ExpansionSchema, type Expansion } from './schemas/expansion.ts';
 import { CalendarSchema, type Calendar } from './schemas/calendar.ts';
 import { CharacterSchema, type CharacterDef } from './schemas/character.ts';
@@ -87,6 +88,7 @@ const SINGLE_FILES = {
   'expansion.json': ExpansionSchema,
   'calendar.json': CalendarSchema,
   'relationship.json': RelationshipSchema,
+  'partner_lines.json': PartnerLinesSchema,
   'dates.json': DatesSchema,
   'memorial_prompts.json': MemorialPromptsSchema,
   'costumes.json': CostumesSchema,
@@ -332,6 +334,8 @@ export interface LoadedContent {
   /** Events, from every pack (docs/02 §11.8, T6-09). */
   readonly events: readonly EventDef[];
   readonly relationship: Relationship;
+  /** The learning partner's lines (T9-01). */
+  readonly partnerLines: PartnerLines;
   readonly dates: Dates;
   /** Memorial prompts (docs/11 §5.3, T6-13). */
   readonly memorials: MemorialPrompts;
@@ -467,6 +471,7 @@ function analyze(files: readonly ContentFile[]): {
     characters: items<CharacterDef>('characters'),
     events: items<EventPack>('events').flatMap((p) => p.events),
     relationship: parsed.single['relationship.json'] as Relationship,
+    partnerLines: parsed.single['partner_lines.json'] as PartnerLines,
     dates: parsed.single['dates.json'] as Dates,
     memorials: parsed.single['memorial_prompts.json'] as MemorialPrompts,
     costumes: parsed.single['costumes.json'] as Costumes,
@@ -534,6 +539,10 @@ function analyze(files: readonly ContentFile[]): {
       .filter((ch) => ch.role === 'RIVAL' && loaded.league.teams.find((t) => t.id === ch.team)?.user)
       .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'team', message: 'a rival plays for another club' })),
     // The lead character (ADR-011): a MAIN one, and her opening event exists with her as A.
+    // partner_lines.json (T9-01): each set is a French-speaking character's (or `default`).
+    ...Object.keys(loaded.partnerLines.sets)
+      .filter((id) => id !== 'default' && !loaded.characters.some((c) => c.id === id && c.nativeLang === 'fr'))
+      .map((id) => ({ file: 'partner_lines.json', where: `sets.${id}`, message: `${id} is not a French-speaking character` })),
     ...(loaded.characters.some((m) => m.id === loaded.relationship.lead.character && m.role === 'MAIN')
       ? []
       : [{ file: 'relationship.json', where: 'lead.character', message: `${loaded.relationship.lead.character} is not a MAIN character` }]),

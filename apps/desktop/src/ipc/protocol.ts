@@ -4,7 +4,7 @@
  * which runs them on the SqlExecutor (Tauri `invoke`) and sends the answer back.
  * @see docs/07_tech_architecture.md §3.3
  */
-import type { FacilityKind, Menu, StaffRole } from '@etoile/content';
+import type { FacilityKind, Menu, PartnerLineSet, StaffRole } from '@etoile/content';
 import type { Answer, DayAction, DayKind, DaySlot, Difficulty, Location, Offer, PracticePlan, TimeOfDay, TradeVerdict, Weather } from '@etoile/core';
 import type {
   DefensePlan,
@@ -1471,7 +1471,14 @@ export interface PartnerData {
   readonly affinityOn: boolean;
   /** What she says (`{word}`, `{meaning}`, `{example}`, `{exampleJa}`). */
   readonly lines: { readonly GREET: readonly string[]; readonly DONE: readonly string[]; readonly EXAMPLE: readonly string[]; readonly EVENT: readonly string[] };
+  /** Her lines during a session, French with a translation (T9-01; her own set, else the default). */
+  readonly talk: PartnerLineSet;
+  /** Her picture by expression (T9-01): the MAIN variant for a study evening in casual clothes. */
+  readonly faces: Readonly<Partial<Record<PartnerFace, PlayerArt>>>;
 }
+
+/** The expressions the learning screen shows (docs/11 §3, T9-01). */
+export type PartnerFace = 'NORMAL' | 'SMILE' | 'SHY' | 'SURPRISED' | 'FRUSTRATED';
 
 /** What came of an event or a plain talk: the reply, and the affinity and morale it moved. */
 export interface EventOutcome {
