@@ -1,0 +1,2177 @@
+{
+  "id": "romance_seasonal",
+  "events": [
+    {
+      "id": "romance_seasonal_01",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "一粒ぶんの距離",
+      "when": {
+        "months": [
+          2
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "PRACTICE",
+          "OFF",
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true,
+            "closest": true
+          }
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 1,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "バレンタインの週の夜。{A}から「うちに寄って」とだけ連絡が来た。部屋に入ると、テーブルに小さな箱がひとつ置いてある。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "チームのみんなに配ったのとは、別のやつ。……これは、ひとつしか作ってない。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "箱の中には、形の少しずつ違うチョコレートが六粒。どれもいびつで、どれもていねいだった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "味見、してくれる？ ……あのね、ひとつだけ、食べさせてあげてもいい？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "feed",
+          "textJa": "「お願い」と目を閉じる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "唇にチョコレートが触れて――そのあとに、もう少しやわらかいものが触れた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……甘かった？ こっちは、すごく甘かった。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "顔を真っ赤にした{A}は、残りの五粒を、なぜか自分の口にばかり運んでいった。"
+            }
+          ]
+        },
+        {
+          "id": "share",
+          "textJa": "「一緒に一粒ずつ食べよう」と箱を差し出す",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。そっちのほうが、長く楽しめるね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "一粒ごとに感想を言い合ううちに、箱はゆっくり空になった。最後の一粒は、半分ずつ。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "romance_seasonal_02",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "名前のないカード",
+      "when": {
+        "months": [
+          2
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true,
+            "closest": true
+          }
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "バレンタインの週。球団事務所のデスクに戻ると、書類の山の上に、赤いリボンの小箱が載っていた。添えられたカードは白紙のままだ。",
+          "location": "office"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ドアの陰で、{A}が様子をうかがっている。目が合った瞬間、わかりやすく肩が跳ねた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、えっと……それ、みんなに配った分とは、別。……理由は、聞かないでくれると助かる。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "カードは……何て書けばいいか、分からなくなっちゃって。と、とにかく、食べてね。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "eat_now",
+          "textJa": "その場で一粒食べて「おいしい」と伝える",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ほ、本当？ ……よかった。三回作り直したの、無駄じゃなかった。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "言ってから口を押さえた{A}は、「今のも聞かなかったことに」と言い残して、廊下を早足で去っていった。"
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "textJa": "「大事に食べる」とカードごと引き出しにしまう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……カード、何も書いてないのに？",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、そのうち……ちゃんと書けるようになったら、書く。いつか。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "romance_seasonal_03",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "キッチンのお返し",
+      "when": {
+        "months": [
+          3
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "PRACTICE",
+          "OFF",
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true,
+            "closest": true
+          }
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "今月はホワイトデー。お返しの包みを持って{A}の部屋を訪ねると、彼女はキッチンで何かを温めていた。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "いらっしゃい。お返しをもらう側がごはんの用意してるの、変だよね。でも、待ってるとそわそわしちゃって。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "食後、包みを開けた{A}は、しばらく黙って中身を見つめていた。それから、包み紙をていねいにたたみはじめる。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ありがとう。すごくうれしい。だから、欲張りついでに、もうひとつだけ。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "少しだけ、ぎゅってしてほしい。……それで、今年のお返しは全部。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hug",
+          "textJa": "何も言わずに抱きしめる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "腕の中で、{A}が小さく息を吐いた。背中に回された手に、少しずつ力がこもる。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……三倍返しって、こういうことだったんだね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "dance",
+          "textJa": "「その前に」と手を差し出して、音楽をかける",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "え、踊るの？ ここで？ ……ふふ、いいよ。足を踏んだら、ごめんね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "狭いキッチンで、ふたりはゆっくり揺れた。曲が終わるころには、{A}はすっかり笑い疲れていた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "romance_seasonal_04",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "キャンディの包み",
+      "when": {
+        "months": [
+          3
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "PRACTICE",
+          "OFF",
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true,
+            "closest": true
+          }
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "今月はホワイトデー。仕事の帰りぎわ、クラブハウスの出口で{A}を呼び止めた。",
+          "location": "city"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "小さな包みを渡すと、{A}は受け取ったまま固まった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "これ……先月の、お返し？ わざわざ？ ……覚えててくれたんだ。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "どうしよう。ここで開けたら、顔が変になりそう。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "walk",
+          "textJa": "「駐車場まで送るよ」と並んで歩く",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "駐車場までの短い道。{A}は包みを両手で持ったまま、一度もこちらを見なかった。けれど、歩く速さはずっと合わせてくれていた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……今日のこと、帰ってからゆっくり思い出す。おやすみなさい。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "goodbye",
+          "textJa": "「気をつけて帰って」と手を振る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "うん。……GMも。ありがとう。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "数歩進んでから振り返った{A}が、包みを掲げて、もう一度だけ手を振った。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "romance_seasonal_05",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "干上がった湖の凧",
+      "when": {
+        "months": [
+          4
+        ],
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true,
+            "closest": true
+          }
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 1,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "春の休日。風の強い日を選んで、{A}と郊外の干上がった湖へ車を走らせた。見渡すかぎり、ひび割れた白い地面が続いている。",
+          "location": "drive"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "途中の店で買った安い凧は、三度目でようやく風をつかんだ。糸がぐんと張って、空の高いところで赤い菱形が踊る。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "上がった！ ……すごい、引っぱられる。風って、こんなに力があるんだね。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "糸巻きを握ったまま、{A}がこちらを振り返った。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえ、後ろから一緒に持って。……ひとりだと飛ばされそうだから。っていうのは、半分だけ本当。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hold",
+          "textJa": "後ろから腕を回して、糸を一緒に握る",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "背中ごしに、{A}の鼓動が伝わってくる気がした。凧は、ふたりの手の上で、いつまでも落ちなかった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……うん。これなら、どこまででも上げられる。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "take_turns",
+          "textJa": "隣に立って「交代で持とう」と手を差し出す",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、次はGMの番。……落としたら、罰ゲームね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "交代で糸を握るうちに日が傾いて、ひび割れた地面に、ふたりと凧の影が長く伸びた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "romance_seasonal_06",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "一夜だけの花",
+      "when": {
+        "months": [
+          4
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "PRACTICE",
+          "OFF",
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true,
+            "closest": true
+          }
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "春の夜。{A}からメッセージが届いた。「植物園で、一晩しか咲かないサボテンの花が今夜開くらしいの。……一緒に、見に行かない？」",
+          "location": "city"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "閉園後の特別公開。温室の奥で、白い大きな花がゆっくりとほどけていく。甘い香りが、湿った空気に溶けた。",
+          "location": "museum"
+        },
+        {
+          "speaker": "A",
+          "textJa": "朝には、もう閉じちゃうんだって。……誰かと見たかったの。ひとりで見るのは、もったいない気がして。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "誰か、っていうか……。ううん、なんでもない。来てくれて、うれしい。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "walk",
+          "textJa": "帰り道、家の近くまで送っていく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "夜道を並んで歩く。{A}は何度か何か言いかけて、そのたびに花の話に戻った。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……今夜のこと、たぶん、ずっと覚えてる。じゃあ、おやすみ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "goodbye",
+          "textJa": "「誘ってくれてありがとう」と温室の前で別れる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "こちらこそ。……また何か咲いたら、誘ってもいい？",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "タクシーの窓越しに、{A}が小さく手を振った。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "romance_seasonal_07",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "日付が変わる前に",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "PRACTICE",
+          "OFF",
+          "RECOVERY"
+        ],
+        "birthdayOf": "A"
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true,
+            "closest": true
+          }
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 1,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "{A}の誕生日。チームのお祝いがお開きになったあと、ふたりで夜道を歩いて帰った。部屋の前に着いても、{A}はなかなか鍵を出そうとしない。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "みんなにお祝いしてもらって、もう十分すぎるくらいなのに。……こっちのほうが、ずっと楽しみだった。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "小さな箱を渡す。中身を見た{A}は、言葉を探すように何度か口を開いて、結局、何も言わずに箱を胸に抱いた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "誕生日が終わるまで、まだ少しあるよね。……わがまま、言ってもいい？ 目、閉じて。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "close_eyes",
+          "textJa": "言われたとおり目を閉じる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "頬に、それから唇に、そっと触れる感触。目を開けると、{A}が廊下の灯りの下で、真っ赤な顔で笑っていた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "プレゼントのお礼。……それと、来年の分の予約。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "wish",
+          "textJa": "「先に、願いごとを聞かせて」と笑う",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "願いごと？ うーん……来年も、この場所で同じことを聞いてくれること。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "{A}はそう言って、こちらの手をそっと握った。日付が変わるまで、ふたりはドアの前で話し続けた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "romance_seasonal_08",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "宴のあとの帰り道",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "PRACTICE",
+          "OFF",
+          "RECOVERY"
+        ],
+        "birthdayOf": "A"
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true,
+            "closest": true
+          }
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "{A}の誕生日。チームの夕食会がお開きになり、みんなが三々五々帰っていく。",
+          "location": "city"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "片付けを手伝っていた{A}が、最後まで残っていたこちらに気づいて、少し迷うように近づいてきた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日はありがとう。……GMからの「おめでとう」、まだちゃんと聞いてない気がして。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、催促じゃないよ。ただ……聞けたら、今日がもっといい日になるかなって。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "walk",
+          "textJa": "「誕生日おめでとう」と伝えて、家まで送る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。ありがとう。すごく、ちゃんと届いた。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "帰り道、{A}はずっと上機嫌で、信号待ちのたびに夜空を見上げていた。玄関の前で、名残惜しそうに一度だけ振り返る。"
+            }
+          ]
+        },
+        {
+          "id": "goodbye",
+          "textJa": "「おめでとう。いい一年になるように」と言って見送る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いい一年……。うん、きっとなる。だって、始まりがもういいもの。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "{A}は小さく手を振って、夜の通りへ歩いていった。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "romance_seasonal_09",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "提灯の途切れた路地",
+      "when": {
+        "months": [
+          7,
+          8
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true,
+            "closest": true
+          }
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 2,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夏の夜、街の日系人会が開く夏祭り。待ち合わせ場所に現れた{A}は、浴衣を着ていた。",
+          "location": "festival"
+        },
+        {
+          "speaker": "A",
+          "textJa": "着付け、思ったより時間がかかった。……どう？ 変じゃない？",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "慣れない下駄で歩幅は小さい。人混みに押されるたび、{A}の肩がぴたりと腕に寄り添う。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はぐれたら困るから。……って、言い訳。本当は、くっついていたいだけ。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "提灯の明かりが途切れた路地の入り口で、{A}が袖を引いて立ち止まった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ちょっとだけ、こっちに来て。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "alley",
+          "textJa": "引かれるまま、路地へ入る",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "祭りのざわめきが少し遠くなる。{A}がそっと顔を寄せて、唇が重なった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ずっと、こうしたかった。お祭りの音、まだ聞こえるね。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "shaved_ice",
+          "textJa": "「かき氷を半分こしよう」と屋台を指さす",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ふふ、ずるい。かわされたのに、うれしいなんて。いちごがいい。",
+              "expression": "SMILE",
+              "location": "food_stall"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "ひとつのかき氷を、交互にすくう。{A}の舌が真っ赤になって、ふたりで笑った。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "romance_seasonal_10",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "輪投げの景品",
+      "when": {
+        "months": [
+          7,
+          8
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true,
+            "closest": true
+          }
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 1,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夏祭りの夜。屋台の並ぶ通りで、偶然{A}と出くわした。チームメイトたちとは、人混みではぐれてしまったらしい。",
+          "location": "festival"
+        },
+        {
+          "speaker": "A",
+          "textJa": "よかった、知ってる顔。……ねえ、せっかくだし、少しだけ一緒に回ってもいい？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "輪投げの屋台で、{A}は真剣な顔で最後の輪を投げ、小さなぬいぐるみを手に入れた。それを、迷わずこちらに差し出す。",
+          "location": "food_stall"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はい、今日の記念。……持っててくれたら、うれしい。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "人の波に押されて、{A}がよろめいた。とっさに支えた腕に、彼女の手がしがみつく。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hold",
+          "textJa": "人混みを抜けるまで、手を離さずに歩く",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "通りの出口まで、{A}は黙って手を引かれていた。人混みを抜けても、すぐには離さなかった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……家まで、送ってくれる？ もう少しだけ、お祭りの続きがしたいから。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "goodbye",
+          "textJa": "チームメイトのところまで送り届けて、手を振る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとう。……ぬいぐるみ、ちゃんと飾ってね。約束。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "仲間の輪に戻っていく{A}が、一度だけ振り返った。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "romance_seasonal_11",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "湖畔の車内から",
+      "when": {
+        "months": [
+          7
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF",
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true,
+            "closest": true
+          }
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 1,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "独立記念日の週。街なかの花火は人でいっぱいだからと、{A}の提案で、郊外の湖まで車を走らせた。",
+          "location": "night_drive"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "湖畔に車を止めて、窓を開ける。対岸の空に花火が開き、少し遅れて、音が湖面を渡ってきた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "光ってから音が来るまで、三つ数えられる。……ここなら、音まで独り占めだね。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "最後の大きな花火が上がったとき、{A}がシートの間から身を乗り出してきた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ねえ。花火の音で、聞こえなかったことにしてもいいから。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "lean",
+          "textJa": "彼女のほうへ顔を寄せる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "湖面に映った光が揺れる。遅れて届いた音が、ふたりのあいだで鳴った。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……三つ数えるつもりだったのに。数え忘れちゃった。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "hand",
+          "textJa": "コンソール越しに手を握る",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。これも、いい。花火が終わるまで、離さないで。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "煙がゆっくり流れていく空を、ふたりは手をつないだまま見上げていた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "romance_seasonal_12",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "熱帯夜のアイスキャンディ",
+      "when": {
+        "months": [
+          7,
+          8
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true,
+            "closest": true
+          }
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夏の夜。日が沈んでも、気温はなかなか下がらない。残業していた事務所のドアが、控えめにノックされた。",
+          "location": "office"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "顔をのぞかせた{A}の手には、霜のついたアイスキャンディが二本。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "まだ明かりがついてたから。……お店で、気づいたら二本買ってた。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "事務所の外の階段に並んで腰かける。乾いた夜風の向こうで、遠くのネオンがにじんでいた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "暑いのに、なんでわざわざ外で食べてるんだろうね。……でも、中より、こっちがいい。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sit",
+          "textJa": "食べ終わるまで並んで座り、駐車場まで送る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "溶けかけたアイスを急いでかじりながら、とりとめのない話をした。棒だけになっても、{A}はなかなか立ち上がらなかった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……次に暑い夜も、明かりがついてたら、また買ってくる。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "goodbye",
+          "textJa": "「ありがとう。気をつけて帰って」と見送る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "うん。お仕事、ほどほどにね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "角を曲がる前に、{A}はアイスの棒を小さく振ってみせた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "romance_seasonal_13",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "ホラー映画と毛布",
+      "when": {
+        "months": [
+          10
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "PRACTICE",
+          "OFF",
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true,
+            "closest": true
+          }
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 1,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "十月の夜。{A}の部屋のテーブルに、くり抜いたカボチャのランタンと、ホラー映画のディスクが三枚並んでいた。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ハロウィンの週だから、怖いのを見ようと思って。……自分で選んだんだけど、正直、一本目から自信ない。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "一本目の半ばで、{A}は毛布にくるまったまま、じりじりとこちらへ寄ってきた。二本目に入るころには、腕にぴったりくっついている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……怖いんじゃないよ。寒いだけ。……うそ。怖い。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "次に大きい音がしたら……しがみついても、いい？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "blanket",
+          "textJa": "毛布を広げて、ふたりでくるまる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ひとつの毛布にふたりでくるまる。画面で悲鳴が上がるたび、{A}の腕にぎゅっと力がこもった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……三本目、見なくていいかも。こっちのほうが、ずっといい。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "lights",
+          "textJa": "「明かりをつけて、お菓子休憩にしよう」と提案する",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "賛成……！ 本当は、一本目の途中から言いたかった。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "明るくなった部屋で、ふたりはカボチャのクッキーをつまみながら、さっきの場面に文句を言い合った。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "romance_seasonal_14",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "迷路の出口まで",
+      "when": {
+        "months": [
+          10
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF",
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true,
+            "closest": true
+          }
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 1,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "十月の夜。郊外のカボチャ農園が、ハロウィンの時期だけ開く夜のトウモロコシ迷路。チームで来たはずが、入口のくじで{A}と二人組になった。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "平気、平気。ただの畑だし。……でも、GMが先に歩いてくれる？",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "背の高い茎のあいだから、仮装したスタッフがいきなり飛び出した。次の瞬間、{A}はこちらの腕に両手でしがみついていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "い、今のは反射！ ……でも、出口まで、このままでもいい？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "arm",
+          "textJa": "「出口まで貸すよ」と腕を預けたまま歩く",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "出口の明かりが見えても、{A}はなかなか腕を離さなかった。夜風に当たって、ようやく自分の格好に気づいたらしい。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……みんなには内緒ね。帰り、車まで一緒に歩いてくれたら、もっと内緒にできる。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "lead",
+          "textJa": "「大丈夫、もうすぐ出口だよ」と励まして先導する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "う、うん……。ありがとう。GMの背中を見てたら、平気だった。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "出口で待っていた仲間たちに、{A}は「ぜんぜん怖くなかった」と胸を張ってみせた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "romance_seasonal_15",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "ヤドリギの下で",
+      "when": {
+        "months": [
+          12
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "PRACTICE",
+          "OFF",
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true,
+            "closest": true
+          }
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "クリスマスの近い夜。ふたりで、ストリップのホテルのロビーへ飾りを見に来た。毎年この時期、天井まで届く花と光の飾りで埋め尽くされる場所だ。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜も更けて人影のまばらになったころ、ロビーの隅のベンチに座る。{A}が、ポケットから小さな包みを取り出した。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "プレゼント。小さなスノードーム。……砂漠に雪を降らせたくて。部屋に置いて、たまに振ってね。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ふと見上げると、ちょうどふたりの頭上に、ヤドリギの飾りが吊るされていた。{A}もそれに気づいて、目を丸くする。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……知ってる？ ヤドリギの下では、キスを断れないんだって。……なんて、断ってもいいけど。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "kiss",
+          "textJa": "「断らないよ」と答える",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "{A}がこちらの襟元をそっとつかんで、唇を重ねた。ロビーのざわめきが、一瞬だけ遠くなる。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……メリークリスマス。来年も、このヤドリギの下に来ようね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "snow_globe",
+          "textJa": "「さっそく振ってみよう」とスノードームを手に取る",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ふふ、うん。ほら、雪。ふたりのところにだけ降ってる。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "ガラスの中で舞う小さな雪を、ふたりは肩を並べて、それが積もりきるまで眺めていた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "romance_seasonal_16",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "光の住宅街",
+      "when": {
+        "months": [
+          12
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "PRACTICE",
+          "OFF",
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true,
+            "closest": true
+          }
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "十二月の夜。{A}が「家ごとにすごい飾りつけをしてる通りがあるんだって」と、スマホの地図を見せてきた。",
+          "location": "office"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "車でゆっくり通りを抜ける。屋根から庭まで電飾で埋めた家々が、窓の外を流れていった。",
+          "location": "night_drive"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わ、あの家、トナカイが九頭いる。……あっちは、サンタが屋根から落ちかけてる。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "こういうのって、誰と見るかで全然違うんだね。……今日は、すごく楽しい。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "walk",
+          "textJa": "車を降りて最後の一区画を歩き、家まで送る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "白い息を吐きながら、光のトンネルを並んで歩く。{A}は玄関の前まで来ても、しばらく電飾の話をやめなかった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……帰りたくない、なんて言ったら困るよね。おやすみ、GM。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "goodbye",
+          "textJa": "「来年も見に来よう」と言って、彼女の家の前で降ろす",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "来年も……。うん、約束ね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "車が角を曲がるまで、{A}は門の前で手を振っていた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "romance_seasonal_17",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "ひと足早いカウントダウン",
+      "when": {
+        "months": [
+          12
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "PRACTICE",
+          "OFF",
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true,
+            "closest": true
+          }
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 1,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "年の瀬の夜。ストリップの大通りでは、年越しのカウントダウンに向けて、大きな舞台が組み上がりつつあった。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "当日は人がすごいし、ゆっくり話せないよね。……だから、今夜、先にやっちゃわない？ ふたりだけのカウントダウン。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ネオンを見下ろす歩道橋の上、午前零時まであと一分。{A}はスマホの時計をこちらに向けて、真剣な顔で秒を読みはじめた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……五、四、三……。ねえ、ゼロになったら、ひとつだけ、好きにさせて。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "zero",
+          "textJa": "うなずいて、ゼロを待つ",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "「ゼロ」。その声と同時に、{A}がこちらの首に腕を回して、唇を重ねた。眼下のネオンが、いっせいに瞬いた気がした。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ひと足早いけど、今年の締めくくり。本番の夜にも、もう一回ね。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "high_five",
+          "textJa": "ゼロと同時に、両手でハイタッチを求める",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ゼロ！ ……あはは、ハイタッチ？ うん、それもふたりらしいね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "合わせた手を、{A}はそのまま指を絡めて、しばらく離さなかった。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "romance_seasonal_18",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "今年はじめての朝日",
+      "when": {
+        "months": [
+          1
+        ],
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true,
+            "closest": true
+          }
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "年が明けて最初の休み。今年の朝日を見に行こうと言い出したのがどちらだったかは、もう思い出せない。",
+          "location": "city"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜明け前の砂漠。冷え切った空気の中、車のボンネットに寄りかかって東の空を待つ。{A}は手袋をした手を、何度もこすり合わせていた。",
+          "location": "drive"
+        },
+        {
+          "speaker": "A",
+          "textJa": "寒いね。……でも、来てよかった。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "山の稜線が白み、やがて金色の光が砂の上を走った。{A}はまぶしそうに目を細めて、小さく何かを祈っていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……願いごとは秘密。でも、今年最初に見た朝日の隣に、GMがいてよかった。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "breakfast",
+          "textJa": "帰りに温かい朝ごはんを買って、家まで送る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "やった。……朝ごはんまで一緒なんて、ちょっと贅沢。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "家の前で車を降りた{A}は、窓越しにもう一度、「今年もよろしくね」と口を動かした。"
+            }
+          ]
+        },
+        {
+          "id": "handshake",
+          "textJa": "「今年もよろしく」と握手を求める",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "握手……ふふ、GMらしい。うん、今年もよろしくお願いします。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "握った手は、さっきまでの寒さが嘘みたいに温かかった。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "romance_seasonal_19",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "雪山への日帰り",
+      "when": {
+        "months": [
+          1,
+          2
+        ],
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true,
+            "closest": true
+          }
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 1,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "冬の休日。街から一時間ほど車を走らせると、景色は砂漠から、雪をかぶった松林に変わった。",
+          "location": "drive"
+        },
+        {
+          "speaker": "A",
+          "textJa": "本当に雪だ。……ラスベガスから一時間で、こんな場所があるなんて。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "雪合戦は、{A}の圧勝だった。最後の一球を投げ終えた彼女が、息を弾ませて駆け寄ってくる。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GMの手、真っ赤。……ほら、貸して。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "{A}は自分の手袋を外し、こちらの手を両手で包むと、そのまま自分のコートのポケットに引き入れた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あったかいでしょ。……ねえ、もう少し、近くに来て。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "closer",
+          "textJa": "言われるまま、距離を詰める",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "額がこつんと触れる。白い息がまざりあって、{A}がくすぐったそうに笑った。それから、そっと唇が触れた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……冷たいね。でも、今のでちょっとあったまった。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "lodge",
+          "textJa": "「ロッジで温かいものを飲もう」と手を引く",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "うん、賛成。……手は、ポケットに入れたままね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "ロッジの窓ぎわで、湯気の立つカップを並べる。{A}の頬は、まだ雪合戦の色をしていた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "romance_seasonal_20",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "片方の手袋",
+      "when": {
+        "months": [
+          1,
+          2
+        ],
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true,
+            "closest": true
+          }
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "冬の休日。チームの何人かで、郊外の雪山へ日帰りで出かけた。",
+          "location": "drive"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "みんながそり滑りに夢中になっている間、{A}はひとりで小さな雪だるまを作っていた。素手の指先が赤い。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "手袋、そりの上で片方なくしちゃって。……でも、もう少しで完成だから。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、GM。顔をどうしよう。石が見つからないの。……一緒に、考えてくれる？",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "glove",
+          "textJa": "自分の手袋を片方貸して、一緒に仕上げる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "片方ずつ手袋をはめて、ふたりで雪だるまの顔を作る。松ぼっくりの目は、少し離れすぎていた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……この雪だるま、ちょっとGMに似てる。冗談だよ。手袋、帰りの車まで借りててもいい？",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "drink",
+          "textJa": "「手が冷えるよ」と、売店へ温かい飲み物を買いに行く",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとう。……戻ってくるまでに、完成させておくね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "カップを持って戻ると、雪だるまの胸には、小枝で小さなハートが描かれていた。{A}は「たまたま」と言って目をそらした。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
