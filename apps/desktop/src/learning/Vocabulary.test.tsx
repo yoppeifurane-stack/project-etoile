@@ -28,7 +28,7 @@ describe('learning screen (T5-07)', () => {
     fireEvent.click(screen.getByRole('button', { name: '5分' }));
     // Recognition of a1-0001 « être »: the right meaning is one of four.
     await screen.findByText('être');
-    const right = screen.getAllByRole('button').find((b) => /^\d\. ～である$/.test(b.textContent ?? ''));
+    const right = screen.getAllByRole('button').find((b) => /^\d～である$/.test(b.textContent ?? ''));
     expect(right).toBeTruthy();
     fireEvent.click(right!);
     await screen.findByText('✔ 正解');

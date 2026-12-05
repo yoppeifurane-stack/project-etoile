@@ -52,7 +52,7 @@ describe('the learning jingles (T9-02)', () => {
     await open(undefined, cues);
     fireEvent.click(screen.getByRole('button', { name: '5分' }));
     await screen.findByText('être');
-    fireEvent.click(screen.getAllByRole('button').find((b) => /^\d\. ～である$/.test(b.textContent ?? ''))!);
+    fireEvent.click(screen.getAllByRole('button').find((b) => /^\d～である$/.test(b.textContent ?? ''))!);
     await screen.findByText('✔ 正解');
     expect(cues).toEqual(['learning.answer:CORRECT']);
     fireEvent.click(screen.getByRole('button', { name: '次へ ▶' }));
@@ -69,7 +69,7 @@ describe('the partner in a session (T9-01)', () => {
     await screen.findByText('être');
     expect(shown()).toBe('art://normal');
     expect(screen.getByText(/^START fr/)).toBeTruthy();
-    const right = screen.getAllByRole('button').find((b) => /^\d\. ～である$/.test(b.textContent ?? ''))!;
+    const right = screen.getAllByRole('button').find((b) => /^\d～である$/.test(b.textContent ?? ''))!;
     fireEvent.click(right);
     await screen.findByText('✔ 正解');
     expect(shown()).toBe('art://smile');
@@ -84,7 +84,7 @@ describe('the partner in a session (T9-01)', () => {
     await open({ available: async () => true, speak: async (s) => void said.push(s) });
     fireEvent.click(screen.getByRole('button', { name: '5分' }));
     await screen.findByText('être');
-    const wrong = screen.getAllByRole('button').find((b) => /^\d\. /.test(b.textContent ?? '') && !/～である/.test(b.textContent ?? ''))!;
+    const wrong = screen.getAllByRole('button').find((b) => b.querySelector('.learn-key') && !/～である/.test(b.textContent ?? ''))!;
     fireEvent.click(wrong);
     await screen.findByText(/✘/);
     expect(shown()).toBe('art://surprised');
@@ -105,7 +105,7 @@ describe('the partner in a session (T9-01)', () => {
     fireEvent.click(screen.getByRole('tab', { name: '学習' }));
     fireEvent.click(await screen.findByRole('button', { name: '5分' }));
     await screen.findByText('être');
-    fireEvent.click(screen.getAllByRole('button').find((b) => /^\d\. ～である$/.test(b.textContent ?? ''))!);
+    fireEvent.click(screen.getAllByRole('button').find((b) => /^\d～である$/.test(b.textContent ?? ''))!);
     await screen.findByText('✔ 正解');
     expect(shown()).toBe('art://smile');
     expect(screen.queryByText(/ fr \d$/)).toBeNull();
