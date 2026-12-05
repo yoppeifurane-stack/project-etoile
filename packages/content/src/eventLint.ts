@@ -18,6 +18,9 @@ export interface EventIssue {
 const ADULT = 20;
 
 /** @see docs/02 §11.8 */
+/** The flags the game sets itself, not an event (ADR-011). */
+export const GAME_FLAGS = ['opening', 'first_talk'] as const;
+
 export function checkEvents(events: readonly { readonly pack: string; readonly event: EventDef }[], characters: readonly CharacterDef[]): EventIssue[] {
   const out: EventIssue[] = [];
   const chars = new Map(characters.map((c) => [c.id, c]));
@@ -29,7 +32,8 @@ export function checkEvents(events: readonly { readonly pack: string; readonly e
     byId.set(e.id, e);
   }
   // The flags some event sets: a flag no event sets can never be had.
-  const setFlags = new Set<string>();
+  // `opening`: the flag a new game sets for the lead's opening event (ADR-011).
+  const setFlags = new Set<string>(GAME_FLAGS);
   const effectsOf = (e: EventDef): EventEffect[] => [...e.effects, ...e.choices.flatMap((c) => c.effects)];
   for (const e of byId.values()) for (const x of effectsOf(e)) if (x.type === 'FLAG') setFlags.add(x.flag);
   for (const { pack, event: e } of events) {

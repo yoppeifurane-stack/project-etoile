@@ -22,6 +22,8 @@ export async function stageAction(db: SqlExecutor, action: 'TALK' | 'COACHING' |
     return outing(db, partner, spot);
   }
   const who = action === 'TALK' ? (partner ?? (await stageData(db)).character?.playerId) : partner;
+  // The GM's first talk (ADR-011): from now on the stage is drawn, the lead no longer kept on it.
+  if (action === 'TALK') await db.execBatch([{ sql: "INSERT OR IGNORE INTO story_flags (scope, flag, value) VALUES ('GLOBAL', 'first_talk', 1)", params: [] }]);
   const pick = await drawEvent(db, calendar, action, who);
   if (pick) return { event: await eventView(db, pick.event, pick.cast) };
   const rel = content().relationship;

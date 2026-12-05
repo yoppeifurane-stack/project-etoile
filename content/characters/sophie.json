@@ -17,7 +17,7 @@
   "growthType": "NORMAL",
   "personality": "COOL",
   "ovr": 50,
-  "jersey": 12,
+  "jersey": 81,
   "personalityJa": "上品だが、からかい好き。相手の反応を見て楽しむ。",
   "hobbiesJa": [
     "カフェ巡り",
@@ -36,9 +36,23 @@
   "catchphraseJa": "ほら、言ってみて？",
   "storyJa": "異国でのプロ生活と言葉の壁。GM のフランス語の先生役になる。",
   "looks": {
-    "hairJa": "栗色のゆるい巻き髪",
-    "eyesJa": "緑",
-    "vibeJa": "すらりとした、余裕のある微笑み"
+    "hairJa": "明るい栗色のウェーブ",
+    "eyesJa": "琥珀〜ヘーゼル",
+    "skinJa": "色白。薄いそばかす",
+    "bodyJa": "細身で豊かな曲線",
+    "vibeJa": "すらりとした、余裕のある微笑み",
+    "en": "light chestnut wavy hair, amber-hazel eyes, fair skin with faint freckles, slender with soft curves, relaxed smile"
+  },
+  "appearance": {
+    "hairColor": "CHESTNUT",
+    "hairStyle": "WAVY",
+    "hairLength": "LONG",
+    "eyeColor": "HAZEL",
+    "skinTone": 2,
+    "build": "SLIM",
+    "features": [
+      "FRECKLES"
+    ]
   },
   "dateLikes": [
     "cafe",

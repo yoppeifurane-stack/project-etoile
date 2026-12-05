@@ -30,14 +30,28 @@
     "大声の口論",
     "インスタント食品"
   ],
-  "backgroundJa": "ゲント出身。フランス語とオランダ語を話す。十代でけがをして一度は競技をやめ、地元のパン屋で働いていた。最後の挑戦としてアメリカに来た。",
+  "backgroundJa": "ゲント出身。フランス語とオランダ語を話す。以前けがをして一度は競技をやめ、地元のパン屋で働いていた。最後の挑戦としてアメリカに来た。",
   "goalJa": "支える側から、主役としてもう一度輝く。",
   "catchphraseJa": "焦らない、焦らない",
   "storyJa": "一度競技をやめた選手の再挑戦。仲間を支える側から主役へ。",
   "looks": {
-    "hairJa": "ダークブロンドのショートボブ",
-    "eyesJa": "灰色がかった青",
-    "vibeJa": "大人びた、穏やかなまなざし"
+    "hairJa": "長い深紅（染め）",
+    "eyesJa": "オッドアイ（琥珀と水色）",
+    "skinJa": "色白。片目の下にほくろ",
+    "bodyJa": "長身。くびれ、とても大きな胸と丸い腰",
+    "vibeJa": "大人びた、穏やかなまなざし",
+    "en": "long dyed crimson hair, heterochromia (one amber eye, one pale blue eye), fair skin with a beauty mark under one eye, tall with a narrow waist, very large bust and round hips, calm mature gaze"
+  },
+  "appearance": {
+    "hairColor": "RED",
+    "hairStyle": "STRAIGHT",
+    "hairLength": "LONG",
+    "eyeColor": "AMBER",
+    "skinTone": 2,
+    "build": "ATHLETIC",
+    "features": [
+      "BEAUTY_MARK"
+    ]
   },
   "dateLikes": [
     "cafe",

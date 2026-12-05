@@ -35,9 +35,23 @@
   "catchphraseJa": "……想定内",
   "storyJa": "単身で渡米。言葉より読みで仲間とつながる。",
   "looks": {
-    "hairJa": "黒のショートカット",
-    "eyesJa": "黒",
-    "vibeJa": "表情の少ない、鋭いまなざし"
+    "hairJa": "黒髪の無造作なおだんご、長い前髪",
+    "eyesJa": "ローズレッド（カラコン）",
+    "skinJa": "色白。片目の下にほくろ、八重歯",
+    "bodyJa": "細身。くびれ、とても大きな胸",
+    "vibeJa": "表情の少ない、鋭いまなざし",
+    "en": "black hair in a messy bun with long bangs, rose-red eyes (colored contacts), fair skin with a beauty mark under one eye and a snaggletooth, slim with a narrow waist and very large bust, sharp expressionless gaze"
+  },
+  "appearance": {
+    "hairColor": "BLACK",
+    "hairStyle": "BUN",
+    "hairLength": "LONG",
+    "eyeColor": "BROWN",
+    "skinTone": 2,
+    "build": "SLIM",
+    "features": [
+      "BEAUTY_MARK"
+    ]
   },
   "dateLikes": [
     "museum",

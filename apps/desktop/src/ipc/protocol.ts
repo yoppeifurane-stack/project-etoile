@@ -1598,7 +1598,7 @@ export interface CharactersData {
       readonly goalJa: string;
       readonly catchphraseJa: string;
       readonly storyJa: string;
-      readonly looks: { readonly hairJa: string; readonly eyesJa: string; readonly vibeJa: string };
+      readonly looks: { readonly hairJa: string; readonly eyesJa: string; readonly skinJa?: string; readonly bodyJa?: string; readonly vibeJa: string };
       /** A rival's main character (her nickname). */
       readonly rivalOf?: string;
     };

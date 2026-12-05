@@ -186,6 +186,15 @@ export const RelationshipSchema = z.strictObject({
   }),
   /** The chance that a talk or a session finds an event (else the plain one). */
   actionEventChance: z.number().min(0).max(1),
+  /**
+   * The lead character (ADR-011, T7-11): her weight in the stage draw (the others' is 1), the event
+   * that opens a new game with her, and her place on the stage until the GM's first talk.
+   */
+  lead: z.strictObject({
+    character: z.string().min(1),
+    stageWeight: z.number().positive(),
+    openingEvent: z.string().min(1),
+  }),
   /** The settings of a new game until the player chooses (docs/02 §14.1, T6-12). */
   defaults: z.strictObject({
     fanService: z.number().int().min(0).max(3),
@@ -293,6 +302,8 @@ export const MemorialPromptsSchema = z.strictObject({
   version: z.string(),
   style: z.string().min(1),
   character: z.string().min(1),
+  /** A unique character's line (T7-11): `{look}` is her looks in English (`looks.en`). */
+  characterLook: z.string().min(1),
   /** When nobody is cast (a team milestone). */
   team: z.string().min(1),
   colors: z.string().min(1),

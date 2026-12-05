@@ -5,6 +5,7 @@ import initSqlJs from 'sql.js';
 import { describe, expect, it } from 'vitest';
 import { browserSaveStore } from '../save-slots/browser-store.ts';
 import { runJob } from './jobs.ts';
+import { content } from './content.ts';
 import type { AlbumData, DayData, MemorialData, StageData } from '../ipc/protocol.ts';
 
 const require = createRequire(import.meta.url);
@@ -34,6 +35,9 @@ describe('memorials (T6-13)', () => {
       expect(x.prompt).toMatch(/adult woman, \d+ years old/);
       expect(x.hash).toBeUndefined();
     }
+    // A unique character is drawn by her own looks (T7-11).
+    const looks = content().characters.find((c) => c.id === String(ch!['content_key']))!.looks.en!;
+    expect(m.items.every((x) => x.prompt.includes(looks))).toBe(true);
     const bond = m.items.find((x) => x.kind === 'BOND5')!;
     m = ((await runJob({ kind: 'setMemorialImage', id: bond.id, hash: 'f'.repeat(64) }, db)) as { data: MemorialData }).data;
     expect(m.items.find((x) => x.id === bond.id)?.hash).toBe('f'.repeat(64));
@@ -64,5 +68,26 @@ describe('memorials (T6-13)', () => {
     await db.execBatch(oldTemplate);
     m = ((await runJob({ kind: 'memorials' }, db)) as { data: MemorialData }).data;
     expect(m.items.find((x) => x.kind === 'FINALE')?.prompt.split('\n')[0]).toBe('flat watercolor');
+  });
+});
+
+describe('the team milestones (T7-11, ADR-011)', () => {
+  it('the first win: the lead and the two closest to the GM', { timeout: 240_000 }, async () => {
+    const db = browserSaveStore(await sqlJs).executor;
+    await runJob({ kind: 'newGame', masterSeed: '20270303', difficulty: 'NORMAL', now: '2027-03-01T10:00:00Z', start: 'O1' }, db);
+    await db.execBatch([
+      {
+        sql: `UPDATE matches SET status = 'FINAL', home_score = 21, away_score = 3 WHERE match_id =
+                (SELECT match_id FROM matches WHERE home_team_id = (SELECT team_id FROM teams WHERE is_user = 1) ORDER BY match_id LIMIT 1)`,
+        params: [],
+      },
+    ]);
+    const d = ((await runJob({ kind: 'advanceDay' }, db)) as { data: DayData }).data;
+    expect(d.memorials?.some((x) => x.kind === 'FIRST_WIN')).toBe(true);
+    const m = ((await runJob({ kind: 'memorials' }, db)) as { data: MemorialData }).data;
+    const win = m.items.find((x) => x.kind === 'FIRST_WIN')!;
+    expect(win.names).toHaveLength(3);
+    expect(win.names[0]).toBe('エヴァ');
+    expect(win.prompt).toContain(content().characters.find((c) => c.id === 'eva')!.looks.en!);
   });
 });

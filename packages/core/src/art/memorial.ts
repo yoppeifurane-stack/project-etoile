@@ -10,6 +10,8 @@ import { colorName, fillTemplate, promptVars, type PromptInput } from './prompt.
 export interface MemorialTemplate {
   readonly style: string;
   readonly character: string;
+  /** A unique character's line: `{look}` is her own looks (T7-11). */
+  readonly characterLook: string;
   readonly team: string;
   readonly colors: string;
   readonly adults: string;
@@ -27,7 +29,7 @@ export interface MemorialInput {
   readonly weather?: string | undefined;
   readonly colors: { readonly primary: string; readonly secondary: string };
   /** The characters in the picture (none: the team). */
-  readonly cast: readonly Omit<PromptInput, 'lang' | 'slot'>[];
+  readonly cast: readonly (Omit<PromptInput, 'lang' | 'slot'> & { readonly look?: string | undefined })[];
 }
 
 const WEATHER: Readonly<Record<string, string>> = {
@@ -48,7 +50,9 @@ export function memorialPrompt(t: MemorialTemplate, i: MemorialInput): string {
     i.cast.length === 0
       ? [t.team]
       : i.cast.map((c, n) => {
-          const line = fillTemplate(t.character, promptVars({ ...c, lang: 'en', slot: 'CARD' }), 'en');
+          // A unique character is drawn by her own looks (T7-11), a generated player by her appearance.
+          const body = c.look ? t.characterLook.replace('{look}', c.look) : t.character;
+          const line = fillTemplate(body, promptVars({ ...c, lang: 'en', slot: 'CARD' }), 'en');
           return i.cast.length === 1 ? line.replace(/\n/g, ' ') : `character ${n + 1}: ${line.replace(/\n/g, ' ')}`;
         });
   const colors = t.colors

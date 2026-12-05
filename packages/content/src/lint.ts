@@ -503,6 +503,12 @@ function analyze(files: readonly ContentFile[]): {
     // T6-08: a main character has a starting OVR; a rival's main character is a MAIN one; a rival's
     // position is none of the main nine's (docs/02 §11.1); the user's club is not a rival's.
     ...loaded.characters
+      .filter((ch) => ch.role === 'MAIN' && ch.looks.en === undefined)
+      .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'looks.en', message: 'a MAIN character needs her looks in English (the memorial prompts)' })),
+    ...loaded.characters
+      .filter((ch) => ch.jersey !== undefined && loaded.characters.some((o) => o.id !== ch.id && o.role === 'MAIN' && o.jersey === ch.jersey))
+      .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'jersey', message: `number ${ch.jersey} is another main character's` })),
+    ...loaded.characters
       .filter((ch) => ch.role === 'MAIN' && ch.ovr === undefined)
       .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'ovr', message: 'a MAIN character needs a starting OVR' })),
     ...loaded.characters
@@ -514,6 +520,13 @@ function analyze(files: readonly ContentFile[]): {
     ...loaded.characters
       .filter((ch) => ch.role === 'RIVAL' && loaded.league.teams.find((t) => t.id === ch.team)?.user)
       .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'team', message: 'a rival plays for another club' })),
+    // The lead character (ADR-011): a MAIN one, and her opening event exists with her as A.
+    ...(loaded.characters.some((m) => m.id === loaded.relationship.lead.character && m.role === 'MAIN')
+      ? []
+      : [{ file: 'relationship.json', where: 'lead.character', message: `${loaded.relationship.lead.character} is not a MAIN character` }]),
+    ...(loaded.events.some((e) => e.id === loaded.relationship.lead.openingEvent && e.cast.some((x) => x.role === 'A' && 'char' in x && x.char === loaded.relationship.lead.character))
+      ? []
+      : [{ file: 'relationship.json', where: 'lead.openingEvent', message: `${loaded.relationship.lead.openingEvent} is not an event with the lead as A` }]),
     ...(clubs.has(loaded.expansion.departed.id)
       ? [{ file: 'expansion.json', where: 'departed.id', message: `${loaded.expansion.departed.id} is a club of league.json` }]
       : []),

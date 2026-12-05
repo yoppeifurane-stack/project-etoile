@@ -68,7 +68,7 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
   const [u] = await db.query('SELECT team_id, abbr, cash_m FROM teams WHERE is_user = 1');
   const userId = Number(u?.['team_id'] ?? 0);
   const abbr = String(u?.['abbr'] ?? '');
-  // ③ The main characters on the roster (① the event cast and ② a milestone come with T6-09).
+  // ③ The main characters on the roster, weighted (① the event cast and ② a milestone come with T6-09).
   // The character layer at its least (docs/02 §14.1, T6-12): nobody on the stage, no outing.
   const settings = await eventSettings(db);
   const minimal = settings.display === 'MINIMAL';
@@ -77,12 +77,17 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
       WHERE c.role = 'MAIN' AND p.team_id = ? ORDER BY c.content_key`,
     [userId],
   );
+  // The lead (ADR-011): her weight in the draw, and the stage hers until the GM's first talk.
+  const lead = content().relationship.lead;
+  const [talked] = await db.query("SELECT 1 AS x FROM story_flags WHERE scope = 'GLOBAL' AND flag = 'first_talk'");
+  const leadHere = cast.some((r) => String(r['content_key']) === lead.character);
   const who = stageCharacter({
     seed,
     date: calendar.date,
     slot: calendar.slot,
     previous: previousSlot(calendar.date, calendar.slot),
-    candidates: cast.map((r) => ({ id: String(r['content_key']), weight: 1 })),
+    ...(leadHere && !talked ? { cast: lead.character } : {}),
+    candidates: cast.map((r) => ({ id: String(r['content_key']), weight: String(r['content_key']) === lead.character ? lead.stageWeight : 1 })),
   });
   let character: StageData['character'];
   if (who) {

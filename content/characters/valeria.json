@@ -35,8 +35,11 @@
   "catchphraseJa": "逃がさないから！",
   "storyJa": "エヴァの大学時代からの宿敵。エヴァの再起を誰より意識している。",
   "looks": {
-    "hairJa": "黒のロングを高い位置で結んだ髪",
-    "eyesJa": "黒",
-    "vibeJa": "鋭い目つきと、はじけるような笑顔"
+    "hairJa": "長いダークブルネットのウェーブ",
+    "eyesJa": "ヘーゼルがかった緑",
+    "skinJa": "明るいオリーブ",
+    "bodyJa": "長身、豊かな曲線",
+    "vibeJa": "鋭い目つきと、はじけるような笑顔",
+    "en": "long dark brunette wavy hair, hazel-green eyes, light olive skin, tall and curvy, sharp eyes and a bright smile"
   }
 }

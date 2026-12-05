@@ -29,6 +29,7 @@ import {
   promotionLines,
   validNickname,
   DIFFICULTIES,
+  jerseyNumbers,
 } from '@etoile/core';
 import {
   ATTR_CODES,
@@ -206,9 +207,29 @@ async function newGame(job: Extract<WorkerJob, { kind: 'newGame' }>, db: SqlExec
       settingStatement('romance', String(job.settings.romance)),
       settingStatement('display', job.settings.display),
     ]);
+  await db.execBatch(await openingStatements(db, c, job.settings?.display));
   const summary = await saveSummary(db);
   if (!summary) throw new Error('the new game was not written');
   return summary;
+}
+
+/**
+ * The lead's opening (ADR-011, T7-11): the flag her opening event needs and the event waiting on the
+ * stage, with her as A. Nothing when the character layer is at its least.
+ * @see docs/02 §11.8
+ */
+async function openingStatements(db: SqlExecutor, c: ReturnType<typeof content>, display: string | undefined): Promise<SqlStatement[]> {
+  const lead = c.relationship.lead;
+  const [p] = await db.query('SELECT player_id FROM characters WHERE content_key = ?', [lead.character]);
+  if (!p || p['player_id'] === null || display === 'MINIMAL') return [];
+  const cal = await calendarData(db);
+  return [
+    { sql: "INSERT OR REPLACE INTO story_flags (scope, flag, value) VALUES ('GLOBAL', 'opening', 1)", params: [] },
+    {
+      sql: 'INSERT OR REPLACE INTO pending_event (id, event_id, trigger, cast_json, date, slot, place) VALUES (1, ?, ?, ?, ?, ?, NULL)',
+      params: [lead.openingEvent, 'AUTO', JSON.stringify({ A: `P${Number(p['player_id'])}` }), cal.date, cal.slot],
+    },
+  ];
 }
 
 /**
@@ -228,13 +249,30 @@ async function expansionStatements(db: SqlExecutor, g: ReturnType<typeof newGame
   ];
   // The unique characters linked to their players: the main nine on the user's club, the rivals on theirs (T6-08).
   const players = await db.query(
-    `SELECT p.player_id, p.first_name, p.last_name, t.abbr, t.is_user FROM players p JOIN teams t USING (team_id) ORDER BY p.player_id`,
+    `SELECT p.player_id, p.first_name, p.last_name, p.jersey_no, p.position, t.abbr, t.is_user FROM players p JOIN teams t USING (team_id) ORDER BY p.player_id`,
   );
+  const fixed = new Map<string, number>();
   for (const ch of [...c.characters].sort((a, b) => (a.id < b.id ? -1 : 1))) {
     const p = players.find(
       (r) => r['first_name'] === ch.firstName && r['last_name'] === ch.lastName && (ch.role === 'MAIN' ? Number(r['is_user']) === 1 : r['abbr'] === ch.team),
     );
     out.push({ sql: 'INSERT INTO characters (content_key, player_id, role) VALUES (?, ?, ?)', params: [ch.id, p ? Number(p['player_id']) : null, ch.role] });
+    if (p && ch.role === 'MAIN' && ch.jersey !== undefined) fixed.set(String(p['player_id']), ch.jersey);
+    // Her own face (T7-11, docs/11 §6): the content's appearance over the drawn one.
+    const a = ch.appearance;
+    if (p && a)
+      out.push({
+        sql: `UPDATE player_appearance SET hair_color = ?, hair_style = ?, hair_length = ?, eye_color = ?, skin_tone = ?, build = ?, features_json = ?
+               WHERE player_id = ?`,
+        params: [a.hairColor, a.hairStyle, a.hairLength, a.eyeColor, a.skinTone, a.build, JSON.stringify(a.features), Number(p['player_id'])],
+      });
+  }
+  // A main character's own number (Eva's 12, T7-11): the club's numbers again, with hers kept.
+  const mine = players.filter((r) => Number(r['is_user']) === 1);
+  const numbers = jerseyNumbers(mine.map((r) => ({ id: String(r['player_id']), position: r['position'] as Position })), fixed);
+  for (const r of mine) {
+    const n = numbers.get(String(r['player_id']))!;
+    if (n !== Number(r['jersey_no'])) out.push({ sql: 'UPDATE players SET jersey_no = ? WHERE player_id = ?', params: [n, Number(r['player_id'])] });
   }
   const st = await turnState(db);
   out.push({

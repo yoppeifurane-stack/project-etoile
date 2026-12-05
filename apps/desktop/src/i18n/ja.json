@@ -9,6 +9,7 @@
   "common.cancel": "やめる",
   "title.newGame": "ニューゲーム",
   "title.load": "ロード",
+  "title.leadLine": "「{line}」——{name}",
   "newGame.heading": "ニューゲーム",
   "newGame.team": "あなたのチーム",
   "newGame.city": "本拠地：{city}",
