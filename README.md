@@ -197,5 +197,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 7 | T7-05 アクセシビリティ | ✅ |
 | Phase 7 | T7-07 配布ビルドの準備 | ✅ |
 | Phase 7 | T7-09 最初のチームを全員20歳に（ADR-010） | ✅ |
+| Phase 7 | T7-10 語彙を C1 まで（6,000語） | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
