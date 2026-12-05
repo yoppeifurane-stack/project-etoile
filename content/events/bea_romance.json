@@ -1,0 +1,944 @@
+{
+  "id": "bea_romance",
+  "events": [
+    {
+      "id": "bea_route_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "サイドラインの方角",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "after": [
+          "bea_story_04"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "昼の食堂。トレーを持ったビーが、少し迷ってからGMの向かいの席に腰を下ろした。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ねえ、GM。変なこと聞いてもいい？ ラインコーチに、今日言われたの。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "「ビー、スナップの前にいつもサイドラインを見てるな。何を確かめてるんだ」って。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "自分では、気づいてなかった。……でも、考えてみたら、あのベンチの夜からなんだ。GMがどこに立ってるか、つい探しちゃうの。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "言い終えてから、ビーはフォークを持ったまま固まった。耳の先から、ゆっくり赤くなっていく。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "nod",
+          "textJa": "「目が合ったら、うなずくよ」",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……う、うなずくの？ それ、試合中に見たら、たぶん集中できなくなる。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも……うん。一回だけなら、いいかも。最初のスナップの前に、一回だけ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "trust",
+          "textJa": "それだけ頼りにしてくれているんだな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "頼りに……そう、だよね。きっと、そういうこと。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "ビーはうなずいて、それきりチリビーンズを黙々と口に運んだ。けれど耳の赤さは、食べ終わるまで引かなかった。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_route_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "柵の内と外",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "after": [
+          "bea_route_01",
+          "bea_story_05"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のトレーナー室。テーピングを巻き直した左手を、ビーが握ったり開いたりしている。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GMに「真ん中にはまだ要る」って言われた夜、嬉しくて眠れなかったの。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でもね、それから考えちゃった。わたしが嬉しかったのは、センターとして認められたから？ それとも……GMに言われたから？",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GMはGMで、わたしは選手。ラインの子たちだって、みんなGMに見てほしくて頑張ってる。わたしだけ、柵の外に出るみたいで……ずるい気がして。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……だから、決めた。グラウンドでは、選手とGM。そこは絶対に変えない。でも、この気持ちはわたしのものだから、無理に押しつぶすのもやめる。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hers",
+          "textJa": "ビーの気持ちは、ビーが決めていい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。そう言ってくれると思った。だから、話せたんだと思う。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今日の話は、ここだけね。明日は、普通の顔で練習に来るから。……たぶん、普通の顔で。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "listen",
+          "textJa": "話してくれてありがとう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ううん。聞いてくれて、ありがとう。言葉にしたら、少し軽くなった。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "左手も、もう痛くないよ。……こっちは本当。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_route_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "三行のメモ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "after": [
+          "bea_route_02",
+          "bea_story_06"
+        ],
+        "level": {
+          "A": 4
+        },
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "OPEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遅くまで残った日の帰り道。球団事務所の前の通りで、隣を歩いていたビーが急に立ち止まった。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、待って。……あの、言いたいことがあって。でも、わたし、話すのが下手だから。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ビーはポケットから、何度も折りたたんだメモを取り出した。最初のスピーチのときと同じ、三行だけのメモだ。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "「GMが見ていてくれるから、真ん中に立てる」「いつの間にか、GMのことも守りたくなった」……",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……「好きです」。……わ、わたしと、付き合って、ください。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "メモを両手で握りしめたまま、ビーは耳まで真っ赤にして、それでもまっすぐGMを見ていた。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "「ありがとう。……よろしく、ビー」",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "DATING",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ほんと？ ……よかった。三行目、言えないかと思った。声、裏返ってなかった？",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "グラウンドでは、今までどおり選手とGM。……でも、このメモはGMにあげる。持ってて。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "「気持ちは嬉しい。でも、今の関係のままでいたい」",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。分かった。ちゃんと言えただけで、今日のわたしは、えらい。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "これからも、真ん中で守るよ。それは、何があっても変わらないから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "a tall woman with a thick lavender braid clutching a folded memo in both hands, blushing to her ears, looking straight ahead at the club's general manager, who is seen from behind",
+        "place": "a quiet street outside the club offices",
+        "time": "late evening"
+      }
+    },
+    {
+      "id": "bea_route_03f",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "たたんだままのメモ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "after": [
+          "bea_route_02",
+          "bea_story_06"
+        ],
+        "level": {
+          "A": 4
+        },
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "TAKEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遅くまで残った日の帰り道。球団事務所の前の通りで、ビーがポケットの中の何かを握ったまま歩いている。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM、最近、よく笑うようになったね。電話を見てるときとか。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、ううん、詮索とかじゃないの。誰かが、GMの隣にいてくれてるんだなって。……わたし、そういうの、すぐ分かっちゃうから。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ビーはポケットの中で、小さな紙を丁寧にたたみ直した。広げられることのないまま、紙はポケットの奥へしまわれた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だからね、わたしは決めたの。GMの前は、わたしが守る。センターとして、それから友だちとして。……それが、わたしのコール。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "thanks",
+          "textJa": "「ビーがいてくれて、心強い」",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。ずっと、いるよ。真ん中は、簡単には譲らないから。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "困ったことがあったら、ちゃんと言ってね。押し返すのは、得意なんだ。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "friend",
+          "textJa": "これからも、よろしく頼む",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "任されました。……ふふ、なんだか、すっきりした。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日は早いよ。ほら、GMは寝不足になる前に帰って。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_route_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "袖をつかむ帰り道",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "付き合い始めてから初めての休日。街の小さな毛糸屋で、ビーは二色の毛糸を長いこと見比べていた。",
+          "location": "shopping"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……決めた。この紺と、あの生成り。ふたりで使えるひざ掛けにしようかなって。……い、いいよね、ふたりで使っても。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕暮れの帰り道。手をつなぐ代わりに、ビーの指先がGMの袖をそっとつまんでいる。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "手、つなぐのは……まだ心臓がもたないから。袖で、ごめんね。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。わたし、背が高いから、かがまないと届かないんだけど。こういうの、変じゃない？",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……キス、しても、いい？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "kiss",
+          "textJa": "黙ってうなずき、ビーを待つ",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "袖をつまむ指に、少しだけ力がこもる。ビーがそっと身をかがめ、ほんの一瞬だけ、影が重なった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……っ。し、した。……わたしから、した。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今日のこと、ずっと覚えてる。ひざ掛け、急いで編むね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "slow",
+          "textJa": "「ゆっくりでいい。今日はこのまま歩こう」",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。ゆっくりでいい。わたしも、そう言ってほしかったのかも。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "その代わり、袖は離さないよ。家に着くまで、ずっと。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "a tall woman with a lavender braid bending down slightly with eyes closed and flushed cheeks, fingertips pinching the sleeve of the club's general manager, who is seen from behind, a paper bag of yarn in her other hand",
+        "place": "a quiet city sidewalk",
+        "time": "dusk"
+      }
+    },
+    {
+      "id": "bea_lover_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ボタンひとつ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕方のオフィス。ソファの端で、ビーがGMの上着を膝に広げ、針と糸を動かしている。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "袖のボタン、取れかけてたよ。朝から気になってたの。……すぐ終わるから。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それとね、帰りにお店に寄るなら、これ。牛乳と、卵と、GMの好きなパン。……冷蔵庫、空っぽだったでしょ。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "差し出されたメモには、丸い字で買い物の品が並んでいる。一番下に、小さく「いっしょに」と書き足してあった。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "shop",
+          "textJa": "「一緒に買い出しに行こう」",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。カート押すのは、わたしね。重いものは全部、わたしの係。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "こういうの、なんだか、いいね。特別じゃない日に、隣にいるの。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "thanks",
+          "textJa": "「助かった。お礼に夕飯はこっちが作る」",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GMの料理？ ……楽しみ。焦がしても、ちゃんと全部食べるよ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "縫い終えた上着を、ビーは丁寧にたたんで差し出した。ボタンは、前よりずっと固く留まっていた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_lover_02",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "小さくなりたい夜",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "チャリティイベントの帰り道。いつもよりゆっくり歩くビーが、ぽつりと口を開いた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……さっき、ファンの子と写真を撮ってたでしょ。GMのすぐ横で、小さくて、かわいい人だった。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GMは何も悪くないの。分かってる。……でも、あの人なら、GMの隣に並んでも絵になるなって。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたしが横に立つと、GMが隠れちゃうでしょ。……今だけ、小さくなりたいって思った。ごめん、こんなの、やきもちだよね。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "whole",
+          "textJa": "「今の大きさのビーが、隣にいてほしい」",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ。そ、そういうの、夜道で言わないで。顔が熱くて、前が見えない。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……うん。じゃあ、縮こまるの、やめる。GMの隣では、まっすぐ立つ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "honest",
+          "textJa": "やきもちを話してくれて、嬉しい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "嬉しいの？ ……変なの。でも、言ってよかった。胸のつかえが取れた。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "次に写真を撮るときは、わたしも入る。……後ろの列で、だけど。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_lover_03",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "画面の向こうのモンタナ",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "fanService": 1,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの日の午後、ビーの部屋。天井が高めの部屋を選んだという彼女のソファは、二人で座っても余るほど大きい。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ココア、できたよ。マシュマロ、三つ入れといた。……あ、待って、母さんからビデオ通話。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "画面の向こうに、雪の積もった牧場と、栗毛の馬が映る。ビーの母親が、にこにこと手を振っている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "か、母さん、あのね、こっちは、その……わたしの……GM。……じゃなくて、えっと……！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "「あら、毎週の電話でいつも話してる人ね？」――母親の一言に、ビーは慌ててココアをこぼしかけ、クッションに顔をうずめた。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "greet",
+          "textJa": "画面に向かって、きちんと挨拶する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……母さん、すごく嬉しそう。今度、牧場に連れてきなさいって。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ジュニパーにも、ちゃんと紹介するね。……あの子が気に入ったら、家族公認だから。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "juniper",
+          "textJa": "照れるビーの代わりに、ジュニパーに手を振る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "画面の馬が、ぶるる、と鼻を鳴らした。ビーがクッションから顔を半分だけ出す。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……今の、返事したよ。ジュニパー、知らない人には絶対しないのに。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_lover_04",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "窓辺のカーディガン",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "after": [
+          "bea_lover_03"
+        ],
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 5
+        }
+      },
+      "romance": 2,
+      "fanService": 3,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜更けのビーの部屋。風呂上がりのビーが、湿った髪をほどいたまま、大きな手編みのカーディガンにくるまって窓辺に座っている。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……髪、まだ乾いてないの。こんな格好で、ごめんね。カーディガンの下、パジャマだから。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "街の灯りを眺めながら、ビーはそっとGMの肩にもたれた。それから、袖の端を、指でつまむ。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "こんなに大きいのに、くっついてて、重くない？ ……わたし、GMの隣だと、ちょうどいい大きさになれる気がするの。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ねえ。今夜は……帰らないで、ほしい。……言っちゃった。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "袖をつまむ手に、自分の手を重ねる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ビーが小さくうなずき、ゆっくりと手を伸ばして、窓辺のスタンドの明かりを消した。――灯りが落ちる。"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "翌朝。キッチンから、パンケーキの焼ける甘い匂いがする。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……おはよう。顔、見ないで。まだ、ちゃんと照れてるから。……パンケーキ、三枚でいい？",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "goodnight",
+          "textJa": "「今夜はおやすみを言って帰るよ。また来る」",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。言えただけで、わたし、えらいよね。……ふふ、ほっとしたのも、ちょっとある。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "玄関まで送る。……袖は、最後まで離さないけど。おやすみ、GM。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "a tall woman with damp loose lavender hair leaning on the shoulder of the club's general manager, who is seen from behind, wrapped in a big hand-knitted cardigan, fingertips holding a sleeve, a quiet shy smile",
+        "place": "a window seat in her apartment overlooking city lights",
+        "time": "late night"
+      }
+    }
+  ]
+}

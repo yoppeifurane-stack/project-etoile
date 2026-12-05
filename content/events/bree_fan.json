@@ -468,6 +468,238 @@
           ]
         }
       ]
+    },
+    {
+      "id": "bree_fan_06",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "洗車ボランティアの水しぶき",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ],
+        "months": [
+          6,
+          7,
+          8
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夏の休日、練習場の駐車場。チームのチャリティ洗車会で、ブリーがスポンジ片手に声を張り上げていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "いらっしゃいませー！ エトワールの洗車、一台五ドル！ 寄付は全額、街のフットボール教室の用具代になるよー！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ネオンピンクのビキニトップにデニムのショートパンツ。小麦色の肌に泡が光り、へそピアスがきらりと揺れる。"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "次の瞬間、ホースを持ったチームメイトがよろけ、水しぶきがブリーとGMにまとめて降りかかった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "つめたっ！ ……GMまでびしょびしょ！ ごめん、あはは！ ……ねえ、ついでに手伝って。屋根に届かないの。踏み台、後ろから支えててくれる？",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "steady",
+          "textJa": "踏み台を押さえ、背中を支える",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "よっと……わ、ぐらぐらする！ ちゃんと持っててね、落ちたら一緒に泡まみれだから！",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……はい、ぴかぴか！ GM、支えるの上手。次の車もこのコンビでいこ！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "brush",
+          "textJa": "柄の長いブラシを渡し、看板持ちを引き受ける",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あ、ブラシ！ その手があった。……看板持ちのGM、たぶん一番の客寄せになるよ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "終わったら、びしょびしょ同士でアイスね！",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_fan_07",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "湯上がりのドライヤー",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 1,
+      "fanService": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフに、チームで郊外の温泉宿へ。夜、湯上がりの休憩所に行くと、浴衣姿のブリーがドライヤーを手に唸っていた。",
+          "location": "onsen"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、ちょうどいいとこに！ ……長い髪って、乾かすの三十分かかるの。腕がもう限界。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ほんのり桜色に上気した頬。ゆるく合わせた襟もとから、湯上がりの肌がのぞいている。濡れた金とピンクの髪が、背中で重たく波打っていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ねえ。乾かすの、手伝ってくれない？ 後ろから、毛先のほうだけでいいから。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、変な意味じゃないよ！ ……たぶん。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "dry",
+          "textJa": "ドライヤーを受け取って、後ろに回る",
+          "intimate": true,
+          "acceptLevel": 4,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ん。あったかい。……人に髪さわられるの、美容室以外だと久しぶりかも。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "首のとこ、くすぐったい……っ。……ねえ、これ、毎回お願いしたらだめ？",
+              "expression": "SMILE"
+            }
+          ],
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……や、やっぱいい！ 自分で言っといて、うなじ見られるの、思ったよりはずかしい！",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ニコ呼んでくる！ GMは、そこで牛乳でも飲んでて！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "second",
+          "textJa": "もう一台ドライヤーを借りてきて、隣で待つ",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "二台持ち！ その発想はなかった。……GM、天才？",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "待っててくれたお礼に、あとで卓球で手加減してあげる。……ちょっとだけね！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

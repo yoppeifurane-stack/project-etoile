@@ -1,0 +1,978 @@
+{
+  "id": "eva_romance",
+  "events": [
+    {
+      "id": "eva_route_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "心拍数のログ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "eva_story_04"
+        ]
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習後のオフィス。エヴァがタブレットのグラフを見つめて、首をかしげている。練習中に胸に巻いている心拍計のデータだ。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、ちょっと見てください。今日の練習の心拍数です。ここ、給水の休憩中なのに跳ねてるんです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "時刻は15時42分。……何があったっけ。GMがサイドラインに来た時間、ですね。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あれ。待ってください。これって、つまり。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "エヴァはタブレットを胸に抱えこみ、それきり黙ってしまった。そばかすの上が、みるみる赤くなっていく。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sensor",
+          "textJa": "センサーの不具合かもしれない",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "そ、そうですね。不具合です。たぶん。明日、ベルトを締め直してきます。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……締め直しても同じだったら。そのときは、ちゃんと考えます。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "textJa": "疲れているなら、今日は早く休もう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "疲れてません。……疲れてたら、こんなに分かりやすく跳ねません。",
+              "expression": "FRUSTRATED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "な、何でもないです。今日はもう帰ります。お疲れさまでした！",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eva_route_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "サイドラインの線",
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "eva_route_01",
+          "eva_story_05"
+        ]
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "トレーナー室の前の廊下。ひざの診察を終えたエヴァが、壁にもたれてGMを待っていた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "トレーナーに言われました。「痛みを隠すと、治るのが遅くなる」って。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それで、気づいたんです。この一週間、わたし、GMと目を合わせないようにしてました。GMはGMで、わたしは選手。線を引かなきゃって。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、隠すほどおかしくなる。ハドルでGMの声がすると、カウントを一個飛ばしそうになるんです。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから、決めました。この気持ちは、わたしのものです。誰かの許可をもらうものじゃない。……グラウンドでは選手とGM。そこは、ちゃんと守りますから。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "respect",
+          "textJa": "君の気持ちは、君のものだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。そう言ってもらえると、少し息がしやすいです。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日からは、ちゃんと目を見て報告します。……たぶん、三回に一回くらいは。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "field",
+          "textJa": "グラウンドでは、私もGMでいる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "それでいいんです。そこが揺らいだら、わたしがわたしを許せないので。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……グラウンドの外のことは、まだ考え中です。答えが出たら、自分から言います。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eva_route_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "くしゃくしゃのリストバンド",
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "eva_route_02",
+          "eva_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "OPEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜明け前の練習場。いつもの時間にGMが来ると、エヴァはボールを持たずに立っていた。左の手首に、プレーを書きこむリストバンドを巻いている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "おはようございます。今日は投げません。……先に、言わなきゃいけないことがあるので。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "エヴァはリストバンドのカードをちらりと見て、それから指でくしゃりと握りつぶした。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "台本、書いてきたんです。三回書き直して。でも読み上げたら、なんだか言い訳みたいになる気がして。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。あなたのことが好きです。GMとしてじゃなくて、ひとりの人として。ハドルでみんなに弱さを言えたのも、最初にあなたが聞いてくれたからです。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "グラウンドでは選手とGM。それは変わりません。だから返事は、正直なのをください。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "私も、同じ気持ちだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "DATING",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……本当に？ 待ってください、台本、その先は書いてなくて。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……じゃあ、ここからは練習ですね。こういうのも、きっと反復が大事なので。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "大切に思っている。でも、今のままでいたい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。正直な返事、ありがとうございます。ちゃんと受け取りました。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "言えたから、もう手は震えてません。明日も、この時間にここにいます。来てくださいね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "standing on the empty field with a crumpled wristband play card in her hand, cheeks flushed, looking straight at the general manager (seen from behind)",
+        "place": "the team's practice field",
+        "time": "dawn"
+      }
+    },
+    {
+      "id": "eva_route_03f",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "背中を預ける人",
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "eva_route_02",
+          "eva_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "TAKEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のフィルムルーム。映像を止めたエヴァが、画面ではなくGMの横顔を見ていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、最近、顔がやわらかいです。電話のあと、少しだけ笑ってる。……大事な人がいるんですね。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "いえ、詮索じゃないです。QBは、相手の小さな変化を読むのが仕事なので。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "エヴァは手元のリモコンをくるりと回し、少しだけ黙った。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたし、決めました。あなたにとってのわたしは、あなたのQBです。それ以上の名前は、いりません。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "背中を預けられる人がいるって、QBにはいちばんの贅沢なんです。……だから、これからも隣で、次の1プレーを一緒に考えてください。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "trust",
+          "textJa": "私も、君を信じている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "知ってます。……でも、言葉で聞くと違いますね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、続きです。この3rdダウンのブリッツ、どう読みます？",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "partner",
+          "textJa": "君は最高の相棒だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "相棒……。いいですね、それ。ハドルでも使っていいですか。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "その大事な人にも、よろしく言っておいてください。GMの帰りが遅いのは、半分わたしのせいなので。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eva_route_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "噴水の前のスナップ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のストリップ。ネオンの洪水のなかを、エヴァが落ち着かない様子で歩いている。いつもまとめているハニーブロンドが、今夜はほどかれて肩に落ちていた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……髪、変ですか。マヤに「デートなら下ろしなよ」って言われて。ヘルメットもまとめ髪もないと、丸腰みたいで落ち着かないんです。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "この通り、ずっと歩いたことがなかったんです。最初はGMと、って決めてたので。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "噴水ショーが始まり、光る水柱が夜空へ跳ね上がる。歓声のなかで、エヴァが足を止めた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。付き合うって何をすればいいのか、ノートに書き出してみたんです。でも、いちばん大事な項目だけ、どうしても書けなくて。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから、実地でやります。……目、閉じてもらえますか。次の1プレー、です。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "kiss",
+          "textJa": "目を閉じる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "噴水の音にまぎれて、そっと唇が触れた。勢いあまって、おでこが軽くこつんとぶつかる。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……スナップのタイミング、早すぎました。今の、もう一回……じゃなくて。反省は、明日の朝にします。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "「次の1プレー」、しばらく真顔で言えなくなりそうです。ハドルで笑ったら、GMのせいですからね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "slow",
+          "textJa": "ゆっくりでいい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。ほっとしたような、ちょっと悔しいような。でも、そう言ってもらえてうれしいです。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ今夜は、手だけ。これは、ちゃんとイメージトレーニング済みなので。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "hair let down for once, leaning in with her eyes closed in front of a glowing fountain show, a nervous flush on her freckles, the general manager out of frame",
+        "place": "a fountain promenade on the Las Vegas Strip",
+        "time": "night"
+      }
+    },
+    {
+      "id": "eva_lover_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ふたり分のミールプレップ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "人の少ない時間の食堂。エヴァが、同じ形の容器を二つテーブルに並べた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GMの分です。日曜に一週間分まとめて作るので、一人分も二人分も、手間は同じなんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "鶏むね肉、ブロッコリー、玄米。たんぱく質の量は……すみません、GMの体重を知らないので、目分量です。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "フタを開けると、きっちり仕切られた端っこに、小さなチェリーのタルトがひとつ、無理やり押しこまれていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それは……計算外です。入れたかったので、入れました。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "eat",
+          "textJa": "全部ありがたくいただく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "完食、ですね。……空っぽの容器を見るのって、こんなにうれしいものなんだ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "来週から、買い出しのリストにGMの分も入れておきます。もう決定です。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "turn",
+          "textJa": "来週はこっちが作る番だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GMが？ ……料理、できるんですか。初耳です。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ楽しみにしてます。たんぱく質は、ちゃんと量ってくださいね。タルトは入れなくていいので。……いえ、やっぱり入れてください。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eva_lover_02",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "テキサス訛りのジュテーム",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のオフィス。ソフィーとのフランス語の練習を終えたGMのもとに、エヴァが顔を出した。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "お疲れさまです。……楽しそうでしたね。廊下まで笑い声が聞こえてました。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "違います、責めてるんじゃないです。ソフィーは学習のパートナーで、GMの勉強の役に立ってて。分かってます。分かってるんですけど。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……負けず嫌いなんです、わたし。こういうことでも。だから、こっそり練習してきました。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "エヴァは咳ばらいをひとつして、真剣な顔で口を開いた。「ジュ……テーム」。見事なテキサス訛りだった。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "teach",
+          "textJa": "発音、一緒に直そう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ソフィーより先に、わたしがGMに教わるんですね。……それなら、わたしの勝ちです。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ソフィーに聞いたら、絶対「ほら、言ってみて？」ってからかわれるので。これは二人だけの練習にしてください。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "enough",
+          "textJa": "今の発音で、ちゃんと伝わった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……テキサス訛りでも、ですか。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、これは直さないでおきます。GMにしか使わない言葉なので。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eva_lover_03",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "はじめて焼くチェリーパイ",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "fanService": 1,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの日の午後。初めて招かれたエヴァの部屋は、棚いっぱいに古い試合の映像ディスクが並んでいた。キッチンでは、エプロン姿の彼女が麺棒を握っている。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "母のレシピです。電話で一時間説明されました。いつも買ってばかりで、自分で焼くのは初めてなんです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "生地をのばすたびに、粉がふわりと舞う。気づけば、エヴァの鼻先とそばかすの上が、うっすら白くなっていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……今、笑いましたね。何ですか。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "鼻？ ……取ってもらえますか。手が粉だらけで、触ったら余計にひどくなるので。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "wipe",
+          "textJa": "指で、そっと粉を払う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……近いです。オーブンより、顔のほうが熱い気がします。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "焼き上がったパイは、縁が少しだけ焦げていた。二人で古い試合を流しながら、ソファで半分ずつ食べた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "次は焦がしません。……次も、来てくれるなら。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "film",
+          "textJa": "焼けるまで、古い試合を一緒に見よう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ソファで、ですか。いいですね。解説はわたしがします。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……肩、借りてもいいですか。粉、つかないようにしますから。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "オーブンのタイマーが鳴ったとき、エヴァの解説は、いつの間にか小さな寝息に変わっていた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eva_lover_04",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "いちばん短い台本",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 5
+        },
+        "after": [
+          "eva_lover_03"
+        ]
+      },
+      "romance": 2,
+      "fanService": 3,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕食のあとの、エヴァの部屋。窓の外では、遠くのネオンが静かに瞬いている。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "シャワーを終えたエヴァが、大きめのTシャツにカーディガンを羽織って戻ってきた。いつもまとめている髪は、まだ湿ったまま肩に落ちている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あんまり見ないでください。髪もまとめてないし、試合の顔もしてない。いちばん無防備なわたしなので。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "エヴァはソファの隣に座ると、カーディガンの袖をぎゅっと握った。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。今夜は……帰らないでほしいです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "言い方、これで合ってますか。ノートに十通り書いて、いちばん短いのにしたんですけど。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "「合ってる」と答えて、隣にいる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……よかった。じゃあ、次の1プレー、です。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "エヴァが、自分から灯りのスイッチに手を伸ばした。"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "――灯りが落ちる。"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "翌朝。カーテンの隙間から、早朝の光が差しこんでいる。いつもなら誰より早くグラウンドへ向かう彼女が、まだ隣で毛布にくるまっていた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……おはようございます。朝の芝より好きなもの、見つけちゃいました。今日だけは、練習場に一番乗りしなくていいです。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "goodnight",
+          "textJa": "今夜は、おやすみを言って帰る",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。言えただけで、今夜は自己ベストです。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "玄関まで送ります。……おやすみなさい、GM。明日の朝、グラウンドで。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "leaning on the general manager's shoulder by the window, damp honey-blonde hair loose, wrapped in a soft cardigan, a shy quiet smile",
+        "place": "her apartment living room",
+        "time": "late night"
+      }
+    }
+  ]
+}

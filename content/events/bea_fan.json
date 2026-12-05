@@ -426,6 +426,226 @@
           ]
         }
       ]
+    },
+    {
+      "id": "bea_fan_06",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "ストレッチの相方",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習のあとのジム。ほとんど人のいないマットの上で、ビーが開脚したまま前屈しようとして、うなっている。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ううん、届かない。いつもはエヴァが背中を押してくれるんだけど、今日はもう帰っちゃって。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、その……背中、押してくれない？ ちょっと、くっつくことになるけど。……い、嫌ならいいの。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "push",
+          "textJa": "後ろに回って、そっと背中を押す",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "練習着越しに、熱の残った背中が伝わってくる。ビーは息を吐きながら、ゆっくりと胸をマットへ近づけた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……い、痛くない。痛くないけど、近い。……あと十秒。数えるのは、わたしがやる。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ありがとう。体、すごく伸びた。……顔は、まだ見ないで。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "trainer",
+          "textJa": "トレーナーを呼んでくる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あ、そうだね。それがいい。……うん、そのほうが、ちゃんとしてる。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "呼びに行ってくれて、ありがとう。……ちょっとだけ、ほっとした。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_fan_07",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "湯上がりの三つ編み",
+      "when": {
+        "phases": [
+          "PRESEASON"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 1,
+      "fanService": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "トレーニングキャンプの夜。宿舎の縁側に、湯上がりのビーが座っている。タンクトップにショートパンツ、ほどいたラベンダーの髪が背中まで流れている。",
+          "location": "camp"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、GM。……こんな格好でごめん。宿舎、暑くて。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "髪、乾いたから編み直したいんだけど……後ろって、自分じゃ見えないの。編み物なら目をつぶってもできるのに、自分の三つ編みだけは、いつもマヤ任せで。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "せっけんの匂いがする。ビーは少しためらってから、くしをGMのほうへ差し出した。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GMに、頼んでも、いい？ 三つに分けて、交互に重ねるだけだから。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "braid",
+          "textJa": "くしを受け取り、後ろに座る",
+          "intimate": true,
+          "acceptLevel": 4,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "まだ少し温かい髪を、三つに分けて重ねていく。ビーの首筋が、見る見るうちに赤く染まっていった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……上手。もっとゆるくて、いいよ。きつくすると、明日ヘルメットが入らないから。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "最後、星のピンも留めて。……ありがとう。今日はこのまま寝るの、もったいないな。",
+              "expression": "SMILE"
+            }
+          ],
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……あっ、や、やっぱりいい！ 首、くすぐったくて、絶対笑っちゃう……！",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ご、ごめんね。マヤの部屋、まだ電気ついてるから、頼んでくる。……おやすみ！",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "maya",
+          "textJa": "「マヤを呼んでこようか」と声をかける",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん、お願い。そのほうが、きっと落ち着いて眠れる。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "頼んじゃおうかなって思っただけで、心臓がすごかった。……今の、忘れてね。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

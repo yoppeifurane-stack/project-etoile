@@ -532,6 +532,209 @@
           ]
         }
       ]
+    },
+    {
+      "id": "bea_date_07",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "足湯と星",
+      "when": {
+        "locations": [
+          "onsen"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "砂漠の外れの温泉宿。それぞれ湯から上がったあと、二人は屋外の足湯に並んで腰かけた。",
+          "location": "onsen"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あったかい。モンタナにもね、温泉があるの。冬になると、家族で車に乗って入りに行ってた。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "雪の中で湯気だけが上がって、空が広くて。……こっちは雪がないけど、星は少し似てる。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ビーはふと、湯の中の自分の足を見て、そっと引っこめかけた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……わたしの足、大きいでしょ。並べると、GMの倍くらいある。……今日は、GMと来たかったの。だから、ちょっと恥ずかしいけど、隣にいる。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stars",
+          "textJa": "足を並べたまま、星を数えよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "湯の中で、二人の足が並ぶ。ビーは引っこめるのをやめて、空を指さした。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……七つ。八つ。ふふ、GMより先に十個見つけたら、帰りのアイスはGMのおごりね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "winter",
+          "textJa": "モンタナの温泉の話を、もっと聞かせて",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいよ。父さんがね、湯に入る前に必ず雪玉を一つ投げるの。山の神さまへのあいさつだって。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……いつか、雪の季節に一緒に行けたらいいな。……い、今のは、ひとりごと。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bea_date_08",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "荷台の毛布",
+      "when": {
+        "locations": [
+          "night_drive"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜。ビーの運転する古いピックアップトラックが、街の灯りを背にして砂漠の一本道を走っていく。",
+          "location": "night_drive"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ドライブって、ずっと苦手だったの。渋滞の中で止まってると、自分が大きな荷物になったみたいで。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、こういう道は好き。前にも後ろにも誰もいなくて……隣に、守りたい人が乗ってる。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "車が路肩に止まる。ビーは荷台に手編みの大きな毛布を広げ、照れくさそうに手招きした。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "前に、モンタナの空を見せたいって言ったでしょ。まだ連れて行けないから、今夜はこれが代わり。……ふたりで入れるように、大きく編んだの。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "lie",
+          "textJa": "毛布に並んで、星空を見上げる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "見上げると、街では見えなかった星が、空いっぱいにこぼれていた。毛布の下で、ビーの指がそっとGMの袖を探しあてる。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ル・シエル。覚えてる？ わたしの好きな言葉。……今日から、もっと好きになった。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "drive_back",
+          "textJa": "「帰りは運転を代わるから、ビーはゆっくり見ていて」",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいの？ ……じゃあ、助手席で星を見てる。眠くなったら、肩、借りてもいい？",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "帰り道、ビーは窓の外を眺めたまま、何度も小さく「きれい」とつぶやいていた。"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "a tall woman with a lavender braid sitting in the bed of an old pickup truck, wrapped in a big hand-knitted blanket, pointing up at a sky full of stars with a shy smile, the club's general manager beside her seen from behind",
+        "place": "an empty desert road",
+        "time": "night"
+      }
     }
   ]
 }

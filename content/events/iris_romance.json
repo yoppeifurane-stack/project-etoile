@@ -136,7 +136,7 @@
         },
         {
           "speaker": "A",
-          "textJa": "最初に消そうとしたのが、「GMが見ている方を見る」でした。GMはチーム全員のGMで、わたしはそのひとりだから。寄りかかっちゃいけない。",
+          "textJa": "最初に消そうとしたのが、「帰る前に、事務所の窓の灯りを確かめる」でした。GMはチーム全員のGMで、わたしはそのひとりだから。寄りかかっちゃいけない。",
           "expression": "SERIOUS"
         },
         {
@@ -233,7 +233,7 @@
       "repeatable": false,
       "weight": 6,
       "art": {
-        "scene": "holding a football to her chest beneath the goalpost, cheeks faintly flushed, amber eyes looking up at the club's general manager, who is seen from behind",
+        "scene": "holding a football to her chest beneath the goalpost, cheeks faintly flushed, amber eyes meeting the gaze of the club's general manager, who is seen from behind",
         "place": "empty practice field",
         "time": "early morning"
       },
@@ -369,7 +369,7 @@
         },
         {
           "speaker": "A",
-          "textJa": "GMは、怖いって言える人です。その場所は、これからも変わりません。手順の、いちばん大事な一行のままです。",
+          "textJa": "GMは、わたしがはじめて昔のことを話せた人です。その場所は、これからも変わりません。手順の中の、ずっと消さない一行です。",
           "expression": "SMILE"
         }
       ],
@@ -438,7 +438,7 @@
       "repeatable": false,
       "weight": 6,
       "art": {
-        "scene": "standing on tiptoe in the dusk holding a small handwritten card, eyes half closed and cheeks flushed, leaning toward the club's general manager, who is out of frame",
+        "scene": "standing in the dusk holding a small handwritten card, eyes half closed and cheeks flushed, leaning toward the club's general manager, who is out of frame",
         "place": "plaza in front of an art museum",
         "time": "dusk with the first star"
       },
@@ -484,7 +484,7 @@
           "reply": [
             {
               "speaker": "NARRATION",
-              "textJa": "アイリスが少しだけ背を伸ばす。ほんの短い、静かなキスだった。"
+              "textJa": "アイリスが、半歩だけ近づく。ほんの短い、静かなキスだった。"
             },
             {
               "speaker": "A",
@@ -855,12 +855,12 @@
       "art": {
         "scene": "leaning on the club's general manager's shoulder by a frosted window, damp pale-blue hair, wrapped in a soft cardigan, a quiet smile",
         "place": "her tidy apartment with glowing star stickers on the ceiling",
-        "time": "late winter night"
+        "time": "late night"
       },
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "冬の夜。アイリスの部屋で、窓の外の星を見ているうちに、ずいぶん遅くなった。",
+          "textJa": "休日の夜。アイリスの部屋で、窓の外の星を見ているうちに、ずいぶん遅くなった。",
           "location": "apartment"
         },
         {
@@ -898,7 +898,7 @@
           "reply": [
             {
               "speaker": "NARRATION",
-              "textJa": "アイリスは小さく息をついて、GMの肩に頭を預けた。窓の外で、冬の星がゆっくりと回っていく。"
+              "textJa": "アイリスは小さく息をついて、GMの肩に頭を預けた。窓の外で、星がゆっくりと回っていく。"
             },
             {
               "speaker": "NARRATION",

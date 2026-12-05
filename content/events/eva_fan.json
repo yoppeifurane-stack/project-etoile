@@ -457,6 +457,225 @@
           ]
         }
       ]
+    },
+    {
+      "id": "eva_fan_06",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "冷水槽の三分間",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合の翌日のリカバリー。クラブハウスの冷水槽に、競泳用の水着のエヴァが肩まで浸かっていた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……3分のはずなのに、まだ40秒。冷水、本当は大嫌いなんです。誰にも言わないでください。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "唇の色がうっすら紫がかっている。それでも、エヴァは水から上がろうとしない。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。……手、貸してもらえますか。何か握ってると、我慢できる気がするので。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hold",
+          "textJa": "手を握ってカウントする",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "冷たい指が、思いのほか強く握り返してきた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……2分50、51……。GMの手、温かすぎます。冷却の効果が減ります。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……でも、離さないでください。あと9秒なので。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "timer",
+          "textJa": "タオルを用意して、タイマーを読み上げる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そうですね。声だけで十分です。あと二分、数え間違えないでくださいよ。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "上がったら、そのタオル、すぐ投げてください。ショートパスで。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eva_fan_07",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "湯上がりの湿布",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 1,
+      "fanService": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のクラブハウス。シャワー室から出てきたエヴァは、バスタオルを巻いたまま、ロッカー前のベンチで右ひざを抱えていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM!? まだ残ってたんですか。……着替える前に、ひざに湿布を貼っておこうと思って。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ひざの裏側って、自分だと上手く貼れないんです。……お願いしても、いいですか。タオルは、ちゃんと押さえてますから。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "湿った髪から、しずくがひとつ、彼女の肩に落ちた。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "patch",
+          "textJa": "ひざの裏に、そっと湿布を貼る",
+          "intimate": true,
+          "acceptLevel": 4,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ひんやりした湿布が触れた瞬間、エヴァの肩がぴくりと跳ねた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……冷たっ。いえ、平気です。GMの手、あったかいんですね。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今夜のことは、ナオミには内緒です。たぶん、何かの規則違反なので。",
+              "expression": "SMILE"
+            }
+          ],
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……や、やっぱり自分でやります。今のは湯上がりで頭が回ってなかったことにしてください。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "呼び止めてすみません。お疲れさまでした、GM。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "staff",
+          "textJa": "トレーナー室の当番を呼んでくる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あ、そうですね。そのほうが確実です。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "呼びに行くとき、こっちは振り返らずに出ていってくださいね。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

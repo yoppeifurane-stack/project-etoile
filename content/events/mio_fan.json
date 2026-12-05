@@ -519,6 +519,231 @@
           ]
         }
       ]
+    },
+    {
+      "id": "mio_fan_06",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "ほんとうの色",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習のあとの廊下。トレーニングウェアの{A}が、壁に手をついて片目を押さえていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……カラコンが、ずれました。片方だけ。鏡のあるとこまで、視界が半分です。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "汗で肌に張りついたスポーツブラ姿のまま、{A}は顔を上げて、GMのほうへ一歩寄った。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。……近くで見て、どこに行ったか教えてください。ほかの人には、頼めないので。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "look",
+          "textJa": "顔を近づけて、目をのぞき込む",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "息がかかるほどの距離で、{A}は一度もまばたきをしなかった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……上、ですか。はい、戻りました。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "片方だけ、本当の色、見られました。……茶色です。内緒ですよ。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "mirror",
+          "textJa": "医務室の鏡まで付き添う",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。肩、借ります。半分しか見えないので。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "GMの気づかいは、片目でも読めます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_fan_07",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "止まったファスナー",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 1,
+      "fanService": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "チームの懇親パーティーの夜。ホテルの控え室の前で、{A}がドレスの背中を押さえて立ち尽くしていた。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "マヤに選んでもらったという黒いドレスは、背中のファスナーが途中で止まったまま。開いた背中から、黒いレースの下着の線がのぞいている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ファスナーが、布をかみました。マヤは、会場で挨拶中です。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。……上げてもらえますか。後ろは、見ないで。……いえ、見ないと上げられませんね。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "zip",
+          "textJa": "かんだ布をそっと外して、ファスナーを上げる",
+          "intimate": true,
+          "acceptLevel": 4,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……すみません。やっぱり、自分で何とかします。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "{A}は壁に背中をつけたまま、控え室へ横歩きで消えていった。"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "布を外すと、ファスナーは静かに首元まで上がった。{A}の肩が、ほっとしたように下がる。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ありがとうございます。今の三十秒、会場の誰より緊張しました。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "さっき見えたものは、記憶から消去してください。……想定内の頼みです。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "jacket",
+          "textJa": "自分のジャケットを肩に掛けて、マヤを呼びに行く",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あったかいです。これで、背中は守れます。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "守備の基本ですね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
