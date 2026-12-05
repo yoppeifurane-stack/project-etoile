@@ -1,0 +1,890 @@
+{
+  "id": "naomi_story",
+  "events": [
+    {
+      "id": "naomi_story_01",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "規則は守るためにあるの",
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {},
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "球団事務所。終業間際のオフィスに、背の高い選手がファイルを抱えて入ってきた。黒い巻き髪を、きっちり高い位置でまとめている。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "失礼します。オフェンスラインのナオミ・フェアバンクスです。チームの生活規則の案を作ってきました。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "門限、集合時刻、遅刻の罰則、ロッカーの使い方。全部で二十四条。新しいチームだからこそ、最初に決めておくべきです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "……二十四条。ずいぶん細かいな。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "規則は守るためにあるの。……あ、失礼しました、口癖で。決まりがあれば、誰も迷わずに済みますから。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "approve",
+          "textJa": "目を通して、来週のミーティングで諮ろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとうございます。修正点があれば赤ペンでどうぞ。わたし、直されるのは平気です。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……あと、これは規則とは別ですが。左タックルとして、エヴァの背中はわたしが守ります。それも、約束として書いておきました。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "why",
+          "textJa": "どうしてそこまで規則にこだわる？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "大学のとき、寮のまとめ役をしていたんです。決まりがない部屋ほど、誰かが割を食う。それを何度も見てきました。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "だから、わたしが線を引く。嫌われ役でも構いません。……少しは慣れていますから。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_story_02",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "消灯後のスパイラル",
+      "when": {
+        "phases": [
+          "PRESEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "after": [
+          "naomi_story_01"
+        ]
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "合宿所の夜。消灯から一時間が過ぎたころ、ナオミが懐中電灯を手にGMの部屋の戸を叩いた。眼鏡をかけた、オフの顔だ。",
+          "location": "camp"
+        },
+        {
+          "speaker": "A",
+          "textJa": "夜分にすみません。報告です。……エヴァが、門限を過ぎても練習場で投げています。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "規則の第三条、門限は22時。例外は作れません。わたしが作った規則ですから、なおさら。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも……あの子、ひざのことで焦っているんです。投げるたびに、少しだけ右ひざをかばっていて。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "報告するのが正しい。それは分かっています。分かっているのに、どうしてこんなに気が重いのかしら。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "thanks",
+          "textJa": "報告ありがとう。エヴァとは自分が話す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……お願いします。罰則は規則どおりで構いません。ただ、焦っている理由は聞いてあげてください。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "わたしが言うと、どうしても「規則違反です」で終わってしまうので。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "ask_her",
+          "textJa": "ナオミはどうしたい？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "わたし、ですか。……規則より先に、それを聞かれたのは初めてです。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "本当は、横に立って一緒にボールを拾いたい。……でも、まとめ役がそれをしたら、示しがつかないでしょう？",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_story_03",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "背中から来るもの",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "after": [
+          "naomi_story_02"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合翌日の夜のフィルムルーム。ナオミがひとり、同じ1プレーを何度も巻き戻していた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "第2クォーター、残り4分12秒。外から回ってきたエッジに、半歩遅れました。エヴァはボールを捨てて逃げたけれど……。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "サックにはならなかった。十分だろう。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "いいえ。……GM、エヴァが大学でひざを痛めたプレー、見たことはありますか。背後から、見えない側から来た一撃でした。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "右利きのQBにとって、左は見えない側。ブラインドサイド。わたしの持ち場です。だから一度も破らせない。それがわたしの目標なんです。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "study",
+          "textJa": "その半歩、一緒に映像で詰めよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。キックステップの二歩目が浅いんです。手帳に、相手のエッジの癖を全部書き出してあります。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……付き合ってくださって、ありがとうございます。ひとりで見ていると、自分を責めるだけになるので。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "not_alone",
+          "textJa": "背負いすぎるな。ラインは五人で守るものだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……分かっています。頭では。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、エヴァが倒れたら、わたしは自分を許せない。それだけは、規則じゃなくて、わたしの気持ちです。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_story_04",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "表紙の下の秘密",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "after": [
+          "naomi_story_03"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先のホテルのラウンジ。ナオミが、分厚い『オフェンスライン戦術論』を熱心に読んでいる。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "GMが声をかけた瞬間、本が床に落ちた。外れたカバーの下から現れたのは、花とドレスが描かれた、甘い装丁の表紙だった。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……っ！ ち、違います、これは、その……資料です。人間関係の。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "…………恋愛小説です。昔から大好きで。誰にも言ったことはありません。まとめ役が読むものじゃないでしょう？",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "この主人公、家の決まりを破って、好きな人の船に飛び乗るんです。わたしには絶対にできないこと。だから、読んでいて胸がすくのかもしれません。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "secret",
+          "textJa": "誰にも言わない。約束する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがとうございます。GMとわたしだけの、秘密の条項ですね。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "その代わり、この本の結末が気になったら、わたしに聞かないこと。ネタバレは規則違反です。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "no_shame",
+          "textJa": "恥ずかしいことじゃない。好きなものは好きでいい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そう言える人が、本の中にはたくさんいるんです。現実で言われたのは、初めて。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、まだ表紙はかけておきます。わたしの心の準備ができるまでは。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_story_05",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "規則どおりの失点",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "after": [
+          "naomi_story_04"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "終盤の第3ダウン。相手のディフェンスがスタントを仕掛けた。ナオミは割り当てどおりに外のエッジを押さえ、内側から回り込んだラインマンがエヴァを地面に叩きつけた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "エヴァは自分の足で立ち上がった。それでも、試合後のロッカールームで、ナオミはヘルメットを抱えたまま動かなかった。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……見えていたんです。スナップの前に、相手の肩の向きで、スタントが来るって。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、プロテクションの約束では、わたしの担当は外。持ち場を離れたら規則違反。だから……動けませんでした。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "規則を守って、エヴァが倒された。GM、規則って、何のためにあるんでしょう。わたし、分からなくなりました。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "for_team",
+          "textJa": "規則はチームを守るためにある。守れないなら、それは規則の穴だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "規則の……穴。わたし、規則そのものが正しいと思い込んでいました。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "チームを守るための規則なら、チームを守れないとき、もう一度考えていいんですね。……少しだけ、息ができました。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "together",
+          "textJa": "コーチも交えて、プロテクションを見直そう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。わたしの見えていたものを、全部話します。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ひとりで抱えて黙っているのは、もうやめます。それこそ、チームの規則に反しますから。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_story_06",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "あなたを信じてる",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        },
+        {
+          "role": "B",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "after": [
+          "naomi_story_05"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習後の練習場。片づけを終えたナオミの前に、ボールを手にしたエヴァが立っていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "B",
+          "textJa": "ナオミ。この前のサック、まだ気にしてるでしょう。顔に全部書いてある。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……当然よ。見えていたのに、動かなかった。わたしのミスだわ。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "じゃあ、次は動いて。プレーブックより、あなたの目を信じてる。あなたが「スイッチ」って叫んだら、わたしはそれを信じる。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。エヴァにこう言われて、どう答えたらいいのか分からないんです。決められた割り当てを、わたしの判断で変えていいのか。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "trust_eye",
+          "textJa": "ナオミの目は信頼に値する。責任は自分が持つ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……責任はGMが。そんなふうに言ってもらえる規則違反、初めてです。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "B",
+              "textJa": "決まりね。次に何か来たら、背中は任せた。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ええ。任されたわ。……一度も、破らせない。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "own_call",
+          "textJa": "ナオミ自身はどうしたい？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "わたしは……エヴァを守りたい。規則よりも、それが先です。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "言ってしまった。……不思議ね。口に出したら、迷いが半分になりました。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_story_07",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "門限破りの夜",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "after": [
+          "naomi_story_06"
+        ],
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "大一番の前夜、22時を少し過ぎたころ。見回りに出たGMは、照明の落ちた練習場に二つの人影を見つけた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "芝の上に並んで座るナオミとエヴァ。エヴァの肩には、ナオミのジャージが掛けられていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。見つかりましたね。言い訳はしません。門限違反です。罰則は第三条のとおりで。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "エヴァが眠れないって、部屋の前で立っていたんです。明日の相手は、ブラインドサイドに速いエッジがいる。ひざが、あの日を思い出すって。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "規則を作ったわたしが、規則を破りました。でも、後悔はしていません。……こんな気持ち、生まれて初めてです。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "promise",
+          "textJa": "今夜のことは見なかった。明日、その背中を守ってくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。約束します。明日、エヴァの背中には指一本触れさせません。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "見逃してもらったぶんは、フィールドで返します。それが、わたしの新しい規則です。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "fine",
+          "textJa": "罰則は規則どおりに。そのうえで、よくやった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ふふ。罰則と、ほめ言葉。両方いただくなんて、変な夜ですね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、それがいちばん正しい気がします。規則も、チームも、どちらも大事にする答え。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_story_08",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "第二十五条",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "after": [
+          "naomi_story_07"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "シーズンを終えたオフの日。図書館のような静けさのオフィスに、ナオミが新しいファイルを持ってきた。眼鏡の奥のまなざしは、いつもどおりまっすぐだ。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "来季のチーム規則、改訂版です。二十四条は、ほとんどそのまま。ひとつだけ、最後に条文を足しました。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "第二十五条。「チームのためにどうしても必要なとき、本規則を破ることを認める。ただし、その理由を仲間に説明できること」。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "規則は守るためにあるの。今でもそう思っています。でも、守りたいもののために破っていい規則もある。……今年、エヴァとGMに教わりました。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今年、一度だけエヴァを倒させてしまいました。あの日から先は、一度も。来季も、その次も、ブラインドサイドは破らせません。それがわたしの約束です。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sign",
+          "textJa": "その改訂、喜んで承認する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとうございます。……署名欄、GMの隣にわたしの名前も書いていいですか。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "規則を作る人と、破ってもいいと言ってくれる人。両方そろって、ようやくこのチームの規則になる気がするんです。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "proud",
+          "textJa": "ナオミがいたから、このチームはまとまった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そういうことを、真顔で言わないでください。表紙で隠せない顔になります。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "来季も、まとめ役をやります。今度は、少しだけ規則に余白を残して。見ていてくださいね、GM。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

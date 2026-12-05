@@ -1,0 +1,1218 @@
+{
+  "id": "naomi_daily",
+  "events": [
+    {
+      "id": "naomi_daily_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "三色ペンの手帳",
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ミーティングルーム。ナオミが、細かい字でびっしり埋まった手帳に三色のペンで線を引いている。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "黒は練習、青は体のケア、赤は絶対に動かせない予定です。GMの予定も、分かる範囲で書いておきました。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……来週の火曜、GMの欄が赤だらけなんです。昼食の時間がどこにもありません。これは見過ごせません。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "thanks",
+          "textJa": "昼食の時間を作っておこう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "では12時半から20分、緑のペンで書いておきます。緑は「休憩」。新しく作った色です。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "make_mine",
+          "textJa": "自分の手帳も作ってもらえるか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……本当ですか？ 罫線から引きますね。手帳づくり、実はいちばん好きな時間なんです。",
+              "expression": "SURPRISED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_daily_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "十五分前の会議室",
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "朝のミーティングの十五分前。会議室には、すでにナオミがひとり座っていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "おはようございます、GM。……二番目ですね。わたしの次に早いです。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "時間ぎりぎりに来る人を見ると、胃が落ち着かなくて。遅刻は、相手の時間を奪うことですから。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "early",
+          "textJa": "明日は自分が一番に来る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "宣戦布告ですね。受けて立ちます。……でも、無理に早起きして体を壊さないこと。それが条件です。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "relax",
+          "textJa": "まだ十五分ある。少し肩の力を抜こう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そうですね。では、この十五分は、紅茶を飲む時間にします。GMもいかがですか。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_daily_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "夜のチェロ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の空き会議室から、低く深い弦の音が聞こえてくる。のぞくと、ナオミがチェロを抱えて弓を引いていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ……GM。すみません、許可は取ってあります。21時まで、この部屋を使っていいと。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "チェロは、オフェンスラインに似ているんです。前には出ないけれど、いないと曲全体が崩れる。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "listen",
+          "textJa": "もう一曲、聴かせてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……では、一曲だけ。21時までに終わる曲を選びますね。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "team",
+          "textJa": "いつかチームの前で弾いてみないか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "みんなの前で？ ……考えておきます。マヤが踊り出さないように、ゆっくりした曲にしないと。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_daily_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ブラインドサイドの合図",
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        },
+        {
+          "role": "B",
+          "char": "eva"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習の合間。ナオミとエヴァが、ハドルの外で額を寄せて何か確かめ合っている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "B",
+          "textJa": "ナオミの「スリー」は、左から三人目が来る合図。それで合ってる？",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "合ってるわ。ただし、手を二回叩いたら逆。……GM、エヴァったら、もう三回も聞き返したんですよ。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "「確認は大事」って、いつも言ってるのはナオミでしょう。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "both",
+          "textJa": "確認し合えるのは、いいコンビの証拠だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "だって。コンビですって、ナオミ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……そ、そうね。まあ、悪くない響きだわ。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "card",
+          "textJa": "合図をカードにまとめておこう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "それです。ラミネートして、リストバンドに入れられる大きさで作ります。今夜中に。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……ほら、もうこうなった。ナオミ、寝る時間も手帳に書いておいてね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_daily_05",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "オフの日の眼鏡",
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日のカフェテリア。黒縁の眼鏡をかけ、ポニーテールを低めに結んだナオミが、紅茶を前に座っていた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、今、一瞬わたしだと分からなかったでしょう。……顔に出ていました。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "フィールドではコンタクトです。眼鏡のほうが楽なんですけど、ヘルメットの中で曇るので。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "suits",
+          "textJa": "眼鏡も似合っている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ。そういう感想は、事前に申告してください。心の準備が要ります。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "rest_day",
+          "textJa": "オフらしい顔だな。今日はゆっくり休め",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。今日の手帳は真っ白にしてあります。……白い一日も、たまには悪くないですね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_daily_06",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "キックステップの二歩目",
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習場の隅。ナオミがひとり、パスプロテクションの足運びを繰り返している。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "一歩目は速く、二歩目は深く。……分かっているのに、速いエッジ相手だと二歩目が浅くなるんです。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、少しだけ見ていてもらえますか。自分では、どこで崩れているのか分からなくて。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hips",
+          "textJa": "二歩目のとき、腰が先に浮いている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……腰。本当だわ。腰を沈めたまま下がったら、相手の肩がちゃんと正面に来る。手帳に書いておきます。",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "ask_bea",
+          "textJa": "ビーにセンターから見た景色を聞いてみたらどうだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ビーなら、ラインの全体が見えていますね。……あの子、恥ずかしがるから、質問は紙に書いて渡します。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_daily_07",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ロンドンの紅茶、キングストンの味",
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のチームキッチン。ナオミが、ポットで丁寧に紅茶を淹れている。横には、小さな瓶のスパイス。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ミルクは後から。これはロンドンの規則です。……そしてこっちは、祖母の味。オールスパイスとタイム。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "日曜は必ず、祖母のジャークチキンとライス・アンド・ピーズでした。ラスベガスで同じ香りを探すのは、なかなか大変です。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "cook",
+          "textJa": "今度、その料理をチームで作らないか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいですね。分量はグラム単位で書き出します。祖母は「目分量よ」って笑うでしょうけれど。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "tea",
+          "textJa": "一杯もらえるか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "もちろんです。砂糖は？ ……なしですね。ふふ、GMは規則正しい舌をしています。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_daily_08",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "両手いっぱいの書類",
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕方の事務所前。ナオミが、両手いっぱいの書類と、チームの寄せ書き用の色紙を抱えて歩いていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "来週の誕生日会の準備と、遠征の部屋割りと、ロッカーの清掃当番表です。全部、今日中に。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……え？ 疲れてなんかいません。まとめ役ですから。わたしがやらないと、誰かが困ります。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "share",
+          "textJa": "当番表は、キャプテンたちに分担してもらおう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……分担。頼るのは、規則には書いていない項目でした。追加しておきます。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "carry",
+          "textJa": "半分持つ。その代わり、今日はそれで終わりにしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……分かりました。残りは明日の黒ペンの欄に移します。ありがとうございます、GM。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_daily_09",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "パンチの位置",
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ウェイトルームの後のドリル。ナオミがパッド相手に、両手を突き出す動きを確かめている。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "手が外に開くと、ホールディングを取られやすい。審判に見える位置で、内側を取る。それが正しい形です。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、相手が速いと、つい外をつかみたくなるんです。……反則は、絶対にしたくないのに。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "thumbs",
+          "textJa": "親指を上に向けて、胸の内側を打て",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "親指を上……。あ、ひじが締まる。これなら手が外に流れない。反則なしで勝てます。",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "enough",
+          "textJa": "今日はここまでだ。疲れた手は形を崩す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そうですね。崩れた形を体に覚えさせるのが、いちばん悪い練習です。続きは明日。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_daily_10",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "本屋の紙袋",
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "街の書店の前。紙袋を抱えて出てきたナオミが、GMに気づいて足を止めた。袋を背中に隠している。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。偶然ですね。わたしは、その、トレーニング理論の本を。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "…………新刊の発売日だったんです。シリーズの七巻。半年待ちました。これ以上は聞かないでください。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "keep",
+          "textJa": "聞かない。楽しんでくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとうございます。今夜は22時まで読んで、22時に寝ます。……たぶん、22時半には。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "ask_title",
+          "textJa": "七巻まで読ませるとは、よほど面白いんだな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……面白いなんてものじゃありません。六巻の終わりで、主人公が婚約を……いえ、これ以上は秘密です。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_daily_11",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "予定表どおりの誕生日",
+      "when": {
+        "birthdayOf": "A"
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ナオミの誕生日。カフェテリアに入ると、チームメイトたちがケーキを囲んで待ち構えていた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……驚きました。わたしの手帳には、今日は「通常どおり」としか書いていなかったのに。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "みんな、わたしに隠れて準備したんですね。予定外の出来事は苦手なはずなのに……どうしてか、すごくうれしいです。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "wish",
+          "textJa": "予定外の一日を楽しんでくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。今日の手帳には、あとから大きく書いておきます。「最高の予定外」って。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "candles",
+          "textJa": "ろうそくを吹き消す前に、願い事を",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "願い事……。言いませんよ。言ったら叶わないって、本で読みましたから。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_daily_12",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "アンカーの一歩",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習日の昼。1対1のパスラッシュ・ドリルで、ナオミが速いエッジに外を回られた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……もう一本、お願いします。今のは、内側の足で踏ん張れずに流されました。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ブルラッシュを受け止めるとき、どうしても上体だけで止めにいってしまうんです。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "anchor",
+          "textJa": "押されたら、内側の足を半歩引いて地面に刺せ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "半歩引いて、刺す……。止まりました。根っこが生えたみたい。今の感覚、手帳に書きます。",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "good",
+          "textJa": "外を回られても、次の一手を考えたのはいい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとうございます。失敗も記録です。次の一本で、ちゃんと上書きします。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_daily_13",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "搭乗前の点呼",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征の朝の空港。ナオミが、クリップボードを手に搭乗口の前で点呼をとっている。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……二十八、二十九。あと一人。マヤがまだです。集合時刻を三分過ぎています。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、念のため確認しますが、搭乗券と身分証は、今、手元にありますね？",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "passport",
+          "textJa": "ある。ナオミのおかげで忘れずに済んだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "よかった。昨夜送った持ち物リスト、読んでくださったんですね。……あ、マヤが走ってきました。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "relax",
+          "textJa": "搭乗まではまだ時間がある。落ち着こう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "時間があっても、集合時刻は集合時刻です。……でも、GMのその言い方で、少し胃が楽になりました。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_daily_14",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "回復日の時間割",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "回復日のトレーニングルーム。ナオミが壁に、ストレッチと氷風呂の時間割を貼り出していた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "回復も練習のうちです。時間を決めないと、みんな氷風呂から逃げるので。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……わたしですか？ わたしは最後です。全員が入ったのを確認してから。まとめ役の規則なので。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "first",
+          "textJa": "今日はナオミが一番に入れ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "わたしが一番……。そうですね。お手本を見せる、というのも、まとめ役の仕事かもしれません。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "schedule",
+          "textJa": "この時間割、来週からも使わせてもらおう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。改善点があれば、余白にどうぞ。余白は、みんなの意見を書く場所として空けてあります。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_daily_15",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "被サックの欄",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合の夜。ロッカールームが静かになったあと、ナオミが手帳の一ページに数字を書き込んでいた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日の左サイドからの被サック、ゼロ。プレッシャーは二回。……二回とも、半歩の遅れでした。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ゼロの日でも、反省は書きます。書いておけば、次に同じ失敗をしないので。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "praise",
+          "textJa": "ゼロはゼロだ。今夜はまず胸を張れ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。では、反省の下に一行足します。「今日はよくやった」。GMの言葉として。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "together",
+          "textJa": "その二回、明日一緒に映像で見よう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとうございます。9時からでどうでしょう。……いえ、10時にします。今夜は、ちゃんと眠りたいので。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1210 @@
+{
+  "id": "isabela_daily",
+  "events": [
+    {
+      "id": "isabela_daily_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "骨董市の戦利品",
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフィスの机の上に、小さなベルベットの袋が置かれた。中から出てきたのは、くすんだ銀のブローチだった。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "見て、週末の骨董市で見つけたの。百年前のパリのものですって。この傷、誰かが大事に使ってた証拠よ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "新品のアクセサリーって、苦手なの。物語がないもの。……私みたいに、ね。冗談よ。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "story",
+          "textJa": "そのブローチの物語、想像してみよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいわね。きっとパリの踊り子が、恋人からもらったのよ。……あなたも案外、ロマンチストね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "care",
+          "textJa": "手入れの方法を教えてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら、興味あるの？ 重曹と柔らかい布。磨きすぎないのがコツよ。傷まで消したら、物語も消えちゃう。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_daily_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "マテ茶の回し飲み",
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "昼下がりのカフェテリア。イサが、ひょうたんの器と銀のストローを前にお湯を注いでいた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "マテ茶よ。アルゼンチンじゃ、ひとつの器をみんなで回して飲むの。仲間の証、ってやつ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……飲んでみる？ 私のあとで。ふふ、間接なんとか、なんて気にするタイプ？",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "drink",
+          "textJa": "一口もらおう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "どう？ 苦いでしょ。でも二杯目からクセになるの。……私と一緒ね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "team",
+          "textJa": "チームのみんなにも回してみよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいわ。マヤなんて、きっと三杯はおかわりするわね。仲間の証、たくさん作りましょ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_daily_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "深夜の映像室",
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜更けのオフィス。明かりの消えたはずの映像室から、早送りと巻き戻しの音が聞こえる。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……見つかっちゃった。相手の右タックル、パスのときだけ外足が半歩下がるの。癖よ。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "こういうのは、誰にも見られたくないの。努力してる女って、色気がないでしょ？",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "chart",
+          "textJa": "その癖、スカウティング資料に入れよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "私の発見が、チームの資料に……？ ふふ、なら色気がなくても許してあげる。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "watch_more",
+          "textJa": "一緒に最後まで見よう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……いいわ。隣、座って。あと二十本。寝ちゃったら、起こしてあげる。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_daily_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "エンパナーダの包み方",
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "チームキッチン。イサが生地の縁を指先でくるくるとひねり、小さな三日月形を並べていく。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "エンパナーダ。この縁のひねり方で、中身が分かるのよ。うちは肉とオリーブとゆで卵。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "母に教わったの。電話で「イサ、ちゃんと食べてる？」ってうるさいから、写真を送ってあげるのよ。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "try",
+          "textJa": "ひとつ包ませてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら、不器用。……ほら、指はこう。私の手の上から、真似して。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "photo",
+          "textJa": "一緒に写真に入ろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいわよ。母が「誰この人」って騒ぐわね。……さて、なんて説明しようかしら。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_daily_05",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "手を抜くのは嫌い",
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習場。ドリルの最後の一本で、何人かの選手が流して走った。その瞬間、イサの声が響いた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今の、もう一本。最後の一本で手を抜く癖は、第4クォーターに出るのよ。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あら、GM。怖い顔してた？ 私、こういうときだけは笑えないの。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "textJa": "いい声だった。チームに必要だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "そう？ ……嫌われ役でもいいわ。勝てるなら。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、あとで皆にお水を配っておく。飴と鞭よ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "soft",
+          "textJa": "伝え方を、少しだけ柔らかく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "柔らかく……ね。分かった、次はウインク付きで言ってあげる。それなら効くでしょ？",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_daily_06",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ネオンの街は嫌い？",
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習帰りの車の中。フロントガラスの向こうで、ストリップ大通りのネオンが洪水のように瞬いている。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "この街、好きよ。みんな着飾って、本当の顔を隠して笑ってる。……私にぴったりでしょ？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "なんてね。たまに、少しだけ疲れるの。明るすぎて、影がどこにもなくて。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "quiet",
+          "textJa": "静かな場所も、この街にはある",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "知ってる。あなたの隣、とか。……今のはからかっただけよ？",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "listen",
+          "textJa": "疲れたら、そう言ってくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ええ。あなたにだけは、そうする。約束はしないけど。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_daily_07",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "フランス語の口説き文句",
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフィス。単語カードの束を手に、イサがこちらの机に腰を預けた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ソフィーに教わったの。「Tu ne peux pas me quitter des yeux ?」……私の口癖、フランス語だとこうなるんですって。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でもカードの採点は厳しいのね。「regard」と「regarder」を間違えたら、ゼロ点よ。色仕掛けは効かないみたい。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "drill",
+          "textJa": "正しく言えるまで、付き合おう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいわ。……regard、視線。regarder、見る。ねえ、今私のこと、regarderしてる？",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "sophie",
+          "textJa": "発音はソフィーに確かめよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "そうね。あの子、発音にはうるさいの。でも褒めるときは、とびきり甘いのよ。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_daily_08",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ステップ教室",
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習後の練習場。イサの前で、ビーとミオが足をもつれさせている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ほら、重心は足の親指の付け根。タンゴも、ラインバッカーも同じ。かかとに乗ったら、もう遅いのよ。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、見て。二人とも筋がいいの。……私が教えるの、似合わない？",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "coach",
+          "textJa": "いい教え方だ。続けてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ふふ、なら来週は音楽付きでやるわ。バンドネオンのリズムで。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "join",
+          "textJa": "自分もやってみよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら、意外。……ほら、手を貸して。リードは私。迷ったら、私の目だけ見てて。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_daily_09",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ブエノスアイレスからの電話",
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールームの隅。イサがスペイン語で早口に話しながら、くすくすと笑っている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……sí, mamá, sí. 大丈夫だってば。……え？ GM？ ちょうど目の前にいるけど。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "母が、「娘をよろしく、でも甘やかさないで」ですって。……ねえ、何か言ってあげて。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "greet",
+          "textJa": "イサはチームの柱です、と伝えてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そのまま訳すの、恥ずかしいんだけど。……あ、母が泣いてる。もう、あなたのせいよ。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "spanish",
+          "textJa": "「Mucho gusto」とだけ言う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら、発音、悪くない。母が「声がいい」って。……ちょっと、母まで口説かないでくれる？",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_daily_10",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "銀のメッシュのわけ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "街角のカフェ。窓際で、イサが黒髪の中の一筋の銀を、指に巻いてはほどいていた。",
+          "location": "cafe"
+        },
+        {
+          "speaker": "A",
+          "textJa": "このメッシュ？ 染めてるのよ。祖母の白髪と同じ色にしたの。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "舞台に立つとき、祖母が一緒に踊ってくれてる気がして。……今は、フィールドで。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "suits",
+          "textJa": "よく似合っている。イサの印だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……印、ね。ええ、悪くない言い方。今日のコーヒー、私がおごるわ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "grandma",
+          "textJa": "おばあさんの話、もっと聞かせてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいわよ。祖母はね、八十歳でもミロンガで朝まで踊ってたの。……私、負けてられないでしょ？",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_daily_11",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "主役の一曲",
+      "when": {
+        "birthdayOf": "A"
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "イサの誕生日。チームの夕食会の最後に、照明が落ち、スピーカーから聴き慣れないバンドネオンの調べが流れ出した。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ソフィーとマヤが仕込んだタンゴの曲。ろうそくのケーキの前で、イサが目を見開いた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ちょっと、これ、祖母が一番好きだった曲じゃない。誰に聞いたの？",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ずるいわ、みんな。こういうの、どんな顔をすればいいか分からないの。……ありがとう。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "wish",
+          "textJa": "願い事は、本当の自分のために",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "本当の私のため……。ええ、決めた。言わないけど、たぶんあなたには分かっちゃうわね。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "dance",
+          "textJa": "主役のタンゴを見せてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいわ。今夜だけ、特別。……ほら、マヤ、相手して。足踏んだら許さないわよ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_daily_12",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "魅惑のステップ",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "昼の練習。パスラッシュのドリルで、イサが右へ一歩踏み出すと見せて、するりと内側へ抜けた。タックル役のナオミが空を切る。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今の、見てた？ 祖母に教わった足のフェイントよ。……でも、三回に一回は読まれるの。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "どこが悪いのかしら。ねえGM、私のどこ見てた？ ……足よ、足の話。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hips",
+          "textJa": "フェイントのとき、肩が先に動いている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "肩……！ そうか、舞台の癖ね。客席に見せるために、上体から動いてたんだ。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "直すわ。足だけで嘘をつく。……ふふ、楽しくなってきた。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "cheer",
+          "textJa": "あの一歩は武器だ。数をこなせ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ええ、もう百本。……ナオミ、まだいける？ 逃がさないわよ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_daily_13",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "揺れる機内の小悪魔",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征の朝の空港。サングラスにつば広の帽子、搭乗口のイサはまるで映画スターのようだった。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、隣の席でしょ？ 長いフライト、退屈させないわ。……覚悟してね。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ところが離陸のアナウンスが流れると、イサは帽子の陰でひじ掛けをぎゅっと握りしめた。",
+          "location": "airport"
+        }
+      ],
+      "choices": [
+        {
+          "id": "talk",
+          "textJa": "離陸まで、試合の話をしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ええ、そうして。相手の右タックルの話。……ありがとう。飛行機だけは、昔から苦手なの。内緒よ。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "gum",
+          "textJa": "ガムを渡して、窓の日よけを下ろす",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……気づいてたの？ ずるい人。……ガム、ありがと。耳が楽になるわ。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_daily_14",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "柔らかすぎる前屈",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "リカバリーの日のトレーニングルーム。床に座ったイサが、額が膝につくほど深く前屈して、周りの選手たちを絶句させていた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あら、みんな見すぎ。踊ってた頃は、これくらい準備運動よ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GMもストレッチ、する？ ……その顔は、体が硬い人の顔ね。いいわ、私が見てあげる。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "try",
+          "textJa": "今日はイサに習おう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いい心がけ。息を吐きながら、ゆっくり。……ほら、指先、床まであと少し。焦らないの。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "team",
+          "textJa": "皆にも、その柔軟メニューを教えてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ええ、いいわよ。柔らかい股関節は、ケガをしない体の基本。ミオ、まずあなたからね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_daily_15",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "アイブラックを落とす夜",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合後のロッカールーム。騒がしい輪から少し離れて、イサがメイク落としでアイブラックを拭っていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "試合のあとって、この時間が好きなの。黒が落ちて、ただの私に戻る時間。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ほら、みんな呼んでる。今日のMVPを決めるんですって。私も一票、持ってるのよ。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "join",
+          "textJa": "輪に入って、一人挙げよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいわね。じゃあ私はナオミに一票。あの子の壁がなきゃ、今日の勝ちはなかったもの。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "watch",
+          "textJa": "少しここで、ただのイサと話そう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ふふ、それ、口説き文句？ いいわ、五分だけ。素顔の私、特別料金よ。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

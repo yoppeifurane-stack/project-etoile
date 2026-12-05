@@ -1,0 +1,488 @@
+{
+  "id": "naomi_fan",
+  "events": [
+    {
+      "id": "naomi_fan_01",
+      "kind": "FANSERVICE",
+      "trigger": "TALK",
+      "titleJa": "カーディガンと膝丈スカート",
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "romance": 0,
+      "fanService": 1,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "チームの食事会の夜。会場の前で、眼鏡にクリーム色のカーディガン、膝丈のスカートのナオミが待っていた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM、二秒ほど固まっていましたね。分かっています、いつものジャージとは違うので。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ニコが「規則の人もたまには休め」って、勝手に選んだんです。スカートの丈は、ちゃんと膝まであります。そこだけは譲りませんでした。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "nice",
+          "textJa": "よく似合っている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ。そう言われるのは、想定していませんでした。手帳に書いていない展開です。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ニコには、黙っておいてください。調子に乗るので。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "go_in",
+          "textJa": "中でみんなが待っている。行こう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。……あ、裾がひらひらして、歩き方が分からなくなりそうです。ゆっくりでお願いします。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_fan_02",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "曇った眼鏡とコート掛け",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF",
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "romance": 0,
+      "fanService": 1,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のカフェテリア。紅茶のポットをのぞき込んだナオミの眼鏡が、立ちのぼる湯気で真っ白に曇った。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ……見えません。GM、そこにいらっしゃいますね。お疲れさまです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ナオミは丁寧に頭を下げた。……壁際のコート掛けに向かって。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……今の、コート掛けでしたか。……………………忘れてください。記録からも消してください。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "cloth",
+          "textJa": "眼鏡拭きを差し出す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとうございます。……視界が戻ったら、GMの顔が笑いをこらえているのが見えます。ひどいです。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "tea",
+          "textJa": "紅茶は注いでおく。眼鏡が晴れるまで座っていて",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……お願いします。自分で注いだら、また湯気で曇りそうなので。ふふ、今夜はもう諦めます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_fan_03",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "浮かぶ練習",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "months": [
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "チームの休日のビーチ。紺のワンピース型の水着に、ラッシュガードを羽織ったナオミが、波打ち際で立ち尽くしていた。",
+          "location": "beach"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……告白します。わたし、海で泳いだことがないんです。ロンドンの屋内プールで、規則正しく往復したことしか。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "波は予測できません。……GM、少しだけ、浮かぶ練習に付き合ってもらえませんか。手を、支えてもらえたら。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "help",
+          "textJa": "両手を支える",
+          "intimate": true,
+          "acceptLevel": 3,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……やっぱり、自分でやります。浮き輪を借りてきますね。頼みかけたことは、聞かなかったことに。",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ、近いです。いえ、大丈夫です。仰向けで、力を抜いて……浮いています。浮いています、GM！",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……あの、今の顔は見なかったことに。はしゃぐのは、わたしの柄じゃないので。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "float",
+          "textJa": "浮き輪を借りてきて、横で見ている",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "浮き輪……その手がありました。見ていてください、まずは三十秒、浮かぶのが目標です。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_fan_04",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "機内の七巻",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 1,
+      "fanService": 2,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征帰りの飛行機。隣の席のナオミは、カバーをかけた文庫本を読みながら、うとうとと首を揺らしていた。",
+          "location": "airport"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "やがて、黒い巻き髪のポニーテールがこちらの肩に触れ、ナオミの頭がそっと乗った。膝の上で本が滑り、カバーが外れかける。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……すう……規則は……守る……ため……。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "let_sleep",
+          "textJa": "本を閉じて膝に戻し、そのまま寝かせておく",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "着陸のアナウンスで、ナオミがはっと目を覚ました。",
+              "location": "airport"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……え。わたし、GMの肩で……？ 本は……閉じてある。……中、見ていませんよね？ 見ていないと言ってください。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "pillow",
+          "textJa": "そっと頭を戻して、窓側にクッションを挟む",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ん。クッション……？ GMが？ ありがとうございます。……本、落としていませんよね。よかった。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_fan_05",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "湯上がりの見回り",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 3,
+      "repeatable": true,
+      "cooldownDays": 180,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先のホテル、消灯前。ノックに応えてドアを開けると、白いバスローブ姿のナオミが立っていた。下ろした巻き髪がまだ湿っていて、眼鏡が湯気で曇っている。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "A",
+          "textJa": "消灯前の見回りです。明日の集合時刻の確認を……。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "…………待ってください。わたし、お風呂から上がって、そのまま来てしまいました。予定表の「見回り」の時刻に、体が勝手に。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "眼鏡が曇って、廊下の部屋番号もよく見えないんです。……規則を守ろうとして、こんな格好で。最悪です。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "goodnight",
+          "textJa": "目をそらして集合時刻を確認し、おやすみと言う",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい、7時ロビー集合です。ありがとうございます。こちらを向かなくて結構ですから！",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日の朝、この件には一切触れないこと。……GMにも、規則を一条追加します。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "escort",
+          "textJa": "上着を羽織らせて、部屋の前まで送る",
+          "intimate": true,
+          "acceptLevel": 3,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "い、いいえ！ 一緒に歩いているところを見られたら、もっと大変です！ 壁を伝えば帰れますから、本当に大丈夫です！",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……上着、温かいです。ありがとうございます。誰にも会いませんように……本当に。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "部屋の前でナオミは上着を返し、小さく頭を下げて、静かにドアを閉めた。",
+              "location": "hotel"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

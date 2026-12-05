@@ -1,0 +1,478 @@
+{
+  "id": "isabela_fan",
+  "events": [
+    {
+      "id": "isabela_fan_01",
+      "kind": "FANSERVICE",
+      "trigger": "TALK",
+      "titleJa": "鎧を忘れた日",
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "romance": 0,
+      "fanService": 1,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の昼、街角のカフェ。窓際の席で、だぼっとしたパーカーに眼鏡、すっぴんの長身がこちらに気づいて固まった。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……うそ。GM？ なんで今日に限って……。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "見ないで。今日は髪も適当だし、口紅もつけてないの。こんな私、誰にも見せたことないのに。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "nice",
+          "textJa": "その格好も、よく似合っている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ、真顔で言わないで。からかい返す準備、できてないんだから。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……でも、ありがと。このパーカー、捨てないでおく。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "coffee",
+          "textJa": "コーヒーを一杯おごらせてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……いいわ。でも、写真はなしよ。この眼鏡の私は、あなたとこのカフェだけの秘密。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_fan_02",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "ヒールの裏切り",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF",
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "romance": 0,
+      "fanService": 1,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの夜、球団の後援者パーティーの帰り道。黒いドレスのイサが階段を下りる途中、ぱきん、と乾いた音がした。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "きゃっ……！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ヒールが折れ、よろけたイサがこちらの腕にしがみつく。銀のメッシュがふわりと揺れて、すぐ目の前に緑の瞳があった。",
+          "location": "city"
+        }
+      ],
+      "choices": [
+        {
+          "id": "support",
+          "textJa": "肩を貸して、車まで歩こう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがと。普段は計算して倒れかかるのに、本当に転ぶと恥ずかしいものね。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "barefoot",
+          "textJa": "靴を持つから、裸足で歩けばいい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "裸足？ ……ふふ、悪くない。昔、ミロンガの帰りはいつもこうだったの。じゃあ、靴持ちをお願い。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_fan_03",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "首元の留め金",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "months": [
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "チームの休日のビーチ。黒の水着姿のイサが、パラソルの下でこちらを手招きした。",
+          "location": "beach"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえ、私から目を離せる？ ……ふふ、離せない顔ね。いいのよ、今日は見せるために着てきたんだから。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それより、この銀のネックレス、留め金が首の後ろで外れちゃったの。……留めてくれない？ 髪、持ち上げてるから。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "help",
+          "textJa": "留め金だけなら",
+          "intimate": true,
+          "acceptLevel": 3,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……やっぱりいいわ。自分でやる。からかうつもりが、私のほうがどきどきしてきちゃった。",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ん。指、少し冷たい。……ちょっと、くすぐったいから、早く。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……はい、ありがと。ふふ、今の顔、写真に撮っておけばよかった。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "maya",
+          "textJa": "マヤを呼んで、頼んでもらおう",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら、逃げるの？ ……なんてね。マヤ、お願い！ GMったら照れちゃって。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_fan_04",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "耳元の内緒話",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 1,
+      "fanService": 2,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征帰りの夜の便。消灯した機内で、隣のイサがひじ掛け越しに身を寄せてきた。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ねえ、起きてる？ 暗いと、みんな少しだけ正直になるのよ。知ってた？",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "機体が揺れた。イサの手がこちらの腕を探り当て、黒髪がそっと肩に触れる。かすかに、甘い香水の匂いがした。",
+          "location": "airport"
+        }
+      ],
+      "choices": [
+        {
+          "id": "arm",
+          "textJa": "腕を貸したままにする",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……揺れが収まるまで、このままでいさせて。からかってないわ。今だけは、本当に。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "着陸のアナウンスまで、イサは一言もしゃべらなかった。",
+              "location": "airport"
+            }
+          ]
+        },
+        {
+          "id": "water",
+          "textJa": "客室乗務員を呼んで、水をもらう",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……お水、ありがと。ちょっとだけ、落ち着いた。あなたって、ほんと真面目ね。少し残念なくらい。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_fan_05",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "湯上がりのドライヤー",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 3,
+      "repeatable": true,
+      "cooldownDays": 180,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先のホテル。夜、ドアをノックする音に出ると、バスローブ姿で濡れた黒髪をタオルで包んだイサが立っていた。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "A",
+          "textJa": "部屋のドライヤーが壊れたの。フロントは三十分待ちですって。……ねえ、貸してくれる？",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……何よ、その顔。お風呂上がりの私、刺激が強すぎた？ ふふ、目のやり場に困ってるのね。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hand",
+          "textJa": "ドライヤーを渡して、ドアは廊下側で待つ",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……真面目ね。でも、そういうところ、嫌いじゃないわ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "すぐ返すから。……明日の朝、髪がきれいだったら、あなたのおかげよ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "dry",
+          "textJa": "ドアを開けたまま、廊下のソファで乾かすのを手伝う",
+          "intimate": true,
+          "acceptLevel": 3,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……ううん、やっぱりいい。自分で煽っておいて、なんだけど。今夜は、ドライヤーだけ借りるわ。",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……え、本当に？ じゃあ、お願い。……ん、気持ちいい。祖母がよくこうしてくれたの。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "廊下に温風の音だけが響く。髪が乾くころには、イサの軽口はすっかり消えていた。最後に小さく「おやすみ」とだけ言って、彼女は部屋に戻った。",
+              "location": "hotel"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
