@@ -83,3 +83,14 @@
 | iphone-se | VOCABULARY/ポイントを使う | select「新人候補（3人まで）」 scrolls ↕ (10640 > 95) |
 | iphone-16 | VOCABULARY/ポイントを使う | select「新人候補（3人まで）」 scrolls ↕ (10640 > 95) |
 | iphone-16-pro-max | VOCABULARY/ポイントを使う | select「新人候補（3人まで）」 scrolls ↕ (10640 > 95) |
+
+## 4. T10-04 の後（詳細と長文）
+
+見る画面を足した：タイトル・ロード・データの受け渡し・ヘルプ（この画面・用語集）・キャラのプロフィール・試合結果（4つのタブ、SE）、それに舞台・イベント・学習の各場面。縦画面の試合結果はタブにし、ヘルプは全画面のパネルでページ送りにした。残りは「ポイントを使う」の複数選択の select だけ（T10-07）。
+
+（iphone-se と iphone-16-pro-max）画面の数：105、違反のある画面：2
+
+| 機種 | 画面 | 違反 |
+|---|---|---|
+| iphone-se | VOCABULARY/ポイントを使う | select「新人候補（3人まで）」 scrolls ↕ (10640 > 95) |
+| iphone-16-pro-max | VOCABULARY/ポイントを使う | select「新人候補（3人まで）」 scrolls ↕ (10640 > 95) |

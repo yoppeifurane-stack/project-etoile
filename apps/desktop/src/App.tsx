@@ -84,6 +84,8 @@ import type {
 } from './ipc/protocol.ts';
 import { Gameplan } from './tactics/Gameplan.tsx';
 import { MatchViewer } from './match/MatchViewer.tsx';
+import { usePortrait } from './ui/media.ts';
+import { PagedFlow } from './ui/PagedFlow.tsx';
 import { MatchReport } from './match/MatchReport.tsx';
 import { Schedule } from './match/Schedule.tsx';
 import { Scouting } from './tactics/Scouting.tsx';
@@ -206,6 +208,7 @@ export function App({
   const [error, setError] = useState<string | null>(null);
   /** The simulation worker could not load (T10-01): nothing can be calculated until a reload. */
   const [broken, setBroken] = useState<string | null>(null);
+  const portrait = usePortrait();
   const [data, setData] = useState<DashboardData | null>(null);
   const [calendar, setCalendar] = useState<CalendarData | null>(null);
   const [stage, setStage] = useState<StageData | null>(null);
@@ -1206,13 +1209,16 @@ export function App({
     );
   return (
     <main className="app">
-      <header>
-        <h1>{t('app.title')}</h1>
-        <p className="subtitle">{t('app.subtitle')}</p>
-        <p className="env">{inTauri() ? t('env.tauri') : t('env.browser')}</p>
-      </header>
-      {body}
-      {alert}
+      {/* The title side is one screen too on a portrait screen (ADR-015): paged below the title. */}
+      <PagedFlow enabled={portrait}>
+        <header>
+          <h1>{t('app.title')}</h1>
+          <p className="subtitle">{t('app.subtitle')}</p>
+          <p className="env">{inTauri() ? t('env.tauri') : t('env.browser')}</p>
+        </header>
+        {body}
+        {alert}
+      </PagedFlow>
       <FxPlayer />
     </main>
   );

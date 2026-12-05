@@ -3,6 +3,9 @@
  * screen again — and the glossary (search, categories).
  * @see docs/06_ui_ux.md §8
  */
+import { createPortal } from 'react-dom';
+import { InFlow, PagedFlow } from '../ui/PagedFlow.tsx';
+import { usePortrait } from '../ui/media.ts';
 import { useEffect, useRef, useState } from 'react';
 import type { ClubRef } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
@@ -21,6 +24,7 @@ export function HelpPanel({
   onClose: () => void;
 }) {
   const [tab, setTab] = useState(firstTab);
+  const portrait = usePortrait();
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
   const terms = searchTerms(q, cat || undefined);
@@ -34,7 +38,9 @@ export function HelpPanel({
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
   }, [onClose]);
-  return (
+  // Put on the body (not under the section's pages) and, on a portrait screen, paged itself (ADR-015).
+  return createPortal(
+    <InFlow.Provider value={false}>
     <div className="help-backdrop" onClick={onClose}>
       <section
         ref={panel}
@@ -69,61 +75,60 @@ export function HelpPanel({
             {t('help.glossary')}
           </button>
         </div>
-        {tab === 'screen' ? (
-          <div className="guide-card">
-            <AssistantPortrait club={club} size={72} />
-            <div className="guide-text">
-              <p className="guide-speaker">
-                {TUTORIAL.assistant.nicknameJa}
-                <span className="guide-role">{TUTORIAL.assistant.roleJa}</span>
-              </p>
-              {guideLines(screen).map((x) => (
-                <p key={x} className="guide-line">
-                  {x}
-                </p>
+        {tab === 'glossary' && (
+          <div className="toolbar glossary-tools">
+            <input
+              type="search"
+              value={q}
+              placeholder={t('help.search')}
+              aria-label={t('help.search')}
+              onChange={(e) => setQ(e.target.value)}
+            />
+            <select value={cat} aria-label={t('help.category')} onChange={(e) => setCat(e.target.value)}>
+              <option value="">{t('help.allCategories')}</option>
+              {CATEGORIES.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.nameJa}
+                </option>
               ))}
-            </div>
+            </select>
+            <span className="help">{t('help.count', { n: terms.length })}</span>
           </div>
-        ) : (
-          <div className="glossary">
-            <div className="toolbar">
-              <input
-                type="search"
-                value={q}
-                placeholder={t('help.search')}
-                aria-label={t('help.search')}
-                onChange={(e) => setQ(e.target.value)}
-              />
-              <select
-                value={cat}
-                aria-label={t('help.category')}
-                onChange={(e) => setCat(e.target.value)}
-              >
-                <option value="">{t('help.allCategories')}</option>
-                {CATEGORIES.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.nameJa}
-                  </option>
+        )}
+        {/* The guide or the terms, a page at a time on a portrait screen (the search stays above). */}
+        <PagedFlow enabled={portrait} key={`${tab}:${q}:${cat}`} className="help-body">
+          {tab === 'screen' ? (
+            <div className="guide-card">
+              <AssistantPortrait club={club} size={72} />
+              <div className="guide-text">
+                <p className="guide-speaker">
+                  {TUTORIAL.assistant.nicknameJa}
+                  <span className="guide-role">{TUTORIAL.assistant.roleJa}</span>
+                </p>
+                {guideLines(screen).map((x) => (
+                  <p key={x} className="guide-line">
+                    {x}
+                  </p>
                 ))}
-              </select>
-              <span className="help">{t('help.count', { n: terms.length })}</span>
+              </div>
             </div>
-            <dl className="glossary-list">
+          ) : (
+            <dl className="glossary-list glossary">
               {terms.map((x) => (
                 <div key={x.id}>
                   <dt>
                     {x.term}
-                    {x.aliases?.length ? (
-                      <span className="help"> {x.aliases.join(t('list.sep'))}</span>
-                    ) : null}
+                    {x.aliases?.length ? <span className="help"> {x.aliases.join(t('list.sep'))}</span> : null}
                   </dt>
                   <dd>{x.text}</dd>
                 </div>
               ))}
             </dl>
-          </div>
-        )}
+          )}
+        </PagedFlow>
       </section>
     </div>
+    </InFlow.Provider>,
+    document.body,
   );
 }
