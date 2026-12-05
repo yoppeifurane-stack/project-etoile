@@ -1,6 +1,6 @@
 /**
  * Unique characters, one file each (`content/characters/<id>.json`; docs/02 §11.1, §11.7,
- * ADR-008): the user's main nine and the other clubs' seven. T6-01 uses who they are as players
+ * ADR-008): the user's main fifteen (ADR-011) and the other clubs' seven. T6-01 uses who they are as players
  * (position, age, potential, starting OVR); T6-08 adds the profile.
  * @see docs/02_gdd.md §11
  */
@@ -30,7 +30,7 @@ export const CharacterSchema = z.strictObject({
   growthType: z.enum(GROWTH_TYPES),
   personality: z.enum(PERSONALITIES),
   /**
-   * Starting OVR at the position (the main nine: raw now, with room to grow). A rival has none:
+   * Starting OVR at the position (the main characters: raw now, with room to grow). A rival has none:
    * she takes the place and the ratings of her club's best at her position (T6-08).
    */
   ovr: z.number().int().min(40).max(95).optional(),
@@ -78,7 +78,9 @@ export const CharacterSchema = z.strictObject({
       features: z.array(z.string()),
     })
     .optional(),
-  /** The outings' spots (ids of `dates.json`) she likes and dislikes (docs/02 §11.9, T6-10; the main nine). */
+  /** Her own ability (T7-12, ADR-011): a `signature` ability of her position, held from the start. */
+  ability: z.string().optional(),
+  /** The outings' spots (ids of `dates.json`) she likes and dislikes (docs/02 §11.9, T6-10; the main characters). */
   dateLikes: z.array(z.string()).optional(),
   dateDislikes: z.array(z.string()).optional(),
 });

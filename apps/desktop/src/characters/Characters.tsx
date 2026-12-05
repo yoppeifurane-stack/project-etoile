@@ -1,6 +1,6 @@
 /**
- * The characters (docs/06 §4.14, docs/02 §11.1–11.2, T6-08): a gallery of the sixteen unique
- * characters (the main nine on top, then the other clubs' seven) and the club's generated players;
+ * The characters (docs/06 §4.14, docs/02 §11.1–11.2, T6-08): a gallery of the twenty-two unique
+ * characters (the main fifteen on top, then the other clubs' seven) and the club's generated players;
  * a profile; the album and the recollection. Affinity and knacks join the profile with T6-09 / T6-11.
  * @see docs/06_ui_ux.md §4.14
  */

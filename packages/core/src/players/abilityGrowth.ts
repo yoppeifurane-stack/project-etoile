@@ -69,7 +69,7 @@ export function epiphanyCandidates(
   const E = g.epiphany;
   const out: EpiphanyChance[] = [];
   for (const a of [...abilities].sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0))) {
-    if (a.category !== 'POSITIVE' || !a.positions.includes(p.position)) continue;
+    if (a.category !== 'POSITIVE' || a.signature || !a.positions.includes(p.position)) continue;
     if (a.rarity !== 'UNCOMMON' && a.rarity !== 'RARE' && a.rarity !== 'ELITE') continue;
     if (p.abilities.includes(a.id) || onLine(a)) continue;
     const r = E.rarities[a.rarity];
@@ -90,7 +90,7 @@ export function epiphanyCandidates(
 
 /** Whether an ability takes a knack: a positive U/R/E one, unless it says not (docs/02 §11.10). */
 export function takesKnack(a: AbilityDef): boolean {
-  return a.knack !== false && a.category === 'POSITIVE' && (a.rarity === 'UNCOMMON' || a.rarity === 'RARE' || a.rarity === 'ELITE');
+  return a.knack !== false && !a.signature && a.category === 'POSITIVE' && (a.rarity === 'UNCOMMON' || a.rarity === 'RARE' || a.rarity === 'ELITE');
 }
 
 /**

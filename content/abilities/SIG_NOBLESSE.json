@@ -1,0 +1,52 @@
+{
+  "id": "SIG_NOBLESSE",
+  "name": "Noblesse Oblige",
+  "nameJa": "ノブレス・オブリージュ",
+  "description": "セラフィナの固有能力。深いパスの守りで、気高く最後の一線を引く。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "signature": true,
+  "knack": false,
+  "positions": [
+    "S"
+  ],
+  "hooks": [
+    "ROUTE_SEP",
+    "CATCH"
+  ],
+  "conditions": [
+    {
+      "type": "ROUTE_CLASS",
+      "classes": [
+        "DEEP"
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_SEP",
+      "value": -0.5,
+      "hook": "ROUTE_SEP"
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "interception",
+      "value": 0.3,
+      "hook": "CATCH"
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "ZCV",
+    "BSK"
+  ],
+  "ui": {
+    "icon": "crown",
+    "logTemplate": "{player}が深い位置を気高く守る"
+  },
+  "mvp": true,
+  "appliesTo": [
+    "PASS"
+  ]
+}

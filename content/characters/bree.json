@@ -1,0 +1,64 @@
+{
+  "id": "bree",
+  "role": "MAIN",
+  "team": "USER",
+  "firstName": "Brianna",
+  "lastName": "Kowalczyk",
+  "nameJa": "ブリアナ・コワルチク",
+  "nicknameJa": "ブリー",
+  "age": 20,
+  "birthday": "07-04",
+  "heightCm": 168,
+  "position": "WR",
+  "region": "US",
+  "nativeLang": "en",
+  "hometownJa": "米ラスベガス",
+  "potential": "S",
+  "growthType": "EARLY",
+  "personality": "MOODMAKER",
+  "ovr": 48,
+  "personalityJa": "明るく距離の近いギャル。人の気持ちの変化にすぐ気づき、場の空気を明るくする。",
+  "hobbiesJa": [
+    "ネイルアート",
+    "カラオケ"
+  ],
+  "likesJa": [
+    "ネオンの夜景",
+    "おそろいのもの"
+  ],
+  "dislikesJa": [
+    "遊んでるだけって言われること",
+    "退屈な説教"
+  ],
+  "backgroundJa": "ラスベガス育ちのポーランド系。プールクラブで働きながら草フットボールを続け、地元の拡張球団のトライアウトに飛び込んだ。",
+  "goalJa": "この街とファンをつなぐ、チームの顔になる。",
+  "catchphraseJa": "それ、マジでアガる！",
+  "storyJa": "「遊んでるだけ」と見られていた地元の子が、街とファンをつなぐチームの顔になる。",
+  "looks": {
+    "hairJa": "金からピンクのグラデーションのロングウェーブ",
+    "eyesJa": "ヘーゼル",
+    "skinJa": "小麦色、へそピアス",
+    "bodyJa": "豊かな曲線",
+    "vibeJa": "人懐っこい笑顔と、きらきらのネイル",
+    "en": "long wavy hair in a gold-to-pink gradient, hazel eyes, tanned skin with a navel piercing, curvy figure, friendly grin and sparkly nails"
+  },
+  "appearance": {
+    "hairColor": "BLONDE",
+    "hairStyle": "WAVY",
+    "hairLength": "LONG",
+    "eyeColor": "HAZEL",
+    "skinTone": 4,
+    "build": "ATHLETIC",
+    "features": [
+      "EARRINGS"
+    ]
+  },
+  "ability": "SIG_VEGAS_LIGHTS",
+  "dateLikes": [
+    "bowling",
+    "night_view"
+  ],
+  "dateDislikes": [
+    "museum"
+  ]
+}

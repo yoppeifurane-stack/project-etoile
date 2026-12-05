@@ -1,0 +1,48 @@
+{
+  "id": "SIG_BLIND_SIDE",
+  "name": "Blind Side Shield",
+  "nameJa": "ブラインドサイドの盾",
+  "description": "ナオミの固有能力。規則正しい足さばきで、QBの死角を守り抜く。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "signature": true,
+  "knack": false,
+  "positions": [
+    "OT"
+  ],
+  "hooks": [
+    "PASS_RUSH"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "PBF",
+      "value": 6
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "PBP",
+      "value": 4
+    },
+    {
+      "op": "ADD_TIME",
+      "target": "BLOCK_HOLD",
+      "seconds": 0.2
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "PBF",
+    "PBP"
+  ],
+  "ui": {
+    "icon": "shield",
+    "logTemplate": "{player}が死角を守った"
+  },
+  "mvp": true,
+  "appliesTo": [
+    "PASS"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "SIG_SOFT_LANDING",
+  "name": "Soft Landing",
+  "nameJa": "ふんわり着地",
+  "description": "クララの固有能力。高く柔らかいパントで、相手にリターンを許さない。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "signature": true,
+  "knack": false,
+  "positions": [
+    "P"
+  ],
+  "hooks": [
+    "KICK"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "KAC",
+      "value": 5
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "puntFairCatch",
+      "value": 0.45
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "KAC",
+    "KPW"
+  ],
+  "ui": {
+    "icon": "flower",
+    "logTemplate": "{player}のパントがふわりと落ちた"
+  },
+  "mvp": false,
+  "appliesTo": [
+    "KICK"
+  ]
+}

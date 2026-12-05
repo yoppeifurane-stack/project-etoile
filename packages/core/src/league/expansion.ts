@@ -166,9 +166,14 @@ function characterPlayer(ch: CharacterDef, c: LoadedContent, rng: ReturnType<typ
     potential: ch.potential,
     personality: ch.personality,
   };
+  // Her own ability (T7-12, ADR-011), after the drawn ones; at the cap it takes the last one's place.
+  const defs = new Map(c.abilities.map((a) => [a.id, a]));
+  const positives = g.player.abilities.filter((id) => defs.get(id)?.category === 'POSITIVE');
+  const kept = ch.ability && positives.length >= c.abilityGrowth.maxPositive ? g.player.abilities.filter((id) => id !== positives.at(-1)) : g.player.abilities;
+  const abilities = ch.ability ? [...kept, ch.ability] : g.player.abilities;
   return {
     id: ch.id,
-    player: { ...g.player, name: `${ch.firstName} ${ch.lastName}`, fit: initialProficiency(ch.position, c.positions, rng) },
+    player: { ...g.player, abilities, name: `${ch.firstName} ${ch.lastName}`, fit: initialProficiency(ch.position, c.positions, rng) },
     profile,
   };
 }

@@ -1,0 +1,68 @@
+{
+  "id": "SIG_WIDE_AWAKE",
+  "name": "Wide Awake",
+  "nameJa": "目覚めた怪物",
+  "description": "ミラの固有能力。追う展開や終盤に本気になり、中央を割って押し込む。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "signature": true,
+  "knack": false,
+  "positions": [
+    "DT"
+  ],
+  "hooks": [
+    "PASS_RUSH",
+    "CONTACT"
+  ],
+  "conditions": [
+    {
+      "type": "ANY",
+      "conditions": [
+        {
+          "type": "TRAILING"
+        },
+        {
+          "type": "PERIOD",
+          "periods": [
+            4
+          ]
+        }
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "PMV",
+      "value": 10,
+      "hook": "PASS_RUSH"
+    },
+    {
+      "op": "ADD_TIME",
+      "target": "RUSH_WIN",
+      "seconds": -0.25,
+      "hook": "PASS_RUSH"
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "penetration",
+      "value": 0.6,
+      "hook": "CONTACT"
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "PMV",
+    "STR"
+  ],
+  "ui": {
+    "icon": "moon",
+    "logTemplate": "{player}が目を覚ました"
+  },
+  "mvp": true,
+  "appliesTo": [
+    "RUN",
+    "PASS"
+  ]
+}

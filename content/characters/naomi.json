@@ -1,0 +1,63 @@
+{
+  "id": "naomi",
+  "role": "MAIN",
+  "team": "USER",
+  "firstName": "Naomi",
+  "lastName": "Fairbanks",
+  "nameJa": "ナオミ・フェアバンクス",
+  "nicknameJa": "ナオミ",
+  "age": 20,
+  "birthday": "01-29",
+  "heightCm": 188,
+  "position": "OT",
+  "region": "GB",
+  "nativeLang": "en",
+  "hometownJa": "英ロンドン",
+  "potential": "S",
+  "growthType": "LASTING",
+  "personality": "LEADER",
+  "ovr": 52,
+  "personalityJa": "規則を守る優等生で、チームのまとめ役。実は恋愛小説が大好きなことを隠している。",
+  "hobbiesJa": [
+    "手帳づくり",
+    "チェロ",
+    "恋愛小説（秘密）"
+  ],
+  "likesJa": [
+    "予定どおりに進む一日",
+    "新刊の恋愛小説"
+  ],
+  "dislikesJa": [
+    "遅刻",
+    "ルール違反"
+  ],
+  "backgroundJa": "ロンドン出身のジャマイカ系。大学ではオフェンスラインの要として、生活面でも仲間をまとめてきた。几帳面さを買われて拡張球団へ。",
+  "goalJa": "エヴァのブラインドサイドを、一度も破らせない。",
+  "catchphraseJa": "規則は守るためにあるの",
+  "storyJa": "エヴァのブラインドサイドを守る盾。チームのためなら規則を破ってもいいと知っていく。",
+  "looks": {
+    "hairJa": "黒い巻き髪のポニーテール",
+    "eyesJa": "濃い茶色",
+    "skinJa": "褐色、オフでは眼鏡",
+    "bodyJa": "長身、くびれ、とても大きな胸と丸い腰",
+    "vibeJa": "きっちりした身なりと、まっすぐなまなざし",
+    "en": "black curly hair in a ponytail, dark brown eyes, deep brown skin, glasses when off the field, tall with a narrow waist, very large bust and round hips, neat and earnest"
+  },
+  "appearance": {
+    "hairColor": "BLACK",
+    "hairStyle": "HIGH_PONYTAIL",
+    "hairLength": "LONG",
+    "eyeColor": "DARK_BROWN",
+    "skinTone": 8,
+    "build": "STRONG",
+    "features": []
+  },
+  "ability": "SIG_BLIND_SIDE",
+  "dateLikes": [
+    "cinema",
+    "museum"
+  ],
+  "dateDislikes": [
+    "bowling"
+  ]
+}

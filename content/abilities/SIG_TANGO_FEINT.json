@@ -1,0 +1,48 @@
+{
+  "id": "SIG_TANGO_FEINT",
+  "name": "Tango Feint",
+  "nameJa": "魅惑のステップ",
+  "description": "イサベラの固有能力。タンゴの足さばきで止める側を惑わし、一気に迫る。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "signature": true,
+  "knack": false,
+  "positions": [
+    "OLB"
+  ],
+  "hooks": [
+    "PASS_RUSH"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "FMV",
+      "value": 10
+    },
+    {
+      "op": "ADD_LOGIT",
+      "check": "pickup",
+      "value": -0.8
+    },
+    {
+      "op": "ADD_TIME",
+      "target": "RUSH_WIN",
+      "seconds": -0.5
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "FMV",
+    "AGI"
+  ],
+  "ui": {
+    "icon": "rose",
+    "logTemplate": "{player}のステップに相手が釣られた"
+  },
+  "mvp": true,
+  "appliesTo": [
+    "PASS"
+  ]
+}
