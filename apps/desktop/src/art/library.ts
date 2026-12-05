@@ -7,7 +7,15 @@
  */
 import { createContext, useContext } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import { checkImage, inspectImage, type ArtFormat, type PromptTemplate } from '@etoile/core';
+import {
+  ART_WIDTHS,
+  checkImage,
+  cropVariant,
+  inspectImage,
+  type ArtFormat,
+  type PromptTemplate,
+} from '@etoile/core';
+import { isMobile } from '../platform.ts';
 
 /** A picture in the library (art.db `art_assets`). */
 export interface ArtAsset {
@@ -131,6 +139,18 @@ export function memoryArtLibrary(): ArtLibrary {
       templates.delete(id);
     },
   };
+}
+
+/** The whole picture as a crop variant at the widest display size (1200 px). */
+export const WHOLE_VARIANT = cropVariant({ x: 0, y: 0, w: 1, h: 1 }, ART_WIDTHS[ART_WIDTHS.length - 1]!);
+
+/**
+ * The address of a whole picture (the stage, the album, the crop editor). On a phone it is the
+ * picture made 1200 px wide once and kept (docs/11 §3.2, §7.2; T8-03), so a 2048 px or larger
+ * original is never decoded on screen; the desktop shows the original.
+ */
+export function wholeUrl(lib: ArtLibrary, hash: string, mobile = isMobile()): string {
+  return lib.url(hash, mobile && lib.servesCrops ? WHOLE_VARIANT : 'orig');
 }
 
 export const ArtContext = createContext<ArtLibrary>(memoryArtLibrary());

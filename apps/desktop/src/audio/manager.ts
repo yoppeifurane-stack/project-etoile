@@ -35,6 +35,18 @@ export interface AudioManagerOptions {
   readonly volumes?: Volumes;
 }
 
+/** One silent sample (WebKit lets a context run once a sound has started inside a gesture). */
+function silentSound(ctx: Ctx): void {
+  try {
+    const source = ctx.createBufferSource();
+    source.buffer = ctx.createBuffer(1, 1, 22050);
+    source.connect(ctx.destination);
+    source.start(0);
+  } catch {
+    // A context without buffers (the tests' fake): nothing to do.
+  }
+}
+
 export class AudioManager implements AudioSink {
   private ctx: Ctx | undefined;
   private readonly makeContext: () => Ctx | undefined;
@@ -61,14 +73,28 @@ export class AudioManager implements AudioSink {
     this.volumes = opts.volumes ?? DEFAULT_VOLUMES;
   }
 
-  /** The first click or tap: the context starts (the browser allows sound after a gesture). */
+  /**
+   * A click, tap or key: the context starts (the browser allows sound after a gesture). Called
+   * on every gesture (T8-03): on the iPhone a touch's `pointerdown` does not count, only the
+   * `touchend`/`pointerup`/`click` after it, and the context can stop again (a call, another
+   * app's sound), so a later gesture starts it again. A silent sound inside the gesture is what
+   * older WebKit needs to let the context run.
+   */
   unlock(): void {
-    if (this.unlocked) return;
+    const first = !this.unlocked;
     this.unlocked = true;
     const ctx = this.context();
     if (!ctx) return;
-    void ctx.resume();
-    if (this.wanted) this.music(this.wanted);
+    if (ctx.state !== 'running') {
+      void ctx.resume().catch(() => undefined);
+      silentSound(ctx);
+    }
+    if (first && this.wanted) this.music(this.wanted);
+  }
+
+  /** Whether the sound is running (the context started by a gesture). */
+  get running(): boolean {
+    return this.ctx?.state === 'running';
   }
 
   /** The window was hidden or shown again. */

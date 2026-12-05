@@ -10,6 +10,8 @@ import { workerSqlExecutor } from '../ipc/relay.ts';
 import { runJob } from './jobs.ts';
 import { setMatchSimulator } from './match.ts';
 import { matchPool } from './matchPool.ts';
+import { matchWorkers } from './poolSize.ts';
+import { isMobile } from '../platform.ts';
 
 declare const self: DedicatedWorkerGlobalScope;
 
@@ -17,9 +19,9 @@ const post = (m: FromWorker) => self.postMessage(m);
 // Repeated reads between writes come from the cache (T7-02, docs/07 §10).
 const db = cachedReads(workerSqlExecutor(self));
 
-// The week's other games on the spare cores (T4-14; up to 8 since T7-02, a Mac has 8–12).
-// Without nested workers, in place.
-const cores = Math.min(8, (self.navigator.hardwareConcurrency || 1) - 1);
+// The week's other games on the spare cores (T4-14; up to 8 since T7-02, a Mac has 8–12; 2–3 on
+// a phone since T8-03). Without nested workers, in place.
+const cores = matchWorkers(self.navigator.hardwareConcurrency || 1, isMobile());
 if (cores >= 2 && typeof Worker !== 'undefined')
   try {
     setMatchSimulator(

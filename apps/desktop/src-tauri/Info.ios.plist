@@ -14,11 +14,10 @@
 	<true/>
 	<key>CFBundleDisplayName</key>
 	<string>ÉTOILE</string>
+	<!-- The iPhone upright only (T8-03): turned, it would get the desktop layout under 400 pt high. -->
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>

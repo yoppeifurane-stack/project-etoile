@@ -545,6 +545,7 @@ fn store_manifest_asset(lib: &Library, a: &ManifestAsset, bytes: &[u8]) -> Resul
     if w.max(h) > art::MAX_SIDE {
         return Err(format!("larger than {} px", art::MAX_SIDE));
     }
+    art::check_pixels(w, h)?;
     let path = lib.original_path(&a.hash, ext);
     let tmp = tmp_of(&path);
     fs::write(&tmp, bytes).map_err(|e| e.to_string())?;

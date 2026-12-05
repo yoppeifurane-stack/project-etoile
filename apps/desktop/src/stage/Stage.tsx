@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 import { artFor, dayNumber, type DayAction, type SceneLocation } from '@etoile/core';
 import type { ClubRef, DashboardData, EventOutcome, EventView, StageData, StageNotice } from '../ipc/protocol.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
-import { useArt } from '../art/library.ts';
+import { useArt, wholeUrl } from '../art/library.ts';
 import { Portrait } from '../players/Portrait.tsx';
 import { playSe } from './audio.ts';
 import { useScene, useSceneSnapshot } from '../scene/useScene.ts';
@@ -53,7 +53,7 @@ export function StagePicture({ who, club }: { who: Pick<NonNullable<StageData['c
   const art = artFor(who.art, 'MAIN');
   const [failed, setFailed] = useState<string | null>(null);
   if (art && failed !== art.hash)
-    return <img className="stage-art" src={lib.url(art.hash, 'orig')} alt={who.name} draggable={false} onError={() => setFailed(art.hash)} />;
+    return <img className="stage-art" src={wholeUrl(lib, art.hash)} alt={who.name} draggable={false} onError={() => setFailed(art.hash)} />;
   return (
     <span className="stage-portrait">
       <Portrait seed={who.portrait.seed} appearance={who.portrait.appearance} club={club} {...(who.jersey !== undefined ? { jersey: who.jersey } : {})} size={360} label={who.name} />
@@ -192,7 +192,7 @@ export function Stage({
       ) : who ? (
         <StagePicture key={who.name} who={who} club={user} />
       ) : data.memorial ? (
-        <img className="stage-art stage-memorial" src={lib.url(data.memorial, 'orig')} alt={t('memorial.heading')} draggable={false} />
+        <img className="stage-art stage-memorial" src={wholeUrl(lib, data.memorial)} alt={t('memorial.heading')} draggable={false} />
       ) : null}
     </div>
   );

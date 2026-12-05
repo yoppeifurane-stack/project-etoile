@@ -1,6 +1,6 @@
 /**
  * The layouts' check (docs/06 §9, T6-06): the app in a real browser at 1280×800 (landscape) and
- * 390×844 (portrait). A new game; then the stage, an event (T6-09), the roster, the learning screen, the schedule and
+ * 390×844 (portrait), and on the iPhones' portrait screens (T8-03). A new game; then the stage, an event (T6-09), the roster, the learning screen, the schedule and
  * the match viewer (week 1, watched on the portrait screen and turned):
  * the page never scrolls sideways, the stage's commands are on screen, and on the portrait screen
  * the tabs are there and every tap target of the stage and the tabs is at least 44 px.
@@ -37,10 +37,29 @@ const outAt = process.argv.indexOf('--out');
 const out = outAt > 0 ? process.argv[outAt + 1] : undefined;
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-const VIEWS = [
-  { name: 'landscape', width: 1280, height: 800 },
-  { name: 'portrait', width: 390, height: 844 },
-] as const;
+/**
+ * The screens: the desktop window, the reference portrait screen, and the iPhones (T8-03, in
+ * points, with touch): the smallest (SE), a common one (16) and the largest (16 Pro Max). The match
+ * viewer (a long way in) is checked on the reference portrait screen and the smallest iPhone.
+ * The iPhone is held upright only (Info.ios.plist): turned, it would get the desktop layout at a
+ * height of under 400 pt. `--only a,b` runs some of the screens.
+ */
+interface View {
+  readonly name: string;
+  readonly layout: 'landscape' | 'portrait';
+  readonly width: number;
+  readonly height: number;
+  readonly phone?: boolean;
+  readonly match?: boolean;
+}
+const VIEWS: readonly View[] = [
+  { name: 'landscape', layout: 'landscape', width: 1280, height: 800 },
+  { name: 'portrait', layout: 'portrait', width: 390, height: 844, match: true },
+  { name: 'iphone-se', layout: 'portrait', width: 375, height: 667, phone: true, match: true },
+  { name: 'iphone-16', layout: 'portrait', width: 393, height: 852, phone: true },
+  { name: 'iphone-16-pro-max', layout: 'portrait', width: 440, height: 956, phone: true },
+];
+const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1]!.split(',') : undefined;
 
 /** What a screen must hold, measured in the page. */
 interface Measure {
@@ -83,23 +102,26 @@ async function main() {
   const browser = await chromium.launch();
   const failures: string[] = [];
   try {
-    for (const v of VIEWS) {
-      const page = await browser.newPage({ viewport: { width: v.width, height: v.height } });
+    for (const v of VIEWS.filter((x) => !only || only.includes(x.name))) {
+      const page = await browser.newPage({
+        viewport: { width: v.width, height: v.height },
+        ...(v.phone ? { hasTouch: true, isMobile: true } : {}),
+      });
       await page.goto(url);
       await page.getByRole('button', { name: 'ニューゲーム' }).click({ timeout: 60_000 });
       await page.getByRole('button', { name: 'この設定で始める' }).click();
       await page.getByRole('region', { name: '舞台' }).waitFor({ timeout: 120_000 });
-      const check = async (screen: string, stage: boolean, view: 'landscape' | 'portrait' = v.name) => {
+      const check = async (screen: string, stage: boolean, view: string = v.name, layout: View['layout'] = v.layout) => {
         await page.waitForTimeout(300);
         const m: Measure = await page.evaluate(measure);
         if (out) await page.screenshot({ path: join(out, `${view}-${screen}.png`) });
         const fail = (msg: string) => failures.push(`${view} ${screen}: ${msg}`);
         if (m.scrollWidth > m.innerWidth + 1) fail(`scrolls sideways (${m.scrollWidth} > ${m.innerWidth})`);
-        if (view === 'portrait' && !m.tabbar) fail('no tabs');
-        if (view === 'landscape' && m.tabbar) fail('tabs on a landscape screen');
+        if (layout === 'portrait' && !m.tabbar) fail('no tabs');
+        if (layout === 'landscape' && m.tabbar) fail('tabs on a landscape screen');
         if (stage) {
           if (m.commandsBottom > m.innerHeight + 1 || m.commandsBottom === 0) fail(`commands off screen (${m.commandsBottom} > ${m.innerHeight})`);
-          if (view === 'portrait' && m.small.length) fail(`tap targets under 44px: ${m.small.join(', ')}`);
+          if (layout === 'portrait' && m.small.length) fail(`tap targets under 44px: ${m.small.join(', ')}`);
         }
       };
       await check('stage', true);
@@ -109,7 +131,7 @@ async function main() {
         await page.waitForTimeout(200);
       }
       const open = async (tab: string, section: RegExp, region: string | RegExp) => {
-        if (v.name === 'portrait') await page.locator('.tabbar button', { hasText: new RegExp(`^${tab}$`) }).click();
+        if (v.layout === 'portrait') await page.locator('.tabbar button', { hasText: new RegExp(`^${tab}$`) }).click();
         else await page.getByRole('button', { name: section }).first().click();
         await page.getByRole('region', { name: region }).first().waitFor({ timeout: 60_000 });
       };
@@ -134,7 +156,7 @@ async function main() {
         await page.locator('.event-dialogue .choices button').first().click();
         await page.waitForTimeout(300);
       }
-      if (v.name === 'portrait') {
+      if (v.match) {
         // The match viewer: on through the off-season to week 1, watched on the portrait screen, then turned.
         await page.getByRole('button', { name: 'チームの状況' }).click();
         for (let i = 0; i < 9; i++) {
@@ -145,7 +167,7 @@ async function main() {
         await page.getByRole('region', { name: '試合観戦' }).waitFor({ timeout: 120_000 });
         await check('match', false);
         await page.setViewportSize({ width: 1280, height: 800 });
-        await check('match', false, 'landscape');
+        await check('match', false, `${v.name}-turned`, 'landscape');
       }
     }
   } finally {
@@ -153,7 +175,7 @@ async function main() {
     await server.close();
   }
   for (const f of failures) console.log(`✗ ${f}`);
-  console.log(failures.length ? `✗ ${failures.length} problem(s)` : '✓ the stage, an event, the roster, the learning screen, the schedule and the match viewer fit both layouts');
+  console.log(failures.length ? `✗ ${failures.length} problem(s)` : '✓ the stage, an event, the roster, the learning screen, the schedule and the match viewer fit every screen');
   process.exit(failures.length ? 1 : 0);
 }
 

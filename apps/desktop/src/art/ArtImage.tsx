@@ -5,7 +5,7 @@
  * @see docs/11_art_pipeline.md §3.1, §7.2
  */
 import { artWidthFor, cropVariant, type Crop, type Focal } from '@etoile/core';
-import { useArt } from './library.ts';
+import { useArt, wholeUrl } from './library.ts';
 
 export function ArtImage({
   hash,
@@ -43,7 +43,7 @@ export function ArtImage({
         style={{ width, height, borderRadius: radius }}
       >
         <img
-          src={lib.url(hash, 'orig')}
+          src={wholeUrl(lib, hash)}
           alt=""
           draggable={false}
           onError={onError}
@@ -55,7 +55,7 @@ export function ArtImage({
   return (
     <img
       className="art-img"
-      src={lib.url(hash, crop ? cropVariant(crop, artWidthFor(width)) : 'orig')}
+      src={crop ? lib.url(hash, cropVariant(crop, artWidthFor(width))) : wholeUrl(lib, hash)}
       width={width}
       height={height}
       alt={label}
