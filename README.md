@@ -208,6 +208,7 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 7 | T7-17 恋愛の仕組み（告白・交際・記念日・イベント絵・FACE SHEET） | ✅ |
 | Phase 7 | T7-18 恋愛イベント：アイリス・マヤ・カミーユ | ✅ |
 | Phase 7 | T7-19 恋愛イベント：イサベラ・ニコ・ミラ | ✅ |
+| Phase 7 | T7-20 恋愛イベント：クララ・クロエ・ソフィー | ✅ |
 | Phase 8 | T8-01 iOS ターゲットの設定と保存場所（ADR-012） | ✅ |
 | Phase 8 | T8-02 データの受け渡し（画像の zip・セーブ・learning.db） | ✅ |
 | Phase 8 | T8-03 iPhone 向けの調整 | ✅ |
