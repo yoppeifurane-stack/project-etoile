@@ -519,6 +519,237 @@
           ]
         }
       ]
+    },
+    {
+      "id": "eva_date_07",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "眠らないダイナー",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "locations": [
+          "night_drive"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のドライブ。ネオンの大通りを抜けて、車は街の外周道路を流していた。助手席のエヴァは、窓の外ではなく、時計ばかり見ている。",
+          "location": "night_drive"
+        },
+        {
+          "speaker": "A",
+          "textJa": "23時58分。……あと二分で日付が変わります。週に一軒のルール、今週はまだ使ってないんです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "街外れに、夜通し開いてるダイナーがあるんです。前にチェリーパイを買った店。……閉まらない店って、なんだか安心しませんか。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "駐車場に車を止めると、ガラス越しに赤いビニールのソファと、ゆっくり回るパイのショーケースが見えた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "リハビリのころ、夜中に眠れない日が続いて。母さんが車を出して、町に一軒だけの終夜営業の店に連れていってくれたんです。パイをひと切れ食べて、何も話さずに帰る。それだけで、次の日もトレーニングに行けた。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……誰かとこういう店に来るのは、あれ以来です。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "counter",
+          "textJa": "カウンターで、パイを二つ頼もう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "二つ。……半分こじゃなくて、一人一つ。今夜は、ずいぶん気前がいいんですね。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "深夜のチェリーパイは少し温めすぎで、それがちょうどよかった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今日からここは、わたしの「眠れない夜の店」です。……来るときは、ひとりじゃなくて、わたしを誘ってください。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "togo",
+          "textJa": "持ち帰りにして、もう少し走ろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "紙箱をひざにのせたまま、車はもう一度、夜の外周道路へ出た。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "走ってる車の中でパイを食べるの、ちょっと悪いことしてる気分です。……フォーク、ひとつしかもらってないですね。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "先にどうぞ。わたしは、赤信号のあいだだけでいいので。……この道、信号が少なすぎます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false
+    },
+    {
+      "id": "eva_date_08",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "湖上の返球",
+      "when": {
+        "locations": [
+          "cruise"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕暮れのミード湖。峡谷に囲まれた湖面を、遊覧船がゆっくり進んでいく。デッキの手すりで、エヴァが小さな紙袋を両手で抱えていた。",
+          "location": "cruise"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日のチケットは、わたしが取りました。ここを選んだのは、陸から遠いからです。電話もメールも、少しだけ届きにくい。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日は、フィルムもプレーブックもなし。GMを独り占めする日です。……言ってみると、照れますね。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "紙袋から出てきたのは、使いこまれたフットボールだった。縫い目の横に、黒いペンで日付が書いてある。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "エトワールで投げた、最初のタッチダウンのボールです。ずっとロッカーにしまってました。……GMに持っていてほしいんです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "トライアウトの朝、誰も見てなかったわたしを見つけてくれた。だから、このボールを最初に受け取るのは、あなたじゃなきゃだめなんです。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "keep",
+          "textJa": "大切にする。オフィスのいちばん目立つ所に飾ろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "目立つ所はだめです。記者に見つかったら、何を書かれるか。……引き出しのいちばん上にしてください。",
+              "expression": "FRUSTRATED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……でも、たまには出して眺めてください。わたしが投げた中で、いちばんきれいな回転のボールなので。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "throw",
+          "textJa": "せっかくだから、ここで一球投げてほしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "エヴァは一瞬目を丸くして、それから笑った。デッキの端から端へ、短いスパイラルがGMの胸に収まる。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ナイスキャッチ。……これで、本当にふたりのボールです。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "湖に落としてたら、一生言われてましたよ。夕日がまぶしいのに、よく捕りましたね。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "art": {
+        "scene": "hair half down in the lake breeze, holding out a well-worn signed football with both hands to the general manager (seen from behind), a proud, shy smile",
+        "place": "the deck of a sightseeing boat on a desert lake near Las Vegas",
+        "time": "sunset"
+      }
     }
   ]
 }

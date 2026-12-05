@@ -602,6 +602,215 @@
           ]
         }
       ]
+    },
+    {
+      "id": "mio_date_07",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "休憩処の一局",
+      "when": {
+        "locations": [
+          "onsen"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "砂漠の外れにある、日本式の温泉宿。入口ののれんを見た瞬間、{A}の足が止まった。",
+          "location": "onsen"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……のれん。下駄箱。……ほんまもんや。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "それぞれ湯につかって休憩処に戻ると、浴衣姿の{A}が瓶のコーヒー牛乳を二本持って待っていた。部屋の隅には、古い将棋盤。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "湯上がりは、これです。腰に手を当てて、一気に。作法なので。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "昔、祖父とこういう宿に来ると、ここで一局指しました。……GM、指しますか。今日は、急かす人もいないので。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "shogi",
+          "textJa": "一局、お願いする",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "では、六枚落ちで。ハンデです。……手加減は、しません。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……GMの王様、逃げる方向が祖父とそっくりです。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "milk",
+          "textJa": "腰に手を当てて、コーヒー牛乳を飲み干す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……完璧な作法です。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "{A}は浴衣の袖で口元を隠して、肩を小さく揺らした。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_date_08",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "星までの直線",
+      "when": {
+        "locations": [
+          "night_drive"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "art": {
+        "scene": "sitting on the hood of a parked car under a sky full of stars, long bangs stirred by the wind, resting her head on the shoulder of the club's general manager, seen from behind",
+        "place": "empty desert highway far from the city",
+        "time": "night"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の砂漠を貫く一本道。ハンドルを握っているのは{A}だった。",
+          "location": "night_drive"
+        },
+        {
+          "speaker": "A",
+          "textJa": "この先三十キロ、信号も対向車もありません。……人も、いません。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "街の明かりが背中に遠ざかったころ、{A}は車を路肩に停め、エンジンを切った。頭上には、数えきれないほどの星。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "星は、読めます。決まった動きしかしないので。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "読み切れないのは、GMだけです。……それでいい、って思えるようになりました。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hood",
+          "textJa": "ボンネットに並んで座ろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "並んで座ると、{A}はためらいもなく、GMの肩に頭を預けた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……これは、計算してません。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "stay",
+          "textJa": "ずっと読み切られないよう、努力する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……それは、無理です。そのうち、全部読みます。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "全部読んでも、たぶん、飽きませんけど。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

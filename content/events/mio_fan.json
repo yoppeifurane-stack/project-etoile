@@ -519,6 +519,242 @@
           ]
         }
       ]
+    },
+    {
+      "id": "mio_fan_06",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "ほんとうの色",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習のあと、ロッカールームの前。{A}が壁に手をついて、片目を押さえていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……カラコンが、ずれました。片方だけ。鏡のあるとこまで、視界が半分です。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "汗で肌に張りついたスポーツブラ姿のまま、{A}は顔を上げて、GMのほうへ一歩寄った。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。……近くで見て、どこに行ったか教えてください。ほかの人には、頼めないので。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "look",
+          "textJa": "顔を近づけて、目をのぞき込む",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "息がかかるほどの距離で、{A}は一度もまばたきをしなかった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……上、ですか。はい、戻りました。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "片方だけ、本当の色、見られました。……茶色です。内緒ですよ。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "mirror",
+          "textJa": "医務室の鏡まで付き添う",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。肩、借ります。半分しか見えないので。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "GMの気づかいは、片目でも読めます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_fan_07",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "午前二時の避難訓練",
+      "when": {
+        "phases": [
+          "PRESEASON"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "トレーニングキャンプの宿舎。午前二時、建物じゅうに火災報知器のベルが鳴り響いた。",
+          "location": "camp"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "寝間着のまま飛び出してきた選手たちで、宿舎の前の芝生はたちまち人であふれた。その端の、いちばん人のいない暗がりに{A}がいた。"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "薄いキャミソールに短いパジャマのズボン。肩には下着の細い紐がのぞいている。腕には、なぜか詰将棋の本を一冊だけ抱えていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……真夜中。大きな音。人混み。苦手なものが、三つ同時に来ました。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。……前に、立っててもらえますか。風よけと、人よけです。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "shield",
+          "textJa": "背中を貸して、前に立つ",
+          "intimate": true,
+          "acceptLevel": 4,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "GMが前に立つと、背中のシャツがきゅっとつかまれた。額が、こつんと当たる。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……こはだは、雷の夜、押し入れのいちばん奥に潜ります。今、気持ちが分かりました。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "誤報だったら、この十分間はなかったことに。……誤報じゃなくても、です。",
+              "expression": "NORMAL"
+            }
+          ],
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……すみません。今の頼み、三手先まで読み直したら、GMが困る形でした。取り消します。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "{A}は詰将棋の本で胸元を隠すようにして、毛布を配っているマヤのほうへ小走りに向かっていった。"
+            }
+          ]
+        },
+        {
+          "id": "blanket",
+          "textJa": "管理人室で毛布を借りてきて、渡す",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "{A}は受け取った毛布を頭からかぶり、目だけを出した。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……完全防御です。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今夜のGMの読み、わたしより一手早かったです。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

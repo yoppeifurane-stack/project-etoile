@@ -572,6 +572,219 @@
           ]
         }
       ]
+    },
+    {
+      "id": "naomi_date_07",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "四十分前の乗船",
+      "when": {
+        "locations": [
+          "cruise"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "湖を巡る夕方のクルーズ船。出航の四十分前、桟橋にはまだ誰もいない。ただひとり、チケットを握ったナオミを除いて。",
+          "location": "cruise"
+        },
+        {
+          "speaker": "A",
+          "textJa": "乗船受付は出航の十五分前から。念のため、その二十五分前に着いておきました。……一番乗りです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "覚えていますか、あの本。主人公が、動き出した船に桟橋から飛び乗る場面。……今日、少しだけ、それを思い出していたんです。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "汽笛が鳴り、船がゆっくりと岸を離れた。甲板の手すりにもたれたナオミの横で、夕日が湖面を橙色に染めていく。",
+          "location": "cruise"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、四十分も前に乗っていたら、飛び乗る余地がありません。わたしは、どうやっても遅れて駆け込む主人公にはなれないみたいです。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "suits",
+          "textJa": "乗り遅れないナオミのほうが、ナオミらしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そうかもしれません。駆け込まない代わりに、最初から隣の席を取っておく。それが、わたしの書き方なんでしょうね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "sunset",
+          "textJa": "手すりの隣に並んで、一緒に夕日を見る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。こうして並んで見るのなら、飛び乗らなくても、この船に乗った意味はあります。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "日没は18時52分です。……あ、今の、言わなくてよかったですね。黙って見ます。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_date_08",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "右前の浴衣",
+      "when": {
+        "locations": [
+          "onsen"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "fanService": 2,
+      "repeatable": false,
+      "art": {
+        "scene": "in a navy yukata at an outdoor foot bath, glasses slightly misted by steam, leaning close with a shy smile; the club's general manager seen from behind",
+        "place": "open-air foot bath at a quiet hot-spring inn",
+        "time": "starry night"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ふたりきりの小旅行。郊外の温泉宿に着くと、ナオミは翻訳ものの恋愛小説を片手に、浴衣に着替えに部屋へ向かった。",
+          "location": "onsen"
+        },
+        {
+          "speaker": "A",
+          "textJa": "予習は完璧です。この小説では、ふたりで浴衣を着て、星の下の足湯に並ぶんです。着方も、図解で三回確認しました。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ところが部屋から出てきたナオミの浴衣は、合わせが逆だった。宿の仲居さんが、慌てて小声で耳打ちする。",
+          "location": "onsen"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……右前が正しい、んですか。わたし、逆に……。図解は、向かい合った人から見た絵だったんです……！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、直してきます。廊下で三分だけ待っていてください。……三分以内に戻ります。それは守りますから。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "星空の下の足湯。浴衣を着直したナオミが、湯けむりで眼鏡を少し曇らせながら、肩が触れる距離に腰を下ろした。",
+          "location": "onsen"
+        }
+      ],
+      "choices": [
+        {
+          "id": "shoulder",
+          "textJa": "肩を寄せて、ナオミが寄りかかれるようにする",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……小説では、この場面、たった三行だったんです。本物は、三行じゃとても足りません。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……明日の朝の浴衣は、右前で、ひとりで着られます。たぶん。仲居さんに、もう一回だけ確認してから。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "stars",
+          "textJa": "足を湯にひたしたまま、星の名前を数える",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あれが北斗七星で……すみません、星座の本は読んだことがないんです。恋愛小説で、ふたりが見上げる星しか知らなくて。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "星の数は、明日の晴れた夜に、もう一回数え直しましょう。予定に入れておきます。ふたり分。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

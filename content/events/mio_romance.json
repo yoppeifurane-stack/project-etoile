@@ -1,0 +1,956 @@
+{
+  "id": "mio_romance",
+  "events": [
+    {
+      "id": "mio_route_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "三枚目のページ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "mio_story_04"
+        ]
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習のあとの練習場。ベンチに残った{A}が、膝の上でいつものノートを広げていた。仲間の癖を書き留めたページだ。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ニコは半ページ。カミーユは一ページ。マヤは、一ページと少し。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "{A}がめくった先には、GMの名前があった。細かな字が、三枚目の途中まで続いている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GMの癖は、試合に関係ありません。読む必要、ないはずなんです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "なのに、気づいたら書いてる。理由が、自分で読めません。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "peek",
+          "textJa": "何が書いてあるのか、見てもいいか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……だめです。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "{A}はノートを胸に抱えて、ぱたんと閉じた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "まだ、分析中なので。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "reason",
+          "textJa": "理由が分かったら、教えてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "分かっても、言えるかどうかは、別ですけど。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_route_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "待ったなし",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "mio_route_01",
+          "mio_story_05"
+        ]
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習のあとの駐車場。車の運転席に、{A}がひとりで座っていた。膝の上にはあのノート、手には消しゴム。",
+          "location": "city"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "GMに気づいて{A}が窓を下ろす。三枚目のページが、半分だけ消されていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……消そうと思ったんです。GMはGMで、わたしは選手なので。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "この前、相手に読みを逆に使われて、分かりました。余計なものを抱えてると、読みが鈍る。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、半分消したところで、手が止まりました。将棋に「待った」はありません。指した手は、指した手です。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "これは、チームの手でもGMの手でもない。……わたしの手です。だから、消さないことにしました。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "field",
+          "textJa": "グラウンドでは、これまでどおりだな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。グラウンドでは、選手とGM。そこは一手も崩しません。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……グラウンドの外のことは、まだ、内緒です。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "glad",
+          "textJa": "消さなくてよかった、と思う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……何が書いてあるかも、知らないのに。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "GMのそういうところも、四枚目に書いておきます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_route_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "新しい合図",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "mio_route_02",
+          "mio_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "OPEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "art": {
+        "scene": "standing alone in the middle of a dim practice field, raising one trembling hand to her chest in a small secret hand signal toward the club's general manager, seen from behind",
+        "place": "empty practice field under a single floodlight",
+        "time": "night"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の練習場。照明がひとつだけ残ったフィールドの真ん中で、{A}が待っていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。合図を、ひとつ増やしました。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "{A}は右手を胸の前に上げ、プレーブックのどこにもない形を作った。指先が、ほんの少し震えている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "意味は、「好き」です。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GMにしか、出しません。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "同じ合図を、返す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "DATING",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "GMがぎこちなく同じ形を作ると、{A}は一度だけ、ゆっくりまばたきをした。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……覚えるの、早すぎます。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "これは、想定外です。……ほんまに。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "その合図は大事に受け取る。でも、今のままでいたい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "合図は、しまっておきます。消しはしません。……明日からも、守備の頭脳でいます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_route_03f",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "任せた、の合図",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "mio_route_02",
+          "mio_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "TAKEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "片付けの済んだロッカールーム。{A}がGMを見上げて、少しだけ首をかしげた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……最近のGM、スマホを見るとき、目をそらさずに笑います。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "大事な人ができた人の癖です。読めてしまうので、しかたないです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "{A}はしばらく黙ったあと、右の拳を軽く胸に当てた。仲間同士で使う「任せた」の合図だった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "これは、いちばん信頼してる仲間に出す合図です。……GMにも、出します。これからも、ずっと。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "return",
+          "textJa": "同じ合図を返す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。これで、守備も、わたしも、安心です。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "thanks",
+          "textJa": "ありがとう、ミオ。こちらも頼りにしている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "知ってます。それも、読めてたので。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……想定内です。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_route_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "裏通りの一手",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "art": {
+        "scene": "holding the sleeve of the club's general manager, seen from behind, and looking up with a shy but determined face, eyes about to close",
+        "place": "quiet backstreet away from the bright city lights, a single streetlight",
+        "time": "night"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "付き合い始めて、初めてふたりで出かけた夜。{A}が選んだのは、ストリップの裏手を抜ける、人の少ない細い道だった。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……誰にも教えてない道です。GMには、教えてもいいと思ったので。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "歩きながら、{A}の手が何度かGMの手のそばまで来ては、また離れていく。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……手をつなぐタイミング、三回計算して、三回とも逃しました。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "道の終わり、街灯がひとつだけ灯る角で、{A}は立ち止まり、GMの袖をつまんだ。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。……目、閉じてください。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "kiss",
+          "textJa": "目を閉じる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "袖をつまむ指に、少しだけ力がこもった。触れたのは、ほんの一瞬だった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……一手目、です。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "次は、手をつなぐのも、ちゃんと間に合わせます。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "slow",
+          "textJa": "「ゆっくりでいい」と、その手を握る",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あ。手、つながりました。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "はい。ゆっくりで。……今日は、これで満点です。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_lover_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "こはだへの報告",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "昼休みの食堂。{A}がスマートフォンを手に、GMの隣にすっと座った。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "大阪とつながってます。母は出かけてて。……画面の向こうにいるのは、こはだだけです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "画面いっぱいに、眠そうな猫の顔が映っている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "こはだ。この人が、GM。……わたしの、その、大事な人。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "母には、まだ言ってません。まずは、こはだから。いちばん口が堅いので。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "wave",
+          "textJa": "画面に向かって手を振る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "こはだは大きくあくびをして、画面の外へ歩いていった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……合格、だそうです。たぶん。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "kansai",
+          "textJa": "「よろしゅう」と言ってみる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……どこで覚えたんですか、それ。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "大阪のおばあちゃんみたいでした。……あ、こはだの耳が動きました。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_lover_02",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "四秒",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ファンとの交流会が終わった夜。駐車場で、{A}がGMの車の横に立っていた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……今日、カミーユがGMの肩に手を置いてた時間、四秒です。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "数えるつもりは、なかったんです。でも、気づいたら数えてました。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "カミーユは悪くありません。いつもあんな感じなので。……これは、わたしの癖です。初めて見つけた、自分の癖。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "{A}は自分でも困ったように、長い前髪の奥で目を伏せた。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "count",
+          "textJa": "自分も、ミオのことはいつも数えている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……何をですか。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……いえ、言わなくていいです。顔に、書いてあるので。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "hand",
+          "textJa": "黙って、その手を取る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "{A}は一瞬固まって、それから、指を一本ずつからめてきた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……五秒。六秒。……数えるの、やめます。きりがないので。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_lover_03",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "ほどいた髪",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "fanService": 1,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休みの日の午後。初めて招かれた{A}の部屋は、驚くほど物が少なかった。将棋盤と、茶道具と、猫のカレンダー。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "出迎えた{A}は、いつものおだんごをほどいて、長い黒髪を肩に下ろしていた。大きめの部屋着の袖が、指先まで隠している。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……家で髪を下ろしてるとこ、見せるのはGMが最初です。じろじろ見るのは、反則です。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日は、抹茶を点てます。大阪から、茶筅を送ってもらいました。それから、一局。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "whisk",
+          "textJa": "点て方を教えてもらう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "{A}はGMの後ろに回り、茶筅を持つ手に、自分の手をそっと重ねた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "手首だけ。……肩の力、抜いてください。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……抜けてないの、わたしのほうですね。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "shogi",
+          "textJa": "将棋盤の前に座る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "一時間後。盤の上では、{A}の玉がきれいに詰まされていた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……負けました。",
+              "expression": "FRUSTRATED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "盤じゃなくて、GMの顔ばっかり読んでたので。……もう一局。今度は、見ません。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mio_lover_04",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "ひとことの夜",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 5
+        },
+        "after": [
+          "mio_lover_03"
+        ]
+      },
+      "romance": 2,
+      "fanService": 3,
+      "repeatable": false,
+      "weight": 3,
+      "art": {
+        "scene": "sitting by the window with damp, loose black hair, wrapped in a soft cardigan over an oversized T-shirt, leaning on the shoulder of the club's general manager, seen from behind, a faint quiet smile",
+        "place": "her minimalist apartment with a small shogi board",
+        "time": "late night"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休みの日の夜。{A}の部屋でふたりで将棋の中継を見ていたら、時計はとっくに日付を越えていた。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "先にシャワーを済ませた{A}は、大きなTシャツにショートパンツ姿で、湿った髪をタオルで押さえている。石けんの匂いが、ふわりと近い。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM、明日は朝から会議でしたよね。今から帰れば、四時間は眠れます。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "言葉とは裏腹に、{A}の指は、GMのシャツの裾をつまんだまま離れない。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……計算は、合ってます。でも。……帰らんといて。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "そばにいる、と答える",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "{A}は小さくうなずいて、部屋の灯りに手を伸ばした。――灯りが落ちる。"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "翌朝。台所から、茶筅を振るしゃかしゃかという音が聞こえてきた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……おはようございます。今朝は、何も読まなくていい朝です。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "goodnight",
+          "textJa": "「今夜は帰る。また明日」と、その手を包む",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。今のも、ちゃんと好きな答えです。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "玄関まで送ります。……おやすみなさい、GM。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

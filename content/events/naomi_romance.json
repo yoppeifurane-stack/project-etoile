@@ -1,0 +1,988 @@
+{
+  "id": "naomi_romance",
+  "events": [
+    {
+      "id": "naomi_route_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "桃色のペン",
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "naomi_story_04"
+        ]
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の球団事務所。ナオミが自分の手帳を開いたまま、一本のペンを見つめて固まっていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。……少し、相談に乗っていただけますか。わたしの手帳のことです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "黒は練習、青はケア、赤は動かせない予定、緑は休憩。四色で足りていたんです。なのに先月から、いつの間にか桃色の線が増えていて。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "見返したら、桃色は全部……GMと話した時間でした。誰にも頼まれていないのに、わたし、新しい色を作っていたんです。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "恋愛小説なら、三章あたりで主人公がこういうことに気づく場面です。……いえ、一般論です。参考までに。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "what_color",
+          "textJa": "桃色は、何の予定なんだ？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ。そ、それは、まだ凡例に書いていません。定義が決まっていない色なので。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "定義が決まったら、お伝えします。たぶん。……今日のこの時間も、桃色で書いておきますね。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "neat",
+          "textJa": "何色が増えても、ナオミの手帳はきれいだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがとうございます。そう言われると、色を消す理由がなくなってしまいます。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "仕方ありません。桃色は、このまま残します。わたしの手帳の、五番目の規則として。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_route_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "削除した条文",
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "naomi_route_01",
+          "naomi_story_05"
+        ]
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習後のミーティングルーム。ホワイトボードの前に、ナオミが一枚の紙を伏せて座っていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、ひとつ報告します。昨夜、チーム規則に条文を足そうとしました。「選手は、GMに私情を持ち込まないこと」。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "書いて、読み返して、三回消しました。……あなたはGMで、わたしは選手です。線を引くのは、まとめ役のわたしの仕事のはずなのに。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、この前の試合で教わりました。規則が何のためにあるのか、もう一度考えていいって。だから考えたんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "規則が決めるのは、行動です。心までは決めません。グラウンドでは、わたしは選手で、あなたはGM。それは守ります。……そのうえで、この気持ちは、わたしのものです。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "no_need",
+          "textJa": "その条文は要らないと思う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。わたしも、そう結論しました。規則の穴ではなく、規則の外側にあるもの、ということで。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "伏せていた紙は、シュレッダーに入れておきます。……中身は、聞かないでくださいね。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "respect",
+          "textJa": "どう決めても、ナオミの判断を尊重する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとうございます。そう言ってもらえるから、自分で決められるんだと思います。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……今の会話も、手帳では桃色です。定義は、まだ秘密ですけれど。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_route_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "台本どおりにいかない夕暮れ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "naomi_route_02",
+          "naomi_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "OPEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "art": {
+        "scene": "standing on a wet practice field with her glasses misted by sprinklers, holding a folded note, confessing with an earnest, flustered face; the club's general manager seen from behind",
+        "place": "empty practice field with sprinklers running",
+        "time": "sunset"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕暮れの練習場。全員が引き上げたあと、ナオミがGMを呼び止めた。手には、四つ折りにした小さなメモ。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、五分だけお時間をください。手順は決めてあります。夕日を背にして、まず深呼吸を一回。それから……。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "その瞬間、足元のスプリンクラーが一斉に水を噴き上げた。毎日18時、芝の散水。時刻表を作ったのは、ナオミ本人だった。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……っ！ 18時……わたしが決めた散水時刻……！ メモが、にじんで……もう読めません。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……台本は、なくなりました。だから、そのまま言います。GM、あなたが好きです。桃色のペンは、全部この気持ちの色でした。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "どの小説の主人公より、手順がめちゃくちゃですね。……答えは、正直にお願いします。どちらでも、ちゃんと受け止めますから。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "自分もナオミが好きだ。濡れた手を取って、そう答える",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "DATING",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……本当、ですか。……どうしましょう。水の音で、今の言葉が聞き間違いじゃないか、もう一回確かめたいくらいです。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "にじんだメモは、捨てずに手帳に挟んでおきます。台本どおりにいかなかった、いちばん大事な一日として。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "大切な仲間だ。今は、このままの関係でいたい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。ちゃんと答えてくださって、ありがとうございます。言えて、すっきりしました。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "さあ、早く出ましょう。風邪をひいたら、明日の練習に響きます。……散水時刻、少し見直さないといけませんね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_route_03f",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "背中を預ける約束",
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "naomi_route_02",
+          "naomi_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "TAKEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のスタジアム。照明が半分だけ残ったスタンドの最前列に、ナオミが手帳を膝にのせて座っていた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。最近、少し表情が柔らかくなりましたね。……大切な人がいるんだろうな、と思っていました。わたし、観察は得意なので。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "恋愛小説なら、ここで主人公は身を引いて、雨の中を走り去るんです。でも、わたしはそういう章は書きません。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "走り去る代わりに、ここに残ります。エヴァの背中を守るのと同じように、このチームとGMを、いちばん近くで支える仲間として。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "手帳の桃色は、今日から「信頼」の色にしました。定義を決めたら、すっきりしました。……規則は守るためにあるの。自分で決めた規則なら、なおさらです。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "rely",
+          "textJa": "これからも、ナオミを頼りにしている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。任されました。……GMの昼休みの欄も、これまでどおり緑で確保しておきます。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "glad",
+          "textJa": "ナオミが仲間で、本当によかった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そういうことを、照明の下で言わないでください。目元まで見えてしまいます。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "さあ、戻りましょう。明日の集合は7時。遅刻は、たとえGMでも認めませんからね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_route_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "手順書の第七項",
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "art": {
+        "scene": "holding an open planner on a city overlook, glasses on, cheeks flushed, earnestly asking for a first kiss; the club's general manager out of frame",
+        "place": "hilltop overlook above the city lights",
+        "time": "night"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ふたりで出かけた初めての夜。街を見下ろす展望台で、ナオミが手帳を開いた。今日のページには、細かい字で番号が振ってある。",
+          "location": "night_view"
+        },
+        {
+          "speaker": "A",
+          "textJa": "本日の予定、確認します。①待ち合わせ、②食事、③散歩、④夜景。……ここまで、すべて定刻どおりです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "残りは⑤から⑦。⑤手をつなぐ。⑥写真を一枚。……⑦は、その……参考文献から引用した項目でして。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "⑦、初めてのキス。……ここまで書いておいて、いざとなると声が裏返りそうです。どの本にも、この先の手順は書いてありませんでした。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから、わたしから聞きます。GM、キスをしてもいいですか。……「まだ早い」も、ちゃんとした答えです。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "kiss",
+          "textJa": "静かにうなずいて、ナオミが近づくのを待つ",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ナオミは眼鏡を外して手帳に挟み、少し背をかがめて、そっと唇を重ねた。",
+              "location": "night_view"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……⑦、完了です。……チェックの線が、手が震えて、まっすぐ引けません。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "予定表の最後に、項目を一つ足しておきます。⑧、また来ること。期限は、なしで。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "slow",
+          "textJa": "「ゆっくりでいい」と、手を握る",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。ゆっくりでいい、ですね。では⑦は、次回に繰り越しです。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "繰り越しは、規則違反ではありません。……⑤だけは、今、ちゃんと完了しましたから。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_lover_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ふたりの読書ノート",
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "昼休みのカフェテリアの隅。ナオミが、表紙に何も書かれていない一冊のノートを、テーブルの上で滑らせてきた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "交換読書ノートです。わたしが貸した本に、GMが付箋を貼っていたでしょう。あれを、ここに書き写してほしいんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "左のページがGMの感想、右がわたしの返事。……恋人同士の読書会って、ずっと憧れていたんです。誰にも言えない趣味だったので。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ただし、規則があります。チームの前では開かないこと。グラウンドでは選手とGM。このノートは、その外側の話です。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "write",
+          "textJa": "さっそく、二章の感想を書き始める",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "もう書いてくれるんですか。……二章の、雨宿りの場面。そこに目を留めるなんて。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "返事は今夜、きっちり一ページで書きます。……いえ、二ページになるかもしれません。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "secret",
+          "textJa": "ふたりだけの秘密が、また一つ増えたな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そうですね。最初はわたしの秘密だったのに、いつの間にか、ふたりの秘密になっています。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "秘密の条項、第二条。ノートの中身は、ネタバレも含めて、ふたりの間だけで。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_lover_02",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "微笑めなかった主人公",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の帰り道。球団事務所を出たGMを、街灯の下でナオミが待っていた。背筋はいつもどおりまっすぐなのに、目が合わない。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。確認事項が一点あります。……今日の午後、カフェでマヤと、ずいぶん楽しそうに笑っていましたね。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "分かっています。誰と話そうと、誰と笑おうと、GMの自由です。そんなことを規則で縛るつもりはありません。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "本では、こういうとき主人公は何も聞かずに微笑むんです。それが大人の振る舞いだって。……練習したのに、全然できませんでした。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ただ、少しだけ、うらやましかったんです。わたしも、あんなふうに声を出して笑うGMの顔を、もっと見たいなって。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "honest",
+          "textJa": "聞いてくれてうれしい。マヤとは振り付けの話で笑っていただけだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……振り付け。マヤらしいですね。わたし、勝手に一章分くらい想像してしまいました。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "聞いてよかった。微笑んで黙っていたら、今夜は眠れなかったと思います。小説の主人公より、わたしのほうが正解でした。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "walk",
+          "textJa": "手を取って、一緒に帰ろうと言う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ずるいです。そうされたら、確認事項がどうでもよくなります。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "では、帰り道のあいだに、わたしを笑わせてください。マヤより大きな声で笑ってみせますから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_lover_03",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "背表紙の並ぶ部屋",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "fanService": 1,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの日の午後、ナオミの部屋。玄関を開けたナオミは、大きめのニットに眼鏡、巻き髪を下ろしたままだった。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "いらっしゃい、GM。……髪、まとめる時間を予定に入れ忘れました。今日はこのままで許してください。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "リビングの壁一面の本棚には、恋愛小説がずらりと並んでいた。どの本にも、もうカバーはかかっていない。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "先週、全部外しました。誰かを部屋に呼ぶ日が来たら、隠さずに見せようって決めていたんです。……初めて呼んだのが、あなたで。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それで、今日の予定ですが。チェロを一曲と、紅茶と、あとは……決めていません。白い予定、というのを試してみたくて。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "cello",
+          "textJa": "ソファで、チェロを聴かせてもらう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ナオミは窓際に椅子を置き、低くやわらかな旋律を弾き始めた。いつもの会議室では聴いたことのない、ゆっくりした曲だった。",
+              "location": "apartment"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……21時の制限がない部屋で弾くのは、久しぶりです。最後まで、弾いてもいいですか。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "read",
+          "textJa": "本棚から一冊選んで、並んで読む",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "その巻を選びますか。……わたしの、いちばん付箋が多い巻です。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "では、わたしは隣で同じページを読みます。肩が当たっても、規則違反じゃありませんから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_lover_04",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "章の終わりにしおりを",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 5
+        },
+        "after": [
+          "naomi_lover_03"
+        ]
+      },
+      "romance": 2,
+      "fanService": 3,
+      "repeatable": false,
+      "weight": 3,
+      "art": {
+        "scene": "leaning on the general manager's shoulder on a sofa by a rainy window, wrapped in a soft cardigan over pajamas, hair down and glasses off, a quiet flustered smile; the general manager seen from behind",
+        "place": "her apartment living room with a wall of books",
+        "time": "late night, rain"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの夜、ナオミの部屋。外は珍しく雨が降っていた。シャワーを済ませたナオミが、パジャマの上にカーディガンを羽織って、ソファの隣に腰を下ろす。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "もう23時を回りました。タクシーを呼ぶなら、そろそろです。……雨ですし、そう言うべきなんでしょうね。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ナオミは読みかけの文庫本にしおりを挟み、まだ少し湿った巻き髪を耳にかけた。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "小説なら、ここで章が終わるんです。次のページは、いつも翌朝から始まる。……間に何があったのか、昔は想像もつきませんでした。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。……今夜は、帰らないでほしいです。わたしから言いました。規則にも、手順書にもないことを。断っても、ちゃんと大丈夫ですから。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "うなずいて、ナオミの手を握り返す",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ナオミは小さく息を吸って、握られた手に、そっと指を絡めた。――灯りが落ちる。",
+              "location": "apartment"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……おはようございます。手帳の今日の欄、まだ真っ白です。……何を書けばいいのか、分からなくて。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "朝ごはんは、紅茶とトーストで。ミルクは後から。これだけは、いつもの規則どおりにさせてください。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "goodnight",
+          "textJa": "「また今度」と髪をなでて、おやすみを言う",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。大事にしてもらっているのが、ちゃんと伝わりました。ありがとうございます。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "玄関まで送ります。傘は、わたしの青いほうを。次に会うとき、返しに来てくださいね。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
