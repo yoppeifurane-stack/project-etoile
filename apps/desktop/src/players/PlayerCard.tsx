@@ -7,7 +7,8 @@
 import { Term } from '../help/Term.tsx';
 import type { ClubRef, RosterPlayer } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
-import { AbilityChip, RankBadge, Stars, tk } from './parts.tsx';
+import { AbilityChip, Stars, tk } from './parts.tsx';
+import { ConditionIcon, StatusRows } from '../ui/status.tsx';
 import { PlayerPicture } from './Portrait.tsx';
 
 export function PlayerCard({
@@ -49,20 +50,7 @@ export function PlayerCard({
             {p.position} {t('card.age', { age: p.age })} {t('card.ovr', { ovr: p.ovr })}
           </p>
           <p className="help">{p.archetype}</p>
-          <table className="card-stats">
-            <tbody>
-              {p.stats.map((s) => (
-                <tr key={s.key}>
-                  <th>
-                    <Term id={`ATTR_${s.key}`}>{s.ja}</Term>
-                  </th>
-                  <td>
-                    <RankBadge rank={s.rank} /> {s.value}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <StatusRows stats={p.stats} className="card-stats" nameOf={(s) => <Term id={`ATTR_${s.key}`}>{s.ja}</Term>} />
         </div>
       </div>
       <div className="card-abilities">
@@ -71,7 +59,7 @@ export function PlayerCard({
         ))}
       </div>
       <footer className="help">
-        {t('card.condition', { condition: tk(`condition.${p.condition}`) })}
+        <ConditionIcon condition={p.condition} size={18} /> {t('card.condition', { condition: tk(`condition.${p.condition}`) })}
         {'　'}
         {t('card.potential', { value: t('card.potentialUnknown') })}
       </footer>

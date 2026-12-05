@@ -9,6 +9,7 @@ import { useMemo, useState, type DragEvent } from 'react';
 import type { RosterData, RosterPlayer } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { AbilityChip, RankBadge, Stars, tk } from './parts.tsx';
+import { ConditionIcon, Gauge } from '../ui/status.tsx';
 import { PlayerPicture } from './Portrait.tsx';
 
 const UNITS = {
@@ -298,9 +299,15 @@ export function Roster({
                 )}
                 {view === 'status' && (
                   <>
-                    <td>{tk(`condition.${p.condition}`)}</td>
-                    <td>{Math.round(p.fatigue)}</td>
-                    <td>{p.morale}</td>
+                    <td>
+                      <ConditionIcon condition={p.condition} />
+                    </td>
+                    <td>
+                      <Gauge kind="fatigue" value={p.fatigue} />
+                    </td>
+                    <td>
+                      <Gauge kind="morale" value={p.morale} />
+                    </td>
                   </>
                 )}
               </tr>
