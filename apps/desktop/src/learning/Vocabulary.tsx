@@ -30,6 +30,7 @@ import type { SceneContext } from '@etoile/assets';
 import { director } from '../scene/director.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
 import type { LearningApi, TodayView } from './api.ts';
+import { Feedback, GenderBadge, fmt } from './Card.tsx';
 import { Uses } from './Uses.tsx';
 import type { UsesApi } from './uses.ts';
 
@@ -252,7 +253,6 @@ function Study({ api, voice, prefs, cue, onUse, partner }: { api: LearningApi; v
   );
 }
 
-const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
 function QuestionView({
   card,
@@ -312,6 +312,14 @@ function QuestionView({
     <div className="learn-question">
       <div className="learn-prompt">
         {p.kind === 'WORD' && <p className="learn-word" lang="fr">{p.text}</p>}
+        {p.kind === 'WORD' && card.mode === 'RECOG' && (
+          // The word's sound and kind (not in the sound and le/la questions, where they would give it away).
+          <p className="learn-entry-info">
+            {item.ipa && <span className="learn-ipa">/{item.ipa}/</span>}
+            <span className="learn-pos">{tk(`learn.pos.${item.pos}`)}</span>
+            {item.gender && <GenderBadge gender={item.gender} />}
+          </p>
+        )}
         {p.kind === 'MEANING' && (
           <p className="learn-word">
             {p.text} <small>（{tk(`learn.pos.${p.pos}`)}）</small>
@@ -353,7 +361,7 @@ function QuestionView({
           ))}
         </div>
       ) : q.answer.kind === 'CHOICE' ? (
-        <div className="learn-choices">
+        <div className="learn-choices grid">
           {q.answer.choices.map((c, i) => (
             <button
               key={i}
@@ -367,7 +375,12 @@ function QuestionView({
                 void submit(scoreChoice(i, q.answer));
               }}
             >
-              {`${i + 1}. ${c.label}`}
+              <kbd className="learn-key" aria-hidden="true">
+                {i + 1}
+              </kbd>
+              <span className="learn-choice-label" {...(card.mode === 'GENDER' ? { lang: 'fr' } : {})}>
+                {c.label}
+              </span>
             </button>
           ))}
         </div>
@@ -407,31 +420,6 @@ function QuestionView({
           </button>
         )}
       </div>
-    </div>
-  );
-}
-
-function Feedback({ item, verdict, outcome, say }: { item: VocabItem; verdict: Verdict; outcome: ReviewOutcome | null; say: ((text: string) => void) | null }) {
-  const pos = tk(`learn.pos.${item.pos}`) + (item.gender ? `・${tk(`learn.gender.${item.gender}`)}` : '');
-  return (
-    <div className={`learn-feedback ${verdict.toLowerCase()}`} role="status">
-      <p>
-        <strong>{tk(`learn.verdict.${verdict}`)}</strong> <span lang="fr">{withArticle(item)}</span>
-        {item.ipa && <> ［{item.ipa}］</>} {pos} 「{item.meanings.join('、')}」
-        {item.feminine && <> {t('learn.feminine', { w: item.feminine })}</>}
-      </p>
-      {item.exampleFr && (
-        <p>
-          <span lang="fr">{item.exampleFr}</span> ― {item.exampleJa}{' '}
-          {say && (
-            <button type="button" onClick={() => say(item.exampleFr!)} aria-label={t('learn.playExample')}>
-              🔊
-            </button>
-          )}
-        </p>
-      )}
-      {item.notes && <p className="note">{item.notes}</p>}
-      {outcome && <p>{outcome.earned > 0 ? t('learn.earned', { n: fmt(outcome.earned), type: outcome.type }) : outcome.points > 0 ? t('learn.capped') : t('learn.practice')}</p>}
     </div>
   );
 }
