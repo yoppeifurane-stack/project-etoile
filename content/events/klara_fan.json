@@ -481,6 +481,225 @@
           ]
         }
       ]
+    },
+    {
+      "id": "klara_fan_06",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "浮かぶ練習",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "リカバリーの日。クラブハウスの温水プールで、紺の競泳水着のクララが、プールの縁にしがみついていた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM……。トレーナーさんに、水に浮いて股関節を伸ばすように言われたんですけど……わたし、泳ぐのがあまり得意じゃなくて。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "故郷は山ばかりで、湖は冷たすぎて。……ふふ、パンターなのに、水の上ではボールみたいにはいかないんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あの……背中を、少しだけ支えてもらえませんか。最初の何回かだけ、でいいので。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "support",
+          "textJa": "プールに入って、背中を支える",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ、近いです。でも、浮いてます。わたし、浮いてますよぉ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "もう手を離しても……いえ、あと一回だけ。ふふ、これは、わがままのほうです。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "kickboard",
+          "textJa": "ビート板を取ってきて、トレーナーを呼ぶ",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あ、ビート板。その手がありましたねぇ。……はい、これなら自分で浮けそうです。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_fan_07",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "湯上がりの三つ編み",
+      "when": {
+        "phases": [
+          "PRESEASON"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 1,
+      "fanService": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "合宿所の夜。大浴場の帰り、縁側で夜風に当たっているクララを見つけた。",
+          "location": "camp"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "薄手のキャミソールとショートパンツの寝間着に、肩にはタオル。ほどいた長い髪が、まだしっとりと背中に流れている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あら、GM。……あっ、こんな格好ですみません。お風呂上がりで、少し涼んでて。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "毎晩、寝る前に三つ編みにするんですけど……今日はパントを蹴りすぎて、腕が上がらないんです。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "よかったら……編むの、手伝ってもらえませんか。三つに分けて、順番に重ねるだけなので。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "braid",
+          "textJa": "後ろに座って、髪を編む",
+          "intimate": true,
+          "acceptLevel": 4,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……や、やっぱり、だめです。この格好で後ろに座られるのは、恥ずかしすぎます。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ゆるく、ひとつに結んで寝ちゃいますね。ふふ、おやすみなさい、GM。",
+              "expression": "SMILE"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……髪を触られるの、くすぐったいです。でも、GMの手、とても丁寧ですね。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "はい、できあがり。ちょっといびつですけど……明日の朝まで、ほどかずに寝ます。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "hoodie",
+          "textJa": "パーカーを肩に掛けて、湯冷めする前に部屋へ戻るよう言う",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あったかい……。ありがとうございます。そうですね、パンターが風邪をひいたら大変です。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "パーカーは、明日の朝、洗って返しますね。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

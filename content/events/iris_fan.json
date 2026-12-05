@@ -465,6 +465,220 @@
           ]
         }
       ]
+    },
+    {
+      "id": "iris_fan_06",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "冷水浴の三分",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合翌日のリカバリー。ジムの奥の冷水プールに、水着姿のアイリスが肩まで浸かっていた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、ちょうどいいところに。三分、計ってもらえますか。スウェーデンでは、冬の湖に入るのも普通なので、これくらいは……。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "三分後。プールから上がったアイリスは、唇を少し青くして、小刻みに震えている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……指が、動きません。タオル、肩からかけてもらえますか。自分でつかめないので。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "wrap",
+          "textJa": "後ろからタオルで包む",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "大きなタオルで肩から包むと、冷えた体がわずかに寄りかかってきた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……あったかい。三分は、ちょっと欲張りすぎました。次は二分半にします。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……あと十秒だけ、このままでいいですか。指が戻るまで。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "hand",
+          "textJa": "タオルを手渡して、背を向ける",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがとうございます。腕で挟めば、なんとかなりそうです。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "気を遣ってもらえるのは、わかってます。……そういうところ、信頼してます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_fan_07",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "帯の結び方",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 1,
+      "fanService": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "チームで訪れた温泉宿の夜。廊下の角で、湯上がりの浴衣姿のアイリスが、前を押さえて立ち尽くしていた。",
+          "location": "onsen"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。帯が、ほどけました。結び方の手順を見ないで、着てしまったので。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "浴衣の合わせ目を片手で押さえたまま、アイリスはまだ赤い頬で、ちらりとGMを見上げる。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "手順のわからないことは、苦手です。……後ろで、結んでもらえませんか。前は、わたしがちゃんと押さえてるので。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "tie",
+          "textJa": "後ろに回って、帯を結ぶ",
+          "intimate": true,
+          "acceptLevel": 4,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……やっぱり、部屋に戻って結び方を調べます。自分で頼んでおいて、急に恥ずかしくなりました。",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "湯上がりの温かさが残る背中ごしに、帯を回す。アイリスは息を止めたまま、じっと動かなかった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……できましたか。ありがとうございます。手順、覚えました。たぶん。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……覚えてないことにしておけば、また頼めますね。いまのは、聞かなかったことにしてください。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "staff",
+          "textJa": "宿の人を呼んでくる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そうですね。それがいちばん確実です。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ここで待ってます。動かずに。……動いたら、また大変なことになるので。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

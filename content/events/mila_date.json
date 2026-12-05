@@ -542,6 +542,215 @@
           ]
         }
       ]
+    },
+    {
+      "id": "mila_date_07",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "助手席の仕事",
+      "when": {
+        "locations": [
+          "night_drive"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のドライブ。街の光を背に、車は砂漠へのびる長い道を走っていた。助手席のミラが、窓を少しだけ開ける。",
+          "location": "night_drive"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……車って、わたしにとっては、ずっと寝る場所だった。ハンブルクの父さんの車でも、遠征のバスでも。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……でも今日は、外、見てたい。ネオンが後ろに流れてくの、ローファイのミュージックビデオみたい。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "曲、わたしが選ぶ。……これ。夜の高速用。……この道、終わらなければいいのに。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "again",
+          "textJa": "もう一周、遠回りしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ほんと？ ……じゃあ、プレイリスト、もう一枚ある。準備してた。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……あ、準備してたのは、内緒。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "recline",
+          "textJa": "眠ければ、シートを倒していいぞ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……倒さない。今日は、助手席の仕事をする。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ナビ。……まっすぐ。ずっとまっすぐ。……それが、いちばんいい道。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_date_08",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "ナイトプールのクラゲ",
+      "when": {
+        "locations": [
+          "night_pool"
+        ],
+        "months": [
+          6,
+          7,
+          8
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "fanService": 2,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夏の夜のナイトプール。音楽と色とりどりの光があふれるなか、ミラは大きな浮き輪の上に、ぷかりと寝そべっていた。",
+          "location": "night_pool"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ミントの髪によく映える、深い紺色の水着。長い手足を投げ出して、光る水面をゆっくりと流されていく。",
+          "location": "night_pool"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……うるさい場所、ほんとは苦手。……でも、GMが来たことない場所に、一緒に来てみたかった。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……見て。クラゲ。がんばってないのに、きれいなやつ。……今日は、わたしがそれ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ねえ、こっち来て。この浮き輪、ふたりでも沈まない。……たぶん。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "float",
+          "textJa": "浮き輪に乗る",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ミラが手を伸ばして、こちらの手を引き寄せる。浮き輪が揺れて、肩と肩がぴたりと触れた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ほら、沈まなかった。……不思議。GMと一緒だと、この音楽も、雨の音に聞こえる。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "poolside",
+          "textJa": "プールサイドで、手をつないで見ている",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……それもいい。手だけ、こっち。……流されないように、つかまえてて。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……クラゲにも、つなぎとめる場所があった。……わたし、それ、見つけたんだ。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "lying back on a large pool float in a navy swimsuit under colorful pool lights, reaching a hand out with a sleepy smile, the club's general manager seen from behind",
+        "place": "a lively Las Vegas night pool",
+        "time": "summer night"
+      }
     }
   ]
 }

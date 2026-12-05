@@ -1,0 +1,942 @@
+{
+  "id": "iris_romance",
+  "events": [
+    {
+      "id": "iris_route_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "風のノートの余白",
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "iris_story_04"
+        ]
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "朝の食堂。窓ぎわの席で、アイリスが紅茶を前に、いつもの風のノートを読み返している。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "おはようございます、GM。……先週の風を見直してたんです。北西、南西、無風。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ページの端に、風とは関係のない小さな数字が並んでいる。「7:55」「12:40」「18:05」。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……これ、なんだろうって、いま自分でも思ってました。気がついたら書いてたんです。GMが練習場の前を通った時刻。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "記録するのは、仲良くなりたいものだけのはずなんですけど。……おかしいですね。風より、正確に書けてる。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask",
+          "textJa": "それも、何かの手順？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "わかりません。手順にしては、理由が書いてないので。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……理由がわかったら、そのときは、いちばん最初にGMに言います。たぶん。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "unseen",
+          "textJa": "見なかったことにして、紅茶をもらう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……助かります。三分三十秒、ちょうどです。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、ノートは閉じません。消すつもりも、ないので。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_route_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "消せない一行",
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "iris_route_01",
+          "iris_story_05"
+        ]
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のジム。照明を半分落とした部屋で、アイリスがマットに座り、手順のメモに線を引いては消している。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。……あの外れた一本のあと、手順を全部見直してるんです。要らないものを削ろうと思って。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "最初に消そうとしたのが、「GMが見ている方を見る」でした。GMはチーム全員のGMで、わたしはそのひとりだから。寄りかかっちゃいけない。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……でも、消せませんでした。三回やって、三回とも。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それで、わかったんです。これは手順じゃない。星がそこにあるのと同じで、誰かに許してもらうものじゃなくて。……わたしの気持ちは、わたしのものです。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hers",
+          "textJa": "それは、君が決めていいことだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。だから、決めました。グラウンドでは選手とGM。それはちゃんと守ります。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "それ以外の時間に何を思うかは、星の並びに任せます。……いまのところ、悪くないので。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "tea",
+          "textJa": "温かい紅茶を淹れてくる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……GMが淹れると、きっと三分三十秒じゃないですね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "それでもいいです。今夜は、手順の外のほうが、正直になれる気がするので。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_route_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "八時十三分",
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "iris_route_02",
+          "iris_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "OPEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "art": {
+        "scene": "holding a football to her chest beneath the goalpost, cheeks faintly flushed, amber eyes looking up at the club's general manager, who is seen from behind",
+        "place": "empty practice field",
+        "time": "early morning"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "朝の練習場。集合にはまだ早い。ゴールポストの下で、アイリスがボールを胸に抱えて立っていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "おはようございます、GM。……今朝、一本目をまだ蹴ってないんです。八時十二分は、もう一分過ぎました。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "毎日同じ時刻に蹴るって決めたのは、わたしなのに。気がついたら、GMが来るのを待ってました。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "予定の変更は嫌いです。昔から、ずっと。でも、あなたのせいで変わる予定なら、どれも嫌じゃなかった。紅茶の時間も、帰り道も。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "遠回しに言うのは、もうやめます。……GMのことが好きです。選手としてじゃなく、わたし自身として。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "自分も、同じ気持ちだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "DATING",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、一本目は今日から八時十三分にします。あなたが来てから蹴るので。……見ててください。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "大切に思っている。でも、今の関係のままでいたい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。ちゃんと答えてくれて、ありがとうございます。言えたので、もう待たなくていい。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日からは、また八時十二分に戻します。戻せます、ちゃんと。……じゃあ、一本目。見ていてもらえますか。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_route_03f",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "連星の距離",
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "iris_route_02",
+          "iris_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "TAKEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "昼下がりのカフェ。アイリスが紅茶をふたつ注文して、片方をGMの前に置いた。",
+          "location": "cafe"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。……空には、並んで見えるだけの星と、本当にお互いの周りを回っている連星があるんです。地上からだと、見分けがつかない。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、長く観察していると、わかるようになります。観察は得意なので。……GMの隣は、もう決まってるんですね。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "言わなくていいです。責めてもいません。……ただ、それならわたしは、わたしの場所を決めておこうと思って。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GMは、怖いって言える人です。その場所は、これからも変わりません。手順の、いちばん大事な一行のままです。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "trust",
+          "textJa": "これからも、いちばん近くでキックを見ている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。サイドラインのいつもの場所で。……それで十分、星の並びは悪くないです。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "thanks",
+          "textJa": "話してくれて、ありがとう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "お礼を言うのは、わたしのほうです。……紅茶、冷めないうちにどうぞ。今日は少し、濃いめにしました。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_route_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "最後の一行は空欄",
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "art": {
+        "scene": "standing on tiptoe in the dusk holding a small handwritten card, eyes half closed and cheeks flushed, leaning toward the club's general manager, who is out of frame",
+        "place": "plaza in front of an art museum",
+        "time": "dusk with the first star"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ふたりで出かける、はじめての日。待ち合わせ場所に来たアイリスは、小さなカードを差し出した。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日の手順です。十時に美術館、十二時に昼食、三時に紅茶、六時に星の出る場所。……最後の一行だけ、空けてあります。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "一日は、カードのとおりに過ぎた。日が沈み、美術館の前の広場に、ひとつ目の星が出る。",
+          "location": "museum"
+        },
+        {
+          "speaker": "A",
+          "textJa": "全部、予定どおりでした。こんなに予定どおりなのに、ずっと胸が落ち着かなかったのは、はじめてです。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "最後の一行、いま書いていいですか。……キスしても、いいですか。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "kiss",
+          "textJa": "うなずいて、目を閉じる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "アイリスが少しだけ背を伸ばす。ほんの短い、静かなキスだった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……書けました。最後の一行。明日からは、手順の一行目にしてもいいくらいです。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "slow",
+          "textJa": "もう少し、ゆっくりでもいい？",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。ゆっくりでいいです。わたし、手順を急ぐのは、いちばん苦手なので。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "最後の一行は、空欄のまま持っておきます。いつか書く日まで。……手、つないで帰ってもいいですか。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_lover_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "買い物リストの順番",
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の朝のマーケット。アイリスが、入口の地図とメモを見比べている。",
+          "location": "shopping"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたしの買い物は、売り場を回る順にリストを書くんです。茶葉、パン、果物、牛乳。戻らない。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……でも今日は、リストを書き直しました。GMの分が増えたので。ほら、順番が全部変わった。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ひとつ、まだ手順になってないことがあります。GMの好きな牛乳がどれか、わたしは知らない。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell",
+          "textJa": "いちばん安いので十分だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いちばん安いの。……記録しました。でも、紅茶に合うかどうかは、わたしが確かめます。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "これで来週から、迷わずに回れます。ふたり分の順番で。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "same",
+          "textJa": "アイリスと同じのがいい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……それ、いちばん手順が簡単になる答えです。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、簡単すぎて、少しだけつまらないかも。……嘘です。うれしいです。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_lover_02",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "笑った回数",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "チームの食事会の帰り道。にぎやかな店を出ると、アイリスは少しだけ歩く速さを落とした。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。……今日、GMが笑った回数を数えてました。全部で七回。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたしと話してたときは、二回。ほかの人と話してたときが、五回。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "いえ、比べてるわけじゃありません。数えるのが癖なだけです。誰とでも笑えるのは、GMのいいところだし。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……でも、正直に言うと、少しだけ悔しかったです。それだけ。言ったら、すっきりしました。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "catch_up",
+          "textJa": "残りの分は、帰り道で取り返そう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "取り返すって、どうやって……あ、いま笑いましたね。三回目。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……数えるの、やめようかな。数えきれなくなったら、それでいいので。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "glad",
+          "textJa": "数えていてくれたのが、うれしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そこを喜ぶんですか。変な人ですね。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、これからも数えます。わたしだけの記録として。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_lover_03",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "天井の冬空",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "fanService": 1,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の午後。はじめて招かれたアイリスの部屋は、何もかもがきちんと決まった場所に置かれていた。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "リボンをほどき、昔のクラブの大きなTシャツを着たアイリスが、ふと自分の格好を見下ろして固まる。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……着替えるの、忘れてました。家ではいつもこれなので。見なかったことに、は……もう無理ですね。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "気を取り直して。天井を見てください。暗くすると光るシールです。故郷の、冬の夜空と同じ並びにしてあります。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ひとりで眠れない夜は、これを数えるんです。……今日は、数えなくてよさそう。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "lie_down",
+          "textJa": "カーテンを引いて、ふたりで天井を見上げる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "薄暗い部屋に、小さな星座が浮かび上がる。ラグの上で、肩がそっと触れた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "あれがぎょしゃ座。あっちがオリオン。……本物より、少し近いですね。手を伸ばせば届きそう。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "tea",
+          "textJa": "紅茶の淹れ方を教えてもらう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "お湯は沸かしたて。茶葉はひとり分ひとさじ、ポットのためにもうひとさじ。砂時計をひっくり返して……はい、三分三十秒、待ちます。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……待ってる時間が、いちばん好きかもしれません。隣に誰かがいると。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_lover_04",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "消灯は二十三時",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 5
+        },
+        "after": [
+          "iris_lover_03"
+        ]
+      },
+      "romance": 2,
+      "fanService": 3,
+      "repeatable": false,
+      "weight": 3,
+      "art": {
+        "scene": "leaning on the club's general manager's shoulder by a frosted window, damp pale-blue hair, wrapped in a soft cardigan, a quiet smile",
+        "place": "her tidy apartment with glowing star stickers on the ceiling",
+        "time": "late winter night"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "冬の夜。アイリスの部屋で、窓の外の星を見ているうちに、ずいぶん遅くなった。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "浴室の扉が開く。湯上がりのアイリスが、薄いキャミソールの上に柔らかなカーディガンを羽織って出てきた。濡れた水色の髪から、石けんの匂いがする。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたしの夜の手順は、お風呂、紅茶、星を見て、二十三時に灯りを消す。毎日、同じです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも今夜は、ひとつだけ決めてないところがあります。……GMが帰る時間。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "遠回しに言うと、またはぐらかしてしまいそうなので、そのまま言いますね。……帰らないでほしいです。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "隣に座って、そっと手を重ねる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "アイリスは小さく息をついて、GMの肩に頭を預けた。窓の外で、冬の星がゆっくりと回っていく。"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "――二十三時。灯りが落ちる。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……おはようございます。紅茶、ふたり分淹れました。三分三十秒、ちょうどです。こういう朝も、手順に入れたくなりますね。",
+              "expression": "SMILE",
+              "location": "apartment"
+            }
+          ]
+        },
+        {
+          "id": "goodnight",
+          "textJa": "今夜はおやすみを言って帰る",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。言えただけで、今夜は十分です。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "玄関まで送ります。それから、明日の朝いちばんに電話をください。……それも、手順に足しておくので。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -451,6 +451,213 @@
           ]
         }
       ]
+    },
+    {
+      "id": "nico_fan_06",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "水中ジョグのあとで",
+      "when": {
+        "months": [
+          7,
+          8
+        ],
+        "dayKinds": [
+          "RECOVERY"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夏のキャンプ地のプール。リカバリーの水中ジョギングを終えて、競泳用のビキニ姿の{A}がプールサイドに上がってきた。",
+          "location": "camp"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ふー、水の中で走るの、地味にきつい。……GM、トレーナー見なかった？ もう帰っちゃったか。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ハムストリングのストレッチ、最後に押してもらう約束だったんだけどな。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……代わりにお願いしていい？ 脚を持ち上げて、ゆっくり押すだけ。ほら、マットの横に来て。なに、目が泳いでるよ。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stretch",
+          "textJa": "言われたとおりに手伝う",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "そう、膝は伸ばしたまま……あ、そこ効く。……って、自分で頼んどいて、この体勢ちょっと恥ずかしいんだけど。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "はい、終わり！ 今のは記録に残さないこと。いいね？",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "towel",
+          "textJa": "タオルを渡して、トレーナーを呼び戻す",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "真面目だなあ。……でも助かる。タオル、ありがと。ちゃんとプロに伸ばしてもらう。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nico_fan_07",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "アンバサダーの試着",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 1,
+      "fanService": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日のホテルのスイート。{A}から「急ぎで意見が欲しい」と呼ばれて来てみると、ブランドのスタッフはちょうど休憩に出たところだった。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "鏡の前の{A}は、スポーツブランドの新しいアンダーウェアの上に、大きめのシャツを一枚羽織っただけの姿だった。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "A",
+          "textJa": "来た来た。アンダーウェアのアンバサダーの話が来てるの。……また「顔と体で選ばれた」って言われるかな、って迷ってて。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから、あたしを一番わかってる人の目で見てほしい。……なに固まってんの。見とれてた？ ちゃんと仕事の目で見てよ。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "honest",
+          "textJa": "近くで見て、正直に答える",
+          "intimate": true,
+          "acceptLevel": 4,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……やっぱなし！ 自分で呼んどいてなんだけど、無理。広告が出てから見て！",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……スピンのときの肩の線が一番綺麗、って。そこ見る？ ほんと、GMってそういう人。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "決めた。受ける。そのかわり撮影は、ラッシュの構えでやってもらう。強さで売れるって証明してやる。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "later",
+          "textJa": "着替えたら、資料を見ながら話そう",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん、それがいいかも。勢いで呼んじゃった。シャツのボタン、全部留めるから待ってて。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -559,6 +559,208 @@
           ]
         }
       ]
+    },
+    {
+      "id": "iris_date_07",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "一定の速さで",
+      "when": {
+        "locations": [
+          "night_drive"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のハイウェイ。街の光を背にして、まっすぐな道が砂漠の奥へ続いている。",
+          "location": "night_drive"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。速度、このままにしてもらえますか。一定の速さで走ってると、心臓まで同じリズムになる気がするんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "アイリスは窓の外を流れる道路灯を、小さく唇を動かしながら数えていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……百二十本目。数えてると落ち着くんです。車の中は静かだし、窓の外は勝手に進んでくれる。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ひとつ、決めてもいいですか。……助手席は、わたしの決まった席ってことに。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "yes",
+          "textJa": "それなら、ずっと空けておく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ずっと、は言いすぎです。でも、取り消さないでくださいね。記録しましたから。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "music",
+          "textJa": "静かな曲をかけようか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいですね。……ただし、同じ曲を繰り返しで。わかってるメロディのほうが、安心するので。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "何周目かで、GMが鼻歌を歌い始めたら、それも数えておきます。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iris_date_08",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "水面に映る星座",
+      "when": {
+        "locations": [
+          "cruise"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "art": {
+        "scene": "standing at the deck railing with her long pale-blue hair stirred by the night wind, smiling softly at the club's general manager, who is seen from behind, stars reflected on the water",
+        "place": "deck of a small cruise boat on a lake",
+        "time": "starry night"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "湖をめぐるナイトクルーズ。船が沖に出てエンジンの音が静まると、甲板の上に満天の星が広がった。",
+          "location": "cruise"
+        },
+        {
+          "speaker": "A",
+          "textJa": "見てください、GM。水面にも星が映ってる。空が、上と下にふたつあるみたい。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "下の星は波で揺れて、毎秒形が変わるんです。前のわたしなら、落ち着かなくて見ていられなかった。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも今は、揺れてるほうも好きです。……あなたと付き合い始めてから、変わったことのひとつです。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたしの手順は、毎日同じがいい。でも、あなただけは、毎日違っていい。違うたびに、新しく好きになるから。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hold",
+          "textJa": "後ろから、そっとコートをかける",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あったかい。北欧の人間は、寒さには強いはずなんですけど。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今夜はずっと、このままがいいです。船が港に着くまで。これは、予定の変更じゃないので。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "star",
+          "textJa": "あの星の名前を教えてほしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "北極星です。ほかの星は全部、あの星の周りを回ってる。いつも、同じ場所で。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……わたしにとっての北極星は、もう決まってます。言わせないでください。いま、顔が熱いので。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -525,6 +525,222 @@
           ]
         }
       ]
+    },
+    {
+      "id": "sophie_date_07",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "水面のスクリーン",
+      "when": {
+        "locations": [
+          "night_pool"
+        ],
+        "months": [
+          6,
+          7,
+          8
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 1,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ホテル屋上のナイトプール。今夜はプールの向こうの大きなスクリーンで、古いフランス映画の上映会だった。",
+          "location": "night_pool"
+        },
+        {
+          "speaker": "A",
+          "textJa": "にぎやかな場所は苦手だけど、これは別。水の上で白黒映画なんて、ちょっと粋でしょう？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "サマードレスの裾を押さえて、{A}はプールの縁に腰を下ろし、素足を水に浸した。こちらにも隣を勧めてくる。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "この場面、字幕は『さよなら』。でも本当は『À bientôt（ア・ビアント）』……『また近いうちに』。全然違うのよ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "台詞を訳しながら、{A}がつま先で、こちらの足元に小さく水をはねさせた。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "translate",
+          "textJa": "字幕より君の訳がいい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら、お上手。……じゃあ最後まで、全部わたしが訳してあげる。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "その代わり、途中で眠ったら水に落とすわよ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "splash",
+          "textJa": "こっそり水をはね返す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "きゃっ……！　ちょっと、ドレスが……！",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……生徒のくせに、先生に仕返しなんて。À bientôt、よ。この借りは、近いうちに必ず返すから。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_date_08",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "砂漠の湯けむり",
+      "when": {
+        "locations": [
+          "onsen"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "fanService": 2,
+      "romance": 2,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "街から車で数時間。山あいの小さな温泉旅館に、ふたりで一泊の休みを取った。",
+          "location": "onsen"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜。中庭の足湯に並んで座ると、湯けむりの向こうに、街では見えない数の星が出ていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "温泉って、もっと騒がしいものだと思ってた。……静かね。急かすものが、何もない。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "大浴場、一緒に入れなくて残念？　……ふふ、冗談よ。その顔が見たかっただけ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえ。チームの名前、Étoile（エトワール）。星、って意味でしょう？　最近ね、あなたのことを心の中で『mon étoile』……わたしの星、って呼んでるの。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "mon_etoile",
+          "textJa": "君こそ、わたしの星だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ。それ、反則。せっかく、わたしが先に言ったのに。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "{A}はストールを半分こちらの肩にかけ、そのまま頭を預けてきた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……Merci. ねえ、もう少しだけ、このまま。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "stars",
+          "textJa": "黙って、彼女の手を取る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "湯の中で、{A}の指がそっと絡んできた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "言葉の先生が、言葉に負けるなんてね。……でも、今夜はこれが一番の会話。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "Sophie sitting at an outdoor foot bath in a knit sweater and long skirt, a shawl over her shoulders, leaning toward the club's general manager seen from behind, looking up at the stars",
+        "place": "courtyard foot bath of a small mountain hot-spring inn",
+        "time": "starry night"
+      }
     }
   ]
 }

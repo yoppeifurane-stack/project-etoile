@@ -1,0 +1,906 @@
+{
+  "id": "chloe_romance",
+  "events": [
+    {
+      "id": "chloe_route_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "相談の答え合わせ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "chloe_story_04"
+        ]
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のクラブハウス。GM室のドアがノックされ、借りていたマグカップを手にしたクロエが顔を出した。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "遅くにすみません。さっきまで、ロッカーで後輩の相談に乗ってたんです。今日は恋の相談でした。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "「好きな人ができたら、どうして分かるんですか」って。だから答えたんです。気づくと目で探してる。用もないのに、その人の部屋の灯りが点いてるか確かめちゃう、って。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "そこまで言って、クロエはふと黙った。視線が、GM室の天井の灯りに向いている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あら。わたし今、ずいぶん具体的に答えてましたね。どこで覚えたんだろう、そんなこと。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "whose",
+          "textJa": "それは、誰の話だった？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "さあ、誰でしょう。……答え合わせは、もう少しあとにさせてください。わたしもまだ、採点の途中なので。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "good_answer",
+          "textJa": "いい答えだと思う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "でしょう？ 相談に乗るのは得意なんです。……自分の答えを自分で聞くのは、初めてでしたけど。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "マグ、ここに置いていきますね。おやすみなさい、GM。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_route_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "スタンドの朝",
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "chloe_route_01",
+          "chloe_story_05"
+        ]
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "早朝のスタジアム。誰もいないスタンドの中ほどに、クロエがひとり座っている。膝の上には、手つかずの紙コップのコーヒー。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "おはようございます。ここ、朝はいいんですよ。芝の匂いがして、まだ誰の声もしない。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あの夜……トレーナー室で、わたし、ずいぶん甘えちゃいましたね。ずっと考えてたんです。あれは、GMがGMだからしてくれたことだって。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GMは何十人もいる選手みんなのGMで、わたしはその中のひとり。そこを取り違えたら、わたしはただの困った選手です。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……でも、それで気持ちが消えるわけじゃないんですよね。だったら、これはわたしのものにしておきます。グラウンドでは選手とGM。それは変えない。そのうえで、誰にも預けずに、大事に持っておくんです。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "listened",
+          "textJa": "話してくれてありがとう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "お礼を言うのはわたしのほうです。口に出したら、すっと楽になりました。……何の話か、分からなかったですか？ それでいいんです。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "not_trouble",
+          "textJa": "あの夜のことで、困った選手だなんて思っていない",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そういうところですよ、GM。取り違えそうになるのは。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "さ、コーヒーが冷めちゃう。今日も一日、焦らず行きましょう。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_route_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "一晩寝かせた気持ち",
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "chloe_route_02",
+          "chloe_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "OPEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜更けのクラブハウスのキッチン。明かりの漏れる扉の奥で、クロエがボウルの生地にそっと布巾をかけていた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "明日の朝のワッフルです。生地は一晩寝かせる。近道はなし。……前に言いましたよね。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、自分の気持ちのほうは、何か月も寝かせっぱなしでした。もう十分ふくらんだみたいなので、今夜、焼いてしまおうと思って。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたし、ずっと寄りかかられる側でした。家でも、ベルギーのチームでも、ここでも。それが好きだったし、得意だった。寄りかかったことは、一度もないんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。あなたのことが好きです。……あなたにだけは、寄りかかってみたい。そう思える人に、初めて会いました。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "答えは、どちらでも大丈夫。わたしは明日も、ちゃんとここでボールを捕りますから。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "寄りかかってほしい。気持ちを受け取りたい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "DATING",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ほんとうに？ どうしよう。いつもはわたしが「大丈夫」って言う側なのに、言葉が出てこない。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ……少しずつ、練習させてください。寄りかかる練習。最初は、肩をちょっとだけ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "大切に思っている。でも、今の関係のままでいたい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。正直に答えてくれて、ありがとうございます。焼いてみてよかった。生焼けのまま持っているより、ずっといい。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日の朝のワッフル、GMの分もちゃんとありますからね。いつもどおり、取りに来てください。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "standing at the counter with flour on her hands, cheeks faintly flushed, looking straight at the club's general manager, who is out of frame, with a calm brave smile",
+        "place": "a clubhouse kitchen with a covered mixing bowl",
+        "time": "late night"
+      }
+    },
+    {
+      "id": "chloe_route_03f",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ローズマリーの鉢",
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "chloe_route_02",
+          "chloe_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "TAKEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕方のGM室。クロエが、小さなローズマリーの鉢を机の端に置いた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "窓辺のハーブ、株分けしたんです。これはGMの机に。乾き気味が好きな子なので、忘れたころに水をあげるくらいでちょうどいいですよ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……最近、GMの顔がやわらかいですね。帰り際に、時計を見る回数も増えた。いい人がいるんでしょう？ わたし、そういうのは分かっちゃうんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "言いたいことは、ほんとうは別にあった気もします。でも、それは土の中にしまっておきます。そのほうが、わたしらしいので。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "その代わり、GMが疲れたときに寄りかかれる場所でいさせてください。それと……たまには、わたしにも寄りかからせてくださいね。友だちとして。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "both_ways",
+          "textJa": "もちろん。寄りかかるのは、お互いさまだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "お互いさま。いい言葉ですね。……ローズマリーの花言葉、知ってます？ 「誠実」と「思い出」。この鉢、枯らさないでくださいよ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "thank_plant",
+          "textJa": "鉢を大事にする。ありがとう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。ときどき様子を見に来ます。鉢の、ですよ？ ……ふふ、GMのほうもついでに。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_route_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "苗を抱えた帰り道",
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の午後。クロエに誘われて、郊外の園芸市へ出かけた。ふたりで出かけるのは、付き合い始めてから初めてだ。",
+          "location": "shopping"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ラベンダーとタイムと、それからこのミニトマト。ベランダが狭いのに、つい欲張っちゃいました。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "紙袋いっぱいの苗を抱えて、夕暮れの並木道を歩く。人通りが途切れたところで、クロエが足を止めた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GMって、こういうとき、きっといつまでも待ってくれる人でしょう？ だから、わたしから言いますね。焦ってはいないんです。ただ、待たせたくないだけ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……キス、してもいいですか。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "kiss",
+          "textJa": "うなずく",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "苗の袋が、ふたりの間でかさりと鳴った。少しだけかがんだクロエの髪から、土と草の匂いがした。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ふふ。思ってたより、ずっと静かな気持ちです。夕方の花壇に水をあげたあとみたいな。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "slow",
+          "textJa": "もう少し、ゆっくりでもいいかな",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ええ、もちろん。ゆっくりでいい。わたしの口癖、覚えてるでしょう？",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ今日は、こうしましょう。……手をつなぐのは、いいですよね。苗、片方持ってください。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "holding a paper bag of flower seedlings, bending slightly toward the club's general manager, who is seen from behind, with a calm warm smile",
+        "place": "a quiet tree-lined street outside a garden market",
+        "time": "dusk"
+      }
+    },
+    {
+      "id": "chloe_lover_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ほつれたボタン",
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "昼休みのGM室。書類を届けに来たクロエが、ふとGMの袖口に目を留めた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、そのボタン、取れかけてます。……動かないで。ちょうど持ってるので。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "クロエはポケットから小さな裁縫セットを取り出すと、袖口をつまんで手早く針を通しはじめた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "遠征にはいつも持っていくんです。誰かのユニフォームの名札が取れたりするから。……ここではGMと選手なので、手短に済ませますね。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はい、できました。……今夜、うちでごはんにしませんか。ボタン代は、それでいいです。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "dinner",
+          "textJa": "行く。何か持っていこうか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、パンだけ買ってきてください。ちゃんとしたお店の。インスタントのスープなんか持ってきたら、玄関で追い返しますよ？",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "sew_lesson",
+          "textJa": "今度、ボタンのつけ方を教えてほしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいですよ。でも、ひとつ取れるたびに持ってきてくれるのも、悪くないんですけどね。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_lover_02",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "よそのクッキー",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "スポンサーの懇親会の帰り。ホテルの車寄せで車を待ちながら、クロエが小さく咳払いをした。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "A",
+          "textJa": "さっきのクッキー、おいしかったですか？ スポンサーの方が、手作りだって言って配ってた。……GM、三枚食べてましたね。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ごめんなさい、数えてました。お菓子のことになると、わたし、思ったより負けず嫌いみたいです。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "自分でも少しおかしくて。誰かがやきもちを焼いてたら、「焦らない、焦らない」って笑ってあげる側だったのに。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……今だけ、ちょっとだけ腕を貸してください。車が来るまででいいので。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "yours_best",
+          "textJa": "腕を貸す。いちばんおいしいのは君のお菓子だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "知ってます。……でも、言ってもらえると、ちゃんと嬉しいものですね。明日、四枚焼いておきます。三枚より一枚多く。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "glad",
+          "textJa": "やきもちを焼いてくれたのが、少し嬉しい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "もう、そういうことは言わないでください。顔が熱くなるので。……腕は、離しませんけど。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_lover_03",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "ゲントのワッフル型",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "fanService": 1,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休みの日。クロエの部屋のベランダには、鉢植えがすき間なく並んでいる。キッチンでは、古い鉄のワッフル型が火にかけられていた。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "これ、ゲントの店長が送ってくれたんです。お店で何十年も使ってた型。「向こうで大事な人ができたら、これで焼け」って手紙つきで。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ゆったりしたニットが、生地を流すたびに片方の肩からすべり落ちる。クロエはそれを、気にするふうもなく直した。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……見ました？ いいんですよ、別に。家の中ですから。GMの前でまで、きちんとしてるつもりはないので。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はい、焼けました。今日はわたしが焼いたから……最初のひと口は、食べさせてもらう番です。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "feed",
+          "textJa": "ひと口ぶんちぎって、口元へ運ぶ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ん。おいしい。自分で焼いたのに、人に食べさせてもらうと味が違いますね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "店長への返事、今夜書きます。「大事な人と焼きました」って。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "next_me",
+          "textJa": "次は、こちらが焼いてみたい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいですね。じゃあ、わたしはソファで待ってる係。……そういうの、一度やってみたかったんです。焦がしても、ちゃんと食べますから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_lover_04",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "送り出さない夜",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 5
+        },
+        "after": [
+          "chloe_lover_03"
+        ]
+      },
+      "romance": 2,
+      "fanService": 3,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休みの日の夜。夕食のあと、クロエの部屋。シャワーを終えた彼女が、濡れた髪をタオルでまとめながらリビングに戻ってきた。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "シルクの薄いナイトドレスの上に、やわらかいカーディガンを羽織っている。ソファの隣に、何も言わずに腰を下ろした。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたしね、ずっと送り出す側だったんです。後輩を寮に帰して、店長を見送って、母に「大丈夫」って電話を切って。いつも最後に灯りを消すのは、わたし。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今夜は……誰かに残ってほしい。あなたに、ここにいてほしいんです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "もちろん、帰ってもいいんですよ。それでも、わたしはちゃんと嬉しいから。……決めるのは、あなた。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "ここにいる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "クロエはそっと頭を肩に預け、小さく息をついた。――灯りが落ちる。"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "翌朝。キッチンから、コーヒーを淹れる音が聞こえてくる。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "おはようございます。……静かな朝って、ひとりより、ふたりのほうがいいんですね。知らなかった。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "goodnight",
+          "textJa": "今夜は帰る。おやすみ",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。……玄関まで送りますね。ふふ、結局送り出す側。でも、今日のは嫌じゃないです。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "焦らない、焦らない。今のは、自分に言ったんですよ。おやすみなさい。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "leaning on the club's general manager's shoulder on the sofa by the window, damp crimson hair loosely gathered, wrapped in a soft cardigan, a quiet smile",
+        "place": "her apartment living room with potted plants",
+        "time": "late night"
+      }
+    }
+  ]
+}

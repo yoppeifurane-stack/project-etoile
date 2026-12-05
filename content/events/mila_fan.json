@@ -478,6 +478,236 @@
           ]
         }
       ]
+    },
+    {
+      "id": "mila_fan_06",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "流されるナマケモノ",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "回復日のトレーニング施設。リカバリー用の温水プールに、黒いスポーツ水着のミラが、あおむけでぷかぷか浮いていた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "目を閉じたまま、ゆっくりとプールの端のほうへ流されていく。どうやら、浮いたまま眠りかけているらしい。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ん。……GM。……わたし、今、流されてる？ ……起きるの、めんどい。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……手、つかんでて。それなら、流されずに寝られる。……5分だけ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hold",
+          "textJa": "プールサイドにしゃがんで、手をつかんでいる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ん。……あったかい。プールより、こっちの手のほうが。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……あ。目、開けたら顔が近い。……今のは、寝ぼけてた。ほんとだから。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "noodle",
+          "textJa": "浮き具を渡して、ロープの近くまで押してやる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あ、こっちのほうが安定する。……さすがGM。合理的。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ちょっとだけ、手のほうがよかった気も……。……なんでもない。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_fan_07",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "停電と、はじめての雨",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "months": [
+          7,
+          8
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 1,
+      "fanService": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夏の夜、ラスベガスにめずらしい激しい雨。雷鳴とともに、チーム施設の電気がふっと消えた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "非常灯だけのロッカールーム。シャワーを終えたばかりのミラが、キャミソールとショートパンツ姿で、濡れた髪にタオルをかぶったまま窓辺に座っていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。聞こえる？ 雨。……こっちに来て、初めて。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……着替え、途中だけど……今、動きたくない。この音、逃したくないの。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ここ、座って。背中合わせで。停電が終わるまで。……顔、見えなければ、恥ずかしくないから。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "textJa": "背中合わせに座る",
+          "intimate": true,
+          "acceptLevel": 4,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "背中に、ミラの体温がそっと寄りかかる。窓をたたく雨の音だけが、暗いロッカールームに響いていた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ハンブルクの音。……でも、ハンブルクでは、こんなに安心しなかった。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……電気、まだつかなくていいのに。",
+              "expression": "SHY"
+            }
+          ],
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……やっぱ、この格好じゃ、だめ。……目、覚めすぎた。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ドアの外にいて。雨は、ドア越しでも聞こえるから。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "jersey",
+          "textJa": "タオルとジャージを取ってくる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あ。……うん、そうだね。……ありがと。冷えるとこだった。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ジャージ着たら、窓辺で一緒に聞こう。……それなら、いいでしょ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

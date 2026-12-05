@@ -473,6 +473,214 @@
           ]
         }
       ]
+    },
+    {
+      "id": "maya_fan_06",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "鏡の前のホールド",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のトレーニングルームの奥。鏡張りのスペースから、ラテンの曲が聞こえてくる。",
+          "location": "gym"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "スポーツブラにレギンス姿のマヤが、汗で張りついた前髪をかき上げて、鏡の前でひとりペアダンスの型をなぞっていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、GM！ ちょうどいいとこに。このサルサ、ペアの型なんだけど、相手がいないとターンのタイミングがつかめなくて。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……相手役、お願いできる？ 腰のとこに手、置いてもらうことになるんだけど。あ、汗くさかったらごめん！",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "partner",
+          "textJa": "相手役を引き受ける",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい、ここに手。で、わたしがこう回って……わっ、近っ！ ……い、今のは型どおりだから！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……鏡に映ってるの、思ってたより距離がなくて恥ずかしい。でもタイミングはつかめた。ありがと。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "film",
+          "textJa": "スマホで撮って、フォームを一緒に確認しよう",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あ、それ賢い！ ……うわ、ターンのとき肩が上がってる。自分じゃ分かんないもんだね。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "よし、もう一回撮って。次はきれいに回るから！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_fan_07",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "乾燥機が止まるまで",
+      "when": {
+        "phases": [
+          "PRESEASON"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 1,
+      "fanService": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "合宿所の夜。見回りの途中、ランドリー室の明かりがついていた。中から乾燥機の回る音と、マヤの鼻歌が聞こえる。",
+          "location": "camp"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "のぞくと、スポーツブラとショーツの上にチームのバスタオルを巻いただけのマヤが、乾燥機の前で膝を抱えていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わっ、GM!? ち、違うの！ みんなの洗濯まとめてやってたら、勢いで自分の着替えまで全部入れちゃって……。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "終わるまであと二十分。……ひとりで待つの、苦手なんだよね。この格好で言うのも変だけど、止まるまで、ここにいてくれない？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "隣に座って、乾燥機が止まるまで話す",
+          "intimate": true,
+          "acceptLevel": 4,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがと。……タオル、ちゃんと押さえてるから、こっち見ても大丈夫。たぶん。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……こうして並んで待ってると、乾燥機の音まで楽しいね。あ、止まった。……ちょっと残念、なんて言わないよ？",
+              "expression": "SHY"
+            }
+          ],
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "や、やっぱ今のなし！ この格好で隣はさすがに無理！ 外で待ってて！",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "guard",
+          "textJa": "上着を渡して、ドアの外で見張り番をする",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あ……上着、ありがと。あったかい。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ドア越しでも、声が聞こえるならひとりじゃないね。じゃあ、二十分しりとりしよ！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

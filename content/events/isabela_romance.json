@@ -1,0 +1,963 @@
+{
+  "id": "isabela_romance",
+  "events": [
+    {
+      "id": "isabela_route_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "誰のための口紅",
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "isabela_story_04"
+        ]
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕方のロッカールーム。映像の確認に呼んだはずのイサが、鏡の前で口紅のキャップを握ったまま固まっていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あ、GM。ちょうど今、行こうと思ってたの。ほら、この色どう？ 映像室の暗がりでも映える赤よ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……待って。映像を見るだけなのに、私、なんで塗り直してるのかしら。カメラもいないのに。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "口紅はね、私の鎧の一番外側なの。見せたい相手がいるときに塗るもの。……じゃあ今、誰に見せたかったの、私。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……なんでもない。今の、聞かなかったことにして。いい？ 忘れて。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "film",
+          "textJa": "映像室で待っている。色はどちらでもいい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……どちらでもいい、ね。そういう答え、ずるいのよ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "すぐ行くわ。……塗ったまま行く。理由は、自分で考えてから教えてあげる。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "forget",
+          "textJa": "聞かなかったことにする",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがとう。あなたのそういうところ、たまに困るわ。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "忘れてくれるなら、私だけが覚えてればいいもの。……変ね、それが少し寂しいの。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_route_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ガラス越しの指輪",
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "isabela_route_01",
+          "isabela_story_05"
+        ]
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の美術館。アンティークの装身具展に誘ったのはイサのほうだった。彼女はひとつのガラスケースの前で足を止めた。",
+          "location": "museum"
+        },
+        {
+          "speaker": "A",
+          "textJa": "見て、一対の指輪。百年前のタンゴの踊り手と、その先生のものですって。……二人は結ばれなかったって、説明に書いてあるわ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "教える人と踊る人。フィールドに立つ人と、それを選ぶ人。……ねえ、立場が違う二人って、やっぱり難しいのかしら。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GMはGMで、私は選手。グラウンドでは、それでいいの。そうじゃなきゃ、私は胸を張って走れない。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でもね、決めたの。この気持ちは、誰のものでもない。立場が決めるものでもない。……私のものよ。持っていても、いいでしょう？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "yours",
+          "textJa": "イサの気持ちは、イサのものだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ええ。だから大事にするわ。ガラスケースに入れたりしないで、ちゃんと身につけて。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "何の話か分からないって顔ね。ふふ、今はそれでいいの。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "rings",
+          "textJa": "この二人の話、もっと読んでみよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいわね。……ほら、先生は踊り子の引退公演で、客席の一番前にいたんですって。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "結ばれなくても、ずっと見てた。……私なら、それだけじゃ我慢できないけど。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_route_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "一歩目は私から",
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "isabela_route_02",
+          "isabela_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "OPEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の自主練が終わった練習場。照明の半分が落ちた芝の上で、イサがスマホからバンドネオンの曲を小さく流していた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、少しだけ付き合って。タンゴの最初の一歩、「サリーダ」っていうの。普通は、リードする人が踏み出すのよ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ねえ、私から目を離せる？ ……って、いつもみたいに言うつもりだったの。冗談にしておけば、断られても笑えるから。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、だめ。あなたの前だと、一歩目から崩れちゃう。だから、これだけは私から踏み出すわ。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "好きよ、GM。からかってない。冗談にできたら、どんなに楽か。……私の一番近くに、あなたがいてほしいの。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "自分も、同じ気持ちだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "DATING",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ほんとに？ 待って、曲がまだ終わってないのに。こんなに早く答えが来るなんて、聞いてない。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ふふ……グラウンドでは、明日も選手とGMよ。でも、照明が消えたら、私だけのあなたでいて。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "大切に思っている。でも、今の関係のままでいたい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そう。ちゃんと目を見て答えてくれた。それだけで、踏み出した甲斐はあったわ。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日からも、いつもの私。からかうし、QBは倒す。……ほら、曲が終わるまで、もう少しだけ聴いていって。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "standing on the half-lit practice field holding her phone that plays a tango, earnest green eyes without her usual teasing smile",
+        "place": "empty football practice field under half-dimmed floodlights",
+        "time": "night"
+      }
+    },
+    {
+      "id": "isabela_route_03f",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "恋人じゃないパートナー",
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "isabela_route_02",
+          "isabela_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "TAKEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の自主練が終わった練習場。照明の半分が落ちた芝の上で、イサがスマホからバンドネオンの曲を小さく流していた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、少しだけ付き合って。……ううん、踊らなくていいの。隣に立ってて。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "私ね、相手の重心を聴くのが得意なの。QBでも、ダンスの相手でも。……だから分かっちゃった。あなたの心は、もう誰かのほうに傾いてる。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "責めてるんじゃないわ。いい顔してるもの、最近のあなた。……それに、タンゴには恋人じゃないパートナーもいるのよ。一番信じ合える相手、っていう意味の。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから私は、そっちになる。フィールドで、あなたが一番信じられる選手に。……ねえ、それなら目を離さないでいてくれる？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "trust",
+          "textJa": "誰よりも信じている。これからも",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ええ、聞いたわ。今の言葉、試合の前に思い出すことにする。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "さ、帰りましょ。明日の私は、きっといつもより速いわよ。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "thanks",
+          "textJa": "話してくれて、ありがとう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "お礼なんていらないわ。言いたいことを言っただけ。……ほんとよ。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "その代わり、明日のサックはちゃんと褒めてね。パートナーなんだから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_route_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "名画座のひさし",
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "恋人として初めての夜の外出。イサが選んだのは、古いタンゴ映画をかける街の小さな名画座だった。",
+          "location": "cinema"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ラストシーン、見た？ 雨の駅で、踊り子が自分から相手の襟をつかむの。祖母が大好きだった映画よ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "上映が終わった後のひさしの下。電球のネオンが、イサの銀のメッシュをちらちらと照らす。",
+          "location": "cinema"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえ……真似してみる？ なんてね。……ううん、違う。からかってるんじゃないの。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "初めては、私から言いたかったの。……キス、してもいい？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "kiss",
+          "textJa": "黙ってうなずく",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "イサの指がそっと襟に触れ、ひさしの電球の下で、ふたりの影がひとつに重なった。",
+              "location": "cinema"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……映画より、ずっと下手だったわ。私のほう。……でも、映画より、ずっとよかった。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "slow",
+          "textJa": "もう少しだけ、ゆっくりでもいいか",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ええ、いいわ。ゆっくりで。焦ったら、ステップが乱れるもの。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "その代わり、帰り道は手をつないで。……それくらいは、私から奪ってもいいでしょ？",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "under a glowing vintage cinema marquee, stepping close with a shy earnest look, the silver streak in her hair catching the bulbs' light",
+        "place": "old revival movie theater entrance on a city street",
+        "time": "night"
+      }
+    },
+    {
+      "id": "isabela_lover_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "返さないセーター",
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの朝のファーマーズマーケット。紙袋を抱えたイサが着ているのは、どう見ても袖の余ったGMのセーターだった。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "おはよう。……何よ、その顔。洗濯物のカゴの一番上にあったから借りたの。似合うでしょ？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "返さないわよ。これ着てると、試合の朝でも落ち着くの。……あなたの匂いがするから、なんて言わないけど。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それより今夜の献立。オリーブはこっち、トマトはあっち。あなたは荷物持ちね、異論は認めないわ。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "bag",
+          "textJa": "荷物を受け取って、袖を折ってあげる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……袖、二回折り。ふふ、こういうの、ちょっと夫婦みたいじゃない？ 今の、からかったのよ。……半分だけ。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "textJa": "そのセーターは、もうイサのものだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "言ったわね。じゃあ代わりに、私のマフラーを一本置いていくわ。交換よ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……冬の遠征のとき、首に巻いていって。それで、おあいこ。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_lover_02",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "嫉妬は鎧の外で",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "リーグのメディアナイトの帰り。ホテルの屋上バーを出たところで、イサがヒールの音を止めた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "さっきのモデルさん、あなたの腕に三回触ってたわ。数えたの。……ああいう仕草、私が一番よく知ってるもの。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ふふ、怒ってると思った？ ……違うの。もっとかっこ悪いこと。嫉妬してたのよ、私が。小悪魔が聞いて呆れるでしょ。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あなたを縛るつもりはないわ。誰と話すのも、あなたの自由。ただ、黙ってたら、また笑顔の鎧を着ちゃいそうで。……だから言ったの。それだけ。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "only",
+          "textJa": "イサに言ってもらえて、うれしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うれしいの？ 変な人。こんなこと言われて、喜ぶなんて。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、すっきりした。……ほら、帰りましょ。腕は、私が組むわ。三回じゃ済まないわよ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "tease",
+          "textJa": "いつもからかう側が、からかわれる番だな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……言うじゃない。今夜だけは、言い返さないであげる。",
+              "expression": "FRUSTRATED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日からは倍にして返すわ。覚悟しておいて、GM。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_lover_03",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "祖母のレコード",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "fanService": 1,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの午後、イサの部屋。ソファとローテーブルを壁際に寄せると、小さなリビングが急に広くなった。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日は特別レッスン。祖母のレコードよ。ブエノスアイレスから、これだけは持ってきたの。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "古いプレーヤーに針が落ち、ざらついた音の向こうからバンドネオンが鳴る。裸足のイサが、こちらの手を取った。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "私の胸の動きを聴いて。足は勝手についてくるから。……そう、そのまま……あっ、待って、そっちはソファ――",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "足がもつれ、ふたりそろってソファに倒れ込む。すぐ目の前で、イサの緑の瞳がまんまるになっていた。",
+          "location": "apartment"
+        }
+      ],
+      "choices": [
+        {
+          "id": "laugh",
+          "textJa": "一緒に笑って、もう一曲お願いする",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ふふっ、あはは！ もう、祖母が見てたら大笑いよ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "このレコード、人に聴かせたの初めてなの。……一緒に転んでくれる人で、よかった。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "sorry",
+          "textJa": "足を踏んでいないか、確かめる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "平気よ、OLBの足はそんなにやわじゃないわ。……心配性ね。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、もうしばらくこのままでいい？ ……針が最後まで行くまで。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_lover_04",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "鎧のない夜",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 5
+        },
+        "after": [
+          "isabela_lover_03"
+        ]
+      },
+      "romance": 2,
+      "fanService": 3,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの夜、イサの部屋。雨が窓を叩いている。シャワーから戻った彼女は、湿った黒髪にシルクのガウン一枚で、窓辺のこちらの隣に腰を下ろした。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえ、私から目を離せる？ ……ふふ、無理そうな顔。今夜は、そういう顔をさせたくてこれを選んだの。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……なんて、いつもの調子で言ってみたけど。手、少し震えてるの。分かる？",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "からかいでも、鎧でもないわ。本当の私で、あなたのそばにいたい。……今夜は、帰らないで。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "嫌なら、そう言って。それでも私、ちゃんと笑っておやすみって言えるから。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "そっと手を握り返す",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "イサが小さく息をついて、枕元の灯りに手を伸ばす。――灯りが落ちる。",
+              "location": "apartment"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "翌朝。雨は上がり、カーテンの隙間から差す光の中で、イサが祖母の指輪を指先で転がしていた。",
+              "location": "apartment"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……おはよう。ねえ、朝の私からも、目を離せる？ ……ふふ、離さないでね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "goodnight",
+          "textJa": "今夜は、雨がやむまで話していよう",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ええ。それも、すごく私たちらしいわ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "ふたりは窓辺で、祖母のこと、来季のこと、いつか行きたいミロンガのことを話した。雨がやむころ、イサは「おやすみ、大好きよ」とささやいた。",
+              "location": "apartment"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "sitting by a rain-streaked window wrapped in an oversized soft cardigan, leaning on the general manager's shoulder (seen from behind), an unguarded tender smile",
+        "place": "her small apartment living room with an old record player",
+        "time": "rainy night"
+      }
+    }
+  ]
+}

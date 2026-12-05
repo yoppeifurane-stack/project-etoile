@@ -465,6 +465,213 @@
           ]
         }
       ]
+    },
+    {
+      "id": "sophie_fan_06",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "ビズは何回？",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "クラブハウスのロビー。フランスから来たスポンサーの担当者を、ぎこちない握手で見送ったところだった。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……見てたわよ。いまの、相手は頬を寄せる気満々だったのに。『la bise（ラ・ビズ）』、知らないの？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "頬と頬を軽く合わせて、ちゅっと音だけ。リヨンでは二回。地方によっては三回、四回。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "次に困らないように、練習しておく？　……ほら、右からよ。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "practice",
+          "textJa": "……右から、だな",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ふわりと香水の香り。頬に、{A}の頬がそっと触れて、反対側にもう一度。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……はい、二回。ふふ、固まりすぎ。マネキンとビズしてるみたいだったわ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……わたしも少し、緊張したけど。それは内緒。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "handshake",
+          "textJa": "握手の練習で頼む",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら、逃げた。……いいわ、握手もフランス流はしっかり握るの。ほら、もっと力を入れて。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_fan_07",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "背中のファスナー",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        }
+      },
+      "fanService": 3,
+      "romance": 1,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの日のショッピングモール。ブティックの試着室の前を通りかかると、カーテンの隙間から名前を呼ばれた。",
+          "location": "shopping"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM？　ちょうどよかった。シーズン終わりの祝賀会のドレスなんだけど……背中のファスナーが、途中で噛んじゃって。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "カーテンが少しだけ開く。ドレスの背中が開いたままで、レースのキャミソールの肩紐がのぞいていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……見ないで、なんて言わないわ。わたしが呼んだんだもの。上まで上げてくれる？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "zip",
+          "textJa": "布を噛まないよう、そっと上げる",
+          "intimate": true,
+          "acceptLevel": 4,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ファスナーがゆっくり上がっていく。鏡越しに、{A}と目が合った。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ありがとう。手、少し冷たかった。ふふ、緊張してた？",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "祝賀会の夜、このドレスの感想は三秒以内でね。……今日のは数えないであげる。",
+              "expression": "SHY"
+            }
+          ],
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……待って。やっぱり、店員さんにお願いする。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "呼んでおいてごめんなさい。鏡に映った自分の顔が、思ったより赤くて。……今のは、忘れて。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "staff",
+          "textJa": "店員さんを呼んでくる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ふふ、優しいのね。助かったわ、本当は少しだけ恥ずかしかったの。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

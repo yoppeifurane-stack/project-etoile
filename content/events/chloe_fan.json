@@ -445,6 +445,206 @@
           ]
         }
       ]
+    },
+    {
+      "id": "chloe_fan_06",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "渓流のアイシング",
+      "when": {
+        "months": [
+          7,
+          8
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夏のキャンプ。練習のあと、選手たちが宿舎の裏の渓流で脚を冷やしている。競泳用の黒い水着のクロエが、膝まで水につかっていた。",
+          "location": "camp"
+        },
+        {
+          "speaker": "A",
+          "textJa": "アイスバスより、こっちのほうがずっと効きます。冷たすぎて、声も出ないくらい。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ただ、上がるときに石がつるつるで。GM、手を貸してもらえます？ 引っぱるだけでいいので。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "pull_up",
+          "textJa": "手を取って引き上げる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "引き上げた勢いで、クロエの体がよろけて胸元にぶつかった。冷えた肌と、濡れた髪の雫。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……っと、ごめんなさい。GM、濡れちゃいましたね。ふふ、これでおあいこ。冷たいでしょう？",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "towel_rope",
+          "textJa": "岸からタオルを投げて、つかまってもらう",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "なるほど、それなら安全。……さすが、GMは慎重ですね。タオル、ついでに肩に掛けておきます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_fan_07",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "湯上がりの帯",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 1,
+      "fanService": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの日、チームで出かけた温泉宿。夜、湯上がりの休憩所をのぞくと、浴衣姿のクロエが帯を手に困っていた。",
+          "location": "onsen"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、GM。帯の結び方が分からなくて。ゲントには、こういうものがないので。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "頬は湯で赤く染まり、まとめた深紅の髪から湯気が立っている。前を押さえた浴衣の合わせは、少しゆるい。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "後ろで結んでもらえますか？ ……背中を向けていれば、照れずに済むと思うので。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "tie_obi",
+          "textJa": "後ろに回って、帯を結ぶ",
+          "intimate": true,
+          "acceptLevel": 4,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ん、ちょっと苦しいくらいが、ちょうどいいみたいです。……ああ、だめですね。背中を向けてても、結局照れてる。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ありがとうございます。今度、結び方を教えてください。……自分で覚えるのは、もう少しあとでいいかな。",
+              "expression": "SMILE"
+            }
+          ],
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……やっぱり、自分でやってみます。言い出しておいて、ごめんなさい。思ってたより、ずっと照れくさくて。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "スタッフの方に聞いてきますね。GMは、先に夕涼みでもしててください。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "ask_staff",
+          "textJa": "宿のスタッフを呼んでくる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あ、そうですね。そのほうがきれいに結べますよね。……ふふ、GMらしい。ありがとうございます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
