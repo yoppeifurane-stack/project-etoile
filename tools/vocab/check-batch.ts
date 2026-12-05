@@ -48,7 +48,8 @@ batch.forEach((raw, i) => {
   if (seen.has(key)) errors.push(`${tag}: twice in the batch`);
   seen.add(key);
   if (existing.has(key)) errors.push(`${tag}: already in a deck (${key})`);
-  if (!x.meanings.every((m) => JA.test(m))) errors.push(`${tag}: meanings must be Japanese`);
+  // A number is glossed with digits, as in the A1 deck (13, 100万).
+  if (!x.meanings.every((m) => JA.test(m) || (x.pos === 'num' && /^[0-9,.]+万?$/.test(m)))) errors.push(`${tag}: meanings must be Japanese`);
   if (!JA.test(x.exampleJa)) errors.push(`${tag}: exampleJa must be Japanese`);
   if (JA.test(x.exampleFr)) errors.push(`${tag}: exampleFr has Japanese`);
   if (x.exampleFr.length > 120) warnings.push(`${tag}: a long example (${x.exampleFr.length} letters)`);
