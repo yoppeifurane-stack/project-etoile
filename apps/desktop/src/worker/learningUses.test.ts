@@ -48,7 +48,16 @@ describe('learning point uses (T5-08)', () => {
     expect((await walletBalances(learn)).IT).toBe(70);
     expect(await learn.query(`SELECT status FROM wallet_ledger WHERE reason = 'SPEND'`)).toEqual([{ status: 'CONFIRMED' }]);
     expect(await db.query('SELECT action, status, amount FROM learning_spends')).toEqual([{ action: 'SPECIAL_TRAINING', status: 'APPLIED', amount: 30 }]);
-    expect((await api.load()).used.IT).toBe(1);
+    const again = await api.load();
+    expect(again.used.IT).toBe(1);
+    // the preview (T10-07): the skills' experience after the use, their values and the next costs
+    expect(again.training.exp).toBe(150);
+    expect(again.training.menus['ACCURACY']).toEqual(content().development.practice.menus.ACCURACY);
+    const sac = again.training.players[qb.id]!['SAC']!;
+    expect(sac.exp).toBe(Math.round(exp1['SAC']! * 100) / 100);
+    expect(sac.costs).toHaveLength(3);
+    expect(sac.costs[1]!).toBeGreaterThanOrEqual(sac.costs[0]!);
+    expect(sac.rank).toMatch(/^[SABCDEFG]$/);
   }, 60_000);
 
   it('TD twice a week: chemistry +5 and familiarity +4; the third is refused and refunded', async () => {

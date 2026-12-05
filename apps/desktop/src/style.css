@@ -2667,6 +2667,8 @@ body {
 }
 .sheet > .paged-flow.off {
   display: block;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow: auto;
   padding: 12px 16px;
 }
@@ -3273,5 +3275,391 @@ body {
   .vocabulary.in-session .learn-bar {
     flex: 1;
     min-width: 30px;
+  }
+}
+
+/* T10-07 (ADR-015): 「ポイントを使う」 — wallets, dots, big cards, the sheet with the preview, the stamp. */
+.wallets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 4px 0 6px;
+}
+.wallet {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: 'icon type' 'amount amount' 'dots dots';
+  align-items: center;
+  gap: 2px 6px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  border-top: 4px solid var(--wallet);
+  overflow: hidden;
+}
+.wallet-IT {
+  --wallet: #e5484d;
+}
+.wallet-TD {
+  --wallet: #2f7be0;
+}
+.wallet-MP {
+  --wallet: #36a862;
+}
+.wallet > .icon {
+  grid-area: icon;
+  color: var(--wallet);
+}
+.wallet-type {
+  grid-area: type;
+  font-weight: 800;
+  color: var(--wallet);
+}
+.wallet-amount {
+  grid-area: amount;
+  font-size: 1.9rem;
+  font-weight: 900;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  animation: wallet-tick 0.5s ease-out;
+}
+.wallet-drop {
+  position: absolute;
+  right: 10px;
+  top: 30px;
+  font-weight: 800;
+  color: var(--down);
+  animation: wallet-drop 1.1s ease-out both;
+  pointer-events: none;
+}
+@keyframes wallet-tick {
+  0% {
+    transform: scale(1.25);
+    color: var(--down);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes wallet-drop {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-22px);
+  }
+}
+.use-dots {
+  grid-area: dots;
+  letter-spacing: 2px;
+  color: var(--wallet, var(--accent));
+  font-size: 0.95rem;
+}
+.use-dots .off {
+  opacity: 0.35;
+}
+.use-etoile {
+  margin: 0 0 6px;
+}
+.use-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.use-card {
+  width: 100%;
+  min-height: 92px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: 'icon name' 'icon cost' 'effect effect' 'reason reason';
+  align-items: center;
+  gap: 2px 8px;
+  padding: 10px;
+  text-align: left;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--wallet);
+  background: var(--surface);
+}
+.use-card.use-IT {
+  --wallet: #e5484d;
+}
+.use-card.use-TD {
+  --wallet: #2f7be0;
+}
+.use-card.use-MP {
+  --wallet: #36a862;
+}
+.use-card > .icon {
+  grid-area: icon;
+  color: var(--wallet);
+}
+.use-card-name {
+  grid-area: name;
+  font-weight: 800;
+  font-size: 1rem;
+}
+.use-card-cost {
+  grid-area: cost;
+  font-weight: 700;
+  color: var(--wallet);
+  font-variant-numeric: tabular-nums;
+}
+.use-card-effect {
+  grid-area: effect;
+  font-size: 0.85rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.use-card-reason {
+  grid-area: reason;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--down);
+}
+.use-card:disabled {
+  opacity: 0.5;
+  filter: grayscale(0.7);
+}
+.use-card:disabled .use-card-reason {
+  opacity: 1;
+}
+.use-sheet .wallets-small {
+  grid-template-columns: minmax(0, 12em);
+}
+.use-row {
+  display: grid;
+  gap: 8px;
+}
+.use-effect {
+  margin: 0;
+}
+.use-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.use-menus,
+.use-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.use-picks .help {
+  width: 100%;
+  margin: 0;
+}
+.use-chip {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 22px;
+  padding: 0 12px;
+}
+.use-chip[aria-checked='true'],
+.use-chip[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.use-go {
+  min-height: 52px;
+  font-size: 1.1rem;
+  font-weight: 800;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.use-go:disabled {
+  background: var(--surface-2);
+  color: var(--muted);
+  border-color: var(--line);
+}
+.exp-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.exp-row {
+  display: grid;
+  grid-template-columns: 20px minmax(4em, 1fr) auto 2em;
+  grid-template-areas: 'icon name rank value' 'bar bar bar bar' 'note note note note';
+  align-items: center;
+  gap: 2px 6px;
+}
+.exp-row > .icon {
+  grid-area: icon;
+  color: var(--rank-color);
+}
+.exp-name {
+  grid-area: name;
+  font-weight: 700;
+}
+.exp-row > .rank {
+  grid-area: rank;
+}
+.exp-value {
+  grid-area: value;
+  font-weight: 800;
+  font-size: 1.1rem;
+  text-align: right;
+}
+.exp-row > .exp-bar {
+  grid-area: bar;
+}
+.exp-note {
+  grid-area: note;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.exp-note.coming {
+  color: #1c9fe0;
+  font-weight: 800;
+}
+.exp-bar {
+  position: relative;
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: rgb(128 128 128 / 0.2);
+  overflow: hidden;
+}
+.exp-fill,
+.exp-adding {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 6px;
+}
+.exp-fill {
+  background: var(--rank-color, var(--accent));
+  transition: width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.exp-adding {
+  background: #4fd8ff;
+  box-shadow: 0 0 10px #4fd8ff;
+  animation: status-glow 0.9s ease-in-out infinite alternate;
+}
+.use-gain {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: 'label value' 'bar bar';
+  gap: 2px 8px;
+  width: 100%;
+}
+.use-gain-label {
+  grid-area: label;
+  font-weight: 700;
+}
+.use-gain-value {
+  grid-area: value;
+  font-weight: 800;
+}
+.use-gain > .exp-bar {
+  grid-area: bar;
+}
+.use-stamp {
+  position: fixed;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  z-index: 60;
+  pointer-events: none;
+}
+.use-stamp .up-burst-text {
+  font-size: 2.6rem;
+  padding: 4px 16px;
+  border: 4px solid #b34700;
+  border-radius: 14px;
+  background: rgb(255 248 220 / 0.92);
+  -webkit-text-stroke: 0;
+  color: #d14a00;
+  text-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wallet-amount,
+  .wallet-drop,
+  .exp-adding,
+  .exp-fill {
+    animation: none;
+    transition: none;
+  }
+}
+:root[data-motion='reduce'] .wallet-amount,
+:root[data-motion='reduce'] .wallet-drop,
+:root[data-motion='reduce'] .exp-adding,
+:root[data-motion='reduce'] .exp-fill {
+  animation: none;
+  transition: none;
+}
+@media (max-width: 700px) {
+  .use-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wallet-amount {
+    font-size: 1.5rem;
+  }
+}
+.sheet-foot {
+  display: grid;
+  gap: 6px;
+  padding: 8px 16px 12px;
+  border-top: 1px solid var(--line, #ccc);
+}
+.sheet-foot .use-message {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.use-sheet .wallets-small {
+  grid-template-columns: auto;
+  justify-content: start;
+  margin: 0;
+}
+.wallets-small .wallet {
+  grid-template-columns: auto auto auto auto;
+  grid-template-areas: 'icon type amount dots';
+  gap: 8px;
+  padding: 4px 12px;
+  border-top: 0;
+  border-left: 4px solid var(--wallet);
+}
+.wallets-small .wallet-amount {
+  font-size: 1.3rem;
+}
+.wallets-small .wallet-drop {
+  top: 2px;
+}
+.use-picker select {
+  min-height: 44px;
+  max-width: 100%;
+}
+@media (max-width: 700px) {
+  .sheet-foot {
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  }
+  .sheet select,
+  .sheet input:not([type='checkbox']):not([type='radio']) {
+    min-height: 44px;
+  }
+  .use-picker select {
+    flex: 1 1 100%;
+  }
+  .use-sheet .use-effect {
+    font-size: 0.9rem;
   }
 }

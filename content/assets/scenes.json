@@ -98,6 +98,12 @@
     "learning.end": {
       "jingle": "session_complete"
     },
+    "points.spend": {
+      "jingle": "points_spend"
+    },
+    "points.up": {
+      "jingle": "growth_up"
+    },
     "match": {
       "bg": "stadium_{time}_{weather}",
       "bgm": "match_{matchMood}"
