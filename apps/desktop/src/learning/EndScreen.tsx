@@ -50,7 +50,7 @@ export function EndScreen({
 }) {
   const words = summary.words.map((id) => items.get(id)).filter((w): w is VocabItem => w !== undefined);
   return (
-    <div className="learn-session learn-end">
+    <div className={`learn-session learn-end${partner?.data.partner ? '' : ' solo'}`}>
       <div className="learn-main">
         <section className="learn-end-body" aria-label={t('learn.end.heading')}>
           <h3>{t('learn.end.heading')}</h3>
@@ -87,10 +87,16 @@ export function EndScreen({
               <ul className="learn-end-words">
                 {words.map((w) => (
                   <li key={w.id}>
-                    <button type="button" disabled={!onSpeak} onClick={() => onSpeak?.(withArticle(w))} aria-label={t('learn.end.hear', { w: withArticle(w) })}>
-                      <span lang="fr">{withArticle(w)}</span>
-                      {onSpeak && <span aria-hidden="true"> 🔊</span>}
-                    </button>
+                    {onSpeak ? (
+                      <button type="button" onClick={() => onSpeak(withArticle(w))} aria-label={t('learn.end.hear', { w: withArticle(w) })}>
+                        <span lang="fr">{withArticle(w)}</span>
+                        <span aria-hidden="true"> 🔊</span>
+                      </button>
+                    ) : (
+                      <span lang="fr" className="learn-end-word">
+                        {withArticle(w)}
+                      </span>
+                    )}
                     <span className="learn-end-meaning">{w.meanings[0]}</span>
                   </li>
                 ))}

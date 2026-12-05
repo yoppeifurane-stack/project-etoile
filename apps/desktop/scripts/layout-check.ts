@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { createServer } from 'vite';
 
-type Loc = { click(o?: object): Promise<void>; count(): Promise<number>; waitFor(o?: object): Promise<void>; first(): Loc };
+type Loc = { click(o?: object): Promise<void>; count(): Promise<number>; waitFor(o?: object): Promise<void>; first(): Loc; selectOption(v: string): Promise<unknown> };
 type Page = {
   goto(url: string): Promise<unknown>;
   getByRole(role: string, o: { name: string | RegExp; exact?: boolean }): Loc;
@@ -69,6 +69,10 @@ interface Measure {
   tabbar: boolean;
   small: string[];
   commandsBottom: number;
+  /** The learning screen (T9-06): tap targets under 44 px, and how far down the answers reach. */
+  learnSmall: string[];
+  answersBottom: number;
+  floor: number;
 }
 
 const measure = () => {
@@ -85,6 +89,16 @@ const measure = () => {
     })
     .map((e) => `${e.textContent?.trim().slice(0, 20)} ${Math.round(e.getBoundingClientRect().width)}×${Math.round(e.getBoundingClientRect().height)}`);
   const commands = document.querySelector('.stage-commands');
+  const learnSmall = [...document.querySelectorAll('.learn-question button, .learn-end button, .learn-start button')]
+    .filter(visible)
+    .filter((e) => e.closest('.learn-accents') === null)
+    .filter((e) => {
+      const r = e.getBoundingClientRect();
+      return r.height < 44 - 0.5 || r.width < 44 - 0.5;
+    })
+    .map((e) => `${e.textContent?.trim().slice(0, 20)} ${Math.round(e.getBoundingClientRect().width)}×${Math.round(e.getBoundingClientRect().height)}`);
+  const answers = [...document.querySelectorAll('.learn-choices button, .learn-typed button[type=submit]')].filter(visible);
+  const answersBottom = answers.reduce((b, e) => Math.max(b, e.getBoundingClientRect().bottom), 0);
   return {
     scrollWidth: document.documentElement.scrollWidth,
     innerWidth: window.innerWidth,
@@ -92,6 +106,10 @@ const measure = () => {
     tabbar: Boolean(tabbar && visible(tabbar)),
     small,
     commandsBottom: commands ? commands.getBoundingClientRect().bottom : 0,
+    learnSmall,
+    answersBottom,
+    // where the screen ends for the answers: the tabs' top on a portrait screen
+    floor: tabbar && visible(tabbar) ? tabbar.getBoundingClientRect().top : window.innerHeight,
   };
 };
 
@@ -111,7 +129,7 @@ async function main() {
       await page.getByRole('button', { name: 'ニューゲーム' }).click({ timeout: 60_000 });
       await page.getByRole('button', { name: 'この設定で始める' }).click();
       await page.getByRole('region', { name: '舞台' }).waitFor({ timeout: 120_000 });
-      const check = async (screen: string, stage: boolean, view: string = v.name, layout: View['layout'] = v.layout) => {
+      const check = async (screen: string, stage: boolean, view: string = v.name, layout: View['layout'] = v.layout, learn = false) => {
         await page.waitForTimeout(300);
         const m: Measure = await page.evaluate(measure);
         if (out) await page.screenshot({ path: join(out, `${view}-${screen}.png`) });
@@ -122,6 +140,11 @@ async function main() {
         if (stage) {
           if (m.commandsBottom > m.innerHeight + 1 || m.commandsBottom === 0) fail(`commands off screen (${m.commandsBottom} > ${m.innerHeight})`);
           if (layout === 'portrait' && m.small.length) fail(`tap targets under 44px: ${m.small.join(', ')}`);
+        }
+        if (learn) {
+          if (layout === 'portrait' && m.learnSmall.length) fail(`tap targets under 44px: ${m.learnSmall.join(', ')}`);
+          // the answers are on screen without scrolling (T9-06)
+          if (m.answersBottom > m.floor + 1) fail(`answers below the screen (${Math.round(m.answersBottom)} > ${Math.round(m.floor)})`);
         }
       };
       await check('stage', true);
@@ -138,7 +161,28 @@ async function main() {
       await open('チーム', /^ROSTER/, /^ロースター/);
       await check('roster', false);
       await open('学習', /^VOCABULARY/, /学習|語彙/);
-      await check('learning', false);
+      await page.locator('.learn-today').waitFor({ timeout: 60_000 });
+      // The assistant GM's note on the first visit, then a partner chosen (the first French speaker) so she stands beside the card.
+      if ((await page.getByRole('button', { name: 'わかった' }).count()) > 0) await page.getByRole('button', { name: 'わかった' }).first().click();
+      const partnerSelect = page.locator('.partner select');
+      if ((await partnerSelect.count()) > 0) {
+        const value = await page.evaluate(() => (document.querySelector('.partner select option:nth-child(2)') as HTMLOptionElement | null)?.value ?? '');
+        if (value) await partnerSelect.first().selectOption(value);
+        await page.waitForTimeout(500);
+      }
+      await check('learning', false, v.name, v.layout, true);
+      // A session (T9-06): a card, answered, then quit to the end screen.
+      await page.getByRole('button', { name: '5分' }).click();
+      await page.locator('.learn-question').waitFor({ timeout: 60_000 });
+      await check('learning-session', false, v.name, v.layout, true);
+      await page.locator('.learn-choices button').first().click();
+      await page.locator('.learn-feedback').waitFor({ timeout: 60_000 });
+      await check('learning-answer', false, v.name, v.layout, true);
+      await page.locator('.learn-next').click();
+      await page.getByRole('button', { name: '終える' }).click();
+      await page.locator('.learn-end').waitFor({ timeout: 60_000 });
+      await check('learning-end', false, v.name, v.layout, true);
+      await page.getByRole('button', { name: '学習の最初へ' }).click();
       await open('試合', /^MATCHES/, '日程と結果');
       await check('matches', false);
       await open('ホーム', /^DASHBOARD/, '舞台');
@@ -175,7 +219,7 @@ async function main() {
     await server.close();
   }
   for (const f of failures) console.log(`✗ ${f}`);
-  console.log(failures.length ? `✗ ${failures.length} problem(s)` : '✓ the stage, an event, the roster, the learning screen, the schedule and the match viewer fit every screen');
+  console.log(failures.length ? `✗ ${failures.length} problem(s)` : '✓ the stage, an event, the roster, the learning screen (start, session, answer, end), the schedule and the match viewer fit every screen');
   process.exit(failures.length ? 1 : 0);
 }
 

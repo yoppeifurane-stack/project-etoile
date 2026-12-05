@@ -69,21 +69,25 @@ export function Vocabulary({
 }) {
   const [tab, setTab] = useState<Tab>('STUDY');
   const [prefs, setPrefsState] = useState<LearnPrefs>(() => loadLearnPrefs());
+  // During a session the heading and the tabs step aside: the card and the partner take the screen.
+  const [inSession, setInSession] = useState(false);
   const setPrefs = (p: LearnPrefs) => {
     setPrefsState(p);
     saveLearnPrefs(p);
   };
   return (
-    <section className="vocabulary" aria-label={t('learn.heading')}>
-      <h2>{t('learn.heading')}</h2>
-      <div role="tablist" className="tabs">
-        {TABS.filter((x) => x !== 'USE' || uses).map((x) => (
-          <button key={x} type="button" role="tab" aria-selected={x === tab} onClick={() => setTab(x)}>
-            {tk(`learn.tab.${x}`)}
-          </button>
-        ))}
-      </div>
-      {tab === 'STUDY' && <Study api={api} voice={voice} prefs={prefs} cue={cue} time={time} {...(uses ? { onUse: () => setTab('USE') } : {})} {...(partner ? { partner } : {})} />}
+    <section className={`vocabulary${inSession ? ' in-session' : ''}`} aria-label={t('learn.heading')}>
+      <h2 className={inSession ? 'visually-hidden' : undefined}>{t('learn.heading')}</h2>
+      {!inSession && (
+        <div role="tablist" className="tabs">
+          {TABS.filter((x) => x !== 'USE' || uses).map((x) => (
+            <button key={x} type="button" role="tab" aria-selected={x === tab} onClick={() => setTab(x)}>
+              {tk(`learn.tab.${x}`)}
+            </button>
+          ))}
+        </div>
+      )}
+      {tab === 'STUDY' && <Study api={api} voice={voice} prefs={prefs} cue={cue} time={time} onSession={setInSession} {...(uses ? { onUse: () => setTab('USE') } : {})} {...(partner ? { partner } : {})} />}
       {tab === 'USE' && uses && <Uses api={uses} wallet={async () => (await api.today(false)).wallet} />}
       {tab === 'STATS' && <Stats api={api} />}
       {tab === 'DECKS' && <Decks api={api} />}
@@ -130,6 +134,7 @@ function Study({
   prefs,
   cue,
   time,
+  onSession,
   onUse,
   partner,
 }: {
@@ -138,6 +143,7 @@ function Study({
   prefs: LearnPrefs;
   cue: Cue;
   time: StudyTime | undefined;
+  onSession: (on: boolean) => void;
   onUse?: () => void;
   partner?: PartnerApi;
 }) {
@@ -202,6 +208,11 @@ function Study({
     refresh().catch((e: unknown) => setError(String(e)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const running = session !== null;
+  useEffect(() => {
+    onSession(running);
+    return () => onSession(false);
+  }, [running, onSession]);
   if (error) return <p role="alert">{error}</p>;
   if (!today) return <p>{t('app.loading')}</p>;
   /** A session: minutes, reviews only (`null`), or today's study (every card, no time). */
@@ -272,7 +283,7 @@ function Study({
       />
     );
     return (
-      <div className="learn-session">
+      <div className={`learn-session${partner?.data.partner ? '' : ' solo'}`}>
         <div className="learn-main">{view}</div>
         {partner?.data.partner && <PartnerStage data={partner.data} club={partner.club} face={face} line={prefs.lines ? line : null} />}
       </div>

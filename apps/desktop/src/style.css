@@ -1470,6 +1470,7 @@ label.block {
 .learn-end-words li { display: flex; align-items: center; gap: 8px; }
 .learn-end-words button { min-height: 44px; font-size: 1.05rem; }
 .learn-end-meaning { opacity: 0.8; font-size: 0.9rem; }
+.learn-end-word { font-size: 1.05rem; }
 .learn-end-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .learn-end-actions .learn-today { width: auto; min-height: 56px; margin: 0; font-size: 1.2rem; }
 .learn-end-actions button { min-height: 44px; }
@@ -1488,11 +1489,27 @@ label.block {
 @keyframes learn-face { from { opacity: 0.6; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .learn-partner[data-face] .learn-partner-art { animation: none; } }
 :root[data-motion='reduce'] .learn-partner[data-face] .learn-partner-art { animation: none; }
+/* T9-06: no partner, the card takes the width; a heading kept for screen readers only. */
+.learn-session.solo { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+.learn-session.solo .learn-main { max-width: 52rem; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (orientation: portrait), (max-width: 700px) {
-  .learn-session { grid-template-columns: minmax(0, 1fr); grid-template-rows: 40vh auto; min-height: 0; }
-  .learn-partner { order: -1; height: 40vh; }
-  .learn-partner-art .stage-art { max-height: 40vh; }
+  /* the partner on top: about 40 % of the height, less on a short screen so the answers stay in view */
+  .learn-session { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; min-height: 0; gap: 8px; }
+  .learn-partner { order: -1; height: clamp(140px, min(40vh, 100vh - 560px), 40vh); height: clamp(140px, min(40dvh, 100dvh - 560px), 40dvh); }
+  .learn-partner-art .stage-art { max-height: 100%; height: 100%; }
+  .learn-partner-line { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 10px; }
   .learn-partner-fr { font-size: 1rem; }
+  .learn-partner-ja { font-size: 0.85rem; }
+  .learn-end .learn-partner { height: clamp(140px, 30vh, 30vh); }
+  .learn-question .note { margin: 2px 0; }
+  .learn-word { margin: 4px 0 2px; }
+  .learn-choices button { min-height: 48px; padding: 8px 12px; }
+}
+/* T9-06: a short portrait screen (the iPhone SE): the answers in two columns so they stay above the tabs. */
+@media (orientation: portrait) and (max-height: 740px) {
+  .learn-choices.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .learn-choices.grid button { min-height: 52px; font-size: 1rem; padding: 6px 8px; gap: 6px; }
 }
 
 /* The stage (T6-05, docs/06 §4.0): the picture the height of the screen, the dialogue box, the commands. */
