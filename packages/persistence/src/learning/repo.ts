@@ -61,16 +61,23 @@ const s = (v: SqlValue | undefined) => (v === null || v === undefined ? null : S
 
 /**
  * Puts a deck in (or adds its new words): the words, and a New card for each of their forms.
- * Words already there keep their cards. Returns the cards added.
+ * Words already there keep their cards (and are not written again). Returns the cards added.
  * @see docs/08 §11
  */
 export async function installDeck(db: SqlExecutor, deck: DeckInput, now: string): Promise<number> {
   const before = n((await db.query('SELECT COUNT(*) AS c FROM vocab_cards'))[0]?.['c']);
   const m = newCardMemory(now);
+  // Only the words not there yet (T7-10: six decks, about 6,000 words, put in on every start).
+  const have = new Set(
+    (await db.query('SELECT item_id FROM vocab_items WHERE deck_id = ?', [deck.id])).map((r) => String(r['item_id'])),
+  );
+  const fresh = deck.items.filter((x) => !have.has(x.id));
+  const known = n((await db.query('SELECT COUNT(*) AS c FROM vocab_decks WHERE deck_id = ?', [deck.id]))[0]?.['c']) > 0;
+  if (known && fresh.length === 0) return 0;
   const st: SqlStatement[] = [
     { sql: 'INSERT OR IGNORE INTO vocab_decks (deck_id, name, source) VALUES (?, ?, ?)', params: [deck.id, deck.name, deck.source] },
   ];
-  for (const x of deck.items) {
+  for (const x of fresh) {
     st.push({
       sql: `INSERT OR IGNORE INTO vocab_items (item_id, deck_id, lemma, pos, gender, plural, plural_only, feminine, ipa,
               meanings_ja_json, example_fr, example_ja, example_form, cefr, freq_rank, notes, tags_json, source, license)

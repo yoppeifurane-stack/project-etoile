@@ -72,6 +72,19 @@ describe('questions (docs/02 §10.2)', () => {
     for (const c of a.choices) assert.equal(pool.find((x) => x.id === c.itemId)!.pos, 'n');
   });
 
+  it('the wrong choices are of a near level first (an A1 word is not asked among C1 words)', () => {
+    const lv = (id: string, cefr: string) => item({ id, lemma: id, pos: 'n', gender: 'm', meanings: [`意味${id}`], cefr });
+    const a1 = lv('a', 'A1');
+    const levelled = [a1, lv('b', 'A1'), lv('c', 'A2'), lv('d', 'B1'), lv('e', 'C1'), lv('f', 'C1'), lv('g', 'C1')];
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const q = buildQuestion(a1, 'RECOG', levelled, seed).answer as Extract<Answer, { kind: 'CHOICE' }>;
+      const ids = q.choices.map((c) => c.itemId).sort();
+      // b and c are near (A1, A2); one of the far ones fills the fourth place.
+      assert.ok(ids.includes('b') && ids.includes('c'), ids.join());
+      assert.equal(ids.filter((x) => x === 'e' || x === 'f' || x === 'g' || x === 'd').length, 1);
+    }
+  });
+
   it('is the same for the same seed and may differ for another', () => {
     assert.deepEqual(buildQuestion(gare, 'RECOG', pool, 3), buildQuestion(gare, 'RECOG', pool, 3));
     const orders = new Set([1, 2, 3, 4, 5, 6].map((s) => JSON.stringify(buildQuestion(gare, 'RECOG', pool, s).answer)));

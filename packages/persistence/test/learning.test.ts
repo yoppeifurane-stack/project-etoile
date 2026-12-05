@@ -61,6 +61,10 @@ describe('learning.db', () => {
     assert.ok(added > 500 * 5, `${added} cards`);
     assert.equal(await installDeck(db, deck, NOW), 0);
     assert.equal((await enabledItems(db)).length, 500);
+    // A later build adds words to the deck: only those go in, with their cards (T7-10).
+    const more = { ...deck, items: [...deck.items, { ...deck.items[0]!, id: 'a1-9999', lemma: 'nouveau-mot' }] };
+    assert.ok((await installDeck(db, more, NOW)) >= 5);
+    assert.equal((await enabledItems(db)).length, 501);
   });
 
   it('today: 15 new recognition cards by rank; the cap follows the setting', async () => {

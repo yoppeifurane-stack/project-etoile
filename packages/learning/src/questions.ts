@@ -43,7 +43,18 @@ const SOUND_CHOICES = 3;
 
 const main = (x: VocabItem) => x.meanings[0] ?? '';
 
-/** `n` other words, same part of speech first, with distinct `key`s (not the answer's). */
+const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+/** Whether two words' levels are at most one apart (a word without a level is near every word). */
+function nearLevel(a: VocabItem, b: VocabItem): boolean {
+  const i = LEVELS.indexOf(a.cefr ?? '');
+  const j = LEVELS.indexOf(b.cefr ?? '');
+  return i < 0 || j < 0 || Math.abs(i - j) <= 1;
+}
+
+/**
+ * `n` other words with distinct `key`s (not the answer's): the same part of speech and a near level
+ * first (an A1 word is not asked among C1 words), then the same part of speech, then any word.
+ */
 function distractors(
   item: VocabItem,
   pool: readonly VocabItem[],
@@ -55,7 +66,13 @@ function distractors(
   const seen = new Set([key(item).toLowerCase()]);
   const out: VocabItem[] = [];
   const others = pool.filter((x) => x.id !== item.id && usable(x));
-  for (const group of [others.filter((x) => x.pos === item.pos), others.filter((x) => x.pos !== item.pos)])
+  const same = others.filter((x) => x.pos === item.pos);
+  const groups = [
+    same.filter((x) => nearLevel(item, x)),
+    same.filter((x) => !nearLevel(item, x)),
+    others.filter((x) => x.pos !== item.pos),
+  ];
+  for (const group of groups)
     for (const x of shuffled(group, r)) {
       if (out.length >= n) return out;
       const k = key(x).toLowerCase();
