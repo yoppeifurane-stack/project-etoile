@@ -211,5 +211,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 8 | T8-01 iOS ターゲットの設定と保存場所（ADR-012） | ✅ |
 | Phase 8 | T8-02 データの受け渡し（画像の zip・セーブ・learning.db） | ✅ |
 | Phase 8 | T8-03 iPhone 向けの調整 | ✅ |
+| Phase 8 | T8-04 iPhone の手順書（docs/ios.md）と確認項目 | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
