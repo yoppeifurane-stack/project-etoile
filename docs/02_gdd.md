@@ -889,6 +889,7 @@ value(OVR) = 0.75 + 34 × ((OVR - 50)/49)^2.6   [$M]   // OVR70→約4.0、80→
 - 読む文：語だけ（音の識別）、冠詞付きの語（聴解・書き取り）、例文。ファイル名は文から決める（`learning/src/speech.ts`）。
 - ビルド時：`pnpm tts-build --piper … --model … --voice … --license …`（`tools/tts-build.ts`）。Piper などのオフラインTTSに文を渡し、`apps/desktop/public/audio/` に音声（Mac の afconvert で AAC、または ffmpeg で MP3）と `manifest.json` を書く。作ったファイルは残し、新しい語だけ読ませる。
 - 実行時（`apps/desktop/src/learning/speech.ts`）：その文のファイルがあれば再生、なければ OS の音声合成（フランス語の声、fr-FR を優先、速さ 0.9）。どちらもないときは音声の問題を出さない。
+- **iPhone（T8-03）**：OS の音声（iOS の「Thomas」fr-FR など）を使う。声の一覧は起動の少しあとに届くので `voiceschanged` を最大1.5秒待つ。最初のタップで空の発話を1つ送って解禁し、`speak` は（manifest を読んだあとは）`await` を挟まずにタップの中で話し始める。
 - **現状（D-11 の指示どおり記録）**：開発環境（クラウド）では Piper 本体は入ったが、音声モデルの配布元（huggingface.co）がネットワークの方針で拒否され、音声を作れなかった。**まず OS の音声だけで進める**（同梱の音声は0件）。音声モデルを取得できる環境で `pnpm tts-build` を1回実行すれば、アプリの変更なしで同梱の音声に切り替わる。モデルを選ぶときにライセンスを確認する（例：fr_FR siwis は CC BY 4.0）。
 - Mac の OS 音声：「システム設定 → アクセシビリティ → 読み上げコンテンツ → システムの声」でフランス語の声（Thomas など）を入れておくと聞き取りやすい。
 

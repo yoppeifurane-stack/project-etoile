@@ -54,6 +54,24 @@ describe('the audio manager (AS-07)', () => {
     // the track fades in over the change fade
     expect(events).toContain(`g5 ramp 1 @${10 + CHANGE_FADE}`);
   });
+  it('every gesture starts a context that is not running; the track is asked for once (T8-03)', async () => {
+    const { ctx, events } = fakeContext();
+    const m = new AudioManager({ context: () => ctx as never, load: async () => new ArrayBuffer(60) });
+    m.music({ key: 'home_calm', url: '/a/home_calm.mp3', file: 'bgm/home_calm.mp3' });
+    m.unlock(); // the touch's pointerdown: the iPhone does not let it start
+    m.unlock(); // the touchend
+    await flush();
+    expect(ctx.resume).toHaveBeenCalledTimes(2);
+    expect(m.running).toBe(false);
+    ctx.state = 'running';
+    expect(m.running).toBe(true);
+    m.unlock();
+    expect(ctx.resume).toHaveBeenCalledTimes(2);
+    ctx.state = 'interrupted'; // a phone call
+    m.unlock();
+    expect(ctx.resume).toHaveBeenCalledTimes(3);
+    expect(events.filter((e) => e.startsWith('start 60'))).toHaveLength(1);
+  });
   it('the volumes and mute go to the buses', () => {
     const { ctx, events } = fakeContext();
     const m = new AudioManager({ context: () => ctx as never, volumes: { ...DEFAULT_VOLUMES, bgm: 0.3 } });

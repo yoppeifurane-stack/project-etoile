@@ -17,7 +17,7 @@ import {
   type Focal,
 } from '@etoile/core';
 import { t } from '../i18n/index.ts';
-import { useArt, type ArtAsset } from './library.ts';
+import { useArt, wholeUrl, type ArtAsset } from './library.ts';
 
 /** The frames being edited. */
 export interface CropDraft {
@@ -149,7 +149,7 @@ export function CropEditor({
         onWheel={onWheel}
         onKeyDown={onKeyDown}
       >
-        <img src={lib.url(asset.hash, 'orig')} width={sw} height={sh} alt="" draggable={false} />
+        <img src={wholeUrl(lib, asset.hash)} width={sw} height={sh} alt="" draggable={false} />
         <svg width={sw} height={sh} viewBox={`0 0 ${sw} ${sh}`} aria-hidden="true">
           <path d={`M0 0h${sw}v${sh}h${-sw}z${hole}`} fillRule="evenodd" fill="rgba(0,0,0,0.45)" />
           <rect

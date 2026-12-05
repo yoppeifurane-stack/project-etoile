@@ -8,7 +8,7 @@ import type { AlbumData, MemorialData } from '../ipc/protocol.ts';
 import { Memorials, type MemorialActions } from './Memorials.tsx';
 import { t } from '../i18n/index.ts';
 import { ArtImage } from '../art/ArtImage.tsx';
-import { useArt } from '../art/library.ts';
+import { useArt, wholeUrl } from '../art/library.ts';
 import { dayLabel } from '../stage/Stage.tsx';
 import { weekday } from '@etoile/core';
 
@@ -38,7 +38,7 @@ export function Album({
     return (
       <section className="album-viewer" aria-label={t('album.viewer')}>
         <button type="button" className="stage-back" aria-label={t('album.close')} onClick={() => setOpen(null)}>
-          <img className="stage-art" src={lib.url(open, 'orig')} alt="" draggable={false} />
+          <img className="stage-art" src={wholeUrl(lib, open)} alt="" draggable={false} />
         </button>
       </section>
     );

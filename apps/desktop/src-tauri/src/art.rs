@@ -28,6 +28,32 @@ pub const MIN_SHORT_SIDE: u32 = 256;
 pub const STORE_LONG_SIDE: u32 = 2048;
 /// The widest crop the protocol makes (CARD, docs/11 §3).
 pub const MAX_DERIVED_WIDTH: u32 = 2048;
+/// The most pixels a phone decodes (T8-03, ADR-012): 36 MP is about 144 MB once decoded, which an
+/// iPhone's memory limit allows next to the WebView; 8192 × 8192 (268 MB) may not. The desktop
+/// takes anything up to `MAX_SIDE` on both sides.
+pub const MOBILE_MAX_PIXELS: u64 = 36_000_000;
+
+/// The most pixels a picture may have on a system (`std::env::consts::OS`).
+pub fn max_pixels_for(os: &str) -> u64 {
+    if os == "ios" || os == "android" {
+        MOBILE_MAX_PIXELS
+    } else {
+        u64::from(MAX_SIDE) * u64::from(MAX_SIDE)
+    }
+}
+
+/// Refuses a picture this device should not decode.
+pub fn check_pixels(w: u32, h: u32) -> Result<(), String> {
+    let max = max_pixels_for(std::env::consts::OS);
+    if u64::from(w) * u64::from(h) > max {
+        Err(format!(
+            "the picture has more than {} million pixels, too many for this device",
+            max / 1_000_000
+        ))
+    } else {
+        Ok(())
+    }
+}
 const UNIT: u64 = 10_000;
 
 const SCHEMA: &str = "
@@ -234,6 +260,7 @@ impl Library {
                 "the picture's short side is under {MIN_SHORT_SIDE} px"
             ));
         }
+        check_pixels(w, h)?;
         let img = image::load_from_memory_with_format(bytes, format).map_err(|e| e.to_string())?;
         let has_alpha = transparent(&img);
         let (stored, img) = if shrink && w.max(h) > STORE_LONG_SIDE {
@@ -421,6 +448,8 @@ pub fn serve(dir: &Path, hash: &str, variant: &str) -> Result<(Vec<u8>, &'static
     if let Ok(bytes) = fs::read(&cached) {
         return Ok((bytes, "image/webp"));
     }
+    let (dw, dh) = image::image_dimensions(&orig).map_err(|e| e.to_string())?;
+    check_pixels(dw, dh)?;
     let img = image::open(&orig).map_err(|e| e.to_string())?;
     let (iw, ih) = img.dimensions();
     let px = |f: u64, size: u32| ((f * u64::from(size) + UNIT / 2) / UNIT) as u32;
@@ -590,6 +619,15 @@ mod tests {
         lib.delete_template(id).unwrap();
         assert!(lib.templates().unwrap().is_empty());
         fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_phone_decodes_at_most_36_million_pixels() {
+        assert_eq!(max_pixels_for("ios"), 36_000_000);
+        assert_eq!(max_pixels_for("android"), 36_000_000);
+        assert_eq!(max_pixels_for("macos"), 8192 * 8192);
+        assert_eq!(max_pixels_for("windows"), 8192 * 8192);
+        assert!(check_pixels(2048, 2048).is_ok());
     }
 
     #[test]
