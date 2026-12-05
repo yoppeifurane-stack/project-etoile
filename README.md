@@ -201,5 +201,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 7 | T7-11 既存キャラの更新（エヴァを主人公級に） | ✅ |
 | Phase 7 | T7-12 主要キャラ6人の追加 | ✅ |
 | Phase 7 | T7-13 セラフィナとブリーのイベント | ✅ |
+| Phase 7 | T7-14 イサベラとナオミのイベント | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
