@@ -11,6 +11,7 @@ import {
   countingDay,
   creditDay,
   dailyQueue,
+  MODES,
   newCardCap,
   newCardMemory,
   rateAnswer,
@@ -159,12 +160,23 @@ const memoryOf = (r: SqlRow): CardMemory => ({
 export interface LearningSettings {
   readonly bonusStrength: BonusStrength;
   readonly newPerDay: number;
+  /** The question forms asked (T9-09); the cards of the others wait, kept as they are. */
+  readonly modes: readonly Mode[];
+}
+
+/** The forms asked by default (T9-09): recognition, recall, listening and the sentence. */
+export const DEFAULT_MODES: readonly Mode[] = ['RECOG', 'RECALL', 'LISTEN', 'CONTEXT'];
+
+/** The forms asked, in the order of MODES (unknown names dropped; none → the defaults). */
+export function askedModes(raw: unknown): Mode[] {
+  const list = Array.isArray(raw) ? MODES.filter((m) => raw.includes(m)) : [];
+  return list.length > 0 ? list : [...DEFAULT_MODES];
 }
 
 export async function learningSettings(db: SqlExecutor, cfg: LearningNumbers): Promise<LearningSettings> {
   const [row] = await db.query('SELECT settings_json FROM learning_profile WHERE id = 1');
   const raw = JSON.parse(String(row?.['settings_json'] ?? '{}')) as Partial<LearningSettings>;
-  return { bonusStrength: raw.bonusStrength ?? 'STANDARD', newPerDay: newCardCap(raw.newPerDay, cfg.srs) };
+  return { bonusStrength: raw.bonusStrength ?? 'STANDARD', newPerDay: newCardCap(raw.newPerDay, cfg.srs), modes: askedModes(raw.modes) };
 }
 
 export async function saveLearningSettings(db: SqlExecutor, v: LearningSettings): Promise<void> {
@@ -196,8 +208,10 @@ export async function todaysCards(db: SqlExecutor, now: string, localDate: strin
   // Only the cards the queue can take (T7-10: 6,000 words are ~39,000 cards): those already seen, the
   // new forms of words already met, and the first new words by rank — as many as a day can start.
   // The same queue as from every card (dailyQueue sorts and cuts the same way).
+  // Only the forms asked (T9-09): the others' cards keep their place and come back when switched on.
+  const asked = settings.modes.map((m) => `'${m}'`).join(', ');
   const live = `FROM vocab_cards c JOIN vocab_items i ON i.item_id = c.item_id
-       JOIN vocab_decks d ON d.deck_id = i.deck_id WHERE d.enabled = 1 AND c.suspended = 0`;
+       JOIN vocab_decks d ON d.deck_id = i.deck_id WHERE d.enabled = 1 AND c.suspended = 0 AND c.mode IN (${asked})`;
   const rows = [
     ...(await db.query(`SELECT c.*, i.freq_rank ${live} AND c.state <> 0`)),
     ...(await db.query(

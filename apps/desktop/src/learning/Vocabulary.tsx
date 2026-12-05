@@ -7,11 +7,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BONUS_STRENGTHS,
+  MODES,
   buildQuestion,
   scoreChoice,
   scoreTyped,
   withArticle,
   type BonusStrength,
+  type Mode,
   type PointType,
   type Question,
   type QueueCard,
@@ -616,8 +618,11 @@ function QuestionView({
 
 function Stats({ api }: { api: LearningApi }) {
   const [s, setS] = useState<LearningStats | null>(null);
+  // Only the forms asked (T9-09).
+  const [asked, setAsked] = useState<readonly Mode[] | null>(null);
   useEffect(() => {
     void api.stats().then(setS);
+    void api.settings().then((x) => setAsked(x.modes));
   }, [api]);
   if (!s) return <p>{t('app.loading')}</p>;
   return (
@@ -650,7 +655,7 @@ function Stats({ api }: { api: LearningApi }) {
       <table>
         <caption>{t('learn.stats.byMode')}</caption>
         <tbody>
-          {s.byMode.map((m) => (
+          {s.byMode.filter((m) => !asked || asked.includes(m.mode)).map((m) => (
             <tr key={m.mode}>
               <th>{tk(`learn.mode.${m.mode}`)}</th>
               <td>{m.reviews === 0 ? '—' : t('learn.stats.accuracy', { n: Math.round((m.correct / m.reviews) * 100), of: m.reviews })}</td>
@@ -734,6 +739,22 @@ function Settings({ api, prefs, onPrefs }: { api: LearningApi; prefs: LearnPrefs
         {t('learn.settings.newPerDay')}{' '}
         <input type="number" min={5} max={40} value={s.newPerDay} onChange={(e) => save({ ...s, newPerDay: Math.min(40, Math.max(5, Number(e.target.value) || 5)) })} />
       </label>
+      <fieldset className="learn-modes">
+        <legend>{t('learn.settings.modes')}</legend>
+        {MODES.map((m) => (
+          <label key={m}>
+            <input
+              type="checkbox"
+              checked={s.modes.includes(m)}
+              // at least one form stays on
+              disabled={s.modes.length === 1 && s.modes.includes(m)}
+              onChange={(e) => save({ ...s, modes: MODES.filter((x) => (x === m ? e.target.checked : s.modes.includes(x))) })}
+            />{' '}
+            {tk(`learn.mode.${m}`)}
+          </label>
+        ))}
+        <p className="help">{t(s.modes.includes('RECOG') ? 'learn.settings.modesHelp' : 'learn.settings.noRecog')}</p>
+      </fieldset>
       <fieldset>
         <legend>{t('learn.settings.partner')}</legend>
         <label>
