@@ -1,0 +1,759 @@
+{
+  "id": "eva_special",
+  "events": [
+    {
+      "id": "eva_special_01",
+      "kind": "STORY",
+      "trigger": "AUTO",
+      "titleJa": "眠れない静けさ",
+      "when": {
+        "playoffRound": [
+          "BOWL"
+        ],
+        "dayKinds": [
+          "TRAVEL",
+          "PRACTICE"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "after": [
+          "eva_story_12"
+        ],
+        "level": {
+          "A": 4
+        },
+        "relation": {
+          "A": "NOT_DATING"
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 5,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "エトワールボウルを目前に控えた夜。ボウルの週のあいだチームが泊まりこむホテルは、最上階のラウンジだけがまだ明かりを残していた。窓際のソファで、エヴァがひとり、街の灯りを眺めている。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。見回りですか。消灯の時間なのは分かってます。もう少しだけ、ここにいさせてください。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "変なんです。一年目の先発の前夜は手が震えてたのに、ボウルを前にして、今は全然震えない。静かすぎて、逆に眠れないんです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "エヴァはまとめ髪をほどきかけて、やめた。指先が、膝の上でゆっくりと組み直される。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "さっき母から連絡が来ました。テキサスから、スタンドに来るって。……それと、ボウルが終わったら、GMに聞いてほしいことがあるんです。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……いえ。今言ったら、たぶん本番のカウントを一個飛ばします。だから、続きは試合のあとで。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "wait",
+          "textJa": "続きは、試合のあとで聞かせてほしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。……約束ですよ。勝っても負けても、ちゃんと聞いてください。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "おかげで、ボウルでやることがひとつ増えました。最後まで立っていること。"
+            }
+          ]
+        },
+        {
+          "id": "calm",
+          "textJa": "静かなのは、準備ができた証拠だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "準備ができた証拠……。そうか。震える理由を、もう全部練習で潰してきたんですね。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、もう寝ます。おやすみなさい、GM。明日の朝いちばんの芝は、わたしがもらいます。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eva_special_02",
+      "kind": "STORY",
+      "trigger": "AUTO",
+      "titleJa": "前夜のおまじない",
+      "when": {
+        "playoffRound": [
+          "BOWL"
+        ],
+        "dayKinds": [
+          "TRAVEL",
+          "PRACTICE"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "after": [
+          "eva_story_12"
+        ],
+        "level": {
+          "A": 4
+        },
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 5,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "エトワールボウルまで、あと少し。チームが泊まりこむホテルの、消灯前の廊下で、パーカーのフードをかぶったエヴァが、GMの部屋の前の壁にもたれていた。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ノックしようか、三回迷いました。グラウンドでは選手とGM。でも、ここはグラウンドじゃないので。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "一分だけでいいんです。手、貸してもらえますか。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "差し出された手を、エヴァは両手で包みこんだ。指先は冷たく、かすかに震えている。それが少しずつ、GMの体温に追いついていく。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "一年目の先発の前夜も、こうして震えてましたよね。あのときは「見なかったことにして」って言った。今は、見ててほしいです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それと……もうひとつだけ、わがままを。勝つためのおまじない、です。目、閉じてください。……テキサスの習慣じゃないですよ。今、作りました。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "charm",
+          "textJa": "目を閉じる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "フードの陰で、そっと唇が触れた。ほんの一瞬。離れたとき、エヴァの指先はもう冷たくなかった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……効きました。自分で作ったおまじないなのに、自分がいちばん効いてます。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "もう震えてません。ボウル、勝ってきます。おやすみなさい、GM。"
+            }
+          ]
+        },
+        {
+          "id": "after",
+          "textJa": "それは、勝ったあとに取っておこう",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ずるい。勝つ理由が、またひとつ増えちゃったじゃないですか。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "分かりました。取っておきます。手だけ、もう少しこのままでいさせてください。……はい、充電完了です。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eva_special_03",
+      "kind": "STORY",
+      "trigger": "AUTO",
+      "titleJa": "紙吹雪の外側",
+      "when": {
+        "playoffRound": [
+          "BOWL"
+        ],
+        "result": [
+          "W"
+        ],
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "after": [
+          "eva_story_12"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "エトワールボウル、優勝。ロッカールームではまだシャンパンの栓が飛び、マヤの歓声とソフィーの笑い声が通路まで響いている。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "祝勝の輪をそっと抜け出したGMが、照明の落ちかけたフィールドに出ると、センターの紙吹雪の上に、先客がいた。背番号12。まだショルダーパッドをつけたままのエヴァだった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……見つかった。ロッカーにいると、泣いてるところをナオミにメモされそうで。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "さっきスタンドの母に手を振ったら、隣の知らない人たちまで12番のジャージで、みんなで泣いてました。……わたしも、ちょっとだけ。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "エヴァは足もとの紙吹雪をひとつかみ拾い上げ、空に放った。金色の紙が、夜風に流れていく。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。夜明けの練習場で、あなたがわたしのボールを受けてくれたあの朝から、ずいぶん遠くまで来ました。……今夜だけは、次の1プレーを考えなくてもいいですか。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "tonight",
+          "textJa": "今夜は、何も考えなくていい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。じゃあ今夜は、ただの「勝った人」でいます。"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "エヴァは紙吹雪の上に大の字に寝転んで、声をあげて笑った。ヘルメットを脱いだ顔は、試合のどの瞬間より晴れやかだった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "GMも、どうぞ。芝、まだ少しあったかいですよ。"
+            }
+          ]
+        },
+        {
+          "id": "together",
+          "textJa": "ここまで来たのは、君とみんなだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "またそうやって、自分を数に入れない。……今夜は、ちゃんと入ってもらいます。"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "エヴァは紙吹雪をもうひとつかみ拾い、GMの肩にぱらぱらと降らせた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "はい、これでGMも優勝チームの一員です。異議は受けつけません。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eva_special_04",
+      "kind": "STORY",
+      "trigger": "AUTO",
+      "titleJa": "向こう側の歓声",
+      "when": {
+        "playoffRound": [
+          "BOWL"
+        ],
+        "result": [
+          "L"
+        ],
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "after": [
+          "eva_story_12"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "エトワールボウルは、あと一歩届かなかった。記者会見を終えたGMがフィールドへの通路に出ると、エヴァがひとり、トンネルの出口に立っていた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "その視線の先では、相手チームの選手たちがトロフィーを掲げ、紙吹雪のなかで跳ねている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……分かってます。見なくていいって、みんなに言われました。でも、見ておきたいんです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "目をそらしたら、来年の今ごろには忘れてる。この音も、この悔しさも。ちゃんと覚えておけば、あと一歩の答えになる気がするので。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ユニフォームは汗と芝で汚れたまま。右ひざのテーピングも巻いたまま。それでも、彼女は背筋を伸ばして立っていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "言い訳はしません。最後のドライブで、わたしが決めきれなかった。……でもGM、わたし、壊れてません。ちゃんと、ここに立ってます。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stand",
+          "textJa": "最後まで立っていた君を、誇りに思う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そういう言い方、今日は本当に反則です。"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "エヴァはしばらく黙って、それから一度だけ、GMの肩に額を預けた。ほんの数秒。顔を上げたとき、目は赤いままだったが、涙はこぼれていなかった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "もう少しだけ見ていきます。最後の一人がフィールドを出るまで。"
+            }
+          ]
+        },
+        {
+          "id": "next",
+          "textJa": "来年、向こう側に立とう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "向こう側に……。はい。今度はあの紙吹雪を、こっちのサイドに降らせます。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "次の1プレーは、もう決めてあります。明日の朝いちばんに、このフィルムを見ることです。……一緒に見てもらえますか。最後まで。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eva_special_05",
+      "kind": "STORY",
+      "trigger": "AUTO",
+      "titleJa": "チャンピオンの夜更かし",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ],
+        "months": [
+          2,
+          3
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "after": [
+          "eva_special_03"
+        ],
+        "level": {
+          "A": 5
+        },
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 3,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "優勝の祝賀行事がようやくひと段落したオフの夜、GMはエヴァの部屋に招かれた。棚の古い試合のディスクの前に、球団から届いたばかりのトロフィーのレプリカが置かれている。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日、優勝リングのサイズを測られました。……人生で初めて指輪のサイズを測ったのが、チャンピオンリングだなんて。テキサスの母に言ったら、笑ってました。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "湯上がりのエヴァは、パレードの日に配られた優勝記念のパーカーにショートパンツ。ほどいた髪はまだ湿っていて、首にかけたタオルから、甘いシャンプーの香りがした。大きすぎる袖口から、指先だけがのぞいている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……この格好は見逃してください。今夜は、きちんとした服を着る元気がないので。祝賀会で、一生分の「おめでとう」を言われました。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ずっと、チームの顔でいました。マイクの前でも、パレードでも。……今夜は、顔じゃない時間がほしいんです。GMの隣で。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから……泊まっていってください。トロフィーには、タオルをかけておきます。見られてるみたいで、落ち着かないので。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "うなずいて、そばにいる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "エヴァは首のタオルを本当にトロフィーにかけてから、くすっと笑って、GMの手を引いた。"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "――灯りが落ちる。"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "翌朝。キッチンから、フライパンの音とバターの匂いがする。トロフィーのタオルは、いつの間にか床に落ちていた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "おはようございます。朝ごはんは、テキサス式のパンケーキです。優勝したら食べようって、ずっと決めてたので。……リングより、今朝のほうが一生覚えてると思います。"
+            }
+          ]
+        },
+        {
+          "id": "goodnight",
+          "textJa": "今夜はゆっくり休んで、と言って帰る",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。そうですね、さすがに今週は休まないと。トレーナーにも怒られます。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、帰る前に一枚だけ。トロフィーと、GMと、わたしで。……チーム写真じゃない、ふたりの優勝写真です。"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "curled up on the sofa in an oversized championship hoodie and shorts, damp honey-blonde hair loose with a towel around her neck, leaning toward the general manager (out of frame), a trophy replica on the shelf behind her, a sleepy, happy smile",
+        "place": "her apartment living room",
+        "time": "late night"
+      }
+    },
+    {
+      "id": "eva_special_06",
+      "kind": "STORY",
+      "trigger": "AUTO",
+      "titleJa": "最初のカードに書いた数字",
+      "when": {
+        "phases": [
+          "PRESEASON"
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "after": [
+          "eva_special_04"
+        ],
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 5,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "新しいシーズンのキャンプ。練習の合間、ベンチに座ったエヴァが、左手首のリストバンドに新しいプレーカードを差しこんでいた。",
+          "location": "camp"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。見てください、今年最初のカードです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "プレー名がびっしり並んだカードのいちばん上に、小さな数字が二つ書いてある。あのエトワールボウルの、最終スコアだった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "毎日、これを見てからハドルに入ることにしました。あの夜、向こう側の歓声を最後まで聞いたので。……あの音、まだちゃんと覚えてます。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、もう悔しいだけじゃないんです。数字を見ると、あと何点だったかが分かる。あと一回のドライブ。届かない距離じゃない。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "gap",
+          "textJa": "その差を、今年の練習で埋めよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。最後のドライブの2ミニッツ、今日からメニューに入れてもらいます。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "このカードを捨てる日が、ボウルの夜になればいいんですけど。……いえ、なればいい、じゃなくて、します。"
+            }
+          ]
+        },
+        {
+          "id": "share",
+          "textJa": "その数字、チームのみんなにも見せよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "みんなに、ですか。……そうですね。わたしだけのカードにしておくのは、ずるいかもしれない。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今日のハドルで見せます。ナオミは、たぶん手帳に書き写しますね。マヤは……数字より、カードの裏のパイの絵に気づきそうです。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -137,6 +137,20 @@ async function lastResult(
   return m ? (String(m['r']) as 'W' | 'L' | 'T') : undefined;
 }
 
+const ROUND_OF_TURN: Record<string, 'WILD_CARD' | 'DIVISIONAL' | 'CONFERENCE' | 'BOWL'> = { PO1: 'WILD_CARD', PO2: 'DIVISIONAL', PO3: 'CONFERENCE', PO4: 'BOWL' };
+
+/** The playoff round the user's club plays in the turn (T7-23, `when.playoffRound`): none when out. */
+export async function playoffRound(db: SqlExecutor, st: { seasonId: number; turnCode: string }) {
+  const round = ROUND_OF_TURN[st.turnCode];
+  if (!round) return undefined;
+  const [m] = await db.query(
+    `SELECT 1 AS x FROM matches m JOIN teams t ON t.is_user = 1 AND t.team_id IN (m.home_team_id, m.away_team_id)
+      WHERE m.season_id = ? AND m.turn_code = ?`,
+    [st.seasonId, st.turnCode],
+  );
+  return m ? round : undefined;
+}
+
 /** The context of the current slot for a trigger. */
 export async function eventContext(
   db: SqlExecutor,
@@ -172,9 +186,11 @@ export async function eventContext(
     ).map((r) => [String(r['event_id']), { count: Number(r['n']), last: String(r['last']) }]),
   );
   const result = await lastResult(db, calendar, st);
+  const round = await playoffRound(db, st);
   return {
     seed,
     ...(result ? { result } : {}),
+    ...(round ? { playoffRound: round } : {}),
     date: calendar.date,
     slot: calendar.slot,
     dayKind: calendar.kind,

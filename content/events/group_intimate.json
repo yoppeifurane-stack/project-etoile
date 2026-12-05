@@ -1,0 +1,2010 @@
+{
+  "id": "group_intimate",
+  "events": [
+    {
+      "id": "group_intimate_01",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "ふたりの真ん中",
+      "when": {
+        "months": [
+          6,
+          7,
+          8
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        },
+        {
+          "role": "B",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3,
+          "B": 3
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "weight": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夏のオフ、チームで来た海辺。ビーチバレーのコートで、赤いビキニの{A}と黒いホルターネックの{B}が、ネットを挟んでにらみ合っていた。",
+          "location": "beach"
+        },
+        {
+          "speaker": "A",
+          "textJa": "エッジから入るのも、スパイク決めるのも、あたしの仕事。外側はあたしの縄張りだから。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "あら、外側は私の踊り場よ。……ねえGM、審判して。どっちがきれいに決めたか、瞬きしないで見ててね。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "十五点マッチは意地の張り合いで三十点を超え、それでも決着はつかなかった。砂まみれのまま、二人が同時にこちらへ歩いてくる。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "引き分けのままじゃ終われないし、写真で勝負ね。GMを真ん中にして、どっちが映えるか。……ほら、ぼーっとしてないで来て。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "B",
+          "textJa": "両側から挟んであげる。逃げても無駄よ？ 腕なら、もう捕まえたもの。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "middle",
+          "textJa": "二人のあいだに入って写真に収まる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "両腕に、日に焼けた肩がそれぞれぴたりと寄る。砂と日焼け止めの匂いの中で、シャッターが何度も鳴った。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ちょっと。GMの顔が真っ赤で、主役取られたんだけど。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "ふふ、じゃあ引き分けね。この一枚は、私のスマホのいちばん奥にしまっておくわ。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "shoot",
+          "textJa": "スマホを受け取って、二人を撮る側に回る",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えー、つまんな……。でも撮るの上手いじゃん。これ、プロフィールに使お。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "B",
+              "textJa": "並ぶと、案外いいコンビに見えるわね。……次の試合も、外側から二人で行く？",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "画面の中の二人は、さっきまでのにらみ合いが嘘のように、肩を組んで笑っていた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_intimate_02",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "フラミンゴは何人乗り",
+      "when": {
+        "months": [
+          6,
+          7,
+          8
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        },
+        {
+          "role": "B",
+          "char": "seraphina"
+        },
+        {
+          "role": "C",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3,
+          "B": 3,
+          "C": 3
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "weight": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夏の夜、ホテルの屋上のナイトプール。{A}が抱えてきたのは、人の背丈ほどもあるピンクのフラミンゴの浮き輪だった。",
+          "location": "night_pool"
+        },
+        {
+          "speaker": "A",
+          "textJa": "プールクラブ時代のお客さんの忘れ物、譲ってもらったの！ これに三人で乗ったら、それ、マジでアガる！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……乗る、とおっしゃいましたの？ 浮き輪とは、腰に通すものではなくて？",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "C",
+          "textJa": "ふふ、セラフィナ、膝が震えてる。素直に『こわい』って言えたら、かわいいのに。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "こ、怖くなどありませんわ。わたくしを誰だと思っていますの？ ……ただ、GMが後ろで支えてくださるなら、もっと怖くありませんけれど。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "白いワンピースの水着の{B}が、フラミンゴの首にしがみついたまま、こちらへ手を伸ばした。水の中から、{A}と{C}も手招きしている。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "board",
+          "textJa": "フラミンゴの後ろに乗って、三人を支える",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "四人目が乗った瞬間、フラミンゴは大きく傾いた。悲鳴と笑い声と水しぶきが、いっぺんに夜空へ上がる。"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……沈みましたわ。四人そろって。でも、GMの腕をつかんでいたら、ちっとも怖くありませんでしたの。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "C",
+              "textJa": "びしょ濡れのGM、なかなか絵になるわね。前髪から雫が落ちてる。……拭いてあげましょうか？",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "poolside",
+          "textJa": "プールサイドから、フラミンゴの首を押さえておく",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "それ、いちばん地味だけど、いちばん頼りになるやつ！ じゃ、出航〜！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……進んでいますわ！ 漕いでもいないのに、水の上を！ GM、ご覧になって？",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "C",
+              "textJa": "はいはい、見てた見てた。……次はGMも乗せてあげる。ブリーに、もっと大きいのを探してもらうから。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_intimate_03",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "にわか雨のパラソル",
+      "when": {
+        "months": [
+          6,
+          7,
+          8
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        },
+        {
+          "role": "B",
+          "char": "maya"
+        },
+        {
+          "role": "C",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3,
+          "B": 3,
+          "C": 3
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "weight": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夏のオフ、郊外の湖のビーチ。{B}と{C}が広げたピクニックの途中で、空が急に暗くなった。砂漠の夏の、にわか雨だ。",
+          "location": "beach"
+        },
+        {
+          "speaker": "B",
+          "textJa": "うわ、来た来た！ サンドイッチは死守！ バスケットはわたしが抱える！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "C",
+          "textJa": "あらあら、パンが濡れちゃいますねぇ……。ビー、パラソルが飛ばされそうです！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "水着の上にパーカーを羽織った{A}が、大きなパラソルの柄を両手でつかみ、砂に足を踏ん張った。風にあおられても、びくともしない。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……うん、守るよ。みんな、入って。……GMも。そこ、濡れてる。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "B",
+          "textJa": "ほら、GMこっち！ 詰めれば四人いける！ ……たぶん！",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "squeeze",
+          "textJa": "パラソルの下に入って、肩を寄せ合う",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "肩と肩、濡れた腕と腕。雨がパラソルを太鼓のように叩くなか、四人分の体温で、その下だけが妙にあたたかい。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ち、近い。でも、離れたら濡れるから。……雨がやむまで、このまま。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "C",
+              "textJa": "ふふ、雨宿りのピクニックも、いいものですね。……GM、サンドイッチです。はい、あーん。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "blanket",
+          "textJa": "車まで走って、毛布を取ってくる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "えっ、この中を走るの!? ……戻ってきたら、いちばんあったかいとこ空けとくね！",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "ずぶ濡れで戻ると、雨はもう上がりかけていた。毛布にくるまった三人の向こう、湖の上に虹がかかっている。"
+            },
+            {
+              "speaker": "C",
+              "textJa": "お帰りなさい。あったかいお茶、ちゃんとGMの分も取っておきましたよ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_intimate_04",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "消しゴムの跡の一行",
+      "when": {
+        "months": [
+          6,
+          7,
+          8
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        },
+        {
+          "role": "B",
+          "char": "eva"
+        },
+        {
+          "role": "C",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3,
+          "B": 3,
+          "C": 3
+        }
+      },
+      "fanService": 2,
+      "romance": 1,
+      "weight": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夏のオフ、チームの海辺の一日も終わりかけ。夕暮れの名残の浜で、白い水着に巻きスカートを結んだ{A}が、手帳を開いたまま、波打ち際から少し離れて立っていた。",
+          "location": "beach"
+        },
+        {
+          "speaker": "B",
+          "textJa": "ナオミ、さっきから手帳ばっかり見てる。今日の予定、まだ何か残ってるの？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "い、いえ。本日の予定は、すべて消化済みです。片づけも、点呼も。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "C",
+          "textJa": "でも、最後の一行だけ、消しゴムの跡がありますね。『18:40　波打ち際を一往復』……横の小さな字、GMの名前に見えますけど？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "じゃあ、わたしたちは向こうでボールを片づけてくる。……ナオミ、予定は予定どおりに、でしょ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "二人が笑いながら離れていくと、{A}は手帳で顔を半分隠したまま、そっと片手を差し出した。「……一往復だけ。本当に、それだけです。……水は、足首までにしてください」"
+        }
+      ],
+      "choices": [
+        {
+          "id": "walk",
+          "textJa": "手を取って、波打ち際を一往復する",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "濡れた砂に、二人分の足跡が並んでいく。寄せた波が足首をさらうたび、{A}の指に、きゅっと力がこもった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……予定より、二分超過です。……超過の理由は、手帳には書かずにおきます。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "B",
+              "textJa": "（遠くから）ナオミー！ 一往復って言ってなかったー？",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "postpone",
+          "textJa": "その一行は、次の休みに書き直そうと提案する",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……延期、ですね。延期は、中止とは違います。……はい。ちゃんと、書き直しておきます。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "{A}は手帳の最後の行を消して、丁寧な字で書き直した。いつの間にか戻ってきた{B}と{C}が、肩越しにのぞき込んでいる。"
+            },
+            {
+              "speaker": "C",
+              "textJa": "次の休みの予定、もう決まりましたね。……ナオミの字、今日がいちばんきれいですよ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_intimate_05",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "ナイトプールの水鉄砲戦線",
+      "when": {
+        "months": [
+          6,
+          7,
+          8
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        },
+        {
+          "role": "B",
+          "char": "mio"
+        },
+        {
+          "role": "C",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3,
+          "B": 3,
+          "C": 3
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "weight": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夏の夜のナイトプール。{A}が両腕いっぱいに抱えてきたのは、色とりどりの水鉄砲だった。",
+          "location": "night_pool"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今夜はチーム戦です！ 負けたほうが明日のアイス当番！ やってみなきゃ分かんない！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……位置取りと、水の残量。……三手で決まります。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "C",
+          "textJa": "……わたし、盾やる。……浮き輪の上で寝てるから、その裏に隠れて……。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "開始の合図から三十秒。{B}の読みどおりの十字砲火を浴び、{A}は前髪から水着の肩紐までびしょ濡れになった。その手が、プールサイドのこちらの腕をつかむ。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、援軍お願いします！ ミオの読み、えぐすぎるんです！ ほら、入って入って、わたしの後ろ！",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "join",
+          "textJa": "プールに入って、{A}の背中を守る",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "浮き輪の陰で、{A}と背中合わせになる。濡れた背中越しに、はしゃいだ笑い声がじかに伝わってきた。"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……GMの参戦。それは、読んでいませんでした。……でも、悪くない手です。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "C",
+              "textJa": "……盾、ひっくり返った……。……もう、みんなまとめて、ずぶ濡れでいいよ……。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "referee",
+          "textJa": "プールサイドで審判をする",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えー！ じゃあ、ちゃんと見ててくださいね。わたしの大逆転！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "大逆転は起きなかった。最後は浮き輪の上の{C}が寝返りを打ち、三人まとめて水の中へ沈んだ。"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……引き分け。アイス当番は、三人で。……審判の分も、買ってきます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_intimate_06",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "湯あたりの応急処置",
+      "when": {
+        "dayKinds": [
+          "OFF",
+          "RECOVERY"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        },
+        {
+          "role": "B",
+          "char": "naomi"
+        },
+        {
+          "role": "C",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4,
+          "B": 4,
+          "C": 4
+        }
+      },
+      "fanService": 3,
+      "romance": 0,
+      "weight": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフに、チームで郊外の温泉宿へ。夜、湯上がりの休憩処に、浴衣姿の{B}と{C}に両脇を支えられて、頬を真っ赤にした{A}が運ばれてきた。",
+          "location": "onsen"
+        },
+        {
+          "speaker": "B",
+          "textJa": "規則は守るためにあるの。大浴場は十五分まで、と最初にお伝えしました。……四十分です。完全に、のぼせています。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……大勢で入るお風呂は、はじめてでしたの。誰より長く浸かっていられたら、わたくしの勝ちだと思って……。負けを認めるのは、嫌いですもの。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "C",
+          "textJa": "あらあら、お風呂は勝ち負けじゃないんですよぉ。……GM、うちわをお願いできますか？ わたし、冷たいお水をもらってきますね。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "畳に横になった{A}が、湯上がりの火照った顔のまま、そろそろとこちらへ手を伸ばした。浴衣の袖が、肘までするりと落ちる。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。頭を少し高くするのが、正しい処置だと聞きましたわ。……膝を、お借りしてもよろしくて？ 命令ではありませんの。……お願い、ですわ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "lap",
+          "textJa": "膝を貸して、うちわであおぐ",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "膝の上に、まだ湯のぬくもりの残る頭がそっと乗る。うちわの風が、ローズゴールドの髪をふわりと揺らした。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……風が、ちょうどいいですわ。もう少し、このままで。……のぼせているせいにしても、よろしいでしょう？",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……応急処置としては、正しいです。ただ、顔が赤いのは、もう湯のせいではない気がします。……記録はしませんけれど。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "cushion",
+          "textJa": "座布団を二つ折りにして枕を作り、うちわであおぐ",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……座布団の枕。ふふ、あなたらしい処置ですわね。でも、うちわは止めないでくださる？",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "C",
+              "textJa": "お水、もらってきましたよぉ。ちゃんと看病してもらえて、よかったですねぇ。……ふふ、今日もいい日になりました。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "十分後、すっかり元気になった{A}は「明日は十六分を目指しますわ」と宣言し、{B}に無言で手帳の規則のページを見せられていた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_intimate_07",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "布団の上の宣戦布告",
+      "when": {
+        "dayKinds": [
+          "OFF",
+          "RECOVERY"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        },
+        {
+          "role": "B",
+          "char": "bree"
+        },
+        {
+          "role": "C",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4,
+          "B": 4,
+          "C": 4
+        }
+      },
+      "fanService": 3,
+      "romance": 0,
+      "weight": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "温泉宿の夜。差し入れのアイスを届けに選手たちの部屋をのぞくと、敷きつめた布団の上で、湯上がりの浴衣の三人が枕を構えていた。",
+          "location": "onsen"
+        },
+        {
+          "speaker": "B",
+          "textJa": "GM、ナイスタイミング！ マヤとイサが手を組んでさ、あたしひとり狙われてんの！",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "C",
+          "textJa": "手を組んだんじゃなくて、作戦だよ！ 実家じゃ弟たちと毎晩やってたんだから、経験値が違うの！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "言い終わる前に、{A}の投げた枕が、こちらの顔にぽすんと命中した。めくれた袖から、湯上がりの腕がのぞく。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえ、私から目を離せる？ ……離したら、当たるのよ。ふふ、宣戦布告。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "来ないの？ 三人で回してても、つまらないの。……あなたが入らないと。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "fight",
+          "textJa": "枕をつかんで、乱戦に飛び込む",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "枕が飛び、布団が崩れ、誰の浴衣の帯もゆるみかけたころ――壁の内線電話が、けたたましく鳴った。"
+            },
+            {
+              "speaker": "C",
+              "textJa": "……フロントだ。『お隣のお部屋から……』すみません！ 本当にすみませんっ！",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ふふ、続きはまた今度。……髪がぐしゃぐしゃよ、GM。直してあげるから、ここに座って。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "truce",
+          "textJa": "アイスを配って、休戦を呼びかける",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "アイス!? 休戦、休戦！ イサ、枕下ろして！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ずるいわね、そういう止め方。でも、ありがとう。いちばん溶けてないの、私にちょうだい。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "布団の上で輪になってアイスを食べるうちに、三人の話題は、明日の朝風呂を何時にするかへ移っていった。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_intimate_08",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "水着で入る砂漠の湯",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        },
+        {
+          "role": "B",
+          "char": "bea"
+        },
+        {
+          "role": "C",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3,
+          "B": 3,
+          "C": 3
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "weight": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合の翌日の回復日。トレーナーの勧めで、チームは砂漠の外れの天然温泉へ。ここでは、水着で湯に入るのが決まりだ。",
+          "location": "onsen"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ひざに効くって聞いて。……古傷が、少しだけ軽くなる気がします。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "C",
+          "textJa": "ええ、筋肉の張りがほどけていきますね。……ビー、そんな端っこにいないで、こっちにいらっしゃい。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……う、うん。でも、水着だと、わたし、大きいから。……場所、取っちゃうし。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ビーが場所を取るなら、わたしたちが詰めればいいだけ。……GMも、ここに入ってください。立ったままじゃ、回復日になりませんよ。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "soak",
+          "textJa": "三人のあいだに入って、湯につかる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "湯の中で、四人の肩が自然と寄る。{B}は最初こそ身を縮めていたが、やがて、こちらの肩にそっと頭を預けてきた。"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……あったかい。……肩の力が抜けたの、ひさしぶりかも。モンタナの冬に、こんなお湯があったらな。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "たまにはいいでしょ、ビー。……次の1プレーは、湯から上がってから考える。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "water",
+          "textJa": "のぼせないように、冷たい水を買いに行く",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "C",
+              "textJa": "気が利きますね。戻ってきたら、みんなで飲みましょう。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "戻ってくると、{B}は湯の真ん中に連れ出され、{A}と{C}に両側から肩までしっかり沈められていた。"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……GM、おかえり。……もう、端っこには戻れないみたい。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_intimate_09",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "落とさない火の玉",
+      "when": {
+        "months": [
+          7,
+          8,
+          9
+        ],
+        "dayKinds": [
+          "OFF",
+          "RECOVERY"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        },
+        {
+          "role": "B",
+          "char": "camille"
+        },
+        {
+          "role": "C",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4,
+          "B": 4,
+          "C": 4
+        }
+      },
+      "fanService": 3,
+      "romance": 0,
+      "weight": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "温泉宿の夜。湯上がりの浴衣姿の{A}が、売店で買った線香花火の束を手に、中庭の縁台で待っていた。",
+          "location": "onsen"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……日本の夏の締めくくりです。火の玉を最後まで落とさなかった人が、勝ち。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "B",
+          "textJa": "知ってる！ ママと毎年やってました！ ……でもわたし、一回も勝ったことないんです。待つの、苦手で……！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "C",
+          "textJa": "ふふ、少し待つから美しいのよ、カミーユ。……GM、火花はフランス語で『étincelle（エタンセル）』。湯上がりで、三人とも頬が火の玉みたいでしょう？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "四本の線香花火に、同時に火がつく。ぱちぱちと弾ける光の向こうで、しゃがんだ{C}が、こちらへ肩を寄せてきた。"
+        },
+        {
+          "speaker": "C",
+          "textJa": "ねえGM、知ってる？ 火の玉どうしをくっつけると、大きくなって長持ちするの。……もっと顔を寄せて。息をしたら、ふたりとも落ちるわよ。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "merge",
+          "textJa": "頬が触れそうな距離で、火の玉をくっつける",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "二つの火の玉が、ひとつに溶け合う。湯上がりの石けんの香りと{C}の小さな笑い声が、すぐ耳もとにあった。"
+            },
+            {
+              "speaker": "C",
+              "textJa": "……ほら、大きくなった。こういう授業も、悪くないでしょう？ さっきの単語、復習しましょうか。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……合体は、反則です。……でも、いちばん長く残りました。……これは、想定外。",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "focus",
+          "textJa": "自分の一本に集中して、{B}の隣で静かに見守る",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "しーっ……GMも息止めて……！ ……あ、まだ落ちてない！ わたし、今いちばん長い！",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "最後まで光っていたのは、{B}の火の玉だった。待つのが苦手なはずの横顔が、その夜いちばん真剣だった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……カミーユ、初勝利。……想定内です。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_intimate_10",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "肩もみの列",
+      "when": {
+        "dayKinds": [
+          "OFF",
+          "RECOVERY"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        },
+        {
+          "role": "B",
+          "char": "iris"
+        },
+        {
+          "role": "C",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4,
+          "B": 4,
+          "C": 4
+        }
+      },
+      "fanService": 3,
+      "romance": 0,
+      "weight": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "温泉宿の夜。休憩処のマッサージチェアは、湯上がりの{C}がひとりで占領したまま、気持ちよさそうに寝息を立てていた。",
+          "location": "onsen"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……チェアは、あと三十分は空きそうにありません。予定の変更です。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でしたら、わたしたちでやりましょう。肩もみの列です。前の人の肩を、後ろの人がもむんです。……それで、その……。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたし、GMにもんでもらいたいなって、ずっと思ってて。……あっ、い、今のはわがままでした……！",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "B",
+          "textJa": "わがままで、いいと思います。……並び順は、わたしが決めます。GMはクララの後ろ。わたしは、GMの後ろ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "畳に座った{A}が、もみやすいようにと、浴衣の襟を少しだけ後ろへ引いた。湯上がりの首筋に、まだ湯気の名残が漂っている。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "massage",
+          "textJa": "{A}の後ろに座って、列に加わる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あ……そこ、です。ふふ、効きますねぇ。パンターの肩って、けっこう凝ってるんですよぉ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "B",
+              "textJa": "GMの肩も、相当です。……この並び、悪くないです。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "いつの間にか起きた{C}が、無言で列のいちばん後ろに座り、{B}の肩をもみはじめた。――三十秒後には、{B}の背中にもたれて寝息を立てていたが。"
+            }
+          ]
+        },
+        {
+          "id": "tea",
+          "textJa": "お茶を淹れて、列の休憩係になる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ふふ、ありがとうございます。わがまま、口に出せただけで、今日は満足です。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "では、二人で列を作ります。……ミラ、起きて。三人目です。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "C",
+              "textJa": "……ん……。……もまれるほうなら……やる……。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_intimate_11",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "はじめてのスモア",
+      "when": {
+        "phases": [
+          "PRESEASON"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        },
+        {
+          "role": "B",
+          "char": "maya"
+        },
+        {
+          "role": "C",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3,
+          "B": 3,
+          "C": 3
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "weight": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "トレーニングキャンプの夜。宿舎の裏の焚き火を囲んで、タンクトップ姿の{B}がマシュマロの袋を開けた。",
+          "location": "camp"
+        },
+        {
+          "speaker": "B",
+          "textJa": "キャンプの夜っていったらスモアでしょ！ 焼いて、クラッカーとチョコで挟むの。大家族の焚き火当番だったから、まかせて！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……マシュマロを、火で、焼きますの？ そのままいただくものではなくて？",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "C",
+          "textJa": "テキサスでは、焦がす派ときつね色派で戦争になる。……セラフィナ、近すぎ。火が移る。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "案の定、{A}のマシュマロは炎を上げた。慌てて振った串から、とろけた白い塊が飛び、縦ロールの毛先と頬にぺたりと貼りつく。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あつっ……！ ……い、いいえ、平気ですわ。こんなもの、なんでもなくってよ。……GM、取ってくださる？ わたくしの指、チョコでべたべたですの。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "teach",
+          "textJa": "髪のマシュマロを取って、焼き方を後ろから教える",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "{A}の後ろから、串を持つ手に手を添える。今度のマシュマロは、ゆっくりと、きれいなきつね色に膨らんだ。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……できましたわ。はじめて、自分で。……はい、GM。最初のひと口は、先生に差し上げるのが礼儀でしてよ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "B",
+              "textJa": "おっ、あーんだ！ エヴァ、見た!? 今の見た!?",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "towel",
+          "textJa": "濡れタオルを取ってきて、{B}に任せる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "了解！ セラフィナ、じっとしてて。髪、ちょっと引っぱるよ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "C",
+              "textJa": "……次は、わたしが焼き方を見せる。焦がす派の流儀で。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "結局、{C}のマシュマロも見事に炎上し、焚き火のまわりに三人分の笑い声が弾けた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_intimate_12",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "テントのジッパー",
+      "when": {
+        "phases": [
+          "PRESEASON"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        },
+        {
+          "role": "B",
+          "char": "nico"
+        },
+        {
+          "role": "C",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3,
+          "B": 3,
+          "C": 3
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "weight": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "トレーニングキャンプの息抜きに、宿舎の裏の芝生でテント泊をすることになった夜。並んだテントのひとつから、懐中電灯の光と、ひそひそ声がもれていた。",
+          "location": "camp"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……で、その夜。テントの外から、ジッパーを下ろす音がしたんだって。ジィィ……って。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……っ、や、やめて、ニコ。……そういうの、ほんとに苦手で……。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "C",
+          "textJa": "……ビー、毛布、引っぱりすぎ。……わたしの分まで、取ってる……。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "そのとき、外からテントのジッパーが本当に下りる音がした。――見回りに来たGMが、入口から顔をのぞかせただけなのだが。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ひゃあっ！ ……じ、GM……。よ、よかった……。ねえ、お願い、入って。真ん中、空けるから。……今夜だけは、守ってもらう側でいたい。",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "inside",
+          "textJa": "テントの真ん中に入る",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "三人用のテントに四人。右腕には{A}がしがみつき、左からは{B}がわざと肩を寄せてくる。足もとでは、{C}がすでに丸くなっていた。"
+            },
+            {
+              "speaker": "B",
+              "textJa": "ほら、怪談の続き。……GM、腕がかたいよ？ 見とれてた？ それとも、ビーに捕まって緊張してる？",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……GMの腕、あったかい。……もう、怖くない。……でも、もうちょっとだけ、このまま。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "watch",
+          "textJa": "ランタンを入口に吊るして、外で見張り番をする",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……外に、いてくれるの？ ……うん、それなら、眠れそう。……ありがとう。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "ちぇっ、GMも怖がらせる作戦だったのに。……ま、見張りがいるなら、続きはもっと怖くできるね。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "C",
+              "textJa": "……怪談、もういい……。……おやすみ……。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_intimate_13",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "北斗七星の呼び方",
+      "when": {
+        "phases": [
+          "PRESEASON"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        },
+        {
+          "role": "B",
+          "char": "chloe"
+        },
+        {
+          "role": "C",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3,
+          "B": 3,
+          "C": 3
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "weight": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "キャンプの夜。宿舎の裏の木立に、{B}が大きなハンモックを吊るしていた。寝転がった三人の声が、フランス語で弾んでいる。",
+          "location": "camp"
+        },
+        {
+          "speaker": "C",
+          "textJa": "GM！ 北斗七星をフランス語でなんて呼ぶかで、ケンカになっちゃって！ うちでは『la Casserole（ラ・カスロール）』、お鍋って呼んでたんです！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたしは『la Grande Ourse（ラ・グランド・ウルス）』派。大熊、よ。お鍋じゃ、ロマンチックのかけらもないでしょう？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "どっちも間違いじゃありませんよ。わたしには、パン屋の柄の長いへらに見えますけど。……焦らない、焦らない。GMに決めてもらいましょう。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "賛成。……ほら、言ってみて？ どっちの名前がいいか。ただし、ここに寝転がって、星を見ながらね。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "薄いキャミソールに短パンの三人が、ハンモックの真ん中を少しだけ空けた。網の目が、きしりと鳴る。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hammock",
+          "textJa": "ハンモックの真ん中に寝転がる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "四人目が乗った瞬間、ハンモックは大きく沈み、四人の体がひとかたまりに寄せられた。頬のすぐそばで、{A}がくすりと笑う。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……近すぎて、星より先にGMの顔が見えるわね。で、どっちの名前？ 耳もとで、ちゃんと言って。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "C",
+              "textJa": "あっ、ロープが……！ ――わああっ！",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "count",
+          "textJa": "木の根元に座って、星を一つずつ教えてもらう",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "ええ、それがいちばん公平ですね。……では、あの柄の先から。ひとつめは……",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "星をひとつ指さすたび、三つの呼び方が重なって、夜の木立に笑い声が広がった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……決着は、また明日の夜ね。GMの宿題よ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_intimate_14",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "消灯後の朗読会",
+      "when": {
+        "phases": [
+          "PRESEASON"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        },
+        {
+          "role": "B",
+          "char": "naomi"
+        },
+        {
+          "role": "C",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3,
+          "B": 3,
+          "C": 3
+        }
+      },
+      "fanService": 2,
+      "romance": 1,
+      "weight": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "キャンプの宿舎、消灯後。見回りで談話室の前を通ると、パジャマ姿の三人が、ランタンを囲んで小声で話していた。",
+          "location": "camp"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……ですから、消灯後の集まりは規則違反です。わたしは、止めに来ただけで……。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "そう言いながら、いちばん前のクッションで続きを待ってるのは誰かしら？ 談話室の本棚で見つけた恋愛小説なの。ちょうど、告白の場面。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "C",
+          "textJa": "わたしは、星の話をしに来ただけです。……でも、その告白は天体観測の夜だそうです。星の並びは、悪くないですね。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "{A}がこちらに気づいて手招きした。キャミソールの肩紐を指で直しながら、空いたクッションをぽんと叩く。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ちょうどいいわ、GM。審査員になって。この台詞、言われてどきっとするかどうか。……ねえ、私の目を見て聞いてね？",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "judge",
+          "textJa": "クッションに座って、審査員を引き受ける",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "{B}が思わずページを押さえ、{A}がその台詞を、こちらの目をまっすぐ見つめたまま囁いた。ランタンの火が揺れて、談話室がしんと静まる。"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……い、今のは、朗読ではなく演技です！ 判定は……GMの顔が赤いので『どきっとした』と記録します。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "C",
+              "textJa": "……次は、わたしの番です。星の場面なら、上手に読めると思います。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "tenmin",
+          "textJa": "ランタンの灯りを小さくして、「あと十分だけ」と告げる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "……十分。ありがとうございます。消灯の規則に、今夜だけ十分の例外を書き足しておきます。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "残念。審査はまた今度ね。……逃げ方まで優しいんだから、ずるい人。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "十分後、談話室の灯りが消えた。翌朝、本棚に戻したはずの恋愛小説は、なぜか一冊足りなかった。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
