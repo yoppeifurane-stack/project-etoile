@@ -53,6 +53,7 @@ pnpm tauri build
 |---|---|
 | Mac | `~/Library/Application Support/app.etoile.desktop/` |
 | Windows | `%APPDATA%\app.etoile.desktop\`（エクスプローラーのアドレス欄に `%APPDATA%` と入れると開く） |
+| iPhone | アプリの `Documents`（「ファイル」アプリ →「このiPhone内」→「ÉTOILE」。ADR-012、`docs/ios.md`） |
 
 | 中身 | 内容 |
 |---|---|

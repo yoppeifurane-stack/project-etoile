@@ -312,6 +312,17 @@
 
 **完了条件（v1.0）**：全 KPI・健全性の指標が目標内、10シーズン続けて遊んでも致命的な不具合がない、Mac と Windows のビルドが起動し、セーブが互換（起動の確認はユーザーの確認項目、`docs/mac-checks.md`）。
 
+## Phase 8：iPhone 版（ADR-012）
+
+ビルドと実機の確認はユーザーの Mac（Xcode）で行う。クラウドではコード・設定・手順書まで。
+
+| 順 | ID | タスク | 参照 |
+|---|---|---|---|
+| 1 | T8-01 | Tauri 2 の iOS ターゲットの設定（`tauri.ios.conf.json`・`Info.ios.plist`・バンドルID `app.etoile.ios`）、Rust の依存の確認、保存場所の切り替え（iOS は Documents）、開発サーバー（`TAURI_DEV_HOST`）、ADR-012 | ADR-012, `07` §8 |
+| 2 | T8-02 | データの受け渡し（Mac・Windows・iPhone 共通）：キャラ画像のまとめ zip（スロットにない画像も）、セーブと learning.db の書き出し・読み込み、受け渡しフォルダ | ADR-012, `11` §4.3, `release.md` §5 |
+| 3 | T8-03 | iPhone 向けの調整：試合の worker 数、画像の読み込みの上限（舞台は縮小版）、音の解禁（最初のタップ）、OS の音声合成、layout-check に iPhone の画面サイズ | `06` §9, `07` §10 |
+| 4 | T8-04 | `docs/ios.md`（Mac での手順）と `docs/mac-checks.md` の確認項目 | ADR-012 |
+
 ---
 
 ## 付録A：Claude Codeへの依頼テンプレート

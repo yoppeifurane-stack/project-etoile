@@ -1,0 +1,17 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "identifier": "app.etoile.ios",
+  "app": {
+    "windows": [
+      {
+        "title": "PROJECT ÉTOILE",
+        "dragDropEnabled": false
+      }
+    ]
+  },
+  "bundle": {
+    "iOS": {
+      "minimumSystemVersion": "16.4"
+    }
+  }
+}

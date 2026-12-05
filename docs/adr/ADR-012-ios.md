@@ -1,0 +1,30 @@
+# ADR-012 iPhone 版（Tauri 2 の iOS ターゲット）
+
+- 日付：2026-12-05
+- 状態：決定（ユーザーの指示）
+- 変えるもの：`07` §8（ビルド・配布）、`10` D-08、`docs/release.md` §4、`06` §9、`11` §7.1。手順は `docs/ios.md`、確認は `docs/mac-checks.md`
+
+## 決定
+
+ユーザーの指示：「iPhone 版の準備」。ADR-008 の「iOS ビルドはまだしない」を改め、**ゲーム全体**（学習だけのコンパニオンではない）を iPhone で動かす。
+
+1. **ビルドはユーザーの Mac（Xcode）で**。クラウドではコード・設定・手順書まで作る。Mac で `pnpm tauri ios init` → `pnpm tauri ios dev` を実行するだけで動く状態にする。
+2. **無料の Apple ID（Personal Team）でユーザー個人の iPhone に入れる**。署名の有効期限は7日。7日ごとに Xcode から入れ直す（データは残る）。App Store・TestFlight・有料の Apple Developer Program は使わない。
+3. **バンドルID は `app.etoile.ios`**（`tauri.ios.conf.json` で識別子を上書き）。**一度入れたら変えない**（変えると別のアプリになり、データの置き場所が変わる）。Mac・Windows は `app.etoile.desktop` のまま（データの置き場所を変えないため）。
+4. **ユーザーデータはアプリ本体の外**：iOS ではアプリの `Documents`（`saves/`・`learning.db`・`art/`）。アップデート・入れ直しで消えない（**アプリを削除すると消える**）。`UIFileSharingEnabled` と `LSSupportsOpeningDocumentsInPlace` で「ファイル」アプリに見せる。
+5. **データの受け渡し**（Mac・Windows・iPhone 共通）：キャラ画像のまとめ zip、セーブ、learning.db の書き出しと読み込み（T8-02）。
+6. **外部通信なしは変わらない**。開発中の `pnpm tauri ios dev` だけ、iPhone が同じ Wi-Fi の Mac の開発サーバーを読む（配布物にはサーバーがない）。
+
+## タスク（`09` Phase 8）
+
+T8-01 iOS ターゲットの設定と保存場所／T8-02 データの受け渡し／T8-03 iPhone 向けの調整／T8-04 `docs/ios.md` と Mac の確認項目。
+
+## 判断（作業の中で決めたこと）
+
+- **最低の iOS は 16.4**：入れ子の Worker（試合の worker を game worker から作る、T4-14）と ES2022（Vite の `build.target`）が使える版。iPhone XS 以降が対象。
+- **Info.plist の追加分は `src-tauri/Info.ios.plist`**：Tauri CLI が生成する `gen/apple` の Info.plist に重ねる。`gen/` はこれまでどおりリポジトリに入れない（ユーザーの Mac で `ios init` が作る。署名のチームID は個人の情報なので、環境変数 `APPLE_DEVELOPMENT_TEAM` か Xcode で設定する）。
+- **ホーム画面の名前は「ÉTOILE」**（「PROJECT ÉTOILE」は長くて切れる）。向きは縦と横の両方（`06` §9 のレイアウトが両方に対応）。
+- **保存場所の切り替えは Rust の1か所**（`src-tauri/src/paths.rs` の `user_data_dir`）。TypeScript 側はこれまでどおりパスを知らない。
+- **Rust の依存**：`rusqlite`（`bundled`、SQLite を C から作る）・`image`（png・jpeg・webp、純 Rust）・`sha2`（純 Rust）。どれも iOS（`aarch64-apple-ios`・`aarch64-apple-ios-sim`）向けにビルドできる種類。クラウドには iOS の SDK が無く、実際のビルドは Mac で確かめる（`docs/mac-checks.md` の T8）。
+- **開発サーバー**：`TAURI_DEV_HOST` があれば Vite がその番地で待ち受け、ホットリロードは 1421 番（Tauri 2 のモバイルの標準の形）。
+- **設定（文字の大きさ・音量など）は WebView の保存領域**のまま（`release.md` §4 と同じ。端末ごと）。

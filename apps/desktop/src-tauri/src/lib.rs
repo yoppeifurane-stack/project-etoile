@@ -1,13 +1,15 @@
 //! PROJECT ÉTOILE desktop shell (Tauri 2, docs/07 §3.3): the SQL executor (T3-01), save slots
 //! (T3-03), the art library with its `etoile-art://` protocol (T3-12, docs/11 §7) and the learning
-//! database `learning.db` (T5-04, docs/08 §11).
+//! database `learning.db` (T5-04, docs/08 §11). All of them live in the user data folder
+//! (`paths::user_data_dir`: app data on the desktop, Documents on iOS; T8-01, ADR-012).
 
 mod art;
 mod db;
+mod paths;
 mod saves;
 
 use std::sync::Mutex;
-use tauri::{Manager, State};
+use tauri::State;
 
 /// The open database (one save at a time).
 #[derive(Default)]
@@ -17,11 +19,9 @@ struct Db(Mutex<Option<rusqlite::Connection>>);
 #[derive(Default)]
 struct Learning(Mutex<Option<rusqlite::Connection>>);
 
-/// The learning database under the app's data folder.
+/// The learning database under the user data folder.
 fn learning_path(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
-    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
-    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    Ok(dir.join("learning.db"))
+    Ok(paths::user_data_dir(app)?.join("learning.db"))
 }
 
 fn with_learning<T>(
@@ -59,13 +59,9 @@ fn learning_exec_batch(
 #[derive(Default)]
 struct Art(Mutex<Option<art::Library>>);
 
-/// The art folder under the app's data folder (docs/11 §7.1: `<user data>/art/`).
+/// The art folder under the user data folder (docs/11 §7.1: `<user data>/art/`).
 fn art_dir(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
-    Ok(app
-        .path()
-        .app_data_dir()
-        .map_err(|e| e.to_string())?
-        .join("art"))
+    Ok(paths::user_data_dir(app)?.join("art"))
 }
 
 fn with_art<T>(
@@ -197,13 +193,9 @@ fn art_response(
     .unwrap_or_else(|_| tauri::http::Response::new(Vec::new()))
 }
 
-/// The saves folder under the app's data folder.
+/// The saves folder under the user data folder.
 fn saves_dir(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
-    let dir = app
-        .path()
-        .app_data_dir()
-        .map_err(|e| e.to_string())?
-        .join("saves");
+    let dir = paths::user_data_dir(app)?.join("saves");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     Ok(dir)
 }
