@@ -42,6 +42,8 @@ import { EventPlayer, eventFigure } from './stage/EventPlayer.tsx';
 import { Characters } from './characters/Characters.tsx';
 import { NewGame, type NewGameChoice } from './screens/NewGame.tsx';
 import { SlotList } from './screens/SlotList.tsx';
+import { DataTransfer } from './transfer/DataTransfer.tsx';
+import { tauriTransfer } from './transfer/api.ts';
 import { Layout, type Section } from './screens/Layout.tsx';
 import { Dashboard } from './screens/Dashboard.tsx';
 import type {
@@ -142,6 +144,7 @@ type Screen =
   | { readonly name: 'title' }
   | { readonly name: 'newGame' }
   | { readonly name: 'load' }
+  | { readonly name: 'transfer' }
   | {
       readonly name: 'game';
       readonly section: Section;
@@ -510,6 +513,9 @@ export function App({
             <button type="button" onClick={() => setScreen({ name: 'load' })}>
               {t('title.load')}
             </button>
+            <button type="button" onClick={() => setScreen({ name: 'transfer' })}>
+              {t('title.transfer')}
+            </button>
           </nav>
           </>
         );
@@ -529,6 +535,14 @@ export function App({
             store={store}
             mode="load"
             onPick={loadSlot}
+            onBack={() => setScreen({ name: 'title' })}
+          />
+        );
+      case 'transfer':
+        return (
+          <DataTransfer
+            api={inTauri() ? tauriTransfer() : undefined}
+            store={store}
             onBack={() => setScreen({ name: 'title' })}
           />
         );

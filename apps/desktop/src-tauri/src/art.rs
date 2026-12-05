@@ -94,10 +94,10 @@ pub struct Template {
 /// The library folder and its ledger.
 pub struct Library {
     pub dir: PathBuf,
-    conn: Connection,
+    pub(crate) conn: Connection,
 }
 
-fn ext_of(format: ImageFormat) -> Option<&'static str> {
+pub(crate) fn ext_of(format: ImageFormat) -> Option<&'static str> {
     match format {
         ImageFormat::Png => Some("png"),
         ImageFormat::Jpeg => Some("jpeg"),
@@ -343,7 +343,7 @@ impl Library {
         Ok(())
     }
 
-    fn original_path(&self, hash: &str, ext: &str) -> PathBuf {
+    pub(crate) fn original_path(&self, hash: &str, ext: &str) -> PathBuf {
         self.dir.join("originals").join(format!("{hash}.{ext}"))
     }
 }
@@ -383,7 +383,7 @@ pub fn parse_variant(v: &str) -> Option<CropVariant> {
 }
 
 /// The stored original of a hash and its format.
-fn find_original(dir: &Path, hash: &str) -> Option<(PathBuf, ImageFormat)> {
+pub(crate) fn find_original(dir: &Path, hash: &str) -> Option<(PathBuf, ImageFormat)> {
     [
         ("png", ImageFormat::Png),
         ("jpeg", ImageFormat::Jpeg),

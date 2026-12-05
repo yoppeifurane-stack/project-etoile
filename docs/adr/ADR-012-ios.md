@@ -28,3 +28,12 @@ T8-01 iOS ターゲットの設定と保存場所／T8-02 データの受け渡�
 - **Rust の依存**：`rusqlite`（`bundled`、SQLite を C から作る）・`image`（png・jpeg・webp、純 Rust）・`sha2`（純 Rust）。どれも iOS（`aarch64-apple-ios`・`aarch64-apple-ios-sim`）向けにビルドできる種類。クラウドには iOS の SDK が無く、実際のビルドは Mac で確かめる（`docs/mac-checks.md` の T8）。
 - **開発サーバー**：`TAURI_DEV_HOST` があれば Vite がその番地で待ち受け、ホットリロードは 1421 番（Tauri 2 のモバイルの標準の形）。
 - **設定（文字の大きさ・音量など）は WebView の保存領域**のまま（`release.md` §4 と同じ。端末ごと）。
+
+### T8-02 データの受け渡し
+
+- **受け渡しのフォルダ `<ユーザーデータ>/transfer/` を1つ置く**。書き出しはいつもここに書き、読み込みはここから読む。iPhone では「ファイル」アプリでそのまま見え、Mac・Windows では画面に場所を出す。新しい Tauri のプラグイン（ダイアログ・共有）は足さない：ファイル選択は HTML の `<input type="file">`（iPhone では「ファイル」アプリの選択画面が出る）、共有は WebView の Web Share API（使える端末だけ「共有…」ボタンが出る。100MB まで）。
+- **「FACE SHEET も含めて」は、スロットに割り当てていない画像も全部入れる、と読んだ**。ライブラリの画像はすべて `originals/` にあるので、zip はライブラリ全体（`art.db` の台帳・プリセット・テンプレートは manifest の JSON にして入れ、`art.db` のファイルそのものは入れない：読み込み側で足し合わせるため）。
+- **zip の中の画像は圧縮しない**（PNG・JPEG・WebP はすでに圧縮済みで、速さを優先）。manifest だけ deflate。
+- **セーブは手動スロット単位**（スロットのファイルは `VACUUM INTO` で作った完全なファイルなので、そのまま写す）。遊んでいる途中のものは、先にセーブしてから書き出す。読み込みは選んだ手動スロットへ（空いている最初のスロットが既定。使っているスロットは確認してから上書きし、前のものを `.bak` に残す）。
+- **learning.db の読み込みは置き換え**（足し合わせると間隔反復の記録が矛盾するため）。前のものは `learning.db.bak`。画面はタイトルからだけ開く（ゲームを開いていない間に置き換える）。
+- 読み込めないファイルは理由を出し、ほかは続ける（画像の zip）。SQLite は見出し・`quick_check`・表（セーブは `save_meta`・`teams`・`seasons`、学習は `vocab_cards`・`review_logs`・`learning_profile`）を確かめてから入れる。
