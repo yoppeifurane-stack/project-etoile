@@ -657,7 +657,7 @@
       "fanService": 2,
       "repeatable": false,
       "art": {
-        "scene": "sitting shoulder to shoulder with the general manager at a steaming footbath in a loosely tied yukata, cheeks rosy, laughing, the general manager seen from behind",
+        "scene": "sitting shoulder to shoulder with the general manager at a steaming footbath in a yukata, cheeks rosy, laughing, the general manager seen from behind",
         "place": "a hot spring inn's outdoor footbath",
         "time": "dusk"
       },
@@ -733,7 +733,7 @@
             },
             {
               "speaker": "A",
-              "textJa": "今日のことは、大事なことだけ書くほうのノートに書きます。……いちばん最初のページに。",
+              "textJa": "大事なことだけ書くノート、今日でまた一ページ増えます。",
               "expression": "SMILE"
             }
           ]

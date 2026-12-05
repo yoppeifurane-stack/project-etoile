@@ -567,6 +567,9 @@
           6,
           7,
           8
+        ],
+        "slots": [
+          "NIGHT"
         ]
       },
       "cast": [
@@ -662,6 +665,9 @@
       "when": {
         "locations": [
           "cruise"
+        ],
+        "slots": [
+          "NIGHT"
         ]
       },
       "cast": [

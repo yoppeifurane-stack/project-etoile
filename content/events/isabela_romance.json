@@ -104,7 +104,7 @@
       "id": "isabela_route_02",
       "kind": "DAILY",
       "trigger": "TALK",
-      "titleJa": "ガラス越しの指輪",
+      "titleJa": "対のロケット",
       "cast": [
         {
           "role": "A",
@@ -132,7 +132,7 @@
         },
         {
           "speaker": "A",
-          "textJa": "見て、一対の指輪。百年前のタンゴの踊り手と、その先生のものですって。……二人は結ばれなかったって、説明に書いてあるわ。",
+          "textJa": "見て、一対のロケットペンダント。百年前のタンゴの踊り手と、その先生のものですって。中には、お互いの写真。……二人は結ばれなかったって、説明に書いてあるわ。",
           "expression": "NORMAL"
         },
         {
@@ -317,6 +317,11 @@
         "scene": "standing on the half-lit practice field holding her phone that plays a tango, earnest green eyes without her usual teasing smile",
         "place": "empty football practice field under half-dimmed floodlights",
         "time": "night"
+      },
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
       }
     },
     {
@@ -426,7 +431,12 @@
             }
           ]
         }
-      ]
+      ],
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      }
     },
     {
       "id": "isabela_route_04",
@@ -534,6 +544,11 @@
         "scene": "under a glowing vintage cinema marquee, stepping close with a shy earnest look, the silver streak in her hair catching the bulbs' light",
         "place": "old revival movie theater entrance on a city street",
         "time": "night"
+      },
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
       }
     },
     {
@@ -564,7 +579,7 @@
         },
         {
           "speaker": "A",
-          "textJa": "おはよう。……何よ、その顔。洗濯物のカゴの一番上にあったから借りたの。似合うでしょ？",
+          "textJa": "おはよう。……何よ、その顔。この前、あなたの車の後部座席に置きっぱなしだったから借りたの。似合うでしょ？",
           "expression": "SMILE"
         },
         {
@@ -650,7 +665,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "リーグのメディアナイトの帰り。ホテルの屋上バーを出たところで、イサがヒールの音を止めた。",
+          "textJa": "リーグのメディアナイトの帰り。会場のホテルのロビーを出たところで、イサがヒールの音を止めた。",
           "location": "city"
         },
         {
@@ -769,7 +784,7 @@
         },
         {
           "speaker": "A",
-          "textJa": "私の胸の動きを聴いて。足は勝手についてくるから。……そう、そのまま……あっ、待って、そっちはソファ――",
+          "textJa": "私の胸の向きを聴いて。足は勝手についてくるから。……そう、そのまま……あっ、待って、そっちはソファ――",
           "expression": "SURPRISED"
         },
         {
@@ -869,12 +884,12 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "オフの夜、イサの部屋。雨が窓を叩いている。シャワーから戻った彼女は、湿った黒髪にシルクのガウン一枚で、窓辺のこちらの隣に腰を下ろした。",
+          "textJa": "オフの夜、イサの部屋。雨が窓を叩いている。シャワーから戻った彼女は、湿った黒髪のまま、シルクのガウンに大きなカーディガンを羽織って、窓辺のこちらの隣に腰を下ろした。",
           "location": "apartment"
         },
         {
           "speaker": "A",
-          "textJa": "ねえ、私から目を離せる？ ……ふふ、無理そうな顔。今夜は、そういう顔をさせたくてこれを選んだの。",
+          "textJa": "……ふふ、そんな顔して。今夜は、その顔が見たくてこれを選んだの。",
           "expression": "SMILE"
         },
         {
@@ -913,7 +928,7 @@
           "reply": [
             {
               "speaker": "NARRATION",
-              "textJa": "イサが小さく息をついて、枕元の灯りに手を伸ばす。――灯りが落ちる。",
+              "textJa": "イサが小さく息をついて、窓辺のスタンドの灯りに手を伸ばす。――灯りが落ちる。",
               "location": "apartment"
             },
             {
@@ -954,7 +969,7 @@
         }
       ],
       "art": {
-        "scene": "sitting by a rain-streaked window wrapped in an oversized soft cardigan, leaning on the general manager's shoulder (seen from behind), an unguarded tender smile",
+        "scene": "sitting by a rain-streaked window wrapped in an oversized soft cardigan over a silk robe, leaning on the general manager's shoulder (seen from behind), an unguarded tender smile",
         "place": "her small apartment living room with an old record player",
         "time": "rainy night"
       }

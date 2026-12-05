@@ -592,7 +592,7 @@
       "choices": [
         {
           "id": "again",
-          "textJa": "もう一周、遠回りしよう",
+          "textJa": "もう少し、遠回りして帰ろう",
           "effects": [
             {
               "type": "AFFINITY",
@@ -642,7 +642,7 @@
       "id": "mila_date_08",
       "kind": "DATE",
       "trigger": "OUTING",
-      "titleJa": "ナイトプールのクラゲ",
+      "titleJa": "光る水面の浮き輪",
       "when": {
         "locations": [
           "night_pool"
@@ -723,7 +723,7 @@
         },
         {
           "id": "poolside",
-          "textJa": "プールサイドで、手をつないで見ている",
+          "textJa": "プールサイドから見ている",
           "decline": true,
           "effects": [
             {
@@ -735,13 +735,17 @@
           "reply": [
             {
               "speaker": "A",
-              "textJa": "……それもいい。手だけ、こっち。……流されないように、つかまえてて。",
-              "expression": "SHY"
+              "textJa": "……うん。じゃあ、ちゃんと見てて。光の中をひとりで泳ぐクラゲ、やってみせる。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "しばらくして、ミラは浮き輪ごとゆっくり戻ってくると、プールのふちに腕をのせて、こちらを見上げた。"
             },
             {
               "speaker": "A",
-              "textJa": "……クラゲにも、つなぎとめる場所があった。……わたし、それ、見つけたんだ。",
-              "expression": "SERIOUS"
+              "textJa": "……見ててくれる人がいると、ひとりで浮いてても、さみしくない。……それ、知らなかった。",
+              "expression": "SHY"
             }
           ]
         }

@@ -596,7 +596,7 @@
       ],
       "requires": {
         "level": {
-          "A": 4
+          "A": 3
         }
       },
       "romance": 1,
@@ -658,7 +658,7 @@
         },
         {
           "id": "guard",
-          "textJa": "上着を渡して、ドアの外で見張り番をする",
+          "textJa": "自分のパーカーを渡して、ドアの外で待つ",
           "decline": true,
           "effects": [
             {
@@ -670,7 +670,7 @@
           "reply": [
             {
               "speaker": "A",
-              "textJa": "あ……上着、ありがと。あったかい。",
+              "textJa": "あ……パーカー、ありがと。あったかい。",
               "expression": "SHY"
             },
             {
