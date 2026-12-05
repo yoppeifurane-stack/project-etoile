@@ -7,6 +7,7 @@
 
 - 設計書：[`docs/`](docs/README.md)（仕様の正）
 - 配布ビルド（Mac の .dmg・Windows のインストーラ）：[`docs/release.md`](docs/release.md)
+- iPhone 版（Mac の Xcode で入れる）：[`docs/ios.md`](docs/ios.md)
 - 開発ルール（Claude Code向け）：[`CLAUDE.md`](CLAUDE.md)
 - 技術：Tauri 2 ＋ React ＋ TypeScript ＋ SQLite（[ADR-001](docs/adr/ADR-001-tech-stack.md)）
 

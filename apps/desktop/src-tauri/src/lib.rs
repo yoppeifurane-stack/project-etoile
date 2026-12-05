@@ -285,6 +285,8 @@ struct TransferInfo {
 #[tauri::command]
 fn transfer_info(app: tauri::AppHandle) -> Result<TransferInfo, String> {
     let dir = transfer_dir(&app)?;
+    // Files put straight into the data folder (Finder's Files tab on the iPhone) join the list.
+    transfer::collect_dropped(&paths::user_data_dir(&app)?, &dir);
     Ok(TransferInfo {
         files: transfer::list(&dir),
         dir: dir.to_string_lossy().into_owned(),
