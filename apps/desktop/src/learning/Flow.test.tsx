@@ -118,6 +118,19 @@ describe('the flow of a session (T9-04)', () => {
     expect(screen.getByText('残り 15枚')).toBeTruthy();
   });
 
+  it('the end screen: Enter goes back to the start (T9-07)', async () => {
+    await open();
+    fireEvent.click(screen.getByRole('button', { name: '5分' }));
+    await screen.findByText('être');
+    fireEvent.click(choices()[rightIndex()]!);
+    await screen.findByText('+3 IT');
+    key('Escape');
+    fireEvent.click(screen.getByRole('button', { name: '終える' }));
+    await screen.findByRole('region', { name: '今日の学習の終わり' });
+    key('Enter');
+    await screen.findByRole('button', { name: /今日の学習/ });
+  });
+
   it('auto next is off by default', () => {
     expect(DEFAULT_LEARN_PREFS.autoNext).toBe(false);
   });

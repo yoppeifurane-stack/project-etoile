@@ -5,6 +5,8 @@
  * games of a week keep statistics and drives only (their plays are not saved).
  * @see docs/06_ui_ux.md §4.9
  */
+import { useRef } from 'react';
+import { KeyNext } from '../a11y/KeyNext.tsx';
 import type { MatchReportData } from '../ipc/protocol.ts';
 import type { SavedPlayerStats, SavedTeamStats } from '@etoile/persistence';
 import { t } from '../i18n/index.ts';
@@ -49,6 +51,7 @@ function leaders(
 }
 
 export function MatchReport({ data, onBack }: { data: MatchReportData; onBack: () => void }) {
+  const box = useRef<HTMLElement>(null);
   const club = (s: 'HOME' | 'AWAY') => (s === 'HOME' ? data.home : data.away);
   const { score } = data;
   const own = data.userSide && (data.userSide === 'HOME' ? score.home : score.away);
@@ -95,7 +98,8 @@ export function MatchReport({ data, onBack }: { data: MatchReportData; onBack: (
   ];
 
   return (
-    <section className="report" aria-label={t('report.heading')}>
+    <section ref={box} className="report" aria-label={t('report.heading')}>
+      <KeyNext box={box} onNext={onBack} />
       <div className="toolbar">
         <button type="button" onClick={onBack}>
           {t('report.back')}

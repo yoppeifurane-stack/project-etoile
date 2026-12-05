@@ -51,6 +51,10 @@ export function AccessibilitySettings() {
         />
         <span>{t('a11y.motion')}</span>
       </label>
+      <label className="choice">
+        <input type="checkbox" checked={p.stageEnter} onChange={(e) => set({ stageEnter: e.target.checked })} />
+        <span>{t('a11y.stageEnter')}</span>
+      </label>
       <p className="help">{t('a11y.note')}</p>
     </fieldset>
   );

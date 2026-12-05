@@ -30,6 +30,7 @@ import type { PartnerLine, PartnerMoment } from '@etoile/content';
 import type { PartnerFace } from '../ipc/protocol.ts';
 import type { SceneContext } from '@etoile/assets';
 import { director } from '../scene/director.ts';
+import { KEY_LAYER, typing, useKeyLayer, type KeyResult } from '../a11y/keys.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
 import type { LearningApi, TodayView } from './api.ts';
 import { Feedback, GenderBadge, fmt } from './Card.tsx';
@@ -435,35 +436,29 @@ function QuestionView({
   // The keys (T9-04): 1–4 answer, Enter next, Space hear again, Esc pause.
   const keys = useRef({ goNext, pick, replay, pause, resume, paused, result });
   keys.current = { goNext, pick, replay, pause, resume, paused, result };
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
-      const k = keys.current;
-      const el = e.target as HTMLElement | null;
-      const typing = el?.tagName === 'INPUT' || el?.tagName === 'TEXTAREA' || el?.tagName === 'SELECT';
-      // a focused button takes its own Enter and Space
-      const button = el?.tagName === 'BUTTON' && !(el as HTMLButtonElement).disabled;
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        if (k.paused !== null) k.resume();
-        else k.pause();
-        return;
-      }
-      if (k.paused !== null || typing) return;
-      if (/^[1-4]$/.test(e.key) && !k.result) {
-        e.preventDefault();
-        k.pick(Number(e.key) - 1);
-      } else if (e.key === 'Enter' && k.result && !button) {
-        e.preventDefault();
-        k.goNext();
-      } else if (e.key === ' ' && !button) {
-        e.preventDefault();
-        k.replay();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  useKeyLayer(KEY_LAYER.screen, (e): KeyResult => {
+    const k = keys.current;
+    const el = e.target as HTMLElement | null;
+    // a focused button takes its own Enter and Space
+    const button = el?.tagName === 'BUTTON' && !(el as HTMLButtonElement).disabled;
+    if (e.key === 'Escape') {
+      if (k.paused !== null) k.resume();
+      else k.pause();
+      return 'taken';
+    }
+    if (k.paused !== null || typing(e)) return 'native';
+    if (/^[1-4]$/.test(e.key) && !k.result) {
+      k.pick(Number(e.key) - 1);
+      return 'taken';
+    }
+    if (e.key === 'Enter' || e.key === ' ') {
+      if (button) return 'native';
+      if (e.key === 'Enter' && k.result) k.goNext();
+      else if (e.key === ' ') k.replay();
+      return 'taken';
+    }
+    return 'pass';
+  });
   // Next by itself after a right answer, once the points are in (never after a wrong one).
   useEffect(() => {
     if (!autoNext || paused !== null || result?.verdict !== 'CORRECT' || !result.outcome) return;

@@ -4,7 +4,9 @@
  * uses to suggest, the affinity, tomorrow's reviews, and five more minutes.
  * @see docs/06_ui_ux.md §4.15
  */
+import { useRef } from 'react';
 import type { PartnerLine } from '@etoile/content';
+import { KeyNext } from '../a11y/KeyNext.tsx';
 import { withArticle, type PointType, type VocabItem } from '@etoile/learning';
 import type { EventOutcome } from '../ipc/protocol.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
@@ -48,11 +50,13 @@ export function EndScreen({
   onUse: (() => void) | undefined;
   onBack: () => void;
 }) {
+  const box = useRef<HTMLElement>(null);
   const words = summary.words.map((id) => items.get(id)).filter((w): w is VocabItem => w !== undefined);
   return (
     <div className={`learn-session learn-end${partner?.data.partner ? '' : ' solo'}`}>
       <div className="learn-main">
-        <section className="learn-end-body" aria-label={t('learn.end.heading')}>
+        <section ref={box} className="learn-end-body" aria-label={t('learn.end.heading')}>
+          <KeyNext box={box} onNext={onBack} />
           <h3>{t('learn.end.heading')}</h3>
           <p className="learn-end-stats">
             <span>{t('learn.end.accuracy', { n: summary.accuracy, right: summary.right, of: summary.answered })}</span>
