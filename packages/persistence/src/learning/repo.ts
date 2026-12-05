@@ -61,16 +61,23 @@ const s = (v: SqlValue | undefined) => (v === null || v === undefined ? null : S
 
 /**
  * Puts a deck in (or adds its new words): the words, and a New card for each of their forms.
- * Words already there keep their cards. Returns the cards added.
+ * Words already there keep their cards (and are not written again). Returns the cards added.
  * @see docs/08 §11
  */
 export async function installDeck(db: SqlExecutor, deck: DeckInput, now: string): Promise<number> {
   const before = n((await db.query('SELECT COUNT(*) AS c FROM vocab_cards'))[0]?.['c']);
   const m = newCardMemory(now);
+  // Only the words not there yet (T7-10: six decks, about 6,000 words, put in on every start).
+  const have = new Set(
+    (await db.query('SELECT item_id FROM vocab_items WHERE deck_id = ?', [deck.id])).map((r) => String(r['item_id'])),
+  );
+  const fresh = deck.items.filter((x) => !have.has(x.id));
+  const known = n((await db.query('SELECT COUNT(*) AS c FROM vocab_decks WHERE deck_id = ?', [deck.id]))[0]?.['c']) > 0;
+  if (known && fresh.length === 0) return 0;
   const st: SqlStatement[] = [
     { sql: 'INSERT OR IGNORE INTO vocab_decks (deck_id, name, source) VALUES (?, ?, ?)', params: [deck.id, deck.name, deck.source] },
   ];
-  for (const x of deck.items) {
+  for (const x of fresh) {
     st.push({
       sql: `INSERT OR IGNORE INTO vocab_items (item_id, deck_id, lemma, pos, gender, plural, plural_only, feminine, ipa,
               meanings_ja_json, example_fr, example_ja, example_form, cefr, freq_rank, notes, tags_json, source, license)
@@ -185,10 +192,24 @@ async function dayState(db: SqlExecutor, date: string, cfg: LearningNumbers): Pr
  * @see docs/02 §10.3
  */
 export async function todaysCards(db: SqlExecutor, now: string, localDate: string, cfg: LearningNumbers): Promise<{ due: QueueCard[]; fresh: QueueCard[] }> {
-  const rows = await db.query(
-    `SELECT c.*, i.freq_rank FROM vocab_cards c JOIN vocab_items i ON i.item_id = c.item_id
-       JOIN vocab_decks d ON d.deck_id = i.deck_id WHERE d.enabled = 1 AND c.suspended = 0`,
-  );
+  const settings = await learningSettings(db, cfg);
+  // Only the cards the queue can take (T7-10: 6,000 words are ~39,000 cards): those already seen, the
+  // new forms of words already met, and the first new words by rank — as many as a day can start.
+  // The same queue as from every card (dailyQueue sorts and cuts the same way).
+  const live = `FROM vocab_cards c JOIN vocab_items i ON i.item_id = c.item_id
+       JOIN vocab_decks d ON d.deck_id = i.deck_id WHERE d.enabled = 1 AND c.suspended = 0`;
+  const rows = [
+    ...(await db.query(`SELECT c.*, i.freq_rank ${live} AND c.state <> 0`)),
+    ...(await db.query(
+      `SELECT c.*, i.freq_rank ${live} AND c.state = 0 AND c.mode <> 'RECOG'
+         AND EXISTS (SELECT 1 FROM vocab_cards r WHERE r.item_id = c.item_id AND r.mode = 'RECOG' AND r.state <> 0 AND r.suspended = 0)`,
+    )),
+    ...(await db.query(
+      `SELECT c.*, i.freq_rank ${live} AND c.state = 0 AND c.mode = 'RECOG'
+        ORDER BY i.freq_rank IS NULL, i.freq_rank, c.card_id LIMIT ?`,
+      [settings.newPerDay],
+    )),
+  ];
   const cards: QueueCard[] = rows.map((r) => ({
     cardId: n(r['card_id']),
     itemId: String(r['item_id']),
@@ -196,7 +217,6 @@ export async function todaysCards(db: SqlExecutor, now: string, localDate: strin
     memory: memoryOf(r),
     rank: r['freq_rank'] === null ? 1e9 : n(r['freq_rank']),
   }));
-  const settings = await learningSettings(db, cfg);
   const day = countingDay(localDate, await maxSeenDate(db), cfg.rewards) ?? localDate;
   const { newCards } = await dayState(db, day, cfg);
   return dailyQueue(cards, now, settings.newPerDay, newCards);

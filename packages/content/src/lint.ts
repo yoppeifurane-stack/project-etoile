@@ -36,7 +36,7 @@ import { DefCallSchema, OffPlaySchema, type DefCall, type OffPlay } from './sche
 import { RoutesFileSchema, type RoutesFile } from './schemas/route.ts';
 import { RuleSetSchema, type RuleSet } from './schemas/rules.ts';
 import { RunConceptsFileSchema, type RunConceptsFile } from './schemas/run-concept.ts';
-import { VocabDeckSchema } from './schemas/vocab.ts';
+import { VocabDeckSchema, type VocabDeck } from './schemas/vocab.ts';
 import { LearningSchema } from './schemas/learning.ts';
 import { ExpansionSchema, type Expansion } from './schemas/expansion.ts';
 import { CalendarSchema, type Calendar } from './schemas/calendar.ts';
@@ -79,6 +79,10 @@ const SINGLE_FILES = {
   'ability_growth.json': AbilityGrowthSchema,
   'history.json': HistorySchema,
   'vocab/core_a1.json': VocabDeckSchema,
+  'vocab/core_a2.json': VocabDeckSchema,
+  'vocab/core_b1.json': VocabDeckSchema,
+  'vocab/core_b2.json': VocabDeckSchema,
+  'vocab/core_c1.json': VocabDeckSchema,
   'learning.json': LearningSchema,
   'expansion.json': ExpansionSchema,
   'calendar.json': CalendarSchema,
@@ -94,6 +98,52 @@ const SINGLE_FILES = {
   'assets/manifest.generated.json': AssetManifestSchema,
 } as const;
 type SingleName = keyof typeof SINGLE_FILES;
+
+/** The built-in decks, A1 to C1 (docs/02 §10.1, T7-10). */
+const VOCAB_DECKS = ['vocab/core_a1.json', 'vocab/core_a2.json', 'vocab/core_b1.json', 'vocab/core_b2.json', 'vocab/core_c1.json'] as const;
+
+/**
+ * Across the built-in decks (T7-10): a deck's level is its file's and its ids' prefix; an id, a word
+ * (lemma and part of speech) and a frequency rank once in all of them; every word has a rank, and the
+ * ranks run up from deck to deck (A1's before A2's…), as the new cards come in by rank.
+ * @see docs/02_gdd.md §10.1
+ */
+export function checkVocabDecks(decks: readonly { file: string; deck: VocabDeck | undefined }[]): LintIssue[] {
+  const out: LintIssue[] = [];
+  const ids = new Map<string, string>();
+  const words = new Map<string, string>();
+  const ranks = new Map<number, string>();
+  let lastMax = 0;
+  for (const { file, deck } of decks) {
+    if (!deck) continue;
+    const level = file.match(/core_([a-c][12])\.json$/)?.[1];
+    if (level && deck.cefr.toLowerCase() !== level) out.push({ severity: 'error', file, where: 'cefr', message: `the deck of ${level.toUpperCase()} says ${deck.cefr}` });
+    let min = Infinity;
+    let max = 0;
+    for (const x of deck.items) {
+      const where = `items.${x.id}`;
+      if (level && !x.id.startsWith(`${level}-`)) out.push({ severity: 'error', file, where, message: `the id should start with ${level}-` });
+      const w = `${x.lemma}|${x.pos}`;
+      for (const [map, key, what] of [[ids, x.id, 'id'], [words, w, 'word']] as const) {
+        const other = map.get(key);
+        if (other && other !== file) out.push({ severity: 'error', file, where, message: `the ${what} ${key} is also in ${other}` });
+        map.set(key, file);
+      }
+      if (x.freqRank === undefined) {
+        out.push({ severity: 'error', file, where, message: 'a built-in word needs a frequency rank' });
+        continue;
+      }
+      const r = ranks.get(x.freqRank);
+      if (r) out.push({ severity: 'error', file, where, message: `the rank ${x.freqRank} is also used in ${r}` });
+      ranks.set(x.freqRank, `${file} ${x.id}`);
+      min = Math.min(min, x.freqRank);
+      max = Math.max(max, x.freqRank);
+    }
+    if (min <= lastMax) out.push({ severity: 'error', file, where: 'items', message: `the ranks start at ${min}, not after the previous deck's ${lastMax}` });
+    lastMax = Math.max(lastMax, max);
+  }
+  return out;
+}
 
 /** Folders of one-item-per-file content, `<folder>/<id>.json`. */
 const ITEM_DIRS = {
@@ -543,5 +593,6 @@ function analyze(files: readonly ContentFile[]): {
     ...termIds.filter((id, i) => termIds.indexOf(id) !== i).map((id) => ({ where: `terms.${id}`, message: 'the term id is used twice' })),
     ...termNames.filter((n, i) => termNames.indexOf(n) !== i).map((n) => ({ where: n, message: 'the term (or alias) is used twice' })),
   ].map((x) => ({ severity: 'error' as const, file: 'glossary.ja.json', ...x }));
-  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues, ...talkIssues, ...assetIssues, ...dateIssues, ...costumeIssues, ...glossaryIssues], loaded };
+  const vocabIssues = checkVocabDecks(VOCAB_DECKS.map((f) => ({ file: f, deck: parsed.single[f] as VocabDeck | undefined })));
+  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues, ...talkIssues, ...assetIssues, ...dateIssues, ...costumeIssues, ...glossaryIssues, ...vocabIssues], loaded };
 }
