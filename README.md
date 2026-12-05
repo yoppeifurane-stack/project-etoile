@@ -231,5 +231,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 10 | T10-02 縦画面の1画面の枠と部品（PagedFlow・Pager・Tabs・Sheet・PagedText）、layout-check のスクロールなしの判定 | ✅ |
 | Phase 10 | T10-03 一覧の画面を縦画面で1画面に（列を隠して幅に合わせる、行のタップで全部の列） | ✅ |
 | Phase 10 | T10-04 詳細と長文の画面をタブとページ送りに（ヘルプ・試合結果・タイトル側） | ✅ |
+| Phase 10 | T10-05 視覚言語の共通部品（ランクの色・ステータス6行・調子・ゲージ・▲▼・UP!・自作アイコン） | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
