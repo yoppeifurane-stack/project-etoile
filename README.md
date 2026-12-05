@@ -205,5 +205,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 7 | T7-15 ミラとクララのイベント | ✅ |
 | Phase 7 | T7-16 グループイベント・エヴァの12話・event-sim の調整 | ✅ |
 | Phase 8 | T8-01 iOS ターゲットの設定と保存場所（ADR-012） | ✅ |
+| Phase 8 | T8-02 データの受け渡し（画像の zip・セーブ・learning.db） | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
