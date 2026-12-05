@@ -68,6 +68,8 @@ export interface Cutdown {
  * The cutdown to the roster limit: each group's minimum by OVR first, then the best by OVR plus
  * the mode's youth points (+ `extraYouth`, the style's, T4-15) up to `max`; of the rest, the youngest-best up to the practice squad's
  * size and age go there, the others are released. `practice` already on the squad count first.
+ * `always` are kept whatever their OVR, and count toward the minimums and `max` (the user's main
+ * characters, T7-16).
  * @see docs/02 §5.1 O8, §9.1
  */
 export function gmCutdown(
@@ -76,17 +78,23 @@ export function gmCutdown(
   eco: Economy,
   max = eco.roster.max,
   extraYouth = 0,
+  always: ReadonlySet<number> = new Set(),
 ): Cutdown {
   const C = eco.gm.cutdown;
   const youth = ((C.youth as Record<string, number>)[mode] ?? 0) + extraYouth;
   const score = (p: GmPlayer) => p.ovr + (p.age <= C.youthAge ? youth : 0);
   const order = [...players].sort((a, b) => score(b) - score(a) || a.id - b.id);
-  const keep = new Set<number>();
-  for (const [g, n] of Object.entries(eco.roster.minimum).sort(([a], [b]) => (a < b ? -1 : 1)))
-    order
-      .filter((p) => rosterGroup(p.position) === g)
-      .slice(0, n)
-      .forEach((p) => keep.add(p.id));
+  const keep = new Set(order.filter((p) => always.has(p.id)).map((p) => p.id));
+  for (const [g, n] of Object.entries(eco.roster.minimum).sort(([a], [b]) => (a < b ? -1 : 1))) {
+    const group = order.filter((p) => rosterGroup(p.position) === g);
+    let have = group.filter((p) => keep.has(p.id)).length;
+    for (const p of group) {
+      if (have >= n) break;
+      if (keep.has(p.id)) continue;
+      keep.add(p.id);
+      have++;
+    }
+  }
   for (const p of order) {
     if (keep.size >= max) break;
     keep.add(p.id);

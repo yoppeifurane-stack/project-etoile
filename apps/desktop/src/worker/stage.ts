@@ -3,14 +3,14 @@
  * the background and the sound are asked by), who stands on it, and the notices beside it.
  * @see docs/06_ui_ux.md §4.0
  */
-import { addDays, sceneKey, stageCharacter, stageDress, stageLocation, stageVariant, variantOutfit, type DaySlot, type PlayerArt } from '@etoile/core';
+import { addDays, sceneKey, stageCharacter, storyReady, stageDress, stageLocation, stageVariant, variantOutfit, type DaySlot, type PlayerArt } from '@etoile/core';
 import { chosenOutfit, unlockedOutfits } from './costumes.ts';
 import { parseSeed } from '@etoile/engine';
 import { clubArt, playerBios, turnState, type SqlExecutor } from '@etoile/persistence';
 import type { StageData, StageNotice } from '../ipc/protocol.ts';
 import { calendarData } from './day.ts';
 import { content } from './content.ts';
-import { eventSettings, eventView, pendingEvent } from './events.ts';
+import { eventContext, eventSettings, eventView, pendingEvent } from './events.ts';
 
 /** The slot before (the night before a day, the day before a night). */
 const previousSlot = (date: string, slot: DaySlot) => (slot === 'NIGHT' ? { date, slot: 'DAY' as const } : { date: addDays(date, -1), slot: 'NIGHT' as const });
@@ -68,26 +68,38 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
   const [u] = await db.query('SELECT team_id, abbr, cash_m FROM teams WHERE is_user = 1');
   const userId = Number(u?.['team_id'] ?? 0);
   const abbr = String(u?.['abbr'] ?? '');
-  // ③ The main characters on the roster, weighted (① the event cast and ② a milestone come with T6-09).
+  // ③ The main characters on the active roster (one on the practice squad is off the stage: T7-16), weighted (① the event cast and ② a milestone come with T6-09).
   // The character layer at its least (docs/02 §14.1, T6-12): nobody on the stage, no outing.
   const settings = await eventSettings(db);
   const minimal = settings.display === 'MINIMAL';
   const cast = minimal ? [] : await db.query(
     `SELECT c.content_key, c.player_id FROM characters c JOIN players p ON p.player_id = c.player_id
-      WHERE c.role = 'MAIN' AND p.team_id = ? ORDER BY c.content_key`,
+      WHERE c.role = 'MAIN' AND p.team_id = ? AND p.status = 'ACTIVE' ORDER BY c.content_key`,
     [userId],
   );
   // The lead (ADR-011): her weight in the draw, and the stage hers until the GM's first talk.
   const lead = content().relationship.lead;
   const [talked] = await db.query("SELECT 1 AS x FROM story_flags WHERE scope = 'GLOBAL' AND flag = 'first_talk'");
   const leadHere = cast.some((r) => String(r['content_key']) === lead.character);
+  // A main whose story could move on in a talk now weighs more (T7-16), read as of the slot's
+  // start so that the stage does not change under an event that just closed in it.
+  const ready = new Set<string>();
+  if (cast.length > 1 && calendar.actionSlot) {
+    const ctx = await eventContext(db, calendar, 'TALK');
+    const today = await db.query('SELECT DISTINCT event_id FROM event_log WHERE date = ? AND slot = ?', [calendar.date, calendar.slot]);
+    const seen = new Map(ctx.seen);
+    for (const r of today) seen.delete(String(r['event_id']));
+    const stories = content().events.filter((e) => e.kind === 'STORY' && e.trigger === 'TALK');
+    for (const r of cast) if (storyReady(stories, { ...ctx, seen }, `P${Number(r['player_id'])}`)) ready.add(String(r['content_key']));
+  }
+  const weightOf = (id: string) => (id === lead.character ? lead.stageWeight : 1) * (ready.has(id) ? content().relationship.storyStageWeight : 1);
   const who = stageCharacter({
     seed,
     date: calendar.date,
     slot: calendar.slot,
     previous: previousSlot(calendar.date, calendar.slot),
     ...(leadHere && !talked ? { cast: lead.character } : {}),
-    candidates: cast.map((r) => ({ id: String(r['content_key']), weight: String(r['content_key']) === lead.character ? lead.stageWeight : 1 })),
+    candidates: cast.map((r) => ({ id: String(r['content_key']), weight: weightOf(String(r['content_key'])) })),
   });
   let character: StageData['character'];
   if (who) {

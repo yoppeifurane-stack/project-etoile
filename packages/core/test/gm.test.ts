@@ -74,6 +74,20 @@ describe('AI GM (T4-09, docs/02 §7.6)', () => {
     assert.ok(r.filter((p) => c.practice.includes(p.id)).every((p) => p.age <= eco.gm.practiceSquad.maxAge));
     assert.deepEqual(gmCutdown(r.slice(0, 40), 'MIDDLE', eco), { keep: gmCutdown(r.slice(0, 40), 'MIDDLE', eco).keep, practice: [], release: [] });
   });
+  it('cutdown: the ones always kept stay, whatever their OVR, inside 46 and the minimums (T7-16)', () => {
+    const weak: GmPlayer[] = [
+      { id: 900, position: 'P', ovr: 30, age: 20 },
+      { id: 901, position: 'DT', ovr: 31, age: 20 },
+    ];
+    const extra: GmPlayer[] = Array.from({ length: 12 }, (_, i) => ({ id: 100 + i, position: i % 2 ? 'WR' : 'CB', ovr: 50 + i, age: 22 + (i % 6) }));
+    const r = roster([...extra, ...weak]);
+    assert.ok(!gmCutdown(r, 'MIDDLE', eco).keep.includes(900));
+    const c = gmCutdown(r, 'MIDDLE', eco, eco.roster.max, 0, new Set([900, 901]));
+    assert.ok(c.keep.includes(900) && c.keep.includes(901));
+    assert.equal(c.keep.length, eco.roster.max);
+    const kept = r.filter((p) => c.keep.includes(p.id));
+    for (const [g, n] of Object.entries(eco.roster.minimum)) assert.ok(kept.filter((p) => rosterGroup(p.position) === g).length >= n, g);
+  });
 });
 
 describe('AI GM colours and cycle (T4-15, ADR-007)', () => {

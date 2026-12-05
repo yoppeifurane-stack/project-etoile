@@ -195,6 +195,11 @@ export const RelationshipSchema = z.strictObject({
     stageWeight: z.number().positive(),
     openingEvent: z.string().min(1),
   }),
+  /**
+   * The stage draw's weight for a main character whose next story chapter a talk could start now
+   * (T7-16): a multiplier on her weight, so that among fifteen her story is not buried.
+   */
+  storyStageWeight: z.number().min(1),
   /** The settings of a new game until the player chooses (docs/02 §14.1, T6-12). */
   defaults: z.strictObject({
     fanService: z.number().int().min(0).max(3),

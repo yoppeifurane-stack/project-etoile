@@ -38,7 +38,7 @@ import type { TradeData, TradeProposal, TradeSide } from '../ipc/protocol.ts';
 import { content, economy } from './content.ts';
 import { ensureContracts, rarities, teamIds, userAbbr } from './contracts.ts';
 import { ensureDraftClass } from './draft.ts';
-import { gmModes } from './gm.ts';
+import { gmModes, keptMains } from './gm.ts';
 
 /** @see docs/02 §5.1, §7.5 */
 export function tradeWindowOpen(turnCode: string): boolean {
@@ -79,6 +79,8 @@ interface World {
   readonly difficulty: string;
   /** Open draft picks by id (T4-08). */
   readonly picks: Map<number, PickAsset>;
+  /** Players no AI deal moves: the main characters the event-sim's GM keeps (T7-16). */
+  readonly kept: Set<number>;
 }
 
 interface PickAsset {
@@ -151,6 +153,7 @@ async function world(db: SqlExecutor): Promise<World> {
     });
   return {
     picks,
+    kept: await keptMains(db),
     st,
     user,
     ids,
@@ -172,7 +175,8 @@ function untouchables(w: World, team: string): Set<number> {
       .map((p) => ({ id: p.playerId, v: tradeValue(w.players.get(p.playerId)!, view, eco) }))
       .sort((a, b) => b.v - a.v || a.id - b.id)
       .slice(0, eco.trade.untouchables)
-      .map((x) => x.id),
+      .map((x) => x.id)
+      .concat([...w.kept]),
   );
 }
 

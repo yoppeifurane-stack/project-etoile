@@ -573,6 +573,12 @@ describe('the AI GM (T4-09)', () => {
       expect(Number(r['a'])).toBeLessThanOrEqual(46);
       expect(Number(r['p'])).toBeLessThanOrEqual(6);
     }
+    // The automatic cutdown keeps the user's main characters on the active roster (T7-16).
+    const mains = await db.query(
+      "SELECT p.status, p.team_id = (SELECT user_team_id FROM save_meta) AS mine FROM characters c JOIN players p USING (player_id) WHERE c.role = 'MAIN'",
+    );
+    expect(mains.length).toBe(15);
+    for (const m of mains) expect([m['status'], Number(m['mine'])]).toEqual(['ACTIVE', 1]);
     // AI depth charts: every active player on them, nobody else.
     const [stale] = await db.query(
       `SELECT COUNT(*) AS n FROM depth_charts d JOIN players p USING (player_id)

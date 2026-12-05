@@ -429,7 +429,7 @@
       "cooldownDays": 0,
       "requires": {
         "after": [
-          "eva_story_08"
+          "eva_story_12"
         ],
         "level": {
           "A": 5

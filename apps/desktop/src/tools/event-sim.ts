@@ -19,6 +19,7 @@ import type { ActionData, DayData, EventView, StageData } from '../ipc/protocol.
 import { sqlJsExecutor } from '../save-slots/browser-store.ts';
 import { content } from '../worker/content.ts';
 import { setAutopilot } from '../worker/contracts.ts';
+import { setKeepMains } from '../worker/gm.ts';
 import { runJob } from '../worker/jobs.ts';
 import { setMatchSimulator } from '../worker/match.ts';
 
@@ -49,6 +50,7 @@ const c = content();
 const pool = createMatchPool(join(root, 'content'), c, workers);
 setMatchSimulator((setups: readonly MatchSetup[]) => pool.simulateMany(setups));
 setAutopilot(true);
+setKeepMains(true);
 const job = async <T>(j: Parameters<typeof runJob>[0]) => ((await runJob(j, db)) as unknown as { data: T }).data;
 
 await runJob({ kind: 'newGame', masterSeed: seed, difficulty: 'NORMAL', now: '2027-03-01T10:00:00Z', start: 'O1' }, db);
@@ -76,8 +78,20 @@ interface Year {
   slotMs: number[];
   /** Knack levels the user's players got from the events (docs/02 §11.10). */
   knacks: number;
+  /** Each main character's affinity level at the end of the year (her club or status when she left). */
+  levels: Map<string, string>;
+}
+/** The main characters' levels now (the story progress table, T7-16). */
+async function levels(): Promise<Map<string, string>> {
+  const rows = await db.query(
+    `SELECT c.content_key, t.is_user, t.abbr, p.status, COALESCE(r.level, 1) AS level FROM characters c JOIN players p ON p.player_id = c.player_id
+       LEFT JOIN teams t ON t.team_id = p.team_id LEFT JOIN relationships r ON r.player_id = c.player_id WHERE c.role = 'MAIN'`,
+  );
+  return new Map(rows.map((r) => [String(r['content_key']), Number(r['is_user']) === 1 ? `Lv${Number(r['level'])}` : String(r['abbr'] ?? r['status'])]));
 }
 const seen = new Set<string>();
+/** The year each event was first seen (the story progress table, T7-16). */
+const firstYear = new Map<string, number>();
 const cast = new Map<string, number>();
 const years: Year[] = [];
 const year0 = (await job<StageData>({ kind: 'stage' })).calendar.year;
@@ -103,6 +117,7 @@ function count(e: EventView, phase: string) {
   else y.offEvents++;
   if (!seen.has(e.id)) {
     seen.add(e.id);
+    firstYear.set(e.id, y.year);
     y.newSeen++;
   }
   for (const who of Object.values(e.cast)) cast.set(who.name, (cast.get(who.name) ?? 0) + 1);
@@ -114,11 +129,24 @@ for (;;) {
   const cal = s.calendar;
   if (cal.year - year0 >= seasons) break;
   if (!y || y.year !== cal.year) {
-    y = { year: cal.year, events: 0, byKind: new Map(), byTrigger: new Map(), seasonDays: 0, seasonEvents: 0, offDays: 0, offEvents: 0, newSeen: 0, slotMs: [], knacks: 0 };
+    if (y) y.levels = await levels();
+    y = { year: cal.year, events: 0, byKind: new Map(), byTrigger: new Map(), seasonDays: 0, seasonEvents: 0, offDays: 0, offEvents: 0, newSeen: 0, slotMs: [], knacks: 0, levels: new Map() };
     years.push(y);
     console.log(`year ${cal.year} (${((performance.now() - t0) / 1000).toFixed(0)}s)`);
   }
   if (cal.slot === 'DAY') {
+    // The GM keeps the main characters, as a player would (T7-16): re-signs her when her contract
+    // ends, and the cutdown keeps her (`setKeepMains`). Without it the autopilot lost them to the
+    // expiry (O2) and the cutdown (O8), and their stories stopped for want of the GM, not of the events.
+    await db.execBatch([
+      {
+        sql: `UPDATE contracts SET years = years + 1 WHERE status = 'ACTIVE'
+               AND player_id IN (SELECT c.player_id FROM characters c JOIN players p ON p.player_id = c.player_id JOIN teams t ON t.team_id = p.team_id
+                                  WHERE c.role = 'MAIN' AND t.is_user = 1)
+               AND (SELECT s.year FROM seasons s WHERE s.season_id = start_season_id) + years - 1 <= ?`,
+        params: [cal.year],
+      },
+    ]);
     if (cal.phase === 'REGULAR' || cal.phase === 'PLAYOFF') y.seasonDays++;
     else y.offDays++;
   }
@@ -179,6 +207,7 @@ for (;;) {
     if (!d.turn) y.slotMs.push(performance.now() - t);
   }
 }
+if (y) y.levels = await levels();
 await pool.close();
 
 const total = c.events.length;
@@ -219,6 +248,13 @@ const knackRows = years.map((x) => {
   return [String(x.year), String(x.knacks), String(w), w ? (x.knacks / w).toFixed(4) : ''];
 });
 const castRows = [...cast].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 20).map(([n, k]) => [n, String(k)]);
+// Each main character's story chapters seen by the end of each year (T7-16: not buried among fifteen).
+const mains = c.characters.filter((x) => x.role === 'MAIN').map((x) => x.id).sort();
+const chapters = (id: string) => c.events.filter((e) => e.kind === 'STORY' && e.id.startsWith(`${id}_story_`)).map((e) => e.id);
+const storyRows = mains.map((id) => {
+  const all = chapters(id);
+  return [id, ...years.map((x) => `${all.filter((e) => (firstYear.get(e) ?? Infinity) <= x.year).length}/${all.length} ${x.levels.get(id) ?? ''}`)];
+});
 const never = c.events.filter((e) => !seen.has(e.id)).map((e) => e.id);
 const text = [
   '# Events (pnpm event-sim)',
@@ -236,6 +272,10 @@ const text = [
   '',
   mdTable(['year', 'knack levels', 'player-weeks', 'per player-week'], knackRows),
   '',
+  '## Story chapters seen by the end of the year (main characters; her affinity level then, or her club / status when she left)',
+  '',
+  mdTable(['who', ...years.map((x) => String(x.year))], storyRows),
+  '',
   '## Who is cast (top 20)',
   '',
   mdTable(['who', 'times'], castRows),
@@ -245,6 +285,10 @@ const text = [
   never.length ? never.join(', ') : '(none)',
   '',
 ].join('\n');
-const json = { years: years.map(({ slotMs: _ms, ...x }) => ({ ...x, byKind: Object.fromEntries(x.byKind), byTrigger: Object.fromEntries(x.byTrigger) })), never };
+const json = {
+  years: years.map(({ slotMs: _ms, levels: _lv, ...x }) => ({ ...x, byKind: Object.fromEntries(x.byKind), byTrigger: Object.fromEntries(x.byTrigger) })),
+  stories: Object.fromEntries(storyRows.map(([id, ...r]) => [id, r])),
+  never,
+};
 writeReports(out, { 'event-sim.md': text, 'event-sim.json': `${JSON.stringify(json, null, 2)}\n` });
 console.log(text);

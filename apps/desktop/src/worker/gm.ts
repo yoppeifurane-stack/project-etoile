@@ -273,6 +273,23 @@ function streetFreeAgent(
   return { statements, row };
 }
 
+let keepMains = false;
+/**
+ * The event-sim's GM (T7-16): under the league-sim's autopilot, the user's club still keeps its
+ * main characters at the cutdown, as a player would.
+ */
+export function setKeepMains(on: boolean): void {
+  keepMains = on;
+}
+/** The user's club's main characters while the event-sim's GM keeps them (else none; T7-16). */
+export async function keptMains(db: SqlExecutor): Promise<Set<number>> {
+  if (!keepMains) return new Set();
+  const rows = await db.query(
+    "SELECT c.player_id FROM characters c JOIN players p ON p.player_id = c.player_id JOIN teams t ON t.team_id = p.team_id WHERE c.role = 'MAIN' AND t.is_user = 1",
+  );
+  return new Set(rows.map((r) => Number(r['player_id'])));
+}
+
 /**
  * The end of O8: every AI club down to 46 with up to 6 on the practice squad; the user's club the
  * same way only when it is still over (the names are reported). @see docs/02 §5.1 O8, §9.1
@@ -290,6 +307,9 @@ export async function cutdownStatements(
   const rows = [...(await loadDevRows(db)), ...(await loadDevRows(db, 'PRACTICE'))];
   const status = new Map((await db.query("SELECT player_id, status FROM players WHERE status IN ('ACTIVE', 'PRACTICE')")).map((r) => [Number(r['player_id']), String(r['status'])]));
   const contracts = new Map((await activeContracts(db)).map((c) => [c.playerId, c]));
+  const mains = new Set((await db.query("SELECT player_id FROM characters WHERE role = 'MAIN'")).map((r) => Number(r['player_id'])));
+  const [home] = keepMains && !user ? await db.query('SELECT abbr FROM teams WHERE is_user = 1') : [];
+  const mainsClub = user || String(home?.['abbr'] ?? '');
   const statements: SqlStatement[] = [];
   const released: string[] = [];
   const practice: string[] = [];
@@ -299,7 +319,13 @@ export async function cutdownStatements(
     const onSquad = mine.length - onRoster;
     if (team === user && onRoster <= eco.roster.max && onSquad <= eco.roster.practiceSquad) continue;
     const style = team === user ? 'BALANCED' : (profiles.get(team)?.style ?? 'BALANCED');
-    const cut = gmCutdown(mine.map((p) => gp(p, st.year)), modes.get(team) ?? 'MIDDLE', eco, eco.roster.max, eco.gm.profile.youthStyle[style] ?? 0);
+    // The user's main characters stay as they are (T7-16, ADR-011): the automatic cutdown never
+    // releases one or sends her to the practice squad (one the user put there stays); the user
+    // still can, by hand.
+    const main = (p: DevRow) => mainsClub !== '' && team === mainsClub && mains.has(p.playerId);
+    const pool = mine.filter((p) => !main(p) || status.get(p.playerId) === 'ACTIVE');
+    const always = new Set(pool.filter(main).map((p) => p.playerId));
+    const cut = gmCutdown(pool.map((p) => gp(p, st.year)), modes.get(team) ?? 'MIDDLE', eco, eco.roster.max, eco.gm.profile.youthStyle[style] ?? 0, always);
     const name = new Map(mine.map((p) => [p.playerId, p.name]));
     for (const id of cut.keep)
       if (status.get(id) !== 'ACTIVE') statements.push({ sql: "UPDATE players SET status = 'ACTIVE' WHERE player_id = ?", params: [id] });

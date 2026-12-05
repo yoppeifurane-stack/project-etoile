@@ -212,7 +212,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夜のフィルムルーム。画面には、どこかの大学の試合が映っている。背番号は、エヴァと同じ7。",
+          "textJa": "夜のフィルムルーム。画面には、どこかの大学の試合が映っている。背番号は7。大学時代のエヴァの番号だ。",
           "location": "office"
         },
         {
@@ -752,7 +752,7 @@
         },
         {
           "speaker": "A",
-          "textJa": "さっき、子どもに背番号7のジャージを見せられて、サインを頼まれました。手が震えました。先発の前夜より。",
+          "textJa": "さっき、子どもに背番号12のジャージを見せられて、サインを頼まれました。手が震えました。先発の前夜より。",
           "expression": "SMILE"
         },
         {
@@ -779,11 +779,6 @@
             {
               "type": "MORALE",
               "size": "M"
-            },
-            {
-              "type": "FLAG",
-              "flag": "story_complete",
-              "role": "A"
             }
           ],
           "reply": [
@@ -811,11 +806,6 @@
               "type": "MORALE",
               "role": "A",
               "size": "M"
-            },
-            {
-              "type": "FLAG",
-              "flag": "story_complete",
-              "role": "A"
             }
           ],
           "reply": [
@@ -835,6 +825,469 @@
       "requires": {
         "after": [
           "eva_story_07"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 8
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_story_09",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "マイクの数",
+      "when": {
+        "phases": [
+          "PRESEASON"
+        ]
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "二年目のメディアデー。記者席に並んだマイクの数は、去年の倍以上あった。囲み取材を終えたエヴァが、通路の壁にもたれている。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "「球団の顔として、ひざの状態は？」……三人続けて同じ質問でした。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "一年前は「けがで消えたQB」で、今は「球団の顔」。書かれる言葉は変わったのに、聞かれるのはやっぱりひざなんですね。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ハニーブロンドのまとめ髪をほどき、また結び直す。落ち着かないときの、彼女の癖だった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "正直に言うと、怖いんです。期待されるのが。あのポスターの前を通るたびに、外れたらどうしようって。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "answer",
+          "textJa": "ひざのことは、プレーで答えればいい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "プレーで……。そうですね。「大丈夫です」を十回言うより、ドロップバック一回のほうが伝わる。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "次の囲みでは、こう言います。「ひざは、日曜日に見てください」。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "share",
+          "textJa": "顔はひとりで背負うものじゃない",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ポスターには、わたししか写ってないですけど。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、そうか。記者にも言ってみます。「エトワールの顔は、ハドルの11人です」って。……格好つけすぎですかね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ],
+      "requires": {
+        "after": [
+          "eva_story_08"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 8
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_story_10",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "背中からの音",
+      "when": {
+        "phases": [
+          "REGULAR"
+        ]
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "雨の試合の夜。第2クォーター、内側をすり抜けてきたブリッツに背後から倒されたエヴァは、しばらく芝から起き上がれなかった。",
+          "location": "locker"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "検査の結果は異常なし。それでも彼女は、誰もいなくなったロッカールームで、濡れたジャージを抱えて座っていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……大学のときと、同じ倒れ方でした。雨の音も、芝の匂いも、背中からの衝撃も。全部。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ひざは何ともないんです。なのにそのあとの3シリーズ、ポケットで足が動かなかった。左ばかり気にして、前が見えてなかった。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "試合のあと、ナオミがずっと謝ってました。「スイッチを叫ぶのが半拍遅れた。わたしの責任」って。そうじゃないのに。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "blind",
+          "textJa": "左はナオミに任せて、前を見よう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "前を……。そうですね。ブラインドサイドを信じられないQBは、ポケットに立っていられない。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日、ナオミとフィルムを見ます。「謝るのは禁止」っていう規則も作ってもらいます。自分で作った規則なら、ナオミはきっと守りますから。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "fear",
+          "textJa": "怖かったと言っていい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "エヴァは長いあいだ黙っていた。それから、濡れた前髪を指で払った。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……怖かったです。すごく。口に出したら、少しだけ足に力が戻った気がします。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "怖いのは消えなくていい。怖いまま、次の1プレーに立てばいいんですよね。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ],
+      "requires": {
+        "after": [
+          "eva_story_09"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 8
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_story_11",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "ハドルの外側で",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習後のフィールド。ナオミやブリー、ミラたちが、エヴァを囲んで輪になっている。GMに気づいたエヴァが、小さく手招きした。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "居残りでパスを投げてたら、いつの間にか人が増えちゃって。ブリーはルートの切り方を聞きに、ミラは眠そうな顔のまま、ディフェンスから見たわたしの癖をぼそっと教えてくれて。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ナオミなんて、手帳に全部メモしてるんですよ。わたしのハードカウントの間まで。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "輪がほどけ、仲間たちが引き上げたあと。エヴァはボールを指で回しながら、ぽつりと言った。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "去年のわたしは、自分が這い上がることしか考えてなかった。今は「エヴァならどうする？」って聞かれる。……ちゃんと答えられてるのか、分からないんです。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "listen",
+          "textJa": "答えより、聞いてくれることが大事なんだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "聞くこと……。そういえばナオミに言われました。「エヴァは最後まで話を遮らない」って。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "以前のコーチが怒鳴ってばかりだったから、その逆をやってただけなんですけど。それでいいなら、続けます。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "teach",
+          "textJa": "君の雨の日の話を、みんなにしてあげて",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "古傷の話を、ですか。……そうか。強がらなくていい場所を作るのも、前に立つ人の仕事ですね。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "次のミーティングで話します。けがのことも、怖かったことも。ナオミには、もう全部知られてますけど。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ],
+      "requires": {
+        "after": [
+          "eva_story_10"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 8
+    },
+    {
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "id": "eva_story_12",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "この街の12番",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ]
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフシーズンのファンデー。開放されたスタジアムのスタンドで、背番号12のジャージがいくつも揺れていた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "見てください、GM。12番がこんなに。……トライアウトに来たころは、この街でわたしの名前を知ってる人なんて、いなかったのに。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "サインの列のひとりが、松葉づえを脇に抱えたまま言った。「ひざの手術のあと、あなたの試合を見てリハビリを続けたんです」。エヴァは、しばらくペンを動かせなかった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "自分のために戻ってきたつもりでした。でも、誰かの「もう一回」になれてたんですね。……テキサスに帰る家はあるけど、わたしのホームは、もうここです。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "次はボウルです。この街の12番を、あの舞台に連れていく。GM、最後まで隣にいてください。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "city",
+          "textJa": "この街と一緒に、ボウルへ行こう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。スタンドの12番を、全部連れていきます。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "歓声のなか、エヴァは古傷のある右ひざを軽く叩いて、フィールドへ歩き出した。"
+            }
+          ]
+        },
+        {
+          "id": "face",
+          "textJa": "もう誰も、君を「消えたQB」とは呼ばない",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そうですね。今は「エトワールの12番」です。自分で言うと、照れますけど。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "次の1プレーも、その次も。この街の顔として投げます。約束です。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ],
+      "requires": {
+        "after": [
+          "eva_story_11"
         ],
         "level": {
           "A": 5

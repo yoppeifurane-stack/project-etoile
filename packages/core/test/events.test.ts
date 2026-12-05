@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { EventSchema, RelationshipSchema, type EventDef } from '@etoile/content';
-import { affinityLevel, eventCast, eventDeltas, eventOpen, pickEvent, refuses, type EventContext } from '../src/index.ts';
+import { affinityLevel, eventCast, eventDeltas, eventOpen, pickEvent, refuses, storyReady, type EventContext } from '../src/index.ts';
 
 const rel = RelationshipSchema.parse({
   version: 't',
@@ -13,6 +13,7 @@ const rel = RelationshipSchema.parse({
   autoChance: { season: 1, offseason: 1, gameNight: 1 },
   actionEventChance: 1,
   lead: { character: 'eva', stageWeight: 1.5, openingEvent: 'eva_opening' },
+  storyStageWeight: 5,
   minimalKinds: ['PRACTICE', 'MATCH', 'SEASON'],
   defaults: { fanService: 1, romance: 1 },
   partner: { points: 1, lines: { GREET: ['g'], DONE: ['d'], EXAMPLE: ['e'], EVENT: ['v'] } },
@@ -69,6 +70,16 @@ describe('the event engine (T6-09, docs/02 §11.8)', () => {
     assert.deepEqual(eventCast(bday, ctx({ trigger: 'AUTO' })), { A: 'P2' });
     assert.equal(eventCast(ev({ id: 'fl', cast: [{ role: 'A', char: 'sophie' }], requires: { flags: ['met'] } }), ctx()), undefined);
     assert.deepEqual(eventCast(ev({ id: 'fl', cast: [{ role: 'A', char: 'sophie' }], requires: { flags: ['met'] } }), ctx({ flags: new Set(['P1:met']) })), { A: 'P1' });
+  });
+  it('a story chapter ready for a talk with her (the stage favours her, T7-16)', () => {
+    const ch = (id: string, o: Record<string, unknown> = {}) => ev({ id, kind: 'STORY', weight: 8, cast: [{ role: 'A', char: 'sophie' }], ...o });
+    const one = ch('s1');
+    const two = ch('s2', { requires: { after: ['s1'], level: { A: 3 } } });
+    assert.equal(storyReady([one, two], ctx({ trigger: 'AUTO' }), 'P1'), true, 'read as a talk whatever the slot');
+    assert.equal(storyReady([one, two], ctx(), 'P2'), false, 'not her story');
+    const read = ctx({ seen: new Map([['s1', { count: 1, last: '2027-10-01' }]]) });
+    assert.equal(storyReady([one, two], read, 'P1'), false, 'the next one needs Lv3');
+    assert.equal(storyReady([one, ev({ id: 'd', cast: [{ role: 'A', char: 'sophie' }] })], read, 'P1'), false, 'a daily is no story');
   });
   it('the draw is weighted and repeatable for the same day; nothing when the chance says no', () => {
     const events = [ev({ id: 'x', weight: 1, cast: [{ role: 'A', char: 'sophie' }] }), ev({ id: 'y', weight: 3, cast: [{ role: 'A', char: 'sophie' }] })];
