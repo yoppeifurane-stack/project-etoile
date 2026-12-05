@@ -483,6 +483,232 @@
           ]
         }
       ]
+    },
+    {
+      "id": "naomi_fan_06",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "フランス語版の一行",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のチームラウンジ。ナオミがソファで、仏英辞書と、フランス語の恋愛小説を並べて広げていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。フランス語の勉強に、原書を読んでいるんです。ただ、台詞の発音だけは、声に出さないと身につかなくて。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "この、ヒーローの台詞なんですが……訳すと、「その眼鏡を外したら、きみの目にもっと近づける」。……訳したのは、わたしではなく辞書です。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ひとりで読むと、恥ずかしくて三語目で止まってしまうんです。……隣で、ヒーローのほうを読んでもらえませんか。わたしは、ヒロインの返事を読みますから。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "read_together",
+          "textJa": "ソファの隣に座って、一冊の本を一緒にのぞき込む",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "肩が触れる距離で、ひとつのページをのぞき込む。GMが台詞を読み終えると、ナオミの返事は二回、裏返った。",
+              "location": "office"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……発音より先に、顔の温度をどうにかしないといけませんね。今日の単語は、全部覚えました。たぶん、一生忘れません。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "dictionary",
+          "textJa": "台詞は読まずに、発音のこつだけ教える",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……なるほど。鼻に抜ける音は、口の形から。それなら、ひとりでも練習できます。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "台詞の朗読は、もっと上手になってから。そのときは、聴き役をお願いしますね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naomi_fan_07",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "最後の五分",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "回復日の夕方、誰もいなくなったトレーニングルーム。氷風呂の縁に、タイマーと、ビニール袋に包んだ文庫本が置いてある。黒いスポーツブラとショーツだけになったナオミが、白い冷気の立つ浴槽を見下ろしていた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。見回りですか。全員が入ったのは確認しました。規則どおり、わたしが最後です。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "正直に言います。わたし、氷風呂がいちばん苦手なんです。みんなには「たった五分よ」と言っておいて。だから、最後にひとりで入るんです。震えているところを、誰にも見られないように。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "本で気をそらす作戦でしたが、指がかじかんで、ページがめくれません。……小説だと、凍った湖に落ちたヒロインの手を、誰かが握って離さないんです。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "こんな格好で頼むのは、どうかしていると分かっています。でも……五分だけ、縁から手を握っていてもらえませんか。嫌なら、そう言ってください。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hold",
+          "textJa": "浴槽の縁にしゃがんで、差し出された手を握る",
+          "intimate": true,
+          "acceptLevel": 4,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ナオミは肩まで氷水に沈み、握った手に一度だけ力を込めた。タイマーが鳴ると、震える手でタオルを受け取り、体にしっかり巻きつけた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……五分を長いと思わなかったのは、初めてです。手だけ、まだ温かい。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今日のことは、回復日の時間割には書きません。……書いたら、みんなが真似をしたがるので。",
+              "expression": "SMILE"
+            }
+          ],
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……い、いえ、やっぱり取り消します！ この格好で手をつないでいるところなんて、想像しただけで氷が溶けそうです。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "自分で数えます。GMは、ドアの外で時間だけ見ていてください。……それで十分、心強いですから。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "count",
+          "textJa": "背を向けて立ち、タイマーの秒数を一緒に数える",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……三百、二百九十九……。声に出して数えると、少しだけ楽です。ありがとうございます。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "最後の十秒は、GMの声のほうが大きかったですね。……来週の回復日も、この時間に見回りがあると、助かります。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
