@@ -17,6 +17,7 @@ import { director, LAYER } from './scene/director.ts';
 import { turnMoments } from './scene/moments.ts';
 import { AssistantGuide } from './help/AssistantGuide.tsx';
 import { HelpPanel } from './help/HelpPanel.tsx';
+import { WeekGrowth } from './growth/WeekGrowth.tsx';
 import { guideLines } from './help/glossary.ts';
 import { jobClient, type JobClient } from './ipc/jobs-client.ts';
 import { relaySql } from './ipc/relay.ts';
@@ -48,6 +49,7 @@ import { Layout, type Section } from './screens/Layout.tsx';
 import { Dashboard } from './screens/Dashboard.tsx';
 import type {
   AdvanceData,
+  GrowthUp,
   TutorialData,
   CalendarData,
   StageData,
@@ -378,6 +380,8 @@ export function App({
   /** Watches the next game: autosave first (docs/02 §13), then the first half. */
   /** 「次へ進む」 (T4-01): the rest of the turn, then the dashboard again; autosave after. */
   const [notice, setNotice] = useState<string | null>(null);
+  // 「今週の成長」 after a turn (T10-08).
+  const [growth, setGrowth] = useState<readonly GrowthUp[] | null>(null);
   /** The tutorial (T7-04): the guides seen; the help panel open (its first tab). */
   const [tutorial, setTutorial] = useState<TutorialData | null>(null);
   const [help, setHelp] = useState<'screen' | 'glossary' | null>(null);
@@ -408,6 +412,7 @@ export function App({
           : []),
       ];
       setNotice(lines.join(' '));
+      if (r.growth?.length) setGrowth(r.growth);
       // The turn's moments over the screen (T7-03): an ability in gold, a title, a playoff berth.
       for (const m of turnMoments(r, data?.user.abbr)) director.cue('milestone', { event: m.event }, m.detail);
       setData((await jobs!.run({ kind: 'dashboard' })).data);
@@ -1172,6 +1177,7 @@ export function App({
           <Layout data={data} section={screen.section} available={AVAILABLE} onNavigate={go} onHelp={() => setHelp('screen')}>
             {guide && guideKey && data && <AssistantGuide lines={guide} club={data.user} onDone={() => seen(guideKey)} />}
             {main}
+            {growth && data && <WeekGrowth ups={growth} club={data.user} onClose={() => setGrowth(null)} />}
             {help && (
               <HelpPanel
                 screen={match ? 'MATCH_WHY' : screen.section}

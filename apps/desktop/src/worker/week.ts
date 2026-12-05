@@ -26,6 +26,7 @@ import { hash64, parseSeed, teamStrength } from '@etoile/engine';
 import {
   awardStatements,
   championStatement,
+  clubArt,
   gamesPlayed,
   healStatement,
   leagueClubs,
@@ -33,6 +34,7 @@ import {
   loadTeam,
   matchStatements,
   newSeasonStatements,
+  playerBios,
   seasonGames,
   seasonPlayerLines,
   setTurnStatement,
@@ -41,9 +43,9 @@ import {
   type SqlExecutor,
   type SqlStatement,
 } from '@etoile/persistence';
-import type { AdvanceData } from '../ipc/protocol.ts';
+import type { AdvanceData, GrowthUp } from '../ipc/protocol.ts';
 import { content } from './content.ts';
-import { developmentWeek } from './development.ts';
+import { developmentWeek, type GrowthLine } from './development.ts';
 import { ensureContracts, expiryStatements } from './contracts.ts';
 import { faResolution } from './fa.ts';
 import { aiProposals, aiTrades } from './trade.ts';
@@ -287,6 +289,7 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
     ...(dev.retired.length
       ? { retired: dev.retired.filter((x) => x.team === user).map(({ name, age }) => ({ name, age })) }
       : {}),
+    ...(dev.growth.length ? { growth: await growthUps(db, user, dev.growth) } : {}),
     ...(seasonAwardsOut.length ? { newYear: true } : {}),
     ...(phase === 'PLAYOFF' || st.turnCode === 'W18'
       ? {
@@ -299,4 +302,23 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
         }
       : {}),
   };
+}
+
+/**
+ * 「今週の成長」 (T10-08): the players with their faces, the biggest rise (the attributes' sum) first,
+ * then the OVR's, then the player (the same order every time).
+ * @see docs/06_ui_ux.md §4.0
+ */
+async function growthUps(db: SqlExecutor, user: string, lines: readonly GrowthLine[]): Promise<GrowthUp[]> {
+  const bios = await playerBios(db, user);
+  const arts = await clubArt(db, user);
+  const sum = (x: GrowthLine) => x.ups.reduce((a, u) => a + u.to - u.from, 0);
+  return [...lines]
+    .sort((a, b) => sum(b) - sum(a) || b.ovrTo - b.ovrFrom - (a.ovrTo - a.ovrFrom) || a.playerId - b.playerId)
+    .flatMap((x) => {
+      const bio = bios.get(`P${x.playerId}`);
+      if (!bio) return [];
+      const art = arts.get(`P${x.playerId}`);
+      return [{ ...x, portrait: { seed: bio.portraitSeed, appearance: bio.appearance }, ...(art ? { art } : {}), ...(bio.jersey !== undefined ? { jersey: bio.jersey } : {}) }];
+    });
 }

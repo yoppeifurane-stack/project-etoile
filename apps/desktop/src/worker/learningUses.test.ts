@@ -12,7 +12,7 @@ import { content } from './content.ts';
 import { browserSaveStore } from '../save-slots/browser-store.ts';
 import { usesApi } from '../learning/uses.ts';
 import { runJob } from './jobs.ts';
-import type { LearningSpendJob, LearningUsesData } from '../ipc/protocol.ts';
+import type { AdvanceData, LearningSpendJob, LearningUsesData } from '../ipc/protocol.ts';
 
 const require = createRequire(import.meta.url);
 const dist = dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
@@ -183,3 +183,32 @@ describe('knacks (T6-11)', () => {
   });
 });
 
+describe('the week\'s growth (T10-08)', () => {
+  it('a played week lists the user\'s rises, the biggest first, marked where the special training went', async () => {
+    const { db, api } = await setup({ IT: 200 });
+    // on to a week with practice (the off-season has none)
+    let phase = '';
+    for (let i = 0; i < 12 && (phase === '' || phase === 'OFFSEASON'); i++) phase = ((await runJob({ kind: 'advanceTurn', auto: true }, db)) as { data: AdvanceData }).data.phase;
+    const qb = (await api.load()).players.find((p) => p.position === 'QB')!;
+    for (let i = 0; i < 3; i++) expect(await api.spend('SPECIAL_TRAINING', { playerId: qb.id, menu: 'ACCURACY' })).toBe('OK');
+    const r = ((await runJob({ kind: 'advanceTurn', auto: true }, db)) as { data: AdvanceData }).data;
+    const ups = r.growth ?? [];
+    expect(ups.length).toBeGreaterThan(0);
+    const sum = (u: (typeof ups)[number]) => u.ups.reduce((n, x) => n + x.to - x.from, 0);
+    for (const u of ups) {
+      expect(u.ups.length).toBeGreaterThan(0);
+      for (const x of u.ups) expect(x.to).toBeGreaterThan(x.from);
+      for (let i = 1; i < u.ups.length; i++) expect(u.ups[i - 1]!.to - u.ups[i - 1]!.from).toBeGreaterThanOrEqual(u.ups[i]!.to - u.ups[i]!.from);
+    }
+    for (let i = 1; i < ups.length; i++) expect(sum(ups[i - 1]!)).toBeGreaterThanOrEqual(sum(ups[i]!));
+    const menu = (content().development.practice.menus.ACCURACY ?? []) as readonly string[];
+    const mine = ups.find((u) => u.playerId === qb.id)!;
+    expect(mine.portrait.seed).toEqual(expect.any(Number));
+    const acc = mine.ups.filter((x) => menu.includes(x.key));
+    expect(acc.length).toBeGreaterThan(0);
+    expect(acc.every((x) => x.trained)).toBe(true);
+    expect(mine.ups.filter((x) => !menu.includes(x.key)).every((x) => !x.trained)).toBe(true);
+    // nobody else was trained
+    expect(ups.filter((u) => u.ups.some((x) => x.trained)).map((u) => u.playerId)).toEqual([qb.id]);
+  }, 300_000);
+});

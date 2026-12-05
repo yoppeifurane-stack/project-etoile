@@ -1610,6 +1610,7 @@ label.block {
 }
 .stage-portrait {
   height: 100%;
+  max-width: 100%;
   display: flex;
   align-items: flex-end;
 }
@@ -1617,6 +1618,10 @@ label.block {
   height: 100%;
   width: auto;
   max-height: 560px;
+  /* never wider than the stage (a tall phone, T10-08): the picture shrinks, not cut */
+  max-width: 100%;
+  object-fit: contain;
+  object-position: bottom;
 }
 .stage-picture-only {
   position: absolute;
@@ -3661,5 +3666,164 @@ body {
   }
   .use-sheet .use-effect {
     font-size: 0.9rem;
+  }
+}
+
+/* T10-08 (ADR-015): 「今週の成長」 — a row a player (the biggest rise in full, the next as chips), coming in one after another. */
+.growth-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  cursor: pointer;
+}
+.growth-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 0 8px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border-left: 4px solid var(--rank-color);
+  animation: growth-in 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.growth-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.growth-who {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  min-width: 0;
+}
+.growth-name {
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.growth-pos {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.growth-stat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 8px;
+  font-size: 0.9rem;
+}
+.growth-stat-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.growth-ovr {
+  margin-left: 4px;
+  font-weight: 700;
+  color: var(--text);
+}
+.growth-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.growth-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--surface);
+  font-weight: 700;
+}
+.growth-chip.trained {
+  box-shadow: inset 0 0 0 2px #e5484d;
+}
+.growth-chip .rank {
+  transform: scale(0.8);
+}
+.growth-more,
+.growth-rest {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.growth-rest {
+  text-align: center;
+  padding: 4px;
+}
+.growth-stat .icon {
+  color: var(--rank-color);
+}
+.growth-trained {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #fff;
+  background: #e5484d;
+}
+.growth-values {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.growth-from {
+  color: var(--muted);
+}
+.growth-to {
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+.growth-arrow {
+  color: var(--muted);
+}
+.growth-up {
+  position: absolute;
+  right: 6px;
+  top: -10px;
+}
+.growth-up .up-burst-text {
+  font-size: 0.95rem;
+}
+@keyframes growth-in {
+  0% {
+    opacity: 0;
+    transform: translateX(24px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .growth-row {
+    animation: none;
+  }
+}
+:root[data-motion='reduce'] .growth-row {
+  animation: none;
+}
+@media (max-width: 700px) {
+  .growth-row {
+    grid-template-columns: 40px minmax(0, 1fr);
+    grid-template-areas: 'face who' 'face stat' 'values values';
+  }
+  .growth-values {
+    justify-content: flex-end;
   }
 }

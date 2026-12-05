@@ -1911,5 +1911,14 @@
   "uses.cost": "{type} {cost}",
   "uses.etoile": "エトワール {n}",
   "uses.picked": "{n}/3人",
-  "uses.close": "閉じる"
+  "uses.close": "閉じる",
+  "growth.heading": "今週の成長（{n}人）",
+  "growth.skip": "まとめて見る",
+  "growth.close": "OK",
+  "growth.trained": "特訓",
+  "growth.ovr": "OVR",
+  "growth.moreAttrs": "ほか{n}",
+  "growth.morePlayers": "ほか{n}人も成長しました",
+  "growth.trainedHelp": "今週、学習ポイントの特訓でこの能力に経験値が入りました",
+  "growth.to": "から"
 }
