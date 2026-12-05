@@ -6,6 +6,7 @@
  * @see docs/06_ui_ux.md §4.5
  */
 import { Term } from '../help/Term.tsx';
+import { Icon } from '../ui/icons/index.ts';
 import { useMemo, useState } from 'react';
 import type { PlaybookEntry } from '@etoile/engine';
 import type { PlaybookCall, PlaybookData, PlaybookPlay } from '../ipc/protocol.ts';
@@ -197,19 +198,22 @@ export function Playbook({
             ))}
           </select>
         </label>
+        {/* The one main step (T10-09): saving (narrowing to the limit first when over it). */}
         <button
           type="button"
+          className={overMax ? 'icon-button' : 'primary main-action'}
           disabled={busy || !dirty || noRun || noPass || overMax}
           onClick={save}
         >
-          {t('playbook.save')}
+          <Icon name="save" size={20} /> {t('playbook.save')}
         </button>
         <button
           type="button"
+          className="icon-button"
           disabled={busy || !dirty}
           onClick={() => setEntries((x) => ({ ...x, [side]: saved[side] }))}
         >
-          {t('playbook.revert')}
+          <Icon name="undo" size={18} /> {t('playbook.revert')}
         </button>
         {dirty && <span className="help">{t('playbook.dirty')}</span>}
       </div>
@@ -222,8 +226,8 @@ export function Playbook({
       {overMax && (
         <p className="warn" role="alert">
           {t('playbook.overMax', { max: ADOPTED_MAX[side], n: adopted - ADOPTED_MAX[side] })}{' '}
-          <button type="button" onClick={trim}>
-            {t('playbook.trim', { max: ADOPTED_MAX[side] })}
+          <button type="button" className="primary main-action" onClick={trim}>
+            <Icon name="check" size={20} /> {t('playbook.trim', { max: ADOPTED_MAX[side] })}
           </button>
         </p>
       )}
