@@ -204,6 +204,8 @@ export function App({
   const [screen, setScreen] = useState<Screen>({ name: 'title' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** The simulation worker could not load (T10-01): nothing can be calculated until a reload. */
+  const [broken, setBroken] = useState<string | null>(null);
   const [data, setData] = useState<DashboardData | null>(null);
   const [calendar, setCalendar] = useState<CalendarData | null>(null);
   const [stage, setStage] = useState<StageData | null>(null);
@@ -298,7 +300,7 @@ export function App({
         w = makeWorker();
         relaySql(w, s.executor);
         setStore(s);
-        setJobs(jobClient(w));
+        setJobs(jobClient(w, (e) => live && setBroken(e.message)));
         // learning.db (T5-04): ready before the learning screen is used; a failure is shown there.
         if (s.learning) void prepareLearning(s.learning, now()).catch((e: unknown) => console.error('learning.db', e));
         // The working file from the last session (docs/02 §13): offer to continue it.
@@ -1182,6 +1184,18 @@ export function App({
   })();
 
   const alert = error && <p role="alert">{t('error.generic', { message: error })}</p>;
+  // The worker could not load (T10-01): say so over everything, with the one way out.
+  if (broken)
+    return (
+      <main className="app worker-broken" role="alertdialog" aria-label={t('worker.broken')}>
+        <h1>{t('worker.broken')}</h1>
+        <p>{t('worker.brokenHelp')}</p>
+        <p className="muted">{broken}</p>
+        <button type="button" className="primary" onClick={() => window.location.reload()}>
+          {t('worker.reload')}
+        </button>
+      </main>
+    );
   if (screen.name === 'game' && store && jobs)
     return (
       <div className="app-game">

@@ -15,7 +15,7 @@ const sqlJs = initSqlJs({ locateFile: (f: string) => join(dist, f) });
 
 /** A worker in this thread that answers like match.worker.ts (after a structured clone). */
 function fakeWorker(fail = false) {
-  const on: Record<string, ((e: never) => void)[]> = { message: [], error: [] };
+  const on: Record<string, ((e: never) => void)[]> = { message: [], error: [], messageerror: [] };
   return {
     postMessage(m: MatchPoolRequest) {
       const copy = structuredClone(m);

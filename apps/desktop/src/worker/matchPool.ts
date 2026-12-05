@@ -18,7 +18,7 @@ interface WorkerLike {
     type: 'message',
     f: (e: MessageEvent<{ id: number; result?: MatchResult; error?: string }>) => void,
   ): void;
-  addEventListener(type: 'error', f: (e: Event) => void): void;
+  addEventListener(type: 'error' | 'messageerror', f: (e: Event) => void): void;
   terminate(): void;
 }
 
@@ -74,6 +74,8 @@ export function matchPool(
       pump();
     });
     w.addEventListener('error', () => failAll(new Error('match worker failed')));
+    // A message the worker cannot read (T10-01): the same, the games are played in place.
+    w.addEventListener('messageerror', () => failAll(new Error('match worker message')));
   });
   const run = async (setups: readonly MatchSetup[]): Promise<MatchResult[]> => {
     if (broken) return setups.map((s) => simulateMatch(s));
