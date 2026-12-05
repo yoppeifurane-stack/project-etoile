@@ -218,5 +218,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 8 | T8-04 iPhone の手順書（docs/ios.md）と確認項目 | ✅ |
 | Phase 9 | T9-01 学習パートナーを大きく（表情差分・フランス語の一言と読み上げ・設定で OFF） | ✅ |
 | Phase 9 | T9-02 学習の背景（昼は図書館・夕夜はカフェ）・BGM study・回答と終了のジングル | ✅ |
+| Phase 9 | T9-03 学習カードの見た目（同梱のセリフ体・性の色＋記号＋文字・大きい選択肢・回答後の並べ替え） | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
