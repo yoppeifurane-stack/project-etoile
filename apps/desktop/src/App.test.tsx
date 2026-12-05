@@ -376,3 +376,24 @@ describe('App (T3-03, T3-04)', () => {
     expect(/第(\d+)週/.exec(after.textContent!)![1]).toBe(String(Number(week) + 1));
   }, 90_000);
 });
+
+describe('a worker that cannot load (T10-01)', () => {
+  afterEach(cleanup);
+
+  it('the waiting jobs fail and the screen says so with a reload button, instead of 「リーグを作っています…」 for ever', async () => {
+    const store = browserSaveStore(await sqlJs);
+    // A worker whose script never answers, then fails to load.
+    const dead = new (class extends EventTarget {
+      postMessage() {}
+      terminate() {}
+    })();
+    render(<App makeStore={() => Promise.resolve(store)} makeWorker={() => dead as unknown as Worker} now={() => '2027-03-01T10:00:00.000Z'} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'ニューゲーム' }));
+    fireEvent.click(button('この設定で始める'));
+    await screen.findByText('リーグを作っています…');
+    act(() => void dead.dispatchEvent(new Event('error')));
+    const box = await screen.findByRole('alertdialog', { name: '計算の準備に失敗しました' });
+    expect(box.textContent).toContain('再読み込み');
+    expect(screen.getByRole('button', { name: '再読み込み' })).toBeTruthy();
+  });
+});
