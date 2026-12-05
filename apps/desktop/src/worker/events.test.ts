@@ -83,7 +83,7 @@ describe('the outings (T6-10)', () => {
         await runJob({ kind: 'advanceDay' }, db);
         continue;
       }
-      expect(s.outing?.spots.length).toBe(12);
+      expect(s.outing?.spots.length).toBe(16);
       expect(s.outing?.partners[0]?.unique).toBe(true);
       const partner = s.outing!.partners[tries % 3]!.playerId;
       const spot = ['aquarium', 'cafe', 'amusement_park'][tries % 3]!;
@@ -115,7 +115,7 @@ describe('the settings (T6-12)', () => {
     );
     const stage = async () => ((await runJob({ kind: 'stage' }, db)) as { data: StageData }).data;
     let s = await stage();
-    expect(s.settings).toEqual({ fanService: 0, romance: 0, display: 'MINIMAL', difficulty: 'NORMAL' });
+    expect(s.settings).toEqual({ fanService: 0, romance: 0, display: 'MINIMAL', partners: 'MANY', difficulty: 'NORMAL' });
     expect(s.character).toBeUndefined();
     const { content } = await import('./content.ts');
     const allowed = new Set(content().relationship.minimalKinds);
@@ -131,8 +131,9 @@ describe('the settings (T6-12)', () => {
     await runJob({ kind: 'setSetting', key: 'display', value: 'FULL' }, db);
     await runJob({ kind: 'setSetting', key: 'romance', value: '2' }, db);
     await runJob({ kind: 'setSetting', key: 'difficulty', value: 'LEGEND' }, db);
+    await runJob({ kind: 'setSetting', key: 'partners', value: 'ONE' }, db);
     s = await stage();
-    expect(s.settings).toEqual({ fanService: 0, romance: 2, display: 'FULL', difficulty: 'LEGEND' });
+    expect(s.settings).toEqual({ fanService: 0, romance: 2, display: 'FULL', partners: 'ONE', difficulty: 'LEGEND' });
     expect(s.character).toBeDefined();
     await expect(runJob({ kind: 'setSetting', key: 'fanService', value: '4' }, db)).rejects.toThrow();
   });

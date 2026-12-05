@@ -463,7 +463,11 @@
         },
         "after": [
           "bree_story_08"
-        ]
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "OPEN"
       },
       "romance": 2,
       "fanService": 0,
@@ -509,6 +513,10 @@
               "type": "MORALE",
               "role": "A",
               "size": "M"
+            },
+            {
+              "type": "DATING",
+              "role": "A"
             }
           ],
           "reply": [

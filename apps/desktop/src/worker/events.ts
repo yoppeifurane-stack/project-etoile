@@ -25,18 +25,25 @@ import type {
   GameSettings,
   ReplayData,
 } from '../ipc/protocol.ts';
+import { eventMemorial } from './memorials.ts';
 import { content } from './content.ts';
 import { addKnack } from './knacks.ts';
 import { eventCostumes } from './costumes.ts';
 
 const pid = (n: unknown) => `P${Number(n)}`;
+/** The dating flag keeps the day as YYYYMMDD (T7-17). */
+export const datingValue = (date: string) => Number(date.replaceAll('-', ''));
+export const datingDay = (v: number) => {
+  const s = String(v).padStart(8, '0');
+  return `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
+};
 const num = (id: string) => Number(id.slice(1));
 
 /** The settings of the character layer (docs/02 §14.1; T6-12 makes them changeable). */
 export async function eventSettings(db: SqlExecutor): Promise<GameSettings> {
   const d = content().relationship.defaults;
   const rows = await db.query(
-    "SELECT key, value FROM game_settings WHERE key IN ('fanService', 'romance', 'display')",
+    "SELECT key, value FROM game_settings WHERE key IN ('fanService', 'romance', 'display', 'partners')",
   );
   const get = (k: string) => rows.find((y) => y['key'] === k)?.['value'];
   const [meta] = await db.query('SELECT difficulty FROM save_meta WHERE id = 1');
@@ -44,18 +51,44 @@ export async function eventSettings(db: SqlExecutor): Promise<GameSettings> {
     fanService: get('fanService') === undefined ? d.fanService : Number(get('fanService')),
     romance: get('romance') === undefined ? d.romance : Number(get('romance')),
     display: get('display') === 'MINIMAL' ? 'MINIMAL' : 'FULL',
+    partners: (get('partners') ?? d.partners) === 'ONE' ? 'ONE' : 'MANY',
     difficulty: String(meta?.['difficulty'] ?? 'NORMAL') as GameSettings['difficulty'],
   };
+}
+
+/**
+ * A save from before T7-17 (no migration, ADR-012): a confession accepted then becomes dating from its
+ * day, once (`game_settings.datingFromLog`).
+ * @see docs/02 §11.5
+ */
+export async function datingFromLog(db: SqlExecutor): Promise<void> {
+  const [done] = await db.query("SELECT value FROM game_settings WHERE key = 'datingFromLog'");
+  if (done) return;
+  const st: { sql: string; params: (string | number)[] }[] = [];
+  for (const e of content().events) {
+    const accept = e.choices.filter((c) => !c.decline && c.effects.some((x) => x.type === 'DATING')).map((c) => c.id);
+    if (accept.length === 0) continue;
+    for (const r of await db.query('SELECT cast_json, choice, date FROM event_log WHERE event_id = ? AND refused = 0 ORDER BY log_id', [e.id])) {
+      if (!accept.includes(String(r['choice']))) continue;
+      const cast = JSON.parse(String(r['cast_json'])) as Record<string, string>;
+      for (const x of e.choices.find((c) => c.id === String(r['choice']))!.effects)
+        if (x.type === 'DATING' && cast[x.role])
+          st.push({ sql: "INSERT OR IGNORE INTO story_flags (scope, flag, value) VALUES (?, 'dating', ?)", params: [cast[x.role]!, datingValue(String(r['date']))] });
+    }
+  }
+  st.push({ sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('datingFromLog', '1')", params: [] });
+  await db.execBatch(st);
 }
 
 /** The people who can be cast: the user's active players and the rivals. */
 async function people(db: SqlExecutor, year: number): Promise<EventPerson[]> {
   const defs = new Map(content().characters.map((c) => [c.id, c]));
   const rows = await db.query(
-    `SELECT p.player_id, p.position, p.personality, p.birth_year, t.is_user, c.content_key, COALESCE(r.level, 1) AS level
+    `SELECT p.player_id, p.position, p.personality, p.birth_year, t.is_user, c.content_key, COALESCE(r.level, 1) AS level, f.value AS dating
        FROM players p JOIN teams t ON t.team_id = p.team_id
        LEFT JOIN characters c ON c.player_id = p.player_id
        LEFT JOIN relationships r ON r.player_id = p.player_id
+       LEFT JOIN story_flags f ON f.scope = 'P' || p.player_id AND f.flag = 'dating'
       WHERE p.status = 'ACTIVE' AND (t.is_user = 1 OR c.role = 'RIVAL')
       ORDER BY p.player_id`,
   );
@@ -71,6 +104,7 @@ async function people(db: SqlExecutor, year: number): Promise<EventPerson[]> {
       level: Number(r['level']),
       ...(def ? { birthday: def.birthday } : {}),
       home: Number(r['is_user']) === 1,
+      ...(r['dating'] !== null && r['dating'] !== undefined ? { dating: datingDay(Number(r['dating'])) } : {}),
     };
   });
 }
@@ -111,6 +145,7 @@ export async function eventContext(
   partner?: string,
   place?: string,
 ): Promise<EventContext> {
+  await datingFromLog(db);
   const st = await turnState(db);
   const seed = parseSeed(st.masterSeed);
   const location =
@@ -426,6 +461,14 @@ export async function resolveEvent(
       ability: outfit?.nameJa ?? x.slice(at + 1),
     });
   }
+  // Dating (T7-17): the day is the flag's value, for the anniversaries and the memorials.
+  for (const id of d.dating) {
+    st.push({
+      sql: "INSERT OR IGNORE INTO story_flags (scope, flag, value) VALUES (?, 'dating', ?)",
+      params: [id, datingValue(calendar.date)],
+    });
+    lines.push({ kind: 'DATING', name: nameOf(id), points: 0, level: 0, levelUp: false });
+  }
   for (const f of d.flags) {
     const at = f.indexOf(':');
     st.push({
@@ -451,6 +494,7 @@ export async function resolveEvent(
           morale: [...d.morale],
           flags: d.flags,
           knacks: [...d.knacks],
+          ...(d.dating.length ? { dating: d.dating } : {}),
         }),
       ],
     },
@@ -462,6 +506,9 @@ export async function resolveEvent(
     { sql: 'DELETE FROM pending_event WHERE id = 1', params: [] },
   );
   await db.execBatch(st);
+  // A key intimate scene's picture prompt (T7-17), unless it was declined or refused.
+  if (e.art && !refused && !choice?.decline)
+    await eventMemorial(db, e.id, Object.keys(ids).sort().map((r) => num(ids[r]!)), calendar.date, calendar.weather);
   const reply = choice ? (refused ? (choice.refusal ?? []) : choice.reply) : [];
   return { outcome: { reply: scenes(reply, cast), refused, lines }, trigger: p.trigger };
 }

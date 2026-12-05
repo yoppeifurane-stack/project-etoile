@@ -37,7 +37,8 @@
   ],
   "defaults": {
     "fanService": 1,
-    "romance": 1
+    "romance": 1,
+    "partners": "MANY"
   },
   "partner": {
     "points": 1,

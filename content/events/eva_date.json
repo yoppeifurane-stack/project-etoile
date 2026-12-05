@@ -433,7 +433,11 @@
         ],
         "level": {
           "A": 5
-        }
+        },
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "OPEN"
       },
       "scenes": [
         {
@@ -470,6 +474,10 @@
             {
               "type": "FLAG",
               "flag": "eva_dating",
+              "role": "A"
+            },
+            {
+              "type": "DATING",
               "role": "A"
             }
           ],

@@ -12,7 +12,11 @@
     { "id": "bowling", "nameJa": "ボウリング", "location": "bowling", "tags": ["active", "lively"] },
     { "id": "food_stall", "nameJa": "屋台", "location": "food_stall", "tags": ["food", "lively", "night"] },
     { "id": "gym", "nameJa": "ジム", "location": "gym", "tags": ["active"] },
-    { "id": "drive", "nameJa": "ドライブ", "location": "drive", "tags": ["nature", "night"] }
+    { "id": "drive", "nameJa": "ドライブ", "location": "drive", "tags": ["nature", "night"] },
+    { "id": "night_drive", "nameJa": "夜景のドライブ", "location": "night_drive", "tags": ["night", "quiet", "style"] },
+    { "id": "onsen", "nameJa": "温泉旅館", "location": "onsen", "tags": ["quiet", "nature", "food"] },
+    { "id": "night_pool", "nameJa": "ナイトプール", "location": "night_pool", "tags": ["night", "lively", "style"] },
+    { "id": "cruise", "nameJa": "遊覧船", "location": "cruise", "tags": ["nature", "quiet"] }
   ],
   "tastes": {
     "LEADER": { "active": 1, "lively": 0.5, "food": 0.5 },

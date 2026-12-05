@@ -31,6 +31,9 @@ export async function charactersData(db: SqlExecutor): Promise<CharactersData> {
   };
   const defs = [...content().characters].sort((a, b) => (a.role === b.role ? (a.id < b.id ? -1 : 1) : a.role === 'MAIN' ? -1 : 1));
   const nick = new Map(defs.map((d) => [d.id, d.nicknameJa]));
+  const sheets = new Map(
+    (await db.query("SELECT key, value FROM game_settings WHERE key LIKE 'faceSheet:%'")).map((r) => [String(r['key']).slice('faceSheet:'.length), String(r['value'])]),
+  );
   const unique: CharactersData['unique'][number][] = [];
   for (const d of defs) {
     const where = at.get(d.id);
@@ -66,6 +69,7 @@ export async function charactersData(db: SqlExecutor): Promise<CharactersData> {
         storyJa: d.storyJa,
         looks: { hairJa: d.looks.hairJa, eyesJa: d.looks.eyesJa, vibeJa: d.looks.vibeJa, ...(d.looks.skinJa ? { skinJa: d.looks.skinJa } : {}), ...(d.looks.bodyJa ? { bodyJa: d.looks.bodyJa } : {}) },
         ...(d.rivalOf ? { rivalOf: nick.get(d.rivalOf) ?? d.rivalOf } : {}),
+        faceSheet: sheets.get(d.id) ?? '',
       },
     });
   }

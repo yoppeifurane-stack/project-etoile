@@ -30,6 +30,13 @@ const PLACE: Record<SceneLocation, readonly [string, string]> = {
   bowling: ['#c9b8f0', '#5a4a8a'],
   food_stall: ['#ffcf8a', '#8a4a2a'],
   drive: ['#a8c8e8', '#5a6a7a'],
+  // The romance's places (T7-17).
+  night_drive: ['#2c3560', '#0e1226'],
+  onsen: ['#e8dcc8', '#7a6a58'],
+  night_pool: ['#3fa6c8', '#1a2a5a'],
+  cruise: ['#9fd0f0', '#c89a6a'],
+  festival: ['#ffb86a', '#5a2a4a'],
+  apartment: ['#f0e2d0', '#8a7058'],
 };
 
 /** How the time of day changes the light: an overlay. */

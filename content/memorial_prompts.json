@@ -1,5 +1,5 @@
 {
-  "version": "3",
+  "version": "4",
   "style": "ART STYLE — HYBRID REALISM\nHigh-end semi-realistic game key visual. Faces are rendered with true realism: real facial anatomy, realistic eyes with natural eyelids and lashes (no oversized anime eyes), three-dimensional noses and sculpted lips. Bodies keep the stylized proportions of each character's visual definition, rendered with realistic skin, fabric and light. Cinematic soft lighting with a clear key light and rim light, crisp focus, high detail.\n\nFACIAL AESTHETICS — IDEALIZED LIVING BEAUTY\nEvery woman in the picture is an exceptionally beautiful adult with her own distinctive face: idealized facial harmony built on believable human anatomy, beautifully sculpted noses and lips, delicate bone structure under soft organic cheeks, and luminous skin in her own natural tone with a translucent quality, natural warm undertones and real texture. Mature elegance balanced with natural cuteness and warmth; alive and emotionally expressive. Idealize each face true to her heritage, and never give two characters the same face.\n\nSKIN AND SHINE\nGlossy shine belongs to outfits, metal and gold. Faces keep a natural satin finish with real skin texture — no wet, plastic or waxy shine on faces.",
   "character": "adult woman, {age} years old, professional American football {position_en}, {hair_length} {hair_style} {hair_color} hair, {eye_color} eyes, {skin_tone} skin, {build} build, {features}, {memo}",
   "characterLook": "adult woman, {age} years old, professional American football {position_en}, {look}",
@@ -16,7 +16,10 @@
     "BOND5": { "scene": "a quiet, warm moment of trust with the club's general manager, who is seen from behind or out of frame", "place": "the empty practice field", "time": "dusk" },
     "FINALE": { "scene": "the end of her own story, looking ahead with quiet resolve", "place": "a place that means something to her", "time": "golden hour" },
     "RETIRE": { "scene": "her farewell ceremony, waving to the fans one last time in her jersey", "place": "the home stadium", "time": "evening" },
-    "HOF": { "scene": "her induction into the league's hall of fame, in formal attire beside her bronze bust", "place": "the hall of fame", "time": "evening" }
+    "HOF": { "scene": "her induction into the league's hall of fame, in formal attire beside her bronze bust", "place": "the hall of fame", "time": "evening" },
+    "CONFESSION": { "scene": "the moment she confesses her feelings to the club's general manager, who is seen from behind or out of frame; her face shy and earnest", "place": "a quiet place that means something to the two of them", "time": "evening, soft light" },
+    "DATING_1Y": { "scene": "celebrating one year together with the club's general manager, who is seen from behind or out of frame; a small gift, a relaxed and happy smile", "place": "a cozy restaurant by the window", "time": "night, warm candlelight" },
+    "EVENT": { "scene": "a special moment with the club's general manager, who is seen from behind or out of frame", "place": "a place that means something to her", "time": "evening" }
   },
   "details": {
     "MVP": "Most Valuable Player",

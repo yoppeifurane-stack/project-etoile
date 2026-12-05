@@ -446,7 +446,11 @@
         },
         "after": [
           "camille_story_08"
-        ]
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "OPEN"
       },
       "romance": 2,
       "fanService": 0,
@@ -483,6 +487,10 @@
               "type": "AFFINITY",
               "role": "A",
               "size": "L"
+            },
+            {
+              "type": "DATING",
+              "role": "A"
             }
           ],
           "reply": [

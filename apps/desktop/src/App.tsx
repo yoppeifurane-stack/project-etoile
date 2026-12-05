@@ -615,7 +615,7 @@ export function App({
                     busy={busy}
                     onChange={(v) =>
                       run(async () => {
-                        for (const key of ['fanService', 'romance', 'display'] as const)
+                        for (const key of ['fanService', 'romance', 'display', 'partners'] as const)
                           if (v[key] !== stage.settings[key]) await jobs.run({ kind: 'setSetting', key, value: String(v[key]) });
                         setStage((await jobs.run({ kind: 'stage' })).data);
                       })
@@ -1032,6 +1032,10 @@ export function App({
                 data={characters}
                 album={album}
                 onReplay={(id) => run(async () => setReplay((await jobs.run({ kind: 'replayEvent', id })).data))}
+                onFaceSheet={(id, text) => run(async () => {
+                  setCharacters((await jobs.run({ kind: 'setFaceSheet', id, text })).data);
+                  setMemorials((await jobs.run({ kind: 'memorials' })).data);
+                })}
                 memorials={memorials}
                 memorialActions={{
                   onImage: async (id, hash) => {

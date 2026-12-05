@@ -52,7 +52,7 @@ import { stageData } from './stage.ts';
 import { albumData } from './album.ts';
 import { buyCostume, setDress, wardrobeData } from './costumes.ts';
 import { partnerData, partnerSession, setLearningPartner } from './partner.ts';
-import { memorialData, setMemorialImage, setMemorialStyle, setStageMemorial } from './memorials.ts';
+import { memorialData, setFaceSheet, setMemorialImage, setMemorialStyle, setStageMemorial } from './memorials.ts';
 import { charactersData } from './characters.ts';
 import { isRealNickname, POSITIONS } from '@etoile/content';
 import {
@@ -159,6 +159,7 @@ function settingStatement(key: Extract<WorkerJob, { kind: 'setSetting' }>['key']
     fanService: (v) => /^[0-3]$/.test(v),
     romance: (v) => /^[0-2]$/.test(v),
     display: (v) => v === 'FULL' || v === 'MINIMAL',
+    partners: (v) => v === 'ONE' || v === 'MANY',
     difficulty: (v) => (DIFFICULTIES as readonly string[]).includes(v),
   };
   if (!ok[key](value)) throw new Error(`bad setting ${key}=${value}`);
@@ -206,6 +207,7 @@ async function newGame(job: Extract<WorkerJob, { kind: 'newGame' }>, db: SqlExec
       settingStatement('fanService', String(job.settings.fanService)),
       settingStatement('romance', String(job.settings.romance)),
       settingStatement('display', job.settings.display),
+      ...(job.settings.partners ? [settingStatement('partners', job.settings.partners)] : []),
     ]);
   await db.execBatch(await openingStatements(db, c, job.settings?.display));
   const summary = await saveSummary(db);
@@ -810,6 +812,9 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'setMemorialImage', data: await setMemorialImage(db, job.id, job.hash) };
     case 'setMemorialStyle':
       return { kind: 'setMemorialStyle', data: await setMemorialStyle(db, job.style) };
+    case 'setFaceSheet':
+      await setFaceSheet(db, job.id, job.text);
+      return { kind: 'setFaceSheet', data: await charactersData(db) };
     case 'setStageMemorial':
       return { kind: 'setStageMemorial', data: await setStageMemorial(db, job.id) };
     case 'characters':

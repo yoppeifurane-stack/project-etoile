@@ -23,7 +23,13 @@
       "museum": "an art museum gallery with paintings and a polished floor",
       "bowling": "a bowling alley with lanes and colorful lighting",
       "food_stall": "a street food market with stalls and paper lanterns",
-      "drive": "a coastal road along the sea seen from a car"
+      "drive": "a coastal road along the sea seen from a car",
+      "night_drive": "a winding desert highway at night with the glowing lights of a big city far below, seen from a car",
+      "onsen": "a quiet hot spring inn in the hills: wooden corridors, paper screens and an outdoor stone bath with rising steam",
+      "night_pool": "a luxurious rooftop pool at night lit with soft colored lights, palm trees and the city skyline behind",
+      "cruise": "the deck of a small sightseeing boat on a wide lake between desert canyons",
+      "festival": "a summer night festival street with paper lanterns, game stalls and fireworks in the sky",
+      "apartment": "a cozy, tidy one-bedroom apartment living room with a sofa, warm lamps and a window over the city lights"
     },
     "times": {
       "day": "in the daytime with natural light",

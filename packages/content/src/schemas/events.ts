@@ -26,6 +26,8 @@ export const EVENT_LOCATIONS = [
   'office', 'locker', 'practice_field', 'stadium', 'gym', 'cafeteria', 'city', 'cafe', 'hotel', 'airport', 'beach', 'camp',
   // The outings' places (docs/02 §11.9, T6-10).
   'cinema', 'aquarium', 'night_view', 'shopping', 'amusement_park', 'museum', 'bowling', 'food_stall', 'drive',
+  // The romance's places (T7-17): new outings, the summer festival, her apartment.
+  'night_drive', 'onsen', 'night_pool', 'cruise', 'festival', 'apartment',
 ] as const; // prettier-ignore
 export const EVENT_EXPRESSIONS = [
   'NORMAL',
@@ -74,6 +76,8 @@ export const EffectSchema = z.discriminatedUnion('type', [
   }),
   /** A story flag, the cast member's (`role`) or the save's. */
   z.strictObject({ type: z.literal('FLAG'), flag: Flag, role: Role.optional() }),
+  /** The cast member and the GM start dating (docs/02 §11.5, T7-17): the day is kept for the anniversaries. */
+  z.strictObject({ type: z.literal('DATING'), role: Role }),
 ]);
 export type EventEffect = z.infer<typeof EffectSchema>;
 
@@ -124,6 +128,8 @@ export const EventSchema = z.strictObject({
         .optional(),
       /** On the birthday of cast role A. */
       birthdayOf: Role.optional(),
+      /** On a yearly anniversary of the day the GM and this role started dating (T7-17). */
+      anniversaryOf: Role.optional(),
       /** The result of the user's most recent match (T6-19). */
       result: z
         .array(z.enum(['W', 'L', 'T']))
@@ -140,8 +146,16 @@ export const EventSchema = z.strictObject({
       after: z.array(Id).default([]),
       /** At least this affinity level, by cast role. */
       level: z.record(Role, z.number().int().min(1).max(5)).default({}),
+      /** Dating the GM or not, by cast role (T7-17): lovers' events need DATING. */
+      relation: z.record(Role, z.enum(['DATING', 'NOT_DATING'])).default({}),
+      /**
+       * With the partners setting (T7-17): OPEN when the GM may start dating someone new (several
+       * allowed, or nobody yet: a confession); TAKEN when only one is allowed and the GM dates
+       * someone (the friendship version that takes a confession's place).
+       */
+      dating: z.enum(['OPEN', 'TAKEN']).optional(),
     })
-    .default({ flags: [], notFlags: [], after: [], level: {} }),
+    .default({ flags: [], notFlags: [], after: [], level: {}, relation: {} }),
   /** The settings it needs (docs/02 §14.1): it never happens above the player's. */
   fanService: z.number().int().min(0).max(3).default(0),
   romance: z.number().int().min(0).max(2).default(0),
@@ -153,6 +167,13 @@ export const EventSchema = z.strictObject({
   choices: z.array(ChoiceSchema).default([]),
   /** The effects when there is no choice (or before the choice's). */
   effects: z.array(EffectSchema).default([]),
+  /**
+   * A key intimate scene (T7-17): its picture's prompt, made like a memorial's (docs/11 §5.3), is
+   * kept in the memorial list once played. English, within the fan-service tier of the event.
+   */
+  art: z
+    .strictObject({ scene: z.string().min(1), place: z.string().min(1), time: z.string().min(1) })
+    .optional(),
 });
 export type EventDef = z.infer<typeof EventSchema>;
 export type EventChoice = z.infer<typeof ChoiceSchema>;
@@ -204,6 +225,8 @@ export const RelationshipSchema = z.strictObject({
   defaults: z.strictObject({
     fanService: z.number().int().min(0).max(3),
     romance: z.number().int().min(0).max(2),
+    /** Whom the GM may date at once (T7-17): one, or several. */
+    partners: z.enum(['ONE', 'MANY']).default('MANY'),
   }),
   /** With the character layer shown at its least (docs/02 §14.1): the only kinds of events that happen. */
   minimalKinds: z.array(z.enum(EVENT_KINDS)).min(1),
@@ -295,6 +318,9 @@ export const MEMORIAL_KINDS = [
   'FINALE',
   'RETIRE',
   'HOF',
+  'CONFESSION',
+  'DATING_1Y',
+  'EVENT',
 ] as const;
 export type MemorialKind = (typeof MEMORIAL_KINDS)[number];
 

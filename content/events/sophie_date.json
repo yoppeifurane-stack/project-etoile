@@ -437,7 +437,11 @@
         },
         "after": [
           "sophie_story_08"
-        ]
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "OPEN"
       },
       "fanService": 0,
       "romance": 2,
@@ -476,6 +480,10 @@
             {
               "type": "FLAG",
               "flag": "sophie_dating",
+              "role": "A"
+            },
+            {
+              "type": "DATING",
               "role": "A"
             }
           ],

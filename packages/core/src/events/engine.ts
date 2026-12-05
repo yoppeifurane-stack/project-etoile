@@ -23,6 +23,8 @@ export interface EventPerson {
   /** 'MM-DD' (unique characters). */
   readonly birthday?: string;
   readonly home: boolean;
+  /** The day she and the GM started dating ('YYYY-MM-DD'; T7-17), if they do. */
+  readonly dating?: string;
 }
 
 export interface EventContext {
@@ -38,7 +40,12 @@ export interface EventContext {
   readonly result?: 'W' | 'L' | 'T';
   /** The one the GM talks with or takes out (TALK, OUTING): cast role A. */
   readonly partner?: string;
-  readonly settings: { readonly fanService: number; readonly romance: number };
+  readonly settings: {
+    readonly fanService: number;
+    readonly romance: number;
+    /** Whom the GM may date at once (T7-17); several when absent. */
+    readonly partners?: 'ONE' | 'MANY';
+  };
   /** The character layer shown at its least (docs/02 §14.1): only `relationship.minimalKinds` happen. */
   readonly minimal?: boolean;
   readonly people: readonly EventPerson[];
@@ -77,6 +84,12 @@ export function eventOpen(e: EventDef, ctx: EventContext): boolean {
   if (seen && e.cooldownDays > 0 && dayNumber(ctx.date) - dayNumber(seen.last) < e.cooldownDays) return false;
   if (e.requires.after.some((a) => !ctx.seen.has(a))) return false;
   if (e.requires.notFlags.some((f) => ctx.flags.has(`GLOBAL:${f}`))) return false;
+  if (e.requires.dating) {
+    // T7-17: a confession only when the GM may start dating someone new; its friendship version
+    // only when one partner is allowed and the GM already dates someone.
+    const taken = ctx.settings.partners === 'ONE' && ctx.people.some((p) => p.home && p.dating !== undefined);
+    if ((e.requires.dating === 'TAKEN') !== taken) return false;
+  }
   return true;
 }
 
@@ -105,6 +118,10 @@ export function eventCast(e: EventDef, ctx: EventContext): Record<string, string
     if (need !== undefined) pool = pool.filter((p) => p.level >= need);
     if (c.role === 'A' && (e.trigger === 'TALK' || e.trigger === 'OUTING')) pool = pool.filter((p) => p.playerId === ctx.partner);
     if (e.when.birthdayOf === c.role) pool = pool.filter((p) => p.birthday === ctx.date.slice(5));
+    const rel = e.requires.relation[c.role];
+    if (rel) pool = pool.filter((p) => (p.dating !== undefined) === (rel === 'DATING'));
+    // A yearly anniversary (T7-17): the same day, a year or more later.
+    if (e.when.anniversaryOf === c.role) pool = pool.filter((p) => p.dating !== undefined && p.dating.slice(5) === ctx.date.slice(5) && p.dating < ctx.date);
     if (pool.length === 0) return undefined;
     pool.sort((a, b) => (a.playerId < b.playerId ? -1 : 1));
     const p = pool[Math.min(pool.length - 1, Math.floor(unit(ctx.seed, 'cast', e.id, ctx.date, ctx.slot, c.role) * pool.length))]!;
@@ -181,6 +198,8 @@ export interface EventDeltas {
   readonly knacks: ReadonlyMap<string, number>;
   /** `<playerId>:<outfit>`: event outfits given (docs/02 §11.3). */
   readonly costumes: readonly string[];
+  /** Player ids who start dating the GM (T7-17). */
+  readonly dating: readonly string[];
 }
 
 /** What a list of effects does, with the cast in place and the amounts of `relationship.json`. */
@@ -190,6 +209,7 @@ export function eventDeltas(effects: readonly EventEffect[], cast: Readonly<Reco
   const flags: string[] = [];
   const knacks = new Map<string, number>();
   const costumes: string[] = [];
+  const dating: string[] = [];
   for (const x of effects) {
     if (x.type === 'AFFINITY') {
       const id = cast[x.role]!;
@@ -201,7 +221,8 @@ export function eventDeltas(effects: readonly EventEffect[], cast: Readonly<Reco
       const id = cast[x.role]!;
       knacks.set(id, (knacks.get(id) ?? 0) + x.levels);
     } else if (x.type === 'COSTUME') costumes.push(`${cast[x.role]!}:${x.outfit}`);
+    else if (x.type === 'DATING') dating.push(cast[x.role]!);
     else flags.push(`${x.role ? cast[x.role]! : 'GLOBAL'}:${x.flag}`);
   }
-  return { affinity, morale, flags, knacks, costumes };
+  return { affinity, morale, flags, knacks, costumes, dating };
 }

@@ -5,7 +5,7 @@
  * writes how many events happen a year (by kind and trigger, a day in season and off it), the share
  * of the events not seen yet, and how the characters are cast.
  * Run with vite-node (the worker's content is bundled by Vite):
- *   pnpm event-sim [--seasons 3] [--seed 20270301] [--fanService 1] [--romance 1] [--workers N] [--out reports]
+ *   pnpm event-sim [--seasons 3] [--seed 20270301] [--fanService 1] [--romance 1] [--partners MANY] [--workers N] [--out reports]
  * @see docs/05_balance.md §13
  */
 import { createRequire } from 'node:module';
@@ -37,6 +37,9 @@ const romance = level('romance');
 /** The character layer shown (docs/02 §14.1): MINIMAL leaves only sessions and rests (M6). */
 const display = arg('display', 'FULL');
 if (display !== 'FULL' && display !== 'MINIMAL') throw new Error('--display must be FULL or MINIMAL');
+/** Whom the GM may date at once (T7-17); absent = the default. */
+const partners = arg('partners', '');
+if (partners !== '' && partners !== 'ONE' && partners !== 'MANY') throw new Error('--partners must be ONE or MANY');
 const workers = intArg('workers', defaultWorkers());
 const out0 = arg('out', '');
 const root = resolve(dirname(new URL(import.meta.url).pathname), '../../../..');
@@ -57,6 +60,7 @@ await runJob({ kind: 'newGame', masterSeed: seed, difficulty: 'NORMAL', now: '20
 const settings = [
   ...(fanService >= 0 ? [{ sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('fanService', ?)", params: [String(fanService)] }] : []),
   ...(romance >= 0 ? [{ sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('romance', ?)", params: [String(romance)] }] : []),
+  ...(partners ? [{ sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('partners', ?)", params: [partners] }] : []),
   ...(display === 'MINIMAL' ? [{ sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('display', 'MINIMAL')" }] : []),
 ];
 if (settings.length) await db.execBatch(settings);
@@ -64,6 +68,13 @@ const s0 = parseSeed(seed);
 const unit = (...p: (string | number)[]) => Number(hash64(s0, 'event-sim', ...p) % 1000000n) / 1000000;
 const kindOf = new Map(c.events.map((e) => [e.id, e.kind]));
 const triggerOf = new Map(c.events.map((e) => [e.id, e.trigger]));
+// Romance (T7-17): the confessions (a choice starts dating), the lovers' events, the anniversaries.
+const confessions = new Set(c.events.filter((e) => e.choices.some((x) => x.effects.some((f) => f.type === 'DATING'))).map((e) => e.id));
+const loversOnly = new Set(c.events.filter((e) => Object.values(e.requires.relation).includes('DATING')).map((e) => e.id));
+const anniversaries = new Set(c.events.filter((e) => e.when.anniversaryOf).map((e) => e.id));
+const friendship = new Set(c.events.filter((e) => e.requires.dating === 'TAKEN').map((e) => e.id));
+/** The first confession and the first day of dating, and who started dating when. */
+const romanceLog = { firstConfession: '', firstDating: '', dating: new Map<string, string>() };
 
 interface Year {
   year: number;
@@ -78,6 +89,12 @@ interface Year {
   slotMs: number[];
   /** Knack levels the user's players got from the events (docs/02 §11.10). */
   knacks: number;
+  /** Romance (T7-17): confessions heard, dating started, lovers' events, anniversaries, friendship versions. */
+  confessions: number;
+  datingStarted: number;
+  lovers: number;
+  anniversaries: number;
+  friendship: number;
   /** Each main character's affinity level at the end of the year (her club or status when she left). */
   levels: Map<string, string>;
 }
@@ -103,16 +120,31 @@ async function play(e: EventView, date: string): Promise<ActionData> {
   const n = e.choices.length;
   const pick = n ? e.choices[Math.floor(unit('choice', e.id, date) * n)]! : undefined;
   const r = await job<ActionData>({ kind: 'chooseEvent', ...(pick ? { choice: pick.id } : {}) });
-  if (y) for (const l of r.outcome?.lines ?? []) if (l.kind === 'KNACK') y.knacks += l.points;
+  if (y)
+    for (const l of r.outcome?.lines ?? []) {
+      if (l.kind === 'KNACK') y.knacks += l.points;
+      if (l.kind === 'DATING') {
+        y.datingStarted++;
+        if (!romanceLog.firstDating) romanceLog.firstDating = date;
+        if (!romanceLog.dating.has(l.name)) romanceLog.dating.set(l.name, date);
+      }
+    }
   return r;
 }
-function count(e: EventView, phase: string) {
+function count(e: EventView, phase: string, date: string) {
   if (!y) return;
   y.events++;
   const k = kindOf.get(e.id) ?? '?';
   y.byKind.set(k, (y.byKind.get(k) ?? 0) + 1);
   const tr = triggerOf.get(e.id) ?? '?';
   y.byTrigger.set(tr, (y.byTrigger.get(tr) ?? 0) + 1);
+  if (confessions.has(e.id)) {
+    y.confessions++;
+    if (!romanceLog.firstConfession) romanceLog.firstConfession = date;
+  }
+  if (loversOnly.has(e.id)) y.lovers++;
+  if (anniversaries.has(e.id)) y.anniversaries++;
+  if (friendship.has(e.id)) y.friendship++;
   if (phase === 'REGULAR' || phase === 'PLAYOFF') y.seasonEvents++;
   else y.offEvents++;
   if (!seen.has(e.id)) {
@@ -130,7 +162,7 @@ for (;;) {
   if (cal.year - year0 >= seasons) break;
   if (!y || y.year !== cal.year) {
     if (y) y.levels = await levels();
-    y = { year: cal.year, events: 0, byKind: new Map(), byTrigger: new Map(), seasonDays: 0, seasonEvents: 0, offDays: 0, offEvents: 0, newSeen: 0, slotMs: [], knacks: 0, levels: new Map() };
+    y = { year: cal.year, events: 0, byKind: new Map(), byTrigger: new Map(), seasonDays: 0, seasonEvents: 0, offDays: 0, offEvents: 0, newSeen: 0, slotMs: [], knacks: 0, confessions: 0, datingStarted: 0, lovers: 0, anniversaries: 0, friendship: 0, levels: new Map() };
     years.push(y);
     console.log(`year ${cal.year} (${((performance.now() - t0) / 1000).toFixed(0)}s)`);
   }
@@ -161,7 +193,7 @@ for (;;) {
     }
   }
   if (s.event) {
-    count(s.event, cal.phase);
+    count(s.event, cal.phase, cal.date);
     await play(s.event, cal.date);
     continue;
   }
@@ -171,7 +203,7 @@ for (;;) {
     if (unit('action', cal.date, cal.slot) < 0.15) {
       const r = await job<ActionData>({ kind: 'stageAction', action: 'COACHING' });
       if (r.event) {
-        count(r.event, cal.phase);
+        count(r.event, cal.phase, cal.date);
         await play(r.event, cal.date);
       }
     } else await job<DayData>({ kind: 'advanceDay', action: 'REST' });
@@ -192,13 +224,13 @@ for (;;) {
       const spot = from[Math.floor(unit('spot', cal.date) * from.length)]!.id;
       const r = await job<ActionData>({ kind: 'stageAction', action: 'OUTING', partner, spot });
       if (r.event) {
-        count(r.event, cal.phase);
+        count(r.event, cal.phase, cal.date);
         await play(r.event, cal.date);
       }
     } else if (u < 0.85) {
       const r = await job<ActionData>({ kind: 'stageAction', action: u < 0.55 ? 'TALK' : 'COACHING' });
       if (r.event) {
-        count(r.event, cal.phase);
+        count(r.event, cal.phase, cal.date);
         await play(r.event, cal.date);
       }
     } else await job<DayData>({ kind: 'advanceDay', action: 'REST' });
@@ -256,6 +288,8 @@ const storyRows = mains.map((id) => {
   return [id, ...years.map((x) => `${all.filter((e) => (firstYear.get(e) ?? Infinity) <= x.year).length}/${all.length} ${x.levels.get(id) ?? ''}`)];
 });
 const never = c.events.filter((e) => !seen.has(e.id)).map((e) => e.id);
+const romanceRows = years.map((x) => [String(x.year), String(x.confessions), String(x.datingStarted), String(x.lovers), String(x.anniversaries), String(x.friendship)]);
+const datingRows = [...romanceLog.dating].sort((a, b) => (a[1] < b[1] ? -1 : 1)).map(([n, d]) => [n, d]);
 const text = [
   '# Events (pnpm event-sim)',
   '',
@@ -276,6 +310,14 @@ const text = [
   '',
   mdTable(['who', ...years.map((x) => String(x.year))], storyRows),
   '',
+  '## Romance (T7-17)',
+  '',
+  `Settings partners ${partners || 'default'}. First confession: ${romanceLog.firstConfession || '(none)'}; first day of dating: ${romanceLog.firstDating || '(none)'} (the choices by the seed: about half the confessions are accepted).`,
+  '',
+  mdTable(['year', 'confessions', 'dating started', "lovers' events", 'anniversaries', 'friendship versions'], romanceRows),
+  '',
+  datingRows.length ? mdTable(['dating', 'since'], datingRows) : '(nobody dating)',
+  '',
   '## Who is cast (top 20)',
   '',
   mdTable(['who', 'times'], castRows),
@@ -288,6 +330,7 @@ const text = [
 const json = {
   years: years.map(({ slotMs: _ms, levels: _lv, ...x }) => ({ ...x, byKind: Object.fromEntries(x.byKind), byTrigger: Object.fromEntries(x.byTrigger) })),
   stories: Object.fromEntries(storyRows.map(([id, ...r]) => [id, r])),
+  romance: { firstConfession: romanceLog.firstConfession, firstDating: romanceLog.firstDating, dating: Object.fromEntries(romanceLog.dating) },
   never,
 };
 writeReports(out, { 'event-sim.md': text, 'event-sim.json': `${JSON.stringify(json, null, 2)}\n` });

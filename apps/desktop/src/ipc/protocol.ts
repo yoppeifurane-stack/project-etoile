@@ -51,7 +51,7 @@ export type WorkerJob =
       /** ISO time of creation (the UI's clock). */
       readonly now: string;
       /** The character layer's settings chosen at the start (T6-12; absent: the defaults). */
-      readonly settings?: { readonly fanService: number; readonly romance: number; readonly display: 'FULL' | 'MINIMAL' };
+      readonly settings?: { readonly fanService: number; readonly romance: number; readonly display: 'FULL' | 'MINIMAL'; readonly partners?: 'ONE' | 'MANY' };
     }
   | { readonly kind: 'dashboard' }
   | { readonly kind: 'renameClub'; readonly nickname: string }
@@ -67,6 +67,8 @@ export type WorkerJob =
   | { readonly kind: 'partnerSession' }
   | { readonly kind: 'setMemorialImage'; readonly id: number; readonly hash: string }
   | { readonly kind: 'setMemorialStyle'; readonly style: string }
+  /** A character's FACE SHEET (T7-17): an English face description for the prompts; empty clears it. */
+  | { readonly kind: 'setFaceSheet'; readonly id: string; readonly text: string }
   | { readonly kind: 'setStageMemorial'; readonly id: number | null }
   | { readonly kind: 'characters' }
   | { readonly kind: 'advanceDay'; readonly action?: DayAction }
@@ -78,7 +80,7 @@ export type WorkerJob =
   | { readonly kind: 'replayEvent'; readonly id: string }
   /** Points a player's knacks at an ability (none: her nearest epiphany; T6-11). */
   | { readonly kind: 'setKnackFocus'; readonly playerId: string; readonly ability?: string }
-  | { readonly kind: 'setSetting'; readonly key: 'passGameDays' | 'fanService' | 'romance' | 'display' | 'difficulty'; readonly value: string }
+  | { readonly kind: 'setSetting'; readonly key: 'passGameDays' | 'fanService' | 'romance' | 'display' | 'partners' | 'difficulty'; readonly value: string }
   /** The tutorial (T7-04, docs/02 §15): the state, a guide read, the guides again. */
   | { readonly kind: 'tutorial' }
   | { readonly kind: 'tutorialSeen'; readonly screen: string }
@@ -598,6 +600,7 @@ export type JobResult =
   | { readonly kind: 'partnerSession'; readonly data: { readonly data: PartnerData; readonly outcome?: EventOutcome } }
   | { readonly kind: 'setMemorialImage'; readonly data: MemorialData }
   | { readonly kind: 'setMemorialStyle'; readonly data: MemorialData }
+  | { readonly kind: 'setFaceSheet'; readonly data: CharactersData }
   | { readonly kind: 'setStageMemorial'; readonly data: MemorialData }
   | { readonly kind: 'characters'; readonly data: CharactersData }
   | { readonly kind: 'advanceDay'; readonly data: DayData }
@@ -1371,7 +1374,7 @@ export interface DayData {
 }
 
 /** The milestones of a memorial picture (docs/02 §11.11). */
-export type MemorialKind = 'FIRST_WIN' | 'FIRST_PLAYOFF' | 'BOWL' | 'AWARD' | 'RECORD' | 'BOND5' | 'FINALE' | 'RETIRE' | 'HOF';
+export type MemorialKind = 'FIRST_WIN' | 'FIRST_PLAYOFF' | 'BOWL' | 'AWARD' | 'RECORD' | 'BOND5' | 'FINALE' | 'RETIRE' | 'HOF' | 'CONFESSION' | 'DATING_1Y' | 'EVENT';
 
 /** A milestone just reached (T6-13). */
 export interface MemorialNotice {
@@ -1386,8 +1389,10 @@ export interface MemorialData {
     readonly kind: MemorialKind;
     readonly date: string;
     readonly names: readonly string[];
-    /** An award's or a record's code. */
+    /** An award's or a record's code (an event picture's: the event id). */
     readonly detail?: string;
+    /** An event picture's title (T7-17). */
+    readonly title?: string;
     readonly prompt: string;
     /** The imported picture (art library hash). */
     readonly hash?: string;
@@ -1474,7 +1479,7 @@ export interface EventOutcome {
   /** The character said no herself (her level was under the choice's). */
   readonly refused: boolean;
   readonly lines: readonly {
-    readonly kind: 'AFFINITY' | 'MORALE' | 'KNACK' | 'COSTUME';
+    readonly kind: 'AFFINITY' | 'MORALE' | 'KNACK' | 'COSTUME' | 'DATING';
     /**
      * KNACK: the ability's name (`level` = the knack's level, `points` = the knack points gained,
      * `levelUp` = they made a new level, `toNext` = points to the next level); COSTUME: the outfit's name.
@@ -1519,6 +1524,8 @@ export interface GameSettings {
   readonly romance: number;
   /** How much of the character layer shows: MINIMAL keeps the competitive game only. */
   readonly display: 'FULL' | 'MINIMAL';
+  /** Whom the GM may date at once (T7-17). */
+  readonly partners: 'ONE' | 'MANY';
   readonly difficulty: Difficulty;
 }
 
@@ -1601,6 +1608,8 @@ export interface CharactersData {
       readonly looks: { readonly hairJa: string; readonly eyesJa: string; readonly skinJa?: string; readonly bodyJa?: string; readonly vibeJa: string };
       /** A rival's main character (her nickname). */
       readonly rivalOf?: string;
+      /** The user's FACE SHEET for her (English; T7-17), empty when unset. */
+      readonly faceSheet: string;
     };
   })[];
   readonly generated: readonly (CharacterPicture & {

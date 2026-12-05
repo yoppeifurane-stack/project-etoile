@@ -26,6 +26,18 @@ interface Found {
   readonly detail?: string;
 }
 
+/**
+ * The kinds added by T7-17 live in the key's prefix (`CONFESSION:12`, `EVENT:<event id>`): the
+ * table's `kind` column has a CHECK of the first nine, and the save format stays as it is (ADR-012),
+ * so the column keeps a stand-in of the old kinds.
+ */
+const KEYED_KINDS: readonly MemorialKind[] = ['CONFESSION', 'DATING_1Y', 'EVENT'];
+const columnKind = (k: MemorialKind) => (KEYED_KINDS.includes(k) ? 'BOND5' : k);
+const rowKind = (r: Record<string, unknown>): MemorialKind => {
+  const k = String(r['memorial_key']).split(':')[0] as MemorialKind;
+  return KEYED_KINDS.includes(k) ? k : (String(r['kind']) as MemorialKind);
+};
+
 const ids = (rows: readonly Record<string, unknown>[], col = 'player_id') =>
   rows.map((r) => Number(r[col]));
 
@@ -119,7 +131,7 @@ async function keepBest(db: SqlExecutor, stat: string, through: number, best: Be
 }
 
 /** The milestones reached so far (the keys already kept are skipped by the caller). */
-async function milestones(db: SqlExecutor, records: boolean): Promise<Found[]> {
+async function milestones(db: SqlExecutor, records: boolean, date: string): Promise<Found[]> {
   const out: Found[] = [];
   const st = await turnState(db);
   const user = '(SELECT team_id FROM teams WHERE is_user = 1)';
@@ -215,7 +227,25 @@ async function milestones(db: SqlExecutor, records: boolean): Promise<Found[]> {
     `SELECT hof_id, player_id FROM hall_of_fame WHERE primary_team_id = ${user} AND player_id IS NOT NULL ORDER BY hof_id`,
   ))
     out.push({ key: `HOF:${String(r['hof_id'])}`, kind: 'HOF', cast: [Number(r['player_id'])] });
+  // Dating (T7-17): the confession, then a year together (the day kept as YYYYMMDD).
+  const today = Number(date.replaceAll('-', ''));
+  for (const r of await db.query("SELECT scope, value FROM story_flags WHERE flag = 'dating' AND scope LIKE 'P%' ORDER BY scope")) {
+    const id = Number(String(r['scope']).slice(1));
+    out.push({ key: `CONFESSION:${id}`, kind: 'CONFESSION', cast: [id] });
+    if (today >= Number(r['value']) + 10000) out.push({ key: `DATING_1Y:${id}`, kind: 'DATING_1Y', cast: [id] });
+  }
   return out;
+}
+
+/**
+ * A unique character's look in the prompts: her looks, with the user's FACE SHEET (T7-17) as the
+ * face to keep when there is one (the looks still give the hair and the build).
+ * @see docs/11 §5.3
+ */
+export function lookOf(looks: string | undefined, sheet: string | undefined): string | undefined {
+  const face = sheet?.trim();
+  if (!face) return looks;
+  return looks ? `${looks}; FACE SHEET (keep this exact face): ${face}` : `FACE SHEET (keep this exact face): ${face}`;
 }
 
 /** The prompt of a memorial (the user's style, else the template's). @see docs/11 §5.3 */
@@ -236,7 +266,8 @@ async function promptOf(
     if (!p) continue;
     const profile = await playerProfile(db, `P${id}`);
     const [ch] = await db.query('SELECT content_key FROM characters WHERE player_id = ?', [id]);
-    const look = ch ? content().characters.find((x) => x.id === String(ch['content_key']))?.looks.en : undefined;
+    const key = ch ? String(ch['content_key']) : undefined;
+    const look = key ? lookOf(content().characters.find((x) => x.id === key)?.looks.en, await setting(db, `faceSheet:${key}`)) : undefined;
     people.push({
       ...(look ? { look } : {}),
       teamStyle: '',
@@ -249,9 +280,11 @@ async function promptOf(
       memo: profile.memo,
     });
   }
+  const art = kind === 'EVENT' ? content().events.find((e) => e.id === detail)?.art : undefined;
   return memorialPrompt(content().memorials, {
     kind,
-    detail,
+    detail: kind === 'EVENT' ? '' : detail,
+    ...(art ? { scene: art } : {}),
     style: (await setting(db, 'memorialStyle')) ?? '',
     weather,
     colors: club.colors,
@@ -274,7 +307,7 @@ export async function detectMemorials(
   const known = new Set(
     (await db.query('SELECT memorial_key FROM memorial_art')).map((r) => String(r['memorial_key'])),
   );
-  const fresh = (await milestones(db, records)).filter((f) => !known.has(f.key));
+  const fresh = (await milestones(db, records, date)).filter((f) => !known.has(f.key));
   const out: MemorialNotice[] = [];
   for (const f of fresh) {
     const prompt = await promptOf(db, f.kind, f.cast, f.detail ?? '', weather);
@@ -283,7 +316,7 @@ export async function detectMemorials(
         sql: `INSERT OR IGNORE INTO memorial_art (memorial_key, kind, date, cast_json, detail, weather, prompt_en, unlocked_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
         params: [
           f.key,
-          f.kind,
+          columnKind(f.kind),
           date,
           JSON.stringify(f.cast.map((id) => `P${id}`)),
           f.detail ?? '',
@@ -296,6 +329,21 @@ export async function detectMemorials(
     out.push({ kind: f.kind, names: await namesOf(db, f.cast) });
   }
   return out;
+}
+
+/**
+ * The picture of a key intimate event just played (T7-17, the event's `art`): kept in the memorial
+ * list once, with its prompt (`EVENT:<event id>`).
+ * @see docs/11 §5.3, docs/02 §11.11
+ */
+export async function eventMemorial(db: SqlExecutor, eventId: string, cast: readonly number[], date: string, weather: string): Promise<void> {
+  const prompt = await promptOf(db, 'EVENT', cast, eventId, weather);
+  await db.execBatch([
+    {
+      sql: `INSERT OR IGNORE INTO memorial_art (memorial_key, kind, date, cast_json, detail, weather, prompt_en, unlocked_at) VALUES (?, 'BOND5', ?, ?, ?, ?, ?, ?)`,
+      params: [`EVENT:${eventId}`, date, JSON.stringify(cast.map((id) => `P${id}`)), eventId, weather, prompt, date],
+    },
+  ]);
 }
 
 async function namesOf(db: SqlExecutor, cast: readonly number[]): Promise<string[]> {
@@ -322,15 +370,17 @@ const castOf = (json: unknown): number[] =>
 export async function memorialData(db: SqlExecutor): Promise<MemorialData> {
   if ((await setting(db, 'memorialTemplate')) !== content().memorials.version) await rewriteUnused(db);
   const rows = await db.query('SELECT * FROM memorial_art ORDER BY date DESC, memorial_id DESC');
+  const titles = new Map(content().events.map((e) => [e.id, e.titleJa]));
   const items = [];
   for (const r of rows)
     items.push({
       id: Number(r['memorial_id']),
-      kind: String(r['kind']) as MemorialKind,
+      kind: rowKind(r),
       date: String(r['date']),
       names: await namesOf(db, castOf(r['cast_json'])),
       prompt: String(r['prompt_en']),
       ...(r['detail'] ? { detail: String(r['detail']) } : {}),
+      ...(rowKind(r) === 'EVENT' && titles.has(String(r['detail'])) ? { title: titles.get(String(r['detail']))! } : {}),
       ...(r['asset_hash'] !== null ? { hash: String(r['asset_hash']) } : {}),
     });
   const hung = await setting(db, 'stageMemorial');
@@ -388,7 +438,7 @@ async function rewriteUnused(db: SqlExecutor): Promise<void> {
   )) {
     const prompt = await promptOf(
       db,
-      String(r['kind']),
+      rowKind(r),
       castOf(r['cast_json']),
       String(r['detail']),
       String(r['weather']),
@@ -418,6 +468,22 @@ export async function setMemorialStyle(db: SqlExecutor, style: string): Promise<
   ]);
   await rewriteUnused(db);
   return memorialData(db);
+}
+
+/**
+ * A character's FACE SHEET (T7-17): kept in `game_settings` (`faceSheet:<id>`; empty removes it), and
+ * the prompts not yet used are written again with it.
+ * @see docs/11 §5.3
+ */
+export async function setFaceSheet(db: SqlExecutor, id: string, text: string): Promise<void> {
+  if (!content().characters.some((c) => c.id === id)) throw new Error(`no character ${id}`);
+  const face = text.trim().replace(/\s+/g, ' ').slice(0, 1000);
+  await db.execBatch([
+    face
+      ? { sql: 'INSERT OR REPLACE INTO game_settings (key, value) VALUES (?, ?)', params: [`faceSheet:${id}`, face] }
+      : { sql: 'DELETE FROM game_settings WHERE key = ?', params: [`faceSheet:${id}`] },
+  ]);
+  await rewriteUnused(db);
 }
 
 /** Hangs a memorial picture on the stage (null: takes it down). @see docs/11 §5.3 */

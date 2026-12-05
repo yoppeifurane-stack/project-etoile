@@ -29,7 +29,7 @@ export function NewGame({
 }) {
   const [nickname, setNickname] = useState(defaultNickname);
   const [difficulty, setDifficulty] = useState<Difficulty>('NORMAL');
-  const [character, setCharacter] = useState<CharacterChoice>({ fanService: 1, romance: 1, display: 'FULL' });
+  const [character, setCharacter] = useState<CharacterChoice>({ fanService: 1, romance: 1, display: 'FULL', partners: 'MANY' });
   const ok = validNickname(nickname);
   return (
     <form

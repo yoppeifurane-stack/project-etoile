@@ -29,3 +29,22 @@ describe('the events lint (T6-09, docs/02 §11.8)', () => {
     assert.ok(issues(ev({ kind: 'STORY', repeatable: true })).length > 0);
   });
 });
+
+describe('the romance lint (T7-17, docs/02 §11.5)', () => {
+  const yes = { id: 'yes', textJa: 'x', effects: [{ type: 'DATING', role: 'A' }] };
+  const no = { id: 'no', textJa: 'y', decline: true };
+  const confession = (o: Record<string, unknown> = {}) => ev({ romance: 2, requires: { relation: { A: 'NOT_DATING' }, dating: 'OPEN' }, choices: [yes, no], ...o });
+  it('passes a confession with a decline', () => assert.deepEqual(issues(confession()), []));
+  it('wants romance 2, a decline, NOT_DATING, and never dating without a choice', () => {
+    assert.ok(issues(confession({ romance: 1 })).includes('error:e.romance'));
+    assert.ok(issues(confession({ choices: [yes] })).includes('error:e.choices'));
+    assert.ok(issues(confession({ requires: {} })).includes('error:e.requires.relation'));
+    assert.ok(issues(ev({ romance: 2, requires: { relation: { A: 'NOT_DATING' } }, effects: [{ type: 'DATING', role: 'A' }] })).includes('error:e.effects'));
+    assert.ok(issues(confession({ choices: [yes, { ...no, effects: [{ type: 'DATING', role: 'A' }] }] })).includes('error:e.choices'));
+  });
+  it('wants DATING for an anniversary and the lovers events at romance 2', () => {
+    assert.ok(issues(ev({ romance: 2, trigger: 'AUTO', when: { anniversaryOf: 'A' } })).includes('error:e.requires.relation'));
+    assert.ok(issues(ev({ romance: 1, requires: { relation: { A: 'DATING' } } })).includes('error:e.romance'));
+    assert.deepEqual(issues(ev({ romance: 2, trigger: 'AUTO', when: { anniversaryOf: 'A' }, requires: { relation: { A: 'DATING' } } })), []);
+  });
+});
