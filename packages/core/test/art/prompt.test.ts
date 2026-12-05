@@ -140,15 +140,17 @@ describe('prompt helper (docs/11 §5.2)', () => {
     assert.match(text, /膝上の立ちポーズ、単色の背景$/);
   });
 
-  it('always states an adult woman of 21 or more (docs/11 §8)', () => {
+  it('always states an adult woman of 20 or more (docs/11 §8)', () => {
     const young = buildPrompt(DEFAULT_TEMPLATES[0]!, { ...input, age: 19 });
-    assert.match(young, /adult woman, 21 years old/);
+    assert.match(young, /adult woman, 20 years old/);
+    // The young club's players (ADR-010) are 20 and say so.
+    assert.match(buildPrompt(DEFAULT_TEMPLATES[0]!, { ...input, age: 20 }), /adult woman, 20 years old/);
     const bare = fillTemplate(
       '{hair_color} hair, {framing}',
       { hair_color: 'red', framing: 'x' },
       'en',
     );
-    assert.equal(bare, 'adult woman, 21 years old,\nred hair, x');
+    assert.equal(bare, 'adult woman, 20 years old,\nred hair, x');
     const ja = fillTemplate('{hair_color}の髪', { hair_color: '赤', age: '30' }, 'ja');
     assert.equal(ja, '成人女性、30歳、\n赤の髪');
   });

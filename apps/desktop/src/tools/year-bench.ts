@@ -4,7 +4,9 @@
  * the games, the SQL (the slowest statements), the rest of the worker's own code (the AI GM, growth,
  * the calendar). The events are answered with their first choice; game days are passed.
  * Run with vite-node (the worker's content is bundled by Vite):
- *   pnpm year-bench [--years 1] [--seed 20270301] [--workers N] [--load league.db] [--top 15] [--store sqljs|file]
+ *   pnpm year-bench [--years 1] [--seed 20270301] [--workers N] [--load league.db] [--top 15] [--store sqljs|file] [--team]
+ * `--team` prints the user's club at every new year (ADR-010: how the young club grows): the last
+ * season's record, the TSI and its rank, the mean OVR of the best 24 and of the roster, the mean age.
  * `--load` starts from a saved league (e.g. a league-sim `--save` of year 20) to see how a long game slows.
  * `--store file` runs the SQL on a database file (node:sqlite, WAL, as the app's Rust store opens it)
  * and passes every query and result through JSON, like the app's IPC; `sqljs` (the default) is the
@@ -18,10 +20,12 @@ import { tmpdir } from 'node:os';
 import { nodeSqliteExecutor } from '@etoile/persistence/node';
 import initSqlJs from 'sql.js';
 import type { MatchSetup } from '@etoile/engine';
-import { cachedReads, migrate, type SqlStatement } from '@etoile/persistence';
+import { cachedReads, leagueClubs, loadLeagueRows, loadTeam, migrate, type SqlStatement } from '@etoile/persistence';
+import { ovr } from '@etoile/core';
+import { teamStrength } from '@etoile/engine';
 import { createMatchPool, defaultWorkers } from '../../../../tools/lib/match-pool.ts';
 import { arg, intArg } from '../../../../tools/lib/cli.ts';
-import type { DayData, StageData } from '../ipc/protocol.ts';
+import type { DashboardData, DayData, RosterData, StageData } from '../ipc/protocol.ts';
 import { sqlJsExecutor } from '../save-slots/browser-store.ts';
 import { content } from '../worker/content.ts';
 import { setAutopilot } from '../worker/contracts.ts';
@@ -34,6 +38,7 @@ const workers = intArg('workers', defaultWorkers());
 const top = intArg('top', 15);
 const loadPath = arg('load', '');
 const store = arg('store', 'sqljs');
+const team = process.argv.includes('--team');
 if (store !== 'sqljs' && store !== 'file') throw new Error('--store must be sqljs or file');
 const root = resolve(dirname(new URL(import.meta.url).pathname), '../../../..');
 
@@ -139,10 +144,38 @@ const t0 = performance.now();
 let stops = 0;
 let lastYear = year0;
 let lap = t0;
+/** The user's club now (`--team`). */
+const teamLine = async (label: string) => {
+  const d = await job<DashboardData>({ kind: 'dashboard' });
+  const r = await job<RosterData>({ kind: 'roster' });
+  const ovrs = r.players.map((p) => p.ovr).sort((a, b) => b - a);
+  const mean = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length);
+  const [rec] = await db.query(
+    `SELECT SUM(CASE WHEN (m.home_team_id = t.team_id AND m.home_score > m.away_score) OR (m.away_team_id = t.team_id AND m.away_score > m.home_score) THEN 1 ELSE 0 END) AS w,
+            SUM(CASE WHEN (m.home_team_id = t.team_id AND m.home_score < m.away_score) OR (m.away_team_id = t.team_id AND m.away_score < m.home_score) THEN 1 ELSE 0 END) AS l
+       FROM matches m JOIN teams t ON t.is_user = 1 AND (m.home_team_id = t.team_id OR m.away_team_id = t.team_id)
+      WHERE m.status = 'FINAL' AND m.turn_code LIKE 'W%' AND m.season_id = (SELECT current_season_id FROM save_meta WHERE id = 1) - 1`,
+  );
+  const league = await loadLeagueRows(db);
+  const clubs = await leagueClubs(db);
+  const tsi = [];
+  for (const k of clubs) tsi.push({ user: k.user, v: teamStrength(await loadTeam(db, k.abbr, c, { league }), (p) => ovr(p, c.ratings)) });
+  const ai = tsi.filter((x) => !x.user).map((x) => x.v);
+  const mine = tsi.find((x) => x.user)!.v;
+  const rank = 1 + tsi.filter((x) => x.v > mine).length;
+  console.log(
+    `  [team ${label}] AI TSI mean ${mean(ai).toFixed(1)} (min ${Math.min(...ai).toFixed(1)}, max ${Math.max(...ai).toFixed(1)}) · user rank ${rank}/32 by TSI (${mine.toFixed(1)})`,
+  );
+  console.log(
+    `  [team ${label}] last season ${Number(rec?.['w'] ?? 0)}-${Number(rec?.['l'] ?? 0)} · TSI ${d.user.tsi.toFixed(1)} · best 24 OVR ${mean(ovrs.slice(0, 24)).toFixed(1)} · roster OVR ${mean(ovrs).toFixed(1)} · age ${mean(r.players.map((p) => p.age)).toFixed(1)}`,
+  );
+};
+if (team) await teamLine(String(year0));
 for (;;) {
   const s = await job<StageData>({ kind: 'stage' });
   if (s.calendar.year !== lastYear) {
     console.log(`year ${lastYear}: ${((performance.now() - lap) / 1000).toFixed(1)}s`);
+    if (team) await teamLine(String(s.calendar.year));
     lap = performance.now();
     lastYear = s.calendar.year;
   }

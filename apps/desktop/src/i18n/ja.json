@@ -96,6 +96,7 @@
   "dash.newsTrade": "{turn}　トレード成立：{a}（{aGave}）⇄ {b}（{bGave}）",
   "dash.newsBailout": "{turn}　{club} の経営危機に、オーナーが ${amount}M を増資",
   "dash.newsExpansion": "{departed} が撤退し、拡張球団 {club} が加盟。拡張ドラフトで {n} 人を指名した。",
+  "dash.newsExpansionYoung": "{departed} が撤退し、拡張球団 {club} が加盟。全員20歳の若いチームで、ここから育てる。",
   "app.oldFormat": "旧形式のため読み込めません。ニューゲームから始めてください。",
   "dash.standings": "順位（{division}）",
   "dash.col.team": "チーム",

@@ -239,7 +239,7 @@ async function expansionStatements(db: SqlExecutor, g: ReturnType<typeof newGame
   const st = await turnState(db);
   out.push({
     sql: `INSERT INTO news (season_id, turn_index, kind, importance, refs_json) VALUES (?, ?, 'EXPANSION', 3, ?)`,
-    params: [st.seasonId, st.turnIndex, JSON.stringify({ departed: `${d.city} ${d.nickname}`, picks: g.expansion.picks.length, turnCode: st.turnCode })],
+    params: [st.seasonId, st.turnIndex, JSON.stringify({ departed: `${d.city} ${d.nickname}`, picks: 0, turnCode: st.turnCode })],
   });
   return out;
 }

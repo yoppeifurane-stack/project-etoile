@@ -1,7 +1,7 @@
 /** A new game's league (docs/02 §4.2, §14; T3-03). */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { newGameLeague, validNickname } from '../../src/index.ts';
+import { newGameLeague, ovr, validNickname } from '../../src/index.ts';
 import { content } from '../support/content.ts';
 
 const c = content();
@@ -11,9 +11,9 @@ describe('new game league (T3-03)', () => {
   it('32 rosters with chemistry; the user club is the Las Vegas slot', () => {
     assert.equal(base.rosters.size, 32);
     assert.equal(base.userTeam, 'LVE');
-    // 31 AI clubs + the departed club's 45 players dispersed, less the expansion picks.
+    // 31 AI clubs + the departed club's 45 players dispersed + the user's 45 new ones (ADR-010).
     const total = [...base.rosters.values()].reduce((s, r) => s + r.team.players.length, 0);
-    assert.equal(total, 31 * 45 + 45 + 45 - base.expansion.picks.length);
+    assert.equal(total, 31 * 45 + 45 + 45);
     assert.equal(base.rosters.get('LVE')!.team.players.length, 45);
     for (const r of base.rosters.values()) {
       assert.equal(r.profiles.size, r.team.players.length);
@@ -21,28 +21,30 @@ describe('new game league (T3-03)', () => {
     }
   });
 
-  it('the expansion club (ADR-008): the main nine, picks within the limits, TSI under the AI clubs', () => {
+  it('the expansion club (ADR-008, ADR-010): the main nine and new players, all 20, raw, with very high potential', () => {
     const e = base.expansion;
     assert.equal(e.characters.size, 9);
     const lve = base.rosters.get('LVE')!;
     const eva = lve.team.players.find((p) => p.id === e.characters.get('eva'));
     assert.equal(eva?.name, 'Eva Carlisle');
+    for (const p of lve.team.players) {
+      const prof = lve.profiles.get(p.id)!;
+      assert.equal(prof.age, 20, p.id);
+      assert.ok(prof.potential === 'S' || prof.potential === 'A', `${p.id} ${prof.potential}`);
+      assert.ok(ovr(p, c.ratings) <= c.expansion.start.max + 3, `${p.id} ${ovr(p, c.ratings)}`);
+    }
     assert.equal(lve.profiles.get(eva!.id)!.potential, 'S');
-    const perClub = new Map<string, number>();
-    for (const p of e.picks) perClub.set(p.from, (perClub.get(p.from) ?? 0) + 1);
-    assert.ok([...perClub.values()].every((n) => n <= c.expansion.draft.maxPerClub));
-    assert.ok(e.picks.length <= c.expansion.draft.picks);
-    assert.ok(e.tsi.user <= e.tsi.target + 1e-9);
-    assert.ok(e.tsi.user <= e.tsi.aiMin - c.balance.expansion!.belowWorst + 1e-9);
+    // Far under every AI club; nobody comes from them.
+    assert.ok(e.tsi.user < e.tsi.aiMin - 5, JSON.stringify(e.tsi));
+    const aiIds = new Set([...base.rosters].filter(([id]) => id !== 'LVE').flatMap(([, r]) => r.team.players.map((p) => p.id)));
+    assert.ok(lve.team.players.every((p) => !aiIds.has(p.id)));
     assert.equal(e.dispersal.length, 45);
   });
 
-  it('the difficulty sets the starting TSI gap: Rookie > Normal > Veteran > Legend', () => {
+  it('the difficulty sets the starting level: Rookie > Normal > Veteran > Legend', () => {
     const tsi = (d: 'ROOKIE' | 'NORMAL' | 'VETERAN' | 'LEGEND') => newGameLeague({ content: c, masterSeed: 5n, difficulty: d }).expansion.tsi;
     const [r, n, v, l] = [tsi('ROOKIE'), tsi('NORMAL'), tsi('VETERAN'), tsi('LEGEND')];
     assert.ok(r.user > n.user && n.user > v.user && v.user > l.user, JSON.stringify([r, n, v, l]));
-    // Close to the gap under the mean (within 1.5 TSI points).
-    assert.ok(Math.abs(n.user - (n.aiMean - 9)) < 1.5, JSON.stringify(n));
   });
 
   it('a nickname renames the user club (the city stays); bad ones are refused', () => {
