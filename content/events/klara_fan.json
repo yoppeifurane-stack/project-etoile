@@ -486,7 +486,7 @@
       "id": "klara_fan_06",
       "kind": "FANSERVICE",
       "trigger": "AUTO",
-      "titleJa": "浮かぶ練習",
+      "titleJa": "水の上のストレッチ",
       "when": {
         "dayKinds": [
           "RECOVERY"

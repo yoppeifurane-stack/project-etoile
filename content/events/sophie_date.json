@@ -636,7 +636,7 @@
       "id": "sophie_date_08",
       "kind": "DATE",
       "trigger": "OUTING",
-      "titleJa": "砂漠の湯けむり",
+      "titleJa": "星降る足湯",
       "when": {
         "locations": [
           "onsen"

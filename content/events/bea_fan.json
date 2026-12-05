@@ -530,7 +530,7 @@
       "id": "bea_fan_07",
       "kind": "FANSERVICE",
       "trigger": "AUTO",
-      "titleJa": "湯上がりの見回り",
+      "titleJa": "夜更けのアライグマ",
       "when": {
         "phases": [
           "PRESEASON"
