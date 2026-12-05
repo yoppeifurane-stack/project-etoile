@@ -212,3 +212,36 @@ describe('costume effects (T6-15)', () => {
     assert.deepEqual(d.costumes, ['P9:EVENT_2']);
   });
 });
+
+describe('romance: confession, dating, anniversary (T7-17, docs/02 §11.5)', () => {
+  const dating = (o: Partial<EventContext> = {}, d?: string) =>
+    ctx({ settings: { fanService: 1, romance: 2, partners: 'MANY' }, people: ctx().people.map((p) => (p.playerId === 'P2' && d ? { ...p, dating: d } : p)), ...o });
+  it('the lovers events cast only the one the GM dates; a confession only one who is not', () => {
+    const lover = ev({ id: 'lv', romance: 2, trigger: 'AUTO', cast: [{ role: 'A', where: { unique: true } }], requires: { relation: { A: 'DATING' } } });
+    assert.equal(eventCast(lover, dating({ trigger: 'AUTO' })), undefined);
+    assert.deepEqual(eventCast(lover, dating({ trigger: 'AUTO' }, '2027-03-01')), { A: 'P2' });
+    const conf = ev({ id: 'cf', romance: 2, cast: [{ role: 'A', char: 'eva' }], requires: { relation: { A: 'NOT_DATING' } } });
+    assert.deepEqual(eventCast(conf, dating({ partner: 'P2' })), { A: 'P2' });
+    assert.equal(eventCast(conf, dating({ partner: 'P2' }, '2027-03-01')), undefined);
+  });
+  it('one partner at most: no other confession while dating, the friendship version instead', () => {
+    const open = ev({ id: 'o', romance: 2, cast: [{ role: 'A', char: 'sophie' }], requires: { dating: 'OPEN' } });
+    const taken = ev({ id: 't', romance: 2, cast: [{ role: 'A', char: 'sophie' }], requires: { dating: 'TAKEN' } });
+    assert.equal(eventOpen(open, dating({}, '2027-03-01')), true, 'several partners allowed');
+    assert.equal(eventOpen(taken, dating({}, '2027-03-01')), false);
+    const one = (d?: string) => dating({ settings: { fanService: 1, romance: 2, partners: 'ONE' } }, d);
+    assert.equal(eventOpen(open, one()), true);
+    assert.equal(eventOpen(taken, one()), false);
+    assert.equal(eventOpen(open, one('2027-03-01')), false);
+    assert.equal(eventOpen(taken, one('2027-03-01')), true);
+  });
+  it('the anniversary: the same day, a year or more later', () => {
+    const a = ev({ id: 'an', romance: 2, trigger: 'AUTO', cast: [{ role: 'A', where: { unique: true } }], when: { anniversaryOf: 'A' }, requires: { relation: { A: 'DATING' } } });
+    assert.equal(eventCast(a, dating({ trigger: 'AUTO' }, '2027-10-05')), undefined, 'not the day itself');
+    assert.deepEqual(eventCast(a, dating({ trigger: 'AUTO' }, '2026-10-05')), { A: 'P2' });
+    assert.equal(eventCast(a, dating({ trigger: 'AUTO' }, '2026-10-06')), undefined);
+  });
+  it('a DATING effect names the cast member', () => {
+    assert.deepEqual(eventDeltas([{ type: 'DATING', role: 'A' }], { A: 'P2' }, rel).dating, ['P2']);
+  });
+});

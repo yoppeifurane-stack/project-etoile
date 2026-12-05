@@ -9,6 +9,8 @@ export interface CharacterChoice {
   readonly fanService: number;
   readonly romance: number;
   readonly display: 'FULL' | 'MINIMAL';
+  /** Whom the GM may date at once (T7-17). */
+  readonly partners: 'ONE' | 'MANY';
 }
 
 export function CharacterSettings({ value, busy, onChange }: { value: CharacterChoice; busy?: boolean; onChange: (v: CharacterChoice) => void }) {
@@ -28,6 +30,7 @@ export function CharacterSettings({ value, busy, onChange }: { value: CharacterC
     <div className="character-settings">
       {group('fanService', [0, 1, 2, 3])}
       {group('romance', [0, 1, 2])}
+      {value.romance === 2 && group('partners', ['MANY', 'ONE'])}
       {group('display', ['FULL', 'MINIMAL'])}
     </div>
   );

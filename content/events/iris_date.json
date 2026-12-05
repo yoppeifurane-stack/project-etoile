@@ -474,7 +474,11 @@
         ],
         "level": {
           "A": 5
-        }
+        },
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "OPEN"
       },
       "fanService": 0,
       "romance": 2,
@@ -511,6 +515,10 @@
               "type": "AFFINITY",
               "role": "A",
               "size": "L"
+            },
+            {
+              "type": "DATING",
+              "role": "A"
             }
           ],
           "reply": [

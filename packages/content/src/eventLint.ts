@@ -56,6 +56,20 @@ export function checkEvents(events: readonly { readonly pack: string; readonly e
     for (const x of effectsOf(e)) if (x.type !== 'FLAG' || x.role) role(x.role, 'effects.role');
     for (const r of Object.keys(e.requires.level)) role(r, 'requires.level');
     role(e.when.birthdayOf, 'when.birthdayOf');
+    role(e.when.anniversaryOf, 'when.anniversaryOf');
+    for (const r of Object.keys(e.requires.relation)) role(r, 'requires.relation');
+    // T7-17: dating is romance 2 only, it starts with a choice she can be turned down on, and the
+    // anniversaries and the lovers' events need it.
+    const dating = effectsOf(e).filter((x) => x.type === 'DATING');
+    const lovers = Object.values(e.requires.relation).includes('DATING');
+    if ((dating.length > 0 || lovers || e.requires.dating) && e.romance < 2) fail(pack, e, 'romance', 'dating needs romance 2');
+    if (e.effects.some((x) => x.type === 'DATING')) fail(pack, e, 'effects', 'dating starts with a choice, never by itself');
+    if (e.choices.some((c) => c.effects.some((x) => x.type === 'DATING')) && !e.choices.some((c) => c.decline)) fail(pack, e, 'choices', 'a confession needs a declining choice beside it');
+    if (e.choices.some((c) => c.decline && c.effects.some((x) => x.type === 'DATING'))) fail(pack, e, 'choices', 'a declining choice cannot start dating');
+    for (const x of dating) if (x.type === 'DATING' && e.requires.relation[x.role] !== 'NOT_DATING') fail(pack, e, 'requires.relation', `a confession needs ${x.role}: NOT_DATING`);
+    if (e.when.anniversaryOf && e.requires.relation[e.when.anniversaryOf] !== 'DATING') fail(pack, e, 'requires.relation', 'an anniversary needs DATING');
+    if (e.requires.dating === 'TAKEN' && dating.length > 0) fail(pack, e, 'requires.dating', 'the friendship version cannot start dating');
+    if (e.art && e.romance < 2 && e.fanService < 2) fail(pack, e, 'art', 'an event picture is for a key romance or fan-service scene', 'warning');
     // docs/02 §11.5: an intimate choice always sits beside one that declines.
     if (e.choices.some((c) => c.intimate) && !e.choices.some((c) => c.decline)) fail(pack, e, 'choices', 'an intimate choice needs a declining one beside it');
     for (const c of e.choices) {

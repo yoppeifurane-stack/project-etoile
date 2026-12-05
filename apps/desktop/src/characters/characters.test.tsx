@@ -23,6 +23,7 @@ const profile = {
   catchphraseJa: 'ほら、言ってみて？',
   storyJa: '言葉の壁。',
   looks: { hairJa: '栗色の巻き髪', eyesJa: '緑', vibeJa: 'すらりとした' },
+  faceSheet: '',
 };
 const data: CharactersData = {
   userClub: club,
@@ -51,5 +52,22 @@ describe('Characters (T6-08)', () => {
     fireEvent.click(screen.getByRole('button', { name: '一覧に戻る' }));
     fireEvent.click(screen.getByRole('tab', { name: 'アルバム・回想' }));
     expect(screen.getByRole('region', { name: 'アルバム' })).toBeTruthy();
+  });
+});
+
+describe('the FACE SHEET (T7-17)', () => {
+  it('a main character has one on her profile; saved with its id', () => {
+    const saved: [string, string][] = [];
+    render(<Characters data={data} album={{ characters: [] }} onFaceSheet={(id, text) => saved.push([id, text])} />);
+    fireEvent.click(screen.getByRole('button', { name: /ソフィー/ }));
+    const box = screen.getByRole('textbox', { name: 'FACE SHEET（顔の設定）' });
+    const save = screen.getByRole('button', { name: '保存' }) as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    fireEvent.change(box, { target: { value: 'soft oval face' } });
+    fireEvent.click(save);
+    expect(saved).toEqual([['sophie', 'soft oval face']]);
+    fireEvent.click(screen.getByRole('button', { name: '一覧に戻る' }));
+    fireEvent.click(screen.getByRole('button', { name: /ルアナ/ }));
+    expect(screen.queryByRole('textbox', { name: 'FACE SHEET（顔の設定）' })).toBeNull();
   });
 });

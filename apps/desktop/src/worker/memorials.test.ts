@@ -6,7 +6,9 @@ import { describe, expect, it } from 'vitest';
 import { browserSaveStore } from '../save-slots/browser-store.ts';
 import { runJob } from './jobs.ts';
 import { content } from './content.ts';
-import type { AlbumData, DayData, MemorialData, StageData } from '../ipc/protocol.ts';
+import type { AlbumData, CharactersData, DayData, MemorialData, StageData } from '../ipc/protocol.ts';
+import { eventMemorial } from './memorials.ts';
+import { datingFromLog } from './events.ts';
 
 const require = createRequire(import.meta.url);
 const dist = dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
@@ -89,5 +91,48 @@ describe('the team milestones (T7-11, ADR-011)', () => {
     expect(win.names).toHaveLength(3);
     expect(win.names[0]).toBe('エヴァ');
     expect(win.prompt).toContain(content().characters.find((c) => c.id === 'eva')!.looks.en!);
+  });
+});
+
+describe('romance memorials, the FACE SHEET and event pictures (T7-17)', () => {
+  it('the confession and a year of dating make memorials; the face sheet goes into the prompts', { timeout: 240_000 }, async () => {
+    const db = browserSaveStore(await sqlJs).executor;
+    await runJob({ kind: 'newGame', masterSeed: '20270304', difficulty: 'NORMAL', now: '2027-03-01T10:00:00Z', start: 'O1' }, db);
+    const [ch] = await db.query(
+      `SELECT c.player_id, c.content_key FROM characters c JOIN players p USING (player_id) JOIN teams t ON t.team_id = p.team_id AND t.is_user = 1 WHERE c.role = 'MAIN' ORDER BY c.player_id LIMIT 1`,
+    );
+    const id = Number(ch!['player_id']);
+    const key = String(ch!['content_key']);
+    await db.execBatch([{ sql: "INSERT INTO story_flags (scope, flag, value) VALUES (?, 'dating', 20250301)", params: [`P${id}`] }]);
+    const d = ((await runJob({ kind: 'advanceDay' }, db)) as { data: DayData }).data;
+    expect(d.memorials?.map((m) => m.kind).sort()).toEqual(['CONFESSION', 'DATING_1Y']);
+    // The FACE SHEET: written into the prompts not used yet, and shown on her profile.
+    const chars = ((await runJob({ kind: 'setFaceSheet', id: key, text: '  soft oval face,\n high cheekbones ' }, db)) as { data: CharactersData }).data;
+    expect(chars.unique.find((c) => c.id === key)?.profile.faceSheet).toBe('soft oval face, high cheekbones');
+    let m = ((await runJob({ kind: 'memorials' }, db)) as { data: MemorialData }).data;
+    expect(m.items.every((x) => x.prompt.includes('FACE SHEET (keep this exact face): soft oval face, high cheekbones'))).toBe(true);
+    await runJob({ kind: 'setFaceSheet', id: key, text: '' }, db);
+    m = ((await runJob({ kind: 'memorials' }, db)) as { data: MemorialData }).data;
+    expect(m.items.some((x) => x.prompt.includes('FACE SHEET'))).toBe(false);
+    // An event picture: the event's own scene, its title in the list.
+    const e = content().events.find((x) => x.art) ?? { id: 'romance_anniversary', titleJa: 'ふたりの記念日' };
+    await eventMemorial(db, e.id, [id], '2027-03-02', 'clear');
+    m = ((await runJob({ kind: 'memorials' }, db)) as { data: MemorialData }).data;
+    const pic = m.items.find((x) => x.kind === 'EVENT')!;
+    expect(pic.title).toBe(e.titleJa);
+    expect(pic.prompt).toMatch(/all characters are adults/);
+  });
+  it('an old save: a confession accepted before dating existed becomes dating from its day', { timeout: 240_000 }, async () => {
+    const db = browserSaveStore(await sqlJs).executor;
+    await runJob({ kind: 'newGame', masterSeed: '20270305', difficulty: 'NORMAL', now: '2027-03-01T10:00:00Z', start: 'O1' }, db);
+    const conf = content().events.find((x) => x.id.endsWith('_date_06'))!;
+    const yes = conf.choices.find((c) => !c.decline)!;
+    await db.execBatch([
+      { sql: `INSERT INTO event_log (event_id, date, slot, cast_json, choice, refused, effects_json) VALUES (?, '2027-02-14', 'NIGHT', '{"A":"P42"}', ?, 0, '{}')`, params: [conf.id, yes.id] },
+      { sql: `INSERT INTO event_log (event_id, date, slot, cast_json, choice, refused, effects_json) VALUES (?, '2027-02-15', 'NIGHT', '{"A":"P43"}', 'as_is', 0, '{}')`, params: [conf.id] },
+    ]);
+    await datingFromLog(db);
+    const rows = await db.query("SELECT scope, value FROM story_flags WHERE flag = 'dating' ORDER BY scope");
+    expect(rows.map((r) => [r['scope'], Number(r['value'])])).toEqual([['P42', 20270214]]);
   });
 });

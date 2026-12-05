@@ -22,7 +22,13 @@
       "museum",
       "bowling",
       "food_stall",
-      "drive"
+      "drive",
+      "night_drive",
+      "onsen",
+      "night_pool",
+      "cruise",
+      "festival",
+      "apartment"
     ],
     "times": [
       "day",
@@ -55,7 +61,13 @@
       "museum": "city",
       "bowling": "gym",
       "food_stall": "city",
-      "drive": "city"
+      "drive": "city",
+      "night_drive": "drive",
+      "onsen": "hotel",
+      "night_pool": "beach",
+      "cruise": "beach",
+      "festival": "food_stall",
+      "apartment": "hotel"
     }
   },
   "bgm": {

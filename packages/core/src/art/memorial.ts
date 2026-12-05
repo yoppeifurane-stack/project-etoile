@@ -27,6 +27,8 @@ export interface MemorialInput {
   /** The user's own style block; the template's when empty. */
   readonly style?: string | undefined;
   readonly weather?: string | undefined;
+  /** An event picture's own scene (T7-17, the event's `art`), instead of the kind's. */
+  readonly scene?: { readonly scene: string; readonly place: string; readonly time: string } | undefined;
   readonly colors: { readonly primary: string; readonly secondary: string };
   /** The characters in the picture (none: the team). */
   readonly cast: readonly (Omit<PromptInput, 'lang' | 'slot'> & { readonly look?: string | undefined })[];
@@ -41,7 +43,7 @@ const WEATHER: Readonly<Record<string, string>> = {
 
 /** The memorial prompt of a milestone. @see docs/11 §5.3 */
 export function memorialPrompt(t: MemorialTemplate, i: MemorialInput): string {
-  const k = t.kinds[i.kind];
+  const k = i.scene ?? t.kinds[i.kind];
   if (!k) throw new Error(`no memorial scene for ${i.kind}`);
   const detail = i.detail ? (t.details[i.detail] ?? i.detail) : '';
   const weather = i.weather ? WEATHER[i.weather] : undefined;

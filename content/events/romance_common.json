@@ -1,0 +1,104 @@
+{
+  "id": "romance_common",
+  "events": [
+    {
+      "id": "romance_anniversary",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "ふたりの記念日",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "anniversaryOf": "A"
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true
+          }
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 1,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "仕事を終えて球団事務所を出ると、通りの向こうで{A}が手を振っていた。今日は、ふたりが付き合い始めた日だ。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……覚えてた？ 覚えてなかったら、どうしようかと思ってた。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "{A}は小さな包みを差し出す。中身は、ふたりで初めて出かけた日の写真を入れた写真立てだった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "また一年、よろしくね。……ううん、一年じゃ足りないか。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "dinner",
+          "textJa": "予約しておいた店に連れて行く",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "予約まで……？ ずるいな、こっちが驚かせるつもりだったのに。",
+              "expression": "SURPRISED",
+              "location": "night_view"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "窓ぎわの席で、ふたりはこの一年の話をした。試合のこと、失敗したデートのこと、笑った夜のこと。"
+            }
+          ]
+        },
+        {
+          "id": "walk",
+          "textJa": "「少し歩こう」と手を取る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。こういうのでいい。こういうのが、いい。",
+              "expression": "SMILE",
+              "location": "city"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "夜の公園をゆっくり一周する。つないだ手は、去年より自然だった。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

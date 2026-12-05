@@ -48,6 +48,7 @@ export function Memorials({ data, actions, onOpen }: { data: MemorialData; actio
             <li key={m.id} className="card">
               <h4>
                 {t(`memorial.kind.${m.kind}`)}
+                {m.title ? `「${m.title}」` : ''}
                 {m.names.length > 0 && `：${m.names.join('・')}`}
               </h4>
               <p className="muted">{m.date}</p>

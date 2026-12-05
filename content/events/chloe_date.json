@@ -435,7 +435,11 @@
         ],
         "level": {
           "A": 5
-        }
+        },
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "OPEN"
       },
       "romance": 2,
       "scenes": [
@@ -478,6 +482,10 @@
             {
               "type": "FLAG",
               "flag": "chloe_dating",
+              "role": "A"
+            },
+            {
+              "type": "DATING",
               "role": "A"
             }
           ],
