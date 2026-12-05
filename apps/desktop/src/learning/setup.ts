@@ -13,21 +13,29 @@ import {
 } from '@etoile/persistence';
 import learningJson from '../../../../content/learning.json';
 import coreA1 from '../../../../content/vocab/core_a1.json';
+import coreA2 from '../../../../content/vocab/core_a2.json';
+import coreB1 from '../../../../content/vocab/core_b1.json';
+import coreB2 from '../../../../content/vocab/core_b2.json';
+import coreC1 from '../../../../content/vocab/core_c1.json';
 
 /** The numbers of `content/learning.json`. */
 export const learningNumbers = learningJson as unknown as LearningNumbers;
 
-const BUILTIN_DECKS: readonly DeckInput[] = [
-  {
-    id: coreA1.id,
-    name: coreA1.name,
-    source: 'BUILTIN',
-    cefr: coreA1.cefr,
-    dataSource: coreA1.source,
-    license: coreA1.license,
-    items: coreA1.items as unknown as DeckInput['items'],
-  },
-];
+type DeckFile = typeof coreA1;
+
+/** A deck file as the store takes it. */
+const builtin = (d: DeckFile): DeckInput => ({
+  id: d.id,
+  name: d.name,
+  source: 'BUILTIN',
+  cefr: d.cefr,
+  dataSource: d.source,
+  license: d.license,
+  items: d.items as unknown as DeckInput['items'],
+});
+
+/** Core A1 to C1 (docs/02 §10.1, T7-10): the new cards come in by the rank across them. */
+const BUILTIN_DECKS: readonly DeckInput[] = [coreA1, coreA2, coreB1, coreB2, coreC1].map((d) => builtin(d as DeckFile));
 
 const ready = new WeakMap<SqlExecutor, Promise<void>>();
 
