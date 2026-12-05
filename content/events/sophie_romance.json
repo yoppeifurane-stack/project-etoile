@@ -1,0 +1,944 @@
+{
+  "id": "sophie_romance",
+  "events": [
+    {
+      "id": "sophie_route_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "英語日記の主語",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "after": [
+          "sophie_story_04"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 1,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のGM室。英語の宿題を出しに来た{A}が、ノートを机に置いたまま、なぜか手を離さない。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "英語の日記、一週間ぶん。あなたが出した宿題よ。……添削は、わたしが帰ってからにして。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ページの端が見えた。どの日も、最初の一文が『GM said』で始まっている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……主語がいつも同じ？　それは、その、身近な人のことを書くのが一番練習になるから。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "おかしいわね。フランス語の日記なら、こんなこと一度もなかったのに。……わたし、気づかないふりをしてたのかしら。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "read",
+          "textJa": "いま読ませてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "だめ。……生徒にだって、先生に見せたくないページくらいあるのよ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "来週は主語を変えてくる。たぶん。……努力はするわ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "textJa": "続けているだけで立派だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ふふ、内容には触れないのね。……優しいのか、ずるいのか。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "ノートを置いて出ていく{A}の耳が、ほんの少し赤かった。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_route_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "花びらの占い",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "after": [
+          "sophie_route_01",
+          "sophie_story_05"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 1,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕方のクラブハウスの前庭。花壇の縁に腰かけた{A}が、白い小さな花を一本つまんでいた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "フランスの花占い、知ってる？　『Il m'aime un peu, beaucoup, passionnément……』。あの人はわたしを、少し好き、とても好き、情熱的に好き……って一枚ずつちぎるの。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ねえGM。あなたはGMで、わたしは選手。グラウンドでは選手とGM。それは分かってるの。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、気持ちまで誰かに採点される必要はないでしょう？　これはわたしのもの。そう決めたの。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "花びらは、あと一枚だけ残っている。{A}はそれをちぎらずに、指先でくるくる回した。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "last",
+          "textJa": "最後の一枚は？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "内緒。……答えを知ってる占いなんて、つまらないもの。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ほら、そんな顔しないの。いつか、わたしの言葉で言うから。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "wait",
+          "textJa": "君が決めたことなら、それでいい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……急かさないのね、相変わらず。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "だから困るのよ。あなたの前だと、決心ばかり固くなる。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_route_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "まっすぐな英語で",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "after": [
+          "sophie_route_02",
+          "sophie_story_06"
+        ],
+        "level": {
+          "A": 4
+        },
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "OPEN"
+      },
+      "fanService": 0,
+      "romance": 2,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習のあと、誰もいないスタジアム。スタンドの最前列で、{A}が手すりにもたれて待っていた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "来てくれたのね。……今日は授業じゃないの。先生も生徒も、お休み。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "フランス語で言おうと思ってた。でも、母国語だと上手に冗談にできちゃうの。逃げ道がありすぎて。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "英語だと、皮肉も冗談もまだ上手に言えない。だから、まっすぐ言うしかないの。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "聞いて。……I like you. GMとしてじゃなくて、あなたが好き。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "I like you, too.",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "DATING",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ。Mon Dieu（モン・デュー）……発音、完璧すぎるわ。ずるい。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "からかう準備、ちゃんとしてきたのに。全部どこかへ飛んでいっちゃった。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "グラウンドでは、これまでどおり選手とGM。……それ以外の時間は、よろしくね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "大事に思うから、今はこのままでいたい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。ちゃんと届いたなら、それでいいの。言えたこと、後悔してないわ。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日も授業はいつもどおり。手加減はしないから、覚悟して。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "Sophie leaning on the railing of the empty front row, cheeks flushed, saying a plain English confession; the club's general manager seen from behind",
+        "place": "empty football stadium stands",
+        "time": "dusk after practice"
+      }
+    },
+    {
+      "id": "sophie_route_03f",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "信頼という単語",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "after": [
+          "sophie_route_02",
+          "sophie_story_06"
+        ],
+        "level": {
+          "A": 4
+        },
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "TAKEN"
+      },
+      "fanService": 0,
+      "romance": 2,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習のあと、誰もいないスタジアム。スタンドの最前列で、{A}がスマートフォンを眺めるこちらを見ていた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "いまの顔。メッセージを読んで、少しだけ口元がゆるんだ。……大切な人がいる顔ね。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "いいの、何も言わなくて。わたし、人の表情を読むのは得意なの。言葉が足りなかったぶん、ずっと見てきたから。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日の単語。『Confiance（コンフィアンス）』。信頼。……わたしがあなたに渡したいのは、これ。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "先生と生徒で、選手とGM。それって、思ってたよりずっと素敵な関係よ。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "trust",
+          "textJa": "コンフィアンス。受け取った",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……発音、合格。ちゃんと胸のほうから出てた。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "これからも遠慮なく頼って。わたしも、そうするから。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "thanks",
+          "textJa": "君が先生でよかった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら、過去形にしないで。授業はまだまだ続くんだから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_route_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "言わせたかった言葉",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "fanService": 0,
+      "romance": 2,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "付き合い始めて最初の週末。ふたりで夕食をとった帰り道、{A}は自分の家の手前の街灯の下で足を止めた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえ、最後に一つだけ授業。『Embrasse-moi（アンブラス・モワ）』。……ほら、言ってみて？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "意味？　言えたら教えてあげる。……ふふ、その疑ってる顔。正解よ、ただの挨拶じゃないわ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "からかうように笑っていた{A}が、ふいに目を伏せた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……やっぱり、いい。あなたに言わせるのは、ずるいもの。わたしが言う。Embrasse-moi。……キスして、って意味。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "kiss",
+          "textJa": "そっと、彼女に応える",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "街灯の下で、{A}が背伸びをした。ほんの一瞬の、静かなキス。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……Voilà（ヴォワラ）。これで、今日の授業はおしまい。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "顔、見ないで。先生の威厳が、どこにもなくなってるから。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "slow",
+          "textJa": "ゆっくりでいい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ふふ。急かされるのが嫌いなのは、わたしのほうなのにね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "いいわ。その代わり、手はつないで帰って。それくらいの宿題は、出してもいいでしょう？",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "Sophie under a streetlight on tiptoe, eyes half closed, about to kiss the club's general manager, who is seen from behind",
+        "place": "quiet residential street with warm streetlights",
+        "time": "night after a dinner date"
+      }
+    },
+    {
+      "id": "sophie_lover_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "付箋だらけの机",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "fanService": 0,
+      "romance": 2,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "朝のGM室。机の上のペン、マグカップ、電話、パソコン。すべてに小さな付箋が貼られていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "『le stylo』『la tasse』『le téléphone』。見覚えのある、丸みのある筆跡だ。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あら、おはよう。単語は身の回りから覚えるのが一番でしょう？　昨日の帰りに、ちょっとね。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "マグカップを持ち上げると、底にもう一枚。『Tu me manques（テュ・ム・マンク）』。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……それは辞書で引いて。仕事中は選手とGMだから、わたしの口からは言わない。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "lookup",
+          "textJa": "辞書を引く",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……分かった？　直訳すると『あなたがわたしに欠けている』。会えないと寂しい、っていう意味よ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "昨日の夜、書いてて自分で恥ずかしくなったの。剥がさないでね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "reply",
+          "textJa": "付箋に一言、書いて返す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "昼休み。{A}のロッカーに、たどたどしい字の付箋が一枚貼られていた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "『Moi aussi』……わたしも、ね。文法の正解は『Toi aussi, tu me manques（トワ・オスィ、テュ・ム・マンク）』だけど。……減点はなし。今日いちばんの答案よ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_lover_02",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "訛りの出どころ",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "fanService": 0,
+      "romance": 2,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の駐車場。車まで送る途中、{A}がやけに静かだった。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日、ロッカールームでカミーユと話してたでしょう。あなたの『Tu（テュ）』、『ツュ』みたいになってた。モントリオールの訛りよ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "別に、誰と話してもいいのよ。仲間なんだし。ただ……先生として、教え方が混ざると困るってだけ。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたしの授業で覚えた発音が、ちゃんと残ってるか確かめたかっただけ。本当よ？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "best",
+          "textJa": "君の授業がいちばん身についてる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……当然でしょう。毎晩、喉が痛くなるまで練習させてるもの。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ふふ、今のは聞かなかったことにして。からかうのはわたしの役目なのに。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "jealous",
+          "textJa": "もしかして、妬いてる？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "な……っ。妬いてなんか。先生として、指導方針の確認を……。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……少しだけよ。Un peu（アン・プ）。ほんの少し。これ以上聞いたら、明日の宿題を三倍にするから。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_lover_03",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "ピンクのタルト",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "fanService": 1,
+      "romance": 2,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの日。{A}の部屋に招かれると、甘いアーモンドの香りがした。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "リヨンの『タルト・オ・プラリーヌ』。ピンクのお菓子よ。母のレシピ、電話で三回聞き直したの。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "エプロン姿の{A}の鼻先に、生地の粉が白くついている。本人は気づいていないらしい。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "焼けるまで、レコードを一枚。リヨンから持ってきた古いシャンソンよ。……歌詞の意味は、聞かれたら教えてあげる。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "nose",
+          "textJa": "その前に、鼻に粉がついてる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……えっ。ずっと？　あなたが来たときから？",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "もう、早く言って。……ううん、言わないで笑ってたでしょう。ひどい人。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "レコードが終わるまで、{A}は拗ねたふりをしながら、肩をこちらに預けていた。"
+            }
+          ]
+        },
+        {
+          "id": "music",
+          "textJa": "歌詞の意味を教えてほしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "針の音のあいだを、{A}の小さな声が歌詞を追いかける。ずっと優しい日本語で。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……今の一節？　『あなたといると、時間がゆっくりになる』。……訳しただけよ。わたしの気持ちじゃ……少しは、あるけど。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sophie_lover_04",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "残って、の意味",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 5
+        },
+        "after": [
+          "sophie_lover_03"
+        ]
+      },
+      "fanService": 3,
+      "romance": 2,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの日の夜。{A}の部屋で古い映画を観終えると、窓の外ではもう街の灯りがまばらになっていた。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "先にシャワーを済ませた{A}は、シルクのパジャマの上に柔らかいカーディガンを羽織り、まだ少し湿った髪をタオルでまとめていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……そろそろ帰る時間、なんて顔してる。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日の単語。『Reste（レスト）』。……残って、って意味。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "からかってないわ。これだけは、冗談にしたくないの。……あなたが決めて。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "残る",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "{A}がカーディガンの袖で口元を隠して、小さく笑った。――灯りが落ちる。"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "翌朝。キッチンから、カフェ・クレームの香りがした。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "Bonjour（ボンジュール）。……ふふ、最初に会った夜より、ずっとやわらかい発音になったわね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "goodnight",
+          "textJa": "今夜は帰るよ。おやすみ",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。ちゃんと言ってくれて、うれしい。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "Bonne nuit（ボンヌ・ニュイ）。家に着いたら、メッセージをちょうだい。英語でもフランス語でもいいから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "Sophie leaning on the general manager's shoulder by the window, wrapped in a soft cardigan over silk pajamas, damp hair in a towel, a quiet smile; the general manager out of frame",
+        "place": "her cozy apartment living room with city lights outside",
+        "time": "late night"
+      }
+    }
+  ]
+}

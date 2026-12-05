@@ -445,6 +445,219 @@
           ]
         }
       ]
+    },
+    {
+      "id": "chloe_fan_06",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "渓流のアイシング",
+      "when": {
+        "months": [
+          7,
+          8
+        ],
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夏のキャンプ。練習のあと、選手たちが宿舎の裏の渓流で脚を冷やしている。競泳用の黒い水着のクロエが、膝まで水につかっていた。",
+          "location": "camp"
+        },
+        {
+          "speaker": "A",
+          "textJa": "アイスバスより、こっちのほうがずっと効きます。冷たすぎて、声も出ないくらい。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ただ、上がるときに石がつるつるで。GM、手を貸してもらえます？ 引っぱるだけでいいので。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "pull_up",
+          "textJa": "手を取って引き上げる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "引き上げた勢いで、クロエの体がよろけて胸元にぶつかった。冷えた肌と、濡れた髪の雫。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……っと、ごめんなさい。GM、濡れちゃいましたね。ふふ、これでおあいこ。冷たいでしょう？",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "towel_rope",
+          "textJa": "岸からタオルを投げて、つかまってもらう",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "なるほど、それなら安全。……さすが、GMは慎重ですね。タオル、ついでに肩に掛けておきます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chloe_fan_07",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "焼き上がりまで十五分",
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のクラブハウス。とっくに灯りの落ちた食堂の奥で、オーブンだけが橙色に光っていた。バターと砂糖の焼ける匂いが、廊下まで流れてくる。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "のぞくと、シャワーを浴びたばかりのクロエが、髪をタオルでまとめたまま生地を絞っていた。細い肩ひものキャミソールにショートパンツ、その上に小さなエプロンを一枚。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、GM。明日の朝、遠征組に持たせるマドレーヌです。寝る前に仕込んでおくと、朝が静かなので。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……この格好ですか？ 湯上がりにふと思い立って、着替えるより先に手が動いちゃって。焦らない、焦らない……って、自分に言うべきでしたね。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "次の天板、絞り袋の手が足りないんです。後ろから手を添えて、一緒に絞ってもらえますか。……力加減を教えるには、それがいちばん早いので。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "pipe_together",
+          "textJa": "後ろから手を添えて、一緒に絞る",
+          "intimate": true,
+          "acceptLevel": 4,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "絞り袋を握るクロエの手に、GMの手が重なる。湯上がりの肩が腕に触れて、石けんとバニラの匂いが混じった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……そう、そのくらい。ゆっくり押して、すっと離す。ふふ、上手です。……わたしのほうが、手元を見ていられなくなりました。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "焼き上がりまで十五分。……オーブンの前、一緒に待ってくれますか？",
+              "expression": "SMILE"
+            }
+          ],
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……と頼みかけて、やめておきます。この格好で後ろに立ってもらうのは、さすがに近すぎますね。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "先にパーカーを着てきます。そのあいだ、オーブンの番をお願いしてもいいですか？ 焦げそうな匂いがしたら、呼んでください。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "wait_outside",
+          "textJa": "「何か羽織ってからにしよう」と廊下で待つ",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そうですね。気がつかなくて、ごめんなさい。GMって、ちゃんとしてるなあ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "数分後、ぶかぶかのパーカー姿で戻ってきたクロエは、焼きたてのマドレーヌをひとつ割って、「味見係です」と差し出した。"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
