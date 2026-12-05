@@ -155,7 +155,9 @@
       "notice",
       "answer_correct",
       "answer_wrong",
-      "session_complete"
+      "session_complete",
+      "points_spend",
+      "growth_up"
     ]
   },
   "fx": {

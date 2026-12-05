@@ -2,7 +2,7 @@
 
 自動生成（`pnpm assets:build`）。手で編集しない。名前に拡張子をつけて `raw_assets/<種類>/` にアップロードする（docs/12 §2）。プロンプトは画像・音楽の生成 AI にそのまま貼れる英語。
 
-素材：0 / 388（必須 0 / 136）、合計 0.0MB
+素材：0 / 390（必須 0 / 138）、合計 0.0MB
 
 ## まず作ると効果の大きいもの
 
@@ -129,6 +129,7 @@
 | ジングル | `answer_wrong` | `raw_assets/jingle/` (.mp3 / .wav) | A short instrumental jingle (1 to 5 seconds) for a sports game: a soft, very short low tone for a wrong answer in a vocabulary quiz (under one second, gentle, not harsh or mocking). Clear start, clean ending, no vocals. |
 | ジングル | `champion` | `raw_assets/jingle/` (.mp3 / .wav) | A short instrumental jingle (1 to 5 seconds) for a sports game: the team wins the championship. Clear start, clean ending, no vocals. |
 | ジングル | `field_goal` | `raw_assets/jingle/` (.mp3 / .wav) | A short instrumental jingle (1 to 5 seconds) for a sports game: a field goal is good. Clear start, clean ending, no vocals. |
+| ジングル | `growth_up` | `raw_assets/jingle/` (.mp3 / .wav) | A short instrumental jingle (1 to 5 seconds) for a sports game: a short rising sparkle for a player's skill about to go up (about one second, uplifting and bright). Clear start, clean ending, no vocals. |
 | ジングル | `knack` | `raw_assets/jingle/` (.mp3 / .wav) | A short instrumental jingle (1 to 5 seconds) for a sports game: a player gets the knack of a skill. Clear start, clean ending, no vocals. |
 | ジングル | `level_up` | `raw_assets/jingle/` (.mp3 / .wav) | A short instrumental jingle (1 to 5 seconds) for a sports game: a player's bond level goes up. Clear start, clean ending, no vocals. |
 | ジングル | `loss` | `raw_assets/jingle/` (.mp3 / .wav) | A short instrumental jingle (1 to 5 seconds) for a sports game: the team loses the game. Clear start, clean ending, no vocals. |
@@ -136,6 +137,7 @@
 | ジングル | `new_season` | `raw_assets/jingle/` (.mp3 / .wav) | A short instrumental jingle (1 to 5 seconds) for a sports game: a new season begins. Clear start, clean ending, no vocals. |
 | ジングル | `notice` | `raw_assets/jingle/` (.mp3 / .wav) | A short instrumental jingle (1 to 5 seconds) for a sports game: a gentle notification. Clear start, clean ending, no vocals. |
 | ジングル | `playoff_berth` | `raw_assets/jingle/` (.mp3 / .wav) | A short instrumental jingle (1 to 5 seconds) for a sports game: the team clinches a playoff spot. Clear start, clean ending, no vocals. |
+| ジングル | `points_spend` | `raw_assets/jingle/` (.mp3 / .wav) | A short instrumental jingle (1 to 5 seconds) for a sports game: a short, bright coin-like sound for spending earned points (under one second, light and satisfying, not like a cash register). Clear start, clean ending, no vocals. |
 | ジングル | `safety` | `raw_assets/jingle/` (.mp3 / .wav) | A short instrumental jingle (1 to 5 seconds) for a sports game: a safety. Clear start, clean ending, no vocals. |
 | ジングル | `session_complete` | `raw_assets/jingle/` (.mp3 / .wav) | A short instrumental jingle (1 to 5 seconds) for a sports game: a short, warm flourish for finishing a study session (about two seconds, gentle and pleasant). Clear start, clean ending, no vocals. |
 | ジングル | `signing` | `raw_assets/jingle/` (.mp3 / .wav) | A short instrumental jingle (1 to 5 seconds) for a sports game: a player signs a contract. Clear start, clean ending, no vocals. |

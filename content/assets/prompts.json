@@ -93,7 +93,9 @@
       "notice": "a gentle notification",
       "answer_correct": "a soft, very short chime for a right answer in a vocabulary quiz (under one second, gentle and subtle, not loud)",
       "answer_wrong": "a soft, very short low tone for a wrong answer in a vocabulary quiz (under one second, gentle, not harsh or mocking)",
-      "session_complete": "a short, warm flourish for finishing a study session (about two seconds, gentle and pleasant)"
+      "session_complete": "a short, warm flourish for finishing a study session (about two seconds, gentle and pleasant)",
+      "points_spend": "a short, bright coin-like sound for spending earned points (under one second, light and satisfying, not like a cash register)",
+      "growth_up": "a short rising sparkle for a player's skill about to go up (about one second, uplifting and bright)"
     }
   },
   "fx": {

@@ -925,10 +925,24 @@ export interface LearningSpendJob {
 }
 
 /** What the use screen offers this game week (T5-08). */
+/** One skill in the special training's preview (T10-07): value, rank, experience, the next three points' costs. */
+export interface TrainingSkill {
+  readonly value: number;
+  readonly rank: string;
+  readonly exp: number;
+  readonly costs: readonly number[];
+}
+
 export interface LearningUsesData {
+  /** The special training's preview (T10-07): experience per use, the menus' skills, each player's skills. */
+  readonly training: {
+    readonly exp: number;
+    readonly menus: Readonly<Record<string, readonly string[]>>;
+    readonly players: Readonly<Record<number, Readonly<Record<string, TrainingSkill>>>>;
+  };
   readonly weekly: Readonly<Record<'IT' | 'TD' | 'MP', number>>;
   readonly used: Readonly<Record<'IT' | 'TD' | 'MP', number>>;
-  readonly actions: Readonly<Partial<Record<SpendAction, { readonly type: 'IT' | 'TD' | 'MP'; readonly cost: number }>>>;
+  readonly actions: Readonly<Partial<Record<SpendAction, { readonly type: 'IT' | 'TD' | 'MP'; readonly cost: number; readonly gain?: number }>>>;
   /** `knacks`: the abilities a top-level knack lets the special training teach her (T6-11). */
   readonly players: readonly { readonly id: number; readonly name: string; readonly position: string; readonly knacks?: readonly { readonly id: string; readonly name: string }[] }[];
   readonly menus: readonly string[];

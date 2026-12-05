@@ -5,7 +5,7 @@
  * @see docs/02_gdd.md §10.5–10.6, docs/08_data_model.md §11.1
  */
 import type { Menu } from '@etoile/content';
-import { scoutLevel } from '@etoile/core';
+import { growthCost, rankOf, scoutLevel } from '@etoile/core';
 import { turnState, type SqlExecutor, type SqlStatement } from '@etoile/persistence';
 import learningJson from '../../../../content/learning.json';
 import type { LearningSpendJob, LearningUsesData, SpendAction } from '../ipc/protocol.ts';
@@ -98,10 +98,40 @@ export async function learningUsesData(db: SqlExecutor): Promise<LearningUsesDat
   const readyKnacks = new Set(
     (await db.query('SELECT DISTINCT player_id FROM player_knacks WHERE level >= ?', [content().abilityGrowth.knack.maxLevel])).map((r) => n(r['player_id'])),
   );
+  // The special training's preview (T10-07): each skill of a menu, its value, rank, experience and the next points' costs.
+  const menus = content().development.practice.menus as Readonly<Record<string, readonly string[]>>;
+  const skills = [...new Set(Object.values(menus).flat())].sort();
+  const ids = players.map((r) => n(r['player_id']));
+  const attrRows = ids.length
+    ? await db.query(`SELECT player_id, ${skills.join(', ')} FROM player_attributes WHERE player_id IN (${ids.map(() => '?').join(', ')})`, ids)
+    : [];
+  const expRows = ids.length ? await db.query(`SELECT player_id, exp_json FROM player_attribute_exp WHERE player_id IN (${ids.map(() => '?').join(', ')})`, ids) : [];
+  const expOf = new Map(expRows.map((r) => [n(r['player_id']), JSON.parse(String(r['exp_json'])) as Record<string, number>]));
+  const dev = content().development;
+  const training = {
+    exp: USES.actions['SPECIAL_TRAINING']?.exp ?? 0,
+    menus,
+    players: Object.fromEntries(
+      attrRows.map((r) => {
+        const id = n(r['player_id']);
+        const exp = expOf.get(id) ?? {};
+        return [
+          id,
+          Object.fromEntries(
+            skills.map((a) => {
+              const v = n(r[a]);
+              return [a, { value: v, rank: rankOf(v, content().ratings), exp: Math.round((exp[a] ?? 0) * 100) / 100, costs: [0, 1, 2].map((k) => Math.round(growthCost(v + k, dev) * 100) / 100) }];
+            }),
+          ),
+        ];
+      }),
+    ),
+  };
   return {
+    training,
     weekly: USES.weekly,
     used,
-    actions: Object.fromEntries(Object.entries(USES.actions).map(([k, v]) => [k, { type: v.type, cost: v.cost }])) as LearningUsesData['actions'],
+    actions: Object.fromEntries(Object.entries(USES.actions).map(([k, v]) => [k, { type: v.type, cost: v.cost, ...(v.gain !== undefined ? { gain: v.gain } : {}) }])) as LearningUsesData['actions'],
     players: await Promise.all(
       players.map(async (r) => {
         const ready = readyKnacks.has(n(r['player_id'])) ? await knacksReady(db, `P${n(r['player_id'])}`) : [];
