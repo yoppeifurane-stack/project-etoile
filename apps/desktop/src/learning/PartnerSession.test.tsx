@@ -112,3 +112,48 @@ describe('the partner in a session (T9-01)', () => {
     expect(said).toEqual([]);
   });
 });
+
+describe('the end of a session (T9-05)', () => {
+  it('her smile and closing line, the right answers and time, the words to hear, the points, the affinity, tomorrow, five more minutes', async () => {
+    const said: string[] = [];
+    const store = browserSaveStore(await initSqlJs({ locateFile: (f: string) => join(dist, f) }));
+    const api = learningApi(store.learning!, clock);
+    const withBond: PartnerApi = { ...partner, session: async () => ({ lines: [{ name: 'Sophie', points: 2, levelUp: false, level: 1 }] }) as never };
+    render(
+      <ArtContext.Provider value={lib}>
+        <Vocabulary api={api} voice={{ available: async () => true, speak: async (s) => void said.push(s) }} partner={withBond} cue={() => {}} />
+      </ArtContext.Provider>,
+    );
+    await screen.findByText(/今日：復習/);
+    fireEvent.click(screen.getByRole('button', { name: '5分' }));
+    await screen.findByText('être');
+    fireEvent.click(screen.getAllByRole('button').find((b) => /^\d～である$/.test(b.textContent ?? ''))!);
+    await screen.findByText('+3 IT');
+    fireEvent.click(screen.getByRole('button', { name: '次へ ▶' }));
+    await waitFor(() => expect(screen.queryByText('+3 IT')).toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: '終える' }));
+
+    await screen.findByRole('region', { name: '今日の学習の終わり' });
+    expect(screen.getByText('正答率 100%（1 / 1）')).toBeTruthy();
+    expect(screen.getByText(/^学習時間 \d+分\d+秒$/)).toBeTruthy();
+    expect(screen.getByText('IT +3')).toBeTruthy();
+    expect(shown()).toBe('art://smile');
+    await screen.findByText(/^END fr/);
+    await screen.findByText(/明日の復習：\d+枚/);
+    await screen.findByText(/Sophie.*2/);
+    said.length = 0;
+    fireEvent.click(screen.getByRole('button', { name: 'être を聞く' }));
+    expect(said).toEqual(['être']);
+    fireEvent.click(screen.getByRole('button', { name: 'もう5分' }));
+    await screen.findByText(/残り \d+枚/);
+  });
+
+  it('quitting before any answer goes back to the start, no end screen', async () => {
+    await open();
+    fireEvent.click(screen.getByRole('button', { name: '5分' }));
+    await screen.findByText('être');
+    fireEvent.click(screen.getByRole('button', { name: '終える' }));
+    await screen.findByRole('button', { name: /今日の学習/ });
+    expect(screen.queryByRole('region', { name: '今日の学習の終わり' })).toBeNull();
+  });
+});

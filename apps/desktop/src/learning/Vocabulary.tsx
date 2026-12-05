@@ -22,8 +22,10 @@ import type { DeckRow, LearningSettings, LearningStats, ReviewOutcome } from '@e
 import type { EventOutcome } from '../ipc/protocol.ts';
 import { PartnerBox, type PartnerApi } from './Partner.tsx';
 import { PartnerStage } from './PartnerStage.tsx';
-import { pickBy } from './partnerLines.ts';
-import { TALK_START, afterAnswer, lineFor, loadLearnPrefs, saveLearnPrefs, type LearnPrefs, type TalkState } from './partnerTalk.ts';
+import { partnerLine, pickBy } from './partnerLines.ts';
+import { EndScreen } from './EndScreen.tsx';
+import { summarize, suggestUses, type Answered, type SessionSummary } from './endSummary.ts';
+import { TALK_START, afterAnswer, crossedMilestone, lineFor, loadLearnPrefs, saveLearnPrefs, type LearnPrefs, type TalkState } from './partnerTalk.ts';
 import type { PartnerLine, PartnerMoment } from '@etoile/content';
 import type { PartnerFace } from '../ipc/protocol.ts';
 import type { SceneContext } from '@etoile/assets';
@@ -111,6 +113,15 @@ interface Session {
   readonly until: number | null;
   readonly earned: Earned;
   readonly answered: number;
+  /** When it began (ms) and its answers (the end screen, T9-05). */
+  readonly started: number;
+  readonly log: readonly Answered[];
+}
+
+/** A session over: what the end screen shows. */
+interface Done {
+  readonly earned: Earned;
+  readonly summary: SessionSummary;
 }
 
 function Study({
@@ -147,10 +158,30 @@ function Study({
   };
   const [word, setWord] = useState<VocabItem | undefined>(undefined);
   const [bond, setBond] = useState<EventOutcome | undefined>(undefined);
-  /** A session over: the partner reads an example of a word just learned; today's affinity (T6-14). */
+  const learnedBefore = useRef<number | null>(null);
+  const [tomorrow, setTomorrow] = useState<number | undefined>(undefined);
+  const [endLine, setEndLine] = useState<PartnerLine | null>(null);
+  /**
+   * A session over (T9-05): the jingle, tomorrow's reviews, her closing line (a milestone of words
+   * learned has its own), her example of a word just learned and today's affinity (T6-14).
+   */
   const finish = async (answered: number) => {
-    if (answered > 0) cue('learning.end', {});
-    if (!partner || answered === 0) return;
+    setTomorrow(undefined);
+    setEndLine(null);
+    setWord(undefined);
+    setBond(undefined);
+    if (answered === 0) return;
+    cue('learning.end', {});
+    const stats = await api.stats();
+    setTomorrow(stats.dueForecast[1] ?? 0);
+    const after = stats.learnedByCefr.reduce((a, r) => a + r.learned, 0);
+    const milestone = learnedBefore.current !== null && crossedMilestone(learnedBefore.current, after);
+    if (herTalk && prefs.lines) {
+      const l = lineFor(herTalk, milestone ? 'MILESTONE' : 'END', sessionKey.current) ?? null;
+      setEndLine(l);
+      if (l && prefs.speak && audioRef.current) void voice.speak(l.fr).catch(() => undefined);
+    }
+    if (!partner) return;
     setWord(pickBy(await api.learned(5), new Date().toISOString().slice(0, 13)));
     setBond(await partner.session());
   };
@@ -158,7 +189,7 @@ function Study({
   const [audio, setAudio] = useState(false);
   const [items, setItems] = useState<ReadonlyMap<string, VocabItem>>(new Map());
   const [session, setSession] = useState<Session | null>(null);
-  const [done, setDone] = useState<Earned | null>(null);
+  const [done, setDone] = useState<Done | null>(null);
   const [error, setError] = useState<string | null>(null);
   const refresh = async () => {
     const a = await voice.available();
@@ -183,7 +214,9 @@ function Study({
     setFace('NORMAL');
     setLine(null);
     say('START', 'start');
-    setSession({ queue, index: 0, until: typeof minutes === 'number' ? Date.now() + minutes * 60_000 : null, earned: noPoints, answered: 0 });
+    learnedBefore.current = null;
+    void api.stats().then((st) => (learnedBefore.current = st.learnedByCefr.reduce((a, r) => a + r.learned, 0)));
+    setSession({ queue, index: 0, until: typeof minutes === 'number' ? Date.now() + minutes * 60_000 : null, earned: noPoints, answered: 0, started: Date.now(), log: [] });
   };
   if (session) {
     const card = session.queue[session.index];
@@ -209,6 +242,7 @@ function Study({
           setFace(next.face);
           if (next.moment) say(next.moment, String(session.index));
           cue('learning.answer', { verdict });
+          setSession((x) => (x ? { ...x, log: [...x.log, { itemId: card.itemId, right: verdict !== 'WRONG' }] } : x));
           return api.answer(card.cardId, verdict, ms, text);
         }}
         onNext={(outcome) => {
@@ -220,7 +254,7 @@ function Study({
           const over = index >= queue.length || (session.until !== null && Date.now() >= session.until);
           if (over) {
             setSession(null);
-            setDone(earned);
+            setDone({ earned, summary: summarize(session.log, Date.now() - session.started) });
             void refresh();
             void finish(session.answered + 1);
           } else {
@@ -231,7 +265,7 @@ function Study({
         }}
         onQuit={() => {
           setSession(null);
-          setDone(session.earned);
+          setDone({ earned: session.earned, summary: summarize(session.log, Date.now() - session.started) });
           void refresh();
           void finish(session.answered);
         }}
@@ -245,27 +279,30 @@ function Study({
     );
   }
   const w = today.wallet;
+  if (done && done.summary.answered > 0) {
+    const key = `${partner?.data.partner?.playerId ?? ''}:DONE:${word?.id ?? ''}`;
+    const example = partner && word ? partnerLine(pickBy(partner.data.lines.EXAMPLE, key) ?? '', word) : undefined;
+    return (
+      <EndScreen
+        summary={done.summary}
+        earned={done.earned}
+        items={items}
+        suggestions={suggestUses(w, done.earned)}
+        tomorrow={tomorrow}
+        partner={partner}
+        line={endLine}
+        example={example ? { text: example, ...(word?.exampleFr ? { speak: word.exampleFr } : {}) } : undefined}
+        bond={bond}
+        onSpeak={audio ? (s) => void voice.speak(s).catch(() => undefined) : null}
+        onMore={() => start(5)}
+        onUse={onUse}
+        onBack={() => setDone(null)}
+      />
+    );
+  }
   return (
     <div className="learn-start">
-      {partner && (
-        <PartnerBox
-          api={partner}
-          moment={done ? 'DONE' : 'GREET'}
-          word={done ? word : undefined}
-          outcome={done ? bond : undefined}
-          {...(audio ? { onSpeak: (s: string) => void voice.speak(s) } : {})}
-        />
-      )}
-      {done && (
-        <p role="status">
-          {t('learn.done', { it: fmt(done.IT), td: fmt(done.TD), mp: fmt(done.MP) })}{' '}
-          {onUse && (
-            <button type="button" onClick={onUse}>
-              {t('learn.tab.USE')}
-            </button>
-          )}
-        </p>
-      )}
+      {partner && <PartnerBox api={partner} moment="GREET" {...(audio ? { onSpeak: (s: string) => void voice.speak(s) } : {})} />}
       <button
         type="button"
         className="learn-today"
