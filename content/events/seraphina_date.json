@@ -1,0 +1,544 @@
+{
+  "id": "seraphina_date",
+  "events": [
+    {
+      "id": "seraphina_date_01",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "絵の前の講義",
+      "when": {
+        "locations": [
+          "museum"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の美術館。肖像画の前で、{A}が水を得た魚のように話し続けていた。",
+          "location": "museum"
+        },
+        {
+          "speaker": "A",
+          "textJa": "この画家、光の入れ方がとても繊細ですの。ほら、頬のところ。ここだけ絵の具を薄く重ねて……あら、話しすぎかしら。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "チケット、今日はわたくしが自分で買いましたのよ。行列に並んで。……それだけで、絵がいつもより鮮やかに見えますの。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "more",
+          "textJa": "もっと聞かせてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいでしょう。閉館まで、たっぷりご案内して差し上げますわ。次の部屋は、わたくしのいちばん好きな風景画ですの。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "favorite",
+          "textJa": "君がいちばん好きな一枚はどれだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "難しい質問ね。……今日は、あの雨の風景画。サリーの空に、少し似ていますの。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_date_02",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "歩きながら食べる罪",
+      "when": {
+        "locations": [
+          "food_stall"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 75,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の屋台通り。串焼きを手にした{A}が、きょろきょろと周りを見回している。",
+          "location": "food_stall"
+        },
+        {
+          "speaker": "A",
+          "textJa": "歩きながら食べるなんて、昔なら家庭教師に一時間お説教されましたわ。……でも、みんなやっていますのね。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "では、いただきます。……！ おいしい。罪の味ですわ、これは。次はあちらのタコスを所望します。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "all_stalls",
+          "textJa": "端から全部まわろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "全部？ 素敵な提案ですわね。今夜のわたくしは、罪という罪を全部味わう覚悟ですの。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "napkin",
+          "textJa": "ナプキンを渡して、ソースに気をつけろと言う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら、ありがとう。……もう遅いですわ、ブラウスに一滴。ふふ、これも記念ですわね。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_date_03",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "借りた靴と十本のピン",
+      "when": {
+        "locations": [
+          "bowling"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ボウリング場。貸し靴を履いた{A}が、少し眉をひそめて足元を見つめていた。",
+          "location": "bowling"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……正直に申し上げますわ。わたくし、ここはあまり得意ではありませんの。この靴も、あの騒がしい音も。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "一投目、ボールは豪快に溝へ吸い込まれた。二投目も、また。",
+          "location": "bowling"
+        },
+        {
+          "speaker": "A",
+          "textJa": "負けを認めるのは嫌いですけれど……ええ、認めますわ。完敗です。ボウリングに。",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "try_again",
+          "textJa": "もう一ゲーム。フォームを一緒に直そう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あなたって、ひどい人ね。負けたまま帰れない性格だって、ご存じでしょう？",
+              "expression": "FRUSTRATED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "いいですわ、もう一ゲーム。せめて一本は倒して帰ります。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "leave",
+          "textJa": "無理はしない。カフェで紅茶にしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……助かりましたわ。次は、わたくしの得意な場所にご案内しますわね。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_date_04",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "光の海と星の空",
+      "when": {
+        "locations": [
+          "night_view"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "街を見下ろす高台。眼下には、ラスベガスの光が海のように広がっていた。",
+          "location": "night_view"
+        },
+        {
+          "speaker": "A",
+          "textJa": "サリーでは、夜は真っ暗で、星がよく見えましたの。ここでは星の代わりに、街が光るのね。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜風に、黒いベルベットのリボンが揺れる。{A}は手すりに手を置いたまま、しばらく黙っていた。",
+          "location": "night_view"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あの光のひとつひとつに、ふつうの暮らしがあるのでしょう？ わたくしも今は、そのひとつ。そう思うと、なんだか誇らしいの。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "quiet",
+          "textJa": "黙って、隣で同じ景色を見る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "言葉のないまま、時間がゆっくりと過ぎていく。",
+              "location": "night_view"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……こういう沈黙、嫌いじゃありませんわ。あなたとなら、特に。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "her_light",
+          "textJa": "どれが君の部屋の光だろうな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ふふ、きっとあのあたり。いちばん小さくて、いちばん頑張っている光ですわ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_date_05",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "はじめての映画館",
+      "when": {
+        "locations": [
+          "cinema"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "街の映画館。ポップコーンの大きな箱を抱えた{A}が、ふかふかの座席に感心していた。",
+          "location": "cinema"
+        },
+        {
+          "speaker": "A",
+          "textJa": "知らない人と並んで映画を観るのね。屋敷の試写室とは大違い。……あら、今夜はホラーですの？ へ、平気ですわ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。怖い場面になったら、その、手を握っていてもよろしくて？ 怖いからではありませんわよ。作法を確かめたいだけ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hold",
+          "textJa": "手を差し出す",
+          "intimate": true,
+          "acceptLevel": 3,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……や、やっぱり結構ですわ！ ポップコーンを握っていれば十分ですもの！",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "スクリーンで悲鳴が上がった瞬間、細い指がぎゅっと絡んできた。",
+              "location": "cinema"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……っ。こ、これは作法ですわ。映画館の。……もう少しだけ、このままで。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "armrest",
+          "textJa": "肘掛けを譲って、ポップコーンを持つ",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら、気が利きますのね。……ふふ、ポップコーンを抱えていれば、怖くありませんわ。たぶん。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_date_06",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "額縁の外のわたくし",
+      "when": {
+        "locations": [
+          "museum"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 5
+        },
+        "after": [
+          "seraphina_story_08"
+        ]
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "閉館間際の美術館。{A}がいちばん好きだという、雨の風景画の前。",
+          "location": "museum"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。この一年で、わたくし、たくさんのはじめてを知りましたわ。バスも、スーパーも、料理も、負けを認めることも。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、ひとつだけ、まだ誰にも言っていないはじめてがありますの。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あなたが好きです。GMとしてではなく、ひとりの人として。こんな気持ちになったのは、生まれてはじめてですわ。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "返事は急ぎませんわ。あら、当然でしょう？ ……と言いたいのに、声が震えて困りますわね。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "自分も、同じ気持ちだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……本当に？ ……ああ、どうしましょう。絵の解説なら何時間でもできるのに、今は何も言葉が出てきませんわ。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "では、次のはじめても、あなたと。……約束ですわよ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "大切に思っている。でも、今の関係のままでいたい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そう。ちゃんと答えてくださって、ありがとう。言えて、よかったですわ。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日からも、いつものわたくしでいますわ。負けを認めるのは、もう得意ですもの。……さあ、閉館の音楽が鳴る前に、もう一枚だけ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
