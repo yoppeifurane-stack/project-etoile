@@ -1,0 +1,953 @@
+{
+  "id": "mila_romance",
+  "events": [
+    {
+      "id": "mila_route_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "三日連続の早起き",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "mila_story_04"
+        ]
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "朝6時前の練習場。まだ誰もいないはずのフィールドの端で、ミラがパーカーのフードをかぶって座っていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あ、GM。……おはよ。……うん、わたし。起きてる。自分でも、びっくりしてる。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "三日連続。目覚ましが鳴る前に、目が開くの。……わたしの体、どこか壊れたのかも。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……原因、考えた。三日とも、GMが朝練を見に来るって言ってた日。……データは、うそつかない。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あ。……これ、たぶん、そういうやつだ。……今、気づいちゃった。",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "which",
+          "textJa": "そういうやつ、とは？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……教えない。わたしも、まだ名前つけてないから。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……名前つけたら、たぶん、もう寝たふりできなくなる。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "sleep",
+          "textJa": "寝不足なら、相談に乗る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……原因に、原因の相談するの？ ……ふふ、変なの。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……いい。この寝不足は、そんなに、いやじゃないから。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_route_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "線のこっち側",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "mila_route_01",
+          "mila_story_05"
+        ]
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合の翌日。誰もいないスタジアムの観客席に、ミラがひとり、ひざを抱えて座っていた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ゴール前の三プレー。あのとき、GMにも見ててほしいって思った。……選手として？ それとも、別の？ 分かんなくなった。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GMはGMで、わたしは選手。ちゃんと線を引かなきゃって、ずっと考えてた。……昼寝の時間を全部つかって考えごとしたの、人生で初めて。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……で、決めた。グラウンドでは選手とGM。それは変えない。……でも、この気持ちは、わたしのもの。誰かに消せって言われるものじゃない。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "持ってるだけなら、自由でしょ。……毛布みたいに。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "yours",
+          "textJa": "ミラの気持ちは、ミラのものだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。だから、GMは何もしなくていい。わたしが勝手に持ってる。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……あ、でも、ときどき朝練は見に来て。……早起きの記録、のばしたいから。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "field",
+          "textJa": "グラウンドでは、これまでどおりだな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。そこは、わたしも本気で守る。……本気、って言葉、最近よく使うな。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_route_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "二杯のココア",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "mila_route_02",
+          "mila_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "OPEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "日が落ちて、職員もみんな帰ったあとのオフィス。ドアが小さくノックされ、ミラがマグカップを二つ持って入ってきた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ココア。眠れない夜は、これ。……今日は、GMのぶんも作ってきた。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……また、眠れなくて。でも今夜は、理由が分かってる。だから、来た。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたし、ずっと半分寝てるみたいに生きてきた。何にも、本気にならないように。……でも、GMのことだけは、ちゃんと起きて考えたい。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "好き。……寝言じゃないよ。今、生まれてからいちばん、目が覚めてる。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "自分も、ミラが好きだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "DATING",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ。……ほんとに？ ……どうしよう。ココア、こぼしそう。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……今夜は、もう眠れなくていい。うれしくて起きてるなら、それでいい。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "大切に思っている。でも、今のままでいさせてほしい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。分かった。ちゃんと聞いてくれて、ありがと。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……言えたから、今夜は眠れそう。……ココア、飲んでって。冷めちゃうから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "holding two mugs of cocoa in an oversized hoodie, gray eyes unusually wide awake and earnest, the club's general manager out of frame",
+        "place": "the club office lit by a single desk lamp",
+        "time": "late evening"
+      }
+    },
+    {
+      "id": "mila_route_03f",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "いちばん信用できる選手",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "mila_route_02",
+          "mila_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "TAKEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕方の練習場のベンチ。ミラがヘッドホンを首にかけて、沈んでいく夕日をぼんやり眺めていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。最近、スマホ見て、ちょっと笑ってるでしょ。……誰か、いるんだね。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "寝たふりしてると、そういうの、見えちゃうの。……あ、責めてないよ。よかったなって思ってる。ほんとに。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それで、決めた。わたしは、GMがいちばん信用できる選手でいる。眠れない夜に「ちょっと起きてて」って、遠慮なく頼める相手。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……それで十分。眠いけど、これは本気。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "trust",
+          "textJa": "ミラのことは、ずっと信頼している",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。知ってる。だから、わたしも本気でいられる。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……あ、スヌーズの相談とかは、これからもGMにするから。そこはよろしく。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "watch",
+          "textJa": "これからも、ちゃんと見ている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そう言われると、あしたの練習、ちょっと早く来ちゃうかも。……ちょっとだけね。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_route_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "霧のひさしの下で",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "付き合い始めて最初の休みの夕方。ミラの提案で、車を使わずに街を歩くことになった。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……恋人として出かけるの、初めてだから。ゆっくりがいい。わたし、ゆっくりは得意。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ネオンがともり始めた通り。店先のひさしから細かいミストが降ってきて、ミラが足を止めた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ハンブルクの霧みたい。……ここ、好き。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ねえ、GM。今日、最後にしたいこと、ある。眠くなる前に、ちゃんと起きてるうちに。……キス、してもいい？",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "kiss",
+          "textJa": "うなずく",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ミラが少しだけ背をかがめた。ミストの冷たさの中で、ほんの一瞬、あたたかさが触れる。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……起きてた。最初から最後まで、ちゃんと。……一生、覚えてられる。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "slow",
+          "textJa": "もう少し、ゆっくりでもいいか",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。いいよ。ゆっくりは、わたしの専門だから。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……じゃあ今日は、霧の下に、もう5分だけ一緒にいて。それで満点。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "bending slightly down with eyes closed under a fine mist from a shop awning, mint hair dotted with droplets, the club's general manager seen from behind",
+        "place": "a neon-lit Las Vegas side street",
+        "time": "early evening"
+      }
+    },
+    {
+      "id": "mila_lover_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "目覚ましの声",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "昼休みのオフィス。ソファで丸くなっていたミラが、スマホを差し出してきた。録音の画面が開いている。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……お願い。GMの声、録らせて。目覚ましにするの。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ふつうのアラームだと、腹が立って止めちゃう。……GMの声なら、たぶん、ちゃんと起きる。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、「がんばれ」は入れないでね。それだけは、ルール。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "morning",
+          "textJa": "「おはよう、ミラ」と録る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……再生してみる。……「おはよう、ミラ」。……うわ。だめ、これ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……起きるどころか、毎朝ふとんの中でにやけて、遅刻する気がする。",
+              "expression": "FRUSTRATED"
+            }
+          ]
+        },
+        {
+          "id": "snooze",
+          "textJa": "「あと5分だけな」と録る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……それ、スヌーズ用に使う。最初に鳴るのと、二回目のと、両方GM。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……毎朝、二回もGMの声で起きられる。……早起き、ちょっと好きになりそう。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_lover_02",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "充電切れの理由",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜、残業中のオフィス。ドアが開いて、毛布にくるまったミラが無言で入ってきた。そのままソファに座り、じっとこちらを見ている。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……別に。用はない。……今日、GMの周り、ずっと人がいたなって。記者とか、コーチとか、エヴァとか。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……一回も、話せなかった。……それだけ。すねてないよ。眠いだけ。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ちょっと、充電が足りないだけ。……5分でいいから、ここにいさせて。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sit",
+          "textJa": "仕事を片づけて、隣に座る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "隣に座ると、毛布の端がこちらのひざにも広げられた。ミラは何も言わず、小さく息をはく。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……充電、完了。……うそ。まだ二割。……もうちょっと。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "talk",
+          "textJa": "今日の話を聞かせてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ナオミに、パスラッシュの弱点を聞いた話とか。……どうでもいいことばっかりだよ。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……でも、GMに話すと、全部ちょっといい日だった気がする。……ずるいね。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_lover_03",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "焼きあがりまで寝ころんで",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "fanService": 1,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの日の午後。ミラの部屋は、ぬいぐるみとクッションと、雨音まじりのローファイで満たされていた。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……今日は、作る。フランツブレートヒェン。ハンブルクのシナモンのパン。……生地は冷凍だけど。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "オーブンに入れた。あと二十分。……待つのは得意。床で、待つ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "気づくと、ミラはクッションに顔をうずめて寝息を立てていた。着ている大きなパーカーに、見覚えがある。先週オフィスでなくしたはずの、自分のパーカーだった。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ん。……焼けた？ ……あ。……見ないで。パーカー。……ほっぺに小麦粉もついてる？ ……最悪。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hoodie",
+          "textJa": "そのパーカー、自分のじゃないか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……見つかった。……GMのにおいがすると、よく眠れるの。……返さない。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……かわりに、焼きたての一番大きいの、あげる。取引成立。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "lie_down",
+          "textJa": "焼きあがるまで、一緒に寝ころがる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ふふ。GMも床派になった。……ここ、星五つでしょ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "オーブンのタイマーが鳴るまで、ふたりは雨の音と、シナモンの甘いにおいの中にいた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_lover_04",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "眠いのに、起きていたい夜",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 5
+        },
+        "after": [
+          "mila_lover_03"
+        ]
+      },
+      "romance": 2,
+      "fanService": 3,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの夜。ミラの部屋の窓から、遠くの街の灯りがにじんで見える。お風呂から上がったばかりのミラが、キャミソールの上に柔らかいカーディガンを羽織って、隣に腰を下ろした。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あったまった。……眠い。……GMの肩、ちょうどいい高さ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ミラの頭が、こちらの肩にことんと落ちる。湯上がりの石けんの香りと、規則正しい呼吸。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM、もうすぐ帰っちゃうの？ ……眠いのに、帰ってほしくないって思ってる。……変なの。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "不意に、ミラが頭を起こした。半分閉じていたはずの灰色の目が、まっすぐこちらを見ている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ちがう。眠いから言ってるんじゃない。今、ちゃんと起きてる。……今夜は、GMと一緒にいたい。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "そばにいる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ミラが小さく笑って、枕もとのスタンドに手を伸ばした。――灯りが落ちる。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……おはよ。目覚まし、鳴る前に起きちゃった。……あと5分は、ここで使う。GMの隣で。",
+              "expression": "SMILE",
+              "location": "apartment"
+            }
+          ]
+        },
+        {
+          "id": "goodnight",
+          "textJa": "今夜はおやすみを言って帰る",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。それも、うれしい。ちゃんと聞いてくれたから。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……じゃあ、家に着くまで電話つないでて。わたしが寝落ちしたら、切っていいから。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "leaning on the general manager's shoulder by the window, wrapped in a soft cardigan, damp mint hair, a sleepy quiet smile; the club's general manager seen from behind",
+        "place": "her cozy apartment full of plush toys, city lights through the window",
+        "time": "night"
+      }
+    }
+  ]
+}

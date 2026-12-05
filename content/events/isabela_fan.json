@@ -473,6 +473,224 @@
           ]
         }
       ]
+    },
+    {
+      "id": "isabela_fan_06",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "小さすぎる傘",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習の終わりぎわ、砂漠の街には珍しい夕立が来た。白い練習着をずぶ濡れにしたイサが、こちらの傘の下に駆け込んできた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ひどい雨。……見て、シャツが肌に張りついちゃった。ふふ、目、そらしたわね？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "この傘、二人には小さいわ。もっとくっつかないと、あなたまで濡れるわよ？ ……ねえ、腕、貸して。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "share",
+          "textJa": "腕を貸して、ふたりで傘に入ったまま歩く",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "イサが腕を絡め、肩と肩が触れる。クラブハウスまでの短い道を、ふたりは傘ひとつで歩いた。",
+              "location": "practice_field"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……あなたの肩、濡れてる。私の側に傾けてたでしょ。ずるいわ、そういうの。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "towel",
+          "textJa": "傘を渡して、タオルを取りに走る",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら、逃げ足が速い。……タオル、ありがと。ふかふかね。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "風邪ひかないでよ、GM。あなたが倒れたら、誰が私を見てるの。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isabela_fan_07",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "楽屋の黒いスリップ",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの夜、慈善のタンゴ公演。小さな劇場の楽屋口で名前を呼ぶと、ドアの隙間から、黒いスリップにガウンを羽織っただけのイサが顔を出した。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あら、GM。衣装を着る前に来るなんて、タイミングがいいのか悪いのか。……ふふ、目が泳いでるわよ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ほんとはね、震えてるの。舞台に立つの、踊りをやめてから初めて。客席に、またあの演出家の言葉が座ってる気がして。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "出番まで十五分。……少しだけ、そばにいてくれない？ 手を握っててくれるだけでいいの。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "楽屋に入って、出番まで手を握っている",
+          "intimate": true,
+          "acceptLevel": 4,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……ごめんなさい、やっぱりひとりで向き合うわ。今、手を握られたら、泣いちゃいそうなの。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "終わったら、一番に迎えに来て。それまでは、ドアの外で待ってて。",
+              "expression": "NORMAL"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ガウンの袖口から伸びた指が、こちらの手を強く握る。鏡の前の電球が、ふたりの横顔を照らしていた。",
+              "location": "city"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……もう大丈夫。今夜は見せるためじゃなく、私のために踊る。客席の一番前で、見てて。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "door",
+          "textJa": "ドアの外で待ちながら、扉越しに話す",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……扉越しって、案外いいわね。顔を見られないから、本音が出ちゃう。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ありがとう、GM。……さあ、着替えるわ。覗いたら、ステップで蹴るわよ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
