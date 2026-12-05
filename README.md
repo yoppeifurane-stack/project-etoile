@@ -211,6 +211,7 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 7 | T7-20 恋愛イベント：クララ・クロエ・ソフィー | ✅ |
 | Phase 7 | T7-21 恋愛イベント：ベア・ブリー・セラフィナ | ✅ |
 | Phase 7 | T7-22 恋愛イベント：ミオ・ナオミ・エヴァ | ✅ |
+| Phase 7 | T7-23 エヴァの特別編・季節の恋愛・グループの親密イベント | ✅ |
 | Phase 8 | T8-01 iOS ターゲットの設定と保存場所（ADR-012） | ✅ |
 | Phase 8 | T8-02 データの受け渡し（画像の zip・セーブ・learning.db） | ✅ |
 | Phase 8 | T8-03 iPhone 向けの調整 | ✅ |
