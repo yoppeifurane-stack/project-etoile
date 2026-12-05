@@ -1,0 +1,543 @@
+{
+  "id": "klara_date",
+  "events": [
+    {
+      "id": "klara_date_01",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "本物のアプフェルシュトゥルーデル",
+      "when": {
+        "locations": [
+          "cafe"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "街角の小さなカフェ。ガラスケースの前で、クララが目を輝かせている。",
+          "location": "cafe"
+        },
+        {
+          "speaker": "A",
+          "textJa": "見てください、アプフェルシュトゥルーデル！　故郷のりんごのお菓子です。こんなところで会えるなんて。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "生地がね、向こうが透けるくらい薄く伸ばしてあるのが本物なんですよぉ。……ふふ、ちょっと採点しちゃいましょうか。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "order_two",
+          "textJa": "二つ頼んで、一緒に採点しよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん、合格です。でも、わたしのほうがシナモン多めかな。今度、焼いて比べてもらえますか？",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "coffee",
+          "textJa": "故郷ではどんなコーヒーと合わせる？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "メランジェ、ミルクの泡をのせたコーヒーです。ふふ、メニューにありました。故郷の味が二つもそろうなんて、ぜいたくですねぇ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_date_02",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "絶叫は、少しだけ苦手",
+      "when": {
+        "locations": [
+          "amusement_park"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 75,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の遊園地。頭上をジェットコースターが轟音とともに駆け抜け、悲鳴が降ってくる。",
+          "location": "amusement_park"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……正直に言いますね。わたし、こういう大きな音と、ぐるぐる回るのが、ちょっと苦手なんです。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "みんなが楽しそうなのは好きなので、いつも下で荷物を持って待ってました。……でも今日は、言っちゃいました。ふふ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "carousel",
+          "textJa": "じゃあ、メリーゴーラウンドにしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "メリーゴーラウンド……！　はい、あれなら大丈夫です。白い馬がいいです、白い馬。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "garden",
+          "textJa": "園内の花壇を見て回ろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "まあ、気づいてました？　入口のチューリップ、とても丁寧に植えてあるんです。遊園地にも、いいところがありますねぇ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_date_03",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "週末の花市場",
+      "when": {
+        "locations": [
+          "shopping"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "週末のショッピングモールの一角。期間限定の花市場に、色とりどりの鉢が並んでいる。",
+          "location": "shopping"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わぁ……。GM、ここ、天国みたいです。ラナンキュラスに、スイートピーに……。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "あれもこれもと手に取っては、クララはそっと棚に戻していく。",
+          "location": "shopping"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……いけません。持って帰っても、寮の窓辺はもういっぱいなので。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "one_pot",
+          "textJa": "ひとつだけ、自分のために選んだらどうだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ひとつだけ……。じゃあ、この小さなすずらん。花言葉は「再び幸せが訪れる」です。……大事にしますね。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "office",
+          "textJa": "オフィスの窓辺に置く花を、選んでくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "まあ、お任せですか？　じゃあ、日当たりと水やりの頻度を考えて……ゼラニウムですね。お世話、ときどき見に行きます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_date_04",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "夜景と編み込みの花",
+      "when": {
+        "locations": [
+          "night_view"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "街を見下ろす丘の上。光の海の向こうに、エトワールのスタジアムの屋根が小さく見える。",
+          "location": "night_view"
+        },
+        {
+          "speaker": "A",
+          "textJa": "きれいですねぇ……。故郷の夜は真っ暗で、星ばかりでした。こっちは、地上に星があるみたい。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "風が吹いて、三つ編みに挿した小さな花がひとつ、ふわりと外れて足もとに落ちた。拾い上げて差し出すと、クララは少し迷ってから首を振った。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ……。ふふ、拾ってくださって、ありがとうございます。……あの、その花、よかったら、持っていてもらえますか。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "keep",
+          "textJa": "大事にする",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。わたしのほうから何かをお願いするの、まだ慣れなくて。手が少し震えてます。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今夜のこと、押し花にして、ずっと覚えておきますね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "return_braid",
+          "textJa": "三つ編みに戻そう。そのほうが似合う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ふふ、そうですか？　……じゃあ、もうしばらく、ここで咲いていてもらいます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_date_05",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "映画館の暗がりで",
+      "when": {
+        "locations": [
+          "cinema"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "平日の映画館。クララが選んだのは、老夫婦の一生を描いた静かな映画だった。",
+          "location": "cinema"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ハンカチ、二枚持ってきました。一枚は、GMの分です。ふふ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "物語が終わりに近づくころ、隣の席から、小さく鼻をすする音が聞こえた。",
+          "location": "cinema"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あの、GM。最後まで、手を……つないでいてもいいですか。少しだけ、わがままを。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hold",
+          "textJa": "手を差し出す",
+          "intimate": true,
+          "acceptLevel": 3,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……やっぱり、今のは聞かなかったことにしてください。ハンカチだけで、大丈夫です。ふふ。",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "暗がりの中で、温かい指がそっと重なった。エンドロールが流れ終わるまで、クララは何も言わなかった。",
+              "location": "cinema"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ありがとうございました。わがままって、言ってみると、こんなに優しいものなんですね。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "handkerchief",
+          "textJa": "ハンカチを渡して、肘掛けを譲る",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ふふ、ありがとうございます。……言えただけで、今日は十分です。いい映画でしたねぇ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_date_06",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "屋台通りの告白",
+      "when": {
+        "locations": [
+          "food_stall"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 5
+        },
+        "after": [
+          "klara_story_08"
+        ]
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の屋台通り。いつもなら両手いっぱいに食べ物を抱えるクララが、今夜はホットチョコレートのカップだけを持っていた。",
+          "location": "food_stall"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。わたし、自分のための一歩を踏み出せました。花壇と、パンの講座と、コーナーへのパント。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それでね、自分のために欲しいもの……もうひとつ、ずっと言えずにいたんです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GMの隣にいたいです。支える人としてでも、選手としてでもなくて……特別な人として。……好きです。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "お返事は、急がなくていいですよ。わたしのいちばん大きなわがままを、言いたかっただけですから。ふふ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "自分も、同じ気持ちだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……本当、ですか？　どうしましょう、ホットチョコレート、こぼしちゃいそうです。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今日もいい日になりますように、って毎朝言ってきましたけど……今日は、いちばんいい日です。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "大切に思っている。でも、今の関係のままでいたい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そうですか。はい、ちゃんと答えてくださって、ありがとうございます。言えて、よかったです。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日の朝も、いつものかごを持っていきますね。GMの分も、ちゃんと数に入れて。ふふ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

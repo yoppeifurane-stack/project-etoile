@@ -1,0 +1,486 @@
+{
+  "id": "klara_fan",
+  "events": [
+    {
+      "id": "klara_fan_01",
+      "kind": "FANSERVICE",
+      "trigger": "TALK",
+      "titleJa": "故郷風のワンピース",
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "romance": 0,
+      "fanService": 1,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "チームのパーティーの夜。会場の入口に、エプロンを重ねた深緑のワンピース姿のクララが立っていた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM、そんなにじっと見ないでください。故郷の民族衣装を真似た服なんです。母が送ってくれて。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "エプロンのリボンの結び方で意味が変わるって言われて、どっちに結べばいいか、三十分も迷っちゃいました……。似合ってますか？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "nice",
+          "textJa": "よく似合っている。花の編み込みとも合っている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ。そういうことをさらっと言うの、ずるいです。頬が熱くて、リンゴみたいになってます。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、ありがとうございます。母に「好評でした」って送りますね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "ribbon",
+          "textJa": "結局、リボンはどっちに結んだんだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ふふ、それは……ないしょです。気になったら、ザルツブルクの人に聞いてみてくださいね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_fan_02",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "生クリームの雨",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF",
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "romance": 0,
+      "fanService": 1,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のチームキッチン。ハンドミキサーの音に続いて、「きゃっ」という小さな悲鳴が聞こえた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あらあら……ミキサーを持ち上げるの、早すぎました。GM、見ないでください、今わたし、ケーキの飾りです。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "赤い頬にも、ハニーブラウンの三つ編みにも、エプロンにも、白いクリームが点々と飛んでいる。クララは困ったように笑い出した。",
+          "location": "cafeteria"
+        }
+      ],
+      "choices": [
+        {
+          "id": "towel",
+          "textJa": "濡れタオルを持ってくる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとうございます……。三つ編みの花まで甘い匂いになっちゃいました。写真は禁止ですよ？",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "help_bake",
+          "textJa": "拭いたら、泡立ての続きを手伝おう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "助かります。じゃあ、ミキサーはGMに。わたしはボウルを押さえる係です。今度は低速で、ですよ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_fan_03",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "ほどけたリボン",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "months": [
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "チームの休日のビーチ。大きなバスタオルにくるまったクララが、パラソルの陰で小さくなっていた。",
+          "location": "beach"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ニコが選んでくれた水着なんですけど……思ったより、布が少なくて。タオルが手放せません。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "意を決してタオルを外したクララの、首の後ろで結んだ水着のリボンが、ちょうどするりとほどけかけた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あっ……！　GM、その、首の後ろ、結び直してもらえますか。三つ編みを持ち上げて前も押さえてると、手が足りなくて……。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "tie",
+          "textJa": "後ろを向いてもらって、結び直す",
+          "intimate": true,
+          "acceptLevel": 3,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……ご、ごめんなさい、やっぱり自分でやります！　タオルの中で、こっそり結びますね。",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ、くすぐったいです。かた結びは、だめですよ？　ちょうちょ結びで、そっと。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "はい、もう大丈夫です。……この話は、ここでおしまいにしましょう。ふふ、海、行きましょうか。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "call_nico",
+          "textJa": "目をそらして、ニコを呼んでくる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ふふ、助かりました。ニコ、「結び方までお世話するのがスタイリストよ」って笑ってます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_fan_04",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "ひざ掛けを半分こ",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 1,
+      "fanService": 2,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征帰りの空港。悪天候で便が遅れ、冷房の効きすぎたロビーで、選手たちは身を寄せ合っていた。",
+          "location": "airport"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "隣のクララが、手編みの大きなひざ掛けを広げて、こちらへ半分差し出した。柔らかな肩が、そっと触れる。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、寒そうですよぉ。……あの、くっつかないと二人は入らないんですけど、いいですか？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "share",
+          "textJa": "ありがたく半分借りる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ふふ、あったかいでしょう？　冬の故郷で、祖母が編んでくれたものなんです。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……近いですね。自分で誘っておいて、なんだか心臓がうるさいです。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "jacket",
+          "textJa": "上着があるから大丈夫。ひざ掛けはクララが使ってくれ",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら、そうですか？　じゃあ、わたしがぬくぬくしちゃいますね。……ふふ、ありがとうございます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_fan_05",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "湯上がりのハーブティー",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 3,
+      "repeatable": true,
+      "cooldownDays": 180,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先のホテル。夜、部屋のドアをノックする音。開けると、バスローブ姿のクララが、湯気の立つマグを両手に持って立っていた。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、今日はお疲れのお顔だったので、カモミールを淹れてきたんです。よく眠れるように。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "まだ湿ったハニーブラウンの髪が肩に下ろされ、頬は湯上がりの色に染まっている。クララが、自分の姿にはっと気づいた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あ。わ、わたし、髪も乾かさずに、こんな格好で……。お茶のことしか、頭になくて……！",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "take_tea",
+          "textJa": "マグを受け取って、髪を乾かしに戻るよう言う",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "は、はい……！　風邪をひいたら大変ですもんね。お茶、冷めないうちにどうぞ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……明日の朝、今夜のことは全部忘れててくださいね。ふふ、約束ですよ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "lounge",
+          "textJa": "上着を貸して、ロビーで一杯だけ一緒に飲む",
+          "intimate": true,
+          "acceptLevel": 3,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "い、いえ！　この格好でロビーは、恥ずかしすぎます……！　お茶だけ、置いていきますね。",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "上着……GMの匂いがします。……あの、今のは、聞かなかったことに。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "静かな深夜のロビー。二つのマグの湯気が、ゆっくりと混ざり合っていった。",
+              "location": "hotel"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

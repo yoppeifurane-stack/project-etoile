@@ -1,0 +1,1220 @@
+{
+  "id": "klara_daily",
+  "events": [
+    {
+      "id": "klara_daily_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "焼きたてのブレッツェル",
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "カフェテリア。クララが、結び目の形をしたパンを天板から下ろしている。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ブレッツェルです。故郷では、朝ごはんの定番なんですよぉ。粗塩をぱらっと振って。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "焼きたての香りって、それだけで一日が始まる気がしませんか？　ふふ、わたしはこの瞬間がいちばん好きです。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "taste",
+          "textJa": "一番いい焼き色のを、クララが食べてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "え、わたしが？　……じゃあ、半分こしましょう。それなら、遠慮しなくていいですから。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "ask_recipe",
+          "textJa": "チームの朝食メニューに入れられないか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "まあ、本当ですか？　じゃあ、シェフさんに生地の配合を書いて渡しますね。みんなの朝が、ちょっと楽しみになりますように。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_daily_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "晴れた朝の水やり",
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "早朝の練習場の脇。クララがじょうろを片手に、プランターのパンジーに水をやっている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "おはようございます。晴れた朝の花壇って、宝石箱みたいでしょう？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ラスベガスは乾いてるので、朝のうちにたっぷりあげないと、お昼にはしおれちゃうんです。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "help_water",
+          "textJa": "もうひとつのじょうろを貸してくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ふふ、助かります。根元にそっと、ですよ。花も、優しくされるとちゃんと応えてくれるんです。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "textJa": "水やりは用具係に頼んで、少し寝坊したらどうだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "寝坊……魅力的な響きですねぇ。でも、この時間は、わたしの楽しみでもあるので。週に一回だけ、お願いしてみます。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_daily_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ゆっくり話す理由",
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習後のロッカールーム。早口で戦術を話し合う選手たちの横で、クララが穏やかにうなずいている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "みんな、早いですねぇ。わたし、頭の中で一回お花を数えてから話すくせがあって。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "昔、祖母に言われたんです。「急いだ言葉は、相手の心に届く前に落ちちゃうよ」って。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "like_pace",
+          "textJa": "クララの話し方を聞くと、落ち着く",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "まあ……。ふふ、それなら、このままのんびり話しますね。みんなが慌てたときの、ブレーキ役です。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "grandma",
+          "textJa": "おばあさんは、どんな人だった？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "庭いっぱいに花を育てて、日曜には近所の人にケーキを焼く人でした。……ふふ、わたし、そっくりですね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_daily_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ホルダーの指先",
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        },
+        {
+          "role": "B",
+          "char": "iris"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習場のゴールポスト前。クララがひざをついてボールを立て、アイリスが黙々と助走の歩数を確かめている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "B",
+          "textJa": "クララ、縫い目はもう少し外側に。……そう、そこ。毎回、同じ角度で。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はぁい。アイリスの「同じ」は、本当に1ミリも違わない「同じ」なんですよぉ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、ホルダーって地味に見えますけど、キッカーと呼吸がぴったり合うと、とっても気持ちいいんです。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "pair",
+          "textJa": "二人はいいユニットだな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "……クララの手は、ぶれないので。安心して蹴れます。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "まあ、アイリスに褒められちゃいました。今日は記念日ですねぇ。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "own_kick",
+          "textJa": "次は、クララのパントをアイリスに見てもらおう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "いいですね。クララのパントの手順も、書き出してみたいです。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "わたしの番、ですか？　……ふふ、ちょっと緊張しますけど、お願いします。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_daily_05",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "お茶の時間",
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習が終わった午後。クララが、クラブハウスの休憩室で大きなポットにお湯を注いでいる。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "三時のお茶会です。誰でも参加自由ですよぉ。今日はリンデンのハーブティーと、くるみのクッキー。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "故郷では、午後にケーキとコーヒーで一息つくんです。忙しい日ほど、こういう時間が要るなって。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "join_tea",
+          "textJa": "一杯もらおう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "どうぞどうぞ。ほら、ビーも来ましたよ。……ふふ、だんだん人が増えてきました。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "back_work",
+          "textJa": "仕事に戻るが、クッキーだけ持っていく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あらあら。じゃあ、二枚包んでおきますね。一枚は、休憩のときに必ず食べること。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_daily_06",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "花の名前をフランス語で",
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "カフェテリアの隅。クララが、フランス語の単語帳に押し花をはさんでいる。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ソフィーに教わったんです。花は「fleur（フルール）」、バラは「rose」。ドイツ語と似てる言葉もあって、楽しいんですよぉ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "覚えた単語のページに、その花を押して貼るんです。そうすると、忘れないので。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "quiz",
+          "textJa": "「ひまわり」は何と言う？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ええと……「tournesol（トゥルヌソル）」。太陽のほうを向く、って意味だそうです。……ふふ、正解ですよね？",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "ask_sophie",
+          "textJa": "ソフィーと一緒に、カードを作ったらどうだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいですね。お礼に、ソフィーの好きなカフェ・クレームに合うクロワッサンを焼いて持っていきます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_daily_07",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ザルツブルクの雪",
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "乾いた風の吹く夕方。クララが、スマホの写真を見せてくれた。雪をかぶった古い街並みと、遠くの山。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ザルツブルクです。冬になると、街じゅうがお砂糖をかけたお菓子みたいになるんですよぉ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ラスベガスは、雪が降らないんですよね。……ちょっとだけ、恋しくなりました。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "listen_home",
+          "textJa": "冬の故郷の話を、もっと聞かせてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "冬の市場で、焼き栗と温かいワインの香りがして……。話してたら、本当にあったかくなってきました。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "mountain",
+          "textJa": "ここにも雪の降る山がある。いつか行こう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "まあ、本当ですか？　砂漠の街の近くに雪……。ふふ、楽しみがひとつ増えました。",
+              "expression": "SURPRISED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_daily_08",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ボタン付けの列",
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールーム。クララの前に、ほつれた練習着を持った選手たちが列をつくっている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はい、次の方。……あらあら、ここまで破れちゃって。タックル、頑張ったんですねぇ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ちくちく縫ってると、無心になれて好きなんです。でも、今日はちょっと列が長いですね。ふふ。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "thanks",
+          "textJa": "いつもありがとう。今日はここまでにしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そうですね。残りは明日、と言っておきます。止めてもらえると、助かります。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "teach",
+          "textJa": "みんなに縫い方を教えてみたらどうだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "まあ、お裁縫教室。いいですねぇ。みんな、自分のボタンくらいは付けられるようになりましょう。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_daily_09",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ハングタイム",
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕暮れの練習場。クララのパントが高く上がり、しばらく空に浮かんでから、ふわりと落ちてきた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今の、4.6秒です。ボールが空にいる間に、カバーのみんなが走り込んでくれるんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "高く、柔らかく。……パンを丸めるときと、少し似てるんですよぉ。力じゃなくて、手触りで。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "more_reps",
+          "textJa": "もう十本、時間を計ろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい、お願いします。ストップウォッチ係、GMに任命しますね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "enough",
+          "textJa": "今日はいい感触のまま終わろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "そうですね。いい一本で終わると、明日も蹴りたくなりますから。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_daily_10",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "グラーシュの大鍋",
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "チームキッチン。大鍋から、パプリカの香りがふわりと立ちのぼっている。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "グラーシュです。牛肉と玉ねぎを、ことこと三時間。疲れた体には、これがいちばんですよぉ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "寮のみんなの分も作ったら、こんな量になっちゃいました。……ふふ、作りすぎましたねぇ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "share",
+          "textJa": "みんなを呼んでこよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとうございます。パンも焼いてありますから、たっぷりどうぞって伝えてください。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "first_bowl",
+          "textJa": "最初の一杯は、作った人が食べるべきだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "わたしが、最初に……。ふふ、なんだか、ちょっと特別な味がします。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_daily_11",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "自分のケーキ",
+      "when": {
+        "birthdayOf": "A"
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "4月28日。クララがクラブハウスに入ると、休憩室から歓声が上がった。",
+          "location": "locker"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "テーブルの上には、少し傾いたザッハトルテ。チョコレートの文字で「クララ、おめでとう」。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "まあ……わたしの、ですか？　いつもはわたしが焼く側なのに。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "誰かに焼いてもらうケーキって、こんなに胸がいっぱいになるんですねぇ。……ふふ、泣いちゃいそうです。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "wish",
+          "textJa": "ろうそくを吹く前に、自分のための願いごとを",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "自分のための……。はい、ちゃんと、わたしのことをお願いしました。中身は、ないしょです。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "cut",
+          "textJa": "今日だけは、切り分けるのもみんなに任せよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ふふ、手がうずうずしますけど……今日は座って待ってます。お祝いされる側って、なんだか照れますねぇ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_daily_12",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "ポーチの角度",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "スペシャルチームの練習。クララが、ボールを落とす手の高さを何度も確かめている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ドロップのとき、ボールが少しでも傾くと、回転がぶれちゃうんです。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "両手でそっと、卵を置くみたいに。……料理と同じで、最初の手つきが大事なんです。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "drill",
+          "textJa": "ドロップだけを繰り返すドリルをやろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。百回くらい落とせば、手が覚えてくれるはずです。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "praise",
+          "textJa": "今日の手つきは、いつもより柔らかい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "見ててくださったんですか？　ふふ、それだけで、もう一本いい球が蹴れそうです。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_daily_13",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "機内のおやつ袋",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征の空港。搭乗口の前で、クララが小さな紙袋をひとつずつ配っている。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はい、機内のおやつです。ドライフルーツとナッツ、それと酔い止めの飴も入れておきました。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "長いフライトだと、みんな口数が減っちゃうでしょう？　甘いものがあると、少しだけ元気が出ますから。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "take",
+          "textJa": "ひとつもらう。クララの分は残っているか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら……数え間違えて、わたしの分がありませんね。ふふ、じゃあ、GMのを半分ください。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "help_hand",
+          "textJa": "配るのを手伝おう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "助かります。後ろの席の方からお願いしますね。ナオミのは、ナッツ多めです。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_daily_14",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "リンデンの湯気",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合翌日のリカバリー。トレーニングルームの隅で、クララがポットのハーブティーを紙コップに注いでいる。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "筋肉痛の日は、温かいものを。リンデンの花のお茶は、体をほっとさせてくれるんです。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたしも、昨日はたくさん蹴ったので、太ももがぱんぱんです。今日はのんびりしましょう。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stretch",
+          "textJa": "一緒にストレッチをしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい。ゆっくり、息を吐きながら……。みんなも誘ってきますね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "sit",
+          "textJa": "今日は配らなくていい。座って飲んでくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ふふ、見抜かれちゃいました。じゃあ、一杯だけ、自分のために。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_daily_15",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "試合のあとのスープ",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合後のロッカールーム。クララが保温ポットを抱えて、選手ひとりひとりにスープを手渡していく。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "お疲れさまでした。じゃがいもとベーコンのスープです。冷えた体に、まずはこれを。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "勝った日も、負けた日も、おなかが空いてるのは同じですから。ふふ、温かいうちにどうぞ。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "toast",
+          "textJa": "スープで乾杯しよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "まあ、スープで乾杯。いいですねぇ。……はい、みんな、カップを上げてくださーい。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "quiet_thanks",
+          "textJa": "最後の一杯は、クララが飲んでくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら……ちゃんと残ってるの、ばれてましたか。ふふ、じゃあ、いただきます。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
