@@ -439,11 +439,25 @@ async function main() {
         if (v.phone) {
           // To the final score and the report (T10-04), then back to the viewer to turn the screen.
           // On to the end: the halftime panel stops it once.
+          // The viewer playing (T10-09): the guide over it, then this play and the commentary.
+          await clickText('button', '4倍');
+          await page.waitForTimeout(2500);
+          await record('match-viewer');
+          await clickText('.guide-card button', 'わかった');
+          await clickText('.match-panes button', '実況');
+          await record('match-viewer/log');
+          await clickText('.match-panes button', 'このプレー');
+          let half = false;
           for (let i = 0; i < 240 && (await page.getByRole('button', { name: '試合結果を見る' }).count()) === 0; i++) {
+            if (!half && (await page.getByRole('region', { name: 'ハーフタイム' }).count()) > 0) {
+              half = true;
+              await record('match-halftime');
+            }
             await clickText('button', '後半へ');
-            await clickText('button', '⏩ 結果まで');
+            await clickText('button', '結果まで');
             await page.waitForTimeout(500);
           }
+          await record('match-final');
           await page.getByRole('button', { name: '試合結果を見る' }).click({ timeout: 60_000 });
           await page.waitForTimeout(600);
           await record('match-report');

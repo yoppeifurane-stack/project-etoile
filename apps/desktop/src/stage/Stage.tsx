@@ -13,6 +13,7 @@ import type { ClubRef, DashboardData, EventOutcome, EventView, StageData, StageN
 import { t, type MessageKey } from '../i18n/index.ts';
 import { useArt, wholeUrl } from '../art/library.ts';
 import { useOneScreen } from '../ui/PagedFlow.tsx';
+import { Icon, type IconName } from '../ui/icons/index.ts';
 import { Portrait } from '../players/Portrait.tsx';
 import { playSe } from './audio.ts';
 import { useScene, useSceneSnapshot } from '../scene/useScene.ts';
@@ -114,6 +115,9 @@ function OutingPicker({
     </div>
   );
 }
+
+/** The day's actions' icons (T10-09). */
+const ACTION_ICON: Readonly<Record<'TALK' | 'OUTING' | 'COACHING', IconName>> = { TALK: 'bubble', OUTING: 'heart', COACHING: 'whistle' };
 
 /** The moments of an event's outcome: `level_up` for a bond level, `knack` for a knack. */
 export function milestones(o: EventOutcome): string[] {
@@ -239,7 +243,17 @@ export function Stage({
           </span>
           <span>{t('day.sky', { weather: t(`day.weather.${c.weather}`), temp: c.temperature })}</span>
           <span>{t(`stage.place.${data.scene.location}` as MessageKey)}</span>
-          <span>{t('stage.record', { turn: c.turnCode, w: user.wins, l: user.losses, place: user.place })}</span>
+          {/* The record in big numbers (T10-09); read out as one line. */}
+          <span className="stage-record" aria-label={t('stage.record', { turn: c.turnCode, w: user.wins, l: user.losses, place: user.place })}>
+            <span aria-hidden="true">{c.turnCode}</span>{' '}
+            <span aria-hidden="true">
+              <b className="big-num">{user.wins}</b>
+              {t('stage.win')}
+              <b className="big-num">{user.losses}</b>
+              {t('stage.loss')}
+            </span>{' '}
+            <span aria-hidden="true">{t('stage.standing', { place: user.place })}</span>
+          </span>
         </p>
         <p>
           <span>
@@ -302,8 +316,8 @@ export function Stage({
           <p>{greeting}</p>
           {watchable && (
             <div className="choices">
-              <button type="button" disabled={busy} onClick={press(onWatch)}>
-                ▶ {t('stage.watch')}
+              <button type="button" className="primary stage-watch" disabled={busy} onClick={press(onWatch)}>
+                <Icon name="play" size={22} /> {t('stage.watch')}
               </button>
             </div>
           )}
@@ -318,32 +332,33 @@ export function Stage({
               disabled={locked || (a === 'OUTING' && !data.outing?.partners.length)}
               onClick={press(() => (a === 'OUTING' ? setInviting({}) : onAction(a)))}
             >
-              {a === 'OUTING' ? outingLabel : t(`day.action.${a}`)}
+              <Icon name={ACTION_ICON[a]} size={18} /> {a === 'OUTING' ? outingLabel : t(`day.action.${a}`)}
             </button>
           ))}
         <button type="button" onClick={press(() => onOpen('VOCABULARY'))}>
-          {t('stage.french')}
+          <Icon name="book" size={18} /> {t('stage.french')}
         </button>
         <button type="button" onClick={press(() => onOpen('ROSTER'))}>
-          {t('stage.team')}
+          <Icon name="person" size={18} /> {t('stage.team')}
         </button>
         <button type="button" onClick={press(() => onOpen('CONTRACTS'))}>
-          {t('stage.office')}
+          <Icon name="coin" size={18} /> {t('stage.office')}
         </button>
         <button type="button" onClick={press(() => onOpen('DASHBOARD_DETAIL'))}>
-          {t('stage.detail')}
+          <Icon name="clipboard" size={18} /> {t('stage.detail')}
         </button>
         {c.actionSlot ? (
           <button type="button" disabled={locked} onClick={press(() => onAdvance('REST'))}>
-            {t('day.action.REST')}
+            <Icon name="calm" size={18} /> {t('day.action.REST')}
           </button>
         ) : (
           <button type="button" disabled={locked} onClick={press(() => onAdvance())}>
-            {t('day.next')}
+            <Icon name="next" size={18} /> {t('day.next')}
           </button>
         )}
-        <button type="button" className="primary" disabled={locked} onClick={press(onNextStop)}>
-          {t('day.nextStop')} ▶
+        {/* The one main step (T10-09): big, across the row. */}
+        <button type="button" className="primary stage-main" disabled={locked} onClick={press(onNextStop)}>
+          {t('day.nextStop')} <Icon name="play" size={22} />
         </button>
       </nav>
     </section>

@@ -6,6 +6,7 @@
  * @see docs/06_ui_ux.md §4.6
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Icon } from '../ui/icons/index.ts';
 import type { Advice, DefensePreview, OffensePreview } from '@etoile/core';
 import type { GameplanData, GameplanPlan, GameplanPlayer } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
@@ -340,6 +341,24 @@ export function Gameplan({
               name: opp.club.name,
             })}
           </h3>
+          {/* The opponent's habits in big numbers (T10-09); the lines below say the same. */}
+          <div className="big-tiles" aria-hidden="true">
+            <span className="big-tile">
+              <Icon name="dash" size={18} />
+              <small>{t('gameplan.tile.run')}</small>
+              <b>{Math.round(opp.offense.runPct)}%</b>
+            </span>
+            <span className="big-tile">
+              <Icon name="arm" size={18} />
+              <small>{t('gameplan.tile.thirdPass')}</small>
+              <b>{Math.round(opp.offense.passThirdPct)}%</b>
+            </span>
+            <span className="big-tile">
+              <Icon name="rush" size={18} />
+              <small>{t('gameplan.tile.blitz')}</small>
+              <b>{Math.round(opp.defense.blitzPct)}%</b>
+            </span>
+          </div>
           <p>
             {t('gameplan.oppDefense', {
               coverages: coverageLine(opp.defense, names),
@@ -376,34 +395,37 @@ export function Gameplan({
             )}
             <button
               type="button"
+              className="icon-button"
               disabled={advice.length === 0}
               onClick={() => {
                 setMessage(t('gameplan.applied'));
                 setPlan((p) => advice.reduce(applyAdvice, p));
               }}
             >
-              {t('gameplan.applyAdvice')}
+              <Icon name="check" size={18} /> {t('gameplan.applyAdvice')}
             </button>
           </div>
         </div>
       ) : (
         <p className="help">{t('gameplan.noOpponent')}</p>
       )}
-      <div className="toolbar">
-        <button type="button" disabled={busy || !dirty} onClick={() => save(false)}>
-          {t('gameplan.saveStanding')}
-        </button>
+      {/* The one main step (T10-09): saving for the next opponent (the standing plan without one). */}
+      <div className="toolbar main-actions">
         {opp && (
           <button
             type="button"
+            className="primary main-action"
             disabled={busy || (!dirty && forOpponent)}
             onClick={() => save(true)}
           >
-            {t('gameplan.saveOpponent', { name: opp.club.abbr })}
+            <Icon name="save" size={20} /> {t('gameplan.saveOpponent', { name: opp.club.abbr })}
           </button>
         )}
-        <button type="button" disabled={busy || !dirty} onClick={() => setPlan(saved)}>
-          {t('gameplan.revert')}
+        <button type="button" className={opp ? 'icon-button' : 'primary main-action'} disabled={busy || !dirty} onClick={() => save(false)}>
+          <Icon name="save" size={opp ? 18 : 20} /> {t('gameplan.saveStanding')}
+        </button>
+        <button type="button" className="icon-button" disabled={busy || !dirty} onClick={() => setPlan(saved)}>
+          <Icon name="undo" size={18} /> {t('gameplan.revert')}
         </button>
         {dirty && <span className="help">{t('gameplan.dirty')}</span>}
         {forOpponent && opp && (

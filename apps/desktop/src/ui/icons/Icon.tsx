@@ -141,6 +141,32 @@ export const ICONS = {
     </>
   ),
   bubble: <path d="M4 5h16v11H9l-5 4z" />,
+  // the match viewer's speeds and the screens' main actions (T10-09)
+  play: <path d="M7 4v16l13-8z" />,
+  fast: <path d="M3 5v14l9-7zM12 5v14l9-7z" />,
+  pause: <path d="M8 4v16M16 4v16" />,
+  finish: (
+    <>
+      <path d="M5 21V3" />
+      <path d="M5 4h13l-3 4 3 4H5" />
+    </>
+  ),
+  list: <path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" />,
+  home: <path d="M3 11 12 3l9 8M5 9.5V21h5v-6h4v6h5V9.5" />,
+  next: <path d="M5 12h14M13 6l6 6-6 6" />,
+  save: (
+    <>
+      <path d="M5 3h11l3 3v15H5z" />
+      <path d="M8 3v5h7V3M8 21v-7h8v7" />
+    </>
+  ),
+  undo: <path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" />,
+  clipboard: (
+    <>
+      <rect x={5} y={4} width={14} height={18} rx={2} />
+      <path d="M9 4V2h6v2M9 11h6M9 15h6" />
+    </>
+  ),
   lock: (
     <>
       <rect x={5} y={10} width={14} height={11} rx={2} />

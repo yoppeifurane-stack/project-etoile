@@ -74,6 +74,12 @@ describe('the stage (T6-05)', () => {
     expect(screen.getByText('9月14日（火）')).toBeTruthy();
     expect(stage.textContent).toContain('雨 18℃');
     expect(stage.textContent).toContain('2勝0敗 地区2位');
+    // T10-09: the record in big numbers; the one main step big, with an icon; the others an icon and a word
+    expect([...stage.querySelectorAll('.stage-record .big-num')].map((e) => e.textContent)).toEqual(['2', '0']);
+    const main = screen.getByRole('button', { name: /次の予定へ/ });
+    expect(main.classList.contains('stage-main')).toBe(true);
+    expect(main.querySelector('svg.icon')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'チームの状況' }).querySelector('svg.icon')).toBeTruthy();
     expect(stage.textContent).toContain('vs DEN（アウェイ）あと5日');
     expect(stage.textContent).toContain('資金 $12.4M');
     expect(screen.getByRole('img', { name: 'ソフィー' })).toBeTruthy();

@@ -12,6 +12,9 @@ import { useScene } from '../scene/useScene.ts';
 import type { GameplanPlan, MatchFinishData, MatchStartData, PlayView } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { AbilityChip, tk } from '../players/parts.tsx';
+import { Icon, type IconName } from '../ui/icons/index.ts';
+import { usePortrait } from '../ui/media.ts';
+import { PagedFlow, useOneScreen } from '../ui/PagedFlow.tsx';
 import {
   PlanFields,
   adviceText,
@@ -22,6 +25,8 @@ import {
 
 export type Speed = 'normal' | 'fast' | 'key' | 'end' | 'pause';
 const SPEEDS: readonly Speed[] = ['normal', 'fast', 'key', 'end', 'pause'];
+/** The speeds' icons (T10-09: an icon and a short word). */
+const SPEED_ICON: Readonly<Record<Speed, IconName>> = { normal: 'play', fast: 'fast', key: 'star', end: 'finish', pause: 'pause' };
 /** Milliseconds per play (docs/06 §5.2: about 2.5 s, 4× about 0.6 s; key plays at the normal pace). */
 export const DELAY: Readonly<Record<Speed, number>> = {
   normal: 2500,
@@ -261,7 +266,8 @@ function Halftime({
   plan: GameplanPlan;
   setPlan: (p: GameplanPlan) => void;
   busy: boolean;
-  onGo: () => void;
+  /** Without it the button is outside (a portrait screen's bar at the foot). */
+  onGo?: () => void;
 }) {
   const h = start.halftime;
   const all = [...h.players, ...h.oppPlayers];
@@ -324,11 +330,13 @@ function Halftime({
         </button>
       </div>
       <PlanFields plan={plan} onChange={setPlan} players={h.players} oppPlayers={h.oppPlayers} />
-      <div className="toolbar">
-        <button type="button" className="primary" disabled={busy} onClick={onGo}>
-          {t('match.ht.secondHalf')}
-        </button>
-      </div>
+      {onGo && (
+        <div className="toolbar">
+          <button type="button" className="primary" disabled={busy} onClick={onGo}>
+            {t('match.ht.secondHalf')}
+          </button>
+        </div>
+      )}
     </section>
   );
 }
@@ -358,6 +366,11 @@ export function MatchViewer({
   const [finish, setFinish] = useState<MatchFinishData | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // A portrait screen (ADR-015, T10-09): one screen — the score, the field, this play or the
+  // commentary (a tab), and the speeds (or the one next step) at the foot; nothing scrolls.
+  const portrait = usePortrait();
+  useOneScreen(portrait);
+  const [pane, setPane] = useState<'play' | 'log'>('play');
 
   // Reveal the plays at the chosen pace; stop at halftime and at the end.
   useEffect(() => {
@@ -431,18 +444,106 @@ export function MatchViewer({
     if (ended && result) director.cue('match.end', { outcome: result === 'W' ? 'win' : result === 'L' ? 'loss' : 'tie' });
   }, [ended, result]);
 
+  const speeds = phase !== 'final' && (
+    <div className="toolbar match-speeds" role="group" aria-label={t('match.speed')}>
+      {SPEEDS.map((sp) => (
+        <button
+          key={sp}
+          type="button"
+          aria-pressed={speed === sp}
+          disabled={phase === 'halftime'}
+          onClick={() => {
+            setSpeed(sp);
+            setSelected(null);
+          }}
+        >
+          <Icon name={SPEED_ICON[sp]} size={20} />
+          <span>{t(`match.speed.${sp}`)}</span>
+        </button>
+      ))}
+    </div>
+  );
+  const finalButtons = (
+    <div className="toolbar match-final-actions">
+      {onReport && (
+        <button type="button" className="primary" onClick={onReport}>
+          <Icon name="list" size={20} /> {t('match.toReport')}
+        </button>
+      )}
+      <button type="button" onClick={onClose}>
+        <Icon name="home" size={20} /> {t('match.back')}
+      </button>
+    </div>
+  );
+  const columns = (
+    <div className={`match-columns pane-${pane}`}>
+      <section className="match-log" aria-label={t('match.log')}>
+        <h3>{t('match.log')}</h3>
+        <ol>
+          {log.map((r) =>
+            r.kind === 'fold' ? (
+              <li key={`fold-${r.at}`} className="fold">
+                {t('match.collapsed', { n: r.n })}
+              </li>
+            ) : (
+              <li key={r.p.no} className={`${r.p.key ? 'key' : ''}${current?.no === r.p.no ? ' selected' : ''}`}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelected(r.p.no);
+                    if (portrait) setPane('play');
+                  }}
+                >
+                  {r.p.text}
+                </button>
+              </li>
+            ),
+          )}
+        </ol>
+      </section>
+      <section className="match-detail" aria-label={t('match.thisPlay')}>
+        <h3>{t('match.thisPlay')}</h3>
+        <ThisPlay key={current?.no ?? 0} p={current} />
+      </section>
+    </div>
+  );
+  const final = phase === 'final' && finish && (
+    <section ref={finalBox} className="final card" aria-label={t('match.final')}>
+      <KeyNext box={finalBox} onNext={onReport ?? onClose} />
+      <h3>{t(finish.overtime ? 'match.finalOt' : 'match.final')}</h3>
+      <p className={`final-score ${userScore > oppScore ? 'win' : userScore < oppScore ? 'loss' : 'tie'}`}>
+        <span>{start.home.abbr}</span> <strong>{finish.final.home}</strong> <span aria-hidden="true">―</span>{' '}
+        <strong>{finish.final.away}</strong> <span>{start.away.abbr}</span>{' '}
+        <span className="final-result">{t(userScore > oppScore ? 'match.win' : userScore < oppScore ? 'match.loss' : 'match.tie')}</span>
+      </p>
+      {finish.others.length > 0 && (
+        <>
+          <h4>{t('match.others')}</h4>
+          <ul className="others">
+            {finish.others.map((g) => (
+              <li key={`${g.home}-${g.away}`}>
+                {g.away} {g.awayScore} @ {g.home} {g.homeScore}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {!portrait && finalButtons}
+    </section>
+  );
+
   return (
-    <section className="match" aria-label={t('match.heading')}>
+    <section className={`match${portrait ? ' match-one' : ''}`} aria-label={t('match.heading')}>
       <header className="scoreboard" aria-live="polite">
         <span className="sb-team" style={{ borderColor: start.home.colors.primary }}>
-          {start.home.abbr} <strong>{score.home}</strong>
+          {start.home.abbr} <strong className="sb-score">{score.home}</strong>
         </span>
-        <span>―</span>
+        <span aria-hidden="true">―</span>
         <span className="sb-team" style={{ borderColor: start.away.colors.primary }}>
-          <strong>{score.away}</strong> {start.away.abbr}
+          <strong className="sb-score">{score.away}</strong> {start.away.abbr}
         </span>
         {last && (
-          <>
+          <span className="sb-situation">
             <span>
               {last.period > 4
                 ? t('match.ot', { clock: clockText(last.clock) })
@@ -458,95 +559,43 @@ export function MatchViewer({
               </span>
             )}
             <span>{t('match.offense', { team: club(last.offense).abbr })}</span>
-          </>
+          </span>
         )}
       </header>
       <Field start={start} plays={visible} current={current} />
-      <div className="match-columns">
-        <section className="match-log" aria-label={t('match.log')}>
-          <h3>{t('match.log')}</h3>
-          <ol>
-            {log.map((r) =>
-              r.kind === 'fold' ? (
-                <li key={`fold-${r.at}`} className="fold">
-                  {t('match.collapsed', { n: r.n })}
-                </li>
-              ) : (
-                <li
-                  key={r.p.no}
-                  className={`${r.p.key ? 'key' : ''}${current?.no === r.p.no ? ' selected' : ''}`}
-                >
-                  <button type="button" onClick={() => setSelected(r.p.no)}>
-                    {r.p.text}
-                  </button>
-                </li>
-              ),
-            )}
-          </ol>
-        </section>
-        <section className="match-detail" aria-label={t('match.thisPlay')}>
-          <h3>{t('match.thisPlay')}</h3>
-          <ThisPlay key={current?.no ?? 0} p={current} />
-        </section>
-      </div>
-      {phase !== 'final' && (
-        <div className="toolbar" role="group" aria-label={t('match.speed')}>
-          {SPEEDS.map((s) => (
-            <button
-              key={s}
-              type="button"
-              aria-pressed={speed === s}
-              disabled={phase === 'halftime'}
-              onClick={() => {
-                setSpeed(s);
-                setSelected(null);
-              }}
-            >
-              {t(`match.speed.${s}`)}
-            </button>
-          ))}
-        </div>
-      )}
-      {phase === 'halftime' && (
-        <Halftime start={start} plan={plan} setPlan={setPlan} busy={busy} onGo={secondHalf} />
-      )}
-      {phase === 'final' && finish && (
-        <section ref={finalBox} className="final card" aria-label={t('match.final')}>
-          <KeyNext box={finalBox} onNext={onReport ?? onClose} />
-          <h3>
-            {t(finish.overtime ? 'match.finalOt' : 'match.final')} {start.home.abbr}{' '}
-            {finish.final.home} ― {finish.final.away} {start.away.abbr}{' '}
-            {t(
-              userScore > oppScore
-                ? 'match.win'
-                : userScore < oppScore
-                  ? 'match.loss'
-                  : 'match.tie',
-            )}
-          </h3>
-          {finish.others.length > 0 && (
-            <>
-              <h4>{t('match.others')}</h4>
-              <ul className="others">
-                {finish.others.map((g) => (
-                  <li key={`${g.home}-${g.away}`}>
-                    {g.away} {g.awayScore} @ {g.home} {g.homeScore}
-                  </li>
-                ))}
-              </ul>
-            </>
+      {portrait ? (
+        <>
+          {(phase === 'first' || phase === 'second') && (
+            <div className="match-panes" role="tablist" aria-label={t('match.panes')}>
+              {(['play', 'log'] as const).map((k) => (
+                <button key={k} type="button" role="tab" aria-selected={pane === k} onClick={() => setPane(k)}>
+                  <Icon name={k === 'play' ? 'eye' : 'list'} size={18} /> {t(k === 'play' ? 'match.thisPlay' : 'match.log')}
+                </button>
+              ))}
+            </div>
           )}
-          <div className="toolbar">
-            {onReport && (
-              <button type="button" className="primary" onClick={onReport}>
-                {t('match.toReport')}
+          <PagedFlow enabled className="match-pane">
+            {phase === 'halftime' ? <Halftime start={start} plan={plan} setPlan={setPlan} busy={busy} /> : phase === 'final' ? final : columns}
+          </PagedFlow>
+          {phase === 'halftime' ? (
+            <div className="toolbar match-final-actions">
+              <button type="button" className="primary" disabled={busy} onClick={secondHalf}>
+                <Icon name="next" size={20} /> {t('match.ht.secondHalf')}
               </button>
-            )}
-            <button type="button" onClick={onClose}>
-              {t('match.back')}
-            </button>
-          </div>
-        </section>
+            </div>
+          ) : phase === 'final' ? (
+            finish && finalButtons
+          ) : (
+            speeds
+          )}
+        </>
+      ) : (
+        <>
+          {columns}
+          {speeds}
+          {phase === 'halftime' && <Halftime start={start} plan={plan} setPlan={setPlan} busy={busy} onGo={secondHalf} />}
+          {final}
+        </>
       )}
       {error && <p role="alert">{error}</p>}
     </section>
