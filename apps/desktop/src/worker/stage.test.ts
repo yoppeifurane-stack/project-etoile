@@ -17,6 +17,8 @@ describe('the stage (T6-05)', () => {
     const db = browserSaveStore(await sqlJs).executor;
     await runJob({ kind: 'newGame', masterSeed: '20270301', difficulty: 'NORMAL', now: '2027-03-01T10:00:00Z', start: 'O1' }, db);
     const stage = async () => ((await runJob({ kind: 'stage' }, db)) as { data: StageData }).data;
+    // The GM has talked once: the stage is drawn (until then it is the lead's, below).
+    await db.execBatch([{ sql: "INSERT INTO story_flags (scope, flag, value) VALUES ('GLOBAL', 'first_talk', 1)", params: [] }]);
     const mains = (await db.query("SELECT content_key FROM characters c JOIN players p ON p.player_id = c.player_id JOIN teams t ON t.team_id = p.team_id WHERE t.is_user = 1")).map((r) => String(r['content_key']));
     expect(mains.length).toBeGreaterThan(0);
     const who: string[] = [];
@@ -33,6 +35,34 @@ describe('the stage (T6-05)', () => {
       await runJob({ kind: 'advanceDay' }, db);
     }
     expect(new Set(who).size).toBeGreaterThan(1);
+  });
+});
+
+describe('the lead (T7-11, ADR-011)', () => {
+  it('a new game opens with her event; the stage is hers until the first talk; her number is 12', { timeout: 120_000 }, async () => {
+    const db = browserSaveStore(await sqlJs).executor;
+    await runJob({ kind: 'newGame', masterSeed: '20270301', difficulty: 'NORMAL', now: '2027-03-01T10:00:00Z', start: 'O1' }, db);
+    const stage = async () => ((await runJob({ kind: 'stage' }, db)) as { data: StageData }).data;
+    const first = await stage();
+    expect(first.event?.id).toBe('eva_opening');
+    expect(first.character?.id).toBe('eva');
+    await runJob({ kind: 'chooseEvent', choice: 'together' }, db);
+    for (let i = 0; i < 4; i++) {
+      const s = await stage();
+      if (s.event) await runJob({ kind: 'chooseEvent', ...(s.event.choices[0] ? { choice: s.event.choices[0].id } : {}) }, db);
+      else if (s.calendar.actionSlot) break;
+      else await runJob({ kind: 'advanceDay' }, db);
+    }
+    const s = await stage();
+    expect(s.character?.id).toBe('eva');
+    expect(s.character?.jersey).toBe(12);
+    const [sophie] = await db.query("SELECT p.jersey_no AS jersey FROM players p JOIN characters c ON c.player_id = p.player_id WHERE c.content_key = 'sophie'");
+    expect(Number(sophie!['jersey'])).toBe(81);
+    const nums = (await db.query('SELECT p.jersey_no AS jersey FROM players p JOIN teams t ON t.team_id = p.team_id WHERE t.is_user = 1')).map((r) => Number(r['jersey']));
+    expect(new Set(nums).size).toBe(nums.length);
+    await runJob({ kind: 'stageAction', action: 'TALK' }, db);
+    const [flag] = await db.query("SELECT 1 AS x FROM story_flags WHERE scope = 'GLOBAL' AND flag = 'first_talk'");
+    expect(flag).toBeDefined();
   });
 });
 

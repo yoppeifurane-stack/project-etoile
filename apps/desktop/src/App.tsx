@@ -8,6 +8,7 @@ import { AccessibilitySettings } from './a11y/AccessibilitySettings.tsx';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { migrate, OldFormatError, saveSummary, touchSave } from '@etoile/persistence';
 import league from '../../../content/league.json';
+import { TitleLead } from './title/TitleLead.tsx';
 import { useScene } from './scene/useScene.ts';
 import { AudioSettings } from './audio/AudioSettings.tsx';
 import { FxPlayer } from './scene/FxPlayer.tsx';
@@ -495,6 +496,8 @@ export function App({
     switch (screen.name) {
       case 'title':
         return (
+          <>
+          <TitleLead />
           <nav className="title-menu">
             {resumable && (
               <button type="button" onClick={() => run(openGame)} disabled={busy}>
@@ -508,6 +511,7 @@ export function App({
               {t('title.load')}
             </button>
           </nav>
+          </>
         );
       case 'newGame':
         return (

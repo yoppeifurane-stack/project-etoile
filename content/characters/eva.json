@@ -13,6 +13,7 @@
   "region": "US",
   "nativeLang": "en",
   "hometownJa": "米テキサス",
+  "jersey": 12,
   "potential": "S",
   "growthType": "LATE",
   "personality": "HARDWORKER",
@@ -30,14 +31,28 @@
     "言い訳",
     "雨の日の古傷"
   ],
-  "backgroundJa": "テキサスの高校で州王者のQB。大学1年でひざを痛めて奨学金を失った。独立リーグを経て拡張球団のトライアウトに来た。",
+  "backgroundJa": "テキサス出身。以前は州王者に輝いたQB。大学でひざを痛めて奨学金を失った。独立リーグを経て拡張球団のトライアウトに来た。",
   "goalJa": "このチームの顔として、ボウルの舞台に立つ。",
   "catchphraseJa": "次の1プレー",
   "storyJa": "大けがからの再起。拡張球団で信頼を集め、チームの顔になる。",
   "looks": {
-    "hairJa": "明るい金髪のポニーテール",
+    "hairJa": "ハニーブロンド。まとめ髪が多い",
     "eyesJa": "青",
-    "vibeJa": "きりっとした眉の、鍛えた長身"
+    "skinJa": "色白。日焼けのつやとそばかす",
+    "bodyJa": "砂時計型",
+    "vibeJa": "きりっとした眉の、鍛えた長身",
+    "en": "honey-blonde hair usually tied up, blue eyes, fair sun-kissed skin with freckles, hourglass figure, determined brows"
+  },
+  "appearance": {
+    "hairColor": "BLONDE",
+    "hairStyle": "BUN",
+    "hairLength": "LONG",
+    "eyeColor": "BLUE",
+    "skinTone": 2,
+    "build": "ATHLETIC",
+    "features": [
+      "FRECKLES"
+    ]
   },
   "dateLikes": [
     "food_stall",

@@ -1,0 +1,78 @@
+{
+  "id": "opening",
+  "events": [
+    {
+      "id": "eva_opening",
+      "kind": "STORY",
+      "trigger": "AUTO",
+      "titleJa": "がらんどうのクラブハウス",
+      "cast": [{ "role": "A", "char": "eva" }],
+      "requires": { "flags": ["opening"] },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "就任の初日。新しいクラブハウスには、まだ段ボールと塗料のにおいしかない。",
+          "location": "office"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "GM室のドアを開けると、背番号12の練習着を着た選手が、窓から空っぽのフィールドを見下ろしていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ……新しいGMですね。エヴァ・カーライル、QBです。勝手に入ってすみません。ここからだと、フィールドが全部見えるので。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "選手はみんな20歳、ほとんどが無名。記者には「一年目は全敗」って言われてます。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、ゼロから始まるチームって、悪くないと思うんです。昔の評判も、誰の借りもない。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "together",
+          "textJa": "ここから一緒に作ろう",
+          "effects": [
+            { "type": "AFFINITY", "role": "A", "size": "S" },
+            { "type": "MORALE", "size": "S" }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。じゃあ、最初の約束です。このフィールドを、満員にしましょう。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "次の1プレーから。わたしも、あなたも。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "why",
+          "textJa": "どうしてこのチームに？",
+          "effects": [{ "type": "AFFINITY", "role": "A", "size": "S" }],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "以前、ひざを壊して、一度フットボールから消えたんです。拾ってくれたのは、ここだけでした。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "だから、恩返しは勝つことで。……話しすぎました。練習、見に来てくださいね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

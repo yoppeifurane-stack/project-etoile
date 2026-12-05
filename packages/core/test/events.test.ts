@@ -12,6 +12,7 @@ const rel = RelationshipSchema.parse({
   morale: { S: 2, M: 4, L: 8 },
   autoChance: { season: 1, offseason: 1, gameNight: 1 },
   actionEventChance: 1,
+  lead: { character: 'eva', stageWeight: 1.5, openingEvent: 'eva_opening' },
   minimalKinds: ['PRACTICE', 'MATCH', 'SEASON'],
   defaults: { fanService: 1, romance: 1 },
   partner: { points: 1, lines: { GREET: ['g'], DONE: ['d'], EXAMPLE: ['e'], EVENT: ['v'] } },

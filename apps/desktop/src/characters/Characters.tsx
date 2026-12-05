@@ -43,7 +43,7 @@ function Profile({ c, club, album, onBack }: { c: Unique; club: ClubRef; album: 
     [t('chars.likes'), p.likesJa.join('、')],
     [t('chars.dislikes'), p.dislikesJa.join('、')],
     [t('chars.catchphrase'), `「${p.catchphraseJa}」`],
-    [t('chars.looks'), `${p.looks.hairJa}・${t('chars.eyes', { eyes: p.looks.eyesJa })}・${p.looks.vibeJa}`],
+    [t('chars.looks'), [p.looks.hairJa, t('chars.eyes', { eyes: p.looks.eyesJa }), p.looks.skinJa, p.looks.bodyJa, p.looks.vibeJa].filter(Boolean).join('・')],
   ];
   if (p.speaksFrench) rows.push([t('chars.french'), t('chars.frenchYes')]);
   if (p.rivalOf) rows.push([t('chars.rivalOf'), p.rivalOf]);

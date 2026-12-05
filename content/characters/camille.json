@@ -30,14 +30,28 @@
     "待つこと",
     "苦いもの"
   ],
-  "backgroundJa": "モントリオール出身。フランス語が母語。大学から直接プロに飛び込んだ。",
+  "backgroundJa": "モントリオール出身。日本人の母とケベック人の父のもとで育った。フランス語が母語。大学から直接プロに飛び込んだ。",
   "goalJa": "失敗から学んで、リーグ一のCBになる。",
   "catchphraseJa": "やってみなきゃ分かんない！",
   "storyJa": "ルーキーの成長。失敗から学ぶ。",
   "looks": {
-    "hairJa": "明るい茶色のツインテール",
-    "eyesJa": "茶",
-    "vibeJa": "小柄で、くるくる変わる表情"
+    "hairJa": "明るい茶色。前髪ありのまとめ髪",
+    "eyesJa": "濃い茶色",
+    "skinJa": "色白。頬に小さなほくろ",
+    "bodyJa": "豊かな曲線",
+    "vibeJa": "小柄で、くるくる変わる表情",
+    "en": "light brown hair tied up with bangs, dark brown eyes, fair skin with a small beauty mark on the cheek, curvy petite figure, lively expressions"
+  },
+  "appearance": {
+    "hairColor": "BROWN",
+    "hairStyle": "BUN",
+    "hairLength": "LONG",
+    "eyeColor": "DARK_BROWN",
+    "skinTone": 2,
+    "build": "ATHLETIC",
+    "features": [
+      "BEAUTY_MARK"
+    ]
   },
   "dateLikes": [
     "amusement_park",

@@ -16,14 +16,22 @@ const RANGES: Readonly<Record<Position, readonly (readonly [number, number])[]>>
   CB: [[20, 49], [1, 19]], S: [[20, 49], [1, 19]],
 }; // prettier-ignore
 
-/** Number by player id, for players in roster order. */
+/**
+ * Number by player id, for players in roster order. `fixed` numbers (a main character's own, e.g.
+ * Eva's 12, T7-11) are kept and the others fill in around them.
+ */
 export function jerseyNumbers(
   players: readonly { readonly id: string; readonly position: Position }[],
+  fixed: ReadonlyMap<string, number> = new Map(),
 ): Map<string, number> {
-  const used = new Set<number>();
+  const used = new Set<number>(fixed.values());
   const out = new Map<string, number>();
   for (const p of players) {
-    let n: number | undefined;
+    let n: number | undefined = fixed.get(p.id);
+    if (n !== undefined) {
+      out.set(p.id, n);
+      continue;
+    }
     for (const [lo, hi] of RANGES[p.position]) {
       for (let k = lo; k <= hi && n === undefined; k++) if (!used.has(k)) n = k;
       if (n !== undefined) break;

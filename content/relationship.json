@@ -24,6 +24,11 @@
     "gameNight": 0.8
   },
   "actionEventChance": 0.75,
+  "lead": {
+    "character": "eva",
+    "stageWeight": 1.5,
+    "openingEvent": "eva_opening"
+  },
   "minimalKinds": [
     "PRACTICE",
     "MATCH",

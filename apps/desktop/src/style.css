@@ -2309,3 +2309,15 @@ body {
   content: ' ✗';
   font-weight: 700;
 }
+/* The lead on the title screen (T7-11). */
+.title-lead {
+  margin: 16px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.title-lead figcaption {
+  font-style: italic;
+  opacity: 0.85;
+}

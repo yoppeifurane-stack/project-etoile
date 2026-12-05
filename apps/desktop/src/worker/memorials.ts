@@ -29,6 +29,22 @@ interface Found {
 const ids = (rows: readonly Record<string, unknown>[], col = 'player_id') =>
   rows.map((r) => Number(r[col]));
 
+/**
+ * A team milestone's cast (T7-11, ADR-011): the lead when she is on the club, then the players
+ * closest to the GM, three in all.
+ */
+async function teamCast(db: SqlExecutor): Promise<number[]> {
+  const [lead] = await db.query(
+    `SELECT c.player_id FROM characters c JOIN players p ON p.player_id = c.player_id JOIN teams t ON t.team_id = p.team_id AND t.is_user = 1
+      WHERE c.content_key = ? AND p.status = 'ACTIVE'`,
+    [content().relationship.lead.character],
+  );
+  const near = await closest(db, 3);
+  if (!lead) return near;
+  const id = Number(lead['player_id']);
+  return [id, ...near.filter((x) => x !== id)].slice(0, 3);
+}
+
 /** The user's players closest to the GM (affinity, then OVR), for a team milestone. */
 async function closest(db: SqlExecutor, n: number): Promise<number[]> {
   return ids(
@@ -109,15 +125,15 @@ async function milestones(db: SqlExecutor, records: boolean): Promise<Found[]> {
   const user = '(SELECT team_id FROM teams WHERE is_user = 1)';
   const won = `m.status = 'FINAL' AND ((m.home_team_id = ${user} AND m.home_score > m.away_score) OR (m.away_team_id = ${user} AND m.away_score > m.home_score))`;
   const [first] = await db.query(`SELECT m.match_id FROM matches m WHERE ${won} LIMIT 1`);
-  if (first) out.push({ key: 'FIRST_WIN', kind: 'FIRST_WIN', cast: await closest(db, 3) });
+  if (first) out.push({ key: 'FIRST_WIN', kind: 'FIRST_WIN', cast: await teamCast(db) });
   const [po] = await db.query(
     `SELECT m.match_id FROM matches m WHERE m.kind = 'PLAYOFF' AND (m.home_team_id = ${user} OR m.away_team_id = ${user}) LIMIT 1`,
   );
-  if (po) out.push({ key: 'FIRST_PLAYOFF', kind: 'FIRST_PLAYOFF', cast: await closest(db, 3) });
+  if (po) out.push({ key: 'FIRST_PLAYOFF', kind: 'FIRST_PLAYOFF', cast: await teamCast(db) });
   for (const r of await db.query(
     `SELECT m.season_id FROM matches m WHERE m.turn_code = 'PO4' AND ${won} ORDER BY m.season_id`,
   ))
-    out.push({ key: `BOWL:${String(r['season_id'])}`, kind: 'BOWL', cast: await closest(db, 3) });
+    out.push({ key: `BOWL:${String(r['season_id'])}`, kind: 'BOWL', cast: await teamCast(db) });
   for (const r of await db.query(
     `SELECT year, type, player_id FROM history_awards WHERE team_id = ${user} AND player_id IS NOT NULL ORDER BY year, type, player_id`,
   ))
@@ -219,7 +235,10 @@ async function promptOf(
     ]);
     if (!p) continue;
     const profile = await playerProfile(db, `P${id}`);
+    const [ch] = await db.query('SELECT content_key FROM characters WHERE player_id = ?', [id]);
+    const look = ch ? content().characters.find((x) => x.id === String(ch['content_key']))?.looks.en : undefined;
     people.push({
+      ...(look ? { look } : {}),
       teamStyle: '',
       uniformNote: '',
       teamName: club.name,

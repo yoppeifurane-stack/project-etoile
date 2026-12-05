@@ -33,4 +33,10 @@ describe('memorial prompt (T6-13)', () => {
   it('writes an award out in words', () => {
     assert.match(memorialPrompt(template, { kind: 'AWARD', detail: 'MVP', colors, cast: [person] }), /Most Valuable Player award/);
   });
+  it("a unique character by her own looks, not the generator's appearance (T7-11)", () => {
+    const p = memorialPrompt(template, { kind: 'FIRST_WIN', colors, cast: [{ ...person, look: 'honey-blonde hair, blue eyes' }, person] });
+    assert.match(p, /character 1: adult woman, 20 years old, professional American football quarterback, honey-blonde hair, blue eyes/);
+    assert.doesNotMatch(p.split('\n').find((l) => l.startsWith('character 1'))!, /ponytail/);
+    assert.match(p, /character 2: .*ponytail/);
+  });
 });

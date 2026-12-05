@@ -3,8 +3,8 @@
   "role": "MAIN",
   "team": "USER",
   "firstName": "Maya",
-  "lastName": "Okonkwo",
-  "nameJa": "マヤ・オコンクォ",
+  "lastName": "O'Connell",
+  "nameJa": "マヤ・オコネル",
   "nicknameJa": "マヤ",
   "age": 20,
   "birthday": "06-21",
@@ -12,7 +12,7 @@
   "position": "RB",
   "region": "US",
   "nativeLang": "en",
-  "hometownJa": "米アトランタ",
+  "hometownJa": "米ボストン",
   "potential": "S",
   "growthType": "NORMAL",
   "personality": "MOODMAKER",
@@ -23,21 +23,35 @@
     "ダンス"
   ],
   "likesJa": [
-    "ソウルフード",
+    "おばあちゃんのアイリッシュシチュー",
     "にぎやかな食卓"
   ],
   "dislikesJa": [
     "ひとりの夕食",
     "早起き"
   ],
-  "backgroundJa": "アトランタの大家族の長女。弟妹の世話をしながら大学でRBとして活躍した。",
+  "backgroundJa": "ボストンのアイルランド系の大家族の長女。弟妹の世話をしながら大学でRBとして活躍した。",
   "goalJa": "家族のためだけでなく、自分のための夢を見つける。",
   "catchphraseJa": "まかせて！",
   "storyJa": "大家族を支えてきた長女が、自分のための夢を見つける。",
   "looks": {
-    "hairJa": "黒のボックスブレイド",
-    "eyesJa": "濃い茶",
-    "vibeJa": "よく笑う、がっしりした体つき"
+    "hairJa": "長い赤茶のウェーブ",
+    "eyesJa": "ヘーゼルがかった緑",
+    "skinJa": "色白。日焼けのつやとそばかす",
+    "bodyJa": "柔らかく豊満",
+    "vibeJa": "よく笑う、面倒見のいい長女の顔",
+    "en": "long auburn wavy hair, hazel-green eyes, fair sun-kissed skin with freckles, soft voluptuous figure, warm big-sister smile"
+  },
+  "appearance": {
+    "hairColor": "AUBURN",
+    "hairStyle": "WAVY",
+    "hairLength": "LONG",
+    "eyeColor": "GREEN",
+    "skinTone": 2,
+    "build": "STRONG",
+    "features": [
+      "FRECKLES"
+    ]
   },
   "dateLikes": [
     "food_stall",

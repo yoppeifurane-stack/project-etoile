@@ -64,7 +64,7 @@ export async function charactersData(db: SqlExecutor): Promise<CharactersData> {
         goalJa: d.goalJa,
         catchphraseJa: d.catchphraseJa,
         storyJa: d.storyJa,
-        looks: d.looks,
+        looks: { hairJa: d.looks.hairJa, eyesJa: d.looks.eyesJa, vibeJa: d.looks.vibeJa, ...(d.looks.skinJa ? { skinJa: d.looks.skinJa } : {}), ...(d.looks.bodyJa ? { bodyJa: d.looks.bodyJa } : {}) },
         ...(d.rivalOf ? { rivalOf: nick.get(d.rivalOf) ?? d.rivalOf } : {}),
       },
     });
