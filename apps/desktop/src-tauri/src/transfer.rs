@@ -132,6 +132,36 @@ pub fn list(dir: &Path) -> Vec<FileInfo> {
     out
 }
 
+/// Moves the files dropped straight into the user data folder (Finder's Files tab and the
+/// Files app put them there, not in `transfer/`) into the transfer folder: zips, saves and
+/// SQLite files, but never the app's own `learning.db` and its backup. Returns how many moved.
+pub fn collect_dropped(root: &Path, dir: &Path) -> u32 {
+    let Ok(entries) = fs::read_dir(root) else {
+        return 0;
+    };
+    let mut moved = 0;
+    for e in entries.filter_map(|e| e.ok()) {
+        let name = e.file_name().to_string_lossy().into_owned();
+        let own = matches!(name.as_str(), "learning.db" | "learning.db.bak");
+        if own
+            || check_name(&name).is_err()
+            || name.ends_with(".tmp")
+            || kind_of(&name) == Kind::Other
+            || !e.file_type().is_ok_and(|t| t.is_file())
+        {
+            continue;
+        }
+        if fs::create_dir_all(dir).is_err() {
+            return moved;
+        }
+        let (stem, ext) = name.rsplit_once('.').unwrap_or((&name, "bin"));
+        if fs::rename(e.path(), free_path(dir, stem, ext)).is_ok() {
+            moved += 1;
+        }
+    }
+    moved
+}
+
 /// A free name in the folder: `<stem>.<ext>`, else `<stem>-2.<ext>`, `-3`…
 fn free_path(dir: &Path, stem: &str, ext: &str) -> PathBuf {
     let first = dir.join(format!("{stem}.{ext}"));
@@ -743,6 +773,47 @@ mod tests {
         assert!(check_stamp("20261205-120000").is_ok());
         assert!(check_stamp("2026/12/05").is_err());
         assert!(check_stamp("").is_err());
+    }
+
+    #[test]
+    fn files_dropped_in_the_data_folder_move_to_the_transfer_folder() {
+        let root = temp_dir("dropped");
+        let dir = root.join(DIR);
+        for name in [
+            "etoile-art-1.zip",
+            "mine.etoile",
+            "theirs.db",
+            "learning.db",
+            "learning.db.bak",
+            "learning.db-wal",
+            "notes.txt",
+            ".DS_Store",
+        ] {
+            fs::write(root.join(name), b"x").unwrap();
+        }
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("mine.etoile"), b"older").unwrap();
+        assert_eq!(collect_dropped(&root, &dir), 3);
+        let mut names: Vec<String> = list(&dir).into_iter().map(|f| f.name).collect();
+        names.sort();
+        assert_eq!(
+            names,
+            [
+                "etoile-art-1.zip",
+                "mine-2.etoile",
+                "mine.etoile",
+                "theirs.db"
+            ]
+        );
+        for stays in [
+            "learning.db",
+            "learning.db.bak",
+            "learning.db-wal",
+            "notes.txt",
+            ".DS_Store",
+        ] {
+            assert!(root.join(stays).exists(), "{stays}");
+        }
     }
 
     #[test]

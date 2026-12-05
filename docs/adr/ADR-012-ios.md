@@ -29,6 +29,12 @@ T8-01 iOS ターゲットの設定と保存場所／T8-02 データの受け渡�
 - **開発サーバー**：`TAURI_DEV_HOST` があれば Vite がその番地で待ち受け、ホットリロードは 1421 番（Tauri 2 のモバイルの標準の形）。
 - **設定（文字の大きさ・音量など）は WebView の保存領域**のまま（`release.md` §4 と同じ。端末ごと）。
 
+### T8-04 手順書
+
+- 手順は `docs/ios.md`、確認は `docs/mac-checks.md` の T8。**ふだん遊ぶ版**は `pnpm tauri ios build --export-method debugging` の `.ipa` を Xcode の「Devices and Simulators」で入れる（Mac から離れても動く）。うまくいかないときは Xcode で Release の構成にして ▶。`pnpm tauri ios dev` は開発用（Mac の開発サーバーを読む）。
+- **Finder の「ファイル」タブで入れたファイル**は、アプリの `Documents` の直下に入る（`transfer/` を選べない）。受け渡しの画面を開くと、直下の zip・セーブ・SQLite のファイル（アプリ自身の `learning.db` と `.bak` は除く）を `transfer/` に移して一覧に出す（`transfer::collect_dropped`。手順を書く中で見つけたので、ここで足した）。
+- チームID は環境変数 `APPLE_DEVELOPMENT_TEAM`（`~/.zshrc`）。証明書の `OU=` から読む。
+
 ### T8-03 iPhone 向けの調整
 
 - **試合の Worker は2〜3**（デスクトップは変えない）。結果はプールの大きさによらない（T4-14 のテスト）ので、黄金テスト・KPI は変わらない。
