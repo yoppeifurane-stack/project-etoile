@@ -192,10 +192,24 @@ async function dayState(db: SqlExecutor, date: string, cfg: LearningNumbers): Pr
  * @see docs/02 §10.3
  */
 export async function todaysCards(db: SqlExecutor, now: string, localDate: string, cfg: LearningNumbers): Promise<{ due: QueueCard[]; fresh: QueueCard[] }> {
-  const rows = await db.query(
-    `SELECT c.*, i.freq_rank FROM vocab_cards c JOIN vocab_items i ON i.item_id = c.item_id
-       JOIN vocab_decks d ON d.deck_id = i.deck_id WHERE d.enabled = 1 AND c.suspended = 0`,
-  );
+  const settings = await learningSettings(db, cfg);
+  // Only the cards the queue can take (T7-10: 6,000 words are ~39,000 cards): those already seen, the
+  // new forms of words already met, and the first new words by rank — as many as a day can start.
+  // The same queue as from every card (dailyQueue sorts and cuts the same way).
+  const live = `FROM vocab_cards c JOIN vocab_items i ON i.item_id = c.item_id
+       JOIN vocab_decks d ON d.deck_id = i.deck_id WHERE d.enabled = 1 AND c.suspended = 0`;
+  const rows = [
+    ...(await db.query(`SELECT c.*, i.freq_rank ${live} AND c.state <> 0`)),
+    ...(await db.query(
+      `SELECT c.*, i.freq_rank ${live} AND c.state = 0 AND c.mode <> 'RECOG'
+         AND EXISTS (SELECT 1 FROM vocab_cards r WHERE r.item_id = c.item_id AND r.mode = 'RECOG' AND r.state <> 0 AND r.suspended = 0)`,
+    )),
+    ...(await db.query(
+      `SELECT c.*, i.freq_rank ${live} AND c.state = 0 AND c.mode = 'RECOG'
+        ORDER BY i.freq_rank IS NULL, i.freq_rank, c.card_id LIMIT ?`,
+      [settings.newPerDay],
+    )),
+  ];
   const cards: QueueCard[] = rows.map((r) => ({
     cardId: n(r['card_id']),
     itemId: String(r['item_id']),
@@ -203,7 +217,6 @@ export async function todaysCards(db: SqlExecutor, now: string, localDate: strin
     memory: memoryOf(r),
     rank: r['freq_rank'] === null ? 1e9 : n(r['freq_rank']),
   }));
-  const settings = await learningSettings(db, cfg);
   const day = countingDay(localDate, await maxSeenDate(db), cfg.rewards) ?? localDate;
   const { newCards } = await dayState(db, day, cfg);
   return dailyQueue(cards, now, settings.newPerDay, newCards);

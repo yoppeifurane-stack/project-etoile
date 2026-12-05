@@ -25,6 +25,7 @@ import {
   type LearningNumbers,
 } from '../src/index.ts';
 import { nodeSqliteExecutor } from '../src/node.ts';
+import { dailyQueue, type CardMemory, type Mode } from '@etoile/learning';
 
 const root = new URL('../../../content/', import.meta.url);
 const cfg = JSON.parse(readFileSync(new URL('learning.json', root), 'utf8')) as LearningNumbers;
@@ -58,13 +59,13 @@ describe('learning.db', () => {
   it('a deck becomes words and a card per form; installing again adds nothing', async () => {
     const db = await learningDb();
     const added = await installDeck(db, deck, NOW);
-    assert.ok(added > 500 * 5, `${added} cards`);
+    assert.ok(added > deck.items.length * 5, `${added} cards`);
     assert.equal(await installDeck(db, deck, NOW), 0);
-    assert.equal((await enabledItems(db)).length, 500);
+    assert.equal((await enabledItems(db)).length, deck.items.length);
     // A later build adds words to the deck: only those go in, with their cards (T7-10).
     const more = { ...deck, items: [...deck.items, { ...deck.items[0]!, id: 'a1-9999', lemma: 'nouveau-mot' }] };
     assert.ok((await installDeck(db, more, NOW)) >= 5);
-    assert.equal((await enabledItems(db)).length, 501);
+    assert.equal((await enabledItems(db)).length, deck.items.length + 1);
   });
 
   it('today: 15 new recognition cards by rank; the cap follows the setting', async () => {
@@ -95,6 +96,32 @@ describe('learning.db', () => {
     assert.equal(q.fresh.length, 14, 'one new card started today');
     // Its other forms opened.
     assert.ok(q.fresh.some((c) => c.itemId === first.itemId && c.mode !== 'RECOG'));
+  });
+
+  it('the queue read from the cards it can take is the queue of every card (T7-10)', async () => {
+    const db = await learningDb();
+    await installDeck(db, deck, NOW);
+    await saveLearningSettings(db, { bonusStrength: 'STANDARD', newPerDay: 40 });
+    // Some words met (right and wrong), some of their other forms too, over two days.
+    for (const [i, c] of (await todaysCards(db, NOW, '2027-01-05', cfg)).fresh.entries())
+      await recordReview(db, { cardId: c.cardId, verdict: i % 3 ? 'CORRECT' : 'WRONG', responseMs: 2000, now: NOW, localDate: '2027-01-05' }, cfg);
+    const day2 = later(60 * 24 * 2);
+    for (const c of (await todaysCards(db, day2, '2027-01-07', cfg)).fresh.slice(0, 12))
+      await recordReview(db, { cardId: c.cardId, verdict: 'CORRECT', responseMs: 2000, now: day2, localDate: '2027-01-07' }, cfg);
+    const t = later(60 * 24 * 6);
+    const q = await todaysCards(db, t, '2027-01-11', cfg);
+    const all = (await db.query(`SELECT c.*, i.freq_rank FROM vocab_cards c JOIN vocab_items i ON i.item_id = c.item_id`)).map((r) => ({
+      cardId: Number(r['card_id']),
+      itemId: String(r['item_id']),
+      mode: String(r['mode']) as Mode,
+      memory: { state: Number(r['state']), due: String(r['due']) } as CardMemory,
+      rank: Number(r['freq_rank']),
+    }));
+    const full = dailyQueue(all, t, 40, 0);
+    const ids = (xs: readonly { cardId: number }[]) => xs.map((x) => x.cardId);
+    assert.ok(q.due.length > 10 && q.fresh.some((c) => c.mode !== 'RECOG'), 'a queue with due cards and opened forms');
+    assert.deepEqual(ids(q.due), ids(full.due));
+    assert.deepEqual(ids(q.fresh), ids(full.fresh));
   });
 
   it('the day stops at 150; a day back counts on the latest day; the strength setting', async () => {

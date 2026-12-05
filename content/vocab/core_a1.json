@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "id": "core_a1",
   "name": "Core A1",
   "cefr": "A1",
@@ -7570,6 +7570,1507 @@
       "notes": "複数でも s は付かない（deux mille）。",
       "exampleForm": "mille",
       "freqRank": 500
+    },
+    {
+      "id": "a1-0501",
+      "lemma": "oncle",
+      "pos": "n",
+      "gender": "m",
+      "plural": "oncles",
+      "ipa": "ɔ̃kl",
+      "meanings": [
+        "おじ"
+      ],
+      "exampleFr": "Mon oncle habite à Marseille.",
+      "exampleJa": "私のおじはマルセイユに住んでいます。",
+      "exampleForm": "oncle",
+      "freqRank": 501
+    },
+    {
+      "id": "a1-0502",
+      "lemma": "fumer",
+      "pos": "v",
+      "ipa": "fyme",
+      "meanings": [
+        "たばこを吸う",
+        "煙を出す"
+      ],
+      "exampleFr": "Je ne fume pas.",
+      "exampleJa": "私はたばこを吸いません。",
+      "exampleForm": "fume",
+      "freqRank": 502
+    },
+    {
+      "id": "a1-0503",
+      "lemma": "tante",
+      "pos": "n",
+      "gender": "f",
+      "plural": "tantes",
+      "ipa": "tɑ̃t",
+      "meanings": [
+        "おば"
+      ],
+      "exampleFr": "Ma tante travaille à l'hôpital.",
+      "exampleJa": "私のおばは病院で働いています。",
+      "exampleForm": "tante",
+      "freqRank": 503
+    },
+    {
+      "id": "a1-0504",
+      "lemma": "sale",
+      "pos": "adj",
+      "feminine": "sale",
+      "ipa": "sal",
+      "meanings": [
+        "汚い"
+      ],
+      "exampleFr": "Mes chaussures sont sales.",
+      "exampleJa": "私の靴は汚れています。",
+      "exampleForm": "sales",
+      "freqRank": 504
+    },
+    {
+      "id": "a1-0505",
+      "lemma": "zéro",
+      "pos": "num",
+      "ipa": "zeʁo",
+      "meanings": [
+        "0",
+        "ゼロ"
+      ],
+      "exampleFr": "Le score est de deux à zéro.",
+      "exampleJa": "スコアは2対0です。",
+      "notes": "名詞としても使う：un zéro（複数 zéros）。",
+      "exampleForm": "zéro",
+      "freqRank": 505
+    },
+    {
+      "id": "a1-0506",
+      "lemma": "cousin",
+      "pos": "n",
+      "gender": "m",
+      "plural": "cousins",
+      "feminine": "cousine",
+      "ipa": "kuzɛ̃",
+      "meanings": [
+        "いとこ"
+      ],
+      "exampleFr": "Mon cousin a vingt ans.",
+      "exampleJa": "私のいとこは20歳です。",
+      "exampleForm": "cousin",
+      "freqRank": 506
+    },
+    {
+      "id": "a1-0507",
+      "lemma": "pas",
+      "pos": "adv",
+      "ipa": "pa",
+      "meanings": [
+        "（ne ～ pas）～ない"
+      ],
+      "exampleFr": "Elle ne travaille pas le dimanche.",
+      "exampleJa": "彼女は日曜日は働きません。",
+      "notes": "ne と組んで否定を作る。話し言葉では ne が落ちることが多い。",
+      "exampleForm": "pas",
+      "freqRank": 507
+    },
+    {
+      "id": "a1-0508",
+      "lemma": "copain",
+      "pos": "n",
+      "gender": "m",
+      "plural": "copains",
+      "feminine": "copine",
+      "ipa": "kɔpɛ̃",
+      "meanings": [
+        "友だち",
+        "彼氏"
+      ],
+      "exampleFr": "Je vais au cinéma avec des copains.",
+      "exampleJa": "私は友だちと映画に行きます。",
+      "notes": "くだけた語。mon copain は「彼氏」の意味にもなる。",
+      "exampleForm": "copains",
+      "freqRank": 508
+    },
+    {
+      "id": "a1-0509",
+      "lemma": "laisser",
+      "pos": "v",
+      "ipa": "lɛse",
+      "meanings": [
+        "残す・置いていく",
+        "～させておく"
+      ],
+      "exampleFr": "Je laisse mon vélo devant la gare.",
+      "exampleJa": "私は自転車を駅の前に置いていきます。",
+      "notes": "laisser + 不定詞：～させておく（Laisse-moi parler.）。",
+      "exampleForm": "laisse",
+      "freqRank": 509
+    },
+    {
+      "id": "a1-0510",
+      "lemma": "voisin",
+      "pos": "n",
+      "gender": "m",
+      "plural": "voisins",
+      "feminine": "voisine",
+      "ipa": "vwazɛ̃",
+      "meanings": [
+        "隣人",
+        "近所の人"
+      ],
+      "exampleFr": "Notre voisin est très sympa.",
+      "exampleJa": "うちの隣の人はとても感じがいいです。",
+      "exampleForm": "voisin",
+      "freqRank": 510
+    },
+    {
+      "id": "a1-0511",
+      "lemma": "plein",
+      "pos": "adj",
+      "feminine": "pleine",
+      "ipa": "plɛ̃",
+      "meanings": [
+        "いっぱいの",
+        "満員の"
+      ],
+      "exampleFr": "Le train est plein ce matin.",
+      "exampleJa": "今朝の電車は満員です。",
+      "notes": "plein de + 名詞：たくさんの～（くだけた言い方）。",
+      "exampleForm": "plein",
+      "freqRank": 511
+    },
+    {
+      "id": "a1-0512",
+      "lemma": "ça",
+      "pos": "pron",
+      "ipa": "sa",
+      "meanings": [
+        "それ",
+        "これ"
+      ],
+      "exampleFr": "Ça coûte combien ?",
+      "exampleJa": "それはいくらですか。",
+      "notes": "cela のくだけた形。",
+      "exampleForm": "Ça",
+      "freqRank": 512
+    },
+    {
+      "id": "a1-0513",
+      "lemma": "devoir",
+      "pos": "n",
+      "gender": "m",
+      "plural": "devoirs",
+      "ipa": "dəvwaʁ",
+      "meanings": [
+        "宿題",
+        "義務"
+      ],
+      "exampleFr": "Les enfants font leurs devoirs.",
+      "exampleJa": "子どもたちは宿題をしています。",
+      "notes": "「宿題」の意味ではふつう複数形。動詞 devoir（～しなければならない）と同じ形。",
+      "exampleForm": "devoirs",
+      "freqRank": 513
+    },
+    {
+      "id": "a1-0514",
+      "lemma": "apporter",
+      "pos": "v",
+      "ipa": "apɔʁte",
+      "meanings": [
+        "持ってくる"
+      ],
+      "exampleFr": "J'apporte une bouteille de vin.",
+      "exampleJa": "私はワインを1本持っていきます。",
+      "notes": "emporter（持ち去る・持ち帰る）と区別。",
+      "exampleForm": "apporte",
+      "freqRank": 514
+    },
+    {
+      "id": "a1-0515",
+      "lemma": "bouteille",
+      "pos": "n",
+      "gender": "f",
+      "plural": "bouteilles",
+      "ipa": "butɛj",
+      "meanings": [
+        "瓶",
+        "ボトル"
+      ],
+      "exampleFr": "Une bouteille d'eau, s'il vous plaît.",
+      "exampleJa": "水を1本お願いします。",
+      "exampleForm": "bouteille",
+      "freqRank": 515
+    },
+    {
+      "id": "a1-0516",
+      "lemma": "treize",
+      "pos": "num",
+      "ipa": "tʁɛz",
+      "meanings": [
+        "13"
+      ],
+      "exampleFr": "Ma fille a treize ans.",
+      "exampleJa": "私の娘は13歳です。",
+      "exampleForm": "treize",
+      "freqRank": 516
+    },
+    {
+      "id": "a1-0517",
+      "lemma": "assiette",
+      "pos": "n",
+      "gender": "f",
+      "plural": "assiettes",
+      "ipa": "asjɛt",
+      "meanings": [
+        "皿"
+      ],
+      "exampleFr": "L'assiette est sur la table.",
+      "exampleJa": "皿はテーブルの上にあります。",
+      "exampleForm": "assiette",
+      "freqRank": 517
+    },
+    {
+      "id": "a1-0518",
+      "lemma": "ne",
+      "pos": "adv",
+      "ipa": "nə",
+      "meanings": [
+        "（ne ～ pas など）～ない"
+      ],
+      "exampleFr": "Il ne pleut pas aujourd'hui.",
+      "exampleJa": "今日は雨が降っていません。",
+      "notes": "母音の前では n'（Je n'aime pas）。pas, plus, jamais, rien などと組む。",
+      "exampleForm": "ne",
+      "freqRank": 518
+    },
+    {
+      "id": "a1-0519",
+      "lemma": "vide",
+      "pos": "adj",
+      "feminine": "vide",
+      "ipa": "vid",
+      "meanings": [
+        "空の",
+        "がらがらの"
+      ],
+      "exampleFr": "Le frigo est vide.",
+      "exampleJa": "冷蔵庫は空っぽです。",
+      "exampleForm": "vide",
+      "freqRank": 519
+    },
+    {
+      "id": "a1-0520",
+      "lemma": "tasse",
+      "pos": "n",
+      "gender": "f",
+      "plural": "tasses",
+      "ipa": "tas",
+      "meanings": [
+        "カップ"
+      ],
+      "exampleFr": "Je bois une tasse de thé.",
+      "exampleJa": "私はお茶を1杯飲みます。",
+      "exampleForm": "tasse",
+      "freqRank": 520
+    },
+    {
+      "id": "a1-0521",
+      "lemma": "garder",
+      "pos": "v",
+      "ipa": "ɡaʁde",
+      "meanings": [
+        "取っておく・保管する",
+        "（子どもなどの）世話をする"
+      ],
+      "exampleFr": "Gardez votre ticket, s'il vous plaît.",
+      "exampleJa": "切符はお持ちのままにしてください。",
+      "exampleForm": "Gardez",
+      "freqRank": 521
+    },
+    {
+      "id": "a1-0522",
+      "lemma": "fourchette",
+      "pos": "n",
+      "gender": "f",
+      "plural": "fourchettes",
+      "ipa": "fuʁʃɛt",
+      "meanings": [
+        "フォーク"
+      ],
+      "exampleFr": "Il mange avec une fourchette.",
+      "exampleJa": "彼はフォークで食べます。",
+      "exampleForm": "fourchette",
+      "freqRank": 522
+    },
+    {
+      "id": "a1-0523",
+      "lemma": "couteau",
+      "pos": "n",
+      "gender": "m",
+      "plural": "couteaux",
+      "ipa": "kuto",
+      "meanings": [
+        "ナイフ",
+        "包丁"
+      ],
+      "exampleFr": "Ce couteau ne coupe pas bien.",
+      "exampleJa": "このナイフはよく切れません。",
+      "notes": "複数は couteaux。",
+      "exampleForm": "couteau",
+      "freqRank": 523
+    },
+    {
+      "id": "a1-0524",
+      "lemma": "vers",
+      "pos": "prep",
+      "ipa": "vɛʁ",
+      "meanings": [
+        "～の方へ",
+        "～頃"
+      ],
+      "exampleFr": "J'arrive vers midi.",
+      "exampleJa": "私は正午頃に着きます。",
+      "exampleForm": "vers",
+      "freqRank": 524
+    },
+    {
+      "id": "a1-0525",
+      "lemma": "il y a",
+      "pos": "expr",
+      "ipa": "il i a",
+      "meanings": [
+        "～がある・～がいる",
+        "（今から）～前に"
+      ],
+      "exampleFr": "Il y a une pharmacie près d'ici.",
+      "exampleJa": "この近くに薬局があります。",
+      "notes": "il y a deux ans：2年前。くだけた発音は ja。",
+      "exampleForm": "Il y a",
+      "freqRank": 525
+    },
+    {
+      "id": "a1-0526",
+      "lemma": "cuillère",
+      "pos": "n",
+      "gender": "f",
+      "plural": "cuillères",
+      "ipa": "kɥijɛʁ",
+      "meanings": [
+        "スプーン"
+      ],
+      "exampleFr": "Il faut une cuillère pour la soupe.",
+      "exampleJa": "スープにはスプーンが要ります。",
+      "notes": "cuiller とも書く。",
+      "exampleForm": "cuillère",
+      "freqRank": 526
+    },
+    {
+      "id": "a1-0527",
+      "lemma": "ranger",
+      "pos": "v",
+      "ipa": "ʁɑ̃ʒe",
+      "meanings": [
+        "片づける",
+        "しまう"
+      ],
+      "exampleFr": "Je range ma chambre le samedi.",
+      "exampleJa": "私は土曜日に部屋を片づけます。",
+      "notes": "nous rangeons（e が入る）。",
+      "exampleForm": "range",
+      "freqRank": 527
+    },
+    {
+      "id": "a1-0528",
+      "lemma": "mignon",
+      "pos": "adj",
+      "feminine": "mignonne",
+      "ipa": "miɲɔ̃",
+      "meanings": [
+        "かわいい"
+      ],
+      "exampleFr": "Ton chat est vraiment mignon.",
+      "exampleJa": "あなたの猫は本当にかわいいですね。",
+      "notes": "女性形は n を重ねる：mignonne。",
+      "exampleForm": "mignon",
+      "freqRank": 528
+    },
+    {
+      "id": "a1-0529",
+      "lemma": "quatorze",
+      "pos": "num",
+      "ipa": "katɔʁz",
+      "meanings": [
+        "14"
+      ],
+      "exampleFr": "Le musée ferme à quatorze heures.",
+      "exampleJa": "美術館は14時に閉まります。",
+      "exampleForm": "quatorze",
+      "freqRank": 529
+    },
+    {
+      "id": "a1-0530",
+      "lemma": "sucre",
+      "pos": "n",
+      "gender": "m",
+      "ipa": "sykʁ",
+      "meanings": [
+        "砂糖"
+      ],
+      "exampleFr": "Tu prends du sucre dans ton café ?",
+      "exampleJa": "コーヒーに砂糖を入れる？",
+      "notes": "un sucre は「角砂糖1個」。",
+      "exampleForm": "sucre",
+      "freqRank": 530
+    },
+    {
+      "id": "a1-0531",
+      "lemma": "sel",
+      "pos": "n",
+      "gender": "m",
+      "ipa": "sɛl",
+      "meanings": [
+        "塩"
+      ],
+      "exampleFr": "Tu peux me passer le sel ?",
+      "exampleJa": "塩を取ってくれる？",
+      "exampleForm": "sel",
+      "freqRank": 531
+    },
+    {
+      "id": "a1-0532",
+      "lemma": "plus",
+      "pos": "adv",
+      "ipa": "ply",
+      "meanings": [
+        "もっと・より多く",
+        "（ne ～ plus）もう～ない"
+      ],
+      "exampleFr": "Je n'ai plus faim.",
+      "exampleJa": "もうお腹がいっぱいです。",
+      "notes": "比較 plus ... que。発音は ply、文末や「より多く」の意味では plys になることがある。",
+      "exampleForm": "plus",
+      "freqRank": 532
+    },
+    {
+      "id": "a1-0533",
+      "lemma": "louer",
+      "pos": "v",
+      "ipa": "lwe",
+      "meanings": [
+        "借りる（賃借）",
+        "貸す（賃貸）"
+      ],
+      "exampleFr": "Nous louons une voiture pour les vacances.",
+      "exampleJa": "私たちは休暇のために車を借ります。",
+      "notes": "「借りる」「貸す」の両方の意味がある。",
+      "exampleForm": "louons",
+      "freqRank": 533
+    },
+    {
+      "id": "a1-0534",
+      "lemma": "beurre",
+      "pos": "n",
+      "gender": "m",
+      "ipa": "bœʁ",
+      "meanings": [
+        "バター"
+      ],
+      "exampleFr": "J'aime le pain avec du beurre.",
+      "exampleJa": "私はバターを塗ったパンが好きです。",
+      "exampleForm": "beurre",
+      "freqRank": 534
+    },
+    {
+      "id": "a1-0535",
+      "lemma": "blond",
+      "pos": "adj",
+      "feminine": "blonde",
+      "ipa": "blɔ̃",
+      "meanings": [
+        "金髪の",
+        "ブロンドの"
+      ],
+      "exampleFr": "Sa sœur est blonde.",
+      "exampleJa": "彼の姉は金髪です。",
+      "exampleForm": "blonde",
+      "freqRank": 535
+    },
+    {
+      "id": "a1-0536",
+      "lemma": "poulet",
+      "pos": "n",
+      "gender": "m",
+      "plural": "poulets",
+      "ipa": "pulɛ",
+      "meanings": [
+        "鶏肉",
+        "若鶏"
+      ],
+      "exampleFr": "Ce soir, on mange du poulet.",
+      "exampleJa": "今晩は鶏肉を食べます。",
+      "exampleForm": "poulet",
+      "freqRank": 536
+    },
+    {
+      "id": "a1-0537",
+      "lemma": "on",
+      "pos": "pron",
+      "ipa": "ɔ̃",
+      "meanings": [
+        "私たち（くだけて）",
+        "人は（一般）"
+      ],
+      "exampleFr": "On va au cinéma ce soir ?",
+      "exampleJa": "今晩、映画に行かない？",
+      "notes": "動詞は3人称単数（il と同じ形）。",
+      "exampleForm": "On",
+      "freqRank": 537
+    },
+    {
+      "id": "a1-0538",
+      "lemma": "tomate",
+      "pos": "n",
+      "gender": "f",
+      "plural": "tomates",
+      "ipa": "tɔmat",
+      "meanings": [
+        "トマト"
+      ],
+      "exampleFr": "J'achète des tomates au marché.",
+      "exampleJa": "私は市場でトマトを買います。",
+      "exampleForm": "tomates",
+      "freqRank": 538
+    },
+    {
+      "id": "a1-0539",
+      "lemma": "inviter",
+      "pos": "v",
+      "ipa": "ɛ̃vite",
+      "meanings": [
+        "招待する",
+        "おごる"
+      ],
+      "exampleFr": "J'invite mes amis à dîner samedi.",
+      "exampleJa": "私は土曜日に友だちを夕食に招きます。",
+      "notes": "inviter qn à + 名詞／不定詞。",
+      "exampleForm": "invite",
+      "freqRank": 539
+    },
+    {
+      "id": "a1-0540",
+      "lemma": "quinze",
+      "pos": "num",
+      "ipa": "kɛ̃z",
+      "meanings": [
+        "15"
+      ],
+      "exampleFr": "Le cours commence dans quinze minutes.",
+      "exampleJa": "授業は15分後に始まります。",
+      "exampleForm": "quinze",
+      "freqRank": 540
+    },
+    {
+      "id": "a1-0541",
+      "lemma": "banane",
+      "pos": "n",
+      "gender": "f",
+      "plural": "bananes",
+      "ipa": "banan",
+      "meanings": [
+        "バナナ"
+      ],
+      "exampleFr": "Je mange une banane le matin.",
+      "exampleJa": "私は朝バナナを1本食べます。",
+      "exampleForm": "banane",
+      "freqRank": 541
+    },
+    {
+      "id": "a1-0542",
+      "lemma": "glace",
+      "pos": "n",
+      "gender": "f",
+      "plural": "glaces",
+      "ipa": "ɡlas",
+      "meanings": [
+        "アイスクリーム",
+        "氷",
+        "鏡"
+      ],
+      "exampleFr": "Je voudrais une glace à la vanille.",
+      "exampleJa": "バニラアイスをください。",
+      "exampleForm": "glace",
+      "freqRank": 542
+    },
+    {
+      "id": "a1-0543",
+      "lemma": "brun",
+      "pos": "adj",
+      "feminine": "brune",
+      "ipa": "bʁœ̃",
+      "meanings": [
+        "茶色の髪の",
+        "茶色の"
+      ],
+      "exampleFr": "Mon frère est brun.",
+      "exampleJa": "私の兄は茶色い髪をしています。",
+      "notes": "髪の色について言うことが多い。発音は bʁɛ̃ とも。",
+      "exampleForm": "brun",
+      "freqRank": 543
+    },
+    {
+      "id": "a1-0544",
+      "lemma": "moins",
+      "pos": "adv",
+      "ipa": "mwɛ̃",
+      "meanings": [
+        "より少なく",
+        "～ほど…でない"
+      ],
+      "exampleFr": "Ce restaurant est moins cher.",
+      "exampleJa": "このレストランのほうが安いです。",
+      "notes": "moins ... que：～ほど…でない。",
+      "exampleForm": "moins",
+      "freqRank": 544
+    },
+    {
+      "id": "a1-0545",
+      "lemma": "se promener",
+      "pos": "v",
+      "ipa": "sə pʁɔmne",
+      "meanings": [
+        "散歩する"
+      ],
+      "exampleFr": "Nous nous promenons dans le parc.",
+      "exampleJa": "私たちは公園を散歩します。",
+      "notes": "代名動詞。je me promène（è になる）。",
+      "exampleForm": "nous promenons",
+      "freqRank": 545
+    },
+    {
+      "id": "a1-0546",
+      "lemma": "sandwich",
+      "pos": "n",
+      "gender": "m",
+      "plural": "sandwichs",
+      "ipa": "sɑ̃dwitʃ",
+      "meanings": [
+        "サンドイッチ"
+      ],
+      "exampleFr": "Je prends un sandwich au jambon.",
+      "exampleJa": "私はハムサンドにします。",
+      "notes": "複数は sandwichs（sandwiches とも）。",
+      "exampleForm": "sandwich",
+      "freqRank": 546
+    },
+    {
+      "id": "a1-0547",
+      "lemma": "dessert",
+      "pos": "n",
+      "gender": "m",
+      "plural": "desserts",
+      "ipa": "desɛʁ",
+      "meanings": [
+        "デザート"
+      ],
+      "exampleFr": "Qu'est-ce que vous prenez comme dessert ?",
+      "exampleJa": "デザートは何になさいますか。",
+      "notes": "désert（砂漠）と区別。",
+      "exampleForm": "dessert",
+      "freqRank": 547
+    },
+    {
+      "id": "a1-0548",
+      "lemma": "pull",
+      "pos": "n",
+      "gender": "m",
+      "plural": "pulls",
+      "ipa": "pyl",
+      "meanings": [
+        "セーター"
+      ],
+      "exampleFr": "Il fait froid, prends un pull.",
+      "exampleJa": "寒いからセーターを持っていきなさい。",
+      "notes": "pull-over の略。",
+      "exampleForm": "pull",
+      "freqRank": 548
+    },
+    {
+      "id": "a1-0549",
+      "lemma": "seize",
+      "pos": "num",
+      "ipa": "sɛz",
+      "meanings": [
+        "16"
+      ],
+      "exampleFr": "Le train part à seize heures.",
+      "exampleJa": "電車は16時に出発します。",
+      "exampleForm": "seize",
+      "freqRank": 549
+    },
+    {
+      "id": "a1-0550",
+      "lemma": "se laver",
+      "pos": "v",
+      "ipa": "sə lave",
+      "meanings": [
+        "体を洗う",
+        "（体の一部を）洗う"
+      ],
+      "exampleFr": "Je me lave les mains.",
+      "exampleJa": "私は手を洗います。",
+      "notes": "代名動詞。se laver les mains：手を洗う。",
+      "exampleForm": "me lave",
+      "freqRank": 550
+    },
+    {
+      "id": "a1-0551",
+      "lemma": "mince",
+      "pos": "adj",
+      "feminine": "mince",
+      "ipa": "mɛ̃s",
+      "meanings": [
+        "ほっそりした",
+        "薄い"
+      ],
+      "exampleFr": "Elle est grande et mince.",
+      "exampleJa": "彼女は背が高くてほっそりしています。",
+      "notes": "くだけた間投詞 Mince !（しまった！）としても使う。",
+      "exampleForm": "mince",
+      "freqRank": 551
+    },
+    {
+      "id": "a1-0552",
+      "lemma": "que",
+      "pos": "conj",
+      "ipa": "kə",
+      "meanings": [
+        "～ということ"
+      ],
+      "exampleFr": "Je pense que tu as raison.",
+      "exampleJa": "君の言うとおりだと思います。",
+      "notes": "母音の前では qu'。比較の que（plus ... que）もある。",
+      "exampleForm": "que",
+      "freqRank": 552
+    },
+    {
+      "id": "a1-0553",
+      "lemma": "jupe",
+      "pos": "n",
+      "gender": "f",
+      "plural": "jupes",
+      "ipa": "ʒyp",
+      "meanings": [
+        "スカート"
+      ],
+      "exampleFr": "Elle porte une jupe rouge.",
+      "exampleJa": "彼女は赤いスカートをはいています。",
+      "exampleForm": "jupe",
+      "freqRank": 553
+    },
+    {
+      "id": "a1-0554",
+      "lemma": "chaussette",
+      "pos": "n",
+      "gender": "f",
+      "plural": "chaussettes",
+      "ipa": "ʃosɛt",
+      "meanings": [
+        "靴下"
+      ],
+      "exampleFr": "Je cherche mes chaussettes noires.",
+      "exampleJa": "黒い靴下を探しています。",
+      "exampleForm": "chaussettes",
+      "freqRank": 554
+    },
+    {
+      "id": "a1-0555",
+      "lemma": "lunettes",
+      "pos": "n",
+      "gender": "f",
+      "pluralOnly": true,
+      "ipa": "lynɛt",
+      "meanings": [
+        "眼鏡"
+      ],
+      "exampleFr": "Je ne trouve pas mes lunettes.",
+      "exampleJa": "眼鏡が見つかりません。",
+      "notes": "「眼鏡」の意味では常に複数形。lunettes de soleil：サングラス。",
+      "exampleForm": "lunettes",
+      "freqRank": 555
+    },
+    {
+      "id": "a1-0556",
+      "lemma": "s'amuser",
+      "pos": "v",
+      "ipa": "samyze",
+      "meanings": [
+        "楽しむ",
+        "遊ぶ"
+      ],
+      "exampleFr": "Les enfants s'amusent dans le jardin.",
+      "exampleJa": "子どもたちは庭で遊んでいます。",
+      "notes": "代名動詞。Amuse-toi bien !：楽しんでね！",
+      "exampleForm": "s'amusent",
+      "freqRank": 556
+    },
+    {
+      "id": "a1-0557",
+      "lemma": "mieux",
+      "pos": "adv",
+      "ipa": "mjø",
+      "meanings": [
+        "よりよく",
+        "（体調などが）よくなって"
+      ],
+      "exampleFr": "Je vais mieux aujourd'hui.",
+      "exampleJa": "今日は体調がよくなりました。",
+      "notes": "bien の比較級。",
+      "exampleForm": "mieux",
+      "freqRank": 557
+    },
+    {
+      "id": "a1-0558",
+      "lemma": "riche",
+      "pos": "adj",
+      "feminine": "riche",
+      "ipa": "ʁiʃ",
+      "meanings": [
+        "金持ちの",
+        "豊かな"
+      ],
+      "exampleFr": "C'est une famille très riche.",
+      "exampleJa": "とても裕福な家族です。",
+      "exampleForm": "riche",
+      "freqRank": 558
+    },
+    {
+      "id": "a1-0559",
+      "lemma": "montre",
+      "pos": "n",
+      "gender": "f",
+      "plural": "montres",
+      "ipa": "mɔ̃tʁ",
+      "meanings": [
+        "腕時計"
+      ],
+      "exampleFr": "Ma montre ne marche plus.",
+      "exampleJa": "私の腕時計はもう動きません。",
+      "exampleForm": "montre",
+      "freqRank": 559
+    },
+    {
+      "id": "a1-0560",
+      "lemma": "piscine",
+      "pos": "n",
+      "gender": "f",
+      "plural": "piscines",
+      "ipa": "pisin",
+      "meanings": [
+        "プール"
+      ],
+      "exampleFr": "Je vais à la piscine le mardi.",
+      "exampleJa": "私は火曜日にプールに行きます。",
+      "exampleForm": "piscine",
+      "freqRank": 560
+    },
+    {
+      "id": "a1-0561",
+      "lemma": "quarante",
+      "pos": "num",
+      "ipa": "kaʁɑ̃t",
+      "meanings": [
+        "40"
+      ],
+      "exampleFr": "Mon père a quarante ans.",
+      "exampleJa": "私の父は40歳です。",
+      "exampleForm": "quarante",
+      "freqRank": 561
+    },
+    {
+      "id": "a1-0562",
+      "lemma": "se dépêcher",
+      "pos": "v",
+      "ipa": "sə depeʃe",
+      "meanings": [
+        "急ぐ"
+      ],
+      "exampleFr": "Dépêche-toi, le bus arrive !",
+      "exampleJa": "急いで、バスが来るよ！",
+      "notes": "代名動詞。命令形 Dépêche-toi ! / Dépêchez-vous !",
+      "exampleForm": "Dépêche-toi",
+      "freqRank": 562
+    },
+    {
+      "id": "a1-0563",
+      "lemma": "rien",
+      "pos": "pron",
+      "ipa": "ʁjɛ̃",
+      "meanings": [
+        "何も～ない"
+      ],
+      "exampleFr": "Je ne vois rien.",
+      "exampleJa": "何も見えません。",
+      "notes": "ne ... rien。De rien.：どういたしまして。",
+      "exampleForm": "rien",
+      "freqRank": 563
+    },
+    {
+      "id": "a1-0564",
+      "lemma": "bibliothèque",
+      "pos": "n",
+      "gender": "f",
+      "plural": "bibliothèques",
+      "ipa": "biblijɔtɛk",
+      "meanings": [
+        "図書館",
+        "本棚"
+      ],
+      "exampleFr": "J'étudie à la bibliothèque.",
+      "exampleJa": "私は図書館で勉強します。",
+      "notes": "librairie は「書店」（偽の友）。",
+      "exampleForm": "bibliothèque",
+      "freqRank": 564
+    },
+    {
+      "id": "a1-0565",
+      "lemma": "église",
+      "pos": "n",
+      "gender": "f",
+      "plural": "églises",
+      "ipa": "eɡliz",
+      "meanings": [
+        "教会"
+      ],
+      "exampleFr": "L'église est sur la place.",
+      "exampleJa": "教会は広場にあります。",
+      "exampleForm": "église",
+      "freqRank": 565
+    },
+    {
+      "id": "a1-0566",
+      "lemma": "pauvre",
+      "pos": "adj",
+      "feminine": "pauvre",
+      "ipa": "povʁ",
+      "meanings": [
+        "貧しい",
+        "かわいそうな"
+      ],
+      "exampleFr": "C'est un quartier pauvre.",
+      "exampleJa": "そこは貧しい地区です。",
+      "notes": "名詞の前では「かわいそうな」（un pauvre homme）。",
+      "exampleForm": "pauvre",
+      "freqRank": 566
+    },
+    {
+      "id": "a1-0567",
+      "lemma": "boulangerie",
+      "pos": "n",
+      "gender": "f",
+      "plural": "boulangeries",
+      "ipa": "bulɑ̃ʒʁi",
+      "meanings": [
+        "パン屋"
+      ],
+      "exampleFr": "La boulangerie ouvre à sept heures.",
+      "exampleJa": "パン屋は7時に開きます。",
+      "exampleForm": "boulangerie",
+      "freqRank": 567
+    },
+    {
+      "id": "a1-0568",
+      "lemma": "remplir",
+      "pos": "v",
+      "ipa": "ʁɑ̃pliʁ",
+      "meanings": [
+        "満たす",
+        "（用紙に）記入する"
+      ],
+      "exampleFr": "Remplissez ce formulaire, s'il vous plaît.",
+      "exampleJa": "この用紙に記入してください。",
+      "notes": "-ir 動詞（finir 型）：nous remplissons。",
+      "exampleForm": "Remplissez",
+      "freqRank": 568
+    },
+    {
+      "id": "a1-0569",
+      "lemma": "là-bas",
+      "pos": "adv",
+      "ipa": "laba",
+      "meanings": [
+        "あそこに",
+        "向こうで"
+      ],
+      "exampleFr": "La gare est là-bas.",
+      "exampleJa": "駅はあそこです。",
+      "exampleForm": "là-bas",
+      "freqRank": 569
+    },
+    {
+      "id": "a1-0570",
+      "lemma": "quartier",
+      "pos": "n",
+      "gender": "m",
+      "plural": "quartiers",
+      "ipa": "kaʁtje",
+      "meanings": [
+        "地区",
+        "界隈"
+      ],
+      "exampleFr": "J'aime bien mon quartier.",
+      "exampleJa": "私は自分の住んでいる地区が気に入っています。",
+      "exampleForm": "quartier",
+      "freqRank": 570
+    },
+    {
+      "id": "a1-0571",
+      "lemma": "pont",
+      "pos": "n",
+      "gender": "m",
+      "plural": "ponts",
+      "ipa": "pɔ̃",
+      "meanings": [
+        "橋"
+      ],
+      "exampleFr": "Il y a un vieux pont sur la rivière.",
+      "exampleJa": "川に古い橋がかかっています。",
+      "exampleForm": "pont",
+      "freqRank": 571
+    },
+    {
+      "id": "a1-0572",
+      "lemma": "cinquante",
+      "pos": "num",
+      "ipa": "sɛ̃kɑ̃t",
+      "meanings": [
+        "50"
+      ],
+      "exampleFr": "Le billet coûte cinquante euros.",
+      "exampleJa": "切符は50ユーロです。",
+      "exampleForm": "cinquante",
+      "freqRank": 572
+    },
+    {
+      "id": "a1-0573",
+      "lemma": "sûr",
+      "pos": "adj",
+      "feminine": "sûre",
+      "ipa": "syʁ",
+      "meanings": [
+        "確かな・確信して",
+        "安全な"
+      ],
+      "exampleFr": "Tu es sûr ?",
+      "exampleJa": "本当に？（確かなの？）",
+      "notes": "être sûr de qch：～を確信している。sur（～の上に）と区別。",
+      "exampleForm": "sûr",
+      "freqRank": 573
+    },
+    {
+      "id": "a1-0574",
+      "lemma": "compter",
+      "pos": "v",
+      "ipa": "kɔ̃te",
+      "meanings": [
+        "数える",
+        "（sur ～を）当てにする"
+      ],
+      "exampleFr": "Mon fils sait compter jusqu'à cent.",
+      "exampleJa": "息子は100まで数えられます。",
+      "notes": "p は発音しない。compter sur qn：～を頼りにする。",
+      "exampleForm": "compter",
+      "freqRank": 574
+    },
+    {
+      "id": "a1-0575",
+      "lemma": "mur",
+      "pos": "n",
+      "gender": "m",
+      "plural": "murs",
+      "ipa": "myʁ",
+      "meanings": [
+        "壁"
+      ],
+      "exampleFr": "Il y a une photo sur le mur.",
+      "exampleJa": "壁に写真がかかっています。",
+      "exampleForm": "mur",
+      "freqRank": 575
+    },
+    {
+      "id": "a1-0576",
+      "lemma": "par",
+      "pos": "prep",
+      "ipa": "paʁ",
+      "meanings": [
+        "～を通って",
+        "～によって",
+        "～につき"
+      ],
+      "exampleFr": "Je fais du sport deux fois par semaine.",
+      "exampleJa": "私は週に2回運動をします。",
+      "notes": "受動態の動作主も par で表す。",
+      "exampleForm": "par",
+      "freqRank": 576
+    },
+    {
+      "id": "a1-0577",
+      "lemma": "ça va",
+      "pos": "expr",
+      "ipa": "sa va",
+      "meanings": [
+        "元気？・元気です",
+        "大丈夫"
+      ],
+      "exampleFr": "Tu as l'air fatigué, ça va ?",
+      "exampleJa": "疲れているみたいだけど、大丈夫？",
+      "notes": "答えも Ça va.（元気だよ）。",
+      "exampleForm": "ça va",
+      "freqRank": 577
+    },
+    {
+      "id": "a1-0578",
+      "lemma": "étage",
+      "pos": "n",
+      "gender": "m",
+      "plural": "étages",
+      "ipa": "etaʒ",
+      "meanings": [
+        "（建物の）階"
+      ],
+      "exampleFr": "J'habite au troisième étage.",
+      "exampleJa": "私は4階に住んでいます。",
+      "notes": "premier étage は日本の2階（地上階は rez-de-chaussée）。",
+      "exampleForm": "étage",
+      "freqRank": 578
+    },
+    {
+      "id": "a1-0579",
+      "lemma": "escalier",
+      "pos": "n",
+      "gender": "m",
+      "plural": "escaliers",
+      "ipa": "ɛskalje",
+      "meanings": [
+        "階段"
+      ],
+      "exampleFr": "L'ascenseur est en panne, prenez l'escalier.",
+      "exampleJa": "エレベーターが故障中なので、階段を使ってください。",
+      "exampleForm": "escalier",
+      "freqRank": 579
+    },
+    {
+      "id": "a1-0580",
+      "lemma": "dessiner",
+      "pos": "v",
+      "ipa": "desine",
+      "meanings": [
+        "（線で）描く",
+        "デザインする"
+      ],
+      "exampleFr": "Ma fille aime dessiner des animaux.",
+      "exampleJa": "私の娘は動物の絵を描くのが好きです。",
+      "exampleForm": "dessiner",
+      "freqRank": 580
+    },
+    {
+      "id": "a1-0581",
+      "lemma": "toilettes",
+      "pos": "n",
+      "gender": "f",
+      "pluralOnly": true,
+      "ipa": "twalɛt",
+      "meanings": [
+        "トイレ"
+      ],
+      "exampleFr": "Où sont les toilettes, s'il vous plaît ?",
+      "exampleJa": "トイレはどこですか。",
+      "notes": "「トイレ」の意味では常に複数形。",
+      "exampleForm": "toilettes",
+      "freqRank": 581
+    },
+    {
+      "id": "a1-0582",
+      "lemma": "gratuit",
+      "pos": "adj",
+      "feminine": "gratuite",
+      "ipa": "ɡʁatɥi",
+      "meanings": [
+        "無料の"
+      ],
+      "exampleFr": "L'entrée du musée est gratuite.",
+      "exampleJa": "美術館の入場は無料です。",
+      "exampleForm": "gratuite",
+      "freqRank": 582
+    },
+    {
+      "id": "a1-0583",
+      "lemma": "dehors",
+      "pos": "adv",
+      "ipa": "dəɔʁ",
+      "meanings": [
+        "外で",
+        "外に"
+      ],
+      "exampleFr": "Les enfants jouent dehors.",
+      "exampleJa": "子どもたちは外で遊んでいます。",
+      "notes": "h は無音。",
+      "exampleForm": "dehors",
+      "freqRank": 583
+    },
+    {
+      "id": "a1-0584",
+      "lemma": "lune",
+      "pos": "n",
+      "gender": "f",
+      "plural": "lunes",
+      "ipa": "lyn",
+      "meanings": [
+        "月（天体）"
+      ],
+      "exampleFr": "Ce soir, la lune est très belle.",
+      "exampleJa": "今夜は月がとてもきれいです。",
+      "notes": "暦の「月」は mois。",
+      "exampleForm": "lune",
+      "freqRank": 584
+    },
+    {
+      "id": "a1-0585",
+      "lemma": "soixante",
+      "pos": "num",
+      "ipa": "swasɑ̃t",
+      "meanings": [
+        "60"
+      ],
+      "exampleFr": "Il y a soixante minutes dans une heure.",
+      "exampleJa": "1時間は60分です。",
+      "notes": "x は s と発音。",
+      "exampleForm": "soixante",
+      "freqRank": 585
+    },
+    {
+      "id": "a1-0586",
+      "lemma": "nuage",
+      "pos": "n",
+      "gender": "m",
+      "plural": "nuages",
+      "ipa": "nɥaʒ",
+      "meanings": [
+        "雲"
+      ],
+      "exampleFr": "Il y a beaucoup de nuages aujourd'hui.",
+      "exampleJa": "今日は雲がたくさんあります。",
+      "exampleForm": "nuages",
+      "freqRank": 586
+    },
+    {
+      "id": "a1-0587",
+      "lemma": "tenir",
+      "pos": "v",
+      "ipa": "təniʁ",
+      "meanings": [
+        "持つ・つかんでいる",
+        "保つ"
+      ],
+      "exampleFr": "Tiens bien mon sac, s'il te plaît.",
+      "exampleJa": "私のかばんをしっかり持っていてね。",
+      "notes": "不規則動詞：je tiens, nous tenons, ils tiennent。Tiens !（ほら）",
+      "exampleForm": "Tiens",
+      "freqRank": 587
+    },
+    {
+      "id": "a1-0588",
+      "lemma": "quelqu'un",
+      "pos": "pron",
+      "ipa": "kɛlkœ̃",
+      "meanings": [
+        "誰か"
+      ],
+      "exampleFr": "Quelqu'un a appelé pour toi.",
+      "exampleJa": "誰かから君に電話があったよ。",
+      "exampleForm": "Quelqu'un",
+      "freqRank": 588
+    },
+    {
+      "id": "a1-0589",
+      "lemma": "minuit",
+      "pos": "n",
+      "gender": "m",
+      "ipa": "minɥi",
+      "meanings": [
+        "真夜中・午前0時"
+      ],
+      "exampleFr": "Le bar ferme à minuit.",
+      "exampleJa": "バーは夜12時に閉まります。",
+      "exampleForm": "minuit",
+      "freqRank": 589
+    },
+    {
+      "id": "a1-0590",
+      "lemma": "drôle",
+      "pos": "adj",
+      "feminine": "drôle",
+      "ipa": "dʁol",
+      "meanings": [
+        "おもしろい・こっけいな",
+        "変な"
+      ],
+      "exampleFr": "Ce film est très drôle.",
+      "exampleJa": "この映画はとてもおもしろいです。",
+      "notes": "drôle de + 名詞：変な～（un drôle de bruit）。",
+      "exampleForm": "drôle",
+      "freqRank": 590
+    },
+    {
+      "id": "a1-0591",
+      "lemma": "journée",
+      "pos": "n",
+      "gender": "f",
+      "plural": "journées",
+      "ipa": "ʒuʁne",
+      "meanings": [
+        "1日（の間）",
+        "昼間"
+      ],
+      "exampleFr": "Bonne journée !",
+      "exampleJa": "よい1日を！",
+      "notes": "jour が単位、journée は1日の長さ・中身を表す。",
+      "exampleForm": "journée",
+      "freqRank": 591
+    },
+    {
+      "id": "a1-0592",
+      "lemma": "sourire",
+      "pos": "v",
+      "ipa": "suʁiʁ",
+      "meanings": [
+        "ほほえむ"
+      ],
+      "exampleFr": "Elle sourit toujours.",
+      "exampleJa": "彼女はいつもほほえんでいます。",
+      "notes": "不規則動詞：je souris, nous sourions。名詞 un sourire（ほほえみ）も同形。",
+      "exampleForm": "sourit",
+      "freqRank": 592
+    },
+    {
+      "id": "a1-0593",
+      "lemma": "soirée",
+      "pos": "n",
+      "gender": "f",
+      "plural": "soirées",
+      "ipa": "swaʁe",
+      "meanings": [
+        "夜（の時間）",
+        "パーティー"
+      ],
+      "exampleFr": "Bonne soirée !",
+      "exampleJa": "よい夜を！",
+      "notes": "soir が時点、soirée は夜の時間の長さ・中身。",
+      "exampleForm": "soirée",
+      "freqRank": 593
+    },
+    {
+      "id": "a1-0594",
+      "lemma": "partout",
+      "pos": "adv",
+      "ipa": "paʁtu",
+      "meanings": [
+        "どこでも・いたるところに"
+      ],
+      "exampleFr": "Il y a des touristes partout.",
+      "exampleJa": "いたるところに観光客がいます。",
+      "exampleForm": "partout",
+      "freqRank": 594
+    },
+    {
+      "id": "a1-0595",
+      "lemma": "date",
+      "pos": "n",
+      "gender": "f",
+      "plural": "dates",
+      "ipa": "dat",
+      "meanings": [
+        "日付",
+        "期日"
+      ],
+      "exampleFr": "Quelle est la date aujourd'hui ?",
+      "exampleJa": "今日は何日ですか。",
+      "exampleForm": "date",
+      "freqRank": 595
+    },
+    {
+      "id": "a1-0596",
+      "lemma": "million",
+      "pos": "num",
+      "ipa": "miljɔ̃",
+      "meanings": [
+        "100万"
+      ],
+      "exampleFr": "La ville a deux millions d'habitants.",
+      "exampleJa": "その都市の人口は200万人です。",
+      "notes": "文法上は男性名詞：複数 millions、後ろに de（un million d'euros）。",
+      "exampleForm": "millions",
+      "freqRank": 596
+    },
+    {
+      "id": "a1-0597",
+      "lemma": "méchant",
+      "pos": "adj",
+      "feminine": "méchante",
+      "ipa": "meʃɑ̃",
+      "meanings": [
+        "意地悪な",
+        "（犬が）かみつく"
+      ],
+      "exampleFr": "Ce chien n'est pas méchant.",
+      "exampleJa": "この犬はかみつきません。",
+      "exampleForm": "méchant",
+      "freqRank": 597
+    },
+    {
+      "id": "a1-0598",
+      "lemma": "cheval",
+      "pos": "n",
+      "gender": "m",
+      "plural": "chevaux",
+      "ipa": "ʃəval",
+      "meanings": [
+        "馬"
+      ],
+      "exampleFr": "Elle fait du cheval le dimanche.",
+      "exampleJa": "彼女は日曜日に乗馬をします。",
+      "notes": "複数は chevaux。faire du cheval：乗馬をする。",
+      "exampleForm": "cheval",
+      "freqRank": 598
+    },
+    {
+      "id": "a1-0599",
+      "lemma": "naître",
+      "pos": "v",
+      "ipa": "nɛtʁ",
+      "meanings": [
+        "生まれる"
+      ],
+      "exampleFr": "Je suis né à Lyon.",
+      "exampleJa": "私はリヨンで生まれました。",
+      "notes": "過去分詞 né、複合過去は être（elle est née）。",
+      "exampleForm": "né",
+      "freqRank": 599
+    },
+    {
+      "id": "a1-0600",
+      "lemma": "vache",
+      "pos": "n",
+      "gender": "f",
+      "plural": "vaches",
+      "ipa": "vaʃ",
+      "meanings": [
+        "牛（雌牛）"
+      ],
+      "exampleFr": "Il y a des vaches dans le champ.",
+      "exampleJa": "野原に牛がいます。",
+      "exampleForm": "vaches",
+      "freqRank": 600
     }
   ]
 }
