@@ -60,6 +60,17 @@ export interface LearnPrefs {
   readonly speak: boolean;
   /** After a right answer, on to the next card by itself (T9-04). */
   readonly autoNext: boolean;
+  /** How big she stands beside the card (T10-06); none chosen: small on a portrait screen, large on a wide one. */
+  readonly partnerSize?: PartnerSize;
+}
+
+/** 「パートナーの大きさ」 (ADR-015): large, small (a corner), none (her lines only). */
+export const PARTNER_SIZES = ['large', 'small', 'none'] as const;
+export type PartnerSize = (typeof PARTNER_SIZES)[number];
+
+/** The size she stands at: the one chosen, or small on a portrait screen and large on a wide one. @see docs/06 §4.15 */
+export function partnerSizeFor(p: LearnPrefs, portrait: boolean): PartnerSize {
+  return p.partnerSize ?? (portrait ? 'small' : 'large');
 }
 
 export const DEFAULT_LEARN_PREFS: LearnPrefs = { lines: true, speak: true, autoNext: false };
@@ -73,6 +84,7 @@ export function loadLearnPrefs(store: Pick<Storage, 'getItem'> | undefined = glo
       lines: x.lines !== false,
       speak: x.speak !== false,
       autoNext: x.autoNext === true,
+      ...(PARTNER_SIZES.includes(x.partnerSize as PartnerSize) ? { partnerSize: x.partnerSize as PartnerSize } : {}),
     };
   } catch {
     return DEFAULT_LEARN_PREFS;

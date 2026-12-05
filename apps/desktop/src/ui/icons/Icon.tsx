@@ -127,6 +127,20 @@ export const ICONS = {
     </>
   ),
   check: <path d="m5 12 5 5 9-10" />,
+  cube: (
+    <>
+      <path d="M12 2 3 7v10l9 5 9-5V7z" />
+      <path d="m3 7 9 5 9-5M12 12v10" />
+    </>
+  ),
+  sparkle: <path d="M12 3c.8 4.2 2.8 6.2 7 7-4.2.8-6.2 2.8-7 7-.8-4.2-2.8-6.2-7-7 4.2-.8 6.2-2.8 7-7zM19 16c.3 1.5 1 2.2 2.5 2.5-1.5.3-2.2 1-2.5 2.5-.3-1.5-1-2.2-2.5-2.5 1.5-.3 2.2-1 2.5-2.5z" />,
+  cup: (
+    <>
+      <path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z" />
+      <path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 2.5c0 1.5 1.5 1.5 1.5 3M12 2.5c0 1.5 1.5 1.5 1.5 3" />
+    </>
+  ),
+  bubble: <path d="M4 5h16v11H9l-5 4z" />,
   lock: (
     <>
       <rect x={5} y={10} width={14} height={11} rx={2} />
@@ -208,3 +222,13 @@ export const STAT_ICON: Readonly<Record<string, IconName>> = {
 };
 
 export const statIcon = (key: string): IconName => STAT_ICON[key] ?? 'star';
+
+/** The parts of speech's icons (the learning card, T10-06): thing, action, quality, manner; the rest a speech bubble. */
+export const POS_ICON: Readonly<Record<string, IconName>> = {
+  n: 'cube',
+  pron: 'person',
+  v: 'dash',
+  adj: 'sparkle',
+  adv: 'swerve',
+};
+export const posIcon = (pos: string): IconName => POS_ICON[pos] ?? 'bubble';

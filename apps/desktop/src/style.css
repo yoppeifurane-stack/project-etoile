@@ -3104,3 +3104,174 @@ body {
   flex: 1 1 200px;
   min-width: 0;
 }
+
+/* T10-06 (ADR-015): the learning session on a portrait screen — one screen, the place blurred and dark behind,
+   her upper body small in a corner (about 15 % of the height) with her line beside her, never over the card. */
+.learn-backdrop {
+  display: none;
+}
+.learn-place .icon,
+.learn-remaining .icon,
+.learn-day .icon,
+.learn-pos .icon {
+  vertical-align: -0.15em;
+  opacity: 0.85;
+}
+@media (min-width: 701px) {
+  /* Small on a wide screen: a narrow column. */
+  .learn-session.size-small {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 1fr);
+  }
+  .learn-session.size-none .learn-partner {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 700px) {
+  .vocabulary.in-session {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .vocabulary.in-session .learn-session {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 12px;
+    padding: 6px;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .learn-backdrop {
+    display: block;
+    position: absolute;
+    inset: -16px;
+    z-index: -1;
+    filter: blur(10px) brightness(0.5) saturate(0.9);
+    transform: scale(1.06);
+  }
+  .vocabulary.in-session .learn-main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 8px 10px;
+    box-shadow: 0 4px 18px rgb(0 0 0 / 0.35);
+  }
+  .vocabulary.in-session .learn-question {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .vocabulary.in-session .learn-footer {
+    margin-top: auto;
+  }
+  /* small: a corner, the line beside her */
+  .learn-session.size-small .learn-partner,
+  .learn-session.size-none .learn-partner {
+    order: -1;
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    overflow: visible;
+    border-radius: 0;
+  }
+  .learn-session.size-small .learn-partner {
+    height: 15vh;
+    height: 15dvh;
+  }
+  .learn-session.size-small .learn-partner-art {
+    flex: none;
+    height: 100%;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    border-radius: 12px;
+    align-items: flex-start;
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 0.6);
+  }
+  .learn-session.size-small .learn-partner-art .stage-art,
+  .learn-session.size-small .learn-partner-art .stage-portrait,
+  .learn-session.size-small .learn-partner-art .stage-portrait svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    object-fit: cover;
+    object-position: top;
+  }
+  .learn-session.size-small .learn-partner-line,
+  .learn-session.size-none .learn-partner-line {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    max-height: 100%;
+    overflow: hidden;
+    border-radius: 12px;
+    background: rgb(0 0 0 / 0.55);
+  }
+  .learn-session.size-small .learn-partner-line::before {
+    content: '';
+    position: absolute;
+    left: -7px;
+    top: 50%;
+    margin-top: -7px;
+    border: 7px solid transparent;
+    border-left: 0;
+    border-right-color: rgb(0 0 0 / 0.55);
+  }
+  .learn-session.size-small .learn-partner-fr,
+  .learn-session.size-none .learn-partner-fr {
+    font-size: 0.95rem;
+  }
+  .learn-session.size-small .learn-partner-ja,
+  .learn-session.size-none .learn-partner-ja {
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 700px) {
+  /* After the answer on a portrait screen the verdict takes the choices' place (it shows the word again). */
+  .vocabulary.in-session .learn-question.answered .learn-prompt,
+  .vocabulary.in-session .learn-question.answered .learn-choices,
+  .vocabulary.in-session .learn-question.answered .learn-typed,
+  .vocabulary.in-session .learn-question.answered .learn-accents {
+    display: none;
+  }
+  .vocabulary.in-session .learn-feedback {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    margin: 6px 0;
+  }
+  .vocabulary.in-session .learn-feedback .note {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  /* The top bar on one line: the place as its icon (its name is read out). */
+  .vocabulary.in-session .learn-topbar {
+    flex-wrap: nowrap;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .vocabulary.in-session .learn-place-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .vocabulary.in-session .learn-bar {
+    flex: 1;
+    min-width: 30px;
+  }
+}

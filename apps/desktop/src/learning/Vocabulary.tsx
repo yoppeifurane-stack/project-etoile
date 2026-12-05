@@ -27,7 +27,12 @@ import { PartnerStage } from './PartnerStage.tsx';
 import { partnerLine, pickBy } from './partnerLines.ts';
 import { EndScreen } from './EndScreen.tsx';
 import { summarize, suggestUses, type Answered, type SessionSummary } from './endSummary.ts';
-import { TALK_START, afterAnswer, crossedMilestone, lineFor, loadLearnPrefs, saveLearnPrefs, type LearnPrefs, type TalkState } from './partnerTalk.ts';
+import { PARTNER_SIZES, TALK_START, afterAnswer, crossedMilestone, lineFor, loadLearnPrefs, partnerSizeFor, saveLearnPrefs, type LearnPrefs, type TalkState } from './partnerTalk.ts';
+import { usePortrait } from '../ui/media.ts';
+import { useOneScreen } from '../ui/PagedFlow.tsx';
+import { Icon, posIcon } from '../ui/icons/index.ts';
+import { useSceneSnapshot } from '../scene/useScene.ts';
+import { sceneBackground } from '../stage/background.ts';
 import type { PartnerLine, PartnerMoment } from '@etoile/content';
 import type { PartnerFace } from '../ipc/protocol.ts';
 import type { SceneContext } from '@etoile/assets';
@@ -131,6 +136,24 @@ interface Done {
   readonly summary: SessionSummary;
 }
 
+/** The section is one screen while this is shown (no pages). */
+function OneScreen() {
+  useOneScreen();
+  return null;
+}
+
+/**
+ * The place of the study behind a portrait session (T10-06): the library or the cafe the scene
+ * director chose (T9-02), blurred and darkened; the place's gradient without a picture.
+ * @see docs/06_ui_ux.md §4.15
+ */
+function StudyBackdrop({ time }: { time: StudyTime | undefined }) {
+  const snap = useSceneSnapshot();
+  const at = time ?? 'night';
+  const css = sceneBackground({ location: at === 'day' ? 'locker' : 'cafe', time: at, weather: 'clear' }, snap.scene === 'learning' ? snap.background?.url : undefined);
+  return <div className="learn-backdrop" aria-hidden="true" style={{ background: css }} />;
+}
+
 function Study({
   api,
   voice,
@@ -150,6 +173,9 @@ function Study({
   onUse?: () => void;
   partner?: PartnerApi;
 }) {
+  // A portrait screen (T10-06): the session is one screen (no pages); she stands small in a corner.
+  const portrait = usePortrait();
+  const size = partnerSizeFor(prefs, portrait);
   // Her face and her last line during a session (T9-01).
   const [talk, setTalk] = useState<TalkState>(TALK_START);
   const [face, setFace] = useState<PartnerFace>('NORMAL');
@@ -285,10 +311,14 @@ function Study({
         }}
       />
     );
+    const herLine = prefs.lines ? line : null;
+    const standing = Boolean(partner?.data.partner) && (size !== 'none' || herLine !== null);
     return (
-      <div className={`learn-session${partner?.data.partner ? '' : ' solo'}`}>
+      <div className={`learn-session size-${size}${standing ? '' : ' solo'}`}>
+        {portrait && <OneScreen />}
+        {portrait && <StudyBackdrop time={time} />}
         <div className="learn-main">{view}</div>
-        {partner?.data.partner && <PartnerStage data={partner.data} club={partner.club} face={face} line={prefs.lines ? line : null} />}
+        {partner?.data.partner && <PartnerStage data={partner.data} club={partner.club} face={face} line={herLine} size={size} />}
       </div>
     );
   }
@@ -311,6 +341,7 @@ function Study({
         onMore={() => start(5)}
         onUse={onUse}
         onBack={() => setDone(null)}
+        size={size}
       />
     );
   }
@@ -473,7 +504,7 @@ function QuestionView({
   const remaining = progress.of - progress.at + 1;
   return (
     <div
-      className="learn-question"
+      className={`learn-question${result ? ' answered' : ''}`}
       onTouchStart={(e) => {
         const tch = e.touches[0];
         touch.current = tch ? { x: tch.clientX, y: tch.clientY } : null;
@@ -488,12 +519,20 @@ function QuestionView({
       }}
     >
       <div className="learn-topbar">
-        {time && <span className="learn-place">{tk(`learn.place.${time}`)}</span>}
-        <span className="learn-remaining">{t('learn.remaining', { n: remaining })}</span>
+        {time && (
+          <span className="learn-place">
+            <Icon name={time === 'day' ? 'book' : 'cup'} size={16} /> <span className="learn-place-text">{tk(`learn.place.${time}`)}</span>
+          </span>
+        )}
+        <span className="learn-remaining">
+          <Icon name="zone" size={16} /> {t('learn.remaining', { n: remaining })}
+        </span>
         <span className="learn-bar" role="progressbar" aria-label={t('learn.progress', { at: progress.at, of: progress.of })} aria-valuemin={0} aria-valuemax={progress.of} aria-valuenow={progress.at - 1}>
           <span style={{ width: `${((progress.at - 1) / Math.max(1, progress.of)) * 100}%` }} />
         </span>
-        <span className="learn-day">{t('learn.dayPoints', { n: fmt(dayPoints), cap })}</span>
+        <span className="learn-day">
+          <Icon name="coin" size={16} /> {t('learn.dayPoints', { n: fmt(dayPoints), cap })}
+        </span>
         <button type="button" className="learn-pause-button" onClick={pause} aria-label={t('learn.pause')}>
           ⏸
         </button>
@@ -504,7 +543,9 @@ function QuestionView({
           // The word's sound and kind (not in the sound and le/la questions, where they would give it away).
           <p className="learn-entry-info">
             {item.ipa && <span className="learn-ipa">/{item.ipa}/</span>}
-            <span className="learn-pos">{tk(`learn.pos.${item.pos}`)}</span>
+            <span className="learn-pos">
+              <Icon name={posIcon(item.pos)} size={14} /> {tk(`learn.pos.${item.pos}`)}
+            </span>
             {item.gender && <GenderBadge gender={item.gender} />}
           </p>
         )}
@@ -724,6 +765,7 @@ const readText = (f: Blob) =>
   });
 
 function Settings({ api, prefs, onPrefs }: { api: LearningApi; prefs: LearnPrefs; onPrefs: (p: LearnPrefs) => void }) {
+  const sizeNow = partnerSizeFor(prefs, usePortrait());
   const [s, setS] = useState<LearningSettings | null>(null);
   useEffect(() => {
     void api.settings().then(setS);
@@ -763,6 +805,15 @@ function Settings({ api, prefs, onPrefs }: { api: LearningApi; prefs: LearnPrefs
         <label>
           <input type="checkbox" checked={prefs.speak} disabled={!prefs.lines} onChange={(e) => onPrefs({ ...prefs, speak: e.target.checked })} /> {t('learn.settings.speak')}
         </label>
+      </fieldset>
+      <fieldset className="learn-size">
+        <legend>{t('learn.settings.size')}</legend>
+        {PARTNER_SIZES.map((x) => (
+          <label key={x}>
+            <input type="radio" name="partner-size" checked={sizeNow === x} onChange={() => onPrefs({ ...prefs, partnerSize: x })} /> {tk(`learn.size.${x}`)}
+          </label>
+        ))}
+        <p className="help">{t('learn.settings.sizeHelp')}</p>
       </fieldset>
       <fieldset>
         <legend>{t('learn.settings.flow')}</legend>
