@@ -1,8 +1,10 @@
 /** T6-08: the character list and the profile (docs/06 §4.14). */
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { CharactersData } from '../ipc/protocol.ts';
+import { ArtContext, memoryArtLibrary } from '../art/library.ts';
 import { Characters } from './Characters.tsx';
+import { staffPrompt, staffTarget } from './Staff.tsx';
 
 afterEach(cleanup);
 
@@ -32,6 +34,7 @@ const data: CharactersData = {
     { id: 'luana', role: 'RIVAL', nameJa: 'ルアナ・アルメイダ', nickname: 'ルアナ', club: { ...club, abbr: 'DAL', name: 'Dallas' }, position: 'S', age: 25, playerId: 'P2', portrait: { seed: 2, appearance }, profile: { ...profile, speaksFrench: false, rivalOf: 'ソフィー' } },
   ],
   generated: [{ playerId: 'P3', name: 'Jordan Young', position: 'QB', age: 21, region: 'US', portrait: { seed: 3, appearance } }],
+  staff: { faceSheet: '' },
 };
 
 describe('Characters (T6-08)', () => {
@@ -69,5 +72,66 @@ describe('the FACE SHEET (T7-17)', () => {
     fireEvent.click(screen.getByRole('button', { name: '一覧に戻る' }));
     fireEvent.click(screen.getByRole('button', { name: /ルアナ/ }));
     expect(screen.queryByRole('textbox', { name: 'FACE SHEET（顔の設定）' })).toBeNull();
+  });
+});
+
+/** A made-up PNG header (w × h, RGBA): the in-memory library reads the header only. */
+function png(w = 1200, h = 1600): Uint8Array {
+  const u32 = (n: number) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+  const chunk = (type: string, d: number[]) => [...u32(d.length), ...[...type].map((c) => c.charCodeAt(0)), ...d, 0, 0, 0, 0];
+  return new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...chunk('IHDR', [...u32(w), ...u32(h), 8, 6, 0, 0, 0]), ...chunk('IDAT', [0])]);
+}
+const file = (name: string, bytes: Uint8Array, time: number) => new File([bytes as Uint8Array<ArrayBuffer>], name, { lastModified: time });
+
+describe('the staff: the assistant GM (T9-08)', () => {
+  it('names go by the rule (helene / boyer / assistant), other names do not', () => {
+    expect(staffTarget('helene_main.png')).toEqual({ slot: 'MAIN', variant: '' });
+    expect(staffTarget('Hélène_main_smile.webp')).toEqual({ slot: 'MAIN', variant: 'SMILE' });
+    expect(staffTarget('boyer_main_casual_smile.png')).toEqual({ slot: 'MAIN', variant: 'CASUAL.SMILE' });
+    expect(staffTarget('assistant_stand_normal.png')).toEqual({ slot: 'STAND', variant: '' });
+    expect(staffTarget('sophie_main.png')).toBeUndefined();
+    expect(staffTarget('helene_main_dance.png')).toBeUndefined();
+    expect(staffTarget('IMG_0001.png')).toBeUndefined();
+  });
+
+  it('her pictures: added by name and by shape, listed with their names, used for her face, taken off; the FACE SHEET saved as hers', async () => {
+    const lib = memoryArtLibrary();
+    const saved: [string, string][] = [];
+    render(
+      <ArtContext.Provider value={lib}>
+        <Characters data={data} album={{ characters: [] }} onFaceSheet={(id, text) => saved.push([id, text])} />
+      </ArtContext.Provider>,
+    );
+    expect(screen.getByRole('heading', { name: 'スタッフ' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /エレーヌ/ }));
+    const profile = screen.getByRole('region', { name: 'エレーヌのプロフィール' });
+    expect(within(profile).getByText(/まだありません/)).toBeTruthy();
+    // The generated portrait while she has no picture.
+    expect(within(profile).getAllByRole('img', { name: 'エレーヌ・ボワイエ' })[0]!.getAttribute('src')).toMatch(/^data:image\/svg/);
+
+    const input = screen.getByLabelText('画像を選ぶ（複数可）') as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [file('helene_main_smile.png', png(1200, 1601), 2), file('IMG_1.png', png(), 1)] } });
+    const table = await screen.findByRole('table', { name: /割り当て/ });
+    expect((within(table).getByLabelText(/helene_main_smile/) as HTMLSelectElement).value).toBe('MAIN:SMILE');
+    expect((within(table).getByLabelText(/IMG_1/) as HTMLSelectElement).value).toBe('MAIN');
+    fireEvent.click(screen.getByRole('button', { name: /反映/ }));
+    await screen.findByText('取り込んだ画像（2枚）');
+    const presets = await lib.presets('assistant');
+    expect(presets.map((p) => `${p.slot}:${p.variant}`)).toEqual(['CARD:', 'ICON:', 'MAIN:', 'MAIN:SMILE']);
+    expect(screen.getByText('メイン')).toBeTruthy();
+    expect(screen.getByText('メイン・表情：笑顔')).toBeTruthy();
+    // The imported picture (a crop of it) in place of the generated portrait.
+    await waitFor(() => expect(within(profile).getAllByRole('img', { name: 'エレーヌ・ボワイエ' })[0]!.tagName).toBe('SPAN'));
+
+    fireEvent.click(screen.getByRole('button', { name: 'メイン・表情：笑顔を外す' }));
+    await screen.findByText('取り込んだ画像（1枚）');
+    fireEvent.click(screen.getByRole('button', { name: 'メインを外す' }));
+    await screen.findByText('取り込んだ画像（0枚）');
+    expect(await lib.presets('assistant')).toEqual([]);
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'FACE SHEET（顔の設定）' }), { target: { value: 'narrow face, freckles' } });
+    fireEvent.click(screen.getByRole('button', { name: '保存' }));
+    expect(saved).toEqual([['assistant', 'narrow face, freckles']]);
+    expect(staffPrompt('narrow face, freckles')).toMatch(/adult woman aged 34.*glasses.*narrow face, freckles/);
   });
 });

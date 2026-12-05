@@ -8,6 +8,8 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { t } from '../i18n/index.ts';
+import { useArt } from '../art/library.ts';
+import { reloadAssistantArt } from '../help/assistantArt.ts';
 import { isIOS } from '../platform.ts';
 import { manualSlots, type SaveStore, type SlotInfo } from '../save-slots/store.ts';
 import { slotLabel } from '../screens/SlotList.tsx';
@@ -51,6 +53,7 @@ export function DataTransfer({
   onBack: () => void;
   now?: () => Date;
 }) {
+  const lib = useArt();
   const [dir, setDir] = useState('');
   const [files, setFiles] = useState<TransferFile[]>([]);
   const [slots, setSlots] = useState<SlotInfo[]>([]);
@@ -134,6 +137,8 @@ export function DataTransfer({
       case 'art':
         return act(async () => {
           const r = await api.importArt(f.name, now().toISOString());
+          // The assistant GM's pictures may have come with it (T9-08).
+          void reloadAssistantArt(lib);
           const head = t('transfer.artImported', { added: r.added, known: r.known, presets: r.presets, templates: r.templates });
           return r.skipped.length ? `${head} ${t('transfer.artSkipped', { n: r.skipped.length, list: r.skipped.slice(0, 5).join(' / ') })}` : head;
         });

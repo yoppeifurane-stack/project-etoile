@@ -1,0 +1,199 @@
+/**
+ * The staff on the characters screen (T9-08, docs/06 §4.14, docs/11 §4.6): the assistant GM's
+ * profile, her imported pictures (the base one and the expressions and outfits, as the main
+ * characters'), the bulk add with the file-name rule, and her FACE SHEET. Her pictures are kept in
+ * the art library (shared by every save, carried in the pictures' zip); the FACE SHEET in the save.
+ * @see docs/11_art_pipeline.md §4.6
+ */
+import { useEffect, useState } from 'react';
+import { parseArtFilename, targetKey, variantAllowed, type ArtTarget, type Crop } from '@etoile/core';
+import type { VisualSlotInput } from '@etoile/persistence';
+import { ASSISTANT_KEY, type ClubRef } from '../ipc/protocol.ts';
+import { t } from '../i18n/index.ts';
+import { useArt, type ArtLibrary } from '../art/library.ts';
+import { ArtImage } from '../art/ArtImage.tsx';
+import { BulkAdd, targetText } from '../players/BulkAdd.tsx';
+import { prepareSlots } from '../art/slots.ts';
+import { TUTORIAL } from '../help/glossary.ts';
+import { AssistantPortrait } from '../help/AssistantGuide.tsx';
+import { reloadAssistantArt, useAssistantPresets } from '../help/assistantArt.ts';
+
+const a = TUTORIAL.assistant;
+
+/** The names her files may start with: `helene_main_smile.png`, `boyer_…`, `assistant_…`. */
+const NAMES = new Set(['helene', 'boyer', 'heleneboyer', 'assistant', 'assistantgm']);
+
+/** Where a file of hers goes by its name, or undefined (another name, or no slot word). */
+export function staffTarget(file: string): ArtTarget | undefined {
+  const p = parseArtFilename(file);
+  if (!p || !('name' in p.key) || !NAMES.has(p.key.name)) return undefined;
+  const variant = p.slot === 'STAND' && p.variant === 'NORMAL' ? '' : p.variant;
+  return variantAllowed(p.slot, variant) ? { slot: p.slot, variant } : undefined;
+}
+
+/**
+ * A prompt for her picture, to copy to an image tool of the user's choice (nothing is sent from the
+ * game): her looks from the generated portrait's settings, then the FACE SHEET when written.
+ */
+export function staffPrompt(faceSheet: string): string {
+  const look = a.portrait.appearance;
+  const hair = `${look.hairLength} ${look.hairColor} ${look.hairStyle} hair`.toLowerCase().replace(/_/g, ' ');
+  const parts = [
+    `portrait of an adult woman aged ${a.age}, assistant general manager of a women's American football team`,
+    `${hair}, ${look.eyeColor.toLowerCase()} eyes, ${look.build.toLowerCase()} build`,
+    ...(look.features.includes('GLASSES') ? ['glasses'] : []),
+    'smart casual staff clothes, clipboard, warm and meticulous expression',
+    ...(faceSheet.trim() ? [faceSheet.trim()] : []),
+    'upper body, 3:4, clean background',
+  ];
+  return parts.join(', ');
+}
+
+/** Saves the slot rows as her pictures; the crops are made as for a player's. */
+export async function saveStaffSlots(lib: ArtLibrary, slots: readonly VisualSlotInput[], now: string): Promise<void> {
+  for (const s of slots)
+    await lib.setPreset(ASSISTANT_KEY, {
+      slot: s.slot,
+      variant: s.variant ?? '',
+      hash: s.hash,
+      cropJson: s.crop ? JSON.stringify(s.crop satisfies Crop) : null,
+      updatedAt: now,
+    });
+  await prepareSlots(lib, slots);
+  await reloadAssistantArt(lib);
+}
+
+export function StaffCard({ club, onOpen }: { club: Pick<ClubRef, 'colors'>; onOpen: () => void }) {
+  return (
+    <ul className="character-grid">
+      <li>
+        <button type="button" className="character-card" onClick={onOpen}>
+          <AssistantPortrait club={club} size={110} />
+          <span className="character-name">{a.nicknameJa}</span>
+          <span className="muted">{a.roleJa}</span>
+        </button>
+      </li>
+    </ul>
+  );
+}
+
+export function StaffProfile({
+  club,
+  faceSheet,
+  onBack,
+  onFaceSheet,
+  now = () => new Date().toISOString(),
+}: {
+  club: ClubRef;
+  faceSheet: string;
+  onBack: () => void;
+  onFaceSheet?: (id: string, text: string) => void;
+  now?: () => string;
+}) {
+  const lib = useArt();
+  const presets = useAssistantPresets();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [text, setText] = useState(faceSheet);
+  const [copied, setCopied] = useState<boolean | null>(null);
+  useEffect(() => setText(faceSheet), [faceSheet]);
+  const run = async (f: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await f();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  // The pictures she was given (the icon and card cut from the base one are not listed).
+  const shown = presets.filter((p) => !((p.slot === 'ICON' || p.slot === 'CARD') && p.variant === ''));
+  const remove = (slot: (typeof presets)[number]['slot'], variant: string) =>
+    run(async () => {
+      if (slot === 'MAIN' && variant === '') {
+        // The base picture takes its icon and card with it.
+        for (const s of ['MAIN', 'ICON', 'CARD'] as const) await lib.deletePreset(ASSISTANT_KEY, s, '');
+      } else await lib.deletePreset(ASSISTANT_KEY, slot, variant);
+      await reloadAssistantArt(lib);
+    });
+  return (
+    <section className="character-profile" aria-label={t('chars.profile', { name: a.nicknameJa })}>
+      <button type="button" onClick={onBack}>
+        {t('chars.back')}
+      </button>
+      <div className="character-profile-top">
+        <AssistantPortrait club={club} size={160} />
+        <div>
+          <h2>
+            {a.nameJa}（{a.nicknameJa}）
+          </h2>
+          <table className="character-facts">
+            <tbody>
+              <tr>
+                <th>{t('chars.staff.role')}</th>
+                <td>{a.roleJa}</td>
+              </tr>
+              <tr>
+                <th>{t('chars.age')}</th>
+                <td>{t('chars.ageValue', { n: a.age })}</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>{a.profileJa}</p>
+        </div>
+      </div>
+      <h3>{t('chars.staff.pictures', { n: shown.length })}</h3>
+      <p className="help">{t('chars.staff.picturesHelp')}</p>
+      {shown.length === 0 ? (
+        <p className="muted">{t('chars.staff.noPictures')}</p>
+      ) : (
+        <ul className="album-grid staff-pictures">
+          {shown.map((p) => {
+            const name = targetText({ slot: p.slot, variant: p.variant });
+            return (
+              <li key={targetKey(p)}>
+                <ArtImage hash={p.hash} crop={null} width={96} height={128} label={name} />
+                <span className="muted">{name}</span>
+                <button type="button" disabled={busy} aria-label={t('chars.staff.removeOf', { name })} onClick={() => void remove(p.slot, p.variant)}>
+                  {t('chars.staff.remove')}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      <BulkAdd busy={busy} now={now} run={run} byName={staffTarget} help={t('chars.staff.bulkHelp')} onSave={(slots) => saveStaffSlots(lib, slots, now())} />
+      {onFaceSheet && (
+        <>
+          <h3>{t('chars.faceSheet')}</h3>
+          <p className="help">{t('chars.staff.faceSheetHelp')}</p>
+          <textarea aria-label={t('chars.faceSheet')} rows={4} value={text} lang="en" onChange={(e) => setText(e.target.value)} />
+          <div className="toolbar">
+            <button type="button" disabled={text.trim() === faceSheet} onClick={() => onFaceSheet(ASSISTANT_KEY, text)}>
+              {t('chars.faceSheet.save')}
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                void navigator.clipboard?.writeText(staffPrompt(text)).then(
+                  () => setCopied(true),
+                  () => setCopied(false),
+                )
+              }
+            >
+              {t('chars.staff.copyPrompt')}
+            </button>
+            {copied !== null && <span role="status">{copied ? t('chars.staff.copied') : t('chars.staff.copyFailed')}</span>}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}

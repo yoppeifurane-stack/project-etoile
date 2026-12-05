@@ -1586,8 +1586,13 @@ interface CharacterPicture {
 }
 
 /** The characters (T6-08, docs/06 §4.14): the twenty-two unique ones (main fifteen first) and the user's generated players. */
+/** The assistant GM's key: her FACE SHEET (`faceSheet:assistant`) and her pictures in art.db (T9-08). */
+export const ASSISTANT_KEY = 'assistant';
+
 export interface CharactersData {
   readonly userClub: ClubRef;
+  /** The assistant GM (T9-08): her FACE SHEET in this save (her pictures are in the art library). */
+  readonly staff: { readonly faceSheet: string };
   readonly unique: readonly (CharacterPicture & {
     readonly id: string;
     readonly role: 'MAIN' | 'RIVAL';
