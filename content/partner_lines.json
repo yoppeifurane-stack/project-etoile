@@ -1,0 +1,196 @@
+{
+  "version": "1.0.0",
+  "sets": {
+    "sophie": {
+      "START": [
+        { "fr": "On s'y met ? Je te regarde.", "ja": "始める？ ちゃんと見てるからね。" },
+        { "fr": "Allez, montre-moi ce que tu sais.", "ja": "さあ、どれだけ知ってるか見せて。" },
+        { "fr": "Pas de panique, ce n'est que du vocabulaire.", "ja": "慌てないで。ただの単語よ。" },
+        { "fr": "Prêt ? Moi, je suis toujours prête.", "ja": "準備はいい？ 私はいつでもいいけど。" },
+        { "fr": "Dix minutes de sérieux. Tu peux le faire.", "ja": "10分だけ真面目に。できるでしょ。" },
+        { "fr": "On reprend où on s'est arrêtés.", "ja": "この前の続きからね。" }
+      ],
+      "CORRECT": [
+        { "fr": "Pas mal. Je suis presque impressionnée.", "ja": "悪くない。ちょっとだけ感心した。" },
+        { "fr": "Bien vu. Tu as révisé en cachette ?", "ja": "正解。こっそり復習してた？" },
+        { "fr": "Oui, c'est ça. Ne prends pas la grosse tête.", "ja": "そう、それ。調子に乗らないでね。" },
+        { "fr": "Exact. Comme quoi, tout arrive.", "ja": "正解。たまにはそういうこともあるのね。" },
+        { "fr": "Bonne réponse. Tu vois, quand tu veux.", "ja": "正解。ほら、やればできるじゃない。" },
+        { "fr": "Parfait. Bon, ne t'habitue pas aux compliments.", "ja": "完璧。……褒められるのに慣れないでよ。" }
+      ],
+      "STREAK": [
+        { "fr": "Trois de suite… D'accord, tu m'épates un peu.", "ja": "3つ続けて……まあ、ちょっと驚いた。" },
+        { "fr": "Encore ? Tu commences à me faire peur.", "ja": "また？ ちょっと怖くなってきた。" },
+        { "fr": "Bon. Je retire ce que j'ai dit tout à l'heure.", "ja": "わかった。さっき言ったこと、取り消す。" },
+        { "fr": "Tu es en feu. Ne t'arrête pas maintenant.", "ja": "絶好調ね。ここで止まらないで。" },
+        { "fr": "Je ne vais pas rougir. Continue, c'est tout.", "ja": "……照れてないから。続けて。" },
+        { "fr": "Quelle série ! Le coach serait fier de toi.", "ja": "すごい連続！ コーチが見たら喜ぶわ。" }
+      ],
+      "WRONG": [
+        { "fr": "Raté. Mais tu t'en souviendras la prochaine fois.", "ja": "はずれ。でも次はきっと覚えてる。" },
+        { "fr": "Presque. On le revoit tout à l'heure.", "ja": "惜しい。あとでもう一回やろ。" },
+        { "fr": "Ce n'est rien. Même moi, je me trompe parfois.", "ja": "気にしないで。私だってたまに間違える。" },
+        { "fr": "Respire. Une erreur, c'est une leçon.", "ja": "深呼吸。間違いは勉強のうちよ。" },
+        { "fr": "Pas grave. Celui-là est piégeux, je l'avoue.", "ja": "大丈夫。それ、ひっかけっぽいもんね。" },
+        { "fr": "On ne gagne pas tous les matchs. Le suivant !", "ja": "試合だって全部は勝てない。次！" }
+      ],
+      "END": [
+        { "fr": "C'est fini pour aujourd'hui. Pas mal du tout.", "ja": "今日はここまで。全然悪くなかった。" },
+        { "fr": "Bon travail. Je l'admets, sans me forcer.", "ja": "お疲れさま。無理せず認めてあげる。" },
+        { "fr": "On a bien avancé. À demain, même heure ?", "ja": "けっこう進んだね。明日も同じ時間？" },
+        { "fr": "Tu progresses. Ne le répète à personne.", "ja": "上達してる。誰にも言わないでよ。" },
+        { "fr": "Fini. Tu mérites un café. Je t'invite… peut-être.", "ja": "終わり。コーヒーくらいおごってあげる……かも。" },
+        { "fr": "Voilà. Demain, on fait encore mieux.", "ja": "はい、終わり。明日はもっとよくしよ。" }
+      ],
+      "MILESTONE": [
+        { "fr": "Tous ces mots… Tu deviens vraiment bon.", "ja": "こんなに覚えたなんて……本当に上手くなってる。" },
+        { "fr": "Un cap de franchi. Je suis fière de toi. Un peu.", "ja": "ひとつ区切りを越えたね。誇らしいわ。少しだけ。" },
+        { "fr": "Bientôt, tu n'auras plus besoin de moi.", "ja": "そのうち、私がいなくても平気になりそう。" },
+        { "fr": "Tu te souviens du début ? Regarde où tu en es.", "ja": "最初の頃、覚えてる？ 今はこんなところまで来た。" },
+        { "fr": "Bravo. Ça, c'est un vrai résultat.", "ja": "おめでとう。これは本物の成果よ。" }
+      ]
+    },
+    "chloe": {
+      "START": [
+        { "fr": "Bonjour ! On apprend ensemble, doucement.", "ja": "こんにちは！ いっしょに、ゆっくりやろうね。" },
+        { "fr": "Installe-toi bien. On a tout notre temps.", "ja": "楽にして。時間はたっぷりあるよ。" },
+        { "fr": "Je suis contente de te voir. On commence ?", "ja": "来てくれてうれしい。始めよっか。" },
+        { "fr": "Un petit peu chaque jour, c'est le secret.", "ja": "毎日少しずつ。それがいちばんのコツ。" },
+        { "fr": "Pas de stress, d'accord ? Je suis là.", "ja": "緊張しなくていいからね。私がいるよ。" },
+        { "fr": "J'ai préparé du thé. Allez, au travail !", "ja": "お茶をいれたよ。さあ、始めよう！" }
+      ],
+      "CORRECT": [
+        { "fr": "Oui ! C'est très bien.", "ja": "うん！ とってもいいよ。" },
+        { "fr": "Bravo, tu l'as trouvé.", "ja": "すごい、ちゃんとわかったね。" },
+        { "fr": "Exactement. Je savais que tu y arriverais.", "ja": "そのとおり。できるって思ってた。" },
+        { "fr": "C'est juste ! Tu vois, tu progresses.", "ja": "正解！ ほら、ちゃんと上達してる。" },
+        { "fr": "Très bien. Ta prononciation va suivre, j'en suis sûre.", "ja": "いいね。発音もきっとついてくるよ。" },
+        { "fr": "Bonne réponse ! Ça me fait plaisir.", "ja": "正解！ なんだか私までうれしい。" }
+      ],
+      "STREAK": [
+        { "fr": "Trois d'affilée ! Je suis tellement fière.", "ja": "3つ続けて！ すごく誇らしいよ。" },
+        { "fr": "Waouh… Tu es incroyable aujourd'hui.", "ja": "わあ……今日はすごいね。" },
+        { "fr": "Tu me fais sourire, tu sais ?", "ja": "見てるとにこにこしちゃう。" },
+        { "fr": "Quelle belle série ! Continue comme ça.", "ja": "きれいな連続だね！ その調子。" },
+        { "fr": "Tout est juste. Tu as beaucoup travaillé.", "ja": "全部正解。たくさんがんばったんだね。" },
+        { "fr": "Je n'ai même plus besoin de t'aider !", "ja": "もう私が手伝わなくても大丈夫だね！" }
+      ],
+      "WRONG": [
+        { "fr": "Ce n'est pas grave. On apprend en se trompant.", "ja": "大丈夫。間違えながら覚えるんだよ。" },
+        { "fr": "Presque ! Tu y étais tout près.", "ja": "惜しい！ もうちょっとだった。" },
+        { "fr": "Prends ton temps. Tu le retiendras.", "ja": "ゆっくりでいいよ。ちゃんと覚えられる。" },
+        { "fr": "Moi aussi, ce mot me posait problème au début.", "ja": "私も最初はその単語、苦手だったな。" },
+        { "fr": "Courage. On le reverra ensemble.", "ja": "がんばって。いっしょにもう一回見よう。" },
+        { "fr": "Ne t'inquiète pas. Le prochain sera le bon.", "ja": "心配しないで。次はきっと大丈夫。" }
+      ],
+      "END": [
+        { "fr": "Merci pour cette séance. C'était agréable.", "ja": "今日はありがとう。楽しい時間だった。" },
+        { "fr": "Tu as très bien travaillé. Repose-toi.", "ja": "よくがんばったね。ゆっくり休んで。" },
+        { "fr": "À demain ? Je t'attendrai ici.", "ja": "また明日ね？ ここで待ってる。" },
+        { "fr": "Chaque mot compte. Tu peux être fier.", "ja": "ひとつひとつの単語が力になるよ。胸を張って。" },
+        { "fr": "Une bonne séance. Bonne soirée !", "ja": "いい時間だったね。またね！" },
+        { "fr": "C'est fini. On a bien avancé ensemble.", "ja": "おしまい。いっしょにたくさん進んだね。" }
+      ],
+      "MILESTONE": [
+        { "fr": "Regarde tous les mots que tu connais maintenant !", "ja": "見て、もうこんなにたくさん知ってる！" },
+        { "fr": "Un nouveau palier ! Je suis si heureuse pour toi.", "ja": "新しい段階だね！ 本当にうれしい。" },
+        { "fr": "Tu as fait un long chemin. Bravo.", "ja": "長い道のりを来たね。おめでとう。" },
+        { "fr": "Bientôt, on pourra discuter en français.", "ja": "もうすぐ、フランス語でおしゃべりできるね。" },
+        { "fr": "Quel progrès ! Ça mérite une petite fête.", "ja": "すごい進歩！ 小さなお祝いをしなきゃ。" }
+      ]
+    },
+    "camille": {
+      "START": [
+        { "fr": "Bienvenue au grand quiz du jour !", "ja": "今日のクイズ大会へようこそ！" },
+        { "fr": "Mesdames et messieurs, notre candidat est prêt !", "ja": "みなさん、本日の挑戦者の準備ができました！" },
+        { "fr": "Les buzzers sont chauds ? C'est parti !", "ja": "ボタンの準備はいい？ いってみよう！" },
+        { "fr": "Première manche ! Que le meilleur gagne !", "ja": "第1ラウンド！ 勝つのは誰だ！" },
+        { "fr": "Lumières, caméra… vocabulaire !", "ja": "ライト、カメラ……単語、スタート！" },
+        { "fr": "Aujourd'hui, on vise le record, pas vrai ?", "ja": "今日は記録を狙うよね？" }
+      ],
+      "CORRECT": [
+        { "fr": "Bonne réponse ! Un point pour toi !", "ja": "正解！ 1ポイント獲得！" },
+        { "fr": "Ding ding ding ! C'est exact !", "ja": "ピンポンピンポン！ 大正解！" },
+        { "fr": "Oui ! Le public est debout !", "ja": "やった！ 会場は総立ちです！" },
+        { "fr": "Bingo ! Tu as le bon réflexe !", "ja": "ビンゴ！ いい反射神経！" },
+        { "fr": "C'est validé ! Question suivante !", "ja": "正解と認めます！ 次の問題！" },
+        { "fr": "Excellent ! Tu joues comme un champion !", "ja": "お見事！ チャンピオン級だね！" }
+      ],
+      "STREAK": [
+        { "fr": "Trois à la suite ! Notre candidat est en feu !", "ja": "3連続！ 挑戦者が燃えている！" },
+        { "fr": "Incroyable ! On n'a jamais vu ça sur le plateau !", "ja": "信じられない！ このスタジオで初めての光景！" },
+        { "fr": "Série en cours ! Qui va t'arrêter ?", "ja": "連続正解、継続中！ 誰が止められる？" },
+        { "fr": "Bonus de série ! Bon, symbolique, mais quand même !", "ja": "連続ボーナス！ ……気持ちだけだけどね！" },
+        { "fr": "Tu me rends toute timide avec tes bonnes réponses !", "ja": "正解ばっかりで、こっちが照れちゃう！" },
+        { "fr": "Applaudissements ! Encore une, encore une !", "ja": "拍手！ もう1問、もう1問！" }
+      ],
+      "WRONG": [
+        { "fr": "Oh non ! Mais la partie n'est pas finie !", "ja": "ああっ！ でも勝負はまだこれから！" },
+        { "fr": "Pas cette fois ! On se rattrape tout de suite !", "ja": "今回は残念！ すぐに取り返そう！" },
+        { "fr": "Aïe ! Le candidat garde le sourire, bravo !", "ja": "痛い！ でも笑顔を忘れない挑戦者、えらい！" },
+        { "fr": "Ce n'est qu'une question ! Joker pour la prochaine !", "ja": "たった1問！ 次は切り札でいこう！" },
+        { "fr": "Presque ! Le public t'encourage !", "ja": "惜しい！ 会場が応援してるよ！" },
+        { "fr": "On efface tout et on recommence ! Allez !", "ja": "気持ちを切り替えて、もう一回！ さあ！" }
+      ],
+      "END": [
+        { "fr": "Et c'est la fin de l'émission ! Merci d'avoir joué !", "ja": "番組はここで終了！ 挑戦ありがとう！" },
+        { "fr": "Quelle partie ! Rendez-vous demain, même chaîne !", "ja": "いい勝負だった！ また明日、同じチャンネルで！" },
+        { "fr": "Notre candidat repart avec plein de nouveaux mots !", "ja": "挑戦者は新しい単語をたくさん持ち帰ります！" },
+        { "fr": "Rideau ! Tu as assuré aujourd'hui !", "ja": "これにて幕！ 今日はばっちりだったね！" },
+        { "fr": "Fin de la manche ! Repose tes neurones !", "ja": "ラウンド終了！ 頭を休めてね！" },
+        { "fr": "Merci, merci ! On remet ça demain ?", "ja": "ありがとう、ありがとう！ 明日もやる？" }
+      ],
+      "MILESTONE": [
+        { "fr": "Nouveau record ! On ouvre le champagne… de jus de pomme !", "ja": "新記録！ シャンパン……じゃなくてリンゴジュースで乾杯！" },
+        { "fr": "Palier atteint ! Notre candidat entre dans la légende !", "ja": "到達！ 挑戦者が伝説の仲間入り！" },
+        { "fr": "Tous ces mots ! Tu mérites le trophée !", "ja": "こんなにたくさん！ トロフィーものだよ！" },
+        { "fr": "Cap franchi ! La foule est en délire !", "ja": "大台突破！ 会場は大興奮！" },
+        { "fr": "Quelle progression ! Je n'en reviens pas !", "ja": "なんて成長！ びっくりしちゃう！" }
+      ]
+    },
+    "default": {
+      "START": [
+        { "fr": "On commence ? Je vais t'aider.", "ja": "始めましょうか。手伝うね。" },
+        { "fr": "Allez, un peu de français aujourd'hui.", "ja": "さあ、今日も少しフランス語を。" },
+        { "fr": "Je suis prête quand tu veux.", "ja": "いつでもどうぞ。" },
+        { "fr": "Concentre-toi, et tout ira bien.", "ja": "集中すれば大丈夫。" },
+        { "fr": "C'est l'heure de la leçon !", "ja": "レッスンの時間だよ！" }
+      ],
+      "CORRECT": [
+        { "fr": "Très bien !", "ja": "いいね！" },
+        { "fr": "C'est juste.", "ja": "正解。" },
+        { "fr": "Bravo, bonne réponse.", "ja": "すごい、正解。" },
+        { "fr": "Oui, exactement.", "ja": "うん、そのとおり。" },
+        { "fr": "Bien joué !", "ja": "お見事！" }
+      ],
+      "STREAK": [
+        { "fr": "Trois de suite ! Bravo !", "ja": "3つ続けて！ すごい！" },
+        { "fr": "Tu es vraiment en forme.", "ja": "本当に調子がいいね。" },
+        { "fr": "Quelle série !", "ja": "すごい連続！" },
+        { "fr": "Continue comme ça !", "ja": "その調子！" },
+        { "fr": "Rien ne t'arrête aujourd'hui.", "ja": "今日は誰にも止められないね。" }
+      ],
+      "WRONG": [
+        { "fr": "Ce n'est pas grave.", "ja": "気にしないで。" },
+        { "fr": "Presque ! On le reverra.", "ja": "惜しい！ またやろう。" },
+        { "fr": "Courage, tu vas y arriver.", "ja": "がんばって。きっとできる。" },
+        { "fr": "Une erreur, ça arrive.", "ja": "間違いは誰にでもあるよ。" },
+        { "fr": "Pas de souci, on continue.", "ja": "大丈夫、続けよう。" }
+      ],
+      "END": [
+        { "fr": "Bon travail aujourd'hui.", "ja": "今日もお疲れさま。" },
+        { "fr": "C'est fini. À demain !", "ja": "おしまい。また明日！" },
+        { "fr": "Belle séance, merci.", "ja": "いい時間だった、ありがとう。" },
+        { "fr": "Tu as bien progressé.", "ja": "よく上達したね。" },
+        { "fr": "Repose-toi bien.", "ja": "ゆっくり休んでね。" }
+      ],
+      "MILESTONE": [
+        { "fr": "Tu connais déjà beaucoup de mots !", "ja": "もうたくさんの単語を知ってるね！" },
+        { "fr": "Un nouveau palier, bravo !", "ja": "新しい段階、おめでとう！" },
+        { "fr": "Quel progrès depuis le début !", "ja": "最初の頃からすごい進歩！" },
+        { "fr": "Continue, tu es sur la bonne voie.", "ja": "続けて。順調だよ。" },
+        { "fr": "C'est un vrai succès.", "ja": "これは立派な成果だね。" }
+      ]
+    }
+  }
+}

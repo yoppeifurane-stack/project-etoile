@@ -21,7 +21,11 @@ import {
 import type { DeckRow, LearningSettings, LearningStats, ReviewOutcome } from '@etoile/persistence';
 import type { EventOutcome } from '../ipc/protocol.ts';
 import { PartnerBox, type PartnerApi } from './Partner.tsx';
+import { PartnerStage } from './PartnerStage.tsx';
 import { pickBy } from './partnerLines.ts';
+import { TALK_START, afterAnswer, lineFor, loadLearnPrefs, saveLearnPrefs, type LearnPrefs, type TalkState } from './partnerTalk.ts';
+import type { PartnerLine, PartnerMoment } from '@etoile/content';
+import type { PartnerFace } from '../ipc/protocol.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
 import type { LearningApi, TodayView } from './api.ts';
 import { Uses } from './Uses.tsx';
@@ -40,6 +44,11 @@ type Tab = (typeof TABS)[number];
 
 export function Vocabulary({ api, voice, uses = null, partner = null }: { api: LearningApi; voice: Voice; uses?: UsesApi | null; partner?: PartnerApi | null }) {
   const [tab, setTab] = useState<Tab>('STUDY');
+  const [prefs, setPrefsState] = useState<LearnPrefs>(() => loadLearnPrefs());
+  const setPrefs = (p: LearnPrefs) => {
+    setPrefsState(p);
+    saveLearnPrefs(p);
+  };
   return (
     <section className="vocabulary" aria-label={t('learn.heading')}>
       <h2>{t('learn.heading')}</h2>
@@ -50,11 +59,11 @@ export function Vocabulary({ api, voice, uses = null, partner = null }: { api: L
           </button>
         ))}
       </div>
-      {tab === 'STUDY' && <Study api={api} voice={voice} {...(uses ? { onUse: () => setTab('USE') } : {})} {...(partner ? { partner } : {})} />}
+      {tab === 'STUDY' && <Study api={api} voice={voice} prefs={prefs} {...(uses ? { onUse: () => setTab('USE') } : {})} {...(partner ? { partner } : {})} />}
       {tab === 'USE' && uses && <Uses api={uses} wallet={async () => (await api.today(false)).wallet} />}
       {tab === 'STATS' && <Stats api={api} />}
       {tab === 'DECKS' && <Decks api={api} />}
-      {tab === 'SETTINGS' && <Settings api={api} />}
+      {tab === 'SETTINGS' && <Settings api={api} prefs={prefs} onPrefs={setPrefs} />}
     </section>
   );
 }
@@ -74,7 +83,22 @@ interface Session {
   readonly answered: number;
 }
 
-function Study({ api, voice, onUse, partner }: { api: LearningApi; voice: Voice; onUse?: () => void; partner?: PartnerApi }) {
+function Study({ api, voice, prefs, onUse, partner }: { api: LearningApi; voice: Voice; prefs: LearnPrefs; onUse?: () => void; partner?: PartnerApi }) {
+  // Her face and her last line during a session (T9-01).
+  const [talk, setTalk] = useState<TalkState>(TALK_START);
+  const [face, setFace] = useState<PartnerFace>('NORMAL');
+  const [line, setLine] = useState<PartnerLine | null>(null);
+  const sessionKey = useRef('');
+  const audioRef = useRef(false);
+  const herTalk = partner?.data.partner ? partner.data.talk : undefined;
+  /** She speaks at a moment: her line shown (and read aloud) if the settings say so. */
+  const say = (moment: PartnerMoment, key: string) => {
+    if (!herTalk || !prefs.lines) return;
+    const l = lineFor(herTalk, moment, `${sessionKey.current}:${key}`);
+    if (!l) return;
+    setLine(l);
+    if (prefs.speak && audioRef.current) void voice.speak(l.fr).catch(() => undefined);
+  };
   const [word, setWord] = useState<VocabItem | undefined>(undefined);
   const [bond, setBond] = useState<EventOutcome | undefined>(undefined);
   /** A session over: the partner reads an example of a word just learned; today's affinity (T6-14). */
@@ -92,6 +116,7 @@ function Study({ api, voice, onUse, partner }: { api: LearningApi; voice: Voice;
   const refresh = async () => {
     const a = await voice.available();
     setAudio(a);
+    audioRef.current = a;
     setToday(await api.today(a));
     setItems(new Map((await api.items()).map((x) => [x.id, x])));
   };
@@ -105,6 +130,11 @@ function Study({ api, voice, onUse, partner }: { api: LearningApi; voice: Voice;
     const queue = minutes === null ? today.due : [...today.due, ...today.fresh];
     if (queue.length === 0) return;
     setDone(null);
+    sessionKey.current = new Date().toISOString();
+    setTalk(TALK_START);
+    setFace('NORMAL');
+    setLine(null);
+    say('START', 'start');
     setSession({ queue, index: 0, until: minutes === null ? null : Date.now() + minutes * 60_000, earned: noPoints, answered: 0 });
   };
   if (session) {
@@ -112,7 +142,7 @@ function Study({ api, voice, onUse, partner }: { api: LearningApi; voice: Voice;
     const item = card ? items.get(card.itemId) : undefined;
     if (!card || !item)
       return null;
-    return (
+    const view = (
       <QuestionView
         key={`${card.cardId}:${session.index}`}
         card={card}
@@ -122,7 +152,13 @@ function Study({ api, voice, onUse, partner }: { api: LearningApi; voice: Voice;
         dayPoints={today.capped}
         cap={today.cap}
         voice={audio ? voice : null}
-        onAnswer={(verdict, ms, text) => api.answer(card.cardId, verdict, ms, text)}
+        onAnswer={(verdict, ms, text) => {
+          const next = afterAnswer(talk, verdict);
+          setTalk(next.state);
+          setFace(next.face);
+          if (next.moment) say(next.moment, String(session.index));
+          return api.answer(card.cardId, verdict, ms, text);
+        }}
         onNext={(outcome) => {
           const earned = outcome ? { ...session.earned, [outcome.type]: session.earned[outcome.type] + outcome.earned } : session.earned;
           // A card missed comes back once at the end of the session.
@@ -135,7 +171,10 @@ function Study({ api, voice, onUse, partner }: { api: LearningApi; voice: Voice;
             setDone(earned);
             void refresh();
             void finish(session.answered + 1);
-          } else setSession({ ...session, queue, index, earned, answered: session.answered + 1 });
+          } else {
+            setSession({ ...session, queue, index, earned, answered: session.answered + 1 });
+            setFace('NORMAL');
+          }
           if (outcome) setToday({ ...today, capped: today.capped + outcome.earned });
         }}
         onQuit={() => {
@@ -145,6 +184,12 @@ function Study({ api, voice, onUse, partner }: { api: LearningApi; voice: Voice;
           void finish(session.answered);
         }}
       />
+    );
+    return (
+      <div className="learn-session">
+        <div className="learn-main">{view}</div>
+        {partner?.data.partner && <PartnerStage data={partner.data} club={partner.club} face={face} line={prefs.lines ? line : null} />}
+      </div>
     );
   }
   const w = today.wallet;
@@ -475,7 +520,7 @@ const readText = (f: Blob) =>
     r.readAsText(f, 'utf-8');
   });
 
-function Settings({ api }: { api: LearningApi }) {
+function Settings({ api, prefs, onPrefs }: { api: LearningApi; prefs: LearnPrefs; onPrefs: (p: LearnPrefs) => void }) {
   const [s, setS] = useState<LearningSettings | null>(null);
   useEffect(() => {
     void api.settings().then(setS);
@@ -491,6 +536,15 @@ function Settings({ api }: { api: LearningApi }) {
         {t('learn.settings.newPerDay')}{' '}
         <input type="number" min={5} max={40} value={s.newPerDay} onChange={(e) => save({ ...s, newPerDay: Math.min(40, Math.max(5, Number(e.target.value) || 5)) })} />
       </label>
+      <fieldset>
+        <legend>{t('learn.settings.partner')}</legend>
+        <label>
+          <input type="checkbox" checked={prefs.lines} onChange={(e) => onPrefs({ ...prefs, lines: e.target.checked })} /> {t('learn.settings.lines')}
+        </label>
+        <label>
+          <input type="checkbox" checked={prefs.speak} disabled={!prefs.lines} onChange={(e) => onPrefs({ ...prefs, speak: e.target.checked })} /> {t('learn.settings.speak')}
+        </label>
+      </fieldset>
       <fieldset>
         <legend>{t('learn.settings.bonus')}</legend>
         {BONUS_STRENGTHS.map((b: BonusStrength) => (

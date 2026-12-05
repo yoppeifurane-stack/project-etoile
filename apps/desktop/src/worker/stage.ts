@@ -16,7 +16,7 @@ import { eventContext, eventSettings, eventView, pendingEvent } from './events.t
 const previousSlot = (date: string, slot: DaySlot) => (slot === 'NIGHT' ? { date, slot: 'DAY' as const } : { date: addDays(date, -1), slot: 'NIGHT' as const });
 
 /** A player's active MAIN pictures by variant ('' = the base picture). */
-async function mainVariants(db: SqlExecutor, playerId: number): Promise<Map<string, { hash: string; crop: null; focal?: readonly [number, number] }>> {
+export async function mainVariants(db: SqlExecutor, playerId: number): Promise<Map<string, { hash: string; crop: null; focal?: readonly [number, number] }>> {
   const rows = await db.query(
     "SELECT variant, asset_hash, crop_json FROM player_visual_slots WHERE player_id = ? AND slot = 'MAIN' AND active = 1",
     [playerId],
