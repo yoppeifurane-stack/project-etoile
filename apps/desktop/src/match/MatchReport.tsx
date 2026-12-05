@@ -5,7 +5,9 @@
  * games of a week keep statistics and drives only (their plays are not saved).
  * @see docs/06_ui_ux.md §4.9
  */
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+import { Tabs } from '../ui/Tabs.tsx';
+import { usePortrait } from '../ui/media.ts';
 import { KeyNext } from '../a11y/KeyNext.tsx';
 import type { MatchReportData } from '../ipc/protocol.ts';
 import type { SavedPlayerStats, SavedTeamStats } from '@etoile/persistence';
@@ -50,8 +52,15 @@ function leaders(
     .slice(0, n);
 }
 
+type ReportTab = 'summary' | 'box' | 'drives' | 'plays';
+const REPORT_TABS: readonly ReportTab[] = ['summary', 'box', 'drives', 'plays'];
+
 export function MatchReport({ data, onBack }: { data: MatchReportData; onBack: () => void }) {
   const box = useRef<HTMLElement>(null);
+  // On a portrait screen the report is in tabs (ADR-015, T10-04); on a wide one everything shows.
+  const portrait = usePortrait();
+  const [tab, setTab] = useState<ReportTab>('summary');
+  const show = (x: ReportTab) => !portrait || tab === x;
   const club = (s: 'HOME' | 'AWAY') => (s === 'HOME' ? data.home : data.away);
   const { score } = data;
   const own = data.userSide && (data.userSide === 'HOME' ? score.home : score.away);
@@ -115,7 +124,11 @@ export function MatchReport({ data, onBack }: { data: MatchReportData; onBack: (
         })}
         {data.overtime && t('report.ot')} {verdict}
       </h2>
+      {portrait && (
+        <Tabs tabs={REPORT_TABS.map((k) => ({ id: k, label: t(`report.tab.${k}`) }))} value={tab} onChange={setTab} label={t('report.heading')} />
+      )}
 
+      {show('summary') && (
       <section
         className="card"
         aria-label={t('report.reasons', { team: club(data.reasonsFor).abbr })}
@@ -145,6 +158,9 @@ export function MatchReport({ data, onBack }: { data: MatchReportData; onBack: (
         )}
       </section>
 
+      )}
+
+      {show('box') && (
       <div className="report-columns">
         <section className="card" aria-label={t('report.teamStats')}>
           <h3>{t('report.teamStats')}</h3>
@@ -187,7 +203,9 @@ export function MatchReport({ data, onBack }: { data: MatchReportData; onBack: (
           ))}
         </section>
       </div>
+      )}
 
+      {show('drives') && (
       <section className="card" aria-label={t('report.drives')}>
         <h3>{t('report.drives')}</h3>
         <p className="help">{t('report.drives.help')}</p>
@@ -232,7 +250,10 @@ export function MatchReport({ data, onBack }: { data: MatchReportData; onBack: (
           </tbody>
         </table>
       </section>
+      )}
 
+      {show('plays') && (
+      <>
       <section className="card" aria-label={t('report.keyPlays')}>
         <h3>{t('report.keyPlays')}</h3>
         {data.keyPlays.length === 0 ? (
@@ -274,6 +295,8 @@ export function MatchReport({ data, onBack }: { data: MatchReportData; onBack: (
           </ul>
         )}
       </section>
+      </>
+      )}
     </section>
   );
 }

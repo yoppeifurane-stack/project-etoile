@@ -211,6 +211,27 @@ async function main() {
         ...(v.phone ? { hasTouch: true, isMobile: true } : {}),
       });
       await page.goto(url);
+      // Records the no-scroll check of the screen shown (T10-02, ADR-015), on the phones only.
+      const record = async (where: string) => {
+        if (!v.phone) return;
+        await page.waitForTimeout(400);
+        const found: string[] = await page.evaluate(scrollViolations);
+        scrollFound.push({ view: v.name, where, found });
+        if (out) await page.screenshot({ path: join(out, `${v.name}-tour-${where.replace(/[\/:*?"<>|\s]+/g, '_')}.png`) });
+      };
+      const clickText = (sel: string, text: string) =>
+        page.evaluate(([q, x]) => [...document.querySelectorAll<HTMLElement>(q)].find((e) => e.textContent?.trim() === x)?.click(), [sel, text] as const);
+      await page.getByRole('button', { name: 'ニューゲーム' }).waitFor({ timeout: 60_000 });
+      if (v.phone) {
+        // The title side (T10-04): the title, the saves and the data transfer.
+        await record('title');
+        for (const [name, where] of [['ロード', 'load'], ['データの受け渡し', 'transfer']] as const) {
+          await clickText('button', name);
+          await record(where);
+          await clickText('button', '戻る');
+          await page.waitForTimeout(300);
+        }
+      }
       await page.getByRole('button', { name: 'ニューゲーム' }).click({ timeout: 60_000 });
       await page.getByRole('button', { name: 'この設定で始める' }).click();
       await page.getByRole('region', { name: '舞台' }).waitFor({ timeout: 120_000 });
@@ -218,6 +239,7 @@ async function main() {
         await page.waitForTimeout(300);
         const m: Measure = await page.evaluate(measure);
         if (out) await page.screenshot({ path: join(out, `${view}-${screen}.png`) });
+        if (v.phone && layout === 'portrait') scrollFound.push({ view: v.name, where: screen, found: await page.evaluate(scrollViolations) });
         const fail = (msg: string) => failures.push(`${view} ${screen}: ${msg}`);
         if (m.scrollWidth > m.innerWidth + 1) fail(`scrolls sideways (${m.scrollWidth} > ${m.innerWidth})`);
         if (layout === 'portrait' && !m.tabbar) fail('no tabs');
@@ -315,12 +337,6 @@ async function main() {
       }
       if (v.phone) {
         // The no-scroll tour (T10-02, ADR-015): every section of the menu, the tabs in it, and a player's detail.
-        const record = async (where: string) => {
-          await page.waitForTimeout(400);
-          const found: string[] = await page.evaluate(scrollViolations);
-          scrollFound.push({ view: v.name, where, found });
-          if (out) await page.screenshot({ path: join(out, `${v.name}-tour-${where.replace(/[^\w-]+/g, '_')}.png`) });
-        };
         const sections = ['DASHBOARD', 'ROSTER', 'PLAYERS', 'TACTICS', 'TRAINING', 'MATCHES', 'LEAGUE', 'SCOUTING', 'CONTRACTS', 'FINANCE', 'CHARACTERS', 'VOCABULARY', 'HISTORY', 'SETTINGS'];
         for (const sec of sections) {
           await page.locator('.tabbar button', { hasText: /^他$/ }).click();
@@ -354,6 +370,22 @@ async function main() {
             await clickNamed('.main [role=tab]:not([disabled])', tabs[i]!);
             await record(`${sec}/${tabs[i]}`);
           }
+          if (sec === 'CHARACTERS') {
+            // A character's profile (T10-04), its tabs and back.
+            await clickTab('.main [role=tab]', 0);
+            await page.waitForTimeout(300);
+            if (await page.evaluate(() => Boolean(document.querySelector<HTMLElement>('.main button.character-card')))) {
+              await clickTab('.main button.character-card', 0);
+              await record('CHARACTERS/profile');
+              const ctabs: string[] = await page.evaluate(() =>
+                [...document.querySelectorAll('.main [role=tab]:not([disabled])')].map((e) => e.textContent?.trim() ?? '').filter(Boolean),
+              );
+              for (let i = 1; i < ctabs.length; i++) {
+                await clickNamed('.main [role=tab]:not([disabled])', ctabs[i]!);
+                await record(`CHARACTERS/profile/${ctabs[i]}`);
+              }
+            }
+          }
           if (sec === 'ROSTER') {
             await clickTab('.main [role=tab]', 0);
             const link = page.locator('.roster tbody button.link, .roster .pager-item button').first();
@@ -370,6 +402,14 @@ async function main() {
             }
           }
         }
+        // The help and the glossary (T10-04).
+        await page.locator('.help-button').first().click();
+        await page.locator('.help-panel').waitFor({ timeout: 60_000 });
+        await record('help');
+        await clickText('.help-panel [role=tab]', '用語集');
+        await record('help/glossary');
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(300);
         await page.locator('.tabbar button', { hasText: /^ホーム$/ }).click();
       }
       if (v.match) {
@@ -382,6 +422,25 @@ async function main() {
         await page.getByRole('button', { name: '観戦する' }).click({ timeout: 120_000 });
         await page.getByRole('region', { name: '試合観戦' }).waitFor({ timeout: 120_000 });
         await check('match', false);
+        if (v.phone) {
+          // To the final score and the report (T10-04), then back to the viewer to turn the screen.
+          // On to the end: the halftime panel stops it once.
+          for (let i = 0; i < 240 && (await page.getByRole('button', { name: '試合結果を見る' }).count()) === 0; i++) {
+            await clickText('button', '後半へ');
+            await clickText('button', '⏩ 結果まで');
+            await page.waitForTimeout(500);
+          }
+          await page.getByRole('button', { name: '試合結果を見る' }).click({ timeout: 60_000 });
+          await page.waitForTimeout(600);
+          await record('match-report');
+          const rtabs: string[] = await page.evaluate(() =>
+            [...document.querySelectorAll('.main [role=tab]:not([disabled])')].map((e) => e.textContent?.trim() ?? '').filter(Boolean),
+          );
+          for (let i = 1; i < rtabs.length; i++) {
+            await clickText('.main [role=tab]:not([disabled])', rtabs[i]!);
+            await record(`match-report/${rtabs[i]}`);
+          }
+        }
         await page.setViewportSize({ width: 1280, height: 800 });
         await check('match', false, `${v.name}-turned`, 'landscape');
       }
