@@ -24,6 +24,7 @@ import {
 import type { VisualSettings, VisualSlotInput } from '@etoile/persistence';
 import type { VisualStatusData, VisualStatusRow } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
+import { useAssistantPresets } from '../help/assistantArt.ts';
 import { tk } from './parts.tsx';
 import { useArt, type ArtAsset } from '../art/library.ts';
 import { ArtImage } from '../art/ArtImage.tsx';
@@ -182,7 +183,9 @@ export function VisualStatus({
     });
 
   const done = data.players.filter((p) => p.has.MAIN || p.has.CARD || p.has.ICON).length;
-  const unused = (library ?? []).filter((a) => !data.inUse.includes(a.hash));
+  // The assistant GM's pictures (T9-08) are in use too, though no save holds them.
+  const staff = new Set(useAssistantPresets().map((p) => p.hash));
+  const unused = (library ?? []).filter((a) => !data.inUse.includes(a.hash) && !staff.has(a.hash));
   const onDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setOver(false);

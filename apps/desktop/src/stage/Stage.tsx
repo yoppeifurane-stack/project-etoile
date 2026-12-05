@@ -4,7 +4,7 @@
  * hides the rest; the old dashboard and the other screens are reached from the commands.
  * @see docs/06_ui_ux.md §4.0
  */
-import { AssistantGuide, AssistantPortrait } from '../help/AssistantGuide.tsx';
+import { AssistantGuide, AssistantStagePicture } from '../help/AssistantGuide.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { KEY_LAYER, choiceButtons, stepKeys, useKeyLayer } from '../a11y/keys.ts';
 import { loadPrefs } from '../a11y/prefs.ts';
@@ -158,6 +158,7 @@ export function Stage({
   guide?: { readonly lines: readonly string[]; readonly onDone: () => void };
 }) {
   const [pictureOnly, setPictureOnly] = useState(false);
+  const [guideFace, setGuideFace] = useState<string | undefined>(undefined);
   const lib = useArt();
   const [line, setLine] = useState<string | undefined>(undefined);
   /** The outing being arranged: picking the partner (no partner yet), then the spot. */
@@ -208,9 +209,7 @@ export function Stage({
   const picture = (
     <div className="stage-picture">
       {guiding && dashboard.user ? (
-        <span className="stage-portrait" key="assistant">
-          <AssistantPortrait club={dashboard.user} size={360} />
-        </span>
+        <AssistantStagePicture key="assistant" club={dashboard.user} {...(guideFace ? { expression: guideFace } : {})} />
       ) : who ? (
         <StagePicture key={who.name} who={who} club={user} />
       ) : data.memorial ? (
@@ -294,7 +293,7 @@ export function Stage({
       ) : shownOutcome ? (
         <EventPlayer lines={outcomeLines(shownOutcome.outcome)} busy={busy} onSpeaker={setLine} onClose={onDismiss} />
       ) : guiding && dashboard.user ? (
-        <AssistantGuide variant="stage" lines={guiding.lines} club={dashboard.user} onDone={guiding.onDone} />
+        <AssistantGuide variant="stage" lines={guiding.lines} club={dashboard.user} onDone={guiding.onDone} onFace={setGuideFace} />
       ) : (
         <div ref={plain} className="stage-dialogue" role="log">
           <p>{greeting}</p>

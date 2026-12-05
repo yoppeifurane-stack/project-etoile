@@ -6,7 +6,7 @@
  */
 import { leagueClubs, playerProfile, turnState, type SqlExecutor } from '@etoile/persistence';
 import { memorialPrompt } from '@etoile/core';
-import type { MemorialData, MemorialKind, MemorialNotice } from '../ipc/protocol.ts';
+import { ASSISTANT_KEY, type MemorialData, type MemorialKind, type MemorialNotice } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { RECORD_STATS } from './leagueData.ts';
 
@@ -471,12 +471,13 @@ export async function setMemorialStyle(db: SqlExecutor, style: string): Promise<
 }
 
 /**
- * A character's FACE SHEET (T7-17): kept in `game_settings` (`faceSheet:<id>`; empty removes it), and
+ * A character's FACE SHEET (T7-17; the assistant GM's too, T9-08): kept in `game_settings` (`faceSheet:<id>`; empty removes it), and
  * the prompts not yet used are written again with it.
  * @see docs/11 §5.3
  */
 export async function setFaceSheet(db: SqlExecutor, id: string, text: string): Promise<void> {
-  if (!content().characters.some((c) => c.id === id)) throw new Error(`no character ${id}`);
+  // The assistant GM is staff, not a character of the content (T9-08): her key is `assistant`.
+  if (id !== ASSISTANT_KEY && !content().characters.some((c) => c.id === id)) throw new Error(`no character ${id}`);
   const face = text.trim().replace(/\s+/g, ' ').slice(0, 1000);
   await db.execBatch([
     face

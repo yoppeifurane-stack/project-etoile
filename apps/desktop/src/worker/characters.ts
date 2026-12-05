@@ -5,7 +5,7 @@
  */
 import { clubArt, leagueClubs, playerBios, saveSummary, type SqlExecutor } from '@etoile/persistence';
 import type { PlayerArt } from '@etoile/core';
-import type { CharactersData, ClubRef } from '../ipc/protocol.ts';
+import { ASSISTANT_KEY, type CharactersData, type ClubRef } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 
 /** @see docs/06 §4.14 */
@@ -88,5 +88,5 @@ export async function charactersData(db: SqlExecutor): Promise<CharactersData> {
       ...(b.jersey !== undefined ? { jersey: b.jersey } : {}),
     }))
     .sort((a, b) => (a.position === b.position ? (a.name < b.name ? -1 : 1) : a.position < b.position ? -1 : 1));
-  return { userClub: ref.get(user.abbr)!, unique, generated };
+  return { userClub: ref.get(user.abbr)!, unique, generated, staff: { faceSheet: sheets.get(ASSISTANT_KEY) ?? '' } };
 }

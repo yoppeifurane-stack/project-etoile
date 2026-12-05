@@ -29,6 +29,17 @@ export interface ArtAsset {
   readonly importedAt: string;
 }
 
+/** One picture of a unique character kept in the library (art.db `character_art_presets`, T9-08). */
+export interface CharacterPreset {
+  readonly slot: 'MAIN' | 'ICON' | 'CARD' | 'STAND';
+  /** '' = the base picture. */
+  readonly variant: string;
+  readonly hash: string;
+  /** The crop as JSON (`Crop`), or null for the whole picture. */
+  readonly cropJson: string | null;
+  readonly updatedAt: string;
+}
+
 export interface ArtLibrary {
   /** Checks and stores a picture; the same file twice is stored once. */
   import(name: string, bytes: Uint8Array, now: string): Promise<ArtAsset>;
@@ -46,6 +57,10 @@ export interface ArtLibrary {
   /** Adds (id ≤ 0) or replaces a template; returns its id. */
   saveTemplate(t: PromptTemplate): Promise<number>;
   deleteTemplate(id: number): Promise<void>;
+  /** A unique character's pictures, shared by every save and carried in the zip (T9-08). */
+  presets(key: string): Promise<CharacterPreset[]>;
+  setPreset(key: string, preset: CharacterPreset): Promise<void>;
+  deletePreset(key: string, slot: CharacterPreset['slot'], variant: string): Promise<void>;
 }
 
 /** The custom protocol's address (as Tauri's convertFileSrc writes it, without escaping '/'). */
@@ -72,6 +87,9 @@ export function tauriArtLibrary(): ArtLibrary {
     templates: () => invoke<PromptTemplate[]>('art_templates'),
     saveTemplate: (template) => invoke<number>('art_template_save', { template }),
     deleteTemplate: (id) => invoke('art_template_delete', { id }),
+    presets: (key) => invoke<CharacterPreset[]>('art_presets', { key }),
+    setPreset: (key, preset) => invoke('art_preset_set', { key, preset }),
+    deletePreset: (key, slot, variant) => invoke('art_preset_delete', { key, slot, variant }),
   };
 }
 
@@ -98,6 +116,8 @@ function dataUrl(bytes: Uint8Array, type: string): string {
 export function memoryArtLibrary(): ArtLibrary {
   const assets = new Map<string, { asset: ArtAsset; url: string }>();
   const templates = new Map<number, PromptTemplate>();
+  const presets = new Map<string, CharacterPreset>();
+  const presetKey = (key: string, slot: string, variant: string) => `${key}\u0000${slot}\u0000${variant}`;
   let nextTemplate = 1;
   return {
     servesCrops: false,
@@ -137,6 +157,18 @@ export function memoryArtLibrary(): ArtLibrary {
     },
     deleteTemplate: async (id) => {
       templates.delete(id);
+    },
+    presets: async (key) =>
+      [...presets.entries()]
+        .filter(([k]) => k.startsWith(`${key}\u0000`))
+        .map(([, p]) => p)
+        .sort((a, b) => (a.slot === b.slot ? (a.variant < b.variant ? -1 : 1) : a.slot < b.slot ? -1 : 1)),
+    setPreset: async (key, p) => {
+      if (!assets.has(p.hash)) throw new Error(`no picture ${p.hash}`);
+      presets.set(presetKey(key, p.slot, p.variant), p);
+    },
+    deletePreset: async (key, slot, variant) => {
+      presets.delete(presetKey(key, slot, variant));
     },
   };
 }

@@ -3,14 +3,16 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import initSqlJs from 'sql.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { ArtContext } from '../art/library.ts';
 import { EYE_COLORS, FEATURES, HAIR_COLORS, HAIR_STYLES, LENGTH_OF } from '@etoile/core';
 import { browserSaveStore } from '../save-slots/browser-store.ts';
 import { runJob } from '../worker/jobs.ts';
 import type { JobResult, WorkerJob } from '../ipc/protocol.ts';
 import { SECTIONS } from '../screens/Layout.tsx';
 import { findTerm, GLOSSARY, guideLines, searchTerms, TUTORIAL } from './glossary.ts';
-import { AssistantGuide } from './AssistantGuide.tsx';
+import { AssistantGuide, AssistantStagePicture } from './AssistantGuide.tsx';
 import { HelpPanel } from './HelpPanel.tsx';
 import { Term } from './Term.tsx';
 
@@ -110,5 +112,54 @@ describe('the tutorial state (worker)', () => {
     await run({ kind: 'tutorialSeen', screen: 'ROSTER' });
     expect((await run({ kind: 'tutorialSeen', screen: 'ROSTER' })).data.seen).toEqual(['ROSTER']);
     expect((await run({ kind: 'tutorialReset' })).data).toEqual({ active: true, seen: [] });
+  });
+});
+
+describe('her imported picture (T9-08)', () => {
+  const asset = (hash: string) => ({ hash, format: 'png', width: 1200, height: 1600, hasAlpha: false, bytes: 1, importedAt: 't' });
+  const libWith = (presets: { slot: 'MAIN' | 'ICON'; variant: string; hash: string }[]) =>
+    ({
+      url: (h: string) => `art://${h}`,
+      servesCrops: true,
+      get: async (h: string) => asset(h),
+      presets: async () => presets.map((p) => ({ ...p, cropJson: null, updatedAt: 't' })),
+    }) as never;
+
+  it('the guide card shows the imported face; without one, the generated portrait', async () => {
+    render(
+      <ArtContext.Provider value={libWith([{ slot: 'MAIN', variant: '', hash: 'base' }, { slot: 'ICON', variant: '', hash: 'base' }])}>
+        <AssistantGuide lines={['a']} club={club} onDone={() => {}} />
+      </ArtContext.Provider>,
+    );
+    await waitFor(() => expect(screen.getByRole('img', { name: 'エレーヌ・ボワイエ' }).getAttribute('src')).toMatch(/^art:\/\/base/));
+    cleanup();
+    render(
+      <ArtContext.Provider value={libWith([])}>
+        <AssistantGuide lines={['a']} club={club} onDone={() => {}} />
+      </ArtContext.Provider>,
+    );
+    expect((screen.getByRole('img', { name: 'エレーヌ・ボワイエ' }) as HTMLImageElement).src).toMatch(/^data:image\/svg/);
+  });
+
+  it('on the stage: the base picture, her smile on the last line when she has one', async () => {
+    const lib = libWith([{ slot: 'MAIN', variant: '', hash: 'base' }, { slot: 'MAIN', variant: 'SMILE', hash: 'smile' }]);
+    function Scene() {
+      const [face, setFace] = useState<string | undefined>(undefined);
+      return (
+        <>
+          <AssistantStagePicture club={club} {...(face ? { expression: face } : {})} />
+          <AssistantGuide variant="stage" lines={['one', 'two']} club={club} onDone={() => {}} onFace={setFace} />
+        </>
+      );
+    }
+    render(
+      <ArtContext.Provider value={lib}>
+        <Scene />
+      </ArtContext.Provider>,
+    );
+    const pic = () => (screen.getByRole('img', { name: 'エレーヌ・ボワイエ' }) as HTMLImageElement).getAttribute('src');
+    await waitFor(() => expect(pic()).toBe('art://base'));
+    fireEvent.click(screen.getByRole('button', { name: /次へ/ }));
+    await waitFor(() => expect(pic()).toBe('art://smile'));
   });
 });

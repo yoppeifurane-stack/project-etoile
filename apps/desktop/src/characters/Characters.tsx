@@ -12,9 +12,12 @@ import { PlayerPicture } from '../players/Portrait.tsx';
 import { ArtImage } from '../art/ArtImage.tsx';
 import { Album } from '../album/Album.tsx';
 import type { MemorialActions } from '../album/Memorials.tsx';
+import { StaffCard, StaffProfile } from './Staff.tsx';
 
 type Unique = CharactersData['unique'][number];
 type Tab = 'list' | 'album';
+/** The open profile of the staff (T9-08); a character's is her content id. */
+const STAFF = '#staff';
 
 function Card({ name, sub, club, who, onOpen }: { name: string; sub: string; club: Pick<ClubRef, 'colors'>; who: Unique | CharactersData['generated'][number]; onOpen?: () => void }) {
   const body = (
@@ -126,6 +129,8 @@ export function Characters({
 }) {
   const [tab, setTab] = useState<Tab>('list');
   const [open, setOpen] = useState<string | null>(null);
+  if (open === STAFF)
+    return <StaffProfile club={data.userClub} faceSheet={data.staff.faceSheet} onBack={() => setOpen(null)} {...(onFaceSheet ? { onFaceSheet } : {})} />;
   const shown = open ? data.unique.find((c) => c.id === open) : undefined;
   if (shown) return <Profile c={shown} club={data.userClub} album={album} onBack={() => setOpen(null)} {...(onFaceSheet ? { onFaceSheet } : {})} />;
   const mains = data.unique.filter((c) => c.role === 'MAIN');
@@ -159,6 +164,8 @@ export function Characters({
               <Card key={c.id} name={c.nickname} sub={`${c.club?.abbr ?? '—'} ${c.position}`} club={c.club ?? data.userClub} who={c} onOpen={() => setOpen(c.id)} />
             ))}
           </ul>
+          <h3>{t('chars.staff')}</h3>
+          <StaffCard club={data.userClub} onOpen={() => setOpen(STAFF)} />
           <h3>{t('chars.generated', { n: data.generated.length })}</h3>
           <ul className="character-grid small">
             {data.generated.map((g) => (

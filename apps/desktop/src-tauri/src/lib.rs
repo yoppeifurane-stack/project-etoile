@@ -156,6 +156,37 @@ fn art_template_delete(
     with_art(&app, &state, |lib| lib.delete_template(id))
 }
 
+/// A unique character's pictures (T9-08, docs/11 §4.6).
+#[tauri::command]
+fn art_presets(
+    app: tauri::AppHandle,
+    state: State<'_, Art>,
+    key: String,
+) -> Result<Vec<art::CharacterPreset>, String> {
+    with_art(&app, &state, |lib| lib.presets(&key))
+}
+
+#[tauri::command]
+fn art_preset_set(
+    app: tauri::AppHandle,
+    state: State<'_, Art>,
+    key: String,
+    preset: art::CharacterPreset,
+) -> Result<(), String> {
+    with_art(&app, &state, |lib| lib.set_preset(&key, &preset))
+}
+
+#[tauri::command]
+fn art_preset_delete(
+    app: tauri::AppHandle,
+    state: State<'_, Art>,
+    key: String,
+    slot: String,
+    variant: String,
+) -> Result<(), String> {
+    with_art(&app, &state, |lib| lib.delete_preset(&key, &slot, &variant))
+}
+
 /// Makes the shrunk crops now (docs/11 §7.2: the final files are made in Rust when saved).
 #[tauri::command]
 async fn art_prepare(
@@ -423,6 +454,9 @@ pub fn run() {
             art_templates,
             art_template_save,
             art_template_delete,
+            art_presets,
+            art_preset_set,
+            art_preset_delete,
             game_open,
             db_query,
             db_exec_batch,

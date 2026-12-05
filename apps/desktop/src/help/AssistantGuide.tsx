@@ -1,21 +1,26 @@
 /**
- * The assistant GM's guide (docs/02 §15, T7-04): her generated portrait and three lines at most,
- * read once. `variant="stage"` stands her on the stage (the picture and the dialogue box); the card
+ * The assistant GM's guide (docs/02 §15, T7-04): her picture (the one imported in the staff panel,
+ * T9-08, else the generated portrait) and three lines at most, read once. `variant="stage"` stands her on the stage (the picture and the dialogue box); the card
  * sits over a screen.
  * @see docs/02_gdd.md §15
  */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { KEY_LAYER, stepKeys, useKeyLayer } from '../a11y/keys.ts';
 import type { ClubRef } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
-import { Portrait } from '../players/Portrait.tsx';
+import { PlayerPicture, Portrait } from '../players/Portrait.tsx';
 import type { Appearance } from '@etoile/core';
+import { useArt, wholeUrl } from '../art/library.ts';
 import { TUTORIAL } from './glossary.ts';
+import { assistantArt, useAssistantPresets } from './assistantArt.ts';
 
 const a = TUTORIAL.assistant;
 const appearance = a.portrait.appearance as unknown as Appearance; // checked against the portrait's lists in the test
 
+/** Her face, small (the guide card, the help): the imported picture's icon, else the generated one. */
 export function AssistantPortrait({ club, size }: { club: Pick<ClubRef, 'colors'>; size: number }) {
+  const { art } = assistantArt(useAssistantPresets());
+  if (art) return <PlayerPicture p={{ portrait: { seed: a.portrait.seed, appearance }, art }} slot="ICON" club={club} size={size} label={a.nameJa} />;
   return (
     <Portrait
       seed={a.portrait.seed}
@@ -28,22 +33,49 @@ export function AssistantPortrait({ club, size }: { club: Pick<ClubRef, 'colors'
   );
 }
 
+/**
+ * Her on the stage (T9-08): the imported picture whole (with the expression when she has that
+ * variant), else the generated portrait.
+ */
+export function AssistantStagePicture({ club, expression }: { club: Pick<ClubRef, 'colors'>; expression?: string }) {
+  const lib = useArt();
+  const { variants } = assistantArt(useAssistantPresets());
+  const hash = (expression ? variants.get(expression) : undefined) ?? variants.get('');
+  const [failed, setFailed] = useState<string | null>(null);
+  if (hash && failed !== hash)
+    return <img className="stage-art" src={wholeUrl(lib, hash)} alt={a.nameJa} draggable={false} onError={() => setFailed(hash)} />;
+  return (
+    <span className="stage-portrait">
+      <AssistantPortraitGenerated club={club} />
+    </span>
+  );
+}
+
+function AssistantPortraitGenerated({ club }: { club: Pick<ClubRef, 'colors'> }) {
+  return <Portrait seed={a.portrait.seed} appearance={appearance} club={club} uniform="PRACTICE" size={360} label={a.nameJa} />;
+}
+
 export function AssistantGuide({
   lines,
   club,
   onDone,
   variant = 'card',
+  onFace,
 }: {
   lines: readonly string[];
   club: Pick<ClubRef, 'colors'>;
   onDone: () => void;
   variant?: 'card' | 'stage';
+  /** On the stage: her expression for the line shown (the last of several smiles, T9-08). */
+  onFace?: (face: string | undefined) => void;
 }) {
   // On the stage the lines come one by one (as an event's); on a card all at once.
   const [at, setAt] = useState(0);
   const last = variant === 'card' || at >= lines.length - 1;
   const shown = variant === 'card' ? lines : lines.slice(at, at + 1);
   const go = () => (last ? onDone() : setAt(at + 1));
+  const face = variant === 'stage' && lines.length > 1 && last ? 'SMILE' : undefined;
+  useEffect(() => onFace?.(face), [face, onFace]);
   // Enter/Space reads on (T9-07): on the stage as a dialogue box; over a screen as the screen's own.
   const ref = useRef<HTMLDivElement>(null);
   useKeyLayer(variant === 'stage' ? KEY_LAYER.dialogue : KEY_LAYER.screen, (e) => stepKeys(e, ref.current, { next: go }));

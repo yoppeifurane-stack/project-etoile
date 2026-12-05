@@ -17,7 +17,7 @@ use std::path::{Path, PathBuf};
 
 use image::{imageops::FilterType, DynamicImage, GenericImageView, ImageFormat};
 use rusqlite::{params, Connection, OptionalExtension};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 /// docs/11 §4.1 ②.
@@ -370,9 +370,113 @@ impl Library {
         Ok(())
     }
 
+    /// A unique character's pictures (`character_art_presets`, T9-08): shared by every save and
+    /// carried in the pictures' zip.
+    pub fn presets(&self, content_key: &str) -> Result<Vec<CharacterPreset>, String> {
+        let mut st = self
+            .conn
+            .prepare(
+                "SELECT slot, variant, asset_hash, crop_json, updated_at FROM character_art_presets
+                  WHERE content_key = ?1 ORDER BY slot, variant",
+            )
+            .map_err(|e| e.to_string())?;
+        let rows = st
+            .query_map([content_key], |r| {
+                Ok(CharacterPreset {
+                    slot: r.get(0)?,
+                    variant: r.get(1)?,
+                    hash: r.get(2)?,
+                    crop_json: r.get(3)?,
+                    updated_at: r.get(4)?,
+                })
+            })
+            .map_err(|e| e.to_string())?;
+        rows.collect::<Result<_, _>>().map_err(|e| e.to_string())
+    }
+
+    /// Sets (or replaces) one picture of a unique character; the picture must be in the library.
+    pub fn set_preset(&self, content_key: &str, p: &CharacterPreset) -> Result<(), String> {
+        check_preset_key(content_key, &p.slot, &p.variant)?;
+        check_hash(&p.hash)?;
+        if self.get(&p.hash)?.is_none() {
+            return Err(format!("no picture {}", p.hash));
+        }
+        if p.crop_json.as_ref().is_some_and(|c| c.len() > 1_000) {
+            return Err("the crop is too long".into());
+        }
+        self.conn
+            .execute(
+                "INSERT INTO character_art_presets
+                   (content_key, slot, variant, asset_hash, crop_json, updated_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+                 ON CONFLICT (content_key, slot, variant) DO UPDATE SET
+                   asset_hash = excluded.asset_hash, crop_json = excluded.crop_json,
+                   updated_at = excluded.updated_at",
+                params![
+                    content_key,
+                    p.slot,
+                    p.variant,
+                    p.hash,
+                    p.crop_json,
+                    p.updated_at
+                ],
+            )
+            .map_err(|e| e.to_string())?;
+        Ok(())
+    }
+
+    /// Takes one picture off a unique character (the file stays in the library).
+    pub fn delete_preset(
+        &self,
+        content_key: &str,
+        slot: &str,
+        variant: &str,
+    ) -> Result<(), String> {
+        check_preset_key(content_key, slot, variant)?;
+        self.conn
+            .execute(
+                "DELETE FROM character_art_presets
+                  WHERE content_key = ?1 AND slot = ?2 AND variant = ?3",
+                params![content_key, slot, variant],
+            )
+            .map_err(|e| e.to_string())?;
+        Ok(())
+    }
+
     pub(crate) fn original_path(&self, hash: &str, ext: &str) -> PathBuf {
         self.dir.join("originals").join(format!("{hash}.{ext}"))
     }
+}
+
+/// One picture of a unique character, as the TypeScript `CharacterPreset`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CharacterPreset {
+    pub slot: String,
+    pub variant: String,
+    pub hash: String,
+    pub crop_json: Option<String>,
+    pub updated_at: String,
+}
+
+/// A content key, a slot and a variant: short words of letters, digits, `_` and `-`.
+fn check_preset_key(content_key: &str, slot: &str, variant: &str) -> Result<(), String> {
+    let word = |s: &str, empty: bool| {
+        (empty || !s.is_empty())
+            && s.len() <= 40
+            && s.bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+    };
+    if !word(content_key, false) {
+        return Err(format!("not a character key: {content_key}"));
+    }
+    if !matches!(slot, "MAIN" | "ICON" | "CARD" | "STAND") {
+        return Err(format!("not a picture slot: {slot}"));
+    }
+    if !word(variant, true) {
+        return Err(format!("not a variant: {variant}"));
+    }
+    Ok(())
 }
 
 /// A crop variant: the rectangle in 1/10000 of the picture and the width to make it at.
@@ -618,6 +722,48 @@ mod tests {
             .is_err());
         lib.delete_template(id).unwrap();
         assert!(lib.templates().unwrap().is_empty());
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_characters_pictures_are_set_replaced_and_taken_off() {
+        let dir = temp_dir("presets");
+        let lib = Library::open(&dir).unwrap();
+        let a = lib
+            .import(&picture(600, 800, ImageFormat::Png, false), None, true, "t")
+            .unwrap();
+        let b = lib
+            .import(&picture(500, 800, ImageFormat::Png, false), None, true, "t")
+            .unwrap();
+        let p = |variant: &str, hash: &str| CharacterPreset {
+            slot: "MAIN".into(),
+            variant: variant.into(),
+            hash: hash.into(),
+            crop_json: None,
+            updated_at: "2026-12-05".into(),
+        };
+        lib.set_preset("assistant", &p("", &a.hash)).unwrap();
+        lib.set_preset("assistant", &p("SMILE", &a.hash)).unwrap();
+        lib.set_preset("assistant", &p("", &b.hash)).unwrap();
+        let got = lib.presets("assistant").unwrap();
+        assert_eq!(got, vec![p("", &b.hash), p("SMILE", &a.hash)]);
+        assert!(lib.presets("other").unwrap().is_empty());
+        // Unknown pictures, slots and keys are refused.
+        assert!(lib
+            .set_preset("assistant", &p("", &"0".repeat(64)))
+            .is_err());
+        assert!(lib
+            .set_preset(
+                "assistant",
+                &CharacterPreset {
+                    slot: "X".into(),
+                    ..p("", &a.hash)
+                }
+            )
+            .is_err());
+        assert!(lib.set_preset("../x", &p("", &a.hash)).is_err());
+        lib.delete_preset("assistant", "MAIN", "SMILE").unwrap();
+        assert_eq!(lib.presets("assistant").unwrap(), vec![p("", &b.hash)]);
         fs::remove_dir_all(&dir).unwrap();
     }
 

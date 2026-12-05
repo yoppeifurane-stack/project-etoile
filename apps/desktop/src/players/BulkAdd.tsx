@@ -7,6 +7,7 @@
  */
 import { useState, type DragEvent } from 'react';
 import {
+  artFamily,
   assignUnnamedArt,
   checkImage,
   initialCrops,
@@ -109,12 +110,17 @@ export function BulkAdd({
   now,
   run,
   onSave,
+  byName,
+  help,
 }: {
   busy: boolean;
   now: () => string;
   /** The tab's busy / error wrapper. */
   run: (f: () => Promise<void>) => Promise<void>;
   onSave: (slots: readonly VisualSlotInput[]) => Promise<void>;
+  /** A file whose name says where it goes (T9-08: the staff's pictures); the rest go by shape and time. */
+  byName?: (file: string) => ArtTarget | undefined;
+  help?: string;
 }) {
   const lib = useArt();
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -134,7 +140,8 @@ export function BulkAdd({
         if (!info || bad) read.push({ ...base, error: issueText(bad) });
         else read.push({ ...base, asset: await lib.import(f.name, bytes, now()) });
       }
-      const ok = read.flatMap((r) => (r.asset ? [{ ...r, asset: r.asset }] : []));
+      const named = read.map((r) => (r.asset && byName ? byName(r.name) : undefined));
+      const ok = read.flatMap((r, i) => (r.asset && !named[i] ? [{ ...r, asset: r.asset }] : []));
       const assigned = assignUnnamedArt(
         ok.map((r) => ({
           name: r.name,
@@ -146,8 +153,10 @@ export function BulkAdd({
       );
       let k = 0;
       setRows(
-        read.map((r): Row => {
+        read.map((r, i): Row => {
           if (!r.asset) return { name: r.name, error: r.error ?? '', family: null, key: '' };
+          const n = named[i];
+          if (n) return { name: r.name, asset: r.asset, family: artFamily(r.asset.width, r.asset.height, r.asset.hasAlpha), key: targetKey(n) };
           const a = assigned[k++]!;
           return {
             name: r.name,
@@ -187,7 +196,7 @@ export function BulkAdd({
   return (
     <section className="card bulk-add" aria-label={t('bulkAdd.heading')}>
       <h3>{t('bulkAdd.heading')}</h3>
-      <p className="help">{t('bulkAdd.help')}</p>
+      <p className="help">{help ?? t('bulkAdd.help')}</p>
       <div className="toolbar">
         <label className={`button ${busy ? 'disabled' : ''}`}>
           {t('bulkAdd.pick')}

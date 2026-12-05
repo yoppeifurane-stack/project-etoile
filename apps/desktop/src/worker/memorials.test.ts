@@ -111,8 +111,13 @@ describe('romance memorials, the FACE SHEET and event pictures (T7-17)', () => {
     expect(chars.unique.find((c) => c.id === key)?.profile.faceSheet).toBe('soft oval face, high cheekbones');
     let m = ((await runJob({ kind: 'memorials' }, db)) as { data: MemorialData }).data;
     expect(m.items.every((x) => x.prompt.includes('FACE SHEET (keep this exact face): soft oval face, high cheekbones'))).toBe(true);
+    // The assistant GM's (T9-08): kept in the save as hers; not in the memorial prompts.
+    const staff = ((await runJob({ kind: 'setFaceSheet', id: 'assistant', text: ' narrow face ' }, db)) as { data: CharactersData }).data;
+    expect(staff.staff.faceSheet).toBe('narrow face');
+    await expect(runJob({ kind: 'setFaceSheet', id: 'nobody', text: 'x' }, db)).rejects.toThrow(/no character/);
     await runJob({ kind: 'setFaceSheet', id: key, text: '' }, db);
     m = ((await runJob({ kind: 'memorials' }, db)) as { data: MemorialData }).data;
+    expect(m.items.some((x) => x.prompt.includes('narrow face'))).toBe(false);
     expect(m.items.some((x) => x.prompt.includes('FACE SHEET'))).toBe(false);
     // An event picture: the event's own scene, its title in the list.
     const e = content().events.find((x) => x.art) ?? { id: 'romance_anniversary', titleJa: 'ふたりの記念日' };
