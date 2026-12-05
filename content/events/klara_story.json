@@ -1,0 +1,874 @@
+{
+  "id": "klara_story",
+  "events": [
+    {
+      "id": "klara_story_01",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "差し入れのかご",
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {},
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "朝のクラブハウス。焼き菓子の甘い香りが廊下まで流れてきて、選手たちが次々と吸い寄せられていく。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "おはようございます、GM。ふふ、今朝はアプリコットのデニッシュですよぉ。おひとつどうぞ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ハニーブラウンの三つ編みに、小さな白い花が編み込まれている。かごの中身は、もう半分もない。"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "毎朝これを？　何時に起きているんだ。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "四時半です。生地を寝かせておくと、朝はオーブンに入れるだけなので。……みんなの「おいしい」が聞けたら、それで十分なんです。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask_own",
+          "textJa": "クララ自身は、もう食べたのか？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "わたし、ですか？　……あら。そういえば、味見しかしてませんねぇ。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "自分の分って、いつも数に入れ忘れちゃうんです。ふふ、変ですよね。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "take_one",
+          "textJa": "ひとつもらう。焼き方を教えてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "まあ、うれしい。じゃあ今度、一緒に生地をこねましょう。力仕事、お願いしちゃいますね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ふふ、今日もいい日になりますように。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_story_02",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "合宿所の夜なべ",
+      "when": {
+        "phases": [
+          "PRESEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "after": [
+          "klara_story_01"
+        ]
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "合宿所の夜。消灯後の食堂に明かりがひとつ。クララが、全員分のボトルに名前のテープを貼っていた。",
+          "location": "camp"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あら、GM。みんなのボトル、似た色ばかりで取り違えが多くて。名前を貼っておけば、けんかにならないでしょう？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それが終わったら、アイリスのホールド練習の動画を見直して……明日はスナップの角度を合わせる約束なんです。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "自分のパントの練習は？"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……みんなが練習場を使い終わったあとに、少しだけ。空いてる時間で十分ですよぉ。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sleep",
+          "textJa": "テープは明日でいい。今夜はもう休もう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ふふ、怒られちゃいました。そうですね、パンターが寝不足じゃ、ボールもふらふらしちゃいます。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "止めてもらえるのって、ちょっと新鮮です。おやすみなさい、GM。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "own_slot",
+          "textJa": "クララ専用の練習枠を、時間割に入れよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "わたし専用、ですか？　……そんな、もったいないです。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも……正直に言うと、ちょっとだけ、うれしいです。大事に使いますね。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_story_03",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "隅っこのノート",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "after": [
+          "klara_story_02"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合翌日の夕方。誰もいない練習場の隅で、クララが小さなノートを開いていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ……見られちゃいました。これ、わたしのパントの落下地点の記録です。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ページには、フィールドの図と無数の小さな点。その多くが、サイドラインぎりぎり、ゴールライン手前の隅に集まっている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "コフィン・コーナー。相手を1ヤードラインに閉じ込める、隅っこへのパントです。ボールがふわっと落ちて、そこで止まる瞬間が……とても好きで。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、狙って外れたらタッチバックで損をしますから。試合では、無難に真ん中へ蹴ってるんです。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "yours",
+          "textJa": "その「好き」は、クララだけのものだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "わたしだけの……。誰かの役に立つかどうか、じゃなくて？",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ふふ、そんなふうに考えたこと、ありませんでした。このノート、ちょっと誇らしくなっちゃいます。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "chart",
+          "textJa": "その記録、スペシャルチームの映像と照らし合わせよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "一緒に見てくださるんですか？　じゃあ、お茶とクッキーを用意しますね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "点がどこに集まってるか、数えてみたら……少し、自信になるかもしれません。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_story_04",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "けんかの後片づけ",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "after": [
+          "klara_story_03"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールームに怒鳴り声が響いた。音楽の音量をめぐって、二人の選手がにらみ合っている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "まあまあ、おふたりとも。ほら、カモミールティーです。熱いので、ゆっくり、ゆっくり。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "十分後。二人は肩を並べてカップを傾けていた。クララは笑顔で見送り、それから、ベンチにすとんと腰を落とした。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ふう。けんかって、本当に苦手なんです。胸のあたりが、ぎゅっとなって。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "故郷でも、ずっとこういう役でした。みんなが笑ってくれたら、わたしも笑っていられるので。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "who_cares",
+          "textJa": "じゃあ、クララが疲れたときは誰が淹れてくれる？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "え……。わたしに、ですか？　……考えたこと、なかったです。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ずるい質問ですねぇ。……今日は、GMに一杯、お願いしてもいいですか？",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "rule",
+          "textJa": "仲裁はチームの仕事だ。クララひとりに背負わせない",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがとうございます。そう言ってもらえると、肩の力が抜けます。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、お茶を淹れるのは好きなので、そこはわたしの担当のままで。ふふ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_story_05",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "言えなかった「痛い」",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "after": [
+          "klara_story_04"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合の後半、クララのパントは目に見えて伸びなかった。試合後、トレーニングルームの灯りがまだ点いている。",
+          "location": "gym"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ひとり、右の股関節に氷を当てたクララが、慌てて笑顔をつくった。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ……GM。大丈夫です、ちょっと張ってるだけで。トレーナーさんも、もう帰られたので。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "いつから痛かった？"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……先週から、です。エヴァみたいに大きな怪我を乗り越えてきた人もいるのに、わたしの小さな痛みで心配をかけるのは、わがままな気がして。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "言えなかったんです。「痛い」って、たった三文字なのに。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "not_selfish",
+          "textJa": "痛いと言うのは、わがままじゃない。チームのための報告だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "チームのための……。そう言われると、少しだけ、言いやすくなりますね。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日の朝、ちゃんとトレーナーさんに話します。……約束です。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "stay",
+          "textJa": "トレーナーを呼び戻す。それまでここにいる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "え、そんな、わざわざ……。……いえ。ありがとうございます。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "誰かが隣にいてくれるだけで、痛いのって、こんなに軽くなるんですね。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_story_06",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "みんなの焼いたパン",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "after": [
+          "klara_story_05"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "数日後。クララが、大きな紙袋を両腕に抱えてオフィスへ入ってきた。袋の中には、いびつな形のパンが山盛りになっている。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "これ……ロッカーに置いてあったんです。「いつものお返し」って。焦げてるのも、ぺしゃんこなのもあって。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "アイリスなんて、発酵の時間を秒単位で計ったそうです。ふふ……一番まっすぐなパン、きっと彼女のですね。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたし、ずっと支える側でいいって思ってました。でも、支えてもらうのって……こんなに、あったかいんですね。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。ひとつだけ、わがままを言ってもいいですか。次の試合で、コーナーを狙ってみたいんです。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go_corner",
+          "textJa": "いい。狙え。外れても責めない",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……言えちゃいました。わがまま。心臓がどきどきしてます。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "外れたら、焼き菓子でお詫びしますね。……いえ、外しません。ふふ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "more",
+          "textJa": "それがわがままなら、もっと聞かせてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "もっと、ですか？　困りました……慣れてないので、ひとつずつしか出てきません。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、まずはコーナー。それから……このパン、全部ひとりで食べてもいいですか？",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_story_07",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "1ヤードラインの約束",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "after": [
+          "klara_story_06"
+        ],
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "大一番の前夜。照明の落ちたスタジアムで、クララが芝の上のゴールライン手前に、そっと花を一輪置いた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "目印です。明日、ここにボールを落とします。……ふふ、ちょっとおまじないみたいですね。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今までは、みんなのために蹴ってました。チームが困らないように、無難に、真ん中へ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも明日は、わたしが蹴りたいところへ蹴ります。……GM、サイドラインから見ていてください。あなたにだけは、見届けてほしいんです。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "promise",
+          "textJa": "約束する。最後のバウンドまで見ている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。ふふ、言葉にしたら、足がすっと軽くなりました。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今日もいい日になりますように、じゃなくて……明日は、いい日にします。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "enjoy",
+          "textJa": "楽しんでこい。花のところまで、ふわりと",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ふわりと……はい。花びらが落ちるみたいに、そっと置いてきますね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klara_story_08",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "わたしのための花壇",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "after": [
+          "klara_story_07"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "シーズンが終わったオフの日。クララに呼ばれて街の園芸店の前へ行くと、彼女は苗のトレーを両腕に抱えていた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、見てください。クラブハウスの裏に、花壇をひとつ、いただいたんです。わたしの花壇。誰のためでもない、わたしが見たい花を植える場所です。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それから、ウィーンのパン職人さんの講座に申し込みました。差し入れのためじゃなくて、わたしがもっと上手になりたいから。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "来季は、コーナーへのパントを十本。目標を口にするのも、わがままを言うのも……少しずつ、怖くなくなりました。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "支えるのは、これからも大好きです。でも、自分の足でも一歩、踏み出せた。GMのおかげです。ふふ、今日は本当に、いい日です。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "proud",
+          "textJa": "クララが自分で選んだ一歩だ。誇りに思う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そんなふうに言われたら、頬が熱くなっちゃいます。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "花が咲いたら、一番に見に来てくださいね。わたしのわがまま、です。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "plant",
+          "textJa": "最初の一株、一緒に植えさせてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい、ぜひ。……じゃあ、真ん中の場所を空けておきますね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "わたしのための花壇に、GMの一株。……ふふ、それくらいのわがままは、いいですよね。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,539 @@
+{
+  "id": "mila_date",
+  "events": [
+    {
+      "id": "mila_date_01",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "クラゲの水槽",
+      "when": {
+        "locations": [
+          "aquarium"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の水族館。ミラは入口から、迷わずいちばん奥のクラゲの水槽へ向かった。",
+          "location": "aquarium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……見て。ふわふわ、流されてるだけ。がんばってない。なのに、きれい。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたし、生まれ変わったらクラゲがいい。……あ、でも骨がないと、タックルできないか。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "閉館まで、ここで眺めていよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ほんとに？ ……GM、分かってる。クラゲは、ゆっくり見るものだから。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "dt_jelly",
+          "textJa": "ディフェンスタックルのクラゲは強そうだな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ふふ。ふわふわしてて、ぶつかると刺す。……それ、わたしかも。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_date_02",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "寝ないで観る約束",
+      "when": {
+        "locations": [
+          "cinema"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 75,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "映画館のロビー。ミラがポップコーンの特大バケツを抱えて、真剣な顔でうなずいた。",
+          "location": "cinema"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……今日は寝ない。約束する。暗くて、ふかふかの椅子で、静かでも。……寝ない。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "上映が始まって一時間。隣の席から、規則正しい寝息が聞こえてきた。",
+          "location": "cinema"
+        }
+      ],
+      "choices": [
+        {
+          "id": "let_sleep",
+          "textJa": "エンドロールまで、寝かせておく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ん。……終わった？ ……うそ。……でも、いちばんいいところは観た。……たぶん。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "wake",
+          "textJa": "クライマックスの直前に、そっと起こす",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ、ありがと。……うわ、ここ、すごい。……起こしてくれなかったら、一生後悔してた。",
+              "expression": "SURPRISED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_date_03",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "休日のジムは苦手",
+      "when": {
+        "locations": [
+          "gym"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日のジム。誘ったのはGMのほうだった。ミラは入口で、ゆっくりと天井を見上げた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……正直に言っていい？ 休みの日まで、ここに来たくなかった。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ここ、「もっと」「あと一回」って声ばっかり。……わたしの、いちばん苦手な場所。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "それでもミラは、隅のヨガマットに寝転がると、ゆっくり体を伸ばしはじめた。",
+          "location": "gym"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stretch",
+          "textJa": "今日はストレッチだけにしよう。数えは自分がやる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ストレッチだけ。……それなら、まあ。「もっと」って言わないなら、いられる。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ジム、ちょっとだけ嫌いじゃなくなった。……ちょっとだけ、ね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "leave",
+          "textJa": "悪かった。カフェに移ろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……いいの？ ……ありがと。言ってよかった。……カフェのソファなら、星五つ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_date_04",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "青いトンネル",
+      "when": {
+        "locations": [
+          "aquarium"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕方の水族館。頭上を魚が泳ぐ水中トンネルで、ミラが立ち止まった。青い光が、ミントの髪を淡く染めている。",
+          "location": "aquarium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ここ、雨の日のハンブルクみたい。全部が青くて、静かで。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GMといると、なんでか、眠くならない。……変でしょ。わたし、いつも眠いのに。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "not_strange",
+          "textJa": "変じゃない。自分も、ミラといると時間を忘れる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そういうこと、さらっと言う。……こっち、見ないで。たぶん今、顔が赤い。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……もうちょっとだけ、ここにいよ。……あと5分じゃなくて、もうちょっと。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "shark",
+          "textJa": "あ、サメが通った",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ふふ。そこでサメ。……でも、そういうところ、気が抜けて、好き。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_date_05",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "夜景と肩",
+      "when": {
+        "locations": [
+          "night_view"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "街を見下ろす夜景の丘。ベンチに並んで座ると、ミラが毛布みたいに大きなパーカーの袖をいじりはじめた。",
+          "location": "night_view"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……きれい。ここの夜は、雨は降らないけど、光が降ってるみたい。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ねえ。肩、ちょっと借りていい？ 寝ないから。……たぶん。……ほんとに、ちょっとだけ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ok",
+          "textJa": "いいよ",
+          "intimate": true,
+          "acceptLevel": 3,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……やっぱ、今のなし。……自分で言って、心臓がうるさくなった。",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ミラが、そっと頭を預けてきた。ミントの髪が、頬に少しくすぐったい。",
+              "location": "night_view"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……あったかい。……寝てないよ。……目、閉じてるだけ。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "blanket",
+          "textJa": "冷えてきた。ひざ掛けを貸そう",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あ、ひざ掛け。……ふふ、それも好き。肩は、また今度ね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_date_06",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "クラゲの前の告白",
+      "when": {
+        "locations": [
+          "aquarium"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 5
+        },
+        "after": [
+          "mila_story_08"
+        ]
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "いつもの水族館。クラゲの水槽の前で、ミラは今日、一度もあくびをしていなかった。",
+          "location": "aquarium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。わたし、本気になる理由、見つけたでしょ。このチームで、長いシーズンを過ごしたいって。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あれは、ほんと。……でも、もうひとつ、言ってない理由があった。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GMの隣で、起きていたいの。眠いのも忘れるくらい。……GMとしてじゃなくて、ひとりの人として。好きです。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……返事は、急がなくていい。わたし、待つのは得意。……あと5分でも、ずっとでも。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "自分も、同じ気持ちだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ほんと？ ……夢じゃない？ ……つねって。……いや、やっぱりつねらないで。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……どうしよう。今夜、うれしくて眠れないかも。……わたしが。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "大切に思っている。でも、今の関係のままでいたい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そっか。……うん。ちゃんと答えてくれて、ありがと。言えて、すっきりした。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……あしたからも、いつものわたし。フィルムルームのいちばん後ろで、寝てるから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

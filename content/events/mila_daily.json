@@ -1,0 +1,1180 @@
+{
+  "id": "mila_daily",
+  "events": [
+    {
+      "id": "mila_daily_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ぬいぐるみの背番号",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ミラのロッカーの上段に、ぬいぐるみが一列に並んでいる。どれも小さなジャージを着ていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……紹介する。これがヒツジのセンター、これがペンギンのガード。こっちはナマケモノ。わたしのポジション。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "試合の前に、一体ずつなでるの。……ルーティン。笑ったら、ナマケモノ投げる。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "name",
+          "textJa": "ナマケモノの名前は？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……「アト・ゴフン」。……今、考えたわけじゃないよ。ずっとそう。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "donate",
+          "textJa": "チームショップに、ぬいぐるみを置いてみるか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ナマケモノのエトワール版？ ……それ、わたしが最初に十個買う。",
+              "expression": "SURPRISED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_daily_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "雨のプレイリスト",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフィスの片隅。ミラが大きなヘッドホンをして、窓の外の乾いた砂漠を眺めていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ラスベガス、雨が降らない。ハンブルクは、毎日みたいに降ってたのに。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから、雨の音とローファイを混ぜたプレイリスト作ってる。……聴く？ 片耳だけ。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "listen",
+          "textJa": "片耳、借りよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……どう？ ぽつぽつ、の中にピアノ。……ね、まぶたが重くなるでしょ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "share",
+          "textJa": "ロッカールームでも流してみないか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……試合前に？ みんな寝ちゃうよ。……回復日なら、いいかも。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_daily_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "朝練という名の敵",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "朝6時の練習場。集合の列の最後に、目が半分しか開いていないミラが、パーカーのまま立っていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……おはよう、じゃない。まだ夜。わたしの中では、夜。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "朝って、誰が考えたんだろ。……文句、言いに行きたい。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "cocoa",
+          "textJa": "温かいココアを用意しておく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ココア。……GM、それ反則。起きるしかなくなる。",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "bed_early",
+          "textJa": "今夜は早めに寝よう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……早く寝ても、朝はつらい。でも……GMが言うなら、10時に毛布に入る。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_daily_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "「眠い」をフランス語で",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "カフェテリア。ソフィーが置いていったフランス語の単語カードを、ミラがぱらぱらめくっている。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ソフィーに聞いたの。「眠い」は「J'ai sommeil」。……ジェ・ソメイユ。響きが、もう眠い。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "「昼寝」は「la sieste」。……この二枚だけは、一回で覚えた。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "next_word",
+          "textJa": "「起きる」は「se réveiller」だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……それは覚えなくていい単語。……うそ。カードに入れとく。いちばん後ろに。",
+              "expression": "FRUSTRATED"
+            }
+          ]
+        },
+        {
+          "id": "together",
+          "textJa": "一緒にカードを進めよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……GMと一緒なら、寝ないで三枚くらいはいける。……四枚目は、約束できない。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_daily_05",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "昼寝スポット調査",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ミラがメモ帳を差し出してきた。施設の見取り図に、星マークがいくつも書きこまれている。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……チーム施設の昼寝スポット調査。日当たり、静かさ、ソファの沈み具合。五段階評価。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "一位は、フィルムルームのいちばん後ろの席。……あ、言っちゃった。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "serious",
+          "textJa": "その調査、ずいぶん本気だな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……昼寝には、いつも本気。……ほかのことは、これから。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "office_sofa",
+          "textJa": "オフィスのソファは何点だ？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……星四つ。GMがキーボード打つ音が、ちょうどいい雨みたいだから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_daily_06",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "二人がかりの壁",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習のあと。ミラがダブルチームを受けた場面の映像を、めずらしく自分から見返していた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ここ。センターとガードに挟まれると、わたし、押し返すしかなくなる。疲れる。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "楽に割る方法、あるはず。……楽なやり方を探すのは、得意だから。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "split",
+          "textJa": "低く入って、継ぎ目に肩をねじこむんだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……継ぎ目。押すんじゃなくて、隙間に入る。……それ、楽そう。あした試す。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "ask_naomi",
+          "textJa": "ナオミに、オフェンスラインの側から見た弱点を聞いてみたらどうだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……逆から見る、か。ナオミ、きびしいけど教えるのうまいし。……聞いてみる。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_daily_07",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ハンブルクの港",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕方のカフェテリア。ミラが、灰色の空と運河の写真をスマホで眺めていた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ハンブルク。港があって、霧が多くて、みんな傘をささない。慣れてるから。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ここは、空が青すぎて、まぶしい。……でも、夕焼けは、きらいじゃない。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "fischbrot",
+          "textJa": "港町の名物は何だ？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……魚のサンドイッチ。朝の市場で食べる。……朝だから、わたしはあんまり行けなかった。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "cook",
+          "textJa": "その魚のサンド、食堂で作れないか聞いてみよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ほんと？ じゃあ、玉ねぎ多めで。ハンブルクの友だちにも自慢しとく。",
+              "expression": "SURPRISED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_daily_08",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "毛布持ちこみ禁止？",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "フィルムセッションの前。ミラが、ふかふかの毛布を肩からかけて会議室に入ってきた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ちがう。寝るためじゃない。この部屋、エアコンが強すぎるの。……ほんとに。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "毛布があると、集中できる。……五割くらいの確率で。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "allow",
+          "textJa": "集中できるなら、許可しよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……やった。じゃあ、今日のメモは、ちゃんと取る。……毛布の中で。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "temp",
+          "textJa": "エアコンの温度を上げておく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……GM、優しい。……でも毛布は持ってる。それはそれ。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_daily_09",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "スナップの0.1秒",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習場。ミラが、センターの手元だけをじっと見つめながら、スタンスを組み直していた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ボールが動く瞬間に出られたら、ガードより先に一歩取れる。そしたら、あとは楽。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、早すぎると反則。……眠いと、だいたい遅い。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "watch_ball",
+          "textJa": "センターの指の力みを見ろ。そこに合図が出る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……指。……あ、ほんとだ。握り直す。そこで出る。……これ、おもしろいかも。",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "enough",
+          "textJa": "今日はそこまでだ。続きは明日にしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……止められた。めずらしく、もうちょっとやりたかったのに。……あしたね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_daily_10",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "寝ぼけた天才",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "フィルムルームの最後列。寝ていると思っていたミラが、目を閉じたままぼそりとつぶやいた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……今の、相手のガード。パスのときだけ、左足のかかとが浮いてた。……三回とも。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……見てないよ。寝てたよ。……音で、だいたい分かるの。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "check",
+          "textJa": "巻き戻して確かめよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ほら、浮いてる。……今のは、わたしの手柄にしといて。昼寝の手柄。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "praise",
+          "textJa": "どうやって気づいたんだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……わかんない。ぼーっとしてると、変なところが目に入る。……昔から、そう。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_daily_11",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "起こさないで誕生日",
+      "when": {
+        "birthdayOf": "A"
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ミラの誕生日。ロッカールームのソファで眠る彼女のまわりに、チームメイトたちがそっとプレゼントを並べていった。",
+          "location": "locker"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "目を覚ましたミラの前には、ぬいぐるみの山と、ふかふかの新しい毛布があった。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……え。……なにこれ。夢？ ……夢なら、もう5分見てたい。",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "wish",
+          "textJa": "夢じゃない。誕生日おめでとう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがと。こういうの、照れる。……毛布かぶって、隠れていい？",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "party",
+          "textJa": "ケーキも用意してある。起きられるか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ケーキがあるなら、起きる。……今日は、すぐ起きる。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_daily_12",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "一歩目の重さ",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "昼の練習。パスラッシュのドリルで、ミラの一歩目だけが、ほかの選手よりわずかに遅れている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……分かってる。出だしが重い。体が「まだ寝てたい」って言うの。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stance",
+          "textJa": "かかとに乗りすぎている。重心をつま先へ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……つま先。……あ、軽い。……やだな、こういうの、ちょっと楽しくなってくる。",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "cheer",
+          "textJa": "出てしまえば、誰もミラを止められない",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そう言われると、出たくなるでしょ。……ずるい言い方。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_daily_13",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "搭乗口のアイマスク",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征の朝の空港。搭乗口のベンチで、ミラがアイマスクとネックピローを完璧に装備していた。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……移動は、睡眠のための時間。……乗ったら起こさないで。降りたら起こして。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ok",
+          "textJa": "着いたら起こそう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……たのんだ。……あ、もし起きなかったら、ぬいぐるみで顔をつついて。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "bag",
+          "textJa": "その大荷物は持つから、先に座っていろ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……半分はぬいぐるみ。……重いのは、気持ち。ありがと。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_daily_14",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "回復日は本気で寝る",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "回復日のトレーニングルーム。マッサージ台の上で、ミラが毛布にくるまって丸くなっている。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……回復日。わたしが一週間でいちばん本気を出す日。……本気で、寝る。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "time",
+          "textJa": "一時間たったら、ストレッチに呼ぶぞ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……一時間と、5分。……その5分は、交渉の余地なし。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "music",
+          "textJa": "雨のプレイリストを流しておく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……分かってる、GM。……ぽつぽつ……。……すう。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_daily_15",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "電池切れの夜",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合後のロッカールーム。皆が騒ぐなか、ミラはシューズのひもをほどいたところで、ぴたりと止まっていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……電池、切れた。……今日、ちょっとだけ本気出したから。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……誰か、わたしを家まで運んで。……GMでもいい。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "praise",
+          "textJa": "今日の一歩目は、よかった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……見ててくれたんだ。……じゃあ、もうちょっとだけ、自分で歩く。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "wait",
+          "textJa": "シャワーを浴びるまで待っている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……待っててくれるなら、寝ないでがんば……じゃなくて、寝ないで済ませる。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

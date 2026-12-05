@@ -1,0 +1,871 @@
+{
+  "id": "mila_story",
+  "events": [
+    {
+      "id": "mila_story_01",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "ベンチの毛布",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {},
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "トライアウトの翌朝。誰もいないはずのロッカールームのベンチに、ミントグリーンの髪が毛布からはみ出していた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ん。……あと5分……",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "ここで寝ていたのか。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GMか。友だちに「一緒に受けよ」って誘われて来たら、その子は落ちて、わたしだけ残っちゃった。……で、ここのベンチ、ちょうどいい硬さで。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "練習は、まあ、ほどほどにやる。ほどほどが、いちばん楽だから。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "five_more",
+          "textJa": "あと5分だけな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ほんとに待ってくれるんだ。変なGM。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……じゃ、5分後に起こして。起きなかったら、もう5分。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "why_stay",
+          "textJa": "ほどほどで、なぜ残ると決めた？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……決めた、って感じじゃない。帰る理由もなかっただけ。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも……このベンチは、ちょっと気に入った。それじゃ、だめ？",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_story_02",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "一瞬だけの怪物",
+      "when": {
+        "phases": [
+          "PRESEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "after": [
+          "mila_story_01"
+        ]
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "合宿の一対二のドリル。ミラは一本目、二人のブロッカーをまとめて押し返し、QB役のダミーを吹き飛ばした。",
+          "location": "camp"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "二本目からは、別人のように動きが鈍った。コーチたちが首をかしげる。夜、宿舎の自販機の前でミラを見つけた。",
+          "location": "camp"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "一本目のあれは何だったんだ？"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……見てた？ うわ、めんどい。……つい、体が勝手に動いただけ。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "本気って、疲れるんだよ。それに……目立つと、ろくなことにならないから。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "no_push",
+          "textJa": "無理に本気を出せとは言わない",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……言わないんだ。てっきり「もったいない」って言われると思ってた。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ふーん。じゃあ、あしたも、ほどほどで。……たぶん。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "ask_why",
+          "textJa": "ろくなこと、というのは？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……それは、また今度。今は、眠いから。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも……聞かれたの、初めてかも。覚えとく。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_story_03",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "ハンブルクの記憶",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "after": [
+          "mila_story_02"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "フィルムルーム。シアトル戦の映像を流していると、後ろの席で寝ていたはずのミラが、身を乗り出していた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……この左タックル。ハンナ・ベッカー。ハンブルクの人。……知ってる。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "二年前、地元のクラブの合同練習に呼ばれて、一回だけ本気で当たったの。……そしたら、ハンナが倒れた。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "次の日から、みんなが「ミラ、がんばれ」「もっといける」って。毎日毎日。……息が、できなくなった。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから、隠すことにした。ほどほどにしてれば、誰も期待しないから。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "thank_tell",
+          "textJa": "話してくれて、ありがとう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……なんで話したんだろ。眠くて、口がゆるんだのかな。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……でも、ちょっと軽くなった。毛布、一枚ぬいだみたいに。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "not_say",
+          "textJa": "ここでは、その言葉は使わないようにしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……「がんばれ」禁止？ GMが、そんなルール作るの？",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……変なチーム。……でも、そういうの、きらいじゃない。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_story_04",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "フードの中の不機嫌",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "after": [
+          "mila_story_03"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "負け試合の翌日。ロッカーの前で、ミラがパーカーのフードを目深にかぶって、ぬいぐるみのクマを抱えていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ディフェンスのコーチに言われた。「お前ならもっとやれる。手を抜くな」って。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……分かってる。抜いてるよ。わたしが本気なら、あの3rd downは止められてた。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、本気出したら、また毎日「もっと」って言われる。……それが、こわい。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "what_want",
+          "textJa": "ミラは、どうしたい？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……どうしたい、か。それ聞かれたこと、なかった。いつも「どうすべき」だった。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……わかんない。でも、考えてみる。クマと一緒に。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "talk_coach",
+          "textJa": "コーチには、自分から話しておく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……かばってくれるの？ わたし、手抜いてるのに。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ずるいな、GM。そういうことされると、ちょっとだけ、やる気が……。……いや、今のなし。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_story_05",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "怪物が起きた日",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "after": [
+          "mila_story_04"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "同点の第4クォーター、相手はゴール前1ヤード。疲れ切ったディフェンスの真ん中で、ミラがゆっくりとヘルメットのあごひもを締めた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "次の三プレー、ミラはセンターとガードを三度ともまとめて押し込み、ボールキャリアを止め続けた。スタジアムが揺れた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合後、トレーニングルームの隅。ミラは氷のバッグを膝にのせたまま、ぼんやり天井を見ていた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……起きちゃった。止まらなかった、自分でも。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "みんな「すごい」って言ってくれた。うれしかった。……でも、来週も、その次も、あれを期待されるんだよね。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "not_every",
+          "textJa": "毎週あれをやれとは言わない。あれはミラが選んだ一瞬だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……選んだ。……そっか。勝手に起きたんじゃなくて、わたしが起こしたんだ。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……あのとき、サイドラインからエヴァが叫んでた。「止めて」って。……それで、体が熱くなったの。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "textJa": "まずは休め。今日はよく寝てくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……「よく寝ろ」って言われるの、初めて。いつも「起きろ」だった。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……じゃ、遠慮なく。毛布、三枚使う。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_story_06",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "眠れない夜",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "after": [
+          "mila_story_05"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先のホテル。深夜、ロビーのソファに、ミントの髪とぬいぐるみが見えた。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。……眠れないの。わたしが。笑えるでしょ。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ハンナからメッセージが来た。「映像を見ました。次は計算に入れます」って。……ハンナ、まだ覚えてたんだ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "こわいのかなって思ったけど、ちがう。……本気を出す理由がないまま、本気を出すのが、こわいんだ。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "期待されるからやる、って、昔と同じでしょ。わたし、自分の理由がほしい。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "that_day",
+          "textJa": "あの日、体が熱くなった理由を思い出してみよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……エヴァの声。隣で踏ん張ってたニコ。後ろで相手を読んでくれてたミオ。……サイドラインで、じっと見てたGMの顔。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "「期待」じゃなかった。……「一緒に」だった。……あ、なんか、見えかけてる。",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "company",
+          "textJa": "見つかるまで、ここで一緒に起きていよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……GMも寝ないの？ 明日、仕事あるのに。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……不思議。誰かが隣で起きててくれると、眠くなってくる。……あと5分、ここにいて。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_story_07",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "最初のスナップから",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "after": [
+          "mila_story_06"
+        ],
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "大一番の前夜。照明の落ちた練習場で、ミラがひとり、スナップの瞬間の一歩目を何度も繰り返していた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あ、GM。今日は昼寝、してない。めずらしいでしょ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "明日、最初のスナップから本気でいく。……決めたの。ほどほどは、今日でおしまい。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "このシーズン、まだ終わってほしくない。みんなと、もうちょっとだけ長くいたい。……だから、GMはサイドラインから見てて。わたしが起きるところ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "promise",
+          "textJa": "見ている。最初の一歩から",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。じゃあ、寝ぼけたところは見せられないね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "あしたのわたしは、誰にも止められない。……たぶんじゃなくて、絶対。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "your_pace",
+          "textJa": "ミラのやり方でいい。疲れたら言え",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……「疲れたら言え」か。そういうところだよ、GM。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "大丈夫。休むのは、得意だから。本気と昼寝、両方やる。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_story_08",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "目覚まし時計",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "after": [
+          "mila_story_07"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "シーズンが終わったオフの日。オフィスに入ってきたミラが、机の上に小さな目覚まし時計を置いた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……見て。朝6時。オフなのに、セットしたの。わたしが。早起き、世界でいちばんきらいなのに。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "来季は、オフシーズンのトレーニングから本気でやる。……誰かに「がんばれ」って言われたからじゃない。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "このチームで、もっと長いシーズンを過ごしたい。エヴァたちと、GMと。……それが、わたしの理由。やっと見つけた。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……でも、スヌーズは一回だけ許して。あと5分は、わたしの大事な時間だから。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "proud",
+          "textJa": "ミラが自分で見つけた理由だ。誇りに思う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そういうこと、まっすぐ言わないで。顔、あつい。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "来季は、隠さない。ハンナにも、リーグじゅうにも。……ちゃんと見ててね、GM。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "snooze",
+          "textJa": "スヌーズ一回は、チームの公式ルールにしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ふふ。それ、ほんとに書類にしてよ。サイン、するから。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……じゃ、来季も、スヌーズ一回ぶんだけ寝坊して、そのあとは誰にも止められないわたしで。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,483 @@
+{
+  "id": "mila_fan",
+  "events": [
+    {
+      "id": "mila_fan_01",
+      "kind": "FANSERVICE",
+      "trigger": "TALK",
+      "titleJa": "ヒツジのパジャマ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "romance": 0,
+      "fanService": 1,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの日の昼。忘れ物を取りに来たらしいミラが、もこもこのヒツジ柄のパジャマ姿で施設の廊下を歩いていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あ。……GM。……いないと思ったのに。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "忘れ物を取りに寄るだけのつもりで……着替えるの、めんどくて。……見なかったことにして。フードの耳も。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "cute",
+          "textJa": "よく似合っている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ。そういうの、真顔で言わないで。……眠気、全部とんだ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ヒツジは、わたしの一番好きなぬいぐるみと、おそろいなの。……それだけ。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "forget",
+          "textJa": "忘れ物を取ったら、早く帰って寝よう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。……誰にも会いませんように。……特に、ニコには。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_fan_02",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "ぬいぐるみ要塞",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF",
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "romance": 0,
+      "fanService": 1,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のチームラウンジ。ソファの上に、ぬいぐるみと毛布でできた小さな要塞ができていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "中から顔を出したミラの髪は、ウルフカットがさらに爆発したような寝ぐせ。大きなパーカーが、片方の肩からずり落ちている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ん。……今、何時。……え、GM。……見た？ 今の、全部。",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hood",
+          "textJa": "肩、直したほうがいい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ。……ありがと。……このパーカー、大きすぎるの。好きだから、いいけど。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "fort",
+          "textJa": "立派な要塞だな。今夜はここで寝るのか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ここ、星五つ。……でも、ちゃんと部屋に帰る。……GMに見つかったし。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_fan_03",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "パラソルの影",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "months": [
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "チームの休日のビーチ。ミントの髪によく映える白い水着のミラが、パラソルの下で長い脚を投げ出して眠っていた。",
+          "location": "beach"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "日が動いて、影はもう半分しか彼女を覆っていない。色白の肩が、少し赤くなりかけている。",
+          "location": "beach"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ん……あつい。……あ、GM。……影、逃げた。……GMのパラソル、半分入れて。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "share",
+          "textJa": "半分どうぞ",
+          "intimate": true,
+          "acceptLevel": 3,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……やっぱいい。……自分で言って、急に恥ずかしくなった。パラソル、自分で動かす。",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがと。……近いね。……あ、えっと、日焼けしたくないだけ。それだけ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……波の音って、雨の音にちょっと似てる。……寝ちゃいそう。GMの隣で。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "move",
+          "textJa": "ミラのパラソルを、影の位置に動かしてやる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あ、そっち動かせばよかったんだ。……寝ぼけてた。ありがと、GM。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_fan_04",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "抱き枕のかわり",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 1,
+      "fanService": 2,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先の空港ラウンジ。乗り継ぎ待ちのあいだに、隣に座ったミラがいつの間にか眠っていた。",
+          "location": "airport"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ふと気づくと、ミラはぬいぐるみの代わりに、こちらの腕をぎゅっと抱きしめていた。やわらかな重みが、腕に寄りかかる。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ん……ヒツジ……あと5分……。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "let_be",
+          "textJa": "搭乗のアナウンスまで、そのままにしておく",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "アナウンスが流れて、ミラが薄く目を開けた。灰色の目が、自分の抱えているものを確かめる。",
+              "location": "airport"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……え。……これ、ヒツジじゃない。……GMの腕。……うそ。……忘れて。全部、忘れて。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "swap",
+          "textJa": "そっと腕を抜いて、彼女のヒツジのぬいぐるみを抱かせる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ん。……ヒツジ。……あれ、さっきより、あったかかった気がする。……気のせいか。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mila_fan_05",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "湯上がりのうたた寝",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 3,
+      "repeatable": true,
+      "cooldownDays": 180,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先のホテル。夜、ラウンジの前を通ると、バスローブ姿のミラが、ソファで半分眠っていた。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "湯上がりらしく、ミントの髪はまだ濡れたまま。肩にかけたタオルが、今にも落ちそうだ。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ん。……お風呂、あったかすぎて……部屋まで、もたなかった。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……髪、乾かすの、めんどい……。……GM、やってくれたりしない……？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "call",
+          "textJa": "目をそらして、カミーユに迎えを頼む",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あ。……うん、そのほうがいい。……今の、寝ぼけて言っただけだから。……ほんとに。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ローブ、ちゃんと押さえとく。……あしたの朝、ココア一杯で、今夜のことは忘れて。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "dry",
+          "textJa": "タオルで髪を拭いて、部屋の前まで送る",
+          "intimate": true,
+          "acceptLevel": 3,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……やっぱ、だめ。……目、覚めた。……自分でやる。……今の、聞かなかったことに。",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ん。……気持ちいい。……雨のあとの毛布みたい。……寝ちゃいそう。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "部屋の前で、ミラは眠そうに手を振ってドアを閉めた。数秒後、ドアの向こうで「……うわ、今のわたし、何頼んだの」と小さな声がした。",
+              "location": "hotel"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
