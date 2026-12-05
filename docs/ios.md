@@ -110,6 +110,7 @@ pnpm tauri ios dev
 
 - 開いたら、ニューゲームで舞台が出るところまで確かめる。
 - `pnpm tauri ios dev` で入ったアプリは Mac の開発サーバーを読むので、**Mac から離れると動かない**。ふだん遊ぶのは §4 で入れる。
+- **シミュレーターで白い画面のまま・「リーグを作っています…」で止まるとき**：`pnpm tauri ios dev` は Tauri の中継（開発サーバーとアプリのあいだ）が 500 のエラーを返すことがあり、そのときアプリが止まる（ゲームの不具合ではない）。実機に入れたビルド（§4）では起きない。シミュレーターは見た目の確認だけに使い、止まったら §4 で実機に入れて確かめる。
 
 ## 4. 実機に入れる（ふだん遊ぶ版、Mac なしで動く）
 
@@ -129,13 +130,25 @@ find apps/desktop/src-tauri/gen/apple/build -name "*.ipa"
 4. **初めてのときだけ**：iPhone の「設定」→「一般」→「VPNとデバイス管理」→「デベロッパApp」の自分の Apple ID →「信頼」。
 5. ホーム画面の「ÉTOILE」を開く。
 
-**うまくいかないとき**（`.ipa` ができない・入らない）：
+**うまくいかないとき**（`.ipa` ができない・入らない）は、Xcode から入れる。
+
+**先に**：iPhone の「デベロッパモード」がオンになっていること（§2.5 の 3.）。オフのままでは入らない。
+
+1. Xcode のプロジェクトを開く（`ios open` ではなく、こちら。Rust の部品も作ってから開く）：
 
 ```bash
-pnpm tauri ios open
+pnpm tauri ios build --open
 ```
 
-Xcode でプロジェクトが開く。上のバーの実行先で iPhone を選び、「Product」→「Scheme」→「Edit Scheme…」→「Run」→「Build Configuration」を **Release** にして閉じ、▶（Product →「Run」）。初回は「Signing & Capabilities」の「Team」に Personal Team を選ぶ。
+2. **ターミナルはそのまま開いておく**（閉じたり Ctrl+C で止めたりしない）。Xcode でビルドしている間、ターミナルの処理が Xcode とやり取りしている。
+3. **初めてのときだけ**、Xcode で：
+   1. 上のバーの実行先で、つないだ iPhone を選ぶ。
+   2. 左のプロジェクトを選び →「Signing & Capabilities」→「Team」に自分の Personal Team を選ぶ。
+   3. 「Register Device」のボタンが出たら押す（iPhone を自分の Apple ID に登録する）。
+   4. 「Product」→「Scheme」→「Edit Scheme…」→ 左の「Run」→「Build Configuration」を **Release** にして閉じる（Debug のままだと Mac の開発サーバーを探して白い画面になる）。
+4. ▶（「Product」→「Run」）。
+5. 途中で「codesign がキーチェーンの…にアクセスしようとしています」と聞かれたら、**Mac にログインするときのパスワード**を入れて「**常に許可**」を押す（「許可」だと何度も聞かれる）。
+6. 初めてのときは iPhone の「設定」→「一般」→「VPNとデバイス管理」で自分の Apple ID を「信頼」してから、ホーム画面の「ÉTOILE」を開く。
 
 ## 5. 7日ごとの入れ直し
 

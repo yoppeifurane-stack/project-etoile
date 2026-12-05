@@ -43,6 +43,11 @@ try {
   process.exit(2);
 }
 
+/**
+ * `--doc` (T10-10): for the screenshots of the docs (`docs/reports/T10/`): no test picture is added
+ * (the players keep their generated portraits) and every screen watches the match.
+ */
+const doc = process.argv.includes('--doc');
 const outAt = process.argv.indexOf('--out');
 const out = outAt > 0 ? process.argv[outAt + 1] : undefined;
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -69,10 +74,13 @@ const VIEWS: readonly View[] = [
   { name: 'iphone-16', layout: 'portrait', width: 393, height: 852, phone: true },
   { name: 'iphone-16-pro-max', layout: 'portrait', width: 440, height: 956, phone: true },
 ];
-/** Where to write the no-scroll report (T10-02, ADR-015); with `--strict-scroll` a violation fails the run. */
+/**
+ * Where to write the no-scroll report (T10-02, ADR-015). A violation fails the run (T10-10: the
+ * default); `--no-strict-scroll` only reports it (`--strict-scroll` is still taken, as before).
+ */
 const reportAt = process.argv.indexOf('--scroll-report');
 const scrollReport = reportAt > 0 ? process.argv[reportAt + 1] : undefined;
-const strictScroll = process.argv.includes('--strict-scroll');
+const strictScroll = !process.argv.includes('--no-strict-scroll');
 const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1]!.split(',') : undefined;
 
 /** What a screen must hold, measured in the page. */
@@ -154,6 +162,17 @@ const scrollViolations = () => {
     if ((e.classList.contains('paged-flow-cols') || e.classList.contains('pager-view')) && e.scrollHeight > e.clientHeight + 1)
       out.push(`${name(e)} cut at the foot (${e.scrollHeight} > ${e.clientHeight})`);
     if (e.classList.contains('main') && e.scrollHeight > e.clientHeight + 1) out.push(`${name(e)} cut at the foot (${e.scrollHeight} > ${e.clientHeight})`);
+  }
+  // A tap target under 44 px (T10-10, ADR-015) on the page shown: a button, a tab, a link, a choice.
+  // A small box inside a label (a checkbox) counts the label's height.
+  for (const e of document.querySelectorAll<HTMLElement>('button, [role=tab], a[href], select, input[type=checkbox], input[type=radio], summary')) {
+    if (e.closest('[aria-hidden=true], .image-viewer') || (e as HTMLButtonElement).disabled) continue;
+    const r = e.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0 || r.right <= 0 || r.left >= window.innerWidth || r.bottom <= 0 || r.top >= window.innerHeight) continue;
+    if (getComputedStyle(e).visibility === 'hidden') continue;
+    const box = e.closest('label, tr')?.getBoundingClientRect() ?? r;
+    const h = Math.max(r.height, box.height);
+    if (h < 43.5) out.push(`${name(e)}「${(e.textContent ?? '').trim().slice(0, 12)}」 under 44 px (${Math.round(h)})`);
   }
   // One line per element (the widest message first), nested wide elements counted once.
   return [...new Set(out)].slice(0, 30);
@@ -267,34 +286,36 @@ async function main() {
       };
       await open('チーム', /^ROSTER/, /^ロースター/);
       await check('roster', false);
-      // The visual tab's pictures full screen (T9-10): a picture added to the first player, opened, measured, closed.
-      await page.locator('.roster tbody button.link').first().click();
-      await page.getByRole('tab', { name: 'ビジュアル' }).click();
-      await page.locator('.visual-tab input[type=file]').first().setInputFiles({ name: 'layout.png', mimeType: 'image/png', buffer: testPng() });
-      await page.locator('.crop-layout').waitFor({ timeout: 60_000 });
-      await page.locator('section:has(.crop-layout) > .toolbar button').first().click();
-      await page.locator('.visual-images button').first().click({ timeout: 60_000 });
-      await page.locator('.image-viewer-img').waitFor({ timeout: 60_000 });
-      await page.waitForTimeout(500);
-      {
-        const m = await page.evaluate(measureViewer);
-        if (out) await page.screenshot({ path: join(out, `${v.name}-viewer.png`) });
-        const fail = (msg: string) => failures.push(`${v.name} viewer: ${msg}`);
-        if (m.scrollWidth > m.w + 1) fail(`scrolls sideways (${m.scrollWidth} > ${m.w})`);
-        if (!m.img) fail('no picture');
-        else {
-          if (m.img.left < -1 || m.img.top < -1 || m.img.right > m.w + 1 || m.img.bottom > m.h + 1) fail(`the picture goes off the screen (${JSON.stringify(m.img)})`);
-          if (m.img.width < m.w - 2 && m.img.height < m.h - 2) fail(`the picture does not fill the screen (${Math.round(m.img.width)}×${Math.round(m.img.height)})`);
+      if (!doc) {
+        // The visual tab's pictures full screen (T9-10): a picture added to the first player, opened, measured, closed.
+        await page.locator('.roster tbody button.link').first().click();
+        await page.getByRole('tab', { name: 'ビジュアル' }).click();
+        await page.locator('.visual-tab input[type=file]').first().setInputFiles({ name: 'layout.png', mimeType: 'image/png', buffer: testPng() });
+        await page.locator('.crop-layout').waitFor({ timeout: 60_000 });
+        await page.locator('section:has(.crop-layout) > .toolbar button').first().click();
+        await page.locator('.visual-images button').first().click({ timeout: 60_000 });
+        await page.locator('.image-viewer-img').waitFor({ timeout: 60_000 });
+        await page.waitForTimeout(500);
+        {
+          const m = await page.evaluate(measureViewer);
+          if (out) await page.screenshot({ path: join(out, `${v.name}-viewer.png`) });
+          const fail = (msg: string) => failures.push(`${v.name} viewer: ${msg}`);
+          if (m.scrollWidth > m.w + 1) fail(`scrolls sideways (${m.scrollWidth} > ${m.w})`);
+          if (!m.img) fail('no picture');
+          else {
+            if (m.img.left < -1 || m.img.top < -1 || m.img.right > m.w + 1 || m.img.bottom > m.h + 1) fail(`the picture goes off the screen (${JSON.stringify(m.img)})`);
+            if (m.img.width < m.w - 2 && m.img.height < m.h - 2) fail(`the picture does not fill the screen (${Math.round(m.img.width)}×${Math.round(m.img.height)})`);
+          }
+          if (!m.close) fail('no close button');
+          else {
+            if (m.close.width < 44 - 0.5 || m.close.height < 44 - 0.5) fail(`close button under 44px (${Math.round(m.close.width)}×${Math.round(m.close.height)})`);
+            if (m.close.top < 0 || m.close.right > m.w + 1) fail('close button off the screen');
+          }
         }
-        if (!m.close) fail('no close button');
-        else {
-          if (m.close.width < 44 - 0.5 || m.close.height < 44 - 0.5) fail(`close button under 44px (${Math.round(m.close.width)}×${Math.round(m.close.height)})`);
-          if (m.close.top < 0 || m.close.right > m.w + 1) fail('close button off the screen');
-        }
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(300);
+        if ((await page.locator('.image-viewer').count()) > 0) failures.push(`${v.name} viewer: Esc did not close it`);
       }
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(300);
-      if ((await page.locator('.image-viewer').count()) > 0) failures.push(`${v.name} viewer: Esc did not close it`);
       await open('学習', /^VOCABULARY/, /学習|語彙/);
       await page.locator('.learn-today').waitFor({ timeout: 60_000 });
       // The assistant GM's note on the first visit, then a partner chosen (the first French speaker) so she stands beside the card.
@@ -412,7 +433,7 @@ async function main() {
         await page.waitForTimeout(300);
         await page.locator('.tabbar button', { hasText: /^ホーム$/ }).click();
       }
-      if (v.match) {
+      if (v.match || doc) {
         // The match viewer: on through the off-season to week 1, watched on the portrait screen, then turned.
         await page.getByRole('button', { name: 'チームの状況' }).click();
         let grew = false;
@@ -503,7 +524,7 @@ async function main() {
     ];
     writeFileSync(scrollReport, lines.join('\n'));
   }
-  if (scrollFound.length) console.log(`${bad.length ? '•' : '✓'} no-scroll: ${bad.length} of ${scrollFound.length} phone screens scroll or are too wide`);
+  if (scrollFound.length) console.log(`${bad.length ? '•' : '✓'} no-scroll and 44 px: ${bad.length} of ${scrollFound.length} phone screens scroll, are too wide or have a small target`);
   if (strictScroll) for (const x of bad) failures.push(`${x.view} ${x.where}: ${x.found.join(' / ')}`);
   for (const f of failures) console.log(`✗ ${f}`);
   console.log(failures.length ? `✗ ${failures.length} problem(s)` : '✓ the stage, an event, the roster, the pictures full screen, the learning screen (start, session, answer, end), the schedule and the match viewer fit every screen');
