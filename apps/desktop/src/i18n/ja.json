@@ -1868,5 +1868,10 @@
   "transfer.saveImported": "{slot} に入れました。タイトルの「ロード」から遊べます。",
   "transfer.learningImported": "学習の記録を置き換えました。",
   "transfer.working": "処理しています…",
-  "transfer.failed": "できませんでした：{message}"
+  "transfer.failed": "できませんでした：{message}",
+  "pager.label": "ページ送り",
+  "pager.prev": "前のページ",
+  "pager.next": "次のページ",
+  "pager.count": "{n}/{total}",
+  "sheet.close": "閉じる"
 }

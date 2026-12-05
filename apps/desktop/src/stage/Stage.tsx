@@ -12,6 +12,7 @@ import { artFor, dayNumber, type DayAction, type SceneLocation } from '@etoile/c
 import type { ClubRef, DashboardData, EventOutcome, EventView, StageData, StageNotice } from '../ipc/protocol.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { useArt, wholeUrl } from '../art/library.ts';
+import { useOneScreen } from '../ui/PagedFlow.tsx';
 import { Portrait } from '../players/Portrait.tsx';
 import { playSe } from './audio.ts';
 import { useScene, useSceneSnapshot } from '../scene/useScene.ts';
@@ -157,6 +158,8 @@ export function Stage({
   /** The assistant GM's guide to the stage on the first visit (T7-04, docs/02 §15): she stands on it. */
   guide?: { readonly lines: readonly string[]; readonly onDone: () => void };
 }) {
+  // The stage is one screen by itself (ADR-015): the section's flow does not page it.
+  useOneScreen();
   const [pictureOnly, setPictureOnly] = useState(false);
   const [guideFace, setGuideFace] = useState<string | undefined>(undefined);
   const lib = useArt();

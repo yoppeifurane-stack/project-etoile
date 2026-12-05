@@ -2546,3 +2546,213 @@ body {
   object-fit: contain;
   background: var(--surface-2);
 }
+
+/* ── T10-02 (ADR-015, docs/06 §9): one screen on a portrait screen — nothing scrolls ── */
+.paged-flow.off,
+.paged-flow.off > .paged-flow-view,
+.paged-flow.off .paged-flow-cols {
+  display: contents;
+}
+.page-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-shrink: 0;
+  padding: 4px 0;
+}
+.page-bar button {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.page-count {
+  min-width: 4em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.pager-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.ui-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ui-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+}
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: rgba(0, 0, 0, 0.45);
+}
+.sheet {
+  position: fixed;
+  z-index: 901;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(720px, 92vw);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface, Canvas);
+  color: var(--text, CanvasText);
+  border-radius: var(--radius, 8px);
+  box-shadow: var(--shadow);
+  outline: none;
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 16px;
+  border-bottom: 1px solid var(--line, #ccc);
+}
+.sheet-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 1.05rem;
+}
+.sheet-close {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.1rem;
+}
+.sheet > .paged-flow.off {
+  display: block;
+  overflow: auto;
+  padding: 12px 16px;
+}
+.paged-text p {
+  break-inside: avoid;
+}
+@media (max-width: 700px) {
+  html,
+  body {
+    height: 100%;
+    overscroll-behavior: none;
+  }
+  #root {
+    height: 100%;
+  }
+  /* The frame: the bar on top, the screen, the tabs below — exactly the window's height. */
+  .app-game {
+    box-sizing: border-box;
+    height: calc(100dvh / var(--ui-zoom, 1));
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .app-game > .layout {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .app-game .frame {
+    flex: 1;
+    min-height: 0;
+  }
+  .app-game .main {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    padding: 6px 8px 0;
+  }
+  .app-game .tabbar {
+    position: static;
+    flex-shrink: 0;
+  }
+  .layout.menu-open .sidebar {
+    max-height: none;
+    overflow: visible;
+  }
+  /* The section's pages: columns as wide and tall as the space left, one shown at a time. */
+  .paged-flow.on,
+  .paged-flow.fixed-screen {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .paged-flow.on > .paged-flow-view {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .paged-flow.on .paged-flow-cols {
+    height: 100%;
+    column-count: 1;
+    column-gap: 0;
+    column-fill: auto;
+  }
+  .paged-flow.on .card,
+  .paged-flow.on tr,
+  .paged-flow.on li,
+  .paged-flow.on .toolbar,
+  .paged-flow.on h2,
+  .paged-flow.on h3 {
+    break-inside: avoid;
+  }
+  .paged-flow.on h2,
+  .paged-flow.on h3 {
+    break-after: avoid;
+  }
+  /* A screen that is one by itself fills the height left. */
+  .paged-flow.fixed-screen > .paged-flow-view,
+  .paged-flow.fixed-screen .paged-flow-cols {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .pager.on {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .pager.on > .pager-view {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .screen-fill {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .sheet {
+    inset: 0;
+    left: 0;
+    top: 0;
+    transform: none;
+    width: auto;
+    max-height: none;
+    border-radius: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .sheet > .paged-flow.on {
+    padding: 8px 12px 0;
+  }
+  .stage {
+    height: auto;
+    flex: 1;
+    min-height: 0;
+  }
+}
