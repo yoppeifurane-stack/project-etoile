@@ -1,0 +1,856 @@
+{
+  "id": "bree_story",
+  "events": [
+    {
+      "id": "bree_story_01",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "「マジでアガる！」の新人",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {},
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習後のロッカールーム。ブリーのロッカーだけが、ネオンカラーのステッカーとチームカラーのリボンできらきら光っていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、GM！ 見て見て、ロッカーの飾りつけ、完成！ エトワールのチームカラー。それ、マジでアガる！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "ずいぶん派手だな。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でしょ？ ……でもさ、トライアウトのとき、言われたんだ。「プールクラブのギャルが、遊びに来たのか」って。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "プールサイドでトレー運んで、空いた時間はずっと草フットボール。あたし、ずっと本気だったんだけどなー。……ま、笑っとけばいっか！",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "colors",
+          "textJa": "チームの色を背負う気がある、ということだな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……え。そう読んでくれる人、初めてかも。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "そうなの！ このチームカラー、この街でいちばん目立たせたいの。GM、わかってるじゃん！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "field",
+          "textJa": "その本気は、練習場で見せてもらう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "りょーかい！ 飾りつけと同じくらい、ルートもきらきらにしてみせる。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_story_02",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "話題づくりの採用",
+      "when": {
+        "phases": [
+          "PRESEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "after": [
+          "bree_story_01"
+        ]
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "合宿所の練習場。消灯前、照明がひとつだけ残ったフィールドで、ブリーがひとりでルートを走っていた。",
+          "location": "camp"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ……見つかっちゃった。夜のほうが涼しいし、誰も見てないから、集中できるんだよね。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今朝のネット記事、読んだ？ 「地元出身の元プールクラブ店員、話題づくりの採用か」だって。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "笑っちゃうよね。……でも、言い返すより、走ったほうが早いじゃん？",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "rest",
+          "textJa": "その気持ちは本物だ。だが今夜はもう休もう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。寝不足でドロップしたら、それこそ記事の言う通りになっちゃうもんね。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ありがと、GM。止めてくれる人がいるって、ちょっと安心する。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "select",
+          "textJa": "トライアウトで選んだのは自分だ。話題のためじゃない",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ。それ、本人の口から聞くと、けっこう効くね。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、GMの目が正しかったって、あたしが証明する番だ！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_story_03",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "スタンドの手作りボード",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "after": [
+          "bree_story_02"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ホームゲームの翌日。カフェテリアで、ブリーがスマホの写真を何度も拡大している。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "見て、スタンドのこのボード！ 「ブリー、マジでアガる！」って、プールクラブの先輩たちが作ってくれたの。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……でもね、その後ろ、ガラガラだった。この街、ショーもカジノもあるし、できたての球団なんて、まだ誰も知らないんだよね。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "ブリーは、どうしたい？"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あたし、ここで育ったから知ってるの。この街の人、一回ハマったら熱いんだよ。……きっかけさえあれば。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "local",
+          "textJa": "その「きっかけ」を、ブリーが作れるかもしれない",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あたしが？ ……そっか。ここの人の気持ちなら、誰より読める自信あるかも。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ちょっと考えてみる。なんか、アガってきた！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "play",
+          "textJa": "まずはプレーで、あのボードに応えよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "うん！ 次の試合、先輩たちのボードに向かってキャッチ決める。見てて！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_story_04",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "大通りのチラシ配り",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "after": [
+          "bree_story_03"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの日の夕方。ネオンが灯りはじめた大通りで、ユニフォーム姿のブリーが道行く人にチラシを配っていた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "次のホームゲーム、来てね！ エトワール、地元のチームだよー！ ……あ、GM！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "昔のバイト先とか、よく行くダイナーとか、ポスター貼らせてもらったの。常連さん、みんな「行く行く！」って。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……でもね、チームの誰かに言われちゃった。「練習の日以外、ずっと遊び歩いてる」って。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "遊んでないし。……って、言えばよかったのに、笑ってごまかしちゃった。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "together",
+          "textJa": "何をしているのか、チームにもちゃんと話そう。自分も一緒に行く",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ずるいなあ、そういうの。泣きそうになるじゃん。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "うん。笑ってごまかすの、もうやめる。ちゃんと説明する。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "rest_day",
+          "textJa": "街に出るのはいい。ただ、休む日も必ず作ってくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……わかってる。足が止まったら、配るチラシも説得力なくなるもんね。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "週に一回はちゃんと休む。約束！ ……その日はネイルの日にしよっと。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_story_05",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "落としたボール",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "after": [
+          "bree_story_04"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "第4クォーター、残り1分。サードダウンで、ブリーの胸に当たったボールが芝に落ちた。チームは3点差で敗れた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "その夜のロッカールーム。ブリーは剥がれかけたネイルを見つめたまま、スマホを伏せて置いていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……コメント欄、見ちゃった。「ビラ配りしてる暇あったら捕球練習しろ」「やっぱり遊んでるだけ」。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ひどいって思いたいのに、思えないの。……だって、落としたのはほんとだもん。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あたし、チームの顔になりたいとか、調子に乗ってたのかな。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "not_play",
+          "textJa": "一球で、ブリーの積み重ねは消えない。誰が見ても本気だった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……誰が見ても、か。そう言い切ってくれる人がいるだけで、だいぶ違うね。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今日は泣く。で、明日はちゃんと笑う。……それでいい？",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "film",
+          "textJa": "明日、映像を一緒に見よう。原因が分かれば直せる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。逃げずに見る。何回でも。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ありがと。ひとりで見るの、ちょっとこわかったんだ。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_story_06",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "すき間を読む",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "after": [
+          "bree_story_05"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "早朝の練習場。エヴァの投げるボールを、ブリーが黙々と受け続けていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、おはよ！ エヴァが「付き合ってあげる」って。……鬼だよ、この人。もう百球目。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "昨日ね、プールクラブのオーナーから手紙が来たの。「お客の顔色を一番先に読んでたのはあんただった。それは遊びじゃない、才能だ」って。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それで気づいたの。混んでるプールサイドで、トレイ持ってお客さんの間をすり抜けるの、得意だったんだよね。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ディフェンスも同じ。視線と肩を見れば、どこが空くか分かる。……あたしの「遊び」、全部ここにつながってたのかも。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "gap",
+          "textJa": "その目は、スロットにとって最高の武器だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "武器……！ うん、もう落とさない。すき間に入ったら、絶対に捕る。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "エヴァ、もう百球お願い！ ……え、だめ？ じゃあ五十！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "owner",
+          "textJa": "いいオーナーだな。今度、お礼を言いに行こう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ほんと？ オーナー、絶対喜ぶ！ 怖い顔して、すぐ泣くタイプだから。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……あたしを最初に信じてくれた人なの。GMで二人目。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_story_07",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "ネオンナイト前夜",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "after": [
+          "bree_story_06"
+        ],
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "大一番の前夜。スタジアムの外では、ブリーが街の店と組んで準備した「ネオンナイト」のライトが試験点灯されていた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、見て。ダイナーも、ネイルサロンも、昔のプールクラブも、みんなライト貸してくれたの。チケット、完売だって！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……正直ね、ちょっとこわい。こんなに人を呼んで、明日あたしがまた落としたら、って。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから、お願い。サイドラインから見てて。GMが見ててくれたら、あたし、ちゃんと笑える気がするの。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "watch",
+          "textJa": "約束する。いちばん近くで見ている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "よし！ ……ふふ、口に出したら、すっきりした。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日のスタンド、チームカラーで埋めてみせる。それ、マジでアガる！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "enjoy",
+          "textJa": "明日は、この街のための祭りだ。楽しんでこい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "祭り……そっか。楽しんだ者勝ちだよね。プールクラブの週末みたいに！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_story_08",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "ビルボードの笑顔",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "after": [
+          "bree_story_07"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "シーズンが終わったある夜。ブリーに呼び出されて大通りに出ると、巨大なビルボードに、ボールを掲げる彼女の姿が映っていた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "じゃーん！ 街の観光キャンペーンの顔に選ばれちゃった。金からピンクの髪、ネオンに負けてないでしょ？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それとね、オフの間に、地元のファン向けにフットボール教室を開くの。プールクラブのオーナーが会場貸してくれるって。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "前は「遊んでるだけ」って言われてた。でも今は、街の人が「うちのブリー」って呼んでくれるの。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "この街とファンをつなぐ顔、ちょっとだけなれたかな。……GMが最初に、あたしの本気を見つけてくれたからだよ。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "proud",
+          "textJa": "ブリー自身がつかみ取ったものだ。誇りに思う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……もう、そういうのずるいって何回言わせるの。メイク崩れちゃうじゃん。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "来季は、あのビルボードより目立つキャッチ見せるから。……隣で見ててね、GM。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "first_class",
+          "textJa": "教室の最初の手伝いは、自分にやらせてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ほんと？ じゃあGM、コーンの片づけ係ね！ ……なんて、ウソウソ。隣で一緒に教えて。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "その前に、来季はもっと捕る。この街の空に、ボール何回も上げてもらうんだから！",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

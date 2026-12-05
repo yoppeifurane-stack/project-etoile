@@ -1,0 +1,1200 @@
+{
+  "id": "bree_daily",
+  "events": [
+    {
+      "id": "bree_daily_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "エトワールネイル",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "カフェテリアの隅。ブリーが小さなライトの下で、チームメイトの爪に筆を走らせている。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "チームカラーのベースに、金のラメで星をひとつ。エトワールネイル、今週だけで八人目！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GMもやる？ 親指だけでいいから。おそろいって、それだけでチームっぽくなるんだよ。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "thumb",
+          "textJa": "親指だけなら",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "やった！ じっとしててね……はい、完成。乾くまで書類さわっちゃだめだよ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "team",
+          "textJa": "ロッカールームで出張サロンを開いたらどうだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "出張サロン！ それ、マジでアガる！ 試合前に全員分やっちゃおうかな。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_daily_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "カラオケの十八番",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフィスのドアがノックされ、ブリーが顔だけのぞかせた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、今夜ひま？ 何人かでカラオケ行くの。あたしの十八番、聞かせてあげる。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "八十年代のディーバの曲。サビで高音いけたら、その日の運勢は最高なんだ。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "textJa": "一曲だけ聞きに行こう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "一曲で帰れると思わないでね？ デュエット曲も予約しとくから！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "early",
+          "textJa": "明日は朝練だ。早めに切り上げるなら",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はーい、九時解散ね。……ちゃんと守るから、そんな顔しないで。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_daily_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "おそろいのキーホルダー",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールーム。ブリーが小さな紙袋から、星の形のキーホルダーを次々と取り出している。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ショッピングモールで見つけたの！ 色ちがいで全員分。ポジションごとに色を分けたんだよ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "レシーバーはピンク、ラインは水色。チームメイトたちが、さっそくバッグに付けはじめた。",
+          "location": "locker"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hang",
+          "textJa": "みんなの前で、自分のバッグにも付けよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GMも付けてくれた！ これでほんとに全員おそろい。見て、写真撮ろ！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "thanks",
+          "textJa": "気が利くな。ありがとう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えへへ、こういうの選ぶの得意なの。……ほんとは、自分のぶんが欲しくて全員分買ったんだけどね。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_daily_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ソフィーのフランス語講座",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールームのベンチ。ブリーとソフィーが、ひとつのスマホをのぞきこんでいる。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、聞いて！ ソフィーに「マジでアガる」をフランス語で教わってたの。……「C'est trop bien（セ・トロ・ビアン）」？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "発音、毎回直されるの。でもソフィー、直すときちょっとだけ笑うんだよ。それが見たくて、わざと間違えてるかも。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "trop_bien",
+          "textJa": "セ・トロ・ビアン。今のは合ってたな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "でしょ！ ソフィー、今の聞いた？ GMのお墨付き！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "textJa": "一日ひとつずつ覚えていこう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "一日ひとつね。じゃあ明日は、「ネイルかわいい」のフランス語！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_daily_05",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "長いミーティング",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "二時間を超えたチームミーティングのあと。オフィスの前で、ブリーがぐったりと壁にもたれていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。あたし、退屈なお説教だけはほんとに無理なの。途中から、ネイルのデザイン考えてた。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "大事な話なのは分かってるよ？ 分かってるんだけど、体を動かしてないと頭に入らないの。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "walk",
+          "textJa": "要点は歩きながら話そう。グラウンドを一周",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "それなら入る！ ……ほら、もう三つ覚えた。歩くミーティング、全員でやろうよ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "memo",
+          "textJa": "要点だけ、三行にまとめて渡す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "三行！ 助かる〜。スマホの待ち受けにしとく。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_daily_06",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ラメペンのプレイブック",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフィスの机に、ラメ入りのペンで色分けされたプレイブックが広げられていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ルートごとに色を変えたの。スラントはピンク、ホイップは金、オプションは水色。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "文字だけだと眠くなるけど、色だと一発で頭に入るんだよね。……ふざけてるように見える？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "study",
+          "textJa": "見事だ。オプションルートの読みを一緒に確認しよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "うん！ ……あ、ここ。セーフティが下がったら、内に折れるんだよね。色で覚えると、ほんとに速い。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "share",
+          "textJa": "ほかのレシーバーにも見せてやってくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいの？ じゃあコピーしてラメで塗り直す！ ……全員分は、ちょっと時間かかるけど。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_daily_07",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "常連さんからの差し入れ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールームに、大きな箱が届いた。差出人は、ブリーが以前働いていたプールクラブの常連客たちだった。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "うそ、ドーナツ四ダース！ カードもついてる。「ブリーのキャッチ、毎週テレビで見てるよ」だって。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "チームメイトたちが歓声を上げて箱に群がる。ブリーはカードを、そっとロッカーの扉に貼った。",
+          "location": "locker"
+        }
+      ],
+      "choices": [
+        {
+          "id": "share",
+          "textJa": "みんなで分けよう。お礼のメッセージも送ろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "うん！ チーム全員で写真撮って送る。常連さん、絶対喜ぶよ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "fans",
+          "textJa": "ブリーには、もうファンがいるんだな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ファン、か。そう言われると、なんか照れる。でも、すっごくうれしい。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_daily_08",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "スロットの間合い",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習の合間。ブリーが控えのレシーバーたちを集めて、何かを熱心に説明している。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ラインバッカーの目線、見てて。こっちを見なくなった瞬間がチャンス。そこで一歩、内側にずれるの。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、GM。……教えるの、けっこう好きかも。みんなが「あ、分かった！」って顔するの、たまんない。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "thanks",
+          "textJa": "いい先生だ。助かる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "先生！ ……照れるなあ。でも、教えると自分の動きもはっきりするんだよね。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "lead",
+          "textJa": "レシーバー陣のまとめ役を頼めるか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "まとめ役……うん、やる！ ソフィーとも相談して、いいグループにする。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_daily_09",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "居残りキャッチ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "日が落ちた練習場。ボールマシンの前で、ブリーが何十本目かのボールを受けていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ネイル長いと捕れないって言われたから、意地になっちゃって。……長さ、ちゃんと計算してるんだよ？",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "指の腹で捕って、手首で吸収。……よし、今のは完璧。あと二十本！",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "twenty",
+          "textJa": "二十本、球出しを手伝おう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GMの球出し、マシンより気まぐれ！ ……でも、そのほうが試合っぽいかも。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "enough",
+          "textJa": "今日はそこまでだ。手を冷やそう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はーい。指、じんじんしてた。バレてた？",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_daily_10",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "バーブシャのピエロギ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの日の昼。ダウンタウンの古い食堂で、ブリーが大皿のピエロギを前に手を振っていた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、こっち！ ここのピエロギ、うちのバーブシャ……おばあちゃんの味にいちばん近いの。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ポーランドの水餃子みたいなやつ。じゃがいもとチーズのが王道だよ。ベガスでこれ出す店、ほんと貴重なんだから。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "team_meal",
+          "textJa": "今度、チームの食事会をここでやろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "それ、マジでアガる！ 店のおじさんにも言っとく。きっとエトワールのポスター貼ってくれるよ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "story",
+          "textJa": "おばあちゃんの話を聞かせてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "バーブシャはね、あたしが何しても「いいじゃない」って笑う人。……試合、毎回テレビの前で十字切ってるんだって。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_daily_11",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "花火はあたしのため",
+      "when": {
+        "birthdayOf": "A"
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "七月四日、ブリーの誕生日。カフェテリアの照明が落ち、ろうそくの灯ったケーキが運ばれてきた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "チームメイトたちの歌声。窓の外では、街の独立記念日の花火が上がりはじめている。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "うそ、みんな……！ 毎年ね、花火があたしのために上がってるって思うことにしてたの。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも今年は、ほんとにあたしのためのお祝いがある。……どうしよ、ネイルより目がきらきらしてるかも。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "wish",
+          "textJa": "願い事をどうぞ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "決めた。……言ったら叶わないから、内緒！ でも、このチームのこと。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "karaoke",
+          "textJa": "主役の歌を一曲",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "待ってました！ 誰かマイク！ 花火に負けない声で歌うよー！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_daily_12",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "ルートの切れ目",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "昼の練習。スロットからのルートの反復で、ブリーの切り返しがわずかにふくらんだ。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "うー、今の遅かった！ 切れ目で一歩多いの。分かってるのに、体が勝手に跳ねちゃう。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ダンスだと、ここで一回ためるのが気持ちいいんだけどなー。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "plant",
+          "textJa": "跳ねずに、外の足で地面を刺す感覚で",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "刺す……こう？ ……あ、速い！ 今の、カクッて曲がった。もう一本！",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "rhythm",
+          "textJa": "ためるのは、ルートの前半でやればいい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "前半でためて、切れ目は一気に。……リズムで考えると分かりやすい！ さすがGM。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_daily_13",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "搭乗口のネイル直し",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征の朝の空港。搭乗口のベンチで、ブリーがポーチを広げてチームメイトの爪を直していた。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "おはよ、GM！ 移動の日って、みんな顔が暗いでしょ。だから、ネイルだけでもアガる色にしとくの。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "次は誰？ ……ほら、ミオも。地味な色にするから、ね？",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "line",
+          "textJa": "搭乗までに何人いける？ 列を整理しよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GMが受付係！ じゃあ乾かす時間入れて、あと五人。急ぐよー！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "watch",
+          "textJa": "機内では、ちゃんと寝てくれよ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はーい。……アイマスクも、ラメ入りのやつ持ってきたんだ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_daily_14",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "氷風呂カラオケ",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合翌日のトレーニングルーム。氷風呂の前で、ブリーがスマホを握りしめていた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "氷風呂の三分間、ひとり一曲ずつサビだけ歌うの。そしたらあっという間！ ……たぶん。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "最初の高音で、ブリーの声が見事に裏返った。トレーニングルームが笑い声に包まれる。",
+          "location": "gym"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sing",
+          "textJa": "自分も一曲、サビを歌おう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GMも！？ やば、録画していい？ ……だめ？ じゃあ心に刻んどく！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "time",
+          "textJa": "タイマー係を引き受けよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "三分ぴったりで止めてね。一秒でもオーバーしたら、ネイルで落書きするから！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_daily_15",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "ネオンポーズで一枚",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合後のロッカールーム。勝っても負けても、ブリーはスマホを高く掲げて全員を呼び集める。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はい、集合！ ファンのみんなに、今日の一枚送るよ。笑える人は笑って、笑えない人は変顔で！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日いちばんがんばった人、真ん中ね。……それはもう決まってるでしょ、ラインのみんな！",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "join",
+          "textJa": "自分も端っこに入ろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GMも入った！ はい、エトワールのポーズ！ ……最高の一枚。今夜いちばんバズるよ、これ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "take",
+          "textJa": "シャッターは自分が押そう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "え、いいの？ じゃあ三、二、一で！ ……GMの「はいチーズ」、ちょっとかたい！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

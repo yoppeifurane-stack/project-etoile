@@ -1,0 +1,1225 @@
+{
+  "id": "seraphina_daily",
+  "events": [
+    {
+      "id": "seraphina_daily_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "午後三時の紅茶",
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "午後三時。GM室の片隅で、{A}がティーポットに湯を注ぎ、砂時計をひっくり返した。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "動かないでくださる？ 茶葉が開くまで、きっかり三分ですの。ティーバッグを振り回すなんて、紅茶への冒涜ですわ。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はい、どうぞ。ミルクは後から。……あら、当然でしょう？ 先に入れるなんて、考えられませんわ。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sip",
+          "textJa": "ひと口飲んで、うまいと言う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "でしょう？ 明日もこの時間に淹れて差し上げますわ。特別ですのよ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "learn_tea",
+          "textJa": "淹れ方を教えてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "まあ、いい心がけ。では、ロッカールームのみんなにも講習会を開きましょう。紅茶の時間は、チームの時間ですもの。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_daily_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ショッピングモールのピアノ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "買い出しの帰り道。モールの吹き抜けに置かれたピアノから、澄んだ旋律が流れてきた。",
+          "location": "shopping"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "弾いていたのは{A}だった。足を止めた買い物客の輪の中で、最後の和音がそっと消える。",
+          "location": "shopping"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……見ていましたの？ 誰でも弾いていいピアノなんて、はじめて見たものだから、つい。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "サロンで弾くより、ずっと緊張しましたわ。拍手が、すぐそばから聞こえるんですもの。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "encore",
+          "textJa": "もう一曲、聴かせてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "リクエストですの？ 仕方ありませんわね。……では、お屋敷では絶対に弾かせてもらえなかった、ポップスを一曲。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "applause",
+          "textJa": "輪の中で、いちばん大きく拍手する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ちょ、ちょっと、目立ちますわ！ ……もう。でも、悪い気はしませんわね。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_daily_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "剣士の足さばき",
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習場の端。{A}が、フェンシングの構えのまま細かく前後にステップを踏んでいる。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "アン・ギャルド。……あら、GM。フェンシングの足さばき、セーフティにも使えると思いますの。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "相手との間合いを一定に保って、仕掛けられた瞬間に半歩で詰める。レシーバーのダブルムーブも、フェイントと同じですわ。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "drill",
+          "textJa": "ドリルに組み込もう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ええ、喜んで。今日から「アシュコム式」……いえ、「セラフィナ式」と呼んでくださいな。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "show_team",
+          "textJa": "DBのみんなにも教えてやってくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "カミーユにも？ ふふ、彼女の足なら、すぐにわたくしより上手くなるかもしれませんわね。……負けませんけれど。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_daily_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "古めかしいフランス語",
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールーム。{A}が、ソフィーにフランス語で話しかけ、なぜか大笑いされていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……「まるで十八世紀の宮廷みたい」ですって。失礼ね。家庭教師の先生に、きちんと習いましたのに。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "「こんにちは、ご機嫌麗しゅう」が、今は誰も使わない言い回しだなんて。知らないことって、案外近くにあるものですわね。",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "elegant",
+          "textJa": "上品でいいじゃないか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "でしょう？ わたくしもそう思いますわ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……でも、ソフィーに今どきの言い方も教わることにしましたの。両方話せたら、無敵ですもの。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "study",
+          "textJa": "一緒に今どきの言い方を覚えよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "一緒に？ いいですわね。GMの発音、わたくしが直して差し上げます。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……あら、わたくしのほうが直されてしまいそう。負けませんわよ。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_daily_05",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "割り勘という作法",
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "チームの食事会。レストランのレジの前で、{A}がカードを差し出したまま固まっている。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、わたくしが全員分を払おうとしたら、ナオミに止められましたの。「割り勘でいいから」って。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "割り勘……みんなで同じだけ出す、ということですのね。おごられるのも、おごるのも、対等じゃないから？",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "equal",
+          "textJa": "そういうことだ。仲間は対等だから",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "対等……。ふふ、なんだかとても気に入りましたわ、その作法。次からは、わたくしもきっちり割りますわよ。一セント単位で。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "calc",
+          "textJa": "計算、手伝おうか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "け、計算くらいできますわ！ ……チップの分を入れると、ええと……。やっぱり、少しだけ手伝ってくださる？",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_daily_06",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "クォーターバックの目",
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習後のGM室。{A}がタブレットで相手クォーターバックの映像を、何度も止めては戻している。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "この人、投げる前に必ず一度、左を見ますの。でも、本当に投げるのは右。わたくし、三回も釣られましたわ。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "悔しい。目線に騙されるなんて、セーフティとして恥ですわ。……どうすれば見抜けるのかしら。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hips",
+          "textJa": "目じゃなく、腰と足を見るんだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "腰と足……。あ、本当。右に投げるときだけ、足先が少し開いていますわ。次は釣られません。",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "camille",
+          "textJa": "カミーユと一緒に見てみたらどうだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "コーナーバックの目線からも見てもらう、ということね。……二人で見れば、半分の時間で済みますわ。呼んできます。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_daily_07",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "執事からの小包",
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ロッカールーム。{A}が、英国の消印が押された小包を前に、そわそわしている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "昔からお世話になっている執事のハリスから。中身は……やっぱり。実家でいつも飲んでいた銘柄の紅茶と、ショートブレッドですわ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "同封のカードには、几帳面な字で「お嬢様、どうかお体を大切に」とだけ書かれていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……寂しくなんて、ありませんわよ。ただ、この字を見ると、少しだけ、ほんの少しだけ、ね。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "reply",
+          "textJa": "返事を書いたらどうだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ええ、書きますわ。「バスに乗れるようになりました」って。ハリス、きっと腰を抜かすわね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ありがとう、GM。少し、元気が出ましたわ。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "share",
+          "textJa": "ショートブレッド、みんなで分けよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いい考えね。ハリスのショートブレッドは世界一ですのよ。みんなに自慢しなくては。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_daily_08",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "ナイフとフォークの講習会",
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 50,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "カフェテリア。{A}の周りに、チームメイトが何人も集まっていた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "チャリティーの晩餐会がありますでしょう？ ビーが「フォークがたくさん並ぶと怖い」って言うものだから。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "外側から順番に使えばいいだけですわ。わたくしにとっては当たり前のことでも、誰かの役に立つなんて……少し、うれしいの。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "thanks",
+          "textJa": "みんなのために、ありがとう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら、お礼なんて。わたくしもバスの乗り方を教わりましたもの。お互いさまですわ。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "team_event",
+          "textJa": "晩餐会の前に、チーム全員でやろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "全員で？ ふふ、いいですわね。では、エトワール式マナー講座、本日開講ですわ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_daily_09",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "泥だらけのタックル",
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "雨上がりの練習場。タックル練習で、{A}のジャージが泥まみれになっていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ミスしましたわ。かわされるのが怖くて、腕だけで止めにいってしまったの。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "汚れるのは平気。でも、外して抜かれるのは許せませんわ。セーフティの後ろには、もう誰もいないんですもの。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "form",
+          "textJa": "肩から入って、足を止めずに運べ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "肩から、足を止めずに……。もう一本、お願いしますわ。泥なんて、勲章みたいなものですもの。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "textJa": "今日はここまでだ。体を冷やすな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……わかりましたわ。でも明日は、一本も外しません。覚えておいてくださいな。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_daily_10",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "サリーの庭",
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "乾いた風の吹く夕方の街角。{A}が、植え込みのサボテンを不思議そうに眺めていた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "サリーの家の庭には、薔薇が四百株ありましたの。雨が多くて、いつも緑が濃くて。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ここは雨がほとんど降らないのね。それでもこのサボテンたちは、こんなに堂々と咲いている。……少し、見習いたいわ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "plant",
+          "textJa": "部屋にサボテンを置いてみたらどうだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "サボテン……。いいですわね。水やりを忘れても許してくれそうですし。名前は……実家の執事にちなんで、ハリスにしますわ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "listen",
+          "textJa": "サリーの話をもっと聞かせてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら、長くなりますわよ？ まずは薔薇の品種から……ふふ、冗談ですわ。でも、聞いてくださるなら、少しだけ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_daily_11",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "スーパーのケーキ",
+      "when": {
+        "birthdayOf": "A"
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "カフェテリアの照明が、ふっと消えた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ろうそくの灯りとともに運ばれてきたのは、スーパーの箱に入った大きなケーキ。チームメイトたちの歌声が響く。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "え……わたくしの、誕生日？ どうして……書類、見ましたのね、GM！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "お屋敷では、毎年舞踏会でしたの。知らない大人ばかりで。……こんなに小さくて、こんなに温かいお祝い、はじめてですわ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "wish",
+          "textJa": "願い事をして、ろうそくを吹き消して",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "願い事は……ひみつですわ。でも、きっと叶うと思うの。今年は、自分の力で叶えるつもりですもの。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "piano",
+          "textJa": "お礼に、一曲弾いてくれないか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "では、カフェテリアの隅のキーボードで。……ハッピーバースデーを、自分で弾く主役なんて、前代未聞ですわね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_daily_12",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "最後の一線のドリル",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "昼の練習。センターフィールドの深い位置で、{A}がロングパスの落下点へ何度も走り込んでいる。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、見ていてくださる？ 今のは少し遅れましたわ。ボールが頂点に来る前に、角度を決めないと。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "わたくしの後ろには、エンドゾーンしかない。だから、いちばん最後に、いちばん正しく立っていたいの。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "angle",
+          "textJa": "一歩目の角度をもう一度確かめよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ええ。一歩目で勝負は決まる。……もう一本。今度は、完璧に。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "cheer",
+          "textJa": "今のは良かった。自信を持て",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ふふ。褒められるのは慣れていますけれど、GMに言われると、足が軽くなりますわね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_daily_13",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "保安検査場の戦い",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征の朝の空港。保安検査場の列で、{A}がトレーを前に困り顔をしていた。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "靴も脱ぎますの？ ベルトも？ ……今までは、裏口から専用の機体に乗っていたものだから。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それに、この紅茶の水筒、持ち込めないんですって。せっかく三分きっかりで淹れましたのに……。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "drink",
+          "textJa": "今ここで、みんなで飲み干そう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "検査場の前で、お茶会？ ……ふふ、悪くありませんわね。はい、紙コップを並べて。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "teach",
+          "textJa": "トレーの使い方を教える",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "靴はここ、パソコンは別……。覚えましたわ。帰りの便では、わたくしがみんなを案内しますわね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_daily_14",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "淑女は震えない",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 45,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "リカバリーの日のトレーニングルーム。氷風呂に肩まで浸かった{A}が、背筋だけはまっすぐ伸ばしていた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ふ、震えてなど、おりませんわ。淑女は、こ、このくらいで……っ。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "唇が少し紫色になっている。ローズゴールドの縦ロールの先が、氷水に浮かんでいた。",
+          "location": "gym"
+        }
+      ],
+      "choices": [
+        {
+          "id": "count",
+          "textJa": "残り一分、一緒に数えよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ろ、六十、五十九……。一人で数えるより、ずっと短く感じますわね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "towel",
+          "textJa": "出たら温かい紅茶を用意しておく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "紅茶……！ そのひと言で、あと三分は耐えられますわ。ミルクは後から、ですわよ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_daily_15",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "手づかみの祝杯",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 40,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合の夜のロッカールーム。テーブルには山盛りのハンバーガーとフライドポテト。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、見て。ナイフもフォークもなしで、手で食べますのよ。……こういうのが、試合の夜の作法なのね。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ソースが指についても、誰も気にしない。ふふ、試合のあとのごはんって、どうしてこんなにおいしいのかしら。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "join",
+          "textJa": "一緒に食べる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "どうぞ、こちらの席へ。……あら、GMの口元にケチャップ。ふふ、今夜は見逃して差し上げますわ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "watch",
+          "textJa": "輪の外から、その笑顔を見守る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GM、そんなところに立っていないで。……今夜の試合は、あなたの試合でもあるのですから。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

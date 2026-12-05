@@ -1,0 +1,478 @@
+{
+  "id": "seraphina_fan",
+  "events": [
+    {
+      "id": "seraphina_fan_01",
+      "kind": "FANSERVICE",
+      "trigger": "TALK",
+      "titleJa": "はじめてのパーカー",
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "romance": 0,
+      "fanService": 1,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日のショッピングモール。ジーンズにグレーのパーカー姿の女性が、こちらに手を振った。……{A}だった。",
+          "location": "shopping"
+        },
+        {
+          "speaker": "A",
+          "textJa": "な、何ですの、その顔。量販店で、自分で選んで買いましたのよ。全部で四十ドル。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ドレスより動きやすいのは認めますわ。でも、似合っているかどうかは……鏡を見ても、よくわかりませんの。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "nice",
+          "textJa": "よく似合っている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そ、そう。あら、当然でしょう？ わたくしが選んだのですもの。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "フードの紐、ずっと引っぱってしまいますわ。……落ち着かないの、照れくさくて。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "more_shopping",
+          "textJa": "ほかの店も見てみよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ええ、ぜひ。値札を見ながら選ぶのって、宝探しみたいで楽しいんですもの。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_fan_02",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "トマト缶の反乱",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF",
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "romance": 0,
+      "fanService": 1,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のチーム施設のキッチン。缶切りと格闘していた{A}の手元で、トマト缶が派手に跳ねた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "きゃっ！ ……ど、どうして缶詰が反撃してきますの！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "白いブラウスに、赤い水玉模様。縦ロールの先にも、ソースが一滴ぶら下がっていた。",
+          "location": "cafeteria"
+        }
+      ],
+      "choices": [
+        {
+          "id": "towel",
+          "textJa": "タオルを渡す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがとう。見なかったことにしてくださる？ 淑女の名誉にかかわりますの。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "cook_together",
+          "textJa": "残りのトマトで、一緒にパスタをつくろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "一緒に？ ……では、缶切りはあなたの係ですわ。わたくしは、ソースを混ぜる係。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_fan_03",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "波に浮かぶ練習",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "months": [
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "チームの休日のビーチ。つば広の帽子に、紺のクラシカルな水着の{A}が、波打ち際で立ち止まっていた。",
+          "location": "beach"
+        },
+        {
+          "speaker": "A",
+          "textJa": "プールなら泳げますのよ。でも、海は……波が来るたびに、足元がさらわれそうで。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、浮かぶ練習に付き合ってくださらない？ その、背中を少し支えてもらえれば……って、わたくし、何を頼んでいるのかしら。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "support",
+          "textJa": "背中を支えて、浮かぶのを手伝う",
+          "intimate": true,
+          "acceptLevel": 3,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……やっぱり、浮き輪をお借りしますわ！ 自分で頼んでおいて、恥ずかしくなってきましたの。",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……こ、このまま、手を離さないでくださいね。……あ、浮いていますわ。空が、広い。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "はい、もう十分！ 練習はおしまいですわ。……顔が熱いのは、日差しのせいですから。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "float_ring",
+          "textJa": "浮き輪を渡して、そばで見守る",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "浮き輪……。少し不格好ですけれど、安心ですわね。見ていてくださいな、沖まで行ってみせますわ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_fan_04",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "背中のファスナー",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 1,
+      "fanService": 2,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先のホテル。チャリティー晩餐会の直前、廊下で{A}に呼び止められた。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "深い青のドレス姿。けれど背中のファスナーが半分までしか上がっておらず、白い肩甲骨がのぞいている。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……いつもは、侍女が上げてくれていましたの。自分でやろうとしたら、手が届かなくて。GM、お願いできるかしら。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "zip",
+          "textJa": "上まで上げる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがとう。少し、くすぐったかったですわ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "次の遠征までに、自分で上げられるドレスを買っておきます。……たぶん。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "call_nico",
+          "textJa": "ニコを呼んでくる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ええ、そのほうが……。ニコなら、ついでに髪も整えてくれそうですものね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_fan_05",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "真夜中のランドリー",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 3,
+      "repeatable": true,
+      "cooldownDays": 180,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先のホテル、夜更けのコインランドリー。乾燥機の前で、バスローブ姿の{A}が膝を抱えていた。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM！？ み、見ないでくださる？ 湯上がりに、着替えまで全部洗濯機に入れてしまいましたの。パジャマも、ジャージも、全部。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "乾燥機があと二十分。来るときは誰もいなかったのに、今は廊下にほかのお客様の声がして……このローブ一枚では、戻れませんの。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "tracksuit",
+          "textJa": "部屋からチームのジャージを持ってくる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ジャージを……？ ……助かりますわ。そこの椅子に置いて、すぐ離れてくださいね。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "この恩は、紅茶十杯分でお返しします。……誰にも言わないこと、それも込みですわよ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "company",
+          "textJa": "乾燥機が止まるまで、隣で待つ",
+          "intimate": true,
+          "acceptLevel": 3,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "い、いいえ、それはさすがに無理ですわ！ 隣に座られたら、心臓がもちません！ ジャージを持ってきてくださる？",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ローブの合わせ、ちゃんと押さえていますから。こっちは見ないで、乾燥機だけ見ていてくださいな。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "回る乾燥機の音だけが響く二十分。終わるころには、{A}の頬の赤みも少し落ち着いていた。",
+              "location": "hotel"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

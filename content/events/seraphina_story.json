@@ -1,0 +1,877 @@
+{
+  "id": "seraphina_story",
+  "events": [
+    {
+      "id": "seraphina_story_01",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "名字のない新人",
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {},
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "トライアウトの翌朝。GM室のドアがノックもそこそこに開き、ローズゴールドの縦ロールが揺れた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ごきげんよう、GM。合格の通知、拝見しましたわ。……あら、驚いた顔。わたくしが受かるのは当然でしょう？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ひとつだけお願いがありますの。登録書類の名字、チームのみんなや記者には伏せていただけないかしら。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "GM",
+          "textJa": "アシュコム家の名前のことか。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ご存じでしたのね。ええ。あの名前で呼ばれた瞬間、わたくしのタックルもインターセプトも、全部「お嬢様の道楽」になる。それだけは嫌なの。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "promise",
+          "textJa": "約束する。ここでは、ただのセラフィナだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ただの、セラフィナ。ふふ、なんて素敵な響きかしら。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "では、ただのセラフィナとして、明日から誰より早く練習場に参りますわ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "play",
+          "textJa": "名前を隠すより、プレーで黙らせるほうが早い",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "まあ、言いますのね。……でも、嫌いじゃありませんわ、その考え方。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "いいでしょう。いつか名前が知られても、誰にも何も言わせないくらい、上手くなってみせます。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_story_02",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "洗濯機と泡の海",
+      "when": {
+        "phases": [
+          "PRESEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "after": [
+          "seraphina_story_01"
+        ]
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "合宿所のランドリールーム。消灯前の見回りでのぞくと、床一面が白い泡で埋まっていた。",
+          "location": "camp"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ち、違いますの！ これは、その……洗剤は多いほどよく落ちると思って。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "お屋敷では、出した服は翌朝には畳まれて戻ってきましたの。洗濯機というものに触れたのは、今夜がはじめてで……。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、誰かに頼むのは嫌。自分のユニフォームくらい、自分で洗えるようになりたいの。笑うなら、今のうちですわよ。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "teach",
+          "textJa": "笑わない。説明書を一緒に読もう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……「洗剤は線まで」。線、ありましたのね。こんなところに。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "覚えましたわ。二度と泡の海はつくりません。……たぶん。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "ask_maya",
+          "textJa": "マヤに聞くといい。家事の達人だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "マヤに？ ……頭を下げて教わるなんて、少し悔しいですけれど。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "いいえ、知らないことを知らないままにするほうが、ずっと悔しいわ。明日、聞いてみます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_story_03",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "17番のバス",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "after": [
+          "seraphina_story_02"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "朝の練習場。開始ぎりぎりに、{A}が息を切らして駆け込んできた。リボンが少し曲がっている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "お、遅れてはいませんわ。ぎりぎり、間に合いました。……バスというのは、時刻表どおりには来ないものですのね。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "実家が運転手付きの車をよこしてきましたの。毎朝送り迎えさせるって。もちろん、お断りしましたわ。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それで今朝はじめて、17番のバスに乗りましたの。小銭の払い方がわからなくて、後ろのご婦人に教わって……。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……でも不思議ね。窓から見るこの街、車の後部座席から見るより、ずっと近かったの。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "proud",
+          "textJa": "自分の足で来たんだな。立派だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら、当然でしょう？ ……と言いたいところですけれど、正直、少し誇らしいの。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日は一本早いバスにしますわ。遅刻の言い訳なんて、わたくしらしくありませんもの。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "app",
+          "textJa": "乗り換えアプリを入れておこう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "アプリ……？ 次のバスが今どこにいるか、地図でわかりますの？ 魔法みたい。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "文明の利器というものですわね。ありがたく使わせていただきます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_story_04",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "見出しの名前",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "after": [
+          "seraphina_story_03"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習後のロッカールーム。誰かのスマホに、ゴシップサイトの見出しが光っていた。「高級ホテル王の令嬢、ラスベガスでフットボール」。",
+          "location": "locker"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ざわつく室内を、{A}は背筋を伸ばしたまま通り過ぎ、GM室の前でようやく足を止めた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……知られてしまいましたわ。記者の方が、トライアウトの映像まで探し出して。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "明日から、みんなはわたくしをどう見るのかしら。「お金で枠を買った新人」？ 「すぐ飽きて帰るお嬢様」？",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "平気ですわ。こんなことで泣くほど、わたくしは弱く……ありません、のに。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "numbers",
+          "textJa": "トライアウトの数字は嘘をつかない。君は実力で受かった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ええ。40ヤード走も、カバーのドリルも、全部わたくしの記録ですわ。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "そうよね。名前が知られたって、記録は一ヤードも変わらない。……ありがとう、GM。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "team",
+          "textJa": "チームのみんなには、自分の言葉で話してみないか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "自分の言葉で……。隠れていたのはわたくしのほうですものね。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日のミーティングの前に、少しだけ時間をくださる？ 逃げずに、話してみますわ。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_story_05",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "父からの申し出",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "after": [
+          "seraphina_story_04"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ディープパスを抜かれ、試合を落とした翌日。GM室の電話に、アシュコム・ホテルズの秘書から連絡が入った。",
+          "location": "office"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "用件は、球団への大口のスポンサー契約。そして「お嬢様の出場機会について、ご配慮を」。GMはその場で断った。",
+          "location": "office"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕方、ドアの前に{A}が立っていた。紫がかった青い瞳が、赤く滲んでいる。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……父の秘書から聞きましたわ。わたくしが試合で負けたから、父は「助けて」くださるおつもりだったのね。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "いちばん悔しいのは父じゃないの。昨日、抜かれたのが本当にわたくしの力不足だったこと。それを認めるのが……こんなに苦しいなんて。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "earned",
+          "textJa": "出場機会は、フィールドで勝ち取るものだ。だから断った",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ええ。そう言ってくださると思っていましたわ。だから、ここに来たの。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "昨日のプレー、映像で見せてくださる？ 負けを認めないと、次には進めませんもの。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "learn",
+          "textJa": "負けを認められるのは強さだ。昨日の失点から学ぼう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "負けを認めるのが、強さ……。そんなこと、誰も教えてくれませんでしたわ。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "いいわ。認めます。昨日のわたくしは遅かった。……だから明日のわたくしは、もっと速くなる。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_story_06",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "家計簿とディープゾーン",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "after": [
+          "seraphina_story_05"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの夕方。スーパーの袋を両手に提げた{A}と、駐車場で鉢合わせた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あら、GM。見て、今日のトマト、二個で一ドル九十九セントでしたの。昨日より安いのよ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "自分のお給料で暮らしてみたら、はじめてわかったことがたくさんありますの。家計簿もつけていますわ。毎晩、自炊も。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それでね、気づいたの。値札を見比べるのと、クォーターバックの目線を読むのって、少し似ていますのよ。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "どこに価値があるか、どこが空いているか。ちゃんと見れば、最初からそこに書いてある。……わたくし、ずっと見ていなかったのね。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "read",
+          "textJa": "その目で、ディープゾーンを読み切ろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ええ。目線、腰の向き、レシーバーの歩幅。全部、値札みたいに読んでみせますわ。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "フェンシングの間合いとも同じ。半歩先に立っていれば、ボールのほうから来るの。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "dinner",
+          "textJa": "今夜の献立は？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ミネストローネですわ。マヤ直伝なの。……玉ねぎで三回泣きましたけれど。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "お屋敷のシェフの料理より、ずっと不格好。でも、わたくしがつくった味がしますの。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_story_07",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "ふつうの席から",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "after": [
+          "seraphina_story_06"
+        ],
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "大一番の前夜。照明の落ちたスタジアムのフィールドで、{A}がひとりバックペダルを繰り返していた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM。明日、母がイギリスから見に来ますの。……貴賓席ではなくて、ゴール裏の一般席に。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "チケットは、わたくしのお給料で買いましたわ。母ったら、電話の向こうで「列に並ぶなんてはじめて」って、少し楽しそうでしたの。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "明日は、アシュコムの娘としてじゃなくて、エトワールのセーフティとしてプレーするところを見てほしいの。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから……サイドラインから、わたくしを見ていて。最後の一線は、わたくしが守りますから。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "watch",
+          "textJa": "見ている。最後の一線は、君に任せた",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ふふ。任された以上、一本も通しませんわ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "あら、当然でしょう？ わたくしを誰だと思って？ ……エトワールのセーフティですわ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "enjoy",
+          "textJa": "肩の力を抜け。君らしく守ればいい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "わたくしらしく……。剣を構えるときと同じね。力むと、切っ先が遅れる。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "落ち着いて、背筋を伸ばして、待つ。それがわたくしの守り方ですわ。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_story_08",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "わたくしの名前で",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "after": [
+          "seraphina_story_07"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "romance": 0,
+      "weight": 8,
+      "fanService": 0,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "シーズン後のオフ。{A}に呼び出されたのは、街外れのバス停だった。手には小さな鍵が光っている。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ごきげんよう、GM。見て、新しい部屋の鍵ですわ。家賃は全部、自分のお給料から。小さいけれど、窓から17番のバスが見えるの。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それとね、来季のユニフォームの背中、名前を変えてもらいましたの。「SERAPHINA」から「ASHCOMBE」に。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "もう隠しませんわ。家の名前に守られるんじゃなくて、わたくしのプレーでこの名前の意味を塗り替えるの。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "バスも、スーパーも、料理も、負けを認めることも。この一年で全部覚えましたわ。……GMが、隣で見ていてくださったから。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "proud",
+          "textJa": "その名前は、もう君自身の名前だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ええ。セラフィナ・アシュコム。今なら胸を張って名乗れますわ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "来季も、いちばん近くで見ていてくださいな。約束ですわよ、GM。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "tea",
+          "textJa": "新しい部屋で、紅茶をごちそうしてくれるか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら、もちろん。スーパーで買った、一箱三ドルの茶葉ですけれど。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも淹れ方だけは一流ですわ。……ふふ、はじめてのお客様ね、GM。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

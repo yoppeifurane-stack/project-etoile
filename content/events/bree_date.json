@@ -1,0 +1,554 @@
+{
+  "id": "bree_date",
+  "events": [
+    {
+      "id": "bree_date_01",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "ガターでもアガる",
+      "when": {
+        "locations": [
+          "bowling"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ネオンが光るボウリング場。ブリーが、ラメ入りのピンクのボールを選んで振り返った。",
+          "location": "bowling"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あたし、ここ大好き！ 音楽とライトとピンの音、全部アガるの。……スコアはまあ、聞かないで。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "一投目、ボールは勢いよくガターへ。ブリーはなぜか両手を挙げて笑っている。",
+          "location": "bowling"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今のフォーム、かわいかったでしょ？ 倒れなくても、楽しかったら勝ち！",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "all_in",
+          "textJa": "次はストライクを狙おう。投げ方を一緒に考える",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "え、GM本気モード？ ……よし、スロットのレシーバーなめないでよ！ 狙うのは真ん中のすき間！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "二投目、ピンが派手な音を立ててはじけた。ブリーが跳びはねてハイタッチを求めてくる。",
+              "location": "bowling"
+            }
+          ]
+        },
+        {
+          "id": "enjoy",
+          "textJa": "ブリーのルールでいこう。楽しんだら勝ちだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "話わかる〜！ じゃあ次はGMも変なフォームで投げてね。決まり！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_date_02",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "おそろい探し",
+      "when": {
+        "locations": [
+          "shopping"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 75,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "週末のショッピングモール。ブリーがアクセサリー売り場で、小さなチャームを二つ並べている。",
+          "location": "shopping"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえGM、これどう？ 星のチャーム。金とピンクで、色ちがい。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あたし、おそろいのものに弱いの。持ってるとね、離れてても一緒にいる感じがするじゃん？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "match",
+          "textJa": "じゃあ、金のほうをもらおう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "やった！ じゃあ、あたしはピンク。……ふふ、キーケースに付けとく。毎日見るとこに。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "carry",
+          "textJa": "荷物持ちに専念しよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "え〜、おそろいはスルー？ ……ま、いっか。次の店も付き合ってもらうからね！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_date_03",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "静かすぎる展示室",
+      "when": {
+        "locations": [
+          "museum"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "美術館の展示室。ひそひそ声しか聞こえない空間で、ブリーがそわそわと周りを見回している。",
+          "location": "museum"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ごめん、正直に言っていい？ あたし、こういう静かなとこ、ちょっと苦手かも。しゃべっちゃだめって思うと、逆にしゃべりたくなる。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "それでも、ネオン管を使った現代アートの前で、ブリーの足がふと止まった。",
+          "location": "museum"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あ、これは好き。ネオンって、美術館にもあるんだ。",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "その作品をもう少し見ていこう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "うん。……なんか、ベガスの夜を額縁に入れたみたい。苦手な場所にも、好きなもの、あるんだね。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "連れてきてくれて、ありがと。次はあたしの好きな場所ね！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "cafe",
+          "textJa": "外のカフェで、好きなだけしゃべろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "助かった〜！ もう息止めてるみたいだったの。さ、何から話そっか！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_date_04",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "観覧車のてっぺん",
+      "when": {
+        "locations": [
+          "amusement_park"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の遊園地。大きな観覧車のゴンドラが、ゆっくりと街の灯りの上へ昇っていく。",
+          "location": "amusement_park"
+        },
+        {
+          "speaker": "A",
+          "textJa": "見て、あそこ。あたしが前に働いてたプールクラブ。で、あっちがスタジアム。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "同じ街なのに、前は全然つながってなかったんだよね。……今は、線でつながって見える。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ゴンドラがてっぺんに差しかかる。ブリーは窓の外を見たまま、小さく息をついた。",
+          "location": "amusement_park"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……こういうとき、黙っててもいい相手って、貴重だね。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "quiet",
+          "textJa": "何も言わずに、同じ景色を見る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ふふ。ほんとに黙ってくれた。そういうとこだよ、GM。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "connect",
+          "textJa": "その線を引いたのは、ブリーだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あたし？ そっか。そうだったら、うれしいな。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_date_05",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "丘の上のネオン",
+      "when": {
+        "locations": [
+          "drive"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のドライブ。街を見下ろす丘の駐車場に車を停めると、ブリーが窓を開けて夜風を入れた。",
+          "location": "drive"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ここ、ローカルしか知らない穴場なの。ネオン全部、ひとりじめ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ねえGM。ちょっとだけ、手、つないでもいい？ 景色がきれいすぎて、なんか誰かと分けたくなっちゃった。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hold",
+          "textJa": "ブリーが望むなら",
+          "intimate": true,
+          "acceptLevel": 3,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……や、やっぱ今のなし！ 自分で言っといて、心臓うるさすぎる。ハイタッチで！",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あったかい。えへへ、ネイル、引っかからないように気をつけるね。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "二人はしばらく何も言わず、街の灯りを眺めていた。",
+              "location": "drive"
+            }
+          ]
+        },
+        {
+          "id": "high_five",
+          "textJa": "ハイタッチで、景色に乾杯しよう",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ハイタッチ！ ……うん、それもアガる。言ってみただけだから、気にしないでね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_date_06",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "ネオンの下で言いたいこと",
+      "when": {
+        "locations": [
+          "night_view"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 5
+        },
+        "after": [
+          "bree_story_08"
+        ]
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "街を一望できる夜景スポット。遠くの大通りで、あのビルボードのブリーが光っている。",
+          "location": "night_view"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえGM。あたし、この街の顔になれたでしょ。ずっと欲しかったもの、ひとつ手に入れたの。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "人の気持ちを読むの、得意なはずなのに……自分の気持ちだけ、ずっと気づかないふりしてた。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "「遊んでるだけ」じゃないって、最初に信じてくれた人。あたし、GMのことが好き。チームのGMとしてじゃなくて、特別な人として。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "返事は急がなくていいよ。言わないと、この夜景に負けちゃう気がしただけだから。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "自分も、同じ気持ちだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ほんと？ うそ、どうしよ。それ、マジで……アガる、とかじゃ足りない。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今日のこと、ネイルに描いて残しとく。星ふたつ、並べて。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "大切に思っている。でも、今の関係のままでいたい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そっか。うん、ちゃんと答えてくれてありがと。言えてすっきりした。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日からも、いつものあたしでいるから。ほら、帰りにカラオケ寄ってこ！ 一曲だけ、ね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

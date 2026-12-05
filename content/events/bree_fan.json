@@ -1,0 +1,473 @@
+{
+  "id": "bree_fan",
+  "events": [
+    {
+      "id": "bree_fan_01",
+      "kind": "FANSERVICE",
+      "trigger": "TALK",
+      "titleJa": "借りもののワンピース",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "romance": 0,
+      "fanService": 1,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの日の街角。待ち合わせ場所に現れたブリーは、いつものショートパンツではなく、淡い色の清楚なワンピースを着ていた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……な、なに。じっと見ないで。ニコとソフィーに「たまには違う系統も」って着せられたの。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "裾がひらひらして落ち着かないし、歩き方まで変になるし……ねえ、似合ってないなら、正直に言って？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "nice",
+          "textJa": "よく似合っている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ、そういうの、ストレートに言う？ ……ありがと。今日はこのままでいる。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "usual",
+          "textJa": "いつものブリーらしい服も見たいな",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "でしょ！ ……でも、褒めてくれないのはそれはそれでくやしい！ 次はもっとすごいの着てくる！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_fan_02",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "パック顔の夜",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF",
+          "RECOVERY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "romance": 0,
+      "fanService": 1,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のカフェテリア。明かりをつけると、白いシートマスクを顔に貼ったブリーが、ペディキュアの途中で固まっていた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ぎゃっ！ GM！？ 今のなし、見なかったことにして！ この時間なら誰も来ないと思ったのに！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ゆるいTシャツにもこもこのショートパンツ。爪先には乾きかけのピンクのラメが光っている。",
+          "location": "cafeteria"
+        }
+      ],
+      "choices": [
+        {
+          "id": "leave",
+          "textJa": "見なかったことにして、静かに出ていく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがと。明日の朝、ツヤツヤの顔で会うから。それで帳消しね！",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "wait",
+          "textJa": "乾くまで、温かいお茶を淹れてくる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……え、優しい。じゃあ、お言葉に甘えて。マスク取ったら、顔見て笑わないでよ？",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_fan_03",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "湖畔のひも",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "months": [
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "チームの休日。郊外の湖のビーチで、ピンクのビキニ姿のブリーが、首の後ろに手を回して困った顔をしていた。小麦色のお腹で、へそピアスがきらりと光る。",
+          "location": "beach"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、ちょっといい？ 首のひも、ほどけかけてて。ネイル塗りたてで、うまく結べないの。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……って、待って。プールクラブじゃ毎日見てた格好なのに、GMの前だと急に恥ずかしいんだけど！",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "tie",
+          "textJa": "後ろを向いてくれ。結ぶだけだ",
+          "intimate": true,
+          "acceptLevel": 3,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……ごめん、やっぱ自分でやる！ タオルで隠しながらなら、なんとか！",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "う、うん。……くすぐったい！ ちょ、笑っちゃうから早く！",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……はい、終わり！ この話はおしまい！ よし、湖まで競走ね！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "towel",
+          "textJa": "タオルを渡して、ニコを呼んでくる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あ、ニコ！ その手があった。……ありがと、GM。戻ってきたら、ビーチボールで勝負ね！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_fan_04",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "ほっぺたの自撮り",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 1,
+      "fanService": 2,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征帰りの搭乗口。隣に座ったブリーが、スマホを掲げてぐっと身を寄せてきた。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ファンの人に、移動日の一枚送ろうと思って。GM、もうちょっとこっち。画面に入らないじゃん。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "金からピンクに変わる髪がふわりと肩にかかり、甘い香りがした。頬と頬が、ほとんど触れそうな距離だ。",
+          "location": "airport"
+        }
+      ],
+      "choices": [
+        {
+          "id": "lean",
+          "textJa": "そのまま、画面に収まる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい、エトワール！ ……撮れた。ふふ、GM、顔かたすぎ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……これ、ファンに送るのやめとこ。あたしだけのフォルダに入れとく。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "shoot",
+          "textJa": "ブリーをひとりで撮ってあげよう",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "え、撮ってくれるの？ じゃあネオンっぽい照明の前で！ ……うん、盛れてる。さすが！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_fan_05",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "湯上がりの帯",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 3,
+      "repeatable": true,
+      "cooldownDays": 180,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先のホテル。夜、廊下の製氷機に向かうと、バスローブ姿のブリーが濡れた髪のまま立ち尽くしていた。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。お風呂上がりにペディキュアも手のネイルも塗っちゃって、ペットボトルの蓋が開けられないの。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "しかもローブの帯、ゆるんできてるのに、爪が乾くまで結び直せなくて。……ちょっと、その顔！ 笑うなら、せめて蓋を開けてからにして！",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "bottle",
+          "textJa": "目をそらして蓋だけ開け、チームメイトを呼ぶ",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "助かった……。あ、こっち見なくていいから！ 帯は、ひじで押さえとく！",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……明日の朝、ラテおごるね。今夜のことは、口止め料込みで。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "belt",
+          "textJa": "蓋を開け、目をそらしたまま帯を結び直す",
+          "intimate": true,
+          "acceptLevel": 3,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "ま、待って、帯はいい！ 自分でやる！ ネイルは……犠牲にする！",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……う、うん。前は向かないでね。……そう、ぎゅって。……ありがと。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "その瞬間、隣の部屋のドアが開いた。顔を出したチームメイトと目が合い、ブリーの悲鳴が廊下に響いた。",
+              "location": "hotel"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
