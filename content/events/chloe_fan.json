@@ -543,24 +543,24 @@
       "id": "chloe_fan_07",
       "kind": "FANSERVICE",
       "trigger": "AUTO",
-      "titleJa": "湯上がりの帯",
-      "when": {
-        "dayKinds": [
-          "OFF"
-        ],
-        "slots": [
-          "NIGHT"
-        ]
-      },
+      "titleJa": "乾燥機が止まるまで",
       "cast": [
         {
           "role": "A",
           "char": "chloe"
         }
       ],
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
       "requires": {
         "level": {
-          "A": 4
+          "A": 3
         }
       },
       "romance": 1,
@@ -569,28 +569,33 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "オフの日、チームで出かけた温泉宿。夜、湯上がりの休憩所をのぞくと、浴衣姿のクロエが帯を手に困っていた。",
-          "location": "onsen"
-        },
-        {
-          "speaker": "A",
-          "textJa": "あ、GM。帯の結び方が分からなくて。ゲントには、こういうものがないので。",
-          "expression": "NORMAL"
+          "textJa": "夜のクラブハウス。洗濯室から、乾燥機の回る低い音がする。のぞくと、シャワーを浴びたばかりのクロエが、乾いたブランケットの山を前にしていた。",
+          "location": "locker"
         },
         {
           "speaker": "NARRATION",
-          "textJa": "頬は湯で赤く染まり、まとめた深紅の髪から湯気が立っている。前を押さえた浴衣の合わせは、少しゆるい。"
+          "textJa": "細い肩ひものキャミソールに、ショートパンツ。首にかけたタオルの下で、湯上がりの肌がまだほんのり赤い。"
         },
         {
           "speaker": "A",
-          "textJa": "後ろで結んでもらえますか？ ……背中を向けていれば、照れずに済むと思うので。",
+          "textJa": "あ、GM。遠征用のブランケット、全員分です。業者さんに出すと柔軟剤の匂いがきつくて、眠れなくなる子がいるので。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……この格好ですか？ 着替える前に乾燥機が止まっちゃって。温かいうちにたたまないと、しわになるんですよ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "大きいから、ひとりだと角がそろわなくて。向こうの端、持ってもらえますか。……近くなるのは、たたみ方の都合です。",
           "expression": "SHY"
         }
       ],
       "choices": [
         {
-          "id": "tie_obi",
-          "textJa": "後ろに回って、帯を結ぶ",
+          "id": "fold_together",
+          "textJa": "向こうの端を持って、一緒にたたむ",
           "intimate": true,
           "acceptLevel": 4,
           "effects": [
@@ -602,32 +607,36 @@
           ],
           "reply": [
             {
+              "speaker": "NARRATION",
+              "textJa": "端と端を合わせるたびに、ふたりの距離が縮まっていく。最後のひと折りで、クロエの指がGMの手に重なった。石けんの匂いがした。"
+            },
+            {
               "speaker": "A",
-              "textJa": "……ん、ちょっと苦しいくらいが、ちょうどいいみたいです。……ああ、だめですね。背中を向けてても、結局照れてる。",
+              "textJa": "……はい、きれいにそろいました。ふふ、角を合わせるのって、思ったより照れますね。",
               "expression": "SHY"
             },
             {
               "speaker": "A",
-              "textJa": "ありがとうございます。今度、結び方を教えてください。……自分で覚えるのは、もう少しあとでいいかな。",
+              "textJa": "次の一枚は、もう少しゆっくりたたみましょうか。まだ十枚以上ありますから。",
               "expression": "SMILE"
             }
           ],
           "refusal": [
             {
               "speaker": "A",
-              "textJa": "……やっぱり、自分でやってみます。言い出しておいて、ごめんなさい。思ってたより、ずっと照れくさくて。",
-              "expression": "SHY"
+              "textJa": "……と頼みかけて、やめておきます。この格好でブランケットの端と端は、さすがに近すぎますね。",
+              "expression": "NORMAL"
             },
             {
               "speaker": "A",
-              "textJa": "スタッフの方に聞いてきますね。GMは、先に夕涼みでもしててください。",
-              "expression": "NORMAL"
+              "textJa": "先にパーカーを着てきます。そのあいだ、乾燥機の番をお願いしてもいいですか？ 止まったら、扉を開けておくだけでいいので。",
+              "expression": "SMILE"
             }
           ]
         },
         {
-          "id": "ask_staff",
-          "textJa": "宿のスタッフを呼んでくる",
+          "id": "wait_outside",
+          "textJa": "「何か羽織ってからにしよう」と廊下で待つ",
           "decline": true,
           "effects": [
             {
@@ -639,8 +648,12 @@
           "reply": [
             {
               "speaker": "A",
-              "textJa": "あ、そうですね。そのほうがきれいに結べますよね。……ふふ、GMらしい。ありがとうございます。",
+              "textJa": "……そうですね。気がつかなくて、ごめんなさい。GMって、ちゃんとしてるなあ。",
               "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "数分後、ぶかぶかのパーカー姿で戻ってきたクロエは、何事もなかったように「はい、そっちの端」とブランケットを差し出した。"
             }
           ]
         }
