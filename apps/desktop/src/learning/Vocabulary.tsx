@@ -55,12 +55,15 @@ export function Vocabulary({
   uses = null,
   partner = null,
   cue = directorCue,
+  time,
 }: {
   api: LearningApi;
   voice: Voice;
   uses?: UsesApi | null;
   partner?: PartnerApi | null;
   cue?: Cue;
+  /** The game's time of day (the place of the study: the library by day, the cafe after). */
+  time?: StudyTime | undefined;
 }) {
   const [tab, setTab] = useState<Tab>('STUDY');
   const [prefs, setPrefsState] = useState<LearnPrefs>(() => loadLearnPrefs());
@@ -78,7 +81,7 @@ export function Vocabulary({
           </button>
         ))}
       </div>
-      {tab === 'STUDY' && <Study api={api} voice={voice} prefs={prefs} cue={cue} {...(uses ? { onUse: () => setTab('USE') } : {})} {...(partner ? { partner } : {})} />}
+      {tab === 'STUDY' && <Study api={api} voice={voice} prefs={prefs} cue={cue} time={time} {...(uses ? { onUse: () => setTab('USE') } : {})} {...(partner ? { partner } : {})} />}
       {tab === 'USE' && uses && <Uses api={uses} wallet={async () => (await api.today(false)).wallet} />}
       {tab === 'STATS' && <Stats api={api} />}
       {tab === 'DECKS' && <Decks api={api} />}
@@ -89,6 +92,14 @@ export function Vocabulary({
 
 const ACCENTS = ['é', 'è', 'ê', 'à', 'ç', 'ô', 'û', 'î', 'ï', 'ë', 'ù', 'œ'] as const;
 const MINUTES = [5, 10, 20] as const;
+export type StudyTime = 'day' | 'evening' | 'night';
+/** Seconds a card takes, for the estimate of today's study (T9-04): a review, a new card. */
+const SECONDS_DUE = 8;
+const SECONDS_FRESH = 15;
+/** Today's study in minutes (at least one). */
+export function estimateMinutes(due: number, fresh: number): number {
+  return Math.max(1, Math.round((due * SECONDS_DUE + fresh * SECONDS_FRESH) / 60));
+}
 
 type Earned = Readonly<Record<PointType, number>>;
 const noPoints: Earned = { IT: 0, TD: 0, MP: 0 };
@@ -102,7 +113,23 @@ interface Session {
   readonly answered: number;
 }
 
-function Study({ api, voice, prefs, cue, onUse, partner }: { api: LearningApi; voice: Voice; prefs: LearnPrefs; cue: Cue; onUse?: () => void; partner?: PartnerApi }) {
+function Study({
+  api,
+  voice,
+  prefs,
+  cue,
+  time,
+  onUse,
+  partner,
+}: {
+  api: LearningApi;
+  voice: Voice;
+  prefs: LearnPrefs;
+  cue: Cue;
+  time: StudyTime | undefined;
+  onUse?: () => void;
+  partner?: PartnerApi;
+}) {
   // Her face and her last line during a session (T9-01).
   const [talk, setTalk] = useState<TalkState>(TALK_START);
   const [face, setFace] = useState<PartnerFace>('NORMAL');
@@ -146,7 +173,8 @@ function Study({ api, voice, prefs, cue, onUse, partner }: { api: LearningApi; v
   }, []);
   if (error) return <p role="alert">{error}</p>;
   if (!today) return <p>{t('app.loading')}</p>;
-  const start = (minutes: number | null) => {
+  /** A session: minutes, reviews only (`null`), or today's study (every card, no time). */
+  const start = (minutes: number | null | 'TODAY') => {
     const queue = minutes === null ? today.due : [...today.due, ...today.fresh];
     if (queue.length === 0) return;
     setDone(null);
@@ -155,7 +183,7 @@ function Study({ api, voice, prefs, cue, onUse, partner }: { api: LearningApi; v
     setFace('NORMAL');
     setLine(null);
     say('START', 'start');
-    setSession({ queue, index: 0, until: minutes === null ? null : Date.now() + minutes * 60_000, earned: noPoints, answered: 0 });
+    setSession({ queue, index: 0, until: typeof minutes === 'number' ? Date.now() + minutes * 60_000 : null, earned: noPoints, answered: 0 });
   };
   if (session) {
     const card = session.queue[session.index];
@@ -172,6 +200,9 @@ function Study({ api, voice, prefs, cue, onUse, partner }: { api: LearningApi; v
         dayPoints={today.capped}
         cap={today.cap}
         voice={audio ? voice : null}
+        time={time}
+        autoNext={prefs.autoNext}
+        onPaused={(ms) => setSession((s) => (s && s.until !== null ? { ...s, until: s.until + ms } : s))}
         onAnswer={(verdict, ms, text) => {
           const next = afterAnswer(talk, verdict);
           setTalk(next.state);
@@ -235,7 +266,20 @@ function Study({ api, voice, prefs, cue, onUse, partner }: { api: LearningApi; v
           )}
         </p>
       )}
-      <div className="learn-buttons">
+      <button
+        type="button"
+        className="learn-today"
+        onClick={() => start('TODAY')}
+        disabled={today.due.length + today.fresh.length === 0}
+      >
+        <span className="learn-today-title">{t('learn.todayStudy')}</span>
+        <span className="learn-today-est">
+          {today.due.length + today.fresh.length === 0
+            ? t('learn.todayNone')
+            : t('learn.todayEstimate', { min: estimateMinutes(today.due.length, today.fresh.length), n: today.due.length + today.fresh.length })}
+        </span>
+      </button>
+      <div className="learn-buttons learn-small">
         {MINUTES.map((m) => (
           <button key={m} type="button" onClick={() => start(m)} disabled={today.due.length + today.fresh.length === 0}>
             {t('learn.minutes', { n: m })}
@@ -254,6 +298,9 @@ function Study({ api, voice, prefs, cue, onUse, partner }: { api: LearningApi; v
 }
 
 
+const AUTO_NEXT_MS = 800;
+const SWIPE_PX = 60;
+
 function QuestionView({
   card,
   item,
@@ -262,6 +309,9 @@ function QuestionView({
   dayPoints,
   cap,
   voice,
+  time,
+  autoNext,
+  onPaused,
   onAnswer,
   onNext,
   onQuit,
@@ -273,6 +323,11 @@ function QuestionView({
   dayPoints: number;
   cap: number;
   voice: Voice | null;
+  time: StudyTime | undefined;
+  /** Next by itself 0.8 s after a right answer (a setting, T9-04). */
+  autoNext: boolean;
+  /** A pause ended after this long (a timed session is lengthened by it). */
+  onPaused: (ms: number) => void;
   onAnswer: (verdict: Verdict, ms: number, text?: string) => Promise<ReviewOutcome>;
   onNext: (outcome: ReviewOutcome | null) => void;
   onQuit: () => void;
@@ -307,9 +362,97 @@ function QuestionView({
       el?.setSelectionRange(at + ch.length, at + ch.length);
     });
   };
+  const [paused, setPaused] = useState<number | null>(null);
+  const nexted = useRef(false);
+  const goNext = () => {
+    if (!result || nexted.current) return;
+    nexted.current = true;
+    onNext(result.outcome);
+  };
+  const pause = () => setPaused(performance.now());
+  const resume = () => {
+    if (paused !== null) onPaused(performance.now() - paused);
+    setPaused(null);
+  };
+  const pick = (i: number) => {
+    if (result || q.answer.kind !== 'CHOICE' || i >= q.answer.choices.length) return;
+    if (card.mode === 'SOUND' && voice === null) return;
+    setPicked(i);
+    void submit(scoreChoice(i, q.answer));
+  };
+  const replay = () => {
+    if (q.prompt.kind === 'AUDIO') say(q.prompt.speak);
+    else if (result) say(withArticle(item));
+  };
+  // The keys (T9-04): 1–4 answer, Enter next, Space hear again, Esc pause.
+  const keys = useRef({ goNext, pick, replay, pause, resume, paused, result });
+  keys.current = { goNext, pick, replay, pause, resume, paused, result };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+      const k = keys.current;
+      const el = e.target as HTMLElement | null;
+      const typing = el?.tagName === 'INPUT' || el?.tagName === 'TEXTAREA' || el?.tagName === 'SELECT';
+      // a focused button takes its own Enter and Space
+      const button = el?.tagName === 'BUTTON' && !(el as HTMLButtonElement).disabled;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (k.paused !== null) k.resume();
+        else k.pause();
+        return;
+      }
+      if (k.paused !== null || typing) return;
+      if (/^[1-4]$/.test(e.key) && !k.result) {
+        e.preventDefault();
+        k.pick(Number(e.key) - 1);
+      } else if (e.key === 'Enter' && k.result && !button) {
+        e.preventDefault();
+        k.goNext();
+      } else if (e.key === ' ' && !button) {
+        e.preventDefault();
+        k.replay();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+  // Next by itself after a right answer, once the points are in (never after a wrong one).
+  useEffect(() => {
+    if (!autoNext || paused !== null || result?.verdict !== 'CORRECT' || !result.outcome) return;
+    const id = setTimeout(() => keys.current.goNext(), AUTO_NEXT_MS);
+    return () => clearTimeout(id);
+  }, [autoNext, paused, result]);
+  // A swipe to the left after the answer is next (the iPhone).
+  const touch = useRef<{ x: number; y: number } | null>(null);
   const p = q.prompt;
+  const remaining = progress.of - progress.at + 1;
   return (
-    <div className="learn-question">
+    <div
+      className="learn-question"
+      onTouchStart={(e) => {
+        const tch = e.touches[0];
+        touch.current = tch ? { x: tch.clientX, y: tch.clientY } : null;
+      }}
+      onTouchEnd={(e) => {
+        const from = touch.current;
+        const tch = e.changedTouches[0];
+        touch.current = null;
+        if (!from || !tch) return;
+        const dx = tch.clientX - from.x;
+        if (dx < -SWIPE_PX && Math.abs(tch.clientY - from.y) < Math.abs(dx) / 2) goNext();
+      }}
+    >
+      <div className="learn-topbar">
+        {time && <span className="learn-place">{tk(`learn.place.${time}`)}</span>}
+        <span className="learn-remaining">{t('learn.remaining', { n: remaining })}</span>
+        <span className="learn-bar" role="progressbar" aria-label={t('learn.progress', { at: progress.at, of: progress.of })} aria-valuemin={0} aria-valuemax={progress.of} aria-valuenow={progress.at - 1}>
+          <span style={{ width: `${((progress.at - 1) / Math.max(1, progress.of)) * 100}%` }} />
+        </span>
+        <span className="learn-day">{t('learn.dayPoints', { n: fmt(dayPoints), cap })}</span>
+        <button type="button" className="learn-pause-button" onClick={pause} aria-label={t('learn.pause')}>
+          ⏸
+        </button>
+      </div>
       <div className="learn-prompt">
         {p.kind === 'WORD' && <p className="learn-word" lang="fr">{p.text}</p>}
         {p.kind === 'WORD' && card.mode === 'RECOG' && (
@@ -349,11 +492,7 @@ function QuestionView({
                 type="button"
                 disabled={result !== null || voice === null}
                 aria-pressed={picked === i}
-                onClick={() => {
-                  if (q.answer.kind !== 'CHOICE') return;
-                  setPicked(i);
-                  void submit(scoreChoice(i, q.answer));
-                }}
+                onClick={() => pick(i)}
               >
                 {t('learn.pick', { n: i + 1 })}
               </button>
@@ -369,11 +508,7 @@ function QuestionView({
               disabled={result !== null}
               aria-pressed={picked === i}
               className={result ? (i === (q.answer as { correct: number }).correct ? 'right' : picked === i ? 'wrong' : '') : ''}
-              onClick={() => {
-                if (q.answer.kind !== 'CHOICE') return;
-                setPicked(i);
-                void submit(scoreChoice(i, q.answer));
-              }}
+              onClick={() => pick(i)}
             >
               <kbd className="learn-key" aria-hidden="true">
                 {i + 1}
@@ -408,10 +543,11 @@ function QuestionView({
       )}
       {result && <Feedback item={item} verdict={result.verdict} outcome={result.outcome} say={voice ? say : null} />}
       <div className="learn-footer">
-        <span>{t('learn.progress', { at: progress.at, of: progress.of })}</span>
-        <span>{t('learn.dayPoints', { n: fmt(dayPoints), cap })}</span>
+        <span className="learn-keys" aria-hidden="true">
+          {t(result ? 'learn.keysAfter' : q.answer.kind === 'TYPED' ? 'learn.keysTyped' : 'learn.keys')}
+        </span>
         {result ? (
-          <button type="button" onClick={() => onNext(result.outcome)} autoFocus>
+          <button type="button" className="learn-next" onClick={goNext}>
             {t('learn.next')}
           </button>
         ) : (
@@ -420,6 +556,17 @@ function QuestionView({
           </button>
         )}
       </div>
+      {paused !== null && (
+        <div className="learn-pause" role="dialog" aria-modal="true" aria-label={t('learn.paused')}>
+          <p>{t('learn.paused')}</p>
+          <button type="button" onClick={resume} autoFocus>
+            {t('learn.resume')}
+          </button>
+          <button type="button" onClick={onQuit}>
+            {t('learn.quit')}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -551,6 +698,12 @@ function Settings({ api, prefs, onPrefs }: { api: LearningApi; prefs: LearnPrefs
         </label>
         <label>
           <input type="checkbox" checked={prefs.speak} disabled={!prefs.lines} onChange={(e) => onPrefs({ ...prefs, speak: e.target.checked })} /> {t('learn.settings.speak')}
+        </label>
+      </fieldset>
+      <fieldset>
+        <legend>{t('learn.settings.flow')}</legend>
+        <label>
+          <input type="checkbox" checked={prefs.autoNext} onChange={(e) => onPrefs({ ...prefs, autoNext: e.target.checked })} /> {t('learn.settings.autoNext')}
         </label>
       </fieldset>
       <fieldset>

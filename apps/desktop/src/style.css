@@ -1436,6 +1436,28 @@ label.block {
   .learn-choices.grid { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* T9-04: today's study, the top bar, the pause, the key hints; a card comes in within 150 ms (none when motion is reduced). */
+.learn-today { display: flex; flex-direction: column; align-items: center; gap: 4px; width: min(100%, 28rem); min-height: 88px; margin: 12px 0; padding: 14px 20px; border-radius: 14px; font-size: 1.5rem; font-weight: 700; background: var(--accent); color: var(--accent-ink); }
+.learn-today:disabled { opacity: 0.5; }
+.learn-today-est { font-size: 1rem; font-weight: 400; }
+.learn-small button { min-height: 44px; font-size: 0.95rem; }
+.learn-topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; font-size: 0.9rem; }
+.learn-place { opacity: 0.8; }
+.learn-bar { flex: 1 1 8rem; height: 8px; border-radius: 999px; background: rgba(127, 127, 127, 0.25); overflow: hidden; }
+.learn-bar > span { display: block; height: 100%; background: var(--accent); transition: width 200ms ease-out; }
+.learn-day { font-weight: 700; }
+.learn-pause-button { min-width: 44px; min-height: 44px; }
+.learn-next { min-height: 48px; min-width: 8rem; font-size: 1.1rem; }
+.learn-keys { font-size: 0.8rem; opacity: 0.7; }
+@media (pointer: coarse), (max-width: 700px) { .learn-keys { display: none; } }
+.learn-question { position: relative; animation: learn-in 150ms ease-out; }
+@keyframes learn-in { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+.learn-pause { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(0, 0, 0, 0.6); color: #fff; border-radius: 12px; }
+.learn-pause button { min-width: 10rem; min-height: 48px; }
+@media (prefers-reduced-motion: reduce) { .learn-question { animation: none; } .learn-bar > span { transition: none; } }
+:root[data-motion='reduce'] .learn-question { animation: none; }
+:root[data-motion='reduce'] .learn-bar > span { transition: none; }
+
 /* T9-01: the partner beside the card — the right 40 % of a landscape screen, the top 40 % of a portrait one. */
 .learn-session { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: stretch; min-height: min(70vh, 640px); }
 .learn-main { min-width: 0; }
