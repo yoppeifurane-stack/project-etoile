@@ -223,6 +223,19 @@ export const STAT_ICON: Readonly<Record<string, IconName>> = {
 
 export const statIcon = (key: string): IconName => STAT_ICON[key] ?? 'star';
 
+/** The 48 attributes' icons (docs/04 §2), by what they do; the same drawings as the display statistics. */
+export const ATTR_ICON: Readonly<Record<string, IconName>> = {
+  SPD: 'speed', ACC: 'speed', AGI: 'swerve', STR: 'power', JMP: 'contest', STA: 'heart', INJ: 'shield',
+  AWR: 'idea', PRC: 'eye', CMP: 'calm', DSC: 'whistle',
+  BCV: 'eye', ELU: 'swerve', BTK: 'power', CAR: 'shield',
+  CTH: 'ball', CIT: 'contest', SRR: 'route', MRR: 'route', DRR: 'route', RLS: 'release',
+  THP: 'arm', SAC: 'target', MAC: 'target', DAC: 'target', TUP: 'calm', TOR: 'swerve', PAC: 'arm', PKT: 'radar', DEC: 'idea', RDP: 'eye',
+  PBP: 'shield', PBF: 'shield', RBP: 'shield', RBF: 'shield', IMB: 'power',
+  TAK: 'tackle', HIT: 'tackle', PUR: 'dash', BSH: 'press', PMV: 'power', FMV: 'swerve', MCV: 'person', ZCV: 'zone', PRS: 'press', BSK: 'ball',
+  KPW: 'power', KAC: 'target',
+}; // prettier-ignore
+export const attrIcon = (code: string): IconName => ATTR_ICON[code] ?? 'star';
+
 /** The parts of speech's icons (the learning card, T10-06): thing, action, quality, manner; the rest a speech bubble. */
 export const POS_ICON: Readonly<Record<string, IconName>> = {
   n: 'cube',

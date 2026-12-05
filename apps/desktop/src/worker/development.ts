@@ -32,6 +32,7 @@ import {
   type LeagueAbilityShares,
   frontGrowth,
   frontDecline as frontDeclineOf,
+  rankOf as rankAt,
 } from '@etoile/core';
 import { ATTR_CODES, createRng, type AttrCode, type Attrs, type PlayerSnapshot, type Position } from '@etoile/engine';
 import {
@@ -70,8 +71,32 @@ export interface AbilityEvent {
   readonly from?: string;
 }
 
+/** An attribute that rose in the week's growth (T10-08). */
+export interface AttrUp {
+  /** The attribute (docs/04 §2). */
+  readonly key: string;
+  readonly from: number;
+  readonly to: number;
+  readonly fromRank: string;
+  readonly toRank: string;
+  /** A special training this week went into it (learning points). */
+  readonly trained: boolean;
+}
+
+/** One of the user's players who rose this week (T10-08): the OVR and the attributes, the biggest rise first. */
+export interface GrowthLine {
+  readonly playerId: number;
+  readonly name: string;
+  readonly position: string;
+  readonly ovrFrom: number;
+  readonly ovrTo: number;
+  readonly ups: readonly AttrUp[];
+}
+
 export interface DevelopmentOut {
   readonly statements: SqlStatement[];
+  /** The user's players who rose this week (T10-08). */
+  readonly growth: readonly GrowthLine[];
   /** Abilities learned, promoted, awakened or lost this turn (T4-12). */
   readonly abilities: readonly AbilityEvent[];
   /** Players who retired this turn (O1), by club. */
@@ -208,6 +233,14 @@ export async function developmentWeek(
   // The epiphany thermostat (docs/05 §7.2): positives a starter in the league against the target.
   const epiphanyScale = practicing ? abilityThermostat(await leagueAbilityShares(db), c.abilityGrowth).epiphanyScale : 1;
 
+  // The week's growth of the user's players (T10-08): the special trainings bought this turn, by player.
+  const growth: GrowthLine[] = [];
+  const trainedMenus = new Map<number, Set<string>>();
+  if (practicing)
+    for (const r of await db.query(`SELECT target_json FROM learning_spends WHERE action = 'SPECIAL_TRAINING' AND season_id = ? AND turn_index = ? ORDER BY spend_id`, [st.seasonId, st.turnIndex])) {
+      const x = JSON.parse(String(r['target_json'])) as { playerId?: number; menu?: string };
+      if (typeof x.playerId === 'number' && x.menu) trainedMenus.set(x.playerId, new Set([...(trainedMenus.get(x.playerId) ?? []), ...(dev.practice.menus[x.menu as keyof typeof dev.practice.menus] ?? [])]));
+    }
   const rng = createRng(master, `development-${st.turnIndex}`);
   const retired: DevelopmentOut['retired'][number][] = [];
   // The free agents nobody signed retire more readily (docs/02 §6.7, T4-14).
@@ -251,6 +284,24 @@ export async function developmentWeek(
         dev,
         trained(pr?.effect.exp ?? 1, facilityEffect('TRAINING', levels.get(p.team)?.TRAINING ?? 1, c.finance) * (coaching.get(p.team)?.(p.position) ?? 1) * (front.get(p.team) ?? 1)),
       );
+      if (p.team === user) {
+        const menu = trainedMenus.get(p.playerId);
+        const ups: AttrUp[] = [];
+        for (const a of ATTR_CODES) {
+          if (g.attrs[a] <= attrs[a]) continue;
+          ups.push({ key: a, from: attrs[a], to: g.attrs[a], fromRank: rankAt(attrs[a], c.ratings), toRank: rankAt(g.attrs[a], c.ratings), trained: Boolean(menu?.has(a)) });
+        }
+        if (ups.length)
+          growth.push({
+            playerId: p.playerId,
+            name: p.name,
+            position: p.position,
+            ovrFrom: ovr(snap(attrs), c.ratings),
+            ovrTo: ovr(snap(g.attrs), c.ratings),
+            // the biggest rise first; then a rank's change, then the attribute's order (docs/04 §2)
+            ups: ups.sort((x, y) => y.to - y.from - (x.to - x.from) || Number(y.fromRank !== y.toRank) - Number(x.fromRank !== x.toRank)),
+          });
+      }
       attrs = g.attrs;
       exp = g.exp;
     }
@@ -435,7 +486,7 @@ export async function developmentWeek(
       params: [dev.practice.chemistryGain, st.turnIndex, ...kinds, team],
     });
   }
-  return { statements, retired, abilities: abilityEvents };
+  return { statements, retired, abilities: abilityEvents, growth };
 }
 
 /** The league starters' mean OVR (depth 1), for the talent thermostat (docs/05 §7.1). */

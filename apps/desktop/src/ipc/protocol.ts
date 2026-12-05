@@ -532,6 +532,31 @@ export interface AwardView {
 }
 
 /** What 「次の週へ」 did (T4-01). */
+/** An attribute that rose this week (T10-08). */
+export interface AttrUp {
+  /** The attribute (docs/04 §2: SPD, SAC, …). */
+  readonly key: string;
+  readonly from: number;
+  readonly to: number;
+  readonly fromRank: string;
+  readonly toRank: string;
+  /** A special training this week went into it (learning points). */
+  readonly trained: boolean;
+}
+
+/** A player of 「今週の成長」 (T10-08): her face, the OVR, the attributes that rose (the biggest first). */
+export interface GrowthUp {
+  readonly playerId: number;
+  readonly name: string;
+  readonly position: string;
+  readonly portrait: { readonly seed: number; readonly appearance: Appearance };
+  readonly art?: PlayerArt;
+  readonly jersey?: number;
+  readonly ovrFrom: number;
+  readonly ovrTo: number;
+  readonly ups: readonly AttrUp[];
+}
+
 export interface AdvanceData {
   readonly from: string;
   readonly to: string;
@@ -569,6 +594,11 @@ export interface AdvanceData {
   }[];
   /** The user's players who retired (O1, T4-03). */
   readonly retired?: readonly { readonly name: string; readonly age: number }[];
+  /**
+   * 「今週の成長」 (T10-08): the user's players who rose in the week, the biggest rise (the sum of
+   * the attributes') first; `trained` where a special training this week went in.
+   */
+  readonly growth?: readonly GrowthUp[];
   /** The year turned over (the season's awards are in). */
   readonly newYear?: boolean;
   /** After W18 and each round: whether the user still plays. */

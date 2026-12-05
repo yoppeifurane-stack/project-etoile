@@ -415,9 +415,23 @@ async function main() {
       if (v.match) {
         // The match viewer: on through the off-season to week 1, watched on the portrait screen, then turned.
         await page.getByRole('button', { name: 'チームの状況' }).click();
+        let grew = false;
+        // 「今週の成長」 after a week with practice (T10-08): checked once, then shown whole and closed.
+        const growth = async () => {
+          if ((await page.locator('.week-growth').count()) === 0) return;
+          await clickText('.week-growth .sheet-foot button', 'まとめて見る');
+          if (!grew) {
+            grew = true;
+            await record('week-growth');
+            if (out) await page.screenshot({ path: join(out, `${v.name}-week-growth.png`) });
+          }
+          await clickText('.week-growth .sheet-foot button', 'OK');
+          await page.waitForTimeout(300);
+        };
         for (let i = 0; i < 9; i++) {
           await page.getByRole('button', { name: /^次へ進む/ }).click({ timeout: 120_000 });
           await page.waitForTimeout(500);
+          await growth();
         }
         await page.getByRole('button', { name: '観戦する' }).click({ timeout: 120_000 });
         await page.getByRole('region', { name: '試合観戦' }).waitFor({ timeout: 120_000 });
@@ -440,6 +454,17 @@ async function main() {
             await clickText('.main [role=tab]:not([disabled])', rtabs[i]!);
             await record(`match-report/${rtabs[i]}`);
           }
+          // On to the next week: the first growth of the season (week 1 → 2, T10-08).
+          if (!grew) {
+            await page.locator('.tabbar button', { hasText: /^ホーム$/ }).click();
+            await clickText('button', 'チームの状況');
+            await page.getByRole('button', { name: /^次へ進む/ }).click({ timeout: 120_000 });
+            await page.locator('.week-growth').waitFor({ timeout: 120_000 }).catch(() => {});
+            await growth();
+            if (!grew) failures.push(`${v.name}: 「今週の成長」 did not come after week 1`);
+          }
+          await page.getByRole('button', { name: '観戦する' }).click({ timeout: 120_000 });
+          await page.getByRole('region', { name: '試合観戦' }).waitFor({ timeout: 120_000 });
         }
         await page.setViewportSize({ width: 1280, height: 800 });
         await check('match', false, `${v.name}-turned`, 'landscape');
