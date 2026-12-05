@@ -229,5 +229,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 10 | T10-00 ADR-015 と設計書（iPhone の UI の作り直し：スクロールなし・ランクの色・学習のパートナー・ポイントを使う） | ✅ |
 | Phase 10 | T10-01 worker の読み込み失敗で固まらない（失敗の画面と再読み込み） | ✅ |
 | Phase 10 | T10-02 縦画面の1画面の枠と部品（PagedFlow・Pager・Tabs・Sheet・PagedText）、layout-check のスクロールなしの判定 | ✅ |
+| Phase 10 | T10-03 一覧の画面を縦画面で1画面に（列を隠して幅に合わせる、行のタップで全部の列） | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
