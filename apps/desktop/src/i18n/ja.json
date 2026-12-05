@@ -1883,5 +1883,10 @@
   "status.down": "▼−{n}",
   "status.fatigue": "疲労 {n}",
   "status.morale": "士気 {n}",
-  "status.upBurst": "UP!"
+  "status.upBurst": "UP!",
+  "learn.settings.size": "パートナーの大きさ",
+  "learn.size.large": "大",
+  "learn.size.small": "小",
+  "learn.size.none": "なし",
+  "learn.settings.sizeHelp": "小は画面の隅に上半身、なしは一言だけ。選ばないときは、縦の画面で小・横の画面で大。"
 }

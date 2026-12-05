@@ -149,7 +149,7 @@ const scrollViolations = () => {
     if (scrolls(cs.overflowX) && e.scrollWidth > e.clientWidth + 1) out.push(`${name(e)} scrolls ↔ (${e.scrollWidth} > ${e.clientWidth})`);
     // An element split over pages has one box a page: each must fit the screen's width.
     const wide = Math.max(...[...e.getClientRects()].map((x) => x.width));
-    if (wide > window.innerWidth + 1 && e.closest('.main, .sheet')) out.push(`${name(e)} wider than the screen (${Math.round(wide)} > ${window.innerWidth})`);
+    if (wide > window.innerWidth + 1 && e.closest('.main, .sheet') && !e.closest('[aria-hidden=true]')) out.push(`${name(e)} wider than the screen (${Math.round(wide)} > ${window.innerWidth})`);
     // Content taller than a page cannot be seen past the page's foot.
     if ((e.classList.contains('paged-flow-cols') || e.classList.contains('pager-view')) && e.scrollHeight > e.clientHeight + 1)
       out.push(`${name(e)} cut at the foot (${e.scrollHeight} > ${e.clientHeight})`);

@@ -13,6 +13,7 @@ import { t, type MessageKey } from '../i18n/index.ts';
 import { fmt } from './Card.tsx';
 import type { PartnerApi } from './Partner.tsx';
 import { PartnerStage } from './PartnerStage.tsx';
+import type { PartnerSize } from './partnerTalk.ts';
 import type { SessionSummary, UseSuggestion } from './endSummary.ts';
 
 const tk = (k: string) => t(k as MessageKey);
@@ -31,6 +32,7 @@ export function EndScreen({
   onMore,
   onUse,
   onBack,
+  size = 'large',
 }: {
   summary: SessionSummary;
   earned: Readonly<Record<PointType, number>>;
@@ -49,11 +51,13 @@ export function EndScreen({
   onMore: () => void;
   onUse: (() => void) | undefined;
   onBack: () => void;
+  /** 「パートナーの大きさ」 (T10-06). */
+  size?: PartnerSize;
 }) {
   const box = useRef<HTMLElement>(null);
   const words = summary.words.map((id) => items.get(id)).filter((w): w is VocabItem => w !== undefined);
   return (
-    <div className={`learn-session learn-end${partner?.data.partner ? '' : ' solo'}`}>
+    <div className={`learn-session learn-end size-${size}${partner?.data.partner && (size !== 'none' || line) ? '' : ' solo'}`}>
       <div className="learn-main">
         <section ref={box} className="learn-end-body" aria-label={t('learn.end.heading')}>
           <KeyNext box={box} onNext={onBack} />
@@ -133,7 +137,7 @@ export function EndScreen({
           </div>
         </section>
       </div>
-      {partner?.data.partner && <PartnerStage data={partner.data} club={partner.club} face="SMILE" line={line} />}
+      {partner?.data.partner && <PartnerStage data={partner.data} club={partner.club} face="SMILE" line={line} size={size} />}
     </div>
   );
 }

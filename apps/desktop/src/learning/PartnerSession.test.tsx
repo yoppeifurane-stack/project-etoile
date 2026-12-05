@@ -157,3 +157,25 @@ describe('the end of a session (T9-05)', () => {
     expect(screen.queryByRole('region', { name: '今日の学習の終わり' })).toBeNull();
   });
 });
+
+describe('the partner\'s size (T10-06)', () => {
+  it('large on a wide screen by default; 「なし」 keeps her line but not her picture; the choice is kept', async () => {
+    await open();
+    fireEvent.click(screen.getByRole('button', { name: '5分' }));
+    await screen.findByText('être');
+    expect(document.querySelector('.learn-session')!.className).toContain('size-large');
+    expect(screen.getByRole('img', { name: 'Sophie' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '終える' }));
+    fireEvent.click(await screen.findByRole('tab', { name: '設定' }));
+    const large = (await screen.findByLabelText('大')) as HTMLInputElement;
+    expect(large.checked).toBe(true);
+    fireEvent.click(screen.getByLabelText('なし'));
+    expect(JSON.parse(localStorage.getItem('etoile.learnPrefs') ?? '{}')).toMatchObject({ partnerSize: 'none' });
+    fireEvent.click(screen.getByRole('tab', { name: '学習' }));
+    fireEvent.click(await screen.findByRole('button', { name: '5分' }));
+    await screen.findByText('être');
+    expect(document.querySelector('.learn-session')!.className).toContain('size-none');
+    expect(screen.queryByRole('img', { name: 'Sophie' })).toBeNull();
+    expect(screen.getByText(/^START fr \d$/)).toBeTruthy();
+  });
+});
