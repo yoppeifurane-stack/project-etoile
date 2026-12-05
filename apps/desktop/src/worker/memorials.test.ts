@@ -43,10 +43,26 @@ describe('memorials (T6-13)', () => {
     m = ((await runJob({ kind: 'setStageMemorial', id: bond.id }, db)) as { data: MemorialData }).data;
     expect(m.onStage).toBe(bond.id);
     expect(((await runJob({ kind: 'stage' }, db)) as { data: StageData }).data.memorial).toBe('f'.repeat(64));
+    // An old save (template 1): its unused prompt takes the new default style; the used one stays.
+    const oldBond = m.items.find((x) => x.id === bond.id)!.prompt;
+    const oldTemplate = [
+      { sql: "UPDATE memorial_art SET prompt_en = 'old style' WHERE asset_hash IS NULL", params: [] },
+      { sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('memorialTemplate', '1')", params: [] },
+    ];
+    await db.execBatch(oldTemplate);
+    m = ((await runJob({ kind: 'memorials' }, db)) as { data: MemorialData }).data;
+    const finale = m.items.find((x) => x.kind === 'FINALE')!.prompt;
+    expect(finale.split('\n')[0]).toBe('ART STYLE — HYBRID REALISM');
+    expect(finale).toMatch(/Team emblem: a small gold star/);
+    expect(m.items.find((x) => x.id === bond.id)?.prompt).toBe(oldBond);
     m = ((await runJob({ kind: 'setMemorialStyle', style: 'flat watercolor' }, db)) as { data: MemorialData }).data;
     expect(m.style).toBe('flat watercolor');
     // The prompt not used yet follows the new style; the one with its picture keeps its own.
     expect(m.items.find((x) => x.kind === 'FINALE')?.prompt.split('\n')[0]).toBe('flat watercolor');
     expect(m.items.find((x) => x.kind === 'BOND5')?.prompt.split('\n')[0]).not.toBe('flat watercolor');
+    // A new template later never replaces the user's own style.
+    await db.execBatch(oldTemplate);
+    m = ((await runJob({ kind: 'memorials' }, db)) as { data: MemorialData }).data;
+    expect(m.items.find((x) => x.kind === 'FINALE')?.prompt.split('\n')[0]).toBe('flat watercolor');
   });
 });

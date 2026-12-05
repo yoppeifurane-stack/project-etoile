@@ -112,7 +112,8 @@ ADR-009。ユーザーは素材を作って GitHub のブラウザ画面から `
 
 ## 8. プロンプト（`content/assets/prompts.json`）
 
-- 背景：16:9、2560px 以上、人物なし、文字やロゴなし、画面の中央から右にキャラクターが立つ前提の構図、写実寄りの高品質なイラスト（キャラクターの1枚絵に合わせる）、架空のリーグ（実在の球団・ロゴは出さない）。場所・時間帯・天気の言い回しを差し込む。
+- 背景：16:9、2560px 以上、人物なし、文字やロゴなし、画面の中央から右にキャラクターが立つ前提の構図、写実に強く寄せた高品質な背景美術（写実的な素材・光・空気感、映画的な柔らかい光。キャラクターのハイブリッド写実＝`11` §0 に合わせる。アニメ調でも写真でもない）、架空のリーグ（実在の球団・ロゴは出さない）。場所・時間帯・天気の言い回しを差し込む。
+- 画風の文（2026-12-05）：`Style: high-end semi-realistic environment art leaning strongly toward realism — realistic materials, light and atmosphere, cinematic soft lighting — to match key visuals of realistically rendered characters. Not anime-style, not a photograph.` 変えたら `pnpm assets:build` で `docs/assets-todo.md` を作り直す。
 - BGM：場面と雰囲気、長さ（90〜150秒）、ループしやすいこと（終わりが始まりにつながる、フェードなし）、歌なし。
 - ジングル：2〜5秒、出来事。演出動画：2〜6秒、文字・ロゴ・人物なし。
 

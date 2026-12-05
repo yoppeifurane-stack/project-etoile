@@ -12,10 +12,11 @@ const person = { teamStyle: '', uniformNote: '', teamName: 'Las Vegas', colors, 
 describe('memorial prompt (T6-13)', () => {
   it('has the style, the scene, each look, the colours, the adult statement and the freedom', () => {
     const p = memorialPrompt(template, { kind: 'BOND5', colors, weather: 'rain', cast: [person] });
-    const lines = p.split('\n');
-    assert.equal(lines[0], template.style);
-    assert.match(lines[1]!, /general manager/);
-    assert.match(lines[1]!, /light rain/);
+    // The style block may have several lines (the default has three paragraphs).
+    assert.ok(p.startsWith(`${template.style}\n`));
+    const lines = p.slice(template.style.length + 1).split('\n');
+    assert.match(lines[0]!, /general manager/);
+    assert.match(lines[0]!, /light rain/);
     // The age is never under the prompt's minimum (docs/11 §8).
     assert.match(p, /adult woman, 21 years old/);
     assert.match(p, /#5B2D8E/);

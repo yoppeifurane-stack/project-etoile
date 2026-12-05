@@ -15,6 +15,11 @@ import {
 /** Reserved role ids that defensive calls rely on. */
 export const ROLE_MAN = 'MAN';
 export const ROLE_RUSH = 'RUSH';
+/**
+ * The QB spy: set by the defensive game plan at the snap (`qbSpy`, T3-08a, docs/03 §6.5.2), not
+ * written in a call, so a library without a spy call still uses it.
+ */
+export const ROLE_SPY = 'SPY';
 
 export const RoleKindSchema = z.enum(['DEEP_ZONE', 'UNDER_ZONE', 'MAN', 'RUSH', 'SPY']);
 export type RoleKind = z.infer<typeof RoleKindSchema>;

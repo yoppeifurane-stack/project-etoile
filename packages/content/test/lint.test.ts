@@ -56,16 +56,11 @@ describe('lintContent on the real content', () => {
     assert.deepEqual(errors(issues), [], show(issues));
   });
 
-  it('warns about the library items no play uses yet', () => {
+  it('every library item is used (the QB spy by the game plan, docs/03 §6.5.2)', () => {
     const warnings = lintContent(realFiles())
       .filter((i) => i.severity === 'warning')
       .map((i) => i.message);
-    for (const id of ['SPY']) {
-      assert.ok(
-        warnings.some((m) => m.startsWith(`${id} `)),
-        `${id}: ${warnings.join(', ')}`,
-      );
-    }
+    assert.deepEqual(warnings, []);
   });
 });
 

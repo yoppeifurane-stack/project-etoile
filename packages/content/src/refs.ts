@@ -11,7 +11,7 @@ import type { Front } from './schemas/front.ts';
 import type { DefCall, OffPlay } from './schemas/play.ts';
 import type { Route } from './schemas/route.ts';
 import type { RunConcept } from './schemas/run-concept.ts';
-import { ROLE_MAN, ROLE_RUSH } from './schemas/coverage.ts';
+import { ROLE_MAN, ROLE_RUSH, ROLE_SPY } from './schemas/coverage.ts';
 
 export interface ContentPack {
   formations: readonly Formation[];
@@ -183,6 +183,7 @@ export function findUnusedContent(pack: ContentPack): RefIssue[] {
     roles: new Set([
       ROLE_MAN,
       ROLE_RUSH,
+      ROLE_SPY,
       ...pack.coverages.flatMap((c) => c.zones.map((z) => z.role)),
       ...pack.defCalls.flatMap((d) => Object.values(d.assignments).map((a) => a.role)),
     ]),
