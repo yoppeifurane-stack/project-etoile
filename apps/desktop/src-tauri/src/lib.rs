@@ -7,6 +7,7 @@ mod art;
 mod db;
 mod paths;
 mod saves;
+mod transfer;
 
 use std::sync::Mutex;
 use tauri::State;
@@ -266,6 +267,141 @@ fn db_exec_batch(db: State<'_, Db>, statements: Vec<db::Statement>) -> Result<()
     db::exec_batch(conn, &statements)
 }
 
+/// The transfer folder (T8-02): `<user data>/transfer/`.
+fn transfer_dir(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
+    let dir = paths::user_data_dir(app)?.join(transfer::DIR);
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    Ok(dir)
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct TransferInfo {
+    /// The folder's full path (shown so the user can find it in Finder, Explorer or Files).
+    dir: String,
+    files: Vec<transfer::FileInfo>,
+}
+
+#[tauri::command]
+fn transfer_info(app: tauri::AppHandle) -> Result<TransferInfo, String> {
+    let dir = transfer_dir(&app)?;
+    Ok(TransferInfo {
+        files: transfer::list(&dir),
+        dir: dir.to_string_lossy().into_owned(),
+    })
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Exported {
+    file: transfer::FileInfo,
+    /// Pictures in the ledger whose file was missing (left out of the zip).
+    missing: u32,
+}
+
+/// Writes `art` (every picture, as a zip), `save` (a slot) or `learning` into the folder.
+#[tauri::command]
+async fn transfer_export(
+    app: tauri::AppHandle,
+    art: State<'_, Art>,
+    kind: String,
+    slot: Option<String>,
+    stamp: String,
+    now: String,
+) -> Result<Exported, String> {
+    let out = transfer_dir(&app)?;
+    match kind.as_str() {
+        "art" => with_art(&app, &art, |lib| {
+            transfer::export_art(lib, &out, &stamp, &now)
+        })
+        .map(|(file, missing)| Exported { file, missing }),
+        "save" => transfer::export_save(
+            &saves_dir(&app)?,
+            slot.as_deref().ok_or("no slot")?,
+            &out,
+            &stamp,
+        )
+        .map(|file| Exported { file, missing: 0 }),
+        "learning" => transfer::export_learning(&learning_path(&app)?, &out, &stamp)
+            .map(|file| Exported { file, missing: 0 }),
+        _ => Err(format!("cannot export {kind}")),
+    }
+}
+
+/// A file the user picked in the app (raw bytes, its name in `x-name`, encoded), copied into the
+/// folder so the import reads it from disk.
+#[tauri::command]
+fn transfer_receive(
+    app: tauri::AppHandle,
+    request: tauri::ipc::Request<'_>,
+) -> Result<transfer::FileInfo, String> {
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("the file must be sent as raw bytes".into());
+    };
+    let name = request
+        .headers()
+        .get("x-name")
+        .and_then(|v| v.to_str().ok())
+        .map(percent_decode)
+        .unwrap_or_default();
+    transfer::receive(&transfer_dir(&app)?, &name, bytes)
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Imported {
+    /// The pictures' report (for `art`).
+    art: Option<transfer::ArtImportReport>,
+}
+
+/// Reads a file of the folder: `art` into the library, `save` into a manual slot, `learning`
+/// over learning.db (closed first; the old one kept as `learning.db.bak`).
+#[tauri::command]
+async fn transfer_import(
+    app: tauri::AppHandle,
+    art: State<'_, Art>,
+    learning: State<'_, Learning>,
+    kind: String,
+    name: String,
+    slot: Option<String>,
+    now: String,
+) -> Result<Imported, String> {
+    transfer::check_name(&name)?;
+    let src = transfer_dir(&app)?.join(&name);
+    if !src.is_file() {
+        return Err(format!("{name} is not in the transfer folder"));
+    }
+    match kind.as_str() {
+        "art" => with_art(&app, &art, |lib| transfer::import_art(lib, &src, &now))
+            .map(|r| Imported { art: Some(r) }),
+        "save" => transfer::import_save(&src, &saves_dir(&app)?, slot.as_deref().ok_or("no slot")?)
+            .map(|()| Imported { art: None }),
+        "learning" => {
+            let mut guard = learning.0.lock().map_err(|e| e.to_string())?;
+            *guard = None;
+            transfer::import_learning(&src, &learning_path(&app)?).map(|()| Imported { art: None })
+        }
+        _ => Err(format!("cannot import {kind}")),
+    }
+}
+
+/// A file's bytes, for the share sheet (up to 100 MB).
+#[tauri::command]
+fn transfer_read(app: tauri::AppHandle, name: String) -> Result<tauri::ipc::Response, String> {
+    transfer::read(&transfer_dir(&app)?, &name).map(tauri::ipc::Response::new)
+}
+
+/// Removes a file from the folder.
+#[tauri::command]
+fn transfer_delete(app: tauri::AppHandle, name: String) -> Result<(), String> {
+    transfer::check_name(&name)?;
+    let path = transfer_dir(&app)?.join(&name);
+    if path.is_file() {
+        std::fs::remove_file(&path).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -293,7 +429,13 @@ pub fn run() {
             save_write,
             save_load,
             save_list,
-            save_delete
+            save_delete,
+            transfer_info,
+            transfer_export,
+            transfer_receive,
+            transfer_import,
+            transfer_read,
+            transfer_delete
         ])
         .run(tauri::generate_context!())
         .expect("error while running the PROJECT ÉTOILE app");

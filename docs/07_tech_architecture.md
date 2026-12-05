@@ -214,6 +214,7 @@ interface SqlExecutor {
 - 配布：`pnpm tauri build` で Mac（Apple Silicon）とWindowsのインストーラ。個人利用ならコード署名は任意。
 - 自動アップデートは不要（オフライン前提）。
 - **実装（T7-07、判断）**：配布ビルドはユーザーが手元の Mac・Windows で `pnpm tauri build` で作る（クラウドの macOS・Windows のランナーは使わない。署名・公証なし）。Mac は .app と .dmg（Apple Silicon、macOS 11 以降）、Windows は NSIS のインストーラ（管理者の権限なし・自分のユーザーに入れる、日本語）。設定は `tauri.conf.json`（共通、版 1.0.0）と `tauri.macos.conf.json`・`tauri.windows.conf.json`（OS ごと。Tauri が自動で重ねる）。前提・手順・データの置き場所（`app_data_dir` の `saves/`・`learning.db`・`art/`）・移行・v1.0 の完了条件は `docs/release.md`、起動の確認は `docs/mac-checks.md`。
+- **データの受け渡し（T8-02、ADR-012）**：Rust の `transfer_*`（`src-tauri/src/transfer.rs`）。`<ユーザーデータ>/transfer/` に、画像のまとめ zip（`zip` クレート、`deflate-flate2-zlib-rs`＝純 Rust、画像は無圧縮で格納）・セーブ・learning.db（`VACUUM INTO`）を書き出し、そこから読み込む。アプリで選んだファイルは先にそのフォルダへ写してから読む（大きな zip を WebView のメモリに置かない。選べるのは 300MB まで）。読み込む前に SQLite の見出し・`quick_check`・表の有無を確かめる。画面は `src/transfer/`。
 - **iPhone（T8-01、ADR-012）**：Tauri 2 の iOS ターゲット。ユーザーの Mac で `pnpm tauri ios init` → `pnpm tauri ios dev`（無料の Apple ID の Personal Team で署名、7日ごとに入れ直し）。設定は `tauri.ios.conf.json`（識別子 `app.etoile.ios`、iOS 16.4 以降）と `Info.ios.plist`（「ファイル」アプリに見せる `UIFileSharingEnabled`・`LSSupportsOpeningDocumentsInPlace`、向き）。ユーザーデータは iOS では `Documents`（Rust の `paths::user_data_dir`。デスクトップは `app_data_dir`）。手順は `docs/ios.md`。
 - CI（任意）：GitHub Actions でエンジンの単体テスト・黄金テストを macOS と Windows のランナーで実行（決定論の確認）。
 
