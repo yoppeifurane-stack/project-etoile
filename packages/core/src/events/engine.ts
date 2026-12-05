@@ -121,17 +121,19 @@ export function eventCast(e: EventDef, ctx: EventContext): Record<string, string
     if (need !== undefined) pool = pool.filter((p) => p.level >= need);
     if (c.role === 'A' && (e.trigger === 'TALK' || e.trigger === 'OUTING')) pool = pool.filter((p) => p.playerId === ctx.partner);
     if (e.when.birthdayOf === c.role) pool = pool.filter((p) => p.birthday === ctx.date.slice(5));
+    if (pool.length === 0) return undefined;
+    if ('where' in c && c.where.closest) {
+      // T7-23: the partner first, then the highest affinity level, before the relation is checked:
+      // a seasonal event goes to the partner, never to another one while the GM dates.
+      if (pool.some((p) => p.dating !== undefined)) pool = pool.filter((p) => p.dating !== undefined);
+      const top = Math.max(...pool.map((p) => p.level));
+      pool = pool.filter((p) => p.level === top);
+    }
     const rel = e.requires.relation[c.role];
     if (rel) pool = pool.filter((p) => (p.dating !== undefined) === (rel === 'DATING'));
     // A yearly anniversary (T7-17): the same day, a year or more later.
     if (e.when.anniversaryOf === c.role) pool = pool.filter((p) => p.dating !== undefined && p.dating.slice(5) === ctx.date.slice(5) && p.dating < ctx.date);
     if (pool.length === 0) return undefined;
-    if ('where' in c && c.where.closest) {
-      // T7-23: the partner first, then the highest affinity level.
-      if (pool.some((p) => p.dating !== undefined)) pool = pool.filter((p) => p.dating !== undefined);
-      const top = Math.max(...pool.map((p) => p.level));
-      pool = pool.filter((p) => p.level === top);
-    }
     pool.sort((a, b) => (a.playerId < b.playerId ? -1 : 1));
     const p = pool[Math.min(pool.length - 1, Math.floor(unit(ctx.seed, 'cast', e.id, ctx.date, ctx.slot, c.role) * pool.length))]!;
     cast[c.role] = p.playerId;

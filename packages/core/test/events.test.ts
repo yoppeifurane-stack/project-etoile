@@ -262,6 +262,9 @@ describe('seasonal and playoff events (T7-23)', () => {
   it('the closest: the partner first, whatever the level', () => {
     const withLover = people.map((p) => (p.playerId === 'P1' ? { ...p, dating: '2027-01-10' } : p));
     assert.deepEqual(eventCast(near, ctx({ trigger: 'AUTO', people: withLover })), { A: 'P1' });
+    const flutter = ev({ id: 'fl', trigger: 'AUTO', cast: [{ role: 'A', where: { unique: true, closest: true } }], requires: { relation: { A: 'NOT_DATING' } } });
+    assert.equal(eventCast(flutter, ctx({ trigger: 'AUTO', people: withLover })), undefined, 'no flutter with another one while the GM dates');
+    assert.notEqual(eventCast(flutter, ctx({ trigger: 'AUTO', people })), undefined);
   });
   it('a playoff round: only when the club plays it this turn', () => {
     const eve = ev({ id: 'eve', trigger: 'AUTO', when: { playoffRound: ['BOWL'] } });
