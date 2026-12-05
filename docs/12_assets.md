@@ -69,7 +69,8 @@ ADR-009。ユーザーは素材を作って GitHub のブラウザ画面から `
 
 - 名前の型は `{変数}` を差し込む：`{location}`・`{time}`・`{weather}`（`clear` のときは空、前のアンダースコアごと消える）・`{event}`・`{outcome}` など。
 - `variables` は文脈から雰囲気などを引く表（例：`timeMood` は時間帯から day→bright、evening→warm、night→calm）。
-- 場面キーの一覧：title・stage・office・event・date・learning・match・match.score・match.end・offseason・draft・playoff・milestone。
+- 場面キーの一覧：title・stage・office・event・date・learning・learning.answer・learning.end・match・match.score・match.end・offseason・draft・playoff・milestone。
+- **学習（T9-02、ADR-014）**：`learning` の背景は `{studyPlace}_{time}`（昼は `library`、夕・夜は `cafe`。`library` が無ければ近い場所の `locker`）、BGM は `study_{studyMood}`（昼 calm・夕 warm・夜 night）。`learning.answer` は回答のジングル（`{answerJingle}`：正解とアクセントの誤りは `answer_correct`、不正解は `answer_wrong`）、`learning.end` はセッションの終わりの `session_complete`。どれも短く控えめに（音量・ミュートはほかのジングルと同じ設定）。
 - `first`：最初に作ると効果の大きい素材（`assets-todo.md` の先頭に出す）。
 
 ## 6. 代わりの選び方（`packages/assets` の `resolve*`）
