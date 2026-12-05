@@ -428,6 +428,219 @@
           ]
         }
       ]
+    },
+    {
+      "id": "camille_fan_06",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "鎧の面積が足りない",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日のコスプレイベント。控室のカーテンから、カミーユがおそるおそる顔を出した。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、来てくれたんですね！ 今日のキャラ、新作ゲームの女剣士なんですけど……",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "現れたのは、水着のように面積の少ない銀の鎧。前回の女騎士とは、ずいぶん方向性がちがう。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "原作どおりに作ったら、こうなっちゃったんです！ ……それで、背中の留め具に手が届かなくて。お願いしてもいいですか？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "clasp",
+          "textJa": "背中の留め具を留めてあげる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "背中に回ると、カミーユの肩がぴくりと跳ねた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ひゃっ、指が冷たい……！ ……留まりました？ ありがとうございます。あの、今の声は忘れてください。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "staff",
+          "textJa": "スタッフの人を呼んでくる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あっ、そうか、スタッフさん！ お願いします！ ……GM、そういうところ、ほんとに頼りになりますね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_fan_07",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "停電の廊下",
+      "when": {
+        "months": [
+          7,
+          8
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夏の合宿所の夜。突然、建物じゅうの明かりが消えた。",
+          "location": "camp"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "しばらくして、GMの部屋のドアが控えめにノックされた。スマホのライトに照らされて、カミーユが立っている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、起きてました？ シャワーの途中で真っ暗になっちゃって……とりあえず出てきたんですけど。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "濡れた髪にタオルをかけ、キャミソールにショートパンツ。部屋着のまま飛び出してきたらしい。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……暗いの、待つのと同じくらい苦手なんです。電気がつくまで、ここにいてもいいですか？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "電気がつくまで、一緒にいる",
+          "intimate": true,
+          "acceptLevel": 4,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……や、やっぱりいいです！ 髪びしょびしょだし、この格好だし！ 自分の部屋で待ちます！",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "開けたドアの前、廊下の壁にもたれて、ふたりで並んで腰を下ろした。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……よかった。じゃあ、ちょっとだけ隣、失礼します。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "GMの声がすると、暗いのが平気になりますね。……あ、今のは停電のせいで言っちゃっただけです！",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "十五分後に明かりが戻ると、カミーユは自分の格好に気づき、真っ赤になって廊下を走っていった。"
+            }
+          ]
+        },
+        {
+          "id": "light",
+          "textJa": "懐中電灯を渡して、部屋まで送る",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "懐中電灯！ さすが準備がいいですね。……送ってくれて、ありがとうございます。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……明るくなってから自分の格好思い出したら、たぶん叫びます。今のうちに言っておきますね、おやすみなさい！",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

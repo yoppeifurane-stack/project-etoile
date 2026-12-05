@@ -1,0 +1,976 @@
+{
+  "id": "maya_romance",
+  "events": [
+    {
+      "id": "maya_route_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "渡したら、次へ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "maya_story_04"
+        ]
+      },
+      "romance": 1,
+      "weight": 4,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のオフィス。ノックと同時にドアが開き、マヤが保温容器を両手で抱えて入ってきた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "差し入れ！ 夕食会のスープ、余ったから詰めてきた。GM、どうせまた食べてないでしょ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "容器を机に置くと、マヤはいつものように「じゃ、次はトレーナー室！」と踵を返し――ドアの前で止まった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あれ。変なの。いつもは渡したらすぐ次の人のとこ行くのに、足が動かない。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "この前、話を全部聞いてもらったからかな。……もうちょっとだけ、ここにいたいって思っちゃった。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sit",
+          "textJa": "それなら座っていけ。スープは半分ずつにしよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "え、いいの？ ……ふふ、誰かとはんぶんこするの、いつもはわたしが言う側なのに。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……なんだろ、これ。胸のとこが、ちょっとだけあったかい。スープのせいってことにしとく。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "thanks",
+          "textJa": "ありがとう。マヤも今日は早く休んでくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。そうする。おやすみ、GM。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "ドアが閉まる直前、マヤが小さくつぶやくのが聞こえた。「ありがとう、ってもう一回言われたいなんて……わたし、どうしちゃったんだろ」"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_route_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "友だちの話なんだけど",
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "maya_route_01",
+          "maya_story_05"
+        ]
+      },
+      "romance": 1,
+      "weight": 4,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "リハビリの最終日。トレーニングルームで、マヤがテーピングを外しながら、珍しく言葉を選んでいた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえGM。これ、友だちの話なんだけどね。……ほんとに友だちの話だよ？",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "その子、リハビリのあいだ何度も顔を出してくれる人がいて、その時間が楽しみになっちゃったんだって。でも相手は仕事で来てるだけで、みんなに同じように優しい人なの。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それに、グラウンドではその人がボスで、その子は選手。だから「こんな気持ち、持っちゃだめだ」って、ずっと押し込めてるんだって。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GMなら、その子になんて言う？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "own",
+          "textJa": "気持ちは誰のものでもない。その子自身のものだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……その子自身の、もの。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "そっか。誰かに渡さなきゃいけないものじゃないんだ。グラウンドでは選手とGM。それはちゃんと守る。でも、この気持ちはわたしの……あっ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……今の「わたし」は、言い間違い！ 友だち！ 友だちの話だから！",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "already",
+          "textJa": "その子は、もう答えを決めている気がする",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。そうかも。押し込めるのって、長女の得意技なんだけどさ。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "これだけは、しまわないことにするって。……その子、たぶんそう言うと思う。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_route_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "「好き」のリストの最後",
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "maya_route_02",
+          "maya_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "OPEN"
+      },
+      "romance": 2,
+      "weight": 6,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習後、誰もいないスタジアムのスタンド。マヤに呼ばれて上がっていくと、彼女はスマホを胸に抱えて座っていた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あの動画のあとね、ニーヴに言われたの。「自分の好きなもの、全部書き出してみなよ」って。だから書いたんだ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "読むね。走ること。穴が開く瞬間。ダンス。屋台のタコス。おばあちゃんのシチュー。にぎやかな食卓。……ここまでは、すらすら書けたの。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "で、最後の一行だけ、三日くらい消したり書いたりしてた。家族のことなら何でも言えるのに、自分のほしいものって、口に出すの、こわいね。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……最後の一行は、「GM」。GMのことが好きです。ボスとしてじゃなくて、ひとりの人として。……うわ、言っちゃった。顔、見ないで。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "自分も、マヤのことが好きだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "DATING",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……え。ほんと？ うそじゃない？ ……どうしよう、いつもなら飛びついてハグするとこなのに、体が固まって動かない。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、このリスト、最後の一行に丸つけとく。わたしが、わたしのためにほしかったもの。……大事にするね。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "大切に思っている。でも、今はこのままの関係でいたい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そっか。うん。ちゃんと考えて答えてくれたの、伝わった。ありがと。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "最後の一行は、消さないでとっとくね。言えたこと自体が、わたしの初めての「わがまま」だったから。……よし、明日もいつものマヤでいくよ！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "Maya sitting in the empty stands, clutching her phone to her chest, cheeks flushed, confessing with a shy smile to the club's general manager, seen from behind",
+        "place": "empty football stadium stands",
+        "time": "dusk after practice"
+      }
+    },
+    {
+      "id": "maya_route_03f",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "頼っていい人",
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "maya_route_02",
+          "maya_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "TAKEN"
+      },
+      "romance": 2,
+      "weight": 6,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習後、誰もいないスタジアムのスタンド。マヤがスマホのメモを見つめたまま、ひとりで座っていた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、GM。見て、これ。ニーヴに言われて書いた「わたしの好きなもの」リスト。走ること、ダンス、屋台、にぎやかな食卓……。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "最後の一行、ずっと迷ってたんだ。……でもね、最近のGM、スマホ見てるときの顔がすごくやわらかいの。気づいちゃった。長女って、そういうの鋭いんだよ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから、書き直した。最後の一行は「GMに頼ること」。……わたしね、誰かに頼っていいって思えたの、GMが初めてなの。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それは、これからもずっと変わらないから。しんどいときはちゃんと言う。GMがしんどいときは、わたしが「まかせて！」って言う。そういう約束。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "promise",
+          "textJa": "約束する。いつでも頼ってくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "へへ、言ったね？ わたし、一回頼り始めたら遠慮しないタイプかもよ？",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ありがと、GM。このリスト、いいリストになった。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "both_ways",
+          "textJa": "自分も、マヤを頼りにしている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……え、ほんと？ GMが、わたしを？",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、お互いさまだ。チームって、そういうもんだもんね！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_route_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "はじめての、ふたりの夜",
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "weight": 6,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "付き合い始めて最初の休日の夜。待ち合わせ場所に来たマヤは、走ってきた勢いのまま、ぎゅっと抱きついてきた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "おまたせ！ ……えへへ、ハグはいつもしてるからセーフ。今日はね、行き先をGMに決めてほしいの。わたし、いつも家族のお店選び担当だったから、決めてもらうの初めて。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕食のあと、街を見下ろす展望台。にぎやかに話し続けていたマヤが、柵にもたれたまま、急に黙った。",
+          "location": "night_view"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ねえ、GM。わたし、ほしいものを自分から言うの、まだ慣れてないんだけど。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "キス、してもいい？ ……ハグとちがって、これは、ちゃんと聞きたかったの。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "kiss",
+          "textJa": "黙ってうなずく",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "マヤが背伸びをして、そっと唇を重ねた。離れたあとも、彼女はしばらく顔を上げられなかった。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……今の、ハグの百倍、恥ずかしい。でも、百倍うれしい。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "slow",
+          "textJa": "手をつないで、「ゆっくりいこう」と伝える",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。ゆっくりでいい。わたしも、心臓がもたないとこだった。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ今日は、手。ずっとつないでてね。駐車場まで、遠回りしよ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "Maya leaning on the observation deck railing, face turned up and blushing, asking for a first kiss from the club's general manager, out of frame",
+        "place": "city observation deck overlooking Las Vegas lights",
+        "time": "night"
+      }
+    },
+    {
+      "id": "maya_lover_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "二人分って、どれくらい？",
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "weight": 4,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日のスーパー。カートを押すマヤが、特大サイズのパスタの袋を三つ、迷わず放り込んだ。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あとはひき肉を2キロと、牛乳を4本と……あれ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ちがうちがう。今日は八人分じゃなくて、ふたり分だった。体が勝手に大家族モードになってる。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえ、ふたり分って、どれくらい？ わたし、ほんとに分かんないの。……一緒に決めてくれる？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "decide",
+          "textJa": "一つずつ、ふたりで選び直そう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "うん。……パスタは一袋。牛乳は一本。ふふ、カートがすかすか。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でもね、このすかすか、ちょっと好き。ふたりだけの量って感じがする。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "leftovers",
+          "textJa": "多めに作って、残りは明日も一緒に食べればいい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "明日も……一緒に？",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ多めで決まり！ ひとりの夕食、これでまた一回なくなった。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_lover_02",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "盛り上げ役の小さなやきもち",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "weight": 3,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "チームのカラオケの夜。マイクを握って場を回すのは、いつもならマヤの役目だ。",
+          "location": "city"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ところが今夜は、チームメイトたちにデュエットをせがまれて、GMが代わる代わる歌わされている。マヤは隅のソファで、ストローをくわえていた。"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "帰り道。いつもより静かなマヤが、少し後ろを歩いている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……みんなが楽しそうで、よかったよ？ ほんとに。GMが人気者なのも、うれしいし。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でもね、ちょっとだけ、ほんのちょっとだけ……やきもち。わたしとも歌ってほしかった、って。……うわ、わたしらしくないね、こういうの。忘れて！",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "two_song",
+          "textJa": "「今度はふたりで行こう。一曲目はマヤとだ」",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ふたりで？ 一曲目？",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ選曲はまかせて！ ……ううん、やっぱり一緒に選ぼ。それも楽しみのうちだもん。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "tell_me",
+          "textJa": "そういう気持ちも、言ってくれてうれしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うれしいの？ ほしいって言っても、いいんだ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、今ひとつだけ言う。家まで、手つないで帰りたい。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_lover_03",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "小さな鍋のシチュー",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "weight": 3,
+      "fanService": 1,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの日の夕方。マヤの部屋に呼ばれると、玄関まで黒ビールと玉ねぎの甘いにおいが漂っていた。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "いらっしゃい！ 今日はね、おばあちゃんのアイリッシュシチュー。ずっと「今度作る」って言ってたやつ、やっと本番！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ぶかぶかのパーカーに、膝までのショートパンツ。部屋着のままのマヤが、エプロンの紐を結び直して、ちょっと赤くなった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あ、この格好？ 着替えるつもりだったのに、煮込みに夢中で忘れてた。見ないで、とは言わないけど、じろじろはだめ。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それにね、見て、この鍋。ふたり分だと、こんなに小さいの。うちの寸胴の半分の半分。なんか、かわいくない？",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "taste",
+          "textJa": "味見をさせてもらう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "どう？ ……どう？ 正直に言って。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "「おいしい」いただきました！ ……へへ、誰かに作るのは慣れてるのに、GMに言われるのは、なんか特別。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "dance",
+          "textJa": "煮込んでいる間、ラジオに合わせて踊ろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "え、GMから誘ってくれるの？ ……じゃあ、キッチンがダンスフロアね！",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "狭いキッチンで、ふたりはぶつかりながら笑って踊った。鍋がことことと、ちょうどいいリズムを刻んでいた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_lover_04",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "帰らないで、の一言",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 5
+        },
+        "after": [
+          "maya_lover_03"
+        ]
+      },
+      "romance": 2,
+      "weight": 3,
+      "fanService": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの夜。マヤの部屋で映画を観終えると、もう日付が変わりかけていた。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "シャワーから戻ったマヤは、まだ湿った赤茶の髪をタオルで押さえ、大きめのTシャツに薄いカーディガンを羽織っていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はー、さっぱり！ ……あ、GM、もう帰る準備してる。駐車場まで送るよ、まかせて――",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "言いかけて、マヤは口をつぐんだ。カーディガンの袖を指先でつかんだまま、しばらく床を見ている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ほんとはね、送りたくないの。今夜は、帰らないで、って言ったら……困る？",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "自分のためだけに何かほしいって言うの、いちばん恥ずかしい。でも、これはGMにしか言えない。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "そっと隣に座る",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "マヤが肩にもたれ、小さく息をついた。――灯りが落ちる。"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "翌朝。早起きが世界でいちばん嫌いなはずのマヤが、先に目を覚まして、窓辺でこちらを見ていた。",
+              "location": "apartment"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……おはよ。変なの。朝なのに、起きるのがぜんぜんいやじゃなかった。コーヒー、砂糖二つでいい？",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "goodnight",
+          "textJa": "髪をなでて、「今夜はおやすみ」と伝える",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。言えただけで、なんか満足しちゃった。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ玄関まで。おやすみ、GM。……今度は、朝ごはんの約束しよ。早起きは、がんばるから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "Maya leaning on the general manager's shoulder by the window, damp auburn waves, wrapped in a soft cardigan over an oversized T-shirt, a quiet blushing smile; the general manager seen from behind",
+        "place": "cozy apartment living room",
+        "time": "late night, warm lamplight"
+      }
+    }
+  ]
+}

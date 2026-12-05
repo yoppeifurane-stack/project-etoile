@@ -547,6 +547,227 @@
           ]
         }
       ]
+    },
+    {
+      "id": "maya_date_07",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "見張り番のいない夏",
+      "when": {
+        "locations": [
+          "night_pool"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "months": [
+          6,
+          7,
+          8
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夏の夜。ホテルの屋上のナイトプールでは、DJの音楽に合わせて水面のライトが色を変えていた。",
+          "location": "night_pool"
+        },
+        {
+          "speaker": "A",
+          "textJa": "すごい、プールが光ってる！ ねえGM、泳がなくても足だけ浸けていいんだって。行こ行こ！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "Tシャツにショートパンツのマヤは、プールのふちに腰かけて、水を足で蹴り上げた。しぶきが光を受けてきらきら散る。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ボストンの夏はね、市民プールで弟たちの見張り番。こんなおしゃれなとこ、来たことない。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……水面の光、ゆらゆらしてて、ずっと見てられる。ねえ、この曲が終わるまで、もうちょっとここにいてもいい？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "splash",
+          "textJa": "負けじと、水を蹴り返す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ちょ、GM、本気出したね!? 弟妹五人に鍛えられたわたしに、水かけで勝てると思ってる？ ……あはは、前髪までびしょびしょ！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……見張る側じゃない夏って、こんなに楽しいんだ。ドキドキしてるの、はしゃいだせいだけじゃないかも。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "sit",
+          "textJa": "隣に座って、一緒に足を浸ける",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "つめたっ。……でも、気持ちいいね。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "夏、終わらなきゃいいのに。……なんでそう思ったのかは、内緒。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maya_date_08",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "湖上のスローダンス",
+      "when": {
+        "locations": [
+          "cruise"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ミード湖のディナークルーズ。夕焼けが峡谷を赤く染めるなか、船はゆっくり桟橋を離れた。",
+          "location": "cruise"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……え、ほんとにここ？ GMが予約してくれたの？ わたしのために？",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "どうしよう。誰かにこういうことしてもらうの、慣れてないから、ありがとうの言い方が分かんない。……緑のワンピース、ちゃんと着てきてよかった。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "食事のあと、デッキでは生演奏が始まった。いつもならアップテンポの曲で真っ先に踊り出すマヤが、ゆったりしたバラードに耳を傾けている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ねえ。わたし、速い曲しか踊ったことないの。でも今夜は、ゆっくりのがいい。……一緒に、踊ってくれる？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "slow_dance",
+          "textJa": "手を取って、デッキの真ん中へ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "マヤはこちらの胸に額を寄せ、ほとんど揺れているだけのステップを踏んだ。いつものおしゃべりは、ひとことも出てこない。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ゆっくりの曲って、こんなに近いんだね。知らなかった。……もう一曲だけ、このままで。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "stars",
+          "textJa": "デッキの手すりで、湖の上の星を一緒に見る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "わあ……街の灯りがないと、星ってこんなにあるんだ。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今日のこと、ニーヴにも言わない。わたしだけの、とっておきにする。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "Maya in a green dress slow dancing on the deck, forehead resting near the chest of the club's general manager, seen from behind, eyes closed with a soft blush",
+        "place": "deck of a dinner cruise boat on a desert lake",
+        "time": "twilight turning to night, string lights"
+      }
     }
   ]
 }

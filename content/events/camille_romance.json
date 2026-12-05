@@ -1,0 +1,920 @@
+{
+  "id": "camille_romance",
+  "events": [
+    {
+      "id": "camille_route_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "余白の名前",
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "camille_story_04"
+        ]
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習後の食堂。カミーユが失敗ノートを広げたまま、ペンを止めて固まっていた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、GM！ ちょうどよかった……いや、よくないかも。ちょっと、これ見てもらえます？",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ページの余白には、小さな字で「GMいわく」と書かれた走り書きが、いくつも並んでいた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "失敗の横に、GMに言われたことをメモしてたんです。そしたら、いつの間にか余白がぜんぶGMで埋まってて。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……読み返すと、なんか胸がぎゅってなるんです。これ、攻略メモのはずなのに。……あれ？ これって、もしかして――",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "useful",
+          "textJa": "役に立っているなら、うれしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "役に立ってます！ すっごく！ ……だから困ってるんです。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……い、今の「困ってる」は聞かなかったことに！ お先に失礼します！",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "カミーユはノートを抱えて、食堂を飛び出していった。"
+            }
+          ]
+        },
+        {
+          "id": "peek",
+          "textJa": "ほかのページも見せてくれる？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "だめです！ 今日はここまで！ ……続きは、わたしの頭の中を整理してからです！",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_route_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "もしもの話",
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "camille_route_01",
+          "camille_story_05"
+        ]
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習のあとの夕暮れ。片づけを終えたカミーユが、ゴールポストにもたれてボールを抱えていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、もしもの話なんですけど。……選手がGMを好きになっちゃったら、それって反則ですか？",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "い、一般論です！ ゲームでよくある設定の話で！ 攻略しちゃいけないキャラ、みたいな！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……グラウンドでは、GMはGMで、わたしは選手。それは分かってるんです。分かってるんだけど……",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "no_foul",
+          "textJa": "気持ちそのものに、反則はないと思う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……反則じゃ、ない。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "そっか。じゃあこの気持ちは、わたしのものですね。誰かに決めてもらうんじゃなくて、わたしが持っていていいもの。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "yours",
+          "textJa": "グラウンドの外の気持ちは、その人のものだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "グラウンドの外は、わたしのもの……。うん、なんかすっきりしました！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……あの、さっきのは本当に一般論ですからね？ たぶん。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_route_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "氷の上のタイヤ・デラブル",
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "camille_route_02",
+          "camille_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "OPEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "art": {
+        "scene": "holding out a stick of maple taffy with flushed cheeks, having just blurted out a confession, the club's general manager out of frame",
+        "place": "the clubhouse cafeteria, a tray of shaved ice on the table",
+        "time": "early evening"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕方の食堂。カミーユが、削った氷を敷き詰めたトレーの前で、熱いメープルシロップの鍋を構えていた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、来てくれた！ 今日はモントリオールの冬の味、tire d'érableを作ります。ラスベガスには雪がないので、かき氷で代用です！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "氷の上に垂らした琥珀色の線を、カミーユは木の棒でくるくると巻き取った。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はい、どうぞ！ これ、ママとパパと毎年作ってたんです。大好きな人と食べるものだから――",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GMが好きだから、どうしても一緒に作りたくて。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "…………あれ。今わたし、声に出てました？ ……出てましたね。顔見れば分かります。うん、じゃあもう言っちゃいます。GMのこと、好きです！",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "その気持ち、受け取らせてほしい。一緒にいよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "DATING",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ほ、ほんとですか!? うそじゃないですよね!? ……やった、やったぁ！",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "あっ、シロップ固まっちゃう！ ……えへへ、手がふるえて巻けないです。GM、半分持ってください。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "今は、このままの関係を大事にしたい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そっか。うん、ちゃんと聞いてくれて、ありがとうございます。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "この気持ちは消さないで、セーブしておきます。……だからタイヤ・デラブルは、いつもどおり一緒に食べてくださいね！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_route_03f",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "フレンドリストの一番上",
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "camille_route_02",
+          "camille_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "TAKEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕方の食堂。カミーユが削った氷の上でメープルシロップを巻き取りながら、GMの顔をじっと見ていた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、最近、スマホ見るときの顔がやわらかいですよね。……大事な人、いるんだ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あっ、詮索じゃないです！ 顔に出る人のこと、ピンと来ちゃうんです。自分がそうなので。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……だから決めました。わたしはGMの、フレンドリストのいちばん上に登録してもらいます。いちばん信頼できる選手、って枠で！",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "trust",
+          "textJa": "もう登録済みだよ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ほんとですか!? じゃあ、ずっと外されないように、グラウンドで結果出し続けます！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……はい、これ。友情のタイヤ・デラブルです。いちばん大きいの、あげます。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "thanks",
+          "textJa": "ありがとう。頼りにしている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "頼りにされちゃった！ ……うん、なんかこれ、すごくうれしいです。本気で。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_route_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "カウントダウンの三秒",
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "art": {
+        "scene": "turning toward the general manager inside a photo booth as the countdown runs, cheeks flushed, eyes squeezed shut, the general manager seen from behind",
+        "place": "a photo booth in a bright city arcade",
+        "time": "evening"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "付き合い始めて最初の休日。カミーユに引っぱられて入ったのは、街のゲームセンターの写真ブースだった。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "恋人になったら、まずこれって決めてたんです！ ……あ、今「恋人」って自分で言っちゃった。ひゃー。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "画面のカウントダウンが進むたびに、二人で変なポーズを取る。四枚目が終わったところで、カミーユが急に静かになった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。最後の一枚、その……キス、してもいいですか。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "待つの苦手だから、三秒で決めてください！ さん、に……あっ、いち言う前に答えてもいいです！",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "kiss",
+          "textJa": "カミーユのほうへ顔を寄せる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "シャッターの音が、ずいぶん遠くで鳴った気がした。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "…………撮れちゃいました。目、つぶってるの、わたしだけですね。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "これはノートに貼れないです。……財布の、いちばん奥にしまいます。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "slow",
+          "textJa": "ゆっくりでいい。今日は手をつなごう",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい！ じゃあ最後の一枚は、手をつないだやつで！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ゆっくりでいいって言われると、なんか安心しますね。……待つのも、GMとなら悪くないかも。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_lover_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "同じかごの中身",
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "仕事帰りのスーパー。カミーユがカートを押しながら、GMの買い物かごをのぞきこんでいる。",
+          "location": "shopping"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、またブラックコーヒー買ってる！ そんな苦いの、よく毎朝飲めますね。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "気づけば、同じかごの中にメープルシロップの瓶と、コーヒーの袋が並んでいた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "こうして見ると、なんだか一緒に住んでる人の買い物みたいですね。……って、何言ってるんだろ、わたし！",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "maple",
+          "textJa": "メープルシロップ、もう一本入れておこうか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "入れましょう！ ……GMの家に置いとく用です。ほら、わたしが遊びに行ったとき用の。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……あ、これも一緒に住んでる人の発言ですね。もう黙ります。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "carry",
+          "textJa": "重いほうを持つよ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "じゃあわたしは軽いほう……あ、パンケーキの粉、こっちに入れちゃった。持ちます、持ちます！",
+              "expression": "SURPRISED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_lover_02",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "Tu me manques",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の事務所。帰り支度をしていると、カミーユがドアから顔だけのぞかせた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、今日ソフィーとフランス語の練習してましたよね。楽しそうに。……すっごく楽しそうに。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "いや、いいんですよ！ ソフィーの発音きれいだし！ ……でも、フランス語なら、わたしだって母語なんですけど！",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ちょっとだけ、やきもちです。言わなきゃよかった。今の、かっこ悪いですね。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "teach",
+          "textJa": "じゃあ今夜は、カミーユ先生に一つ教わりたい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいんですか!? じゃあ……「Tu me manques」。会えなくてさみしい、って意味です。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……あれ。これ、教えたっていうより、言っちゃっただけですね。……おやすみなさいっ！",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "honest",
+          "textJa": "正直に言ってくれて、うれしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そう言われると、もっと照れるんですけど。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ソフィーとの練習、明日も続けてくださいね。……でも、たまには、わたしの番もください！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_lover_03",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "復活アイテムは無限",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "fanService": 1,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の午後。カミーユの部屋は、壁一面のゲームと、作りかけの衣装でにぎやかだった。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "いらっしゃい！ 今日は協力プレイの日です。わたしが前衛、GMが後衛。……散らかってるのは見ないでくださいね！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "大きめのパーカー姿のカミーユは、夢中になるうちに、だんだんGMの肩にもたれかかっていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、また倒れた！ 大丈夫、何回でも生き返らせますから。GMの復活アイテムは無限に持ってます！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あれ、わたし、ずっとくっついてました？ ……い、今のは画面が見やすい角度だっただけで！",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "このままでいい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……じゃあ、このままで。えへへ、ボス戦、ぜったい勝てる気がしてきました。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "夕方、二人で焼いたメープルパンケーキは、一枚だけ真っ黒に焦げた。"
+            }
+          ]
+        },
+        {
+          "id": "pancake",
+          "textJa": "休憩して、何か作ろうか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "パンケーキにしましょう！ ひっくり返すのは任せてください、……三回に一回は成功します！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camille_lover_04",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "帰らないでの一言",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 5
+        },
+        "after": [
+          "camille_lover_03"
+        ]
+      },
+      "romance": 2,
+      "fanService": 3,
+      "repeatable": false,
+      "weight": 3,
+      "art": {
+        "scene": "leaning on the general manager's shoulder by the window, hair down and still damp, wrapped in an oversized soft cardigan, a quiet smile, the general manager seen from behind",
+        "place": "her small apartment with game shelves and a half-finished costume",
+        "time": "late night"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の夜。カミーユの部屋で映画を見終えると、彼女は「ちょっと待っててください」とシャワーへ消えた。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "戻ってきたカミーユは、まとめ髪をほどき、まだしっとりした髪に大きなカーディガンを羽織っていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM、もう帰っちゃいますか？",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "帰らないでほしいです。今夜は、もう少し一緒にいたい。……あっ、言っちゃった。考える前に口が動いちゃった。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、うそじゃないです。……決めるのは、GMですけど。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "カミーユの隣に座り直す",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "カミーユは小さく笑って、GMの肩に頭をあずけた。――灯りが落ちる。"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "翌朝。台所から、コーヒーの香りがした。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "おはようございます！ GMのコーヒー、淹れてみました。……味見したら苦すぎて、メープルをちょっとだけ入れちゃいました。ごめんなさい！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "goodnight",
+          "textJa": "今夜はおやすみを言って帰るよ",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。玄関まで送ります。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "言えただけで、今日は満点です。おやすみなさい、GM。……Tu me manques（もうさみしい）、ですけど。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

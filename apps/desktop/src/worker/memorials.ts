@@ -28,7 +28,7 @@ interface Found {
 
 /**
  * The kinds added by T7-17 live in the key's prefix (`CONFESSION:12`, `EVENT:<event id>`): the
- * table's `kind` column has a CHECK of the first nine, and the save format stays as it is (ADR-012),
+ * table's `kind` column has a CHECK of the first nine, and the save format stays as it is (ADR-013),
  * so the column keeps a stand-in of the old kinds.
  */
 const KEYED_KINDS: readonly MemorialKind[] = ['CONFESSION', 'DATING_1Y', 'EVENT'];
