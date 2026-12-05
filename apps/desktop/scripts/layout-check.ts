@@ -1,6 +1,6 @@
 /**
  * The layouts' check (docs/06 §9, T6-06): the app in a real browser at 1280×800 (landscape) and
- * 390×844 (portrait), and on the iPhones' portrait screens (T8-03). A new game; then the stage, an event (T6-09), the roster, the learning screen, the schedule and
+ * 390×844 (portrait), and on the iPhones' portrait screens (T8-03). A new game; then the stage, an event (T6-09), the roster, a picture full screen (T9-10), the learning screen, the schedule and
  * the match viewer (week 1, watched on the portrait screen and turned):
  * the page never scrolls sideways, the stage's commands are on screen, and on the portrait screen
  * the tabs are there and every tap target of the stage and the tabs is at least 44 px.
@@ -10,9 +10,17 @@
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { crc32, deflateSync } from 'node:zlib';
 import { createServer } from 'vite';
 
-type Loc = { click(o?: object): Promise<void>; count(): Promise<number>; waitFor(o?: object): Promise<void>; first(): Loc; selectOption(v: string): Promise<unknown> };
+type Loc = {
+  click(o?: object): Promise<void>;
+  count(): Promise<number>;
+  waitFor(o?: object): Promise<void>;
+  first(): Loc;
+  selectOption(v: string): Promise<unknown>;
+  setInputFiles(f: { name: string; mimeType: string; buffer: Buffer }): Promise<void>;
+};
 type Page = {
   goto(url: string): Promise<unknown>;
   getByRole(role: string, o: { name: string | RegExp; exact?: boolean }): Loc;
@@ -21,6 +29,7 @@ type Page = {
   screenshot(o: { path: string }): Promise<unknown>;
   setViewportSize(v: { width: number; height: number }): Promise<void>;
   waitForTimeout(ms: number): Promise<void>;
+  keyboard: { press(key: string): Promise<void> };
 };
 type Browser = { newPage(o: object): Promise<Page>; close(): Promise<void> };
 
@@ -74,6 +83,41 @@ interface Measure {
   answersBottom: number;
   floor: number;
 }
+
+/** A real 3:4 picture (a gradient PNG) for the visual tab and the viewer (T9-10). */
+function testPng(w = 600, h = 800): Buffer {
+  const chunk = (type: string, data: Buffer) => {
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type, 'latin1'), data]);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(crc32(body));
+    return Buffer.concat([len, body, crc]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0);
+  ihdr.writeUInt32BE(h, 4);
+  ihdr.set([8, 2, 0, 0, 0], 8);
+  const raw = Buffer.alloc((w * 3 + 1) * h);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) raw.set([(x * 255) / w, (y * 255) / h, 160], y * (w * 3 + 1) + 1 + x * 3);
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
+
+/** The viewer (T9-10): the picture inside the screen and filling one side; the close button on screen, 44 px or more. */
+const measureViewer = () => {
+  const img = document.querySelector('.image-viewer-img');
+  const close = document.querySelector('.image-viewer-close');
+  const r = img?.getBoundingClientRect();
+  const c = close?.getBoundingClientRect();
+  return {
+    w: window.innerWidth,
+    h: window.innerHeight,
+    scrollWidth: document.documentElement.scrollWidth,
+    img: r ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height } : null,
+    close: c ? { left: c.left, top: c.top, right: c.right, bottom: c.bottom, width: c.width, height: c.height } : null,
+  };
+};
 
 const measure = () => {
   const visible = (e: Element) => {
@@ -160,6 +204,34 @@ async function main() {
       };
       await open('チーム', /^ROSTER/, /^ロースター/);
       await check('roster', false);
+      // The visual tab's pictures full screen (T9-10): a picture added to the first player, opened, measured, closed.
+      await page.locator('.roster tbody button.link').first().click();
+      await page.getByRole('tab', { name: 'ビジュアル' }).click();
+      await page.locator('.visual-tab input[type=file]').first().setInputFiles({ name: 'layout.png', mimeType: 'image/png', buffer: testPng() });
+      await page.locator('.crop-layout').waitFor({ timeout: 60_000 });
+      await page.locator('section:has(.crop-layout) > .toolbar button').first().click();
+      await page.locator('.visual-images button').first().click({ timeout: 60_000 });
+      await page.locator('.image-viewer-img').waitFor({ timeout: 60_000 });
+      await page.waitForTimeout(500);
+      {
+        const m = await page.evaluate(measureViewer);
+        if (out) await page.screenshot({ path: join(out, `${v.name}-viewer.png`) });
+        const fail = (msg: string) => failures.push(`${v.name} viewer: ${msg}`);
+        if (m.scrollWidth > m.w + 1) fail(`scrolls sideways (${m.scrollWidth} > ${m.w})`);
+        if (!m.img) fail('no picture');
+        else {
+          if (m.img.left < -1 || m.img.top < -1 || m.img.right > m.w + 1 || m.img.bottom > m.h + 1) fail(`the picture goes off the screen (${JSON.stringify(m.img)})`);
+          if (m.img.width < m.w - 2 && m.img.height < m.h - 2) fail(`the picture does not fill the screen (${Math.round(m.img.width)}×${Math.round(m.img.height)})`);
+        }
+        if (!m.close) fail('no close button');
+        else {
+          if (m.close.width < 44 - 0.5 || m.close.height < 44 - 0.5) fail(`close button under 44px (${Math.round(m.close.width)}×${Math.round(m.close.height)})`);
+          if (m.close.top < 0 || m.close.right > m.w + 1) fail('close button off the screen');
+        }
+      }
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+      if ((await page.locator('.image-viewer').count()) > 0) failures.push(`${v.name} viewer: Esc did not close it`);
       await open('学習', /^VOCABULARY/, /学習|語彙/);
       await page.locator('.learn-today').waitFor({ timeout: 60_000 });
       // The assistant GM's note on the first visit, then a partner chosen (the first French speaker) so she stands beside the card.
@@ -219,7 +291,7 @@ async function main() {
     await server.close();
   }
   for (const f of failures) console.log(`✗ ${f}`);
-  console.log(failures.length ? `✗ ${failures.length} problem(s)` : '✓ the stage, an event, the roster, the learning screen (start, session, answer, end), the schedule and the match viewer fit every screen');
+  console.log(failures.length ? `✗ ${failures.length} problem(s)` : '✓ the stage, an event, the roster, the pictures full screen, the learning screen (start, session, answer, end), the schedule and the match viewer fit every screen');
   process.exit(failures.length ? 1 : 0);
 }
 

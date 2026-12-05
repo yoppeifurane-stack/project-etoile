@@ -11,6 +11,7 @@ import { tk } from '../players/parts.tsx';
 import { PlayerPicture } from '../players/Portrait.tsx';
 import { ArtImage } from '../art/ArtImage.tsx';
 import { Album } from '../album/Album.tsx';
+import { ImageViewer, type ViewerItem } from '../art/ImageViewer.tsx';
 import type { MemorialActions } from '../album/Memorials.tsx';
 import { StaffCard, StaffProfile } from './Staff.tsx';
 
@@ -50,6 +51,9 @@ function Profile({ c, club, album, onBack, onFaceSheet }: { c: Unique; club: Clu
   const p = c.profile;
   const [m, d] = p.birthday.split('-');
   const pictures = album?.characters.find((x) => x.id === c.id)?.pictures ?? [];
+  // Her album's pictures open full screen (T9-10).
+  const [viewing, setViewing] = useState<number | null>(null);
+  const items: ViewerItem[] = pictures.map((x) => ({ hash: x.hash, label: `${c.nickname}・${x.date}` }));
   const rows: [string, string][] = [
     [t('chars.club'), c.club ? c.club.name : t('chars.noClub')],
     [t('chars.position'), c.position],
@@ -97,13 +101,16 @@ function Profile({ c, club, album, onBack, onFaceSheet }: { c: Unique; club: Clu
       <p>{p.storyJa}</p>
       {c.role === 'MAIN' && onFaceSheet ? <FaceSheet c={c} onSave={onFaceSheet} /> : null}
       <h3>{t('chars.album', { n: pictures.length })}</h3>
+      {viewing !== null && <ImageViewer items={items} start={viewing} onClose={() => setViewing(null)} />}
       {pictures.length === 0 ? (
         <p className="muted">{t('album.noPictures')}</p>
       ) : (
         <ul className="album-grid">
-          {pictures.map((x) => (
+          {pictures.map((x, i) => (
             <li key={x.hash}>
-              <ArtImage hash={x.hash} crop={null} width={96} height={128} label="" />
+              <button type="button" aria-label={t('visual.imageOpen', { name: items[i]!.label })} onClick={() => setViewing(i)}>
+                <ArtImage hash={x.hash} crop={null} width={96} height={128} label="" />
+              </button>
             </li>
           ))}
         </ul>

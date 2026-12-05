@@ -31,8 +31,13 @@ describe('Album (T6-07)', () => {
     expect(pics).toHaveLength(2);
     expect(within(pics[1]!).getByText(/記念絵/)).toBeTruthy();
     fireEvent.click(pics[0]!);
-    expect(screen.getByRole('region', { name: '絵を見る' })).toBeTruthy();
+    // Full screen (T9-10): the album's pictures one after another.
+    expect(screen.getByRole('dialog', { name: /全画面/ })).toBeTruthy();
+    expect(screen.getByText('1 / 2')).toBeTruthy();
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(screen.getByText('2 / 2')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '閉じる' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.click(screen.getByRole('tab', { name: '回想' }));
     expect(screen.getByText('リヨンの話')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '読み返す' }));
