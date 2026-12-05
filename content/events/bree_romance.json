@@ -1,0 +1,1010 @@
+{
+  "id": "bree_romance",
+  "events": [
+    {
+      "id": "bree_route_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "恋の相談室",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "bree_story_04"
+        ]
+      },
+      "romance": 1,
+      "weight": 4,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習後のロッカールーム。チームメイトがひとり、赤い顔で出ていくのと入れ違いに、ブリーがベンチで大きくのびをしていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、GM。今の、見なかったことにしてあげて。恋の相談、受けてたの。名前は内緒ね！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "気になる人の声がすると、つい目で追っちゃう。話せた日は、一日ずっと機嫌がいい。……そういうの、もう恋だよって言ってあげたの。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ほかの人のことなら、一発で分かるんだけどなー。顔見れば、だいたい……",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "言いかけたところで、ブリーの声がふっと途切れた。視線がGMの顔に止まり、それから、ぱっと床に落ちる。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……え、待って。今の、なし。なんでもない。……なんでもないってば！",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask",
+          "textJa": "顔が赤いぞ。大丈夫か",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "だ、大丈夫！ ロッカールーム、暑いだけ！ ……GMって、こういうときだけ鋭いの、ほんとずるい。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "相談の続きは、また今度。……あたしのほうが相談したくなってきたかも。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "counsel",
+          "textJa": "いい相談相手だな。みんな頼りにしている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……でしょ？ 人の気持ちなら、任せといて。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "自分の気持ちは……うん、たぶん、これから練習する。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_route_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "線を引くのは自分",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "bree_route_01",
+          "bree_story_05"
+        ]
+      },
+      "romance": 1,
+      "weight": 4,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のオフィス。映像の確認を終えたあと、借りていたタブレットを返しに来たブリーが、ドアの前で立ち止まった。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、ちょっとだけいい？ ……真面目な話。たまにはあたしにも、そういうのあるの。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "映像見てるとき、隣にGMがいると、ちょっと緊張する。前はそんなことなかったのに。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でもね、こわいの。また言われそうで。「遊んでる」とか、「GMに気に入られてるから」とか。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……考えて、決めた。グラウンドでは選手とGM。そこはあたしがちゃんと分ける。でも、この気持ちはあたしのもの。誰かに決めさせたりしない。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "respect",
+          "textJa": "ブリーが決めたことなら、尊重する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。そう言ってくれると思った。だから話せたんだよ。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日の練習、いつも通り厳しくしてね。そのほうが、あたしもすっきりする！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "proud",
+          "textJa": "誰にどう言われても、ブリーのプレーが答えだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "プレーが答え、か。……うん。あたし、それならずっと言い返せる。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "話したら、なんか軽くなった。……今の、みんなには内緒ね。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_route_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "マイクを置いて",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "bree_route_02",
+          "bree_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "OPEN"
+      },
+      "romance": 2,
+      "weight": 6,
+      "fanService": 0,
+      "repeatable": false,
+      "art": {
+        "scene": "setting down a karaoke microphone, cheeks flushed, speaking softly to the club's general manager seen from behind",
+        "place": "a small karaoke room glowing with neon lights",
+        "time": "late night"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "チームの打ち上げのあと。カラオケボックスの小部屋で、ほかのみんなが先に帰り、残ったのはブリーとGMだけだった。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "最後に一曲だけ。……ラブソングなんだけど、笑わないでね。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "イントロが流れ、ブリーがマイクを口元に上げる。けれど最初の一行を歌う前に、リモコンで曲を止めた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……やっぱ、だめ。歌詞に言わせるの、ずるいよね。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "マイクなしで言う。……GMのことが好き。あたしの本気を最初に見つけてくれたときから、たぶん、ずっと。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "グラウンドでは、ちゃんと選手でいる。それは約束する。……返事、聞かせてくれる？",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "自分も、ブリーのことが好きだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "DATING",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ほんと？ ちょっと待って、手、ふるえてる。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "やば、マイク戻して叫びたい。……ううん、今夜は小さい声で言う。ありがと。すっごく、うれしい。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "大切に思っている。でも、今はこのままでいたい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そっか。うん、ちゃんと言ってくれて、ありがと。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "言えたから、もういいの。明日もいつものあたしで、いつものGMの隣にいるから。……ほら、最後の一曲、ちゃんと歌って帰ろ！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_route_03f",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "味方の特等席",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "bree_route_02",
+          "bree_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "TAKEN"
+      },
+      "romance": 2,
+      "weight": 6,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "昼下がりのカフェテリア。トレーを置いたブリーが、向かいの席からじっとGMの顔をのぞきこんだ。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、最近いい顔してる。……誰か、大事な人いるでしょ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "隠してもむだだよ？ 人の顔色読むの、あたしの特技だもん。スマホ見るとき、ちょっとだけ目がやさしくなるの。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ブリーは少しだけ黙って、ストローの袋を指で細く折った。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……うん。よかった。ほんとに、よかったって思ってる。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だから決めた。あたしはGMの味方の、いちばんいい席。試合の日も、しんどい日も、真っ先に気づいて声かけるのは、あたしの係ね。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "trust",
+          "textJa": "頼りにしている。これからも、よろしく頼む",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "まかせて！ ……あ、でも、その人のことで落ちこんでたら、それも気づいちゃうからね。覚悟しといて。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ふふ。言えてすっきりした。今日のランチ、デザートつけちゃお。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "same",
+          "textJa": "ブリーがしんどい日は、自分が真っ先に気づきたい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……え。それ、返されると思ってなかった。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、おたがいさまね。味方同士、おそろいってことで！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ],
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      }
+    },
+    {
+      "id": "bree_route_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "光の天井の下で",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "weight": 6,
+      "fanService": 0,
+      "repeatable": false,
+      "art": {
+        "scene": "standing on tiptoe under a canopy of colorful lights, eyes half closed, leaning toward the club's general manager seen from behind",
+        "place": "an old downtown arcade under a giant LED canopy",
+        "time": "night"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "付き合いはじめて最初の休日の夜。旧市街のアーケードでは、頭上一面の光の天井に、次のショーを待つ人たちが集まっていた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ここ、地元の人は「観光客の場所」って言うんだけど、あたしは好きなの。バイト帰りに、よくひとりで見上げてた。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ねえ、変なこと言っていい？ あたし、誰とでも腕組むし、平気でくっつくじゃん。なのに今日、GMの手に触るのだけ、すごい慎重になってる。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ブリーは笑おうとして、やめた。ネイルの先で、そっとGMの袖をつまむ。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ショーが始まったら、みんな上を見るでしょ。そのときに……キス、してもいい？ ……いやなら、ちゃんと言ってね。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "kiss",
+          "textJa": "うなずいて、ブリーを待つ",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "天井いっぱいに光が走り、歓声が上がる。誰もが空を見上げた一瞬、ブリーがそっと背伸びをした。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……しちゃった。ねえ、今のショー、何色だった？ あたし、ひとつも見てない。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "それ、マジでアガる……なんて、今は言えないや。ただ、すごく、しあわせ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "slow",
+          "textJa": "手をつないで、一緒にショーを見よう",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。そっか、手からね。ゆっくりでいい。そういうGMだから、好きになったんだし。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、手は離さないでね。ショーが終わるまで、ずっと。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_lover_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "スーパーとビデオ通話",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "weight": 4,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習帰りのスーパーマーケット。カートを押すブリーが、棚の前でトマト缶を二つ見比べている。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今夜はパスタね。GM、玉ねぎ係。……あ、それ大きすぎ。こっちのほうが甘いの。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "そのとき、ブリーのスマホがビデオ通話の音を鳴らした。画面には「バーブシャ」の文字。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "うわ、おばあちゃん。……出ていい？ あのね、たぶん「隣にいるのは誰」って聞かれる。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……紹介しても、いい？ チームのGMって言うんじゃなくて、あたしの、大事な人って。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hello",
+          "textJa": "画面に向かって、ちゃんと挨拶する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "バーブシャ、この人がね……うん、そう。……ちょっと、泣かないでよ！ ここスーパーなんだけど！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "「今度ピエロギ食べに来なさい」だって。……GM、もう逃げられないからね。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "wave",
+          "textJa": "照れくさいから、手を振るだけで",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "手を振っただけで「いい人そう」って。おばあちゃん、判定あまいんだから。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……でも、当たってる。玉ねぎ選び以外はね！",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_lover_02",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "風邪じゃないモヤモヤ",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "weight": 3,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "スポンサーとの会食から戻った夜。球団事務所の前のベンチに、パーカーのフードをかぶったブリーが座っていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "おかえり！ ……べつに、待ってたわけじゃないよ。近く通っただけ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "会食の写真、広報のアカウントに上がってたね。スポンサーの人、すっごく楽しそうに笑ってた。……GMも。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "なんかね、さっきから胸のへんがモヤモヤするの。風邪かな。人の気持ちなら一発で分かるのに、自分のは全然……",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "言いながら、ブリーの動きが止まった。ゆっくり顔を上げ、目を丸くする。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……え、うそ。これ、ヤキモチ？ あたしが？ ……やだ、はずかし。今の全部忘れて！",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "smile",
+          "textJa": "ブリーに向かって、笑ってみせる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ずるい。それ、写真のよりいい顔。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "GMが誰と笑ってても、いいの。お仕事だもん。ただ、帰り道の最後の一回は、あたしにちょうだい。それだけ。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "talk",
+          "textJa": "隣に座って、モヤモヤの話を聞く",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……聞いてくれるの？ じゃあ、ちょっとだけ。言ったらたぶん、すぐ消えるから。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ほらね、もう消えた。……話聞いてもらうだけで治るなら、これ、風邪よりずっと軽いね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_lover_03",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "バーブシャの味を包む",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "weight": 3,
+      "fanService": 1,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の昼、ブリーの部屋。キッチンのカウンターに、粉と、じゃがいもと、手書きのレシピカードが並んでいる。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日はね、バーブシャのピエロギ。お店の味じゃなくて、ほんもののやつ。レシピ、やっと送ってもらったの。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ゆるいタンクトップにショートパンツ、髪はひとつにまとめている。鼻歌まじりに生地をのばすブリーの鼻の頭には、白い粉がついていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "こうやって半月に折って、ふちをつまむの。……GMの、なんか形が自由すぎない？ 前衛的っていうか。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……え、なに、なんで笑ってるの。……鼻？ うそ、粉ついてた！？ もっと早く言ってよ！",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "wipe",
+          "textJa": "指で粉をそっと払ってあげる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あ、ありがと。……近いな。なんか今、ピエロギより顔が熱い。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ゆであがったら、最初の一個はGMの前衛的なやつね。責任とって食べて！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "song",
+          "textJa": "さっきの鼻歌、続きを聞かせてほしい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "聞こえてたの！？ ……もう、いいよ、歌う。バーブシャがいつも台所で歌ってたやつ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "ポーランド語の古い歌が、湯気の立つキッチンに小さく流れた。ブリーは歌いながら、ちゃっかり粉を拭いた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bree_lover_04",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "帰らないでの小さな声",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 5
+        },
+        "after": [
+          "bree_lover_03"
+        ]
+      },
+      "romance": 2,
+      "weight": 3,
+      "fanService": 3,
+      "repeatable": false,
+      "art": {
+        "scene": "leaning on the general manager's shoulder by the window, wrapped in a soft cardigan over a big team T-shirt, damp hair, a quiet smile; the general manager seen from behind",
+        "place": "a small apartment with neon city lights outside the window",
+        "time": "late night"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の夜、ブリーの部屋。窓の外では、遠くの大通りのネオンがゆっくり色を変えている。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "シャワーを終えたブリーが、湯気をまとって戻ってきた。大きめのチームTシャツにやわらかいカーディガン。濡れた髪の先から、しずくがひとつ落ちる。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "お待たせ。……髪、まだ濡れてるけど、いいや。今は、こっちがいい。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "ブリーはGMの隣に座り、肩にそっと頭をあずけた。いつものにぎやかな声は、どこにもない。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえ。……今夜、帰らないでほしい。あたしが、そうしてほしいの。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だめなら、だめでいいよ。ちゃんと言ってくれたら、それでうれしいから。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "その手を取って、そばにいる",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ブリーが、ほっとしたように小さく笑った。窓のネオンがひとつ、またひとつ消えていく。――灯りが落ちる。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……おはよ。朝の光だと、ネオンより地味だね、この部屋。",
+              "expression": "SHY",
+              "location": "apartment"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、こっちのほうが好きかも。コーヒー淹れるね。……寝ぐせは見ないで。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "goodnight",
+          "textJa": "温かいココアを一杯、一緒に飲んでから帰る",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ふふ。じゃあ、おそろいのマグ出すね。それ、けっこう特別だよ？",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "うん、おやすみ。言えただけで、今夜はもう十分。……髪もちゃんと乾かして寝るから。着いたら連絡してね。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

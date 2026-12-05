@@ -547,6 +547,237 @@
           ]
         }
       ]
+    },
+    {
+      "id": "seraphina_date_07",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "水面の灯りと裏方",
+      "when": {
+        "locations": [
+          "night_pool"
+        ],
+        "months": [
+          6,
+          7,
+          8
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夏の夜、ホテルの屋上のナイトプール。色を変えるライトの中で、サマードレス姿の{A}がプールサイドに腰かけ、足先だけを水に浸していた。",
+          "location": "night_pool"
+        },
+        {
+          "speaker": "A",
+          "textJa": "入場券、自分のお給料で買いましたの。ホテルに「ふつうのお客」として来るのは、はじめてですわ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……タオルの畳み方、角が揃っていませんわね。それに、あのドリンクの提供、三分は遅れていますわ。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "職業病ですわ。家の仕事、嫌いなわけではありませんでしたの。ただ、ここで働く人の顔を、ちゃんと見たことがなかった。今夜は、あのウェイターさんの汗まで見えますの。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ライトが変わるたびに、GMの顔の色も変わるのね。いまは青。……な、何でもありませんわ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "feet",
+          "textJa": "隣に座って、足を水に浸す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ぬるいですわね。……でも、隣が温かいから、ちょうどいいですわ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今の、聞かなかったことにしてくださる？ プールの音で、聞こえなかったことに。",
+              "expression": "FRUSTRATED"
+            }
+          ]
+        },
+        {
+          "id": "drinks",
+          "textJa": "遅れているドリンク、二人分取ってくる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "まあ。自分で取りに行くなんて、発想がありませんでしたわ。……これも、ふつうのお客の知恵ですのね。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ウェイターさんに「ありがとう」を言ってきますわ。今夜は、ちゃんと顔を見て。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_date_08",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "左前の浴衣",
+      "when": {
+        "locations": [
+          "onsen"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "fanService": 2,
+      "repeatable": false,
+      "art": {
+        "scene": "in a light indigo yukata with her rose-gold curls pinned up, sitting on a ryokan veranda beside the general manager seen from behind, smiling sideways",
+        "place": "a traditional hot-spring inn veranda in the mountains",
+        "time": "night"
+      },
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "恋人として、はじめての泊まりがけの旅。山あいの温泉旅館に、{A}が自分の名前で予約を入れていた。",
+          "location": "onsen"
+        },
+        {
+          "speaker": "A",
+          "textJa": "アシュコムの名前でも、お屋敷の秘書でもなく、わたくしの名前で予約しましたの。ただのお客として、恋人と。……素敵な響きでしょう？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "部屋に戻ると、藍色の浴衣に着替えた{A}が、胸を張って待っていた。……襟の合わせが、逆だった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "浴衣の着付けくらい、動画で予習済みですわ。……え、左前は縁起が悪い？ ……っ、あちらを向いていてくださる？ 自分で直せますから！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "背中越しに、衣擦れの音がしばらく続いた。「もういいですわ」の声に振り向くと、襟元はきちんと右前に収まっていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……お屋敷では、旅支度は全部ひとがしてくれましたの。失敗するのも、自分で直すのも、ちょっと悔しくて……でも、悪くない気分ですわね。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "veranda",
+          "textJa": "縁側で並んで、夜風に当たる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "縁側の板の上で、浴衣の袖が触れ合う。遠くで川の音がする中、{A}がそっと肩にもたれてきた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "来年も、この宿を予約しますわ。わたくしの名前で、あなたと。……もう決めましたの。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "pingpong",
+          "textJa": "旅館の卓球で勝負する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "卓球？ 受けて立ちますわ。フェンシングで鍛えた反射神経、見せて差し上げます。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……勝ちましたわ！ 浴衣の裾を押さえながらでも、ですわよ。剣士の手首を甘く見ないことですわね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

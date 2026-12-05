@@ -473,6 +473,229 @@
           ]
         }
       ]
+    },
+    {
+      "id": "seraphina_fan_06",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "背中越しのアン・ギャルド",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの日のトレーニングルーム。白いフェンシングウェアに身を包んだ{A}が、細身の剣を二本持って待ち構えていた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、いつもわたくしばかり教わっていますもの。今日はわたくしが先生ですわ。フェンシングの構え、教えて差し上げます。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "体にぴったり沿ったウェアのせいで、背筋の線がいつも以上にくっきりと見えた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "構えは横向き、膝は軽く曲げて……違いますわ。ちょっと失礼。後ろから、直接直しますわね。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "posture",
+          "textJa": "後ろから構えを直してもらう",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "背中に{A}の体温がぴたりと重なり、剣を持つ手に、細い指が添えられる。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "肘はこう、切っ先はまっすぐ……。……あ、あら。思ったより、近いですわね。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "れ、練習はここまで！ ……間合いを詰めすぎるなんて、剣士として失格ですわ。",
+              "expression": "FRUSTRATED"
+            }
+          ]
+        },
+        {
+          "id": "demo",
+          "textJa": "まずは手本を見せてもらう",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいですわ。よく見ていてくださいな。……アン・ギャルド。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "どう？ 背筋の伸びた突き、美しいでしょう？ ……拍手は、もう少し大きくてもよろしくてよ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seraphina_fan_07",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "縦ロールの秘密",
+      "when": {
+        "phases": [
+          "PRESEASON"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "合宿所の夜。ブレーカーの落ちた暗い廊下に、懐中電灯の光がひとつ揺れていた。",
+          "location": "camp"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "光の主は{A}だった。湯上がりのバスローブ姿で、髪には大きなカーラーがいくつも巻かれている。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あら、GM。ごきげんよう、と言うには、少々ひどい格好ですわね。ドライヤーを使ったら、部屋の電気が全部落ちてしまいましたの。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "これがわたくしの縦ロールの秘密ですわ。毎晩ひとりで巻いていますの。……侍女なしで、ですわよ。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、うしろの数本だけは鏡が見えなくて……。灯りを持って、留めるのを手伝ってくださらない？ その、首のあたりだけ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "help",
+          "textJa": "懐中電灯を持って、カーラーを留めるのを手伝う",
+          "intimate": true,
+          "acceptLevel": 4,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……い、いえ。やはり、ここまでにしておきますわ。ピンの場所は、手探りで覚えます。灯りだけ、そこに置いていってくださる？",
+              "expression": "SERIOUS"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "湿った髪の甘い香り。ローブの襟元を片手で押さえた{A}の首筋が、灯りの中でほんのりと赤い。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……そこ、ピンをもう少し深く。……ふふ、筋がいいですわね。明日の縦ロールは、ふたりの合作ですわ。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "breaker",
+          "textJa": "ブレーカーを上げに行ってくる",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "しばらくして、廊下の灯りがいっせいに戻った。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "助かりましたわ。……今夜のことは、合宿所の七不思議ということにしておいてくださいな。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
