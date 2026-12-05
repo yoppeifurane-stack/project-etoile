@@ -6,6 +6,11 @@
       "kind": "DAILY",
       "trigger": "TALK",
       "titleJa": "ラウンジの恋の歌",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
       "cast": [
         {
           "role": "A",
@@ -27,7 +32,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "遠征先のホテル。夜更けのラウンジで、グランドピアノがひとつ、静かに鳴っていた。",
+          "textJa": "球団の後援会パーティーが終わったあとのホテル。夜更けのラウンジで、グランドピアノがひとつ、静かに鳴っていた。",
           "location": "hotel"
         },
         {
@@ -101,7 +106,7 @@
           "reply": [
             {
               "speaker": "A",
-              "textJa": "ルームサービスの紅茶は、たいてい薄いのですけれど……今夜は、それでかまいませんわ。",
+              "textJa": "ホテルのラウンジの紅茶は、たいてい薄いのですけれど……今夜は、それでかまいませんわ。",
               "expression": "NORMAL"
             },
             {
@@ -118,6 +123,11 @@
       "kind": "DAILY",
       "trigger": "TALK",
       "titleJa": "最終バスの一本前",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
       "cast": [
         {
           "role": "A",
@@ -167,7 +177,7 @@
       "choices": [
         {
           "id": "field",
-          "textJa": "グラウンドでは選手とGM。それで十分だ",
+          "textJa": "グラウンドでは選手とGM。その線引きは正しい",
           "effects": [
             {
               "type": "AFFINITY",
@@ -222,6 +232,11 @@
       "kind": "DAILY",
       "trigger": "TALK",
       "titleJa": "紙コップの命令文",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
       "cast": [
         {
           "role": "A",
@@ -246,7 +261,7 @@
       "repeatable": false,
       "weight": 6,
       "art": {
-        "scene": "holding out a paper coffee cup with a handwritten French note, chin raised proudly, cheeks flushed and eyes trembling",
+        "scene": "holding out a paper coffee cup with a handwritten French note toward the general manager out of frame, chin raised proudly, cheeks flushed and eyes trembling",
         "place": "a quiet café at closing time",
         "time": "evening"
       },
@@ -267,7 +282,7 @@
         },
         {
           "speaker": "A",
-          "textJa": "読めまして？ 「わたくしとお付き合いなさい」。……家庭教師仕込みの、古風な言い回しですけれど。",
+          "textJa": "読めまして？ 「わたくしとお付き合いなさい」。ソフィーに教わった、今どきの言い方ですわ。……丁寧語のところだけは、家庭教師仕込みのままですけれど。",
           "expression": "SERIOUS"
         },
         {
@@ -277,7 +292,7 @@
         },
         {
           "speaker": "A",
-          "textJa": "あら、何を笑って……。声が震えているのは、カフェインのせいですわ。きっと。",
+          "textJa": "あら、何をそんなに見つめて……。声が震えているのは、カフェインのせいですわ。きっと。",
           "expression": "FRUSTRATED"
         }
       ],
@@ -328,7 +343,7 @@
             },
             {
               "speaker": "A",
-              "textJa": "このカップは記念に持って帰ります。わたくしが、はじめて自分の言葉で何かを頼んだ記念ですもの。……明日も、いつもどおりに。",
+              "textJa": "このカップは記念に持って帰ります。わたくしが、はじめて自分の言葉で恋を伝えた記念ですもの。……明日も、いつもどおりに。",
               "expression": "SMILE"
             }
           ]
@@ -340,6 +355,11 @@
       "kind": "DAILY",
       "trigger": "TALK",
       "titleJa": "背中を預ける席",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
       "cast": [
         {
           "role": "A",
@@ -366,12 +386,12 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "閉店間際のカフェ。{A}が、紙コップを二つ並べて待っていた。片方のカップには、筆記体のフランス語。«À mon allié.»",
+          "textJa": "閉店間際のカフェ。{A}が、紙コップを二つ並べて待っていた。片方のカップには、筆記体のフランス語。«À notre alliance.»",
           "location": "cafe"
         },
         {
           "speaker": "A",
-          "textJa": "「わたくしの盟友へ」。……読めまして？ フランス語の勉強、少しは進みましたのよ。",
+          "textJa": "「わたくしたちの同盟に」。……読めまして？ フランス語の勉強、少しは進みましたのよ。",
           "expression": "SMILE"
         },
         {
@@ -449,6 +469,11 @@
       "kind": "DAILY",
       "trigger": "TALK",
       "titleJa": "観覧車の頂上の作法",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ]
+      },
       "cast": [
         {
           "role": "A",
@@ -573,12 +598,12 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "昼休みのGM室。ドアが閉まったのを確かめてから、{A}がバスケットを机に置いた。",
+          "textJa": "練習のあとのGM室。ドアが閉まったのを確かめてから、{A}がバスケットを机に置いた。",
           "location": "office"
         },
         {
           "speaker": "A",
-          "textJa": "恋人というものは、昼食をつくって差し上げるものなのでしょう？ 調べましたわ。",
+          "textJa": "恋人というものは、手づくりの軽食を差し入れるものなのでしょう？ 調べましたわ。",
           "expression": "SERIOUS"
         },
         {
@@ -615,7 +640,7 @@
             },
             {
               "speaker": "A",
-              "textJa": "あら、口元にパンくず。……取って差し上げますわ。恋人の作法ですもの。",
+              "textJa": "毎日は無理ですけれど、週に一度は。恋人の作法、ひとつずつ覚えていきますわ。",
               "expression": "SHY"
             }
           ]
@@ -859,12 +884,12 @@
           "reply": [
             {
               "speaker": "A",
-              "textJa": "では、リクエストを。……あら、あの恋の歌？ もう、いじわるですわね。",
+              "textJa": "では、リクエストを。……あら、恋の歌？ もう、いじわるですわね。",
               "expression": "SHY"
             },
             {
               "speaker": "A",
-              "textJa": "今なら、ちゃんと弾けますわ。地図ではなく、知っている道ですもの。",
+              "textJa": "昔は「正確なだけ」と言われましたけれど……今なら、ちゃんと弾けますわ。聴かせたい人が、目の前にいますもの。",
               "expression": "SMILE"
             }
           ]
@@ -927,7 +952,7 @@
         },
         {
           "speaker": "A",
-          "textJa": "わたくし、こういう夜にも慣れておりますの。ですから、落ち着いて紅茶でも……。",
+          "textJa": "紅茶、もう一杯いかが？ ……あら、三杯目でしたわね。",
           "expression": "NORMAL"
         },
         {
@@ -936,7 +961,7 @@
         },
         {
           "speaker": "A",
-          "textJa": "……嘘ですわ。何ひとつ慣れていません。でも、今夜は帰ってほしくないの。命令ではありませんわ。……お願い、ですの。",
+          "textJa": "……見送った理由は、聞かないでくださる？ 今夜は、帰ってほしくないの。命令ではありませんわ。……お願い、ですの。",
           "expression": "SHY"
         }
       ],
@@ -996,7 +1021,7 @@
             },
             {
               "speaker": "NARRATION",
-              "textJa": "ドアの前で、{A}は背伸びをして、頬にそっと唇を寄せた。"
+              "textJa": "ドアの前で、{A}はいつもの背筋の伸びた姿で、小さく手を振った。少しだけ、名残惜しそうに。"
             }
           ]
         }

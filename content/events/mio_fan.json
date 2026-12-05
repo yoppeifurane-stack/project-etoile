@@ -550,7 +550,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "練習のあとの廊下。トレーニングウェアの{A}が、壁に手をついて片目を押さえていた。",
+          "textJa": "練習のあと、ロッカールームの前。{A}が壁に手をついて、片目を押さえていた。",
           "location": "locker"
         },
         {
@@ -632,8 +632,11 @@
       "id": "mio_fan_07",
       "kind": "FANSERVICE",
       "trigger": "AUTO",
-      "titleJa": "止まったファスナー",
+      "titleJa": "午前二時の避難訓練",
       "when": {
+        "phases": [
+          "PRESEASON"
+        ],
         "slots": [
           "NIGHT"
         ]
@@ -646,7 +649,7 @@
       ],
       "requires": {
         "level": {
-          "A": 4
+          "A": 3
         }
       },
       "romance": 1,
@@ -655,41 +658,34 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "チームの懇親パーティーの夜。ホテルの控え室の前で、{A}がドレスの背中を押さえて立ち尽くしていた。",
-          "location": "hotel"
+          "textJa": "トレーニングキャンプの宿舎。午前二時、建物じゅうに火災報知器のベルが鳴り響いた。",
+          "location": "camp"
         },
         {
           "speaker": "NARRATION",
-          "textJa": "マヤに選んでもらったという黒いドレスは、背中のファスナーが途中で止まったまま。開いた背中から、黒いレースの下着の線がのぞいている。"
+          "textJa": "寝間着のまま飛び出してきた選手たちで、宿舎の前の芝生はたちまち人であふれた。その端の、いちばん人のいない暗がりに{A}がいた。"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "薄いキャミソールに短いパジャマのズボン。肩には下着の細い紐がのぞいている。腕には、なぜか詰将棋の本を一冊だけ抱えていた。"
         },
         {
           "speaker": "A",
-          "textJa": "……ファスナーが、布をかみました。マヤは、会場で挨拶中です。",
+          "textJa": "……真夜中。大きな音。人混み。苦手なものが、三つ同時に来ました。",
           "expression": "FRUSTRATED"
         },
         {
           "speaker": "A",
-          "textJa": "GM。……上げてもらえますか。後ろは、見ないで。……いえ、見ないと上げられませんね。",
+          "textJa": "GM。……前に、立っててもらえますか。風よけと、人よけです。",
           "expression": "SHY"
         }
       ],
       "choices": [
         {
-          "id": "zip",
-          "textJa": "かんだ布をそっと外して、ファスナーを上げる",
+          "id": "shield",
+          "textJa": "背中を貸して、前に立つ",
           "intimate": true,
           "acceptLevel": 4,
-          "refusal": [
-            {
-              "speaker": "A",
-              "textJa": "……すみません。やっぱり、自分で何とかします。",
-              "expression": "SHY"
-            },
-            {
-              "speaker": "NARRATION",
-              "textJa": "{A}は壁に背中をつけたまま、控え室へ横歩きで消えていった。"
-            }
-          ],
           "effects": [
             {
               "type": "AFFINITY",
@@ -700,23 +696,34 @@
           "reply": [
             {
               "speaker": "NARRATION",
-              "textJa": "布を外すと、ファスナーは静かに首元まで上がった。{A}の肩が、ほっとしたように下がる。"
+              "textJa": "GMが前に立つと、背中のシャツがきゅっとつかまれた。額が、こつんと当たる。"
             },
             {
               "speaker": "A",
-              "textJa": "……ありがとうございます。今の三十秒、会場の誰より緊張しました。",
+              "textJa": "……こはだは、雷の夜、押し入れのいちばん奥に潜ります。今、気持ちが分かりました。",
               "expression": "SHY"
             },
             {
               "speaker": "A",
-              "textJa": "さっき見えたものは、記憶から消去してください。……想定内の頼みです。",
+              "textJa": "誤報だったら、この十分間はなかったことに。……誤報じゃなくても、です。",
               "expression": "NORMAL"
+            }
+          ],
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……すみません。今の頼み、三手先まで読み直したら、GMが困る形でした。取り消します。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "{A}は詰将棋の本で胸元を隠すようにして、毛布を配っているマヤのほうへ小走りに向かっていった。"
             }
           ]
         },
         {
-          "id": "jacket",
-          "textJa": "自分のジャケットを肩に掛けて、マヤを呼びに行く",
+          "id": "blanket",
+          "textJa": "管理人室で毛布を借りてきて、渡す",
           "decline": true,
           "effects": [
             {
@@ -732,13 +739,17 @@
           ],
           "reply": [
             {
-              "speaker": "A",
-              "textJa": "……あったかいです。これで、背中は守れます。",
-              "expression": "SHY"
+              "speaker": "NARRATION",
+              "textJa": "{A}は受け取った毛布を頭からかぶり、目だけを出した。"
             },
             {
               "speaker": "A",
-              "textJa": "守備の基本ですね。",
+              "textJa": "……完全防御です。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今夜のGMの読み、わたしより一手早かったです。",
               "expression": "SMILE"
             }
           ]

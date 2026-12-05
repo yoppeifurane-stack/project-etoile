@@ -462,10 +462,10 @@
       "id": "eva_fan_06",
       "kind": "FANSERVICE",
       "trigger": "AUTO",
-      "titleJa": "冷水槽の三分間",
+      "titleJa": "ふたり乗りの鞍",
       "when": {
         "dayKinds": [
-          "RECOVERY"
+          "OFF"
         ],
         "slots": [
           "DAY"
@@ -477,39 +477,36 @@
           "char": "eva"
         }
       ],
-      "requires": {
-        "level": {
-          "A": 3
-        }
-      },
-      "romance": 0,
-      "fanService": 2,
-      "repeatable": false,
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "試合の翌日のリカバリー。クラブハウスの冷水槽に、競泳用の水着のエヴァが肩まで浸かっていた。",
-          "location": "gym"
+          "textJa": "オフの日。郊外の観光牧場で、エヴァが慣れた手つきで栗毛の馬の首をなでている。ジーンズにブーツ、帽子の下からハニーブロンドがのぞいていた。",
+          "location": "drive"
         },
         {
           "speaker": "A",
-          "textJa": "……3分のはずなのに、まだ40秒。冷水、本当は大嫌いなんです。誰にも言わないでください。",
-          "expression": "FRUSTRATED"
+          "textJa": "地元では、昔よく乗ってたんです。ひざを痛めてからは怖くて、ずっと乗れなくて。トレーナーには、ゆっくり歩かせるだけならって許可をもらいました。",
+          "expression": "NORMAL"
         },
         {
           "speaker": "NARRATION",
-          "textJa": "唇の色がうっすら紫がかっている。それでも、エヴァは水から上がろうとしない。"
+          "textJa": "空いている馬は一頭だけだった。エヴァは先に鞍にまたがると、少し迷ってから、自分の後ろを指さした。"
         },
         {
           "speaker": "A",
-          "textJa": "GM。……手、貸してもらえますか。何か握ってると、我慢できる気がするので。",
+          "textJa": "……GM、後ろに乗ってください。初めての人をひとりで乗せるわけにはいかないので。手綱はわたしが持ちます。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "落ちないように、その……腰につかまっててください。しっかり。へ、変な意味じゃないですからね。乗馬の基本です。",
           "expression": "SHY"
         }
       ],
       "choices": [
         {
           "id": "hold",
-          "textJa": "手を握ってカウントする",
+          "textJa": "言われたとおり、腰に腕を回す",
           "intimate": true,
           "effects": [
             {
@@ -521,23 +518,23 @@
           "reply": [
             {
               "speaker": "NARRATION",
-              "textJa": "冷たい指が、思いのほか強く握り返してきた。"
+              "textJa": "馬が歩き出すと、エヴァの背中が一瞬こわばり、それから少しずつ力が抜けていった。"
             },
             {
               "speaker": "A",
-              "textJa": "……2分50、51……。GMの手、温かすぎます。冷却の効果が減ります。",
-              "expression": "SERIOUS"
-            },
-            {
-              "speaker": "A",
-              "textJa": "……でも、離さないでください。あと9秒なので。",
+              "textJa": "……背中があったかいと、怖くないんですね。ひざのこと、一回も考えませんでした。",
               "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "もう一周だけ。手綱さばきの練習です。GMのためじゃなくて、わたしの。",
+              "expression": "SMILE"
             }
           ]
         },
         {
-          "id": "timer",
-          "textJa": "タオルを用意して、タイマーを読み上げる",
+          "id": "lead",
+          "textJa": "自分は手綱を引いて、横を歩く",
           "decline": true,
           "effects": [
             {
@@ -549,17 +546,25 @@
           "reply": [
             {
               "speaker": "A",
-              "textJa": "……そうですね。声だけで十分です。あと二分、数え間違えないでくださいよ。",
+              "textJa": "……それも、いいですね。横から見てもらえるなら、姿勢を直してもらえる。",
               "expression": "NORMAL"
             },
             {
               "speaker": "A",
-              "textJa": "上がったら、そのタオル、すぐ投げてください。ショートパスで。",
+              "textJa": "どうですか。昔より、背筋が伸びてる気がするんです。……ちゃんと見ててくださいよ。",
               "expression": "SMILE"
             }
           ]
         }
-      ]
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": false
     },
     {
       "id": "eva_fan_07",
@@ -582,7 +587,7 @@
       ],
       "requires": {
         "level": {
-          "A": 4
+          "A": 3
         }
       },
       "romance": 1,
