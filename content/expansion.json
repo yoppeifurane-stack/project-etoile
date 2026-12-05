@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "2.0.0",
   "departed": {
     "id": "SLS",
     "city": "Salt Lake",
@@ -10,15 +10,20 @@
       "accent": "#E87722"
     }
   },
-  "draft": {
-    "protect": 40,
-    "maxPerClub": 2,
-    "picks": 30
-  },
-  "udfa": {
-    "level": 50,
-    "sd": 3
-  },
-  "minCap": 45,
-  "maxCap": 90
+  "start": {
+    "age": 20,
+    "level": {
+      "ROOKIE": 48,
+      "NORMAL": 45,
+      "VETERAN": 43,
+      "LEGEND": 41
+    },
+    "sd": 3,
+    "min": 38,
+    "max": 52,
+    "potential": {
+      "S": 0.6,
+      "A": 0.4
+    }
+  }
 }

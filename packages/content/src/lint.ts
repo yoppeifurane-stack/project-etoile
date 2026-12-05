@@ -470,7 +470,11 @@ function analyze(files: readonly ContentFile[]): {
     ...(isRealNickname(loaded.expansion.departed.nickname)
       ? [{ file: 'expansion.json', where: 'departed.nickname', message: 'a real team\'s nickname' }]
       : []),
-    ...(loaded.expansion.minCap >= loaded.expansion.maxCap ? [{ file: 'expansion.json', where: 'minCap', message: 'minCap must be under maxCap' }] : []),
+    ...(loaded.expansion.start.min >= loaded.expansion.start.max ? [{ file: 'expansion.json', where: 'start.min', message: 'start.min must be under start.max' }] : []),
+    // ADR-010: the main characters start at the young club's age (their content age is that age).
+    ...loaded.characters
+      .filter((ch) => ch.role === 'MAIN' && ch.age !== loaded.expansion.start.age)
+      .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'age', message: `a main character is ${loaded.expansion.start.age} at the start` })),
   ].map((x) => ({ severity: 'error' as const, ...x }));
   // Every club's city in a climate zone (T6-04); every zone known.
   const climate = loaded.calendar.climate;

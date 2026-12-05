@@ -1,7 +1,7 @@
 /**
  * The prompt helper (docs/11 §5.2; T3-13): the text the user copies into an outside image
  * generator. The game only writes the text; it never sends it anywhere (CLAUDE.md rule 8).
- * Every prompt says "adult woman" and an age of 21 or more (docs/11 §8), even with a user
+ * Every prompt says "adult woman" and an age of 20 or more (docs/11 §8), even with a user
  * template that leaves it out. The words are prompt vocabulary (output, not UI text), kept here in
  * English and Japanese.
  * @see docs/11_art_pipeline.md §5.2, §8
@@ -223,7 +223,7 @@ export function colorName(hex: string, lang: PromptLang): string {
 }
 
 /** The minimum age a prompt states (docs/11 §8). */
-export const PROMPT_MIN_AGE = 21;
+export const PROMPT_MIN_AGE = 20;
 
 export interface PromptInput {
   readonly lang: PromptLang;
@@ -346,7 +346,7 @@ export function teamSheet(
         `Secondary color: ${col(t.colors.secondary)}`,
         `Uniform: ${note}`,
         `Common style: ${t.teamStyle.trim() || '-'}`,
-        'All players are adult women (21 or older).',
+        'All players are adult women (20 or older).',
       ].join('\n')
     : [
         `チーム：${t.teamName}`,
@@ -354,6 +354,6 @@ export function teamSheet(
         `サブカラー：${col(t.colors.secondary)}`,
         `ユニフォーム：${note}`,
         `共通スタイル：${t.teamStyle.trim() || '—'}`,
-        '選手は全員成人女性（21歳以上）。',
+        '選手は全員成人女性（20歳以上）。',
       ].join('\n');
 }

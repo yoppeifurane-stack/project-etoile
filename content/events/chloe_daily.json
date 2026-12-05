@@ -980,7 +980,7 @@
       "choices": [
         {
           "id": "example",
-          "textJa": "その習慣、若手にも広めてほしい",
+          "textJa": "その習慣、みんなにも広めてほしい",
           "effects": [
             {
               "type": "AFFINITY",

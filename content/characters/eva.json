@@ -6,7 +6,7 @@
   "lastName": "Carlisle",
   "nameJa": "エヴァ・カーライル",
   "nicknameJa": "エヴァ",
-  "age": 24,
+  "age": 20,
   "birthday": "11-03",
   "heightCm": 178,
   "position": "QB",
@@ -16,7 +16,7 @@
   "potential": "S",
   "growthType": "LATE",
   "personality": "HARDWORKER",
-  "ovr": 62,
+  "ovr": 50,
   "personalityJa": "真面目で負けず嫌い。仲間の前では強がる。",
   "hobbiesJa": [
     "古い試合映像の研究",
@@ -30,10 +30,10 @@
     "言い訳",
     "雨の日の古傷"
   ],
-  "backgroundJa": "テキサスの高校で州王者のQB。大学4年でひざを痛め、ドラフトで指名されなかった。独立リーグを経て拡張球団のトライアウトに来た。",
+  "backgroundJa": "テキサスの高校で州王者のQB。大学1年でひざを痛めて奨学金を失った。独立リーグを経て拡張球団のトライアウトに来た。",
   "goalJa": "このチームの顔として、ボウルの舞台に立つ。",
   "catchphraseJa": "次の1プレー",
-  "storyJa": "指名漏れからの再起。拡張球団で信頼を集め、チームの顔になる。",
+  "storyJa": "大けがからの再起。拡張球団で信頼を集め、チームの顔になる。",
   "looks": {
     "hairJa": "明るい金髪のポニーテール",
     "eyesJa": "青",

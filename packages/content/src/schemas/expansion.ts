@@ -1,10 +1,10 @@
 /**
- * The expansion club's start (`content/expansion.json`; docs/02 §4.3, ADR-008): the club that
- * leaves the league after the generated decade, the expansion draft, the undrafted rookies, and
- * the bounds of the quality search that sets the starting TSI (the gaps are in `balance.json`).
+ * The expansion club's start (`content/expansion.json`; docs/02 §4.3, ADR-008, ADR-010): the club
+ * that leaves the league after the generated decade, and the user's young club at the start.
  * @see docs/02_gdd.md §4.3
  */
 import { z } from 'zod';
+import { POTENTIAL_GRADES } from './generation.ts';
 
 const Hex = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
 
@@ -17,16 +17,23 @@ export const ExpansionSchema = z.strictObject({
     nickname: z.string().min(1),
     colors: z.strictObject({ primary: Hex, secondary: Hex, accent: Hex.optional() }),
   }),
-  /** Each AI club protects `protect` players; the user picks `picks`, at most `maxPerClub` from one club. */
-  draft: z.strictObject({
-    protect: z.number().int().positive(),
-    maxPerClub: z.number().int().positive(),
-    picks: z.number().int().positive(),
+  /**
+   * The user's club at the start (ADR-010): everyone `age`, the new players' OVR around the
+   * difficulty's `level` (spread `sd`, kept in `min`–`max`; the main characters move by the
+   * difficulty's level over NORMAL's), and the new players' potential grades by share.
+   */
+  start: z.strictObject({
+    age: z.number().int().min(20).max(23),
+    level: z.strictObject({
+      ROOKIE: z.number().min(30).max(80),
+      NORMAL: z.number().min(30).max(80),
+      VETERAN: z.number().min(30).max(80),
+      LEGEND: z.number().min(30).max(80),
+    }),
+    sd: z.number().min(0),
+    min: z.number().int().min(30).max(80),
+    max: z.number().int().min(30).max(80),
+    potential: z.partialRecord(z.enum(POTENTIAL_GRADES), z.number().positive()),
   }),
-  /** The undrafted rookies filling the rest of the roster: their OVR level and spread. */
-  udfa: z.strictObject({ level: z.number().min(40).max(80), sd: z.number().min(0) }),
-  /** The range of the pick-quality cap searched for the TSI target. */
-  minCap: z.number().min(40).max(99),
-  maxCap: z.number().min(40).max(99),
 });
 export type Expansion = z.infer<typeof ExpansionSchema>;

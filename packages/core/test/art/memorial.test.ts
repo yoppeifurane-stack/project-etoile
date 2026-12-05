@@ -18,7 +18,7 @@ describe('memorial prompt (T6-13)', () => {
     assert.match(lines[0]!, /general manager/);
     assert.match(lines[0]!, /light rain/);
     // The age is never under the prompt's minimum (docs/11 §8).
-    assert.match(p, /adult woman, 21 years old/);
+    assert.match(p, /adult woman, 20 years old/);
     assert.match(p, /#5B2D8E/);
     assert.ok(lines.includes(template.adults));
     assert.equal(lines.at(-1), template.freedom);

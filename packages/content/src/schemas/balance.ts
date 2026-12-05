@@ -751,21 +751,6 @@ export const BalanceSchema = z.strictObject({
     /** Seconds fewer when the clock restarts on the ready signal (early out of bounds). */
     oobRestartDiscount: z.number().int().min(0).max(40),
   }),
-  /**
-   * The expansion club's start (docs/02 §4.3, ADR-008; not used by the engine): its starting TSI
-   * below the AI clubs' mean by difficulty, and at least `belowWorst` under the weakest AI club.
-   */
-  expansion: z
-    .strictObject({
-      tsiGap: z.strictObject({
-        ROOKIE: z.number(),
-        NORMAL: z.number(),
-        VETERAN: z.number(),
-        LEGEND: z.number(),
-      }),
-      belowWorst: z.number().min(0),
-    })
-    .optional(),
 });
 
 export type BalanceConfig = z.infer<typeof BalanceSchema>;

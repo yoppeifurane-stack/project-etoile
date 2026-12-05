@@ -129,7 +129,7 @@ export function Dashboard({
             {data.news.map((n) => (
               <li key={n.id} className={n.user ? 'mine' : undefined}>
                 {n.kind === 'EXPANSION'
-                  ? t('dash.newsExpansion', { departed: n.departed, club: n.club.name, n: n.picks })
+                  ? t(n.picks > 0 ? 'dash.newsExpansion' : 'dash.newsExpansionYoung', { departed: n.departed, club: n.club.name, n: n.picks })
                   : n.kind === 'BAILOUT'
                   ? t('dash.newsBailout', { turn: formatTurn(n.turnCode), club: n.club.name, amount: n.amount.toFixed(1) })
                   : t('dash.newsTrade', {
