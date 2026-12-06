@@ -6,7 +6,7 @@
  */
 import {
   newResolveState, markFailed, parseName, resolveBg, resolveBgm, resolveOne,
-  type BgResult, type BgmResult, type Manifest, type ManifestEntry, type Prompts, type ResolveState, type Scenes, type Vocabulary,
+  type BgResult, type BgmResult, type Orientation, type Manifest, type ManifestEntry, type Prompts, type ResolveState, type Scenes, type Vocabulary,
 } from '@etoile/assets';
 import manifestJson from '../../../../content/assets/manifest.generated.json';
 import vocabularyJson from '../../../../content/assets/vocabulary.json';
@@ -23,7 +23,9 @@ export class AssetProvider {
   readonly state: ResolveState = newResolveState();
 
   constructor(opts: { manifest?: Manifest; base?: string } = {}) {
-    this.manifest = opts.manifest ?? (manifestJson as unknown as Manifest);
+    // The layout check (AS-12) may put a made-up manifest on the page before the app starts.
+    const test = (globalThis as { __etoileAssetManifest?: Manifest }).__etoileAssetManifest;
+    this.manifest = opts.manifest ?? test ?? (manifestJson as unknown as Manifest);
     this.vocabulary = vocabularyJson as unknown as Vocabulary;
     this.scenes = scenesJson as unknown as Scenes;
     this.prompts = promptsJson as unknown as Prompts;
@@ -40,11 +42,14 @@ export class AssetProvider {
     markFailed(this.state, file);
   }
 
-  /** A background by its name (`place_time[_weather]`); the gradient when nothing fits. */
-  background(name: string): BgResult {
+  /**
+   * A background by its name (`place_time[_weather]`) for the screen's shape (AS-12: portrait
+   * first on a phone, `_wide` first on a landscape screen); the gradient when nothing fits.
+   */
+  background(name: string, screen: Orientation = 'landscape'): BgResult {
     const p = parseName('bg', `${name}.webp`, this.vocabulary);
     if (!p.ok) return { kind: 'gradient' };
-    return resolveBg(this.manifest, this.vocabulary, this.state, p.parts.location!, p.parts.time!, p.parts.weather ?? '');
+    return resolveBg(this.manifest, this.vocabulary, this.state, p.parts.location!, p.parts.time!, p.parts.weather ?? '', screen);
   }
 
   /** Music by its name (`scene[_mood]`), given the key playing now. */

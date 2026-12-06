@@ -1,5 +1,6 @@
 /**
- * The background behind the stage (docs/12 §7): the picture the director chose, crossfaded in over
+ * The background behind the stage (docs/12 §7): the picture the director chose (cover, or on a
+ * landscape screen a portrait picture at full height with blurred sides, AS-12), crossfaded in over
  * 0.6 s when it changes (at once with reduced motion), or the gradient. A picture that fails to load
  * is reported and the director chooses again.
  * @see docs/12_assets.md §6, §7
@@ -15,17 +16,20 @@ interface Layer {
   readonly css: string;
   readonly file?: string;
   readonly url?: string;
+  readonly fit?: 'cover' | 'pillar';
 }
 
-export function SceneBackdrop({ css, file, url }: { css: string; file?: string | undefined; url?: string | undefined }) {
+export function SceneBackdrop({ css, file, url, fit }: { css: string; file?: string | undefined; url?: string | undefined; fit?: 'cover' | 'pillar' | undefined }) {
   const next = useRef(1);
-  const [layers, setLayers] = useState<Layer[]>(() => [{ id: 0, css, ...(file ? { file } : {}), ...(url ? { url } : {}) }]);
+  const layer = (id: number): Layer => ({ id, css, ...(file ? { file } : {}), ...(url ? { url } : {}), ...(fit ? { fit } : {}) });
+  const [layers, setLayers] = useState<Layer[]>(() => [layer(0)]);
   useEffect(() => {
     setLayers((ls) => {
       if (ls.at(-1)?.css === css) return ls;
-      return [...ls.slice(-1), { id: next.current++, css, ...(file ? { file } : {}), ...(url ? { url } : {}) }];
+      return [...ls.slice(-1), layer(next.current++)];
     });
-  }, [css, file, url]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [css, file, url, fit]);
   useEffect(() => {
     if (layers.length < 2) return;
     const timer = setTimeout(() => setLayers((ls) => ls.slice(-1)), BACKDROP_FADE + 50);
@@ -34,7 +38,20 @@ export function SceneBackdrop({ css, file, url }: { css: string; file?: string |
   return (
     <div className="stage-backdrop" aria-hidden="true">
       {layers.map((l, i) => (
-        <div key={l.id} className={i === 0 && layers.length > 1 ? 'backdrop-layer' : 'backdrop-layer backdrop-in'} style={{ background: l.css }}>
+        <div
+          key={l.id}
+          className={i === 0 && layers.length > 1 ? 'backdrop-layer' : 'backdrop-layer backdrop-in'}
+          data-fit={l.url ? (l.fit ?? 'cover') : undefined}
+          style={l.url && l.fit === 'pillar' ? undefined : { background: l.css }}
+        >
+          {/* A portrait picture on a landscape screen (AS-12): at full height in the middle, the
+              sides the same picture blurred and darker. */}
+          {l.url && l.fit === 'pillar' && (
+            <>
+              <div className="backdrop-fill" style={{ backgroundImage: `url("${l.url}")` }} />
+              <div className="backdrop-pillar" style={{ background: l.css }} />
+            </>
+          )}
           {l.url && l.file && <img className="backdrop-probe" src={l.url} alt="" onError={() => director.fail(l.file!)} />}
         </div>
       ))}

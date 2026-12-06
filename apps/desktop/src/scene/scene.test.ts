@@ -89,6 +89,23 @@ describe('the scene director (AS-06)', () => {
   });
 });
 
+describe('the background by the screen (AS-12)', () => {
+  const tall = (file: string) => e(file, { width: 1707, height: 2560, orientation: 'portrait' });
+  const wide = (file: string) => e(file, { width: 2560, height: 1440, orientation: 'landscape' });
+  it('portrait first on a tall screen, `_wide` first on a landscape one; the screen turning chooses again', () => {
+    const m: Manifest = { ...EMPTY_MANIFEST, bg: { office_day: [tall('bg/office_day.webp'), wide('bg/office_day_wide.webp')], city_day: [tall('bg/city_day.webp')] } };
+    const d = new SceneDirector(new AssetProvider({ manifest: m, base: '/a/' }));
+    d.push('stage', { location: 'office', time: 'day', weather: 'clear' }, LAYER.stage);
+    expect(d.getSnapshot().background).toMatchObject({ url: '/a/bg/office_day_wide.webp', fit: 'cover' });
+    d.setScreen('portrait');
+    expect(d.getSnapshot().background).toMatchObject({ url: '/a/bg/office_day.webp', fit: 'cover' });
+    d.setScreen('landscape');
+    d.push('stage', { location: 'city', time: 'day', weather: 'clear' }, LAYER.event);
+    // no `_wide`: the portrait picture at full height with blurred sides
+    expect(d.getSnapshot().background).toMatchObject({ url: '/a/bg/city_day.webp', fit: 'pillar' });
+  });
+});
+
 describe('the match moments (AS-06)', async () => {
   const { matchMoments, matchState } = await import('../match/MatchViewer.tsx');
   const play = (over: object) => ({ no: 1, period: 1, clock: 600, offense: 'HOME', score: { home: 0, away: 0 }, ...over }) as never;

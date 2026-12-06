@@ -41,6 +41,7 @@
       "snow",
       "fog"
     ],
+    "wide": "wide",
     "near": {
       "office": "locker",
       "locker": "office",

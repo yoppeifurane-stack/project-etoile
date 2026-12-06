@@ -34,6 +34,11 @@ export interface Text {
   readonly warnTotal: string;
   readonly warnSubfolder: string;
   readonly duplicate: string;
+  readonly todoWide: string;
+  readonly todoWideIntro: string;
+  readonly portrait: string;
+  readonly landscape: string;
+  readonly warnShape: string;
   readonly kinds: Readonly<Record<AssetKind, string>>;
 }
 export const TEXT = JSON.parse(readFileSync(new URL('./ja.json', import.meta.url), 'utf8')) as Text;
@@ -50,8 +55,9 @@ export interface Scan { readonly ok: RawFile[]; readonly bad: BadFile[]; readonl
 
 const IGNORED = new Set(['readme.md', '.gitkeep', '.ds_store', 'thumbs.db']);
 
-/** The output name of a parsed file (`key[_n].ext`). */
-export const outName = (p: { key: string; index: number }, ext: string): string => `${p.key}${p.index > 1 ? `_${p.index}` : ''}.${ext}`;
+/** The output name of a parsed file (`key[_n][_wide].ext`, AS-12). */
+export const outName = (p: { key: string; index: number; wide?: boolean }, ext: string): string =>
+  `${p.key}${p.index > 1 ? `_${p.index}` : ''}${p.wide ? '_wide' : ''}.${ext}`;
 
 /** Reads `raw_assets/<kind>/` (files only, sorted). @see docs/12 §3 */
 export function scanRaw(rawDir: string, v: Vocabulary): Scan {
@@ -74,7 +80,7 @@ export function scanRaw(rawDir: string, v: Vocabulary): Scan {
         bad.push({ kind, file, reason: parsed.reason, suggestions: parsed.suggestions });
         continue;
       }
-      const id = `${parsed.key}#${parsed.index}`;
+      const id = `${parsed.key}#${parsed.index}${parsed.wide ? '#wide' : ''}`;
       const other = seen.get(id);
       if (other !== undefined) {
         bad.push({ kind, file, reason: t(TEXT.duplicate, { other }), suggestions: [] });
@@ -142,7 +148,12 @@ export function buildManifest(
           ...(kind !== 'bg' && m.seconds !== undefined ? { seconds: m.seconds } : {}),
         };
       }
-      (lists[kind][p.key] ??= []).push({ index: p.index, entry });
+      // A background's shape (AS-12): from its size, else from its name (`_wide` is landscape).
+      if (kind === 'bg' && entry.orientation === undefined) {
+        const shape = entry.width !== undefined && entry.height !== undefined ? (entry.height > entry.width ? 'portrait' : 'landscape') : p.wide ? 'landscape' : 'portrait';
+        entry = { ...entry, orientation: shape };
+      }
+      (lists[kind][p.key] ??= []).push({ index: p.index * 2 + (p.wide ? 1 : 0), entry });
     }
   }
   const out = { version: 1 as const, totalBytes: folderBytes(publicDir), bg: {}, bgm: {}, jingle: {}, fx: {} } as {
@@ -165,6 +176,13 @@ export function todoMarkdown(m: Manifest, v: Vocabulary, scenes: Scenes, prompts
     `| ${TEXT.kinds[n.kind]} | \`${n.key}\` | \`raw_assets/${n.kind}/\` (${EXT_HINT[n.kind]}) | ${promptFor(n.kind, n.key, v, prompts).replace(/\|/g, '\\|')} |`;
   const table = (list: readonly { kind: AssetKind; key: string }[]): string[] =>
     list.length === 0 ? [TEXT.todoNone] : [`| | ${TEXT.name} | ${TEXT.folder} | Prompt |`, '|---|---|---|---|', ...list.map(row)];
+  // The optional landscape backgrounds (AS-12): one per required background without one yet.
+  const hasWide = (key: string): boolean => (m.bg[key] ?? []).some((e) => e.orientation === 'landscape' || (e.width !== undefined && e.height !== undefined && e.width >= e.height));
+  const wides = required.filter((n) => n.kind === 'bg' && !hasWide(n.key));
+  const wideTable =
+    wides.length === 0
+      ? [TEXT.todoNone]
+      : [`| | ${TEXT.name} | ${TEXT.folder} | Prompt |`, '|---|---|---|---|', ...wides.map((n) => `| ${TEXT.kinds.bg} | \`${n.key}_${v.bg.wide}\` | \`raw_assets/bg/\` (${EXT_HINT.bg}) | ${promptFor('bg', n.key, v, prompts, true).replace(/\|/g, '\\|')} |`)];
   const first = missing.filter((n) => isFirst(n, needs, scenes));
   const rest = missing.filter((n) => !isFirst(n, needs, scenes));
   return [
@@ -188,6 +206,12 @@ export function todoMarkdown(m: Manifest, v: Vocabulary, scenes: Scenes, prompts
     `## ${TEXT.todoOptional}`,
     '',
     ...table(rest.filter((n) => n.optional)),
+    '',
+    `## ${TEXT.todoWide}`,
+    '',
+    TEXT.todoWideIntro,
+    '',
+    ...wideTable,
     '',
   ].join('\n');
 }

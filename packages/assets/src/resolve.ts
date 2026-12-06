@@ -3,7 +3,7 @@
  * of numbered alternates. No randomness: an alternate is chosen by how many times the key was asked.
  * @see docs/12_assets.md §6
  */
-import type { Manifest, ManifestEntry, Vocabulary } from './types.ts';
+import { orientationOf, type Manifest, type ManifestEntry, type Orientation, type Vocabulary } from './types.ts';
 
 /** What a resolver remembers in a session: calls per key, files that failed to load. */
 export interface ResolveState {
@@ -29,8 +29,17 @@ export function pick(entries: readonly ManifestEntry[] | undefined, key: string,
   return usable[n % usable.length];
 }
 
-/** A background resolved: the entry and the key it came from, or the gradient. */
-export type BgResult = { readonly kind: 'asset'; readonly key: string; readonly entry: ManifestEntry } | { readonly kind: 'gradient' };
+/**
+ * How a background is laid on the screen (AS-12): `cover` fills it (cut at the sides or the top);
+ * `pillar` puts a portrait picture at full height in the middle of a landscape screen, the sides
+ * filled with the same picture blurred and darkened.
+ */
+export type BgFit = 'cover' | 'pillar';
+
+/** A background resolved: the entry, the key it came from and how to lay it, or the gradient. */
+export type BgResult =
+  | { readonly kind: 'asset'; readonly key: string; readonly entry: ManifestEntry; readonly fit: BgFit }
+  | { readonly kind: 'gradient' };
 
 /** The keys tried for a background, in order (exported for the to-do list and the tests). */
 export function bgCandidates(location: string, time: string, weather: string, v: Vocabulary): string[] {
@@ -55,13 +64,36 @@ export function bgCandidates(location: string, time: string, weather: string, v:
 }
 
 /**
- * Resolves a background: exact → no weather → other times → the near place → the gradient.
+ * Resolves a background for a screen's shape (AS-12): for each key of the fallbacks (exact → no
+ * weather → other times → the near place, docs/12 §6), on a portrait screen the portrait picture
+ * (cover), else the landscape one (cover); on a landscape screen the landscape one (cover), else
+ * the portrait one at full height (pillar). The gradient when no key has any.
  * @see docs/12 §6
  */
-export function resolveBg(m: Manifest, v: Vocabulary, state: ResolveState, location: string, time: string, weather: string): BgResult {
+export function resolveBg(
+  m: Manifest,
+  v: Vocabulary,
+  state: ResolveState,
+  location: string,
+  time: string,
+  weather: string,
+  screen: Orientation = 'landscape',
+): BgResult {
   for (const key of bgCandidates(location, time, weather, v)) {
-    const entry = pick(m.bg[key], key, state);
-    if (entry) return { kind: 'asset', key, entry };
+    const all = m.bg[key] ?? [];
+    const tall = all.filter((e) => orientationOf(e) === 'portrait');
+    const wide = all.filter((e) => orientationOf(e) === 'landscape');
+    const fromTall = (): ManifestEntry | undefined => pick(tall, `${key}#portrait`, state);
+    const fromWide = (): ManifestEntry | undefined => pick(wide, key, state);
+    if (screen === 'portrait') {
+      const e = fromTall() ?? fromWide();
+      if (e) return { kind: 'asset', key, entry: e, fit: 'cover' };
+    } else {
+      const w = fromWide();
+      if (w) return { kind: 'asset', key, entry: w, fit: 'cover' };
+      const t = fromTall();
+      if (t) return { kind: 'asset', key, entry: t, fit: 'pillar' };
+    }
   }
   return { kind: 'gradient' };
 }

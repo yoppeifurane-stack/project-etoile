@@ -13,6 +13,8 @@ export interface Vocabulary {
     readonly locations: readonly string[];
     readonly times: readonly string[];
     readonly weathers: readonly string[];
+    /** The last word of a landscape background's name (`wide`, AS-12). */
+    readonly wide: string;
     readonly near: Readonly<Record<string, string>>;
   };
   readonly bgm: { readonly scenes: readonly string[]; readonly moods: readonly string[]; readonly nearMoods: Readonly<Record<string, readonly string[]>> };
@@ -29,6 +31,18 @@ export interface ManifestEntry {
   readonly width?: number;
   readonly height?: number;
   readonly seconds?: number;
+  /** A background's shape (AS-12); an entry without one is told by its size (none: landscape). */
+  readonly orientation?: Orientation;
+}
+
+/** A background's shape, and a screen's (AS-12): portrait is the base (iPhone). */
+export type Orientation = 'portrait' | 'landscape';
+
+/** The shape of a background entry. */
+export function orientationOf(e: ManifestEntry): Orientation {
+  if (e.orientation) return e.orientation;
+  if (e.width !== undefined && e.height !== undefined) return e.height > e.width ? 'portrait' : 'landscape';
+  return 'landscape';
 }
 
 /** `manifest.generated.json`: the entries by kind and key, in the order of their numbers. §4 */
