@@ -361,6 +361,8 @@ describe('App (T3-03, T3-04)', () => {
     fireEvent.click(button('後半へ'));
     const final = await screen.findByRole('region', { name: '試合終了' }, { timeout: 30_000 });
     expect(final.textContent).toMatch(/(勝利！|敗戦|引き分け)/);
+    // T11-11: the result as a band at the top of the card.
+    expect(final.querySelector('.final-banner .final-result')).toBeTruthy();
     expect(final.textContent).toContain('今週のほかの試合');
     // The result (T3-10), then the schedule.
     fireEvent.click(button('試合結果を見る'));

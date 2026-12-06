@@ -4916,3 +4916,79 @@ th {
   min-height: 44px;
   margin-left: auto;
 }
+
+/* T11-11 (Phase 11 round-2): good things rewarded. The match's end opens with the result as a band
+   (a win gold with sparkles and a glow, a loss quiet); what came of an event (affinity, a knack, an
+   outfit) has its mark and a small pop, in gold. */
+.final.win {
+  border-color: var(--gold);
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, color-mix(in srgb, var(--gold-hi) 40%, transparent), transparent 70%),
+    var(--surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 50%, transparent), 0 8px 24px color-mix(in srgb, var(--gold) 25%, transparent);
+}
+.final-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 4px 0;
+  padding: 6px 12px;
+  border-radius: 10px;
+}
+.final-banner .final-result {
+  font-size: 2.2rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+.final-banner.win {
+  color: #4a3000;
+  background: linear-gradient(140deg, #fff3b0 0%, #f2c230 40%, #c98a0a 75%, #ffe27a 100%);
+  box-shadow: 0 0 0 1px #b07a06 inset, 0 4px 16px rgba(201, 138, 10, 0.4);
+  animation: point-pop 0.5s var(--ease) both;
+}
+.final-banner.win .final-result {
+  color: inherit;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.final-banner.loss {
+  color: #f4f6fa;
+  background: #3a4252;
+}
+.final-banner.tie {
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+.final-sparkle {
+  display: inline-flex;
+  animation: showcase-twinkle 1.2s ease-in-out infinite alternate;
+}
+.final-score {
+  text-align: center;
+}
+.event-reward {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  color: var(--gold-hi);
+  animation: point-pop 0.45s var(--ease) both;
+}
+.event-reward-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 50%;
+  color: #fff;
+  background: radial-gradient(circle at 35% 30%, #ffd0e0, #e0607e 70%);
+  box-shadow: 0 0 14px rgba(224, 96, 126, 0.6);
+}
+.event-reward-mark.star,
+.event-reward-mark.up,
+.event-reward-mark.sparkle {
+  color: #4a3000;
+  background: radial-gradient(circle at 35% 30%, #fff3b0, #f2c230 70%);
+  box-shadow: 0 0 14px rgba(242, 194, 48, 0.6);
+}

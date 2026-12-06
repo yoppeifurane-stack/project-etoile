@@ -212,8 +212,11 @@ describe('an event on the stage (T6-09)', () => {
     expect(screen.getByRole('log').textContent).toContain('GMだけ、ですよ。');
     fireEvent.click(screen.getByRole('button', { name: /次へ/ }));
     expect(screen.getByRole('log').textContent).toContain('ソフィーの親密度 +8');
+    // T11-11: a reward with its mark (a heart for affinity, a star for the level).
+    expect(screen.getByRole('log').querySelector('.event-reward-mark.heart')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /次へ/ }));
     expect(screen.getByRole('log').textContent).toContain('Lv2');
+    expect(screen.getByRole('log').querySelector('.event-reward-mark.star')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '閉じる' }));
     expect(h.onDismiss).toHaveBeenCalled();
   });
