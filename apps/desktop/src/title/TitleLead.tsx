@@ -8,6 +8,7 @@ import relationship from '../../../../content/relationship.json';
 import league from '../../../../content/league.json';
 import { t } from '../i18n/index.ts';
 import { Portrait } from '../players/Portrait.tsx';
+import { Showcase } from '../stage/Showcase.tsx';
 
 interface LeadDef {
   readonly id: string;
@@ -25,6 +26,8 @@ export function TitleLead() {
   if (!LEAD?.appearance) return null;
   return (
     <figure className="title-lead">
+      {/* Big, in her own light (T11-04, as on the stage, T11-03). */}
+      <Showcase seed={1} name={LEAD.nicknameJa} className="title-showcase">
       <Portrait
         seed={1}
         appearance={LEAD.appearance}
@@ -32,9 +35,11 @@ export function TitleLead() {
         {...(LEAD.jersey !== undefined ? { jersey: LEAD.jersey } : {})}
         uniform="HOME"
         expression="SMILE"
-        size={200}
+        size={360}
         label={LEAD.nicknameJa}
+        backdrop={false}
       />
+      </Showcase>
       <figcaption>{t('title.leadLine', { line: LEAD.catchphraseJa, name: LEAD.nicknameJa })}</figcaption>
     </figure>
   );

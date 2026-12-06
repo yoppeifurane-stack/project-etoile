@@ -54,6 +54,11 @@ async function setup() {
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 
 describe('App (T3-03, T3-04)', () => {
+  it('the title: the lead big in her light, a new game the one main step (T11-04)', async () => {
+    await setup();
+    expect(button('ニューゲーム').classList.contains('main-action')).toBe(true);
+    expect(document.querySelector('main.app-title .title-showcase')).toBeTruthy();
+  });
   afterEach(cleanup);
 
   it('starts a new game, autosaves, saves into a slot and loads it back', async () => {

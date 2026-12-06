@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { DIFFICULTIES, validNickname, type Difficulty } from '@etoile/core';
 import { t } from '../i18n/index.ts';
+import { Icon } from '../ui/icons/index.ts';
 import { CharacterSettings, type CharacterChoice } from './CharacterSettings.tsx';
 
 export interface NewGameChoice {
@@ -73,13 +74,28 @@ export function NewGame({
       <h3>{t('newGame.character')}</h3>
       <CharacterSettings value={character} busy={busy} onChange={setCharacter} />
       <div className="actions">
-        <button type="submit" disabled={!ok || busy}>
-          {busy ? t('newGame.creating') : t('newGame.start')}
+        <button type="submit" className="primary main-action" disabled={!ok || busy}>
+          {t('newGame.start')}
         </button>
         <button type="button" onClick={onBack} disabled={busy}>
           {t('common.back')}
         </button>
       </div>
+      {/* While the league is made (T11-04): a screen of its own that shows it is working. */}
+      {busy && (
+        <div className="creating" role="status" aria-live="polite">
+          <div className="creating-card">
+            <span className="creating-star" aria-hidden="true">
+              <Icon name="star" size={44} />
+            </span>
+            <p className="creating-title">{t('newGame.creating')}</p>
+            <span className="creating-bar" aria-hidden="true">
+              <span />
+            </span>
+            <p className="help">{t('newGame.creatingHint', { team: `${city} ${nickname.trim()}` })}</p>
+          </div>
+        </div>
+      )}
     </form>
   );
 }

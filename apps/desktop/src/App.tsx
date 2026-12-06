@@ -41,6 +41,7 @@ import { DIFFICULTIES } from '@etoile/core';
 import { Stage, StagePicture } from './stage/Stage.tsx';
 import { EventPlayer, eventFigure } from './stage/EventPlayer.tsx';
 import { Characters } from './characters/Characters.tsx';
+import { Icon } from './ui/icons/index.ts';
 import { NewGame, type NewGameChoice } from './screens/NewGame.tsx';
 import { SlotList } from './screens/SlotList.tsx';
 import { DataTransfer } from './transfer/DataTransfer.tsx';
@@ -511,14 +512,15 @@ export function App({
         return (
           <>
           <TitleLead />
+          {/* The one main step big at the foot (T11-04): continue, else a new game; the rest beside it. */}
           <nav className="title-menu">
             {resumable && (
-              <button type="button" onClick={() => run(openGame)} disabled={busy}>
-                {t('title.continue', { team: resumable })}
+              <button type="button" className="primary main-action" onClick={() => run(openGame)} disabled={busy}>
+                <Icon name="play" size={22} /> {t('title.continue', { team: resumable })}
               </button>
             )}
-            <button type="button" onClick={() => setScreen({ name: 'newGame' })}>
-              {t('title.newGame')}
+            <button type="button" className={resumable ? '' : 'primary main-action'} onClick={() => setScreen({ name: 'newGame' })}>
+              {!resumable && <Icon name="play" size={22} />} {t('title.newGame')}
             </button>
             <button type="button" onClick={() => setScreen({ name: 'load' })}>
               {t('title.load')}
@@ -1214,9 +1216,10 @@ export function App({
       </div>
     );
   return (
-    <main className="app">
-      {/* The title side is one screen too on a portrait screen (ADR-015): paged below the title. */}
-      <PagedFlow enabled={portrait}>
+    <main className={screen.name === 'title' ? 'app app-title' : 'app'}>
+      {/* The title side is one screen too on a portrait screen (ADR-015): paged below the title; the
+          title itself is laid out to one screen (T11-04), the picture taking what is left. */}
+      <PagedFlow enabled={portrait && screen.name !== 'title'}>
         <header>
           <h1>{t('app.title')}</h1>
           <p className="subtitle">{t('app.subtitle')}</p>

@@ -18,6 +18,7 @@ type Loc = {
   count(): Promise<number>;
   waitFor(o?: object): Promise<void>;
   first(): Loc;
+  isEnabled(): Promise<boolean>;
   selectOption(v: string): Promise<unknown>;
   setInputFiles(f: { name: string; mimeType: string; buffer: Buffer }): Promise<void>;
 };
@@ -457,12 +458,25 @@ async function main() {
           await clickText('.week-growth .sheet-foot button', 'OK');
           await page.waitForTimeout(300);
         };
+        // 「観戦する」 once it can be pressed: the growth panel can open late over it (the week's work ends after the click).
+        const toWatch = async () => {
+          for (let i = 0; i < 240; i++) {
+            await growth();
+            const b = page.getByRole('button', { name: '観戦する' });
+            if ((await page.locator('.week-growth').count()) === 0 && (await b.count()) > 0 && (await b.first().isEnabled())) {
+              await b.first().click();
+              return;
+            }
+            await page.waitForTimeout(500);
+          }
+          throw new Error('「観戦する」 never became pressable');
+        };
         for (let i = 0; i < 9; i++) {
           await page.getByRole('button', { name: /^次へ進む/ }).click({ timeout: 120_000 });
           await page.waitForTimeout(500);
           await growth();
         }
-        await page.getByRole('button', { name: '観戦する' }).click({ timeout: 120_000 });
+        await toWatch();
         await page.getByRole('region', { name: '試合観戦' }).waitFor({ timeout: 120_000 });
         await check('match', false);
         if (v.phone) {
@@ -506,7 +520,7 @@ async function main() {
             await growth();
             if (!grew) failures.push(`${v.name}: 「今週の成長」 did not come after week 1`);
           }
-          await page.getByRole('button', { name: '観戦する' }).click({ timeout: 120_000 });
+          await toWatch();
           await page.getByRole('region', { name: '試合観戦' }).waitFor({ timeout: 120_000 });
         }
         await page.setViewportSize({ width: 1280, height: 800 });
