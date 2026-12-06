@@ -5,14 +5,17 @@
  * special training (learning points) went in. The rows come in one after another: a tap shows
  * them all at once, the next tap (or ✕, Esc) closes. Paged on a portrait screen when long.
  * Reduced motion: all at once, the UP! as text. Also 「今日の練習の成果」 after a practice day (T12-05,
- * `day`): the same rows with that day's rises.
- * @see docs/06_ui_ux.md §4.0, §3.1
+ * `day`): the same rows with that day's rises. On the shared parts of the design rules (T12-16,
+ * docs/06 §3.2): the face in its ring, row cards, the UP! stamp, the main button.
+ * @see docs/06_ui_ux.md §4.0, §3.1, §3.2
  */
 import { useEffect, useState } from 'react';
 import type { AttrUp, ClubRef, GrowthUp } from '../ipc/protocol.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { Sheet } from '../ui/Sheet.tsx';
-import { Delta, RankBadge, UpBurst } from '../ui/status.tsx';
+import { Delta, RankBadge } from '../ui/status.tsx';
+import { Button } from '../ui/controls.tsx';
+import { FaceRing, UpStamp } from '../ui/game.tsx';
 import { Icon, attrIcon } from '../ui/icons/index.ts';
 import { PlayerPicture } from '../players/Portrait.tsx';
 
@@ -58,6 +61,7 @@ function Trained() {
   );
 }
 
+/** @see docs/06_ui_ux.md §4.0 */
 export function WeekGrowth({
   ups,
   club,
@@ -86,25 +90,27 @@ export function WeekGrowth({
       onClose={onClose}
       className={`week-growth${day ? ' day-growth' : ''}`}
       footer={
-        <button type="button" className="primary main-action" onClick={tap}>
+        <Button variant="primary" big className="main-action" onClick={tap}>
           {all ? t('growth.close') : t('growth.skip')}
-        </button>
+        </Button>
       }
     >
-      <ol className="growth-list" onClick={tap}>
+      <ol className="growth-list ds-rowcards" onClick={tap}>
         {list.slice(0, shown).map((u) => {
           const top = u.ups.slice(0, FULL);
           const chips = u.ups.slice(FULL, FULL + CHIPS);
           const more = u.ups.length - top.length - chips.length;
           return (
-            <li key={u.playerId} className={`growth-row rank-${top[0]?.toRank ?? 'G'}`}>
-              <PlayerPicture p={u} slot="ICON" club={club} size={40} label={u.name} />
+            <li key={u.playerId} className={`ds-rowcard growth-row rank-${top[0]?.toRank ?? 'G'}`}>
+              <FaceRing size={44}>
+                <PlayerPicture p={u} slot="ICON" club={club} size={40} label={u.name} />
+              </FaceRing>
               <span className="growth-body">
                 <span className="growth-who">
                   <span className="growth-name">{u.name}</span>
                   <span className="growth-pos">
                     {u.position}{' '}
-                    <span className="growth-ovr">
+                    <span className="growth-ovr ds-num">
                       {t('growth.ovr')} {u.ovrFrom}→{u.ovrTo}
                     </span>
                   </span>
@@ -117,11 +123,11 @@ export function WeekGrowth({
                     </span>
                     <span className="growth-values">
                       <Ranks a={a} />
-                      <span className="growth-from">{a.from}</span>
+                      <span className="growth-from ds-num">{a.from}</span>
                       <span className="growth-arrow" aria-label={t('growth.to')}>
                         →
                       </span>
-                      <span className="growth-to">{a.to}</span>
+                      <span className="growth-to ds-num">{a.to}</span>
                       <Delta n={a.to - a.from} />
                     </span>
                   </span>
@@ -147,7 +153,7 @@ export function WeekGrowth({
                 )}
               </span>
               <span className="growth-up" aria-hidden="true">
-                <UpBurst />
+                <UpStamp sound />
               </span>
             </li>
           );

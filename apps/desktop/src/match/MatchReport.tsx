@@ -2,10 +2,13 @@
  * The match result (docs/06 §4.9; T3-10): the score, the reasons the game was won or lost (the
  * play groups with the biggest EPA), the team statistics side by side, the drive chart, the
  * individual statistics, the key plays with 「なぜ？」 and the abilities that fired. The other
- * games of a week keep statistics and drives only (their plays are not saved).
- * @see docs/06_ui_ux.md §4.9
+ * games of a week keep statistics and drives only (their plays are not saved). On the shared parts
+ * of the design rules (T12-16, docs/06 §3.2): row cards in white panels instead of tables, a button
+ * that opens a key play's 「なぜ？」.
+ * @see docs/06_ui_ux.md §4.9, §3.2
  */
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
+import { Button } from '../ui/controls.tsx';
 import { Tabs } from '../ui/Tabs.tsx';
 import { usePortrait } from '../ui/media.ts';
 import { KeyNext } from '../a11y/KeyNext.tsx';
@@ -52,14 +55,32 @@ function leaders(
     .slice(0, n);
 }
 
+/** A labelled number in a row card. */
+function Item({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <span className="lg-item">
+      <span className="lg-item-label">{label}</span> <b className="ds-num">{children}</b>
+    </span>
+  );
+}
+
 type ReportTab = 'summary' | 'box' | 'drives' | 'plays';
 const REPORT_TABS: readonly ReportTab[] = ['summary', 'box', 'drives', 'plays'];
 
+/** @see docs/06_ui_ux.md §4.9 */
 export function MatchReport({ data, onBack }: { data: MatchReportData; onBack: () => void }) {
   const box = useRef<HTMLElement>(null);
   // On a portrait screen the report is in tabs (ADR-015, T10-04); on a wide one everything shows.
   const portrait = usePortrait();
   const [tab, setTab] = useState<ReportTab>('summary');
+  const [openPlays, setOpenPlays] = useState<ReadonlySet<number>>(new Set());
+  const togglePlay = (no: number) =>
+    setOpenPlays((s) => {
+      const x = new Set(s);
+      if (x.has(no)) x.delete(no);
+      else x.add(no);
+      return x;
+    });
   const show = (x: ReportTab) => !portrait || tab === x;
   const club = (s: 'HOME' | 'AWAY') => (s === 'HOME' ? data.home : data.away);
   const { score } = data;
@@ -110,9 +131,9 @@ export function MatchReport({ data, onBack }: { data: MatchReportData; onBack: (
     <section ref={box} className="report" aria-label={t('report.heading')}>
       <KeyNext box={box} onNext={onBack} />
       <div className="toolbar">
-        <button type="button" onClick={onBack}>
+        <Button variant="secondary" onClick={onBack}>
           {t('report.back')}
-        </button>
+        </Button>
       </div>
       <h2>
         {t('report.title', {
@@ -137,10 +158,11 @@ export function MatchReport({ data, onBack }: { data: MatchReportData; onBack: (
         {data.reasons.length === 0 ? (
           <p className="help">{t('report.noReasons')}</p>
         ) : (
-          <ol className="reasons">
+          <ol className="reasons ds-rowcards" aria-label={t('report.reasons', { team: club(data.reasonsFor).abbr })}>
             {data.reasons.map((r) => (
-              <li key={`${r.kind}-${r.offense}-${r.family ?? ''}-${r.coverage ?? ''}`}>
-                <span className={r.epa >= 0 ? 'plus' : 'minus'}>{r.epa >= 0 ? '＋' : '－'}</span>{' '}
+              <li key={`${r.kind}-${r.offense}-${r.family ?? ''}-${r.coverage ?? ''}`} className="ds-rowcard lg-row">
+                <span className={`rp-sign ${r.epa >= 0 ? 'plus' : 'minus'}`}>{r.epa >= 0 ? '＋' : '－'}</span>
+                <span className="ds-rowcard-main lg-name">
                 {r.kind === 'TURNOVERS'
                   ? t('report.reasonTurnovers', { team: club(r.offense).abbr, plays: r.plays })
                   : t('report.reasonPlays', {
@@ -150,8 +172,8 @@ export function MatchReport({ data, onBack }: { data: MatchReportData; onBack: (
                       success: r.success,
                       plays: r.plays,
                     })}
-                {'　'}
-                {t('report.epa', { epa: signed(r.epa) })}
+                </span>
+                <span className={`ds-chip-static ds-num rp-epa ${r.epa >= 0 ? 'plus' : 'minus'}`}>{t('report.epa', { epa: signed(r.epa) })}</span>
               </li>
             ))}
           </ol>
@@ -164,26 +186,18 @@ export function MatchReport({ data, onBack }: { data: MatchReportData; onBack: (
       <div className="report-columns">
         <section className="card" aria-label={t('report.teamStats')}>
           <h3>{t('report.teamStats')}</h3>
-          <table className="team-stats">
-            <thead>
-              <tr>
-                <th />
+          <ul className="ds-rowcards team-stats" aria-label={t('report.teamStats')}>
+            {TEAM_ROWS.map(([k, f]) => (
+              <li key={k} className="ds-rowcard lg-row rp-stat">
+                <span className="ds-rowcard-main lg-name">{tk(`report.stat.${k}`)}</span>
                 {SIDES.map((s) => (
-                  <th key={s}>{club(s).abbr}</th>
+                  <Item key={s} label={club(s).abbr}>
+                    {data.teams[s] ? f(data.teams[s]) : '—'}
+                  </Item>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
-              {TEAM_ROWS.map(([k, f]) => (
-                <tr key={k}>
-                  <th scope="row">{tk(`report.stat.${k}`)}</th>
-                  {SIDES.map((s) => (
-                    <td key={s}>{data.teams[s] ? f(data.teams[s]) : '—'}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="card" aria-label={t('report.players')}>
@@ -191,14 +205,21 @@ export function MatchReport({ data, onBack }: { data: MatchReportData; onBack: (
           {categories.map((cat) => (
             <div key={cat.label} className="player-stats">
               <h4>{cat.label}</h4>
-              {SIDES.map((s) =>
-                leaders(data.players, s, cat.key, cat.n).map((p) => (
-                  <p key={`${s}-${p.id}`}>
-                    <span className="team-tag">{club(s).abbr}</span> {p.name}（{p.position}）{' '}
-                    {cat.line(p.stats)}
-                  </p>
-                )),
-              )}
+              <ul className="ds-rowcards" aria-label={cat.label}>
+                {SIDES.map((s) =>
+                  leaders(data.players, s, cat.key, cat.n).map((p) => (
+                    <li key={`${s}-${p.id}`} className="ds-rowcard lg-row">
+                      <span className="ds-chip-static ds-num team-tag">{club(s).abbr}</span>
+                      <span className="ds-rowcard-main">
+                        <span className="lg-name">
+                          {p.name}（{p.position}）
+                        </span>
+                        <span className="lg-meta ds-num">{cat.line(p.stats)}</span>
+                      </span>
+                    </li>
+                  )),
+                )}
+              </ul>
             </div>
           ))}
         </section>
@@ -209,46 +230,40 @@ export function MatchReport({ data, onBack }: { data: MatchReportData; onBack: (
       <section className="card" aria-label={t('report.drives')}>
         <h3>{t('report.drives')}</h3>
         <p className="help">{t('report.drives.help')}</p>
-        <table className="drives">
-          <thead>
-            <tr>
-              {(['no', 'team', 'start', 'plays', 'yards', 'time', 'result', 'chart'] as const).map(
-                (k) => (
-                  <th key={k}>{tk(`report.drive.col.${k}`)}</th>
-                ),
-              )}
-            </tr>
-          </thead>
-          <tbody>
-            {data.drives.map((d) => {
-              const lo = Math.min(d.startBallOn, d.endBallOn);
-              const hi = Math.max(d.startBallOn, d.endBallOn);
-              return (
-                <tr key={d.no} className={`drive-${d.result}`}>
-                  <td>{d.no}</td>
-                  <td>{club(d.side).abbr}</td>
-                  <td>
-                    {d.startPeriod > 4 ? 'OT' : `${d.startPeriod}Q`} {clockText(d.startClock)}
-                  </td>
-                  <td>{d.plays}</td>
-                  <td>{d.yards}</td>
-                  <td>{clockText(d.timeSec)}</td>
-                  <td>{tk(`drive.${d.result}`)}</td>
-                  <td className="drive-bar-cell">
-                    <span
-                      className="drive-bar"
-                      style={{
-                        left: `${lo}%`,
-                        width: `${Math.max(1, hi - lo)}%`,
-                        background: club(d.side).colors.primary,
-                      }}
-                    />
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <ul className="ds-rowcards drives" aria-label={t('report.drives')}>
+          {data.drives.map((d) => {
+            const lo = Math.min(d.startBallOn, d.endBallOn);
+            const hi = Math.max(d.startBallOn, d.endBallOn);
+            return (
+              <li key={d.no} className={`ds-rowcard lg-row rp-drive drive-${d.result}`}>
+                <span className="ds-rowcard-main">
+                  <span className="lg-name">
+                    <span className="ds-num">#{d.no}</span> {club(d.side).abbr}
+                  </span>
+                  <span className="lg-meta">
+                    <Item label={tk('report.drive.col.start')}>
+                      {d.startPeriod > 4 ? 'OT' : `${d.startPeriod}Q`} {clockText(d.startClock)}
+                    </Item>
+                    <Item label={tk('report.drive.col.plays')}>{d.plays}</Item>
+                    <Item label={tk('report.drive.col.yards')}>{d.yards}</Item>
+                    <Item label={tk('report.drive.col.time')}>{clockText(d.timeSec)}</Item>
+                  </span>
+                </span>
+                <span className="ds-chip-static rp-drive-result">{tk(`drive.${d.result}`)}</span>
+                <span className="drive-bar-cell" role="img" aria-label={t('report.driveSpot', { from: d.startBallOn, to: d.endBallOn })}>
+                  <span
+                    className="drive-bar"
+                    style={{
+                      left: `${lo}%`,
+                      width: `${Math.max(1, hi - lo)}%`,
+                      background: club(d.side).colors.primary,
+                    }}
+                  />
+                </span>
+              </li>
+            );
+          })}
+        </ul>
       </section>
       )}
 
@@ -259,21 +274,25 @@ export function MatchReport({ data, onBack }: { data: MatchReportData; onBack: (
         {data.keyPlays.length === 0 ? (
           <p className="help">{t('report.noKeyPlays')}</p>
         ) : (
-          <ol className="key-plays">
+          <ol className="key-plays ds-rowcards" aria-label={t('report.keyPlays')}>
             {data.keyPlays.map((p) => (
-              <li key={p.no}>
-                <details>
-                  <summary>
+              <li key={p.no} className="ds-rowcard lg-row rp-play">
+                <button type="button" className="rp-play-open" aria-expanded={openPlays.has(p.no)} onClick={() => togglePlay(p.no)}>
+                  <span className="ds-rowcard-main lg-name">
                     {t('report.keyPlayHead', {
                       time: `${p.period > 4 ? 'OT' : `${p.period}Q`} ${clockText(p.clock)}`,
                       text: p.text,
-                    })}{' '}
-                    <span className={p.epa >= 0 ? 'plus' : 'minus'}>
-                      {t('report.epa', { epa: signed(p.epa) })}
-                    </span>
-                  </summary>
-                  <ThisPlay p={p} />
-                </details>
+                    })}
+                  </span>
+                  <span className={`ds-chip-static ds-num rp-epa ${p.epa >= 0 ? 'plus' : 'minus'}`}>
+                    {t('report.epa', { epa: signed(p.epa) })}
+                  </span>
+                </button>
+                {openPlays.has(p.no) && (
+                  <div className="rp-play-detail">
+                    <ThisPlay p={p} />
+                  </div>
+                )}
               </li>
             ))}
           </ol>
@@ -285,11 +304,13 @@ export function MatchReport({ data, onBack }: { data: MatchReportData; onBack: (
         {data.abilities.length === 0 ? (
           <p className="help">{t('report.noAbilities')}</p>
         ) : (
-          <ul className="ability-list">
+          <ul className="ability-list ds-rowcards" aria-label={t('report.abilities')}>
             {data.abilities.map((a) => (
-              <li key={`${a.player}-${a.nameJa}`}>
-                <span className="team-tag">{club(a.side).abbr}</span> {a.player}{' '}
-                <AbilityChip a={a} /> {t('report.times', { n: a.count })}
+              <li key={`${a.player}-${a.nameJa}`} className="ds-rowcard lg-row">
+                <span className="ds-chip-static ds-num team-tag">{club(a.side).abbr}</span>
+                <span className="ds-rowcard-main lg-name">{a.player}</span>
+                <AbilityChip a={a} />
+                <b className="ds-num">{t('report.times', { n: a.count })}</b>
               </li>
             ))}
           </ul>

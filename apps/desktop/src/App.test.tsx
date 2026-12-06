@@ -82,8 +82,8 @@ describe('App (T3-03, T3-04)', () => {
     expect(screen.getByText(/^第\d+週 (vs|@) .+（(ホーム|アウェー)）$/)).toBeTruthy();
     expect(screen.getByText(/予想勝率 \d+%/)).toBeTruthy();
     const table = screen.getByRole('region', { name: /^順位/ });
-    expect(table.querySelectorAll('tbody tr')).toHaveLength(4);
-    expect(table.querySelector('tr.mine')!.textContent).toContain('Las Vegas Comets');
+    expect(table.querySelectorAll('.ds-rowcard')).toHaveLength(4);
+    expect(table.querySelector('.ds-rowcard.mine')!.textContent).toContain('Las Vegas Comets');
     expect((button(/PLAYERS/) as HTMLButtonElement).disabled).toBe(true);
     expect(worker.posted[0]).toMatchObject({ job: { kind: 'newGame', difficulty: 'VETERAN' } });
     expect((await store.list()).map((s) => s.slot)).toEqual(['auto-1']);
@@ -384,10 +384,10 @@ describe('App (T3-03, T3-04)', () => {
     const report = await screen.findByRole('region', { name: '試合結果' }, { timeout: 30_000 });
     expect(report.textContent).toMatch(/勝因・敗因/);
     expect(
-      screen.getByRole('region', { name: 'チーム統計' }).querySelectorAll('tbody tr'),
+      screen.getByRole('region', { name: 'チーム統計' }).querySelectorAll('.ds-rowcard'),
     ).toHaveLength(14);
     expect(
-      screen.getByRole('region', { name: 'ドライブチャート' }).querySelectorAll('tbody tr').length,
+      screen.getByRole('region', { name: 'ドライブチャート' }).querySelectorAll('.ds-rowcard').length,
     ).toBeGreaterThan(10);
     expect(
       screen.getByRole('region', { name: 'キープレー（なぜ？付き）' }).querySelectorAll('li')
