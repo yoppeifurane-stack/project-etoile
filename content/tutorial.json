@@ -3,19 +3,21 @@
   "assistant": {
     "nameJa": "エレーヌ・ボワイエ",
     "nicknameJa": "エレーヌ",
-    "age": 34,
+    "age": 20,
     "roleJa": "アシスタントGM",
-    "profileJa": "モントリオール出身。大学で QB をしたあと分析スタッフになり、各地の球団を渡り歩いてきた。几帳面で面倒見がいい。",
+    "profileJa": "モントリオール出身。大学で QB をしていたが、肩のけがで選手をやめた。19歳でデータサイエンスの学位を早めに取り、球団でいちばん若いフロント職員になった。几帳面で面倒見がいい。",
     "portrait": {
       "seed": 701234,
       "appearance": {
-        "hairColor": "CHESTNUT",
+        "hairColor": "COPPER",
         "hairStyle": "BOB",
         "hairLength": "MEDIUM",
         "eyeColor": "GREEN",
-        "skinTone": 3,
+        "skinTone": 2,
         "build": "SLIM",
-        "features": ["GLASSES"]
+        "features": [
+          "EARRINGS"
+        ]
       }
     }
   },

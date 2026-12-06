@@ -187,6 +187,7 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 7 | AS-10 素材の状況の画面 | ✅ |
 | Phase 7 | AS-11 Mac の確認手順（素材） | ✅ |
 | Phase 7 | AS-12 背景を iPhone の縦画面を基準に（縦2:3、横長は任意の `_wide`） | ✅ |
+| Phase 7 | T7-27 アシスタントGM エレーヌの設定の変更（20歳・赤銅色のショートボブ） | ✅ |
 | Phase 7 | ミオの母語 ja | ✅ |
 | Phase 7 | T7-06c 能力カタログ112種 | ✅ |
 | Phase 7 | T7-06a 攻撃コンテンツ（13隊形・25ルート・91プレー） | ✅ |

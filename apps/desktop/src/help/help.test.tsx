@@ -50,7 +50,8 @@ describe('the glossary (docs/06 §8)', () => {
 describe('the assistant GM (docs/02 §15)', () => {
   it('an adult with a valid generated portrait; three lines at most on every screen', () => {
     const a = TUTORIAL.assistant;
-    expect(a.age).toBeGreaterThanOrEqual(25);
+    // An adult of 20, like the players (T7-27, the user's decision).
+    expect(a.age).toBeGreaterThanOrEqual(20);
     expect(HAIR_COLORS).toContain(a.portrait.appearance.hairColor);
     expect(HAIR_STYLES).toContain(a.portrait.appearance.hairStyle);
     expect(LENGTH_OF[a.portrait.appearance.hairStyle as keyof typeof LENGTH_OF]).toBe(
