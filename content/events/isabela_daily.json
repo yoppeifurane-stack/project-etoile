@@ -704,7 +704,7 @@
       "id": "isabela_daily_10",
       "kind": "DAILY",
       "trigger": "TALK",
-      "titleJa": "銀のメッシュのわけ",
+      "titleJa": "プラチナのわけ",
       "cast": [
         {
           "role": "A",
@@ -718,12 +718,12 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "街角のカフェ。窓際で、イサが黒髪の中の一筋の銀を、指に巻いてはほどいていた。",
+          "textJa": "街角のカフェ。窓際で、イサがプラチナのボブの毛先を、指に巻いてはほどいていた。",
           "location": "cafe"
         },
         {
           "speaker": "A",
-          "textJa": "このメッシュ？ 染めてるのよ。祖母の白髪と同じ色にしたの。",
+          "textJa": "この髪？ 染めてるのよ。祖母が若い頃、ブエノスアイレスのタンゴの舞台に立っていた写真があってね。それと同じ髪にしたの。",
           "expression": "NORMAL"
         },
         {

@@ -91,12 +91,12 @@ const HAIR_STYLE: Vocab = {
   en: {
     PIXIE: 'pixie cut', BOB: 'bob', STRAIGHT: 'straight', WAVY: 'wavy', CURLY: 'curly', AFRO: 'afro',
     PONYTAIL: 'ponytail', HIGH_PONYTAIL: 'high ponytail', BUN: 'bun', BRAID: 'single braid',
-    TWIN_BRAIDS: 'twin braids', SIDE_SWEPT: 'side-swept',
+    TWIN_BRAIDS: 'twin braids', SIDE_SWEPT: 'side-swept', TWIN_TAILS: 'low twin tails',
   },
   ja: {
     PIXIE: 'ベリーショート', BOB: 'ボブ', STRAIGHT: 'ストレート', WAVY: 'ウェーブ', CURLY: 'カール',
     AFRO: 'アフロ', PONYTAIL: 'ポニーテール', HIGH_PONYTAIL: 'ハイポニーテール', BUN: 'お団子',
-    BRAID: '三つ編み', TWIN_BRAIDS: '二つ結びの三つ編み', SIDE_SWEPT: '流し前髪',
+    BRAID: '三つ編み', TWIN_BRAIDS: '二つ結びの三つ編み', SIDE_SWEPT: '流し前髪', TWIN_TAILS: '低い二つ結び',
   },
 }; // prettier-ignore
 

@@ -35,18 +35,18 @@
   "catchphraseJa": "ねえ、私から目を離せる？",
   "storyJa": "色気を鎧にしてきた彼女が、GMにだけ本当の自分を見せていく。",
   "looks": {
-    "hairJa": "漆黒のロングウェーブ、銀のメッシュ一筋",
-    "eyesJa": "緑",
+    "hairJa": "あごの線で切りそろえたプラチナブロンドのボブ（染め）、古い映画のようなウェーブ",
+    "eyesJa": "灰緑",
     "skinJa": "明るいオリーブ、口元のほくろ",
     "bodyJa": "長身、くびれ、とても大きな胸",
-    "vibeJa": "流し目と、いたずらっぽい微笑み",
-    "en": "long jet-black wavy hair with a single silver streak, green eyes, light olive skin with a beauty mark near her lips, tall with a narrow waist and very large bust, sidelong glance and teasing smile"
+    "vibeJa": "流し目と、いたずらっぽい微笑み。1930年代のタンゴの舞台女優のような色気",
+    "en": "a sleek chin-length platinum-blonde bob (dyed) in vintage finger waves, dark softly arched brows, gray-green eyes, light olive skin with a beauty mark near her lips, deep red lipstick, tall with a narrow waist and very large bust, sidelong glance and teasing smile"
   },
   "appearance": {
-    "hairColor": "BLACK",
-    "hairStyle": "WAVY",
-    "hairLength": "LONG",
-    "eyeColor": "GREEN",
+    "hairColor": "PLATINUM",
+    "hairStyle": "BOB",
+    "hairLength": "MEDIUM",
+    "eyeColor": "GRAY",
     "skinTone": 4,
     "build": "ATHLETIC",
     "features": [

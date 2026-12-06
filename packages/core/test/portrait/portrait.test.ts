@@ -42,7 +42,9 @@ describe('appearance and portraits (T3-11)', () => {
         styles.add(a.hairStyle);
       }
       assert.equal(tones.size, 10, region);
-      assert.equal(styles.size, HAIR_STYLES.length, region);
+      // Every drawn style; TWIN_TAILS is a unique character's only (T7-24).
+      assert.equal(styles.size, HAIR_STYLES.length - 1, region);
+      assert.ok(!styles.has('TWIN_TAILS'), region);
     }
   });
 
