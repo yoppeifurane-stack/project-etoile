@@ -4134,3 +4134,58 @@ body {
 .growth-list {
   padding-top: 4px;
 }
+
+/* T11-02 (Phase 11): a portrait screen's tables and short words. A header, a button in a row and a
+   short label never break a letter at a time (年/齢, ボ/ー/ド; a long one is marked .wrap); a too wide table loses columns
+   instead (T10-03). Numbers keep their width. The depth chart's field fits the width as it is
+   (no shrinking): the slot, the number big, the name cut short. */
+td,
+th {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 700px) {
+  .main th,
+  .main td button:not(.wrap),
+  .main td select,
+  .main .toolbar button,
+  .main [role='tab'] {
+    white-space: nowrap;
+    word-break: keep-all;
+  }
+  .main .field {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 3px;
+    padding: 4px;
+  }
+  .main .slot-card {
+    min-width: 0;
+    padding: 3px 2px;
+    align-items: center;
+    text-align: center;
+    overflow: hidden;
+  }
+  .slot-card .slot-code {
+    font-size: 0.8rem;
+  }
+  .slot-card .slot-player {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    line-height: 1.15;
+  }
+  .slot-card .slot-num {
+    font-size: 1rem;
+    font-weight: 900;
+  }
+  .slot-card .slot-name {
+    width: 100%;
+    font-size: 0.7rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .slot-card .slot-value {
+    display: none;
+  }
+}

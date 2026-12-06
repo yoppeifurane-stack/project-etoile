@@ -197,7 +197,16 @@ export function DepthChart({
                 aria-label={`${s} ${p ? p.name : t('depth.empty')}`}
               >
                 <span className="slot-code">{s}</span>
-                <span className="slot-player">{p ? name(p.id) : t('depth.empty')}</span>
+                {/* The number and the name apart (T11-02): a portrait screen shows the number big, the name cut short. */}
+                <span className="slot-player">
+                  {p ? (
+                    <>
+                      {p.jersey !== undefined && <span className="slot-num">#{p.jersey}</span>} <span className="slot-name">{p.name}</span>
+                    </>
+                  ) : (
+                    t('depth.empty')
+                  )}
+                </span>
                 {p && (
                   <span className="slot-value">
                     {valueAt(p, s)}
