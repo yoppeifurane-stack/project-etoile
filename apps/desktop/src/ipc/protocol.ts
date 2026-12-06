@@ -319,6 +319,27 @@ export interface GameplanData {
   readonly coverages: Readonly<Record<string, string>>;
 }
 
+/** A face for the match screen (T12-06): the generated portrait, an imported picture, the number. */
+export interface MatchFace {
+  readonly portrait: { readonly seed: number; readonly appearance: Appearance };
+  readonly art?: PlayerArt;
+  readonly jersey?: number;
+}
+
+/**
+ * The game's MVP (T12-06, docs/06 §5.6): the winner's player with the most EPA (the user's club on a
+ * tie), her kind of game and its numbers.
+ */
+export interface MatchMvp extends MatchFace {
+  readonly playerId: number;
+  readonly name: string;
+  readonly position: string;
+  readonly side: 'HOME' | 'AWAY';
+  readonly kind: 'PASS' | 'RUSH' | 'REC' | 'DEF' | 'KICK';
+  /** The numbers of her line (pass: cmp, att, yds, td, int; …). */
+  readonly line: Readonly<Record<string, number>>;
+}
+
 /** Slot → player ids, starter first (docs/08 depth_charts). */
 export type DepthChart = Readonly<Partial<Record<Slot, readonly string[]>>>;
 
@@ -834,6 +855,8 @@ export interface PlayView {
     readonly rarity: string;
     readonly description: string;
     readonly player: string;
+    /** The engine id (`P<player_id>`), for her face in the cut-in (T12-06). */
+    readonly playerId: string;
   }[];
   /** The check that decided the play and its probability (none for penalties and the like). */
   readonly decisive?: { readonly check: string; readonly p: number };
@@ -877,6 +900,8 @@ export interface MatchStartData {
   readonly halftime: HalftimeView;
   /** Coverage id → name. */
   readonly coverages: Readonly<Record<string, string>>;
+  /** Both clubs' players' faces by engine id (the ability cut-in, T12-06). */
+  readonly faces: Readonly<Record<string, MatchFace>>;
 }
 
 export interface MatchFinishData {
@@ -890,6 +915,7 @@ export interface MatchFinishData {
     readonly homeScore: number;
     readonly awayScore: number;
   }[];
+  readonly mvp?: MatchMvp;
 }
 
 /** A short summary of a demo match (for the skeleton screen). */
