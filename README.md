@@ -270,5 +270,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 12 | T12-11 仕上げ（新しい画面の layout-check・ui-shots の前後 docs/reports/T12・不具合の修正・設計書） | ✅ |
 | Phase 12 | T12-12 デザインの決まりと共通部品（CSS の変数・書体・src/ui の部品・スタイルガイド） | ✅ |
 | Phase 12 | T12-13 ホーム・重点ユニット・練習の結果を見本に合わせる | ✅ |
+| Phase 12 | T12-14 チームのカード表示・一覧・キャラの詳細 | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
