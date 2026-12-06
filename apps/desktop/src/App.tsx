@@ -1201,10 +1201,14 @@ export function App({
       <main className="app worker-broken" role="alertdialog" aria-label={t('worker.broken')}>
         <h1>{t('worker.broken')}</h1>
         <p>{t('worker.brokenHelp')}</p>
-        <p className="muted">{broken}</p>
-        <button type="button" className="primary" onClick={() => window.location.reload()}>
+        {/* The main step big (T11-06); the raw error folded away, for a report. */}
+        <button type="button" className="primary main-action" onClick={() => window.location.reload()}>
           {t('worker.reload')}
         </button>
+        <details className="worker-detail">
+          <summary>{t('worker.detail')}</summary>
+          <p className="muted">{broken}</p>
+        </details>
       </main>
     );
   if (screen.name === 'game' && store && jobs)

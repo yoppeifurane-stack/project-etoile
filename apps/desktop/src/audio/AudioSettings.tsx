@@ -34,7 +34,7 @@ export function AudioSettings() {
           <output>{Math.round(v[k] * 100)}</output>
         </label>
       ))}
-      <label className="choice">
+      <label className="choice audio-mute">
         <input type="checkbox" checked={v.muted} onChange={(e) => change({ ...v, muted: e.target.checked })} />
         {t('audio.mute')}
       </label>
