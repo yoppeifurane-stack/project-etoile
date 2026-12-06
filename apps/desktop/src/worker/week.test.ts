@@ -262,17 +262,26 @@ describe('practice (T4-04)', () => {
         [wr.id],
       );
       const chem0 = await db.query("SELECT SUM(value) AS s FROM chemistry WHERE kind = 'PASS'");
+      const [pts0] = await db.query("SELECT points FROM practice_levels l JOIN save_meta m ON m.user_team_id = l.team_id WHERE l.unit = 'PASS_GAME'");
       const d1 = (
         await run({
           kind: 'savePractice',
-          plan: { intensity: 'HARD', focus: 'OFFENSE', drills: ['PASS_GAME'], auto: false },
+          plan: { intensity: 'HARD', unit: 'PASS_GAME', auto: false },
           menus: [
             { id: wr.id, menu: 'CONVERT', target: 'CB' },
             { id: qb.id, menu: 'REST' },
           ],
         })
       ).data;
-      expect(d1.plan).toMatchObject({ intensity: 'HARD', focus: 'OFFENSE', auto: false });
+      expect(d1.plan).toMatchObject({ intensity: 'HARD', unit: 'PASS_GAME', auto: false });
+      // The units' buttons (T12-04): six, with the unit's faces and the others giving up experience.
+      expect(d1.units.map((u) => u.unit)).toEqual(['PASS_GAME', 'RUN_GAME', 'PASS_RUSH', 'COVERAGE', 'KICKING', 'REST']);
+      const pass = d1.units[0]!;
+      expect(pass.level).toBe(1);
+      expect(pass.faces.length).toBeGreaterThan(0);
+      expect(pass.byIntensity.NORMAL.unit).toBeGreaterThan(pass.byIntensity.NORMAL.others);
+      expect(d1.units[5]!.byIntensity.NORMAL).toMatchObject({ unit: 0, others: 0 });
+      expect(d1.units[5]!.byIntensity.NORMAL.fatigue).toBeLessThan(0);
       expect(d1.players.find((p) => p.id === wr.id)).toMatchObject({ menu: 'CONVERT', target: 'CB', auto: false });
       expect(d1.players.find((p) => p.id === qb.id)!.expected).toBe(0);
       await run({ kind: 'advanceTurn', auto: true });
@@ -283,6 +292,9 @@ describe('practice (T4-04)', () => {
       expect(Number(fit1!['proficiency'])).toBeGreaterThan(Number(fit0?.['proficiency'] ?? 0));
       const chem1 = await db.query("SELECT SUM(value) AS s FROM chemistry WHERE kind = 'PASS'");
       expect(Number(chem1[0]!['s'])).toBeGreaterThan(Number(chem0[0]!['s']));
+      // A week of the unit: its practice points.
+      const [pts] = await db.query("SELECT points FROM practice_levels l JOIN save_meta m ON m.user_team_id = l.team_id WHERE l.unit = 'PASS_GAME'");
+      expect(Number(pts!['points'])).toBe(Number(pts0?.['points'] ?? 0) + 1);
       // The plan holds the next week; back to the coach.
       const d2 = (await run({ kind: 'practice' })).data;
       expect(d2.plan.intensity).toBe('HARD');

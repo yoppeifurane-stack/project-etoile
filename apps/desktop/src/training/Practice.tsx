@@ -1,20 +1,89 @@
 /**
- * The practice plan (docs/06 §4.8, T4-04): the team's intensity, focus and unit drills, each
- * player's menu with the week's expected experience and injury risk, and 「コーチに任せる」.
- * The learning-point drills come with Phase 5.
+ * The practice plan (docs/06 §4.8, T4-04, T12-04): the week's focus unit as big buttons (what
+ * rises and how much, fatigue, injury risk, the practice level and the unit's faces), the
+ * intensity and 「コーチに任せる」; each player's menu folded under 「細かい設定」.
  * @see docs/06_ui_ux.md §4.8, docs/02_gdd.md §9.6
  */
 import { useState } from 'react';
-import { DRILLS, FOCUSES, INTENSITIES, MENUS, POSITIONS, type Drill, type Menu } from '@etoile/content';
+import { INTENSITIES, MENUS, POSITIONS, type FocusUnit, type Menu } from '@etoile/content';
 import type { PracticePlan } from '@etoile/core';
-import type { PracticeData } from '../ipc/protocol.ts';
+import type { PracticeData, PracticeUnitView } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { tk } from '../players/parts.tsx';
+import { PlayerPicture } from '../players/Portrait.tsx';
 
 type Edit = { readonly menu: Menu | null; readonly target?: string };
 
 /** Injury risk band from the factor. */
 export const riskOf = (f: number): 'LOW' | 'MID' | 'HIGH' => (f >= 1.4 ? 'HIGH' : f > 1 ? 'MID' : 'LOW');
+
+/** A signed number for the buttons (+0 for zero). */
+const signed = (n: number) => `${n < 0 ? '−' : '+'}${Math.abs(n)}`;
+
+/** One focus unit's big button. */
+function UnitButton({
+  u,
+  plan,
+  chosen,
+  club,
+  onPick,
+}: {
+  u: PracticeUnitView;
+  plan: PracticePlan;
+  chosen: boolean;
+  club: PracticeData['club'];
+  onPick: (unit: FocusUnit) => void;
+}) {
+  const x = u.byIntensity[plan.intensity];
+  const rest = u.unit === 'REST';
+  const fill = u.next === undefined ? 1 : u.points / u.next;
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={chosen}
+      data-se="decide"
+      className={`unit-button unit-${u.unit}${chosen ? ' chosen' : ''}`}
+      aria-label={t('practice.unitLabel', {
+        unit: tk(`practice.unit.${u.unit}`),
+        level: u.level,
+        exp: x.unit,
+        fatigue: signed(x.fatigue),
+        risk: tk(`practice.risk.${riskOf(x.injury)}`),
+      })}
+      onClick={() => onPick(u.unit)}
+    >
+      <span className="unit-head">
+        <span className="unit-name">{tk(`practice.unit.${u.unit}`)}</span>
+        {!rest && (
+          <span className="unit-level" title={t('practice.levelOf', { n: u.level })}>
+            <b>Lv{u.level}</b>
+            <span className="unit-level-bar" aria-hidden="true">
+              <span style={{ width: `${Math.round(Math.min(1, fill) * 100)}%` }} />
+            </span>
+          </span>
+        )}
+      </span>
+      <span className="unit-faces" aria-hidden="true">
+        {u.faces.map((f) => (
+          <PlayerPicture key={f.playerId} p={f} slot="ICON" club={club} size={30} />
+        ))}
+        {rest && <span className="unit-rest-mark">{t('practice.restMark')}</span>}
+      </span>
+      <span className="unit-attrs">
+        {rest ? t('practice.restWhat') : u.attrs.slice(0, 3).map((a) => tk(`attr.${a}`)).join('・')}
+      </span>
+      <span className="unit-stats">
+        <span className="unit-exp">
+          {rest ? t('practice.noExp') : t('practice.expShort', { n: x.unit, others: x.others })}
+        </span>
+        <span className="unit-meta">
+          {t('practice.fatigueShort', { n: signed(x.fatigue) })}・{t('practice.riskShort', { risk: tk(`practice.risk.${riskOf(x.injury)}`) })}
+        </span>
+      </span>
+    </button>
+  );
+}
 
 export function Practice({
   data,
@@ -26,16 +95,13 @@ export function Practice({
   const [plan, setPlan] = useState<PracticePlan>(data.plan);
   const [edits, setEdits] = useState<ReadonlyMap<number, Edit>>(new Map());
   const [saved, setSaved] = useState(false);
-  const set = (p: Partial<PracticePlan>) => {
-    setPlan({ ...plan, ...p, auto: false });
+  // The plan's choices are kept at once (a tap on a big button decides the week).
+  const choose = async (next: PracticePlan) => {
+    setPlan(next);
     setSaved(false);
+    const d = await onSave(next, []);
+    if (d.plan.auto) setPlan(d.plan);
   };
-  const toggleDrill = (d: Drill) =>
-    set({
-      drills: plan.drills.includes(d)
-        ? plan.drills.filter((x) => x !== d)
-        : [...plan.drills, d].slice(-data.maxDrills),
-    });
   const edit = (id: number, e: Edit) => {
     setEdits(new Map(edits).set(id, e));
     setSaved(false);
@@ -43,48 +109,46 @@ export function Practice({
   return (
     <section className="practice" aria-label={t('practice.heading')}>
       <h2>{t('practice.heading')}</h2>
-      <label>
-        <input
-          type="checkbox"
-          checked={plan.auto}
-          onChange={(e) => {
-            setPlan({ ...plan, auto: e.target.checked });
-            setSaved(false);
-          }}
-        />{' '}
-        {t('practice.auto')}
-      </label>
-      <div className="gp-columns">
-        <label>
-          {t('practice.intensity')}{' '}
-          <select value={plan.intensity} onChange={(e) => set({ intensity: e.target.value as PracticePlan['intensity'] })}>
-            {INTENSITIES.map((x) => (
-              <option key={x} value={x}>
-                {tk(`practice.intensity.${x}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          {t('practice.focus')}{' '}
-          <select value={plan.focus} onChange={(e) => set({ focus: e.target.value as PracticePlan['focus'] })}>
-            {FOCUSES.map((x) => (
-              <option key={x} value={x}>
-                {tk(`practice.focus.${x}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <fieldset>
-          <legend>{t('practice.drills', { n: data.maxDrills })}</legend>
-          {DRILLS.map((d) => (
-            <label key={d}>
-              <input type="checkbox" checked={plan.drills.includes(d)} onChange={() => toggleDrill(d)} />{' '}
-              {tk(`practice.drill.${d}`)}
-            </label>
+      <div className="practice-bar">
+        <div className="practice-intensity" role="radiogroup" aria-label={t('practice.intensity')}>
+          {INTENSITIES.map((x) => (
+            <button
+              key={x}
+              type="button"
+              role="radio"
+              aria-checked={plan.intensity === x}
+              className={plan.intensity === x ? 'chosen' : ''}
+              title={tk(`practice.intensity.${x}`)}
+              onClick={() => void choose({ ...plan, intensity: x, auto: false })}
+            >
+              {tk(`practice.intensityShort.${x}`)}
+            </button>
           ))}
-        </fieldset>
+        </div>
+        <label className="practice-auto">
+          <input
+            type="checkbox"
+            checked={plan.auto}
+            onChange={(e) => void choose({ ...plan, auto: e.target.checked })}
+          />{' '}
+          {t('practice.autoShort')}
+        </label>
+        <span className="practice-team-fatigue">{t('practice.teamFatigue', { n: data.teamFatigue })}</span>
       </div>
+      <div className="unit-grid" role="radiogroup" aria-label={t('practice.units')}>
+        {data.units.map((u) => (
+          <UnitButton
+            key={u.unit}
+            u={u}
+            plan={plan}
+            chosen={plan.unit === u.unit}
+            club={data.club}
+            onPick={(unit) => void choose({ ...plan, unit, auto: false })}
+          />
+        ))}
+      </div>
+      <details className="practice-detail">
+        <summary>{t('practice.detail')}</summary>
       <p className="help">{t('practice.help')}</p>
       <table className="roster">
         <thead>
@@ -181,6 +245,7 @@ export function Practice({
         </button>{' '}
         {saved && <span role="status">{t('practice.saved')}</span>}
       </p>
+      </details>
     </section>
   );
 }

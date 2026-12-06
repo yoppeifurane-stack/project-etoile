@@ -1,32 +1,75 @@
-/** T4-04: the practice screen sends the plan and the changed menus. */
-import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { PracticeData } from '../ipc/protocol.ts';
+/** T4-04, T12-04: the practice screen's focus unit, intensity, and the players' menus. */
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { FOCUS_UNITS } from '@etoile/content';
+import type { PracticeData, PracticeUnitView } from '../ipc/protocol.ts';
 import { Practice, riskOf } from './Practice.tsx';
 
+const at = (unit: number, others: number, fatigue: number, injury: number) => ({ unit, others, fatigue, injury });
+const unit = (u: PracticeUnitView['unit'], level = 1): PracticeUnitView => ({
+  unit: u,
+  attrs: u === 'REST' ? [] : ['SAC', 'MAC', 'DAC'],
+  positions: u === 'REST' ? [] : ['QB'],
+  level,
+  points: 4,
+  next: 7,
+  growth: 1,
+  byIntensity:
+    u === 'REST'
+      ? { LIGHT: at(0, 0, -23, 1), NORMAL: at(0, 0, -15, 1), HARD: at(0, 0, -15, 1) }
+      : { LIGHT: at(14.7, 9.1, -8, 1), NORMAL: at(21, 13, 0, 1), HARD: at(27.3, 16.9, 6, 1.15) },
+  faces:
+    u === 'PASS_GAME'
+      ? [{ playerId: 1, name: 'ベル', portrait: { seed: 1, appearance: { hairColor: 'BLACK', hairStyle: 'STRAIGHT', hairLength: 'LONG', eyeColor: 'BROWN', skinTone: 2, build: 'ATHLETIC', features: [] } as never } }]
+      : [],
+});
+
 const data: PracticeData = {
-  plan: { intensity: 'NORMAL', focus: 'BALANCED', drills: [], auto: true },
-  maxDrills: 2,
+  plan: { intensity: 'NORMAL', unit: 'COVERAGE', auto: true },
+  club: { colors: { primary: '#123456', secondary: '#abcdef' } },
+  teamFatigue: 20,
+  units: FOCUS_UNITS.map((u) => unit(u, u === 'PASS_GAME' ? 3 : 1)),
   players: [
     { id: 1, name: 'A Bell', position: 'QB', ovr: 70, fatigue: 10, condition: 'GOOD', menu: 'ACCURACY', auto: true, expected: 18, injury: 1, reds: [] },
     { id: 2, name: 'C Dore', position: 'WR', ovr: 65, fatigue: 65, condition: 'POOR', menu: 'ROUTE', auto: true, expected: 17, injury: 1.3, reds: [{ id: 'RED_FUMBLER', nameJa: 'ファンブル癖' }] },
   ],
 };
 
-describe('practice screen (T4-04)', () => {
-  it('shows the coach’s menus and risk, and saves the edits', async () => {
-    const onSave = vi.fn(async () => data);
+describe('practice screen (T4-04, T12-04)', () => {
+  afterEach(cleanup);
+  it('six big unit buttons: the coach’s pick, level, faces, what rises and how much', () => {
+    render(<Practice data={data} onSave={vi.fn(async () => data)} />);
+    const group = screen.getByRole('radiogroup', { name: '今週の重点ユニット' });
+    const buttons = within(group).getAllByRole('radio');
+    expect(buttons.map((b) => b.querySelector('.unit-name')!.textContent)).toEqual([
+      'パスゲーム', 'ランゲーム', 'パスラッシュ', 'カバレッジ', 'キッキング', '休養',
+    ]); // prettier-ignore
+    expect(buttons[3]!.getAttribute('aria-checked')).toBe('true');
+    expect(buttons[0]!.textContent).toContain('Lv3');
+    expect(buttons[0]!.textContent).toContain('短距離精度');
+    expect(buttons[0]!.textContent).toContain('経験値 +21（ほか +13）');
+    expect(buttons[0]!.querySelectorAll('.unit-faces img').length).toBe(1);
+    expect(buttons[5]!.textContent).toContain('経験値なし');
+    expect(buttons[5]!.textContent).toContain('疲労 −15');
+  });
+
+  it('a tap on a unit or an intensity keeps the plan at once; the menus save under 細かい設定', async () => {
+    const onSave = vi.fn(async (plan: PracticeData['plan']) => ({ ...data, plan }));
     render(<Practice data={data} onSave={onSave} />);
+    fireEvent.click(screen.getByRole('radio', { name: /^パスゲーム/ }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith({ intensity: 'NORMAL', unit: 'PASS_GAME', auto: false }, []));
+    fireEvent.click(screen.getByRole('radio', { name: 'ハード' }));
+    await waitFor(() => expect(onSave).toHaveBeenLastCalledWith({ intensity: 'HARD', unit: 'PASS_GAME', auto: false }, []));
+    // The buttons follow the intensity.
+    expect(screen.getByRole('radio', { name: /^パスゲーム/ }).textContent).toContain('経験値 +27.3');
     expect(screen.getByText('コーチ（精度）')).toBeTruthy();
     expect(screen.getByText('中')).toBeTruthy();
-    fireEvent.change(screen.getByLabelText('強度'), { target: { value: 'HARD' } });
-    fireEvent.click(screen.getByLabelText(/パスゲーム/));
     fireEvent.change(screen.getByLabelText('C Doreの個別メニュー'), { target: { value: 'OVERCOME' } });
     fireEvent.click(screen.getByRole('button', { name: '保存' }));
-    await waitFor(() => expect(onSave).toHaveBeenCalled());
-    expect(onSave).toHaveBeenCalledWith(
-      { intensity: 'HARD', focus: 'BALANCED', drills: ['PASS_GAME'], auto: false },
-      [{ id: 2, menu: 'OVERCOME', target: 'RED_FUMBLER' }],
+    await waitFor(() =>
+      expect(onSave).toHaveBeenLastCalledWith({ intensity: 'HARD', unit: 'PASS_GAME', auto: false }, [
+        { id: 2, menu: 'OVERCOME', target: 'RED_FUMBLER' },
+      ]),
     );
     expect(await screen.findByText('保存しました')).toBeTruthy();
   });

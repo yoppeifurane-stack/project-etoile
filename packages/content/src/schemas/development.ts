@@ -120,23 +120,30 @@ export const DevelopmentSchema = z.strictObject({
       z.enum(['LIGHT', 'NORMAL', 'HARD']),
       z.strictObject({ exp: z.number().min(0), fatigue: z.number(), injury: z.number().min(0) }),
     ),
-    /** Experience × for offensive and defensive players. */
-    focus: z.record(
-      z.enum(['OFFENSE', 'DEFENSE', 'BALANCED', 'OPPONENT']),
-      z.strictObject({ offense: z.number().min(0), defense: z.number().min(0) }),
-    ),
-    /** OPPONENT: the defense's PRC in the next game. */
-    opponentPrc: z.number().int().min(0),
-    /** Unit drills: experience × for their attributes, chemistry + for their pair kinds. */
-    drills: z.record(
-      z.enum(['PASS_GAME', 'RUN_GAME', 'PASS_RUSH', 'COVERAGE']),
+    /**
+     * The week's focus unit (T12-04, ADR-016): its players' practice experience × `unitExp`
+     * (their unit attributes × `unitAttr` more), the other players' less, so that the club's
+     * total stays the baseline's. Chemistry + for the unit's pair kinds.
+     */
+    units: z.record(
+      z.enum(['PASS_GAME', 'RUN_GAME', 'PASS_RUSH', 'COVERAGE', 'KICKING']),
       z.strictObject({
-        attrs: z.array(z.string().regex(/^[A-Z]{3}$/)),
+        positions: z.array(z.string().regex(/^[A-Z]{1,3}$/)).min(1),
+        attrs: z.array(z.string().regex(/^[A-Z]{3}$/)).min(1),
         chemistry: z.array(z.enum(['PASS', 'OL', 'LB', 'DB'])),
       }),
     ),
-    maxDrills: z.number().int().min(0),
-    drillExp: z.number().min(0),
+    unitExp: z.number().min(1),
+    unitAttr: z.number().min(1),
+    /** The floor of the other players' × (a unit too big to balance). */
+    otherMin: z.number().min(0).max(1),
+    /** Practice levels Lv1–5 (T12-04): points to reach each level, the unit players' growth ×. */
+    level: z.strictObject({
+      points: z.array(z.number().int().min(0)).length(5),
+      growth: z.array(z.number().min(1)).length(5),
+      /** Points a week the unit is chosen. */
+      gain: z.number().int().min(1),
+    }),
     chemistryGain: z.number().min(0),
     /** Individual menus: their attributes get `menuFocus` ×, the rest `menuOther` ×. */
     menus: z.record(z.string(), z.array(z.string().regex(/^[A-Z]{3}$/)).min(1)),
@@ -151,6 +158,8 @@ export const DevelopmentSchema = z.strictObject({
     /** Auto (the coach): REST from this season fatigue, LIGHT when the team's mean is above it. */
     autoRest: z.number().min(0).max(100),
     autoLight: z.number().min(0).max(100),
+    /** Auto: the whole club rests (the REST unit) when the team's mean is at or above it. */
+    autoRestTeam: z.number().min(0).max(100),
   }),
   popularity: z.strictObject({
     rest: z.number().int(),
@@ -166,13 +175,14 @@ export const DevelopmentSchema = z.strictObject({
 export type Development = z.infer<typeof DevelopmentSchema>;
 
 export const INTENSITIES = ['LIGHT', 'NORMAL', 'HARD'] as const;
-export const FOCUSES = ['OFFENSE', 'DEFENSE', 'BALANCED', 'OPPONENT'] as const;
-export const DRILLS = ['PASS_GAME', 'RUN_GAME', 'PASS_RUSH', 'COVERAGE'] as const;
+/** The trained units (T12-04), and the week's choices (the units and REST). */
+export const TRAIN_UNITS = ['PASS_GAME', 'RUN_GAME', 'PASS_RUSH', 'COVERAGE', 'KICKING'] as const;
+export const FOCUS_UNITS = [...TRAIN_UNITS, 'REST'] as const;
 export const MENUS = [
   'AUTO', 'ACCURACY', 'ROUTE', 'CATCH', 'BLOCK', 'TACKLE', 'SPEED', 'STRENGTH', 'READ',
   'CONVERT', 'OVERCOME', 'REST',
 ] as const; // prettier-ignore
 export type Intensity = (typeof INTENSITIES)[number];
-export type Focus = (typeof FOCUSES)[number];
-export type Drill = (typeof DRILLS)[number];
+export type TrainUnit = (typeof TRAIN_UNITS)[number];
+export type FocusUnit = (typeof FOCUS_UNITS)[number];
 export type Menu = (typeof MENUS)[number];

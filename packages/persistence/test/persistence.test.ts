@@ -10,6 +10,10 @@ import { appearanceOf, leagueRosterWithProfiles, startingChemistry } from '@etoi
 import { hash64, simulateMatch } from '@etoile/engine';
 import {
   loadTeam,
+  loadPlans,
+  loadPracticePoints,
+  planStatement,
+  practicePointsStatement,
   migrate,
   MIGRATIONS,
   saveSummary,
@@ -109,11 +113,32 @@ describe('migrations (docs/08 §15)', () => {
         sql: "INSERT INTO dead_cap (team_id, season_id, player_id, amount_m, reason) VALUES (1, 4, 9, 1.5, 'RELEASE_NEXT')",
       },
     ]);
-    assert.deepEqual(await migrate(db), [29]);
+    assert.deepEqual(await migrate(db, MIGRATIONS.slice(0, 29)), [29]);
     assert.deepEqual(await db.query('SELECT season_id, reason FROM dead_cap ORDER BY entry_id'), [
       { season_id: 3, reason: 'RELEASE' },
       { season_id: 3, reason: 'RELEASE_NEXT' },
     ]);
+    db.close();
+  });
+
+  it('0030 (T12-04): a plan saved before has no unit (the coach), and the practice levels', async () => {
+    const db = nodeSqliteExecutor();
+    await migrate(db, MIGRATIONS.slice(0, 29));
+    await db.query('PRAGMA foreign_keys = OFF');
+    await db.execBatch([
+      {
+        sql: `INSERT INTO training_plans (team_id, season_id, turn_index, intensity, focus, unit_drills_json, auto)
+              VALUES (1, 1, 5, 'HARD', 'OFFENSE', '["PASS_GAME"]', 0)`,
+      },
+    ]);
+    assert.deepEqual(await migrate(db), [30]);
+    assert.deepEqual([...(await loadPlans(db))], [[1, { intensity: 'HARD', unit: 'PASS_GAME', auto: true }]]);
+    await db.execBatch([
+      planStatement(1, 1, 6, { intensity: 'LIGHT', unit: 'KICKING', auto: false }),
+      practicePointsStatement(1, 'KICKING', 4),
+    ]);
+    assert.deepEqual([...(await loadPlans(db))], [[1, { intensity: 'LIGHT', unit: 'KICKING', auto: false }]]);
+    assert.deepEqual([...(await loadPracticePoints(db)).get(1)!], [['KICKING', 4]]);
     db.close();
   });
 

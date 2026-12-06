@@ -5,7 +5,7 @@
  * @see docs/07_tech_architecture.md §3.3
  */
 import type { CollabCard, CollabCards, CollabPromptJob, CollabSheetData } from '../worker/collab.ts';
-import type { FacilityKind, Menu, PartnerLineSet, StaffRole } from '@etoile/content';
+import type { FacilityKind, FocusUnit, Intensity, Menu, PartnerLineSet, StaffRole } from '@etoile/content';
 import type { Answer, DayAction, DayKind, DaySlot, Difficulty, Location, Offer, PracticePlan, TimeOfDay, TradeVerdict, Weather } from '@etoile/core';
 import type {
   DefensePlan,
@@ -1009,9 +1009,38 @@ export interface LearningUsesData {
   readonly red: readonly { readonly playerId: number; readonly player: string; readonly abilityId: string; readonly ability: string }[];
 }
 
+/** A focus unit's button (T12-04, docs/06 §4.8). */
+export interface PracticeUnitView {
+  readonly unit: FocusUnit;
+  /** The attributes it trains more (none for REST), and its positions. */
+  readonly attrs: readonly string[];
+  readonly positions: readonly string[];
+  /** The practice level (1–5), its points and the points of the next level (none at Lv5). */
+  readonly level: number;
+  readonly points: number;
+  readonly next?: number;
+  /** The unit players' growth × at the level. */
+  readonly growth: number;
+  /** At each intensity: the week's mean practice experience of the unit's players and the others, season fatigue added, the team's injury ×. */
+  readonly byIntensity: Readonly<
+    Record<Intensity, { readonly unit: number; readonly others: number; readonly fatigue: number; readonly injury: number }>
+  >;
+  /** Up to three faces: the club's characters in the unit (the main ones first), then starters. */
+  readonly faces: readonly {
+    readonly playerId: number;
+    readonly name: string;
+    readonly portrait: { readonly seed: number; readonly appearance: Appearance };
+    readonly art?: PlayerArt;
+    readonly jersey?: number;
+  }[];
+}
+
 export interface PracticeData {
   readonly plan: PracticePlan;
-  readonly maxDrills: number;
+  readonly club: Pick<ClubRef, 'colors'>;
+  /** The team's mean season fatigue. */
+  readonly teamFatigue: number;
+  readonly units: readonly PracticeUnitView[];
   readonly players: readonly PracticeRow[];
 }
 

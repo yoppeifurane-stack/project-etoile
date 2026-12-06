@@ -253,27 +253,13 @@
         "injury": 1.15
       }
     },
-    "focus": {
-      "OFFENSE": {
-        "offense": 1.15,
-        "defense": 0.85
-      },
-      "DEFENSE": {
-        "offense": 0.85,
-        "defense": 1.15
-      },
-      "BALANCED": {
-        "offense": 1,
-        "defense": 1
-      },
-      "OPPONENT": {
-        "offense": 0.9,
-        "defense": 0.9
-      }
-    },
-    "opponentPrc": 2,
-    "drills": {
+    "units": {
       "PASS_GAME": {
+        "positions": [
+          "QB",
+          "WR",
+          "TE"
+        ],
         "attrs": [
           "SAC",
           "MAC",
@@ -289,6 +275,13 @@
         ]
       },
       "RUN_GAME": {
+        "positions": [
+          "OT",
+          "OG",
+          "C",
+          "RB",
+          "FB"
+        ],
         "attrs": [
           "RBP",
           "RBF",
@@ -303,6 +296,11 @@
         ]
       },
       "PASS_RUSH": {
+        "positions": [
+          "DE",
+          "DT",
+          "OLB"
+        ],
         "attrs": [
           "PMV",
           "FMV",
@@ -313,6 +311,11 @@
         "chemistry": []
       },
       "COVERAGE": {
+        "positions": [
+          "ILB",
+          "CB",
+          "S"
+        ],
         "attrs": [
           "MCV",
           "ZCV",
@@ -324,10 +327,39 @@
           "LB",
           "DB"
         ]
+      },
+      "KICKING": {
+        "positions": [
+          "K",
+          "P"
+        ],
+        "attrs": [
+          "KPW",
+          "KAC"
+        ],
+        "chemistry": []
       }
     },
-    "maxDrills": 2,
-    "drillExp": 1.2,
+    "unitExp": 1.4,
+    "unitAttr": 1.2,
+    "otherMin": 0.5,
+    "level": {
+      "points": [
+        0,
+        3,
+        7,
+        12,
+        18
+      ],
+      "growth": [
+        1,
+        1.025,
+        1.05,
+        1.075,
+        1.1
+      ],
+      "gain": 1
+    },
     "chemistryGain": 2,
     "menus": {
       "ACCURACY": [
@@ -385,7 +417,8 @@
     "fastLearner": 1.2,
     "overcome": 0.03,
     "autoRest": 70,
-    "autoLight": 45
+    "autoLight": 45,
+    "autoRestTeam": 70
   },
   "popularity": {
     "rest": 10,

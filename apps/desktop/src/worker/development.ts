@@ -18,6 +18,8 @@ import {
   initialCaps,
   potentialShift,
   initialProficiency,
+  levelDrop,
+  unitOf,
   nextCondition,
   nextFatigue,
   nextMorale,
@@ -41,7 +43,9 @@ import {
   gamesPlayed,
   historyStatement,
   loadDevRows,
+  loadPracticePoints,
   playerIdOf,
+  practicePointsStatement,
   retireStatements,
   seasonGames,
   seriouslyInjured,
@@ -50,6 +54,7 @@ import {
   type SqlStatement,
   type TurnState,
 } from '@etoile/persistence';
+import type { TrainUnit } from '@etoile/content';
 import { content, economy } from './content.ts';
 import { facilityLevels } from './finance.ts';
 import { gmProfiles } from './gm.ts';
@@ -381,7 +386,8 @@ export async function developmentWeek(
     if (grows && share !== undefined && share > 0) {
       const mine = held.get(p.playerId) ?? [];
       const practiced = new Set<string>([
-        ...(pr?.plan.drills ?? []).flatMap((d) => dev.practice.drills[d]?.attrs ?? []),
+        // The week's unit trains its attributes for its own players (T12-04).
+        ...(pr && pr.plan.unit !== 'REST' && unitOf(p.position, dev) === pr.plan.unit ? dev.practice.units[pr.plan.unit]!.attrs : []),
         ...((pr ? (dev.practice.menus as Readonly<Record<string, readonly string[]>>)[pr.menu.menu] : undefined) ?? []),
       ]);
       const mineKnacks = knacks.get(p.playerId);
@@ -470,14 +476,18 @@ export async function developmentWeek(
       ),
     );
   }
-  // Unit drills: chemistry of the drilled pair kinds (docs/04 §11 「練習：同ユニットの練習で週 +2」).
-  const drilledTeams = new Map<string, readonly string[]>();
+  // The week's unit (T12-04): chemistry of its pair kinds (docs/04 §11 「練習：同ユニットの練習で週 +2」)
+  // and its practice points (the level, docs/02 §9.6).
+  const teamPlans = new Map<string, { teamId: number; unit: string }>();
   for (const p of rows) {
-    const plan = practice.get(p.playerId)?.plan;
-    if (plan && !drilledTeams.has(p.team))
-      drilledTeams.set(p.team, [...new Set(plan.drills.flatMap((d) => dev.practice.drills[d]?.chemistry ?? []))].sort());
+    const x = practice.get(p.playerId);
+    if (x && !teamPlans.has(p.team)) teamPlans.set(p.team, { teamId: x.teamId, unit: x.plan.unit });
   }
-  for (const [team, kinds] of [...drilledTeams].sort(([a], [b]) => (a < b ? -1 : 1))) {
+  const points = practicing || o1 ? await loadPracticePoints(db) : new Map<number, Map<string, number>>();
+  for (const [team, { teamId, unit }] of [...teamPlans].sort(([a], [b]) => (a < b ? -1 : 1))) {
+    if (unit === 'REST') continue;
+    const kinds = [...dev.practice.units[unit as TrainUnit]!.chemistry].sort();
+    statements.push(practicePointsStatement(teamId, unit, (points.get(teamId)?.get(unit) ?? 0) + dev.practice.level.gain));
     if (kinds.length === 0) continue;
     statements.push({
       sql: `UPDATE chemistry SET value = MIN(100, value + ?), updated_turn_index = ?
@@ -486,6 +496,13 @@ export async function developmentWeek(
       params: [dev.practice.chemistryGain, st.turnIndex, ...kinds, team],
     });
   }
+  // A new season (O1): every club's levels drop one (Lv1 keeps its points).
+  if (o1)
+    for (const [teamId, m] of [...points].sort(([a], [b]) => a - b))
+      for (const [unit, pts] of [...m].sort(([a], [b]) => (a < b ? -1 : 1))) {
+        const after = levelDrop(pts, dev);
+        if (after !== pts) statements.push(practicePointsStatement(teamId, unit, after));
+      }
   return { statements, retired, abilities: abilityEvents, growth };
 }
 
