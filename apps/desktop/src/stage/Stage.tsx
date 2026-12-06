@@ -222,7 +222,7 @@ export function Stage({
   useEffect(() => {
     document.documentElement.dataset.tone = tone;
   }, [tone]);
-  const backdrop = <SceneBackdrop css={sceneBackground(scene, picked?.url, dashboard.user?.colors?.primary)} file={picked?.file} url={picked?.url} />;
+  const backdrop = <SceneBackdrop css={sceneBackground(scene, picked?.url, dashboard.user?.colors?.primary, picked?.fit)} file={picked?.file} url={picked?.url} fit={picked?.fit} />;
   const outingLabel = t(data.settings.romance === 0 ? 'day.action.OUTING_FRIEND' : 'day.action.OUTING');
   const user = dashboard.user;
   const nm = dashboard.nextMatch;

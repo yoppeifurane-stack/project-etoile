@@ -58,9 +58,11 @@ export function sceneBackground(
   scene: { readonly location: SceneLocation; readonly time: TimeOfDay; readonly weather: Weather },
   picture?: string,
   teamColor?: string,
+  fit: 'cover' | 'pillar' = 'cover',
 ): string {
-  // A picture is drawn for its time and sky already: no tint over it.
-  if (picture) return `url("${picture}") center / cover`;
+  // A picture is drawn for its time and sky already: no tint over it. A portrait picture on a
+  // landscape screen (AS-12) stands at full height in the middle; the backdrop fills the sides.
+  if (picture) return fit === 'pillar' ? `url("${picture}") center / contain no-repeat` : `url("${picture}") center / cover`;
   const tint = `linear-gradient(${TIME[scene.time]}, ${TIME[scene.time]}), linear-gradient(${WEATHER[scene.weather]}, ${WEATHER[scene.weather]})`;
   const [top, bottom] = PLACE[scene.location] ?? PLACE.city;
   // the last fallback (docs/12 §6): the place's gradient with the club's colour rising from below

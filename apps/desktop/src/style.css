@@ -1977,6 +1977,22 @@ button.character-card {
 .backdrop-probe {
   display: none;
 }
+/* AS-12: a portrait background on a landscape screen — the picture at full height in the middle,
+   the sides the same picture enlarged, blurred and darker. */
+.backdrop-layer[data-fit='pillar'] {
+  overflow: hidden;
+  background: #0b0f1a;
+}
+.backdrop-fill {
+  position: absolute;
+  inset: -48px;
+  background: center / cover no-repeat;
+  filter: blur(36px) brightness(0.62) saturate(1.1);
+}
+.backdrop-pillar {
+  position: absolute;
+  inset: 0;
+}
 @keyframes backdrop-in {
   from {
     opacity: 0;

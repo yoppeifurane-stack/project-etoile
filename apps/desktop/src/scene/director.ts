@@ -6,7 +6,7 @@
  * it back when it closes.
  * @see docs/12_assets.md §5, §7
  */
-import { sceneAssets, type SceneContext } from '@etoile/assets';
+import { sceneAssets, type BgFit, type Orientation, type SceneContext } from '@etoile/assets';
 import { AssetProvider } from './provider.ts';
 import { JINGLE_SE, SE_JINGLE, type SeName } from '../audio/synth.ts';
 
@@ -34,7 +34,7 @@ export interface FxSink {
 export interface SceneSnapshot {
   readonly scene?: string;
   /** The background picture, or `undefined` for the gradient. */
-  readonly background?: { readonly key: string; readonly url: string; readonly file: string };
+  readonly background?: { readonly key: string; readonly url: string; readonly file: string; readonly fit: BgFit };
   /** The music key playing (or kept). */
   readonly music?: string;
 }
@@ -58,6 +58,8 @@ export class SceneDirector {
   private seq = 0;
   private snapshot: SceneSnapshot = {};
   private bgName: string | undefined;
+  /** The screen's shape (AS-12): the background is chosen for it. */
+  private screen: Orientation = 'landscape';
   private readonly listeners = new Set<() => void>();
 
   constructor(provider: AssetProvider = new AssetProvider()) {
@@ -129,6 +131,14 @@ export class SceneDirector {
     else this.audio?.se?.(name);
   }
 
+  /** The screen turned (or the window changed shape): the background is chosen again for it (AS-12). */
+  setScreen(screen: Orientation): void {
+    if (screen === this.screen) return;
+    this.screen = screen;
+    this.bgName = undefined;
+    this.apply();
+  }
+
   /** A file failed to load: never again in the session, and the scene is chosen again. */
   fail(file: string): void {
     this.provider.fail(file);
@@ -180,10 +190,10 @@ export class SceneDirector {
     } else if (names.bg === this.bgName) {
       if (this.snapshot.background) next.background = this.snapshot.background;
     } else {
-      const r = this.provider.background(names.bg);
+      const r = this.provider.background(names.bg, this.screen);
       this.bgName = names.bg;
       if (r.kind === 'asset')
-        next.background = { key: r.key, url: this.provider.url(r.entry.file), file: r.entry.file };
+        next.background = { key: r.key, url: this.provider.url(r.entry.file), file: r.entry.file, fit: r.fit };
     }
     if (names.bgm !== undefined) {
       const r = this.provider.music(names.bgm, this.snapshot.music);
@@ -204,7 +214,8 @@ export class SceneDirector {
       a.scene === next.scene &&
       a.music === next.music &&
       a.background?.file === next.background?.file &&
-      a.background?.url === next.background?.url
+      a.background?.url === next.background?.url &&
+      a.background?.fit === next.background?.fit
     )
       return;
     this.snapshot = next;

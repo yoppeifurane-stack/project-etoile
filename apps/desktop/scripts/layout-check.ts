@@ -33,6 +33,7 @@ type Page = {
   setViewportSize(v: { width: number; height: number }): Promise<void>;
   waitForTimeout(ms: number): Promise<void>;
   keyboard: { press(key: string): Promise<void> };
+  close(): Promise<void>;
 };
 type Browser = { newPage(o: object): Promise<Page>; close(): Promise<void> };
 
@@ -212,6 +213,65 @@ const measure = () => {
     floor: tabbar && visible(tabbar) ? tabbar.getBoundingClientRect().top : window.innerHeight,
   };
 };
+
+/**
+ * The backgrounds by the screen (AS-12): a made-up manifest (every place and time, a portrait
+ * picture, and for one desktop run also a `_wide` one) on the three iPhones and the desktop. The
+ * phones lay the portrait picture over the screen (cover); the desktop the `_wide` one (cover), or
+ * without it the portrait one at full height with blurred sides (pillar). Shots: `bg-<screen>.png`.
+ */
+async function backgrounds(browser: Browser, url: string, failures: string[]): Promise<void> {
+  const { readFileSync } = await import('node:fs');
+  const vocab = JSON.parse(readFileSync(join(root, '../../content/assets/vocabulary.json'), 'utf8')) as { bg: { locations: string[]; times: string[] } };
+  const cases = [
+    ...VIEWS.filter((x) => x.phone).map((x) => ({ view: x, wide: false, name: x.name, want: 'cover' as const })),
+    ...VIEWS.filter((x) => x.layout === 'landscape').flatMap((x) => [
+      { view: x, wide: true, name: `${x.name}-wide`, want: 'cover' as const },
+      { view: x, wide: false, name: `${x.name}-portrait-only`, want: 'pillar' as const },
+    ]),
+  ].filter((c) => !only || only.includes(c.view.name));
+  for (const c of cases) {
+    const bg: Record<string, object[]> = {};
+    for (const l of vocab.bg.locations)
+      for (const t of vocab.bg.times)
+        bg[`${l}_${t}`] = [
+          { file: 'bg/layout_portrait.webp', bytes: 1, width: 1024, height: 1536, orientation: 'portrait' },
+          ...(c.wide ? [{ file: 'bg/layout_wide.webp', bytes: 1, width: 1536, height: 864, orientation: 'landscape' }] : []),
+        ];
+    const manifest = { version: 1, totalBytes: 0, bg, bgm: {}, jingle: {}, fx: {} };
+    const page = (await browser.newPage({
+      viewport: { width: c.view.width, height: c.view.height },
+      ...(c.view.phone ? { hasTouch: true, isMobile: true } : {}),
+    })) as Page & {
+      addInitScript(f: (m: unknown) => void, arg: unknown): Promise<void>;
+      route(pattern: string, f: (r: { request(): { url(): string }; fulfill(o: object): Promise<void> }) => Promise<void>): Promise<void>;
+    };
+    await page.addInitScript((m) => {
+      (globalThis as { __etoileAssetManifest?: unknown }).__etoileAssetManifest = m;
+    }, manifest);
+    await page.route('**/assets/bg/layout_*.webp', (r) =>
+      r.fulfill({ contentType: 'image/png', body: r.request().url().includes('wide') ? testPng(1536, 864) : testPng(1024, 1536) }),
+    );
+    await page.goto(url);
+    await page.getByRole('button', { name: 'ニューゲーム' }).click({ timeout: 60_000 });
+    await page.getByRole('button', { name: 'この設定で始める' }).click();
+    await page.getByRole('region', { name: '舞台' }).waitFor({ timeout: 120_000 });
+    await page.waitForTimeout(1200);
+    const got: { fit: string | null; image: string; size: string; fill: boolean } = await page.evaluate(() => {
+      const layers = document.querySelectorAll('.stage-backdrop .backdrop-layer');
+      const l = layers[layers.length - 1] as HTMLElement | undefined;
+      const pic = (l?.querySelector('.backdrop-pillar') as HTMLElement | null) ?? l;
+      const cs = pic ? getComputedStyle(pic) : null;
+      return { fit: l?.getAttribute('data-fit') ?? null, image: cs?.backgroundImage ?? '', size: cs?.backgroundSize ?? '', fill: Boolean(l?.querySelector('.backdrop-fill')) };
+    });
+    if (out) await page.screenshot({ path: join(out, `bg-${c.name}.png`) });
+    const file = c.want === 'cover' && c.wide ? 'layout_wide' : 'layout_portrait';
+    if (got.fit !== c.want || !got.image.includes(file) || got.fill !== (c.want === 'pillar') || got.size !== (c.want === 'pillar' ? 'contain' : 'cover'))
+      failures.push(`background ${c.name}: ${JSON.stringify(got)} (want ${c.want} ${file})`);
+    await page.close();
+  }
+  console.log(`✓ backgrounds checked on ${cases.length} screens (AS-12)`);
+}
 
 async function main() {
   const server = await createServer({ root, logLevel: 'error', server: { port: 5188, strictPort: false } });
@@ -581,6 +641,7 @@ async function main() {
         await check('match', false, `${v.name}-turned`, 'landscape');
       }
     }
+    await backgrounds(browser, url, failures);
   } finally {
     await browser.close();
     await server.close();

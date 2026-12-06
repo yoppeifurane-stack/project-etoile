@@ -1,5 +1,6 @@
 /**
- * The file names (docs/12 §2): `place_time[_weather][_n]` for a background, `scene[_mood][_n]` for
+ * The file names (docs/12 §2): `place_time[_weather][_n][_wide]` for a background (portrait;
+ * `_wide` the optional landscape one, AS-12), `scene[_mood][_n]` for
  * music, `event[_n]` for a jingle or an effect. Places contain underscores, so a name is read by
  * the longest word of the vocabulary that fits.
  * @see docs/12_assets.md §2
@@ -23,6 +24,8 @@ export interface ParsedName {
   readonly ext: string;
   /** bg: location, time, weather ('' = clear); bgm: scene, mood ('' = none); jingle/fx: event. */
   readonly parts: Readonly<Record<string, string>>;
+  /** bg: the landscape version (`…_wide`, AS-12); the base is portrait. */
+  readonly wide: boolean;
 }
 export interface BadName {
   readonly ok: false;
@@ -95,9 +98,10 @@ export function parseName(kind: AssetKind, fileName: string, v: Vocabulary): Par
   let base = original;
   const fail = (reason: string): BadName => {
     const clean = original.toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
-    const m = /^(.*?)(?:_(\d+))?$/.exec(clean)!;
+    const isWide = kind === 'bg' && clean.endsWith(`_${v.bg.wide}`);
+    const m = /^(.*?)(?:_(\d+))?$/.exec(isWide ? clean.slice(0, -v.bg.wide.length - 1) : clean)!;
     const stem = m[1]!;
-    const tail = `${m[2] && Number(m[2]) >= 2 ? `_${Number(m[2])}` : ''}.${EXTENSIONS[kind].includes(ext) ? ext : EXTENSIONS[kind][0]!}`;
+    const tail = `${m[2] && Number(m[2]) >= 2 ? `_${Number(m[2])}` : ''}${isWide ? `_${v.bg.wide}` : ''}.${EXTENSIONS[kind].includes(ext) ? ext : EXTENSIONS[kind][0]!}`;
     const ranked = allKeys(kind, v)
       .map((k) => ({ k, d: distance(stem, k) }))
       .sort((a, b) => a.d - b.d || a.k.length - b.k.length || (a.k < b.k ? -1 : 1));
@@ -105,6 +109,12 @@ export function parseName(kind: AssetKind, fileName: string, v: Vocabulary): Par
   };
   if (!EXTENSIONS[kind].includes(ext)) return fail(`the extension must be one of ${EXTENSIONS[kind].join(', ')}`);
   if (!/^[a-z0-9_]+$/.test(base)) return fail('only lower-case letters, digits and underscores');
+  // A landscape background ends with `_wide` (after the number, AS-12).
+  let wide = false;
+  if (kind === 'bg' && base.endsWith(`_${v.bg.wide}`)) {
+    wide = true;
+    base = base.slice(0, -v.bg.wide.length - 1);
+  }
   let index = 1;
   const num = /^(.+)_(\d+)$/.exec(base);
   if (num) {
@@ -114,5 +124,5 @@ export function parseName(kind: AssetKind, fileName: string, v: Vocabulary): Par
   }
   const parts = readKey(kind, base, v);
   if (typeof parts === 'string') return fail(parts);
-  return { ok: true, kind, key: base, index, ext, parts };
+  return { ok: true, kind, key: base, index, ext, parts, wide };
 }

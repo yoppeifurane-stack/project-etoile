@@ -235,6 +235,15 @@ export function App({
   /** The simulation worker could not load (T10-01): nothing can be calculated until a reload. */
   const [broken, setBroken] = useState<string | null>(null);
   const portrait = usePortrait();
+  // The background follows the screen's shape (AS-12): portrait pictures first on a tall screen.
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return;
+    const q = matchMedia('(orientation: portrait)');
+    const set = () => director.setScreen(q.matches ? 'portrait' : 'landscape');
+    set();
+    q.addEventListener?.('change', set);
+    return () => q.removeEventListener?.('change', set);
+  }, []);
   const [data, setData] = useState<DashboardData | null>(null);
   const [calendar, setCalendar] = useState<CalendarData | null>(null);
   const [stage, setStage] = useState<StageData | null>(null);

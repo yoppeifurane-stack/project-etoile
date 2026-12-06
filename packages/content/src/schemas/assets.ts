@@ -15,6 +15,8 @@ export const AssetVocabularySchema = z.strictObject({
     locations: Words,
     times: Words,
     weathers: Words,
+    /** The last word of a landscape background's name (`office_day_wide`, AS-12). */
+    wide: Word,
     /** The place to fall back on (one step). */
     near: z.record(Word, Word),
   }),
@@ -75,6 +77,8 @@ const Entry = z.strictObject({
   width: z.number().int().positive().optional(),
   height: z.number().int().positive().optional(),
   seconds: z.number().nonnegative().optional(),
+  /** A background's shape (AS-12): portrait (the base, 2:3) or landscape (`_wide`). */
+  orientation: z.enum(['portrait', 'landscape']).optional(),
 });
 export type AssetEntry = z.infer<typeof Entry>;
 

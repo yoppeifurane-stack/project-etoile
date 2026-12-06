@@ -79,11 +79,12 @@ pnpm tauri dev
 背景・BGM・ジングル・演出動画は、GitHub のブラウザ画面から上げるだけでゲームに入る（docs/12）。
 
 1. 作るもの：リポジトリの `docs/assets-todo.md` を開く。先頭の「まず作ると効果の大きいもの」の10個から。各行のプロンプト（英語）をコピーして、画像は Gemini などに、音楽は音楽の生成 AI に貼る。
+   背景は**縦長（2:3）**で作る（iPhone の縦画面が基準）。ChatGPT なら縦長（1024×1536）を選ぶ。横長（16:9）は任意で、`assets-todo.md` の最後の節のプロンプトを使い、名前の最後に `_wide` を付ける（例 `office_day_wide.png`）。
 2. 名前：表の「名前」に拡張子をつける（背景は `.png` か `.jpg`、BGM・ジングルは `.mp3` か `.wav`、演出動画は `.mp4` か `.gif`）。英小文字・数字・`_` だけ。例：`office_day.png`、`home_calm.mp3`。
 3. アップロード：GitHub で `raw_assets/bg/`（BGM なら `raw_assets/bgm/` …）を開き、右上の **Add file → Upload files**。ファイルをドラッグし、下の **Commit changes** を押す（「Commit directly to the main branch」のまま）。1ファイル25MBまで。何枚まとめてもよい。
 4. 待つ：上の **Actions** タブで「assets」が動く（数分）。緑のチェックになれば完了。`raw_assets/bg/` からファイルが消え、`apps/desktop/public/assets/bg/` に `.webp` ができている。
 5. 名前が違ったとき：ファイルは `raw_assets/` に残り、**Issues** タブにラベル `assets` の Issue が出る（理由と近い正しい名前の候補）。GitHub の画面でファイルを開き、鉛筆のボタンで名前を変えて Commit すれば、もう一度変換される。全部通ると Issue は自動で閉じる。
-6. ゲームで見る：下の「1. 毎回：アプリを起動する」の手順（`git pull` を含む）で起動。
+6. ゲームで見る：下の「1. 毎回：アプリを起動する」の手順（`git pull` を含む）で起動。iPhone の縦画面では縦の背景が画面いっぱいに出る。Mac の横長のウィンドウでは、`_wide` があればそれが、無ければ縦の背景が中央に出て左右はぼかした同じ絵になる（AS-12）。
 
 ## 性能の計測（T7-02、10〜20分）
 

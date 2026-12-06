@@ -1,12 +1,16 @@
 # 背景（raw_assets/bg/）
 
-入力：PNG・JPEG・WebP。16:9、長辺 2560px 以上を推奨（小さいものはそのまま使い、警告が出ます）。人物・文字・ロゴなし、画面の中央から右はキャラクターが立つので空けておく。
+入力：PNG・JPEG・WebP。**縦2:3が基本**（iPhone の縦画面が基準。ChatGPT なら縦長の 1024×1536）。長辺 2560px 以上なら 1707×2560 に縮め、小さいものは拡大せずそのまま使います（警告が出ます）。
+
+構図：人物・文字・ロゴなし。見どころと奥行きは**上半分**。キャラクターが**中央**に立つので、中央の縦の帯は落ち着かせる。**下の4分の1**は会話とボタンで一部隠れるので床や地面だけ。iPhone の縦長の画面では左右が切れるので、大事なものは**幅の中央3分の2**に。
+
+横長（デスクトップ用、任意）：16:9・長辺 2560px 以上で、名前の**最後**に `_wide`。無くても、デスクトップでは縦の背景を中央に置き、左右をぼかして埋めます。
 
 ## 名前の形
 
-`場所_時間帯[_天気][_番号]`
+`場所_時間帯[_天気][_番号][_wide]`
 
-- 場所（21）：`office`、`locker`、`practice_field`、`stadium`、`gym`、`cafeteria`、`city`、`cafe`、`hotel`、`airport`、`beach`、`camp`、`cinema`、`aquarium`、`night_view`、`shopping`、`amusement_park`、`museum`、`bowling`、`food_stall`、`drive`
+- 場所（28）：`office`、`locker`、`practice_field`、`stadium`、`gym`、`cafeteria`、`city`、`cafe`、`hotel`、`airport`、`beach`、`camp`、`cinema`、`aquarium`、`night_view`、`shopping`、`amusement_park`、`museum`、`bowling`、`food_stall`、`drive`、`night_drive`、`onsen`、`night_pool`、`cruise`、`festival`、`apartment`、`library`
 - 時間帯：`day`、`evening`、`night`
 - 天気（晴れは書かない）：`rain`、`snow`、`fog`
 
@@ -16,6 +20,8 @@
 - `stadium_night_rain.png` … スタジアム・夜・雨
 - `practice_field_day.jpg` … 練習場・昼
 - `city_evening_2.jpg` … 街・夕方の2枚目
+- `office_day_wide.png` … 事務所・昼の横長（任意）
+- `city_evening_2_wide.jpg` … 街・夕方の2枚目の横長（`_wide` は番号のあと）
 
 素材が無いときは、天気を外す → ほかの時間帯 → 近い場所 → チームカラーのグラデーション、の順に代わりを使います。
 

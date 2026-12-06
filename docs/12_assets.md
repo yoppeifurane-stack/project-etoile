@@ -6,12 +6,14 @@ ADR-009。ユーザーは素材を作って GitHub のブラウザ画面から `
 
 | 種類 | アップロード先 | 入力 | 出力（`apps/desktop/public/assets/`） |
 |---|---|---|---|
-| 背景 | `raw_assets/bg/` | PNG・JPEG・WebP | `bg/<名前>.webp`（長辺2560px、品質85）と `bg/thumb/<名前>.webp`（長辺480px） |
+| 背景 | `raw_assets/bg/` | PNG・JPEG・WebP。**縦2:3が基本**（ChatGPT の縦長の出力 1024×1536 を想定）、横長（`_wide`）は任意 | `bg/<名前>.webp`（長辺2560px：縦は 1707×2560、横は 2560×1440 など。品質85）と `bg/thumb/<名前>.webp`（長辺480px） |
 | BGM | `raw_assets/bgm/` | MP3・WAV・OGG・M4A・FLAC | `bgm/<名前>.mp3`（192kbps、−18 LUFS、トゥルーピーク −1.5 dBTP） |
 | ジングル | `raw_assets/jingle/` | 同上 | `jingle/<名前>.mp3`（−16 LUFS、−1.5 dBTP） |
 | 演出動画 | `raw_assets/fx/` | MP4・MOV・WebM・GIF | `fx/<名前>.mp4`（H.264、幅1280px、音なし）と `fx/<名前>.webp`（最初のコマ）。8秒を超えたら警告 |
 
 1ファイル25MBまで（GitHub のブラウザからのアップロードの上限）。素材の合計が700MBを超えたら警告する（アプリの大きさ）。
+
+**背景は iPhone の縦画面が基準**（AS-12、ADR-009 の追記）。ゲームの基準の画面は iPhone 16 Pro Max の縦（440×956pt）。背景は縦2:3で作り、横長の画面（デスクトップ）用の横長は任意で足す（§7 の表示）。
 
 ## 2. 名前の規則
 
@@ -19,16 +21,17 @@ ADR-009。ユーザーは素材を作って GitHub のブラウザ画面から `
 
 | 種類 | 形 | 例 |
 |---|---|---|
-| 背景 | `場所_時間帯[_天気][_番号]` | `stadium_night_rain.png`、`cafe_day.png`、`city_evening_2.jpg` |
+| 背景 | `場所_時間帯[_天気][_番号][_wide]` | `stadium_night_rain.png`、`cafe_day.png`、`city_evening_2.jpg`、横長は `office_day_wide.png`・`city_evening_2_wide.jpg` |
 | BGM | `場面[_雰囲気][_番号]` | `home_calm.mp3`、`match_tense_2.wav` |
 | ジングル | `出来事[_番号]` | `touchdown.mp3`、`win_2.mp3` |
 | 演出動画 | `出来事[_番号]` | `win.mp4`、`touchdown_2.gif` |
 
-- 場所はゲームの場所ID（舞台の12か所と外出の9か所、計21）：office・locker・practice_field・stadium・gym・cafeteria・city・cafe・hotel・airport・beach・camp・cinema・aquarium・night_view・shopping・amusement_park・museum・bowling・food_stall・drive。アンダースコアを含む場所があるので、名前は**一覧の語に最長で合わせて**読む（`practice_field_day` は場所 `practice_field`・時間帯 `day`）。
+- 場所はゲームの場所ID（舞台の12か所・外出の9か所・恋愛の6か所・学習の図書館、計28）：office・locker・practice_field・stadium・gym・cafeteria・city・cafe・hotel・airport・beach・camp・cinema・aquarium・night_view・shopping・amusement_park・museum・bowling・food_stall・drive・night_drive・onsen・night_pool・cruise・festival・apartment・library。アンダースコアを含む場所があるので、名前は**一覧の語に最長で合わせて**読む（`practice_field_day` は場所 `practice_field`・時間帯 `day`）。
 - 時間帯は `day`・`evening`・`night`。天気は `rain`・`snow`・`fog`（晴れは書かない）。
 - BGM の場面・雰囲気、ジングル・演出動画の出来事は `vocabulary.json` の一覧から。
 - 番号つき（`_2`、`_3`…）は同じ条件の差し替え候補。番号なしは1番目。表示のたびに順に使う。
-- 名前の「キー」は番号を除いた部分（`city_evening_2` のキーは `city_evening`）。
+- **横長の背景**（AS-12）：名前の**最後**に `_wide`（番号のあと。語は `vocabulary.json` の `bg.wide`）。`_wide` の無い背景は縦。`office_day_wide_2` のように番号を後ろにすると読めない（候補に `office_day_2_wide` が出る）。
+- 名前の「キー」は番号と `_wide` を除いた部分（`city_evening_2` も `city_evening_2_wide` もキーは `city_evening`）。縦と横は同じキーに並び、manifest の `orientation` で分ける。
 
 ## 3. 変換パイプライン（`.github/workflows/assets.yml`）
 
@@ -45,7 +48,8 @@ ADR-009。ユーザーは素材を作って GitHub のブラウザ画面から `
 - permissions は `contents: write` と `issues: write`。
 - ローカルでも同じコマンドで動く（ffmpeg・ffprobe・cwebp が要る）。`--dry-run` で変換せずに名前の確認だけ。
 - 実装：`tools/assets/build.ts`（手順）、`convert.ts`（ffmpeg・cwebp。音量は loudnorm の2パス）、`lib.ts`（読み取り・manifest・一覧・要約）、`ja.json`（生成する文書の文言）。`$GITHUB_OUTPUT` に `issue=true|false`（合わない名前・変換の失敗・警告があるか）と `added=<数>` を書く。
-- 拡大はしない（長辺が2560px より小さい背景はそのまま、警告だけ）。同じ名前・同じ番号のファイルが2つあれば、2つ目は合わない名前として残す。
+- 拡大はしない（長辺が2560px より小さい背景はそのまま、警告だけ。ChatGPT の縦長 1024×1536 もそのまま入る）。同じ名前・同じ番号・同じ向きのファイルが2つあれば、2つ目は合わない名前として残す。
+- 背景の向き（AS-12）：manifest には**絵の形**で記録する（高さ＞幅なら `portrait`）。名前（`_wide` の有無）と形が食い違えば警告する。`--dry-run` は名前だけを読み、追加の行に（縦）（横）を付ける。
 - manifest は出力フォルダから作り直す。前の manifest と同じファイル・同じ大きさの項目はそのまま使う（測り直さない）。
 
 ## 4. manifest（`content/assets/manifest.generated.json`、手で編集しない）
@@ -54,14 +58,17 @@ ADR-009。ユーザーは素材を作って GitHub のブラウザ画面から `
 {
   "version": 1,
   "totalBytes": 123456,
-  "bg": { "stadium_night": [{ "file": "bg/stadium_night.webp", "thumb": "bg/thumb/stadium_night.webp", "width": 2560, "height": 1440, "bytes": 456789 }] },
+  "bg": { "stadium_night": [
+    { "file": "bg/stadium_night.webp", "thumb": "bg/thumb/stadium_night.webp", "width": 1707, "height": 2560, "bytes": 456789, "orientation": "portrait" },
+    { "file": "bg/stadium_night_wide.webp", "thumb": "bg/thumb/stadium_night_wide.webp", "width": 2560, "height": 1440, "bytes": 512345, "orientation": "landscape" }
+  ] },
   "bgm": { "home_calm": [{ "file": "bgm/home_calm.mp3", "bytes": 3456789, "seconds": 120.5 }] },
   "jingle": { "touchdown": [{ "file": "jingle/touchdown.mp3", "bytes": 45678, "seconds": 3.2 }] },
   "fx": { "win": [{ "file": "fx/win.mp4", "poster": "fx/win.webp", "bytes": 567890, "seconds": 4.0 }] }
 }
 ```
 
-キーごとに、番号の順に並べる。パスは `public/assets/` からの相対。
+キーごとに、番号の順に並べる（同じ番号は縦、横の順）。パスは `public/assets/` からの相対。`orientation` の無い古い項目は大きさで判断する（大きさも無ければ横）。
 
 ## 5. 場面と素材の対応（`content/assets/scenes.json`）
 
@@ -83,7 +90,8 @@ ADR-009。ユーザーは素材を作って GitHub のブラウザ画面から `
 | ジングル | そのまま → 無音 |
 | 演出動画 | そのまま → 文字のバナー |
 
-- 番号つきの候補は、同じキーで呼ばれるたびに順に使う（キーごとの回数で選ぶ。乱数は使わない）。
+- **背景の向き**（AS-12）：上の順の**キーごと**に、画面の形に合う向きから選ぶ。縦の画面：縦の背景（cover）→ 同じキーの横の背景（cover）。横の画面：横（`_wide`、cover）→ 同じキーの縦の背景（高さいっぱいに中央、左右はぼかし）。同じキーに別の向きがあれば、次のキーより先に使う（場所と時間帯が合うほうを優先する）。どの向きも無いときの代わりの順は上のまま。
+- 番号つきの候補は、同じキー・同じ向きで呼ばれるたびに順に使う（キーごとの回数で選ぶ。乱数は使わない）。
 - 読み込めないファイルは記録し、そのセッションでは以後使わない（次の候補へ）。
 
 ## 7. ゲーム側
@@ -95,6 +103,7 @@ ADR-009。ユーザーは素材を作って GitHub のブラウザ画面から `
   - 背景は名前が変わったときだけ選び直す（番号つきの候補は表示のたびに順に）。BGM は同じキーが流れていれば続ける。
   - 一瞬の出来事（`match.score`・`match.end`・`milestone`）は `director.cue(key, context)` でジングルと演出動画だけを出す。試合では、ユーザーのタッチダウン・フィールドゴール・セーフティ・守備のターンオーバー（4プレー以上を一度に進めたときは出さない）と、終了時の勝敗。
   - 試合の場面の時間帯・天気は今は夜・晴れに固定（試合の天気は表示用のデータに無い）。
+- **背景の形**（AS-12）：画面の形（CSS の `(orientation: portrait)`、iPhone の縦画面とデスクトップの縦長の窓が縦）を `director.setScreen` に渡し、変われば背景を選び直す。縦の画面と横の背景は `center / cover`。横の画面で縦の背景しか無いときは、層の中に「同じ絵を大きくぼかして暗くした左右」（`.backdrop-fill`、blur 36px・明るさ0.62）と「高さいっぱいの絵」（`.backdrop-pillar`、`center / contain`）を重ねる（`data-fit="pillar"`）。layout-check が縦3機種とデスクトップ（`_wide` あり・なし）の背景を確かめて `bg-<画面>.png` に撮る（作った manifest とダミーの絵で）。
 - **背景**：切り替えのときクロスフェード（0.6秒、「視差効果を減らす」ではすぐ切り替え）。素材が無ければ今までのグラデーション（場所の色、時間帯と天気の色を重ねる）に、下からチームカラーを重ねる（§6 の最後の代わり）。絵には時間帯・天気の色を重ねない（その時間帯で描かれているため）。実装：`scene/SceneBackdrop.tsx`（舞台の後ろの2枚の層。読めない絵は director に知らせる）。
 - **AudioManager（Web Audio）**：
   - 最初のクリックかタップで音を有効にする（ブラウザの自動再生の制限）。**T8-03**：iPhone ではタッチの `pointerdown` は数えられず、指を離したとき（`touchend`・`pointerup`・`click`）に許されるので、それらも聞く。音が止まっている間はジェスチャーのたびに再開を試み（電話・他のアプリの音のあとも）、ジェスチャーの中で無音を1つ鳴らす（古い WebKit の解禁）。iPhone のマナーモードでは鳴らない（Web Audio の既定。`navigator.audioSession` は変えない）。最初のジェスチャーで OS の音声合成にも空の発話を1つ送り、あとで台詞の読み上げがタップの外でも鳴るようにする。
@@ -116,11 +125,12 @@ ADR-009。ユーザーは素材を作って GitHub のブラウザ画面から `
 
 ## 8. プロンプト（`content/assets/prompts.json`）
 
-- 背景：16:9、2560px 以上、人物なし、文字やロゴなし、画面の中央から右にキャラクターが立つ前提の構図、写実に強く寄せた高品質な背景美術（写実的な素材・光・空気感、映画的な柔らかい光。キャラクターのハイブリッド写実＝`11` §0 に合わせる。アニメ調でも写真でもない）、架空のリーグ（実在の球団・ロゴは出さない）。場所・時間帯・天気の言い回しを差し込む。
+- 背景（AS-12、縦画面用）：縦2:3のスマートフォンのゲームの場面の背景（1024×1536）。人物なし、文字やロゴなし、実在のチーム・ブランドなし（架空のリーグ）。構図：見どころと奥行きは上半分に。キャラクターが中央に立つので、中央の縦の帯は落ち着かせる。下の4分の1は会話とボタンで一部隠れるので、床や地面だけにする。iPhone の縦長の画面では左右が切れるので、大事なものは幅の中央3分の2に収める。目線の高さのカメラ。写実に強く寄せた高品質な背景美術（アニメ調でも写真でもない）。場所・時間帯・天気の言い回しを差し込む。
+- 横長（`_wide`、任意）：`prompts.json` の `bg.wide.template`。今までの16:9の文（2560px 以上、画面の中央から右にキャラクターが立つ前提の構図）。`assets-todo.md` の最後の「任意：横長の背景」の節に、必須の背景ごとに出す（数には入れない）。
 - 画風の文（2026-12-05）：`Style: high-end semi-realistic environment art leaning strongly toward realism — realistic materials, light and atmosphere, cinematic soft lighting — to match key visuals of realistically rendered characters. Not anime-style, not a photograph.` 変えたら `pnpm assets:build` で `docs/assets-todo.md` を作り直す。
 - BGM：場面と雰囲気、長さ（90〜150秒）、ループしやすいこと（終わりが始まりにつながる、フェードなし）、歌なし。
 - ジングル：2〜5秒、出来事。演出動画：2〜6秒、文字・ロゴ・人物なし。
 
 ## 9. 足りない素材の一覧（`docs/assets-todo.md`、自動生成）
 
-`scenes.json` から呼ばれうる名前のうち、manifest に無いもの。背景は場所×時間帯（天気は任意として後ろに）、BGM は場面×呼ばれうる雰囲気、ジングル・演出は出来事の一覧。先頭に `first` の10個。各行に名前（拡張子なし）とプロンプト。`first` の語がジングルと演出動画の両方にあるとき（`touchdown`・`win`）は、ジングルだけを先頭に数える。
+`scenes.json` から呼ばれうる名前のうち、manifest に無いもの。背景は場所×時間帯（縦。天気は任意として後ろに。最後に横長 `_wide` の任意の節）、BGM は場面×呼ばれうる雰囲気、ジングル・演出は出来事の一覧。先頭に `first` の10個。各行に名前（拡張子なし）とプロンプト。`first` の語がジングルと演出動画の両方にあるとき（`touchdown`・`win`）は、ジングルだけを先頭に数える。

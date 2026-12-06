@@ -76,11 +76,45 @@ test('bg fallback: weather, then time (nearest first), then the near place, then
   assert.deepEqual(bgCandidates('cafe', 'night', 'clear', v).slice(0, 3), ['cafe_night', 'cafe_evening', 'cafe_day']);
   const m: Manifest = { ...EMPTY_MANIFEST, bg: { city_day: [e('bg/city_day.webp')], cafe_night: [e('bg/cafe_night.webp')] } };
   const s = newResolveState();
-  assert.deepEqual(resolveBg(m, v, s, 'cafe', 'evening', 'rain'), { kind: 'asset', key: 'cafe_night', entry: e('bg/cafe_night.webp') });
+  assert.deepEqual(resolveBg(m, v, s, 'cafe', 'evening', 'rain'), { kind: 'asset', key: 'cafe_night', entry: e('bg/cafe_night.webp'), fit: 'cover' });
   markFailed(s, 'bg/cafe_night.webp');
   assert.equal(resolveBg(m, v, s, 'cafe', 'evening', 'rain').kind, 'asset');
   assert.equal((resolveBg(m, v, s, 'cafe', 'evening', 'rain') as { key: string }).key, 'city_day');
   assert.deepEqual(resolveBg(EMPTY_MANIFEST, v, s, 'cafe', 'day', 'clear'), { kind: 'gradient' });
+});
+
+test('names: `_wide` is the landscape background, after the number (AS-12)', () => {
+  const a = parseName('bg', 'office_day_wide.png', v);
+  assert.ok(a.ok);
+  assert.deepEqual([a.key, a.index, a.wide, a.parts.location, a.parts.time], ['office_day', 1, true, 'office', 'day']);
+  const b = parseName('bg', 'city_evening_rain_2_wide.jpg', v);
+  assert.ok(b.ok);
+  assert.deepEqual([b.key, b.index, b.wide, b.parts.weather], ['city_evening_rain', 2, true, 'rain']);
+  const c = parseName('bg', 'practice_field_night.png', v);
+  assert.ok(c.ok && !c.wide);
+  // `_wide` before the number is not read; the suggestion puts it last.
+  const d = parseName('bg', 'office_day_wide_2.png', v);
+  assert.equal(d.ok, false);
+  const s = parseName('bg', 'ofice_day_wide.png', v);
+  assert.ok(!s.ok && s.suggestions[0] === 'office_day_wide.png', JSON.stringify(s));
+  assert.equal(parseName('bgm', 'home_calm_wide.mp3', v).ok, false);
+});
+
+test('bg by the screen: portrait cover, else landscape cover; landscape wide cover, else portrait pillar (AS-12)', () => {
+  const tall = { file: 'bg/office_day.webp', bytes: 1, width: 1707, height: 2560, orientation: 'portrait' as const };
+  const wide = { file: 'bg/office_day_wide.webp', bytes: 1, width: 2560, height: 1440, orientation: 'landscape' as const };
+  const both: Manifest = { ...EMPTY_MANIFEST, bg: { office_day: [tall, wide] } };
+  const onlyTall: Manifest = { ...EMPTY_MANIFEST, bg: { office_day: [tall] } };
+  const onlyWide: Manifest = { ...EMPTY_MANIFEST, bg: { office_day: [wide] } };
+  const r = (m: Manifest, screen: 'portrait' | 'landscape') => resolveBg(m, v, newResolveState(), 'office', 'day', 'clear', screen);
+  assert.deepEqual(r(both, 'portrait'), { kind: 'asset', key: 'office_day', entry: tall, fit: 'cover' });
+  assert.deepEqual(r(both, 'landscape'), { kind: 'asset', key: 'office_day', entry: wide, fit: 'cover' });
+  assert.deepEqual(r(onlyTall, 'landscape'), { kind: 'asset', key: 'office_day', entry: tall, fit: 'pillar' });
+  assert.deepEqual(r(onlyWide, 'portrait'), { kind: 'asset', key: 'office_day', entry: wide, fit: 'cover' });
+  // The shape is read from the size when the entry has none; the fallbacks are unchanged.
+  const sized: Manifest = { ...EMPTY_MANIFEST, bg: { office_evening: [{ file: 'x', bytes: 1, width: 1024, height: 1536 }] } };
+  assert.deepEqual(r(sized, 'landscape'), { kind: 'asset', key: 'office_evening', entry: sized.bg.office_evening![0], fit: 'pillar' });
+  assert.deepEqual(r(EMPTY_MANIFEST, 'portrait'), { kind: 'gradient' });
 });
 
 test('alternates rotate per key, skipping failed files', () => {

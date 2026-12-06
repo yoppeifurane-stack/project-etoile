@@ -45,7 +45,7 @@ function withTemp<T>(f: (dir: string) => T): T {
 export function toWebp(src: string, out: string, long: number, quality: number): void {
   withTemp((dir) => {
     const png = join(dir, 'frame.png');
-    const scale = `scale='if(gte(iw,ih),min(${long},iw),-2)':'if(gte(iw,ih),-2,min(${long},ih))':flags=lanczos`;
+    const scale = `scale='if(gte(iw,ih),min(${long},iw),-1)':'if(gte(iw,ih),-1,min(${long},ih))':flags=lanczos`;
     run('ffmpeg', ['-v', 'error', '-y', '-i', src, '-frames:v', '1', '-vf', scale, png]);
     run('cwebp', ['-quiet', '-q', String(quality), '-m', '6', png, '-o', out]);
   });

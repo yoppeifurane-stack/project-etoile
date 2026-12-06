@@ -17,6 +17,7 @@ import { TEXT, buildManifest, mb, needsAttention, outName, scanRaw, summaryMarkd
 
 const LIMIT_TOTAL = 700 * 1048576;
 const FX_MAX_SECONDS = 8;
+/** A background's long side (portrait 1707×2560, landscape 2560×1440; never enlarged). */
 const BG_LONG = 2560;
 
 /** Runs the build in a root folder. */
@@ -48,6 +49,9 @@ export function buildAssets(root: string, dryRun: boolean): BuildResult {
           toWebp(tmp, join(publicDir, 'bg/thumb', `${stem}.webp`), 480, 80);
           const m = probe(tmp);
           if (m.width !== undefined && Math.max(m.width, m.height!) < BG_LONG) warnings.push(`bg/${name}: ${t(TEXT.warnSmall, { px: Math.max(m.width, m.height!) })}`);
+          // The base is portrait (AS-12); `_wide` names the landscape one. A shape that disagrees is warned.
+          if (m.width !== undefined && m.height !== undefined && (m.width >= m.height) !== f.parsed.wide)
+            warnings.push(`bg/${name}: ${t(TEXT.warnShape, { named: f.parsed.wide ? TEXT.landscape : TEXT.portrait, shape: m.width >= m.height ? TEXT.landscape : TEXT.portrait })}`);
         } else if (f.kind === 'bgm') toMp3(f.path, tmp, -18, -1.5, 192);
         else if (f.kind === 'jingle') toMp3(f.path, tmp, -16, -1.5, 192);
         else {
@@ -64,7 +68,9 @@ export function buildAssets(root: string, dryRun: boolean): BuildResult {
       }
     }
   } else if (dryRun) {
-    for (const f of scan.ok) added.push(`${f.kind}/${outName(f.parsed, OUT_EXT[f.kind])}`);
+    // The dry run reads the names only; a background says which shape its name is for (AS-12).
+    for (const f of scan.ok)
+      added.push(`${f.kind}/${outName(f.parsed, OUT_EXT[f.kind])}${f.kind === 'bg' ? `（${f.parsed.wide ? TEXT.landscape : TEXT.portrait}）` : ''}`);
   }
 
   const manifest = dryRun ? prev : buildManifest(publicDir, v, prev, probe);

@@ -32,4 +32,19 @@ describe('the backdrop (AS-08)', () => {
     expect(css).toContain('linear-gradient(180deg, #efd9c2, #8c5e3c)');
     expect(sceneBackground({ location: 'cafe', time: 'day', weather: 'clear' }, undefined, 'red')).not.toContain('red');
   });
+  it('a portrait picture on a landscape screen: full height in the middle, the sides blurred (AS-12)', () => {
+    const url = '/assets/bg/cafe_day.webp';
+    const css = sceneBackground({ location: 'cafe', time: 'day', weather: 'clear' }, url, undefined, 'pillar');
+    expect(css).toBe(`url("${url}") center / contain no-repeat`);
+    expect(sceneBackground({ location: 'cafe', time: 'day', weather: 'clear' }, url)).toBe(`url("${url}") center / cover`);
+    const { container, rerender } = render(<SceneBackdrop css={css} file="bg/cafe_day.webp" url={url} fit="pillar" />);
+    const layer = container.querySelector('.backdrop-layer')!;
+    expect(layer.getAttribute('data-fit')).toBe('pillar');
+    expect((container.querySelector('.backdrop-fill') as HTMLElement).style.backgroundImage).toContain(url);
+    expect(container.querySelector('.backdrop-pillar')).toBeTruthy();
+    // cover: the picture itself, no blurred sides
+    rerender(<SceneBackdrop css={`url("${url}") center / cover`} file="bg/cafe_day.webp" url={url} fit="cover" />);
+    expect(container.querySelector('.backdrop-in')!.getAttribute('data-fit')).toBe('cover');
+    expect(container.querySelector('.backdrop-in .backdrop-fill')).toBeNull();
+  });
 });
