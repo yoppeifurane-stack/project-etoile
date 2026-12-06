@@ -78,6 +78,7 @@ pnpm league-gen         # 生成24球団を content/league.json に（--check �
 pnpm bench              # 性能：1試合・1週・1シーズン（--workers N）
 pnpm test:ui            # デスクトップ UI の Vitest（pnpm check に含む）
 pnpm layout-check       # 縦（390×844）と横（1280×800）、iPhone の縦3機種で主要画面が崩れないか。iPhone はスクロールなし・44px を判定（Playwright、T6-06・T8-03・T10-10）
+pnpm ui-shots --round N # UI の自己点検のスクリーンショット（3機種・全画面、docs/reports/ui-review/、T11-00）
 pnpm test:rust          # Rust（src-tauri）の単体テスト（Rust が要る）
 pnpm league-sim --seasons 30
 pnpm event-sim [--seasons 3]  # イベントの発生数・未読の割合・キャラの偏り（T6-09、docs/05 §13）

@@ -1,0 +1,354 @@
+/**
+ * The UI review's screenshots (Phase 11, T11-00): every screen and tab the menus reach, the panels
+ * that open and the states in between — the title, a new game, the league being made, the stage
+ * (day and night), an event (lines and choices), a match (before, watched, the result), learning
+ * (the start, a card, the end), the points, the week's growth, the worker failing to load and the
+ * empty states (no picture imported) — on the iPhone 16 Pro Max (440×956), the SE (375×667) and
+ * the desktop (1280×800). JPEG (quality 70) in `docs/reports/ui-review/round-<N>/<device>/`.
+ *
+ *   pnpm ui-shots --round 0 [--only se,desktop] [--out <dir>]
+ *
+ * The players keep their generated portraits (no picture is imported). A step that fails is
+ * reported and the tour goes on.
+ * @see docs/06_ui_ux.md §9, docs/reports/ui-review/
+ */
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { mkdirSync, rmSync } from 'node:fs';
+import { createServer } from 'vite';
+
+type Loc = {
+  click(o?: object): Promise<void>;
+  count(): Promise<number>;
+  waitFor(o?: object): Promise<void>;
+  first(): Loc;
+  selectOption(v: string): Promise<unknown>;
+};
+type Page = {
+  goto(url: string): Promise<unknown>;
+  getByRole(role: string, o: { name: string | RegExp; exact?: boolean }): Loc;
+  locator(sel: string, o?: { hasText: string | RegExp }): Loc;
+  evaluate<T>(f: () => T): Promise<T>;
+  evaluate<T, A>(f: (a: A) => T, arg: A): Promise<T>;
+  screenshot(o: { path: string; type?: 'jpeg' | 'png'; quality?: number }): Promise<unknown>;
+  waitForTimeout(ms: number): Promise<void>;
+  keyboard: { press(key: string): Promise<void> };
+  route(url: string, f: (r: { fulfill(o: { status: number; contentType: string; body: string }): Promise<void> }) => Promise<void>): Promise<void>;
+  close(): Promise<void>;
+};
+type Browser = { newPage(o: object): Promise<Page>; close(): Promise<void> };
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright') as { chromium: { launch(o?: object): Promise<Browser> } };
+
+const arg = (name: string) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const round = arg('--round') ?? '0';
+const outDir = arg('--out') ?? join(root, '..', '..', 'docs', 'reports', 'ui-review', `round-${round}`);
+const only = arg('--only')?.split(',');
+
+const DEVICES = [
+  { name: 'pro-max', width: 440, height: 956, phone: true },
+  { name: 'se', width: 375, height: 667, phone: true },
+  { name: 'desktop', width: 1280, height: 800, phone: false },
+] as const;
+
+/** The menu's sections, in its order. */
+const SECTIONS = ['DASHBOARD', 'ROSTER', 'PLAYERS', 'TACTICS', 'TRAINING', 'MATCHES', 'LEAGUE', 'SCOUTING', 'CONTRACTS', 'FINANCE', 'CHARACTERS', 'VOCABULARY', 'HISTORY', 'SETTINGS'];
+
+async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) {
+  const dir = join(outDir, d.name);
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir, { recursive: true });
+  let n = 0;
+  const failed: string[] = [];
+  const opts = { viewport: { width: d.width, height: d.height }, ...(d.phone ? { hasTouch: true, isMobile: true } : {}) };
+
+  // The worker failing to load (T10-01), on a page of its own.
+  {
+    const p = await browser.newPage(opts);
+    await p.route('**/sim.worker.ts*', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: 'throw new Error("ui-shots: no worker");' }));
+    await p.goto(url);
+    await p.waitForTimeout(3000);
+    await p.screenshot({ path: join(dir, `${String(n++).padStart(2, '0')}-error-worker.jpg`), type: 'jpeg', quality: 70 });
+    await p.close();
+  }
+
+  const page = await browser.newPage(opts);
+  await page.goto(url);
+  const shot = async (name: string) => {
+    await page.waitForTimeout(350);
+    await page.screenshot({ path: join(dir, `${String(n++).padStart(2, '0')}-${name.replace(/[\/:*?"<>|\s]+/g, '_')}.jpg`), type: 'jpeg', quality: 70 });
+  };
+  const step = async (name: string, f: () => Promise<void>) => {
+    try {
+      await f();
+    } catch (e) {
+      failed.push(`${d.name} ${name}: ${(e instanceof Error ? e.message : String(e)).split('\n')[0]}`);
+      await page.screenshot({ path: join(dir, `zz-failed-${name}.jpg`), type: 'jpeg', quality: 70 }).catch(() => {});
+    }
+  };
+  const clickText = (sel: string, text: string | RegExp) =>
+    page.evaluate(
+      ([q, x, re]) => {
+        const m = (s: string) => (re ? new RegExp(x).test(s) : s === x);
+        const e = [...document.querySelectorAll<HTMLElement>(q)].find((el) => m(el.textContent?.trim() ?? ''));
+        e?.click();
+        return Boolean(e);
+      },
+      [sel, typeof text === 'string' ? text : text.source, typeof text !== 'string'] as const,
+    );
+  const readGuide = async () => {
+    for (let i = 0; i < 20; i++) {
+      const read = await page.evaluate(() => {
+        const b = document.querySelector<HTMLButtonElement>('.guide-card .choices button, .guide-dialogue .choices button, .guide-card button.primary');
+        b?.click();
+        return Boolean(b);
+      });
+      if (!read) break;
+      await page.waitForTimeout(200);
+    }
+  };
+  const tabs = () => page.evaluate(() => [...document.querySelectorAll('.main [role=tab]:not([disabled])')].map((e) => e.textContent?.trim() ?? '').filter(Boolean));
+  const go = async (sec: string) => {
+    if (d.phone) {
+      await page.locator('.tabbar button', { hasText: /^他$/ }).click();
+      await page.waitForTimeout(200);
+    }
+    const ok = await clickText('.sidebar button:not([disabled])', new RegExp(`^${sec}`));
+    if (!ok && d.phone) await page.locator('.tabbar button', { hasText: /^他$/ }).click();
+    await page.waitForTimeout(600);
+    return ok;
+  };
+  const home = async () => {
+    await go('DASHBOARD');
+    await page.getByRole('region', { name: '舞台' }).waitFor({ timeout: 60_000 });
+  };
+  /** The day on: a talk's event read through, the growth closed. */
+  const settle = async () => {
+    for (let i = 0; i < 30 && (await page.locator('.stage-dialogue .choices button').count()) > 0; i++) {
+      await page.locator('.stage-dialogue .choices button').first().click();
+      await page.waitForTimeout(250);
+    }
+    if ((await page.locator('.week-growth').count()) > 0) {
+      await clickText('.week-growth .sheet-foot button', 'まとめて見る');
+      await clickText('.week-growth .sheet-foot button', 'OK');
+    }
+  };
+
+  await page.getByRole('button', { name: 'ニューゲーム' }).waitFor({ timeout: 60_000 });
+  await shot('title');
+  for (const [name, where] of [['ロード', 'title-load'], ['データの受け渡し', 'title-transfer']] as const) {
+    await step(where, async () => {
+      await clickText('button', name);
+      await shot(where);
+      await clickText('button', '戻る');
+      await page.waitForTimeout(300);
+    });
+  }
+  await page.getByRole('button', { name: 'ニューゲーム' }).click();
+  await shot('newgame');
+  await page.getByRole('button', { name: 'この設定で始める' }).click();
+  await page.waitForTimeout(120);
+  await page.screenshot({ path: join(dir, `${String(n++).padStart(2, '0')}-league-creating.jpg`), type: 'jpeg', quality: 70 });
+  await page.getByRole('region', { name: '舞台' }).waitFor({ timeout: 120_000 });
+  await shot('stage-opening');
+  await settle();
+  await readGuide();
+  await settle();
+  await shot('stage-day');
+
+  // Every section, its tabs, and the panels in them.
+  for (const sec of SECTIONS) {
+    await step(sec, async () => {
+      if (!(await go(sec))) return;
+      await readGuide();
+      await shot(sec);
+      const ts = await tabs();
+      for (let i = 1; i < ts.length; i++) {
+        // A tab inside another (the roster's カード under 一覧) shows only under its own: back to the first, then on.
+        if (!(await clickText('.main [role=tab]:not([disabled])', ts[i]!))) {
+          await clickText('.main [role=tab]:not([disabled])', ts[0]!);
+          await page.waitForTimeout(300);
+          if (!(await clickText('.main [role=tab]:not([disabled])', ts[i]!))) continue;
+        }
+        await readGuide();
+        await shot(`${sec}-${ts[i]}`);
+      }
+      if (ts.length) await clickText('.main [role=tab]:not([disabled])', ts[0]!);
+      if (sec === 'ROSTER') {
+        const link = page.locator('.roster tbody button.link, .roster .pager-item button').first();
+        if ((await link.count()) > 0) {
+          await link.click();
+          await shot('ROSTER-player');
+          const pts = await page.evaluate(() => [...document.querySelectorAll('.player-detail [role=tab]:not([disabled])')].map((e) => e.textContent?.trim() ?? '').filter(Boolean));
+          for (let i = 1; i < pts.length; i++) {
+            await clickText('.player-detail [role=tab]:not([disabled])', pts[i]!);
+            await shot(`ROSTER-player-${pts[i]}`);
+          }
+          await page.keyboard.press('Escape');
+        }
+      }
+      if (sec === 'CHARACTERS') {
+        if (await page.evaluate(() => Boolean(document.querySelector<HTMLElement>('.main button.character-card')))) {
+          await page.evaluate(() => document.querySelector<HTMLElement>('.main button.character-card')?.click());
+          await shot('CHARACTERS-profile');
+          const cts = await tabs();
+          for (let i = 1; i < cts.length; i++) {
+            await clickText('.main [role=tab]:not([disabled])', cts[i]!);
+            await shot(`CHARACTERS-profile-${cts[i]}`);
+          }
+        }
+      }
+    });
+  }
+
+  // Learning: the start, a card, the answer, the end.
+  await step('learning', async () => {
+    await go('VOCABULARY');
+    await readGuide();
+    const partner = page.locator('.partner select');
+    if ((await partner.count()) > 0) {
+      const v = await page.evaluate(() => (document.querySelector('.partner select option:nth-child(2)') as HTMLOptionElement | null)?.value ?? '');
+      if (v) await partner.first().selectOption(v);
+    }
+    await page.locator('.learn-today').waitFor({ timeout: 60_000 });
+    await shot('learn-start');
+    await page.getByRole('button', { name: '5分' }).click();
+    await page.locator('.learn-question').waitFor({ timeout: 60_000 });
+    await shot('learn-card');
+    await page.locator('.learn-choices button').first().click();
+    await page.locator('.learn-feedback').waitFor({ timeout: 60_000 });
+    await shot('learn-answer');
+    await page.locator('.learn-next').click();
+    await page.getByRole('button', { name: '終える' }).click();
+    await page.locator('.learn-end').waitFor({ timeout: 60_000 });
+    await shot('learn-end');
+    await page.getByRole('button', { name: '学習の最初へ' }).click();
+  });
+
+  // The help and the glossary.
+  await step('help', async () => {
+    await page.locator('.help-button').first().click();
+    await page.locator('.help-panel').waitFor({ timeout: 60_000 });
+    await shot('help');
+    await clickText('.help-panel [role=tab]', '用語集');
+    await shot('help-glossary');
+    await page.keyboard.press('Escape');
+  });
+
+  // An event: its lines, then its choices.
+  await step('event', async () => {
+    await home();
+    for (let i = 0; i < 4 && (await page.locator('.event-dialogue').count()) === 0; i++) {
+      if (!(await clickText('.stage-commands button', '会話'))) await clickText('.stage-commands button', '次へ');
+      await page.waitForTimeout(500);
+    }
+    await page.locator('.event-dialogue').waitFor({ timeout: 30_000 });
+    await shot('event-lines');
+    for (let i = 0; i < 20; i++) {
+      const choices = await page.locator('.event-dialogue .choices button').count();
+      if (choices > 1) {
+        await shot('event-choices');
+        break;
+      }
+      if (choices === 0) break;
+      await page.locator('.event-dialogue .choices button').first().click();
+      await page.waitForTimeout(250);
+    }
+    await settle();
+  });
+
+  // The stage at night.
+  await step('stage-night', async () => {
+    await readGuide();
+    for (let i = 0; i < 12; i++) {
+      const night = await page.evaluate(() => document.querySelector('.stage')?.getAttribute('data-scene')?.includes('night') ?? false);
+      if (night) break;
+      if (!(await clickText('.stage-commands button', '休む'))) await clickText('.stage-commands button', '次へ');
+      await page.waitForTimeout(600);
+      await settle();
+    }
+    await shot('stage-night');
+  });
+
+  // The match: on to week 1, the team's state before it, watched, the result, then the week's growth.
+  await step('match', async () => {
+    await home();
+    await clickText('button', 'チームの状況');
+    await page.waitForTimeout(500);
+    for (let i = 0; i < 12 && (await page.getByRole('button', { name: '観戦する' }).count()) === 0; i++) {
+      await page.getByRole('button', { name: /^次へ進む/ }).waitFor({ timeout: 120_000 });
+      await clickText('button', /^次へ進む/);
+      await page.waitForTimeout(800);
+      await settle();
+    }
+    await shot('match-before');
+    // Clicked in the page: on a paged screen the button can be on another page.
+    await clickText('button', '観戦する');
+    await page.getByRole('region', { name: '試合観戦' }).waitFor({ timeout: 120_000 });
+    await clickText('button', '4倍');
+    await page.waitForTimeout(3000);
+    await shot('match-watch-guide');
+    await readGuide();
+    await page.waitForTimeout(1500);
+    await shot('match-watch');
+    if (await clickText('.match-panes button', '実況')) await shot('match-watch-log');
+    await clickText('.match-panes button', 'このプレー');
+    let half = false;
+    for (let i = 0; i < 240 && (await page.getByRole('button', { name: '試合結果を見る' }).count()) === 0; i++) {
+      if (!half && (await page.getByRole('region', { name: 'ハーフタイム' }).count()) > 0) {
+        half = true;
+        await shot('match-halftime');
+      }
+      await clickText('button', '後半へ');
+      await clickText('button', '結果まで');
+      await page.waitForTimeout(400);
+    }
+    await page.waitForTimeout(1200);
+    await shot('match-final');
+    await clickText('button', /試合結果を見る/);
+    await page.waitForTimeout(600);
+    await shot('match-report');
+    const rts = await tabs();
+    for (let i = 1; i < rts.length; i++) {
+      await clickText('.main [role=tab]:not([disabled])', rts[i]!);
+      await shot(`match-report-${rts[i]}`);
+    }
+    await home();
+    await clickText('button', 'チームの状況');
+    await page.getByRole('button', { name: /^次へ進む/ }).waitFor({ timeout: 120_000 });
+    await clickText('button', /^次へ進む/);
+    await page.locator('.week-growth').waitFor({ timeout: 120_000 });
+    await page.waitForTimeout(800);
+    await shot('growth-coming');
+    await clickText('.week-growth .sheet-foot button', 'まとめて見る');
+    await shot('growth');
+    await clickText('.week-growth .sheet-foot button', 'OK');
+  });
+  await page.close();
+  return { shots: n, failed };
+}
+
+async function main() {
+  const server = await createServer({ root, logLevel: 'error', server: { port: 5189, strictPort: false } });
+  await server.listen();
+  const url = server.resolvedUrls!.local[0]!;
+  const browser = await chromium.launch();
+  const failed: string[] = [];
+  try {
+    for (const d of DEVICES.filter((x) => !only || only.includes(x.name))) {
+      const r = await tour(browser, url, d);
+      failed.push(...r.failed);
+      console.log(`✓ ${d.name}: ${r.shots} screens → ${join(outDir, d.name)}`);
+    }
+  } finally {
+    await browser.close();
+    await server.close();
+  }
+  for (const f of failed) console.log(`• ${f}`);
+  process.exit(0);
+}
+
+await main();
