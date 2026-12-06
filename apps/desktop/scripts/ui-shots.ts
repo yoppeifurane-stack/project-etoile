@@ -24,6 +24,7 @@ type Loc = {
   count(): Promise<number>;
   waitFor(o?: object): Promise<void>;
   inputValue(): Promise<string>;
+  isEnabled(): Promise<boolean>;
   first(): Loc;
   selectOption(v: string): Promise<unknown>;
   setInputFiles(f: { name: string; mimeType: string; buffer: Buffer }): Promise<void>;
