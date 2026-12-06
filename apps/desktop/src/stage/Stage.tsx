@@ -4,6 +4,7 @@
  * hides the rest; the old dashboard and the other screens are reached from the commands.
  * @see docs/06_ui_ux.md §4.0
  */
+import { homeBackground } from '../home/background.ts';
 import { AssistantGuide, AssistantStagePicture } from '../help/AssistantGuide.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { KEY_LAYER, choiceButtons, stepKeys, useKeyLayer } from '../a11y/keys.ts';
@@ -216,14 +217,19 @@ export function Stage({
     playSe('click');
     f();
   };
+  // What the home shows big (T12-00, ADR-016): one place decides, so the home and the collaboration
+  // art (T12-10, which adds `collab` here while no event plays) stay out of each other's way.
+  const home = homeBackground({ ...(who ? { character: who } : {}), ...(data.memorial ? { memorial: data.memorial } : {}) });
   const picture = (
     <div className="stage-picture">
       {guiding && dashboard.user ? (
         <AssistantStagePicture key="assistant" club={dashboard.user} {...(guideFace ? { expression: guideFace } : {})} />
-      ) : who ? (
-        <StagePicture key={who.name} who={who} club={user} />
-      ) : data.memorial ? (
-        <img className="stage-art stage-memorial" src={wholeUrl(lib, data.memorial)} alt={t('memorial.heading')} draggable={false} />
+      ) : home.kind === 'collab' ? (
+        <img className="stage-art stage-collab" src={home.art.url} alt={t('home.collabAlt')} draggable={false} />
+      ) : home.kind === 'character' ? (
+        <StagePicture key={home.character.name} who={home.character} club={user} />
+      ) : home.kind === 'memorial' ? (
+        <img className="stage-art stage-memorial" src={wholeUrl(lib, home.hash)} alt={t('memorial.heading')} draggable={false} />
       ) : null}
     </div>
   );

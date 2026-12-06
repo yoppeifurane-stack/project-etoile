@@ -611,6 +611,15 @@ CREATE TABLE player_training (
   auto      INTEGER NOT NULL DEFAULT 1
 );
 
+-- 練習レベル（ADR-016、T12-03）：球団×重点ユニットごとの経験の点と Lv1〜5。新しいシーズンの初めに1段下げる
+CREATE TABLE practice_levels (
+  team_id  INTEGER NOT NULL REFERENCES teams(team_id),
+  unit     TEXT    NOT NULL,                -- PASS_GAME / RUN_GAME / PASS_RUSH / COVERAGE / KICKING
+  points   INTEGER NOT NULL DEFAULT 0,
+  level    INTEGER NOT NULL DEFAULT 1,      -- 1..5
+  PRIMARY KEY (team_id, unit)
+);
+
 -- 学習ポイントのゲーム内での使用記録（学習DBの財布と照合）
 CREATE TABLE learning_spends (
   spend_id    INTEGER PRIMARY KEY,
@@ -973,7 +982,40 @@ CREATE TABLE learning_profile (
   max_seen_date         TEXT,               -- 日付巻き戻し対策（05 §8.2）
   settings_json         TEXT NOT NULL
 );
+
+-- コラボ依頼券（ADR-016、02 §10.11、T12-09）：学習で入ったポイント300ごとに1枚
+CREATE TABLE collab_progress (
+  id      INTEGER PRIMARY KEY CHECK (id = 1),
+  points  REAL NOT NULL DEFAULT 0          -- 次の券までに貯まった分（300で1枚、端数は持ち越す）
+);
+
+CREATE TABLE collab_tickets (
+  ticket_id             INTEGER PRIMARY KEY,
+  partner_character_key TEXT    NOT NULL,  -- 獲得したときのパートナー（固有キャラの content_key）
+  earned_at             TEXT    NOT NULL,
+  local_date            TEXT    NOT NULL,
+  used_at               TEXT                -- 依頼書を作った時刻（NULL＝未使用）
+);
+
+CREATE TABLE collab_requests (            -- 依頼書（3案から選んだ1つ）
+  request_id            INTEGER PRIMARY KEY,
+  ticket_id             INTEGER NOT NULL UNIQUE REFERENCES collab_tickets(ticket_id),
+  partner_character_key TEXT    NOT NULL,
+  guest_character_key   TEXT    NOT NULL,  -- ほかの主要キャラ1人
+  scene_key             TEXT    NOT NULL,  -- 場面（content の一覧）
+  costume_key           TEXT    NOT NULL,  -- 衣装
+  rarity                TEXT    NOT NULL,  -- R / SR / SSR（見た目だけ）
+  fanservice            INTEGER NOT NULL,  -- 作ったときのファンサービスの設定（0〜3）
+  prompt                TEXT    NOT NULL,  -- ChatGPT 用のプロンプト（参考画像を添付する指示つき）
+  created_at            TEXT    NOT NULL,
+  art_hash              TEXT,              -- 取り込んだ絵（art/collab/<hash>.*、11 §11）。NULL＝未完成
+  imported_at           TEXT,
+  favorite              INTEGER NOT NULL DEFAULT 0  -- ホームの背景に使う
+);
 ```
+
+- コラボの数え方（T12-09）：`learnSession` が報酬を記録するバッチで、入ったポイント（`daily_learning` に足した分）を `collab_progress.points` に足し、300を超えた分だけ `collab_tickets` を作る（同じバッチ＝二重に数えない）。
+- 券・依頼書・絵はすべてのセーブで共通（learning.db）。チームの強さに影響しないので、`learning_spends` の2段階処理（§11.1）は要らない。
 
 ### 11.1 2つのDBにまたがる使用処理
 
