@@ -980,7 +980,8 @@ CREATE TABLE learning_profile (
   placement_level       TEXT,
   partner_character_key TEXT,               -- 固有キャラの content_key（セーブを跨ぐため）
   max_seen_date         TEXT,               -- 日付巻き戻し対策（05 §8.2）
-  settings_json         TEXT NOT NULL
+  settings_json         TEXT NOT NULL,
+  french_rank_seen      TEXT                -- 最後に見せたフランス語ランク（A1〜C1、02 §10.10。T12-07 の 0002 で追加）
 );
 
 -- コラボ依頼券（ADR-016、02 §10.11、T12-09）：学習で入ったポイント300ごとに1枚

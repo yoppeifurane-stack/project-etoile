@@ -32,6 +32,7 @@ import {
   type Verdict,
   type VocabItem,
   type Wallet,
+  type RankConfig,
 } from '@etoile/learning';
 import type { SqlExecutor, SqlRow, SqlStatement, SqlValue } from '../index.ts';
 import { migrate } from '../migrate.ts';
@@ -41,6 +42,9 @@ import { LEARNING_MIGRATIONS } from './schema.ts';
 export interface LearningNumbers {
   readonly srs: SrsConfig;
   readonly rewards: RewardConfig;
+  /** The French rank and today's goal (T12-07). */
+  readonly rank: RankConfig;
+  readonly goal: { readonly emptyDayAnswers: number };
 }
 
 /** Brings learning.db up to date. */

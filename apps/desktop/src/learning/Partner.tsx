@@ -1,8 +1,8 @@
 /**
  * The learning partner on the learning screen (docs/02 §10.8, T6-14): her picture and a word, the
- * choice of the partner among the club's French speakers, and after a session her reading of an
- * example and the affinity of the day.
- * @see docs/02_gdd.md §10.8
+ * choice of the partner among the main characters (T12-07: any of the 16, on the club or not), and
+ * after a session her reading of an example and the affinity of the day.
+ * @see docs/02_gdd.md §10.8, §10.10
  */
 import type { VocabItem } from '@etoile/learning';
 import type { ClubRef, EventOutcome, PartnerData } from '../ipc/protocol.ts';
@@ -14,7 +14,8 @@ import { partnerLine, pickBy } from './partnerLines.ts';
 export interface PartnerApi {
   readonly data: PartnerData;
   readonly club: Pick<ClubRef, 'colors'>;
-  choose(player: string | null): Promise<void>;
+  /** Names the partner (a main character's content id; null: none). */
+  choose(character: string | null): Promise<void>;
   /** A session ended: today's affinity (once a day). */
   session(): Promise<EventOutcome | undefined>;
 }
@@ -66,20 +67,20 @@ export function PartnerBox({
                 {l.levelUp ? ` ${t('partner.levelUp', { n: l.level })}` : ''}
               </p>
             ))}
-            {moment === 'GREET' && data.affinityOn && <p className="muted">{t(data.givenToday ? 'partner.given' : 'partner.bonus')}</p>}
+            {moment === 'GREET' && data.affinityOn && <p className="muted">{t(!data.bonusHere ? 'partner.notHere' : data.givenToday ? 'partner.given' : 'partner.bonus')}</p>}
           </div>
         </div>
       ) : (
-        <p className="muted">{t(data.choices.length ? 'partner.none' : 'partner.noSpeakers')}</p>
+        <p className="muted">{t('partner.none')}</p>
       )}
       {data.choices.length > 0 && (
         <label>
           {t('partner.choose')}
-          <select value={p?.playerId ?? ''} onChange={(e) => void api.choose(e.target.value || null)}>
+          <select value={data.key ?? ''} onChange={(e) => void api.choose(e.target.value || null)}>
             <option value="">{t('partner.nobody')}</option>
             {data.choices.map((c) => (
-              <option key={c.playerId} value={c.playerId}>
-                {c.name}（{c.position}・Lv{c.level}）
+              <option key={c.key} value={c.key}>
+                {c.onClub ? t('partner.option', { name: c.name, pos: c.position, n: c.level }) : t('partner.optionAway', { name: c.name, pos: c.position })}
               </option>
             ))}
           </select>

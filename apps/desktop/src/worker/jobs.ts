@@ -801,9 +801,9 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
     case 'buyCostume':
       return { kind: 'buyCostume', data: await buyCostume(db, job) };
     case 'partner':
-      return { kind: 'partner', data: await partnerData(db) };
+      return { kind: 'partner', data: await partnerData(db, job.character) };
     case 'setLearningPartner':
-      return { kind: 'setLearningPartner', data: await setLearningPartner(db, job.player) };
+      return { kind: 'setLearningPartner', data: await setLearningPartner(db, job.character) };
     case 'partnerSession':
       return { kind: 'partnerSession', data: await partnerSession(db) };
     case 'memorials':

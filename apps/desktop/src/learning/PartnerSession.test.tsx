@@ -24,6 +24,7 @@ const faces: Partial<Record<PartnerFace, ReturnType<typeof art>>> = { NORMAL: ar
 const data: PartnerData = {
   partner: { playerId: 'p1', name: 'Sophie', portrait: { seed: 1, appearance: {} as never }, art: art('base') },
   choices: [],
+  bonusHere: true,
   givenToday: false,
   affinityOn: true,
   lines: { GREET: ['Bonjour'], DONE: ['Bravo'], EXAMPLE: [], EVENT: [] },

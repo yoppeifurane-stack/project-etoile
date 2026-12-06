@@ -29,6 +29,7 @@ import { eventMemorial } from './memorials.ts';
 import { content } from './content.ts';
 import { addKnack } from './knacks.ts';
 import { eventCostumes } from './costumes.ts';
+import { learningPartner } from './partner.ts';
 
 const pid = (n: unknown) => `P${Number(n)}`;
 /** The dating flag keeps the day as YYYYMMDD (T7-17). */
@@ -323,10 +324,10 @@ export async function eventView(
   const cast = await castView(db, castIds);
   const location = place ?? e.scenes.find((x) => x.location)?.location;
   // Her own scene with the learning partner brings back a learned word (docs/02 §10.8, T6-14).
-  const [partner] = await db.query("SELECT value FROM game_settings WHERE key = 'learningPartner'");
+  const partner = await learningPartner(db);
   const partnerWord = Boolean(
     partner &&
-    castIds['A'] === String(partner['value']) &&
+    castIds['A'] === partner &&
     ['STORY', 'DAILY', 'DATE'].includes(e.kind),
   );
   return {

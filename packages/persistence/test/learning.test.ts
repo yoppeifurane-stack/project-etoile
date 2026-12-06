@@ -23,6 +23,11 @@ import {
   spendPoints,
   todaysCards,
   walletBalances,
+  learnedWords,
+  partnerKey,
+  rankSeen,
+  setPartnerKey,
+  setRankSeen,
   type DeckInput,
   type LearningNumbers,
 } from '../src/index.ts';
@@ -210,5 +215,32 @@ describe('the two-phase spend (docs/08 §11.1)', () => {
       { ref: 'b', status: 'CANCELLED' },
       { ref: 'c', status: 'PENDING' },
     ]);
+  });
+});
+
+describe('the learning profile (T12-07)', () => {
+  it('the partner is one content id for every save; the rank last shown', async () => {
+    const db = await learningDb();
+    assert.equal(await partnerKey(db), null);
+    await setPartnerKey(db, 'sunny');
+    assert.equal(await partnerKey(db), 'sunny');
+    await setPartnerKey(db, null);
+    assert.equal(await partnerKey(db), null);
+    assert.equal(await rankSeen(db), null);
+    await setRankSeen(db, 'A2');
+    assert.equal(await rankSeen(db), 'A2');
+  });
+  it('a word learned: its recognition card in Review and stable enough', async () => {
+    const db = await learningDb();
+    await installDeck(db, deck, NOW);
+    assert.equal(await learnedWords(db, cfg.rank), 0);
+    const ids = (await db.query(`SELECT card_id FROM vocab_cards WHERE mode = 'RECOG' ORDER BY card_id LIMIT 3`)).map((r) => Number(r['card_id']));
+    await db.execBatch([
+      { sql: 'UPDATE vocab_cards SET state = 2, stability = 5 WHERE card_id = ?', params: [ids[0]!] },
+      { sql: 'UPDATE vocab_cards SET state = 2, stability = 1 WHERE card_id = ?', params: [ids[1]!] },
+      { sql: 'UPDATE vocab_cards SET state = 3, stability = 9 WHERE card_id = ?', params: [ids[2]!] },
+      { sql: `UPDATE vocab_cards SET state = 2, stability = 9 WHERE mode = 'RECALL'` },
+    ]);
+    assert.equal(await learnedWords(db, cfg.rank), 1);
   });
 });
