@@ -566,6 +566,8 @@ CREATE TABLE draft_board (
 
 ## 8. 戦術・練習・財務・施設
 
+- **リカバリー施設（Phase 13、ADR-018）**：`facilities` の `kind = 'RECOVERY'`。自チームの行だけ（なければ Lv1 とみなす）。財務の施設の集計（`FACILITY_KINDS` の5種類）には入れず、維持費は自チームの台帳に「施設維持費」として足す。
+
 ```sql
 CREATE TABLE depth_charts (
   team_id   INTEGER NOT NULL REFERENCES teams(team_id),
@@ -806,6 +808,8 @@ CREATE TABLE album_seen (
 - **実装（T6-09、マイグレーション 0023）**：`relationships`（player_id を主キーに points・level 1〜5。行のない選手は Lv1・0点）、`event_log`（log_id・event_id・date・slot・cast_json（役→選手）・choice・refused・effects_json。既読・クールダウン・回想の配役はここから）、`story_flags`（scope（`GLOBAL` または選手の engine id）・flag・value）、`pending_event`（id=1 の1行だけ。選択を待つイベント：event_id・trigger・cast_json・date・slot）。（T6-10、マイグレーション 0024 で `outings`（date・slot・player_id・spot・accepted・reaction・event_id）と `pending_event.place`（外出イベントの背景）を追加。）（T6-11、マイグレーション 0025 で `player_knacks`（player_id・ability_id・level 1〜5）と `knack_focus`（player_id・ability_id）を追加。）（T6-15、マイグレーション 0027 で `player_costumes`（player_id・outfit・source（LEVEL・CHAMPION・EVENT・ETOILE）・date）と `player_dress`（player_id・outfit）を追加。）（T6-13、マイグレーション 0026 で `memorial_art` を追加。§9 の列に、節目を1回だけにするキー `memorial_key`（UNIQUE）・賞や記録の項目 `detail`・その日の天気 `weather` を足した。）（T7-17、ADR-013：マイグレーションなし。交際は `story_flags` の `dating`（値は始めた日の `YYYYMMDD`）、交際相手の設定は `game_settings.partners`、FACE SHEET は `game_settings.faceSheet:<キャラid>`、古いセーブの補いの印は `game_settings.datingFromLog`。記念絵の新しい種類（告白・交際1年・イベント絵）は `memorial_key` の頭で表し、`kind` 列には CHECK の範囲の `BOND5` を入れる。）§9 の `relationship`・`event_progress` はこの形にまとめた（**判断**：親密度は選手ごと＝固有キャラも自動生成の選手も同じ表。イベントの進み具合は `event_log` とフラグで足りる）。
 
 ---
+
+- **親密スポット（Phase 13、ADR-018、マイグレーション 0031）**：`venue_visits`（visit_id・date・slot・player_id・venue・invited_by（誘った子の player_id）・accepted（受けたか）・choice（場面の選択肢の id、NULL＝選ぶ前）・photo_hash（出した写真、NULL＝写真なし））。週1回の判定は、同じ選手の `accepted = 1` の行が同じ暦の週（月〜日）にあるか。リカバリー施設は `facilities` に自チームの `kind = 'RECOVERY'` の行（表は変えない。§8）。
 
 ## 10. 表彰・記録・ニュース
 
