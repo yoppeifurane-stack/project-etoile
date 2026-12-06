@@ -9,7 +9,7 @@
 import { useEffect } from 'react';
 import type { ClubRef, MatchFace, MatchMvp, PlayView } from '../ipc/protocol.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
-import { AbilityChip } from '../players/parts.tsx';
+import { FaceRing } from '../ui/game.tsx';
 import { PlayerPicture } from '../players/Portrait.tsx';
 import { playSe } from '../stage/audio.ts';
 
@@ -99,12 +99,14 @@ export function RaceFx({
       )}
       {a && (
         <button type="button" className={`race-cutin ability-${a.rarity}`} onClick={onDone} aria-label={t('match.cutin', { player: a.player, ability: a.nameJa })}>
-          {face && !still && <PlayerPicture p={face} slot="ICON" club={club} size={64} label={a.player} />}
+          {face && !still && (
+            <FaceRing main size={64}>
+              <PlayerPicture p={face} slot="ICON" club={club} size={58} label={a.player} />
+            </FaceRing>
+          )}
           <span className="race-cutin-text">
             <span className="race-cutin-player">{a.player}</span>
-            <span className="race-cutin-ability">
-              <AbilityChip a={a} />
-            </span>
+            <span className="race-cutin-ability">{t('match.cutinFired', { ability: a.nameJa })}</span>
           </span>
         </button>
       )}

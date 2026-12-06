@@ -33,16 +33,16 @@ describe('the flow of a session (T9-04)', () => {
     expect(estimateMinutes(20, 15)).toBe(6);
   });
 
-  it("today's study: one big button with its time; the top bar shows the place, the cards left and today's points", async () => {
+  it("today's study: one big button with its time; the top bar shows today's progress (T12-15), the card what it brings", async () => {
     await open();
     const today = screen.getByRole('button', { name: /今日の学習/ });
     expect(today.textContent).toContain('約4分（15枚）');
     fireEvent.click(today);
     await screen.findByText('être');
-    expect(screen.getByText('昼・図書館')).toBeTruthy();
-    expect(screen.getByText('残り 15枚')).toBeTruthy();
+    expect(screen.getByText('1 / 15')).toBeTruthy();
     expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('0');
-    expect(screen.getByText('今日 +0 / 150')).toBeTruthy();
+    expect(screen.getByText('今日の学習')).toBeTruthy();
+    expect(screen.getByText('+3 IT')).toBeTruthy();
   });
 
   it('the keys: a number answers, Enter goes on, Space hears the word again', async () => {
@@ -58,7 +58,7 @@ describe('the flow of a session (T9-04)', () => {
     expect(said).toEqual(['être']);
     key('Enter');
     await waitFor(() => expect(screen.queryByText('✔ 正解')).toBeNull());
-    expect(screen.getByText('残り 14枚')).toBeTruthy();
+    expect(screen.getByText('2 / 15')).toBeTruthy();
   });
 
   it('Esc pauses (the keys wait) and goes on again', async () => {
@@ -70,9 +70,6 @@ describe('the flow of a session (T9-04)', () => {
     key('1');
     expect(screen.queryByText(/✔|✘/)).toBeNull();
     key('Escape');
-    expect(screen.queryByRole('dialog')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: '一時停止' }));
-    fireEvent.click(screen.getByRole('button', { name: '続ける' }));
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
@@ -86,11 +83,11 @@ describe('the flow of a session (T9-04)', () => {
       fireEvent.touchEnd(card, { changedTouches: [{ clientX: 180, clientY: 210 }] });
     };
     swipe();
-    expect(screen.getByText('残り 15枚')).toBeTruthy();
+    expect(screen.getByText('1 / 15')).toBeTruthy();
     fireEvent.click(choices()[rightIndex()]!);
     await screen.findByText('+3 IT');
     swipe();
-    await waitFor(() => expect(screen.getByText('残り 14枚')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('2 / 15')).toBeTruthy());
   });
 
   it('next by itself 0.8 s after a right answer when set', async () => {
@@ -103,8 +100,8 @@ describe('the flow of a session (T9-04)', () => {
     await screen.findByText('être');
     fireEvent.click(choices()[rightIndex()]!);
     await screen.findByText('+3 IT');
-    expect(screen.getByText('残り 15枚')).toBeTruthy();
-    await waitFor(() => expect(screen.getByText('残り 14枚')).toBeTruthy(), { timeout: 2000 });
+    expect(screen.getByText('1 / 15')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('2 / 15')).toBeTruthy(), { timeout: 2000 });
   });
 
   it('never by itself after a wrong answer', async () => {
@@ -116,9 +113,9 @@ describe('the flow of a session (T9-04)', () => {
     await screen.findByText('✘ 不正解');
     await act(() => new Promise((r) => setTimeout(r, 1200)));
     expect(screen.getByText('✘ 不正解')).toBeTruthy();
-    expect(screen.getByText('残り 15枚')).toBeTruthy();
+    expect(screen.getByText('1 / 15')).toBeTruthy();
     // T11-12: 「次へ」 is the main step after the answer.
-    expect(screen.getByRole('button', { name: '次へ ▶' }).className).toContain('primary');
+    expect(screen.getByRole('button', { name: '次へ' }).className).toContain('primary');
   });
 
   it('the end screen: Enter goes back to the start (T9-07)', async () => {

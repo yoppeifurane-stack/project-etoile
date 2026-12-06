@@ -13,6 +13,9 @@ import type { CollabSheetApi } from './CollabSheet.tsx';
 import { Icon } from '../ui/icons/index.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { playSe } from '../stage/audio.ts';
+import { PlayerPicture } from '../players/Portrait.tsx';
+import { Button } from '../ui/controls.tsx';
+import { FaceRing, GoldMark } from '../ui/game.tsx';
 
 /** The worker side: the three cards of a ticket. */
 export interface CollabCardsApi extends CollabSheetApi {
@@ -98,8 +101,23 @@ export function TicketBar({ view, onUse, onRequests }: { view: CollabView; onUse
 const reduced = () =>
   document.documentElement.dataset['motion'] === 'reduce' || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-/** A card: its back until turned, then the pair, the scene, the outfit and pose, the rarity. */
-function Card({ card, open, chosen, onChoose }: { card: CollabCard; open: boolean; chosen: boolean; onChoose: () => void }) {
+/** The cards' pictures stand on violet (no club of their own). */
+const CARD_CLUB = { colors: { primary: '#6a37b0', secondary: '#ffffff' } } as const;
+
+/**
+ * A card (T12-15): its back until turned, then the pair's two faces on the left; on the right the
+ * rarity, the two names, the scene, the outfit and their relation as chips. The rim: SSR a rainbow,
+ * SR gold, R silver; the chosen one has a ring of light.
+ */
+function Card({ card, open, chosen, faces, onChoose }: { card: CollabCard; open: boolean; chosen: boolean; faces: CollabCards['faces']; onChoose: () => void }) {
+  const face = (key: string, name: string) => {
+    const f = faces?.[key];
+    return (
+      <FaceRing main size={52}>
+        {f ? <PlayerPicture p={f} slot="ICON" club={CARD_CLUB} size={48} label={name} /> : <span className="collab-face-blank" aria-hidden="true" />}
+      </FaceRing>
+    );
+  };
   return (
     <button
       type="button"
@@ -112,13 +130,27 @@ function Card({ card, open, chosen, onChoose }: { card: CollabCard; open: boolea
       <span className="collab-card-inner">
         <span className="collab-card-back" aria-hidden="true">★</span>
         <span className="collab-card-front">
-          <span className="collab-rarity">{card.rarity}</span>
-          <span className="collab-pair">
-            {card.partnerName} × {card.guestName}
+          <span className="collab-faces" aria-hidden="true">
+            {face(card.partner, card.partnerName)}
+            {face(card.guest, card.guestName)}
           </span>
-          <span className="collab-scene">{card.sceneTitle}</span>
-          <span className="collab-detail">{[card.seasonJa, card.placeJa].filter(Boolean).join('・')}</span>
-          <span className="collab-detail">{t('collab.outfitPose', { outfit: card.costumeJa, pose: card.poseJa })}</span>
+          <span className="collab-card-body">
+            <span className="collab-card-top">
+              <span className="collab-rarity">{card.rarity}</span>
+              <span className="collab-pair">
+                {card.partnerName} × {card.guestName}
+              </span>
+            </span>
+            <span className="collab-scene">{card.sceneTitle}</span>
+            <span className="collab-chips">
+              <span className="ds-chip-static">{card.costumeJa}</span>
+              {card.relations.slice(0, 2).map((r) => (
+                <span key={r} className="ds-chip-static collab-relation">
+                  {t(`collab.relation.${r}` as MessageKey)}
+                </span>
+              ))}
+            </span>
+          </span>
         </span>
       </span>
     </button>
@@ -172,10 +204,17 @@ export function CollabDraw({
       onMade(id);
     }
   };
+  const owner_ = cards?.cards[0]?.partnerName;
   return createPortal(
-    <div className={`collab-draw${reduced() ? ' still' : ''}`} role="dialog" aria-modal="true" aria-label={t('collab.drawTitle')}>
+    <div className={`collab-draw collab-offers${reduced() ? ' still' : ''}`} role="dialog" aria-modal="true" aria-label={t('collab.drawTitle')}>
       <div className="collab-draw-panel">
-        <p className="collab-draw-title">{t('collab.drawTitle')}</p>
+        <header className="collab-offers-head">
+          <span className="collab-offers-titles">
+            <span className="collab-offers-use">{owner_ ? t('collab.useOf', { name: owner_ }) : t('collab.use')}</span>
+            <span className="collab-draw-title">{t('collab.offersTitle')}</span>
+          </span>
+          <GoldMark className="collab-left">{t('collab.left', { n: view.tickets.length })}</GoldMark>
+        </header>
         {!owner ? (
           <p>{t('collab.needPartner')}</p>
         ) : !cards ? (
@@ -184,25 +223,25 @@ export function CollabDraw({
           <>
             <div className="collab-cards">
               {cards.cards.map((c, i) => (
-                <Card key={`${c.guest}:${i}`} card={c} open={open} chosen={chosen === i} onChoose={() => setChosen(i)} />
+                <Card key={`${c.guest}:${i}`} card={c} open={open} chosen={chosen === i} faces={cards.faces} onChoose={() => setChosen(i)} />
               ))}
             </div>
-            <p className="note">{open ? t('collab.choose') : t('collab.tapToTurn')}</p>
+            <p className="collab-note">{open ? t('collab.choose') : t('collab.tapToTurn')}</p>
           </>
         )}
         <div className="collab-draw-actions">
-          <button type="button" onClick={onClose}>
+          <Button className="collab-later" onClick={onClose}>
             {t('collab.later')}
-          </button>
+          </Button>
           {cards && !open && (
-            <button type="button" className="primary" onClick={turn} autoFocus>
+            <Button variant="gold" big className="collab-go" onClick={turn} autoFocus>
               {t('collab.turn')}
-            </button>
+            </Button>
           )}
           {cards && open && (
-            <button type="button" className="primary" disabled={chosen === null || busy} onClick={() => void make()}>
+            <Button variant="gold" big className="collab-go" disabled={chosen === null || busy} onClick={() => void make()}>
               {t('collab.make')}
-            </button>
+            </Button>
           )}
         </div>
       </div>

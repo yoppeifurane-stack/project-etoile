@@ -56,9 +56,9 @@ describe('the learning jingles (T9-02)', () => {
     fireEvent.click(screen.getAllByRole('button').find((b) => /^\d～である$/.test(b.textContent ?? ''))!);
     await screen.findByText('✔ 正解');
     expect(cues).toEqual(['learning.answer:CORRECT']);
-    fireEvent.click(screen.getByRole('button', { name: '次へ ▶' }));
+    fireEvent.click(screen.getByRole('button', { name: '次へ' }));
     await waitFor(() => expect(screen.queryByText('✔ 正解')).toBeNull());
-    fireEvent.click(screen.getByRole('button', { name: '終える' }));
+    fireEvent.click(screen.getByRole('button', { name: 'やめる' }));
     await waitFor(() => expect(cues).toEqual(['learning.answer:CORRECT', 'learning.end:']));
   });
 });
@@ -76,7 +76,7 @@ describe('the partner in a session (T9-01)', () => {
     expect(shown()).toBe('art://smile');
     expect(screen.getByText(/^CORRECT fr/)).toBeTruthy();
     expect(screen.getByText(/^CORRECT ja/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: '次へ ▶' }));
+    fireEvent.click(screen.getByRole('button', { name: '次へ' }));
     await waitFor(() => expect(shown()).toBe('art://normal'));
   });
 
@@ -130,9 +130,9 @@ describe('the end of a session (T9-05)', () => {
     await screen.findByText('être');
     fireEvent.click(screen.getAllByRole('button').find((b) => /^\d～である$/.test(b.textContent ?? ''))!);
     await screen.findByText('+3 IT');
-    fireEvent.click(screen.getByRole('button', { name: '次へ ▶' }));
-    await waitFor(() => expect(screen.queryByText('+3 IT')).toBeNull());
-    fireEvent.click(screen.getByRole('button', { name: '終える' }));
+    fireEvent.click(screen.getByRole('button', { name: '次へ' }));
+    await waitFor(() => expect(screen.queryByText('✔ 正解')).toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: 'やめる' }));
 
     await screen.findByRole('region', { name: '今日の学習の終わり' });
     expect(screen.getByText('正答率 100%（1 / 1）')).toBeTruthy();
@@ -146,14 +146,14 @@ describe('the end of a session (T9-05)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'être を聞く' }));
     expect(said).toEqual(['être']);
     fireEvent.click(screen.getByRole('button', { name: 'もう5分' }));
-    await screen.findByText(/残り \d+枚/);
+    await screen.findByText(/^\d+ \/ \d+$/);
   });
 
   it('quitting before any answer goes back to the start, no end screen', async () => {
     await open();
     fireEvent.click(screen.getByRole('button', { name: '5分' }));
     await screen.findByText('être');
-    fireEvent.click(screen.getByRole('button', { name: '終える' }));
+    fireEvent.click(screen.getByRole('button', { name: 'やめる' }));
     await screen.findByRole('button', { name: /今日の学習/ });
     expect(screen.queryByRole('region', { name: '今日の学習の終わり' })).toBeNull();
   });
@@ -166,7 +166,7 @@ describe('the partner\'s size (T10-06)', () => {
     await screen.findByText('être');
     expect(document.querySelector('.learn-session')!.className).toContain('size-large');
     expect(screen.getByRole('img', { name: 'Sophie' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: '終える' }));
+    fireEvent.click(screen.getByRole('button', { name: 'やめる' }));
     fireEvent.click(await screen.findByRole('tab', { name: '設定' }));
     const large = (await screen.findByLabelText('大')) as HTMLInputElement;
     expect(large.checked).toBe(true);

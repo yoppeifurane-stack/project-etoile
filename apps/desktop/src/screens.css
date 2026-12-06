@@ -1285,3 +1285,1056 @@
     grid-row: 1 / span 3;
   }
 }
+
+/* ===== The event (T12-15, §4.0): the picture over the place; the episode and the title top left,
+   the log and the auto round buttons top right; the choices above the bubble at the foot. ===== */
+.ds-home.in-event > .home-top,
+.ds-home.in-event > .home-status,
+.ds-home.in-event > .ds-weekstrip,
+.ds-home.in-event .home-tags,
+.ds-home.in-event .stage-team,
+.ds-home.in-event .stage-picture-only,
+.ds-home.in-event > .stage-commands.ds-tiles,
+.ds-home.in-event > .stage-main {
+  display: none;
+}
+.ds-home .event-dialogue .event-tools .ds-picker-round {
+  color: var(--ds-violet-2);
+  border: 2px solid var(--ds-rim);
+  background: #ffffff;
+  box-shadow: var(--ds-shadow), 0 3px 0 var(--ds-white-edge);
+}
+.ds-home > .event-dialogue {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  grid-row: 1 / -1;
+  align-self: stretch;
+  justify-content: space-between;
+  min-height: 0;
+  pointer-events: none;
+}
+.ds-home > .event-dialogue > * {
+  pointer-events: auto;
+}
+.event-dialogue .event-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.event-dialogue .event-titletag {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+}
+.event-dialogue .event-titletag .event-title {
+  position: static;
+  max-width: 100%;
+  padding: 4px 12px;
+  overflow: hidden;
+  border-radius: 12px;
+  color: var(--ds-ink);
+  background: rgba(255, 255, 255, 0.94);
+  border: 2px solid var(--ds-rim-soft);
+  box-shadow: var(--ds-shadow);
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.event-dialogue .event-tools {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+.event-dialogue .event-tools .ds-picker-round[aria-pressed='true'] {
+  color: #ffffff;
+  background: var(--ds-violet);
+}
+.event-dialogue .event-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
+.ds-home .event-dialogue .event-choices .ds-choice {
+  color: var(--ds-ink);
+  border: 2px solid var(--ds-rim);
+  background: #ffffff;
+  box-shadow: var(--ds-shadow), 0 3px 0 var(--ds-white-edge);
+  font-weight: 700;
+}
+.ds-home .event-dialogue .event-more {
+  color: var(--ds-violet-2);
+  background: transparent;
+  border: 0;
+}
+.event-dialogue .event-talk {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.event-dialogue .event-speaker {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 -10px 10px;
+  font-weight: 800;
+}
+.event-dialogue .event-bubble {
+  align-self: stretch;
+  background: #ffffff;
+  min-height: 92px;
+  padding: 14px 14px 8px;
+}
+.event-dialogue .event-bubble.named {
+  padding-top: 18px;
+}
+.event-dialogue .event-bubble p {
+  margin: 0;
+}
+.event-dialogue .event-narration {
+  color: var(--ds-ink-2);
+  font-style: italic;
+}
+.event-dialogue .event-next {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 2px;
+}
+.event-dialogue .event-more {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -6px -8px -6px 0;
+  padding: 0;
+  border: 0;
+  color: var(--ds-violet-2);
+  background: transparent;
+  box-shadow: none;
+}
+.event-dialogue .event-more > span {
+  animation: ds-nudge 1s ease-in-out infinite;
+}
+.event-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.event-log-list li {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid var(--ds-rim-soft);
+}
+.event-log-list b {
+  color: var(--ds-violet-2);
+  font-size: 0.85rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .event-dialogue .event-more > span {
+    animation: none;
+  }
+}
+
+/* ===== Word training in a session (T12-15, §4.15): 「やめる」, today's progress in violet and the
+   French rank in gold on top; the white card (the form, what it brings, the gender, the word in the
+   gender's colour, the violet sound button); four numbered answers; 「わからない」 at the foot. ===== */
+.vocabulary.in-session .learn-main,
+.vocabulary.in-session .learn-question {
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+.learn-question .ds-learn-top {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  white-space: nowrap;
+}
+.ds-learn-top .learn-quit {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+}
+.ds-learn-top .learn-progress {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 4px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 2px solid var(--ds-rim-soft);
+  color: var(--ds-ink);
+  font-size: 0.78rem;
+}
+.ds-learn-top .learn-progress b {
+  margin-left: 4px;
+  color: var(--ds-violet-2);
+  font-size: 0.95rem;
+}
+.ds-learn-top .learn-bar {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--ds-groove);
+}
+.ds-learn-top .learn-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ds-violet);
+  transition: width var(--ds-rise) ease-out;
+}
+.ds-learn-top .learn-rank-mini {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--ds-gold-ink);
+  background: var(--ds-gold);
+  box-shadow:
+    var(--ds-gloss),
+    0 3px 0 var(--ds-gold-edge);
+  font-family: var(--ds-font-num);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+.learn-question .learn-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  padding: 10px 14px 12px;
+  border-radius: var(--ds-r-panel);
+  background: var(--ds-surface);
+  border: 2px solid var(--ds-rim);
+  box-shadow: var(--ds-shadow);
+  color: var(--ds-ink);
+}
+.learn-card .learn-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-right: 48px;
+}
+.learn-card .learn-card-points {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--ds-up-ink);
+  font-family: var(--ds-font-num);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+.learn-card .learn-prompt {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  text-align: center;
+}
+.learn-card .learn-word {
+  margin: 6px 0 2px;
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.learn-card .learn-word.learn-sentence {
+  font-size: 1.3rem;
+}
+.learn-card.gender-m .learn-word {
+  color: var(--ds-masc);
+}
+.learn-card.gender-f .learn-word {
+  color: var(--ds-fem);
+}
+.learn-card .learn-listen {
+  color: var(--ds-violet-2);
+}
+.learn-card .learn-entry-info {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--ds-ink-2);
+  font-size: 0.9rem;
+}
+.learn-card .learn-translation {
+  margin: 4px 0 0;
+  color: var(--ds-ink-2);
+  font-size: 0.9rem;
+}
+.learn-card .learn-say {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #ffffff;
+  background: var(--ds-violet);
+  box-shadow:
+    var(--ds-gloss),
+    0 3px 0 var(--ds-violet-edge);
+}
+.learn-gender {
+  border-width: 2px;
+}
+.learn-gender.m {
+  color: var(--ds-masc);
+  border-color: var(--ds-masc);
+  background: var(--ds-masc-bg);
+}
+.learn-gender.f {
+  color: var(--ds-fem);
+  border-color: var(--ds-fem);
+  background: var(--ds-fem-bg);
+}
+/* The answers: big white buttons, the number in a violet circle; the right one green with 「正解！」. */
+.learn-question .learn-choices {
+  margin: 8px 0 0;
+}
+.learn-question .learn-choices.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.learn-question .learn-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 12px;
+  border-radius: var(--ds-r-button);
+  border: 2px solid var(--ds-rim);
+  outline: 0;
+  color: var(--ds-ink);
+  background: var(--ds-surface);
+  box-shadow: 0 3px 0 var(--ds-white-edge);
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-align: left;
+}
+.learn-question .learn-choice::after {
+  content: none;
+}
+.learn-question .learn-choice .learn-key {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  color: #ffffff;
+  background: var(--ds-violet);
+  font-family: var(--ds-font-num);
+  font-size: 0.95rem;
+}
+.learn-question .learn-choice-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.learn-question .learn-choice.right,
+.learn-question .learn-sound.right .learn-choice {
+  border-color: var(--ds-ok);
+  background: var(--ds-ok-bg);
+  outline: 0;
+}
+.learn-question .learn-choice.right .learn-key {
+  background: var(--ds-ok);
+}
+.learn-question .learn-choice.wrong {
+  border-color: var(--ds-danger);
+  background: #fdeee6;
+  outline: 0;
+}
+.learn-question .learn-right-mark {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: #ffffff;
+  background: var(--ds-ok-ink);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.learn-question .learn-choice:disabled {
+  opacity: 1;
+}
+.learn-question .learn-sounds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.learn-question .learn-sound {
+  display: flex;
+  gap: 6px;
+}
+.learn-question .learn-sound-play {
+  flex: none;
+  min-width: 56px;
+  min-height: 52px;
+  border-radius: var(--ds-r-button);
+  color: var(--ds-violet-2);
+}
+.learn-question .learn-footer {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.learn-question .learn-footer .ds-btn {
+  flex: 1;
+  min-height: 48px;
+}
+.learn-question .learn-feedback {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--ds-r-panel);
+  border: 2px solid var(--ds-rim);
+  border-left-width: 6px;
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  box-shadow: var(--ds-shadow);
+}
+.learn-question .learn-feedback.correct {
+  border-left-color: var(--ds-ok);
+}
+.learn-question .learn-feedback.wrong {
+  border-left-color: var(--ds-danger);
+}
+.learn-question .learn-feedback.correct .learn-verdict strong {
+  color: var(--ds-ok-ink);
+}
+/* After the answer the right one stays in view (and the one picked); the others step aside. */
+.learn-question.answered .learn-choice:not(.right):not(.wrong),
+.learn-question.answered .learn-sound:not(.right):not(:has(.wrong)) {
+  display: none;
+}
+@media (max-width: 700px) {
+  /* The place blurred and darker behind; the partner small top right, never over the answers. */
+  .vocabulary.in-session .learn-session {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 96px;
+    grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+    grid-template-areas:
+      'top top'
+      'card partner'
+      'fb fb'
+      'answers answers'
+      'foot foot';
+    column-gap: 8px;
+    row-gap: 0;
+    padding: 8px;
+  }
+  .vocabulary.in-session .learn-session.solo {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'top' 'card' 'fb' 'answers' 'foot';
+  }
+  .vocabulary.in-session .learn-main,
+  .vocabulary.in-session .learn-question {
+    display: contents;
+  }
+  .vocabulary.in-session .ds-learn-top {
+    grid-area: top;
+  }
+  .vocabulary.in-session .learn-card {
+    grid-area: card;
+  }
+  .vocabulary.in-session .learn-question.answered .learn-card {
+    display: none;
+  }
+  .vocabulary.in-session .learn-feedback {
+    grid-area: card;
+    align-self: end;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+  }
+  .vocabulary.in-session .learn-choices,
+  .vocabulary.in-session .learn-typed {
+    grid-area: answers;
+  }
+  .vocabulary.in-session .learn-footer {
+    grid-area: foot;
+    margin-top: 8px;
+  }
+  .vocabulary.in-session .learn-question:not(.answered) .learn-prompt {
+    flex: 1;
+  }
+  .vocabulary.in-session .learn-question:not(.answered) .learn-word {
+    font-size: 2.3rem;
+  }
+  .vocabulary.in-session .learn-question.answered .learn-choices,
+  .vocabulary.in-session .learn-question.answered .learn-typed {
+    display: grid;
+  }
+  .vocabulary.in-session .learn-question.answered .learn-accents,
+  .vocabulary.in-session .learn-question.answered .learn-typed {
+    display: none;
+  }
+  .vocabulary.in-session .learn-session .learn-partner {
+    grid-area: partner;
+    order: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 6px;
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .vocabulary.in-session .learn-session .learn-partner-art {
+    flex: none;
+    width: 96px;
+    height: 96px;
+    aspect-ratio: auto;
+    overflow: hidden;
+    border-radius: 50% 50% 16px 16px;
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 0 0 2px var(--ds-gold-1);
+  }
+  .vocabulary.in-session .learn-session .learn-partner-line {
+    position: relative;
+    flex: 0 1 auto;
+    min-height: 0;
+    margin: 0;
+    padding: 6px 8px;
+    overflow: hidden;
+    border-radius: 12px;
+    color: var(--ds-ink);
+    background: rgba(255, 255, 255, 0.96);
+    border: 2px solid var(--ds-rim);
+  }
+  .vocabulary.in-session .learn-session .learn-partner-line::before {
+    content: none;
+  }
+  .vocabulary.in-session .learn-session .learn-partner-name {
+    display: none;
+  }
+  .vocabulary.in-session .learn-session .learn-partner-fr {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+  }
+  .vocabulary.in-session .learn-session .learn-partner-ja {
+    display: none;
+  }
+  .vocabulary.in-session .learn-pause {
+    grid-area: 1 / 1 / -1 / -1;
+  }
+}
+/* A short portrait screen (the SE): the answers in two columns so the word keeps its room. */
+@media (max-width: 700px) and (max-height: 740px) {
+  .vocabulary.in-session .learn-question .learn-choices.grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vocabulary.in-session .learn-question .learn-choice {
+    gap: 6px;
+    padding: 6px 8px;
+    font-size: 0.95rem;
+  }
+  .vocabulary.in-session .learn-question.answered .learn-choices.grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ===== The match (T12-15, §5): the scoreboard (the teams' tags, the big scores, a dark band with
+   the quarter and the clock, the down and the gold spot), the field (the ball's line blue, the
+   first down gold), the ability's band across the screen (violet → gold), the plays as white cards,
+   the pace ×1 ×2 ×4 and 「結果だけ見る」 at the foot. ===== */
+.match .ds-scoreboard {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  border-radius: var(--ds-r-panel);
+  background: var(--ds-surface);
+  border: 2px solid var(--ds-rim);
+  box-shadow: var(--ds-shadow);
+  color: var(--ds-ink);
+}
+.ds-scoreboard .sb-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 4px;
+}
+.ds-scoreboard .sb-dash {
+  color: var(--ds-ink-3);
+  font-weight: 800;
+}
+.ds-scoreboard .sb-team {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 64px;
+  justify-content: center;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 10px;
+  color: #ffffff;
+  background: var(--ds-dark);
+  box-shadow: inset 0 -4px 0 var(--club, var(--ds-violet-2));
+  font-family: var(--ds-font-num);
+  font-size: 1rem;
+  font-weight: 800;
+}
+.ds-scoreboard .sb-ball {
+  display: inline-grid;
+  color: var(--ds-gold-1);
+}
+.ds-scoreboard .sb-score {
+  text-align: center;
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.ds-scoreboard .sb-situation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  width: auto;
+  padding: 5px 10px;
+  color: #ffffff;
+  background: var(--ds-dark);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.ds-scoreboard .sb-down {
+  font-size: 0.95rem;
+}
+.ds-scoreboard .sb-spot {
+  font-size: 0.75rem;
+}
+.match .match-field {
+  border-radius: 12px;
+  box-shadow: var(--ds-shadow);
+}
+.match .field-grass {
+  fill: #3e8a4a;
+}
+.match .field-los {
+  stroke: #3b82f6;
+  stroke-width: 0.7;
+}
+.match .field-first {
+  stroke: var(--ds-gold-1);
+  stroke-width: 0.7;
+}
+/* The plays as white cards: the tag, one line, the yards. */
+.match .play-card button {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  background: var(--ds-surface);
+  border: 2px solid var(--ds-rim-soft);
+  color: var(--ds-ink);
+  cursor: pointer;
+}
+.match .play-card button:focus-visible {
+  outline: 3px solid var(--ds-violet-1);
+  outline-offset: 2px;
+}
+.match .match-log li.play-card {
+  margin: 0 0 6px;
+}
+.match .match-log li.play-card.selected button {
+  border-color: var(--ds-violet-1);
+  background: var(--ds-violet-soft);
+}
+.match .match-log li.play-card:not(.key) button {
+  font-weight: 400;
+}
+.match .play-tag {
+  flex: none;
+  min-width: 44px;
+  padding: 2px 8px;
+  border-radius: var(--ds-r-badge);
+  text-align: center;
+  color: #ffffff;
+  background: var(--ds-violet-2);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.match .play-tag.tone-gold {
+  color: var(--ds-gold-ink);
+  background: var(--ds-gold);
+}
+.match .play-tag.tone-red {
+  background: var(--ds-danger);
+}
+.match .play-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.35;
+  font-size: 0.9rem;
+}
+.match .play-yd {
+  flex: none;
+  color: var(--ds-up-ink);
+  font-weight: 800;
+}
+.match .play-yd.loss {
+  color: var(--ds-danger);
+}
+.match .match-headline {
+  display: block;
+  padding: 0;
+  background: transparent;
+  color: var(--ds-ink);
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+.match .match-headline button {
+  border-color: var(--ds-rim);
+  box-shadow: var(--ds-shadow);
+}
+.match .match-headline.scored button {
+  border-color: var(--ds-gold-2);
+  background: #fffaf0;
+}
+/* The ability's band: across the screen, slanted, violet to gold; her face in a gold ring. */
+.match .race-cutin {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 6px 18px;
+  gap: 12px;
+  border: 0;
+  border-radius: 0;
+  color: #ffffff;
+  background: linear-gradient(100deg, var(--ds-violet-3), var(--ds-violet-1) 55%, var(--ds-gold-2));
+  box-shadow: 0 4px 14px rgba(42, 35, 64, 0.45);
+  transform: skewY(-4deg);
+}
+.match .race-cutin .race-cutin-text {
+  transform: skewY(4deg);
+}
+.match .race-cutin .ds-face {
+  transform: skewY(4deg);
+}
+.match .race-cutin-player {
+  font-size: 0.85rem;
+  font-weight: 700;
+  opacity: 1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.match .race-cutin-ability {
+  color: var(--ds-gold-1);
+  font-size: 1.15rem;
+  font-weight: 900;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+@keyframes race-cutin-band {
+  0% { transform: skewY(-4deg) translateX(-110%); opacity: 0; }
+  14% { transform: skewY(-4deg) translateX(3%); opacity: 1; }
+  22% { transform: skewY(-4deg) translateX(0); }
+  85% { transform: skewY(-4deg) translateX(0); opacity: 1; }
+  100% { transform: skewY(-4deg) translateX(30%); opacity: 0; }
+}
+.match .race-fx:not(.still) .race-cutin {
+  animation: race-cutin-band 1.6s ease-out both;
+}
+/* The pace: ×1 ×2 ×4 in violet, the pause round, 「結果だけ見る」 white. */
+.match .match-speeds {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.match .match-speeds .match-paces {
+  display: inline-flex;
+  flex: 1;
+  min-width: 0;
+}
+.match .match-paces button {
+  flex: 1;
+  min-height: 44px;
+  font-family: var(--ds-font-num);
+  font-size: 1rem;
+  font-weight: 800;
+}
+.match .match-paces button[aria-pressed='true'] {
+  color: #ffffff;
+  background: var(--ds-violet);
+  box-shadow: var(--ds-gloss), 0 3px 0 var(--ds-violet-edge);
+}
+.match .match-speeds .match-pause {
+  flex: none;
+}
+.match .match-speeds .match-pause[aria-pressed='true'] {
+  color: #ffffff;
+  background: var(--ds-violet);
+}
+.match .match-speeds .match-end {
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  white-space: nowrap;
+  font-size: 0.85rem;
+}
+.match .match-speeds .match-end[aria-pressed='true'] {
+  border-color: var(--ds-violet-1);
+}
+.match .match-panes button {
+  border-radius: var(--ds-r-button);
+}
+.match .match-panes button[aria-selected='true'] {
+  color: #ffffff;
+  background: var(--ds-violet);
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .match-one .match-speeds {
+    display: flex;
+    grid-template-columns: none;
+  }
+  .match-one .match-speeds button {
+    flex-direction: row;
+    min-height: 48px;
+    font-size: 0.95rem;
+  }
+  .match-one .match-speeds .match-end {
+    font-size: 0.8rem;
+  }
+  .match-one .ds-scoreboard .sb-score {
+    font-size: 2.2rem;
+  }
+  .match-one .match-headline {
+    padding: 0;
+    font-size: 0.85rem;
+  }
+}
+
+/* ===== The collab ticket's three offers (T12-15, §4.15): a dark ground; 「○○の依頼券を使う」 and
+   「コラボの3案」 with the gold 「のこり○」 on top; three cards one above another (the two faces left,
+   the rarity, the names, the scene, the outfit and relation chips right); the rim SSR a rainbow,
+   SR gold, R silver; the chosen one in a ring of light; the gold 「この案で依頼書を作る」. ===== */
+.collab-offers {
+  background: rgba(20, 15, 36, 0.82);
+}
+.collab-offers .collab-draw-panel {
+  width: min(100%, 30rem);
+  padding: 14px 14px 12px;
+  border-radius: var(--ds-r-sheet);
+  color: #ffffff;
+  background: linear-gradient(180deg, var(--ds-dark-2), var(--ds-dark));
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  text-align: left;
+}
+.collab-offers .collab-offers-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+.collab-offers .collab-offers-titles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.collab-offers .collab-offers-use {
+  color: var(--ds-ink-3);
+  font-size: 0.8rem;
+}
+.collab-offers .collab-draw-title {
+  margin: 0;
+  color: #ffffff;
+  font-size: 1.25rem;
+}
+.collab-offers .collab-left {
+  font-size: 0.85rem;
+}
+.collab-offers .collab-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.collab-offers .collab-card {
+  min-height: 104px;
+  border-radius: 18px;
+}
+.collab-offers .collab-card-back,
+.collab-offers .collab-card-front {
+  border-radius: 18px;
+}
+.collab-offers .collab-card-back {
+  color: var(--ds-gold-1);
+  background: linear-gradient(145deg, var(--ds-violet-2), var(--ds-violet-edge));
+  box-shadow: inset 0 0 0 3px rgba(246, 215, 122, 0.5);
+}
+.collab-offers .collab-card-front {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 8px 12px 8px 8px;
+  border: 4px solid transparent;
+  color: var(--ds-ink);
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    var(--ds-r) border-box;
+  box-shadow: none;
+}
+.collab-offers .collab-card.rarity-SR .collab-card-front {
+  color: var(--ds-ink);
+  background:
+    linear-gradient(#fffaf0, #fffaf0) padding-box,
+    var(--ds-sr) border-box;
+  box-shadow: none;
+}
+.collab-offers .collab-card.rarity-SSR .collab-card-front {
+  color: var(--ds-ink);
+  background:
+    linear-gradient(#fffdf6, #fffdf6) padding-box,
+    var(--ds-ssr) border-box;
+  box-shadow: 0 0 16px rgba(246, 215, 122, 0.6);
+}
+.collab-offers .collab-card.chosen .collab-card-front {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+  box-shadow:
+    0 0 0 7px rgba(246, 215, 122, 0.55),
+    0 0 26px rgba(246, 215, 122, 0.9);
+}
+.collab-offers .collab-faces {
+  display: flex;
+  flex: none;
+}
+.collab-offers .collab-faces .ds-face + .ds-face {
+  margin-left: -12px;
+}
+.collab-offers .collab-face-blank {
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--ds-placeholder);
+}
+.collab-offers .collab-card-body {
+  align-items: flex-start;
+  text-align: left;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.collab-offers .collab-card-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.collab-offers .collab-rarity {
+  flex: none;
+  padding: 0 8px;
+  border-radius: var(--ds-r-badge);
+  color: var(--ds-ink);
+  background: var(--ds-r);
+  font-family: var(--ds-font-num);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.collab-offers .rarity-SR .collab-rarity {
+  color: var(--ds-gold-ink);
+  background: var(--ds-sr);
+}
+.collab-offers .rarity-SSR .collab-rarity {
+  color: var(--ds-ink);
+  background: var(--ds-ssr);
+}
+.collab-offers .collab-pair {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.collab-offers .collab-scene {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.collab-offers .collab-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.collab-offers .collab-chips .ds-chip-static {
+  font-size: 0.72rem;
+}
+.collab-offers .collab-note {
+  margin: 8px 0 0;
+  color: var(--ds-ink-3);
+  font-size: 0.8rem;
+  text-align: center;
+}
+.collab-offers .collab-draw-actions {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 8px;
+  margin-top: 10px;
+}
+.collab-offers .collab-draw-actions .collab-go {
+  flex: 1;
+  min-width: 0;
+}
+.collab-offers .collab-draw-actions .collab-later {
+  flex: none;
+  min-width: 0;
+}

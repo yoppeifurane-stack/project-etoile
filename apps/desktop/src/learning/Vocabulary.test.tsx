@@ -33,7 +33,7 @@ describe('learning screen (T5-07)', () => {
     fireEvent.click(right!);
     await screen.findByText('✔ 正解');
     await screen.findByText('+3 IT');
-    fireEvent.click(screen.getByRole('button', { name: '次へ ▶' }));
+    fireEvent.click(screen.getByRole('button', { name: '次へ' }));
     await waitFor(() => expect(screen.queryByText('✔ 正解')).toBeNull());
   });
 

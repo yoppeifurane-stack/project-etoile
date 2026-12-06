@@ -24,6 +24,9 @@ describe('collab cards (T12-08)', () => {
         expect(level.get(c.costume)).toBe(0);
         expect(c.partnerName).toBe('ソフィー');
         expect(c.sceneTitle).not.toBe(c.scene);
+        // T12-15: both faces for the card's pictures.
+        expect(r.faces?.[c.partner]?.portrait.seed).toBeTypeOf('number');
+        expect(r.faces?.[c.guest]?.portrait.seed).toBeTypeOf('number');
       }
     }
     const a = ((await runJob({ kind: 'collabCards', partner: 'sophie', seed: 'ticket:1', recent: [] }, db)) as { data: CollabCards }).data;

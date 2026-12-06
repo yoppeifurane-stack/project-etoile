@@ -396,7 +396,7 @@ async function main() {
       await page.locator('.learn-feedback').waitFor({ timeout: 60_000 });
       await check('learning-answer', false, v.name, v.layout, true);
       await page.locator('.learn-next').click();
-      await page.getByRole('button', { name: '終える' }).click();
+      await page.getByRole('button', { name: 'やめる' }).click();
       await page.locator('.learn-end').waitFor({ timeout: 60_000 });
       await check('learning-end', false, v.name, v.layout, true);
       await page.getByRole('button', { name: '学習の最初へ' }).click();
@@ -598,7 +598,7 @@ async function main() {
           // To the final score and the report (T10-04), then back to the viewer to turn the screen.
           // On to the end: the halftime panel stops it once.
           // The viewer playing (T10-09): the guide over it, then this play and the commentary.
-          await clickText('button', '4倍');
+          await clickText('button', '×4');
           await page.waitForTimeout(2500);
           await record('match-viewer');
           await clickText('.guide-card button', 'わかった');
@@ -612,7 +612,7 @@ async function main() {
               await record('match-halftime');
             }
             await clickText('button', '後半へ');
-            await clickText('button', '結果まで');
+            await clickText('button', '結果だけ見る');
             await page.waitForTimeout(500);
           }
           await record('match-final');

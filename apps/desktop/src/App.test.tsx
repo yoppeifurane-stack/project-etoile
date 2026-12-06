@@ -362,7 +362,7 @@ describe('App (T3-03, T3-04)', () => {
     await screen.findByRole('region', { name: '試合観戦' }, { timeout: 30_000 });
     // Autosaved at each new turn and before the game (docs/02 §13): the three slots rotate.
     expect((await store.list()).filter((s) => s.slot.startsWith('auto'))).toHaveLength(3);
-    fireEvent.click(button('結果まで'));
+    fireEvent.click(button('結果だけ見る'));
     const half = await screen.findByRole('region', { name: 'ハーフタイム' });
     expect(half.textContent).toMatch(/相手の守備：.+ブリッツ \d+%/);
     // The commentary and 「このプレー」 with 「なぜ？」.

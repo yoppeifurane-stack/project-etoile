@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { MatchStartData } from '../ipc/protocol.ts';
 import { PORTRAIT_QUERY } from '../ui/media.ts';
-import { MatchViewer } from './MatchViewer.tsx';
+import { MatchViewer, playTag } from './MatchViewer.tsx';
 
 afterEach(() => {
   cleanup();
@@ -18,7 +18,7 @@ const portrait = () =>
   vi.spyOn(globalThis, 'matchMedia' as never).mockImplementation(((q: string) => ({ matches: q === PORTRAIT_QUERY, addEventListener() {}, removeEventListener() {} })) as never);
 
 describe('the match viewer (T10-09)', () => {
-  it('portrait: the score big, a tab for this play or the commentary, the five speeds with icons', () => {
+  it('portrait: the score big, a tab for this play or the commentary, the pace ×1 ×2 ×4, the pause and 「結果だけ見る」 (T12-15)', () => {
     portrait();
     render(<MatchViewer start={start} initialSpeed="pause" onFinish={async () => ({}) as never} onClose={() => {}} />);
     const view = screen.getByRole('region', { name: '試合観戦' });
@@ -31,9 +31,12 @@ describe('the match viewer (T10-09)', () => {
     fireEvent.click(log!);
     expect(view.querySelector('.match-columns')!.classList.contains('pane-log')).toBe(true);
     const speeds = within(view).getByRole('group', { name: '表示速度' });
-    expect(within(speeds).getAllByRole('button').map((b) => b.textContent)).toEqual(['通常', '4倍', 'キープレー', '結果まで', '停止']);
-    expect(speeds.querySelectorAll('svg.icon')).toHaveLength(5);
-    expect(within(speeds).getByRole('button', { name: '停止' }).getAttribute('aria-pressed')).toBe('true');
+    // T12-15: the pace ×1 ×2 ×4, the pause round, 「結果だけ見る」.
+    expect(within(speeds).getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())).toEqual(['×1', '×2', '×4', '一時停止', '結果だけ見る']);
+    const pause = within(speeds).getByRole('button', { name: '一時停止' });
+    expect(pause.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(pause);
+    expect(within(speeds).getByRole('button', { name: '×1' }).getAttribute('aria-pressed')).toBe('true');
   });
   it('the desktop: both columns, no tabs', () => {
     render(<MatchViewer start={start} initialSpeed="pause" onFinish={async () => ({}) as never} onClose={() => {}} />);
@@ -42,5 +45,17 @@ describe('the match viewer (T10-09)', () => {
     expect(within(view).queryByRole('tablist')).toBeNull();
     expect(within(view).getByRole('region', { name: '実況' })).toBeTruthy();
     expect(within(view).getByRole('region', { name: 'このプレー' })).toBeTruthy();
+  });
+  it("a play card's tag (T12-15): a score or a turnover first, then the kind", () => {
+    const p = (x: Partial<{ kind: string; result: string; scoreType: string; turnover: string }>) => playTag({ kind: 'RUN', result: 'RUN', ...x });
+    expect(p({ kind: 'PASS', result: 'COMPLETE', scoreType: 'TOUCHDOWN' })).toBe('TD');
+    expect(p({ kind: 'PASS', result: 'INTERCEPTION', turnover: 'INT' })).toBe('INT');
+    expect(p({ result: 'FUMBLE', turnover: 'FUMBLE' })).toBe('FUMBLE');
+    expect(p({ kind: 'PASS', result: 'SACK' })).toBe('SACK');
+    expect(p({ result: 'PENALTY_DEFENSE' })).toBe('PENALTY');
+    expect(p({})).toBe('RUN');
+    expect(p({ kind: 'FIELD_GOAL', result: 'FG_GOOD', scoreType: 'FIELD_GOAL' })).toBe('FIELD_GOAL');
+    expect(p({ kind: 'KICKOFF', result: 'KICK_RETURN' })).toBe('KICKOFF');
+    expect(p({ kind: 'KNEEL', result: 'KNEEL' })).toBe('OTHER');
   });
 });
