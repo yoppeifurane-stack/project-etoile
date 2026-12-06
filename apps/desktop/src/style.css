@@ -271,8 +271,10 @@ input[aria-invalid='true'] {
 .roster-table tr.clickable {
   cursor: pointer;
 }
-.roster-table tr.clickable:hover {
-  background: color-mix(in srgb, currentColor 6%, transparent);
+@media (hover: hover) {
+  .roster-table tr.clickable:hover {
+    background: color-mix(in srgb, currentColor 6%, transparent);
+  }
 }
 button.sort,
 button.link {
@@ -2032,9 +2034,11 @@ button {
   cursor: pointer;
   transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease), transform 0.08s var(--ease);
 }
-button:hover:not(:disabled) {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+@media (hover: hover) {
+  button:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
 }
 button:active:not(:disabled) {
   transform: translateY(1px);
@@ -2049,9 +2053,11 @@ button.primary,
   border-color: var(--accent);
   color: var(--accent-ink);
 }
-button.primary:hover:not(:disabled),
-.stage-commands .primary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--accent) 85%, #000);
+@media (hover: hover) {
+  button.primary:hover:not(:disabled),
+  .stage-commands .primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--accent) 85%, #000);
+  }
 }
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -2093,8 +2099,10 @@ fieldset {
   position: relative;
   border-radius: 0;
 }
-.sidebar button:hover:not(:disabled) {
-  background: var(--accent-soft);
+@media (hover: hover) {
+  .sidebar button:hover:not(:disabled) {
+    background: var(--accent-soft);
+  }
 }
 .sidebar button.active {
   background: var(--accent-soft);
@@ -2130,8 +2138,10 @@ fieldset {
 .roster-table td {
   border-bottom-color: var(--line);
 }
-.roster-table tr.clickable:hover {
-  background: var(--accent-soft);
+@media (hover: hover) {
+  .roster-table tr.clickable:hover {
+    background: var(--accent-soft);
+  }
 }
 .tabs button[aria-selected='true'] {
   outline: none;
@@ -2177,9 +2187,11 @@ fieldset {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.25);
 }
-.stage-dialogue button:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: var(--gold-hi);
+@media (hover: hover) {
+  .stage-dialogue button:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: var(--gold-hi);
+  }
 }
 .stage-art,
 .stage-portrait {
@@ -2303,9 +2315,11 @@ fieldset {
   background: #ffffff;
   border-color: #cfd5df;
 }
-.stage-commands button:hover:not(:disabled) {
-  background: #e3e9f6;
-  border-color: #23407a;
+@media (hover: hover) {
+  .stage-commands button:hover:not(:disabled) {
+    background: #e3e9f6;
+    border-color: #23407a;
+  }
 }
 .stage-commands .primary {
   color: #ffffff;
@@ -4091,4 +4105,32 @@ body {
   .slot-card {
     min-height: calc(45px / var(--fit-zoom, 1));
   }
+}
+
+
+/* T11-01 (Phase 11): the shared controls. A hover colour only where there is a pointer that hovers
+   (on a touch screen it stayed on the last tab tapped). While someone talks on the stage the
+   commands step aside. The tabs have an icon; the one chosen is in the team's accent. */
+.stage.talking .stage-commands {
+  display: none;
+}
+@media (max-width: 700px) {
+  .tabbar button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 0.75rem;
+  }
+  .tabbar button.active {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+}
+.growth-up {
+  top: 2px;
+}
+.growth-list {
+  padding-top: 4px;
 }

@@ -82,7 +82,7 @@ export function WeekGrowth({
       onClose={onClose}
       className="week-growth"
       footer={
-        <button type="button" className="use-go" onClick={tap}>
+        <button type="button" className="primary main-action" onClick={tap}>
           {all ? t('growth.close') : t('growth.skip')}
         </button>
       }

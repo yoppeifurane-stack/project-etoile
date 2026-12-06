@@ -234,7 +234,9 @@ export function Stage({
       </section>
     );
   return (
-    <section className="stage" data-scene={scene.key} aria-label={t('stage.heading')}>
+    // While someone talks (an event, what came of it, the guide, an outing being arranged) the
+    // commands step aside (T11-01): nothing looks pressable but greyed, the picture gets the room.
+    <section className={`stage${idle ? '' : ' talking'}`} data-scene={scene.key} aria-label={t('stage.heading')}>
       {backdrop}
       <header className="stage-header">
         <p>

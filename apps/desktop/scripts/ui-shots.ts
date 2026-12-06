@@ -276,6 +276,7 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
   // The match: on to week 1, the team's state before it, watched, the result, then the week's growth.
   await step('match', async () => {
     await home();
+    await settle();
     await clickText('button', 'チームの状況');
     await page.waitForTimeout(500);
     for (let i = 0; i < 12 && (await page.getByRole('button', { name: '観戦する' }).count()) === 0; i++) {
