@@ -57,7 +57,7 @@ describe('the bulk add takes a collab picture into its request (T12-09)', () => 
     await screen.findByText(/コラボの絵 1枚を依頼書に入れました。/);
     expect(screen.getByText(/collab_9\.png：その番号の依頼書がありません。/)).toBeTruthy();
     expect(got.map((g) => g[0])).toEqual([4]);
-    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.queryByRole('list', { name: '割り当ての確認' })).toBeNull();
   });
 });
 

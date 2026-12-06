@@ -7,6 +7,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '../ui/icons/index.ts';
+import { Button, Picker, Segmented } from '../ui/controls.tsx';
 import type { Advice, DefensePreview, OffensePreview } from '@etoile/core';
 import type { GameplanData, GameplanPlan, GameplanPlayer } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
@@ -56,6 +57,10 @@ export const familyLine = (o: OffensePreview, n = 5) =>
     .map((x) => `${tk(`family.${x.family}`)} ${Math.round(x.pct)}%`)
     .join('・');
 
+/**
+ * One setting with a few choices: its name and a switch (T12-16: instead of a pull-down).
+ * @see docs/06_ui_ux.md §3.2
+ */
 export function Choice<T extends string | number>({
   label,
   value,
@@ -70,19 +75,15 @@ export function Choice<T extends string | number>({
   onChange: (v: T) => void;
 }) {
   return (
-    <label className="gp-row">
-      <span>{label}</span>
-      <select
+    <div className="gp-row">
+      <span className="gp-label">{label}</span>
+      <Segmented
+        label={label}
         value={String(value)}
-        onChange={(e) => onChange(options.find((o) => String(o) === e.target.value)!)}
-      >
-        {options.map((o) => (
-          <option key={String(o)} value={String(o)}>
-            {text(o)}
-          </option>
-        ))}
-      </select>
-    </label>
+        options={options.map((o) => ({ id: String(o), label: text(o) }))}
+        onChange={(k) => onChange(options.find((o) => String(o) === k)!)}
+      />
+    </div>
   );
 }
 
@@ -135,8 +136,8 @@ export function PlanFields({
     <div className="gp-columns">
       <fieldset>
         <legend>{t('gameplan.offense')}</legend>
-        <label className="gp-row">
-          <span>{t('gameplan.passRatio')}</span>
+        <label className="gp-row gp-range">
+          <span className="gp-label">{t('gameplan.passRatio')}</span>
           <input
             type="range"
             min={30}
@@ -172,17 +173,17 @@ export function PlanFields({
           onChange={(v) => setO({ deepShots: v })}
         />
         {([0, 1] as const).map((k) => (
-          <label key={k} className="gp-row">
-            <span>{t('gameplan.featured', { n: k + 1 })}</span>
-            <select value={featured[k]} onChange={(e) => setFeatured(k, e.target.value)}>
-              <option value="">{t('gameplan.none')}</option>
-              {featuredPool.map((p) => (
-                <option key={p.id} value={p.id} disabled={featured[1 - k] === p.id}>
-                  {playerLabel(p)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Picker
+            key={k}
+            className="gp-picker"
+            label={t('gameplan.featured', { n: k + 1 })}
+            value={featured[k]!}
+            options={[
+              { id: '', label: t('gameplan.none') },
+              ...featuredPool.map((p) => ({ id: p.id, label: playerLabel(p), disabled: featured[1 - k] === p.id })),
+            ]}
+            onChange={(id) => setFeatured(k, id)}
+          />
         ))}
         <Choice
           label={t('gameplan.qbDiscretion')}
@@ -231,39 +232,24 @@ export function PlanFields({
           text={(v) => tk(`gameplan.front.${v}`)}
           onChange={(v) => setD({ baseFront: v })}
         />
-        <label className="gp-row">
-          <span>{t('gameplan.shadow')}</span>
-          <select
-            value={d.cbShadow ?? ''}
-            aria-label={t('gameplan.shadow')}
-            onChange={(e) => setOptional('cbShadow', e.target.value)}
-          >
-            <option value="">{t('gameplan.off')}</option>
-            {d.cbShadow && !oppWrs.some((p) => p.id === d.cbShadow) && (
-              <option value={d.cbShadow}>{t('gameplan.otherPlayer')}</option>
-            )}
-            {oppWrs.map((p) => (
-              <option key={p.id} value={p.id}>
-                {t('gameplan.shadowOn', { player: playerLabel(p) })}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="gp-row">
-          <span>{t('gameplan.spy')}</span>
-          <select
-            value={d.qbSpy ?? ''}
-            aria-label={t('gameplan.spy')}
-            onChange={(e) => setOptional('qbSpy', e.target.value)}
-          >
-            <option value="">{t('gameplan.off')}</option>
-            {spyPool.map((p) => (
-              <option key={p.id} value={p.id}>
-                {playerLabel(p)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Picker
+          className="gp-picker"
+          label={t('gameplan.shadow')}
+          value={d.cbShadow ?? ''}
+          options={[
+            { id: '', label: t('gameplan.off') },
+            ...(d.cbShadow && !oppWrs.some((p) => p.id === d.cbShadow) ? [{ id: d.cbShadow, label: t('gameplan.otherPlayer') }] : []),
+            ...oppWrs.map((p) => ({ id: p.id, label: t('gameplan.shadowOn', { player: playerLabel(p) }) })),
+          ]}
+          onChange={(v) => setOptional('cbShadow', v)}
+        />
+        <Picker
+          className="gp-picker"
+          label={t('gameplan.spy')}
+          value={d.qbSpy ?? ''}
+          options={[{ id: '', label: t('gameplan.off') }, ...spyPool.map((p) => ({ id: p.id, label: playerLabel(p) }))]}
+          onChange={(v) => setOptional('qbSpy', v)}
+        />
         <p className="help">{t('gameplan.manOnly')}</p>
         {rotation && (
           <Choice
@@ -333,7 +319,7 @@ export function Gameplan({
     <section className="gameplan" aria-label={t('gameplan.heading')}>
       <h2>{t('gameplan.heading')}</h2>
       {opp ? (
-        <div className="gp-opponent">
+        <div className="gp-opponent ds-panel">
           <h3>
             {t('gameplan.opponent', {
               turn: opp.turnCode,
@@ -393,9 +379,8 @@ export function Gameplan({
                 ))}
               </ol>
             )}
-            <button
-              type="button"
-              className="icon-button"
+            <Button
+              variant="secondary"
               disabled={advice.length === 0}
               onClick={() => {
                 setMessage(t('gameplan.applied'));
@@ -403,7 +388,7 @@ export function Gameplan({
               }}
             >
               <Icon name="check" size={18} /> {t('gameplan.applyAdvice')}
-            </button>
+            </Button>
           </div>
         </div>
       ) : (
@@ -412,21 +397,22 @@ export function Gameplan({
       {/* The one main step (T10-09): saving for the next opponent (the standing plan without one). */}
       <div className="toolbar main-actions">
         {opp && (
-          <button
-            type="button"
-            className="primary main-action"
-            disabled={busy || (!dirty && forOpponent)}
-            onClick={() => save(true)}
-          >
+          <Button variant="primary" big className="main-action" disabled={busy || (!dirty && forOpponent)} onClick={() => save(true)}>
             <Icon name="save" size={20} /> {t('gameplan.saveOpponent', { name: opp.club.abbr })}
-          </button>
+          </Button>
         )}
-        <button type="button" className={opp ? 'icon-button' : 'primary main-action'} disabled={busy || !dirty} onClick={() => save(false)}>
+        <Button
+          variant={opp ? 'secondary' : 'primary'}
+          big={!opp}
+          className={opp ? '' : 'main-action'}
+          disabled={busy || !dirty}
+          onClick={() => save(false)}
+        >
           <Icon name="save" size={opp ? 18 : 20} /> {t('gameplan.saveStanding')}
-        </button>
-        <button type="button" className="icon-button" disabled={busy || !dirty} onClick={() => setPlan(saved)}>
+        </Button>
+        <Button disabled={busy || !dirty} onClick={() => setPlan(saved)}>
           <Icon name="undo" size={18} /> {t('gameplan.revert')}
-        </button>
+        </Button>
         {dirty && <span className="help">{t('gameplan.dirty')}</span>}
         {forOpponent && opp && (
           <span className="help">{t('gameplan.usingOpponent', { name: opp.club.abbr })}</span>
@@ -443,7 +429,7 @@ export function Gameplan({
         oppPlayers={opp?.players ?? []}
         rotation
       />
-      <div className="gp-preview" aria-label={t('gameplan.preview')}>
+      <div className="gp-preview ds-panel" aria-label={t('gameplan.preview')}>
         <h3>{t('gameplan.preview')}</h3>
         <p>
           {t('gameplan.previewOffense', {

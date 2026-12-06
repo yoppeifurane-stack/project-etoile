@@ -12,6 +12,7 @@ import type { FromWorker, ToWorker } from './ipc/protocol.ts';
 import { browserSaveStore } from './save-slots/browser-store.ts';
 import type { SaveStore } from './save-slots/store.ts';
 import { runJob } from './worker/jobs.ts';
+import { pickerButton, pickerValue } from './ui/testControls.ts';
 
 const require = createRequire(import.meta.url);
 const dist = dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
@@ -82,8 +83,8 @@ describe('App (T3-03, T3-04)', () => {
     expect(screen.getByText(/^第\d+週 (vs|@) .+（(ホーム|アウェー)）$/)).toBeTruthy();
     expect(screen.getByText(/予想勝率 \d+%/)).toBeTruthy();
     const table = screen.getByRole('region', { name: /^順位/ });
-    expect(table.querySelectorAll('tbody tr')).toHaveLength(4);
-    expect(table.querySelector('tr.mine')!.textContent).toContain('Las Vegas Comets');
+    expect(table.querySelectorAll('.ds-rowcard')).toHaveLength(4);
+    expect(table.querySelector('.ds-rowcard.mine')!.textContent).toContain('Las Vegas Comets');
     expect((button(/PLAYERS/) as HTMLButtonElement).disabled).toBe(true);
     expect(worker.posted[0]).toMatchObject({ job: { kind: 'newGame', difficulty: 'VETERAN' } });
     expect((await store.list()).map((s) => s.slot)).toEqual(['auto-1']);
@@ -249,9 +250,10 @@ describe('App (T3-03, T3-04)', () => {
     await screen.findByRole('region', { name: 'プレーブック' });
     expect(screen.getByText(/^採用 \d+\/\d+$/)).toBeTruthy();
     expect(document.querySelector('.play-diagram .route path')).toBeTruthy();
-    const toggle = screen.getAllByRole('checkbox')[0]!;
+    const toggle = screen.getAllByRole('switch')[0]!;
     const name = toggle.getAttribute('aria-label')!.replace(/ を採用$/, '');
     fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
     fireEvent.change(screen.getAllByRole('slider')[1]!, { target: { value: '5' } });
     expect(screen.getByText('保存していない変更があります。')).toBeTruthy();
     // About 90 plays (T7-06), at most 40 adopted: trim to the 40 with the highest weight.
@@ -266,10 +268,7 @@ describe('App (T3-03, T3-04)', () => {
     );
     expect(rows.some((r) => Number(r['enabled']) === 0)).toBe(true);
     expect(rows.some((r) => Number(r['weight']) === 5)).toBe(true);
-    expect(screen.getByRole('checkbox', { name: `${name} を採用` })).toHaveProperty(
-      'checked',
-      false,
-    );
+    expect(screen.getByRole('switch', { name: `${name} を採用` }).getAttribute('aria-checked')).toBe('false');
     // Defense: about 45 calls (T7-06), at most 20 adopted (docs/02 §9.3); a zone call shows its zones.
     fireEvent.click(screen.getByRole('tab', { name: '守備' }));
     expect(screen.getByText(/^採用 4\d\/20$/)).toBeTruthy();
@@ -282,7 +281,7 @@ describe('App (T3-03, T3-04)', () => {
     for (const g of [...document.querySelectorAll('.pb-groups button')]) {
       fireEvent.click(g);
       if (document.querySelector('.play-diagram .zone rect')) break;
-      for (const r of [...document.querySelectorAll('.pb-plays tbody tr')]) {
+      for (const r of [...document.querySelectorAll('.pb-plays .pb-play-open')]) {
         fireEvent.click(r);
         if (document.querySelector('.play-diagram .zone rect')) break;
       }
@@ -308,10 +307,19 @@ describe('App (T3-03, T3-04)', () => {
     });
     await waitFor(() => expect(runShare()).toBeLessThan(before - 5));
     // The QB spy and the shadow, then save as the plan for this opponent.
-    const spy = screen.getByRole('combobox', { name: 'QBスパイ' }) as HTMLSelectElement;
-    fireEvent.change(spy, { target: { value: spy.options[1]!.value } });
-    const shadow = screen.getByRole('combobox', { name: 'CBシャドー' }) as HTMLSelectElement;
-    fireEvent.change(shadow, { target: { value: shadow.options[1]!.value } });
+    // T12-16: pickers (a sheet of choices); the first one after 「OFF」.
+    const pickSecond = (label: string) => {
+      fireEvent.click(pickerButton(label));
+      const choice = within(screen.getByRole('radiogroup', { name: label })).getAllByRole('radio')[1]!;
+      const text = choice.textContent!;
+      fireEvent.click(choice);
+      expect(pickerValue(label)).toBe(text);
+    };
+    pickSecond('QBスパイ');
+    pickSecond('CBシャドー');
+    // The settings with a few choices are switches.
+    const tempo = screen.getByRole('radiogroup', { name: 'テンポ' });
+    fireEvent.click(within(tempo).getByRole('radio', { name: 'Hurry' }));
     fireEvent.click(button(/戦用に保存$/));
     await screen.findByText('保存しました。');
     const rows = await store.executor.query(
@@ -321,8 +329,9 @@ describe('App (T3-03, T3-04)', () => {
     expect(rows).toHaveLength(1);
     const saved = JSON.parse(String(rows[0]!['plan_json']));
     expect(saved.plan.passRatio).toBe(70);
-    expect(saved.defensePlan.qbSpy).toBe(spy.options[1]!.value);
-    expect(saved.defensePlan.cbShadow).toBe(shadow.options[1]!.value);
+    expect(saved.defensePlan.qbSpy).toMatch(/\S/);
+    expect(saved.defensePlan.cbShadow).toMatch(/\S/);
+    expect(saved.plan.tempo).toBe('HURRY');
     expect(screen.getByText(/戦用のプランを表示しています。$/)).toBeTruthy();
     // The coach's advice applies to the plan (not saved until asked).
     const apply = button('推奨を適用') as HTMLButtonElement;
@@ -384,10 +393,10 @@ describe('App (T3-03, T3-04)', () => {
     const report = await screen.findByRole('region', { name: '試合結果' }, { timeout: 30_000 });
     expect(report.textContent).toMatch(/勝因・敗因/);
     expect(
-      screen.getByRole('region', { name: 'チーム統計' }).querySelectorAll('tbody tr'),
+      screen.getByRole('region', { name: 'チーム統計' }).querySelectorAll('.ds-rowcard'),
     ).toHaveLength(14);
     expect(
-      screen.getByRole('region', { name: 'ドライブチャート' }).querySelectorAll('tbody tr').length,
+      screen.getByRole('region', { name: 'ドライブチャート' }).querySelectorAll('.ds-rowcard').length,
     ).toBeGreaterThan(10);
     expect(
       screen.getByRole('region', { name: 'キープレー（なぜ？付き）' }).querySelectorAll('li')

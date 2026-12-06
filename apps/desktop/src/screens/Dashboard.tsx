@@ -2,9 +2,12 @@
  * The dashboard, provisional (docs/06 §4.1, T3-04): next match with the strength comparison,
  * things to do, team state, news, the division table and this week's learning. Injuries,
  * morale, news and learning fill in with the week loop (Phase 4) and learning (Phase 5).
- * @see docs/06_ui_ux.md §4.1
+ * On the shared parts of the design rules (T12-16, docs/06 §3.2): buttons, toggles for the things
+ * to do, row cards for the lists and the division table.
+ * @see docs/06_ui_ux.md §4.1, §3.2
  */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { Button, Toggle } from '../ui/controls.tsx';
 import type { DashboardData } from '../ipc/protocol.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { formatRecord, formatTurn } from '../i18n/format.ts';
@@ -14,6 +17,16 @@ const tk = (k: string, v?: Readonly<Record<string, string | number>>) => t(k as 
 
 const TODO: readonly MessageKey[] = ['dash.todo.depth', 'dash.todo.plan', 'dash.todo.playbook'];
 
+/** A labelled number in a row card. */
+function Item({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <span className="lg-item">
+      <span className="lg-item-label">{label}</span> <b className="ds-num">{children}</b>
+    </span>
+  );
+}
+
+/** @see docs/06_ui_ux.md §4.1 */
 export function Dashboard({
   data,
   onWatch,
@@ -30,7 +43,7 @@ export function Dashboard({
   const [done, setDone] = useState<ReadonlySet<MessageKey>>(new Set());
   const n = data.nextMatch;
   return (
-    <div className="dashboard">
+    <div className="dashboard lg-screen">
       <section className="card" aria-label={t('dash.next')}>
         <h3>{t('dash.next')}</h3>
         {n ? (
@@ -48,43 +61,46 @@ export function Dashboard({
               {'　'}
               {t('dash.winPct', { pct: n.winPct })}
             </p>
-            {onWatch && n.thisTurn && (
-              <button type="button" className="primary" disabled={busy} onClick={onWatch}>
-                {t('dash.watch')}
-              </button>
-            )}
-            {onAdvance && n.thisTurn && (
-              <button type="button" disabled={busy} onClick={() => onAdvance(true)}>
-                {t('dash.autoPlay')}
-              </button>
+            {(onWatch || onAdvance) && n.thisTurn && (
+              <p className="dash-actions">
+                {onWatch && (
+                  <Button variant="primary" disabled={busy} onClick={onWatch}>
+                    {t('dash.watch')}
+                  </Button>
+                )}
+                {onAdvance && (
+                  <Button variant="secondary" disabled={busy} onClick={() => onAdvance(true)}>
+                    {t('dash.autoPlay')}
+                  </Button>
+                )}
+              </p>
             )}
           </>
         ) : (
           <p>{t('dash.noNext')}</p>
         )}
         {onAdvance && data.canAdvance && (
-          <p>
-            <button
-              type="button"
-              className="primary"
-              disabled={busy}
-              onClick={() => onAdvance(false)}
-            >
+          <p className="dash-actions">
+            <Button variant="primary" chevron disabled={busy} onClick={() => onAdvance(false)}>
               {t('dash.advance', { turn: formatTurn(nextTurn(data.turnCode).code) })}
-            </button>
+            </Button>
           </p>
         )}
       </section>
       {data.awards.length > 0 && (
         <section className="card" aria-label={t('dash.awards')}>
           <h3>{t('dash.awards')}</h3>
-          <ul className="plain">
+          <ul className="ds-rowcards" aria-label={t('dash.awards')}>
             {data.awards.map((a) => (
-              <li key={`${a.type}-${a.week ?? 0}-${a.rank}`}>
-                {a.week !== undefined
-                  ? t('dash.awardWeek', { week: a.week, award: tk(`award.${a.type}`) })
-                  : t('dash.awardYear', { year: a.year, award: tk(`award.${a.type}`) })}
-                ：{a.playerName ? `${a.playerName}（${a.position}・${a.team}）` : a.team}
+              <li key={`${a.type}-${a.week ?? 0}-${a.rank}`} className="ds-rowcard lg-row">
+                <span className="ds-rowcard-main">
+                  <span className="lg-name">{a.playerName ? `${a.playerName}（${a.position}・${a.team}）` : a.team}</span>
+                </span>
+                <span className="ds-chip-static">
+                  {a.week !== undefined
+                    ? t('dash.awardWeek', { week: a.week, award: tk(`award.${a.type}`) })
+                    : t('dash.awardYear', { year: a.year, award: tk(`award.${a.type}`) })}
+                </span>
               </li>
             ))}
           </ul>
@@ -92,24 +108,21 @@ export function Dashboard({
       )}
       <section className="card" aria-label={t('dash.todo')}>
         <h3>{t('dash.todo')}</h3>
-        <ul className="todo">
+        <ul className="todo dash-todo">
           {TODO.map((k) => (
             <li key={k}>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={done.has(k)}
-                  onChange={() =>
-                    setDone((s) => {
-                      const x = new Set(s);
-                      if (x.has(k)) x.delete(k);
-                      else x.add(k);
-                      return x;
-                    })
-                  }
-                />{' '}
-                {t(k)}
-              </label>
+              <Toggle
+                label={t(k)}
+                checked={done.has(k)}
+                onChange={() =>
+                  setDone((s) => {
+                    const x = new Set(s);
+                    if (x.has(k)) x.delete(k);
+                    else x.add(k);
+                    return x;
+                  })
+                }
+              />
             </li>
           ))}
         </ul>
@@ -125,9 +138,9 @@ export function Dashboard({
         {data.news.length === 0 ? (
           <p className="help">{t('dash.newsEmpty')}</p>
         ) : (
-          <ul className="news">
+          <ul className="news ds-rowcards" aria-label={t('dash.news')}>
             {data.news.map((n) => (
-              <li key={n.id} className={n.user ? 'mine' : undefined}>
+              <li key={n.id} className={`ds-rowcard lg-row lg-news${n.user ? ' mine' : ''}`}>
                 {n.kind === 'EXPANSION'
                   ? t(n.picks > 0 ? 'dash.newsExpansion' : 'dash.newsExpansionYoung', { departed: n.departed, club: n.club.name, n: n.picks })
                   : n.kind === 'BAILOUT'
@@ -149,30 +162,23 @@ export function Dashboard({
         aria-label={t('dash.standings', { division: data.user.divisionName })}
       >
         <h3>{t('dash.standings', { division: data.user.divisionName })}</h3>
-        <table className="standings">
-          <thead>
-            <tr>
-              <th />
-              <th>{t('dash.col.team')}</th>
-              <th>{t('dash.col.record')}</th>
-              <th>{t('dash.col.pf')}</th>
-              <th>{t('dash.col.pa')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.division.map((r) => (
-              <tr key={r.abbr} className={r.user ? 'mine' : ''}>
-                <td>{r.place}</td>
-                <td>
-                  <span className="swatch" style={{ background: r.colors.primary }} /> {r.name}
-                </td>
-                <td>{formatRecord(r.wins, r.losses, r.ties)}</td>
-                <td>{r.pointsFor}</td>
-                <td>{r.pointsAgainst}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ul className="ds-rowcards standings" aria-label={t('dash.standings', { division: data.user.divisionName })}>
+          {data.division.map((r) => (
+            <li key={r.abbr} className={`ds-rowcard lg-row${r.user ? ' mine' : ''}`}>
+              <span className="lg-place ds-num">{r.place}</span>
+              <span className="ds-rowcard-main">
+                <span className="lg-name">
+                  <span className="swatch" style={{ background: r.colors.primary }} aria-hidden="true" /> {r.name}
+                </span>
+                <span className="lg-meta">
+                  <Item label={t('dash.col.record')}>{formatRecord(r.wins, r.losses, r.ties)}</Item>
+                  <Item label={t('dash.col.pf')}>{r.pointsFor}</Item>
+                  <Item label={t('dash.col.pa')}>{r.pointsAgainst}</Item>
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
       </section>
       <section className="card" aria-label={t('dash.learning')}>
         <h3>{t('dash.learning')}</h3>

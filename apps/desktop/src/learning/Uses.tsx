@@ -16,6 +16,7 @@ import type { UsesApi } from './uses.ts';
 import { Icon, type IconName } from '../ui/icons/index.ts';
 import { RankBadge, UpBurst } from '../ui/status.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
+import { Button, Picker, Segmented } from '../ui/controls.tsx';
 import { director } from '../scene/director.ts';
 
 const tk = (k: string, v?: Readonly<Record<string, string | number>>) => t(k as MessageKey, v);
@@ -126,6 +127,7 @@ function WalletTile({ type, amount, left, of, drop }: { type: PointType; amount:
   );
 }
 
+/** The points screen: the wallets, the uses and the sheet of one. @see docs/02_gdd.md §10.6 */
 export function Uses({ api, wallet, onSpent, cue = directorCue }: { api: UsesApi; wallet: () => Promise<Wallet>; onSpent?: () => void; cue?: PointsCue }) {
   const [data, setData] = useState<LearningUsesData | null>(null);
   const [w, setW] = useState<Wallet | null>(null);
@@ -343,13 +345,12 @@ function UseRow({
     case 'SPECIAL_TRAINING':
       picker = (
         <>
-          <select aria-label={t('uses.player')} value={player} onChange={(e) => setPlayer(Number(e.target.value))}>
-            {data.players.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.position} {p.name}
-              </option>
-            ))}
-          </select>
+          <Picker
+            label={t('uses.player')}
+            value={String(player)}
+            options={data.players.map((p) => ({ id: String(p.id), label: `${p.position} ${p.name}` }))}
+            onChange={(id) => setPlayer(Number(id))}
+          />
           <div className="use-menus" role="radiogroup" aria-label={t('uses.menu')}>
             {data.menus.map((m) => (
               <button key={m} type="button" role="radio" aria-checked={menu === m} className="use-chip" onClick={() => setMenu(m)}>
@@ -358,14 +359,12 @@ function UseRow({
             ))}
           </div>
           {(nameOf(player)?.knacks?.length ?? 0) > 0 && (
-            <select aria-label={t('uses.knack')} value={knack} onChange={(e) => setKnack(e.target.value)}>
-              <option value="">{t('uses.knackNone')}</option>
-              {nameOf(player)!.knacks!.map((k) => (
-                <option key={k.id} value={k.id}>
-                  {t('uses.knackTeach', { name: k.name })}
-                </option>
-              ))}
-            </select>
+            <Picker
+              label={t('uses.knack')}
+              value={knack}
+              options={[{ id: '', label: t('uses.knackNone') }, ...nameOf(player)!.knacks!.map((k) => ({ id: k.id, label: t('uses.knackTeach', { name: k.name }) }))]}
+              onChange={setKnack}
+            />
           )}
         </>
       );
@@ -383,13 +382,12 @@ function UseRow({
       break;
     case 'CHEMISTRY':
       picker = (
-        <select aria-label={t('uses.unit')} value={kind} onChange={(e) => setKind(e.target.value)}>
-          {data.chemistry.map((c) => (
-            <option key={c.kind} value={c.kind}>
-              {t('uses.unitValue', { unit: tk(`uses.chem.${c.kind}`), v: fmt(c.value) })}
-            </option>
-          ))}
-        </select>
+        <Picker
+          label={t('uses.unit')}
+          value={kind}
+          options={data.chemistry.map((c) => ({ id: c.kind, label: t('uses.unitValue', { unit: tk(`uses.chem.${c.kind}`), v: fmt(c.value) }) }))}
+          onChange={setKind}
+        />
       );
       target = kind ? { kind } : null;
       {
@@ -399,13 +397,12 @@ function UseRow({
       break;
     case 'FAMILIARITY':
       picker = (
-        <select aria-label={t('uses.side')} value={side} onChange={(e) => setSide(e.target.value as 'OFF' | 'DEF')}>
-          {(['OFF', 'DEF'] as const).map((s) => (
-            <option key={s} value={s}>
-              {t('uses.sideValue', { side: tk(`uses.side.${s}`), v: fmt(data.familiarity[s]) })}
-            </option>
-          ))}
-        </select>
+        <Segmented<'OFF' | 'DEF'>
+          label={t('uses.side')}
+          options={(['OFF', 'DEF'] as const).map((s) => ({ id: s, label: t('uses.sideValue', { side: tk(`uses.side.${s}`), v: fmt(data.familiarity[s]) }) }))}
+          value={side}
+          onChange={setSide}
+        />
       );
       target = { side };
       preview = <GainBar label={tk(`uses.side.${side}`)} value={data.familiarity[side]} gain={gain ?? 0} />;
@@ -441,15 +438,12 @@ function UseRow({
         data.building.filter((b) => b.weeksLeft > 1).length === 0 ? (
           <span className="note">{t('uses.noBuilding')}</span>
         ) : (
-          <select aria-label={t('uses.facility')} value={facility} onChange={(e) => setFacility(e.target.value)}>
-            {data.building
-              .filter((b) => b.weeksLeft > 1)
-              .map((b) => (
-                <option key={b.kind} value={b.kind}>
-                  {t('uses.building', { kind: tk(`finance.facility.${b.kind}`), weeks: b.weeksLeft })}
-                </option>
-              ))}
-          </select>
+          <Picker
+            label={t('uses.facility')}
+            value={facility}
+            options={data.building.filter((b) => b.weeksLeft > 1).map((b) => ({ id: b.kind, label: t('uses.building', { kind: tk(`finance.facility.${b.kind}`), weeks: b.weeksLeft }) }))}
+            onChange={setFacility}
+          />
         );
       target = facility ? { kind: facility } : null;
       break;
@@ -459,21 +453,18 @@ function UseRow({
           <span className="note">{t('uses.noStaff')}</span>
         ) : (
           <>
-            <select aria-label={t('uses.staff')} value={staff} onChange={(e) => setStaff(Number(e.target.value))}>
-              {open.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {tk(`staff.role.${s.role}`)} {s.name}
-                </option>
-              ))}
-            </select>
-            <select aria-label={t('uses.rating')} value={rating} onChange={(e) => setRating(e.target.value)}>
-              <option value="">—</option>
-              {ratings.map((r) => (
-                <option key={r} value={r}>
-                  {tk(`uses.rating.${r}`)}
-                </option>
-              ))}
-            </select>
+            <Picker
+              label={t('uses.staff')}
+              value={String(staff)}
+              options={open.map((s) => ({ id: String(s.id), label: `${tk(`staff.role.${s.role}`)} ${s.name}` }))}
+              onChange={(id) => setStaff(Number(id))}
+            />
+            <Picker
+              label={t('uses.rating')}
+              value={rating}
+              options={[{ id: '', label: '—' }, ...ratings.map((r) => ({ id: r, label: tk(`uses.rating.${r}`) }))]}
+              onChange={setRating}
+            />
           </>
         );
       target = staff && rating ? { staffId: staff, rating } : null;
@@ -484,20 +475,21 @@ function UseRow({
           <span className="note">{t('uses.noTeaching')}</span>
         ) : (
           <>
-            <select aria-label={t('uses.teach')} value={teach} onChange={(e) => setTeach(Number(e.target.value))}>
-              {data.teaching.map((o, i) => (
-                <option key={`${o.staffId}-${o.abilityId}`} value={i}>
-                  {t('uses.teachOption', { staff: o.staff, ability: o.ability, rarity: tk(`rarity.${o.rarity}`) })}
-                </option>
-              ))}
-            </select>
-            <select aria-label={t('uses.player')} value={pupil.id} onChange={(e) => setLearner(Number(e.target.value))}>
-              {lesson.players.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {t('uses.teachPlayer', { pos: nameOf(p.id)?.position ?? '', name: nameOf(p.id)?.name ?? String(p.id), pct: Math.round(p.chance * 100) })}
-                </option>
-              ))}
-            </select>
+            <Picker
+              label={t('uses.teach')}
+              value={String(teach)}
+              options={data.teaching.map((o, i) => ({ id: String(i), label: t('uses.teachOption', { staff: o.staff, ability: o.ability, rarity: tk(`rarity.${o.rarity}`) }) }))}
+              onChange={(i) => setTeach(Number(i))}
+            />
+            <Picker
+              label={t('uses.player')}
+              value={String(pupil.id)}
+              options={lesson.players.map((p) => ({
+                id: String(p.id),
+                label: t('uses.teachPlayer', { pos: nameOf(p.id)?.position ?? '', name: nameOf(p.id)?.name ?? String(p.id), pct: Math.round(p.chance * 100) }),
+              }))}
+              onChange={(id) => setLearner(Number(id))}
+            />
           </>
         );
       target = lesson && pupil ? { staffId: lesson.staffId, abilityId: lesson.abilityId, playerId: pupil.id } : null;
@@ -507,13 +499,12 @@ function UseRow({
         data.red.length === 0 ? (
           <span className="note">{t('uses.noRed')}</span>
         ) : (
-          <select aria-label={t('uses.red')} value={red} onChange={(e) => setRed(Number(e.target.value))}>
-            {data.red.map((r, i) => (
-              <option key={`${r.playerId}-${r.abilityId}`} value={i}>
-                {t('uses.redOption', { player: r.player, ability: r.ability })}
-              </option>
-            ))}
-          </select>
+          <Picker
+            label={t('uses.red')}
+            value={String(red)}
+            options={data.red.map((r, i) => ({ id: String(i), label: t('uses.redOption', { player: r.player, ability: r.ability }) }))}
+            onChange={(i) => setRed(Number(i))}
+          />
         );
       target = data.red[red] ? { playerId: data.red[red].playerId, abilityId: data.red[red].abilityId } : null;
       break;
@@ -535,9 +526,9 @@ function UseRow({
               {message}
             </p>
           )}
-          <button type="button" className="use-go" disabled={busy || blocked !== null || target === null} onClick={() => target && onUse(target, before)}>
+          <Button variant="primary" big className="use-go" disabled={busy || blocked !== null || target === null} onClick={() => target && onUse(target, before)}>
             {blocked ?? t(again ? 'uses.again' : 'uses.use', { cost, type })}
-          </button>
+          </Button>
         </>
       }
     >

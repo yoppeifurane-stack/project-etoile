@@ -31,7 +31,7 @@ export function Scouting({ data }: { data: GameplanData }) {
         })}
       </h3>
       <div className="gp-columns">
-        <div>
+        <div className="ds-panel scout-panel">
           <h4>{t('scouting.offense')}</h4>
           <dl className="kv">
             <dt>{t('scouting.lean')}</dt>
@@ -54,7 +54,7 @@ export function Scouting({ data }: { data: GameplanData }) {
             )}
           </dl>
         </div>
-        <div>
+        <div className="ds-panel scout-panel">
           <h4>{t('scouting.defense')}</h4>
           <dl className="kv">
             <dt>{t('scouting.coverages')}</dt>
@@ -70,28 +70,22 @@ export function Scouting({ data }: { data: GameplanData }) {
         </div>
       </div>
       <h4>{t('scouting.keyPlayers')}</h4>
-      <table className="pb-plays">
-        <thead>
-          <tr>
-            <th>{t('scouting.col.player')}</th>
-            <th>OVR</th>
-            <th>{t('scouting.col.abilities')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {opp.players.map((p) => (
-            <tr key={p.id}>
-              <td>{playerLabel(p)}</td>
-              <td>{p.ovr}</td>
-              <td>
-                {p.abilities.length === 0
-                  ? '—'
-                  : p.abilities.map((a) => <AbilityChip key={a.nameJa} a={a} />)}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <ul className="ds-rowcards scout-players" aria-label={t('scouting.keyPlayers')}>
+        {opp.players.map((p) => (
+          <li key={p.id} className="ds-rowcard">
+            <span className="ds-rowcard-main">
+              <b className="scout-name">{playerLabel(p)}</b>
+              <span className="scout-abilities">
+                <small>{t('scouting.col.abilities')}</small>{' '}
+                {p.abilities.length === 0 ? '—' : p.abilities.map((a) => <AbilityChip key={a.nameJa} a={a} />)}
+              </span>
+            </span>
+            <span className="scout-ovr">
+              <small>OVR</small> <b className="ds-num">{p.ovr}</b>
+            </span>
+          </li>
+        ))}
+      </ul>
       <p className="help">{t('scouting.note')}</p>
     </section>
   );

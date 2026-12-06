@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { LearningUsesData } from '../ipc/protocol.ts';
 import { Uses, pointsFor, trainingPreview } from './Uses.tsx';
+import { choose } from '../ui/testControls.ts';
 
 afterEach(cleanup);
 
@@ -94,7 +95,10 @@ describe('the points screen (T5-08, T10-07)', () => {
     fireEvent.click(screen.getByRole('button', { name: /コーチ伝授の特訓/ }));
     let sheet = await screen.findByRole('dialog');
     expect(within(sheet).getByText('S Ray：テスト（レア）')).toBeTruthy();
-    fireEvent.change(within(sheet).getByLabelText('選手'), { target: { value: '8' } });
+    // T12-16: the learner from a picker's sheet (no pull-down).
+    expect(sheet.querySelector('select')).toBeNull();
+    choose('選手', /C Dunn/, sheet);
+    sheet = await screen.findByRole('dialog');
     fireEvent.click(within(sheet).getByRole('button', { name: '使う（IT 200）' }));
     await waitFor(() => expect(spend).toHaveBeenCalledWith('COACH_TEACHING', { staffId: 3, abilityId: 'QB_X', playerId: 8 }, expect.any(Function)));
     fireEvent.click(within(sheet).getByRole('button', { name: '閉じる' }));

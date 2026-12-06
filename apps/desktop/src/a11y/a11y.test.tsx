@@ -1,11 +1,12 @@
 /** Accessibility (T7-05, docs/06 §7): the settings on the root, kept on the device; the keyboard. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { applyPrefs, DEFAULT_PREFS, loadPrefs } from './prefs.ts';
 import { AccessibilitySettings } from './AccessibilitySettings.tsx';
 import { HelpPanel } from '../help/HelpPanel.tsx';
 import { Term } from '../help/Term.tsx';
 import { Layout } from '../screens/Layout.tsx';
+import { choose, isOn, pickerValue, toggleSwitch } from '../ui/testControls.ts';
 
 afterEach(() => {
   cleanup();
@@ -17,13 +18,15 @@ describe('the accessibility settings (docs/06 §7)', () => {
   it('text size, zoom and less motion on the root, and the same at the next start', () => {
     render(<AccessibilitySettings />);
     const root = document.documentElement;
-    fireEvent.change(screen.getByRole('combobox', { name: '文字の大きさ' }), {
-      target: { value: 'L' },
-    });
-    fireEvent.change(screen.getByRole('combobox', { name: '画面の拡大率' }), {
-      target: { value: '130' },
-    });
-    fireEvent.click(screen.getByRole('checkbox', { name: /動きを減らす/ }));
+    // T12-16: a switch for the size, a sheet for the zoom, a toggle for the motion (no standard controls).
+    expect(document.querySelector('.a11y-settings select, .a11y-settings input')).toBeNull();
+    fireEvent.click(within(screen.getByRole('radiogroup', { name: '文字の大きさ' })).getByRole('radio', { name: '大' }));
+    expect(pickerValue('画面の拡大率')).toBe('100%');
+    choose('画面の拡大率', '130%');
+    expect(pickerValue('画面の拡大率')).toBe('130%');
+    expect(isOn(/動きを減らす/)).toBe(false);
+    fireEvent.click(toggleSwitch(/動きを減らす/));
+    expect(isOn(/動きを減らす/)).toBe(true);
     expect(root.dataset['text']).toBe('L');
     expect(root.style.getPropertyValue('--ui-zoom')).toBe('1.3');
     expect(root.dataset['motion']).toBe('reduce');

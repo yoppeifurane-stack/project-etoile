@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 import { t } from '../i18n/index.ts';
+import { Picker, Segmented, Toggle } from '../ui/controls.tsx';
 import {
   applyPrefs,
   loadPrefs,
@@ -13,6 +14,7 @@ import {
   type TextSize,
 } from './prefs.ts';
 
+/** The accessibility block of the settings. @see docs/06_ui_ux.md §7 */
 export function AccessibilitySettings() {
   const [p, setP] = useState<A11yPrefs>(loadPrefs);
   const set = (x: Partial<A11yPrefs>) => {
@@ -20,41 +22,27 @@ export function AccessibilitySettings() {
     setP(next);
     applyPrefs(next);
   };
+  // T12-16: a switch for the three sizes, a sheet for the seven zooms, toggles instead of checkboxes.
   return (
     <fieldset className="a11y-settings">
       <legend>{t('a11y.heading')}</legend>
-      <label className="choice">
-        <span>{t('a11y.text')}</span>
-        <select value={p.text} onChange={(e) => set({ text: e.target.value as TextSize })}>
-          {TEXT_SIZES.map((s) => (
-            <option key={s} value={s}>
-              {t(`a11y.text.${s}`)}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="choice">
-        <span>{t('a11y.zoom')}</span>
-        <select value={p.zoom} onChange={(e) => set({ zoom: Number(e.target.value) })}>
-          {ZOOMS.map((z) => (
-            <option key={z} value={z}>
-              {t('a11y.zoomValue', { n: z })}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="choice">
-        <input
-          type="checkbox"
-          checked={p.reduceMotion}
-          onChange={(e) => set({ reduceMotion: e.target.checked })}
+      <div className="settings-line">
+        <span className="settings-line-label">{t('a11y.text')}</span>
+        <Segmented<TextSize>
+          label={t('a11y.text')}
+          options={TEXT_SIZES.map((s) => ({ id: s, label: t(`a11y.text.${s}`) }))}
+          value={p.text}
+          onChange={(text) => set({ text })}
         />
-        <span>{t('a11y.motion')}</span>
-      </label>
-      <label className="choice">
-        <input type="checkbox" checked={p.stageEnter} onChange={(e) => set({ stageEnter: e.target.checked })} />
-        <span>{t('a11y.stageEnter')}</span>
-      </label>
+      </div>
+      <Picker
+        label={t('a11y.zoom')}
+        value={String(p.zoom)}
+        options={ZOOMS.map((z) => ({ id: String(z), label: t('a11y.zoomValue', { n: z }) }))}
+        onChange={(z) => set({ zoom: Number(z) })}
+      />
+      <Toggle label={t('a11y.motion')} checked={p.reduceMotion} onChange={(reduceMotion) => set({ reduceMotion })} />
+      <Toggle label={t('a11y.stageEnter')} checked={p.stageEnter} onChange={(stageEnter) => set({ stageEnter })} />
       <p className="help">{t('a11y.note')}</p>
     </fieldset>
   );

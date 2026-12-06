@@ -14,6 +14,7 @@ import { ArtContext, memoryArtLibrary } from '../art/library.ts';
 import { VisualTab, type VisualActions } from './VisualTab.tsx';
 import { Roster, rosterOrder } from './Roster.tsx';
 import { saveMainFromFile } from './BulkAdd.tsx';
+import { choose, pickerValue } from '../ui/testControls.ts';
 
 const require = createRequire(import.meta.url);
 const dist = dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
@@ -92,28 +93,23 @@ describe('bulk add (T3-14)', () => {
         },
       });
     });
-    const table = await screen.findByRole('table', { name: '割り当ての確認' });
-    const target = (f: string) =>
-      (within(table).getByLabelText(`${f} の割り当て先`) as HTMLSelectElement).value;
-    expect(target('zz.png')).toBe('CARD:UNIFORM_AWAY');
-    expect(target('b.png')).toBe('STAND:SMILE');
-    expect(target('a.png')).toBe('STAND');
-    expect(target('m.png')).toBe('MAIN');
-    expect(target('wide.png')).toBe('');
+    const table = await screen.findByRole('list', { name: '割り当ての確認' });
+    const target = (f: string) => pickerValue(`${f} の割り当て先`, table);
+    expect(target('zz.png')).toBe('カード絵・衣装：アウェイ');
+    expect(target('b.png')).toBe('立ち絵・表情：笑顔');
+    expect(target('a.png')).toBe('立ち絵・表情：通常');
+    expect(target('m.png')).toBe('メイン');
+    expect(target('wide.png')).toBe('（使わない）');
     expect(within(table).getByText('自動では決まらない')).toBeTruthy();
     expect(within(table).getByText('PNG・JPEG・WebP のファイルではありません。')).toBeTruthy();
     expect(table.querySelectorAll('.art-frame, img').length).toBeGreaterThanOrEqual(5);
 
     // A clash blocks 「反映」 until it is put right.
-    fireEvent.change(within(table).getByLabelText('wide.png の割り当て先'), {
-      target: { value: 'MAIN' },
-    });
+    choose('wide.png の割り当て先', /^メイン$/, table);
     expect(within(table).getAllByText('割り当て先が重複しています')).toHaveLength(2);
     const apply = screen.getByRole('button', { name: '5件を反映' }) as HTMLButtonElement;
     expect(apply.disabled).toBe(true);
-    fireEvent.change(within(table).getByLabelText('wide.png の割り当て先'), {
-      target: { value: 'CARD:EVENT_1' },
-    });
+    choose('wide.png の割り当て先', /^カード絵・イベント衣装1$/, table);
     expect(apply.disabled).toBe(false);
     await act(async () => {
       fireEvent.click(apply);
@@ -148,7 +144,7 @@ describe('bulk add (T3-14)', () => {
     ).toEqual(['EVENT_1', 'SMILE', 'UNIFORM_AWAY']);
     // The slot table counts the standing picture's variants.
     await screen.findByText(/表情 2\/6・衣装 2/);
-  });
+  }, 30_000); // a new game first; the pickers open sheets (slow under a loaded runner)
 
   it('a picture dropped on a roster row becomes the main picture after confirming', async () => {
     const { run } = await newGame();

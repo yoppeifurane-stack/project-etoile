@@ -20,6 +20,7 @@ import {
 import { t } from '../i18n/index.ts';
 import { tk } from '../players/parts.tsx';
 import { useArt } from './library.ts';
+import { Button, Picker, Segmented, Toggle } from '../ui/controls.tsx';
 
 const SLOTS: readonly PromptSlot[] = ['CARD', 'ICON', 'STAND', 'MAIN'];
 
@@ -83,53 +84,38 @@ export function PromptHelper({
     <section className="card prompt-helper" aria-label={t('prompt.heading')}>
       <h3>{t('prompt.heading')}</h3>
       <div className="prompt-options">
-        <label>
-          {t('prompt.slot')}
-          <select value={slot} onChange={(e) => setSlot(e.target.value as PromptSlot)}>
-            {SLOTS.map((s) => (
-              <option key={s} value={s}>
-                {tk(`visual.slot.${s}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          {t('prompt.expression')}
-          <select
-            value={expression}
-            onChange={(e) => setExpression(e.target.value as ExpressionCode)}
-          >
-            {EXPRESSIONS.map((x) => (
-              <option key={x} value={x}>
-                {tk(`visual.expr.${x}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          {t('prompt.outfit')}
-          <select value={outfit} onChange={(e) => setOutfit(e.target.value as OutfitCode)}>
-            {OUTFITS.map((x) => (
-              <option key={x} value={x}>
-                {tk(`visual.outfit.${x}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <input type="checkbox" checked={helmet} onChange={(e) => setHelmet(e.target.checked)} />
-          {t('prompt.helmet')}
-        </label>
-        <label>
-          {t('prompt.template')}
-          <select value={template.id} onChange={(e) => setTemplateId(Number(e.target.value))}>
-            {all.map((x) => (
-              <option key={x.id} value={x.id}>
-                {x.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="prompt-row">
+          <span className="prompt-label">{t('prompt.slot')}</span>
+          <Segmented<PromptSlot>
+            label={t('prompt.slot')}
+            value={slot}
+            options={SLOTS.map((s) => ({ id: s, label: tk(`visual.slot.${s}`) }))}
+            onChange={setSlot}
+          />
+        </div>
+        <Picker<ExpressionCode>
+          label={t('prompt.expression')}
+          value={expression}
+          options={EXPRESSIONS.map((x) => ({ id: x, label: tk(`visual.expr.${x}`) }))}
+          onChange={setExpression}
+        />
+        <div className="prompt-row">
+          <span className="prompt-label">{t('prompt.outfit')}</span>
+          <Segmented<OutfitCode>
+            label={t('prompt.outfit')}
+            value={outfit}
+            options={OUTFITS.map((x) => ({ id: x, label: tk(`visual.outfit.${x}`) }))}
+            onChange={setOutfit}
+          />
+        </div>
+        <Toggle label={t('prompt.helmet')} checked={helmet} onChange={setHelmet} />
+        <Picker
+          className="prompt-template"
+          label={t('prompt.template')}
+          value={String(template.id)}
+          options={all.map((x) => ({ id: String(x.id), label: x.name }))}
+          onChange={(id) => setTemplateId(Number(id))}
+        />
       </div>
       <textarea
         className="prompt-text"
@@ -139,16 +125,12 @@ export function PromptHelper({
         aria-label={t('prompt.text')}
       />
       <div className="toolbar">
-        <button type="button" onClick={() => void copy(text)}>
+        <Button variant="primary" onClick={() => void copy(text)}>
           {t('prompt.copy')}
-        </button>
-        <button
-          type="button"
-          aria-expanded={!!editing}
-          onClick={() => setEditing(editing ? null : { ...template })}
-        >
+        </Button>
+        <Button aria-expanded={!!editing} onClick={() => setEditing(editing ? null : { ...template })}>
           {t('prompt.editTemplate')}
-        </button>
+        </Button>
         {copied && (
           <span role="status" className="help">
             {t(copied === 'ok' ? 'prompt.copied' : 'prompt.copyFailed')}
@@ -164,16 +146,18 @@ export function PromptHelper({
               onChange={(e) => setEditing({ ...editing, name: e.target.value })}
             />
           </label>
-          <label>
-            {t('prompt.template.lang')}
-            <select
+          <div className="prompt-row">
+            <span className="prompt-label">{t('prompt.template.lang')}</span>
+            <Segmented<PromptLang>
+              label={t('prompt.template.lang')}
               value={editing.lang}
-              onChange={(e) => setEditing({ ...editing, lang: e.target.value as PromptLang })}
-            >
-              <option value="en">{t('prompt.lang.en')}</option>
-              <option value="ja">{t('prompt.lang.ja')}</option>
-            </select>
-          </label>
+              options={[
+                { id: 'en', label: t('prompt.lang.en') },
+                { id: 'ja', label: t('prompt.lang.ja') },
+              ]}
+              onChange={(lang) => setEditing({ ...editing, lang })}
+            />
+          </div>
           <textarea
             rows={8}
             value={editing.body}
@@ -182,20 +166,13 @@ export function PromptHelper({
           />
           <p className="help">{t('prompt.template.vars')}</p>
           <div className="toolbar">
-            <button
-              type="button"
-              disabled={!editing.name.trim()}
-              onClick={() => void saveTemplate(true)}
-            >
+            <Button variant="primary" disabled={!editing.name.trim()} onClick={() => void saveTemplate(true)}>
               {t('prompt.template.saveNew')}
-            </button>
+            </Button>
             {!editing.isDefault && editing.id > 0 && (
               <>
-                <button type="button" onClick={() => void saveTemplate(false)}>
-                  {t('prompt.template.save')}
-                </button>
-                <button
-                  type="button"
+                <Button onClick={() => void saveTemplate(false)}>{t('prompt.template.save')}</Button>
+                <Button
                   onClick={async () => {
                     await lib.deleteTemplate(editing.id);
                     setOwn(await lib.templates());
@@ -204,7 +181,7 @@ export function PromptHelper({
                   }}
                 >
                   {t('prompt.template.delete')}
-                </button>
+                </Button>
               </>
             )}
           </div>

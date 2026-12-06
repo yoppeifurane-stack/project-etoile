@@ -7,6 +7,7 @@
  */
 import { Term } from '../help/Term.tsx';
 import { Icon } from '../ui/icons/index.ts';
+import { Button, Picker } from '../ui/controls.tsx';
 import { useMemo, useState } from 'react';
 import type { PlaybookEntry } from '@etoile/engine';
 import type { PlaybookCall, PlaybookData, PlaybookPlay } from '../ipc/protocol.ts';
@@ -187,34 +188,26 @@ export function Playbook({
         <span className={overMax ? 'adopted over' : 'adopted'}>
           {t('playbook.adopted', { n: adopted, max: ADOPTED_MAX[side] })}
         </span>
-        <label>
-          {t('playbook.preset')}{' '}
-          <select value="" onChange={(e) => e.target.value && applyPreset(e.target.value)}>
-            <option value="">{t('playbook.presetPlaceholder')}</option>
-            {PRESETS[side].map((x) => (
-              <option key={x} value={x}>
-                {tk(`playbook.preset.${x}`)}
-              </option>
-            ))}
-          </select>
-        </label>
+        {/* A preset is a one-off step (it sets the weights), so the picker shows no chosen one. */}
+        <Picker
+          className="pb-preset"
+          label={t('playbook.preset')}
+          value=""
+          options={PRESETS[side].map((x) => ({ id: x, label: tk(`playbook.preset.${x}`) }))}
+          onChange={applyPreset}
+        />
         {/* The one main step (T10-09): saving (narrowing to the limit first when over it). */}
-        <button
-          type="button"
-          className={overMax ? 'icon-button' : 'primary main-action'}
+        <Button
+          variant={overMax ? 'plain' : 'primary'}
+          className={overMax ? '' : 'main-action'}
           disabled={busy || !dirty || noRun || noPass || overMax}
           onClick={save}
         >
           <Icon name="save" size={20} /> {t('playbook.save')}
-        </button>
-        <button
-          type="button"
-          className="icon-button"
-          disabled={busy || !dirty}
-          onClick={() => setEntries((x) => ({ ...x, [side]: saved[side] }))}
-        >
+        </Button>
+        <Button disabled={busy || !dirty} onClick={() => setEntries((x) => ({ ...x, [side]: saved[side] }))}>
           <Icon name="undo" size={18} /> {t('playbook.revert')}
-        </button>
+        </Button>
         {dirty && <span className="help">{t('playbook.dirty')}</span>}
       </div>
       {side === 'offense' && (
@@ -226,9 +219,9 @@ export function Playbook({
       {overMax && (
         <p className="warn" role="alert">
           {t('playbook.overMax', { max: ADOPTED_MAX[side], n: adopted - ADOPTED_MAX[side] })}{' '}
-          <button type="button" className="primary main-action" onClick={trim}>
+          <Button variant="primary" className="main-action" onClick={trim}>
             <Icon name="check" size={20} /> {t('playbook.trim', { max: ADOPTED_MAX[side] })}
-          </button>
+          </Button>
         </p>
       )}
       {(noRun || noPass) && (
@@ -247,6 +240,7 @@ export function Playbook({
               <button
                 type="button"
                 className={g.id === current ? 'selected' : ''}
+                aria-pressed={g.id === current}
                 onClick={() => {
                   setGroup(g.id);
                   setSelected(null);
@@ -257,58 +251,58 @@ export function Playbook({
             </li>
           ))}
         </ul>
-        <table className="pb-plays">
-          <thead>
-            <tr>
-              <th>{t('playbook.col.on')}</th>
-              <th>{t('playbook.col.name')}</th>
-              <th>{t('playbook.col.family')}</th>
-              <th>{t('playbook.col.weight')}</th>
-              <th>{t('playbook.col.season')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map((p) => {
-              const e = entryOf(mine, p);
-              const family =
-                side === 'offense'
-                  ? tk(`family.${(p as PlaybookPlay).family}`)
-                  : (data.coverages[(p as PlaybookCall).coverage] ?? (p as PlaybookCall).coverage) +
-                    ((p as PlaybookCall).blitz ? ` ・${t('playbook.blitz')}` : '');
-              return (
-                <tr
-                  key={p.id}
-                  className={`${sel?.id === p.id ? 'selected' : ''}${e.enabled ? '' : ' off'}`}
-                  onClick={() => setSelected(p.id)}
+        <ul className="ds-rowcards pb-plays" aria-label={t('playbook.col.name')}>
+          {shown.map((p) => {
+            const e = entryOf(mine, p);
+            const family =
+              side === 'offense'
+                ? tk(`family.${(p as PlaybookPlay).family}`)
+                : (data.coverages[(p as PlaybookCall).coverage] ?? (p as PlaybookCall).coverage) +
+                  ((p as PlaybookCall).blitz ? ` ・${t('playbook.blitz')}` : '');
+            return (
+              <li key={p.id} className={`ds-rowcard pb-play${sel?.id === p.id ? ' selected' : ''}${e.enabled ? '' : ' off'}`}>
+                <button type="button" className="pb-play-open ds-rowcard-main" aria-pressed={sel?.id === p.id} onClick={() => setSelected(p.id)}>
+                  <span className="pb-play-name">{p.nameJa}</span>
+                  <span className="pb-play-meta">
+                    <span className="ds-chip-static">{family}</span>
+                    <span>
+                      {t('playbook.col.season')} —
+                    </span>
+                  </span>
+                </button>
+                {/* The adopt switch: the toggle's look, named after the play (the row says which). */}
+                <button
+                  type="button"
+                  role="switch"
+                  className="ds-toggle pb-on"
+                  aria-checked={e.enabled}
+                  aria-label={t('playbook.toggle', { name: p.nameJa })}
+                  onClick={() => setEntry(p, { enabled: !e.enabled })}
                 >
-                  <td>
-                    <input
-                      type="checkbox"
-                      checked={e.enabled}
-                      aria-label={t('playbook.toggle', { name: p.nameJa })}
-                      onChange={(x) => setEntry(p, { enabled: x.target.checked })}
-                    />
-                  </td>
-                  <td>{p.nameJa}</td>
-                  <td>{family}</td>
-                  <td>
-                    <input
-                      type="range"
-                      min={1}
-                      max={5}
-                      step={1}
-                      value={e.weight}
-                      aria-label={t('playbook.weightOf', { name: p.nameJa })}
-                      onChange={(x) => setEntry(p, { weight: Number(x.target.value) })}
-                    />{' '}
-                    <span className="weight">{e.weight}</span>
-                  </td>
-                  <td className="help">—</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                  <span className="ds-toggle-label" aria-hidden="true">
+                    {t('playbook.col.on')}
+                  </span>
+                  <span className="ds-toggle-track" aria-hidden="true">
+                    <span className="ds-toggle-knob" />
+                  </span>
+                </button>
+                <label className="pb-weight">
+                  <span className="pb-weight-label">{t('playbook.col.weight')}</span>
+                  <input
+                    type="range"
+                    min={1}
+                    max={5}
+                    step={1}
+                    value={e.weight}
+                    aria-label={t('playbook.weightOf', { name: p.nameJa })}
+                    onChange={(x) => setEntry(p, { weight: Number(x.target.value) })}
+                  />
+                  <b className="weight ds-num">{e.weight}</b>
+                </label>
+              </li>
+            );
+          })}
+        </ul>
         <aside className="pb-detail">
           {sel && read && (
             <>

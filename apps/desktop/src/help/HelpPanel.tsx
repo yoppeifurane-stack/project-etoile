@@ -10,8 +10,11 @@ import { useEffect, useRef, useState } from 'react';
 import type { ClubRef } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { AssistantPortrait } from './AssistantGuide.tsx';
+import { Picker } from '../ui/controls.tsx';
+import { Tabs } from '../ui/Tabs.tsx';
 import { CATEGORIES, guideLines, searchTerms, TUTORIAL } from './glossary.ts';
 
+/** The help panel: the screen's guide and the glossary. @see docs/06_ui_ux.md §8 */
 export function HelpPanel({
   screen,
   club,
@@ -23,7 +26,7 @@ export function HelpPanel({
   tab?: 'screen' | 'glossary';
   onClose: () => void;
 }) {
-  const [tab, setTab] = useState(firstTab);
+  const [tab, setTab] = useState<'screen' | 'glossary'>(firstTab);
   const portrait = usePortrait();
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
@@ -33,7 +36,8 @@ export function HelpPanel({
   useEffect(() => {
     panel.current?.focus();
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      // The category's sheet (T12-16) takes its own Escape first.
+      if (e.key === 'Escape' && !document.querySelector('.ds-pick-sheet')) onClose();
     };
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
@@ -57,24 +61,15 @@ export function HelpPanel({
             ✕
           </button>
         </header>
-        <div className="tabs" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'screen'}
-            onClick={() => setTab('screen')}
-          >
-            {t('help.screen')}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'glossary'}
-            onClick={() => setTab('glossary')}
-          >
-            {t('help.glossary')}
-          </button>
-        </div>
+        <Tabs
+          tabs={[
+            { id: 'screen', label: t('help.screen') },
+            { id: 'glossary', label: t('help.glossary') },
+          ]}
+          value={tab}
+          onChange={setTab}
+          label={t('help.heading')}
+        />
         {tab === 'glossary' && (
           <div className="toolbar glossary-tools">
             <input
@@ -84,14 +79,14 @@ export function HelpPanel({
               aria-label={t('help.search')}
               onChange={(e) => setQ(e.target.value)}
             />
-            <select value={cat} aria-label={t('help.category')} onChange={(e) => setCat(e.target.value)}>
-              <option value="">{t('help.allCategories')}</option>
-              {CATEGORIES.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.nameJa}
-                </option>
-              ))}
-            </select>
+            {/* The category (T12-16): a sheet of choices instead of a pull-down. */}
+            <Picker
+              label={t('help.category')}
+              value={cat}
+              options={[{ id: '', label: t('help.allCategories') }, ...CATEGORIES.map((c) => ({ id: c.id, label: c.nameJa }))]}
+              onChange={setCat}
+              className="glossary-cat"
+            />
             <span className="help">{t('help.count', { n: terms.length })}</span>
           </div>
         )}

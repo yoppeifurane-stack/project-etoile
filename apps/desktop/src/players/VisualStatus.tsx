@@ -1,6 +1,6 @@
 /**
  * The visual status (docs/11 §4.2, §5.2, §7.2, §9.2; T3-13), a sub-screen of the roster: every
- * player's face with badges, the least done first; bulk import with the confirmation table; the
+ * player's face with badges, the least done first; bulk import with the confirmation list; the
  * team style and uniform description for the prompts (with the team sheet); the missing pictures
  * (given again) and the pictures this save does not use.
  * @see docs/11_art_pipeline.md §4.2, §5.2, §7.2, §9.2
@@ -32,6 +32,7 @@ import { copyText } from '../art/PromptHelper.tsx';
 import { PlayerPicture } from './Portrait.tsx';
 import { readBytes } from './VisualTab.tsx';
 import { variantText } from './BulkAdd.tsx';
+import { Button, Picker, Segmented } from '../ui/controls.tsx';
 
 export interface VisualStatusActions {
   saveSettings(s: VisualSettings): Promise<VisualStatusData>;
@@ -208,7 +209,7 @@ export function VisualStatus({
         <h3>{t('bulk.heading')}</h3>
         <p className="help">{t('bulk.help')}</p>
         <div className="toolbar">
-          <label className={`button ${busy ? 'disabled' : ''}`}>
+          <label className={`button team-file ${busy ? 'disabled' : ''}`}>
             {t('bulk.pick')}
             <input
               type="file"
@@ -237,122 +238,75 @@ export function VisualStatus({
         </div>
         {rows && (
           <>
-            <table className="bulk-table">
-              <thead>
-                <tr>
-                  <th>{t('bulk.col.file')}</th>
-                  <th>{t('bulk.col.player')}</th>
-                  <th>{t('bulk.col.slot')}</th>
-                  <th>{t('bulk.col.variant')}</th>
-                  <th>{t('bulk.col.status')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r, i) => (
-                  <tr key={`${r.file}-${i}`} className={`bulk-${r.status}`}>
-                    <td>{r.file}</td>
-                    <td>
-                      <select
-                        aria-label={t('bulk.col.player')}
-                        value={r.player ?? ''}
-                        disabled={!!r.fileError}
-                        onChange={(e) => {
-                          const id = e.target.value;
-                          edit(i, ({ player: _, ...rest }) =>
-                            id ? { ...rest, player: id } : rest,
-                          );
-                        }}
-                      >
-                        <option value="">{t('bulk.noPlayer')}</option>
-                        {data.players.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.jersey ?? ''} {p.name}（{p.position}）
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                    <td>
-                      <select
-                        aria-label={t('bulk.col.slot')}
-                        value={r.slot ?? ''}
-                        disabled={!!r.fileError}
-                        onChange={(e) =>
-                          edit(i, (x) => ({ ...x, slot: e.target.value as ArtSlot }))
-                        }
-                      >
-                        <option value="" disabled>
-                          —
-                        </option>
-                        {ART_SLOTS.map((s) => (
-                          <option key={s} value={s}>
-                            {s}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                    <td>{r.variant ? variantText(r.variant) : '—'}</td>
-                    <td>{r.fileError ?? tk(`bulk.status.${r.status}`)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <ul className="ds-rowcards bulk-rows" aria-label={t('bulk.list')}>
+              {rows.map((r, i) => (
+                <li key={`${r.file}-${i}`} className={`ds-rowcard bulk-row bulk-${r.status}`}>
+                  <span className="ds-rowcard-main">
+                    <b className="bulk-file">{r.file}</b>
+                    <span className="bulk-meta">
+                      <span>
+                        <small>{t('bulk.col.variant')}</small> {r.variant ? variantText(r.variant) : '—'}
+                      </span>
+                      <span className={`ds-chip-static bulk-status bulk-status-${r.status}`}>{r.fileError ?? tk(`bulk.status.${r.status}`)}</span>
+                    </span>
+                  </span>
+                  <Picker
+                    className="bulk-player"
+                    label={t('bulk.col.player')}
+                    value={r.player ?? ''}
+                    disabled={!!r.fileError}
+                    options={[
+                      { id: '', label: t('bulk.noPlayer') },
+                      ...data.players.map((p) => ({ id: p.id, label: `${p.jersey ?? ''} ${p.name}（${p.position}）` })),
+                    ]}
+                    onChange={(id) => edit(i, ({ player: _, ...rest }) => (id ? { ...rest, player: id } : rest))}
+                  />
+                  <Segmented
+                    className="bulk-slot"
+                    label={t('bulk.col.slot')}
+                    value={r.slot ?? ''}
+                    options={ART_SLOTS.map((x) => ({ id: x, label: x, disabled: !!r.fileError }))}
+                    onChange={(x) => edit(i, (y) => ({ ...y, slot: x as ArtSlot }))}
+                  />
+                </li>
+              ))}
+            </ul>
             <div className="toolbar">
-              <button
-                type="button"
-                disabled={busy || !rows.some((r) => r.status === 'OK')}
-                onClick={() => void apply()}
-              >
+              <Button variant="primary" disabled={busy || !rows.some((r) => r.status === 'OK')} onClick={() => void apply()}>
                 {t('bulk.apply', { n: rows.filter((r) => r.status === 'OK').length })}
-              </button>
-              <button type="button" disabled={busy} onClick={() => setRows(null)}>
+              </Button>
+              <Button disabled={busy} onClick={() => setRows(null)}>
                 {t('visual.cancel')}
-              </button>
+              </Button>
             </div>
           </>
         )}
       </section>
 
-      <table className="status-table">
-        <thead>
-          <tr>
-            <th />
-            <th>#</th>
-            <th>{t('roster.col.name')}</th>
-            <th>{t('roster.col.pos')}</th>
-            <th>{t('status.col.state')}</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {data.players.map((p) => (
-            <tr key={p.id}>
-              <td>
-                <PlayerPicture
-                  p={{ portrait: p.portrait, art: p.art }}
-                  slot="ICON"
-                  club={data.club}
-                  size={40}
-                />
-              </td>
-              <td>{p.jersey ?? ''}</td>
-              <td>{p.name}</td>
-              <td>{p.position}</td>
-              <td>
+      <ul className="ds-rowcards status-rows" aria-label={t('status.col.state')}>
+        {data.players.map((p) => (
+          <li key={p.id} className="ds-rowcard status-row">
+            <PlayerPicture p={{ portrait: p.portrait, art: p.art }} slot="ICON" club={data.club} size={40} />
+            <span className="ds-rowcard-main">
+              <b className="status-name">{p.name}</b>
+              <span className="status-meta">
+                <span className="ds-num">
+                  {p.position}
+                  {p.jersey !== undefined && ` #${p.jersey}`}
+                </span>
                 {badges(p).map((b) => (
-                  <span key={b} className="status-badge">
+                  <span key={b} className="ds-chip-static status-badge">
                     {b}
                   </span>
                 ))}
-              </td>
-              <td>
-                <button type="button" onClick={() => onOpen(p.id)}>
-                  {t('status.open')}
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+              </span>
+            </span>
+            <Button variant="secondary" aria-label={`${p.name} ${t('status.open')}`} onClick={() => onOpen(p.id)}>
+              {t('status.open')}
+            </Button>
+          </li>
+        ))}
+      </ul>
 
       <section className="card" aria-label={t('team.heading')}>
         <h3>{t('team.heading')}</h3>
@@ -374,8 +328,8 @@ export function VisualStatus({
           />
         </label>
         <div className="toolbar">
-          <button
-            type="button"
+          <Button
+            variant="primary"
             disabled={busy}
             onClick={() =>
               void run(async () => {
@@ -385,17 +339,17 @@ export function VisualStatus({
             }
           >
             {t('team.save')}
-          </button>
-          <select
-            aria-label={t('prompt.template.lang')}
+          </Button>
+          <Segmented<PromptLang>
+            label={t('prompt.template.lang')}
             value={sheetLang}
-            onChange={(e) => setSheetLang(e.target.value as PromptLang)}
-          >
-            <option value="ja">{t('prompt.lang.ja')}</option>
-            <option value="en">{t('prompt.lang.en')}</option>
-          </select>
-          <button
-            type="button"
+            options={[
+              { id: 'ja', label: t('prompt.lang.ja') },
+              { id: 'en', label: t('prompt.lang.en') },
+            ]}
+            onChange={setSheetLang}
+          />
+          <Button
             onClick={async () => {
               const ok = await copyText(
                 teamSheet(
@@ -407,7 +361,7 @@ export function VisualStatus({
             }}
           >
             {t('team.sheet')}
-          </button>
+          </Button>
         </div>
       </section>
 
@@ -416,11 +370,11 @@ export function VisualStatus({
         {missing.length === 0 ? (
           <p className="help">{t('status.noMissing')}</p>
         ) : (
-          <ul className="plain">
+          <ul className="ds-rowcards">
             {missing.map((h) => (
-              <li key={h}>
+              <li key={h} className="ds-rowcard">
                 <code>{h.slice(0, 12)}</code>{' '}
-                <label className={`button ${busy ? 'disabled' : ''}`}>
+                <label className={`button team-file ${busy ? 'disabled' : ''}`}>
                   {t('status.respecify')}
                   <input
                     type="file"
@@ -445,11 +399,16 @@ export function VisualStatus({
         {unused.length === 0 ? (
           <p className="help">{t('status.noUnused')}</p>
         ) : (
-          <ul className="visual-history">
+          <ul className="ds-rowcards visual-history">
             {unused.map((a) => (
-              <li key={a.hash}>
+              <li key={a.hash} className="ds-rowcard">
                 <ArtImage hash={a.hash} crop={null} width={40} height={40} />
-                {a.originalName ?? a.hash.slice(0, 12)}（{a.width}×{a.height}）
+                <span className="ds-rowcard-main">
+                  <b>{a.originalName ?? a.hash.slice(0, 12)}</b>
+                  <span className="ds-num">
+                    {a.width}×{a.height}
+                  </span>
+                </span>
               </li>
             ))}
           </ul>

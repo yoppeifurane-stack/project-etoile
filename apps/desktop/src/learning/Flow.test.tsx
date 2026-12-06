@@ -94,7 +94,7 @@ describe('the flow of a session (T9-04)', () => {
     saveLearnPrefs({ ...DEFAULT_LEARN_PREFS, autoNext: true });
     await open();
     fireEvent.click(screen.getByRole('tab', { name: '設定' }));
-    expect(((await screen.findByLabelText('正解のあと自動で次へ（0.8秒）')) as HTMLInputElement).checked).toBe(true);
+    expect((await screen.findByRole('switch', { name: '正解のあと自動で次へ（0.8秒）' })).getAttribute('aria-checked')).toBe('true');
     fireEvent.click(screen.getByRole('tab', { name: '学習' }));
     fireEvent.click(await screen.findByRole('button', { name: '5分' }));
     await screen.findByText('être');
