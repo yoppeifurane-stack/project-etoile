@@ -3,6 +3,9 @@
  * field (ball, first-down line, the drive so far), the commentary, 「このプレー」 with 「なぜ？」,
  * the speeds, the halftime panel (D-04: the only time the plan changes) and the final score.
  * The first half is played when the viewer opens; the second half when the user leaves halftime.
+ * T12-06 (ADR-016): a race screen — the score and the field first, under them the latest key play
+ * in a line; the commentary shows the key plays only (all of it behind a toggle); a band and a
+ * sound for a touchdown, a sack, an interception, an ability's cut-in, and the MVP after the game.
  * @see docs/06_ui_ux.md §5
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -15,6 +18,7 @@ import { AbilityChip, tk } from '../players/parts.tsx';
 import { Icon, type IconName } from '../ui/icons/index.ts';
 import { usePortrait } from '../ui/media.ts';
 import { PagedFlow, useOneScreen } from '../ui/PagedFlow.tsx';
+import { MvpCard, RaceFx, raceMoment, type RaceMoment } from './RaceFx.tsx';
 import {
   PlanFields,
   adviceText,
@@ -371,6 +375,15 @@ export function MatchViewer({
   const portrait = usePortrait();
   useOneScreen(portrait);
   const [pane, setPane] = useState<'play' | 'log'>('play');
+  // T12-06: the commentary's key plays only, or all of it; the moment over the field.
+  const [full, setFull] = useState(false);
+  const [moment, setMoment] = useState<RaceMoment | null>(null);
+  const momentFrom = useRef(0);
+  useEffect(() => {
+    const m = speed === 'end' ? null : raceMoment(plays, momentFrom.current, shown);
+    momentFrom.current = shown;
+    if (m) setMoment(m);
+  }, [plays, shown, speed]);
 
   // Reveal the plays at the chosen pace; stop at halftime and at the end.
   useEffect(() => {
@@ -408,6 +421,8 @@ export function MatchViewer({
   const last = visible.at(-1);
   const current = selected !== null ? visible.find((p) => p.no === selected) : last;
   const score = last?.score ?? { home: 0, away: 0 };
+  /** The latest key play (the line under the field). */
+  const headline = useMemo(() => [...visible].reverse().find((p) => p.key) ?? last, [visible, last]);
   const club = (side: 'HOME' | 'AWAY') => (side === 'HOME' ? start.home : start.away);
   const log = useMemo(() => {
     // Newest first; in key-play mode the other plays fold into one line.
@@ -415,7 +430,7 @@ export function MatchViewer({
     const rows: Row[] = [];
     let fold = 0;
     visible.forEach((p, i) => {
-      if (speed === 'key' && !p.key) {
+      if ((speed === 'key' || !full) && !p.key) {
         fold++;
         return;
       }
@@ -425,7 +440,7 @@ export function MatchViewer({
     });
     if (fold) rows.push({ kind: 'fold', n: fold, at: visible.length });
     return rows.reverse();
-  }, [visible, speed]);
+  }, [visible, speed, full]);
 
   const userScore = start.userSide === 'HOME' ? score.home : score.away;
   const oppScore = start.userSide === 'HOME' ? score.away : score.home;
@@ -478,7 +493,12 @@ export function MatchViewer({
   const columns = (
     <div className={`match-columns pane-${pane}`}>
       <section className="match-log" aria-label={t('match.log')}>
-        <h3>{t('match.log')}</h3>
+        <h3>
+          {t('match.log')}
+          <button type="button" className="match-log-toggle" aria-pressed={full} onClick={() => setFull((f) => !f)}>
+            {t(full ? 'match.keyLog' : 'match.fullLog')}
+          </button>
+        </h3>
         <ol>
           {log.map((r) =>
             r.kind === 'fold' ? (
@@ -526,6 +546,7 @@ export function MatchViewer({
           </span>
         )}
       </p>
+      {finish.mvp && <MvpCard mvp={finish.mvp} club={club(finish.mvp.side)} />}
       <p className={`final-score ${outcome}`}>
         <span>{start.home.abbr}</span> <strong>{finish.final.home}</strong> <span aria-hidden="true">―</span>{' '}
         <strong>{finish.final.away}</strong> <span>{start.away.abbr}</span>
@@ -576,7 +597,17 @@ export function MatchViewer({
           </span>
         )}
       </header>
-      <Field start={start} plays={visible} current={current} />
+      <div className="match-stage">
+        <Field start={start} plays={visible} current={current} />
+        {moment && phase !== 'final' && (
+          <RaceFx moment={moment} faces={start.faces} clubs={{ HOME: start.home, AWAY: start.away }} userSide={start.userSide} onDone={() => setMoment(null)} />
+        )}
+      </div>
+      {headline && phase !== 'final' && (
+        <p className={`match-headline${headline.scoreType ? ' scored' : ''}`} aria-live="polite">
+          {headline.text}
+        </p>
+      )}
       {portrait ? (
         <>
           {(phase === 'first' || phase === 'second') && (

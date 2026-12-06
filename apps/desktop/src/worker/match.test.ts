@@ -53,6 +53,20 @@ describe('match viewer jobs (T3-09c)', () => {
       start.matchId,
     ]);
     expect(Number(n!['n'])).toBe(start.plays.length + fin.plays.length);
+    // T12-06: both clubs' faces (the ability cut-in) and the MVP — the winner's player with the most EPA.
+    expect(Object.keys(start.faces).length).toBeGreaterThan(90);
+    for (const a of [...start.plays, ...fin.plays].flatMap((p) => p.abilities)) expect(start.faces[a.playerId]).toBeTruthy();
+    const mvp = fin.mvp!;
+    const winner = fin.final.home > fin.final.away ? 'HOME' : fin.final.away > fin.final.home ? 'AWAY' : start.userSide;
+    expect(mvp.side).toBe(winner);
+    const abbr = winner === 'HOME' ? start.home.abbr : start.away.abbr;
+    const [best] = await db.query(
+      `SELECT s.player_id FROM match_player_stats s JOIN teams t ON t.team_id = s.team_id WHERE s.match_id = ? AND t.abbr = ? ORDER BY s.epa DESC, s.player_id LIMIT 1`,
+      [start.matchId, abbr],
+    );
+    expect(mvp.playerId).toBe(Number(best!['player_id']));
+    expect(['PASS', 'RUSH', 'REC', 'DEF', 'KICK']).toContain(mvp.kind);
+    expect(mvp.portrait.seed).toBeTypeOf('number');
     // The schedule and the result screen (T3-10).
     const sched = (await run({ kind: 'schedule' })).data;
     const row = sched.games.find((g) => g.id === start.matchId)!;

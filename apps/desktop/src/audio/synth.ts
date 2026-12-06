@@ -19,6 +19,8 @@ export const SE_NAMES = [
   'flip',
   'rankup',
   'sack',
+  'intercept',
+  'cutin',
   'touchdown',
   'win',
 ] as const;
@@ -91,6 +93,10 @@ export const SE_RECIPES: Readonly<Record<SeName, readonly Tone[]>> = {
   ],
   // A sack: a thump.
   sack: [note('sine', 140, 0, 0.18, 0.4, 50), { wave: 'noise', freq: 600, to: 200, at: 0, dur: 0.1, gain: 0.18 }],
+  // An interception: a swish that turns back up.
+  intercept: [{ wave: 'noise', freq: 3000, to: 700, at: 0, dur: 0.16, gain: 0.14 }, note('triangle', 330, 0.12, 0.22, 0.16, 660)],
+  // An ability's cut-in: a bright shing.
+  cutin: [{ wave: 'noise', freq: 5000, to: 2500, at: 0, dur: 0.08, gain: 0.1 }, note('sine', 1320, 0.02, 0.3, 0.1, 1760)],
   // A touchdown: a short fanfare.
   touchdown: [
     note('square', C5, 0, 0.12, 0.12),

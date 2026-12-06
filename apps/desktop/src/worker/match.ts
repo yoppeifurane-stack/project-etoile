@@ -37,6 +37,7 @@ import {
   chemistryStatements,
   injuryStatements,
   matchResultStatements,
+  clubArt,
   playerBios,
   seasonMatches,
   turnState,
@@ -49,7 +50,9 @@ import type {
   ClubRef,
   GameplanPlan,
   GameplanPlayer,
+  MatchFace,
   MatchFinishData,
+  MatchMvp,
   MatchReportData,
   MatchStartData,
   PlayView,
@@ -168,6 +171,7 @@ export function playView(p: PlayRecord, names: ReadonlyMap<string, string>): Pla
               rarity: d.rarity,
               description: d.description,
               player: names.get(a.playerId) ?? a.playerId,
+              playerId: a.playerId,
             },
           ]
         : [];
@@ -289,6 +293,7 @@ export async function matchStart(db: SqlExecutor): Promise<MatchStartData> {
     away: club(match.away),
     userSide,
     plays: half.map((p) => playView(p, names)),
+    faces: await facesOf(db, [match.home, match.away]),
     halftime: {
       oppOffense: report.oppOffense,
       oppDefense: report.oppDefense,
@@ -426,11 +431,79 @@ export async function matchFinish(
   await db.execBatch(week.statements);
   const others = week.results;
   const names = namesOf(home, away);
+  const mvp = await matchMvp(db, match.id, match.home, match.away, r.finalScore, userSide);
   return {
     plays: second.map((p) => playView(p, names)),
     final: r.finalScore,
     overtime: r.overtime,
     others,
+    ...(mvp ? { mvp } : {}),
+  };
+}
+
+/** Both clubs' faces by engine id (T12-06): the generated portrait, an imported picture, the number. */
+async function facesOf(db: SqlExecutor, abbrs: readonly string[]): Promise<Record<string, MatchFace>> {
+  const out: Record<string, MatchFace> = {};
+  for (const abbr of abbrs) {
+    const arts = await clubArt(db, abbr);
+    for (const [id, b] of await playerBios(db, abbr)) {
+      const art = arts.get(id);
+      out[id] = { portrait: { seed: b.portraitSeed, appearance: b.appearance }, ...(art ? { art } : {}), ...(b.jersey !== undefined ? { jersey: b.jersey } : {}) };
+    }
+  }
+  return out;
+}
+
+/** Each kind's numbers and its weight in choosing it (the most EPA wins; the kind is her biggest share). */
+const MVP_LINES: Readonly<Record<MatchMvp['kind'], readonly string[]>> = {
+  PASS: ['pass_cmp', 'pass_att', 'pass_yds', 'pass_td', 'pass_int'],
+  RUSH: ['rush_att', 'rush_yds', 'rush_td'],
+  REC: ['rec', 'rec_yds', 'rec_td'],
+  DEF: ['tackles', 'sacks', 'ints', 'def_td'],
+  KICK: ['fg_made', 'fg_att', 'fg_long'],
+};
+
+/**
+ * The game's MVP (T12-06, docs/06 §5.6) from the saved box score: the winner's player with the most
+ * EPA (on a tie, the user's club), the id breaking a tie. Her kind is what she did most: passing
+ * yards, rushing, receiving, defense (tackles, sacks, interceptions) or kicking.
+ */
+export async function matchMvp(
+  db: SqlExecutor,
+  matchId: number,
+  home: string,
+  away: string,
+  final: { readonly home: number; readonly away: number },
+  userSide: 'HOME' | 'AWAY',
+): Promise<MatchMvp | undefined> {
+  const side: 'HOME' | 'AWAY' = final.home > final.away ? 'HOME' : final.away > final.home ? 'AWAY' : userSide;
+  const abbr = side === 'HOME' ? home : away;
+  const [r] = await db.query(
+    `SELECT s.*, p.first_name, p.last_name, p.position FROM match_player_stats s
+       JOIN players p USING (player_id) JOIN teams t ON t.team_id = s.team_id
+      WHERE s.match_id = ? AND t.abbr = ? ORDER BY s.epa DESC, s.player_id LIMIT 1`,
+    [matchId, abbr],
+  );
+  if (!r) return undefined;
+  const n = (k: string) => Number(r[k] ?? 0);
+  const score: Readonly<Record<MatchMvp['kind'], number>> = {
+    PASS: n('pass_yds') / 25 + n('pass_td') * 4,
+    RUSH: n('rush_yds') / 10 + n('rush_td') * 6,
+    REC: n('rec_yds') / 10 + n('rec_td') * 6,
+    DEF: n('tackles') + n('sacks') * 4 + n('ints') * 5 + n('def_td') * 6,
+    KICK: n('fg_made') * 3,
+  };
+  const kind = (Object.keys(score) as MatchMvp['kind'][]).reduce((a, b) => (score[b] > score[a] ? b : a));
+  const id = Number(r['player_id']);
+  const face = (await facesOf(db, [abbr]))[`P${id}`];
+  return {
+    playerId: id,
+    name: `${String(r['first_name'])} ${String(r['last_name'])}`,
+    position: String(r['position']),
+    side,
+    kind,
+    line: Object.fromEntries(MVP_LINES[kind].map((k) => [k, n(k)])),
+    ...(face ?? { portrait: { seed: id, appearance: {} as MatchFace['portrait']['appearance'] } }),
   };
 }
 
