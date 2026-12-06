@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "description": "Collab art: friendly two-person poses (ADR-016, T12-08). Close friends' gestures only: no sexual contact. settings: the places a pose fits (all when absent).",
+  "poses": [
+    { "key": "BACK_TO_BACK", "ja": "背中合わせ", "en": "standing back to back with arms crossed, confident smiles" },
+    { "key": "HIGH_FIVE", "ja": "ハイタッチ", "en": "a big jumping high five" },
+    { "key": "ARM_IN_ARM", "ja": "腕を組んで", "en": "walking arm in arm, laughing" },
+    { "key": "SELFIE", "ja": "自撮り", "en": "taking a selfie together, cheek to cheek, one holding the phone" },
+    { "key": "SHOULDER_LEAN", "ja": "肩にもたれて", "en": "sitting side by side, one leaning her head on the other's shoulder" },
+    { "key": "SHARE_EARBUDS", "ja": "イヤホンを半分こ", "en": "sharing a pair of earbuds, listening to the same song" },
+    { "key": "PINKY_PROMISE", "ja": "指切り", "en": "making a pinky promise with a determined look" },
+    { "key": "PIGGYBACK", "ja": "おんぶ", "en": "a playful piggyback ride, both laughing" },
+    { "key": "FIST_BUMP", "ja": "グータッチ", "en": "a fist bump, eyes locked with a competitive grin" },
+    { "key": "TROPHY", "ja": "トロフィーを掲げて", "en": "lifting a trophy together above their heads", "settings": ["STADIUM", "GALA"] },
+    { "key": "PLAYBOOK", "ja": "作戦ノートをのぞき込む", "en": "leaning over the same playbook, one pointing at a play", "settings": ["STADIUM", "TEAM_INDOOR", "TOWN", "HOME"] },
+    { "key": "SPLASH", "ja": "水かけ", "en": "splashing water at each other, mid-laugh", "settings": ["WATER"] },
+    { "key": "BLANKET", "ja": "毛布にくるまって", "en": "wrapped in one big blanket on the sofa, mugs in hand", "settings": ["HOME"] },
+    { "key": "RUNWAY", "ja": "決めポーズ", "en": "a striking fashion pose, side by side facing the camera", "settings": ["GALA", "STUDIO"] }
+  ]
+}

@@ -28,6 +28,9 @@ import {
   rankSeen,
   setPartnerKey,
   setRankSeen,
+  collabRequests,
+  collabState,
+  useCollabTicket,
   type DeckInput,
   type LearningNumbers,
 } from '../src/index.ts';
@@ -242,5 +245,35 @@ describe('the learning profile (T12-07)', () => {
       { sql: `UPDATE vocab_cards SET state = 2, stability = 9 WHERE mode = 'RECALL'` },
     ]);
     assert.equal(await learnedWords(db, cfg.rank), 1);
+  });
+});
+
+describe('collab tickets (T12-08)', () => {
+  it("300 points earned make a ticket, the partner's; free practice adds nothing; a ticket is used once", async () => {
+    const db = await learningDb();
+    await installDeck(db, deck, NOW);
+    await setPartnerKey(db, 'chloe');
+    await db.execBatch([{ sql: 'UPDATE collab_progress SET points = 298 WHERE id = 1' }]);
+    const [first, second] = (await todaysCards(db, NOW, '2027-01-05', cfg)).fresh;
+    const r = await recordReview(db, { cardId: first!.cardId, verdict: 'CORRECT', responseMs: 2000, now: NOW, localDate: '2027-01-05' }, cfg);
+    assert.equal(r.earned, 3);
+    let st = await collabState(db, cfg.collab.pointsPerTicket);
+    assert.equal(st.points, 1);
+    assert.equal(st.tickets.length, 1);
+    assert.equal(st.tickets[0]!.partner, 'chloe');
+    // The same card before it is due earns 0: no point toward a ticket.
+    await recordReview(db, { cardId: first!.cardId, verdict: 'CORRECT', responseMs: 2000, now: later(1), localDate: '2027-01-05' }, cfg);
+    assert.equal((await collabState(db, 300)).points, 1);
+    // Another answer: exactly what it earned is counted.
+    const r2 = await recordReview(db, { cardId: second!.cardId, verdict: 'WRONG', responseMs: 2000, now: later(2), localDate: '2027-01-05' }, cfg);
+    assert.equal((await collabState(db, 300)).points, 1 + r2.earned);
+    const card = { partner: 'chloe', guest: 'eva', relations: [], rarity: 'SR' as const, scene: 'CAFE_STUDY', place: 'CAFE', season: 'ANY', costume: 'CASUAL', pose: 'SELFIE', framing: 'LOW_ANGLE' };
+    const id = await useCollabTicket(db, st.tickets[0]!.ticketId, card, 1, '', later(3));
+    assert.ok(id !== null);
+    assert.equal(await useCollabTicket(db, st.tickets[0]!.ticketId, card, 1, '', later(4)), null);
+    st = await collabState(db, 300);
+    assert.equal(st.tickets.length, 0);
+    const [req] = await collabRequests(db);
+    assert.deepEqual([req!.partner, req!.guest, req!.scene, req!.rarity, req!.fanService, req!.artHash, req!.favorite], ['chloe', 'eva', 'CAFE_STUDY', 'SR', 1, null, false]);
   });
 });

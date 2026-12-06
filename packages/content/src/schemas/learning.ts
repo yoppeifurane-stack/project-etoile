@@ -79,6 +79,8 @@ export const LearningSchema = z.strictObject({
   }),
   /** Today's goal (T12-07): every card of today; a day with none asks this many answers. */
   goal: z.strictObject({ emptyDayAnswers: z.number().int().positive() }),
+  /** Collab tickets (ADR-016, docs/02 §10.11, T12-08): one per this many learning points earned. */
+  collab: z.strictObject({ pointsPerTicket: z.number().int().positive() }),
   /**
    * Uses in the game (T5-08, docs/02 §10.6): uses a game week by type, and each action's type,
    * cost and size (`exp` a skill, `gain` points, `weeks` sooner or long, `prospects` at once,

@@ -1,0 +1,30 @@
+{
+  "version": "1.0.0",
+  "description": "Collab art: the places a scene happens in and the seasons (ADR-016, docs/02 §10.11, T12-08). setting groups the places for the costumes and poses that fit.",
+  "seasons": [
+    { "key": "ANY", "ja": "", "en": "" },
+    { "key": "SPRING", "ja": "春", "en": "spring, cherry blossoms and soft sunlight" },
+    { "key": "SUMMER", "ja": "夏", "en": "midsummer, bright sun and blue sky" },
+    { "key": "AUTUMN", "ja": "秋", "en": "autumn, golden leaves and warm late light" },
+    { "key": "WINTER", "ja": "冬", "en": "winter, cold air, light snow and warm lights" }
+  ],
+  "places": [
+    { "key": "STADIUM", "ja": "スタジアム", "en": "a big American football stadium (fictional, no real logos)", "setting": "STADIUM" },
+    { "key": "PRACTICE_FIELD", "ja": "練習場", "en": "the team's outdoor practice field", "setting": "STADIUM" },
+    { "key": "LOCKER_ROOM", "ja": "ロッカールーム", "en": "a clean, modern team locker room", "setting": "TEAM_INDOOR" },
+    { "key": "GYM", "ja": "トレーニングルーム", "en": "the team's weight room", "setting": "TEAM_INDOOR" },
+    { "key": "CAFE", "ja": "カフェ", "en": "a cozy corner café", "setting": "TOWN" },
+    { "key": "CITY_NIGHT", "ja": "夜の街", "en": "a city street at night with neon signs", "setting": "TOWN" },
+    { "key": "AMUSEMENT_PARK", "ja": "遊園地", "en": "an amusement park with a Ferris wheel", "setting": "TOWN" },
+    { "key": "FESTIVAL", "ja": "お祭り", "en": "a summer night festival with lanterns and food stalls", "setting": "TOWN" },
+    { "key": "LIBRARY", "ja": "図書館", "en": "a quiet library with tall wooden shelves", "setting": "TOWN" },
+    { "key": "ROOFTOP", "ja": "屋上", "en": "a rooftop terrace above the city", "setting": "TOWN" },
+    { "key": "BEACH", "ja": "海辺", "en": "a sunny sand beach", "setting": "WATER" },
+    { "key": "POOL", "ja": "プール", "en": "an outdoor swimming pool", "setting": "WATER" },
+    { "key": "TEAM_HOUSE", "ja": "チームハウスのラウンジ", "en": "the lounge of the team house, sofa and soft lamps", "setting": "HOME" },
+    { "key": "HOTEL_ROOM", "ja": "遠征先のホテル", "en": "an away-trip hotel room with a city view", "setting": "HOME" },
+    { "key": "SKI_LODGE", "ja": "山のロッジ", "en": "a wooden mountain lodge with a fireplace", "setting": "HOME" },
+    { "key": "GALA_HALL", "ja": "授賞式の会場", "en": "an elegant awards gala hall with chandeliers", "setting": "GALA" },
+    { "key": "PHOTO_STUDIO", "ja": "撮影スタジオ", "en": "a professional photo studio with soft box lights", "setting": "STUDIO" }
+  ]
+}

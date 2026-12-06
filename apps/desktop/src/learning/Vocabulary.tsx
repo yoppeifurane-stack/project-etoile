@@ -21,6 +21,7 @@ import {
   type Verdict,
   type VocabItem,
 } from '@etoile/learning';
+import type { CollabView } from './api.ts';
 import type { DeckRow, LearningSettings, LearningStats, ReviewOutcome } from '@etoile/persistence';
 import type { EventOutcome } from '../ipc/protocol.ts';
 import { PartnerBox, type PartnerApi } from './Partner.tsx';
@@ -28,6 +29,7 @@ import { PartnerStage } from './PartnerStage.tsx';
 import { partnerLine, pickBy } from './partnerLines.ts';
 import { EndScreen } from './EndScreen.tsx';
 import { GoalBar, ModeButtons, RankBadge, RankUp } from './Entrance.tsx';
+import { CollabDraw, TicketBar, type CollabCardsApi } from './Collab.tsx';
 import { summarize, suggestUses, type Answered, type SessionSummary } from './endSummary.ts';
 import { PARTNER_SIZES, TALK_START, afterAnswer, crossedMilestone, lineFor, loadLearnPrefs, partnerSizeFor, saveLearnPrefs, type LearnPrefs, type TalkState } from './partnerTalk.ts';
 import { usePortrait } from '../ui/media.ts';
@@ -67,6 +69,7 @@ export function Vocabulary({
   voice,
   uses = null,
   partner = null,
+  collab = null,
   cue = directorCue,
   time,
 }: {
@@ -74,6 +77,8 @@ export function Vocabulary({
   voice: Voice;
   uses?: UsesApi | null;
   partner?: PartnerApi | null;
+  /** The three cards of a collab ticket (the worker, T12-08). */
+  collab?: CollabCardsApi | null;
   cue?: Cue;
   /** The game's time of day (the place of the study: the library by day, the cafe after). */
   time?: StudyTime | undefined;
@@ -98,7 +103,7 @@ export function Vocabulary({
           ))}
         </div>
       )}
-      {tab === 'STUDY' && <Study api={api} voice={voice} prefs={prefs} cue={cue} time={time} onSession={setInSession} {...(uses ? { onUse: () => setTab('USE') } : {})} {...(partner ? { partner } : {})} />}
+      {tab === 'STUDY' && <Study api={api} voice={voice} prefs={prefs} cue={cue} time={time} onSession={setInSession} {...(uses ? { onUse: () => setTab('USE') } : {})} {...(partner ? { partner } : {})} {...(collab ? { collab } : {})} />}
       {tab === 'USE' && uses && <Uses api={uses} wallet={async () => (await api.today(false)).wallet} />}
       {tab === 'STATS' && <Stats api={api} />}
       {tab === 'DECKS' && <Decks api={api} />}
@@ -166,6 +171,7 @@ function Study({
   onSession,
   onUse,
   partner,
+  collab,
 }: {
   api: LearningApi;
   voice: Voice;
@@ -175,6 +181,7 @@ function Study({
   onSession: (on: boolean) => void;
   onUse?: () => void;
   partner?: PartnerApi;
+  collab?: CollabCardsApi;
 }) {
   // A portrait screen (T10-06): the session is one screen (no pages); she stands small in a corner.
   const portrait = usePortrait();
@@ -202,6 +209,11 @@ function Study({
   // The French rank (T12-07) and a rank-up waiting to be shown.
   const [rank, setRank] = useState<FrenchRank | null>(null);
   const [rankUp, setRankUp] = useState<FrenchRank | null>(null);
+  // Collab tickets (T12-08): the tickets held, the draw open, the request just made.
+  const [tickets, setTickets] = useState<CollabView | null>(null);
+  const [drawing, setDrawing] = useState(false);
+  const [made, setMade] = useState(false);
+  const loadTickets = () => void api.collab().then(setTickets).catch(() => undefined);
   /** The rank read again; a step not yet shown is celebrated (the first one is recorded silently). */
   const checkRank = async () => {
     const r = await api.rank();
@@ -221,6 +233,7 @@ function Study({
     if (answered === 0) return;
     cue('learning.end', {});
     void checkRank().catch(() => undefined);
+    loadTickets();
     const stats = await api.stats();
     setTomorrow(stats.dueForecast[1] ?? 0);
     const after = stats.learnedByCefr.reduce((a, r) => a + r.learned, 0);
@@ -250,6 +263,7 @@ function Study({
   useEffect(() => {
     refresh().catch((e: unknown) => setError(String(e)));
     checkRank().catch(() => undefined);
+    loadTickets();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const running = session !== null;
@@ -374,6 +388,22 @@ function Study({
       {rank && <RankBadge rank={rank} />}
       <GoalBar goal={today.goal} />
       <ModeButtons offers={today.offers} onStart={(m) => start('TODAY', m)} />
+      {tickets && <TicketBar view={tickets} onUse={collab ? () => (setMade(false), setDrawing(true)) : null} />}
+      {made && <p className="note" role="status">{t('collab.made')}</p>}
+      {drawing && tickets && collab && (
+        <CollabDraw
+          api={api}
+          cardsApi={collab}
+          view={tickets}
+          partner={partner?.data.key ?? null}
+          onClose={() => setDrawing(false)}
+          onMade={() => {
+            setDrawing(false);
+            setMade(true);
+            loadTickets();
+          }}
+        />
+      )}
       {partner && <PartnerBox api={partner} moment="GREET" {...(audio ? { onSpeak: (s: string) => void voice.speak(s) } : {})} />}
       <button
         type="button"

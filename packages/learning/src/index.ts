@@ -12,3 +12,4 @@ export * from './rewards.ts';
 export * from './speech.ts';
 export * from './csv.ts';
 export * from './rank.ts';
+export * from './collab.ts';

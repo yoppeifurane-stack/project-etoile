@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "description": "Collab art: the composition (ADR-016, T12-08). minRarity: the lowest card that may draw it.",
+  "framings": [
+    { "key": "MEDIUM", "ja": "腰から上", "en": "medium shot from the waist up, both faces clearly visible", "minRarity": "R" },
+    { "key": "FULL_BODY", "ja": "全身", "en": "full-body shot showing the whole scene", "minRarity": "R" },
+    { "key": "CANDID", "ja": "スナップ", "en": "candid snapshot feel, natural expressions", "minRarity": "R" },
+    { "key": "LOW_ANGLE", "ja": "見上げる構図", "en": "heroic low-angle shot", "minRarity": "SR" },
+    { "key": "DYNAMIC", "ja": "動きのある斜めの構図", "en": "dynamic tilted composition with motion and depth", "minRarity": "SR" },
+    { "key": "KEY_ART", "ja": "キーアート", "en": "cinematic key-art composition with dramatic backlight and sparkles", "minRarity": "SSR" }
+  ]
+}

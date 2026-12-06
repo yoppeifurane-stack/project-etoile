@@ -1,5 +1,5 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "srs": {
     "retention": 0.9,
     "maxIntervalDays": 365,
@@ -130,5 +130,8 @@
   },
   "goal": {
     "emptyDayAnswers": 10
+  },
+  "collab": {
+    "pointsPerTicket": 300
   }
 }

@@ -34,6 +34,7 @@ import {
   type Wallet,
   type RankConfig,
 } from '@etoile/learning';
+import { collabCredit } from './collab.ts';
 import type { SqlExecutor, SqlRow, SqlStatement, SqlValue } from '../index.ts';
 import { migrate } from '../migrate.ts';
 import { LEARNING_MIGRATIONS } from './schema.ts';
@@ -45,6 +46,8 @@ export interface LearningNumbers {
   /** The French rank and today's goal (T12-07). */
   readonly rank: RankConfig;
   readonly goal: { readonly emptyDayAnswers: number };
+  /** Collab tickets (T12-08). */
+  readonly collab: { readonly pointsPerTicket: number };
 }
 
 /** Brings learning.db up to date. */
@@ -329,6 +332,8 @@ export async function recordReview(
           { sql: `INSERT INTO wallet_ledger (at, point_type, delta, reason) VALUES (?, 'ETOILE', ?, 'OVERFLOW')`, params: [a.now, overflow] },
         );
     }
+    // Collab tickets (T12-08): the points earned count toward a ticket per 300, in the same batch.
+    st.push(...(await collabCredit(db, earned, { now: a.now, localDate: date }, cfg.collab.pointsPerTicket)));
   }
   st.push({
     sql: `INSERT INTO review_logs (card_id, reviewed_at, local_date, mode, correct, accent_only_error, answer_text, response_ms,
