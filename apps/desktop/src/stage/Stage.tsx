@@ -11,6 +11,7 @@ import { KEY_LAYER, choiceButtons, stepKeys, useKeyLayer } from '../a11y/keys.ts
 import { loadPrefs } from '../a11y/prefs.ts';
 import { artFor, dayNumber, type DayAction, type SceneLocation } from '@etoile/core';
 import type { ClubRef, DashboardData, EventOutcome, EventView, StageData, StageNotice } from '../ipc/protocol.ts';
+import { Gauge, MoraleFace, RankBadge } from '../ui/status.tsx';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { useArt, wholeUrl } from '../art/library.ts';
 import { useOneScreen } from '../ui/PagedFlow.tsx';
@@ -253,12 +254,35 @@ export function Stage({
     <section className={`stage${idle ? '' : ' talking'}`} data-scene={scene.key} aria-label={t('stage.heading')}>
       {backdrop}
       <header className="stage-header">
-        <p>
-          <span>
-            <strong>{dayLabel(c.date, c.weekday)}</strong> {t(`day.kind.${c.kind}`)}・{t(`day.slot.${c.slot}`)}
+        {/* The day, the phase and the days to the game (ADR-016, T12-03). */}
+        <p className="home-day">
+          <strong>{dayLabel(c.date, c.weekday)}</strong>
+          <span>{c.phase === 'REGULAR' ? `${t('home.phase.REGULAR')}・${formatTurn(c.turnCode)}` : formatTurn(c.turnCode)}</span>
+          <span className="home-sky">
+            {t(`day.kind.${c.kind}`)}・{t(`day.slot.${c.slot}`)}　{t('day.sky', { weather: t(`day.weather.${c.weather}`), temp: c.temperature })}　{t(`stage.place.${data.scene.location}` as MessageKey)}
           </span>
-          <span>{t('day.sky', { weather: t(`day.weather.${c.weather}`), temp: c.temperature })}</span>
-          <span>{t(`stage.place.${data.scene.location}` as MessageKey)}</span>
+        </p>
+        <p className="home-next">
+          {c.game && !c.game.played ? (
+            <span className="home-countdown" aria-label={t('stage.nextGame', { team: c.game.opponent, venue: t(c.game.home ? 'stage.home' : 'stage.away'), days: Math.max(0, dayNumber(c.game.date) - dayNumber(c.date)) })}>
+              <span aria-hidden="true">
+                {dayNumber(c.game.date) - dayNumber(c.date) <= 0 ? (
+                  <b className="big-num">{t('home.gameToday')}</b>
+                ) : (
+                  <>
+                    {t('home.daysToGame')}
+                    <b className="big-num">{Math.max(0, dayNumber(c.game.date) - dayNumber(c.date))}</b>
+                    {t('home.daysUnit')}
+                  </>
+                )}
+                <small>
+                  vs {c.game.opponent}（{t(c.game.home ? 'stage.home' : 'stage.away')}）
+                </small>
+              </span>
+            </span>
+          ) : nm ? (
+            <span>{t('stage.nextMatch', { turn: formatTurn(nm.turnCode), team: nm.opponent.abbr })}</span>
+          ) : null}
           {/* The record in big numbers (T10-09); read out as one line. */}
           <span className="stage-record" aria-label={t('stage.record', { turn: formatTurn(c.turnCode), w: user.wins, l: user.losses, place: user.place })}>
             <span aria-hidden="true">
@@ -269,23 +293,11 @@ export function Stage({
             </span>{' '}
             <span aria-hidden="true">{t('stage.standing', { place: user.place })}</span>
           </span>
-        </p>
-        <p>
-          <span>
-            {c.game && !c.game.played
-              ? t('stage.nextGame', {
-                  team: c.game.opponent,
-                  venue: t(c.game.home ? 'stage.home' : 'stage.away'),
-                  days: Math.max(0, dayNumber(c.game.date) - dayNumber(c.date)),
-                })
-              : nm
-                ? t('stage.nextMatch', { turn: formatTurn(nm.turnCode), team: nm.opponent.abbr })
-                : ''}
-          </span>
-          <span>{t('stage.cash', { cash: data.cash.toFixed(1) })}</span>
+          <span className="home-cash">{t('stage.cash', { cash: data.cash.toFixed(1) })}</span>
         </p>
       </header>
       <div className="stage-middle">
+        {data.team && <HomeTeamPanel team={data.team} onOpen={press(() => onOpen('DASHBOARD_DETAIL'))} />}
         <aside className="stage-notices" aria-label={t('stage.notices')}>
           {data.notices.length === 0 ? (
             <p className="muted">{t('stage.noNotices')}</p>
@@ -353,14 +365,8 @@ export function Stage({
         <button type="button" onClick={press(() => onOpen('VOCABULARY'))}>
           <Icon name="book" size={18} /> {t('stage.french')}
         </button>
-        <button type="button" onClick={press(() => onOpen('ROSTER'))}>
-          <Icon name="person" size={18} /> {t('stage.team')}
-        </button>
         <button type="button" onClick={press(() => onOpen('CONTRACTS'))}>
           <Icon name="coin" size={18} /> {t('stage.office')}
-        </button>
-        <button type="button" onClick={press(() => onOpen('DASHBOARD_DETAIL'))}>
-          <Icon name="clipboard" size={18} /> {t('stage.detail')}
         </button>
         {c.actionSlot ? (
           <button type="button" disabled={locked} onClick={press(() => onAdvance('REST'))}>
@@ -377,5 +383,36 @@ export function Stage({
         </button>
       </nav>
     </section>
+  );
+}
+
+/**
+ * The team at the home's side (ADR-016, T12-03): the five ranks, the squad's fatigue and its
+ * morale's face. Pressed, the team's state (the dashboard's detail).
+ * @see docs/06_ui_ux.md §4.0
+ */
+function HomeTeamPanel({ team, onOpen }: { team: NonNullable<StageData['team']>; onOpen: () => void }) {
+  return (
+    <button type="button" className="stage-team" aria-label={t('stage.detail')} onClick={onOpen}>
+      <span className="home-ranks">
+        {team.ranks.map((r) => (
+          <span key={r.key} className="home-rank" aria-label={t('home.rankOf', { name: t(`home.rank.${r.key}` as MessageKey), rank: r.rank, value: r.value })}>
+            <span className="home-rank-name" aria-hidden="true">
+              {t(`home.rank.${r.key}` as MessageKey)}
+            </span>
+            <RankBadge rank={r.rank} />
+          </span>
+        ))}
+      </span>
+      <span className="home-condition">
+        <span className="home-fatigue">
+          <span className="home-rank-name" aria-hidden="true">
+            {t('home.fatigue')}
+          </span>
+          <Gauge kind="fatigue" value={team.fatigue} />
+        </span>
+        <MoraleFace face={team.face} />
+      </span>
+    </button>
   );
 }

@@ -140,3 +140,23 @@ export function UpBurst({ label }: { label?: string }) {
     </span>
   );
 }
+
+/**
+ * The morale's face (ADR-016, T12-03): five faces from frown to grin, the colour with them
+ * (the text is read out; not the colour alone).
+ * @see docs/06_ui_ux.md §4.0
+ */
+export function MoraleFace({ face, size = 40 }: { face: 1 | 2 | 3 | 4 | 5; size?: number }) {
+  // The mouth: a curve from down (1) to up (5).
+  const bend = (face - 3) * 2.6;
+  const label = t(`home.face.${face}` as MessageKey);
+  return (
+    <svg className={`morale-face face-${face}`} viewBox="0 0 24 24" width={size} height={size} role="img" aria-label={label} focusable="false">
+      <title>{label}</title>
+      <circle cx={12} cy={12} r={11} className="morale-disc" />
+      <circle cx={8.3} cy={9.5} r={1.5} className="morale-eye" />
+      <circle cx={15.7} cy={9.5} r={1.5} className="morale-eye" />
+      <path d={`M7 15.2 Q12 ${15.2 + bend} 17 15.2`} className="morale-mouth" fill="none" strokeWidth={1.8} strokeLinecap="round" />
+    </svg>
+  );
+}

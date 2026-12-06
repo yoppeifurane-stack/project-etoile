@@ -33,6 +33,19 @@ const base: StageData = {
   scene,
   character: { id: 'sophie', playerId: '12', name: 'ソフィー', portrait: { seed: 7, appearance } },
   cash: 12.4,
+  team: {
+    ranks: [
+      { key: 'OFF', value: 72, rank: 'B' },
+      { key: 'DEF', value: 64, rank: 'C' },
+      { key: 'KICK', value: 55, rank: 'D' },
+      { key: 'DEPTH', value: 48, rank: 'E' },
+      { key: 'TACTICS', value: 81, rank: 'A' },
+    ],
+    fatigue: 35,
+    morale: 66,
+    face: 4,
+    daysToGame: 5,
+  },
   notices: [
     { kind: 'INJURY', name: 'Mio Sato', weeks: 2 },
     { kind: 'CONTRACT', count: 3 },
@@ -81,8 +94,20 @@ describe('the stage (T6-05)', () => {
     const main = screen.getByRole('button', { name: /次の予定へ/ });
     expect(main.classList.contains('stage-main')).toBe(true);
     expect(main.querySelector('svg.icon')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'チームの状況' }).querySelector('svg.icon')).toBeTruthy();
-    expect(stage.textContent).toContain('vs DEN（アウェイ）あと5日');
+    // T12-03: the days to the game big, the team at the side (five ranks, the fatigue, the morale's face).
+    expect(stage.querySelector('.home-countdown .big-num')!.textContent).toBe('5');
+    expect(stage.querySelector('.home-countdown')!.getAttribute('aria-label')).toContain('vs DEN（アウェイ）あと5日');
+    const team = screen.getByRole('button', { name: 'チームの状況' });
+    expect([...team.querySelectorAll('.home-rank')].map((e) => e.getAttribute('aria-label'))).toEqual([
+      '攻撃 B（72）',
+      '守備 C（64）',
+      'キック D（55）',
+      '層の厚さ E（48）',
+      '戦術理解 A（81）',
+    ]);
+    expect(team.querySelector('[role=meter]')!.getAttribute('aria-valuenow')).toBe('35');
+    expect(screen.getByRole('img', { name: '士気：高い' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'チーム' })).toBeNull();
     expect(stage.textContent).toContain('資金 $12.4M');
     expect(screen.getByRole('img', { name: 'ソフィー' })).toBeTruthy();
     expect(screen.getByRole('log').textContent).toContain('ソフィー「');

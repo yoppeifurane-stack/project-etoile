@@ -514,7 +514,7 @@ async function main() {
           // On to the next week: the first growth of the season (week 1 → 2, T10-08).
           if (!grew) {
             await page.locator('.tabbar button', { hasText: /^ホーム$/ }).click();
-            await clickText('button', 'チームの状況');
+            await page.evaluate(() => { const b = document.querySelector<HTMLElement>('.stage-team'); b?.click(); return Boolean(b); });
             await page.getByRole('button', { name: /^次へ進む/ }).click({ timeout: 120_000 });
             await page.locator('.week-growth').waitFor({ timeout: 120_000 }).catch(() => {});
             await growth();
