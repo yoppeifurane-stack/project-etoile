@@ -10,6 +10,7 @@ import type { FacilityKind } from '@etoile/content';
 import type { FacilityView, FinanceData } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { tk } from '../players/parts.tsx';
+import { Explain } from '../ui/Explain.tsx';
 
 const m = (x: number) => t('contracts.money', { m: x.toFixed(2) });
 
@@ -157,7 +158,9 @@ export function Finance({
       )}
 
       <h3>{t('finance.facilities')}</h3>
-      <p className="help">{t('finance.facilitiesHelp', { upkeep: data.upkeep.toFixed(1) })}</p>
+      <Explain>
+        <p className="help">{t('finance.facilitiesHelp', { upkeep: data.upkeep.toFixed(1) })}</p>
+      </Explain>
       <table className="facilities">
         <thead>
           <tr>

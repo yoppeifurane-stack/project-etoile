@@ -9,6 +9,7 @@ import type { TradeVerdict } from '@etoile/core';
 import type { TradeData, TradeOffer, TradeSide } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { tk } from '../players/parts.tsx';
+import { Explain } from '../ui/Explain.tsx';
 
 const m = (x: number) => t('contracts.money', { m: x.toFixed(2) });
 
@@ -202,7 +203,9 @@ export function Trades({
         <Side side={data.user} picked={give} onToggle={toggle(give, setGive)} label={t('trade.give')} />
         <Side side={data.partner} picked={get} onToggle={toggle(get, setGet)} label={t('trade.get', { team: partner })} />
       </div>
-      <p className="help">{t('trade.valueHelp', { unit: m(1) })}</p>
+      <Explain>
+        <p className="help">{t('trade.valueHelp', { unit: m(1) })}</p>
+      </Explain>
     </section>
   );
 }
