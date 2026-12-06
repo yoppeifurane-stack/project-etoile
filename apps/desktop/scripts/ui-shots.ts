@@ -289,12 +289,28 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await settle();
     await page.evaluate(() => { const b = document.querySelector<HTMLElement>('.stage-team'); b?.click(); return Boolean(b); });
     await page.waitForTimeout(500);
-    for (let i = 0; i < 12 && (await page.getByRole('button', { name: '観戦する' }).count()) === 0; i++) {
-      await page.getByRole('button', { name: /^次へ進む/ }).waitFor({ timeout: 120_000 });
-      await clickText('button', /^次へ進む/);
+    // A growth panel (「今週の成長」, 「今日の練習の成果」; T10-08, T12-05) can open over it: shot once, closed.
+    let grewShot = false;
+    const closeGrowth = async () => {
+      for (let k = 0; k < 20 && (await page.locator('.week-growth').count()) > 0; k++) {
+        await clickText('.week-growth .sheet-foot button', 'まとめて見る');
+        await page.waitForTimeout(300);
+        if (!grewShot) {
+          grewShot = true;
+          await shot('week-growth-preseason');
+        }
+        await clickText('.week-growth .sheet-foot button', 'OK');
+        await page.waitForTimeout(400);
+      }
+    };
+    for (let i = 0; i < 40 && (await page.getByRole('button', { name: '観戦する' }).count()) === 0; i++) {
+      await closeGrowth();
+      if ((await page.getByRole('button', { name: '観戦する' }).count()) > 0) break;
+      if (await page.getByRole('button', { name: /^次へ進む/ }).count()) await clickText('button', /^次へ進む/);
       await page.waitForTimeout(800);
       await settle();
     }
+    await closeGrowth();
     await shot('match-before');
     // Clicked in the page: on a paged screen the button can be on another page.
     await clickText('button', '観戦する');
@@ -307,6 +323,19 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await shot('match-watch');
     if (await clickText('.match-panes button', '実況')) await shot('match-watch-log');
     await clickText('.match-panes button', 'このプレー');
+    // The race screen's moments at 4× (T12-06): a band (touchdown, sack, interception) and a cut-in.
+    const seen = { flash: false, cutin: false };
+    for (let i = 0; i < 300 && !(seen.flash && seen.cutin) && (await page.getByRole('region', { name: 'ハーフタイム' }).count()) === 0; i++) {
+      for (const k of ['flash', 'cutin'] as const) {
+        if (!seen[k] && (await page.locator(`.race-${k}`).count()) > 0) {
+          seen[k] = true;
+          // after it has come in (it slides in from the side)
+          await page.waitForTimeout(150);
+          await shot(`match-${k}`);
+        }
+      }
+      await page.waitForTimeout(150);
+    }
     let half = false;
     for (let i = 0; i < 240 && (await page.getByRole('button', { name: '試合結果を見る' }).count()) === 0; i++) {
       if (!half && (await page.getByRole('region', { name: 'ハーフタイム' }).count()) > 0) {

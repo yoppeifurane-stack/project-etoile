@@ -5626,6 +5626,15 @@ th {
   color: #fff;
   animation: race-cutin 1.6s ease-out both;
 }
+.race-cutin > img,
+.race-cutin > svg {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+  flex: none;
+}
 .race-cutin .race-cutin-text {
   display: flex;
   flex-direction: column;
