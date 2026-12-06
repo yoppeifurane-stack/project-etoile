@@ -238,5 +238,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 10 | T10-09 残りの画面の見直し（主な一手を大きく・試合観戦を縦で1画面・大きな数） | ✅ |
 | Phase 10 | T10-10 仕上げ（layout-check のスクロールなし・44px を既定、スクリーンショット、ios.md・mac-checks） | ✅ |
 | Phase 11 | T11-00 pnpm ui-shots と round-0 の点検 | ✅ |
+| Phase 11 | T11-01 共通の操作部品（会話中はコマンドを隠す・タブは1つだけ選択中・上のバー） | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
