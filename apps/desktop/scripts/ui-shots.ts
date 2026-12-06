@@ -35,7 +35,7 @@ type Page = {
   locator(sel: string, o?: { hasText: string | RegExp }): Loc;
   evaluate<T>(f: () => T): Promise<T>;
   evaluate<T, A>(f: (a: A) => T, arg: A): Promise<T>;
-  screenshot(o: { path: string; type?: 'jpeg' | 'png'; quality?: number }): Promise<unknown>;
+  screenshot(o: { path: string; type?: 'jpeg' | 'png'; quality?: number; fullPage?: boolean }): Promise<unknown>;
   waitForTimeout(ms: number): Promise<void>;
   keyboard: { press(key: string): Promise<void> };
   route(url: string, f: (r: { fulfill(o: { status: number; contentType: string; body: string }): Promise<void> }) => Promise<void>): Promise<void>;
