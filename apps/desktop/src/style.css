@@ -5023,3 +5023,192 @@ th {
     font-weight: 900;
   }
 }
+
+/* T12-03 (ADR-016, docs/06 §4.0): the home as the training screen. The day, the phase and the days
+   to the game on top; the team (five ranks, the fatigue, the morale's face) at the side; the
+   character big in the middle; the commands big at the foot with 「次の予定へ」. */
+.home-day,
+.home-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.8em;
+}
+.home-day strong {
+  font-family: var(--font-head);
+  font-size: 1.05rem;
+}
+.home-sky {
+  color: #4a5465;
+  font-size: 0.85em;
+}
+.home-countdown {
+  font-family: var(--font-head);
+  font-weight: 800;
+}
+.home-countdown .big-num {
+  font-size: 1.6rem;
+  margin: 0 0.1em;
+  color: var(--action);
+}
+.home-countdown small {
+  margin-left: 0.4em;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.home-cash {
+  font-size: 0.9em;
+}
+.stage-team {
+  display: grid;
+  gap: 6px;
+  align-self: start;
+  margin: 0.6rem 0.6rem 0;
+  padding: 8px 10px;
+  text-align: left;
+  color: #1b2330;
+  background: rgba(255, 255, 255, 0.88);
+}
+.home-ranks {
+  display: grid;
+  gap: 3px;
+}
+.home-rank,
+.home-fatigue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.home-rank-name {
+  font-family: var(--font-head);
+  font-size: 0.85rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.home-condition {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.home-fatigue {
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+.morale-face {
+  flex: none;
+}
+.morale-disc {
+  fill: #ffd667;
+  stroke: #b8860b;
+  stroke-width: 1;
+}
+.face-1 .morale-disc {
+  fill: #9fb3c8;
+  stroke: #5b6b7c;
+}
+.face-2 .morale-disc {
+  fill: #c9d6a8;
+  stroke: #7d8a5a;
+}
+.face-5 .morale-disc {
+  fill: #ffb84d;
+  stroke: #c46a00;
+}
+.morale-eye {
+  fill: #2a2a2a;
+}
+.morale-mouth {
+  stroke: #2a2a2a;
+}
+/* Wide: the team and the notices in the left column, the picture beside them. */
+.stage-middle {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.stage-middle > .stage-team {
+  grid-column: 1;
+  grid-row: 1;
+}
+.stage-middle > .stage-notices {
+  grid-column: 1;
+  grid-row: 2;
+}
+.stage-middle > .stage-picture {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.stage.talking .stage-team {
+  display: none;
+}
+.stage-commands button svg {
+  flex: none;
+}
+@media (max-width: 700px) {
+  .stage-header {
+    display: grid;
+    gap: 0;
+  }
+  .home-sky,
+  .home-cash {
+    display: none;
+  }
+  .home-countdown .big-num {
+    font-size: 1.35rem;
+  }
+  .stage-middle {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .stage-middle > .stage-picture {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  /* The team: a narrow column over the picture's left edge. */
+  .stage-middle > .stage-team {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    width: 6.6rem;
+    margin: 0.4rem;
+    padding: 6px 7px;
+    gap: 4px;
+  }
+  .home-rank-name {
+    font-size: 0.75rem;
+  }
+  .home-condition .morale-face {
+    width: 30px;
+    height: 30px;
+  }
+  .stage-middle > .stage-notices {
+    /* An absolute grid item is placed in its grid area: the only row, not a row under it. */
+    grid-column: 1;
+    grid-row: 1;
+    left: 7.2rem;
+  }
+  /* Six big commands in two rows of three, the main step under them. */
+  .stage-commands {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .stage-commands button:not(.stage-main) {
+    flex-direction: row;
+    gap: 4px;
+    min-height: 48px;
+    font-size: 0.85rem;
+  }
+}
+@media (min-width: 701px) {
+  .stage-commands button:not(.stage-main) {
+    min-height: 52px;
+    padding: 0 16px;
+    font-size: 1rem;
+  }
+  .stage-commands .stage-main {
+    min-height: 56px;
+    font-size: 1.15rem;
+  }
+}

@@ -3,10 +3,10 @@
  * the background and the sound are asked by), who stands on it, and the notices beside it.
  * @see docs/06_ui_ux.md §4.0
  */
-import { addDays, sceneKey, stageCharacter, storyReady, stageDress, stageLocation, stageVariant, variantOutfit, type DaySlot, type PlayerArt } from '@etoile/core';
+import { addDays, dayNumber, homeTeamRatings, moraleFace, ovr, sceneKey, stageCharacter, storyReady, stageDress, stageLocation, stageVariant, variantOutfit, type DaySlot, type PlayerArt } from '@etoile/core';
 import { chosenOutfit, unlockedOutfits } from './costumes.ts';
 import { parseSeed } from '@etoile/engine';
-import { clubArt, playerBios, turnState, type SqlExecutor } from '@etoile/persistence';
+import { clubArt, loadTeam, playerBios, turnState, type SqlExecutor } from '@etoile/persistence';
 import type { StageData, StageNotice } from '../ipc/protocol.ts';
 import { calendarData } from './day.ts';
 import { content } from './content.ts';
@@ -51,6 +51,26 @@ async function outingChoices(db: SqlExecutor, userId: number): Promise<NonNullab
   partners.sort((a, b) => Number(b.unique) - Number(a.unique) || b.level - a.level || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
   return { partners, spots: content().dates.spots.map((x) => ({ id: x.id, name: x.nameJa, location: x.location })) };
 }
+
+/** The home's team (ADR-016, T12-03): the five ranks, the fatigue, the morale, the days to the game. @see docs/06 §4.0 */
+async function homeTeam(db: SqlExecutor, userId: number, abbr: string, calendar: StageData['calendar']): Promise<NonNullable<StageData['team']>> {
+  const c = content();
+  const team = await loadTeam(db, abbr, c);
+  const [fam] = await db.query('SELECT scheme_fam_off, scheme_fam_def FROM teams WHERE team_id = ?', [userId]);
+  const values = homeTeamRatings(team, (p) => ovr(p, c.ratings), { OFF: Number(fam?.['scheme_fam_off'] ?? 0), DEF: Number(fam?.['scheme_fam_def'] ?? 0) });
+  const [squad] = await db.query("SELECT AVG(season_fatigue) AS f, AVG(morale) AS m FROM players WHERE team_id = ? AND status = 'ACTIVE'", [userId]);
+  const morale = Math.round(Number(squad?.['m'] ?? 50));
+  const game = calendar.game && !calendar.game.played ? dayNumber(calendar.game.date) - dayNumber(calendar.date) : undefined;
+  return {
+    ranks: Object.entries(values).map(([key, value]) => ({ key: key as keyof typeof values, value, rank: rankLetter(value) })),
+    fatigue: Math.round(Number(squad?.['f'] ?? 0)),
+    morale,
+    face: moraleFace(morale),
+    ...(game !== undefined && game >= 0 ? { daysToGame: game } : {}),
+  };
+}
+
+const rankLetter = (v: number) => (content().ratings.ranks.find((r) => v >= r.min) ?? content().ratings.ranks.at(-1)!).rank;
 
 /** @see docs/06 §4.0 */
 export async function stageData(db: SqlExecutor): Promise<StageData> {
@@ -162,6 +182,7 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
     "SELECT m.asset_hash FROM game_settings g JOIN memorial_art m ON m.memorial_id = CAST(g.value AS INTEGER) WHERE g.key = 'stageMemorial' AND m.asset_hash IS NOT NULL",
   );
   return {
+    team: await homeTeam(db, userId, abbr, calendar),
     ...(hung ? { memorial: String(hung['asset_hash']) } : {}),
     settings,
     ...(outing ? { outing } : {}),

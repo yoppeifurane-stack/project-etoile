@@ -1582,9 +1582,23 @@ export interface GameSettings {
   readonly difficulty: Difficulty;
 }
 
+/** The home's team (ADR-016, T12-03, docs/06 §4.0). */
+export interface HomeTeam {
+  readonly ranks: readonly { readonly key: 'OFF' | 'DEF' | 'KICK' | 'DEPTH' | 'TACTICS'; readonly value: number; readonly rank: string }[];
+  /** The squad's mean season fatigue (0–100). */
+  readonly fatigue: number;
+  /** The squad's mean morale (0–100) and its face (1 worst … 5 best). */
+  readonly morale: number;
+  readonly face: 1 | 2 | 3 | 4 | 5;
+  /** Days until the user's game of the turn (0 = today), when one is coming. */
+  readonly daysToGame?: number;
+}
+
 /** The stage (T6-05, docs/06 §4.0): the day, the scene, who stands on it, the cash and the notices. */
 export interface StageData {
   readonly calendar: CalendarData;
+  /** The home's team (ADR-016, T12-03): five ranks, the squad's fatigue and morale, the days to the game. */
+  readonly team?: HomeTeam;
   /** The memorial picture hung on the stage (T6-13; art library hash). */
   readonly memorial?: string;
   /** The background and the sound are asked by `key` (`<location>.<time>.<weather>`). */

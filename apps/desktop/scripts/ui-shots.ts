@@ -170,7 +170,7 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
       if (!(await go(sec))) return;
       await readGuide();
       // The dashboard opens on the stage (shot as stage-day): its team's state behind 「チームの状況」 (T11-12).
-      if (sec === 'DASHBOARD' && (await clickText('button', 'チームの状況'))) await page.waitForTimeout(500);
+      if (sec === 'DASHBOARD' && (await page.evaluate(() => { const b = document.querySelector<HTMLElement>('.stage-team'); b?.click(); return Boolean(b); }))) await page.waitForTimeout(500);
       await shot(sec);
       const ts = await tabs();
       const opened = new Set(await selectedTabs());
@@ -287,7 +287,7 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
   await step('match', async () => {
     await home();
     await settle();
-    await clickText('button', 'チームの状況');
+    await page.evaluate(() => { const b = document.querySelector<HTMLElement>('.stage-team'); b?.click(); return Boolean(b); });
     await page.waitForTimeout(500);
     for (let i = 0; i < 12 && (await page.getByRole('button', { name: '観戦する' }).count()) === 0; i++) {
       await page.getByRole('button', { name: /^次へ進む/ }).waitFor({ timeout: 120_000 });
@@ -328,7 +328,7 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
       await shot(`match-report-${rts[i]}`);
     }
     await home();
-    await clickText('button', 'チームの状況');
+    await page.evaluate(() => { const b = document.querySelector<HTMLElement>('.stage-team'); b?.click(); return Boolean(b); });
     await page.getByRole('button', { name: /^次へ進む/ }).waitFor({ timeout: 120_000 });
     await clickText('button', /^次へ進む/);
     await page.locator('.week-growth').waitFor({ timeout: 120_000 });

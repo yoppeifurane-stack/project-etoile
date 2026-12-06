@@ -14,6 +14,7 @@ export * from './team/chemistry.ts';
 export * from './team/depth.ts';
 export * from './team/plan-preview.ts';
 export * from './team/plan-advice.ts';
+export * from './team/home-ratings.ts';
 export * from './match/halftime.ts';
 export * from './match/summary.ts';
 export * from './portrait/appearance.ts';

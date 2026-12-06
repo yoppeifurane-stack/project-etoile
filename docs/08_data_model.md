@@ -611,7 +611,7 @@ CREATE TABLE player_training (
   auto      INTEGER NOT NULL DEFAULT 1
 );
 
--- 練習レベル（ADR-016、T12-03）：球団×重点ユニットごとの経験の点と Lv1〜5。新しいシーズンの初めに1段下げる
+-- 練習レベル（ADR-016、T12-04）：球団×重点ユニットごとの経験の点と Lv1〜5。新しいシーズンの初めに1段下げる
 CREATE TABLE practice_levels (
   team_id  INTEGER NOT NULL REFERENCES teams(team_id),
   unit     TEXT    NOT NULL,                -- PASS_GAME / RUN_GAME / PASS_RUSH / COVERAGE / KICKING
