@@ -764,7 +764,7 @@
         },
         {
           "speaker": "NARRATION",
-          "textJa": "出迎えた{A}は、いつものおだんごをほどいて、長い黒髪を肩に下ろしていた。大きめの部屋着の袖が、指先まで隠している。"
+          "textJa": "出迎えた{A}は、いつものおだんごをほどいて、茶色がかった長い髪を肩に下ろしていた。大きめの部屋着の袖が、指先まで隠している。"
         },
         {
           "speaker": "A",
@@ -869,7 +869,7 @@
       "repeatable": false,
       "weight": 3,
       "art": {
-        "scene": "sitting by the window with damp, loose black hair, wrapped in a soft cardigan over an oversized T-shirt, leaning on the shoulder of the club's general manager, seen from behind, a faint quiet smile",
+        "scene": "sitting by the window with damp, loose soft dark-brown hair, wrapped in a soft cardigan over an oversized T-shirt, leaning on the shoulder of the club's general manager, seen from behind, a faint quiet smile",
         "place": "her minimalist apartment with a small shogi board",
         "time": "late night"
       },
