@@ -17,13 +17,17 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { mkdirSync, rmSync } from 'node:fs';
 import { createServer } from 'vite';
+import { testPng } from './test-png.ts';
 
 type Loc = {
   click(o?: object): Promise<void>;
   count(): Promise<number>;
   waitFor(o?: object): Promise<void>;
+  inputValue(): Promise<string>;
   first(): Loc;
   selectOption(v: string): Promise<unknown>;
+  setInputFiles(f: { name: string; mimeType: string; buffer: Buffer }): Promise<void>;
+  last(): Loc;
 };
 type Page = {
   goto(url: string): Promise<unknown>;
@@ -89,6 +93,13 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     } catch (e) {
       failed.push(`${d.name} ${name}: ${(e instanceof Error ? e.message : String(e)).split('\n')[0]}`);
       await page.screenshot({ path: join(dir, `zz-failed-${name}.jpg`), type: 'jpeg', quality: 70 }).catch(() => {});
+      // Leave no dialog open for the next step.
+      for (let i = 0; i < 3; i++) await page.keyboard.press('Escape').catch(() => {});
+      await page
+        .evaluate(() => {
+          for (const b of document.querySelectorAll<HTMLElement>('[role=dialog] button')) if (['閉じる', 'あとで'].includes(b.textContent?.trim() ?? '')) b.click();
+        })
+        .catch(() => {});
     }
   };
   const clickText = (sel: string, text: string | RegExp) =>
@@ -238,6 +249,55 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await page.getByRole('button', { name: '学習の最初へ' }).click();
   });
 
+  // Collab (T12-08–T12-10): a ticket from the dev server's hook, its cards, a request's sheet and its
+  // prompt, a picture taken in, the list, today's picture big, the album's collab tab.
+  await step('collab', async () => {
+    const dev = (f: string) => page.evaluate((name) => (globalThis as unknown as Record<string, Record<string, (n?: number) => Promise<unknown>>>)['__etoileDev']?.[name]?.(1), f);
+    await dev('grantCollabTickets');
+    await go('MATCHES');
+    await go('VOCABULARY');
+    // The cards need a partner (T12-08): choose her here if the learning step could not.
+    const partner = page.locator('.partner select').first();
+    await partner.waitFor({ timeout: 60_000 });
+    if ((await partner.inputValue()) === '') {
+      const v = await page.evaluate(() => (document.querySelector('.partner select option:nth-child(2)') as HTMLOptionElement | null)?.value ?? '');
+      if (v) await partner.selectOption(v);
+      await page.waitForTimeout(500);
+    }
+    await page.getByRole('button', { name: '依頼券を使う' }).click({ timeout: 60_000 });
+    await page.locator('.collab-card').first().waitFor({ timeout: 60_000 });
+    await shot('collab-cards-back');
+    await page.getByRole('button', { name: 'めくる' }).click();
+    await page.waitForTimeout(900);
+    await page.locator('.collab-card').last().click();
+    await shot('collab-cards');
+    await page.getByRole('button', { name: 'この案で依頼書を作る' }).click();
+    await page.getByRole('dialog', { name: 'コラボ依頼書' }).waitFor({ timeout: 60_000 });
+    await shot('collab-sheet');
+    await page.getByRole('button', { name: 'プロンプト（英語）' }).click();
+    await shot('collab-prompt');
+    await page.locator('.collab-prompt .sheet-close').click();
+    await page.locator('.collab-sheet input[type=file]').setInputFiles({ name: 'collab_1.png', mimeType: 'image/png', buffer: testPng() });
+    await page.locator('.collab-sheet-art').waitFor({ timeout: 60_000 });
+    await shot('collab-sheet-art');
+    await page.getByRole('button', { name: '閉じる' }).last().click();
+    await clickText('button', /^依頼書 \d+件$/);
+    await shot('collab-requests');
+    await clickText('.collab-draw-actions button', '閉じる');
+    await dev('pickCollabToday');
+    await go('MATCHES');
+    await go('VOCABULARY');
+    await page.locator('.learn-today-open').click({ timeout: 60_000 });
+    await page.waitForTimeout(700);
+    await shot('collab-today');
+    await clickText('.collab-today button', '閉じる');
+    await shot('learn-start-today');
+    await go('CHARACTERS');
+    await clickText('.main [role=tab]', 'アルバム・回想');
+    await clickText('.album [role=tab]', 'コラボ');
+    await shot('album-collab');
+  });
+
   // The help and the glossary.
   await step('help', async () => {
     await page.locator('.help-button').first().click();
@@ -325,6 +385,18 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await clickText('.match-panes button', 'このプレー');
     // The race screen's moments at 4× (T12-06): a band (touchdown, sack, interception) and a cut-in.
     const seen = { flash: false, cutin: false };
+    // For the picture only: the band and the cut-in held in, and kept up longer than their 1.6 s
+    // (a screenshot takes longer than that on a busy machine; the animation ends at opacity 0).
+    await page.evaluate(() => {
+      const w = globalThis as unknown as Record<string, unknown>;
+      const orig = w['setTimeout'] as (f: () => void, ms?: number) => number;
+      w['__shotsSetTimeout'] = orig;
+      w['setTimeout'] = (f: () => void, ms?: number) => orig(f, ms === 1600 ? 8000 : ms);
+      const st = document.createElement('style');
+      st.id = 'shots-hold-fx';
+      st.textContent = '.race-flash, .race-cutin { animation-delay: -0.5s !important; animation-play-state: paused !important; }';
+      document.head.append(st);
+    });
     for (let i = 0; i < 300 && !(seen.flash && seen.cutin) && (await page.getByRole('region', { name: 'ハーフタイム' }).count()) === 0; i++) {
       for (const k of ['flash', 'cutin'] as const) {
         if (!seen[k] && (await page.locator(`.race-${k}`).count()) > 0) {
@@ -336,6 +408,11 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
       }
       await page.waitForTimeout(150);
     }
+    await page.evaluate(() => {
+      const w = globalThis as unknown as Record<string, unknown>;
+      if (w['__shotsSetTimeout']) w['setTimeout'] = w['__shotsSetTimeout'];
+      document.getElementById('shots-hold-fx')?.remove();
+    });
     let half = false;
     for (let i = 0; i < 240 && (await page.getByRole('button', { name: '試合結果を見る' }).count()) === 0; i++) {
       if (!half && (await page.getByRole('region', { name: 'ハーフタイム' }).count()) > 0) {
@@ -347,6 +424,8 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
       await page.waitForTimeout(400);
     }
     await page.waitForTimeout(1200);
+    // Not under the win's banner (the scene's fx, ADR-009): it goes by itself.
+    for (let i = 0; i < 40 && (await page.locator('.fx-overlay').count()) > 0; i++) await page.waitForTimeout(250);
     await shot('match-final');
     await clickText('button', /試合結果を見る/);
     await page.waitForTimeout(600);
