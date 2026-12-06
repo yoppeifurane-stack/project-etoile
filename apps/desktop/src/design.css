@@ -337,7 +337,7 @@ a {
 .tabs button,
 .ds-seg button {
   flex: 1 1 auto;
-  min-height: 40px;
+  min-height: 44px;
   padding: 4px 12px;
   border: 0;
   border-radius: var(--ds-r-pill);
@@ -418,13 +418,14 @@ th {
 .sheet-backdrop {
   background: var(--ds-dim);
 }
+/* `translate` (not `transform`): a sheet centred by a transform on a wide screen stays centred. */
 @keyframes ds-rise {
   from {
-    transform: translateY(24px);
+    translate: 0 24px;
     opacity: 0;
   }
   to {
-    transform: none;
+    translate: 0 0;
     opacity: 1;
   }
 }
