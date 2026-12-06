@@ -507,14 +507,28 @@ export function MatchViewer({
       </section>
     </div>
   );
+  const outcome = userScore > oppScore ? 'win' : userScore < oppScore ? 'loss' : 'tie';
   const final = phase === 'final' && finish && (
-    <section ref={finalBox} className="final card" aria-label={t('match.final')}>
+    // The result first, as a band across the card (T11-11): a win gold and shining, a loss quiet.
+    <section ref={finalBox} className={`final card ${outcome}`} aria-label={t('match.final')}>
       <KeyNext box={finalBox} onNext={onReport ?? onClose} />
       <h3>{t(finish.overtime ? 'match.finalOt' : 'match.final')}</h3>
-      <p className={`final-score ${userScore > oppScore ? 'win' : userScore < oppScore ? 'loss' : 'tie'}`}>
+      <p className={`final-banner ${outcome}`}>
+        {outcome === 'win' && (
+          <span className="final-sparkle" aria-hidden="true">
+            <Icon name="sparkle" size={22} />
+          </span>
+        )}
+        <span className="final-result">{t(outcome === 'win' ? 'match.win' : outcome === 'loss' ? 'match.loss' : 'match.tie')}</span>
+        {outcome === 'win' && (
+          <span className="final-sparkle" aria-hidden="true">
+            <Icon name="sparkle" size={22} />
+          </span>
+        )}
+      </p>
+      <p className={`final-score ${outcome}`}>
         <span>{start.home.abbr}</span> <strong>{finish.final.home}</strong> <span aria-hidden="true">―</span>{' '}
-        <strong>{finish.final.away}</strong> <span>{start.away.abbr}</span>{' '}
-        <span className="final-result">{t(userScore > oppScore ? 'match.win' : userScore < oppScore ? 'match.loss' : 'match.tie')}</span>
+        <strong>{finish.final.away}</strong> <span>{start.away.abbr}</span>
       </p>
       {finish.others.length > 0 && (
         <>

@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { KEY_LAYER, choiceButtons, stepKeys, useKeyLayer } from '../a11y/keys.ts';
 import type { EventLine, EventOutcome, EventView } from '../ipc/protocol.ts';
+import { Icon } from '../ui/icons/index.ts';
 import { t } from '../i18n/index.ts';
 import { playSe } from './audio.ts';
 
@@ -21,13 +22,14 @@ export function outcomeLines(o: EventOutcome): EventLine[] {
     ...o.lines.flatMap((x): EventLine[] =>
       x.kind === 'AFFINITY'
         ? [
-            { speaker: 'NARRATION', text: t('event.affinity', { name: x.name, points: x.points }) },
-            ...(x.levelUp ? [{ speaker: 'NARRATION', text: t('event.levelUp', { name: x.name, level: x.level }) }] : []),
+            { speaker: 'NARRATION', text: t('event.affinity', { name: x.name, points: x.points }), ...(x.points > 0 ? { reward: 'heart' as const } : {}) },
+            ...(x.levelUp ? [{ speaker: 'NARRATION', text: t('event.levelUp', { name: x.name, level: x.level }), reward: 'star' as const }] : []),
           ]
         : x.kind === 'KNACK'
           ? [
               {
                 speaker: 'NARRATION',
+                reward: x.levelUp ? ('star' as const) : ('up' as const),
                 text:
                   x.levelUp || x.toNext === undefined
                     ? t('event.knack', { name: x.name, ability: x.ability ?? '', level: x.level })
@@ -35,10 +37,16 @@ export function outcomeLines(o: EventOutcome): EventLine[] {
               },
             ]
           : x.kind === 'COSTUME'
-            ? [{ speaker: 'NARRATION', text: t('event.costume', { name: x.name, outfit: x.ability ?? '' }) }]
+            ? [{ speaker: 'NARRATION', text: t('event.costume', { name: x.name, outfit: x.ability ?? '' }), reward: 'sparkle' as const }]
           : x.kind === 'DATING'
-            ? [{ speaker: 'NARRATION', text: t('event.dating', { name: x.name }) }]
-          : [{ speaker: 'NARRATION', text: x.name ? t('event.morale', { name: x.name, points: x.points }) : t('event.moraleTeam', { points: x.points }) }],
+            ? [{ speaker: 'NARRATION', text: t('event.dating', { name: x.name }), reward: 'heart' as const }]
+          : [
+              {
+                speaker: 'NARRATION',
+                text: x.name ? t('event.morale', { name: x.name, points: x.points }) : t('event.moraleTeam', { points: x.points }),
+                ...(x.points > 0 ? { reward: 'up' as const } : {}),
+              },
+            ],
     ),
   ];
 }
@@ -88,7 +96,17 @@ export function EventPlayer({
     <div ref={box} className="stage-dialogue event-dialogue" role="log" aria-label={title ?? t('event.heading')}>
       {title && <p className="event-title muted">{title}</p>}
       {speaker && <p className="event-speaker">{speaker}</p>}
-      <p className={line?.speaker === 'NARRATION' ? 'event-narration' : undefined}>{line?.text}</p>
+      {/* What came of it as a reward (T11-11): its mark, a little pop, gold. */}
+      {line?.reward ? (
+        <p key={i} className="event-reward" role="status">
+          <span className={`event-reward-mark ${line.reward}`} aria-hidden="true">
+            <Icon name={line.reward} size={22} />
+          </span>
+          {line.text}
+        </p>
+      ) : (
+        <p className={line?.speaker === 'NARRATION' ? 'event-narration' : undefined}>{line?.text}</p>
+      )}
       <div className="choices">
         {!done ? (
           <button type="button" onClick={press(() => setI(i + 1))}>

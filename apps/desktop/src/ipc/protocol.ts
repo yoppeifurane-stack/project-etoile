@@ -1455,6 +1455,8 @@ export interface EventLine {
   readonly name?: string;
   readonly text: string;
   readonly expression?: string;
+  /** What came of it, shown as a reward with its mark (the screen's, T11-11; not from the content). */
+  readonly reward?: 'heart' | 'star' | 'up' | 'sparkle';
 }
 
 /** An event as the stage plays it (T6-09). */
