@@ -8,12 +8,15 @@
  */
 import { sceneAssets, type SceneContext } from '@etoile/assets';
 import { AssetProvider } from './provider.ts';
+import { JINGLE_SE, SE_JINGLE, type SeName } from '../audio/synth.ts';
 
 /** Where the music and the jingles go (the AudioManager, AS-07). */
 export interface AudioSink {
   /** Play a track (crossfading from the current one), or `null` for silence. */
   music(track: { readonly key: string; readonly url: string; readonly file: string } | null): void;
   jingle(clip: { readonly key: string; readonly url: string; readonly file: string }): void;
+  /** A synthesized effect, for a jingle that has no file (T12-02). */
+  se?(name: string): void;
 }
 
 /** Where the effects go (the FxPlayer, AS-09): no `url` means the text banner. */
@@ -91,8 +94,12 @@ export class SceneDirector {
     const names = sceneAssets(key, ctx, this.provider.scenes);
     if (names.jingle) {
       const e = this.provider.one('jingle', names.jingle);
-      if (e)
-        this.audio?.jingle({ key: names.jingle, url: this.provider.url(e.file), file: e.file });
+      if (e) this.audio?.jingle({ key: names.jingle, url: this.provider.url(e.file), file: e.file });
+      else {
+        // No file yet: the synthesized effect stands in (T12-02, ADR-016).
+        const se = JINGLE_SE[names.jingle];
+        if (se) this.audio?.se?.(se);
+      }
     }
     // only the effects' events have a moment on screen (a field goal is a jingle only)
     if (names.fx && this.provider.vocabulary.fx.events.includes(names.fx)) {
@@ -109,6 +116,17 @@ export class SceneDirector {
           : {}),
       });
     }
+  }
+
+  /**
+   * An effect a screen asks for by name (T12-02): its jingle when the jingle has a file, else the
+   * synthesized effect.
+   */
+  sound(name: SeName): void {
+    const key = SE_JINGLE[name];
+    const e = key && this.provider.has('jingle', key) ? this.provider.one('jingle', key) : undefined;
+    if (key && e) this.audio?.jingle({ key, url: this.provider.url(e.file), file: e.file });
+    else this.audio?.se?.(name);
   }
 
   /** A file failed to load: never again in the session, and the scene is chosen again. */

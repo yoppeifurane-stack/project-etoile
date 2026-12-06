@@ -4,9 +4,10 @@
  * the UP! burst. One set of parts for the roster, the card, the points screen and the week's growth.
  * @see docs/06_ui_ux.md §3.1
  */
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, type CSSProperties, type ReactNode } from 'react';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { Icon, statIcon } from './icons/index.ts';
+import { playSe } from '../stage/audio.ts';
 
 /** The ranks, best first (docs/04 §3). */
 export const RANKS = ['S', 'A', 'B', 'C', 'D', 'E', 'F', 'G'] as const;
@@ -126,6 +127,8 @@ export function Gauge({ kind, value }: { kind: 'fatigue' | 'morale'; value: numb
  * @see docs/06_ui_ux.md §3.1
  */
 export function UpBurst({ label }: { label?: string }) {
+  // Its sound (T12-02): many at once are one (playSe keeps them apart).
+  useEffect(() => playSe('up'), []);
   return (
     <span className="up-burst" role="status">
       <span className="up-burst-text">{label ?? t('status.upBurst')}</span>

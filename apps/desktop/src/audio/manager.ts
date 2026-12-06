@@ -6,6 +6,7 @@
  */
 import type { AudioSink } from '../scene/director.ts';
 import { DEFAULT_VOLUMES, type Volumes } from './settings.ts';
+import { SE_RECIPES, isSeName, type SeName, type Tone } from './synth.ts';
 
 /** The crossfade between tracks (s). */
 export const CHANGE_FADE = 1.5;
@@ -65,6 +66,7 @@ export class AudioManager implements AudioSink {
   private wanted: { key: string; url: string; file: string } | null = null;
   private readonly buffers = new Map<string, Promise<AudioBuffer>>();
   private duckUntil = 0;
+  private noiseBuffer: AudioBuffer | undefined;
 
   constructor(opts: AudioManagerOptions = {}) {
     this.makeContext = opts.context ?? (() => (typeof AudioContext === 'undefined' ? undefined : (new AudioContext() as Ctx)));
@@ -170,22 +172,69 @@ export class AudioManager implements AudioSink {
     });
   }
 
-  /** The click of a button (a short synthesized tick; no file needed). */
-  se(_name: string): void {
+  /**
+   * A sound effect (T12-02): synthesized from its recipe (`synth.ts`) — a few short tones, on the
+   * effects' bus (its volume and the mute). Silent until a gesture allows sound, and while hidden.
+   * `click` is the old name of `tap`; an unknown name is a tap.
+   */
+  se(name: string): void {
     if (!this.unlocked || this.hidden) return;
     const ctx = this.context();
     if (!ctx) return;
+    const se: SeName = name === 'click' || !isSeName(name) ? 'tap' : name;
     const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
+    for (const tone of SE_RECIPES[se]) this.tone(ctx, tone, now);
+  }
+
+  private tone(ctx: Ctx, tone: Tone, now: number): void {
+    const at = now + tone.at;
+    const end = at + tone.dur;
     const g = ctx.createGain();
-    osc.frequency.setValueAtTime(1400, now);
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(0.25, now + 0.004);
-    g.gain.linearRampToValueAtTime(0.0001, now + 0.05);
-    osc.connect(g);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.linearRampToValueAtTime(tone.gain, at + Math.min(0.01, tone.dur / 4));
+    g.gain.linearRampToValueAtTime(0.0001, end);
     g.connect(this.seBus!);
-    osc.start(now);
-    osc.stop(now + 0.06);
+    if (tone.wave === 'noise') {
+      // A short burst of noise through a sliding band-pass (a swish, a thump's hit).
+      try {
+        const src = ctx.createBufferSource();
+        src.buffer = this.noise(ctx);
+        const f = ctx.createBiquadFilter();
+        f.type = 'bandpass';
+        f.frequency.setValueAtTime(tone.freq, at);
+        if (tone.to) f.frequency.linearRampToValueAtTime(tone.to, end);
+        src.connect(f);
+        f.connect(g);
+        src.start(at);
+        src.stop(end + 0.02);
+      } catch {
+        // A context without buffers or filters (the tests' fake): the tone is left out.
+      }
+      return;
+    }
+    const osc = ctx.createOscillator();
+    osc.type = tone.wave;
+    osc.frequency.setValueAtTime(tone.freq, at);
+    if (tone.to) osc.frequency.linearRampToValueAtTime(tone.to, end);
+    osc.connect(g);
+    osc.start(at);
+    osc.stop(end + 0.02);
+  }
+
+  /** Half a second of noise, made once (a fixed sequence: the same sound every time). */
+  private noise(ctx: Ctx): AudioBuffer {
+    if (this.noiseBuffer) return this.noiseBuffer;
+    const b = ctx.createBuffer(1, Math.floor(ctx.sampleRate / 2), ctx.sampleRate);
+    const d = b.getChannelData(0);
+    let x = 0x2545f491;
+    for (let i = 0; i < d.length; i++) {
+      x ^= x << 13;
+      x ^= x >>> 17;
+      x ^= x << 5;
+      d[i] = ((x >>> 0) / 0xffffffff) * 2 - 1;
+    }
+    this.noiseBuffer = b;
+    return b;
   }
 
   private context(): Ctx | undefined {
