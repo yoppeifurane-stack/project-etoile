@@ -8,6 +8,7 @@ import type { AlbumData, MemorialData } from '../ipc/protocol.ts';
 import { Memorials, type MemorialActions } from './Memorials.tsx';
 import { t } from '../i18n/index.ts';
 import { ArtImage } from '../art/ArtImage.tsx';
+import { Icon } from '../ui/icons/index.ts';
 import { ImageViewer, type ViewerItem } from '../art/ImageViewer.tsx';
 import { dayLabel } from '../stage/Stage.tsx';
 import { weekday } from '@etoile/core';
@@ -56,19 +57,38 @@ export function Album({
         <Memorials data={memorials} actions={memorialActions} onOpen={(hash) => setOpen({ items: [{ hash, label: t('album.memorial') }], start: 0 })} />
       ) : (
       <>
-      <div className="album-who" role="group" aria-label={t('album.who')}>
-        <button type="button" aria-pressed={who === null} onClick={() => setWho(null)}>
-          {t('album.everyone')}
-        </button>
-        {data.characters.map((c) => (
-          <button key={c.id} type="button" aria-pressed={who === c.id} onClick={() => setWho(c.id)}>
-            {c.name}（{tab === 'pictures' ? c.pictures.length : c.events.length}）
-          </button>
-        ))}
+      {/* Whose (T11-03): one select instead of a chip per character; the count in a big number. */}
+      <div className="album-head">
+        <label className="album-who">
+          {t('album.who')}{' '}
+          <select value={who ?? ''} onChange={(e) => setWho(e.target.value === '' ? null : e.target.value)}>
+            <option value="">{t('album.everyone')}</option>
+            {data.characters.map((c) => (
+              <option key={c.id} value={c.id}>
+                {t('album.whoOption', { name: c.name, n: tab === 'pictures' ? c.pictures.length : c.events.length })}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p className="album-count">
+          {t(tab === 'pictures' ? 'album.count' : 'album.countEvents')} <b className="big-num">{tab === 'pictures' ? pictures.length : events.length}</b>
+        </p>
       </div>
       {tab === 'pictures' ? (
         pictures.length === 0 ? (
-          <p className="muted">{t('album.noPictures')}</p>
+          <>
+            {/* The empty album (T11-03): locked cards waiting to be filled, not a bare line. */}
+            <ul className="album-grid album-locked" aria-hidden="true">
+              {[0, 1, 2].map((i) => (
+                <li key={i}>
+                  <span className="album-locked-card" title={t('album.locked')}>
+                    <Icon name="lock" size={28} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="muted">{t('album.noPictures')}</p>
+          </>
         ) : (
           <ul className="album-grid">
             {pictures.map((p, i) => (

@@ -15,6 +15,7 @@ import { useArt, wholeUrl } from '../art/library.ts';
 import { useOneScreen } from '../ui/PagedFlow.tsx';
 import { Icon, type IconName } from '../ui/icons/index.ts';
 import { Portrait } from '../players/Portrait.tsx';
+import { Showcase } from './Showcase.tsx';
 import { playSe } from './audio.ts';
 import { useScene, useSceneSnapshot } from '../scene/useScene.ts';
 import { LAYER, director } from '../scene/director.ts';
@@ -58,10 +59,11 @@ export function StagePicture({ who, club }: { who: Pick<NonNullable<StageData['c
   const [failed, setFailed] = useState<string | null>(null);
   if (art && failed !== art.hash)
     return <img className="stage-art" src={wholeUrl(lib, art.hash)} alt={who.name} draggable={false} onError={() => setFailed(art.hash)} />;
+  // Without her picture, the generated one in her own light (T11-03).
   return (
-    <span className="stage-portrait">
-      <Portrait seed={who.portrait.seed} appearance={who.portrait.appearance} club={club} {...(who.jersey !== undefined ? { jersey: who.jersey } : {})} size={360} label={who.name} />
-    </span>
+    <Showcase seed={who.portrait.seed} name={who.name}>
+      <Portrait seed={who.portrait.seed} appearance={who.portrait.appearance} club={club} {...(who.jersey !== undefined ? { jersey: who.jersey } : {})} size={360} label={who.name} backdrop={false} />
+    </Showcase>
   );
 }
 

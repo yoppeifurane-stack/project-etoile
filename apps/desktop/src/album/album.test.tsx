@@ -26,7 +26,12 @@ describe('Album (T6-07)', () => {
     const onReplay = vi.fn();
     render(<Album data={data} onReplay={onReplay} />);
     expect(screen.getAllByRole('button', { name: /の絵（/ })).toHaveLength(3);
-    fireEvent.click(screen.getByRole('button', { name: 'ソフィー（2）' }));
+    // Whose, in one select (T11-03); the count in a big number.
+    const who = screen.getByRole('combobox', { name: /キャラクター/ });
+    expect(screen.getByRole('option', { name: 'ソフィー（2）' })).toBeTruthy();
+    expect(document.querySelector('.album-count .big-num')!.textContent).toBe('3');
+    fireEvent.change(who, { target: { value: 'sophie' } });
+    expect(document.querySelector('.album-count .big-num')!.textContent).toBe('2');
     const pics = screen.getAllByRole('button', { name: /の絵（/ });
     expect(pics).toHaveLength(2);
     expect(within(pics[1]!).getByText(/記念絵/)).toBeTruthy();
@@ -42,7 +47,12 @@ describe('Album (T6-07)', () => {
     expect(screen.getByText('リヨンの話')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '読み返す' }));
     expect(onReplay).toHaveBeenCalledWith('sophie_talk_01');
-    fireEvent.click(screen.getByRole('button', { name: 'エヴァ（0）' }));
+    fireEvent.change(screen.getByRole('combobox', { name: /キャラクター/ }), { target: { value: 'eva' } });
     expect(screen.getByText('まだ読んだイベントはありません。')).toBeTruthy();
+  });
+  it('an empty album shows locked cards waiting to be filled (T11-03)', () => {
+    render(<Album data={{ characters: [{ id: 'eva', name: 'エヴァ', pictures: [], events: [] }] }} />);
+    expect(document.querySelectorAll('.album-locked-card')).toHaveLength(3);
+    expect(screen.getByText(/まだ絵はありません/)).toBeTruthy();
   });
 });
