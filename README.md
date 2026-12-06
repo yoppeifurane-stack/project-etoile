@@ -255,5 +255,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 11 | T11-10 選手の詳細（連携のゲージ・衣装のカード） | ✅ |
 | Phase 11 | T11-11 良いことの手応え（試合終了の結果の帯・イベントの結果の印） | ✅ |
 | Phase 11 | T11-12 学習の出題中（縦）の並び・ui-shots の撮影の不具合 | ✅ |
+| Phase 11 | round-2 の点検（Phase 11 はここで終了） | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
