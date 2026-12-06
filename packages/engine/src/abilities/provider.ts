@@ -32,6 +32,8 @@ export interface AbilityProviderInput {
   readonly away: TeamSnapshot;
   readonly balance: BalanceConfig;
   readonly playoff?: boolean;
+  /** A neutral site: nobody plays at home (T7-25, HOME_GAME). */
+  readonly neutral?: boolean;
 }
 
 /** Neighbours on the offensive line (combo adjacency, T2-08). */
@@ -163,6 +165,10 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
         return isClutch(gs, input.balance);
       case 'PLAYOFF':
         return input.playoff === true;
+      case 'HOME_GAME':
+        return h.side === 'HOME' && input.neutral !== true;
+      case 'SACKED_THIS_DRIVE':
+        return sackDrive.get(h.playerId) === gs.driveNo;
       case 'PERIOD':
         return c.periods.includes(gs.period);
       case 'TRAILING':
@@ -255,6 +261,8 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
   /** Holders whose growing effects have fired, and the catches they made since (T2-07). */
   const growing = new Set<PlayerId>();
   const catches = new Map<PlayerId, number>();
+  /** The drive of each player's latest sack (T7-25). */
+  const sackDrive = new Map<PlayerId, number>();
 
   return {
     collect(ctx: HookContext, rng: Rng): readonly ActiveModifier[] {
@@ -398,6 +406,8 @@ export function createAbilityProvider(input: AbilityProviderInput): ModifierProv
       const t = play.players.target;
       if (t && play.result.type === 'COMPLETE' && growing.has(t))
         catches.set(t, (catches.get(t) ?? 0) + 1);
+      const sacker = play.players.tacklers?.[0];
+      if (play.result.type === 'SACK' && sacker !== undefined && play.drive !== undefined) sackDrive.set(sacker, play.drive);
     },
   };
 }

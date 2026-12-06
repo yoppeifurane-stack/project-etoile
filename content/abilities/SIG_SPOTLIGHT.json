@@ -1,0 +1,123 @@
+{
+  "id": "SIG_SPOTLIGHT",
+  "name": "Spotlight",
+  "nameJa": "スポットライト",
+  "description": "サニーの固有能力。大事な場面（第4Qの接戦・3rd down・ホームの試合）でパスラッシュが冴える。彼女がサックしたあとは、そのドライブの間、守備の全員の判断が少し良くなる。",
+  "rarity": "RARE",
+  "category": "POSITIVE",
+  "signature": true,
+  "knack": false,
+  "positions": [
+    "OLB"
+  ],
+  "hooks": [
+    "PASS_RUSH",
+    "PRE_SNAP_READ",
+    "ROUTE_SEP",
+    "QB_READ",
+    "CATCH",
+    "CONTACT",
+    "RUN_LANE"
+  ],
+  "conditions": [],
+  "effects": [
+    {
+      "op": "ADD_ATTR",
+      "attr": "PMV",
+      "value": 8,
+      "hook": "PASS_RUSH",
+      "when": [
+        {
+          "type": "ANY",
+          "conditions": [
+            {
+              "type": "CLUTCH"
+            },
+            {
+              "type": "DOWN_IN",
+              "downs": [
+                3
+              ]
+            },
+            {
+              "type": "HOME_GAME"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "ADD_TIME",
+      "target": "RUSH_WIN",
+      "seconds": -0.3,
+      "hook": "PASS_RUSH",
+      "when": [
+        {
+          "type": "ANY",
+          "conditions": [
+            {
+              "type": "CLUTCH"
+            },
+            {
+              "type": "DOWN_IN",
+              "downs": [
+                3
+              ]
+            },
+            {
+              "type": "HOME_GAME"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "AWR",
+      "value": 4,
+      "to": "TEAM",
+      "when": [
+        {
+          "type": "SACKED_THIS_DRIVE"
+        }
+      ]
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "PRC",
+      "value": 4,
+      "to": "TEAM",
+      "when": [
+        {
+          "type": "SACKED_THIS_DRIVE"
+        }
+      ]
+    },
+    {
+      "op": "ADD_ATTR",
+      "attr": "DEC",
+      "value": 4,
+      "to": "TEAM",
+      "when": [
+        {
+          "type": "SACKED_THIS_DRIVE"
+        }
+      ]
+    }
+  ],
+  "procChance": 1,
+  "limits": null,
+  "relatedAttrs": [
+    "PMV",
+    "AWR"
+  ],
+  "ui": {
+    "icon": "star",
+    "logTemplate": "{player}にスポットライトが当たった"
+  },
+  "mvp": true,
+  "appliesTo": [
+    "PASS",
+    "RUN"
+  ]
+}

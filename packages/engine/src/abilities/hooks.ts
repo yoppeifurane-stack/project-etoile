@@ -95,7 +95,9 @@ export interface ModifierProvider {
 /** What a provider learns about a finished play. */
 export interface ObservedPlay {
   readonly result: { readonly type: string };
-  readonly players: { readonly target?: PlayerId };
+  readonly players: { readonly target?: PlayerId; readonly tacklers?: readonly PlayerId[] };
+  /** The drive the play belonged to (`GameState.driveNo`; T7-25: SACKED_THIS_DRIVE). */
+  readonly drive?: number;
 }
 
 /** No abilities at all (the default). */

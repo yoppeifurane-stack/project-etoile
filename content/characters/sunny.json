@@ -1,0 +1,66 @@
+{
+  "id": "sunny",
+  "role": "MAIN",
+  "team": "USER",
+  "firstName": "Savannah",
+  "lastName": "Hart",
+  "nameJa": "サバンナ・ハート",
+  "nicknameJa": "サニー",
+  "age": 20,
+  "birthday": "06-21",
+  "heightCm": 175,
+  "position": "OLB",
+  "region": "US",
+  "nativeLang": "en",
+  "hometownJa": "アメリカ・テキサス州オースティン",
+  "potential": "S",
+  "growthType": "NORMAL",
+  "personality": "MOODMAKER",
+  "ovr": 52,
+  "jersey": 1,
+  "personalityJa": "明るい人気者で、少し目立ちたがり。サックのたびに決めポーズをするが、陰では誰よりも練習している。チア時代に「飾り」と見られた悔しさを抱え、一人のときには弱さも見せる。",
+  "hobbiesJa": [
+    "ダンスの振り付けづくり",
+    "ローラースケート"
+  ],
+  "likesJa": [
+    "金曜夜のスタジアムの照明",
+    "炭酸のきいたレモネード"
+  ],
+  "dislikesJa": [
+    "飾り扱いされること",
+    "雨で試合が中止になること"
+  ],
+  "backgroundJa": "オースティン出身。チアリーダーのキャプテンだったが、「応援する側でなく、応援される主役になりたい」とフットボールに転向し、拡張球団にやって来た。",
+  "goalJa": "スタジアムのスタンド全部を、自分の名前のコールで埋める。",
+  "catchphraseJa": "見てて！ 次は私が主役だから！",
+  "storyJa": "「飾り」と呼ばれたチアのキャプテンが、守備の顔として本物の主役になっていく。",
+  "looks": {
+    "hairJa": "チェリーブラウン（赤みのある栗色）のハイポニーテール、大きなリボン",
+    "eyesJa": "金色の粒が入ったヘーゼル",
+    "skinJa": "明るく日に焼けた肌。笑うとえくぼ。目の下に小さな金の星（チア風のペイント）",
+    "bodyJa": "チアで鍛えた引き締まった体。くびれ、とても大きな胸、丸い腰、しなやかで強い脚",
+    "vibeJa": "スタジアムを照らすような、まぶしい笑顔",
+    "en": "long cherry-brown (warm reddish chestnut) hair in a high bouncy ponytail with a big ribbon, bright hazel eyes with golden flecks, deep dimples, light sun-kissed skin, a tiny gold star painted under one eye, athletic and toned with a narrow waist, very large bust, round hips and strong shapely legs, radiant sunny smile"
+  },
+  "appearance": {
+    "hairColor": "AUBURN",
+    "hairStyle": "HIGH_PONYTAIL",
+    "hairLength": "LONG",
+    "eyeColor": "HAZEL",
+    "skinTone": 3,
+    "build": "ATHLETIC",
+    "features": [
+      "HAIR_CLIP"
+    ]
+  },
+  "ability": "SIG_SPOTLIGHT",
+  "dateLikes": [
+    "amusement_park",
+    "bowling",
+    "night_pool"
+  ],
+  "dateDislikes": [
+    "museum"
+  ]
+}

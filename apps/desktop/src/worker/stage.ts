@@ -92,7 +92,7 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
     const stories = content().events.filter((e) => e.kind === 'STORY' && e.trigger === 'TALK');
     for (const r of cast) if (storyReady(stories, { ...ctx, seen }, `P${Number(r['player_id'])}`)) ready.add(String(r['content_key']));
   }
-  const weightOf = (id: string) => (id === lead.character ? lead.stageWeight : 1) * (ready.has(id) ? content().relationship.storyStageWeight : 1);
+  const weightOf = (id: string) => (id === lead.character ? lead.stageWeight : (content().relationship.stageWeights[id] ?? 1)) * (ready.has(id) ? content().relationship.storyStageWeight : 1);
   const who = stageCharacter({
     seed,
     date: calendar.date,

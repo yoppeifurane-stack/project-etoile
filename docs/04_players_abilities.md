@@ -390,7 +390,7 @@ fit(player, team) = Σ_family usage(team, family) × relevance(family, player.po
 }
 ```
 
-- 条件（`conditions`）の語彙：`ON_FIELD`, `DOWN_IN`, `DISTANCE_GTE`, `FIELD_ZONE`, `CLUTCH`, `PLAYOFF`, `PERIOD`, `TRAILING`, `LEADING`, `TWO_MIN`, `ROUTE_CLASS`（THROW・CATCH ではそのプレーのルート、ROUTE_SEP では持ち主自身のルート。T2-10c）, `COVERAGE_TYPE`(MAN/ZONE), `ALIGNED`, `ENERGY_GTE`, `HURRIED`, `ON_RUN`, `TARGETED`, `CHEM_GTE`, `TEAMMATE_HAS_ABILITY`, `LAST_TACKLER`（持ち主がタックルの連鎖の最後のタックラー：ランの最終レベル、捕球後の最後のタックラー。T2-22）。
+- 条件（`conditions`）の語彙：`ON_FIELD`, `DOWN_IN`, `DISTANCE_GTE`, `FIELD_ZONE`, `CLUTCH`, `PLAYOFF`, `PERIOD`, `TRAILING`, `LEADING`, `TWO_MIN`, `ROUTE_CLASS`（THROW・CATCH ではそのプレーのルート、ROUTE_SEP では持ち主自身のルート。T2-10c）, `COVERAGE_TYPE`(MAN/ZONE), `ALIGNED`, `ENERGY_GTE`, `HURRIED`, `ON_RUN`, `TARGETED`, `CHEM_GTE`, `TEAMMATE_HAS_ABILITY`, `LAST_TACKLER`（持ち主がタックルの連鎖の最後のタックラー：ランの最終レベル、捕球後の最後のタックラー。T2-22）, `HOME_GAME`（持ち主のクラブがホーム。中立地は含まない。T7-25）, `SACKED_THIS_DRIVE`（持ち主がこのドライブでサックした。T7-25）。
 - 共通ルール：**エネルギー50未満では身体系の能力（スピード・ラッシュ・突破系）は発動しない**。
 - 同じ効果が重なる場合、同一 `check` への加算は合計で上限（ロジット ±1.0、ADD_ATTR ±15。マイナス側も同じ幅で止める。`balance.json` の `abilities`）。上限で止めるときは「選手ID → 能力ID」の順に足して、あふれた分を切る（`03` §5.4）。
 
@@ -711,8 +711,10 @@ A/B（`pnpm ability-ab`、200試合）：多くは目標の幅の中。幅を下
 | SIG_BLIND_SIDE | ブラインドサイドの盾 | ナオミ（OT） | PASS_RUSH | PBF +6、PBP +4、ブロック保持 +0.2秒 |
 | SIG_WIDE_AWAKE | 目覚めた怪物 | ミラ（DT） | PASS_RUSH・CONTACT（追う展開か第4Q） | PMV +10、ラッシュ勝ち −0.25秒、突破ロジット +0.6 |
 | SIG_SOFT_LANDING | ふんわり着地 | クララ（P） | KICK | KAC +5、フェアキャッチ・ロジット +0.45 |
+| SIG_SPOTLIGHT | スポットライト | サニー（OLB、T7-25） | PASS_RUSH（第4Q接戦・3rd down・ホームのどれか）／守備の判断（このドライブで本人がサックした後） | PMV +8、ラッシュ勝ち −0.3秒／チームの AWR・PRC・DEC +4 |
 
 - **実測（`pnpm ability-ab`、各300試合）**：Δ成功率（目標3〜6）はノブレス +0.3（深いルートだけで1試合0.8回。守備の分離は成功率に出にくい）、ネオン +5.4、魅惑のステップ +3.5、盾 +5.0、目覚めた怪物 +5.8、ふんわり着地 +1.7（チーム指標で ok）。ネオンは最初スロットの並びを条件にしたが、標準のロスターでは発動しなかったのでルートの種類に変えた。魅惑のステップは初めの値（+1.3）が弱かったので上げた。
+- **スポットライト（T7-25）**：`pnpm ability-ab SIG_SPOTLIGHT`（400試合、中立地）で Δ成功率 +3.7（±0.7、目標3〜6）、発動 4.3回／試合。A/B は中立地なのでホームの条件は発動しない（実際の試合ではホームの半分の試合でさらに強くなる）。サック後のチームの判断の強化は、サックが1試合に数回なので小さい。
 - 能力の枠が上限（`maxPositive`）のときは、抽選で付いた最後の能力と入れ替える。生成リーグの選手は持たないので、リーグの KPI は変わらない。
 
 ## 9. 赤（マイナス）能力【確定 D-05】

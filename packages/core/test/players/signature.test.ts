@@ -13,8 +13,8 @@ const c = content();
 const sig = c.abilities.filter((a) => a.signature);
 
 describe('signature abilities', () => {
-  it('six, one per new main character, none drawn for 600 strong generated players', () => {
-    assert.equal(sig.length, 6);
+  it('seven, one per new main character (T7-25: Spotlight), none drawn for 600 strong generated players', () => {
+    assert.equal(sig.length, 7);
     const ids = new Set(sig.map((a) => a.id));
     const rng = createRng(11n, 'sig');
     for (const pos of ['S', 'WR', 'OLB', 'OT', 'DT', 'P'] as Position[])

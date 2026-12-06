@@ -51,6 +51,10 @@ const BaseConditionSchema = z.discriminatedUnion('type', [
   }),
   z.strictObject({ type: z.literal('CLUTCH') }),
   z.strictObject({ type: z.literal('PLAYOFF') }),
+  /** The holder's club plays at home (not at a neutral site; T7-25). */
+  z.strictObject({ type: z.literal('HOME_GAME') }),
+  /** The holder made a sack earlier in the current drive (T7-25: Spotlight). */
+  z.strictObject({ type: z.literal('SACKED_THIS_DRIVE') }),
   z.strictObject({ type: z.literal('PERIOD'), periods: z.array(z.number().int().min(1)).min(1) }),
   z.strictObject({ type: z.literal('TRAILING') }),
   z.strictObject({ type: z.literal('LEADING') }),

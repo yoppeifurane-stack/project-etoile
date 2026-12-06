@@ -230,6 +230,11 @@ export const RelationshipSchema = z.strictObject({
    * (T7-16): a multiplier on her weight, so that among fifteen her story is not buried.
    */
   storyStageWeight: z.number().min(1),
+  /**
+   * Other main characters' weights in the stage draw (T7-25: Sunny, the defense's face, after the
+   * lead); the rest weigh 1.
+   */
+  stageWeights: z.record(z.string(), z.number().positive()).default({}),
   /** The settings of a new game until the player chooses (docs/02 §14.1, T6-12). */
   defaults: z.strictObject({
     fanService: z.number().int().min(0).max(3),
