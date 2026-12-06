@@ -35,15 +35,15 @@
   "catchphraseJa": "……想定内",
   "storyJa": "単身で渡米。言葉より読みで仲間とつながる。",
   "looks": {
-    "hairJa": "黒髪の無造作なおだんご、長い前髪",
-    "eyesJa": "ローズレッド（カラコン）",
-    "skinJa": "色白。片目の下にほくろ、八重歯",
+    "hairJa": "少し明るい茶色がかったこげ茶の髪、ゆるいおだんご、柔らかい長めの前髪",
+    "eyesJa": "温かい茶色、少したれ目",
+    "skinJa": "透けるような色白。片目の下にほくろ、八重歯",
     "bodyJa": "細身。くびれ、とても大きな胸",
-    "vibeJa": "表情の少ない、鋭いまなざし",
-    "en": "black hair in a messy bun with long bangs, rose-red eyes (colored contacts), fair skin with a beauty mark under one eye and a snaggletooth, slim with a narrow waist and very large bust, sharp expressionless gaze"
+    "vibeJa": "柔らかく穏やかな顔立ちで、表情は控えめ。かすかに見通したような微笑み",
+    "en": "soft dark-brown hair with a gentle light-brown tint in a loose airy bun with long soft bangs, warm gentle brown eyes with a slight downward tilt, very fair porcelain-like skin with a beauty mark under one eye and a snaggletooth, slim with a narrow waist and very large bust, a soft, calm face with a faint knowing smile"
   },
   "appearance": {
-    "hairColor": "BLACK",
+    "hairColor": "DARK_BROWN",
     "hairStyle": "BUN",
     "hairLength": "LONG",
     "eyeColor": "BROWN",
