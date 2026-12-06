@@ -29,7 +29,9 @@ import { PartnerStage } from './PartnerStage.tsx';
 import { partnerLine, pickBy } from './partnerLines.ts';
 import { EndScreen } from './EndScreen.tsx';
 import { GoalBar, ModeButtons, RankBadge, RankUp } from './Entrance.tsx';
-import { CollabDraw, TicketBar, type CollabCardsApi } from './Collab.tsx';
+import { CollabDraw, CollabRequests, TicketBar, type CollabCardsApi } from './Collab.tsx';
+import { CollabSheet } from './CollabSheet.tsx';
+import type { CollabRequestRow } from '@etoile/persistence';
 import { summarize, suggestUses, type Answered, type SessionSummary } from './endSummary.ts';
 import { PARTNER_SIZES, TALK_START, afterAnswer, crossedMilestone, lineFor, loadLearnPrefs, partnerSizeFor, saveLearnPrefs, type LearnPrefs, type TalkState } from './partnerTalk.ts';
 import { usePortrait } from '../ui/media.ts';
@@ -213,6 +215,8 @@ function Study({
   const [tickets, setTickets] = useState<CollabView | null>(null);
   const [drawing, setDrawing] = useState(false);
   const [made, setMade] = useState(false);
+  const [listing, setListing] = useState(false);
+  const [sheet, setSheet] = useState<CollabRequestRow | null>(null);
   const loadTickets = () => void api.collab().then(setTickets).catch(() => undefined);
   /** The rank read again; a step not yet shown is celebrated (the first one is recorded silently). */
   const checkRank = async () => {
@@ -388,7 +392,19 @@ function Study({
       {rank && <RankBadge rank={rank} />}
       <GoalBar goal={today.goal} />
       <ModeButtons offers={today.offers} onStart={(m) => start('TODAY', m)} />
-      {tickets && <TicketBar view={tickets} onUse={collab ? () => (setMade(false), setDrawing(true)) : null} />}
+      {tickets && <TicketBar view={tickets} onUse={collab ? () => (setMade(false), setDrawing(true)) : null} onRequests={collab ? () => setListing(true) : null} />}
+      {listing && tickets && collab && (
+        <CollabRequests
+          view={tickets}
+          cardsApi={collab}
+          onOpen={(r) => {
+            setListing(false);
+            setSheet(r);
+          }}
+          onClose={() => setListing(false)}
+        />
+      )}
+      {sheet && collab && <CollabSheet api={api} sheetApi={collab} request={sheet} onClose={() => setSheet(null)} onChanged={loadTickets} />}
       {made && <p className="note" role="status">{t('collab.made')}</p>}
       {drawing && tickets && collab && (
         <CollabDraw
@@ -397,10 +413,12 @@ function Study({
           view={tickets}
           partner={partner?.data.key ?? null}
           onClose={() => setDrawing(false)}
-          onMade={() => {
+          onMade={(id) => {
             setDrawing(false);
             setMade(true);
             loadTickets();
+            // The new request's sheet opens at once (T12-09).
+            void api.collab().then((v) => setSheet(v.requests.find((r) => r.requestId === id) ?? null));
           }}
         />
       )}

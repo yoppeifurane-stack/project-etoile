@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { browserSaveStore } from '../save-slots/browser-store.ts';
 import { runJob } from './jobs.ts';
 import { content } from './content.ts';
-import type { CollabCards } from './collab.ts';
+import type { CollabCards, CollabSheetData } from './collab.ts';
 
 const require = createRequire(import.meta.url);
 const dist = dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
@@ -29,5 +29,15 @@ describe('collab cards (T12-08)', () => {
     const a = ((await runJob({ kind: 'collabCards', partner: 'sophie', seed: 'ticket:1', recent: [] }, db)) as { data: CollabCards }).data;
     const b = ((await runJob({ kind: 'collabCards', partner: 'sophie', seed: 'ticket:1', recent: [] }, db)) as { data: CollabCards }).data;
     expect(b).toEqual(a);
+    // The sheet (T12-09): labels and the English prompt with the FACE SHEET kept in the save.
+    await runJob({ kind: 'setFaceSheet', id: 'sophie', text: 'soft oval face, amber-hazel eyes' } as never, db);
+    const sheet = ((await runJob({ kind: 'collabPrompt', partner: 'sophie', guest: 'eva', scene: 'CAFE_STUDY', costume: 'CASUAL', pose: 'SELFIE', framing: 'MEDIUM', rarity: 'SR', fanService: 0 }, db)) as { data: CollabSheetData }).data;
+    expect(sheet.card.sceneTitle).toBe('カフェで単語帳');
+    expect(sheet.card.guestName).toBe('エヴァ');
+    expect(sheet.prompt).toMatch(/Image 1 is character A \(Sophie Martin\); image 2 is character B \(Eva /);
+    expect(sheet.prompt).toMatch(/FACE SHEET \(keep this exact face\): soft oval face, amber-hazel eyes/);
+    expect(sheet.prompt).toMatch(/fan-service level 0 of 3/);
+    expect(sheet.prompt).toMatch(/HYBRID REALISM/);
+    expect(sheet.prompt).toMatch(/GACHA SSR KEY ART/);
   });
 });

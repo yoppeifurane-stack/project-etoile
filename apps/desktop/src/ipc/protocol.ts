@@ -4,7 +4,7 @@
  * which runs them on the SqlExecutor (Tauri `invoke`) and sends the answer back.
  * @see docs/07_tech_architecture.md §3.3
  */
-import type { CollabCards } from '../worker/collab.ts';
+import type { CollabCard, CollabCards, CollabPromptJob, CollabSheetData } from '../worker/collab.ts';
 import type { FacilityKind, Menu, PartnerLineSet, StaffRole } from '@etoile/content';
 import type { Answer, DayAction, DayKind, DaySlot, Difficulty, Location, Offer, PracticePlan, TimeOfDay, TradeVerdict, Weather } from '@etoile/core';
 import type {
@@ -67,6 +67,9 @@ export type WorkerJob =
   | { readonly kind: 'buyCostume'; readonly ref: string; readonly player: string; readonly outfit: string; readonly amount: number }
   | { readonly kind: 'setLearningPartner'; readonly character: string | null }
   /** The three cards of a collab ticket (T12-08): the recent requests come from learning.db. */
+  /** A collab request's prompt (T12-09), from its stored keys. */
+  | ({ readonly kind: 'collabPrompt' } & CollabPromptJob)
+  | { readonly kind: 'collabLabels'; readonly requests: readonly CollabPromptJob[] }
   | { readonly kind: 'collabCards'; readonly partner: string; readonly seed: string; readonly recent: readonly { readonly guest: string; readonly scene: string }[] }
   | { readonly kind: 'partnerSession' }
   | { readonly kind: 'setMemorialImage'; readonly id: number; readonly hash: string }
@@ -632,6 +635,8 @@ export type JobResult =
   | { readonly kind: 'buyCostume'; readonly data: { readonly ok: boolean; readonly reason?: string } }
   | { readonly kind: 'setLearningPartner'; readonly data: PartnerData }
   | { readonly kind: 'collabCards'; readonly data: CollabCards }
+  | { readonly kind: 'collabPrompt'; readonly data: CollabSheetData }
+  | { readonly kind: 'collabLabels'; readonly data: readonly CollabCard[] }
   | { readonly kind: 'partnerSession'; readonly data: { readonly data: PartnerData; readonly outcome?: EventOutcome } }
   | { readonly kind: 'setMemorialImage'; readonly data: MemorialData }
   | { readonly kind: 'setMemorialStyle'; readonly data: MemorialData }

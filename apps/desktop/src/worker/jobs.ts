@@ -52,7 +52,7 @@ import { stageData } from './stage.ts';
 import { albumData } from './album.ts';
 import { buyCostume, setDress, wardrobeData } from './costumes.ts';
 import { partnerData, partnerSession, setLearningPartner } from './partner.ts';
-import { collabCards } from './collab.ts';
+import { collabCards, collabLabels, collabSheet } from './collab.ts';
 import { memorialData, setFaceSheet, setMemorialImage, setMemorialStyle, setStageMemorial } from './memorials.ts';
 import { charactersData } from './characters.ts';
 import { isRealNickname, POSITIONS } from '@etoile/content';
@@ -805,6 +805,10 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'partner', data: await partnerData(db, job.character) };
     case 'setLearningPartner':
       return { kind: 'setLearningPartner', data: await setLearningPartner(db, job.character) };
+    case 'collabPrompt':
+      return { kind: 'collabPrompt', data: await collabSheet(db, job) };
+    case 'collabLabels':
+      return { kind: 'collabLabels', data: collabLabels(job.requests) };
     case 'collabCards':
       return { kind: 'collabCards', data: await collabCards(db, job) };
     case 'partnerSession':

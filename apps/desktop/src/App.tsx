@@ -33,6 +33,7 @@ import { partnerLine, pickBy } from './learning/partnerLines.ts';
 import { buyWithEtoiles, usesApi } from './learning/uses.ts';
 import { audioAvailable, speak } from './learning/speech.ts';
 import { Vocabulary, type Voice } from './learning/Vocabulary.tsx';
+import { CollabArtContext, collabKeys } from './learning/CollabSheet.tsx';
 
 const VOICE: Voice = { available: audioAvailable, speak: (text) => speak(text) };
 import { ClubName } from './screens/ClubName.tsx';
@@ -1110,7 +1111,11 @@ export function App({
                     }
                   : null
               }
-              collab={{ cards: async (partner, seed, recent) => (await jobs.run({ kind: 'collabCards', partner, seed, recent })).data }}
+              collab={{
+                cards: async (partner, seed, recent) => (await jobs.run({ kind: 'collabCards', partner, seed, recent })).data,
+                sheet: async (r) => (await jobs.run({ kind: 'collabPrompt', ...collabKeys(r) })).data,
+                labels: async (rows) => (await jobs.run({ kind: 'collabLabels', requests: rows.map(collabKeys) })).data,
+              }}
             />
           ) : (
             <p>{t('learn.noDatabase')}</p>
@@ -1213,6 +1218,14 @@ export function App({
     }
   })();
 
+  // The desktop's bulk add takes `collab_<id>.png` into that collab request (T12-09).
+  const collabArt = learning
+    ? async (id: number, hash: string) => {
+        if (!(await learning.collab()).requests.some((r) => r.requestId === id)) return false;
+        await learning.setRequestArt(id, hash);
+        return true;
+      }
+    : null;
   const alert = error && <p role="alert">{t('error.generic', { message: error })}</p>;
   // The worker could not load (T10-01): say so over everything, with the one way out.
   if (broken)
@@ -1232,11 +1245,13 @@ export function App({
     );
   if (screen.name === 'game' && store && jobs)
     return (
-      <div className="app-game">
-        {body}
-        {alert}
-        <FxPlayer />
-      </div>
+      <CollabArtContext.Provider value={collabArt}>
+        <div className="app-game">
+          {body}
+          {alert}
+          <FxPlayer />
+        </div>
+      </CollabArtContext.Provider>
     );
   return (
     <main className={screen.name === 'title' ? 'app app-title' : 'app'}>

@@ -7,17 +7,64 @@
 import { useEffect, useState } from 'react';
 import type { CollabCard, CollabCards } from '../worker/collab.ts';
 import type { CollabView, LearningApi } from './api.ts';
+import type { CollabRequestRow } from '@etoile/persistence';
+import type { CollabSheetApi } from './CollabSheet.tsx';
 import { Icon } from '../ui/icons/index.ts';
 import { t } from '../i18n/index.ts';
 import { playSe } from '../stage/audio.ts';
 
 /** The worker side: the three cards of a ticket. */
-export interface CollabCardsApi {
+export interface CollabCardsApi extends CollabSheetApi {
   cards(partner: string, seed: string, recent: readonly { guest: string; scene: string }[]): Promise<CollabCards>;
+  /** The labels of stored requests (names, the scene's title). */
+  labels(rows: readonly CollabRequestRow[]): Promise<readonly CollabCard[]>;
+}
+
+/** The list of requests: each with its pair, scene and whether its picture is in. */
+export function CollabRequests({
+  view,
+  cardsApi,
+  onOpen,
+  onClose,
+}: {
+  view: CollabView;
+  cardsApi: CollabCardsApi;
+  onOpen: (r: CollabRequestRow) => void;
+  onClose: () => void;
+}) {
+  const [labels, setLabels] = useState<readonly CollabCard[] | null>(null);
+  useEffect(() => {
+    void cardsApi.labels(view.requests).then(setLabels);
+  }, [cardsApi, view.requests]);
+  return (
+    <div className="collab-draw" role="dialog" aria-modal="true" aria-label={t('collab.requestsTitle')}>
+      <div className="collab-draw-panel">
+        <p className="collab-draw-title">{t('collab.requestsTitle')}</p>
+        <ul className="collab-request-list">
+          {view.requests.map((r, i) => {
+            const l = labels?.[i];
+            return (
+              <li key={r.requestId}>
+                <button type="button" onClick={() => onOpen(r)}>
+                  <span>{t('collab.requestRow', { rarity: r.rarity, a: l?.partnerName ?? r.partner, b: l?.guestName ?? r.guest, scene: l?.sceneTitle ?? r.scene })}</span>
+                  <span className={`collab-state${r.artHash ? ' done' : ''}`}>{r.artHash ? t('collab.done') : t('collab.waiting')}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="collab-draw-actions">
+          <button type="button" onClick={onClose}>
+            {t('collab.sheet.close')}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 /** The tickets held and the bar to the next one; a button to use the oldest. */
-export function TicketBar({ view, onUse }: { view: CollabView; onUse: (() => void) | null }) {
+export function TicketBar({ view, onUse, onRequests }: { view: CollabView; onUse: (() => void) | null; onRequests?: (() => void) | null }) {
   const share = Math.min(1, view.points / view.perTicket);
   return (
     <div className="collab-tickets">
@@ -28,10 +75,19 @@ export function TicketBar({ view, onUse }: { view: CollabView; onUse: (() => voi
         <span style={{ width: `${share * 100}%` }} />
       </span>
       <span className="collab-tickets-next">{t('collab.toNext', { n: Math.ceil(view.perTicket - view.points) })}</span>
-      {view.tickets.length > 0 && (
-        <button type="button" className="primary collab-use" disabled={!onUse} onClick={onUse ?? undefined}>
-          {t('collab.use')}
-        </button>
+      {(view.tickets.length > 0 || (view.requests.length > 0 && onRequests)) && (
+        <span className="collab-use">
+          {view.tickets.length > 0 && (
+            <button type="button" className="primary" disabled={!onUse} onClick={onUse ?? undefined}>
+              {t('collab.use')}
+            </button>
+          )}
+          {view.requests.length > 0 && onRequests && (
+            <button type="button" onClick={onRequests}>
+              {t('collab.requests', { n: view.requests.length })}
+            </button>
+          )}
+        </span>
       )}
     </div>
   );

@@ -357,3 +357,8 @@ export function teamSheet(
         '選手は全員成人女性（20歳以上）。',
       ].join('\n');
 }
+
+/** A position's English name for the prompts (docs/11 §5.1). */
+export function positionEn(position: string): string {
+  return POSITION.en[position] ?? position;
+}

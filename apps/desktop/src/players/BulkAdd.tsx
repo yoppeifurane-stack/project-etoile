@@ -5,7 +5,7 @@
  * thumbnail and a drop-down per picture, and nothing is saved before 「反映」.
  * @see docs/11_art_pipeline.md §4.1.1
  */
-import { useState, type DragEvent } from 'react';
+import { useContext, useState, type DragEvent } from 'react';
 import {
   artFamily,
   assignUnnamedArt,
@@ -27,6 +27,7 @@ import { useArt, type ArtAsset, type ArtLibrary } from '../art/library.ts';
 import { ArtImage } from '../art/ArtImage.tsx';
 import { defaultMainSlots, prepareSlots } from '../art/slots.ts';
 import { readBytes } from './VisualTab.tsx';
+import { CollabArtContext, collabIdOf } from '../learning/CollabSheet.tsx';
 
 const ACCEPT = 'image/png,image/jpeg,image/webp';
 const THUMB = 48;
@@ -123,6 +124,7 @@ export function BulkAdd({
   help?: string;
 }) {
   const lib = useArt();
+  const collabArt = useContext(CollabArtContext);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [over, setOver] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -131,7 +133,21 @@ export function BulkAdd({
     run(async () => {
       setMessage(null);
       const read: { name: string; time: number; asset?: ArtAsset; error?: string }[] = [];
+      // A collab picture (`collab_<id>.png`, T12-09) goes into its request, not into a slot.
+      let collabs = 0;
+      const missing: string[] = [];
       for (const f of files) {
+        const id = collabArt ? collabIdOf(f.name) : null;
+        if (collabArt && id !== null) {
+          try {
+            const stored = await lib.collabImport(await readBytes(f));
+            if (await collabArt(id, stored.hash)) collabs++;
+            else missing.push(f.name);
+          } catch (e) {
+            read.push({ name: f.name, time: f.lastModified, error: String(e) });
+          }
+          continue;
+        }
         const bytes = await readBytes(f);
         const { info, issues } = checkImage(bytes.length, inspectImage(bytes));
         const bad = issues.find((x) => x.level === 'error');
@@ -152,6 +168,11 @@ export function BulkAdd({
         })),
       );
       let k = 0;
+      if (collabs > 0 || missing.length > 0) setMessage([...(collabs > 0 ? [t('bulkAdd.collab', { n: collabs })] : []), ...missing.map((n) => t('bulkAdd.collabMissing', { name: n }))].join(' '));
+      if (read.length === 0) {
+        setRows(null);
+        return;
+      }
       setRows(
         read.map((r, i): Row => {
           if (!r.asset) return { name: r.name, error: r.error ?? '', family: null, key: '' };

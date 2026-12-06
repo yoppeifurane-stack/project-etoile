@@ -8,6 +8,8 @@ import { browserSaveStore } from '../save-slots/browser-store.ts';
 import { learningApi } from './api.ts';
 import { Vocabulary, type Voice } from './Vocabulary.tsx';
 import type { CollabCardsApi } from './Collab.tsx';
+import { CollabArtContext, collabIdOf } from './CollabSheet.tsx';
+import { BulkAdd } from '../players/BulkAdd.tsx';
 import type { CollabCard } from '../worker/collab.ts';
 
 const require = createRequire(import.meta.url);
@@ -19,6 +21,42 @@ const silent: Voice = { available: async () => false, speak: async () => undefin
 const card = (guest: string, guestName: string, rarity: 'R' | 'SR' | 'SSR', scene: string, sceneTitle: string): CollabCard => ({
   partner: 'chloe', guest, relations: [], rarity, scene, place: 'CAFE', season: 'ANY', costume: 'CASUAL', pose: 'SELFIE', framing: 'MEDIUM',
   partnerName: 'クロエ', guestName, sceneTitle, placeJa: 'カフェ', seasonJa: '', costumeJa: '私服', poseJa: '自撮り', framingJa: '腰から上',
+});
+
+/** A made-up PNG header: the in-memory library reads the header only. */
+function png(w: number, h: number): Uint8Array {
+  const u32 = (n: number) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+  const chunk = (type: string, data: number[]) => [...u32(data.length), ...[...type].map((c) => c.charCodeAt(0)), ...data, 0, 0, 0, 0];
+  return new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...chunk('IHDR', [...u32(w), ...u32(h), 8, 6, 0, 0, 0]), ...chunk('IDAT', [0])]);
+}
+
+describe('collab file names (T12-09)', () => {
+  it('collab_<id>.png (or jpg, webp) names a request', () => {
+    expect(collabIdOf('collab_12.png')).toBe(12);
+    expect(collabIdOf('COLLAB_3.JPG')).toBe(3);
+    expect(collabIdOf('collab_7.webp')).toBe(7);
+    expect(collabIdOf('collab_x.png')).toBeNull();
+    expect(collabIdOf('eva_collab_1.png')).toBeNull();
+  });
+});
+
+describe('the bulk add takes a collab picture into its request (T12-09)', () => {
+  it('collab_<id>.png goes to the request; an unknown id is reported', async () => {
+    const got: [number, string][] = [];
+    const record = async (id: number, hash: string) => (id === 4 ? (got.push([id, hash]), true) : false);
+    render(
+      <CollabArtContext.Provider value={record}>
+        <BulkAdd busy={false} now={() => '2027-01-05T09:00:00Z'} run={(f) => f()} onSave={async () => undefined} />
+      </CollabArtContext.Provider>,
+    );
+    fireEvent.change(screen.getByLabelText('画像を選ぶ（複数可）'), {
+      target: { files: [new File([png(768, 1024) as Uint8Array<ArrayBuffer>], 'collab_4.png'), new File([png(768, 1024) as Uint8Array<ArrayBuffer>], 'collab_9.png')] },
+    });
+    await screen.findByText(/コラボの絵 1枚を依頼書に入れました。/);
+    expect(screen.getByText(/collab_9\.png：その番号の依頼書がありません。/)).toBeTruthy();
+    expect(got.map((g) => g[0])).toEqual([4]);
+    expect(screen.queryByRole('table')).toBeNull();
+  });
 });
 
 describe('collab tickets (T12-08)', () => {
@@ -36,6 +74,8 @@ describe('collab tickets (T12-08)', () => {
         asked.push(`${partner}|${seed}`);
         return { fanService: 1, cards: [card('eva', 'エヴァ', 'R', 'CAFE_STUDY', 'カフェで単語帳'), card('sophie', 'ソフィー', 'SR', 'PARK_DAY', '遊園地の一日'), card('mio', 'ミオ', 'SSR', 'CHAMPIONS', '優勝の紙吹雪')] };
       },
+      sheet: async (r) => ({ card: card(r.guest, 'ミオ', r.rarity, r.scene, '優勝の紙吹雪'), prompt: `PROMPT ${r.partner} ${r.guest}` }),
+      labels: async (rows) => rows.map((r) => card(r.guest, 'ミオ', r.rarity, r.scene, '優勝の紙吹雪')),
     };
     render(<Vocabulary api={api} voice={silent} collab={cardsApi} />);
     await screen.findByText('コラボ依頼券 1枚');
@@ -50,6 +90,21 @@ describe('collab tickets (T12-08)', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'この案で依頼書を作る' }));
     await screen.findByText('依頼書を作りました');
     await waitFor(() => expect(screen.queryByText('コラボ依頼券 1枚')).toBeNull());
+    // The new request's sheet opens (T12-09): no base pictures yet, the prompt can still be copied.
+    const sheet = await screen.findByRole('dialog', { name: 'コラボ依頼書' });
+    expect(within(sheet).getByText('クロエ × ミオ「優勝の紙吹雪」')).toBeTruthy();
+    expect(within(sheet).getAllByText('基本絵がまだありません')).toHaveLength(2);
+    expect((within(sheet).getByRole('button', { name: '参考画像を書き出す' }) as HTMLButtonElement).disabled).toBe(true);
+    await within(sheet).findByText('PROMPT chloe mio');
+    expect((within(sheet).getByRole('button', { name: 'プロンプトをコピー' }) as HTMLButtonElement).disabled).toBe(false);
+    expect(within(sheet).getByText(/collab_1\.png/)).toBeTruthy();
+    const input = within(sheet).getByLabelText('画像を取り込む') as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [new File([png(768, 1024) as Uint8Array<ArrayBuffer>], 'IMG_0001.PNG')] } });
+    await within(sheet).findByText('絵を取り込みました');
+    expect(within(sheet).getByRole('img', { name: '完成したコラボの絵' })).toBeTruthy();
+    expect((await api.collab()).requests[0]!.artHash).toMatch(/^[0-9a-f]{64}$/);
+    expect((await api.collab()).requests[0]!.prompt).toBe('PROMPT chloe mio');
+    fireEvent.click(within(sheet).getByRole('button', { name: '閉じる' }));
     const v = await api.collab();
     expect(v.tickets).toHaveLength(0);
     expect(v.requests.map((r) => [r.partner, r.guest, r.scene, r.rarity, r.fanService])).toEqual([['chloe', 'mio', 'CHAMPIONS', 'SSR', 1]]);
