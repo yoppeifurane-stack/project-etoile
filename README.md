@@ -237,5 +237,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 10 | T10-08 「今週の成長」（1人1行・UP!・ランクの変化・特訓の印・上の10人） | ✅ |
 | Phase 10 | T10-09 残りの画面の見直し（主な一手を大きく・試合観戦を縦で1画面・大きな数） | ✅ |
 | Phase 10 | T10-10 仕上げ（layout-check のスクロールなし・44px を既定、スクリーンショット、ios.md・mac-checks） | ✅ |
+| Phase 11 | T11-00 pnpm ui-shots と round-0 の点検 | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
