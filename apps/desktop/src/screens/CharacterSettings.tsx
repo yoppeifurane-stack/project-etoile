@@ -4,6 +4,7 @@
  * @see docs/02_gdd.md §14.1
  */
 import { t, type MessageKey } from '../i18n/index.ts';
+import { Segmented } from '../ui/controls.tsx';
 
 export interface CharacterChoice {
   readonly fanService: number;
@@ -13,17 +14,22 @@ export interface CharacterChoice {
   readonly partners: 'ONE' | 'MANY';
 }
 
+/** The character settings: a switch per setting. @see docs/02_gdd.md §14.1 */
 export function CharacterSettings({ value, busy, onChange }: { value: CharacterChoice; busy?: boolean; onChange: (v: CharacterChoice) => void }) {
+  // T12-16: a switch per setting instead of radio buttons; the chosen one's line below it.
   const group = <K extends keyof CharacterChoice>(key: K, options: readonly CharacterChoice[K][]) => (
-    <fieldset>
+    <fieldset className={`character-setting setting-${key}`}>
       <legend>{t(`settings.${key}` as MessageKey)}</legend>
-      {options.map((o) => (
-        <label key={String(o)} className="choice">
-          <input type="radio" name={key} checked={value[key] === o} disabled={busy} onChange={() => onChange({ ...value, [key]: o })} />
-          <strong>{t(`settings.${key}.${o}` as MessageKey)}</strong>
-          <span className="help">{t(`settings.${key}.${o}.desc` as MessageKey)}</span>
-        </label>
-      ))}
+      <Segmented
+        label={t(`settings.${key}` as MessageKey)}
+        options={options.map((o) => ({ id: String(o), label: t(`settings.${key}.${o}` as MessageKey), ...(busy ? { disabled: true } : {}) }))}
+        value={String(value[key])}
+        onChange={(id) => {
+          const o = options.find((x) => String(x) === id);
+          if (o !== undefined) onChange({ ...value, [key]: o });
+        }}
+      />
+      <p className="help">{t(`settings.${key}.${String(value[key])}.desc` as MessageKey)}</p>
     </fieldset>
   );
   return (

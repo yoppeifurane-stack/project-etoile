@@ -277,10 +277,13 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
   await step('learning', async () => {
     await go('VOCABULARY');
     await readGuide();
-    const partner = page.locator('.partner select');
+    // The partner from the picker's sheet (T12-16): its second choice (the first after 「なし」).
+    const partner = page.locator('.partner .partner-pick');
     if ((await partner.count()) > 0) {
-      const v = await page.evaluate(() => (document.querySelector('.partner select option:nth-child(2)') as HTMLOptionElement | null)?.value ?? '');
-      if (v) await partner.first().selectOption(v);
+      await partner.first().click();
+      const second = page.locator('.ds-pick-list [role=radio]:nth-child(2)');
+      if ((await second.count()) > 0) await second.first().click();
+      else await page.keyboard.press('Escape');
     }
     await page.locator('.learn-today').waitFor({ timeout: 60_000 });
     await shot('learn-start');
@@ -306,11 +309,15 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await go('MATCHES');
     await go('VOCABULARY');
     // The cards need a partner (T12-08): choose her here if the learning step could not.
-    const partner = page.locator('.partner select').first();
+    const partner = page.locator('.partner .partner-pick').first();
     await partner.waitFor({ timeout: 60_000 });
-    if ((await partner.inputValue()) === '') {
-      const v = await page.evaluate(() => (document.querySelector('.partner select option:nth-child(2)') as HTMLOptionElement | null)?.value ?? '');
-      if (v) await partner.selectOption(v);
+    // None chosen yet: the picker's sheet has 「なし」 checked (T12-16).
+    const none = await page.evaluate(() => document.querySelector('.partner .partner-pick .ds-picker-value')?.textContent === 'なし');
+    if (none) {
+      await partner.click();
+      const second = page.locator('.ds-pick-list [role=radio]:nth-child(2)');
+      if ((await second.count()) > 0) await second.first().click();
+      else await page.keyboard.press('Escape');
       await page.waitForTimeout(500);
     }
     await page.getByRole('button', { name: '依頼券を使う' }).click({ timeout: 60_000 });

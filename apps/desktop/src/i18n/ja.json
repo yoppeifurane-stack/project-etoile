@@ -1959,7 +1959,6 @@
   "transfer.kind.save": "セーブ",
   "transfer.kind.learning": "学習の記録",
   "transfer.kind.other": "読み込めないファイル",
-  "transfer.fileInfo": "{kind}・{size} MB",
   "transfer.slotInfo": "{slot}（{team}・{year}年）",
   "transfer.slotEmpty": "{slot}（空き）",
   "transfer.importSlot": "{name} を入れるスロット",
@@ -2195,5 +2194,7 @@
   "collab.relation.FRIENDS": "仲良し",
   "collab.relation.RIVALS": "ライバル",
   "collab.relation.UNIT": "同じユニット",
-  "collab.relation.ORIGIN": "同郷"
+  "collab.relation.ORIGIN": "同郷",
+  "transfer.size": "{size} MB",
+  "chars.facts": "{name}の基本情報"
 }

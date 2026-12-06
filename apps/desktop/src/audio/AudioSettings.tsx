@@ -7,9 +7,11 @@ import { useState } from 'react';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { audio, changeVolumes } from './index.ts';
 import type { Volumes } from './settings.ts';
+import { Toggle } from '../ui/controls.tsx';
 
 const SLIDERS = ['master', 'bgm', 'jingle', 'se'] as const;
 
+/** The volumes block of the settings. @see docs/12_assets.md §7 */
 export function AudioSettings() {
   const [v, setV] = useState<Volumes>(audio.getVolumes());
   const change = (next: Volumes) => {
@@ -34,10 +36,8 @@ export function AudioSettings() {
           <output>{Math.round(v[k] * 100)}</output>
         </label>
       ))}
-      <label className="choice audio-mute">
-        <input type="checkbox" checked={v.muted} onChange={(e) => change({ ...v, muted: e.target.checked })} />
-        {t('audio.mute')}
-      </label>
+      {/* T12-16: a toggle instead of a checkbox. */}
+      <Toggle label={t('audio.mute')} checked={v.muted} onChange={(muted) => change({ ...v, muted })} />
       <p className="hint">{t('audio.note')}</p>
     </fieldset>
   );

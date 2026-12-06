@@ -9,6 +9,8 @@ import type { ClubRef, EventOutcome, PartnerData } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { StagePicture } from '../stage/Stage.tsx';
 import { partnerLine, pickBy } from './partnerLines.ts';
+import { Picker } from '../ui/controls.tsx';
+import { Icon } from '../ui/icons/index.ts';
 
 /** What the learning screen asks of the save about the partner. */
 export interface PartnerApi {
@@ -20,6 +22,7 @@ export interface PartnerApi {
   session(): Promise<EventOutcome | undefined>;
 }
 
+/** The partner box of the learning screen. @see docs/02_gdd.md §10.8 */
 export function PartnerBox({
   api,
   moment,
@@ -55,8 +58,8 @@ export function PartnerBox({
               <p>
                 {example}
                 {onSpeak && word?.exampleFr && (
-                  <button type="button" onClick={() => onSpeak(word.exampleFr!)} aria-label={t('partner.read')}>
-                    🔊
+                  <button type="button" className="partner-speak" onClick={() => onSpeak(word.exampleFr!)} aria-label={t('partner.read')}>
+                    <Icon name="speaker" size={20} />
                   </button>
                 )}
               </p>
@@ -74,17 +77,20 @@ export function PartnerBox({
         <p className="muted">{t('partner.none')}</p>
       )}
       {data.choices.length > 0 && (
-        <label>
-          {t('partner.choose')}
-          <select value={data.key ?? ''} onChange={(e) => void api.choose(e.target.value || null)}>
-            <option value="">{t('partner.nobody')}</option>
-            {data.choices.map((c) => (
-              <option key={c.key} value={c.key}>
-                {c.onClub ? t('partner.option', { name: c.name, pos: c.position, n: c.level }) : t('partner.optionAway', { name: c.name, pos: c.position })}
-              </option>
-            ))}
-          </select>
-        </label>
+        // T12-16: the partner from a sheet of choices instead of a pull-down.
+        <Picker
+          label={t('partner.choose')}
+          className="partner-pick"
+          value={data.key ?? ''}
+          options={[
+            { id: '', label: t('partner.nobody') },
+            ...data.choices.map((c) => ({
+              id: c.key,
+              label: c.onClub ? t('partner.option', { name: c.name, pos: c.position, n: c.level }) : t('partner.optionAway', { name: c.name, pos: c.position }),
+            })),
+          ]}
+          onChange={(k) => void api.choose(k || null)}
+        />
       )}
     </section>
   );

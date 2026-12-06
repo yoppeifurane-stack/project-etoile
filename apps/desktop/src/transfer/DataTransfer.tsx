@@ -13,6 +13,7 @@ import { reloadAssistantArt } from '../help/assistantArt.ts';
 import { isIOS } from '../platform.ts';
 import { manualSlots, type SaveStore, type SlotInfo } from '../save-slots/store.ts';
 import { slotLabel } from '../screens/SlotList.tsx';
+import { Button, Picker } from '../ui/controls.tsx';
 import {
   MAX_PICK_BYTES,
   MAX_SHARE_BYTES,
@@ -41,6 +42,7 @@ const KIND_KEY = {
   other: 'transfer.kind.other',
 } as const;
 
+/** The data transfer screen. @see docs/adr/ADR-012-ios.md */
 export function DataTransfer({
   api,
   store,
@@ -98,9 +100,7 @@ export function DataTransfer({
       <section className="transfer" aria-label={t('transfer.heading')}>
         <h2>{t('transfer.heading')}</h2>
         <p>{t('transfer.browser')}</p>
-        <button type="button" onClick={onBack}>
-          {t('common.back')}
-        </button>
+        <Button onClick={onBack}>{t('common.back')}</Button>
       </section>
     );
 
@@ -171,8 +171,8 @@ export function DataTransfer({
 
       <h3>{t('transfer.exportHeading')}</h3>
       <div className="transfer-actions">
-        <button
-          type="button"
+        <Button
+          variant="secondary"
           disabled={busy}
           onClick={() =>
             act(async () => {
@@ -183,43 +183,39 @@ export function DataTransfer({
           }
         >
           {t('transfer.exportArt')}
-        </button>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => act(async () => exported((await api.exportLearning(stampOf(now()))).file))}
-        >
+        </Button>
+        <Button variant="secondary" disabled={busy} onClick={() => act(async () => exported((await api.exportLearning(stampOf(now()))).file))}>
           {t('transfer.exportLearning')}
-        </button>
+        </Button>
+        {/* The save to write (T12-16): a sheet of the slots instead of a pull-down. */}
         <span className="transfer-save">
-          <select aria-label={t('transfer.exportSlot')} value={exportSlot} onChange={(e) => setExportSlot(e.target.value)} disabled={busy || slots.length === 0}>
-            {slots.length === 0 && <option value="">{t('slots.none')}</option>}
-            {slots.map((s) => (
-              <option key={s.slot} value={s.slot}>
-                {slotText(s.slot)}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
+          <Picker
+            label={t('transfer.exportSlot')}
+            value={exportSlot}
+            options={slots.length === 0 ? [{ id: '', label: t('slots.none') }] : slots.map((s) => ({ id: s.slot, label: slotText(s.slot) }))}
+            onChange={setExportSlot}
+            disabled={busy || slots.length === 0}
+          />
+          <Button
+            variant="secondary"
             disabled={busy || !exportSlot}
             onClick={() => act(async () => exported((await api.exportSave(exportSlot, stampOf(now()))).file))}
           >
             {t('transfer.exportSave')}
-          </button>
+          </Button>
         </span>
       </div>
       {lastExport && canShareFiles() && lastExport.bytes <= MAX_SHARE_BYTES && (
-        <button type="button" disabled={busy} onClick={() => act(() => share(lastExport))}>
+        <Button disabled={busy} onClick={() => act(() => share(lastExport))}>
           {t('transfer.share', { name: lastExport.name })}
-        </button>
+        </Button>
       )}
 
       <h3>{t('transfer.importHeading')}</h3>
       <p className="help">{t('transfer.importHelp')}</p>
-      <button type="button" disabled={busy} onClick={() => picker.current?.click()}>
+      <Button disabled={busy} onClick={() => picker.current?.click()}>
         {t('transfer.pick')}
-      </button>
+      </Button>
       <input
         ref={picker}
         type="file"
@@ -235,39 +231,41 @@ export function DataTransfer({
       {files.length === 0 ? (
         <p>{t('transfer.empty')}</p>
       ) : (
-        <ul className="transfer-files">
+        // The files as row cards (T12-16): the name, the kind and size as a chip, the slot from a sheet, the buttons.
+        <ul className="ds-rowcards transfer-files" aria-label={t('transfer.importHeading')}>
           {files.map((f) => (
-            <li key={f.name}>
-              <span className="transfer-name">{f.name}</span>
-              <span className="transfer-kind">
-                {t('transfer.fileInfo', { kind: t(KIND_KEY[f.kind]), size: mb(f.bytes) })}
+            <li key={f.name} className="ds-rowcard transfer-file">
+              <span className="ds-rowcard-main">
+                <span className="transfer-name">{f.name}</span>
+                <span className="transfer-kind">
+                  <span className="ds-chip-static">{t(KIND_KEY[f.kind])}</span>{' '}
+                  <span className="ds-num">{t('transfer.size', { size: mb(f.bytes) })}</span>
+                </span>
               </span>
               {f.kind === 'save' && (
-                <select
-                  aria-label={t('transfer.importSlot', { name: f.name })}
+                <Picker
+                  label={t('transfer.importSlot', { name: f.name })}
+                  className="transfer-slot"
                   value={importSlot[f.name] ?? firstEmpty}
-                  onChange={(e) => {
-                    setImportSlot({ ...importSlot, [f.name]: e.target.value });
+                  options={manualSlots().map((s) => ({ id: s, label: slotText(s) }))}
+                  onChange={(s) => {
+                    setImportSlot({ ...importSlot, [f.name]: s });
                     setConfirm(null);
                   }}
-                >
-                  {manualSlots().map((s) => (
-                    <option key={s} value={s}>
-                      {slotText(s)}
-                    </option>
-                  ))}
-                </select>
+                />
               )}
-              {f.kind !== 'other' && (
-                <button type="button" disabled={busy} onClick={() => void importFile(f)}>
-                  {confirm === f.name
-                    ? t(f.kind === 'learning' ? 'transfer.confirmLearning' : 'transfer.confirmOverwrite')
-                    : t('transfer.import')}
-                </button>
-              )}
-              <button type="button" disabled={busy} onClick={() => act(async () => (await api.remove(f.name), t('transfer.removed', { name: f.name })))}>
-                {t('transfer.remove')}
-              </button>
+              <span className="transfer-buttons">
+                {f.kind !== 'other' && (
+                  <Button variant={confirm === f.name ? 'primary' : 'secondary'} disabled={busy} onClick={() => void importFile(f)}>
+                    {confirm === f.name
+                      ? t(f.kind === 'learning' ? 'transfer.confirmLearning' : 'transfer.confirmOverwrite')
+                      : t('transfer.import')}
+                  </Button>
+                )}
+                <Button disabled={busy} onClick={() => act(async () => (await api.remove(f.name), t('transfer.removed', { name: f.name })))}>
+                  {t('transfer.remove')}
+                </Button>
+              </span>
             </li>
           ))}
         </ul>
@@ -276,9 +274,9 @@ export function DataTransfer({
       {busy && <p>{t('transfer.working')}</p>}
       {message && <p role="status">{message}</p>}
       {error && <p role="alert">{error}</p>}
-      <button type="button" onClick={onBack} disabled={busy}>
+      <Button onClick={onBack} disabled={busy}>
         {t('common.back')}
-      </button>
+      </Button>
     </section>
   );
 }

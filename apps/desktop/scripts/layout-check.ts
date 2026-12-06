@@ -381,10 +381,13 @@ async function main() {
       await page.locator('.learn-today').waitFor({ timeout: 60_000 });
       // The assistant GM's note on the first visit, then a partner chosen (the first French speaker) so she stands beside the card.
       if ((await page.getByRole('button', { name: 'わかった' }).count()) > 0) await page.getByRole('button', { name: 'わかった' }).first().click();
-      const partnerSelect = page.locator('.partner select');
-      if ((await partnerSelect.count()) > 0) {
-        const value = await page.evaluate(() => (document.querySelector('.partner select option:nth-child(2)') as HTMLOptionElement | null)?.value ?? '');
-        if (value) await partnerSelect.first().selectOption(value);
+      // The partner from the picker's sheet (T12-16): its second choice (the first after 「なし」).
+      const partnerPick = page.locator('.partner .partner-pick');
+      if ((await partnerPick.count()) > 0) {
+        await partnerPick.first().click();
+        const second = page.locator('.ds-pick-list [role=radio]:nth-child(2)');
+        if ((await second.count()) > 0) await second.first().click();
+        else await page.keyboard.press('Escape');
         await page.waitForTimeout(500);
       }
       await check('learning', false, v.name, v.layout, true);

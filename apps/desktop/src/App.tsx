@@ -44,6 +44,7 @@ import { Stage, StagePicture } from './stage/Stage.tsx';
 import { EventPlayer, eventFigure } from './stage/EventPlayer.tsx';
 import { Characters } from './characters/Characters.tsx';
 import { Icon } from './ui/icons/index.ts';
+import { Button, Segmented, Toggle } from './ui/controls.tsx';
 import { NewGame, type NewGameChoice } from './screens/NewGame.tsx';
 import { SlotList } from './screens/SlotList.tsx';
 import { DataTransfer } from './transfer/DataTransfer.tsx';
@@ -644,36 +645,31 @@ export function App({
         else if (screen.section === 'SETTINGS' && screen.sub === 'assets') main = <AssetStatus onBack={() => go('SETTINGS')} />;
         else if (screen.section === 'SETTINGS')
           main = (
-            <section className="settings">
+            <section className="settings ds-settings">
               <h2>{t('settings.heading')}</h2>
               <AudioSettings />
               <AccessibilitySettings />
-              <button type="button" onClick={() => setScreen({ name: 'game', section: 'SETTINGS', sub: 'assets' })}>
+              <Button className="settings-assets" onClick={() => setScreen({ name: 'game', section: 'SETTINGS', sub: 'assets' })}>
                 {t('assets.open')}
-              </button>
+              </Button>
               {/* The tutorial again, the glossary (T7-04, docs/02 §15). */}
               <div className="actions">
-                <button type="button" disabled={busy} onClick={() => void run(async () => setTutorial((await jobs.run({ kind: 'tutorialReset' })).data))}>
+                <Button disabled={busy} onClick={() => void run(async () => setTutorial((await jobs.run({ kind: 'tutorialReset' })).data))}>
                   {t('settings.tutorial')}
-                </button>
-                <button type="button" onClick={() => setHelp('glossary')}>
-                  {t('settings.glossary')}
-                </button>
+                </Button>
+                <Button onClick={() => setHelp('glossary')}>{t('settings.glossary')}</Button>
               </div>
               {tutorial?.active && tutorial.seen.length === 0 && <p className="help">{t('settings.tutorialDone')}</p>}
               {calendar && (
-                <label className="choice">
-                  <input
-                    type="checkbox"
-                    checked={calendar.passGameDays}
-                    disabled={busy}
-                    onChange={(e) => {
-                      const value = e.target.checked ? '1' : '0';
-                      void run(async () => setCalendar((await jobs.run({ kind: 'setSetting', key: 'passGameDays', value })).data));
-                    }}
-                  />
-                  {t('settings.passGameDays')}
-                </label>
+                <Toggle
+                  label={t('settings.passGameDays')}
+                  checked={calendar.passGameDays}
+                  disabled={busy}
+                  onChange={(on) => {
+                    const value = on ? '1' : '0';
+                    void run(async () => setCalendar((await jobs.run({ kind: 'setSetting', key: 'passGameDays', value })).data));
+                  }}
+                />
               )}
               {stage && (
                 <>
@@ -689,25 +685,21 @@ export function App({
                       })
                     }
                   />
-                  <fieldset>
+                  {/* The difficulty (T12-16): a switch of the four instead of a pull-down; the chosen one's line below. */}
+                  <fieldset className="settings-difficulty">
                     <legend>{t('settings.difficulty')}</legend>
-                    <select
-                      aria-label={t('settings.difficulty')}
+                    <Segmented
+                      label={t('settings.difficulty')}
+                      options={DIFFICULTIES.map((d) => ({ id: d, label: t(`difficulty.${d}`), disabled: busy }))}
                       value={stage.settings.difficulty}
-                      disabled={busy}
-                      onChange={(e) =>
+                      onChange={(d) =>
                         run(async () => {
-                          await jobs.run({ kind: 'setSetting', key: 'difficulty', value: e.target.value });
+                          await jobs.run({ kind: 'setSetting', key: 'difficulty', value: d });
                           setStage((await jobs.run({ kind: 'stage' })).data);
                         })
                       }
-                    >
-                      {DIFFICULTIES.map((d) => (
-                        <option key={d} value={d}>
-                          {t(`difficulty.${d}`)}
-                        </option>
-                      ))}
-                    </select>
+                    />
+                    <p className="help">{t(`difficulty.${stage.settings.difficulty}.desc`)}</p>
                   </fieldset>
                 </>
               )}
@@ -719,27 +711,20 @@ export function App({
                 />
               )}
               <div className="actions">
-                <button
-                  type="button"
-                  onClick={() => setScreen({ name: 'game', section: 'SETTINGS', slots: 'save' })}
-                >
+                <Button variant="secondary" onClick={() => setScreen({ name: 'game', section: 'SETTINGS', slots: 'save' })}>
                   {t('settings.save')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setScreen({ name: 'game', section: 'SETTINGS', slots: 'load' })}
-                >
+                </Button>
+                <Button variant="secondary" onClick={() => setScreen({ name: 'game', section: 'SETTINGS', slots: 'load' })}>
                   {t('settings.load')}
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
                   onClick={() => {
                     if (data) setResumable(data.user.name);
                     setScreen({ name: 'title' });
                   }}
                 >
                   {t('settings.toTitle')}
-                </button>
+                </Button>
               </div>
             </section>
           );

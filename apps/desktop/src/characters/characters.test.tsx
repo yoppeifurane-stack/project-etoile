@@ -49,6 +49,11 @@ describe('Characters (T6-08)', () => {
     expect(p.textContent).toContain('4月14日');
     expect(p.textContent).toContain('ライバルソフィー');
     expect(p.textContent).not.toContain('学習パートナー');
+    // Her facts as row cards (T12-16), no table: the label small, the value bold.
+    expect(p.querySelector('table')).toBeNull();
+    const facts = within(screen.getByRole('list', { name: 'ルアナの基本情報' })).getAllByRole('listitem');
+    const birthday = facts.find((li) => li.querySelector('.character-fact-label')?.textContent === '誕生日')!;
+    expect(birthday.querySelector('b')!.textContent).toBe('4月14日');
     fireEvent.click(screen.getByRole('button', { name: '一覧に戻る' }));
     fireEvent.click(screen.getByRole('button', { name: /ソフィー/ }));
     expect(screen.getByRole('region', { name: 'ソフィーのプロフィール' }).textContent).toContain('学習パートナーになれる');
