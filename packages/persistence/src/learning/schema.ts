@@ -109,4 +109,37 @@ export const LEARNING_MIGRATION_0001: readonly string[] = [
 /** T12-07 (ADR-016): the French rank last shown (a rank-up is shown once). */
 export const LEARNING_MIGRATION_0002: readonly string[] = [`ALTER TABLE learning_profile ADD COLUMN french_rank_seen TEXT`];
 
-export const LEARNING_MIGRATIONS: readonly (readonly string[])[] = [LEARNING_MIGRATION_0001, LEARNING_MIGRATION_0002];
+/** 0003 (T12-08): collab tickets and requests (ADR-016, docs/02 §10.11, docs/08 §11). */
+export const LEARNING_MIGRATION_0003: readonly string[] = [
+  `CREATE TABLE collab_progress (
+    id     INTEGER PRIMARY KEY CHECK (id = 1),
+    points REAL NOT NULL DEFAULT 0
+  )`,
+  `INSERT INTO collab_progress (id, points) VALUES (1, 0)`,
+  `CREATE TABLE collab_tickets (
+    ticket_id             INTEGER PRIMARY KEY,
+    partner_character_key TEXT,
+    earned_at             TEXT NOT NULL,
+    local_date            TEXT NOT NULL,
+    used_at               TEXT
+  )`,
+  `CREATE TABLE collab_requests (
+    request_id            INTEGER PRIMARY KEY,
+    ticket_id             INTEGER NOT NULL UNIQUE REFERENCES collab_tickets(ticket_id),
+    partner_character_key TEXT    NOT NULL,
+    guest_character_key   TEXT    NOT NULL,
+    scene_key             TEXT    NOT NULL,
+    costume_key           TEXT    NOT NULL,
+    pose_key              TEXT    NOT NULL,
+    framing_key           TEXT    NOT NULL,
+    rarity                TEXT    NOT NULL CHECK (rarity IN ('R', 'SR', 'SSR')),
+    fanservice            INTEGER NOT NULL,
+    prompt                TEXT    NOT NULL DEFAULT '',
+    created_at            TEXT    NOT NULL,
+    art_hash              TEXT,
+    imported_at           TEXT,
+    favorite              INTEGER NOT NULL DEFAULT 0
+  )`,
+];
+
+export const LEARNING_MIGRATIONS: readonly (readonly string[])[] = [LEARNING_MIGRATION_0001, LEARNING_MIGRATION_0002, LEARNING_MIGRATION_0003];

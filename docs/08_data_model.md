@@ -992,7 +992,7 @@ CREATE TABLE collab_progress (
 
 CREATE TABLE collab_tickets (
   ticket_id             INTEGER PRIMARY KEY,
-  partner_character_key TEXT    NOT NULL,  -- 獲得したときのパートナー（固有キャラの content_key）
+  partner_character_key TEXT,              -- 獲得したときのパートナー（固有キャラの content_key。NULL＝いなかった、使うときのパートナー）
   earned_at             TEXT    NOT NULL,
   local_date            TEXT    NOT NULL,
   used_at               TEXT                -- 依頼書を作った時刻（NULL＝未使用）
@@ -1005,9 +1005,11 @@ CREATE TABLE collab_requests (            -- 依頼書（3案から選んだ1つ
   guest_character_key   TEXT    NOT NULL,  -- ほかの主要キャラ1人
   scene_key             TEXT    NOT NULL,  -- 場面（content の一覧）
   costume_key           TEXT    NOT NULL,  -- 衣装
+  pose_key              TEXT    NOT NULL,  -- ポーズ（T12-08）
+  framing_key           TEXT    NOT NULL,  -- 構図（T12-08）
   rarity                TEXT    NOT NULL,  -- R / SR / SSR（見た目だけ）
   fanservice            INTEGER NOT NULL,  -- 作ったときのファンサービスの設定（0〜3）
-  prompt                TEXT    NOT NULL,  -- ChatGPT 用のプロンプト（参考画像を添付する指示つき）
+  prompt                TEXT    NOT NULL DEFAULT '',  -- ChatGPT 用のプロンプト（参考画像を添付する指示つき。T12-09）
   created_at            TEXT    NOT NULL,
   art_hash              TEXT,              -- 取り込んだ絵（art/collab/<hash>.*、11 §11）。NULL＝未完成
   imported_at           TEXT,
@@ -1015,7 +1017,7 @@ CREATE TABLE collab_requests (            -- 依頼書（3案から選んだ1つ
 );
 ```
 
-- コラボの数え方（T12-09）：`learnSession` が報酬を記録するバッチで、入ったポイント（`daily_learning` に足した分）を `collab_progress.points` に足し、300を超えた分だけ `collab_tickets` を作る（同じバッチ＝二重に数えない）。
+- コラボの数え方（T12-08）：`recordReview` が報酬を記録するバッチで、入ったポイント（`daily_learning` に足した分）を `collab_progress.points` に足し、300を超えた分だけ `collab_tickets` を作る（同じバッチ＝二重に数えない）。表は learning.db のマイグレーション 0003。
 - 券・依頼書・絵はすべてのセーブで共通（learning.db）。チームの強さに影響しないので、`learning_spends` の2段階処理（§11.1）は要らない。
 
 ### 11.1 2つのDBにまたがる使用処理

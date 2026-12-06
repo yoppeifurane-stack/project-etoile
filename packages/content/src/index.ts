@@ -7,6 +7,7 @@
 export * from './schemas/common.ts';
 export * from './schemas/assets.ts';
 export * from './schemas/partnerLines.ts';
+export * from './schemas/collab.ts';
 export * from './schemas/rules.ts';
 export * from './schemas/balance.ts';
 export * from './schemas/formation.ts';

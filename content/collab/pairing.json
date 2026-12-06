@@ -1,0 +1,36 @@
+{
+  "version": "1.0.0",
+  "description": "Collab art: who the partner is drawn with and the cards' rarity (ADR-016, docs/02 §10.11, T12-08). The weight of a guest is base × each relation's factor; a pair in the recent requests is drawn less.",
+  "proposals": 3,
+  "rarity": { "R": 70, "SR": 25, "SSR": 5 },
+  "weights": { "base": 1, "FRIENDS": 3, "RIVALS": 2.5, "UNIT": 1.6, "ORIGIN": 1.4 },
+  "recent": { "requests": 6, "pairFactor": 0.25, "sceneFactor": 0.3 },
+  "originGroups": [["FR", "BE", "QC"]],
+  "units": {
+    "QB": "BACKFIELD", "RB": "BACKFIELD", "FB": "BACKFIELD",
+    "WR": "RECEIVERS", "TE": "RECEIVERS",
+    "C": "OLINE", "OG": "OLINE", "OT": "OLINE",
+    "DE": "DLINE", "DT": "DLINE",
+    "ILB": "LINEBACKERS", "OLB": "LINEBACKERS",
+    "CB": "SECONDARY", "S": "SECONDARY",
+    "K": "SPECIALISTS", "P": "SPECIALISTS"
+  },
+  "relations": [
+    { "a": "eva", "b": "sunny", "kinds": ["FRIENDS", "RIVALS"] },
+    { "a": "isabela", "b": "sunny", "kinds": ["FRIENDS"] },
+    { "a": "eva", "b": "naomi", "kinds": ["FRIENDS"] },
+    { "a": "chloe", "b": "eva", "kinds": ["FRIENDS"] },
+    { "a": "camille", "b": "mio", "kinds": ["FRIENDS"] },
+    { "a": "camille", "b": "sophie", "kinds": ["FRIENDS", "RIVALS"] },
+    { "a": "bree", "b": "isabela", "kinds": ["FRIENDS"] },
+    { "a": "mio", "b": "nico", "kinds": ["FRIENDS"] },
+    { "a": "iris", "b": "klara", "kinds": ["FRIENDS"] },
+    { "a": "naomi", "b": "seraphina", "kinds": ["FRIENDS"] },
+    { "a": "bea", "b": "mila", "kinds": ["FRIENDS", "RIVALS"] },
+    { "a": "chloe", "b": "sophie", "kinds": ["FRIENDS"] },
+    { "a": "bree", "b": "seraphina", "kinds": ["RIVALS"] },
+    { "a": "maya", "b": "mio", "kinds": ["RIVALS"] },
+    { "a": "naomi", "b": "nico", "kinds": ["RIVALS"] },
+    { "a": "bree", "b": "camille", "kinds": ["RIVALS"] }
+  ]
+}

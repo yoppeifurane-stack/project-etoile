@@ -45,7 +45,13 @@ import {
   type LearningStats,
   type ReviewOutcome,
   type SqlExecutor,
+  collabRequests,
+  collabState,
+  useCollabTicket,
+  type CollabRequestRow,
+  type CollabState,
 } from '@etoile/persistence';
+import type { CollabProposal } from '@etoile/learning';
 import { learningNumbers, prepareLearning } from './setup.ts';
 
 /** The device's local date 'YYYY-MM-DD'. */
@@ -65,6 +71,12 @@ export interface TodayView {
   readonly offers: readonly ModeOffer[];
   /** Today's goal: every card of today (docs/02 §10.10). */
   readonly goal: DayGoal;
+}
+
+/** Collab tickets and requests (T12-08). */
+export interface CollabView extends CollabState {
+  /** Every request, the latest first. */
+  readonly requests: readonly CollabRequestRow[];
 }
 
 /** The French rank and the step last shown (T12-07). */
@@ -94,6 +106,10 @@ export interface LearningApi {
   /** The learning partner, a main character's content id shared by every save (T12-07). */
   partner(): Promise<string | null>;
   setPartner(key: string | null): Promise<void>;
+  /** Collab tickets (T12-08): the points toward the next one, the unused tickets, the requests. */
+  collab(): Promise<CollabView>;
+  /** Uses a ticket for one of its cards; the request's id (null: the ticket was already used). */
+  useTicket(ticketId: number, card: CollabProposal, fanService: number, prompt?: string): Promise<number | null>;
 }
 
 /** The API over learning.db; `clock` is injectable for tests. */
@@ -151,5 +167,10 @@ export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date(
     markRank: async (cefr) => (await ready(), setRankSeen(db, cefr)),
     partner: async () => (await ready(), partnerKey(db)),
     setPartner: async (key) => (await ready(), setPartnerKey(db, key)),
+    collab: async () => {
+      await ready();
+      return { ...(await collabState(db, cfg.collab.pointsPerTicket)), requests: await collabRequests(db) };
+    },
+    useTicket: async (ticketId, card, fanService, prompt = '') => (await ready(), useCollabTicket(db, ticketId, card, fanService, prompt, now())),
   };
 }

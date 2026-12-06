@@ -1110,6 +1110,7 @@ export function App({
                     }
                   : null
               }
+              collab={{ cards: async (partner, seed, recent) => (await jobs.run({ kind: 'collabCards', partner, seed, recent })).data }}
             />
           ) : (
             <p>{t('learn.noDatabase')}</p>

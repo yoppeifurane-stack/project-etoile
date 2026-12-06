@@ -1,0 +1,24 @@
+{
+  "version": "1.0.0",
+  "description": "Collab art: the outfits by fan-service level 0–3 (docs/02 §14.1, ADR-016, T12-08). A level never goes past the open save's setting; every fabric is opaque; no nudity at any level. settings: the places an outfit fits.",
+  "costumes": [
+    { "key": "UNIFORM_HOME", "level": 0, "ja": "ホームのユニフォーム", "en": "the team's home game uniform (fictional team, no real logos)", "cover": "full uniform with pads and jersey", "settings": ["STADIUM", "TEAM_INDOOR"] },
+    { "key": "PRACTICE", "level": 0, "ja": "練習着", "en": "team practice wear: t-shirt and training shorts", "cover": "t-shirt and knee-length training shorts", "settings": ["STADIUM", "TEAM_INDOOR"] },
+    { "key": "TEAM_JACKET", "level": 0, "ja": "チームのジャケット", "en": "matching team track jackets and track pants", "cover": "zipped jackets and long pants", "settings": ["STADIUM", "TEAM_INDOOR", "TOWN", "HOME"] },
+    { "key": "CASUAL", "level": 0, "ja": "私服", "en": "everyday casual clothes, each in her own style", "cover": "everyday clothes, tops and trousers or knee-length skirts", "settings": ["TOWN", "HOME", "WATER"] },
+    { "key": "WINTER_COAT", "level": 0, "ja": "冬のコート", "en": "warm winter coats, scarves and knit hats", "cover": "coats, scarves and long trousers", "settings": ["TOWN", "HOME"] },
+    { "key": "FORMAL", "level": 0, "ja": "ドレスアップ", "en": "elegant formal evening wear", "cover": "floor-length gowns or tailored suits", "settings": ["GALA", "STUDIO"] },
+    { "key": "PHOTO_STYLE", "level": 0, "ja": "撮影の衣装", "en": "stylish fashion-shoot outfits in team colors", "cover": "fashion outfits with full coverage", "settings": ["STUDIO"] },
+    { "key": "YUKATA", "level": 1, "ja": "浴衣", "en": "colorful summer yukata with obi sashes", "cover": "yukata properly closed and tied", "settings": ["TOWN"] },
+    { "key": "MATCHING", "level": 1, "ja": "おそろいコーデ", "en": "cute matching outfits in coordinated colors", "cover": "casual tops and skirts or shorts of mid-thigh length", "settings": ["TOWN", "HOME"] },
+    { "key": "COZY_KNIT", "level": 1, "ja": "ゆったりニット", "en": "oversized cozy knit sweaters and leggings", "cover": "oversized sweaters and opaque leggings", "settings": ["HOME", "TOWN"] },
+    { "key": "SUMMER_DRESS", "level": 1, "ja": "夏のワンピース", "en": "light summer sundresses and sandals", "cover": "knee-length sundresses with opaque fabric", "settings": ["TOWN", "WATER"] },
+    { "key": "SPORTS_BRA", "level": 2, "ja": "トレーニングウェア", "en": "athletic training tops and bike shorts", "cover": "sports tops and bike shorts, opaque athletic fabric", "settings": ["TEAM_INDOOR", "STADIUM"] },
+    { "key": "SWIM_ONEPIECE", "level": 2, "ja": "競泳水着", "en": "sporty one-piece swimsuits in team colors", "cover": "one-piece swimsuits with full opaque coverage", "settings": ["WATER"] },
+    { "key": "SWIM_BIKINI", "level": 2, "ja": "水着", "en": "fashionable bikinis with light beach cover-ups", "cover": "bikinis with modest full-coverage cuts and opaque fabric, beach shirts or wraps over them", "settings": ["WATER"] },
+    { "key": "PAJAMAS", "level": 2, "ja": "パジャマ", "en": "cute matching pajamas", "cover": "long-sleeve pajama tops and pajama pants", "settings": ["HOME"] },
+    { "key": "BATHROBE", "level": 3, "ja": "お風呂上がりのバスローブ", "en": "fluffy bathrobes after a bath, hair wrapped in towels", "cover": "thick opaque bathrobes, closed and tied at the waist", "settings": ["HOME"] },
+    { "key": "SILK_LOUNGE", "level": 3, "ja": "シルクのルームウェア", "en": "silky camisole-and-shorts loungewear", "cover": "opaque camisole tops and loose shorts", "settings": ["HOME"] },
+    { "key": "OFF_SHOULDER", "level": 3, "ja": "オフショルダーの部屋着", "en": "off-shoulder loungewear tops and short pants", "cover": "off-shoulder tops and shorts, opaque fabric", "settings": ["HOME"] }
+  ]
+}

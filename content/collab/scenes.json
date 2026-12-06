@@ -1,0 +1,26 @@
+{
+  "version": "1.0.0",
+  "description": "Collab art: the scenes (ADR-016, docs/02 §10.11, T12-08). An SSR card always draws a special scene; R and SR draw the ordinary ones.",
+  "scenes": [
+    { "key": "AFTER_PRACTICE", "titleJa": "練習のあとで", "place": "PRACTICE_FIELD", "season": "ANY", "en": "resting together after a hard practice, water bottles in hand, tired but smiling" },
+    { "key": "SPRING_CAMP", "titleJa": "春のキャンプ", "place": "PRACTICE_FIELD", "season": "SPRING", "en": "a break during spring camp, petals drifting across the field" },
+    { "key": "GAME_DAY_TUNNEL", "titleJa": "試合前の通路", "place": "STADIUM", "season": "ANY", "en": "waiting in the players' tunnel before kickoff, focused and fired up" },
+    { "key": "LOCKER_TALK", "titleJa": "ロッカールームの雑談", "place": "LOCKER_ROOM", "season": "ANY", "en": "chatting and laughing in front of the lockers before a team meeting" },
+    { "key": "WEIGHT_ROOM", "titleJa": "トレーニングの相棒", "place": "GYM", "season": "ANY", "en": "spotting each other in the weight room, cheering each other on" },
+    { "key": "CAFE_STUDY", "titleJa": "カフェで単語帳", "place": "CAFE", "season": "ANY", "en": "studying French flash cards together over coffee and pastries" },
+    { "key": "AUTUMN_WALK", "titleJa": "落ち葉の帰り道", "place": "CITY_NIGHT", "season": "AUTUMN", "en": "walking home on an evening street covered in fallen leaves" },
+    { "key": "PARK_DAY", "titleJa": "遊園地の一日", "place": "AMUSEMENT_PARK", "season": "ANY", "en": "a fun day at the amusement park, holding ice creams near the Ferris wheel" },
+    { "key": "SUMMER_FESTIVAL", "titleJa": "夏祭りの夜", "place": "FESTIVAL", "season": "SUMMER", "en": "strolling between lantern-lit food stalls at a summer festival" },
+    { "key": "LIBRARY_QUIET", "titleJa": "静かな図書館", "place": "LIBRARY", "season": "ANY", "en": "reading the playbook side by side in a quiet library" },
+    { "key": "ROOFTOP_SUNSET", "titleJa": "屋上の夕焼け", "place": "ROOFTOP", "season": "ANY", "en": "watching the sunset over the city from a rooftop" },
+    { "key": "BEACH_DAY", "titleJa": "海の日", "place": "BEACH", "season": "SUMMER", "en": "playing catch with a football on the beach, waves behind them" },
+    { "key": "POOL_RECOVERY", "titleJa": "プールで回復", "place": "POOL", "season": "SUMMER", "en": "a light recovery day at the pool, splashing and laughing" },
+    { "key": "MOVIE_NIGHT", "titleJa": "映画の夜", "place": "TEAM_HOUSE", "season": "ANY", "en": "a movie night on the team-house sofa with popcorn and blankets" },
+    { "key": "AWAY_TRIP", "titleJa": "遠征の夜", "place": "HOTEL_ROOM", "season": "ANY", "en": "going over tomorrow's game plan on an away trip, city lights in the window" },
+    { "key": "WINTER_LODGE", "titleJa": "雪のロッジ", "place": "SKI_LODGE", "season": "WINTER", "en": "warming up by the fireplace with hot chocolate after a snowy day" },
+    { "key": "CHAMPIONS", "titleJa": "優勝の紙吹雪", "place": "STADIUM", "season": "ANY", "ssr": true, "en": "celebrating the championship together on the field under falling gold confetti and stadium lights" },
+    { "key": "FRIDAY_LIGHTS", "titleJa": "スタジアムの光", "place": "STADIUM", "season": "ANY", "ssr": true, "en": "standing in the middle of a packed night stadium, the lights blazing and fireworks in the sky" },
+    { "key": "AWARDS_GALA", "titleJa": "授賞式の夜", "place": "GALA_HALL", "season": "ANY", "ssr": true, "en": "arriving at the league awards gala on the red carpet, camera flashes all around" },
+    { "key": "COVER_SHOOT", "titleJa": "表紙の撮影", "place": "PHOTO_STUDIO", "season": "ANY", "ssr": true, "en": "a magazine cover photo shoot, dramatic studio lighting and a bold title space" }
+  ]
+}

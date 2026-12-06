@@ -39,6 +39,20 @@ import { RunConceptsFileSchema, type RunConceptsFile } from './schemas/run-conce
 import { VocabDeckSchema, type VocabDeck } from './schemas/vocab.ts';
 import { LearningSchema } from './schemas/learning.ts';
 import { PartnerLinesSchema, type PartnerLines } from './schemas/partnerLines.ts';
+import {
+  CollabCostumesSchema,
+  CollabFramingsSchema,
+  CollabPairingSchema,
+  CollabPlacesSchema,
+  CollabPosesSchema,
+  CollabScenesSchema,
+  type CollabCostumes,
+  type CollabFramings,
+  type CollabPairing,
+  type CollabPlaces,
+  type CollabPoses,
+  type CollabScenes,
+} from './schemas/collab.ts';
 import { ExpansionSchema, type Expansion } from './schemas/expansion.ts';
 import { CalendarSchema, type Calendar } from './schemas/calendar.ts';
 import { CharacterSchema, type CharacterDef } from './schemas/character.ts';
@@ -92,6 +106,12 @@ const SINGLE_FILES = {
   'dates.json': DatesSchema,
   'memorial_prompts.json': MemorialPromptsSchema,
   'costumes.json': CostumesSchema,
+  'collab/places.json': CollabPlacesSchema,
+  'collab/scenes.json': CollabScenesSchema,
+  'collab/costumes.json': CollabCostumesSchema,
+  'collab/poses.json': CollabPosesSchema,
+  'collab/framings.json': CollabFramingsSchema,
+  'collab/pairing.json': CollabPairingSchema,
   'glossary.ja.json': GlossarySchema,
   'tutorial.json': TutorialSchema,
   'assets/vocabulary.json': AssetVocabularySchema,
@@ -103,6 +123,55 @@ type SingleName = keyof typeof SINGLE_FILES;
 
 /** The built-in decks, A1 to C1 (docs/02 §10.1, T7-10). */
 const VOCAB_DECKS = ['vocab/core_a1.json', 'vocab/core_a2.json', 'vocab/core_b1.json', 'vocab/core_b2.json', 'vocab/core_c1.json'] as const;
+
+/**
+ * The collab materials (T12-08): keys once each; a scene's place and season exist; every setting a
+ * scene uses has a level-0 outfit and a pose; R, SR and SSR each have a composition; there are SSR
+ * scenes and ordinary ones; a relation is between two different main characters, once; every main
+ * character's position has a unit.
+ * @see docs/02_gdd.md §10.11
+ */
+export function checkCollab(c: CollabContent, mains: readonly { id: string; position: string }[]): LintIssue[] {
+  const out: LintIssue[] = [];
+  const err = (file: string, where: string, message: string) => out.push({ severity: 'error', file: `collab/${file}`, where, message });
+  const twice = (file: string, list: string, keys: readonly string[]) =>
+    keys.filter((k, i) => keys.indexOf(k) !== i).forEach((k) => err(file, `${list}.${k}`, 'the key is used twice'));
+  twice('places.json', 'places', c.places.places.map((x) => x.key));
+  twice('places.json', 'seasons', c.places.seasons.map((x) => x.key));
+  twice('scenes.json', 'scenes', c.scenes.scenes.map((x) => x.key));
+  twice('costumes.json', 'costumes', c.costumes.costumes.map((x) => x.key));
+  twice('poses.json', 'poses', c.poses.poses.map((x) => x.key));
+  twice('framings.json', 'framings', c.framings.framings.map((x) => x.key));
+  const setting = new Map(c.places.places.map((p) => [p.key, p.setting]));
+  const seasons = new Set(c.places.seasons.map((x) => x.key));
+  for (const s of c.scenes.scenes) {
+    if (!setting.has(s.place)) err('scenes.json', `scenes.${s.key}`, `unknown place ${s.place}`);
+    if (!seasons.has(s.season)) err('scenes.json', `scenes.${s.key}`, `unknown season ${s.season}`);
+  }
+  if (!c.scenes.scenes.some((s) => s.ssr)) err('scenes.json', 'scenes', 'no SSR scene');
+  if (!c.scenes.scenes.some((s) => !s.ssr)) err('scenes.json', 'scenes', 'no ordinary scene');
+  const used = new Set(c.scenes.scenes.map((s) => setting.get(s.place)).filter((x): x is CollabPlaces['places'][number]['setting'] => x !== undefined));
+  for (const st of used) {
+    if (!c.costumes.costumes.some((k) => k.level === 0 && k.settings.includes(st))) err('costumes.json', 'costumes', `no level-0 outfit for the setting ${st}`);
+    if (!c.poses.poses.some((p) => !p.settings || p.settings.includes(st))) err('poses.json', 'poses', `no pose for the setting ${st}`);
+  }
+  for (const r of ['R', 'SR', 'SSR'] as const) {
+    const order = ['R', 'SR', 'SSR'];
+    if (!c.framings.framings.some((f) => order.indexOf(f.minRarity) <= order.indexOf(r))) err('framings.json', 'framings', `no composition for ${r}`);
+  }
+  const ids = new Set(mains.map((m) => m.id));
+  const pairs = new Set<string>();
+  for (const r of c.pairing.relations) {
+    const where = `relations.${r.a}-${r.b}`;
+    if (!ids.has(r.a) || !ids.has(r.b)) err('pairing.json', where, 'a relation is between main characters');
+    if (r.a === r.b) err('pairing.json', where, 'a relation needs two characters');
+    const key = [r.a, r.b].sort().join('|');
+    if (pairs.has(key)) err('pairing.json', where, 'the pair is listed twice');
+    pairs.add(key);
+  }
+  for (const m of mains) if (!(m.position in c.pairing.units)) err('pairing.json', 'units', `no unit for ${m.position} (${m.id})`);
+  return out;
+}
 
 /**
  * Across the built-in decks (T7-10): a deck's level is its file's and its ids' prefix; an id, a word
@@ -341,6 +410,18 @@ export interface LoadedContent {
   readonly memorials: MemorialPrompts;
   /** Outfits (docs/02 §11.3, T6-15). */
   readonly costumes: Costumes;
+  /** Collab art materials (docs/02 §10.11, T12-08). */
+  readonly collab: CollabContent;
+}
+
+/** The collab materials (content/collab/, T12-08). */
+export interface CollabContent {
+  readonly places: CollabPlaces;
+  readonly scenes: CollabScenes;
+  readonly costumes: CollabCostumes;
+  readonly poses: CollabPoses;
+  readonly framings: CollabFramings;
+  readonly pairing: CollabPairing;
 }
 
 /**
@@ -475,6 +556,14 @@ function analyze(files: readonly ContentFile[]): {
     dates: parsed.single['dates.json'] as Dates,
     memorials: parsed.single['memorial_prompts.json'] as MemorialPrompts,
     costumes: parsed.single['costumes.json'] as Costumes,
+    collab: {
+      places: parsed.single['collab/places.json'] as CollabPlaces,
+      scenes: parsed.single['collab/scenes.json'] as CollabScenes,
+      costumes: parsed.single['collab/costumes.json'] as CollabCostumes,
+      poses: parsed.single['collab/poses.json'] as CollabPoses,
+      framings: parsed.single['collab/framings.json'] as CollabFramings,
+      pairing: parsed.single['collab/pairing.json'] as CollabPairing,
+    },
   };
   // finance.json (T4-10): a market for every club, and only for clubs.
   const clubs = new Set(loaded.league.teams.map((t) => t.id));
@@ -633,5 +722,5 @@ function analyze(files: readonly ContentFile[]): {
     ...termNames.filter((n, i) => termNames.indexOf(n) !== i).map((n) => ({ where: n, message: 'the term (or alias) is used twice' })),
   ].map((x) => ({ severity: 'error' as const, file: 'glossary.ja.json', ...x }));
   const vocabIssues = checkVocabDecks(VOCAB_DECKS.map((f) => ({ file: f, deck: parsed.single[f] as VocabDeck | undefined })));
-  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues, ...talkIssues, ...assetIssues, ...dateIssues, ...costumeIssues, ...glossaryIssues, ...vocabIssues], loaded };
+  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues, ...talkIssues, ...assetIssues, ...dateIssues, ...costumeIssues, ...checkCollab(loaded.collab, loaded.characters.filter((ch) => ch.role === 'MAIN')), ...glossaryIssues, ...vocabIssues], loaded };
 }
