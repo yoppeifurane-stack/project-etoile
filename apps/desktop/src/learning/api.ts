@@ -48,6 +48,10 @@ import {
   collabRequests,
   collabState,
   setCollabArt,
+  setCollabFavorite,
+  pickCollabToday,
+  collabToday,
+  collabRequest,
   setCollabPrompt,
   useCollabTicket,
   type CollabRequestRow,
@@ -115,6 +119,22 @@ export interface LearningApi {
   /** Keeps a request's prompt and its imported picture (T12-09). */
   setRequestPrompt(requestId: number, prompt: string): Promise<void>;
   setRequestArt(requestId: number, hash: string | null): Promise<void>;
+  /** Fixes a finished picture as the home's background; null: today's picture only (T12-10). */
+  setFavorite(requestId: number | null): Promise<void>;
+  /**
+   * Today's collab picture (T12-10): picked once the day's goal is met (a finished one with the
+   * partner in it), kept all day; `fresh` the first time. Null: none.
+   */
+  pickToday(partner: string, lines: number): Promise<CollabToday | null>;
+  /** Today's picture if one was picked today. */
+  todayArt(): Promise<CollabToday | null>;
+}
+
+/** Today's collab picture and the index of the line said with it (T12-10). */
+export interface CollabToday {
+  readonly request: CollabRequestRow;
+  readonly line: number;
+  readonly fresh: boolean;
 }
 
 /** The API over learning.db; `clock` is injectable for tests. */
@@ -178,6 +198,19 @@ export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date(
     },
     setRequestPrompt: async (id, prompt) => (await ready(), setCollabPrompt(db, id, prompt)),
     setRequestArt: async (id, hash) => (await ready(), setCollabArt(db, id, hash, now())),
+    setFavorite: async (id) => (await ready(), setCollabFavorite(db, id)),
+    pickToday: async (partner, lines) => {
+      await ready();
+      const got = await pickCollabToday(db, day(), partner, lines);
+      const request = got ? await collabRequest(db, got.pick.requestId) : undefined;
+      return got && request ? { request, line: got.pick.line, fresh: got.fresh } : null;
+    },
+    todayArt: async () => {
+      await ready();
+      const got = await collabToday(db, day());
+      const request = got ? await collabRequest(db, got.requestId) : undefined;
+      return got && request ? { request, line: got.line, fresh: false } : null;
+    },
     useTicket: async (ticketId, card, fanService, prompt = '') => (await ready(), useCollabTicket(db, ticketId, card, fanService, prompt, now())),
   };
 }

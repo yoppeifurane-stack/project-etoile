@@ -5,7 +5,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { collabProposals, collabRelations, guestWeight, ticketsFrom, type CollabMain, type CollabMaterials } from '../src/index.ts';
+import { collabProposals, collabRelations, collabTodayPick, guestWeight, ticketsFrom, type CollabMain, type CollabMaterials } from '../src/index.ts';
 
 // The JSON is checked by content:lint; here it is read as the materials' shape.
 const read = <T,>(p: string): T => JSON.parse(readFileSync(new URL(`../../../content/${p}`, import.meta.url), 'utf8')) as T;
@@ -86,5 +86,22 @@ describe('collab tickets (T12-08)', () => {
     assert.ok((free.get('eva') ?? 0) > 3 * (free.get('mio') ?? 0), JSON.stringify([...free]));
     const recent = count([{ guest: 'eva', scene: 'AFTER_PRACTICE' }]);
     assert.ok((recent.get('eva') ?? 0) < (free.get('eva') ?? 0) / 2);
+  });
+});
+
+describe("today's collab picture (T12-10)", () => {
+  const done = [
+    { requestId: 3, partner: 'eva', guest: 'sophie' },
+    { requestId: 1, partner: 'mio', guest: 'eva' },
+    { requestId: 2, partner: 'mio', guest: 'chloe' },
+  ];
+  it('one with the partner in it, the same all day, none when she is in none', () => {
+    const a = collabTodayPick(done, 'eva', '2026-12-06', 4);
+    assert.ok(a && [1, 3].includes(a.requestId) && a.line >= 0 && a.line < 4);
+    assert.deepEqual(collabTodayPick([...done].reverse(), 'eva', '2026-12-06', 4), a);
+    assert.equal(collabTodayPick(done, 'chloe', '2026-12-06', 4)?.requestId, 2);
+    assert.equal(collabTodayPick(done, 'sunny', '2026-12-06', 4), null);
+    const days = new Set(Array.from({ length: 20 }, (_, i) => collabTodayPick(done, 'eva', `2026-12-${String(i + 1).padStart(2, '0')}`, 4)!.requestId));
+    assert.deepEqual([...days].sort(), [1, 3]);
   });
 });

@@ -10,7 +10,7 @@ import type { CollabView, LearningApi } from './api.ts';
 import type { CollabRequestRow } from '@etoile/persistence';
 import type { CollabSheetApi } from './CollabSheet.tsx';
 import { Icon } from '../ui/icons/index.ts';
-import { t } from '../i18n/index.ts';
+import { t, type MessageKey } from '../i18n/index.ts';
 import { playSe } from '../stage/audio.ts';
 
 /** The worker side: the three cards of a ticket. */
@@ -203,6 +203,49 @@ export function CollabDraw({
             </button>
           )}
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** How many lines today's picture comes with (`collab.today.line.<n>` in ja.json). */
+export const TODAY_LINES = 4;
+
+/**
+ * Today's picture (T12-10, docs/02 §10.11): on the day the goal is met, a finished collab picture
+ * with the partner in it, big, with her line. It is also the day's learning and home background.
+ */
+export function CollabTodayView({
+  url,
+  card,
+  partner,
+  line,
+  onClose,
+}: {
+  url: string;
+  card: CollabCard | undefined;
+  /** Today's partner (content id): the other one in the picture is named in the line. */
+  partner: string;
+  line: number;
+  onClose: () => void;
+}) {
+  const speaker = card ? (card.partner === partner ? card.partnerName : card.guestName) : '';
+  const other = card ? (card.partner === partner ? card.guestName : card.partnerName) : '';
+  return (
+    <div className="collab-today" role="dialog" aria-modal="true" aria-label={t('collab.today.title')}>
+      <div className="collab-today-panel">
+        <p className="collab-today-title">
+          <Icon name="star" size={18} /> {t('collab.today.title')}
+        </p>
+        <img className="collab-today-art" src={url} alt={card ? t('collab.artOf', { a: card.partnerName, b: card.guestName }) : t('home.collabAlt')} draggable={false} />
+        {card && (
+          <p className="collab-today-line">
+            <b>{speaker}</b>「{t(`collab.today.line.${line % TODAY_LINES}` as MessageKey, { other, scene: card.sceneTitle })}」
+          </p>
+        )}
+        <button type="button" className="primary" onClick={onClose}>
+          {t('collab.sheet.close')}
+        </button>
       </div>
     </div>
   );

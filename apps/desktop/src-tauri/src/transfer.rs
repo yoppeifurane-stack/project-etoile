@@ -490,6 +490,13 @@ pub fn export_art(
             std::io::copy(&mut f, &mut zip).map_err(|e| e.to_string())?;
             kept.push(ManifestAsset::from(a));
         }
+        // The collab pictures (T12-10, `art/collab/`): stored as they are, under `collab/`.
+        for (name, file) in crate::collab::list(&lib.dir) {
+            zip.start_file(format!("collab/{name}"), stored)
+                .map_err(|e| e.to_string())?;
+            let mut f = File::open(&file).map_err(|e| e.to_string())?;
+            std::io::copy(&mut f, &mut zip).map_err(|e| e.to_string())?;
+        }
         let manifest = Manifest {
             format: ART_FORMAT.into(),
             version: ART_VERSION,
@@ -530,6 +537,8 @@ pub struct ArtImportReport {
     pub presets: u32,
     /// Templates added (the same name, language and text are not added twice).
     pub templates: u32,
+    /// Collab pictures new to this library (T12-10).
+    pub collab: u32,
     /// Files left out, with the reason.
     pub skipped: Vec<String>,
 }
@@ -658,6 +667,26 @@ pub fn import_art(lib: &Library, src: &Path, now: &str) -> Result<ArtImportRepor
                 Ok(()) => report.added += 1,
                 Err(e) => report.skipped.push(format!("{name}: {e}")),
             }
+        }
+    }
+
+    // The collab pictures (T12-10): back into `art/collab/`, checked as when imported.
+    for i in 0..zip.len() {
+        let name = match zip.by_index(i) {
+            Ok(e) if e.is_file() && e.name().starts_with("collab/") => e.name().to_string(),
+            _ => continue,
+        };
+        claimed.insert(name.clone());
+        let base = name.trim_start_matches("collab/");
+        let had = base
+            .split_once('.')
+            .is_some_and(|(h, _)| crate::collab::find(&lib.dir, h).is_some());
+        if had {
+            continue;
+        }
+        match read_entry(&mut zip, i, art::MAX_BYTES as u64).and_then(|bytes| crate::collab::import(&lib.dir, &bytes)) {
+            Ok(_) => report.collab += 1,
+            Err(e) => report.skipped.push(format!("{name}: {e}")),
         }
     }
 
@@ -958,6 +987,8 @@ mod tests {
             is_default: false,
         })
         .unwrap();
+        // A collab picture (T12-10): in art/collab, not in the ledger.
+        let collab = crate::collab::import(&mine.dir, &picture(400, 500, 90)).unwrap();
         let out = root.join("transfer");
         let (f, missing) =
             export_art(&mine, &out, "20261205-120000", "2026-12-05T12:00:00Z").unwrap();
@@ -975,6 +1006,9 @@ mod tests {
             r.skipped
         );
         assert!(r.skipped.is_empty());
+        assert_eq!(r.collab, 1);
+        assert!(crate::collab::serve(&theirs.dir, &collab.hash).is_ok());
+        assert!(theirs.get(&collab.hash).unwrap().is_none());
         let got = theirs.get(&sheet.hash).unwrap().unwrap();
         assert_eq!(
             (got.original_name.as_deref(), got.width, got.height),
@@ -984,7 +1018,7 @@ mod tests {
 
         // Again: nothing new, the template is not doubled, the preset is not older.
         let r = import_art(&theirs, &out.join(&f.name), "2026-12-07").unwrap();
-        assert_eq!((r.added, r.known, r.presets, r.templates), (0, 2, 0, 0));
+        assert_eq!((r.added, r.known, r.presets, r.templates, r.collab), (0, 2, 0, 0, 0));
         assert_eq!(theirs.templates().unwrap().len(), 1);
     }
 

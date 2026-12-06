@@ -31,6 +31,10 @@ import {
   collabRequests,
   collabState,
   useCollabTicket,
+  setCollabArt,
+  setCollabFavorite,
+  pickCollabToday,
+  collabToday,
   type DeckInput,
   type LearningNumbers,
 } from '../src/index.ts';
@@ -275,5 +279,24 @@ describe('collab tickets (T12-08)', () => {
     assert.equal(st.tickets.length, 0);
     const [req] = await collabRequests(db);
     assert.deepEqual([req!.partner, req!.guest, req!.scene, req!.rarity, req!.fanService, req!.artHash, req!.favorite], ['chloe', 'eva', 'CAFE_STUDY', 'SR', 1, null, false]);
+    // T12-10: no picture yet → no today's picture, no favourite.
+    assert.equal(await pickCollabToday(db, '2027-01-05', 'eva', 4), null);
+    await setCollabFavorite(db, id);
+    assert.equal((await collabRequests(db))[0]!.favorite, false);
+    await setCollabArt(db, id!, 'a'.repeat(64), later(5));
+    // Eva is the guest: her picture is today's, once, the same all day.
+    const first1 = await pickCollabToday(db, '2027-01-05', 'eva', 4);
+    assert.equal(first1?.pick.requestId, id);
+    assert.equal(first1?.fresh, true);
+    assert.deepEqual(await pickCollabToday(db, '2027-01-05', 'eva', 4), { pick: first1!.pick, fresh: false });
+    assert.deepEqual(await collabToday(db, '2027-01-05'), first1!.pick);
+    assert.equal(await collabToday(db, '2027-01-06'), undefined);
+    await setCollabFavorite(db, id);
+    assert.equal((await collabRequests(db))[0]!.favorite, true);
+    await setCollabFavorite(db, null);
+    assert.equal((await collabRequests(db))[0]!.favorite, false);
+    // The picture taken off: today's is gone too.
+    await setCollabArt(db, id!, null, later(6));
+    assert.equal(await collabToday(db, '2027-01-05'), undefined);
   });
 });

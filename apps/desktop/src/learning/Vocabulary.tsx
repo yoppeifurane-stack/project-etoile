@@ -21,7 +21,7 @@ import {
   type Verdict,
   type VocabItem,
 } from '@etoile/learning';
-import type { CollabView } from './api.ts';
+import type { CollabToday, CollabView } from './api.ts';
 import type { DeckRow, LearningSettings, LearningStats, ReviewOutcome } from '@etoile/persistence';
 import type { EventOutcome } from '../ipc/protocol.ts';
 import { PartnerBox, type PartnerApi } from './Partner.tsx';
@@ -29,7 +29,10 @@ import { PartnerStage } from './PartnerStage.tsx';
 import { partnerLine, pickBy } from './partnerLines.ts';
 import { EndScreen } from './EndScreen.tsx';
 import { GoalBar, ModeButtons, RankBadge, RankUp } from './Entrance.tsx';
-import { CollabDraw, CollabRequests, TicketBar, type CollabCardsApi } from './Collab.tsx';
+import { CollabDraw, CollabRequests, CollabTodayView, TicketBar, TODAY_LINES, type CollabCardsApi } from './Collab.tsx';
+import type { CollabCard } from '../worker/collab.ts';
+import { useArt } from '../art/library.ts';
+import { refreshHomeCollab } from '../home/background.ts';
 import { CollabSheet } from './CollabSheet.tsx';
 import type { CollabRequestRow } from '@etoile/persistence';
 import { summarize, suggestUses, type Answered, type SessionSummary } from './endSummary.ts';
@@ -157,10 +160,11 @@ function OneScreen() {
  * director chose (T9-02), blurred and darkened; the place's gradient without a picture.
  * @see docs/06_ui_ux.md §4.15
  */
-function StudyBackdrop({ time }: { time: StudyTime | undefined }) {
+function StudyBackdrop({ time, picture }: { time: StudyTime | undefined; picture?: string | undefined }) {
   const snap = useSceneSnapshot();
   const at = time ?? 'night';
-  const css = sceneBackground({ location: at === 'day' ? 'locker' : 'cafe', time: at, weather: 'clear' }, snap.scene === 'learning' ? snap.background?.url : undefined);
+  // Today's collab picture (T12-10) is the day's background once the goal is met.
+  const css = sceneBackground({ location: at === 'day' ? 'locker' : 'cafe', time: at, weather: 'clear' }, picture ?? (snap.scene === 'learning' ? snap.background?.url : undefined));
   return <div className="learn-backdrop" aria-hidden="true" style={{ background: css }} />;
 }
 
@@ -275,6 +279,32 @@ function Study({
     onSession(running);
     return () => onSession(false);
   }, [running, onSession]);
+  // Today's collab picture (T12-10): picked once the day's goal is met, shown big the first time.
+  const lib = useArt();
+  const [todayArt, setTodayArt] = useState<{ today: CollabToday; card: CollabCard | undefined } | null>(null);
+  const [showToday, setShowToday] = useState(false);
+  const met = today?.goal.met ?? false;
+  const partnerKey = partner?.data.key ?? null;
+  const collabRef = useRef(collab);
+  collabRef.current = collab;
+  const hasCollab = Boolean(collab);
+  useEffect(() => {
+    const c = collabRef.current;
+    if (!c) return;
+    void (async () => {
+      const got = met && partnerKey ? await api.pickToday(partnerKey, TODAY_LINES) : await api.todayArt();
+      if (!got) return setTodayArt(null);
+      const [card] = await c.labels([got.request]);
+      setTodayArt({ today: got, card });
+      if (got.fresh) setShowToday(true);
+      await refreshHomeCollab(api, (h) => lib.collabUrl(h));
+    })().catch(() => undefined);
+  }, [met, partnerKey, hasCollab, api, lib]);
+  const todayUrl = todayArt?.today.request.artHash ? lib.collabUrl(todayArt.today.request.artHash) : undefined;
+  const todayView =
+    showToday && todayArt && todayUrl ? (
+      <CollabTodayView url={todayUrl} card={todayArt.card} partner={partnerKey ?? todayArt.today.request.partner} line={todayArt.today.line} onClose={() => setShowToday(false)} />
+    ) : null;
   if (error) return <p role="alert">{error}</p>;
   if (!today) return <Loading text={t('learn.loading')} />;
   /**
@@ -353,7 +383,7 @@ function Study({
     return (
       <div className={`learn-session size-${size}${standing ? '' : ' solo'}`}>
         {portrait && <OneScreen />}
-        {portrait && <StudyBackdrop time={time} />}
+        {portrait && <StudyBackdrop time={time} picture={todayUrl} />}
         <div className="learn-main">{view}</div>
         {partner?.data.partner && <PartnerStage data={partner.data} club={partner.club} face={face} line={herLine} size={size} />}
       </div>
@@ -364,6 +394,8 @@ function Study({
     const key = `${partner?.data.partner?.playerId ?? ''}:DONE:${word?.id ?? ''}`;
     const example = partner && word ? partnerLine(pickBy(partner.data.lines.EXAMPLE, key) ?? '', word) : undefined;
     return (
+      <>
+      {todayView}
       <EndScreen
         summary={done.summary}
         earned={done.earned}
@@ -380,6 +412,7 @@ function Study({
         onBack={() => setDone(null)}
         size={size}
       />
+      </>
     );
   }
   const closeRankUp = () => {
@@ -387,10 +420,17 @@ function Study({
     setRankUp(null);
   };
   return (
-    <div className="learn-start">
+    <div className={`learn-start${todayUrl ? ' has-today' : ''}`}>
+      {todayUrl && <div className="learn-today-bg" aria-hidden="true" style={{ backgroundImage: `url("${todayUrl}")` }} />}
+      {todayView}
       {rankUp && <RankUp rank={rankUp} onClose={closeRankUp} />}
       {rank && <RankBadge rank={rank} />}
       <GoalBar goal={today.goal} />
+      {todayUrl && (
+        <button type="button" className="learn-today-open" onClick={() => setShowToday(true)}>
+          <Icon name="star" size={16} /> {t('collab.today.open')}
+        </button>
+      )}
       <ModeButtons offers={today.offers} onStart={(m) => start('TODAY', m)} />
       {tickets && <TicketBar view={tickets} onUse={collab ? () => (setMade(false), setDrawing(true)) : null} onRequests={collab ? () => setListing(true) : null} />}
       {listing && tickets && collab && (

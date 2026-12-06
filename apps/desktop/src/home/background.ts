@@ -9,7 +9,9 @@
  * @see docs/06_ui_ux.md §4.0
  * @see docs/adr/ADR-016-phase12-training-and-rewards.md
  */
+import { useSyncExternalStore } from 'react';
 import type { StageData } from '../ipc/protocol.ts';
+import type { CollabRequestRow } from '@etoile/persistence';
 
 /** A finished collaboration picture (T12-10; the file under `<user data>/art/collab/`). */
 export interface CollabArt {
@@ -57,4 +59,63 @@ export function homeBackground(input: HomeBackgroundInput): HomeBackground {
   if (input.character) return { kind: 'character', character: input.character };
   if (input.memorial) return { kind: 'memorial', hash: input.memorial };
   return { kind: 'none' };
+}
+
+/** The collaboration art the home is given (T12-10): today's picture and the fixed one. */
+export interface HomeCollab {
+  readonly today?: CollabArt;
+  readonly favorite?: CollabArt;
+}
+
+/** A finished request as the home's picture (undefined: no picture yet). */
+export function collabArtOf(r: CollabRequestRow | undefined, urlOf: (hash: string) => string): CollabArt | undefined {
+  if (!r?.artHash) return undefined;
+  return { requestId: r.requestId, hash: r.artHash, url: urlOf(r.artHash), partner: r.partner, guest: r.guest };
+}
+
+/**
+ * What learning.db says the home shows (T12-10): today's picture (picked when the day's goal was
+ * met, `learning/api.ts` `todayArt`) and the picture fixed as the background (`favorite`).
+ * @see docs/02_gdd.md §10.11
+ */
+export async function loadHomeCollab(
+  api: { collab(): Promise<{ readonly requests: readonly CollabRequestRow[] }>; todayArt(): Promise<{ readonly request: CollabRequestRow } | null> },
+  urlOf: (hash: string) => string,
+): Promise<HomeCollab> {
+  const [view, today] = await Promise.all([api.collab(), api.todayArt()]);
+  const t = collabArtOf(today?.request, urlOf);
+  const f = collabArtOf(
+    view.requests.find((r) => r.favorite && r.artHash),
+    urlOf,
+  );
+  return { ...(t ? { today: t } : {}), ...(f ? { favorite: f } : {}) };
+}
+
+// The home's collaboration art, kept here so the learning screen (which picks today's picture and
+// fixes the favourite) and the home (which draws it) need not pass it through the app.
+let current: HomeCollab = {};
+const listeners = new Set<() => void>();
+
+/** Sets what the home shows of the collaboration art. */
+export function setHomeCollab(c: HomeCollab): void {
+  current = c;
+  for (const l of listeners) l();
+}
+
+/** Loads it from learning.db and sets it (errors leave it as it was). */
+export async function refreshHomeCollab(api: Parameters<typeof loadHomeCollab>[0], urlOf: (hash: string) => string): Promise<HomeCollab> {
+  const c = await loadHomeCollab(api, urlOf);
+  setHomeCollab(c);
+  return c;
+}
+
+/** The collaboration art for the home (T12-10). */
+export function useHomeCollab(): HomeCollab {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => current,
+  );
 }

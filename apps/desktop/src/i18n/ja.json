@@ -2018,5 +2018,21 @@
   "growth.moreAttrs": "ほか{n}",
   "growth.morePlayers": "ほか{n}人も成長しました",
   "growth.trainedHelp": "今週、学習ポイントの特訓でこの能力に経験値が入りました",
-  "growth.to": "から"
+  "growth.to": "から",
+  "collab.today.title": "今日の1枚",
+  "collab.today.open": "今日の1枚",
+  "collab.today.line.0": "目標達成、おつかれさま！ ご褒美に、{other}と撮ったこの1枚をどうぞ。",
+  "collab.today.line.1": "{other}との1枚、けっこう気に入ってるんだ。今日はこれを飾っておくね。",
+  "collab.today.line.2": "今日もよく頑張ったね。{scene}のときの写真、見て。",
+  "collab.today.line.3": "全部終わったね！ {other}にも、今日の頑張りを話しておくよ。",
+  "collab.artOf": "{a}と{b}のコラボの絵",
+  "collab.album.tab": "コラボ",
+  "collab.album.empty": "まだコラボの絵がありません。学習でコラボ依頼券を集めて、依頼書から絵を取り込みましょう。",
+  "collab.album.row": "{a}・{b}",
+  "collab.album.open": "{a}と{b}「{scene}」を全画面で見る",
+  "collab.album.home": "ホームの背景にする",
+  "collab.album.homeOff": "固定をやめる（今日の1枚だけ）",
+  "collab.album.homeHelp": "固定しないときは、今日の目標を達成した日に「今日の1枚」がホームと学習の背景になります。",
+  "collab.album.count": "コラボの絵",
+  "transfer.collabImported": "コラボの絵 {n} 枚。"
 }

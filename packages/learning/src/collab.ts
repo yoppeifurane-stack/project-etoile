@@ -148,3 +148,31 @@ export function collabProposals(input: ProposalInput, m: CollabMaterials): Colla
   }
   return out;
 }
+
+/** A finished collab picture as today's pick sees it (T12-10). */
+export interface CollabFinished {
+  readonly requestId: number;
+  readonly partner: string;
+  readonly guest: string;
+}
+
+/** Today's picture and the line said with it. */
+export interface CollabTodayPick {
+  readonly requestId: number;
+  /** The line's index among `lines`. */
+  readonly line: number;
+}
+
+/**
+ * Today's picture (T12-10): on a day the goal is met, one finished picture with today's partner in
+ * it (either of the two), at random but the same all day (seeded by the date and the partner).
+ * Null when she is in none.
+ * @see docs/02 §10.11
+ */
+export function collabTodayPick(finished: readonly CollabFinished[], partner: string, localDate: string, lines: number): CollabTodayPick | null {
+  const hers = finished.filter((f) => f.partner === partner || f.guest === partner).sort((a, b) => a.requestId - b.requestId);
+  if (hers.length === 0) return null;
+  const r = seededRandom(hashSeed(`collabToday:${localDate}:${partner}`));
+  const pick = hers[Math.floor(r.next() * hers.length)]!;
+  return { requestId: pick.requestId, line: Math.floor(r.next() * Math.max(1, lines)) };
+}

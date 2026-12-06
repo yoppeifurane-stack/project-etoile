@@ -21,6 +21,8 @@ export interface ArtImportReport {
   readonly known: number;
   readonly presets: number;
   readonly templates: number;
+  /** Collab pictures new to this library (T12-10; absent from an older app). */
+  readonly collab?: number;
   readonly skipped: readonly string[];
 }
 

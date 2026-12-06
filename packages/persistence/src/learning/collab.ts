@@ -4,7 +4,7 @@
  * request made from one of a ticket's three cards. Shared by every save; looks only.
  * @see docs/02_gdd.md §10.11, docs/08_data_model.md §11
  */
-import { ticketsFrom, type CollabProposal, type CollabRarity } from '@etoile/learning';
+import { collabTodayPick, ticketsFrom, type CollabProposal, type CollabRarity, type CollabTodayPick } from '@etoile/learning';
 import type { SqlExecutor, SqlStatement } from '../index.ts';
 
 /**
@@ -142,4 +142,49 @@ export async function setCollabPrompt(db: SqlExecutor, requestId: number, prompt
 /** Records the picture imported for a request (`art/collab/<hash>`, T12-09); null takes it off. */
 export async function setCollabArt(db: SqlExecutor, requestId: number, hash: string | null, now: string): Promise<void> {
   await db.execBatch([{ sql: 'UPDATE collab_requests SET art_hash = ?, imported_at = ? WHERE request_id = ?', params: [hash, hash ? now : null, requestId] }]);
+}
+
+/**
+ * Fixes a finished picture as the home's background (T12-10); null takes the fixed one off (the
+ * home then shows today's picture on a day the goal is met, else the stage's own picture).
+ * One at a time.
+ */
+export async function setCollabFavorite(db: SqlExecutor, requestId: number | null): Promise<void> {
+  const st: SqlStatement[] = [{ sql: 'UPDATE collab_requests SET favorite = 0 WHERE favorite <> 0' }];
+  if (requestId !== null) st.push({ sql: 'UPDATE collab_requests SET favorite = 1 WHERE request_id = ? AND art_hash IS NOT NULL', params: [requestId] });
+  await db.execBatch(st);
+}
+
+/** Today's picture as recorded (undefined: none picked today, or its picture was taken off). */
+export async function collabToday(db: SqlExecutor, localDate: string): Promise<CollabTodayPick | undefined> {
+  const [r] = await db.query(
+    `SELECT t.request_id, t.line FROM collab_today t JOIN collab_requests q ON q.request_id = t.request_id
+      WHERE t.local_date = ? AND q.art_hash IS NOT NULL`,
+    [localDate],
+  );
+  return r ? { requestId: Number(r['request_id']), line: Number(r['line']) } : undefined;
+}
+
+/**
+ * Picks today's picture once the day's goal is met (T12-10, docs/02 §10.11): a finished one with
+ * the partner in it, kept for the day. `fresh` is true the first time (shown big then).
+ */
+export async function pickCollabToday(
+  db: SqlExecutor,
+  localDate: string,
+  partner: string,
+  lines: number,
+): Promise<{ readonly pick: CollabTodayPick; readonly fresh: boolean } | null> {
+  const kept = await collabToday(db, localDate);
+  if (kept) return { pick: kept, fresh: false };
+  const rows = await db.query('SELECT request_id, partner_character_key, guest_character_key FROM collab_requests WHERE art_hash IS NOT NULL');
+  const pick = collabTodayPick(
+    rows.map((r) => ({ requestId: Number(r['request_id']), partner: String(r['partner_character_key']), guest: String(r['guest_character_key']) })),
+    partner,
+    localDate,
+    lines,
+  );
+  if (!pick) return null;
+  await db.execBatch([{ sql: 'INSERT OR REPLACE INTO collab_today (local_date, request_id, line) VALUES (?, ?, ?)', params: [localDate, pick.requestId, pick.line] }]);
+  return { pick, fresh: true };
 }
