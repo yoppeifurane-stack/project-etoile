@@ -6,6 +6,7 @@
  * opens the whole menu.
  * @see docs/06_ui_ux.md §3, §3.1, §9
  */
+import type { CSSProperties } from 'react';
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from 'react';
 import type { DashboardData } from '../ipc/protocol.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
@@ -107,7 +108,11 @@ export function Layout({
     onNavigate(s);
   };
   return (
-    <div className={menu ? 'layout menu-open' : 'layout'}>
+    <div
+      className={menu ? 'layout menu-open' : 'layout'}
+      // The team's colours on the heading bands (T12-01).
+      style={u ? ({ '--team': u.colors.primary, '--team-2': u.colors.secondary } as CSSProperties) : undefined}
+    >
       {/* To the screen past the header and the menu by keyboard (docs/06 §7, T7-05). */}
       <a className="skip-link" href="#main">
         {t('a11y.skip')}

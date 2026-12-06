@@ -194,6 +194,11 @@ export function Stage({
     for (const event of milestones(outcome.outcome)) director.cue('milestone', { event });
   }, [outcome]);
   const picked = shown.scene === sceneKey ? shown.background : undefined;
+  // The day and the night tone of the whole app follow the stage's time (T12-01).
+  const tone = data.scene.time === 'night' ? 'night' : 'day';
+  useEffect(() => {
+    document.documentElement.dataset.tone = tone;
+  }, [tone]);
   const backdrop = <SceneBackdrop css={sceneBackground(scene, picked?.url, dashboard.user?.colors?.primary)} file={picked?.file} url={picked?.url} />;
   const outingLabel = t(data.settings.romance === 0 ? 'day.action.OUTING_FRIEND' : 'day.action.OUTING');
   const user = dashboard.user;
