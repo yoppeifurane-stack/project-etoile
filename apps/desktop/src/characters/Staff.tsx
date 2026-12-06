@@ -40,12 +40,15 @@ export function staffTarget(file: string): ArtTarget | undefined {
  */
 export function staffPrompt(faceSheet: string): string {
   const look = a.portrait.appearance;
-  const hair = `${look.hairLength} ${look.hairColor} ${look.hairStyle} hair`.toLowerCase().replace(/_/g, ' ');
+  // The portrait generator ties a bob to MEDIUM (LENGTH_OF); hers is a short bob (T7-27).
+  const length = look.hairStyle === 'BOB' ? 'SHORT' : look.hairLength;
+  const hair = `${length} ${look.hairColor} ${look.hairStyle} hair`.toLowerCase().replace(/_/g, ' ');
   const parts = [
     `portrait of an adult woman aged ${a.age}, assistant general manager of a women's American football team`,
     `${hair}, ${look.eyeColor.toLowerCase()} eyes, ${look.build.toLowerCase()} build`,
     ...(look.features.includes('GLASSES') ? ['glasses'] : []),
-    'smart casual staff clothes, clipboard, warm and meticulous expression',
+    ...(look.features.includes('EARRINGS') ? ['small gold star stud earrings'] : []),
+    'a boldly styled, sexy office look in royal purple, white and gold, a slim gold pen, a tablet, composed and warm expression',
     ...(faceSheet.trim() ? [faceSheet.trim()] : []),
     'upper body, 3:4, clean background',
   ];

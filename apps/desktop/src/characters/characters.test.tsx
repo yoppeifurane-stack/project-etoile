@@ -138,6 +138,9 @@ describe('the staff: the assistant GM (T9-08)', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'FACE SHEET（顔の設定）' }), { target: { value: 'narrow face, freckles' } });
     fireEvent.click(screen.getByRole('button', { name: '保存' }));
     expect(saved).toEqual([['assistant', 'narrow face, freckles']]);
-    expect(staffPrompt('narrow face, freckles')).toMatch(/adult woman aged 34.*glasses.*narrow face, freckles/);
+    // T7-27: 20, a short copper bob, green eyes, gold star earrings, no glasses; the FACE SHEET after.
+    const prompt = staffPrompt('narrow face, freckles');
+    expect(prompt).toMatch(/adult woman aged 20.*short copper bob hair, green eyes.*small gold star stud earrings.*royal purple, white and gold.*narrow face, freckles, upper body, 3:4, clean background$/);
+    expect(prompt).not.toMatch(/glasses/);
   });
 });

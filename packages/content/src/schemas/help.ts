@@ -51,7 +51,7 @@ export const TutorialSchema = z.strictObject({
     nameJa: z.string().min(1),
     nicknameJa: z.string().min(1),
     /** An adult (docs/01: every character is an adult). */
-    age: z.number().int().min(25).max(70),
+    age: z.number().int().min(20).max(70),
     roleJa: z.string().min(1),
     profileJa: z.string().min(1),
     portrait: z.strictObject({
