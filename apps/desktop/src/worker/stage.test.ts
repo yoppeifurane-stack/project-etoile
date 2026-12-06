@@ -97,18 +97,18 @@ describe('the stage picture and the album (T6-07)', () => {
 });
 
 describe('the characters (T6-08)', () => {
-  it('twenty-two unique characters, the main fifteen first and on the user club; the generated players without them', { timeout: 120_000 }, async () => {
+  it('twenty-three unique characters, the main sixteen first and on the user club; the generated players without them', { timeout: 120_000 }, async () => {
     const db = browserSaveStore(await sqlJs).executor;
     await runJob({ kind: 'newGame', masterSeed: '20270301', difficulty: 'NORMAL', now: '2027-03-01T10:00:00Z', start: 'O1' }, db);
     const d = ((await runJob({ kind: 'characters' }, db)) as { data: CharactersData }).data;
-    expect(d.unique).toHaveLength(22);
+    expect(d.unique).toHaveLength(23);
     expect(d.unique.slice(0, 16).every((c) => c.role === 'MAIN' && c.club?.abbr === d.userClub.abbr && c.playerId && c.portrait)).toBe(true);
-    const rivals = d.unique.slice(15);
+    const rivals = d.unique.slice(16);
     expect(rivals.every((c) => c.role === 'RIVAL' && c.club && c.club.abbr !== d.userClub.abbr && c.playerId)).toBe(true);
     expect(rivals.find((c) => c.id === 'valeria')!.profile.rivalOf).toBe('エヴァ');
     expect(d.unique.find((c) => c.id === 'sophie')!.profile.speaksFrench).toBe(true);
     const ids = new Set(d.unique.map((c) => c.playerId));
-    expect(d.generated.length).toBe(30);
+    expect(d.generated.length).toBe(29);
     expect(d.generated.some((g) => ids.has(g.playerId))).toBe(false);
   });
 });
