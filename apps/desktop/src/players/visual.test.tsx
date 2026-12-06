@@ -183,18 +183,26 @@ describe('visual tab (T3-12)', () => {
     await screen.findByText(/編集できません/);
   });
 
-  it('the roster: the tab is on the section, the filters say what they are, the minor columns are marked (T11-08)', async () => {
+  it('the team: the cards by default, filter chips that say what they are, the list with its sort button (T11-08, T12-14)', async () => {
     const { run } = await newGame();
     const roster = (await run({ kind: 'roster' })).data;
-    const { container } = render(<Roster data={roster} onOpen={() => {}} />);
+    const opened: [string, readonly string[]][] = [];
+    const { container, unmount } = render(<Roster data={roster} onOpen={(id, order) => opened.push([id, order])} />);
     const section = container.querySelector('section.roster')!;
     expect(section.classList.contains('view-card')).toBe(true);
-    expect(screen.getByRole('combobox', { name: 'ポジション' })).toBeTruthy();
-    expect(screen.getByRole('combobox', { name: 'ユニット' })).toBeTruthy();
-    expect(container.querySelectorAll('thead .col-minor')).toHaveLength(2);
-    expect(container.querySelector('thead .col-pos')).toBeTruthy();
-    fireEvent.click(screen.getByRole('tab', { name: '能力値' }));
-    expect(section.classList.contains('view-ratings')).toBe(true);
+    const chips = screen.getByRole('group', { name: '表示する選手' });
+    expect([...chips.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['全員', '主要キャラ', '攻撃', '守備']);
+    expect(screen.queryByRole('button', { name: /^並べ替え/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '守備' }));
+    fireEvent.click(container.querySelector('.team-card')!);
+    // The order shown goes along for the detail's arrows: the defense only.
+    expect(opened[0]![1].length).toBe(roster.players.filter((p) => ['DE', 'DT', 'OLB', 'ILB', 'CB', 'S'].includes(p.position)).length);
+    expect(opened[0]![1][0]).toBe(opened[0]![0]);
+    unmount();
+    const list = render(<Roster data={roster} view="list" onOpen={() => {}} />);
+    expect(list.container.querySelector('section.roster')!.classList.contains('view-list')).toBe(true);
+    expect(list.container.querySelectorAll('.team-row')).toHaveLength(5);
+    expect(screen.getByRole('button', { name: /^並べ替え：ポジション順/ })).toBeTruthy();
   });
   it('the roster row shows the imported icon, or the portrait when the file is missing', async () => {
     const { run } = await newGame();
@@ -212,7 +220,7 @@ describe('visual tab (T3-12)', () => {
     };
     const { container } = render(
       <ArtContext.Provider value={lib}>
-        <Roster data={data} onOpen={() => {}} />
+        <Roster data={{ ...data, players: data.players.slice(0, 2) }} view="list" onOpen={() => {}} />
       </ArtContext.Provider>,
     );
     expect(container.querySelectorAll('.art-frame')).toHaveLength(1);
@@ -220,6 +228,6 @@ describe('visual tab (T3-12)', () => {
     expect(missing).toBeTruthy();
     fireEvent.error(missing);
     expect(container.querySelector('img.art-img')).toBeNull();
-    expect(container.querySelectorAll('.portrait-img').length).toBe(roster.players.length - 1);
+    expect(container.querySelectorAll('.portrait-img').length).toBe(1);
   });
 });

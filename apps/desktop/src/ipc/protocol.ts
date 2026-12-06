@@ -397,6 +397,12 @@ export interface RosterPlayer {
   readonly age: number;
   readonly ovr: number;
   readonly stars: number;
+  /** The OVR's rank letter (the team cards, T12-14). */
+  readonly ovrRank: string;
+  /** The potential grade (S–E): only a main character's (the others' stays hidden, docs/04 §1). */
+  readonly potential?: string;
+  /** A unique character: a main one (her card's gold rim) and her affinity level 1–5 (the hearts). */
+  readonly character?: { readonly main: boolean; readonly level: number };
   readonly archetype: string;
   /** The six display stats (three for K, P) with their Japanese names. */
   readonly stats: readonly (Rated & { readonly ja: string })[];

@@ -141,6 +141,7 @@ export function Picker<K extends string>({
   onChange,
   disabled,
   className = '',
+  icon,
 }: {
   label: string;
   value: K;
@@ -148,16 +149,31 @@ export function Picker<K extends string>({
   onChange: (k: K) => void;
   disabled?: boolean;
   className?: string;
+  /** A round button with only this icon (the sort at a list's top right). */
+  icon?: IconName;
 }) {
   const [open, setOpen] = useState(false);
   const chosen = options.find((o) => o.id === value);
   return (
     <>
-      <button type="button" className={`ds-picker ${className}`.trim()} aria-haspopup="dialog" disabled={disabled} onClick={() => setOpen(true)}>
-        <span className="ds-picker-label">{label}</span>
-        <span className="ds-picker-value">{chosen?.label ?? '—'}</span>
-        <Icon name="chevronRight" size={18} />
-      </button>
+      {icon ? (
+        <button
+          type="button"
+          className={`ds-picker-round ${className}`.trim()}
+          aria-haspopup="dialog"
+          aria-label={`${label}：${chosen?.label ?? '—'}`}
+          disabled={disabled}
+          onClick={() => setOpen(true)}
+        >
+          <Icon name={icon} size={22} />
+        </button>
+      ) : (
+        <button type="button" className={`ds-picker ${className}`.trim()} aria-haspopup="dialog" disabled={disabled} onClick={() => setOpen(true)}>
+          <span className="ds-picker-label">{label}</span>
+          <span className="ds-picker-value">{chosen?.label ?? '—'}</span>
+          <Icon name="chevronRight" size={18} />
+        </button>
+      )}
       {open && (
         <Sheet title={label} onClose={() => setOpen(false)} className="ds-pick-sheet">
           <div className="ds-pick-list" role="radiogroup" aria-label={label}>

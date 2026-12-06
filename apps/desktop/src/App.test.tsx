@@ -135,48 +135,60 @@ describe('App (T3-03, T3-04)', () => {
     expect(await store.list()).toEqual([]);
   });
 
-  it('the roster: filters, sorting, the player detail (T3-05)', async () => {
+  it('the team: cards, filters, the list sorted, the player detail with its arrows (T3-05, T12-14)', async () => {
     await setup();
     fireEvent.click(button('ニューゲーム'));
     fireEvent.click(button('この設定で始める'));
     await screen.findByRole('region', { name: '舞台' }, { timeout: 30_000 });
     fireEvent.click(button(/ROSTER/));
-    const table = await screen.findByRole('region', { name: 'ロースター（45人）' });
-    const rows = () => [...table.querySelectorAll('tbody tr')] as HTMLTableRowElement[];
-    expect(rows()).toHaveLength(45);
-    // Every player has a jersey number, unique.
-    const nums = rows().map((r) => r.cells[0]!.textContent);
-    expect(new Set(nums).size).toBe(45);
-    // Position filter, then sort by OVR (best first).
-    fireEvent.change(screen.getByRole('combobox', { name: /ポジション/ }), {
-      target: { value: 'QB' },
-    });
-    expect(rows().every((r) => r.cells[2]!.textContent === 'QB')).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: /^OVR/ }));
-    const ovrs = rows().map((r) => parseInt(r.cells[4]!.textContent!, 10));
+    const team = await screen.findByRole('region', { name: 'ロースター（45人）' });
+    // The team opens on the cards: nine to a page, the rank top left, the position and the OVR.
+    expect(screen.getByRole('tab', { name: 'カード' }).getAttribute('aria-selected')).toBe('true');
+    const cards = () => [...team.querySelectorAll('.team-card')] as HTMLElement[];
+    expect(cards()).toHaveLength(9);
+    expect(team.querySelector('.page-count')!.textContent).toBe('1 / 5');
+    expect(cards()[0]!.querySelector('.rank')).toBeTruthy();
+    expect(cards()[0]!.querySelector('.team-card-ovr')!.textContent).toMatch(/^\d+$/);
+    // The main characters: fifteen, gold cards with their hearts.
+    fireEvent.click(button('主要キャラ'));
+    expect(cards().every((c) => c.classList.contains('main'))).toBe(true);
+    expect(cards()[0]!.querySelector('.ds-hearts')).toBeTruthy();
+    expect(team.querySelector('.page-count')!.textContent).toBe('1 / 2');
+    fireEvent.click(button('全員'));
+    // The list: row cards, sorted by OVR from the round button.
+    fireEvent.click(screen.getByRole('tab', { name: '一覧' }));
+    const list = await screen.findByRole('region', { name: 'ロースター（45人）' });
+    expect(list.querySelector('table')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^並べ替え/ }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('radio', { name: 'OVR（高い順）' }));
+    const ovrs = [...list.querySelectorAll('.team-row-ovr b')].map((b) => Number(b.textContent));
+    expect(ovrs.length).toBeGreaterThan(1);
     expect(ovrs).toEqual([...ovrs].sort((a, b) => b - a));
-    // Ratings view shows six ranked stats per QB.
-    fireEvent.click(screen.getByRole('tab', { name: '能力値' }));
-    expect(rows()[0]!.querySelectorAll('.stat')).toHaveLength(6);
-    // The best QB's detail: card, the 48 attributes, abilities tab.
-    const name = rows()[0]!.cells[1]!.textContent!;
-    fireEvent.click(screen.getByRole('button', { name }));
-    expect(screen.getByRole('article', { name })).toBeTruthy();
-    expect(screen.getByText(/^QB \d+歳 OVR \d+$/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('tab', { name: '能力' }));
-    expect(document.querySelectorAll('.attr-table tbody tr')).toHaveLength(48);
-    expect(screen.getByText(/^QB 適性 100・OVR \d+$/)).toBeTruthy();
-    expect(screen.getByText(/^スキーム適合 \d+$/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('tab', { name: '特殊能力' }));
-    // T11-10: a tab without a screen yet is not shown (no tab that cannot be pressed).
-    expect(screen.queryByRole('tab', { name: '成長' })).toBeNull();
-    // T11-10: chemistry a row a teammate with a gauge of 0–100.
-    fireEvent.click(screen.getByRole('tab', { name: '連携' }));
+    // The best player's detail: 1 / 45, the OVR box, six status rows; everything else in sheets.
+    const first = list.querySelector('.team-row-name')!.textContent!;
+    fireEvent.click(list.querySelector('.team-row-open')!);
+    const detail = screen.getByRole('region', { name: first });
+    expect(detail.querySelector('.cd-count')!.textContent).toBe('1 / 45');
+    expect(detail.querySelector('.cd-ovr b')!.textContent).toBe(String(ovrs[0]));
+    expect(detail.querySelectorAll('.ds-statrow')).toHaveLength(6);
+    expect(detail.querySelector('.ds-nametag')!.textContent).toContain(first);
+    fireEvent.click(button('全能力・適性'));
+    expect(document.querySelectorAll('.attr-row')).toHaveLength(48);
+    expect(screen.getByText(/^[A-Z]+ 適性 100・OVR \d+$/)).toBeTruthy();
+    fireEvent.click(button('閉じる'));
+    fireEvent.click(screen.getByRole('radio', { name: 'プロフィール' }));
+    fireEvent.click(button('連携'));
     const meters = screen.getAllByRole('meter');
     expect(meters.length).toBeGreaterThan(0);
     expect(meters[0]!.getAttribute('aria-valuemax')).toBe('100');
+    fireEvent.click(button('閉じる'));
+    // The arrow: the next player of the order shown.
+    fireEvent.click(button('次の選手'));
+    expect(document.querySelector('.cd-count')!.textContent).toBe('2 / 45');
+    expect(screen.queryByRole('region', { name: first })).toBeNull();
     fireEvent.click(button('ロースターへ戻る'));
     expect(await screen.findByRole('region', { name: 'ロースター（45人）' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: '一覧' }).getAttribute('aria-selected')).toBe('true');
   }, 60_000);
 
   it('the depth chart: reorder, drop, warnings, auto and save (T3-06)', async () => {
@@ -185,7 +197,7 @@ describe('App (T3-03, T3-04)', () => {
     fireEvent.click(button('この設定で始める'));
     await screen.findByRole('region', { name: '舞台' }, { timeout: 30_000 });
     fireEvent.click(button(/ROSTER/));
-    fireEvent.click(await screen.findByRole('tab', { name: 'デプスチャート' }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'デプス' }));
     await screen.findByRole('region', { name: 'デプスチャート' });
     const qbSlot = () => screen.getByRole('button', { name: /^QB / });
     const starter = qbSlot().getAttribute('aria-label')!.slice(3);
