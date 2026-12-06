@@ -9,6 +9,7 @@ import { rosterGroup } from '@etoile/content';
 import type { DraftData, ProspectView, ScoutTarget, ScoutingData } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { tk } from '../players/parts.tsx';
+import { Explain } from '../ui/Explain.tsx';
 
 export type ScoutingTab = 'scouts' | 'prospects' | 'draft';
 
@@ -158,7 +159,9 @@ export function ScoutingDraft({
       <section aria-label={t('scout.tab.scouts')}>
         {tabs}
         <h2>{t('scout.heading', { year: scouting.year })}</h2>
-        <p className="help">{t('scout.help', { sp: scouting.perScout })}</p>
+        <Explain>
+          <p className="help">{t('scout.help', { sp: scouting.perScout })}</p>
+        </Explain>
         {targets.map((s, i) => (
           <fieldset key={s.slot}>
             <legend>{t('scout.slot', { n: s.slot })}</legend>
@@ -224,7 +227,9 @@ export function ScoutingDraft({
       <section aria-label={t('scout.tab.prospects')}>
         {tabs}
         <h2>{t('scout.prospects', { year: scouting.year, n: scouting.prospects.length })}</h2>
-        <p className="help">{t('scout.levels')}</p>
+        <Explain>
+          <p className="help">{t('scout.levels')}</p>
+        </Explain>
         <label>
           {t('scout.filter')}{' '}
           <select value={group} onChange={(e) => setGroup(e.target.value)}>

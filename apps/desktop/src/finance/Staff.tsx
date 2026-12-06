@@ -9,6 +9,7 @@ import type { StaffRole } from '@etoile/content';
 import type { StaffData, StaffView } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { tk } from '../players/parts.tsx';
+import { Explain } from '../ui/Explain.tsx';
 
 const m = (x: number) => t('contracts.money', { m: x.toFixed(2) });
 const ROLES: readonly StaffRole[] = ['HC', 'OC', 'DC', 'SCOUT'];
@@ -59,7 +60,9 @@ export function Staff({
   return (
     <section className="staff" aria-label={t('staff.heading')}>
       <h2>{t('staff.heading')}</h2>
-      <p className="help">{t('staff.help')}</p>
+      <Explain>
+        <p className="help">{t('staff.help')}</p>
+      </Explain>
       {error && <p role="status">{error}</p>}
       <table className="roster">
         <thead>
@@ -78,11 +81,25 @@ export function Staff({
             const mine = data.staff.filter((s) => s.role === r);
             const rows = mine.map((s) => (
               <tr key={s.id}>
-                <td>{tk(`staff.role.${r}`)}</td>
+                <td>
+                  {/* The role in full, or its short name on a portrait screen (T11-09). */}
+                  <span className="role-full">{tk(`staff.role.${r}`)}</span>
+                  <span className="role-short" aria-hidden="true">
+                    {tk(`staff.roleShort.${r}`)}
+                  </span>
+                </td>
                 <td>
                   {s.name}（{t('staff.age', { n: s.age })}）{s.former ? ` ${t('staff.former')}` : ''}
                 </td>
-                <td>{ratingsText(s)}</td>
+                <td className="chips">
+                  {ratingsText(s)
+                    .split(t('staff.ratingSep'))
+                    .map((x) => (
+                      <span key={x} className="stat">
+                        {x}
+                      </span>
+                    ))}
+                </td>
                 <td>{m(s.salary)}</td>
                 <td>{t('staff.years', { n: Math.max(0, s.yearsLeft) })}</td>
                 <td>{teach(s)}</td>
@@ -130,7 +147,9 @@ export function Staff({
       </table>
 
       <h3>{t('staff.market')}</h3>
-      <p className="help">{t('staff.marketHelp', { years: data.contractYears })}</p>
+      <Explain>
+        <p className="help">{t('staff.marketHelp', { years: data.contractYears })}</p>
+      </Explain>
       <div role="tablist" aria-label={t('staff.market')}>
         {ROLES.map((r) => (
           <button key={r} type="button" role="tab" aria-selected={role === r} onClick={() => setRole(r)}>

@@ -9,6 +9,7 @@ import type { Answer, Offer } from '@etoile/core';
 import type { ContractsData } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { tk } from '../players/parts.tsx';
+import { Explain } from '../ui/Explain.tsx';
 
 const m = (x: number) => t('contracts.money', { m: x.toFixed(2) });
 
@@ -51,8 +52,10 @@ export function Contracts({
         <dt>{t('contracts.roster')}</dt>
         <dd>{t('contracts.rosterValue', { n: data.roster.n, max: data.roster.max, ps: data.roster.practice, psMax: data.roster.practiceMax })}</dd>
       </dl>
-      <p className="help">{t('contracts.practiceHelp', { max: data.roster.practiceMax, age: data.roster.practiceAge })}</p>
-      <p className="help">{t(data.talksOpen ? 'contracts.talksOpen' : 'contracts.talksClosed')}</p>
+      <Explain>
+        <p className="help">{t('contracts.practiceHelp', { max: data.roster.practiceMax, age: data.roster.practiceAge })}</p>
+        <p className="help">{t(data.talksOpen ? 'contracts.talksOpen' : 'contracts.talksClosed')}</p>
+      </Explain>
       {reply && <p role="status">{reply}</p>}
       <table className="roster">
         <thead>

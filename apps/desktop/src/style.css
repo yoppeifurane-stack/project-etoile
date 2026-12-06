@@ -4763,3 +4763,58 @@ th {
     vertical-align: middle;
   }
 }
+
+/* T11-09 (Phase 11 round-2): the office screens. A screen's explanation folds under 「？ 説明」 on a
+   portrait screen (the rows come first); the staff's ratings are chips (no word broken mid-way), their
+   role short on a portrait screen; a row's buttons side by side. */
+.explain {
+  margin: 6px 0;
+}
+.explain > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.9rem;
+  list-style: none;
+}
+.explain > summary::-webkit-details-marker {
+  display: none;
+}
+.explain-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+.explain[open] > summary {
+  min-height: 0;
+  margin-bottom: 2px;
+}
+.explain-body > p:first-child {
+  margin-top: 0;
+}
+.role-short {
+  display: none;
+}
+@media (max-width: 700px) {
+  .role-full {
+    display: none;
+  }
+  .role-short {
+    display: inline;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .main td:has(> button + button),
+  .main td:has(> button ~ button) {
+    white-space: nowrap;
+  }
+}
