@@ -634,7 +634,7 @@ function QuestionView({
           {t(result ? 'learn.keysAfter' : q.answer.kind === 'TYPED' ? 'learn.keysTyped' : 'learn.keys')}
         </span>
         {result ? (
-          <button type="button" className="learn-next" onClick={goNext}>
+          <button type="button" className="learn-next primary" onClick={goNext}>
             {t('learn.next')}
           </button>
         ) : (
