@@ -1,1 +1,463 @@
 /* T12-16 (docs/06 §3.2): the settings screens on the shared parts. Loaded after screens.css. */
+
+/* ===== Settings (App.tsx): panels of switches and toggles, compact ===== */
+.ds-settings fieldset {
+  margin: 0 0 10px;
+}
+.ds-settings > .actions,
+.ds-settings > .settings-assets {
+  margin: 0 0 10px;
+}
+.ds-settings > .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ds-settings > .actions .ds-btn {
+  flex: 1 1 auto;
+}
+.ds-settings > .ds-toggle {
+  margin: 0 0 10px;
+  border-radius: var(--ds-r-panel);
+}
+.ds-settings .ds-seg,
+.ds-new-game .ds-seg,
+.a11y-settings .ds-seg,
+.learn-settings .ds-seg,
+.use-picker .ds-seg {
+  width: 100%;
+}
+.ds-settings .ds-seg button,
+.ds-new-game .ds-seg button,
+.learn-settings .ds-seg button,
+.use-picker .ds-seg button {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.ds-settings fieldset > .help,
+.ds-new-game fieldset > .help,
+.character-setting > .help,
+.learn-settings fieldset > .help {
+  margin: 6px 2px 0;
+  font-size: 0.82rem;
+  color: var(--ds-ink-2);
+}
+/* The fieldsets' inner toggles: flat rows inside the white panel (the panel is the card). */
+.a11y-settings .ds-toggle,
+.audio-settings .ds-toggle,
+.learn-settings fieldset .ds-toggle,
+.ds-asset-status > .ds-toggle {
+  box-shadow: none;
+  border-color: var(--ds-rim-soft);
+  margin-top: 6px;
+}
+
+/* The accessibility block: the size's name beside its switch; the zoom as a picker row. */
+.a11y-settings .settings-line {
+  display: grid;
+  grid-template-columns: 7em minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.a11y-settings .settings-line-label {
+  color: var(--ds-ink-2);
+  font-size: 0.85rem;
+}
+.a11y-settings .ds-picker {
+  margin-top: 6px;
+  box-shadow: none;
+  border-color: var(--ds-rim-soft);
+}
+
+/* The club's name: the field and the button on a row. */
+.club-name.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 10px 12px;
+}
+.club-name.card > p {
+  flex: 1 1 100%;
+  margin: 0;
+}
+.club-name.card label {
+  display: flex;
+  flex: 1 1 12em;
+  align-items: center;
+  gap: 8px;
+}
+.club-name input,
+.ds-new-game input,
+.learn-settings input[type='number'],
+.learn-decks input:not([type='file']) {
+  min-height: 44px;
+  min-width: 0;
+  flex: 1 1 auto;
+  padding: 0 12px;
+  border: 2px solid var(--ds-rim);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--ds-ink);
+  font: inherit;
+}
+.club-name input:focus-visible,
+.ds-new-game input:focus-visible,
+.learn-settings input:focus-visible,
+.learn-decks input:focus-visible {
+  outline: 3px solid var(--ds-violet-1);
+  outline-offset: 1px;
+}
+
+/* ===== New game ===== */
+.ds-new-game fieldset {
+  margin: 0 0 10px;
+}
+.ds-new-game fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ds-new-game .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ds-new-game .actions .main-action {
+  flex: 1 1 100%;
+}
+.character-settings .character-setting {
+  margin: 0 0 10px;
+}
+
+/* ===== Asset status: row cards, the kind as a chip ===== */
+.ds-asset-status .ds-rowcards {
+  margin: 6px 0;
+}
+.ds-asset-status .asset-row {
+  border-bottom: 0;
+  padding: 8px 12px;
+}
+.ds-asset-status .asset-row.missing code {
+  color: var(--ds-danger);
+}
+.ds-asset-status .asset-kind {
+  min-width: 0;
+  font-size: 0.72rem;
+  color: var(--ds-violet-3);
+}
+.ds-asset-status .asset-state {
+  color: var(--ds-ink-2);
+  font-size: 0.85rem;
+}
+.ds-asset-status .asset-scene {
+  margin: 0 0 8px;
+  padding: 4px 12px;
+  background: var(--ds-surface);
+  border: 2px solid var(--ds-rim);
+  border-radius: var(--ds-r-panel);
+  box-shadow: var(--ds-shadow);
+}
+.ds-asset-status summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ds-asset-status summary small {
+  color: var(--ds-ink-2);
+}
+
+/* ===== Help: the category picker beside the search ===== */
+.glossary-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.glossary-tools input[type='search'] {
+  flex: 1 1 10em;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--ds-rim);
+  border-radius: var(--ds-r-pill);
+  background: #ffffff;
+  color: var(--ds-ink);
+  font: inherit;
+}
+.glossary-tools .glossary-cat {
+  flex: 1 1 10em;
+  width: auto;
+}
+
+/* ===== Data transfer: the buttons on rows, the files as row cards ===== */
+.transfer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.transfer-actions .transfer-save {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.transfer-actions .transfer-save .ds-picker {
+  flex: 1 1 14em;
+  width: auto;
+}
+.transfer .transfer-dir code {
+  overflow-wrap: anywhere;
+}
+.transfer-files .transfer-name {
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.transfer-files .transfer-kind {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--ds-ink-2);
+}
+.transfer-files .transfer-slot {
+  flex: 1 1 100%;
+  min-height: 44px;
+}
+.transfer-files .transfer-slot .ds-picker-label {
+  font-size: 0.72rem;
+}
+.transfer-files .transfer-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+.transfer > .ds-btn {
+  margin: 6px 0;
+}
+
+/* ===== Learning: the partner picker, the end screen, the points' sheet ===== */
+.partner .partner-pick {
+  margin-top: 8px;
+}
+.partner .partner-speak,
+.learn-end-example .learn-speak {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  margin-left: 6px;
+  color: var(--ds-violet-2);
+  vertical-align: middle;
+}
+.learn-end-words button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.learn-end-words button .icon {
+  color: var(--ds-violet-2);
+}
+.learn-end-actions .learn-more {
+  width: auto;
+}
+.use-picker .ds-picker {
+  flex: 1 1 100%;
+}
+
+/* ===== Learning: statistics, decks, settings ===== */
+.learn-stats-panel {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+}
+.learn-stats-panel h4 {
+  margin: 0 0 6px;
+  color: var(--ds-violet-2);
+  font-weight: 800;
+}
+.learn-stat-row {
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 4px 12px;
+}
+.learn-stat-value {
+  font-family: var(--ds-font-num);
+  font-weight: 800;
+  color: var(--ds-ink);
+}
+.learn-forecast {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.6em, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.learn-forecast li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 6px;
+  border: 2px solid var(--ds-rim-soft);
+  border-radius: 12px;
+  background: #ffffff;
+}
+.learn-forecast-day {
+  font-size: 0.72rem;
+  color: var(--ds-ink-2);
+}
+.learn-forecast .ds-num {
+  font-size: 1.15rem;
+  color: var(--ds-violet-2);
+}
+.learn-deck-list {
+  margin: 0 0 10px;
+}
+.learn-deck-list .ds-rowcard {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.learn-deck-list .ds-toggle {
+  border-radius: 16px;
+}
+.learn-settings fieldset {
+  margin: 0 0 10px;
+}
+.learn-settings > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+.learn-settings > label input[type='number'] {
+  flex: 0 0 6em;
+}
+.learn-decks label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+/* ===== Album and memorials ===== */
+.album-head .album-who {
+  flex: 1 1 14em;
+  width: auto;
+}
+.album-events .album-event-title {
+  font-weight: 800;
+}
+.album-events .album-event-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+}
+.album-events .album-event {
+  padding: 8px 12px;
+}
+.memorial-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.memorial-item {
+  padding: 10px 12px;
+}
+.memorial-item h4 {
+  margin: 0;
+  font-weight: 800;
+}
+.memorial-item > .muted {
+  margin: 2px 0 6px;
+  font-family: var(--ds-font-num);
+}
+.memorial-item .memorial-open {
+  padding: 4px;
+}
+.memorial-item textarea,
+.memorials details textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border: 2px solid var(--ds-rim);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--ds-ink);
+  font: inherit;
+  font-size: 0.82rem;
+}
+.memorial-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.memorial-actions [aria-pressed='true'] {
+  color: var(--ds-violet-2);
+  border-color: var(--ds-violet-2);
+  background: var(--ds-violet-soft);
+}
+.memorials details > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* ===== Characters: her facts as row cards in a white panel ===== */
+.character-facts.ds-rowcards {
+  grid-template-columns: repeat(auto-fill, minmax(11em, 1fr));
+  gap: 6px;
+  padding: 10px;
+}
+.character-facts .character-fact {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding: 4px 10px;
+}
+.character-fact-label {
+  font-size: 0.7rem;
+  color: var(--ds-ink-2);
+}
+.character-fact-value {
+  font-size: 0.88rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.character-profile .character-back {
+  margin-bottom: 8px;
+}
+.character-profile textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border: 2px solid var(--ds-rim);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--ds-ink);
+  font: inherit;
+}
+
+@media (max-width: 700px) {
+  .a11y-settings .settings-line {
+    grid-template-columns: 5.5em minmax(0, 1fr);
+  }
+  .character-facts.ds-rowcards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

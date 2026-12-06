@@ -15,6 +15,7 @@ import { findTerm, GLOSSARY, guideLines, searchTerms, TUTORIAL } from './glossar
 import { AssistantGuide, AssistantStagePicture } from './AssistantGuide.tsx';
 import { HelpPanel } from './HelpPanel.tsx';
 import { Term } from './Term.tsx';
+import { choose, pickerValue } from '../ui/testControls.ts';
 
 const require = createRequire(import.meta.url);
 const dist = dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
@@ -94,6 +95,13 @@ describe('the assistant GM (docs/02 §15)', () => {
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'スラント' } });
     expect(screen.getByText('数歩で内へ斜めに切れ込む短いルート。速く投げられる。')).toBeTruthy();
     expect(screen.getByText('1語')).toBeTruthy();
+    // T12-16: the category from a picker's sheet (no pull-down).
+    expect(document.querySelector('.help-panel select')).toBeNull();
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: '' } });
+    expect(pickerValue('分類')).toBe('すべての分類');
+    choose('分類', 'ルート');
+    expect(pickerValue('分類')).toBe('ルート');
+    expect(screen.getByText('数歩で内へ斜めに切れ込む短いルート。速く投げられる。')).toBeTruthy();
   });
 });
 

@@ -21,6 +21,13 @@ describe('the asset status screen (AS-10)', () => {
     fireEvent.click(copy);
     await waitFor(() => expect(writeText).toHaveBeenCalled());
     expect(String((writeText.mock.calls[0] as unknown[])[0])).toContain('No people, no text, no logos');
+    // T12-16: 「only the missing」 is a toggle (no checkbox); the rows are row cards.
+    expect(document.querySelector('.asset-status input[type="checkbox"]')).toBeNull();
+    expect(stage.querySelector('li.ds-rowcard')).toBeTruthy();
+    const only = screen.getByRole('switch');
+    expect(only.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(only);
+    expect(only.getAttribute('aria-checked')).toBe('false');
     fireEvent.click(screen.getByRole('button', { name: '設定へ戻る' }));
     expect(onBack).toHaveBeenCalled();
     // About 4 s alone (every scene's thumbnail); more on a busy machine.

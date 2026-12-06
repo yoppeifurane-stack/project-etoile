@@ -7,6 +7,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { browserSaveStore } from '../save-slots/browser-store.ts';
 import { learningApi } from './api.ts';
 import { Vocabulary, type Voice } from './Vocabulary.tsx';
+import { isOn } from '../ui/testControls.ts';
 
 const require = createRequire(import.meta.url);
 const dist = dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
@@ -64,14 +65,20 @@ describe('learning screen (T5-07)', () => {
     fireEvent.click(screen.getByRole('tab', { name: '統計' }));
     await screen.findByText('今月の学習日数：0日');
     expect(screen.queryByText(/連続/)).toBeNull();
+    // T12-16: row cards in white panels, no tables.
+    expect(document.querySelector('.learn-stats table')).toBeNull();
+    expect(within(screen.getByRole('list', { name: '覚えた語数' })).getAllByRole('listitem').length).toBeGreaterThan(0);
+    expect(within(screen.getByRole('list', { name: '復習の予定' })).getAllByRole('listitem')[0]!.textContent).toMatch(/^今日\d+$/);
     fireEvent.click(screen.getByRole('tab', { name: 'デッキ' }));
     await screen.findByText(/Core A1/);
     const file = new File(['fr,ja\nla défense,守備\nun blitz,ブリッツ\n,x\n'], 'football.csv', { type: 'text/csv' });
     fireEvent.change(screen.getByLabelText('CSV ファイル'), { target: { files: [file] } });
     await screen.findByText(/2語を読み込みました。 読み込まなかった行：4（フランス語なし）/);
     await screen.findByText(/football/);
+    // A deck is switched with a toggle (T12-16).
+    expect(isOn(/^football/)).toBe(true);
     fireEvent.click(screen.getByRole('tab', { name: '設定' }));
-    fireEvent.click(await screen.findByLabelText(/控えめ/));
+    fireEvent.click(within(await screen.findByRole('radiogroup', { name: '学習ボーナスの強さ' })).getByRole('radio', { name: /控えめ/ }));
     await waitFor(async () => expect((await api.settings()).bonusStrength).toBe('MODEST'));
   });
 });
@@ -81,10 +88,10 @@ describe('the question forms (T9-09)', () => {
     const api = await setup();
     render(<Vocabulary api={api} voice={silent} />);
     fireEvent.click(screen.getByRole('tab', { name: '設定' }));
-    const box = (name: string) => screen.getByRole('checkbox', { name }) as HTMLInputElement;
+    const box = (name: string) => screen.getByRole('switch', { name });
     await screen.findByText('出題する形式');
-    expect(['意味を選ぶ', 'フランス語で書く', '聞いて意味を選ぶ', '空所に入る語を選ぶ'].map((n) => box(n).checked)).toEqual([true, true, true, true]);
-    expect(['聞いて書く', '正しい発音を選ぶ', 'le か la か'].map((n) => box(n).checked)).toEqual([false, false, false]);
+    expect(['意味を選ぶ', 'フランス語で書く', '聞いて意味を選ぶ', '空所に入る語を選ぶ'].map((n) => isOn(n))).toEqual([true, true, true, true]);
+    expect(['聞いて書く', '正しい発音を選ぶ', 'le か la か'].map((n) => isOn(n))).toEqual([false, false, false]);
     fireEvent.click(box('聞いて意味を選ぶ'));
     await waitFor(async () => expect((await api.settings()).modes).toEqual(['RECOG', 'RECALL', 'CONTEXT']));
     fireEvent.click(box('le か la か'));
@@ -99,7 +106,7 @@ describe('the question forms (T9-09)', () => {
     await api.saveSettings({ ...(await api.settings()), modes: ['RECALL'] });
     render(<Vocabulary api={api} voice={silent} />);
     fireEvent.click(screen.getByRole('tab', { name: '設定' }));
-    expect(((await screen.findByRole('checkbox', { name: 'フランス語で書く' })) as HTMLInputElement).disabled).toBe(true);
+    expect(((await screen.findByRole('switch', { name: 'フランス語で書く' })) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText(/新しい語は出ません/)).toBeTruthy();
   });
 });

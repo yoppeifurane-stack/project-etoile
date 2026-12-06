@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { DIFFICULTIES, validNickname, type Difficulty } from '@etoile/core';
 import { t } from '../i18n/index.ts';
 import { Icon } from '../ui/icons/index.ts';
+import { Button, Segmented } from '../ui/controls.tsx';
 import { CharacterSettings, type CharacterChoice } from './CharacterSettings.tsx';
 
 export interface NewGameChoice {
@@ -15,6 +16,7 @@ export interface NewGameChoice {
   readonly character: CharacterChoice;
 }
 
+/** The new game screen. @see docs/06_ui_ux.md §2 */
 export function NewGame({
   city,
   defaultNickname,
@@ -34,7 +36,7 @@ export function NewGame({
   const ok = validNickname(nickname);
   return (
     <form
-      className="new-game"
+      className="new-game ds-new-game"
       onSubmit={(e) => {
         e.preventDefault();
         if (ok && !busy) onStart({ difficulty, nickname: nickname.trim(), character });
@@ -57,29 +59,24 @@ export function NewGame({
       </fieldset>
       <fieldset>
         <legend>{t('newGame.difficulty')}</legend>
-        {DIFFICULTIES.map((d) => (
-          <label key={d} className="choice">
-            <input
-              type="radio"
-              name="difficulty"
-              value={d}
-              checked={difficulty === d}
-              onChange={() => setDifficulty(d)}
-            />
-            <strong>{t(`difficulty.${d}`)}</strong>
-            <span className="help">{t(`difficulty.${d}.desc`)}</span>
-          </label>
-        ))}
+        {/* T12-16: a switch of the four instead of radio buttons; the chosen one's line below. */}
+        <Segmented
+          label={t('newGame.difficulty')}
+          options={DIFFICULTIES.map((d) => ({ id: d, label: t(`difficulty.${d}`) }))}
+          value={difficulty}
+          onChange={setDifficulty}
+        />
+        <p className="help">{t(`difficulty.${difficulty}.desc`)}</p>
       </fieldset>
       <h3>{t('newGame.character')}</h3>
       <CharacterSettings value={character} busy={busy} onChange={setCharacter} />
       <div className="actions">
-        <button type="submit" className="primary main-action" disabled={!ok || busy}>
+        <Button type="submit" variant="primary" big chevron className="main-action" disabled={!ok || busy}>
           {t('newGame.start')}
-        </button>
-        <button type="button" onClick={onBack} disabled={busy}>
+        </Button>
+        <Button onClick={onBack} disabled={busy}>
           {t('common.back')}
-        </button>
+        </Button>
       </div>
       {/* While the league is made (T11-04): a screen of its own that shows it is working. */}
       {busy && (

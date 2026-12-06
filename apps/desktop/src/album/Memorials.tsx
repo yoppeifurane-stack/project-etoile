@@ -4,13 +4,14 @@
  * back, and the style block the prompts start with.
  * @see docs/02_gdd.md §11.11, docs/11_art_pipeline.md §5.3
  */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { MemorialData } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { ArtImage } from '../art/ArtImage.tsx';
 import { useArt } from '../art/library.ts';
 import { copyText } from '../art/PromptHelper.tsx';
 import { readBytes } from '../players/VisualTab.tsx';
+import { Button } from '../ui/controls.tsx';
 
 export interface MemorialActions {
   /** Keeps an imported picture (art library hash) with a memorial. */
@@ -22,6 +23,31 @@ export interface MemorialActions {
 
 const now = () => new Date().toISOString();
 
+/** A real button that opens a hidden file input (T12-16: no label posing as a button). */
+function ImportButton({ label, onFile }: { label: string; onFile: (f: File) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <Button variant="secondary" onClick={() => input.current?.click()}>
+        {label}
+      </Button>
+      <input
+        ref={input}
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        hidden
+        aria-label={label}
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) onFile(f);
+          e.target.value = '';
+        }}
+      />
+    </>
+  );
+}
+
+/** The memorial pictures: prompts to copy, pictures imported back, the style. @see docs/11_art_pipeline.md §5.3 */
 export function Memorials({ data, actions, onOpen }: { data: MemorialData; actions: MemorialActions; onOpen: (hash: string) => void }) {
   const lib = useArt();
   const [copied, setCopied] = useState<number | null>(null);
@@ -45,7 +71,7 @@ export function Memorials({ data, actions, onOpen }: { data: MemorialData; actio
       ) : (
         <ul className="memorial-list">
           {data.items.map((m) => (
-            <li key={m.id} className="card">
+            <li key={m.id} className="card memorial-item">
               <h4>
                 {t(`memorial.kind.${m.kind}`)}
                 {m.title ? `「${m.title}」` : ''}
@@ -53,32 +79,20 @@ export function Memorials({ data, actions, onOpen }: { data: MemorialData; actio
               </h4>
               <p className="muted">{m.date}</p>
               {m.hash ? (
-                <button type="button" onClick={() => onOpen(m.hash!)} aria-label={t('memorial.open')}>
+                <button type="button" className="memorial-open" onClick={() => onOpen(m.hash!)} aria-label={t('memorial.open')}>
                   <ArtImage hash={m.hash} crop={null} width={160} height={120} label="" />
                 </button>
               ) : null}
               <textarea readOnly value={m.prompt} rows={6} aria-label={t('memorial.prompt')} />
-              <div className="row">
-                <button type="button" onClick={() => void copyText(m.prompt).then((ok) => setCopied(ok ? m.id : -1))}>
+              <div className="row memorial-actions">
+                <Button variant="primary" onClick={() => void copyText(m.prompt).then((ok) => setCopied(ok ? m.id : -1))}>
                   {t('prompt.copy')}
-                </button>
-                <label className="button">
-                  {t(m.hash ? 'memorial.replace' : 'memorial.import')}
-                  <input
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    hidden
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      if (f) void importFor(m.id, f);
-                      e.target.value = '';
-                    }}
-                  />
-                </label>
+                </Button>
+                <ImportButton label={t(m.hash ? 'memorial.replace' : 'memorial.import')} onFile={(f) => void importFor(m.id, f)} />
                 {m.hash && (
-                  <button type="button" aria-pressed={data.onStage === m.id} onClick={() => void actions.onStage(data.onStage === m.id ? null : m.id)}>
+                  <Button aria-pressed={data.onStage === m.id} onClick={() => void actions.onStage(data.onStage === m.id ? null : m.id)}>
                     {t(data.onStage === m.id ? 'memorial.unhang' : 'memorial.hang')}
-                  </button>
+                  </Button>
                 )}
                 {copied === m.id && <span role="status">{t('prompt.copied')}</span>}
                 {copied === -1 && <span role="status">{t('prompt.copyFailed')}</span>}
@@ -91,9 +105,9 @@ export function Memorials({ data, actions, onOpen }: { data: MemorialData; actio
         <summary>{t('memorial.style')}</summary>
         <p className="muted">{t('memorial.styleHint')}</p>
         <textarea value={style} placeholder={data.defaultStyle} rows={3} onChange={(e) => setStyle(e.target.value)} aria-label={t('memorial.style')} />
-        <button type="button" onClick={() => void actions.onStyle(style)}>
+        <Button variant="secondary" onClick={() => void actions.onStyle(style)}>
           {t('memorial.saveStyle')}
-        </button>
+        </Button>
       </details>
     </section>
   );

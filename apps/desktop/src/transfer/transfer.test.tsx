@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { DataTransfer } from './DataTransfer.tsx';
+import { choose, pickerValue } from '../ui/testControls.ts';
 import { stampOf, type TransferApi, type TransferFile } from './api.ts';
 import type { SaveStore, SlotInfo } from '../save-slots/store.ts';
 import { isIOS, isMobile } from '../platform.ts';
@@ -63,7 +64,7 @@ describe('DataTransfer (T8-02)', () => {
     expect(screen.getByRole('status').textContent).toContain('見つからない画像 1 枚');
     fireEvent.click(screen.getByRole('button', { name: '学習の記録（learning.db）' }));
     await screen.findByText(/etoile-learning-20261205-090307\.db/);
-    await waitFor(() => expect((screen.getByLabelText('書き出すセーブ') as HTMLSelectElement).value).toBe('manual-2'));
+    await waitFor(() => expect(pickerValue('書き出すセーブ')).toContain('Boston Stars'));
     fireEvent.click(screen.getByRole('button', { name: 'このセーブを書き出す' }));
     await screen.findByText(/etoile-save-manual-2/);
     expect(calls).toEqual(['art 20261205-090307', 'learning 20261205-090307', 'save manual-2 20261205-090307']);
@@ -89,9 +90,12 @@ describe('DataTransfer (T8-02)', () => {
     expect(screen.getByRole('status').textContent).toContain('faces/tiny.png');
 
     // The first empty slot is offered; choosing a used one asks first.
-    const select = screen.getByLabelText('mine.etoile を入れるスロット') as HTMLSelectElement;
-    await waitFor(() => expect(select.value).toBe('manual-2'));
-    fireEvent.change(select, { target: { value: 'manual-1' } });
+    // T12-16: the files are row cards; the slot from a picker's sheet.
+    expect(row('mine.etoile').classList.contains('ds-rowcard')).toBe(true);
+    expect(document.querySelector('.transfer select')).toBeNull();
+    await waitFor(() => expect(pickerValue('mine.etoile を入れるスロット')).toBe('スロット 2（空き）'));
+    choose('mine.etoile を入れるスロット', /^スロット 1（/);
+    expect(pickerValue('mine.etoile を入れるスロット')).toContain('Boston Stars');
     fireEvent.click(button('mine.etoile', '読み込む'));
     expect(calls.some((c) => c.startsWith('import save'))).toBe(false);
     expect(screen.getByText(/「.bak」として1つ残ります/)).toBeTruthy();
