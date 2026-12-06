@@ -79,6 +79,8 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
   await page.goto(url);
   const shot = async (name: string) => {
     await page.waitForTimeout(350);
+    // Not while a screen is still getting ready (T11-12: the vocabulary was shot as its spinner).
+    for (let i = 0; i < 60 && (await page.locator('.main .loading').count()) > 0; i++) await page.waitForTimeout(250);
     await page.screenshot({ path: join(dir, `${String(n++).padStart(2, '0')}-${name.replace(/[\/:*?"<>|\s]+/g, '_')}.jpg`), type: 'jpeg', quality: 70 });
   };
   const step = async (name: string, f: () => Promise<void>) => {
@@ -111,6 +113,9 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     }
   };
   const tabs = () => page.evaluate(() => [...document.querySelectorAll('.main [role=tab]:not([disabled])')].map((e) => e.textContent?.trim() ?? '').filter(Boolean));
+  /** The tabs selected as the screen opens (shot already with the screen itself, T11-12). */
+  const selectedTabs = () =>
+    page.evaluate(() => [...document.querySelectorAll('.main [role=tab][aria-selected=true]')].map((e) => e.textContent?.trim() ?? '').filter(Boolean));
   const go = async (sec: string) => {
     if (d.phone) {
       await page.locator('.tabbar button', { hasText: /^他$/ }).click();
@@ -164,9 +169,13 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await step(sec, async () => {
       if (!(await go(sec))) return;
       await readGuide();
+      // The dashboard opens on the stage (shot as stage-day): its team's state behind 「チームの状況」 (T11-12).
+      if (sec === 'DASHBOARD' && (await clickText('button', 'チームの状況'))) await page.waitForTimeout(500);
       await shot(sec);
       const ts = await tabs();
+      const opened = new Set(await selectedTabs());
       for (let i = 1; i < ts.length; i++) {
+        if (opened.has(ts[i]!)) continue;
         // A tab inside another (the roster's カード under 一覧) shows only under its own: back to the first, then on.
         if (!(await clickText('.main [role=tab]:not([disabled])', ts[i]!))) {
           await clickText('.main [role=tab]:not([disabled])', ts[0]!);

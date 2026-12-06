@@ -117,6 +117,8 @@ describe('the flow of a session (T9-04)', () => {
     await act(() => new Promise((r) => setTimeout(r, 1200)));
     expect(screen.getByText('✘ 不正解')).toBeTruthy();
     expect(screen.getByText('残り 15枚')).toBeTruthy();
+    // T11-12: 「次へ」 is the main step after the answer.
+    expect(screen.getByRole('button', { name: '次へ ▶' }).className).toContain('primary');
   });
 
   it('the end screen: Enter goes back to the start (T9-07)', async () => {

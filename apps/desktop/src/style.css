@@ -4992,3 +4992,34 @@ th {
   background: radial-gradient(circle at 35% 30%, #fff3b0, #f2c230 70%);
   box-shadow: 0 0 14px rgba(242, 194, 48, 0.6);
 }
+
+/* T11-12 (docs/06 §4.15): learning on a phone — the word in the middle of the free space, the
+   answers just above the footer (where the thumb is), 「次へ」 the width of the card. */
+@media (max-width: 700px) {
+  .vocabulary.in-session .learn-question:not(.answered) .learn-prompt {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .vocabulary.in-session .learn-question:not(.answered) .learn-word {
+    font-size: 2.6rem;
+  }
+  .vocabulary.in-session .learn-question.answered .learn-feedback {
+    margin: auto 0 0;
+  }
+  .vocabulary.in-session .learn-question.answered .learn-footer {
+    margin-top: 8px;
+  }
+  .vocabulary.in-session .learn-footer {
+    flex-wrap: nowrap;
+  }
+  .vocabulary.in-session .learn-next {
+    flex: 1;
+    min-height: 52px;
+    font-weight: 900;
+  }
+}
