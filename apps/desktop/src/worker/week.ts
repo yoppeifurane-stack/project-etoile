@@ -45,7 +45,7 @@ import {
 } from '@etoile/persistence';
 import type { AdvanceData, GrowthUp } from '../ipc/protocol.ts';
 import { content } from './content.ts';
-import { developmentWeek, type GrowthLine } from './development.ts';
+import { applyPractice, developmentWeek, type GrowthLine } from './development.ts';
 import { ensureContracts, expiryStatements } from './contracts.ts';
 import { faResolution } from './fa.ts';
 import { aiProposals, aiTrades } from './trade.ts';
@@ -147,6 +147,9 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
   // FA, draft …: T4-03 and later). ③ AI GMs (T4-09). ④ Training (T4-04). ⑤ The games, written
   // first in one batch (like the user's game, committed before the rest of the turn), so the
   // turn can be run again from here if it stops halfway.
+  // ④ The week's practice not yet turned into attributes on its practice days (all of it when the
+  // days were not played one by one), before the games (T12-05).
+  await applyPractice(db, st, master, 1);
   const turn = await turnGames(db, st.turnCode, user);
   await db.execBatch([healStatement(st.turnIndex), ...turn.statements]);
   const played = turn.results;
@@ -309,7 +312,7 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
  * then the OVR's, then the player (the same order every time).
  * @see docs/06_ui_ux.md §4.0
  */
-async function growthUps(db: SqlExecutor, user: string, lines: readonly GrowthLine[]): Promise<GrowthUp[]> {
+export async function growthUps(db: SqlExecutor, user: string, lines: readonly GrowthLine[]): Promise<GrowthUp[]> {
   const bios = await playerBios(db, user);
   const arts = await clubArt(db, user);
   const sum = (x: GrowthLine) => x.ups.reduce((a, u) => a + u.to - u.from, 0);

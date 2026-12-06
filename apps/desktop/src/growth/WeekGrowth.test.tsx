@@ -76,4 +76,11 @@ describe('the week\'s growth (T10-08)', () => {
     expect(document.querySelectorAll('.growth-row')).toHaveLength(MAX_PLAYERS + 1);
     expect(document.querySelector('.growth-rest')!.textContent).toBe(`ほか${30 - MAX_PLAYERS - 1}人も成長しました`);
   });
+
+  it('a practice day\'s results under their own heading (T12-05)', () => {
+    document.documentElement.dataset['motion'] = 'reduce';
+    render(<WeekGrowth day ups={ups} club={club} onClose={() => {}} />);
+    const sheet = screen.getByRole('dialog', { name: '今日の練習の成果（2人）' });
+    expect(sheet.querySelectorAll('.growth-row')).toHaveLength(2);
+  });
 });

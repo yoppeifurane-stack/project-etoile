@@ -8,11 +8,13 @@ import type { Menu } from '@etoile/content';
 import { growthCost, rankOf, scoutLevel } from '@etoile/core';
 import { turnState, type SqlExecutor, type SqlStatement } from '@etoile/persistence';
 import learningJson from '../../../../content/learning.json';
-import type { LearningSpendJob, LearningUsesData, SpendAction } from '../ipc/protocol.ts';
+import type { GrowthUp, LearningSpendJob, LearningUsesData, SpendAction } from '../ipc/protocol.ts';
 import { content } from './content.ts';
+import { convertNow } from './development.ts';
 import { knacksReady } from './knacks.ts';
 import { ensureStaff } from './staff.ts';
 import { startProgram, teachingOptions, type TeachingDef } from './teaching.ts';
+import { growthUps } from './week.ts';
 
 /** `content/learning.json` `uses`. */
 export const USES = (learningJson as unknown as { uses: { weekly: Record<'IT' | 'TD' | 'MP', number>; actions: Record<string, UseDef> } }).uses;
@@ -183,7 +185,7 @@ export type SpendRefusal = 'WEEKLY_LIMIT' | 'BAD_TARGET' | 'UNKNOWN_ACTION' | 'A
  * the wallet's PENDING entry).
  * @see docs/02 §10.6, docs/08 §11.1
  */
-export async function applyLearningSpend(db: SqlExecutor, job: LearningSpendJob): Promise<{ ok: true } | { ok: false; reason: SpendRefusal }> {
+export async function applyLearningSpend(db: SqlExecutor, job: LearningSpendJob): Promise<{ ok: true; growth?: GrowthUp } | { ok: false; reason: SpendRefusal }> {
   const def = USES.actions[job.action];
   if (!def) return { ok: false, reason: 'UNKNOWN_ACTION' };
   if (def.type !== job.type || Math.abs(def.cost - job.amount) > 1e-9) return { ok: false, reason: 'COST' };
@@ -198,6 +200,14 @@ export async function applyLearningSpend(db: SqlExecutor, job: LearningSpendJob)
     params: [job.ref, tid, st.seasonId, st.turnIndex, def.type, def.cost, job.action, JSON.stringify(job.target)],
   };
   await db.execBatch([...effect, record]);
+  // The special training rises on the spot (T12-05, ADR-016): its experience turns into attributes now.
+  if (job.action === 'SPECIAL_TRAINING') {
+    const attrs = new Set<string>(content().development.practice.menus[String(job.target['menu']) as Menu] ?? []);
+    const line = await convertNow(db, Number(job.target['playerId']), attrs);
+    const [u] = await db.query('SELECT abbr FROM teams WHERE team_id = ?', [tid]);
+    const [growth] = line && u ? await growthUps(db, String(u['abbr']), [line]) : [];
+    if (growth) return { ok: true, growth };
+  }
   return { ok: true };
 }
 

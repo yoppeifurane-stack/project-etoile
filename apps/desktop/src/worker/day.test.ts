@@ -58,9 +58,18 @@ describe('the year by the day (T6-03)', () => {
     const seen: string[] = [];
     let gameDayStops = 0;
     let preseasonStops = 0;
+    let practiceStops = 0;
     for (let i = 0; i < 200; i++) {
       const d = (await run({ kind: 'nextStop' })).data;
       const c = d.calendar;
+      // T12-05: the practice days' rises come back with the stop, already in the save
+      if (d.practice?.length) {
+        practiceStops++;
+        const u = d.practice[0]!.ups[0]!;
+        const [a] = await db.query(`SELECT ${u.key} AS v FROM player_attributes WHERE player_id = ?`, [d.practice[0]!.playerId]);
+        expect(Number(a!['v'])).toBeGreaterThanOrEqual(u.to);
+        expect(u.to).toBeGreaterThan(u.from);
+      }
       seen.push(`${c.turnCode}:${c.kind}`);
       if (c.kind === 'GAME' && c.game?.today) {
         gameDayStops++;
@@ -71,6 +80,7 @@ describe('the year by the day (T6-03)', () => {
     }
     expect(seen).toContain('O6:OFF');
     expect(preseasonStops).toBe(3);
+    expect(practiceStops).toBeGreaterThan(10);
     // The user's games (17 + playoffs if any) each stopped on its day.
     expect(gameDayStops).toBeGreaterThanOrEqual(17);
     const pre = await db.query('SELECT game_no, user_score, opponent_score FROM preseason_games WHERE year = 2027 ORDER BY game_no');

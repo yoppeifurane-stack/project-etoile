@@ -44,7 +44,11 @@ describe('the preview (T10-07)', () => {
 
 describe('the points screen (T5-08, T10-07)', () => {
   it('wallets with the week\'s uses as dots; dimmed cards with the reason; a special training sent; the sheet stays for one more', async () => {
-    const spend = vi.fn(async () => 'OK');
+    const up = { playerId: 7, name: 'A Bell', position: 'QB', portrait: { seed: 1, appearance: {} as never }, ovrFrom: 60, ovrTo: 61, ups: [{ key: 'SPD', from: 55, to: 56, fromRank: 'D', toRank: 'C', trained: true }] };
+    const spend = vi.fn(async (_a: string, _t: Record<string, unknown>, onGrowth?: (g: typeof up) => void) => {
+      onGrowth?.(up);
+      return 'OK';
+    });
     const cues: string[] = [];
     let loaded = data;
     const load = vi.fn(async () => loaded);
@@ -60,15 +64,18 @@ describe('the points screen (T5-08, T10-07)', () => {
     fireEvent.click(screen.getByRole('button', { name: /^特訓/ }));
     const sheet = await screen.findByRole('dialog', { name: '特訓' });
     fireEvent.click(within(sheet).getByRole('radio', { name: /スピード/ }));
-    // SPD 60/200 + 150 → +1 next week; ACC 10/200 → two more
-    expect(within(sheet).getByText('来週 +1 予定')).toBeTruthy();
+    // SPD 60/200 + 150 → +1 on the spot; ACC 10/200 → two more
+    expect(within(sheet).getByText('使うと +1')).toBeTruthy();
     expect(within(sheet).getByText('あと2回で UP')).toBeTruthy();
     loaded = { ...data, training: { ...data.training, players: { 7: { ...data.training.players[7]!, SPD: skill(55, 210), ACC: skill(58, 160) } } } };
     fireEvent.click(within(sheet).getByRole('button', { name: '使う（IT 30）' }));
-    await waitFor(() => expect(spend).toHaveBeenCalledWith('SPECIAL_TRAINING', { playerId: 7, menu: 'SPEED' }));
+    await waitFor(() => expect(spend).toHaveBeenCalledWith('SPECIAL_TRAINING', { playerId: 7, menu: 'SPEED' }, expect.any(Function)));
     await within(sheet).findByText('「特訓」を使いました。');
     expect(cues).toEqual(['points.spend', 'points.up']);
-    expect(within(sheet).getByText('UP予定!')).toBeTruthy();
+    // the special training rose on the spot (T12-05): UP! with old→new and the new rank
+    expect(within(sheet).getByText('UP!')).toBeTruthy();
+    expect(within(sheet).getByText('55→56')).toBeTruthy();
+    expect(within(sheet).getByLabelText('ランクC')).toBeTruthy();
     expect(within(sheet).getByRole('button', { name: 'もう1回（IT 30）' })).toBeTruthy();
   });
 
@@ -89,12 +96,12 @@ describe('the points screen (T5-08, T10-07)', () => {
     expect(within(sheet).getByText('S Ray：テスト（レア）')).toBeTruthy();
     fireEvent.change(within(sheet).getByLabelText('選手'), { target: { value: '8' } });
     fireEvent.click(within(sheet).getByRole('button', { name: '使う（IT 200）' }));
-    await waitFor(() => expect(spend).toHaveBeenCalledWith('COACH_TEACHING', { staffId: 3, abilityId: 'QB_X', playerId: 8 }));
+    await waitFor(() => expect(spend).toHaveBeenCalledWith('COACH_TEACHING', { staffId: 3, abilityId: 'QB_X', playerId: 8 }, expect.any(Function)));
     fireEvent.click(within(sheet).getByRole('button', { name: '閉じる' }));
     fireEvent.click(screen.getByRole('button', { name: /克服特訓/ }));
     sheet = await screen.findByRole('dialog');
     fireEvent.click(within(sheet).getByRole('button', { name: '使う（IT 40）' }));
-    await waitFor(() => expect(spend).toHaveBeenCalledWith('OVERCOME', { playerId: 8, abilityId: 'NEG_Y' }));
+    await waitFor(() => expect(spend).toHaveBeenCalledWith('OVERCOME', { playerId: 8, abilityId: 'NEG_Y' }, expect.any(Function)));
   });
 
   it('scouting: up to three prospects picked by tapping (no list box)', async () => {
@@ -107,6 +114,6 @@ describe('the points screen (T5-08, T10-07)', () => {
     for (const n of [1, 2, 3]) fireEvent.click(within(sheet).getByRole('button', { name: `WR P ${n}（情報 1）` }));
     expect((within(sheet).getByRole('button', { name: 'WR P 4（情報 1）' }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(within(sheet).getByRole('button', { name: '使う（MP 40）' }));
-    await waitFor(() => expect(spend).toHaveBeenCalledWith('SCOUT_FOCUS', { playerIds: [1, 2, 3] }));
+    await waitFor(() => expect(spend).toHaveBeenCalledWith('SCOUT_FOCUS', { playerIds: [1, 2, 3] }, expect.any(Function)));
   });
 });

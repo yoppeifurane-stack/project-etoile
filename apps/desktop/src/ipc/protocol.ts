@@ -661,7 +661,7 @@ export type JobResult =
   | { readonly kind: 'gameplan'; readonly data: GameplanData }
   | { readonly kind: 'practice'; readonly data: PracticeData }
   | { readonly kind: 'learningUses'; readonly data: LearningUsesData }
-  | { readonly kind: 'learningSpend'; readonly ok: boolean; readonly reason?: string }
+  | { readonly kind: 'learningSpend'; readonly ok: boolean; readonly reason?: string; readonly growth?: GrowthUp }
   | { readonly kind: 'contracts'; readonly data: ContractsData }
   | { readonly kind: 'freeAgents'; readonly data: FreeAgentsData }
   | { readonly kind: 'faOffer'; readonly answer?: Answer; readonly data: FreeAgentsData }
@@ -1454,6 +1454,8 @@ export interface DayData {
   readonly event?: EventView;
   /** Milestones reached: their memorial prompts are ready in the album (T6-13). */
   readonly memorials?: readonly MemorialNotice[];
+  /** The user's players who rose on the practice day(s) just ended (T12-05), the biggest rise first. */
+  readonly practice?: readonly GrowthUp[];
 }
 
 /** The milestones of a memorial picture (docs/02 §11.11). */

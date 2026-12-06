@@ -3,13 +3,14 @@
  * with the week's uses left as dots, a big card for each use (icon, cost, effect in a line; dimmed
  * with the reason when it cannot be used), and a sheet with the target, a preview and the button.
  * The special training shows the skills' experience with what this use adds lit up, 「あと○回で UP」
- * and 「来週 +1 予定」; a use drops the wallet, grows the gauges and stamps 「UP予定!」 with a sound,
- * and the sheet stays open for 「もう1回」. The mechanics are those of T5-08 (nothing changed).
+ * and 「使うと +1」; a use drops the wallet, grows the gauges and, since T12-05, raises the skills on the
+ * spot: the stamp shows 「UP!」 with each attribute old→new and its rank, with a sound. The sheet stays
+ * open for 「もう1回」.
  * @see docs/02_gdd.md §10.5–10.6, docs/06_ui_ux.md §4.15
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Wallet } from '@etoile/learning';
-import type { LearningUsesData, SpendAction, TrainingSkill } from '../ipc/protocol.ts';
+import type { GrowthUp, LearningUsesData, SpendAction, TrainingSkill } from '../ipc/protocol.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
 import type { UsesApi } from './uses.ts';
 import { Icon, type IconName } from '../ui/icons/index.ts';
@@ -132,7 +133,7 @@ export function Uses({ api, wallet, onSpent, cue = directorCue }: { api: UsesApi
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState<SpendAction | null>(null);
   const [drop, setDrop] = useState<{ type: PointType; n: number; key: number } | null>(null);
-  const [stamp, setStamp] = useState(0);
+  const [stamp, setStamp] = useState<{ key: number; growth: GrowthUp } | null>(null);
   const [usedHere, setUsedHere] = useState(0);
   const load = async () => {
     const d = await api.load();
@@ -145,26 +146,23 @@ export function Uses({ api, wallet, onSpent, cue = directorCue }: { api: UsesApi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api]);
   if (!data || !w) return <p>{message ?? t('app.loading')}</p>;
-  const use = async (action: SpendAction, target: Record<string, unknown>, before?: TrainingSkill[]) => {
+  const use = async (action: SpendAction, target: Record<string, unknown>) => {
     setBusy(true);
     try {
-      const r = await api.spend(action, target);
+      let grown: GrowthUp | undefined;
+      const r = await api.spend(action, target, (g) => (grown = g));
       if (r === 'OK') {
         const def = data.actions[action]!;
         setMessage(t('uses.done', { name: tk(`uses.${action}.name`) }));
         setDrop({ type: def.type, n: def.cost, key: Date.now() });
         setUsedHere((n) => n + 1);
         cue('points.spend');
-        const d = await load();
-        // a skill that now has a point coming next week: the stamp and its sound
-        if (action === 'SPECIAL_TRAINING' && before) {
-          const id = target['playerId'] as number;
-          const menu = target['menu'] as string;
-          const now = (d.training.menus[menu] ?? []).map((a) => d.training.players[id]?.[a]).filter((x): x is TrainingSkill => Boolean(x));
-          if (now.some((s, i) => before[i] && pointsFor(s.exp, s.costs) > pointsFor(before[i]!.exp, before[i]!.costs))) {
-            setStamp(Date.now());
-            cue('points.up');
-          }
+        await load();
+        // the special training rose on the spot (T12-05): the stamp with old→new and its sound
+        const g = grown as GrowthUp | undefined;
+        if (action === 'SPECIAL_TRAINING' && g && g.ups.length > 0) {
+          setStamp({ key: Date.now(), growth: g });
+          cue('points.up');
         }
       } else {
         setMessage(tk(`uses.refused.${r}`));
@@ -208,7 +206,7 @@ export function Uses({ api, wallet, onSpent, cue = directorCue }: { api: UsesApi
                 onClick={() => {
                   setOpen(a);
                   setMessage(null);
-                  setStamp(0);
+                  setStamp(null);
                   setUsedHere(0);
                 }}
               >
@@ -234,7 +232,7 @@ export function Uses({ api, wallet, onSpent, cue = directorCue }: { api: UsesApi
           blocked={blockedReason(open, data, w)}
           busy={busy}
           again={usedHere > 0}
-          onUse={(target, before) => void use(open, target, before)}
+          onUse={(target) => void use(open, target)}
           onClose={() => setOpen(null)}
           wallet={<WalletTile type={data.actions[open]!.type} amount={w[data.actions[open]!.type]} left={left(data.actions[open]!.type)} of={data.weekly[data.actions[open]!.type]} drop={drop?.type === data.actions[open]!.type ? drop : null} />}
           message={message}
@@ -279,7 +277,7 @@ function TrainingRows({ skills, add, menu }: { skills: readonly (readonly [strin
               <span className="exp-fill" style={{ width: `${p.fill * 100}%` }} />
               <span className="exp-adding" style={{ left: `${p.fill * 100}%`, width: `${Math.max(0, p.after - p.fill) * 100}%` }} />
             </span>
-            <span className={`exp-note${p.points > 0 ? ' coming' : ''}`}>{p.points > 0 ? t('uses.nextWeek', { n: p.points }) : t('uses.toUp', { n: p.uses })}</span>
+            <span className={`exp-note${p.points > 0 ? ' coming' : ''}`}>{p.points > 0 ? t('uses.upNow', { n: p.points }) : t('uses.toUp', { n: p.uses })}</span>
           </li>
         );
       })}
@@ -316,8 +314,8 @@ function UseRow({
   /** The use's wallet, small, on top of the sheet. */
   wallet: ReactNode;
   message: string | null;
-  /** When the last use put a point on the way (the stamp's key), or 0. */
-  stamp: number;
+  /** What the last use raised on the spot (the stamp), or null. */
+  stamp: { key: number; growth: GrowthUp } | null;
 }) {
   const [player, setPlayer] = useState<number>(data.players[0]?.id ?? 0);
   const [menu, setMenu] = useState<string>(data.menus[0] ?? '');
@@ -551,9 +549,17 @@ function UseRow({
         <div className="use-picker">{picker}</div>
         {preview}
       </div>
-      {stamp > 0 && (
-        <div className="use-stamp" key={stamp}>
-          <UpBurst label={t('uses.upPlanned')} />
+      {stamp && (
+        <div className="use-stamp" key={stamp.key} role="status">
+          <UpBurst label={t('uses.upNowStamp')} />
+          <ul className="use-stamp-ups">
+            {stamp.growth.ups.map((u) => (
+              <li key={u.key}>
+                <span>{tk(`attr.${u.key}`)}</span> <span className="num">{u.from}→{u.to}</span>
+                {u.toRank !== u.fromRank && <RankBadge rank={u.toRank} size="sm" />}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </Sheet>
