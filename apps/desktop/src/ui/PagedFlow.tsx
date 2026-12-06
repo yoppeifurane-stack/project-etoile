@@ -9,6 +9,7 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { KEY_LAYER, typing, useKeyLayer } from '../a11y/keys.ts';
 import { t } from '../i18n/index.ts';
+import { Icon } from './icons/Icon.tsx';
 
 /** Inside a flow that pages: a flow inside it leaves the paging to it. */
 export const InFlow = createContext(false);
@@ -35,15 +36,15 @@ export const SWIPE_PX = 50;
 export function PageBar({ page, pages, onPage, label }: { page: number; pages: number; onPage: (p: number) => void; label?: string }) {
   if (pages <= 1) return null;
   return (
-    <div className="page-bar" role="group" aria-label={label ?? t('pager.label')}>
-      <button type="button" aria-label={t('pager.prev')} disabled={page <= 0} onClick={() => onPage(page - 1)}>
-        ＜
+    <div className="page-bar ds-pagenav" role="group" aria-label={label ?? t('pager.label')}>
+      <button type="button" className="ds-page-prev" aria-label={t('pager.prev')} disabled={page <= 0} onClick={() => onPage(page - 1)}>
+        <Icon name="chevronLeft" size={22} />
       </button>
       <span className="page-count" aria-live="polite">
         {t('pager.count', { n: page + 1, total: pages })}
       </span>
-      <button type="button" aria-label={t('pager.next')} disabled={page >= pages - 1} onClick={() => onPage(page + 1)}>
-        ＞
+      <button type="button" className="ds-page-next" aria-label={t('pager.next')} disabled={page >= pages - 1} onClick={() => onPage(page + 1)}>
+        <Icon name="chevronRight" size={22} />
       </button>
     </div>
   );

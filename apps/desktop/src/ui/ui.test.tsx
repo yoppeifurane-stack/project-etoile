@@ -28,7 +28,7 @@ describe('Pager', () => {
   it('paged: a page of rows, 「1/3」, ＜ ＞, ←→ and a swipe', () => {
     render(<Pager items={items} keyOf={(x) => x} render={(x) => <span>{x}</span>} paged fallback={3} label="一覧" />);
     expect(screen.getAllByText(/^row /).map((e) => e.textContent)).toEqual(['row 1', 'row 2', 'row 3']);
-    expect(screen.getByText('1/3')).toBeTruthy();
+    expect(screen.getByText('1 / 3')).toBeTruthy();
     expect((screen.getByRole('button', { name: '前のページ' }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: '次のページ' }));
     expect(screen.getByText('row 4')).toBeTruthy();
@@ -36,7 +36,7 @@ describe('Pager', () => {
     expect(screen.getAllByText(/^row /).map((e) => e.textContent)).toEqual(['row 7']);
     expect((screen.getByRole('button', { name: '次のページ' }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.keyDown(window, { key: 'ArrowLeft' });
-    expect(screen.getByText('2/3')).toBeTruthy();
+    expect(screen.getByText('2 / 3')).toBeTruthy();
   });
 
   it('an empty list shows what it is given', () => {
@@ -51,7 +51,7 @@ describe('PageBar and PagedFlow', () => {
     const { rerender } = render(<PageBar page={0} pages={1} onPage={onPage} />);
     expect(screen.queryByRole('group')).toBeNull();
     rerender(<PageBar page={1} pages={4} onPage={onPage} />);
-    expect(screen.getByText('2/4')).toBeTruthy();
+    expect(screen.getByText('2 / 4')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '前のページ' }));
     expect(onPage).toHaveBeenCalledWith(0);
   });

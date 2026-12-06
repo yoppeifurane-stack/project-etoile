@@ -1,0 +1,1255 @@
+/* ---------------------------------------------------------------------------------------------
+   T12-12 (docs/06 「デザインの決まり」): the design rules as variables, and the look of the shared
+   parts over every screen. Loaded last (after style.css), it replaces T12-01's game-look.css.
+   One light palette: the ground a pale violet with quiet diagonal stripes, white panels, violet for
+   the main step, gold for rewards, the rank colours of ADR-015. Sizes keep the iPhone screens on
+   one screen (ADR-015): rims are borders of 2 px and the raised look is a shadow.
+   --------------------------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+  /* 1. The ground and the surfaces. */
+  --ds-bg: #f4f0fa;
+  --ds-stripes: repeating-linear-gradient(135deg, rgba(91, 45, 142, 0.035) 0 10px, transparent 10px 20px);
+  --ds-surface: #ffffff;
+  --ds-rim: #e3d9f2;
+  --ds-rim-soft: #eee7f7;
+  --ds-shadow: 0 2px 8px rgba(60, 30, 110, 0.1);
+  --ds-dark: #2e2645;
+  --ds-dark-2: #3b3352;
+  --ds-dim: rgba(42, 35, 64, 0.55);
+  /* 2. The colours. */
+  --ds-ink: #2a2340;
+  --ds-ink-2: #6b6380;
+  --ds-ink-3: #b8adcb;
+  --ds-violet-1: #8a5fd1;
+  --ds-violet-2: #6a37b0;
+  --ds-violet-3: #5b2d8e;
+  --ds-violet: linear-gradient(180deg, var(--ds-violet-1), var(--ds-violet-2) 55%, var(--ds-violet-3));
+  --ds-violet-edge: #3f1d66;
+  --ds-gloss: inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  --ds-violet-soft: #f3ecff;
+  --ds-groove: #f1ecf8;
+  --ds-placeholder: #eadff8;
+  --ds-gold-1: #f6d77a;
+  --ds-gold-2: #d9a93a;
+  --ds-gold: linear-gradient(180deg, var(--ds-gold-1), var(--ds-gold-2));
+  --ds-gold-edge: #a57a1c;
+  --ds-gold-ink: #3a2c00;
+  --ds-white-edge: #dcd0ee;
+  /* Ups, tiredness and care, danger, right, affection: the given colours draw fills, icons, bars
+     and rims (3:1 is enough there); text in those hues takes the darker "-ink" so it reads (AA). */
+  --ds-up: #3b82c4;
+  --ds-up-ink: #2b6aa6;
+  --ds-warn: #b4541a;
+  --ds-danger: #c2410c;
+  --ds-ok: #2f9e5b;
+  --ds-ok-ink: #22794a;
+  --ds-ok-bg: #ecf9f0;
+  --ds-bond: #d2557a;
+  --ds-bond-ink: #b23a62;
+  --ds-fem: #b23a62;
+  --ds-fem-bg: #fce8ef;
+  --ds-masc: #1f5fa8;
+  --ds-masc-bg: #eef5ff;
+  --ds-up-stamp: linear-gradient(160deg, #ff6b8b, #e5484d);
+  /* The rarity rims: R silver, SR gold, SSR a rainbow with a gold glow. */
+  --ds-r: linear-gradient(145deg, #f2f2f7, #b9b6c8, #f2f2f7);
+  --ds-sr: linear-gradient(145deg, #f6d77a, #c9962c, #f6d77a);
+  --ds-ssr: conic-gradient(#f6d77a, #ff8fb1, #a98bff, #7fd8ff, #9bf0b5, #f6d77a);
+  /* 3. The letters. */
+  --ds-font: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Hiragino Sans', system-ui, sans-serif;
+  --ds-font-num: 'Baloo 2', 'M PLUS Rounded 1c', system-ui, sans-serif;
+  /* 4. Shapes, depth, spacing, moves. */
+  --ds-r-panel: 18px;
+  --ds-r-panel-lg: 24px;
+  --ds-r-button: 16px;
+  --ds-r-badge: 7px;
+  --ds-r-pill: 999px;
+  --ds-r-sheet: 26px;
+  --ds-edge: 16px;
+  --ds-gap: 10px;
+  --ds-press: 120ms;
+  --ds-rise: 200ms;
+
+  /* The older tokens (T7-03, T12-01) follow the rules, so every screen takes them at once. */
+  --bg: var(--ds-bg);
+  --surface: var(--ds-surface);
+  --surface-2: var(--ds-groove);
+  --text: var(--ds-ink);
+  --muted: var(--ds-ink-2);
+  --line: var(--ds-rim);
+  --accent: var(--ds-violet-2);
+  --accent-soft: var(--ds-violet-soft);
+  --accent-ink: #ffffff;
+  --gold: var(--ds-gold-2);
+  --gold-hi: var(--ds-gold-1);
+  --up: var(--ds-up-ink);
+  --down: var(--ds-warn);
+  --radius: 16px;
+  --shadow: var(--ds-shadow);
+  --font-head: var(--ds-font);
+  --font-num: var(--ds-font-num);
+  --action: var(--ds-violet-2);
+  --action-2: var(--ds-violet-3);
+  --action-edge: var(--ds-violet-edge);
+  --action-ink: #ffffff;
+  --rim: var(--ds-rim);
+  --edge: var(--ds-white-edge);
+  --panel-top: #ffffff;
+  --panel-bottom: #ffffff;
+  --btn-top: #ffffff;
+  --btn-bottom: #ffffff;
+  --team: var(--ds-violet-2);
+  --team-2: var(--ds-gold-2);
+  font-family: var(--ds-font);
+}
+/* The night tone of the stage stays a little deeper, the same palette. */
+:root[data-tone='night'] {
+  --ds-bg: #ece6f6;
+}
+
+/* The ground: pale violet with quiet diagonal stripes (no checkerboard). */
+html,
+body {
+  background-color: var(--ds-bg);
+  background-image: var(--ds-stripes);
+  background-size: auto;
+  background-position: 0 0;
+  color: var(--ds-ink);
+}
+body {
+  font-family: var(--ds-font);
+  font-weight: 700;
+}
+
+/* Headings: 20–24 px, 800. Buttons and labels: 800. */
+h1,
+h2,
+h3,
+button,
+[role='tab'],
+label,
+legend,
+.brand {
+  font-family: var(--ds-font);
+}
+h1,
+h2 {
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+h2 {
+  font-size: clamp(1.25rem, 5.4vw, 1.5rem);
+}
+h3 {
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+.muted,
+small {
+  color: var(--ds-ink-2);
+}
+/* The numbers that matter: Baloo 2 (OVR, scores, Lv, points). */
+.ds-num,
+.big,
+.big-num,
+.adopted,
+.wallet-amount,
+.final-score,
+.stage-record,
+.big-tile > b,
+.status-value,
+.gauge-num,
+.delta,
+.page-count,
+.use-card-cost,
+.scoreboard,
+.growth-values,
+.ovr,
+.rank {
+  font-family: var(--ds-font-num);
+  font-weight: 800;
+}
+/* The screen's heading: no band now (the rules have none); the violet ink. */
+.main > h2:first-child::before,
+.main section > h2:first-child::before {
+  display: none;
+}
+.main > h2:first-child,
+.main section > h2:first-child {
+  padding-left: 0;
+}
+
+/* Panels and cards: white, a 2 px rim, a soft shadow, rounded 16–24 px. */
+.card,
+fieldset,
+.guide-card,
+.ds-panel {
+  background: var(--ds-surface);
+  border: 2px solid var(--ds-rim);
+  border-radius: var(--ds-r-panel);
+  box-shadow: var(--ds-shadow);
+}
+fieldset {
+  padding: 10px 12px;
+}
+legend {
+  font-weight: 800;
+  color: var(--ds-violet-2);
+  padding: 0 6px;
+}
+
+/* Buttons. The plain one: white, a rim, 3 px of #DCD0EE below. It sinks 2 px when pressed. */
+button {
+  font-weight: 800;
+  color: var(--ds-ink);
+  background: #ffffff;
+  border: 2px solid var(--ds-rim);
+  border-radius: var(--ds-r-button);
+  box-shadow: 0 3px 0 var(--ds-white-edge);
+  transition:
+    transform var(--ds-press) ease-out,
+    box-shadow var(--ds-press) ease-out,
+    filter 0.15s ease-out;
+}
+button:active:not(:disabled) {
+  transform: translateY(2px) scale(0.96);
+  box-shadow: 0 1px 0 var(--ds-white-edge);
+}
+button:disabled {
+  color: var(--ds-ink-3);
+  box-shadow: none;
+  cursor: default;
+}
+@media (hover: hover) {
+  button:hover:not(:disabled) {
+    border-color: var(--ds-violet-1);
+    background: #ffffff;
+  }
+}
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--ds-violet-1);
+  outline-offset: 2px;
+}
+/* The secondary button: white, a violet rim and violet letters. */
+button.secondary,
+.ds-btn-secondary {
+  color: var(--ds-violet-2);
+  border-color: var(--ds-violet-2);
+}
+/* The main button: the violet gradient, a gloss, 4 px of #3F1D66 below, white 800 letters. */
+button.primary,
+.main-action,
+.stage-commands .primary,
+.learn-today,
+.ds-btn-primary {
+  color: #ffffff;
+  border: 0;
+  background: var(--ds-violet);
+  box-shadow:
+    var(--ds-gloss),
+    0 4px 0 var(--ds-violet-edge);
+  text-shadow: 0 1px 0 rgba(40, 10, 80, 0.35);
+}
+@media (hover: hover) {
+  button.primary:hover:not(:disabled),
+  .main-action:hover:not(:disabled),
+  .stage-commands .primary:hover:not(:disabled),
+  .learn-today:hover:not(:disabled),
+  .ds-btn-primary:hover:not(:disabled) {
+    background: var(--ds-violet);
+    filter: brightness(1.06);
+  }
+}
+button.primary:active:not(:disabled),
+.main-action:active:not(:disabled),
+.stage-commands .primary:active:not(:disabled),
+.learn-today:active:not(:disabled),
+.ds-btn-primary:active:not(:disabled) {
+  box-shadow:
+    var(--ds-gloss),
+    0 2px 0 var(--ds-violet-edge);
+}
+button.primary:disabled,
+.ds-btn-primary:disabled {
+  background: #cfc4e2;
+  color: #ffffff;
+  text-shadow: none;
+}
+/* The gold button: only for the special decisions. */
+button.gold,
+.ds-btn-gold {
+  color: var(--ds-gold-ink);
+  border: 0;
+  background: var(--ds-gold);
+  box-shadow:
+    var(--ds-gloss),
+    0 4px 0 var(--ds-gold-edge);
+}
+@media (hover: hover) {
+  button.gold:hover:not(:disabled),
+  .ds-btn-gold:hover:not(:disabled) {
+    background: var(--ds-gold);
+    filter: brightness(1.05);
+  }
+}
+button.gold:active:not(:disabled),
+.ds-btn-gold:active:not(:disabled) {
+  box-shadow:
+    var(--ds-gloss),
+    0 2px 0 var(--ds-gold-edge);
+}
+/* Flat where a raised button is noise: links, the side menu, sort heads, the sheet's ✕. */
+button.link,
+button.sort,
+.sidebar button,
+.topbar button:not(.help-button),
+.learn-speak {
+  box-shadow: none;
+  background: transparent;
+  border-color: transparent;
+}
+button.link:active:not(:disabled),
+button.sort:active:not(:disabled),
+.sidebar button:active:not(:disabled) {
+  transform: none;
+}
+button.link {
+  color: var(--ds-violet-2);
+}
+a {
+  color: var(--ds-violet-2);
+}
+
+/* Tabs and switches: a groove of #F1ECF8, the chosen one on a white tag (violet letters). */
+.tabs,
+.ds-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--ds-r-pill);
+  background: var(--ds-groove);
+  border: 0;
+}
+.tabs button,
+.ds-seg button {
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: var(--ds-r-pill);
+  background: transparent;
+  box-shadow: none;
+  color: var(--ds-ink-2);
+  font-size: 0.85rem;
+}
+.tabs button[aria-selected='true'],
+[role='tab'][aria-selected='true'],
+.ds-seg button[aria-checked='true'],
+.ds-seg button[aria-pressed='true'] {
+  color: var(--ds-violet-2);
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(60, 30, 110, 0.14);
+}
+.ds-seg.violet button[aria-checked='true'] {
+  color: #ffffff;
+  background: var(--ds-violet);
+  box-shadow: var(--ds-gloss);
+}
+@media (hover: hover) {
+  .tabs button:hover:not(:disabled),
+  .ds-seg button:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.6);
+  }
+  .tabs button[aria-selected='true']:hover,
+  .ds-seg button[aria-checked='true']:hover {
+    background: #ffffff;
+  }
+}
+
+/* The fields that are still plain (T12-16 replaces them): white, rounded, the rim. */
+input[type='text'],
+input[type='number'],
+input[type='search'],
+input:not([type]),
+textarea,
+select {
+  font-family: var(--ds-font);
+  font-weight: 700;
+  color: var(--ds-ink);
+  background: #ffffff;
+  border: 2px solid var(--ds-rim);
+  border-radius: 12px;
+}
+
+/* Tables that are still there: rows on a white panel. */
+table {
+  background: #ffffff;
+  border-radius: 14px;
+  border-collapse: separate;
+  border-spacing: 0;
+  box-shadow: var(--ds-shadow);
+}
+th {
+  color: var(--ds-ink-2);
+  font-weight: 800;
+}
+td,
+th {
+  border-color: var(--ds-rim-soft);
+}
+
+/* The sheet: a white face with 26 px corners, from below in 200 ms. */
+.sheet {
+  background: #ffffff;
+  border: 0;
+  border-radius: var(--ds-r-sheet) var(--ds-r-sheet) 0 0;
+  box-shadow: 0 -6px 24px rgba(42, 35, 64, 0.18);
+  animation: ds-rise var(--ds-rise) ease-out both;
+}
+@media (min-width: 701px), (orientation: landscape) {
+  .sheet {
+    border-radius: var(--ds-r-sheet);
+  }
+}
+.sheet-backdrop {
+  background: var(--ds-dim);
+}
+@keyframes ds-rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* The bottom menu: five; the chosen one is a violet round tag with the icon, a little lifted. */
+.tabbar {
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 2px solid var(--ds-rim-soft);
+  box-shadow: 0 -2px 10px rgba(60, 30, 110, 0.08);
+}
+.tabbar button,
+.app-game .tabbar button {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--ds-ink-2);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+.tabbar button .icon {
+  box-sizing: content-box;
+  padding: 4px 12px;
+  border-radius: var(--ds-r-pill);
+  transition: transform var(--ds-rise) ease-out;
+}
+.tabbar button.active,
+.tabbar button[aria-current='page'] {
+  color: var(--ds-violet-2);
+}
+.tabbar button.active .icon {
+  color: #ffffff;
+  background: var(--ds-violet);
+  box-shadow:
+    var(--ds-gloss),
+    0 3px 0 var(--ds-violet-edge);
+  transform: translateY(-4px);
+}
+.tabbar button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* The side menu (wide screens) and the top bar. */
+.sidebar {
+  background: rgba(255, 255, 255, 0.9);
+  border-right: 2px solid var(--ds-rim-soft);
+}
+.sidebar button.active {
+  color: var(--ds-violet-2);
+  background: var(--ds-violet-soft);
+}
+.sidebar button.active::before {
+  background: var(--ds-violet);
+}
+.topbar {
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom: 2px solid var(--ds-rim-soft);
+}
+.topbar .brand {
+  color: var(--ds-violet-2);
+  font-weight: 800;
+}
+
+/* The ranks (ADR-015 colours) in Baloo 2; letters dark on the light ones (AA), white on A. */
+.rank {
+  border-radius: var(--ds-r-badge);
+  font-family: var(--ds-font-num);
+  font-weight: 800;
+}
+.rank-A {
+  --rank-color: #e5484d;
+}
+.rank-B {
+  --rank-color: #f08a24;
+}
+.rank-C {
+  --rank-color: #f2c531;
+}
+.rank-D {
+  --rank-color: #a5cf3c;
+}
+.rank-E {
+  --rank-color: #3dbb6a;
+}
+.rank.rank-A {
+  color: #ffffff;
+  text-shadow: 0 0 2px #7a1418, 0 1px 0 #7a1418;
+}
+.rank.rank-B {
+  color: #3a1d00;
+  text-shadow: none;
+}
+.rank.rank-C {
+  color: #3a2c00;
+}
+.rank.rank-D {
+  color: #233300;
+}
+.rank.rank-E {
+  color: #0c2e18;
+  text-shadow: none;
+}
+.rank.rank-F {
+  color: #062f40;
+}
+.rank.rank-G {
+  color: #1f2328;
+  text-shadow: none;
+}
+
+/* The moves: fewer moves (T7-05) stops them all. */
+@media (prefers-reduced-motion: reduce) {
+  button:active:not(:disabled) {
+    transform: none;
+  }
+  .sheet {
+    animation: none;
+  }
+  .tabbar button.active .icon {
+    transition: none;
+  }
+}
+:root[data-motion='reduce'] button:active:not(:disabled) {
+  transform: none;
+}
+:root[data-motion='reduce'] .sheet {
+  animation: none;
+}
+:root[data-motion='reduce'] .tabbar button.active .icon {
+  transition: none;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   The shared parts (ui/controls.tsx, ui/game.tsx).
+   --------------------------------------------------------------------------------------------- */
+.ds-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 18px;
+  font-size: 0.95rem;
+}
+.ds-btn.ds-big {
+  min-height: 54px;
+  padding: 8px 22px;
+  font-size: 1.05rem;
+  border-radius: 18px;
+}
+.ds-btn .ds-btn-label {
+  flex: 1 1 auto;
+}
+.ds-chev {
+  display: inline-flex;
+  color: var(--ds-gold-1);
+  filter: drop-shadow(0 1px 0 rgba(63, 29, 102, 0.6));
+}
+.ds-btn:not(.primary) .ds-chev {
+  color: var(--ds-gold-2);
+  filter: none;
+}
+
+/* The command tile: a white rounded square (about 62 px) with a coloured icon and a short word. */
+.ds-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.ds-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 62px;
+  padding: 6px 4px;
+  border: 2px solid var(--ds-rim);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 3px 0 var(--ds-white-edge);
+  color: var(--ds-ink);
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+.ds-tile .icon {
+  color: var(--ds-violet-2);
+}
+.ds-tile.tone-heart .icon {
+  color: var(--ds-bond);
+}
+.ds-tile.tone-moon .icon {
+  color: var(--ds-up);
+}
+.ds-tile.tone-gold .icon {
+  color: var(--ds-gold-edge);
+}
+.ds-tile-note {
+  font-size: 0.66rem;
+  color: var(--ds-ink-2);
+}
+.ds-tile:disabled .icon,
+.ds-tile:disabled {
+  color: var(--ds-ink-3);
+}
+
+/* The switch (the groove is in the base rules above). */
+.ds-seg button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+/* The toggle. */
+.ds-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 12px;
+  text-align: left;
+}
+.ds-toggle-text {
+  display: flex;
+  flex-direction: column;
+}
+.ds-toggle-note {
+  font-size: 0.75rem;
+  color: var(--ds-ink-2);
+  font-weight: 700;
+}
+.ds-toggle-track {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 28px;
+  border-radius: var(--ds-r-pill);
+  background: #d8cfe6;
+  transition: background 0.15s ease-out;
+}
+.ds-toggle-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(42, 35, 64, 0.3);
+  transition: transform 0.15s ease-out;
+}
+.ds-toggle[aria-checked='true'] .ds-toggle-track {
+  background: var(--ds-violet);
+}
+.ds-toggle[aria-checked='true'] .ds-toggle-knob {
+  transform: translateX(20px);
+}
+
+/* The filter chip. */
+.ds-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ds-chip {
+  min-height: 44px;
+  padding: 4px 16px;
+  border-radius: var(--ds-r-pill);
+  border: 2px solid var(--ds-rim);
+  background: #ffffff;
+  box-shadow: none;
+  color: var(--ds-ink-2);
+  font-size: 0.85rem;
+}
+.ds-chip[aria-pressed='true'] {
+  color: var(--ds-violet-2);
+  border-color: var(--ds-violet-2);
+  background: var(--ds-violet-soft);
+}
+
+/* The picker and its sheet. */
+.ds-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 12px;
+  text-align: left;
+}
+.ds-picker-label {
+  color: var(--ds-ink-2);
+  font-size: 0.8rem;
+}
+.ds-picker-value {
+  flex: 1;
+  text-align: right;
+  color: var(--ds-violet-2);
+}
+.ds-pick-list {
+  display: grid;
+  gap: 8px;
+}
+.ds-pick-list button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 6px 14px;
+  text-align: left;
+}
+.ds-pick-list button[aria-checked='true'] {
+  border-color: var(--ds-violet-2);
+  background: var(--ds-violet-soft);
+  color: var(--ds-violet-2);
+}
+.ds-pick-name {
+  flex: 1;
+}
+.ds-pick-hint {
+  font-size: 0.75rem;
+  color: var(--ds-ink-2);
+}
+
+/* The page buttons: back white, on violet, 「1 / 6」 between. */
+.page-bar.ds-pagenav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.ds-pagenav button {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  min-width: 48px;
+  height: 44px;
+  padding: 0;
+  border-radius: 14px;
+}
+.ds-pagenav .ds-page-next {
+  color: #ffffff;
+  border: 0;
+  background: var(--ds-violet);
+  box-shadow:
+    var(--ds-gloss),
+    0 3px 0 var(--ds-violet-edge);
+}
+.ds-pagenav .ds-page-next:disabled {
+  background: #d8cfe6;
+  box-shadow: none;
+}
+.ds-pagenav .page-count {
+  min-width: 4em;
+  text-align: center;
+  font-size: 1rem;
+  color: var(--ds-ink);
+}
+
+/* The week badge: a violet rounded square, 第 / 12 / 週. */
+.ds-week {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 52px;
+  padding: 3px 6px;
+  border-radius: 14px;
+  color: #ffffff;
+  background: var(--ds-violet);
+  box-shadow:
+    var(--ds-gloss),
+    0 3px 0 var(--ds-violet-edge);
+  line-height: 1;
+}
+.ds-week-small {
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+.ds-week-num {
+  font-size: 1.5rem;
+  line-height: 1.05;
+}
+.ds-week-word {
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+/* The stamina gauge: ten steps. */
+.ds-stamina {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--ds-ink-2);
+}
+.ds-stamina-steps {
+  display: inline-grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 2px;
+  width: 110px;
+}
+.ds-stamina-steps > span {
+  height: 12px;
+  border-radius: 3px;
+  background: #e7e1f0;
+}
+.ds-stamina.tone-high .ds-stamina-steps > span.on {
+  background: #3dbb6a;
+}
+.ds-stamina.tone-mid .ds-stamina-steps > span.on {
+  background: #a5cf3c;
+}
+.ds-stamina.tone-low .ds-stamina-steps > span.on {
+  background: #f2c531;
+}
+.ds-stamina-num {
+  min-width: 2ch;
+  font-size: 1rem;
+  color: var(--ds-ink);
+}
+
+/* The morale badge. */
+.ds-morale {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 2px 10px 2px 6px;
+  border-radius: var(--ds-r-pill);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.ds-morale.level-5,
+.ds-morale.level-4 {
+  color: #b23a00;
+  background: #fff0e0;
+}
+.ds-morale.level-3 {
+  color: #4a5a12;
+  background: #f1f7dc;
+}
+.ds-morale.level-2,
+.ds-morale.level-1 {
+  color: #2b5f99;
+  background: #e8f1fb;
+}
+
+/* The week's plan: seven small tags. */
+.ds-weekstrip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ds-weekstrip li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3px 0;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 2px solid var(--ds-rim-soft);
+  font-size: 0.66rem;
+  line-height: 1.2;
+  color: var(--ds-ink-2);
+}
+.ds-day {
+  font-weight: 800;
+  font-size: 0.78rem;
+  color: var(--ds-ink);
+}
+.ds-weekstrip li.kind-practice .ds-day-kind {
+  color: var(--ds-violet-2);
+}
+.ds-weekstrip li.kind-game {
+  border-color: var(--ds-gold-2);
+}
+.ds-weekstrip li.kind-game .ds-day-kind {
+  color: #7a5600;
+}
+.ds-weekstrip li.today {
+  border-color: transparent;
+  background: var(--ds-violet);
+}
+.ds-weekstrip li.today .ds-day,
+.ds-weekstrip li.today .ds-day-kind {
+  color: #ffffff;
+}
+
+/* The status row: label · bar · rank · number. */
+.ds-statrow {
+  display: grid;
+  grid-template-columns: minmax(5.5em, auto) 1fr auto 3.2em;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+.ds-statrow-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--ds-ink);
+}
+.ds-statrow-label .icon {
+  color: var(--ds-violet-2);
+}
+.ds-statrow-bar {
+  height: 10px;
+  border-radius: var(--ds-r-pill);
+  background: #ece6f4;
+  overflow: hidden;
+}
+.ds-statrow-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--rank-color);
+}
+.ds-statrow-num {
+  text-align: right;
+  font-size: 1.05rem;
+}
+.ds-up-mark {
+  margin-left: 2px;
+  font-size: 0.72rem;
+  color: var(--ds-up-ink);
+}
+
+/* The name tag. */
+.ds-nametag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 4px 14px;
+  border-radius: 12px;
+  color: #ffffff;
+  background: var(--ds-violet);
+  box-shadow:
+    var(--ds-gloss),
+    0 3px 0 var(--ds-violet-edge);
+}
+.ds-nametag-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+.ds-nametag-pos {
+  color: var(--ds-gold-1);
+  font-size: 0.95rem;
+}
+
+/* The speech bubble. */
+.ds-bubble {
+  position: relative;
+  padding: 18px 16px 14px;
+  border-radius: 18px;
+  border: 2px solid var(--ds-rim);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: var(--ds-shadow);
+  color: var(--ds-ink);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.ds-bubble-name {
+  position: absolute;
+  top: -12px;
+  left: 14px;
+  padding: 2px 12px;
+  border-radius: 10px;
+  color: #ffffff;
+  background: var(--ds-violet);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.ds-bubble-more {
+  position: absolute;
+  right: 12px;
+  bottom: 4px;
+  color: var(--ds-violet-2);
+  font-size: 0.75rem;
+  animation: ds-nudge 1s ease-in-out infinite;
+}
+@keyframes ds-nudge {
+  50% {
+    transform: translateY(2px);
+  }
+}
+.ds-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  text-align: left;
+  font-size: 0.95rem;
+}
+.ds-choice-text {
+  flex: 1;
+}
+.ds-choice-effects {
+  display: inline-flex;
+  gap: 6px;
+}
+.ds-effect {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--ds-font-num);
+  font-size: 0.85rem;
+}
+.ds-effect.kind-bond {
+  color: var(--ds-bond-ink);
+}
+.ds-effect.kind-stamina {
+  color: var(--ds-ok-ink);
+}
+.ds-effect.kind-skill {
+  color: var(--ds-up-ink);
+}
+.ds-effect.kind-morale {
+  color: var(--ds-warn);
+}
+.ds-effect.kind-money {
+  color: #7a5600;
+}
+
+/* The face ring. */
+.ds-face {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--face, 48px);
+  height: var(--face, 48px);
+  padding: 3px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--ds-white-edge);
+  overflow: hidden;
+}
+.ds-face > * {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--ds-placeholder);
+  object-fit: cover;
+  object-position: top;
+  overflow: hidden;
+}
+.ds-face.main {
+  background: var(--ds-gold);
+}
+
+/* The gold mark. */
+.ds-goldmark {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 8px;
+  color: var(--ds-gold-ink);
+  background: var(--ds-gold);
+  box-shadow: 0 2px 0 var(--ds-gold-edge);
+  font-size: 0.75rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* The UP! stamp. */
+.ds-upstamp {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: #ffffff;
+  background: var(--ds-up-stamp);
+  box-shadow: 0 2px 0 #a3262c;
+  font-size: 1rem;
+  line-height: 1.4;
+  transform: rotate(-8deg);
+  animation: ds-stamp 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+@keyframes ds-stamp {
+  from {
+    transform: rotate(-8deg) scale(1.8);
+    opacity: 0;
+  }
+  to {
+    transform: rotate(-8deg) scale(1);
+    opacity: 1;
+  }
+}
+
+/* The rarity frame and tag. */
+.ds-rarity {
+  position: relative;
+  box-sizing: border-box;
+  padding: 3px;
+  border-radius: 20px;
+  background: var(--ds-r);
+}
+.ds-rarity > * {
+  border-radius: 17px;
+}
+.ds-rarity.rarity-SR {
+  background: var(--ds-sr);
+}
+.ds-rarity.rarity-SSR {
+  background: var(--ds-ssr);
+  box-shadow: 0 0 0 2px rgba(246, 215, 122, 0.7), 0 0 16px rgba(246, 215, 122, 0.75);
+}
+.ds-rarity.selected {
+  outline: 3px solid #ffffff;
+  box-shadow: 0 0 0 6px rgba(246, 215, 122, 0.55), 0 0 22px rgba(255, 255, 255, 0.8);
+}
+.ds-raritytag {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  color: #2a2340;
+  background: var(--ds-r);
+}
+.ds-raritytag.rarity-SR {
+  color: var(--ds-gold-ink);
+  background: var(--ds-sr);
+}
+.ds-raritytag.rarity-SSR {
+  background: var(--ds-ssr);
+}
+
+/* The style guide (development only). */
+.style-guide {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+.guide-block {
+  padding: 12px 16px;
+}
+.guide-block h3 {
+  margin: 0 0 10px;
+  color: var(--ds-violet-2);
+}
+.guide-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.guide-row > .ds-tiles,
+.guide-row > .ds-weekstrip,
+.guide-row > .guide-stats,
+.guide-row > .guide-talk,
+.guide-row > .ds-seg {
+  flex: 1 1 100%;
+}
+.guide-ranks {
+  display: flex;
+  gap: 6px;
+}
+.guide-stats,
+.guide-talk {
+  display: grid;
+  gap: 8px;
+}
+.guide-talk .ds-bubble {
+  margin-top: 14px;
+}
+.guide-rarity {
+  width: 96px;
+  height: 120px;
+}
+.guide-rarity > * {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--ds-placeholder);
+}
+.guide-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.guide-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+}
+.guide-swatch > span {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 2px solid var(--ds-rim);
+}
+
+/* Fewer moves: the shared parts stand still. */
+@media (prefers-reduced-motion: reduce) {
+  .ds-upstamp,
+  .ds-bubble-more {
+    animation: none;
+  }
+  .ds-toggle-knob,
+  .ds-toggle-track {
+    transition: none;
+  }
+}
+:root[data-motion='reduce'] .ds-upstamp,
+:root[data-motion='reduce'] .ds-bubble-more {
+  animation: none;
+}
+:root[data-motion='reduce'] .ds-toggle-knob,
+:root[data-motion='reduce'] .ds-toggle-track {
+  transition: none;
+}

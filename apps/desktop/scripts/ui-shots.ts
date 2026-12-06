@@ -79,6 +79,16 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await p.close();
   }
 
+  // The style guide (T12-12, the dev server only): every shared part, the whole page.
+  {
+    const p = await browser.newPage(opts);
+    await p.goto(`${url}?styleguide`);
+    await p.locator('.style-guide').waitFor({ timeout: 60_000 });
+    await p.waitForTimeout(800);
+    await p.screenshot({ path: join(dir, `${String(n++).padStart(2, '0')}-styleguide.jpg`), type: 'jpeg', quality: 75, fullPage: true });
+    await p.close();
+  }
+
   const page = await browser.newPage(opts);
   await page.goto(url);
   const shot = async (name: string) => {
