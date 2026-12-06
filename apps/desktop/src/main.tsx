@@ -8,6 +8,10 @@ import './fonts.css';
 import './style.css';
 import './design.css';
 import './screens.css';
+import './screens-manage.css';
+import './screens-league.css';
+import './screens-team.css';
+import './screens-settings.css';
 import { installAudio } from './audio/index.ts';
 import { applyPrefs, loadPrefs } from './a11y/prefs.ts';
 
