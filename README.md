@@ -263,5 +263,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 12 | T12-07 学習の入口・パートナー（主要キャラ16人）・フランス語ランク | ✅ |
 | Phase 12 | T12-08 コラボ依頼券（300ポイントごと）と3案（めくる演出・R/SR/SSR） | ✅ |
 | Phase 12 | T12-09 依頼書（参考画像の書き出し・プロンプトのコピー・写真から取り込み・collab_<ID>.png）と iPhone での流れ | ✅ |
+| Phase 12 | T12-10 コラボの絵（アルバムの「コラボ」・ホームの背景・今日の1枚・画像の zip） | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
