@@ -1,0 +1,1044 @@
+{
+  "id": "sunny_romance",
+  "events": [
+    {
+      "id": "sunny_route_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "決めポーズの宛先",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "sunny_story_04"
+        ]
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の映像室。練習のパスラッシュ・ドリルの映像を見返していたサニーが、一時停止のボタンを押したまま、画面の端をじっと見つめていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、ちょっとこれ見て。昨日のドリルで、タックル役を抜いたとこ。……で、こっちが先週。こっちはキャンプのやつ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "抜いたあとにね、私、毎回おんなじ方向を見てるの。スタンドのほうじゃなくて、サイドラインの端。GMがいつも練習を見てるとこ。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "スタジアム全部を私の名前で埋めたいって言ってるのに。いいプレーしたら、まず最初にGMを探してるんだよ、私。……なんで？",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……え、待って。今の、すっごく変なこと言った？ 言ったよね。うわ、顔あつい……今の巻き戻して、消して！",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "watch",
+          "textJa": "サイドラインから、いつもちゃんと見ている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そ、そっか。見てるんだ。知ってたけど。知ってたけど、言われると、なんか違う。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、次に試合でサックしたら、ボックス席に向けてポーズ決める。……スタンドのみんなには、ないしょね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "film",
+          "textJa": "持ち場を守ってから抜いていると、映像で確かめる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "でしょ！ ちゃんと外を締めてから行ってるの。そこ見てくれるの、GMくらいだよ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……誰のほうを向いちゃうのかは、もうちょっと自分で考えてから答え出す。うん。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_route_02",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "深夜便のゲート",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        },
+        "after": [
+          "sunny_route_01",
+          "sunny_story_05"
+        ]
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征帰りの深夜の空港。乗り継ぎ便が遅れ、チームメイトたちはベンチで眠り込んでいる。起きているのは、窓際のサニーだけだった。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あ、GMも起きてたんだ。……見て、あの掲示板。「オースティン行き」だって。乗っちゃおうかな、なんて。うそうそ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえ、聞いてくれる？ 私、カメラの前ならいくらでもしゃべれるのに、最近GMの前だと、うまく言葉が出てこないの。目が合うと、決めゼリフも全部どっか行っちゃう。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "分かってるよ。GMはGMで、私は選手。フィールドの上では、それでいい。そこはちゃんとしたいの。私のプライドだから。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でもね、この「好き」かもしれない気持ちは、誰かに許可をもらうものじゃないって決めた。……私が持ってていいもの。そうでしょ？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "yours",
+          "textJa": "サニーの気持ちは、サニーが決めていい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。ありがと。じゃあ、大事に持っとく。落とさないように、両手で。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "あっ、「好き」のとこ、聞こえてないよね？ ……聞こえてないことにして！",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "austin",
+          "textJa": "搭乗まで、オースティンの話を聞かせてもらう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいの？ 長くなるよ。湖のこと、金曜の試合のこと、うちの犬のこと……",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "搭乗案内が流れるまで、サニーは小声で話し続けた。窓に映る彼女は、カメラの前とは違う、静かな顔で笑っていた。",
+              "location": "airport"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_route_03",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "裏返したボード",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "sunny_route_02",
+          "sunny_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "OPEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のGM室。ノックと同時にドアが開き、サニーが大きな手作りのボードを胸に抱えて飛び込んできた。スタンドのファンが掲げる、あの応援ボードだ。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、ちょっとだけ時間ちょうだい！ 今日はね、これ見せに来たの。キラキラのペンで、三時間かけて書いたんだから！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "サニーはボードを裏返したまま、その陰に顔を半分隠した。端から、ハートの形のラメがのぞいている。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "計画では、これをばーんって掲げて、決めゼリフ言って……鏡の前で十回は練習したの。おかしいよね。何万人の前なら平気なのに、GMひとりの前だと、膝が震えるんだもん。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "マイアミのあと、立ち上がれたのはGMのおかげ。あのとき思ったの。私がいちばん見ててほしいのは、ポーズしてない、ただの私なんだって。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ボードなしで言うね。好きです、GM。主役とか、どうでもいい。あなたの隣にいたいの。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "自分も、同じ気持ちだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "DATING",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ほんと？ ほんとに？ やば、どうしよう、今いちばん決めポーズしたいのに、手が言うこと聞かない！",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "グラウンドでは、明日も選手とGMね。それは約束。……このボードは、ここに置いてく。表を見るのは、私が帰ってからにして！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "大切に思っている。でも、今の関係のままでいたい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そっか。うん。ちゃんと目を見て言ってくれたの、分かったよ。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "明日からも、いつもの私。サックして、ポーズして、GMに見せびらかす。……それは、変わらないからね！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "hugging a big glittery handmade fan sign turned backwards against her chest, peeking over it with flushed cheeks, cherry-brown ponytail and big ribbon, a shy earnest look instead of her usual pose",
+        "place": "a club general manager's office with a desk and team pennants",
+        "time": "night"
+      }
+    },
+    {
+      "id": "sunny_route_03f",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "いちばんのファン宣言",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        },
+        "after": [
+          "sunny_route_02",
+          "sunny_story_06"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "TAKEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のGM室。ノックと同時にドアが開き、サニーが大きな手作りのボードを胸に抱えて入ってきた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、ちょっとだけ時間ちょうだい。……先に、これ見て。キラキラのペンで書いたの。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "掲げられたボードには、ラメの文字で「GMのいちばんのファン」と書かれていた。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "最近のGM、いい顔してる。私、人の顔を見るのは得意なんだ。チアのころ、スタンドの顔ばっかり見てたから。……だから分かっちゃった。GMの心には、もう誰かがいる。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……うん、平気。ほんとに。悔しくないって言ったら嘘だけど。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "昔は応援する側がいやで、フットボールに来たの。でもGMのことは、応援したい。いちばんのファンでいる。……で、GMがいちばん信じる選手にもなる。欲張りでしょ？",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "trust",
+          "textJa": "誰よりも頼りにしている。これからも",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……聞いた！ 今の、録音しとけばよかった。試合前に毎回聞くのに。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "よーし、見てて。次のサックは、GMのためのやつだから！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "thanks",
+          "textJa": "話してくれて、ありがとう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "お礼なんていいって。言いたかっただけ。……このボード、壁に貼っといて。GMが落ち込んだ日用に。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "ボードを壁に立てかけると、サニーは一度だけ鼻をすすって、それから大きく笑った。",
+              "location": "office"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_route_04",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "路地裏のアンコール",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 6,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "恋人として初めての夜の外出。旧市街のアーケード通りでは、ストリートミュージシャンの音楽に合わせて、人だかりができていた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "見てて！ ……っと、つい言っちゃった。でも、一曲だけね！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "サニーは輪の真ん中に飛び込み、即興で踊ってみせた。最後の決めポーズに、通りじゅうから拍手と口笛が降ってくる。",
+          "location": "city"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "拍手から逃げるように、手を引かれて角を曲がる。ネオンの届かない静かな路地で、サニーは急に黙り込んだ。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あんなに大勢の前では、平気だったのに。ふたりになった途端、心臓がうるさい。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "初めては、私から言いたかったの。……キス、してもいい？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "kiss",
+          "textJa": "黙ってうなずく",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "サニーが一歩、距離を詰める。遠くの通りでは、まだ次の曲が始まったところだった。",
+              "location": "city"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……拍手、聞こえなかったね。でも、今までのどのアンコールより、うれしかった。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "slow",
+          "textJa": "もう少しだけ、ゆっくりでもいいか",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん、いいよ。ゆっくりで。私、こういうのは練習なしでいきたいもん。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "その代わり、帰り道はずっと手つないでて。人の多いとこでも、離しちゃだめだからね。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "in a quiet neon-lit side alley, flushed and breathless after dancing for a street crowd, cherry-brown ponytail with a big ribbon, standing on tiptoe with a shy earnest smile",
+        "place": "side alley off a lively old-town arcade street with neon signs",
+        "time": "night"
+      }
+    },
+    {
+      "id": "sunny_lover_01",
+      "kind": "DAILY",
+      "trigger": "TALK",
+      "titleJa": "今朝の星はGM描き",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 4,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの朝、出かける前に寄ったサニーの部屋。リボンまで結び終えた彼女が、洗面台の前で金色のフェイスペンをこちらに差し出した。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はい、今日の担当はGM。目の下の星、描いて！ 毎朝の私の儀式なんだから、責任重大だよ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "チアのころから、これ描くと「よし、今日も主役！」ってスイッチが入るの。……人に描いてもらうのは、初めて。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……そんなに近くで見られると、くすぐったい。じっとしてるから、早く……っ、笑わせないで！ ずれる！",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "careful",
+          "textJa": "息を止めて、丁寧に描く",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ちょっと、いびつ。角がひとつ太い。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、消さない。今日一日これで過ごす。誰かに聞かれたら、「特別仕様」って答えとく。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "two",
+          "textJa": "小さな星を、もうひとつ描き足す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "え、ふたつ？ ……あ、そういうこと？ もう、朝からずるい！",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ交代。GMのほっぺにも描いてあげる。おそろいで買い物行こ！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_lover_02",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "キスカメラの逃げ方",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの夜、街のアリーナでバスケットボールの試合を観戦した帰り道。サニーは帽子を目深にかぶったまま、まだ顔を上げられずにいた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……見た？ キスカメラ。大画面に、私たちが映ったの。会場じゅうが「キス！ キス！」って。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "普段の私なら、立ち上がって投げキッスでもして、会場ごと盛り上げてたよ。カメラ、大好きだもん。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "なのに、帽子で顔隠しちゃった。……GMとのことはね、見せ物にしたくなかったの。私だけの、ほんとのことだから。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "変だよね、主役になりたいって言ってる人が。……笑っていいよ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "mine",
+          "textJa": "自分も、ふたりだけのことにしておきたい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ほんと？ よかった。逃げたの、がっかりされたかと思った。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、ここなら誰も見てないよね。……手だけ。手だけ、つなご。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "laugh",
+          "textJa": "帽子で隠れたサニーも、なかなか見ものだった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "もー！ 笑っていいとは言ったけど、ほんとに笑うことないでしょ！",
+              "expression": "FRUSTRATED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……でも、そういうとこ好き。次は映っても逃げない練習、しとく。たぶん。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_lover_03",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "粉まみれのシートケーキ",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "fanService": 1,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの午後、サニーの部屋。冷蔵庫には、オースティンの母親から届いたという手書きのレシピカードが貼られていた。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日はテキサス・シートケーキを焼くの！ チョコたっぷり、天板まるごと一枚。ママの味、GMに食べてほしくて。ミキサー、最強でいくよ！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "スイッチを入れた瞬間、ボウルの粉が白い雲になって舞い上がった。タンクトップ姿のサニーが、頭から粉をかぶって固まる。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……けほっ！ ちょ、見ないで、真っ白……あはは、GMも眉毛まで真っ白じゃん！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "焼き上がりを待つあいだ、彼女が棚から古いノートを持ってきた。表紙には「振り付け帳」と書いてある。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "これ、大学のころからの振り付け、全部。……最後のページのは、GMと踊るつもりで作ったやつ。まだ誰にも見せてないの。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "dance",
+          "textJa": "最後のページの振り付けを、教えてもらう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "え、今？ 粉だらけのまま？ ……いいよ、やろう！ カウントは私が取るから！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ふふ、GM、右と左が逆。でも、それでいいや。この振り付け、今日から「シートケーキ」って名前にする。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "taste",
+          "textJa": "焼き上がったケーキを、まず一緒に味見する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "どう？ ……ちょっと端が焦げた。ママのより、ずっと見た目は悪い。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも、なんでだろ。家で食べてたのと同じ味がする。……GMと食べてるからかな。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_lover_04",
+      "kind": "DAILY",
+      "trigger": "AUTO",
+      "titleJa": "リボンをほどいた夜",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 5
+        },
+        "after": [
+          "sunny_lover_03"
+        ]
+      },
+      "romance": 2,
+      "fanService": 3,
+      "repeatable": false,
+      "weight": 3,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの夜、サニーの部屋。風呂上がりの彼女は、ぶかぶかのチームのパーカーにショートパンツ姿で、ソファの隣に腰を下ろした。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "いつものハイポニーテールはほどかれ、大きなリボンはテーブルの上。目の下の金の星も、洗い流されている。",
+          "location": "apartment"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……じろじろ見すぎ。髪をほどいて、リボンも外した私なんて、誰にも見せたことないんだからね。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "人前だと、なんでもできるの。叫ぶのも、踊るのも。でも、今は手が震えてる。……ほら。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "飾りなしの私で、GMのそばにいたい。……今夜は、ここにいて。いてほしいの。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "いやだったら、ちゃんと言ってね。そしたら私、笑って「おやすみ」って言えるから。ほんとだよ。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "そっと手を握り返す",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "サニーが小さく笑って、ソファの横のランプに手を伸ばす。――灯りが落ちる。",
+              "location": "apartment"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "翌朝。洗面台の前で、サニーが金色のペンを手に、鏡の自分をしばらく見つめていた。",
+              "location": "apartment"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……おはよ。今日は、星なしで出かけてみようかな。GMが、このままの私を見ててくれるなら。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "goodnight",
+          "textJa": "今夜は、このまま話していよう",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。それも、すごくいい。リボンなしで夜更かしなんて、私史上初だよ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "ふたりはソファで、オースティンの夏祭りのこと、次のシーズンの決めポーズのことを話した。日付が変わるころ、サニーは「おやすみ、大好き」とささやいた。",
+              "location": "apartment"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "curled up on a couch in an oversized team hoodie, long cherry-brown hair let down with her big ribbon set aside on the table, no star paint under her eye, leaning on the general manager's shoulder (seen from behind), a shy unguarded smile",
+        "place": "her bright small apartment living room lit by one lamp",
+        "time": "night"
+      }
+    }
+  ]
+}

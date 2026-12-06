@@ -1,0 +1,732 @@
+{
+  "id": "sunny_fan",
+  "events": [
+    {
+      "id": "sunny_fan_01",
+      "kind": "FANSERVICE",
+      "trigger": "TALK",
+      "titleJa": "初心者クラスのレオタード",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "romance": 0,
+      "fanService": 1,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の昼、街のダンススタジオの前。ガラス越しに、黒いレオタードにレッグウォーマー姿のサニーが、バレエのバーにつかまって震えていた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM！？ な、なんでここに！ 見た？ 今の、プリエでよろけたとこ見た！？",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ターンの軸を直したくて、こっそり入門クラスに通ってるの。周り、みんな初めての大人ばっかりで……私だけ本気すぎて浮いてるし、この格好も、なんか落ち着かないし！",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "nice",
+          "textJa": "似合っている。こっそり努力する姿も",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……もう。そういうの、さらっと言わないで。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "チームのみんなには内緒ね。サニーさんがバレエでよろけてたとか、絶対ネタにされるから！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "snack",
+          "textJa": "レッスンのあと、何か食べに行こう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "行く！ 足ぷるぷるだから、甘いものね。……着替えるまで、絶対に覗かないこと！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_fan_02",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "脱げない練習着",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "after": [
+          "sunny_story_02"
+        ]
+      },
+      "romance": 0,
+      "fanService": 1,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "猛練習のあと、ロッカールームの前の通路。汗でぐっしょりの練習着を頭から脱ごうとしたサニーが、両腕を上げたまま固まっていた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……抜けない！ 肩パッドの跡に引っかかってる！ 誰か、誰かいる？ 前が見えないの！",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "その足音……GMでしょ！ 下にタンクトップ着てるから大丈夫！ お願い、裾を引っぱって！",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "pull",
+          "textJa": "目をそらしたまま、裾を引っぱる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ぷはっ！ 生き返った……。チアのころは衣装の早着替え、誰より速かったのに。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今の、見なかったことにして。人生でいちばんダサかった。",
+              "expression": "FRUSTRATED"
+            }
+          ]
+        },
+        {
+          "id": "isabela",
+          "textJa": "イサを呼んでくる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "駆けつけたイサベラは、腹を抱えて笑いながら練習着を引き抜いた。",
+              "location": "locker"
+            },
+            {
+              "speaker": "A",
+              "textJa": "イサ姉、笑いすぎ！ ……GMも笑ってるでしょ。声でわかるんだからね！",
+              "expression": "FRUSTRATED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_fan_03",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "波打ち際の騎馬戦",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "dayKinds": [
+          "OFF"
+        ],
+        "months": [
+          6,
+          7,
+          8
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        },
+        "after": [
+          "sunny_story_02"
+        ]
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "チームの休日のビーチ。腰まで海につかった選手たちが、いつの間にか水中騎馬戦を始めていた。エヴァはイサベラの肩に乗って、もう三組を落としている。",
+          "location": "beach"
+        },
+        {
+          "speaker": "A",
+          "textJa": "エヴァに負けてられない！ ……でも、私の馬がいないの。みんなもう組んじゃってて。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "チェリー色のビキニのサニーが、波をかき分けてまっすぐこちらへやって来た。",
+          "location": "beach"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、肩貸して！ 乗るだけだから！ 打倒エヴァ！ ……あ、無理なら無理って言っていいからね？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "horse",
+          "textJa": "しゃがんで、馬になる",
+          "intimate": true,
+          "acceptLevel": 3,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……やっぱ待って！ 自分で言っておいて、肩車ってけっこう近いよね！？ 今日は審判やって、審判！",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "肩の上で、サニーが「パスラッシュの要領で！」と叫んだ。三秒後、ふたりそろって豪快に海へ沈んだ。",
+              "location": "beach"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ぷはっ……負けた！ でも楽しかった！ ……GM、次は落ちないように、私の足、もうちょっとちゃんと押さえててね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "referee",
+          "textJa": "審判を引き受けて、浜から笛を吹く",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "了解、審判さん！ じゃあ馬はイサ姉に交代してもらう！ ……エヴァ、覚悟！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "今のはエヴァの反則でしょ！ 審判、ちゃんと見てた！？",
+              "expression": "FRUSTRATED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_fan_04",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "ラウンジの振り付け教室",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "romance": 1,
+      "fanService": 2,
+      "repeatable": true,
+      "cooldownDays": 150,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征の朝、空港のラウンジ。サニーがスマホに振り付けの動画を流しながら、隣の椅子をぐいっと引き寄せた。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ハーフタイムショー用の新しい振り、考えてるの。手の動きだけでいいから、一緒に覚えて。……はい、両手出して。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "サニーがこちらの手首を取り、振りの形に動かしていく。肩と肩がぴったり触れ合う。サニーはそれに気づいているのかいないのか、真剣な顔でカウントを刻んでいる。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ファイブ、シックス、セブン、エイト……あ。近っ。……ま、まあ、手取り足取りが一番早いんだし？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "このまま、最後まで振りを覚える",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん、上手。GM、意外とリズム感あるじゃん。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "搭乗案内、もうちょっと遅くてもいいかも。……今の、独り言だから！",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "speaker",
+          "textJa": "向かいの席で、鏡になって真似をする",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あ、それ頭いい。……うん、向かい合わせなら左右も確かめられるね。じゃ、最初から！ 置いていかないでよ？",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_fan_05",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "リボン泥棒を追え",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 3,
+      "repeatable": true,
+      "cooldownDays": 180,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のクラブハウス。廊下を歩いていると、シャワー室のほうから「返してーっ！」という声と、ぺたぺた走る足音が近づいてきた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "角を曲がってきたのは、大きなバスタオルを体にしっかり巻きつけ、濡れた髪を振り乱したサニーだった。危うく正面衝突しかける。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM！？ ちょ、今は見ないで！ ……じゃなくて、見た？ 私のリボン持って走ってった人！ 誰かのいたずらなの！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あれがないと、ポニーテールが決まらないんだってば……！ タオルはちゃんと押さえてるから、大丈夫だから！",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "guard",
+          "textJa": "背中を向けて、見張りをしながら着替えに戻ってもらう",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん、そうする。冷静に考えたら、タオルで追いかけっこはないよね。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "リボンは明日、犯人を問い詰める！ ……GM、今夜のことは誰にも言わないこと。約束！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "search",
+          "textJa": "上着を肩に掛けて、一緒に犯人を探す",
+          "intimate": true,
+          "acceptLevel": 3,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……やっぱいい！ この格好で並んで歩くとか、絶対無理。着替えてから自分で探す！",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "リボンは、休憩室のソファでくつろぐエヴァの膝の上にあった。「ポーズのことばかり考えてるから、脇が甘いんだよ」と、真顔で。",
+              "location": "locker"
+            },
+            {
+              "speaker": "A",
+              "textJa": "エヴァーっ！ ……GM、上着ありがと。ちょっと借りとく。……あったかいから。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_fan_06",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "もう一度だけのチア服",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 0,
+      "fanService": 2,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ファン感謝デーの宣材撮影。スタジアムの通路に、金と紺のチアのユニフォームを着たサニーが立っていた。お腹の見える短い丈に、ひだのスカート。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "広報さんの企画なの。「元チアキャプテン、一日だけの復活」だって。……似合うのは知ってる。でも、ちょっと複雑。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "カメラマンさんが「誰かを応援してる一枚」がほしいんだって。応援される役、立ってるだけでいいから。……GM、やってくれない？ けっこう近くなるけど。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "frame",
+          "textJa": "応援される役で、写真に入る",
+          "intimate": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ポンポンが頬の横で揺れ、サニーの笑顔がすぐ目の前に迫る。シャッターの音が何度も続いた。",
+              "location": "stadium"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……うん、いい写真。前はこの服、「飾り」って言われるためのものだったけど、今日のは違う。ちゃんと、誰かのための応援だから。……もう終わり！ 顔赤いの、写っちゃう！",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "reflector",
+          "textJa": "エヴァに役を頼んで、レフ板を持つ",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "エヴァ、応援される顔、固すぎ！ 試合前じゃないんだから！ ……ふふっ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "GM、光ちょうだい！ 今日の主役、ちゃんと照らしてね！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_fan_07",
+      "kind": "FANSERVICE",
+      "trigger": "AUTO",
+      "titleJa": "お泊まり会の夜ふかし",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "dayKinds": [
+          "OFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 1,
+      "fanService": 3,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "サニーの発案で開かれた、クラブハウスでのチームのお泊まり会。映画の三本目が終わるころには、ラウンジのマットの上でみんな寝息を立てていた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "戸締まりを確かめに来ると、窓辺にひとりだけ起きている影があった。キャミソールにショートパンツのパジャマ姿のサニーが、毛布を肩に、遠くのスタジアムの灯りを見ている。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。わ、パジャマ見られた。まあいっか、今さらだし。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "みんなの前だとずっと盛り上げ役でしょ。夜中になると、たまにぷつって電池が切れるの。……ねえ、眠くなるまで、ちょっとだけ隣にいてくれない？ 毛布、半分あげるから。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "blanket",
+          "textJa": "毛布に入って、眠くなるまで隣にいる",
+          "intimate": true,
+          "acceptLevel": 4,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……あ、待って。自分で言っておいて、なんだけど。今の、なし！ 心臓の音、毛布越しに聞こえちゃいそうだから。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "おやすみ、GM。……誘ったこと、明日になったら忘れててね。",
+              "expression": "SMILE"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "肩に、少しずつ重みがかかってくる。サニーの話し声は途中から小さくなり、やがてスタジアムの灯りを映した窓だけが、静かに明るかった。",
+              "location": "cafeteria"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ん……今の、寝言だから。変なこと、言ってないよね……？",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "goodnight",
+          "textJa": "ホットミルクを置いて、「おやすみ」と言う",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ホットミルク。テキサスのママと同じ手だ。でも、なんか嬉しい。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ありがと、GM。電池、ちょっと戻った。……おやすみ。明日もうるさくするからね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,419 @@
+{
+  "id": "group_sunny",
+  "events": [
+    {
+      "id": "group_sunny_01",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "攻守の顔、広報戦争",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        },
+        {
+          "role": "B",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "after": [
+          "sunny_story_05"
+        ]
+      },
+      "fanService": 0,
+      "romance": 0,
+      "weight": 1,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習のあと、広報スタッフがフィールドにカメラを並べた。今日の企画は「攻撃の顔 vs 守備の顔」。チームメイトがサイドラインにずらりと座り込む。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ルールは簡単！ エヴァが的に投げる、私がそれを叩き落とす。落とした数が多いほうが、次のポスターの真ん中ね！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "真ん中とかどうでもいいけど。……サニーに負けるのは、どうでもよくない。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "一投目。サニーの指先がわずかに届かず、ボールは的のど真ん中に吸い込まれた。サイドラインから歓声と悲鳴が同時に上がる。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今のなし！ カメラ回ってなかったよね？ ……回ってた？ うそでしょ！",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "回ってたよ。次の一投だよ、サニー。カメラじゃなくて、ボールを見て。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "fair",
+          "textJa": "広報担当の隣で、勝負の行方を最後まで見届ける",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "十投勝負は五対五。決着がつかないまま、二人は同時にカメラの前で決めポーズをした。エヴァのほうは、ずいぶんぎこちなかった。",
+              "location": "practice_field"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……これ、毎回やらなきゃだめ？",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "だめ！ 真ん中はふたりで分けっこ。それが一番映えるもん。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "team",
+          "textJa": "チームメイトにも順番に挑戦させる",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "いつの間にか、ラインマンもキッカーも列に並び、企画はチーム総当たりの大騒ぎになった。",
+              "location": "practice_field"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ほら、こっちのほうが絶対おもしろい動画になる！ 主役は全員！ ……でも優勝は私ね！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "はいはい。優勝はわたし。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_sunny_02",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "オチョは胸から",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        },
+        {
+          "role": "B",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "after": [
+          "sunny_story_02"
+        ]
+      },
+      "fanService": 0,
+      "romance": 0,
+      "weight": 1,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの日のジム。スピーカーからバンドネオンの曲が流れ、マットの上でイサベラとサニーが向かい合っていた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "B",
+          "textJa": "いい？ タンゴは胸で語るの。足は勝手についてくる。……あなたは逆ね。足だけ先にスタンドへ挨拶しに行ってるわ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "だって地味なんだもん、この一歩！ ここでくるっと回って、腕をばーんって広げたら、絶対かっこいいのに！",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "その「ばーん」の間に、タックルにはもう抜かれてるのよ。……ほら、オチョ。腰からひねって、重心は残す。パスラッシュのスピンと同じ。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "サニーが言われたとおりに踏み込む。今度は、音もなく相手の外側へ体が流れた。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……え、今の、速くなかった？ イサ姉、今の見た？ 見たよね！",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "clap",
+          "textJa": "入口から拍手を送る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "あら、観客がいたの。……ねえGM、うちのサニーが調子に乗る前に、拍手は一回だけにしておいて。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "もう乗っちゃったもん！ イサ姉、もう一回！ 今度は回るやつも入れていい？",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……一回だけよ。転んだら、私のせいにしないこと。",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "partner",
+          "textJa": "頼まれて、練習相手のタックル役になる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "ちょうどよかった。GM、そこに立ってて。動かなくていいわ、あなたはオフェンスタックル役。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "三回目のオチョで、サニーはこちらの横をするりと抜けた。振り返ると、もう決めポーズを取っている。",
+              "location": "gym"
+            },
+            {
+              "speaker": "A",
+              "textJa": "見てて、って言う前に抜いちゃった！ ……イサ姉、ポーズ込みで百点でしょ？",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_sunny_03",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "眠れない遠征ロビー",
+      "when": {
+        "phases": [
+          "REGULAR"
+        ],
+        "dayKinds": [
+          "TRAVEL"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        },
+        {
+          "role": "B",
+          "char": "eva"
+        },
+        {
+          "role": "C",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "after": [
+          "sunny_story_06"
+        ],
+        "notFlags": [
+          "sunny_miami_settled"
+        ]
+      },
+      "fanService": 0,
+      "romance": 0,
+      "weight": 2,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先のチームホテルのロビー。日付が変わる少し前、自販機の明かりの前で、サニーが炭酸の缶を握ったまま座っていた。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……あ、GM。寝られなくてさ。次のマイアミ戦のこと考えてたら、目がさえちゃって。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "エレベーターの扉が開き、パーカー姿のエヴァと、ガウンにストールを巻いたイサが降りてきた。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "B",
+          "textJa": "やっぱりここだった。部屋をノックしても出ないから。……バレリアのこと、考えてたんでしょ。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "C",
+          "textJa": "ふふ、エヴァったら、自分も眠れないくせに。大学のころ、あの人に何回倒されたんだったかしら？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ねえ。次も「ごめん、誰？」って顔されたらどうしよう。今度こそ、ちゃんと私を見てほしいのに。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "together",
+          "textJa": "「三人とも、誰かの飾りなんかじゃない」と伝える",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "わたしは、あの人に何回倒されても起き上がった。サニーなら、倒す側でそれをやれるよ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "C",
+              "textJa": "そう。見てもらうんじゃなくて、見せつけるの。フィールドのあなたからは、誰も目を離せないわ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……うん。マイアミ戦は、絶対に目を離させない。……三人とも、ありがと。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "sleep",
+          "textJa": "温かいものを用意して、少しだけ話してから休ませる",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "ロビーのカフェの残り湯でハーブティーを淹れると、サニーは炭酸の缶をそっとテーブルに置いた。",
+              "location": "hotel"
+            },
+            {
+              "speaker": "A",
+              "textJa": "炭酸は、勝ってから飲む。祝杯用にとっとく。……それなら、寝られそう。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "B",
+              "textJa": "じゃあ、わたしの分も冷やしておいて。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
