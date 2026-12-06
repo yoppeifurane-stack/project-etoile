@@ -61,6 +61,23 @@ export interface ArtLibrary {
   presets(key: string): Promise<CharacterPreset[]>;
   setPreset(key: string, preset: CharacterPreset): Promise<void>;
   deletePreset(key: string, slot: CharacterPreset['slot'], variant: string): Promise<void>;
+  /** Stores a collab picture under `art/collab/` (docs/11 §11, T12-09; not in the ledger). */
+  collabImport(bytes: Uint8Array): Promise<CollabArt>;
+  /** A collab picture's address. */
+  collabUrl(hash: string): string;
+  /**
+   * Writes a request's reference pictures to `collab_refs/<request>/` (the Files app on iPhone);
+   * the folder's path, or null where there is no folder (the browser preview).
+   */
+  exportCollabRefs(request: number, files: readonly { readonly name: string; readonly hash: string }[]): Promise<string | null>;
+}
+
+/** A stored collab picture (T12-09). */
+export interface CollabArt {
+  readonly hash: string;
+  readonly format: ArtFormat;
+  readonly width: number;
+  readonly height: number;
 }
 
 /** The custom protocol's address (as Tauri's convertFileSrc writes it, without escaping '/'). */
@@ -90,6 +107,9 @@ export function tauriArtLibrary(): ArtLibrary {
     presets: (key) => invoke<CharacterPreset[]>('art_presets', { key }),
     setPreset: (key, preset) => invoke('art_preset_set', { key, preset }),
     deletePreset: (key, slot, variant) => invoke('art_preset_delete', { key, slot, variant }),
+    collabImport: (bytes) => invoke<CollabArt>('collab_import', bytes),
+    collabUrl: (hash) => protocolUrl(hash, 'collab'),
+    exportCollabRefs: (request, files) => invoke<string>('collab_export_refs', { request, files: files.map((f) => ({ name: f.name, hash: f.hash })) }),
   };
 }
 
@@ -117,6 +137,7 @@ export function memoryArtLibrary(): ArtLibrary {
   const assets = new Map<string, { asset: ArtAsset; url: string }>();
   const templates = new Map<number, PromptTemplate>();
   const presets = new Map<string, CharacterPreset>();
+  const collab = new Map<string, string>();
   const presetKey = (key: string, slot: string, variant: string) => `${key}\u0000${slot}\u0000${variant}`;
   let nextTemplate = 1;
   return {
@@ -170,6 +191,16 @@ export function memoryArtLibrary(): ArtLibrary {
     deletePreset: async (key, slot, variant) => {
       presets.delete(presetKey(key, slot, variant));
     },
+    collabImport: async (bytes) => {
+      const { info, issues } = checkImage(bytes.length, inspectImage(bytes));
+      const error = issues.find((i) => i.level === 'error');
+      if (!info || error) throw new Error(`picture refused: ${error?.code ?? 'FORMAT'}`);
+      const hash = await sha256(bytes);
+      if (!collab.has(hash)) collab.set(hash, dataUrl(bytes, MIME[info.format]));
+      return { hash, format: info.format, width: info.width, height: info.height };
+    },
+    collabUrl: (hash) => collab.get(hash) ?? '',
+    exportCollabRefs: async () => null,
   };
 }
 

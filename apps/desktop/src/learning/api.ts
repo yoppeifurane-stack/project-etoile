@@ -47,6 +47,8 @@ import {
   type SqlExecutor,
   collabRequests,
   collabState,
+  setCollabArt,
+  setCollabPrompt,
   useCollabTicket,
   type CollabRequestRow,
   type CollabState,
@@ -110,6 +112,9 @@ export interface LearningApi {
   collab(): Promise<CollabView>;
   /** Uses a ticket for one of its cards; the request's id (null: the ticket was already used). */
   useTicket(ticketId: number, card: CollabProposal, fanService: number, prompt?: string): Promise<number | null>;
+  /** Keeps a request's prompt and its imported picture (T12-09). */
+  setRequestPrompt(requestId: number, prompt: string): Promise<void>;
+  setRequestArt(requestId: number, hash: string | null): Promise<void>;
 }
 
 /** The API over learning.db; `clock` is injectable for tests. */
@@ -171,6 +176,8 @@ export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date(
       await ready();
       return { ...(await collabState(db, cfg.collab.pointsPerTicket)), requests: await collabRequests(db) };
     },
+    setRequestPrompt: async (id, prompt) => (await ready(), setCollabPrompt(db, id, prompt)),
+    setRequestArt: async (id, hash) => (await ready(), setCollabArt(db, id, hash, now())),
     useTicket: async (ticketId, card, fanService, prompt = '') => (await ready(), useCollabTicket(db, ticketId, card, fanService, prompt, now())),
   };
 }

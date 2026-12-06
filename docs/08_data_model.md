@@ -1018,6 +1018,7 @@ CREATE TABLE collab_requests (            -- 依頼書（3案から選んだ1つ
 ```
 
 - コラボの数え方（T12-08）：`recordReview` が報酬を記録するバッチで、入ったポイント（`daily_learning` に足した分）を `collab_progress.points` に足し、300を超えた分だけ `collab_tickets` を作る（同じバッチ＝二重に数えない）。表は learning.db のマイグレーション 0003。
+- 依頼書の `prompt`（T12-09）：依頼書の画面を開いたとき、開いているセーブの外見・FACE SHEET・画風・ファンサービスから作り、変わっていれば保存する。`art_hash`・`imported_at` は絵を取り込んだとき（`setCollabArt`）。
 - 券・依頼書・絵はすべてのセーブで共通（learning.db）。チームの強さに影響しないので、`learning_spends` の2段階処理（§11.1）は要らない。
 
 ### 11.1 2つのDBにまたがる使用処理

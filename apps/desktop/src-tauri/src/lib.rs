@@ -4,6 +4,7 @@
 //! (`paths::user_data_dir`: app data on the desktop, Documents on iOS; T8-01, ADR-012).
 
 mod art;
+mod collab;
 mod db;
 mod paths;
 mod saves;
@@ -201,6 +202,30 @@ async fn art_prepare(
     Ok(())
 }
 
+/// Stores a collab picture (docs/11 §11, T12-09): the file's bytes as the raw body.
+#[tauri::command]
+fn collab_import(app: tauri::AppHandle, request: tauri::ipc::Request<'_>) -> Result<collab::CollabArt, String> {
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("the picture must be sent as raw bytes".into());
+    };
+    collab::import(&art_dir(&app)?, bytes)
+}
+
+/// One reference picture to write out: its file name (no extension) and the library hash.
+#[derive(serde::Deserialize)]
+struct CollabRef {
+    name: String,
+    hash: String,
+}
+
+/// Writes a request's reference pictures to `collab_refs/<request>/` (T12-09); the folder's path.
+#[tauri::command]
+fn collab_export_refs(app: tauri::AppHandle, request: u32, files: Vec<CollabRef>) -> Result<String, String> {
+    let files: Vec<(String, String)> = files.into_iter().map(|f| (f.name, f.hash)).collect();
+    let dir = collab::export_refs(&art_dir(&app)?, &paths::user_data_dir(&app)?, request, &files)?;
+    Ok(dir.to_string_lossy().into_owned())
+}
+
 /// `etoile-art://<hash>/<variant>` (docs/11 §7.2), answered off the main thread.
 fn art_response(
     dir: Result<std::path::PathBuf, String>,
@@ -208,6 +233,10 @@ fn art_response(
 ) -> tauri::http::Response<Vec<u8>> {
     let result = dir.and_then(|dir| {
         let (hash, variant) = art::parse_path(path).ok_or("bad picture path")?;
+        // Collab pictures (T12-09) live under art/collab/, served whole.
+        if variant == "collab" {
+            return collab::serve(&dir, hash);
+        }
         art::serve(&dir, hash, variant)
     });
     let builder = tauri::http::Response::builder().header("Access-Control-Allow-Origin", "*");
@@ -471,7 +500,9 @@ pub fn run() {
             transfer_receive,
             transfer_import,
             transfer_read,
-            transfer_delete
+            transfer_delete,
+            collab_import,
+            collab_export_refs
         ])
         .run(tauri::generate_context!())
         .expect("error while running the PROJECT ÉTOILE app");
