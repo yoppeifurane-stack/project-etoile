@@ -4379,3 +4379,148 @@ th {
   border-radius: 8px;
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--gold) 45%, transparent);
 }
+
+/* T11-04 (Phase 11): the title, the new game and the league being made (docs/06 §2). The title is
+   one screen: the logo on top, the lead big in her own light, the one main step at the foot. The
+   new game's header is short on a portrait screen and its main step is big; while the league is
+   made a screen of its own shows it is working. */
+.app-title {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+.app-title header h1 {
+  margin: 0;
+  font-size: clamp(1.8rem, 9vw, 2.6rem);
+  letter-spacing: 0.04em;
+  background: linear-gradient(90deg, var(--accent, #3b2a86), var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.app-title header .subtitle {
+  margin: 4px 0 0;
+}
+.app-title header .env {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+}
+.app-title .title-lead {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 8px 0;
+  align-items: stretch;
+}
+.title-showcase {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 35%, #15182a), #15182a);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--gold-hi) 60%, transparent);
+}
+.title-showcase .portrait-img {
+  /* Placed against the frame, whose height the flex gives: a percentage height resolves. */
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: bottom;
+}
+.title-showcase {
+  min-height: 12rem;
+}
+.app-title .title-lead figcaption {
+  text-align: center;
+}
+.app-title .title-menu {
+  margin: 0;
+  gap: 8px;
+}
+.app-title .title-menu button {
+  flex: 1 1 0;
+  min-height: 44px;
+}
+.app-title .title-menu .main-action {
+  flex-basis: 100%;
+}
+.choice strong {
+  white-space: nowrap;
+}
+.new-game .actions .main-action {
+  flex: 1 1 auto;
+}
+@media (max-width: 700px) {
+  .app:not(.app-title) header .subtitle {
+    display: none;
+  }
+  .app:not(.app-title) header h1 {
+    font-size: 1.3rem;
+    margin: 0;
+  }
+}
+.creating {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(12, 16, 30, 0.88);
+  animation: dialogue-in 0.2s var(--ease) both;
+}
+.creating-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 22rem;
+  text-align: center;
+  color: #f4f6fa;
+}
+.creating-card .help {
+  color: #c9cfdb;
+}
+.creating-star {
+  color: var(--gold-hi);
+  animation: showcase-spin 2.4s linear infinite;
+}
+.creating-title {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 900;
+}
+.creating-bar {
+  position: relative;
+  width: 14rem;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.15);
+}
+.creating-bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--gold), var(--gold-hi));
+  animation: creating-run 1.2s ease-in-out infinite;
+}
+@keyframes creating-run {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
