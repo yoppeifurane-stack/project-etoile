@@ -1,8 +1,9 @@
 /**
  * Scouting and the draft (T4-08, docs/06 §4.11): the scouts' targets, the prospects at each
  * information level with the user's board, and the draft day (AI picks shown one by one up to the
- * user's turn).
- * @see docs/06_ui_ux.md §4.11, docs/02_gdd.md §7.2–7.3
+ * user's turn). The prospects are row cards; a scout's target is a switch and a picker (T12-16,
+ * docs/06 §3.2).
+ * @see docs/06_ui_ux.md §4.11, §3.2, docs/02_gdd.md §7.2–7.3
  */
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { rosterGroup } from '@etoile/content';
@@ -10,10 +11,14 @@ import type { DraftData, ProspectView, ScoutTarget, ScoutingData } from '../ipc/
 import { t } from '../i18n/index.ts';
 import { tk } from '../players/parts.tsx';
 import { Explain } from '../ui/Explain.tsx';
+import { Tabs } from '../ui/Tabs.tsx';
+import { Button, Picker, Segmented } from '../ui/controls.tsx';
+import { Icon } from '../ui/icons/Icon.tsx';
 
 export type ScoutingTab = 'scouts' | 'prospects' | 'draft';
 
 const SHAPE: Record<string, string> = { UNCOMMON: '●', RARE: '◆', ELITE: '★', LEGENDARY: '✦' };
+const TYPES = ['AUTO', 'GROUP', 'REGION', 'PLAYER'] as const;
 
 function Slots({ p }: { p: ProspectView }) {
   if (!p.abilities) return <span className="help">{t('scout.unknown')}</span>;
@@ -38,60 +43,73 @@ function Slots({ p }: { p: ProspectView }) {
 const ovrText = (p: ProspectView) => (p.ovr ? t('scout.range', { lo: p.ovr[0], hi: p.ovr[1] }) : '？');
 const potText = (p: ProspectView) => (p.potential ? (p.potential[0] === p.potential[1] ? p.potential[0] : `${p.potential[0]}〜${p.potential[1]}`) : '？');
 
-function ProspectTable({
-  rows,
-  action,
-}: {
-  rows: readonly ProspectView[];
-  action: (p: ProspectView) => ReactNode;
-}) {
+/** A labelled value of a row card. */
+function Item({ label, children, num = true }: { label: string; children: ReactNode; num?: boolean }) {
   return (
-    <table className="roster prospects">
-      <thead>
-        <tr>
-          <th>{t('scout.col.board')}</th>
-          <th>{t('practice.col.name')}</th>
-          <th>{t('practice.col.pos')}</th>
-          <th>{t('scout.col.region')}</th>
-          <th>{t('scout.col.body')}</th>
-          <th>{t('scout.col.level')}</th>
-          <th>OVR</th>
-          <th>{t('scout.col.potential')}</th>
-          <th>{t('scout.col.combine')}</th>
-          <th>{t('scout.col.abilities')}</th>
-          <th>{t('scout.col.more')}</th>
-          <th>{t('contracts.col.action')}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((p) => (
-          <tr key={p.id}>
-            <td>{p.board ?? ''}</td>
-            <td>
-              {p.name}
-              {p.udfa && <span className="help"> {t('scout.udfa')}</span>}
-            </td>
-            <td>{p.position}</td>
-            <td>{tk(`region.${p.region}`)}</td>
-            <td>{t('scout.body', { h: p.heightCm, w: p.weightKg, age: p.age })}</td>
-            <td>{p.level === 3 ? 'L3' : t('scout.levelNext', { level: p.level, next: p.toNext })}</td>
-            <td>{ovrText(p)}</td>
-            <td>{potText(p)}</td>
-            <td>{p.physical ? Object.entries(p.physical).map(([k, v]) => `${k}${v}`).join(' ') : ''}</td>
-            <td>
-              <Slots p={p} />
-            </td>
-            <td>
-              {p.personality ? `${tk(`personality.${p.personality}`)}・${t('scout.growthHint', { g: tk(`growth.${p.growth}`) })}` : ''}
-            </td>
-            <td>{action(p)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <span className="mg-item">
+      {label} <b className={num ? 'ds-num' : undefined}>{children}</b>
+    </span>
   );
 }
 
+/** The prospects as row cards: the board rank, the name, what the scouts know, the actions. */
+function ProspectList({
+  rows,
+  label,
+  action,
+}: {
+  rows: readonly ProspectView[];
+  label: string;
+  action: (p: ProspectView) => ReactNode;
+}) {
+  return (
+    <ul className="ds-rowcards mg-list prospects" aria-label={label}>
+      {rows.map((p) => (
+        <li key={p.id} className="ds-rowcard mg-row">
+          {p.board !== undefined && (
+            <span className="mg-board ds-num" title={t('scout.col.board')}>
+              {p.board}
+            </span>
+          )}
+          <span className="ds-rowcard-main">
+            <span className="mg-row-head">
+              <span className="mg-row-name">{p.name}</span>
+              {p.udfa && <span className="ds-chip-static">{t('scout.udfa')}</span>}
+              <span className="ds-chip-static ds-num">{p.level === 3 ? 'L3' : t('scout.levelNext', { level: p.level, next: p.toNext })}</span>
+            </span>
+            <span className="mg-meta">
+              <span className="ds-num">{p.position}</span>
+              <Item label={t('scout.col.region')} num={false}>
+                {tk(`region.${p.region}`)}
+              </Item>
+              <span className="mg-item">{t('scout.body', { h: p.heightCm, w: p.weightKg, age: p.age })}</span>
+              <Item label="OVR">{ovrText(p)}</Item>
+              <Item label={t('scout.col.potential')}>{potText(p)}</Item>
+              {p.physical && (
+                <Item label={t('scout.col.combine')}>
+                  {Object.entries(p.physical)
+                    .map(([k, v]) => `${k}${v}`)
+                    .join(' ')}
+                </Item>
+              )}
+              <span className="mg-item">
+                {t('scout.col.abilities')} <Slots p={p} />
+              </span>
+              {p.personality && (
+                <Item label={t('scout.col.more')} num={false}>
+                  {`${tk(`personality.${p.personality}`)}・${t('scout.growthHint', { g: tk(`growth.${p.growth}`) })}`}
+                </Item>
+              )}
+            </span>
+          </span>
+          <span className="mg-actions">{action(p)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The scouting and draft screen. @see docs/06 §4.11, §3.2 */
 export function ScoutingDraft({
   tab,
   onTab,
@@ -138,15 +156,7 @@ export function ScoutingDraft({
     [b[i], b[j]] = [b[j]!, b[i]!];
     return onSaveBoard(b);
   };
-  const tabs = (
-    <div role="tablist" className="tabs">
-      {(['scouts', 'prospects', 'draft'] as const).map((x) => (
-        <button key={x} type="button" role="tab" aria-selected={x === tab} onClick={() => onTab(x)}>
-          {t(`scout.tab.${x}`)}
-        </button>
-      ))}
-    </div>
-  );
+  const tabs = <Tabs value={tab} onChange={onTab} tabs={(['scouts', 'prospects', 'draft'] as const).map((x) => ({ id: x, label: t(`scout.tab.${x}`) }))} />;
   if (tab !== 'draft' && !scouting) return <>{tabs}<p>{t('app.loading')}</p></>;
   if (tab === 'draft' && !draft) return <>{tabs}<p>{t('app.loading')}</p></>;
 
@@ -156,67 +166,58 @@ export function ScoutingDraft({
     const label = (type: ScoutTarget['type'], v: string) =>
       type === 'REGION' ? tk(`region.${v}`) : type === 'PLAYER' ? (scouting.prospects.find((p) => String(p.id) === v)?.name ?? v) : v;
     return (
-      <section aria-label={t('scout.tab.scouts')}>
+      <section className="mg-screen scouting-scouts" aria-label={t('scout.tab.scouts')}>
         {tabs}
         <h2>{t('scout.heading', { year: scouting.year })}</h2>
         <Explain>
           <p className="help">{t('scout.help', { sp: scouting.perScout })}</p>
         </Explain>
-        {targets.map((s, i) => (
-          <fieldset key={s.slot}>
-            <legend>{t('scout.slot', { n: s.slot })}</legend>
-            <label>
-              {t('scout.target')}{' '}
-              <select
-                aria-label={t('scout.targetOf', { n: s.slot })}
+        <ul className="ds-rowcards mg-list" aria-label={t('scout.tab.scouts')}>
+          {targets.map((s, i) => (
+            <li key={s.slot} className="ds-rowcard mg-row mg-scout">
+              <span className="mg-row-name">{t('scout.slot', { n: s.slot })}</span>
+              <Segmented
+                className="mg-scout-type"
+                label={t('scout.targetOf', { n: s.slot })}
                 value={s.target.type}
-                onChange={(e) => {
-                  const type = e.target.value as ScoutTarget['type'];
+                options={TYPES.map((x) => ({ id: x, label: t(`scout.type.${x}`) }))}
+                onChange={(type) => {
                   const next = [...targets];
                   next[i] = { slot: s.slot, target: { type, value: type === 'AUTO' ? s.target.value : (values(type)[0] ?? '') } };
                   setTargets(next);
                   setSaved(false);
                 }}
-              >
-                {(['AUTO', 'GROUP', 'REGION', 'PLAYER'] as const).map((x) => (
-                  <option key={x} value={x}>
-                    {t(`scout.type.${x}`)}
-                  </option>
-                ))}
-              </select>
-            </label>{' '}
-            {s.target.type === 'AUTO' ? (
-              <span className="help">{t('scout.auto', { group: s.target.value })}</span>
-            ) : (
-              <select
-                aria-label={t('scout.valueOf', { n: s.slot })}
-                value={s.target.value}
-                onChange={(e) => {
-                  const next = [...targets];
-                  next[i] = { slot: s.slot, target: { type: s.target.type, value: e.target.value } };
-                  setTargets(next);
-                  setSaved(false);
-                }}
-              >
-                {values(s.target.type).map((v) => (
-                  <option key={v} value={v}>
-                    {label(s.target.type, v)}
-                  </option>
-                ))}
-              </select>
-            )}
-          </fieldset>
-        ))}
-        <button
-          type="button"
-          onClick={async () => {
-            await onSaveScouts(targets);
-            setSaved(true);
-          }}
-        >
-          {t('scout.save')}
-        </button>
-        {saved && <p role="status">{t('scout.saved')}</p>}
+              />
+              {s.target.type === 'AUTO' ? (
+                <span className="help">{t('scout.auto', { group: s.target.value })}</span>
+              ) : (
+                <Picker
+                  label={t('scout.valueOf', { n: s.slot })}
+                  value={s.target.value}
+                  options={values(s.target.type).map((v) => ({ id: v, label: label(s.target.type, v) }))}
+                  onChange={(v) => {
+                    const next = [...targets];
+                    next[i] = { slot: s.slot, target: { type: s.target.type, value: v } };
+                    setTargets(next);
+                    setSaved(false);
+                  }}
+                />
+              )}
+            </li>
+          ))}
+        </ul>
+        <p className="mg-bar">
+          <Button
+            variant="primary"
+            onClick={async () => {
+              await onSaveScouts(targets);
+              setSaved(true);
+            }}
+          >
+            {t('scout.save')}
+          </Button>
+          {saved && <span role="status">{t('scout.saved')}</span>}
+        </p>
       </section>
     );
   }
@@ -224,42 +225,41 @@ export function ScoutingDraft({
   if (tab === 'prospects' && scouting) {
     const rows = scouting.prospects.filter((p) => group === 'ALL' || rosterGroup(p.position) === group);
     return (
-      <section aria-label={t('scout.tab.prospects')}>
+      <section className="mg-screen scouting-prospects" aria-label={t('scout.tab.prospects')}>
         {tabs}
         <h2>{t('scout.prospects', { year: scouting.year, n: scouting.prospects.length })}</h2>
         <Explain>
           <p className="help">{t('scout.levels')}</p>
         </Explain>
-        <label>
-          {t('scout.filter')}{' '}
-          <select value={group} onChange={(e) => setGroup(e.target.value)}>
-            <option value="ALL">{t('scout.all')}</option>
-            {scouting.groups.map((g) => (
-              <option key={g} value={g}>
-                {g}
-              </option>
-            ))}
-          </select>
-        </label>
-        <ProspectTable
+        <Picker
+          label={t('scout.filter')}
+          value={group}
+          options={[{ id: 'ALL', label: t('scout.all') }, ...scouting.groups.map((g) => ({ id: g, label: g }))]}
+          onChange={setGroup}
+        />
+        <ProspectList
           rows={rows}
+          label={t('scout.tab.prospects')}
           action={(p) => (
-            <span>
-              <button type="button" aria-label={t(p.board ? 'scout.unboardOf' : 'scout.boardOf', { name: p.name })} onClick={() => toggleBoard(p.id)}>
+            <>
+              <Button
+                variant={p.board ? 'plain' : 'secondary'}
+                aria-label={t(p.board ? 'scout.unboardOf' : 'scout.boardOf', { name: p.name })}
+                onClick={() => toggleBoard(p.id)}
+              >
                 {p.board ? t('scout.unboard') : t('scout.board')}
-              </button>
+              </Button>
               {p.board !== undefined && (
                 <>
-                  {' '}
-                  <button type="button" aria-label={t('scout.upOf', { name: p.name })} onClick={() => move(p.id, -1)}>
-                    ↑
+                  <button type="button" className="mg-arrow" aria-label={t('scout.upOf', { name: p.name })} onClick={() => move(p.id, -1)}>
+                    <Icon name="up" size={20} />
                   </button>
-                  <button type="button" aria-label={t('scout.downOf', { name: p.name })} onClick={() => move(p.id, 1)}>
-                    ↓
+                  <button type="button" className="mg-arrow mg-down" aria-label={t('scout.downOf', { name: p.name })} onClick={() => move(p.id, 1)}>
+                    <Icon name="up" size={20} />
                   </button>
                 </>
               )}
-            </span>
+            </>
           )}
         />
       </section>
@@ -269,7 +269,7 @@ export function ScoutingDraft({
   const d = draft!;
   const visible = shown === null ? d.picks : d.picks.filter((p, i) => !p.player || i < shown);
   return (
-    <section aria-label={t('scout.tab.draft')}>
+    <section className="mg-screen scouting-draft" aria-label={t('scout.tab.draft')}>
       {tabs}
       <h2>{t('draft.heading', { year: d.year })}</h2>
       {!d.live ? (
@@ -280,32 +280,33 @@ export function ScoutingDraft({
       ) : d.done ? (
         <p>{t('draft.done')}</p>
       ) : (
-        <>
-          <p role="status">
+        <div className="mg-bar">
+          <p role="status" className="mg-note">
             {d.userOnClock
               ? t('draft.yourPick', { round: d.clock!.round, n: d.clock!.overall })
               : t('draft.clock', { team: d.clock!.team, round: d.clock!.round, n: d.clock!.overall })}
           </p>
           {!d.userOnClock && (
-            <button
-              type="button"
+            <Button
+              variant="primary"
+              chevron
               onClick={async () => {
                 setShown(made);
                 await onDraftAdvance();
               }}
             >
               {t('draft.advance')}
-            </button>
+            </Button>
           )}
-        </>
+        </div>
       )}
       <div className="draft">
-        <ol className="draft-picks" aria-label={t('draft.picks')}>
+        <ol className="draft-picks ds-rowcards" aria-label={t('draft.picks')}>
           {visible
             .filter((p) => p.player)
             .slice(-40)
             .map((p) => (
-              <li key={p.overall} className={p.team === d.user ? 'mine' : ''}>
+              <li key={p.overall} className={`ds-rowcard mg-pick-line${p.team === d.user ? ' mine' : ''}`}>
                 {t('draft.pickLine', {
                   n: p.overall,
                   round: p.round,
@@ -318,12 +319,13 @@ export function ScoutingDraft({
             ))}
         </ol>
         {d.live && d.userOnClock && (
-          <ProspectTable
+          <ProspectList
             rows={d.available.slice(0, 60)}
+            label={t('scout.tab.prospects')}
             action={(p) => (
-              <button type="button" aria-label={t('draft.pickOf', { name: p.name })} onClick={() => onDraftPick(p.id)}>
+              <Button variant="gold" aria-label={t('draft.pickOf', { name: p.name })} onClick={() => onDraftPick(p.id)}>
                 {t('draft.pick')}
-              </button>
+              </Button>
             )}
           />
         )}
@@ -331,4 +333,3 @@ export function ScoutingDraft({
     </section>
   );
 }
-

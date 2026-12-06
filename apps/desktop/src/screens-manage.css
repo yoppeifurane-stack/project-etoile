@@ -1,1 +1,360 @@
 /* T12-16 (docs/06 §3.2): the manage screens on the shared parts. Loaded after screens.css. */
+
+/* ===== The screens: contracts, FA, trades, finance, staff, scouting and draft ===== */
+.mg-screen > h2 {
+  margin: 0 0 8px;
+}
+.mg-screen h3 {
+  margin: 14px 0 6px;
+}
+.mg-screen .mg-sub {
+  margin: 10px 0 6px;
+  color: var(--ds-ink-2);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+/* The figures at the top: a white panel of label and value pairs. */
+.mg-figs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 6px 12px;
+  margin: 0 0 10px;
+  padding: 10px 14px;
+}
+.mg-figs > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.mg-figs > div.mg-fig-wide {
+  grid-column: 1 / -1;
+}
+.mg-figs dt {
+  color: var(--ds-ink-2);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.mg-figs dd {
+  margin: 0;
+  color: var(--ds-ink);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+.mg-figs dd.ds-num {
+  font-size: 1.05rem;
+}
+
+/* A message (the answer of an offer, an error). */
+.mg-note {
+  margin: 6px 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--ds-violet-soft);
+  color: var(--ds-violet-3);
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+.mg-note.mg-error {
+  background: #fdeee6;
+  color: var(--ds-danger);
+}
+
+/* The row cards. */
+.mg-list .ds-rowcard,
+.mg-ledger .ds-rowcard,
+.mg-pickli {
+  break-inside: avoid;
+}
+.mg-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.mg-row-name {
+  font-weight: 800;
+  color: var(--ds-ink);
+}
+.mg-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  color: var(--ds-ink-2);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.mg-item b {
+  color: var(--ds-ink);
+  font-weight: 800;
+}
+.mg-ask {
+  color: var(--ds-violet-3);
+  font-weight: 800;
+}
+.mg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 2px 0;
+}
+.ds-chip-static.mg-chip-warn {
+  background: #fdeee6;
+  color: var(--ds-danger);
+}
+.ds-chip-static.mg-chip-gold {
+  background: var(--ds-gold);
+  color: var(--ds-gold-ink);
+}
+.ds-chip-static.mg-chip-work {
+  background: #eef5ff;
+  color: var(--ds-up-ink);
+  white-space: normal;
+}
+.mg-role {
+  color: var(--ds-violet-3);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.mg-vacant {
+  border-style: dashed;
+}
+.mg-vacant .mg-row-name {
+  color: var(--ds-ink-2);
+}
+.mg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-left: auto;
+}
+.mg-row .ds-btn {
+  padding: 4px 14px;
+  font-size: 0.85rem;
+}
+.mg-row .ds-btn.mg-wide {
+  flex: 1 1 100%;
+  white-space: normal;
+  text-align: left;
+}
+.mg-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  flex: 1 1 100%;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: var(--ds-violet-soft);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+.mg-confirm > span:first-child {
+  flex: 1 1 160px;
+}
+
+/* The offer form inside a row card. */
+.mg-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  flex: 1 1 100%;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--ds-groove);
+}
+.mg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--ds-ink-2);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.mg-field input {
+  width: 6.5em;
+  min-height: 44px;
+}
+.mg-offer .mg-years {
+  flex: 1 1 100%;
+}
+
+/* A bar of controls (the partner and the send button; the save). */
+.mg-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 8px 0;
+}
+.mg-bar .ds-picker {
+  flex: 1 1 180px;
+}
+
+/* Trades: a row card that is a switch. */
+.mg-pickli {
+  list-style: none;
+}
+.ds-toggle.mg-pickrow {
+  min-height: 52px;
+  border: 2px solid var(--ds-rim-soft);
+  border-radius: 16px;
+  box-shadow: none;
+}
+.ds-toggle.mg-pickrow[aria-checked='true'] {
+  border-color: var(--ds-violet-1);
+  background: var(--ds-violet-soft);
+}
+.ds-toggle.mg-pickrow:disabled .mg-row-name {
+  color: var(--ds-ink-2);
+}
+.trade-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 0 16px;
+}
+
+/* The trade meter: green from 1.0 (the mark), amber from 0.9. */
+.mg-meter-box {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0;
+  padding: 10px 14px;
+}
+.mg-meter {
+  position: relative;
+  height: 14px;
+  border-radius: var(--ds-r-pill);
+  background: #e7e1f0;
+  overflow: hidden;
+}
+.mg-meter-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--ds-danger);
+}
+.mg-meter.tone-warn .mg-meter-fill {
+  background: var(--ds-warn);
+}
+.mg-meter.tone-ok .mg-meter-fill {
+  background: var(--ds-ok);
+}
+.mg-meter-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(100% / 1.5);
+  width: 2px;
+  background: var(--ds-ink);
+}
+.mg-meter-text {
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+/* Finance: the ledger and the budget. */
+.mg-ledger {
+  gap: 4px;
+}
+.mg-ledger .ds-rowcard {
+  justify-content: space-between;
+  padding: 4px 12px;
+  font-size: 0.85rem;
+}
+.mg-ledger .total {
+  border-color: var(--ds-rim);
+  background: var(--ds-violet-soft);
+}
+.mg-ledger .neg {
+  color: var(--ds-danger);
+}
+.mg-ledger .pos {
+  color: var(--ds-ok-ink);
+}
+.mg-budget {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.mg-budget .ds-picker {
+  flex: 1 1 220px;
+}
+.mg-budget .help {
+  font-size: 0.75rem;
+}
+
+/* Scouting: a scout's target, the board rank, the arrows; the draft's picks. */
+.mg-scout .mg-row-name {
+  flex: 0 0 auto;
+}
+.mg-scout .mg-scout-type {
+  flex: 1 1 260px;
+}
+.mg-scout .ds-picker {
+  flex: 1 1 200px;
+}
+.mg-board {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
+  border-radius: var(--ds-r-badge);
+  background: var(--ds-gold);
+  color: var(--ds-gold-ink);
+  font-weight: 800;
+}
+.mg-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--ds-violet-2);
+}
+.mg-arrow.mg-down svg {
+  transform: rotate(180deg);
+}
+.scouting-draft .draft-picks {
+  margin: 8px 0;
+  gap: 4px;
+}
+.mg-pick-line {
+  padding: 4px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.mg-pick-line.mine {
+  border-color: var(--ds-gold-2);
+  background: #fff8e1;
+}
+
+/* The assistant GM's profile (characters/Staff.tsx). */
+.staff-profile .mg-back {
+  margin-bottom: 8px;
+}
+.staff-profile .character-facts-dl {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.staff-profile .toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 700px) {
+  .mg-figs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 8px 12px;
+  }
+  .mg-actions {
+    flex: 1 1 100%;
+  }
+}

@@ -1,8 +1,9 @@
 /**
  * The staff (T4-11, docs/06 §4.13): the club's coaches and scouts (ratings, salary, contract,
  * abilities they can teach), extensions, firing with its severance, and the market to hire from
- * (former players of the league marked). Teaching itself comes with T5-09.
- * @see docs/02_gdd.md §8.6, docs/06_ui_ux.md §4.13
+ * (former players of the league marked). Teaching itself comes with T5-09. The staff and the market
+ * are row cards with the ratings as chips (T12-16, docs/06 §3.2).
+ * @see docs/02_gdd.md §8.6, docs/06_ui_ux.md §4.13, §3.2
  */
 import { useState } from 'react';
 import type { StaffRole } from '@etoile/content';
@@ -10,6 +11,8 @@ import type { StaffData, StaffView } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { tk } from '../players/parts.tsx';
 import { Explain } from '../ui/Explain.tsx';
+import { Tabs } from '../ui/Tabs.tsx';
+import { Button } from '../ui/controls.tsx';
 
 const m = (x: number) => t('contracts.money', { m: x.toFixed(2) });
 const ROLES: readonly StaffRole[] = ['HC', 'OC', 'DC', 'SCOUT'];
@@ -31,6 +34,22 @@ function ratingsText(s: StaffView): string {
   });
 }
 
+/** The ratings as chips (T11-09). */
+function Ratings({ s }: { s: StaffView }) {
+  return (
+    <span className="mg-chips">
+      {ratingsText(s)
+        .split(t('staff.ratingSep'))
+        .map((x) => (
+          <span key={x} className="ds-chip-static">
+            {x}
+          </span>
+        ))}
+    </span>
+  );
+}
+
+/** The staff screen. @see docs/06 §4.13, §3.2 */
 export function Staff({
   data,
   onHire,
@@ -57,142 +76,121 @@ export function Staff({
     s.teachable.length
       ? s.teachable.map((a) => t('staff.teachOne', { name: a.name, rarity: tk(`rarity.${a.rarity}`) })).join(t('list.sep'))
       : '—';
+  const name = (s: StaffView) => (
+    <span className="mg-row-head">
+      <span className="mg-row-name">{s.name}</span>
+      <span className="mg-item">{t('staff.age', { n: s.age })}</span>
+      {s.former && <span className="ds-chip-static mg-chip-gold">{t('staff.former')}</span>}
+    </span>
+  );
   return (
-    <section className="staff" aria-label={t('staff.heading')}>
+    <section className="staff mg-screen" aria-label={t('staff.heading')}>
       <h2>{t('staff.heading')}</h2>
       <Explain>
         <p className="help">{t('staff.help')}</p>
       </Explain>
-      {error && <p role="status">{error}</p>}
-      <table className="roster">
-        <thead>
-          <tr>
-            <th>{t('staff.col.role')}</th>
-            <th>{t('staff.col.name')}</th>
-            <th>{t('staff.col.ratings')}</th>
-            <th>{t('staff.col.salary')}</th>
-            <th>{t('staff.col.years')}</th>
-            <th>{t('staff.col.teach')}</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {ROLES.flatMap((r) => {
-            const mine = data.staff.filter((s) => s.role === r);
-            const rows = mine.map((s) => (
-              <tr key={s.id}>
-                <td>
-                  {/* The role in full, or its short name on a portrait screen (T11-09). */}
-                  <span className="role-full">{tk(`staff.role.${r}`)}</span>
-                  <span className="role-short" aria-hidden="true">
-                    {tk(`staff.roleShort.${r}`)}
+      {error && (
+        <p role="status" className="mg-note mg-error">
+          {error}
+        </p>
+      )}
+      <ul className="ds-rowcards mg-list" aria-label={t('staff.heading')}>
+        {ROLES.flatMap((r) => {
+          const mine = data.staff.filter((s) => s.role === r);
+          const rows = mine.map((s) => (
+            <li key={s.id} className="ds-rowcard mg-row">
+              <span className="ds-rowcard-main">
+                <span className="mg-role">{tk(`staff.role.${r}`)}</span>
+                {name(s)}
+                <Ratings s={s} />
+                <span className="mg-meta">
+                  <span className="mg-item">
+                    {t('staff.col.salary')} <b className="ds-num">{m(s.salary)}</b>
                   </span>
-                </td>
-                <td>
-                  {s.name}（{t('staff.age', { n: s.age })}）{s.former ? ` ${t('staff.former')}` : ''}
-                </td>
-                <td className="chips">
-                  {ratingsText(s)
-                    .split(t('staff.ratingSep'))
-                    .map((x) => (
-                      <span key={x} className="stat">
-                        {x}
-                      </span>
-                    ))}
-                </td>
-                <td>{m(s.salary)}</td>
-                <td>{t('staff.years', { n: Math.max(0, s.yearsLeft) })}</td>
-                <td>{teach(s)}</td>
-                <td>
+                  <span className="mg-item">
+                    {t('staff.col.years')} <b className="ds-num">{t('staff.years', { n: Math.max(0, s.yearsLeft) })}</b>
+                  </span>
+                  <span className="mg-item">
+                    {t('staff.col.teach')} <b>{teach(s)}</b>
+                  </span>
+                </span>
+              </span>
+              {confirm === s.id ? (
+                <span className="mg-confirm">
+                  <span>{t('staff.fireConfirm', { m: (s.salary * Math.max(0, s.yearsLeft) * data.severance).toFixed(2) })}</span>
+                  <Button
+                    variant="primary"
+                    onClick={() => {
+                      setConfirm(null);
+                      void act(() => onFire(s.id));
+                    }}
+                  >
+                    {t('staff.fire')}
+                  </Button>
+                  <Button onClick={() => setConfirm(null)}>{t('finance.cancel')}</Button>
+                </span>
+              ) : (
+                <span className="mg-actions">
                   {s.yearsLeft <= 1 && (
-                    <button type="button" onClick={() => act(() => onExtend(s.id))}>
+                    <Button variant="secondary" onClick={() => act(() => onExtend(s.id))}>
                       {t('staff.extend')}
-                    </button>
-                  )}{' '}
-                  {confirm === s.id ? (
-                    <>
-                      {t('staff.fireConfirm', { m: (s.salary * Math.max(0, s.yearsLeft) * data.severance).toFixed(2) })}{' '}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setConfirm(null);
-                          void act(() => onFire(s.id));
-                        }}
-                      >
-                        {t('staff.fire')}
-                      </button>{' '}
-                      <button type="button" onClick={() => setConfirm(null)}>
-                        {t('finance.cancel')}
-                      </button>
-                    </>
-                  ) : (
-                    <button type="button" onClick={() => setConfirm(s.id)}>
-                      {t('staff.fire')}
-                    </button>
+                    </Button>
                   )}
-                </td>
-              </tr>
-            ));
-            return mine.length < data.roles[r].min
-              ? [
-                  ...rows,
-                  <tr key={`${r}-empty`}>
-                    <td>{tk(`staff.role.${r}`)}</td>
-                    <td colSpan={6}>{t('staff.vacant')}</td>
-                  </tr>,
-                ]
-              : rows;
-          })}
-        </tbody>
-      </table>
+                  <Button onClick={() => setConfirm(s.id)}>{t('staff.fire')}</Button>
+                </span>
+              )}
+            </li>
+          ));
+          return mine.length < data.roles[r].min
+            ? [
+                ...rows,
+                <li key={`${r}-empty`} className="ds-rowcard mg-row mg-vacant">
+                  <span className="ds-rowcard-main">
+                    <span className="mg-role">{tk(`staff.role.${r}`)}</span>
+                    <span className="mg-row-name">{t('staff.vacant')}</span>
+                  </span>
+                </li>,
+              ]
+            : rows;
+        })}
+      </ul>
 
       <h3>{t('staff.market')}</h3>
       <Explain>
         <p className="help">{t('staff.marketHelp', { years: data.contractYears })}</p>
       </Explain>
-      <div role="tablist" aria-label={t('staff.market')}>
-        {ROLES.map((r) => (
-          <button key={r} type="button" role="tab" aria-selected={role === r} onClick={() => setRole(r)}>
-            {t('staff.roleCount', { role: tk(`staff.role.${r}`), n: data.roles[r].n, max: data.roles[r].max })}
-          </button>
-        ))}
-      </div>
-      <table className="roster">
-        <thead>
-          <tr>
-            <th>{t('staff.col.name')}</th>
-            <th>{t('staff.col.overall')}</th>
-            <th>{t('staff.col.ratings')}</th>
-            <th>{t('staff.col.salary')}</th>
-            <th>{t('staff.col.teach')}</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {data.market
-            .filter((s) => s.role === role)
-            .map((s) => (
-              <tr key={s.id}>
-                <td>
-                  {s.name}（{t('staff.age', { n: s.age })}）{s.former ? ` ${t('staff.former')}` : ''}
-                </td>
-                <td>{s.overall}</td>
-                <td>{ratingsText(s)}</td>
-                <td>{m(s.ask ?? s.salary)}</td>
-                <td>{teach(s)}</td>
-                <td>
-                  <button
-                    type="button"
-                    disabled={data.roles[role].n >= data.roles[role].max}
-                    onClick={() => act(() => onHire(s.id))}
-                  >
-                    {t('staff.hire')}
-                  </button>
-                </td>
-              </tr>
-            ))}
-        </tbody>
-      </table>
+      <Tabs
+        label={t('staff.market')}
+        value={role}
+        onChange={setRole}
+        tabs={ROLES.map((r) => ({ id: r, label: t('staff.roleCount', { role: tk(`staff.role.${r}`), n: data.roles[r].n, max: data.roles[r].max }) }))}
+      />
+      <ul className="ds-rowcards mg-list" aria-label={tk(`staff.role.${role}`)}>
+        {data.market
+          .filter((s) => s.role === role)
+          .map((s) => (
+            <li key={s.id} className="ds-rowcard mg-row">
+              <span className="ds-rowcard-main">
+                {name(s)}
+                <Ratings s={s} />
+                <span className="mg-meta">
+                  <span className="mg-item">
+                    {t('staff.col.overall')} <b className="ds-num">{s.overall}</b>
+                  </span>
+                  <span className="mg-item">
+                    {t('staff.col.salary')} <b className="ds-num">{m(s.ask ?? s.salary)}</b>
+                  </span>
+                  <span className="mg-item">
+                    {t('staff.col.teach')} <b>{teach(s)}</b>
+                  </span>
+                </span>
+              </span>
+              <Button variant="primary" disabled={data.roles[role].n >= data.roles[role].max} onClick={() => act(() => onHire(s.id))}>
+                {t('staff.hire')}
+              </Button>
+            </li>
+          ))}
+      </ul>
     </section>
   );
 }

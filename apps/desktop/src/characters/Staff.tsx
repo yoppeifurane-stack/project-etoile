@@ -3,7 +3,8 @@
  * profile, her imported pictures (the base one and the expressions and outfits, as the main
  * characters'), the bulk add with the file-name rule, and her FACE SHEET. Her pictures are kept in
  * the art library (shared by every save, carried in the pictures' zip); the FACE SHEET in the save.
- * @see docs/11_art_pipeline.md §4.6
+ * The facts are a panel and the buttons the shared ones (T12-16, docs/06 §3.2).
+ * @see docs/11_art_pipeline.md §4.6, docs/06_ui_ux.md §3.2
  */
 import { useEffect, useState } from 'react';
 import { parseArtFilename, targetKey, variantAllowed, type ArtTarget, type Crop } from '@etoile/core';
@@ -18,6 +19,7 @@ import { prepareSlots } from '../art/slots.ts';
 import { TUTORIAL } from '../help/glossary.ts';
 import { AssistantPortrait } from '../help/AssistantGuide.tsx';
 import { reloadAssistantArt, useAssistantPresets } from '../help/assistantArt.ts';
+import { Button } from '../ui/controls.tsx';
 
 const a = TUTORIAL.assistant;
 
@@ -64,6 +66,7 @@ export async function saveStaffSlots(lib: ArtLibrary, slots: readonly VisualSlot
   await reloadAssistantArt(lib);
 }
 
+/** Her card on the characters screen. @see docs/06 §4.14 */
 export function StaffCard({ club, onOpen }: { club: Pick<ClubRef, 'colors'>; onOpen: () => void }) {
   return (
     <ul className="character-grid">
@@ -78,6 +81,7 @@ export function StaffCard({ club, onOpen }: { club: Pick<ClubRef, 'colors'>; onO
   );
 }
 
+/** Her profile: the facts, her pictures, the bulk add and the FACE SHEET. @see docs/11 §4.6 */
 export function StaffProfile({
   club,
   faceSheet,
@@ -121,28 +125,26 @@ export function StaffProfile({
       await reloadAssistantArt(lib);
     });
   return (
-    <section className="character-profile" aria-label={t('chars.profile', { name: a.nicknameJa })}>
-      <button type="button" onClick={onBack}>
+    <section className="character-profile staff-profile" aria-label={t('chars.profile', { name: a.nicknameJa })}>
+      <Button className="mg-back" onClick={onBack}>
         {t('chars.back')}
-      </button>
+      </Button>
       <div className="character-profile-top">
         <AssistantPortrait club={club} size={160} />
         <div>
           <h2>
             {a.nameJa}（{a.nicknameJa}）
           </h2>
-          <table className="character-facts">
-            <tbody>
-              <tr>
-                <th>{t('chars.staff.role')}</th>
-                <td>{a.roleJa}</td>
-              </tr>
-              <tr>
-                <th>{t('chars.age')}</th>
-                <td>{t('chars.ageValue', { n: a.age })}</td>
-              </tr>
-            </tbody>
-          </table>
+          <dl className="mg-figs ds-panel character-facts-dl">
+            <div>
+              <dt>{t('chars.staff.role')}</dt>
+              <dd>{a.roleJa}</dd>
+            </div>
+            <div>
+              <dt>{t('chars.age')}</dt>
+              <dd>{t('chars.ageValue', { n: a.age })}</dd>
+            </div>
+          </dl>
           <p>{a.profileJa}</p>
         </div>
       </div>
@@ -163,9 +165,9 @@ export function StaffProfile({
                   <ArtImage hash={p.hash} crop={null} width={96} height={128} label="" />
                 </button>
                 <span className="muted">{name}</span>
-                <button type="button" disabled={busy} aria-label={t('chars.staff.removeOf', { name })} onClick={() => void remove(p.slot, p.variant)}>
+                <Button disabled={busy} aria-label={t('chars.staff.removeOf', { name })} onClick={() => void remove(p.slot, p.variant)}>
                   {t('chars.staff.remove')}
-                </button>
+                </Button>
               </li>
             );
           })}
@@ -183,11 +185,11 @@ export function StaffProfile({
           <p className="help">{t('chars.staff.faceSheetHelp')}</p>
           <textarea aria-label={t('chars.faceSheet')} rows={4} value={text} lang="en" onChange={(e) => setText(e.target.value)} />
           <div className="toolbar">
-            <button type="button" disabled={text.trim() === faceSheet} onClick={() => onFaceSheet(ASSISTANT_KEY, text)}>
+            <Button variant="primary" disabled={text.trim() === faceSheet} onClick={() => onFaceSheet(ASSISTANT_KEY, text)}>
               {t('chars.faceSheet.save')}
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="secondary"
               onClick={() =>
                 void navigator.clipboard?.writeText(staffPrompt(text)).then(
                   () => setCopied(true),
@@ -196,7 +198,7 @@ export function StaffProfile({
               }
             >
               {t('chars.staff.copyPrompt')}
-            </button>
+            </Button>
             {copied !== null && <span role="status">{copied ? t('chars.staff.copied') : t('chars.staff.copyFailed')}</span>}
           </div>
         </>
