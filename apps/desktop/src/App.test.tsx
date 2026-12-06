@@ -400,5 +400,8 @@ describe('a worker that cannot load (T10-01)', () => {
     const box = await screen.findByRole('alertdialog', { name: '計算の準備に失敗しました' });
     expect(box.textContent).toContain('再読み込み');
     expect(screen.getByRole('button', { name: '再読み込み' })).toBeTruthy();
+    // T11-06: the raw error is folded away, not in the open.
+    const detail = box.querySelector('details.worker-detail') as HTMLDetailsElement;
+    expect(detail.open).toBe(false);
   });
 });
