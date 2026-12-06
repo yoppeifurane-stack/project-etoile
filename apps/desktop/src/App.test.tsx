@@ -168,7 +168,13 @@ describe('App (T3-03, T3-04)', () => {
     expect(screen.getByText(/^QB 適性 100・OVR \d+$/)).toBeTruthy();
     expect(screen.getByText(/^スキーム適合 \d+$/)).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: '特殊能力' }));
-    expect((screen.getByRole('tab', { name: '成長' }) as HTMLButtonElement).disabled).toBe(true);
+    // T11-10: a tab without a screen yet is not shown (no tab that cannot be pressed).
+    expect(screen.queryByRole('tab', { name: '成長' })).toBeNull();
+    // T11-10: chemistry a row a teammate with a gauge of 0–100.
+    fireEvent.click(screen.getByRole('tab', { name: '連携' }));
+    const meters = screen.getAllByRole('meter');
+    expect(meters.length).toBeGreaterThan(0);
+    expect(meters[0]!.getAttribute('aria-valuemax')).toBe('100');
     fireEvent.click(button('ロースターへ戻る'));
     expect(await screen.findByRole('region', { name: 'ロースター（45人）' })).toBeTruthy();
   }, 60_000);

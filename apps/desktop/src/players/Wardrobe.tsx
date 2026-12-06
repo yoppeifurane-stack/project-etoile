@@ -7,6 +7,8 @@
 import { useEffect, useState } from 'react';
 import type { WardrobeData } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
+import { Icon } from '../ui/icons/index.ts';
+import { Explain } from '../ui/Explain.tsx';
 
 export interface WardrobeApi {
   load(): Promise<WardrobeData>;
@@ -40,16 +42,23 @@ export function Wardrobe({ api }: { api: WardrobeApi }) {
   };
   return (
     <section className="wardrobe" aria-label={t('wardrobe.heading')}>
-      <p className="muted">{t('wardrobe.note')}</p>
+      <Explain>
+        <p className="help">{t('wardrobe.note')}</p>
+      </Explain>
       {etoiles !== null && <p>{t('wardrobe.etoiles', { n: Math.floor(etoiles) })}</p>}
       {message && <p role="status">{message}</p>}
       <ul className="wardrobe-list">
         {data.outfits.map((o) => (
-          <li key={o.id} className={o.unlocked ? 'unlocked' : 'locked'}>
-            <span>{o.name}</span>
-            {o.months && <span className="muted">{t('wardrobe.months', { m: o.months.join('・') })}</span>}
-            <span className="muted">{o.unlocked ? t('wardrobe.have') : howText(o.unlock)}</span>
-            <span className="muted">{o.picture ? t('wardrobe.picture') : t('wardrobe.noPicture')}</span>
+          // A card an outfit (T11-10): the name, then what it takes and whether there is a picture, as tags.
+          <li key={o.id} className={`wardrobe-item ${o.unlocked ? 'unlocked' : 'locked'}`}>
+            <span className="wardrobe-name">
+              {!o.unlocked && <Icon name="lock" size={16} />} {o.name}
+            </span>
+            <span className="wardrobe-tags">
+              <span className={`tag ${o.unlocked ? 'tag-have' : ''}`}>{o.unlocked ? t('wardrobe.have') : howText(o.unlock)}</span>
+              {o.months && <span className="tag">{t('wardrobe.months', { m: o.months.join('・') })}</span>}
+              <span className="tag">{o.picture ? t('wardrobe.picture') : t('wardrobe.noPicture')}</span>
+            </span>
             {data.mine && o.unlocked && o.unlock.type !== 'BASE' && (
               <button type="button" aria-pressed={data.dress === o.id} onClick={() => void api.dress(data.dress === o.id ? null : o.id).then(setData)}>
                 {t(data.dress === o.id ? 'wardrobe.undress' : 'wardrobe.dress')}
