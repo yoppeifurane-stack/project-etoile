@@ -211,6 +211,9 @@ function backHair(style: HairStyle, w: number, top: number, hair: string): strin
     case 'BRAID':
     case 'TWIN_BRAIDS':
       return cap;
+    case 'TWIN_TAILS':
+      // Low twin tails (T7-24): tied at the nape, hanging behind the shoulders.
+      return `${cap}<path d="M${L - 1} 64 Q${L - 12} 84 ${L - 6} 114 Q${L - 2} 118 ${L} 112 Q${L - 5} 86 ${L + 4} 68 Z" fill="${hair}"/><path d="M${R + 1} 64 Q${R + 12} 84 ${R + 6} 114 Q${R + 2} 118 ${R} 112 Q${R + 5} 86 ${R - 4} 68 Z" fill="${hair}"/><circle cx="${L - 1}" cy="66" r="3.5" fill="${shade(hair, 0.2)}"/><circle cx="${R + 1}" cy="66" r="3.5" fill="${shade(hair, 0.2)}"/>`;
     case 'SIDE_SWEPT':
       return `<path d="M${L - 3} 60 C${L - 4} ${top - 10} ${R + 4} ${top - 10} ${R + 3} 60 L${R + 4} 82 Q${R - 2} 88 ${R - 4} 84 L${L - 2} 104 Q${L - 8} 96 ${L - 3} 60 Z" fill="${hair}"/>`;
   }

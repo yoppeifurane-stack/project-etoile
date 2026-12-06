@@ -35,23 +35,21 @@
   "catchphraseJa": "……うん、守るよ",
   "storyJa": "目立たない仕事への誇り。ラインの真ん中として皆を支える。",
   "looks": {
-    "hairJa": "ラベンダー（染め）の太い三つ編み。金の星のピン、前髪",
-    "eyesJa": "水色",
-    "skinJa": "色白。頬に星のシール",
+    "hairJa": "亜麻色（明るいアッシュブラウン）の低い二つ結び、手編みのシュシュ、ふんわりした前髪",
+    "eyesJa": "灰青のたれ目",
+    "skinJa": "色白",
     "bodyJa": "長身。くびれ、とても大きな胸と豊かな腰回り（体は太くない）",
     "vibeJa": "大柄で、照れると耳まで赤くなる",
-    "en": "dyed lavender hair in a thick braid with bangs and a gold star hairpin, light blue eyes, fair skin with a star sticker on the cheek, tall with a narrow waist, very large bust and full hips (not heavyset), blushes easily"
+    "en": "long soft flaxen (light ash brown) hair in low twin tails tied with hand-knitted scrunchies, fluffy soft bangs, gentle slightly droopy gray-blue eyes, fair skin, small gold star earrings, tall with a narrow waist, very large bust and full hips (not heavyset), blushes easily"
   },
   "appearance": {
-    "hairColor": "PINK",
-    "hairStyle": "BRAID",
+    "hairColor": "ASH",
+    "hairStyle": "TWIN_TAILS",
     "hairLength": "LONG",
     "eyeColor": "BLUE",
     "skinTone": 1,
     "build": "STRONG",
-    "features": [
-      "HAIR_CLIP"
-    ]
+    "features": []
   },
   "dateLikes": [
     "beach",

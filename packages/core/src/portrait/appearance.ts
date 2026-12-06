@@ -36,6 +36,8 @@ export const HAIR_STYLES = [
   'BRAID',
   'TWIN_BRAIDS',
   'SIDE_SWEPT',
+  /** Low twin tails (T7-24): for a unique character only, never drawn (weight 0). */
+  'TWIN_TAILS',
 ] as const;
 export type HairStyle = (typeof HAIR_STYLES)[number];
 
@@ -54,6 +56,7 @@ export const LENGTH_OF: Readonly<Record<HairStyle, HairLength>> = {
   BRAID: 'LONG',
   TWIN_BRAIDS: 'LONG',
   SIDE_SWEPT: 'MEDIUM',
+  TWIN_TAILS: 'LONG',
 };
 
 export const EYE_COLORS = [
@@ -107,9 +110,12 @@ const HAIR_LIGHT = [8, 14, 14, 10, 6, 4, 4, 9, 10, 3, 3, 1];
 const HAIR_DARK = [30, 30, 14, 6, 3, 1, 2, 2, 2, 2, 2, 2];
 const EYES_LIGHT = [8, 16, 12, 4, 10, 14, 8];
 const EYES_DARK = [36, 30, 10, 6, 3, 2, 2];
-/** Style weights; curls a little likelier for darker skin, every style for everyone. */
-const STYLE_LIGHT = [6, 10, 10, 9, 6, 1, 14, 9, 9, 8, 5, 8];
-const STYLE_DARK = [7, 9, 8, 7, 11, 9, 11, 8, 9, 9, 6, 6];
+/**
+ * Style weights; curls a little likelier for darker skin, every drawn style for everyone. The last,
+ * TWIN_TAILS (T7-24), has weight 0: only a unique character wears it, and the draws stay the same.
+ */
+const STYLE_LIGHT = [6, 10, 10, 9, 6, 1, 14, 9, 9, 8, 5, 8, 0];
+const STYLE_DARK = [7, 9, 8, 7, 11, 9, 11, 8, 9, 9, 6, 6, 0];
 /** Chance of each feature (in FEATURES order). */
 const FEATURE_CHANCE = [0.06, 0.04, 0.22, 0.12, 0.1, 0.05, 0.08, 0.05, 0.14, 0.08];
 
