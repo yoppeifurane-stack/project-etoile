@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BONUS_STRENGTHS,
+  answerPoints,
   MODES,
   buildQuestion,
   scoreChoice,
@@ -53,6 +54,12 @@ import { Feedback, GenderBadge, fmt } from './Card.tsx';
 import { Uses } from './Uses.tsx';
 import type { UsesApi } from './uses.ts';
 import { Loading } from '../ui/Loading.tsx';
+import { Button } from '../ui/controls.tsx';
+import learningJson from '../../../../content/learning.json';
+import type { RewardConfig } from '@etoile/learning';
+
+/** The reward's numbers (content/learning.json) for a card's worth. */
+const REWARDS = (learningJson as unknown as { rewards: RewardConfig }).rewards;
 
 const tk = (k: string) => t(k as MessageKey);
 
@@ -342,6 +349,7 @@ function Study({
         voice={audio ? voice : null}
         time={time}
         autoNext={prefs.autoNext}
+        cefr={rank?.cefr}
         onPaused={(ms) => setSession((s) => (s && s.until !== null ? { ...s, until: s.until + ms } : s))}
         onAnswer={(verdict, ms, text) => {
           const next = afterAnswer(talk, verdict);
@@ -508,6 +516,7 @@ function QuestionView({
   voice,
   time,
   autoNext,
+  cefr,
   onPaused,
   onAnswer,
   onNext,
@@ -523,6 +532,8 @@ function QuestionView({
   time: StudyTime | undefined;
   /** Next by itself 0.8 s after a right answer (a setting, T9-04). */
   autoNext: boolean;
+  /** The French rank's step (the gold badge on top, T12-15). */
+  cefr?: string | undefined;
   /** A pause ended after this long (a timed session is lengthened by it). */
   onPaused: (ms: number) => void;
   onAnswer: (verdict: Verdict, ms: number, text?: string) => Promise<ReviewOutcome>;
@@ -616,7 +627,9 @@ function QuestionView({
   // A swipe to the left after the answer is next (the iPhone).
   const touch = useRef<{ x: number; y: number } | null>(null);
   const p = q.prompt;
-  const remaining = progress.of - progress.at + 1;
+  // What the card brings if answered right (the reward's own calculation, before the strength).
+  const worth = answerPoints({ mode: card.mode, rating: 'GOOD', wasDue: card.memory.state !== 0, wasNew: card.memory.state === 0 }, REWARDS);
+  const capLeft = cap - dayPoints;
   return (
     <div
       className={`learn-question${result ? ' answered' : ''}`}
@@ -633,92 +646,106 @@ function QuestionView({
         if (dx < -SWIPE_PX && Math.abs(tch.clientY - from.y) < Math.abs(dx) / 2) goNext();
       }}
     >
-      <div className="learn-topbar">
-        {time && (
-          <span className="learn-place">
-            <Icon name={time === 'day' ? 'book' : 'cup'} size={16} /> <span className="learn-place-text">{tk(`learn.place.${time}`)}</span>
+      <div className="learn-topbar ds-learn-top">
+        <Button className="learn-quit" onClick={onQuit}>
+          {t('learn.quitShort')}
+        </Button>
+        <span className="learn-progress">
+          <span className="learn-progress-text">
+            {t('learn.todayProgress')} <b className="ds-num">{t('learn.progress', { at: progress.at, of: progress.of })}</b>
+          </span>
+          <span className="learn-bar" role="progressbar" aria-label={t('learn.progress', { at: progress.at, of: progress.of })} aria-valuemin={0} aria-valuemax={progress.of} aria-valuenow={progress.at - 1}>
+            <span style={{ width: `${((progress.at - 1) / Math.max(1, progress.of)) * 100}%` }} />
+          </span>
+        </span>
+        {cefr && (
+          <span className="learn-rank-mini" aria-label={t('learn.rank.title', { cefr })}>
+            <span aria-hidden="true">{cefr}</span>
           </span>
         )}
-        <span className="learn-remaining">
-          <Icon name="zone" size={16} /> {t('learn.remaining', { n: remaining })}
-        </span>
-        <span className="learn-bar" role="progressbar" aria-label={t('learn.progress', { at: progress.at, of: progress.of })} aria-valuemin={0} aria-valuemax={progress.of} aria-valuenow={progress.at - 1}>
-          <span style={{ width: `${((progress.at - 1) / Math.max(1, progress.of)) * 100}%` }} />
-        </span>
-        <span className="learn-day">
-          <Icon name="coin" size={16} /> {t('learn.dayPoints', { n: fmt(dayPoints), cap })}
-        </span>
-        <button type="button" className="learn-pause-button" onClick={pause} aria-label={t('learn.pause')}>
-          ⏸
-        </button>
       </div>
-      <div className="learn-prompt">
-        {p.kind === 'WORD' && <p className="learn-word" lang="fr">{p.text}</p>}
-        {p.kind === 'WORD' && card.mode === 'RECOG' && (
-          // The word's sound and kind (not in the sound and le/la questions, where they would give it away).
-          <p className="learn-entry-info">
-            {item.ipa && <span className="learn-ipa">/{item.ipa}/</span>}
-            <span className="learn-pos">
-              <Icon name={posIcon(item.pos)} size={14} /> {tk(`learn.pos.${item.pos}`)}
-            </span>
-            {item.gender && <GenderBadge gender={item.gender} />}
-          </p>
-        )}
-        {p.kind === 'MEANING' && (
-          <p className="learn-word">
-            {p.text} <small>（{tk(`learn.pos.${p.pos}`)}）</small>
-          </p>
-        )}
-        {p.kind === 'AUDIO' && (
-          <button type="button" className="learn-word" onClick={() => say(p.speak)} aria-label={t('learn.play')}>
-            🔊
+      {!result && (
+      <div className={`learn-card${item.gender && card.mode !== 'GENDER' ? ` gender-${item.gender}` : ''}`}>
+        <div className="learn-card-head">
+          <span className="ds-chip-static learn-mode-chip">{tk(`learn.mode.${card.mode}`)}</span>
+          <span className={`learn-card-points type-${worth.type}`} title={t('learn.dayPoints', { n: fmt(dayPoints), cap })}>
+            <Icon name="coin" size={16} /> {capLeft <= 0 ? t('learn.cardCapped') : worth.points > 0 ? t('learn.earned', { n: fmt(Math.min(worth.points, capLeft)), type: worth.type }) : t('learn.cardPractice')}
+          </span>
+          {item.gender && card.mode === 'RECOG' && p.kind === 'WORD' && <GenderBadge gender={item.gender} />}
+        </div>
+        <div className="learn-prompt">
+          {p.kind === 'WORD' && <p className="learn-word" lang="fr">{p.text}</p>}
+          {p.kind === 'WORD' && card.mode === 'RECOG' && (
+            // The word's sound and kind (not in the sound and le/la questions, where they would give it away).
+            <p className="learn-entry-info">
+              {item.ipa && <span className="learn-ipa">/{item.ipa}/</span>}
+              <span className="learn-pos">
+                <Icon name={posIcon(item.pos)} size={14} /> {tk(`learn.pos.${item.pos}`)}
+              </span>
+            </p>
+          )}
+          {p.kind === 'MEANING' && (
+            <p className="learn-word">
+              {p.text} <small>（{tk(`learn.pos.${p.pos}`)}）</small>
+            </p>
+          )}
+          {p.kind === 'AUDIO' && (
+            <p className="learn-word learn-listen">
+              <Icon name="speaker" size={40} />
+            </p>
+          )}
+          {p.kind === 'SENTENCE' && (
+            <>
+              <p className="learn-word learn-sentence" lang="fr">{p.text}</p>
+              <p className="learn-translation">{p.translation}</p>
+            </>
+          )}
+        </div>
+        {voice && (p.kind === 'AUDIO' || (p.kind === 'WORD' && card.mode === 'RECOG')) && (
+          <button type="button" className="learn-say" onClick={() => say(p.kind === 'AUDIO' ? p.speak : withArticle(item))} aria-label={t(p.kind === 'AUDIO' ? 'learn.play' : 'learn.playWord')}>
+            <Icon name="speaker" size={22} />
           </button>
         )}
-        {p.kind === 'SENTENCE' && (
-          <>
-            <p className="learn-word" lang="fr">{p.text}</p>
-            <p>{p.translation}</p>
-          </>
-        )}
-        <p className="note">{tk(`learn.mode.${card.mode}`)}</p>
       </div>
+      )}
+      {result && <Feedback item={item} verdict={result.verdict} outcome={result.outcome} say={voice ? say : null} />}
       {q.answer.kind === 'CHOICE' && card.mode === 'SOUND' ? (
-        <div className="learn-choices">
+        <div className="learn-choices learn-sounds">
           {q.answer.choices.map((c, i) => (
-            <span key={i} className="learn-sound">
-              <button type="button" onClick={() => say(c.speak ?? c.label)} aria-label={t('learn.playChoice', { n: i + 1 })}>
-                🔊 {i + 1}
+            <span key={i} className={`learn-sound${result ? (i === (q.answer as { correct: number }).correct ? ' right' : picked === i ? ' wrong' : '') : ''}`}>
+              <button type="button" className="learn-sound-play" onClick={() => say(c.speak ?? c.label)} aria-label={t('learn.playChoice', { n: i + 1 })}>
+                <Icon name="speaker" size={18} /> {i + 1}
               </button>
-              <button
-                type="button"
-                disabled={result !== null || voice === null}
-                aria-pressed={picked === i}
-                onClick={() => pick(i)}
-              >
+              <button type="button" className="learn-choice" disabled={result !== null || voice === null} aria-pressed={picked === i} onClick={() => pick(i)}>
                 {t('learn.pick', { n: i + 1 })}
+                {result && i === (q.answer as { correct: number }).correct && <span className="learn-right-mark">{t('learn.right')}</span>}
               </button>
             </span>
           ))}
         </div>
       ) : q.answer.kind === 'CHOICE' ? (
         <div className="learn-choices grid">
-          {q.answer.choices.map((c, i) => (
-            <button
-              key={i}
-              type="button"
-              disabled={result !== null}
-              aria-pressed={picked === i}
-              className={result ? (i === (q.answer as { correct: number }).correct ? 'right' : picked === i ? 'wrong' : '') : ''}
-              onClick={() => pick(i)}
-            >
-              <kbd className="learn-key" aria-hidden="true">
-                {i + 1}
-              </kbd>
-              <span className="learn-choice-label" {...(card.mode === 'GENDER' ? { lang: 'fr' } : {})}>
-                {c.label}
-              </span>
-            </button>
-          ))}
+          {q.answer.choices.map((c, i) => {
+            const right = result !== null && i === (q.answer as { correct: number }).correct;
+            return (
+              <button
+                key={i}
+                type="button"
+                disabled={result !== null}
+                aria-pressed={picked === i}
+                className={`learn-choice${result ? (right ? ' right' : picked === i ? ' wrong' : '') : ''}`}
+                onClick={() => pick(i)}
+              >
+                <kbd className="learn-key" aria-hidden="true">
+                  {i + 1}
+                </kbd>
+                <span className="learn-choice-label" {...(card.mode === 'GENDER' ? { lang: 'fr' } : {})}>
+                  {c.label}
+                </span>
+                {right && <span className="learn-right-mark">{t('learn.right')}</span>}
+              </button>
+            );
+          })}
         </div>
       ) : (
         <form
@@ -737,24 +764,24 @@ function QuestionView({
               </button>
             ))}
           </div>
-          <button type="submit" disabled={result !== null}>
+          <Button type="submit" variant="primary" disabled={result !== null}>
             {t('learn.check')}
-          </button>
+          </Button>
         </form>
       )}
-      {result && <Feedback item={item} verdict={result.verdict} outcome={result.outcome} say={voice ? say : null} />}
       <div className="learn-footer">
         <span className="learn-keys" aria-hidden="true">
           {t(result ? 'learn.keysAfter' : q.answer.kind === 'TYPED' ? 'learn.keysTyped' : 'learn.keys')}
         </span>
         {result ? (
-          <button type="button" className="learn-next primary" onClick={goNext}>
+          <Button variant="primary" chevron className="learn-next" onClick={goNext}>
             {t('learn.next')}
-          </button>
+          </Button>
         ) : (
-          <button type="button" onClick={onQuit}>
-            {t('learn.quit')}
-          </button>
+          // 「わからない」: the answer shown, scored as missed (no points, the card comes back).
+          <Button variant="secondary" className="learn-giveup" disabled={card.mode === 'SOUND' && voice === null} onClick={() => void submit('WRONG')}>
+            {t('learn.giveUp')}
+          </Button>
         )}
       </div>
       {paused !== null && (

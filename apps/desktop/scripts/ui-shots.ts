@@ -25,6 +25,7 @@ type Loc = {
   waitFor(o?: object): Promise<void>;
   inputValue(): Promise<string>;
   isEnabled(): Promise<boolean>;
+  isVisible(): Promise<boolean>;
   first(): Loc;
   selectOption(v: string): Promise<unknown>;
   setInputFiles(f: { name: string; mimeType: string; buffer: Buffer }): Promise<void>;
@@ -290,7 +291,7 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await page.locator('.learn-feedback').waitFor({ timeout: 60_000 });
     await shot('learn-answer');
     await page.locator('.learn-next').click();
-    await page.getByRole('button', { name: '終える' }).click();
+    await page.getByRole('button', { name: 'やめる' }).click();
     await page.locator('.learn-end').waitFor({ timeout: 60_000 });
     await page.waitForTimeout(1000); // the points count up (T11-05)
     await shot('learn-end');
@@ -424,7 +425,7 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     // Clicked in the page: on a paged screen the button can be on another page.
     await clickText('button', '観戦する');
     await page.getByRole('region', { name: '試合観戦' }).waitFor({ timeout: 120_000 });
-    await clickText('button', '4倍');
+    await clickText('button', '×4');
     await page.waitForTimeout(3000);
     await shot('match-watch-guide');
     await readGuide();
@@ -469,7 +470,7 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
         await shot('match-halftime');
       }
       await clickText('button', '後半へ');
-      await clickText('button', '結果まで');
+      await clickText('button', '結果だけ見る');
       await page.waitForTimeout(400);
     }
     await page.waitForTimeout(1200);
@@ -498,7 +499,7 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
   // The practice day's result (T12-13): on with 「次の予定へ」 until a practice day ends.
   await step('practice-result', async () => {
     await home();
-    for (let i = 0; i < 20 && !resultShot; i++) {
+    for (let i = 0; i < 30 && !resultShot; i++) {
       if ((await page.locator('.practice-result').count()) > 0) {
         await closeResult();
         break;
@@ -516,9 +517,22 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
         await closeResult();
         break;
       }
+      // A game day on the way: its result at once, then home again.
+      if ((await page.getByRole('region', { name: '試合観戦' }).count()) > 0) {
+        await clickText('button', '結果だけ見る');
+        await clickText('button', '後半へ');
+        await page.getByRole('button', { name: 'ホームに戻る' }).click({ timeout: 120_000 });
+        await page.waitForTimeout(600);
+        continue;
+      }
+      if ((await page.getByRole('button', { name: '観戦する' }).count()) > 0) {
+        await page.getByRole('button', { name: '観戦する' }).click();
+        await page.getByRole('region', { name: '試合観戦' }).waitFor({ timeout: 120_000 });
+        continue;
+      }
       const next = page.locator('.stage-main');
-      if ((await next.count()) && (await next.isEnabled())) await next.click();
-      for (let k = 0; k < 60 && (await page.locator('.practice-result, .week-growth, .stage-dialogue .choices button').count()) === 0; k++)
+      if ((await next.count()) && (await next.isVisible()) && (await next.isEnabled())) await next.click();
+      for (let k = 0; k < 60 && (await page.locator('.practice-result, .week-growth, .stage-dialogue .choices button, .match').count()) === 0; k++)
         await page.waitForTimeout(500);
     }
     if (!resultShot) throw new Error('no practice day came');

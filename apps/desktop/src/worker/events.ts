@@ -20,6 +20,7 @@ import { parseSeed } from '@etoile/engine';
 import { clubArt, playerBios, turnState, type SqlExecutor } from '@etoile/persistence';
 import type {
   CalendarData,
+  ChoiceEffect,
   EventOutcome,
   EventView,
   GameSettings,
@@ -338,7 +339,15 @@ export async function eventView(
     kind: e.kind,
     cast,
     scenes: scenes(e.scenes, cast),
-    choices: e.choices.map((c) => ({ id: c.id, text: fill(c.textJa, cast) })),
+    choices: e.choices.map((c) => {
+      // The marks of what a choice does (T12-15): the kind and the size, nothing hidden is told.
+      const effects = c.effects.flatMap((x): ChoiceEffect[] =>
+        x.type === 'AFFINITY' || x.type === 'MORALE' ? [{ type: x.type, size: x.size }] : x.type === 'FLAG' ? [] : [{ type: x.type }],
+      );
+      return { id: c.id, text: fill(c.textJa, cast), ...(effects.length ? { effects } : {}) };
+    }),
+    // A character's story: its episode (「第3話」) from the id's number.
+    ...(e.kind === 'STORY' && /_(\d+)$/.test(e.id) ? { episode: Number(/_(\d+)$/.exec(e.id)![1]) } : {}),
   };
 }
 

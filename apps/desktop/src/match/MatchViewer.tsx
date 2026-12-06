@@ -13,9 +13,10 @@ import { director, LAYER } from '../scene/director.ts';
 import { KeyNext } from '../a11y/KeyNext.tsx';
 import { useScene } from '../scene/useScene.ts';
 import type { GameplanPlan, MatchFinishData, MatchStartData, PlayView } from '../ipc/protocol.ts';
-import { t } from '../i18n/index.ts';
+import { t, type MessageKey } from '../i18n/index.ts';
 import { AbilityChip, tk } from '../players/parts.tsx';
-import { Icon, type IconName } from '../ui/icons/index.ts';
+import { Icon } from '../ui/icons/index.ts';
+import { GoldMark } from '../ui/game.tsx';
 import { usePortrait } from '../ui/media.ts';
 import { PagedFlow, useOneScreen } from '../ui/PagedFlow.tsx';
 import { MvpCard, RaceFx, raceMoment, type RaceMoment } from './RaceFx.tsx';
@@ -27,18 +28,34 @@ import {
   familyLine,
 } from '../tactics/Gameplan.tsx';
 
-export type Speed = 'normal' | 'fast' | 'key' | 'end' | 'pause';
-const SPEEDS: readonly Speed[] = ['normal', 'fast', 'key', 'end', 'pause'];
-/** The speeds' icons (T10-09: an icon and a short word). */
-const SPEED_ICON: Readonly<Record<Speed, IconName>> = { normal: 'play', fast: 'fast', key: 'star', end: 'finish', pause: 'pause' };
-/** Milliseconds per play (docs/06 §5.2: about 2.5 s, 4× about 0.6 s; key plays at the normal pace). */
+export type Speed = 'normal' | 'double' | 'fast' | 'end' | 'pause';
+/** The pace switch (T12-15): ×1, ×2, ×4; 「結果だけ見る」 and the pause beside it. */
+const PACES = ['normal', 'double', 'fast'] as const;
+type Pace = (typeof PACES)[number];
+/** Milliseconds per play (docs/06 §5.2: about 2.5 s, ×2 about 1.25 s, ×4 about 0.6 s). */
 export const DELAY: Readonly<Record<Speed, number>> = {
   normal: 2500,
+  double: 1250,
   fast: 600,
-  key: 2500,
   end: 0,
   pause: 0,
 };
+
+/** A play's tag on its card: what kind of play (a score or a turnover first). */
+export function playTag(p: Pick<PlayView, 'kind' | 'result' | 'scoreType' | 'turnover'>): string {
+  if (p.scoreType === 'TOUCHDOWN') return 'TD';
+  if (p.scoreType === 'SAFETY') return 'SAFETY';
+  if (p.result === 'INTERCEPTION') return 'INT';
+  if (p.result === 'FUMBLE' || p.turnover) return 'FUMBLE';
+  if (p.result === 'SACK') return 'SACK';
+  if (p.result.startsWith('PENALTY')) return 'PENALTY';
+  if (p.kind === 'RUN' || p.kind === 'PASS' || p.kind === 'PUNT' || p.kind === 'FIELD_GOAL') return p.kind;
+  if (p.kind === 'KICKOFF' || p.kind === 'ONSIDE_KICK' || p.kind === 'FREE_KICK') return 'KICKOFF';
+  return 'OTHER';
+}
+
+/** The tag's tone: a score gold, a turnover or a sack red, the rest violet. */
+const tagTone = (tag: string) => (tag === 'TD' || tag === 'FIELD_GOAL' || tag === 'SAFETY' ? 'gold' : tag === 'INT' || tag === 'FUMBLE' || tag === 'SACK' ? 'red' : 'violet');
 
 type Phase = 'first' | 'halftime' | 'second' | 'final';
 
@@ -82,12 +99,6 @@ export function spotText(ballOn: number): string {
   return ballOn < 50 ? t('match.own', { yd: ballOn }) : t('match.opp', { yd: 100 - ballOn });
 }
 
-/** The index of the next play to show: the next key play in key-play mode. */
-function nextIndex(plays: readonly PlayView[], shown: number, speed: Speed): number {
-  if (speed !== 'key') return shown + 1;
-  for (let i = shown; i < plays.length; i++) if (plays[i]!.key) return i + 1;
-  return plays.length;
-}
 
 /**
  * The field from the home team's left (docs/06 §5.3): 120 units wide (end zones 10 each); the
@@ -180,6 +191,23 @@ function Field({
         </marker>
       </defs>
     </svg>
+  );
+}
+
+/** A play as a white card (T12-15): its tag, the line, the yards; a tap opens 「このプレー」. */
+function PlayCard({ p, onOpen }: { p: PlayView; onOpen: () => void }) {
+  const tag = playTag(p);
+  const gain = (p.kind === 'RUN' || p.kind === 'PASS') && p.result !== 'INTERCEPTION';
+  return (
+    <button type="button" onClick={onOpen}>
+      <span className={`play-tag tone-${tagTone(tag)}`}>{t(`match.tag.${tag}` as MessageKey)}</span>
+      <span className="play-text">{p.text}</span>
+      {gain && (
+        <span className={`play-yd ds-num${p.yards < 0 ? ' loss' : ''}`}>
+          {t('match.yards', { yards: `${p.yards > 0 ? '+' : p.yards < 0 ? '−' : ''}${Math.abs(p.yards)}` })}
+        </span>
+      )}
+    </button>
   );
 }
 
@@ -364,6 +392,8 @@ export function MatchViewer({
   const [plays, setPlays] = useState<readonly PlayView[]>(start.plays);
   const [shown, setShown] = useState(0);
   const [speed, setSpeed] = useState<Speed>(initialSpeed);
+  // The pace to go back to after the pause.
+  const [pace, setPace] = useState<Pace>(PACES.includes(initialSpeed as Pace) ? (initialSpeed as Pace) : 'normal');
   const [phase, setPhase] = useState<Phase>('first');
   const [selected, setSelected] = useState<number | null>(null);
   const [plan, setPlan] = useState(start.halftime.plan);
@@ -397,7 +427,7 @@ export function MatchViewer({
       setShown(plays.length);
       return;
     }
-    const id = setTimeout(() => setShown(nextIndex(plays, shown, speed)), DELAY[speed]);
+    const id = setTimeout(() => setShown(shown + 1), DELAY[speed]);
     return () => clearTimeout(id);
   }, [phase, shown, plays, speed]);
 
@@ -430,7 +460,7 @@ export function MatchViewer({
     const rows: Row[] = [];
     let fold = 0;
     visible.forEach((p, i) => {
-      if ((speed === 'key' || !full) && !p.key) {
+      if (!full && !p.key) {
         fold++;
         return;
       }
@@ -440,7 +470,7 @@ export function MatchViewer({
     });
     if (fold) rows.push({ kind: 'fold', n: fold, at: visible.length });
     return rows.reverse();
-  }, [visible, speed, full]);
+  }, [visible, full]);
 
   const userScore = start.userSide === 'HOME' ? score.home : score.away;
   const oppScore = start.userSide === 'HOME' ? score.away : score.home;
@@ -459,23 +489,42 @@ export function MatchViewer({
     if (ended && result) director.cue('match.end', { outcome: result === 'W' ? 'win' : result === 'L' ? 'loss' : 'tie' });
   }, [ended, result]);
 
+  const off = phase === 'halftime';
   const speeds = phase !== 'final' && (
-    <div className="toolbar match-speeds" role="group" aria-label={t('match.speed')}>
-      {SPEEDS.map((sp) => (
-        <button
-          key={sp}
-          type="button"
-          aria-pressed={speed === sp}
-          disabled={phase === 'halftime'}
-          onClick={() => {
-            setSpeed(sp);
-            setSelected(null);
-          }}
-        >
-          <Icon name={SPEED_ICON[sp]} size={20} />
-          <span>{t(`match.speed.${sp}`)}</span>
-        </button>
-      ))}
+    <div className="match-speeds" role="group" aria-label={t('match.speed')}>
+      <span className="ds-seg violet match-paces">
+        {PACES.map((sp) => (
+          <button
+            key={sp}
+            type="button"
+            className="ds-seg-btn"
+            aria-pressed={speed === sp}
+            disabled={off}
+            onClick={() => {
+              setSpeed(sp);
+              setPace(sp);
+              setSelected(null);
+            }}
+          >
+            {t(`match.speed.${sp}`)}
+          </button>
+        ))}
+      </span>
+      <button
+        type="button"
+        className="ds-picker-round match-pause"
+        aria-label={t('match.speed.pause')}
+        aria-pressed={speed === 'pause'}
+        disabled={off}
+        onClick={() => setSpeed(speed === 'pause' ? pace : 'pause')}
+      >
+        <Icon name={speed === 'pause' ? 'play' : 'pause'} size={20} />
+      </button>
+      <button type="button" className="ds-btn secondary match-end" aria-pressed={speed === 'end'} disabled={off} onClick={() => setSpeed('end')}>
+        <span className="ds-btn-label">
+          <Icon name="finish" size={18} /> {t('match.speed.end')}
+        </span>
+      </button>
     </div>
   );
   const finalButtons = (
@@ -506,16 +555,14 @@ export function MatchViewer({
                 {t('match.collapsed', { n: r.n })}
               </li>
             ) : (
-              <li key={r.p.no} className={`${r.p.key ? 'key' : ''}${current?.no === r.p.no ? ' selected' : ''}`}>
-                <button
-                  type="button"
-                  onClick={() => {
+              <li key={r.p.no} className={`play-card${r.p.key ? ' key' : ''}${current?.no === r.p.no ? ' selected' : ''}`}>
+                <PlayCard
+                  p={r.p}
+                  onOpen={() => {
                     setSelected(r.p.no);
                     if (portrait) setPane('play');
                   }}
-                >
-                  {r.p.text}
-                </button>
+                />
               </li>
             ),
           )}
@@ -569,32 +616,48 @@ export function MatchViewer({
 
   return (
     <section className={`match${portrait ? ' match-one' : ''}`} aria-label={t('match.heading')}>
-      <header className="scoreboard" aria-live="polite">
-        <span className="sb-team" style={{ borderColor: start.home.colors.primary }}>
-          {start.home.abbr} <strong className="sb-score">{score.home}</strong>
-        </span>
-        <span aria-hidden="true">―</span>
-        <span className="sb-team" style={{ borderColor: start.away.colors.primary }}>
-          <strong className="sb-score">{score.away}</strong> {start.away.abbr}
-        </span>
+      <header className="scoreboard ds-scoreboard" aria-live="polite">
+        <div className="sb-row">
+          {(['HOME', 'AWAY'] as const).map((side) => {
+            const team = (
+              <span key={`${side}-team`} className={`sb-team ${side.toLowerCase()}`} style={{ ['--club' as string]: club(side).colors.primary }}>
+                {last?.offense === side && (
+                  <span className="sb-ball" aria-label={t('match.offense', { team: club(side).abbr })} role="img">
+                    <Icon name="ball" size={14} />
+                  </span>
+                )}
+                {club(side).abbr}
+              </span>
+            );
+            const num = (
+              <strong key={`${side}-score`} className="sb-score ds-num">
+                {side === 'HOME' ? score.home : score.away}
+              </strong>
+            );
+            return side === 'HOME' ? [team, num, <span key="dash" className="sb-dash" aria-hidden="true">―</span>] : [num, team];
+          })}
+        </div>
         {last && (
-          <span className="sb-situation">
-            <span>
+          <div className="sb-situation">
+            <span className="sb-clock ds-num">
               {last.period > 4
                 ? t('match.ot', { clock: clockText(last.clock) })
                 : t('match.quarter', { q: last.period, clock: clockText(last.clock) })}
             </span>
             {(last.kind === 'RUN' || last.kind === 'PASS') && (
-              <span>
-                {t('match.downDistance', {
-                  down: ordinal(last.down),
-                  distance: last.ballOn + last.distance >= 100 ? t('match.goal') : last.distance,
-                })}{' '}
-                {club(last.offense).abbr} {spotText(last.ballOn)}
-              </span>
+              <>
+                <span className="sb-down ds-num">
+                  {t('match.downDistance', {
+                    down: ordinal(last.down),
+                    distance: last.ballOn + last.distance >= 100 ? t('match.goal') : last.distance,
+                  })}
+                </span>
+                <GoldMark className="sb-spot">
+                  {club(last.offense).abbr} {spotText(last.ballOn)}
+                </GoldMark>
+              </>
             )}
-            <span>{t('match.offense', { team: club(last.offense).abbr })}</span>
-          </span>
+          </div>
         )}
       </header>
       <div className="match-stage">
@@ -605,9 +668,16 @@ export function MatchViewer({
         )}
       </div>
       {headline && phase !== 'final' && (
-        <p className={`match-headline${headline.scoreType ? ' scored' : ''}`} aria-live="polite">
-          {headline.text}
-        </p>
+        // The latest key play as a white card (T12-15): its tag, the line, the yards.
+        <div className={`match-headline play-card key${headline.scoreType ? ' scored' : ''}`} aria-live="polite">
+          <PlayCard
+            p={headline}
+            onOpen={() => {
+              setSelected(headline.no);
+              setPane('play');
+            }}
+          />
+        </div>
       )}
       {portrait ? (
         <>

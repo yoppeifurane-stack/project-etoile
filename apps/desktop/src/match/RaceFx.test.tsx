@@ -103,7 +103,7 @@ describe('the race screen (T12-06)', () => {
     const finish: MatchFinishData = { plays: [], final: { home: 7, away: 3 }, overtime: false, others: [], mvp };
     render(<MatchViewer start={start} initialSpeed="end" onFinish={async () => finish} onClose={() => {}} />);
     const view = screen.getByRole('region', { name: '試合観戦' });
-    expect(view.querySelector('.match-headline')!.textContent).toBe('ロングパス成功');
+    expect(view.querySelector('.match-headline .play-text')!.textContent).toBe('ロングパス成功');
     const log = within(view).getByRole('region', { name: '実況' });
     expect(within(log).getByText('ロングパス成功')).toBeTruthy();
     expect(within(log).queryByText('ラン2ヤード')).toBeNull();

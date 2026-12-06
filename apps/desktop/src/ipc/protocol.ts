@@ -1545,6 +1545,12 @@ export interface EventLine {
   readonly reward?: 'heart' | 'star' | 'up' | 'sparkle';
 }
 
+/** What a choice does, as a mark beside it (T12-15): the kind, and the size of an affinity or morale change. */
+export interface ChoiceEffect {
+  readonly type: 'AFFINITY' | 'MORALE' | 'KNACK' | 'COSTUME' | 'DATING';
+  readonly size?: 'S' | 'M' | 'L';
+}
+
 /** An event as the stage plays it (T6-09). */
 export interface EventView {
   readonly id: string;
@@ -1566,7 +1572,9 @@ export interface EventView {
     >
   >;
   readonly scenes: readonly EventLine[];
-  readonly choices: readonly { readonly id: string; readonly text: string }[];
+  readonly choices: readonly { readonly id: string; readonly text: string; readonly effects?: readonly ChoiceEffect[] }[];
+  /** A character's story: its episode number (「第3話」, T12-15). */
+  readonly episode?: number;
   /** A: the learning partner, in her own scene: a learned word comes back in a line (T6-14). */
   readonly partnerWord?: boolean;
 }

@@ -5,7 +5,8 @@
  * @see docs/02_gdd.md §10.11
  */
 import { collabProposals, type CollabMain, type CollabProposal } from '@etoile/learning';
-import { leagueClubs, type SqlExecutor } from '@etoile/persistence';
+import { clubArt, leagueClubs, playerBios, type SqlExecutor } from '@etoile/persistence';
+import type { MatchFace } from '../ipc/protocol.ts';
 import { collabPrompt } from '@etoile/core';
 import { content } from './content.ts';
 import { eventSettings } from './events.ts';
@@ -25,6 +26,36 @@ export interface CollabCard extends CollabProposal {
 export interface CollabCards {
   readonly fanService: number;
   readonly cards: readonly CollabCard[];
+  /** The two characters' faces by their key, for the cards' pictures (T12-15); none without a save. */
+  readonly faces?: Readonly<Record<string, MatchFace>>;
+}
+
+/** The main characters' faces (their generated portrait, their picture if imported) by key. */
+export async function collabFaces(db: SqlExecutor, keys: readonly string[]): Promise<Record<string, MatchFace>> {
+  const out: Record<string, MatchFace> = {};
+  const want = [...new Set(keys)].sort();
+  if (want.length === 0) return out;
+  const rows = await db.query(
+    `SELECT c.content_key, c.player_id, t.abbr FROM characters c JOIN players p USING (player_id)
+       JOIN teams t ON t.team_id = p.team_id WHERE c.content_key IN (${want.map(() => '?').join(',')}) ORDER BY c.content_key`,
+    want,
+  );
+  const byClub = new Map<string, { key: string; id: string }[]>();
+  for (const r of rows) {
+    const abbr = String(r['abbr']);
+    byClub.set(abbr, [...(byClub.get(abbr) ?? []), { key: String(r['content_key']), id: `P${Number(r['player_id'])}` }]);
+  }
+  for (const abbr of [...byClub.keys()].sort()) {
+    const bios = await playerBios(db, abbr);
+    const arts = await clubArt(db, abbr);
+    for (const { key, id } of byClub.get(abbr)!) {
+      const bio = bios.get(id);
+      if (!bio) continue;
+      const art = arts.get(id);
+      out[key] = { portrait: { seed: bio.portraitSeed, appearance: bio.appearance }, ...(art ? { art } : {}) };
+    }
+  }
+  return out;
 }
 
 /** The main characters as the pairing sees them. */
@@ -72,7 +103,8 @@ export async function collabCards(
 ): Promise<CollabCards> {
   const fanService = db ? (await eventSettings(db)).fanService : content().relationship.defaults.fanService;
   const cards = collabProposals({ partner: job.partner, mains: collabMains(), fanService, recent: job.recent, seed: job.seed }, collabMaterials());
-  return { fanService, cards: labelCards(cards) };
+  const faces = db ? await collabFaces(db, cards.flatMap((c) => [c.partner, c.guest])) : undefined;
+  return { fanService, cards: labelCards(cards), ...(faces ? { faces } : {}) };
 }
 
 /** What a request's prompt is made from (the stored request's keys). */

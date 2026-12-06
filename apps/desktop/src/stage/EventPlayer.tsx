@@ -5,9 +5,12 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { KEY_LAYER, choiceButtons, stepKeys, useKeyLayer } from '../a11y/keys.ts';
-import type { EventLine, EventOutcome, EventView } from '../ipc/protocol.ts';
+import type { ChoiceEffect, EventLine, EventOutcome, EventView } from '../ipc/protocol.ts';
 import { Icon } from '../ui/icons/index.ts';
-import { t } from '../i18n/index.ts';
+import { t, type MessageKey } from '../i18n/index.ts';
+import { Button } from '../ui/controls.tsx';
+import { ChoiceButton, GoldMark, NameTag, type Effect } from '../ui/game.tsx';
+import { Sheet } from '../ui/Sheet.tsx';
 import { playSe } from './audio.ts';
 
 /** Who stands on the stage for a line: the speaker, else cast role A. */
@@ -51,8 +54,20 @@ export function outcomeLines(o: EventOutcome): EventLine[] {
   ];
 }
 
+/** A choice's marks (T12-15): affinity a heart, morale a smile, a knack or an outfit the rise mark; the size in a word. */
+export function effectMarks(effects: readonly ChoiceEffect[] | undefined): Effect[] {
+  return (effects ?? []).map((x) => ({
+    kind: x.type === 'AFFINITY' || x.type === 'DATING' ? 'bond' : x.type === 'MORALE' ? 'morale' : 'skill',
+    text: x.size ? t(`event.size.${x.size}` as MessageKey) : t(`event.effect.${x.type}` as MessageKey),
+  }));
+}
+
+/** The time a line stays with 「オート」 on (ms). */
+export const AUTO_MS = 2400;
+
 export function EventPlayer({
   title,
+  episode,
   lines,
   choices,
   busy,
@@ -61,6 +76,8 @@ export function EventPlayer({
   onClose,
 }: {
   title?: string;
+  /** A character's story: 「第3話」 in gold before the title. */
+  episode?: number;
   lines: readonly EventLine[];
   /** With choices (or an empty list: 「続ける」), the last line asks; without, it closes. */
   choices?: EventView['choices'];
@@ -71,12 +88,21 @@ export function EventPlayer({
   onClose?: () => void;
 }) {
   const [i, setI] = useState(0);
+  const [auto, setAuto] = useState(false);
+  const [log, setLog] = useState(false);
   const key = lines.map((l) => l.text).join('\n');
   useEffect(() => setI(0), [key]);
   const line = lines[Math.min(i, lines.length - 1)];
   useEffect(() => onSpeaker?.(line?.speaker), [line?.speaker, onSpeaker]);
   const done = i >= lines.length - 1;
-  const speaker = line?.speaker === 'GM' ? t('event.gm') : line?.speaker === 'NARRATION' ? '' : (line?.name ?? '');
+  // 「オート」: the lines go on by themselves up to the choices.
+  useEffect(() => {
+    if (!auto || done || log) return;
+    const id = setTimeout(() => setI((n) => n + 1), AUTO_MS);
+    return () => clearTimeout(id);
+  }, [auto, done, i, log]);
+  const nameOf = (l: EventLine | undefined) => (l?.speaker === 'GM' ? t('event.gm') : l?.speaker === 'NARRATION' ? '' : (l?.name ?? ''));
+  const speaker = nameOf(line);
   const press = (f: () => void) => () => {
     playSe('click');
     f();
@@ -86,52 +112,89 @@ export function EventPlayer({
   const asking = done && !!choices && !!onChoose && choices.length > 0;
   const next = !done ? () => setI(i + 1) : choices && onChoose ? (choices.length > 0 ? undefined : () => onChoose()) : onClose;
   useKeyLayer(KEY_LAYER.dialogue, (e) => {
+    if (log) return 'pass';
     if (busy && done) return e.key === 'Enter' || e.key === ' ' || /^[1-9]$/.test(e.key) ? 'taken' : 'pass';
     return stepKeys(e, box.current, {
       next: next && press(next),
-      choices: asking ? choiceButtons(box.current?.querySelector('.choices') as HTMLElement | null) : undefined,
+      choices: asking ? choiceButtons(box.current?.querySelector('.event-choices') as HTMLElement | null) : undefined,
     });
   });
   return (
     <div ref={box} className="stage-dialogue event-dialogue" role="log" aria-label={title ?? t('event.heading')}>
-      {title && <p className="event-title muted">{title}</p>}
-      {speaker && <p className="event-speaker">{speaker}</p>}
-      {/* What came of it as a reward (T11-11): its mark, a little pop, gold. */}
-      {line?.reward ? (
-        <p key={i} className="event-reward" role="status">
-          <span className={`event-reward-mark ${line.reward}`} aria-hidden="true">
-            <Icon name={line.reward} size={22} />
-          </span>
-          {line.text}
-        </p>
-      ) : (
-        <p className={line?.speaker === 'NARRATION' ? 'event-narration' : undefined}>{line?.text}</p>
-      )}
-      <div className="choices">
-        {!done ? (
-          <button type="button" onClick={press(() => setI(i + 1))}>
-            {t('event.next')} ▼
-          </button>
-        ) : choices && onChoose ? (
-          choices.length > 0 ? (
-            choices.map((c) => (
-              <button key={c.id} type="button" disabled={busy} onClick={press(() => onChoose(c.id))}>
-                ▶ {c.text}
-              </button>
-            ))
-          ) : (
-            <button type="button" disabled={busy} onClick={press(() => onChoose())}>
-              {t('event.continue')}
-            </button>
-          )
+      <div className="event-top">
+        {title ? (
+          <p className="event-titletag">
+            {episode !== undefined && <GoldMark className="event-episode">{t('event.episode', { n: episode })}</GoldMark>}
+            <span className="event-title">{title}</span>
+          </p>
         ) : (
-          onClose && (
-            <button type="button" disabled={busy} onClick={press(onClose)}>
-              {t('event.close')}
-            </button>
-          )
+          <span />
         )}
+        <span className="event-tools">
+          <button type="button" className="ds-picker-round" aria-label={t('event.log')} onClick={() => setLog(true)}>
+            <Icon name="log" size={20} />
+          </button>
+          <button type="button" className="ds-picker-round" aria-label={t('event.auto')} aria-pressed={auto} onClick={() => setAuto(!auto)}>
+            <Icon name="auto" size={20} />
+          </button>
+        </span>
       </div>
+      {asking && (
+        <div className="choices event-choices">
+          {choices.map((c) => (
+            <ChoiceButton key={c.id} effects={effectMarks(c.effects)} disabled={busy} onClick={press(() => onChoose(c.id))}>
+              {c.text}
+            </ChoiceButton>
+          ))}
+        </div>
+      )}
+      <div className="event-talk">
+        {speaker && <NameTag name={speaker} className="event-speaker" />}
+        <div className={`ds-bubble event-bubble${speaker ? ' named' : ''}`}>
+          {/* What came of it as a reward (T11-11): its mark, a little pop, gold. */}
+          {line?.reward ? (
+            <p key={i} className="event-reward" role="status">
+              <span className={`event-reward-mark ${line.reward}`} aria-hidden="true">
+                <Icon name={line.reward} size={22} />
+              </span>
+              {line.text}
+            </p>
+          ) : (
+            <p className={line?.speaker === 'NARRATION' ? 'event-narration' : undefined}>{line?.text}</p>
+          )}
+          {!asking && (
+            <div className="choices event-next">
+              {!done ? (
+                <button type="button" className="event-more" aria-label={t('event.next')} onClick={press(() => setI(i + 1))}>
+                  <span aria-hidden="true">▼</span>
+                </button>
+              ) : choices && onChoose ? (
+                <Button variant="primary" disabled={busy} onClick={press(() => onChoose())}>
+                  {t('event.continue')}
+                </Button>
+              ) : (
+                onClose && (
+                  <Button variant="primary" disabled={busy} onClick={press(onClose)}>
+                    {t('event.close')}
+                  </Button>
+                )
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+      {log && (
+        <Sheet title={t('event.log')} onClose={() => setLog(false)} className="event-log">
+          <ol className="event-log-list">
+            {lines.slice(0, i + 1).map((l, k) => (
+              <li key={k} className={l.speaker === 'NARRATION' ? 'event-narration' : undefined}>
+                {nameOf(l) && <b>{nameOf(l)}</b>}
+                <span>{l.text}</span>
+              </li>
+            ))}
+          </ol>
+        </Sheet>
+      )}
     </div>
   );
 }

@@ -272,7 +272,7 @@ export function Stage({
   return (
     // While someone talks (an event, what came of it, the guide, an outing being arranged) the
     // commands step aside (T11-01): nothing looks pressable but greyed, the picture gets the room.
-    <section className={`stage ds-home${idle ? '' : ' talking'}`} data-scene={scene.key} aria-label={t('stage.heading')}>
+    <section className={`stage ds-home${idle ? '' : ' talking'}${event || shownOutcome ? ' in-event' : ''}`} data-scene={scene.key} aria-label={t('stage.heading')}>
       {backdrop}
       {/* The day (T12-13, docs/06 §3.2・§4.0): the week's badge, the date and the days to the game. */}
       <header className="stage-header home-top">
@@ -359,7 +359,7 @@ export function Stage({
           onBack={() => setInviting(inviting.partner ? {} : null)}
         />
       ) : event ? (
-        <EventPlayer title={event.title} lines={withPartner(event, partnerLine)} choices={event.choices} busy={busy} onSpeaker={setLine} onChoose={onChoose} />
+        <EventPlayer title={event.title} {...(event.episode !== undefined ? { episode: event.episode } : {})} lines={withPartner(event, partnerLine)} choices={event.choices} busy={busy} onSpeaker={setLine} onChoose={onChoose} />
       ) : shownOutcome ? (
         <EventPlayer lines={outcomeLines(shownOutcome.outcome)} busy={busy} onSpeaker={setLine} onClose={onDismiss} />
       ) : guiding && dashboard.user ? (
