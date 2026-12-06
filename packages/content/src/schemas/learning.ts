@@ -66,6 +66,20 @@ export const LearningSchema = z.strictObject({
     futureDays: z.number().int().positive(),
   }),
   /**
+   * The French rank (ADR-016, T12-07, docs/02 §10.10): a word is learned when its recognition card
+   * is in the Review state with at least `minStabilityDays` of stability; the levels by words
+   * learned, from A1 (0) up, in order. Only for show: no reward.
+   */
+  rank: z.strictObject({
+    learned: z.strictObject({ minStabilityDays: z.number().min(0) }),
+    levels: z
+      .array(z.strictObject({ cefr: z.enum(['A1', 'A2', 'B1', 'B2', 'C1']), words: z.number().int().min(0) }))
+      .min(2)
+      .refine((l) => l[0]!.words === 0 && l.every((x, i) => i === 0 || x.words > l[i - 1]!.words), 'levels start at 0 and rise'),
+  }),
+  /** Today's goal (T12-07): every card of today; a day with none asks this many answers. */
+  goal: z.strictObject({ emptyDayAnswers: z.number().int().positive() }),
+  /**
    * Uses in the game (T5-08, docs/02 §10.6): uses a game week by type, and each action's type,
    * cost and size (`exp` a skill, `gain` points, `weeks` sooner or long, `prospects` at once,
    * `chance` of a roll).

@@ -191,6 +191,20 @@ export function App({
 }) {
   const [store, setStore] = useState<SaveStore | null>(null);
   const learning = useMemo(() => (store?.learning ? learningApi(store.learning) : null), [store]);
+  /**
+   * The learning partner (T12-07): learning.db's choice (every save shares it), given to the open
+   * save; a partner this save named before is moved into learning.db once.
+   */
+  const loadPartner = async (): Promise<PartnerData> => {
+    if (!jobs) throw new Error('no game');
+    const key = learning ? await learning.partner() : undefined;
+    const d = (await jobs.run({ kind: 'partner', ...(key !== undefined ? { character: key } : {}) })).data;
+    if (learning && key === null && d.legacy) {
+      await learning.setPartner(d.legacy);
+      return (await jobs.run({ kind: 'partner', character: d.legacy })).data;
+    }
+    return d;
+  };
   const [jobs, setJobs] = useState<JobClient | null>(null);
   // Using learning points in the open game (T5-08): learning.db here, the effect in the worker.
   const uses = useMemo(
@@ -567,7 +581,7 @@ export function App({
             run(async () => setGameplan((await jobs.run({ kind: 'gameplan' })).data));
           if (section === 'CONTRACTS')
             run(async () => setContracts((await jobs.run({ kind: 'contracts' })).data));
-          if (section === 'VOCABULARY') run(async () => setPartner((await jobs.run({ kind: 'partner' })).data));
+          if (section === 'VOCABULARY') run(async () => setPartner(await loadPartner()));
           if (section === 'TRAINING')
             run(async () => setPractice((await jobs.run({ kind: 'practice' })).data));
           if (section === 'SCOUTING')
@@ -1084,7 +1098,10 @@ export function App({
                   ? {
                       data: partner,
                       club: data.user,
-                      choose: async (player) => setPartner((await jobs.run({ kind: 'setLearningPartner', player })).data),
+                      choose: async (character) => {
+                        await learning.setPartner(character);
+                        setPartner((await jobs.run({ kind: 'setLearningPartner', character })).data);
+                      },
                       session: async () => {
                         const r = (await jobs.run({ kind: 'partnerSession' })).data;
                         setPartner(r.data);

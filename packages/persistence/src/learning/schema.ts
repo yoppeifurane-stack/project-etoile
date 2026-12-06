@@ -106,4 +106,7 @@ export const LEARNING_MIGRATION_0001: readonly string[] = [
   `INSERT INTO learning_profile (id, settings_json) VALUES (1, '{}')`,
 ];
 
-export const LEARNING_MIGRATIONS: readonly (readonly string[])[] = [LEARNING_MIGRATION_0001];
+/** T12-07 (ADR-016): the French rank last shown (a rank-up is shown once). */
+export const LEARNING_MIGRATION_0002: readonly string[] = [`ALTER TABLE learning_profile ADD COLUMN french_rank_seen TEXT`];
+
+export const LEARNING_MIGRATIONS: readonly (readonly string[])[] = [LEARNING_MIGRATION_0001, LEARNING_MIGRATION_0002];

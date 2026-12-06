@@ -13,6 +13,7 @@ import {
   scoreTyped,
   withArticle,
   type BonusStrength,
+  type FrenchRank,
   type Mode,
   type PointType,
   type Question,
@@ -26,6 +27,7 @@ import { PartnerBox, type PartnerApi } from './Partner.tsx';
 import { PartnerStage } from './PartnerStage.tsx';
 import { partnerLine, pickBy } from './partnerLines.ts';
 import { EndScreen } from './EndScreen.tsx';
+import { GoalBar, ModeButtons, RankBadge, RankUp } from './Entrance.tsx';
 import { summarize, suggestUses, type Answered, type SessionSummary } from './endSummary.ts';
 import { PARTNER_SIZES, TALK_START, afterAnswer, crossedMilestone, lineFor, loadLearnPrefs, partnerSizeFor, saveLearnPrefs, type LearnPrefs, type TalkState } from './partnerTalk.ts';
 import { usePortrait } from '../ui/media.ts';
@@ -197,6 +199,16 @@ function Study({
   const learnedBefore = useRef<number | null>(null);
   const [tomorrow, setTomorrow] = useState<number | undefined>(undefined);
   const [endLine, setEndLine] = useState<PartnerLine | null>(null);
+  // The French rank (T12-07) and a rank-up waiting to be shown.
+  const [rank, setRank] = useState<FrenchRank | null>(null);
+  const [rankUp, setRankUp] = useState<FrenchRank | null>(null);
+  /** The rank read again; a step not yet shown is celebrated (the first one is recorded silently). */
+  const checkRank = async () => {
+    const r = await api.rank();
+    setRank(r.rank);
+    if (r.seen === null) await api.markRank(r.rank.cefr);
+    else if (r.up) setRankUp(r.rank);
+  };
   /**
    * A session over (T9-05): the jingle, tomorrow's reviews, her closing line (a milestone of words
    * learned has its own), her example of a word just learned and today's affinity (T6-14).
@@ -208,6 +220,7 @@ function Study({
     setBond(undefined);
     if (answered === 0) return;
     cue('learning.end', {});
+    void checkRank().catch(() => undefined);
     const stats = await api.stats();
     setTomorrow(stats.dueForecast[1] ?? 0);
     const after = stats.learnedByCefr.reduce((a, r) => a + r.learned, 0);
@@ -236,6 +249,7 @@ function Study({
   };
   useEffect(() => {
     refresh().catch((e: unknown) => setError(String(e)));
+    checkRank().catch(() => undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const running = session !== null;
@@ -245,9 +259,13 @@ function Study({
   }, [running, onSession]);
   if (error) return <p role="alert">{error}</p>;
   if (!today) return <Loading text={t('learn.loading')} />;
-  /** A session: minutes, reviews only (`null`), or today's study (every card, no time). */
-  const start = (minutes: number | null | 'TODAY') => {
-    const queue = minutes === null ? today.due : [...today.due, ...today.fresh];
+  /**
+   * A session: minutes, reviews only (`null`), today's study (every card, no time), or one form's
+   * cards of today (T12-07).
+   */
+  const start = (minutes: number | null | 'TODAY', mode?: Mode) => {
+    const all = minutes === null ? today.due : [...today.due, ...today.fresh];
+    const queue = mode ? all.filter((c) => c.mode === mode) : all;
     if (queue.length === 0) return;
     setDone(null);
     sessionKey.current = new Date().toISOString();
@@ -346,8 +364,16 @@ function Study({
       />
     );
   }
+  const closeRankUp = () => {
+    if (rankUp) void api.markRank(rankUp.cefr);
+    setRankUp(null);
+  };
   return (
     <div className="learn-start">
+      {rankUp && <RankUp rank={rankUp} onClose={closeRankUp} />}
+      {rank && <RankBadge rank={rank} />}
+      <GoalBar goal={today.goal} />
+      <ModeButtons offers={today.offers} onStart={(m) => start('TODAY', m)} />
       {partner && <PartnerBox api={partner} moment="GREET" {...(audio ? { onSpeak: (s: string) => void voice.speak(s) } : {})} />}
       <button
         type="button"

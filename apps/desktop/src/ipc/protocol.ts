@@ -59,11 +59,12 @@ export type WorkerJob =
   | { readonly kind: 'stage' }
   | { readonly kind: 'album' }
   | { readonly kind: 'memorials' }
-  | { readonly kind: 'partner' }
+  /** The learning partner (T12-07): `character` is learning.db's choice (undefined: not read yet). */
+  | { readonly kind: 'partner'; readonly character?: string | null }
   | { readonly kind: 'wardrobe'; readonly player: string }
   | { readonly kind: 'setDress'; readonly player: string; readonly outfit: string | null }
   | { readonly kind: 'buyCostume'; readonly ref: string; readonly player: string; readonly outfit: string; readonly amount: number }
-  | { readonly kind: 'setLearningPartner'; readonly player: string | null }
+  | { readonly kind: 'setLearningPartner'; readonly character: string | null }
   | { readonly kind: 'partnerSession' }
   | { readonly kind: 'setMemorialImage'; readonly id: number; readonly hash: string }
   | { readonly kind: 'setMemorialStyle'; readonly style: string }
@@ -1508,9 +1509,16 @@ export interface WardrobeData {
 
 /** The learning partner (T6-14, docs/02 §10.8). */
 export interface PartnerData {
+  /** Her picture: her player in this save, else the portrait of her looks (`playerId` empty). */
   readonly partner?: EventView['cast'][string];
-  /** The user's French speakers. */
-  readonly choices: readonly { readonly playerId: string; readonly name: string; readonly position: string; readonly level: number; readonly unique: boolean }[];
+  /** The partner's content id (learning.db's choice, kept in the save). */
+  readonly key?: string;
+  /** A partner named in this save before T12-07 (a content id), to move into learning.db. */
+  readonly legacy?: string;
+  /** The main characters (ADR-017: 16), whether she plays in this save, and on the club. */
+  readonly choices: readonly { readonly key: string; readonly name: string; readonly position: string; readonly level: number; readonly onClub: boolean; readonly here: boolean }[];
+  /** A session gives affinity in this save (she plays in it). */
+  readonly bonusHere: boolean;
   /** Today's affinity given already. */
   readonly givenToday: boolean;
   /** The affinity is given (the character layer shown). */

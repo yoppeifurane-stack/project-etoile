@@ -5,7 +5,15 @@
  */
 import {
   AUDIO_MODES,
+  dayGoal,
+  frenchRank,
+  modeOffers,
+  rankedUp,
   vocabFromCsv,
+  type Cefr,
+  type DayGoal,
+  type FrenchRank,
+  type ModeOffer,
   type CsvIssue,
   type QueueCard,
   type Verdict,
@@ -16,7 +24,12 @@ import {
   dayPoints,
   enabledItems,
   learnedItems,
+  learnedWords,
   exchangePoints,
+  partnerKey,
+  rankSeen,
+  setPartnerKey,
+  setRankSeen,
   installDeck,
   learningSettings,
   learningStats,
@@ -46,6 +59,20 @@ export interface TodayView {
   readonly capped: number;
   readonly cap: number;
   readonly wallet: Wallet;
+  /** Answers given today (T12-07). */
+  readonly answered: number;
+  /** The forms asked, each a big button: today's cards, the points' type and what they would bring. */
+  readonly offers: readonly ModeOffer[];
+  /** Today's goal: every card of today (docs/02 §10.10). */
+  readonly goal: DayGoal;
+}
+
+/** The French rank and the step last shown (T12-07). */
+export interface RankView {
+  readonly rank: FrenchRank;
+  readonly seen: Cefr | null;
+  /** A step above the one last shown (the rank-up to celebrate). */
+  readonly up: boolean;
 }
 
 export interface LearningApi {
@@ -61,6 +88,12 @@ export interface LearningApi {
   settings(): Promise<LearningSettings>;
   saveSettings(s: LearningSettings): Promise<void>;
   exchange(from: 'IT' | 'TD' | 'MP', to: 'IT' | 'TD' | 'MP', get: number): Promise<boolean>;
+  /** The French rank (T12-07) and the step last shown; `markRank` records one as shown. */
+  rank(): Promise<RankView>;
+  markRank(cefr: Cefr): Promise<void>;
+  /** The learning partner, a main character's content id shared by every save (T12-07). */
+  partner(): Promise<string | null>;
+  setPartner(key: string | null): Promise<void>;
 }
 
 /** The API over learning.db; `clock` is injectable for tests. */
@@ -76,7 +109,20 @@ export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date(
       // Without any voice, audio cards are not asked (they wait, docs/02 §10.9).
       const keep = (c: QueueCard) => audio || !AUDIO_MODES.has(c.mode);
       const p = await dayPoints(db, day());
-      return { due: q.due.filter(keep), fresh: q.fresh.filter(keep), capped: p.capped, cap: cfg.rewards.dailyCap, wallet: await walletBalances(db) };
+      const due = q.due.filter(keep);
+      const fresh = q.fresh.filter(keep);
+      const settings = await learningSettings(db, cfg);
+      const cards = [...due, ...fresh].map((c) => ({ mode: c.mode, isNew: c.memory.state === 0 }));
+      return {
+        due,
+        fresh,
+        capped: p.capped,
+        cap: cfg.rewards.dailyCap,
+        wallet: await walletBalances(db),
+        answered: p.reviews,
+        offers: modeOffers(settings.modes.filter((m) => audio || !AUDIO_MODES.has(m)), cards, cfg.rewards.dailyCap - p.capped, settings.bonusStrength, cfg.rewards),
+        goal: dayGoal(p.reviews, due.length + fresh.length, cfg.goal),
+      };
     },
     items: async () => (await ready(), enabledItems(db)),
     learned: async (limit) => (await ready(), learnedItems(db, limit)),
@@ -96,5 +142,14 @@ export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date(
     settings: async () => (await ready(), learningSettings(db, cfg)),
     saveSettings: (s) => saveLearningSettings(db, s),
     exchange: (from, to, get) => exchangePoints(db, from, to, get, now(), cfg),
+    rank: async () => {
+      await ready();
+      const rank = frenchRank(await learnedWords(db, cfg.rank), cfg.rank);
+      const seen = await rankSeen(db);
+      return { rank, seen, up: rankedUp(seen, rank.cefr, cfg.rank) };
+    },
+    markRank: async (cefr) => (await ready(), setRankSeen(db, cefr)),
+    partner: async () => (await ready(), partnerKey(db)),
+    setPartner: async (key) => (await ready(), setPartnerKey(db, key)),
   };
 }

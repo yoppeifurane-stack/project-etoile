@@ -103,3 +103,39 @@ describe('the question forms (T9-09)', () => {
     expect(screen.getByText(/新しい語は出ません/)).toBeTruthy();
   });
 });
+
+describe('the entrance (T12-07)', () => {
+  it('the rank badge, the goal bar and a big button per form; a form button asks only that form', async () => {
+    const api = await setup();
+    render(<Vocabulary api={api} voice={silent} />);
+    await screen.findByText('次の A2 まであと 500 語');
+    expect(screen.getByText('A1')).toBeTruthy();
+    expect(screen.getByText('今日の目標 0/15')).toBeTruthy();
+    const recog = screen.getByRole('button', { name: /^意味を選ぶ/ });
+    // Without a voice the listening form is not offered.
+    expect(screen.queryByRole('button', { name: /^聞いて意味を選ぶ/ })).toBeNull();
+    expect(recog.textContent).toMatch(/今日 \d+枚/);
+    expect(recog.textContent).toMatch(/IT \+\d+/);
+    expect(screen.getByRole('button', { name: /空所に入る語を選ぶ/ }).textContent).toMatch(/MP/);
+    // The first rank is recorded silently: no rank-up on the first visit.
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect((await api.rank()).seen).toBe('A1');
+    fireEvent.click(recog);
+    await screen.findByText('être');
+  });
+
+  it('a step above the one last shown is celebrated once', async () => {
+    const real = await setup();
+    let seen: string | null = 'A1';
+    const api = {
+      ...real,
+      rank: async () => ({ ...(await real.rank()), rank: { cefr: 'A2' as const, learned: 500, toNext: 700, progress: 0, next: { cefr: 'B1' as const, words: 1200 } }, seen: seen as 'A1' | null, up: seen === 'A1' }),
+      markRank: async (c: 'A1' | 'A2' | 'B1' | 'B2' | 'C1') => void (seen = c),
+    };
+    render(<Vocabulary api={api} voice={silent} />);
+    const dialog = await screen.findByRole('dialog', { name: 'フランス語ランクが A2 になりました' });
+    fireEvent.click(within(dialog).getByRole('button', { name: '閉じる' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(seen).toBe('A2');
+  });
+});
