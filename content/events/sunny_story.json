@@ -1,0 +1,1334 @@
+{
+  "id": "sunny_story",
+  "events": [
+    {
+      "id": "sunny_story_01",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "テキサスからもう一人",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        },
+        {
+          "role": "B",
+          "char": "eva"
+        }
+      ],
+      "requires": {},
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "weight": 8,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "トライアウトの日。段ボールだらけのクラブハウスの廊下に、ローラースケートの車輪の音が響いた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "角を曲がった瞬間、荷物を抱えたエヴァと、ポニーテールを揺らした選手が正面からぶつかった。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "いったぁ……ごめんね！ 一番乗りだと思ったのに、先客がいるなんて。……あれ、その話し方、もしかしてテキサス？",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……そっちも？ オースティンあたりの響きだね。まさか、ここで同郷に会うとは思わなかった。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "当たり！ サバンナ・ハート、OLB。サニーって呼んで。GMも、今日でちゃんと覚えてね。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "（くるりと回って指を空へ）見てて！ 次は私が主役だから！",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "talent",
+          "textJa": "テスト、楽しみにしている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "午後の計測。サニーの40ヤード走に、ストップウォッチを持ったコーチが二度、数字を見直した。粗いが、とにかく速い。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ね、言ったでしょ？ ……あ、さっきのポーズ、もう一回見る？",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "pose",
+          "textJa": "そのポーズ、フィールドで見せてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "もちろん！ サックのたびに決めるから、カメラの位置もよろしくね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "その前に、止まり方を覚えたほうがいいと思う。さっきの廊下みたいに。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_story_02",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "イサ姉のステップ",
+      "when": {
+        "phases": [
+          "PRESEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        },
+        {
+          "role": "B",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "after": [
+          "sunny_story_01"
+        ]
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "weight": 8,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "キャンプ三日目。パスラッシュの反復で、サニーはまた一番に飛び出し、また一番に外へ流された。",
+          "location": "camp"
+        },
+        {
+          "speaker": "A",
+          "textJa": "速さなら誰にも負けないのに！ なんで毎回、外に押し出されちゃうの？",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "速すぎるのよ、サニー。足だけ先に行って、腰が置いてけぼり。……いいわ、見てなさい。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "イサベラが右へ一歩、左へ半歩。腰を落としたまま、タンゴのようにするりとタックル役の外側へ抜けていく。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……今の、どうやったの？ ねえ、もう一回！ お願い、イサ姉！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "イサ姉？ ……ふふ、悪くない響きね。高くつくわよ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "extra",
+          "textJa": "二人で居残りをしてくれないか",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "日が落ちるまで、二つの影が芝の上で同じステップを刻み続けた。"
+            },
+            {
+              "speaker": "A",
+              "textJa": "一、二で溜めて、三で抜ける！ ……GM、今の見てた？ ちゃんと見ててよ！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "first_step",
+          "textJa": "派手さより、まずはその一歩だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "地味だなあ……。でも、イサ姉の一歩、すっごく格好よかった。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "地味でも、あれが私のものになるなら、やる！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_story_03",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "空いた外側",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "after": [
+          "sunny_story_02"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "weight": 8,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "プレシーズン初戦の翌日。映像室の画面に、サニーが持ち場を捨ててQBへ突っ込む場面が繰り返し映っている。",
+          "location": "office"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "彼女が空けた外側を、相手のRBが悠々と駆け抜けていった。30ヤードのゲイン。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……分かってる。私の担当はあのRBの外側だった。でもあの瞬間、QBまでまっすぐ道が見えたんだもん。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "サックできてたら、ハイライトの一番最初に映ってたのに。……できなかったけど。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "ten",
+          "textJa": "君が守る外側を、ほかの10人が信じている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "10人……。そっか。私が空けた穴は、私だけの穴じゃないんだ。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "次は持ち場で目立つ。それなら文句ないでしょ？",
+              "expression": "NORMAL"
+            }
+          ]
+        },
+        {
+          "id": "eyes",
+          "textJa": "道が見えたその目は、本物だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "え、怒らないの？ ……そういうこと言われたら、もっと頑張っちゃうじゃん。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "見えた道は、コーチに言ってから使う。約束する。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_story_04",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "ポンポンを置いた夜",
+      "when": {
+        "phases": [
+          "REGULAR"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "after": [
+          "sunny_story_03"
+        ],
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "weight": 8,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習帰りのカフェ。サニーはレモネードの炭酸が抜けていくのも構わず、ストローをくるくる回していた。",
+          "location": "cafe"
+        },
+        {
+          "speaker": "A",
+          "textJa": "私ね、大学のころはチアのキャプテンだったの。振り付けも全部自分で考えて、スタンドもすっごく盛り上がってた。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でもある日、フットボール部のスター選手に言われたんだ。「あんたたちは、ただの飾りでしょ」って。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "バレリア・リオス。今はマイアミのOLB。……向こうはたぶん、覚えてもいないと思う。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "その夜、ポンポンを置いたの。応援する側じゃなくて、応援される側になってやるって。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "not_decor",
+          "textJa": "今の君は、誰の飾りでもない",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "M",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。そう言ってもらえるの、ずっと待ってた気がする。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "あーもう、炭酸抜けちゃった！ GMのおごりで、もう一杯ね！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "cheer",
+          "textJa": "チアで鍛えたものは、全部生きている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "跳ぶ力も、体の向きの切り替えも、スタンドの空気を読むのも……。そっか、捨てたわけじゃないんだ。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "飾りだったんじゃない。準備してたんだね、私。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_story_05",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "本物の決めポーズ",
+      "when": {
+        "phases": [
+          "REGULAR"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        },
+        {
+          "role": "B",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "after": [
+          "sunny_story_04"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "weight": 8,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "水曜の実戦練習。「攻撃の顔」と「守備の顔」――記者が勝手につけた呼び名どおり、エヴァとサニーが向かい合う。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "エヴァ、今日こそ倒すからね！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "どうぞ。ただしポーズは、試合でサックしてから。練習で決められると、攻撃の士気が下がるので。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "その週末の試合、第4クォーター。イサ姉に教わった一歩で外を抜けたサニーが、相手のQBを芝に沈めた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "スタンドが沸く。サニーは立ち上がって腰に手を当て、人さし指を一本、まっすぐ夜空へ突き上げた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM！ 見てた!? 今の、ちゃんと私の持ち場から行ったんだからね！",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "best_pose",
+          "textJa": "最高のポーズだった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "でしょ!? 練習でエヴァに十回止められたぶん、一回で取り返したんだから。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "十二回。……でも、今日のは文句なし。おめでとう、サニー。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "assignment",
+          "textJa": "持ち場から行けたのが、何よりだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "うん。ポーズより、そっちを褒めてもらえるほうがうれしい……かも。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……「かも」だからね！ ポーズもちゃんと褒めてよ！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_story_06",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "「ごめん、誰？」",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        },
+        {
+          "role": "B",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "after": [
+          "sunny_story_05"
+        ],
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "weight": 8,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "マイアミ戦から二日。照明を落としたロッカールームの隅で、サニーがヘルメットを抱えて座り込んでいた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……試合のあと、バレリアに声をかけたの。「大学のチア、覚えてる？」って。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "返ってきたのは「ごめん、誰？」。笑っちゃうよね。あの言葉を抱えてたのは、私だけだったんだ。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……やっぱりここにいた。シャワーも浴びないで、何してるの。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "B",
+          "textJa": "相手が覚えてないなら、ちょうどいいじゃない。次は、忘れたくても忘れられない名前にしてあげればいいのよ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "イサ姉……。GMも、そう思う？",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "rematch",
+          "textJa": "次のマイアミ戦で、名前を刻もう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "M",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。フィールドの上で、もう一回自己紹介してやる。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "B",
+              "textJa": "その意気よ。それまで、ステップの居残りは毎晩ね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "bigger",
+          "textJa": "あの一言より、今の君のほうがずっと大きい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……泣いてないからね。目に汗が入っただけ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "B",
+              "textJa": "はいはい。ほら、立って。顔を洗ってらっしゃい。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_story_07",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "ハドルの真ん中",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "after": [
+          "sunny_story_06"
+        ],
+        "level": {
+          "A": 4
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "weight": 8,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "負けが込んだ週の練習。守備のハドルは静まり返り、誰も顔を上げようとしない。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "そのとき、サニーが輪の真ん中で手を打ち鳴らした。チアのころのように、おなかの底から声を響かせて。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はい、顔上げて！ 次のドライブを3回で止めたら、全員で決めポーズ！ 下手でもいいから！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "笑いが起き、こわばっていた肩がほぐれた。その日の守備練習は、シーズンでいちばん声が出ていた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM。私、今まで自分が目立つことばっかり考えてた。でもさっき、みんなが顔を上げたとき、サックより気持ちよかったの。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "face",
+          "textJa": "それが「守備の顔」だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "守備の顔……。うん、いい響き。エヴァにだけ、いい顔させてられないもんね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "captain",
+          "textJa": "チアのキャプテンの力だね",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "M",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。飾りなんかじゃなかった。あのころの私も、ちゃんとみんなを動かしてたんだ。",
+              "expression": "SERIOUS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_story_08",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "照明ひとつの本音",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "after": [
+          "sunny_story_07"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "weight": 8,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "シーズン最後の練習のあと。誰もいないスタジアムで、照明がひとつだけ、フィールドの真ん中を照らしていた。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、ちょっと付き合って。照明、一個だけ点けてもらったの。金曜の夜みたいでしょ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ずっと、光の真ん中にいれば平気だと思ってた。目立っていれば、もう誰にも「飾り」なんて言わせないって。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でも、あれって鎧だったんだね。脱いだら、怖がりのサニーが出てくるだけ。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "来年は、私のために叫ばれたいんじゃない。チームのために、私の名前を呼んでほしいの。……変かな。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "not_strange",
+          "textJa": "変じゃない。そういう選手を応援したい",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがと。じゃあ来年は、スタンド全部を埋めてみせる。GMの声のぶんも込みでね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "scared_too",
+          "textJa": "怖がりのサニーも、このチームの一員だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そういうの、反則。照明が一個しかなくてよかった。顔、見えないでしょ。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "よし！ もう平気。来年も、全部見ててよね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_story_09",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "背番号1が揺れるスタンド",
+      "when": {
+        "phases": [
+          "PRESEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "after": [
+          "sunny_story_08"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "weight": 8,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "2年目のキャンプ。公開練習のスタンドに、背番号1のユニフォームがいくつも揺れている。",
+          "location": "camp"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "「サニー！」の声に手を振り返したあと、サニーは給水テントの陰で、しばらく黙り込んでいた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……うれしいんだよ？ ずっと夢だったし。でも、去年みたいに一回ミスしても、笑っていられるのかなって。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "記事に「守備の顔」って書かれてた。顔って、崩れちゃいけないものでしょ。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "eleven",
+          "textJa": "顔はひとつじゃない。守備は11人だ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そっか。崩れそうなときは、イサ姉もみんなもいる。去年、そうやって立たせてもらったんだった。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "よし！ 午後の練習、サインもステップも全力でいく！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "smile",
+          "textJa": "去年の君は、笑ってミスを取り返した",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "S",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "取り返せたの、半分はイサ姉のおかげだけどね。……でも、うん。笑ってるほうが私らしい。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_story_10",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "二度目の自己紹介",
+      "when": {
+        "phases": [
+          "REGULAR"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        },
+        {
+          "role": "B",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "after": [
+          "sunny_story_09"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "weight": 8,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "マイアミとの再戦の翌日。練習場に来たサニーは、いつになく静かな顔でGMを待っていた。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "昨日、試合のあとでバレリアが来たの。ヘルメットを脇に抱えて、まっすぐ私のところまで。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "「思い出した。大学のチアのキャプテン。あのとき、ひどいことを言った。……悪かった」って。それだけ言って、握手して帰っていった。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "あの人らしい。謝るのも、タックルみたいに真正面から。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "それでね、最後に「あんたの外の一歩、厄介だった」って。……ずるいよね。そんなの、うれしいに決まってるじゃん。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "named",
+          "textJa": "君がフィールドで名乗ったからだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "size": "M",
+              "role": "A"
+            },
+            {
+              "type": "FLAG",
+              "flag": "sunny_miami_settled"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "うん。二度目の自己紹介、ちゃんと届いた。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "次はわたしの番。あの人には、まだ借りが七つあるので。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "same_pos",
+          "textJa": "これからは、同じOLB同士の勝負だね",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "KNACK",
+              "role": "A",
+              "levels": 1
+            },
+            {
+              "type": "FLAG",
+              "flag": "sunny_miami_settled"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "そう。もう恨みじゃなくて、勝負。同じポジションにあんなに強い人がいるの、ちょっと燃えてきた。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_story_11",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "スタンドを埋めた名前",
+      "when": {
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        },
+        {
+          "role": "B",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "after": [
+          "sunny_story_10"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "weight": 8,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "大一番の第4クォーター。エヴァのタッチダウンパスで逆転し、残り2分、守備がフィールドへ駆け出していく。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "B",
+          "textJa": "サニー、あとは任せた。攻撃の顔の仕事は、ここまで。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "まかせて。見てて！ 次は私が主役だから！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "3rd down。サニーの一歩が外を裂き、QBが崩れ落ちる。次の瞬間、スタンドから地鳴りのようなコールが湧き上がった。「サニー！ サニー！」"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合後のサイドライン。サニーは照明を見上げたまま、しばらく動けずにいた。"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM、聞こえた？ 私の名前。スタンドの全部から。",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "earned",
+          "textJa": "君が、呼ばせたんだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "正確には、守備の11人と攻撃の11人で。……でも、今夜はあなたの夜だよ、サニー。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "エヴァ……！ もう、泣かせないでよ！",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "pose",
+          "textJa": "ポーズは決めなかったのか？",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あ……忘れてた！ ……ううん、いいの。今日はポーズより、みんなと抱き合いたかったから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_story_12",
+      "kind": "STORY",
+      "trigger": "TALK",
+      "titleJa": "次の金曜日へ",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "after": [
+          "sunny_story_11"
+        ],
+        "level": {
+          "A": 5
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "weight": 8,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフシーズンの夜。誰もいないスタジアムのコンコースを、ローラースケートの音がぐるりと一周していく。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、やっと来た！ 見て、今日は照明、全部点けてもらったの。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "1年目は「飾り」を見返したくて、2年目は名前を呼ばれたくて。……で、ほんとに呼ばれちゃった。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "次はね、優勝の夜に、このスタンドでチーム全員の名前をコールしてもらうの。私の名前は、その中のひとつでいい。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……やっぱり、一番大きな声で呼ばれたいけど！ 見てて、次は私たちが主役だから！",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "watch",
+          "textJa": "その夜まで、ずっと見ている",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "約束だよ。GMの席、スタンドの一番いいところに取っておくから。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "toast",
+          "textJa": "レモネードで乾杯しよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "size": "M",
+              "role": "A"
+            },
+            {
+              "type": "FLAG",
+              "flag": "story_complete",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "知ってた？ チームの名前のエトワールって、フランス語で「星」なんだよ。……私たちの星に、乾杯！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "炭酸の泡が、照明の光を受けてはじけた。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
