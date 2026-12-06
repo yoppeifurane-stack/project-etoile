@@ -167,7 +167,12 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
       await shot(sec);
       const ts = await tabs();
       for (let i = 1; i < ts.length; i++) {
-        await clickText('.main [role=tab]:not([disabled])', ts[i]!);
+        // A tab inside another (the roster's カード under 一覧) shows only under its own: back to the first, then on.
+        if (!(await clickText('.main [role=tab]:not([disabled])', ts[i]!))) {
+          await clickText('.main [role=tab]:not([disabled])', ts[0]!);
+          await page.waitForTimeout(300);
+          if (!(await clickText('.main [role=tab]:not([disabled])', ts[i]!))) continue;
+        }
         await readGuide();
         await shot(`${sec}-${ts[i]}`);
       }
@@ -208,6 +213,7 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
       const v = await page.evaluate(() => (document.querySelector('.partner select option:nth-child(2)') as HTMLOptionElement | null)?.value ?? '');
       if (v) await partner.first().selectOption(v);
     }
+    await page.locator('.learn-today').waitFor({ timeout: 60_000 });
     await shot('learn-start');
     await page.getByRole('button', { name: '5分' }).click();
     await page.locator('.learn-question').waitFor({ timeout: 60_000 });
