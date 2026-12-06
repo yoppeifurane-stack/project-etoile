@@ -64,7 +64,7 @@ export function Finance({
               </button>
             </>
           ) : (
-            <button type="button" disabled={data.crisis} onClick={() => setConfirm(f.kind)}>
+            <button type="button" className="wrap" disabled={data.crisis} onClick={() => setConfirm(f.kind)}>
               {t('finance.upgrade', { to: f.next.to, cost: f.next.cost.toFixed(1), n: f.next.weeks, effect: effectText(f.kind, f.next.effect) })}
             </button>
           )
