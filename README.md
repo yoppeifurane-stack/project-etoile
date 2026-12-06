@@ -241,5 +241,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 11 | T11-00 pnpm ui-shots と round-0 の点検 | ✅ |
 | Phase 11 | T11-01 共通の操作部品（会話中はコマンドを隠す・タブは1つだけ選択中・上のバー） | ✅ |
 | Phase 11 | T11-02 縦画面の表と短い言葉（見出し・ボタンを折り返さない、デプスチャート） | ✅ |
+| Phase 11 | T11-03 見せ場のキャラ（キャラの色の光・名札・イベントの題・アルバム） | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
