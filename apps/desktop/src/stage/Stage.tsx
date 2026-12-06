@@ -4,7 +4,7 @@
  * hides the rest; the old dashboard and the other screens are reached from the commands.
  * @see docs/06_ui_ux.md §4.0
  */
-import { homeBackground } from '../home/background.ts';
+import { homeBackground, useHomeCollab } from '../home/background.ts';
 import { AssistantGuide, AssistantStagePicture } from '../help/AssistantGuide.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { KEY_LAYER, choiceButtons, stepKeys, useKeyLayer } from '../a11y/keys.ts';
@@ -225,7 +225,8 @@ export function Stage({
   };
   // What the home shows big (T12-00, ADR-016): one place decides, so the home and the collaboration
   // art (T12-10, which adds `collab` here while no event plays) stay out of each other's way.
-  const home = homeBackground({ ...(who ? { character: who } : {}), ...(data.memorial ? { memorial: data.memorial } : {}) });
+  const homeCollab = useHomeCollab();
+  const home = homeBackground({ ...(who ? { character: who } : {}), ...(data.memorial ? { memorial: data.memorial } : {}), ...(idle ? { collab: homeCollab } : {}) });
   const picture = (
     <div className="stage-picture">
       {guiding && dashboard.user ? (

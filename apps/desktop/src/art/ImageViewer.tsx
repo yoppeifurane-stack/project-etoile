@@ -14,6 +14,8 @@ export interface ViewerItem {
   readonly hash: string;
   /** The variant's name or the picture's caption. */
   readonly label: string;
+  /** Where it is served from when not the art library (a collab picture, T12-10). */
+  readonly url?: string;
 }
 
 /** The zoom's bounds and the double tap's zoom. */
@@ -211,7 +213,7 @@ export function ImageViewer({ items, start, onClose }: { items: readonly ViewerI
       <img
         key={item.hash}
         className="image-viewer-img"
-        src={wholeUrl(lib, item.hash)}
+        src={item.url ?? wholeUrl(lib, item.hash)}
         alt={item.label}
         draggable={false}
         style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})` }}

@@ -101,6 +101,8 @@ import type { VisualActions } from './players/VisualTab.tsx';
 import { VisualStatus } from './players/VisualStatus.tsx';
 import { saveMainFromFile } from './players/BulkAdd.tsx';
 import { useArt } from './art/library.ts';
+import { refreshHomeCollab } from './home/background.ts';
+import { AlbumCollabContext, type AlbumCollabApi } from './album/AlbumCollab.tsx';
 import { Practice } from './training/Practice.tsx';
 import { Contracts } from './contracts/Contracts.tsx';
 import { FreeAgents } from './contracts/FreeAgents.tsx';
@@ -283,6 +285,10 @@ export function App({
     [jobs],
   );
   const art = useArt();
+  // The home's collaboration art (T12-10): today's picture and the fixed one, from learning.db.
+  useEffect(() => {
+    if (learning) void refreshHomeCollab(learning, (h) => art.collabUrl(h)).catch(() => undefined);
+  }, [learning, art]);
   /** The visual tab's jobs per player (T3-12); a change refreshes the roster. */
   const visualActions = useMemo(() => {
     const cache = new Map<string, VisualActions>();
@@ -1226,6 +1232,24 @@ export function App({
         return true;
       }
     : null;
+  // The album's collab pictures (T12-10): the finished requests, labelled, served from art/collab.
+  const albumCollab = useMemo<AlbumCollabApi | null>(
+    () =>
+      learning && jobs
+        ? {
+            list: async () => {
+              const done = (await learning.collab()).requests.filter((r) => r.artHash);
+              const cards = done.length > 0 ? (await jobs.run({ kind: 'collabLabels', requests: done.map(collabKeys) })).data : [];
+              return done.map((r, i) => ({ request: r, card: cards[i], url: art.collabUrl(r.artHash ?? '') }));
+            },
+            setFavorite: async (id) => {
+              await learning.setFavorite(id);
+              await refreshHomeCollab(learning, (h) => art.collabUrl(h));
+            },
+          }
+        : null,
+    [learning, jobs, art],
+  );
   const alert = error && <p role="alert">{t('error.generic', { message: error })}</p>;
   // The worker could not load (T10-01): say so over everything, with the one way out.
   if (broken)
@@ -1246,11 +1270,13 @@ export function App({
   if (screen.name === 'game' && store && jobs)
     return (
       <CollabArtContext.Provider value={collabArt}>
-        <div className="app-game">
-          {body}
-          {alert}
-          <FxPlayer />
-        </div>
+        <AlbumCollabContext.Provider value={albumCollab}>
+          <div className="app-game">
+            {body}
+            {alert}
+            <FxPlayer />
+          </div>
+        </AlbumCollabContext.Provider>
       </CollabArtContext.Provider>
     );
   return (

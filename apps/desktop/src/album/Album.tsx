@@ -12,8 +12,9 @@ import { Icon } from '../ui/icons/index.ts';
 import { ImageViewer, type ViewerItem } from '../art/ImageViewer.tsx';
 import { dayLabel } from '../stage/Stage.tsx';
 import { weekday } from '@etoile/core';
+import { AlbumCollab, useAlbumCollab } from './AlbumCollab.tsx';
 
-type Tab = 'pictures' | 'memorials' | 'events';
+type Tab = 'pictures' | 'memorials' | 'collab' | 'events';
 
 const dateText = (d: string) => `${d.slice(0, 4)}・${dayLabel(d, weekday(d))}`;
 
@@ -29,6 +30,9 @@ export function Album({
   memorialActions?: MemorialActions;
 }) {
   const [tab, setTab] = useState<Tab>('pictures');
+  // The collab pictures (T12-10), from learning.db when the app gives it.
+  const collab = useAlbumCollab();
+  const tabs: readonly Tab[] = ['pictures', ...(memorials && memorialActions ? (['memorials'] as const) : []), ...(collab ? (['collab'] as const) : []), 'events'];
   const [who, setWho] = useState<string | null>(null);
   const [open, setOpen] = useState<{ items: readonly ViewerItem[]; start: number } | null>(null);
   const shown = data.characters.filter((c) => who === null || c.id === who);
@@ -47,13 +51,15 @@ export function Album({
     <section className="album" aria-label={t('album.heading')}>
       {viewer}
       <div className="tabs" role="tablist">
-        {(memorials && memorialActions ? (['pictures', 'memorials', 'events'] as const) : (['pictures', 'events'] as const)).map((x) => (
+        {tabs.map((x) => (
           <button key={x} type="button" role="tab" aria-selected={tab === x} onClick={() => setTab(x)}>
-            {t(`album.tab.${x}`)}
+            {x === 'collab' ? t('collab.album.tab') : t(`album.tab.${x}`)}
           </button>
         ))}
       </div>
-      {tab === 'memorials' && memorials && memorialActions ? (
+      {tab === 'collab' && collab ? (
+        <AlbumCollab api={collab} />
+      ) : tab === 'memorials' && memorials && memorialActions ? (
         <Memorials data={memorials} actions={memorialActions} onOpen={(hash) => setOpen({ items: [{ hash, label: t('album.memorial') }], start: 0 })} />
       ) : (
       <>

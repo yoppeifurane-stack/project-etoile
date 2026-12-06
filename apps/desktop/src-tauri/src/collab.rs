@@ -52,6 +52,22 @@ pub fn import(art_dir: &Path, bytes: &[u8]) -> Result<CollabArt, String> {
     Ok(CollabArt { hash, format: ext.to_string(), width: w, height: h })
 }
 
+/// Every stored collab picture: its file name (`<hash>.<ext>`) and path, by name (T12-10, the
+/// pictures' zip carries them).
+pub fn list(art_dir: &Path) -> Vec<(String, PathBuf)> {
+    let Ok(rd) = fs::read_dir(art_dir.join("collab")) else { return Vec::new() };
+    let mut out: Vec<(String, PathBuf)> = rd
+        .filter_map(|e| e.ok())
+        .filter_map(|e| {
+            let name = e.file_name().to_string_lossy().to_string();
+            let (hash, ext) = name.split_once('.')?;
+            (check_hash(hash).is_ok() && ["png", "jpeg", "webp"].contains(&ext)).then(|| (name, e.path()))
+        })
+        .collect();
+    out.sort();
+    out
+}
+
 /// The stored collab picture of a hash and its format.
 pub fn find(art_dir: &Path, hash: &str) -> Option<(PathBuf, ImageFormat)> {
     [("png", ImageFormat::Png), ("jpeg", ImageFormat::Jpeg), ("webp", ImageFormat::WebP)]

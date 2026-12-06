@@ -142,4 +142,13 @@ export const LEARNING_MIGRATION_0003: readonly string[] = [
   )`,
 ];
 
-export const LEARNING_MIGRATIONS: readonly (readonly string[])[] = [LEARNING_MIGRATION_0001, LEARNING_MIGRATION_0002, LEARNING_MIGRATION_0003];
+/** 0004 (T12-10): today's collab picture, one a day (the same all day once picked). */
+export const LEARNING_MIGRATION_0004: readonly string[] = [
+  `CREATE TABLE collab_today (
+    local_date TEXT    PRIMARY KEY,
+    request_id INTEGER NOT NULL REFERENCES collab_requests(request_id),
+    line       INTEGER NOT NULL
+  )`,
+];
+
+export const LEARNING_MIGRATIONS: readonly (readonly string[])[] = [LEARNING_MIGRATION_0001, LEARNING_MIGRATION_0002, LEARNING_MIGRATION_0003, LEARNING_MIGRATION_0004];

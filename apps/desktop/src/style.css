@@ -5314,3 +5314,24 @@ th {
     font-size: 1.15rem;
   }
 }
+/* T12-10: today's collab picture, its background, the album's collab pictures. */
+.collab-today { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); background: rgba(10, 16, 32, 0.82); }
+.collab-today-panel { display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(100%, 48rem); max-height: 100%; color: #fff; text-align: center; }
+.collab-today-title { margin: 0; font-size: 1.3rem; font-weight: 900; color: var(--gold-hi); letter-spacing: 0.08em; }
+.collab-today-art { min-height: 0; max-width: 100%; max-height: 62vh; object-fit: contain; border-radius: 14px; box-shadow: 0 0 0 3px var(--gold), 0 0 28px rgba(246, 220, 138, 0.7); animation: collab-today-in 0.5s ease-out; }
+.collab-today-line { margin: 0; padding: 10px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.12); line-height: 1.5; }
+.collab-today-line b { margin-right: 4px; color: var(--gold-hi); }
+.collab-today .primary { min-height: 44px; min-width: 8rem; }
+@keyframes collab-today-in { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+:root[data-motion='reduce'] .collab-today-art { animation: none; }
+@media (prefers-reduced-motion: reduce) { .collab-today-art { animation: none; } }
+.learn-start.has-today { position: relative; isolation: isolate; }
+.learn-today-bg { position: absolute; inset: 0; z-index: -1; background: center / cover no-repeat; opacity: 0.22; pointer-events: none; border-radius: inherit; }
+.learn-today-open { min-height: 44px; margin: 4px auto; padding: 4px 16px; border-radius: 999px; color: #3a2a00; background: var(--gold-hi); font-weight: 800; }
+.collab-album li { display: flex; flex-direction: column; gap: 4px; }
+.collab-album img { width: 120px; height: 160px; object-fit: cover; border-radius: 10px; }
+.collab-album li.rarity-SSR img { box-shadow: 0 0 0 2px var(--gold), 0 0 12px rgba(246, 220, 138, 0.8); }
+.collab-album .collab-badge { display: inline-block; padding: 0 6px; border-radius: 6px; font-size: 0.8rem; }
+.collab-home { min-height: 44px; font-size: 0.85rem; }
+.collab-home.on { background: var(--gold-hi); color: #3a2a00; font-weight: 800; }
+.collab-album-help { font-size: 0.85rem; }

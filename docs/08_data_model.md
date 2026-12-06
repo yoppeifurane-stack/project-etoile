@@ -1019,6 +1019,18 @@ CREATE TABLE collab_requests (            -- 依頼書（3案から選んだ1つ
 
 - コラボの数え方（T12-08）：`recordReview` が報酬を記録するバッチで、入ったポイント（`daily_learning` に足した分）を `collab_progress.points` に足し、300を超えた分だけ `collab_tickets` を作る（同じバッチ＝二重に数えない）。表は learning.db のマイグレーション 0003。
 - 依頼書の `prompt`（T12-09）：依頼書の画面を開いたとき、開いているセーブの外見・FACE SHEET・画風・ファンサービスから作り、変わっていれば保存する。`art_hash`・`imported_at` は絵を取り込んだとき（`setCollabArt`）。
+- `favorite`（T12-10）：ホームの背景に固定する絵（1枚だけ。絵のある依頼書だけ）。
+- 今日の1枚（T12-10、マイグレーション 0004）：
+
+```sql
+CREATE TABLE collab_today (
+  local_date TEXT    PRIMARY KEY,   -- 端末の日付
+  request_id INTEGER NOT NULL REFERENCES collab_requests(request_id),
+  line       INTEGER NOT NULL       -- 添える一言の番号
+);
+```
+
+  今日の目標を達成したときに1行（同じ日は選び直さない）。絵を外した依頼書の行は無いものとして扱う。
 - 券・依頼書・絵はすべてのセーブで共通（learning.db）。チームの強さに影響しないので、`learning_spends` の2段階処理（§11.1）は要らない。
 
 ### 11.1 2つのDBにまたがる使用処理

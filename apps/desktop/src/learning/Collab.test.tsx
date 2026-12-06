@@ -7,7 +7,9 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { browserSaveStore } from '../save-slots/browser-store.ts';
 import { learningApi } from './api.ts';
 import { Vocabulary, type Voice } from './Vocabulary.tsx';
-import type { CollabCardsApi } from './Collab.tsx';
+import { CollabTodayView, TODAY_LINES, type CollabCardsApi } from './Collab.tsx';
+import { loadHomeCollab, refreshHomeCollab } from '../home/background.ts';
+import { AlbumCollab, type AlbumCollabApi } from '../album/AlbumCollab.tsx';
 import { CollabArtContext, collabIdOf } from './CollabSheet.tsx';
 import { BulkAdd } from '../players/BulkAdd.tsx';
 import type { CollabCard } from '../worker/collab.ts';
@@ -108,5 +110,57 @@ describe('collab tickets (T12-08)', () => {
     const v = await api.collab();
     expect(v.tickets).toHaveLength(0);
     expect(v.requests.map((r) => [r.partner, r.guest, r.scene, r.rarity, r.fanService])).toEqual([['chloe', 'mio', 'CHAMPIONS', 'SSR', 1]]);
+
+    // T12-10: the goal met, today's picture is the one with the partner in it — once, then kept.
+    expect(await api.todayArt()).toBeNull();
+    const picked = await api.pickToday('mio', TODAY_LINES);
+    expect([picked?.request.requestId, picked?.fresh]).toEqual([1, true]);
+    expect((await api.pickToday('mio', TODAY_LINES))?.fresh).toBe(false);
+    const home = await refreshHomeCollab(api, (h) => `/collab/${h}`);
+    expect(home.today?.requestId).toBe(1);
+    expect(home.favorite).toBeUndefined();
+    await api.setFavorite(1);
+    expect((await loadHomeCollab(api, (h) => h)).favorite?.requestId).toBe(1);
+    cleanup();
+    // The learning screen again: today's picture behind it and a button to see it big, with her line.
+    render(<Vocabulary api={api} voice={silent} collab={cardsApi} />);
+    fireEvent.click(await screen.findByRole('button', { name: '今日の1枚' }));
+    const today = await screen.findByRole('dialog', { name: '今日の1枚' });
+    expect(within(today).getByRole('img', { name: 'クロエとミオのコラボの絵' })).toBeTruthy();
+    expect(within(today).getByText('クロエ')).toBeTruthy();
+    fireEvent.click(within(today).getByRole('button', { name: '閉じる' }));
+    expect(screen.queryByRole('dialog', { name: '今日の1枚' })).toBeNull();
+  });
+});
+
+describe("today's picture's line (T12-10)", () => {
+  it('names the other one in the picture', () => {
+    render(<CollabTodayView url="/x.png" card={card('mio', 'ミオ', 'SSR', 'CHAMPIONS', '優勝の紙吹雪')} partner="mio" line={1} onClose={() => undefined} />);
+    expect(screen.getByText('ミオ')).toBeTruthy();
+    expect(screen.getByText(/クロエとの1枚/)).toBeTruthy();
+  });
+});
+
+describe("the album's collab pictures (T12-10)", () => {
+  it('both names, the scene, the rarity; full screen; fixed as the home background and back', async () => {
+    let fav: number | null = null;
+    const req = (id: number) => ({
+      requestId: id, ticketId: id, partner: 'chloe', guest: 'eva', scene: 'CAFE_STUDY', costume: 'CASUAL', pose: 'SELFIE', framing: 'MEDIUM',
+      rarity: 'SR' as const, fanService: 1, prompt: '', createdAt: '', artHash: 'a'.repeat(64), importedAt: '', favorite: fav === id,
+    });
+    const albumApi: AlbumCollabApi = {
+      list: async () => [{ request: req(5), card: card('eva', 'エヴァ', 'SR', 'CAFE_STUDY', 'カフェで単語帳'), url: '/collab/a.png' }],
+      setFavorite: async (id) => void (fav = id),
+    };
+    render(<AlbumCollab api={albumApi} />);
+    expect(await screen.findByText('カフェで単語帳')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'ホームの背景にする' }));
+    await screen.findByRole('button', { name: '固定をやめる（今日の1枚だけ）' });
+    expect(fav).toBe(5);
+    fireEvent.click(screen.getByRole('button', { name: '固定をやめる（今日の1枚だけ）' }));
+    await screen.findByRole('button', { name: 'ホームの背景にする' });
+    expect(fav).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'クロエとエヴァ「カフェで単語帳」を全画面で見る' }));
+    expect(document.querySelector('.image-viewer-img')?.getAttribute('src')).toBe('/collab/a.png');
   });
 });
