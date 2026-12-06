@@ -1,0 +1,798 @@
+{
+  "id": "sunny_date",
+  "events": [
+    {
+      "id": "sunny_date_01",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "隣のレーンの応援団",
+      "when": {
+        "locations": [
+          "bowling"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "土曜の夜のボウリング場。隣のレーンでは、会社帰りらしい四人組がガターを連発して、すっかり静かになっていた。",
+          "location": "bowling"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ねえGM、あそこ、お通夜みたいじゃない？ ほっとけない。ちょっと行ってくる！",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "数分後。サニーの手拍子と即席のコールに合わせて、四人組の最後の一人が投げた球が、ピンをまとめてなぎ倒した。",
+          "location": "bowling"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ナイス・ストライーク！ ……ふふ、応援する側も、たまには悪くないね。さ、次はGMの番。あっちのレーンからもコールもらう？",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "chant",
+          "textJa": "せっかくだから、両方のレーンでコールを頼む",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "任せて！ はい、みんなー、GMの名前で行くよ！ ……外したら、私が代わりにポーズ決めといてあげる。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "quiet",
+          "textJa": "静かに投げさせてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えー、つまんない！ ……でも了解。そのかわり、ストライク取ったら私がひとりで騒ぐからね。それは止められないから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_date_02",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "屋台のテキサス自慢",
+      "when": {
+        "locations": [
+          "food_stall"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 75,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の屋台通り。サニーは串に刺さった揚げ物の屋台の前で、腕を組んで仁王立ちしていた。",
+          "location": "food_stall"
+        },
+        {
+          "speaker": "A",
+          "textJa": "揚げたピクルスに、揚げたチーズ……悪くない。でもね、テキサスのステートフェアには、揚げたバターがあるの。バターだよ？",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あと、ハラペーニョの激辛串。地元じゃ度胸試しの定番なんだ。……GM、勝負する？ 先に水を飲んだほうの負け！",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "duel",
+          "textJa": "受けて立つ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "三本目で、ふたり同時に水へ手を伸ばした。",
+              "location": "food_stall"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ひ、引き分け！ 引き分けだからね！ ……GM、意外と根性あるじゃん。テキサスに連れて帰っても恥ずかしくない。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "story",
+          "textJa": "ステートフェアの話を聞かせてくれ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいよ！ 大きな観覧車があってね、チアの仲間と毎年乗ったの。……思い出すと、ちょっと帰りたくなる。でも今は、ここがホームだから。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_date_03",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "スクリーンの中のチア",
+      "when": {
+        "locations": [
+          "cinema"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "romance": 0,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "映画館を出たところ。話題のロマンティック・コメディを観たあと、サニーはさっきから黙ってポップコーンの空き箱をつぶしていた。",
+          "location": "cinema"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……チアの役、また「主人公の恋人で、台詞は三つ」だった。笑ってばっかりで、練習のシーンなんて一秒もないの。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "チアって、ほんとはめちゃくちゃきついんだよ。人を投げて、受け止めて、毎日あざだらけ。……ごめん、デートなのに語っちゃった。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "agree",
+          "textJa": "それは映画のほうが分かっていない",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "でしょ！？ ……うん、言ってくれてありがと。なんか、すっとした。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "いつか私が主役の映画ができたら、練習シーンだけで一時間にしてもらう！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "next",
+          "textJa": "次は、選手が主役の映画を観に行こう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "賛成！ 汗と泥まみれのやつね。……で、観終わったら私のほうがかっこいいって言うこと。約束ね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_date_04",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "落下写真のよそ見",
+      "when": {
+        "locations": [
+          "amusement_park"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遊園地のフリーフォールの出口。モニターに、落下の瞬間の写真が映し出されている。",
+          "location": "amusement_park"
+        },
+        {
+          "speaker": "A",
+          "textJa": "見て見て、私、落ちながらダブルピースしてる！ 完璧！ これは買うしか……",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "写真の中のサニーは満面の笑み。その隣で、GMの顔だけがカメラではなく、彼女のほうを向いていた。",
+          "location": "amusement_park"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ねえ。なんで落ちてる最中に、こっち見てるの。カメラ、反対だよ。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "honest",
+          "textJa": "楽しそうな顔を、近くで見たかった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……っ、そういうの、不意打ちで言わないで。フリーフォールより落ちたんだけど、今。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "二枚買う。一枚はGMの。……捨てたら怒るから。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "scared",
+          "textJa": "怖くて、どこを見ればいいか分からなかった",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えー、うそでしょ！ 怖いときに私の顔見るって、どういうこと？ ……まあいいや。この写真は、今日の勝利の証拠ね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_date_05",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "新しいリボン",
+      "when": {
+        "locations": [
+          "shopping"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "週末のショッピングモール。サニーはヘアアクセサリーの店で、大きなリボンを両手にひとつずつ持って鏡をにらんでいた。",
+          "location": "shopping"
+        },
+        {
+          "speaker": "A",
+          "textJa": "金と、深い青。……チームカラーで行くか、私の星の色で行くか。ずっとこのリボンだったから、替えるの、ちょっと勇気いるんだよね。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえGM。……結んでみてくれない？ 自分でやると、いつもの形になっちゃうから。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "tie",
+          "textJa": "ポニーテールに、そっと結んでみる",
+          "intimate": true,
+          "acceptLevel": 3,
+          "refusal": [
+            {
+              "speaker": "A",
+              "textJa": "……あ、やっぱ待って！ 頼んでおいて何だけど、首の後ろ見られるの、思ったより恥ずかしい。自分でやる！",
+              "expression": "SHY"
+            }
+          ],
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "首筋の近くで指を動かすあいだ、サニーは鏡越しにも目を合わせようとしなかった。",
+              "location": "shopping"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……うん。ちょっと曲がってるけど、これがいい。結び直さないでね。今日はこのまま帰る。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "mirror",
+          "textJa": "鏡を持つから、自分で結んでみてくれ",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "了解、鏡係さん！ ……ほら、どっちが似合う？ 正直に！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "青か。……ふふ、GMが選んだ色って言いふらしちゃおっと。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_date_06",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "ストライクを取ったら",
+      "when": {
+        "locations": [
+          "bowling"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 5
+        },
+        "after": [
+          "sunny_story_08"
+        ],
+        "relation": {
+          "A": "NOT_DATING"
+        },
+        "dating": "OPEN"
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "いつものボウリング場。照明が落ちてブラックライトのナイトボウリングが始まると、サニーのリボンが青白く光った。",
+          "location": "bowling"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえGM、賭けしよ。私が次でストライク取ったら、言いたいことがひとつあるの。……取れなかったら、なし。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "いつもの決めポーズの予告もなく、サニーは静かに助走に入った。ピンが、一本残らず倒れる。",
+          "location": "bowling"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ポーズ、忘れちゃった。それどころじゃないや。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "私、ずっと誰かに見てほしくて騒いでた。でも今は、スタンドの何万人より、GMひとりに見ててほしいの。……好き。GMとしてじゃなくて、隣にいてほしい人として。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "textJa": "自分も、同じ気持ちだ",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "DATING",
+              "role": "A"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ほんと？ ほんとに？ やば、今になって膝が震えてきた。ストライクより、こっちのほうが百倍緊張した。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ今のが、私の人生でいちばんのハイライトね。……今度はちゃんと、決めポーズする。GMの前で。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "as_is",
+          "textJa": "大切に思っている。でも、今の関係のままでいたい",
+          "decline": true,
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……そっか。うん、ちゃんと答えてくれて、ありがと。言えてすっきりした。ほんとだよ。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ次のフレームは、いつもの私で行くね。……見てて、GM。ガターでもポーズは決めるから！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_date_07",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "ふたり一組のフロートリレー",
+      "when": {
+        "locations": [
+          "night_pool"
+        ],
+        "months": [
+          6,
+          7,
+          8
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "romance": 1,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ネオンが水面に揺れる、夏の夜のナイトプール。DJが「ペア対抗・フロートリレー、参加者募集！」と叫んだ瞬間、サニーの手がまっすぐ上がった。",
+          "location": "night_pool"
+        },
+        {
+          "speaker": "A",
+          "textJa": "はいはい、出ます！ ペアはこの人！ ……GM、ラッシュガード借りてきて。大丈夫、フロートに乗ってくれれば、私が押して泳ぐから！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "きらめく水の上を、サニーは大きな星形のフロートを押して猛然と進む。ゴールの瞬間、プールサイドから歓声が上がった。",
+          "location": "night_pool"
+        },
+        {
+          "speaker": "A",
+          "textJa": "優勝ーっ！ ……はあ、はあ。ねえ、今の、ふたりで取ったんだよ。私ひとりの手柄じゃなくて。……なんか、それがいちばん嬉しいかも。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "team",
+          "textJa": "最高のペアだった。次も組もう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……うん。次も、その次も。ペアの予約、入れとくね。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……あ、今のはリレーの話だから！ たぶん！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "pose",
+          "textJa": "優勝の決めポーズは、ふたりでやろう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいね！ じゃあ、私が星で、GMは……土台！ せーの！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "フロートの上でバランスを崩し、ふたりそろって水しぶきの中へ落ちた。笑い声が、夜空まで響いた。",
+              "location": "night_pool"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunny_date_08",
+      "kind": "DATE",
+      "trigger": "OUTING",
+      "titleJa": "甲板のワン・ウーマン・チア",
+      "when": {
+        "locations": [
+          "cruise"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "relation": {
+          "A": "DATING"
+        },
+        "level": {
+          "A": 4
+        }
+      },
+      "romance": 2,
+      "fanService": 0,
+      "repeatable": false,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夕暮れの湖をめぐる遊覧船。赤い峡谷に夕日が沈みかけたころ、サニーがバッグから金色のポンポンをひとつ取り出した。",
+          "location": "cruise"
+        },
+        {
+          "speaker": "A",
+          "textJa": "チアをやめたとき、ポンポンはもう振らないって決めてたの。応援する側じゃなくて、される側になりたくて。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でもね、最近わかった。誰かを本気で応援したくなるのって、悪くない。……だから今日だけ、復活。観客は一人だけ。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "NARRATION",
+          "textJa": "甲板の端で、サニーは短い振りを踊りきった。最後の決めポーズの先にいたのは、カメラでもスタンドでもなく、GMだった。",
+          "location": "cruise"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ゴー、ゴー、GM！ ……ふふ。あなたの毎日を、いちばん近くで応援する係。立候補していい？",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "chant",
+          "textJa": "「サニー！」と、名前をコールで返す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "L"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "他の乗客まで手拍子を始め、湖の上に彼女の名前が響いた。",
+              "location": "cruise"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ずるい。スタジアムより先に、ここで夢が叶っちゃった。この声、一生覚えとく。",
+              "expression": "SHY"
+            }
+          ]
+        },
+        {
+          "id": "hand",
+          "textJa": "手を取って、「次は自分が応援する番だ」と言う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……じゃあ、交代制ね。私はグラウンドで、あなたはスタンドで。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "でも船を降りるまでは、手、このまま。応援の延長戦だから。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ],
+      "art": {
+        "scene": "on the deck of a sightseeing boat, holding a single gold pom-pom high in a playful cheer pose, her high ponytail and big ribbon blowing in the wind, beaming at the club's general manager seen from behind",
+        "place": "sightseeing boat on a desert lake ringed by red canyons",
+        "time": "sunset"
+      }
+    }
+  ]
+}
