@@ -16,6 +16,7 @@ import {
 } from '@etoile/core';
 import { t } from '../i18n/index.ts';
 import { tk } from './parts.tsx';
+import { Button, FilterChip, Picker, Segmented } from '../ui/controls.tsx';
 
 const BUILDS: readonly Build[] = ['SLIM', 'ATHLETIC', 'STRONG', 'HEAVY'];
 
@@ -52,9 +53,9 @@ export function AppearanceEditor({
         <p>
           {appearanceLine(appearance, memo)}{' '}
           {editable && (
-            <button type="button" onClick={() => setDraft({ a: appearance, memo })}>
+            <Button variant="secondary" onClick={() => setDraft({ a: appearance, memo })}>
               {t('look.edit')}
-            </button>
+            </Button>
           )}
         </p>
       </section>
@@ -67,22 +68,11 @@ export function AppearanceEditor({
     values: readonly T[],
     prefix: string,
     on: (v: T) => void,
-  ) => (
-    <label>
-      {label}
-      <select value={value} onChange={(e) => on(e.target.value as T)}>
-        {values.map((v) => (
-          <option key={v} value={v}>
-            {tk(`${prefix}.${v}`)}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
+  ) => <Picker label={label} value={value} options={values.map((v) => ({ id: v, label: tk(`${prefix}.${v}`) }))} onChange={on} />;
   return (
     <section className="card appearance-editor" aria-label={t('look.heading')}>
       <h3>{t('look.heading')}</h3>
-      <div className="prompt-options">
+      <div className="prompt-options look-options">
         {pick(t('look.hairColor'), a.hairColor, HAIR_COLORS, 'look.hairColor', (v) =>
           set({ hairColor: v }),
         )}
@@ -90,8 +80,16 @@ export function AppearanceEditor({
           set({ hairStyle: v, hairLength: LENGTH_OF[v] }),
         )}
         {pick(t('look.eye'), a.eyeColor, EYE_COLORS, 'look.eye', (v) => set({ eyeColor: v }))}
-        {pick(t('look.build'), a.build, BUILDS, 'look.build', (v) => set({ build: v }))}
-        <label>
+        <div className="look-row">
+          <span className="look-label">{t('look.build')}</span>
+          <Segmented
+            label={t('look.build')}
+            value={a.build}
+            options={BUILDS.map((v) => ({ id: v, label: tk(`look.build.${v}`) }))}
+            onChange={(v) => set({ build: v })}
+          />
+        </div>
+        <label className="look-row look-skin">
           {t('look.skinOf', { n: a.skinTone })}
           <input
             type="range"
@@ -102,25 +100,27 @@ export function AppearanceEditor({
           />
         </label>
       </div>
-      <fieldset className="features">
-        <legend>{t('look.features')}</legend>
-        {FEATURES.map((f) => (
-          <label key={f}>
-            <input
-              type="checkbox"
-              checked={a.features.includes(f)}
-              onChange={(e) =>
-                set({
-                  features: e.target.checked
-                    ? FEATURES.filter((x) => x === f || a.features.includes(x))
-                    : a.features.filter((x) => x !== f),
-                })
-              }
-            />
-            {tk(`look.feature.${f}`)}
-          </label>
-        ))}
-      </fieldset>
+      <div className="features">
+        <span className="look-label">{t('look.features')}</span>
+        <div className="ds-chips" role="group" aria-label={t('look.features')}>
+          {FEATURES.map((f) => {
+            const on = a.features.includes(f);
+            return (
+              <FilterChip
+                key={f}
+                pressed={on}
+                onClick={() =>
+                  set({
+                    features: on ? a.features.filter((x) => x !== f) : FEATURES.filter((x) => x === f || a.features.includes(x)),
+                  })
+                }
+              >
+                {tk(`look.feature.${f}`)}
+              </FilterChip>
+            );
+          })}
+        </div>
+      </div>
       <label className="memo">
         {t('look.memo')}
         <input
@@ -130,18 +130,16 @@ export function AppearanceEditor({
         />
       </label>
       <div className="toolbar">
-        <button
-          type="button"
+        <Button
+          variant="primary"
           onClick={async () => {
             await onSave(draft.a, draft.memo);
             setDraft(null);
           }}
         >
           {t('look.save')}
-        </button>
-        <button type="button" onClick={() => setDraft(null)}>
-          {t('visual.cancel')}
-        </button>
+        </Button>
+        <Button onClick={() => setDraft(null)}>{t('visual.cancel')}</Button>
       </div>
     </section>
   );

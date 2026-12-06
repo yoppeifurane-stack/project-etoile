@@ -25,6 +25,9 @@ describe('contracts screen (T4-05)', () => {
     const onRelease = vi.fn(async () => {});
     render(<Contracts data={data} onOffer={onOffer} onRelease={onRelease} />);
     expect(screen.getByText('$42.30M')).toBeTruthy();
+    // Row cards (T12-16), no table.
+    expect(document.querySelector('table, select')).toBeNull();
+    expect(screen.getByRole('list', { name: 'ロースター' }).querySelectorAll('.ds-rowcard')).toHaveLength(4);
     expect(screen.getByText('要求 $18.50M')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '交渉' }));
     fireEvent.change(screen.getByLabelText('年俸（$M）'), { target: { value: '16' } });

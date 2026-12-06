@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { FinanceData } from '../ipc/protocol.ts';
 import { Finance } from './Finance.tsx';
+import { choose, pickerValue } from '../ui/testControls.ts';
 
 const data: FinanceData = {
   year: 2027, cash: 32.5, loan: 0, loanMax: 50, loanRate: 0.05, crisis: false, popularity: 65, market: 5,
@@ -30,21 +31,28 @@ describe('finance screen (T4-10)', () => {
     expect(screen.getByText('Lv3へ工事中（あと4ターン）')).toBeTruthy();
     expect(screen.getByText('最大レベル')).toBeTruthy();
     expect(screen.getByText('収容 61,000人')).toBeTruthy();
+    // The ledger and the facilities are row cards (T12-16), no table.
+    expect(document.querySelector('table')).toBeNull();
+    expect(screen.getByRole('list', { name: '施設' }).querySelectorAll('.ds-rowcard')).toHaveLength(5);
     fireEvent.click(screen.getByRole('button', { name: 'Lv3へ（$25.0M・6ターン → 練習経験値 ×1.13）' }));
     expect(screen.getByText('Lv3へ $25.0M・6ターンで発注しますか？')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '発注する' }));
     await waitFor(() => expect(onUpgrade).toHaveBeenCalledWith('TRAINING'));
-    fireEvent.change(screen.getByLabelText('スカウト予算（年）'), { target: { value: '6.5' } });
+    expect(pickerValue('スカウト予算（年）')).toBe('$4.00M');
+    choose('スカウト予算（年）', '$6.50M');
     await waitFor(() => expect(onBudget).toHaveBeenCalledWith(6.5));
   });
 
   it('in the crisis: the warning, no orders; a refused order says so', async () => {
     render(<Finance data={{ ...data, crisis: true, cash: -12, loan: 50 }} onUpgrade={async () => {}} onBudget={async () => {}} />);
     expect(screen.getByRole('alert').textContent).toContain('経営危機');
-    for (const b of screen.getAllByRole('button')) expect((b as HTMLButtonElement).disabled).toBe(true);
+    // Every order is off (the budget's picker stays usable, as its pull-down did).
+    const orders = screen.getAllByRole('button').filter((b) => !b.hasAttribute('aria-haspopup'));
+    expect(orders.length).toBe(3);
+    for (const b of orders) expect((b as HTMLButtonElement).disabled).toBe(true);
     cleanup();
     render(<Finance data={data} onUpgrade={async () => { throw new Error('no'); }} onBudget={async () => {}} />);
-    fireEvent.click(screen.getAllByRole('button')[0]!);
+    fireEvent.click(screen.getByRole('button', { name: /^Lv3へ（\$25\.0M/ }));
     fireEvent.click(screen.getByRole('button', { name: '発注する' }));
     expect(await screen.findByText('発注できません（資金と借入の余裕、経営危機を確かめてください）。')).toBeTruthy();
   });

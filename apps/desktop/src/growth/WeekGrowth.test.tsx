@@ -49,6 +49,11 @@ describe('the week\'s growth (T10-08)', () => {
     expect(top.textContent).toContain('短距離精度');
     expect(top.querySelector('.icon-target')).toBeTruthy();
     expect(rows[0]!.textContent).toContain('UP!');
+    // T12-16: the shared parts — the face in its ring, the UP! stamp, a row card, the main button.
+    expect(rows[0]!.querySelector('.ds-face')).toBeTruthy();
+    expect(rows[0]!.querySelector('.ds-upstamp')).toBeTruthy();
+    expect(rows[0]!.classList.contains('ds-rowcard')).toBe(true);
+    expect(within(sheet).getByRole('button', { name: 'OK' }).classList.contains('ds-btn')).toBe(true);
     expect(rows[0]!.textContent).toContain('OVR 60→61');
     // the next four as chips (a rank's change shown, the trained one marked), the rest counted
     const chips = rows[0]!.querySelectorAll('.growth-chip');

@@ -1,0 +1,337 @@
+/* T12-16 (docs/06 §3.2): the league screens on the shared parts. Loaded after screens.css. */
+
+/* ===== Shared by the league screens: the panel, the row card's lines, the labelled numbers ===== */
+.lg-screen {
+  display: grid;
+  gap: var(--ds-gap);
+}
+.lg-screen h2 {
+  margin: 0;
+}
+.lg-panel {
+  padding: 10px 12px;
+}
+.lg-panel h3 {
+  margin: 0 0 8px;
+  color: var(--ds-violet-3);
+  font-size: 1rem;
+  font-weight: 800;
+}
+.lg-screen .ds-rowcard {
+  break-inside: avoid;
+  color: var(--ds-ink);
+}
+.lg-screen .ds-rowcard.mine {
+  border-color: var(--ds-violet-1);
+  background: var(--ds-violet-soft);
+}
+.lg-name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-weight: 800;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.lg-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  color: var(--ds-ink-2);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.lg-sub {
+  display: block;
+  color: var(--ds-ink-2);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.lg-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+}
+.lg-item-label {
+  color: var(--ds-ink-2);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.lg-item b {
+  color: var(--ds-ink);
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+.lg-place {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--ds-r-badge);
+  background: var(--ds-groove);
+  color: var(--ds-violet-3);
+  font-size: 1rem;
+  font-weight: 800;
+}
+.lg-row.mine .lg-place {
+  background: var(--ds-violet);
+  color: #ffffff;
+}
+.lg-value {
+  color: var(--ds-violet-3);
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+.lg-value-box {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.1;
+}
+.lg-screen .swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+}
+.lg-screen .ds-chip-static.generated {
+  background: var(--ds-groove);
+  color: var(--ds-ink-2);
+}
+.lg-abilities {
+  display: inline-flex;
+  gap: 2px;
+  font-size: 1rem;
+}
+
+/* ===== League (§4.10) ===== */
+.league .leaders {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--ds-gap);
+}
+.league .ds-picker {
+  max-width: 420px;
+}
+
+/* ===== Schedule (§4.9) ===== */
+.sched-turn {
+  flex: none;
+  min-width: 4.5em;
+  color: var(--ds-violet-3);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+.sched-result {
+  font-size: 0.85rem;
+}
+.sched-result.win {
+  background: var(--ds-ok-bg);
+  color: var(--ds-ok-ink);
+}
+.sched-result.loss {
+  background: #fdece4;
+  color: var(--ds-danger);
+}
+.sched-result.tie {
+  background: var(--ds-groove);
+  color: var(--ds-ink-2);
+}
+.schedule .sched-open {
+  min-height: 44px;
+  padding: 4px 14px;
+  font-size: 0.85rem;
+}
+
+/* ===== Match report (§4.9) ===== */
+.report .toolbar .ds-btn {
+  min-height: 44px;
+}
+.report .card {
+  padding: 10px 12px;
+}
+.report .card h3 {
+  margin: 0 0 8px;
+  color: var(--ds-violet-3);
+}
+.report .ds-rowcards {
+  gap: 6px;
+}
+.report .ds-rowcard {
+  margin: 0;
+  padding: 6px 10px;
+}
+.report .team-stats .lg-item {
+  min-width: 5.5em;
+  justify-content: flex-end;
+}
+.report .rp-stat .lg-name {
+  font-size: 0.85rem;
+}
+.report .rp-sign {
+  font-weight: 800;
+}
+.report .plus {
+  color: var(--ds-ok-ink);
+}
+.report .minus {
+  color: var(--ds-danger);
+}
+.report .ds-chip-static.plus {
+  background: var(--ds-ok-bg);
+}
+.report .ds-chip-static.minus {
+  background: #fdece4;
+}
+.report .team-tag {
+  min-width: 0;
+  opacity: 1;
+}
+.report .player-stats h4 {
+  margin: 8px 0 4px;
+  color: var(--ds-ink-2);
+  font-size: 0.8rem;
+}
+.report .rp-drive .drive-bar-cell {
+  position: relative;
+  flex: 1 0 100%;
+  height: 10px;
+  min-width: 0;
+  border-radius: var(--ds-r-pill);
+  background: color-mix(in srgb, var(--ds-ok) 16%, #ffffff);
+  overflow: hidden;
+}
+.report .rp-drive .drive-bar {
+  top: 0;
+  height: 100%;
+  border-radius: var(--ds-r-pill);
+}
+.report .drive-TD .rp-drive-result {
+  background: var(--ds-gold);
+  color: var(--ds-gold-ink);
+}
+.report .drive-FG .rp-drive-result {
+  background: var(--ds-ok-bg);
+  color: var(--ds-ok-ink);
+}
+.report .key-plays {
+  padding-left: 0;
+}
+.report .rp-play {
+  display: block;
+  padding: 0;
+}
+.report .rp-play-open {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ds-ink);
+  font: inherit;
+  text-align: left;
+}
+.report .rp-play-open[aria-expanded='true'] {
+  background: var(--ds-violet-soft);
+}
+.report .rp-play-open .lg-name {
+  font-size: 0.85rem;
+}
+.report .rp-play-detail {
+  padding: 0 10px 8px;
+}
+.report .key-plays .this-play {
+  margin: 4px 0 0;
+}
+.report .ability-list {
+  padding: 0;
+}
+
+/* ===== Dashboard (§4.1) ===== */
+.dashboard .dash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 0;
+}
+.dashboard .dash-todo {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dashboard .dash-todo .ds-toggle {
+  border: 2px solid var(--ds-rim-soft);
+  border-radius: 16px;
+  background: #ffffff;
+}
+.dashboard .lg-news {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* ===== History (§4.16) ===== */
+.history .ds-picker {
+  max-width: 420px;
+}
+.history .hs-awards {
+  display: grid;
+  gap: 1px;
+  margin-top: 2px;
+}
+.history .hs-playoff.champion {
+  background: var(--ds-gold);
+  color: var(--ds-gold-ink);
+}
+.history .wins-chart .bar {
+  fill: var(--ds-violet-1);
+}
+.history .wins-chart .bar.generated {
+  fill: var(--ds-ink-3);
+}
+.history .wins-chart .bar.champion {
+  fill: var(--ds-gold-2);
+}
+.history .wins-chart text {
+  fill: var(--ds-ink-2);
+}
+
+/* ===== Week growth (§4.0): row cards with the rank's colour on the left ===== */
+.week-growth .growth-row.ds-rowcard {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 0 8px;
+  padding: 6px 10px;
+  border-left: 6px solid var(--rank-color, var(--ds-rim));
+  box-shadow: var(--ds-shadow);
+}
+.week-growth .growth-name {
+  color: var(--ds-ink);
+}
+.week-growth .growth-pos,
+.week-growth .growth-from,
+.week-growth .growth-arrow,
+.week-growth .growth-more,
+.week-growth .growth-rest {
+  color: var(--ds-ink-2);
+}
+.week-growth .growth-to {
+  color: var(--ds-violet-3);
+}
+.week-growth .growth-chip {
+  background: var(--ds-groove);
+  color: var(--ds-ink);
+}
+.week-growth .growth-up {
+  top: -6px;
+  right: 8px;
+}

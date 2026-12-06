@@ -54,7 +54,7 @@ import { Feedback, GenderBadge, fmt } from './Card.tsx';
 import { Uses } from './Uses.tsx';
 import type { UsesApi } from './uses.ts';
 import { Loading } from '../ui/Loading.tsx';
-import { Button } from '../ui/controls.tsx';
+import { Button, Segmented, Toggle } from '../ui/controls.tsx';
 import learningJson from '../../../../content/learning.json';
 import type { RewardConfig } from '@etoile/learning';
 
@@ -812,40 +812,40 @@ function Stats({ api }: { api: LearningApi }) {
     <div className="learn-stats">
       <p>{t('learn.stats.days', { n: s.daysThisMonth })}</p>
       <p>{s.retention === null ? t('learn.stats.noRetention') : t('learn.stats.retention', { n: Math.round(s.retention * 100) })}</p>
-      <table>
-        <caption>{t('learn.stats.learned')}</caption>
-        <tbody>
+      {/* T12-16: row cards in white panels instead of tables. */}
+      <div className="ds-panel learn-stats-panel">
+        <h4>{t('learn.stats.learned')}</h4>
+        <ul className="ds-rowcards" aria-label={t('learn.stats.learned')}>
           {s.learnedByCefr.map((r) => (
-            <tr key={r.cefr ?? '-'}>
-              <th>{r.cefr ?? t('learn.stats.userWords')}</th>
-              <td>{t('learn.stats.words', { n: r.learned, of: r.total })}</td>
-            </tr>
+            <li key={r.cefr ?? '-'} className="ds-rowcard learn-stat-row">
+              <b className="learn-stat-name">{r.cefr ?? t('learn.stats.userWords')}</b>
+              <span className="learn-stat-value">{t('learn.stats.words', { n: r.learned, of: r.total })}</span>
+            </li>
           ))}
-        </tbody>
-      </table>
-      <table>
-        <caption>{t('learn.stats.forecast')}</caption>
-        <tbody>
-          <tr>
-            {s.dueForecast.map((n, i) => (
-              <td key={i}>
-                {i === 0 ? t('learn.stats.today') : t('learn.stats.inDays', { n: i })}: {n}
-              </td>
-            ))}
-          </tr>
-        </tbody>
-      </table>
-      <table>
-        <caption>{t('learn.stats.byMode')}</caption>
-        <tbody>
+        </ul>
+      </div>
+      <div className="ds-panel learn-stats-panel">
+        <h4>{t('learn.stats.forecast')}</h4>
+        <ul className="learn-forecast" aria-label={t('learn.stats.forecast')}>
+          {s.dueForecast.map((n, i) => (
+            <li key={i}>
+              <span className="learn-forecast-day">{i === 0 ? t('learn.stats.today') : t('learn.stats.inDays', { n: i })}</span>
+              <b className="ds-num">{n}</b>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="ds-panel learn-stats-panel">
+        <h4>{t('learn.stats.byMode')}</h4>
+        <ul className="ds-rowcards" aria-label={t('learn.stats.byMode')}>
           {s.byMode.filter((m) => !asked || asked.includes(m.mode)).map((m) => (
-            <tr key={m.mode}>
-              <th>{tk(`learn.mode.${m.mode}`)}</th>
-              <td>{m.reviews === 0 ? '—' : t('learn.stats.accuracy', { n: Math.round((m.correct / m.reviews) * 100), of: m.reviews })}</td>
-            </tr>
+            <li key={m.mode} className="ds-rowcard learn-stat-row">
+              <b className="learn-stat-name">{tk(`learn.mode.${m.mode}`)}</b>
+              <span className="learn-stat-value">{m.reviews === 0 ? '—' : t('learn.stats.accuracy', { n: Math.round((m.correct / m.reviews) * 100), of: m.reviews })}</span>
+            </li>
           ))}
-        </tbody>
-      </table>
+        </ul>
+      </div>
     </div>
   );
 }
@@ -854,18 +854,17 @@ function Decks({ api }: { api: LearningApi }) {
   const [decks, setDecks] = useState<DeckRow[] | null>(null);
   const [name, setName] = useState('');
   const [message, setMessage] = useState<string | null>(null);
+  const file = useRef<HTMLInputElement>(null);
   const load = () => void api.decks().then(setDecks);
   useEffect(load, [api]);
   if (!decks) return <Loading text={t('app.loading')} />;
   return (
     <div className="learn-decks">
-      <ul>
+      {/* T12-16: a toggle per deck instead of a checkbox. */}
+      <ul className="ds-rowcards learn-deck-list" aria-label={t('learn.tab.DECKS')}>
         {decks.map((d) => (
-          <li key={d.id}>
-            <label>
-              <input type="checkbox" checked={d.enabled} onChange={(e) => void api.setDeck(d.id, e.target.checked).then(load)} /> {d.name}（
-              {t('learn.decks.words', { n: d.words })}）
-            </label>
+          <li key={d.id} className="ds-rowcard learn-deck">
+            <Toggle label={d.name} note={t('learn.decks.words', { n: d.words })} checked={d.enabled} onChange={(on) => void api.setDeck(d.id, on).then(load)} />
           </li>
         ))}
       </ul>
@@ -874,24 +873,28 @@ function Decks({ api }: { api: LearningApi }) {
       <label>
         {t('learn.decks.name')} <input value={name} onChange={(e) => setName(e.target.value)} />
       </label>
-      <label>
-        {t('learn.decks.file')}{' '}
-        <input
-          type="file"
-          accept=".csv,text/csv"
-          onChange={async (e) => {
-            const f = e.target.files?.[0];
-            if (!f) return;
-            const r = await api.importCsv(name.trim() || f.name.replace(/\.csv$/i, ''), await readText(f));
-            setMessage(
-              t('learn.decks.imported', { n: r.added }) +
-                (r.issues.length > 0 ? ` ${t('learn.decks.issues', { lines: r.issues.map((x) => `${x.line}（${tk(`learn.csv.${x.problem}`)}）`).join('、') })}` : ''),
-            );
-            e.target.value = '';
-            load();
-          }}
-        />
-      </label>
+      {/* T12-16: a button opens the file picker (no bare file input). */}
+      <Button variant="secondary" onClick={() => file.current?.click()}>
+        {t('learn.decks.file')}
+      </Button>
+      <input
+        ref={file}
+        type="file"
+        accept=".csv,text/csv"
+        hidden
+        aria-label={t('learn.decks.file')}
+        onChange={async (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          const r = await api.importCsv(name.trim() || f.name.replace(/\.csv$/i, ''), await readText(f));
+          setMessage(
+            t('learn.decks.imported', { n: r.added }) +
+              (r.issues.length > 0 ? ` ${t('learn.decks.issues', { lines: r.issues.map((x) => `${x.line}（${tk(`learn.csv.${x.problem}`)}）`).join('、') })}` : ''),
+          );
+          e.target.value = '';
+          load();
+        }}
+      />
       {message && <p role="status">{message}</p>}
     </div>
   );
@@ -926,50 +929,44 @@ function Settings({ api, prefs, onPrefs }: { api: LearningApi; prefs: LearnPrefs
       <fieldset className="learn-modes">
         <legend>{t('learn.settings.modes')}</legend>
         {MODES.map((m) => (
-          <label key={m}>
-            <input
-              type="checkbox"
-              checked={s.modes.includes(m)}
-              // at least one form stays on
-              disabled={s.modes.length === 1 && s.modes.includes(m)}
-              onChange={(e) => save({ ...s, modes: MODES.filter((x) => (x === m ? e.target.checked : s.modes.includes(x))) })}
-            />{' '}
-            {tk(`learn.mode.${m}`)}
-          </label>
+          <Toggle
+            key={m}
+            label={tk(`learn.mode.${m}`)}
+            checked={s.modes.includes(m)}
+            // at least one form stays on
+            disabled={s.modes.length === 1 && s.modes.includes(m)}
+            onChange={(on) => save({ ...s, modes: MODES.filter((x) => (x === m ? on : s.modes.includes(x))) })}
+          />
         ))}
         <p className="help">{t(s.modes.includes('RECOG') ? 'learn.settings.modesHelp' : 'learn.settings.noRecog')}</p>
       </fieldset>
       <fieldset>
         <legend>{t('learn.settings.partner')}</legend>
-        <label>
-          <input type="checkbox" checked={prefs.lines} onChange={(e) => onPrefs({ ...prefs, lines: e.target.checked })} /> {t('learn.settings.lines')}
-        </label>
-        <label>
-          <input type="checkbox" checked={prefs.speak} disabled={!prefs.lines} onChange={(e) => onPrefs({ ...prefs, speak: e.target.checked })} /> {t('learn.settings.speak')}
-        </label>
+        <Toggle label={t('learn.settings.lines')} checked={prefs.lines} onChange={(lines) => onPrefs({ ...prefs, lines })} />
+        <Toggle label={t('learn.settings.speak')} checked={prefs.speak} disabled={!prefs.lines} onChange={(speak) => onPrefs({ ...prefs, speak })} />
       </fieldset>
       <fieldset className="learn-size">
         <legend>{t('learn.settings.size')}</legend>
-        {PARTNER_SIZES.map((x) => (
-          <label key={x}>
-            <input type="radio" name="partner-size" checked={sizeNow === x} onChange={() => onPrefs({ ...prefs, partnerSize: x })} /> {tk(`learn.size.${x}`)}
-          </label>
-        ))}
+        <Segmented
+          label={t('learn.settings.size')}
+          options={PARTNER_SIZES.map((x) => ({ id: x, label: tk(`learn.size.${x}`) }))}
+          value={sizeNow}
+          onChange={(x) => onPrefs({ ...prefs, partnerSize: x })}
+        />
         <p className="help">{t('learn.settings.sizeHelp')}</p>
       </fieldset>
       <fieldset>
         <legend>{t('learn.settings.flow')}</legend>
-        <label>
-          <input type="checkbox" checked={prefs.autoNext} onChange={(e) => onPrefs({ ...prefs, autoNext: e.target.checked })} /> {t('learn.settings.autoNext')}
-        </label>
+        <Toggle label={t('learn.settings.autoNext')} checked={prefs.autoNext} onChange={(autoNext) => onPrefs({ ...prefs, autoNext })} />
       </fieldset>
       <fieldset>
         <legend>{t('learn.settings.bonus')}</legend>
-        {BONUS_STRENGTHS.map((b: BonusStrength) => (
-          <label key={b}>
-            <input type="radio" name="bonus" checked={s.bonusStrength === b} onChange={() => save({ ...s, bonusStrength: b })} /> {tk(`learn.bonus.${b}`)}
-          </label>
-        ))}
+        <Segmented<BonusStrength>
+          label={t('learn.settings.bonus')}
+          options={BONUS_STRENGTHS.map((b) => ({ id: b, label: tk(`learn.bonus.${b}`) }))}
+          value={s.bonusStrength}
+          onChange={(b) => save({ ...s, bonusStrength: b })}
+        />
       </fieldset>
     </div>
   );

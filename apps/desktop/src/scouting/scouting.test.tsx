@@ -1,8 +1,9 @@
 /** T4-08: scouts' targets, prospects by level with the board, the draft day. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { DraftData, ProspectView, ScoutingData } from '../ipc/protocol.ts';
 import { ScoutingDraft } from './ScoutingDraft.tsx';
+import { choose, pickerValue } from '../ui/testControls.ts';
 
 afterEach(cleanup);
 
@@ -32,8 +33,12 @@ describe('scouting and draft screen (T4-08)', () => {
     const h = handlers();
     render(<ScoutingDraft tab="scouts" scouting={scouting} draft={null} {...h} />);
     expect(screen.getByText(/毎週 20 ポイント/)).toBeTruthy();
-    fireEvent.change(screen.getByRole('combobox', { name: 'スカウト1の担当' }), { target: { value: 'PLAYER' } });
-    fireEvent.change(screen.getByRole('combobox', { name: 'スカウト1の担当先' }), { target: { value: '2' } });
+    // The target is a switch, the one to watch a picker (T12-16).
+    const type = screen.getByRole('radiogroup', { name: 'スカウト1の担当' });
+    fireEvent.click(within(type).getByRole('radio', { name: '個人' }));
+    expect(within(type).getByRole('radio', { name: '個人' }).getAttribute('aria-checked')).toBe('true');
+    expect(pickerValue('スカウト1の担当先')).toBe('Maëlle Dubois');
+    choose('スカウト1の担当先', 'Emma Garcia');
     fireEvent.click(screen.getByRole('button', { name: '保存' }));
     await waitFor(() =>
       expect(h.onSaveScouts).toHaveBeenCalledWith([
@@ -51,6 +56,12 @@ describe('scouting and draft screen (T4-08)', () => {
     expect(screen.getByText(/鉄壁/)).toBeTruthy();
     expect(screen.getByText('リーダー・晩成？')).toBeTruthy();
     expect(screen.getByText('L0（あと10）')).toBeTruthy();
+    // Row cards (T12-16), no table; the filter is a picker.
+    expect(document.querySelector('table')).toBeNull();
+    expect(screen.getByRole('list', { name: '新人候補' }).querySelectorAll('.ds-rowcard')).toHaveLength(3);
+    choose('ポジション群', 'QB');
+    expect(screen.getByRole('list', { name: '新人候補' }).querySelectorAll('.ds-rowcard')).toHaveLength(2);
+    choose('ポジション群', 'すべて');
     fireEvent.click(screen.getByRole('button', { name: 'Zara Okonをボードに入れる' }));
     await waitFor(() => expect(h.onSaveBoard).toHaveBeenCalledWith([1, 3]));
   });

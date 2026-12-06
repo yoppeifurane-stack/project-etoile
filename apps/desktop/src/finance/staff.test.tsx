@@ -32,8 +32,10 @@ describe('staff screen (T4-11)', () => {
     const onFire = vi.fn(async () => {});
     const onExtend = vi.fn(async () => {});
     render(<Staff data={data} onHire={onHire} onFire={onFire} onExtend={onExtend} />);
-    expect(screen.getAllByText(/攻撃コール 70・守備コール 60/).length).toBeGreaterThan(0);
-    // The ratings as chips (T11-09).
+    // The staff and the market are row cards with the ratings as chips (T11-09, T12-16).
+    expect(document.querySelector('table')).toBeNull();
+    expect(screen.getAllByText('攻撃コール 70').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('守備コール 60').length).toBeGreaterThan(0);
     expect(screen.getByText('目利き 55')).toBeTruthy();
     expect(screen.getByText('得意 ケベック')).toBeTruthy();
     expect(screen.getAllByText('空席（試合では能力50として扱います）')).toHaveLength(2); // OC and the second scout

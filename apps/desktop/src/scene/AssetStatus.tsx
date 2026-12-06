@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react';
 import { allNeeds, bgCandidates, bgmCandidates, has, parseName, promptFor, sceneNeeds, type Need } from '@etoile/assets';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { director } from './director.ts';
+import { Button, Toggle } from '../ui/controls.tsx';
 
 const EXT = { bg: 'png', bgm: 'mp3', jingle: 'mp3', fx: 'mp4' } as const;
 
@@ -30,9 +31,9 @@ function Row({ n, onCopy, copied }: { n: Need; onCopy: (n: Need) => void; copied
   const thumb = n.kind === 'bg' ? entries[0]?.thumb : undefined;
   const instead = entries.length ? undefined : standIn(n);
   return (
-    <li className={entries.length ? 'asset-row have' : 'asset-row missing'}>
+    <li className={`ds-rowcard asset-row ${entries.length ? 'have' : 'missing'}`}>
       {thumb && <img className="asset-thumb" src={director.provider.url(thumb)} alt="" loading="lazy" />}
-      <span className="asset-kind">{t(`assets.kind.${n.kind}` as MessageKey)}</span>
+      <span className="ds-chip-static asset-kind">{t(`assets.kind.${n.kind}` as MessageKey)}</span>
       <code>{n.key}</code>
       {entries.length ? (
         <span className="asset-state">{t('assets.inUse', { n: entries.length })}</span>
@@ -46,15 +47,16 @@ function Row({ n, onCopy, copied }: { n: Need; onCopy: (n: Need) => void; copied
             <p>{t('assets.upload', { folder: `raw_assets/${n.kind}/`, name: `${n.key}.${EXT[n.kind]}` })}</p>
             <p className="prompt-text">{promptFor(n.kind, n.key, v, prompts)}</p>
           </details>
-          <button type="button" onClick={() => onCopy(n)}>
+          <Button variant="secondary" className="asset-copy" onClick={() => onCopy(n)}>
             {copied ? t('assets.copied') : t('assets.copy')}
-          </button>
+          </Button>
         </>
       )}
     </li>
   );
 }
 
+/** The asset status screen of the settings. @see docs/12_assets.md §7 */
 export function AssetStatus({ onBack }: { onBack: () => void }) {
   const { manifest: m, vocabulary: v, scenes, prompts } = director.provider;
   const [onlyMissing, setOnlyMissing] = useState(true);
@@ -70,7 +72,7 @@ export function AssetStatus({ onBack }: { onBack: () => void }) {
     );
   };
   return (
-    <section className="asset-status" aria-label={t('assets.heading')}>
+    <section className="asset-status ds-asset-status" aria-label={t('assets.heading')}>
       <h2>{t('assets.heading')}</h2>
       <p>
         {t('assets.summary', {
@@ -82,10 +84,7 @@ export function AssetStatus({ onBack }: { onBack: () => void }) {
         })}
       </p>
       <p className="hint">{t('assets.how')}</p>
-      <label className="choice">
-        <input type="checkbox" checked={onlyMissing} onChange={(e) => setOnlyMissing(e.target.checked)} />
-        {t('assets.onlyMissing')}
-      </label>
+      <Toggle label={t('assets.onlyMissing')} checked={onlyMissing} onChange={setOnlyMissing} />
       {Object.entries(byScene).map(([scene, needs]) => {
         const shown = needs.filter((n) => !onlyMissing || !has(m, n));
         const req = shown.filter((n) => !n.optional);
@@ -96,7 +95,7 @@ export function AssetStatus({ onBack }: { onBack: () => void }) {
             <summary>
               {t(`assets.scene.${scene}` as MessageKey)} <small>{t('assets.missingCount', { n: missing })}</small>
             </summary>
-            <ul>
+            <ul className="ds-rowcards">
               {req.map((n) => (
                 <Row key={`${n.kind}:${n.key}`} n={n} onCopy={copy} copied={copied === `${n.kind}:${n.key}`} />
               ))}
@@ -104,7 +103,7 @@ export function AssetStatus({ onBack }: { onBack: () => void }) {
             {opt.length > 0 && (
               <details className="asset-optional">
                 <summary>{t('assets.optional', { n: opt.length })}</summary>
-                <ul>
+                <ul className="ds-rowcards">
                   {opt.map((n) => (
                     <Row key={`${n.kind}:${n.key}`} n={n} onCopy={copy} copied={copied === `${n.kind}:${n.key}`} />
                   ))}
@@ -114,9 +113,7 @@ export function AssetStatus({ onBack }: { onBack: () => void }) {
           </details>
         );
       })}
-      <button type="button" onClick={onBack}>
-        {t('assets.back')}
-      </button>
+      <Button onClick={onBack}>{t('assets.back')}</Button>
     </section>
   );
 }

@@ -14,6 +14,8 @@ import { Album } from '../album/Album.tsx';
 import { ImageViewer, type ViewerItem } from '../art/ImageViewer.tsx';
 import type { MemorialActions } from '../album/Memorials.tsx';
 import { StaffCard, StaffProfile } from './Staff.tsx';
+import { Button } from '../ui/controls.tsx';
+import { Tabs } from '../ui/Tabs.tsx';
 
 type Unique = CharactersData['unique'][number];
 type Tab = 'list' | 'album';
@@ -42,9 +44,9 @@ function FaceSheet({ c, onSave }: { c: Unique; onSave: (id: string, text: string
       <h3>{t('chars.faceSheet')}</h3>
       <p className="help">{t('chars.faceSheet.help')}</p>
       <textarea aria-label={t('chars.faceSheet')} rows={4} value={text} lang="en" onChange={(e) => setText(e.target.value)} />
-      <button type="button" disabled={text.trim() === c.profile.faceSheet} onClick={() => onSave(c.id, text)}>
+      <Button variant="secondary" disabled={text.trim() === c.profile.faceSheet} onClick={() => onSave(c.id, text)}>
         {t('chars.faceSheet.save')}
-      </button>
+      </Button>
     </>
   );
 }
@@ -74,25 +76,24 @@ function Profile({ c, club, album, onBack, onFaceSheet }: { c: Unique; club: Clu
   if (p.rivalOf) rows.push([t('chars.rivalOf'), p.rivalOf]);
   return (
     <section className="character-profile" aria-label={t('chars.profile', { name: c.nickname })}>
-      <button type="button" onClick={onBack}>
+      <Button className="character-back" onClick={onBack}>
         {t('chars.back')}
-      </button>
+      </Button>
       <div className="character-profile-top">
         {c.portrait ? <PlayerPicture p={{ portrait: c.portrait, art: c.art, jersey: c.jersey }} slot="CARD" club={c.club ?? club} size={220} label={c.nameJa} showcase={c.nickname} /> : null}
         <div>
           <h2>
             {c.nameJa}（{c.nickname}）
           </h2>
-          <table className="character-facts">
-            <tbody>
-              {rows.map(([k, v]) => (
-                <tr key={k}>
-                  <th>{k}</th>
-                  <td>{v}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          {/* Her facts as row cards in a white panel (T12-16, instead of a table): the label small, the value bold. */}
+          <ul className="ds-rowcards character-facts ds-panel" aria-label={t('chars.facts', { name: c.nickname })}>
+            {rows.map(([k, v]) => (
+              <li key={k} className="ds-rowcard character-fact">
+                <span className="character-fact-label">{k}</span>
+                <b className="character-fact-value">{v}</b>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
       <h3>{t('chars.background')}</h3>
@@ -121,6 +122,7 @@ function Profile({ c, club, album, onBack, onFaceSheet }: { c: Unique; club: Clu
   );
 }
 
+/** The characters: the gallery, a profile, the album. @see docs/06_ui_ux.md §4.14 */
 export function Characters({
   data,
   album,
@@ -149,13 +151,7 @@ export function Characters({
   const rivals = data.unique.filter((c) => c.role === 'RIVAL');
   return (
     <section className="characters" aria-label={t('chars.heading')}>
-      <div className="tabs" role="tablist">
-        {(['list', 'album'] as const).map((x) => (
-          <button key={x} type="button" role="tab" aria-selected={tab === x} onClick={() => setTab(x)}>
-            {t(`chars.tab.${x}`)}
-          </button>
-        ))}
-      </div>
+      <Tabs tabs={(['list', 'album'] as const).map((x) => ({ id: x, label: t(`chars.tab.${x}`) }))} value={tab} onChange={setTab} label={t('chars.heading')} />
       {tab === 'album' ? (
         album ? (
           <Album data={album} {...(onReplay ? { onReplay } : {})} {...(memorials && memorialActions ? { memorials, memorialActions } : {})} />

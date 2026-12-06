@@ -6,13 +6,15 @@
 import { useState } from 'react';
 import { validNickname } from '@etoile/core';
 import { t } from '../i18n/index.ts';
+import { Button } from '../ui/controls.tsx';
 
+/** The club's name in the settings. @see docs/02_gdd.md §4.3 */
 export function ClubName({ current, busy, onRename }: { current: string; busy: boolean; onRename: (nickname: string) => void }) {
   const [nickname, setNickname] = useState('');
   const ok = validNickname(nickname);
   return (
     <form
-      className="club-name"
+      className="club-name card"
       onSubmit={(e) => {
         e.preventDefault();
         if (ok && !busy) onRename(nickname.trim());
@@ -23,9 +25,9 @@ export function ClubName({ current, busy, onRename }: { current: string; busy: b
         {t('newGame.nickname')}{' '}
         <input value={nickname} onChange={(e) => setNickname(e.target.value)} aria-invalid={nickname !== '' && !ok} maxLength={24} />
       </label>
-      <button type="submit" disabled={!ok || busy}>
+      <Button type="submit" variant="secondary" disabled={!ok || busy}>
         {t('settings.rename')}
-      </button>
+      </Button>
     </form>
   );
 }

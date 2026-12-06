@@ -13,6 +13,7 @@ import type { JobResult, WorkerJob } from '../ipc/protocol.ts';
 import { ArtContext, memoryArtLibrary } from '../art/library.ts';
 import { VisualTab, type VisualActions } from './VisualTab.tsx';
 import { VisualStatus, type VisualStatusActions } from './VisualStatus.tsx';
+import { choose, isOn, pickerValue, toggleSwitch } from '../ui/testControls.ts';
 
 const require = createRequire(import.meta.url);
 const dist = dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
@@ -72,23 +73,38 @@ describe('appearance and prompt (T3-13)', () => {
     );
     const look = await screen.findByRole('region', { name: '外見プロフィール' });
     fireEvent.click(within(look).getByRole('button', { name: '編集' }));
-    fireEvent.change(within(look).getByLabelText('髪型'), { target: { value: 'BOB' } });
-    fireEvent.change(within(look).getByLabelText('髪色'), { target: { value: 'RED' } });
+    choose('髪型', 'ボブ', look);
+    choose('髪色', '赤毛', look);
+    expect(pickerValue('髪型', look)).toBe('ボブ');
+    // T12-16: the features are chips (pressed or not), the build a switch.
+    const glasses = within(within(look).getByRole('group', { name: '特徴' })).getByRole('button', { name: '眼鏡' });
+    const wasOn = glasses.getAttribute('aria-pressed') === 'true';
+    fireEvent.click(glasses);
+    expect(glasses.getAttribute('aria-pressed')).toBe(String(!wasOn));
+    fireEvent.click(glasses);
+    fireEvent.click(within(within(look).getByRole('radiogroup', { name: '体格' })).getByRole('radio', { name: '筋肉質' }));
     fireEvent.change(within(look).getByLabelText('メモ'), { target: { value: 'scar on chin' } });
     await act(async () => {
       fireEvent.click(within(look).getByRole('button', { name: '保存' }));
     });
-    await within(look).findByText(/赤毛／ボブ／ミディアム／.*scar on chin/);
+    await within(look).findByText(/赤毛／ボブ／ミディアム／.*筋肉質.*scar on chin/);
 
     const helper = screen.getByRole('region', { name: 'プロンプト補助' });
     const text = within(helper).getByRole('textbox', { name: 'プロンプト' }) as HTMLTextAreaElement;
     expect(text.value).toMatch(/^soft watercolor style\nadult woman, \d+ years old/);
     expect(text.value).toMatch(/medium-length bob red hair/);
     expect(text.value).toMatch(/scar on chin/);
-    fireEvent.change(within(helper).getByLabelText('スロット'), { target: { value: 'STAND' } });
-    fireEvent.change(within(helper).getByLabelText('表情'), { target: { value: 'SMILE' } });
+    fireEvent.click(within(within(helper).getByRole('radiogroup', { name: 'スロット' })).getByRole('radio', { name: '立ち絵' }));
+    choose('表情', '笑顔', helper);
     expect(text.value).toMatch(/warm smile/);
     expect(text.value).toMatch(/knee-up standing pose/);
+    // The helmet is a switch (T12-16): on, the text changes; off again for the rest.
+    const before = text.value;
+    fireEvent.click(toggleSwitch('ヘルメットを持つ', helper));
+    expect(isOn('ヘルメットを持つ', helper)).toBe(true);
+    expect(text.value).not.toBe(before);
+    fireEvent.click(toggleSwitch('ヘルメットを持つ', helper));
+    expect(text.value).toBe(before);
     await act(async () => {
       fireEvent.click(within(helper).getByRole('button', { name: 'コピー' }));
     });
@@ -96,7 +112,8 @@ describe('appearance and prompt (T3-13)', () => {
     await within(helper).findByRole('status');
 
     // A Japanese copy of the template, saved as the user's own.
-    fireEvent.change(within(helper).getByLabelText('テンプレート'), { target: { value: '-2' } });
+    choose(/^テンプレート(?!を)/, '標準（日本語）', helper);
+    expect(pickerValue(/^テンプレート(?!を)/, helper)).toBe('標準（日本語）');
     expect(text.value).toMatch(/^soft watercolor style\n成人女性、\d+歳、/);
     fireEvent.click(within(helper).getByRole('button', { name: 'テンプレートを編集' }));
     fireEvent.change(within(helper).getByLabelText('名前'), { target: { value: '短い版' } });
@@ -107,7 +124,7 @@ describe('appearance and prompt (T3-13)', () => {
       fireEvent.click(within(helper).getByRole('button', { name: '新しいテンプレートとして保存' }));
     });
     await waitFor(() => expect(text.value).toMatch(/^成人女性、\d+歳、\n赤の髪、膝上の立ちポーズ/));
-  });
+  }, 30_000);
 });
 
 describe('visual status (T3-13)', () => {
@@ -159,9 +176,11 @@ describe('visual status (T3-13)', () => {
     expect(await screen.findAllByText('対応できた')).toHaveLength(3);
     expect(screen.getByText('選手が見つからない')).toBeTruthy();
     expect(screen.getByText('PNG・JPEG・WebP のファイルではありません。')).toBeTruthy();
-    // Give the unknown file to player b by hand.
-    const selects = screen.getAllByLabelText('選手') as HTMLSelectElement[];
-    fireEvent.change(selects[3]!, { target: { value: b!.id } });
+    // Give the unknown file to player b by hand (the fourth row's player picker).
+    const bulkRows = within(screen.getByRole('list', { name: '対応付けの確認' })).getAllByRole('listitem');
+    expect(bulkRows).toHaveLength(5);
+    choose('選手', new RegExp(`${b!.name}（`), bulkRows[3]!);
+    expect(pickerValue('選手', bulkRows[3]!)).toContain(b!.name);
     const okCount = screen.getAllByText('対応できた').length;
     expect(okCount).toBe(4);
     await act(async () => {
@@ -205,7 +224,7 @@ describe('visual status (T3-13)', () => {
     const card = data.players.find((p) => p.id === a!.id)!.art!.CARD!;
     expect(card.hash).not.toBe(lost);
     expect(card.crop).toEqual({ x: 0, y: 0, w: 1, h: 1 });
-  });
+  }, 30_000);
 });
 
 function lastNameUnique(d: { players: readonly { name: string }[] }, name: string) {

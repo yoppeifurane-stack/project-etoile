@@ -12,6 +12,8 @@ import type { EventOutcome } from '../ipc/protocol.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { fmt } from './Card.tsx';
 import { CountUp } from '../ui/CountUp.tsx';
+import { Button } from '../ui/controls.tsx';
+import { Icon } from '../ui/icons/index.ts';
 import type { PartnerApi } from './Partner.tsx';
 import { PartnerStage } from './PartnerStage.tsx';
 import type { PartnerSize } from './partnerTalk.ts';
@@ -19,6 +21,7 @@ import type { SessionSummary, UseSuggestion } from './endSummary.ts';
 
 const tk = (k: string) => t(k as MessageKey);
 
+/** The end of a learning session. @see docs/06_ui_ux.md §4.15 */
 export function EndScreen({
   summary,
   earned,
@@ -85,7 +88,7 @@ export function EndScreen({
               {example.text}
               {onSpeak && example.speak && (
                 <button type="button" className="learn-speak" onClick={() => onSpeak(example.speak!)} aria-label={t('partner.read')}>
-                  🔊
+                  <Icon name="speaker" size={20} />
                 </button>
               )}
             </p>
@@ -105,7 +108,7 @@ export function EndScreen({
                     {onSpeak ? (
                       <button type="button" onClick={() => onSpeak(withArticle(w))} aria-label={t('learn.end.hear', { w: withArticle(w) })}>
                         <span lang="fr">{withArticle(w)}</span>
-                        <span aria-hidden="true"> 🔊</span>
+                        <Icon name="speaker" size={18} />
                       </button>
                     ) : (
                       <span lang="fr" className="learn-end-word">
@@ -132,16 +135,20 @@ export function EndScreen({
           <div className="learn-end-actions">
             {/* The main step at the foot (T11-05): use the points just earned, else back to the start. */}
             {onUse && (
-              <button type="button" className="primary main-action" onClick={onUse}>
+              <Button variant="primary" big chevron className="main-action" onClick={onUse}>
                 {t('learn.end.use')}
-              </button>
+              </Button>
             )}
-            <button type="button" className="learn-today" onClick={onMore}>
+            <Button variant="secondary" className="learn-more" onClick={onMore}>
               {t('learn.end.more')}
-            </button>
-            <button type="button" className={onUse ? '' : 'primary main-action'} onClick={onBack}>
-              {t('learn.end.back')}
-            </button>
+            </Button>
+            {onUse ? (
+              <Button onClick={onBack}>{t('learn.end.back')}</Button>
+            ) : (
+              <Button variant="primary" big chevron className="main-action" onClick={onBack}>
+                {t('learn.end.back')}
+              </Button>
+            )}
           </div>
         </section>
       </div>

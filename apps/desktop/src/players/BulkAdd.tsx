@@ -1,8 +1,8 @@
 /**
  * The visual tab's bulk add (docs/11 §4.1.1; T3-14): one player's pictures, whatever their file
  * names. Each picture is put in a family by its shape and transparency and given a slot in the
- * family's order by the file time (`assignUnnamedArt` in core); the confirmation table shows a
- * thumbnail and a drop-down per picture, and nothing is saved before 「反映」.
+ * family's order by the file time (`assignUnnamedArt` in core); the confirmation list shows a
+ * thumbnail and a picker per picture, and nothing is saved before 「反映」.
  * @see docs/11_art_pipeline.md §4.1.1
  */
 import { useContext, useState, type DragEvent } from 'react';
@@ -28,6 +28,7 @@ import { ArtImage } from '../art/ArtImage.tsx';
 import { defaultMainSlots, prepareSlots } from '../art/slots.ts';
 import { readBytes } from './VisualTab.tsx';
 import { CollabArtContext, collabIdOf } from '../learning/CollabSheet.tsx';
+import { Button, Picker } from '../ui/controls.tsx';
 
 const ACCEPT = 'image/png,image/jpeg,image/webp';
 const THUMB = 48;
@@ -219,7 +220,7 @@ export function BulkAdd({
       <h3>{t('bulkAdd.heading')}</h3>
       <p className="help">{help ?? t('bulkAdd.help')}</p>
       <div className="toolbar">
-        <label className={`button ${busy ? 'disabled' : ''}`}>
+        <label className={`button team-file ${busy ? 'disabled' : ''}`}>
           {t('bulkAdd.pick')}
           <input
             type="file"
@@ -249,79 +250,47 @@ export function BulkAdd({
       {message && <p role="status">{message}</p>}
       {rows && (
         <>
-          <table className="bulk-table" aria-label={t('bulkAdd.table')}>
-            <thead>
-              <tr>
-                <th>{t('bulkAdd.col.picture')}</th>
-                <th>{t('bulk.col.file')}</th>
-                <th>{t('bulkAdd.col.kind')}</th>
-                <th>{t('bulkAdd.col.target')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r, i) => (
-                <tr key={`${r.name}-${i}`} className={clash(r.key) ? 'clash' : ''}>
-                  <td>
+          <ul className="ds-rowcards bulk-rows" aria-label={t('bulkAdd.table')}>
+            {rows.map((r, i) => (
+              <li key={`${r.name}-${i}`} className={`ds-rowcard bulk-row${clash(r.key) ? ' clash' : ''}`}>
+                {r.asset && <ArtImage hash={r.asset.hash} crop={null} width={THUMB} height={THUMB} live label={r.name} />}
+                <span className="ds-rowcard-main">
+                  <b className="bulk-file">{r.name}</b>
+                  <span className="bulk-meta">
                     {r.asset && (
-                      <ArtImage
-                        hash={r.asset.hash}
-                        crop={null}
-                        width={THUMB}
-                        height={THUMB}
-                        live
-                        label={r.name}
-                      />
-                    )}
-                  </td>
-                  <td>
-                    {r.name}
-                    {r.asset && (
-                      <span className="help">
-                        {' '}
+                      <span className="ds-num">
                         {r.asset.width}×{r.asset.height}
                         {r.asset.hasAlpha ? ` ${t('bulkAdd.alpha')}` : ''}
                       </span>
                     )}
-                  </td>
-                  <td>
-                    {r.error
-                      ? r.error
-                      : r.family
-                        ? t(`bulkAdd.family.${r.family}`)
-                        : t('bulkAdd.family.none')}
-                  </td>
-                  <td>
-                    {r.asset && (
-                      <select
-                        aria-label={t('bulkAdd.targetOf', { file: r.name })}
-                        value={r.key}
-                        disabled={busy}
-                        onChange={(e) => {
-                          const key = e.target.value;
-                          setRows((rs) => rs && rs.map((x, j) => (j === i ? { ...x, key } : x)));
-                        }}
-                      >
-                        <option value="">{t('bulkAdd.skip')}</option>
-                        {choices.map((c) => (
-                          <option key={targetKey(c)} value={targetKey(c)}>
-                            {targetText(c)}
-                          </option>
-                        ))}
-                      </select>
+                    {r.error ? (
+                      <span className="error">{r.error}</span>
+                    ) : (
+                      <span className="ds-chip-static">{r.family ? t(`bulkAdd.family.${r.family}`) : t('bulkAdd.family.none')}</span>
                     )}
-                    {clash(r.key) && <span className="error"> {t('bulkAdd.clash')}</span>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </span>
+                </span>
+                {r.asset && (
+                  <Picker
+                    className="bulk-target"
+                    label={t('bulkAdd.targetOf', { file: r.name })}
+                    value={r.key}
+                    disabled={busy}
+                    options={[{ id: '', label: t('bulkAdd.skip') }, ...choices.map((c) => ({ id: targetKey(c), label: targetText(c) }))]}
+                    onChange={(key) => setRows((rs) => rs && rs.map((x, j) => (j === i ? { ...x, key } : x)))}
+                  />
+                )}
+                {clash(r.key) && <span className="error bulk-clash">{t('bulkAdd.clash')}</span>}
+              </li>
+            ))}
+          </ul>
           <div className="toolbar">
-            <button type="button" disabled={busy || !canApply} onClick={() => void apply()}>
+            <Button variant="primary" disabled={busy || !canApply} onClick={() => void apply()}>
               {t('bulk.apply', { n: used.length })}
-            </button>
-            <button type="button" disabled={busy} onClick={() => setRows(null)}>
+            </Button>
+            <Button disabled={busy} onClick={() => setRows(null)}>
               {t('bulkAdd.cancel')}
-            </button>
+            </Button>
           </div>
         </>
       )}

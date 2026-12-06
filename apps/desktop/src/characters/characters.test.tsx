@@ -5,6 +5,7 @@ import type { CharactersData } from '../ipc/protocol.ts';
 import { ArtContext, memoryArtLibrary } from '../art/library.ts';
 import { Characters } from './Characters.tsx';
 import { staffPrompt, staffTarget } from './Staff.tsx';
+import { pickerValue } from '../ui/testControls.ts';
 
 afterEach(cleanup);
 
@@ -49,6 +50,11 @@ describe('Characters (T6-08)', () => {
     expect(p.textContent).toContain('4月14日');
     expect(p.textContent).toContain('ライバルソフィー');
     expect(p.textContent).not.toContain('学習パートナー');
+    // Her facts as row cards (T12-16), no table: the label small, the value bold.
+    expect(p.querySelector('table')).toBeNull();
+    const facts = within(screen.getByRole('list', { name: 'ルアナの基本情報' })).getAllByRole('listitem');
+    const birthday = facts.find((li) => li.querySelector('.character-fact-label')?.textContent === '誕生日')!;
+    expect(birthday.querySelector('b')!.textContent).toBe('4月14日');
     fireEvent.click(screen.getByRole('button', { name: '一覧に戻る' }));
     fireEvent.click(screen.getByRole('button', { name: /ソフィー/ }));
     expect(screen.getByRole('region', { name: 'ソフィーのプロフィール' }).textContent).toContain('学習パートナーになれる');
@@ -111,9 +117,9 @@ describe('the staff: the assistant GM (T9-08)', () => {
 
     const input = screen.getByLabelText('画像を選ぶ（複数可）') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [file('helene_main_smile.png', png(1200, 1601), 2), file('IMG_1.png', png(), 1)] } });
-    const table = await screen.findByRole('table', { name: /割り当て/ });
-    expect((within(table).getByLabelText(/helene_main_smile/) as HTMLSelectElement).value).toBe('MAIN:SMILE');
-    expect((within(table).getByLabelText(/IMG_1/) as HTMLSelectElement).value).toBe('MAIN');
+    const table = await screen.findByRole('list', { name: /割り当て/ });
+    expect(pickerValue(/^helene_main_smile/, table)).toBe('メイン・表情：笑顔');
+    expect(pickerValue(/^IMG_1/, table)).toBe('メイン');
     fireEvent.click(screen.getByRole('button', { name: /反映/ }));
     await screen.findByText('取り込んだ画像（2枚）');
     const presets = await lib.presets('assistant');

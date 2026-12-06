@@ -31,6 +31,7 @@ import { PromptHelper } from '../art/PromptHelper.tsx';
 import { CARD_PX, FEED_ICON, ROSTER_ICON, mainSlots, prepareMain } from '../art/slots.ts';
 import { BulkAdd, targetText } from './BulkAdd.tsx';
 import { ImageViewer, type ViewerItem } from '../art/ImageViewer.tsx';
+import { Button } from '../ui/controls.tsx';
 
 export interface VisualActions {
   load(): Promise<VisualData>;
@@ -235,19 +236,19 @@ export function VisualTab({
         <PlayerCard p={preview} club={club} live={!!draft} />
         <div>
           <h3>{t('visual.slots')}</h3>
-          <table className="visual-slots">
-            <tbody>
-              {(['MAIN', 'ICON', 'CARD', 'STAND'] as const).map((s) => (
-                <tr key={s}>
-                  <th scope="row">{s}</th>
-                  <td>{t(`visual.slot.${s}`)}</td>
-                  <td>{slotLine(s)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ul className="ds-rowcards visual-slots" aria-label={t('visual.slots')}>
+            {(['MAIN', 'ICON', 'CARD', 'STAND'] as const).map((s) => (
+              <li key={s} className="ds-rowcard">
+                <span className="ds-chip-static ds-num">{s}</span>
+                <span className="ds-rowcard-main">
+                  <b>{t(`visual.slot.${s}`)}</b>
+                  <span className="visual-slot-line">{slotLine(s)}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
           <div className="toolbar">
-            <label className={`button ${busy ? 'disabled' : ''}`}>
+            <label className={`button team-file ${busy ? 'disabled' : ''}`}>
               {t('visual.add')}
               <input
                 type="file"
@@ -261,24 +262,15 @@ export function VisualTab({
                 }}
               />
             </label>
-            <button type="button" disabled={busy || !art.MAIN} onClick={() => void recrop()}>
+            <Button disabled={busy || !art.MAIN} onClick={() => void recrop()}>
               {t('visual.recrop')}
-            </button>
-            <button
-              type="button"
-              disabled={busy || Object.keys(art).length === 0}
-              onClick={() => void run(async () => setData(await actions.clear()))}
-            >
+            </Button>
+            <Button disabled={busy || Object.keys(art).length === 0} onClick={() => void run(async () => setData(await actions.clear()))}>
               {t('visual.clear')}
-            </button>
-            <button
-              type="button"
-              aria-expanded={showHistory}
-              disabled={data.history.length === 0}
-              onClick={() => setShowHistory((x) => !x)}
-            >
+            </Button>
+            <Button aria-expanded={showHistory} disabled={data.history.length === 0} onClick={() => setShowHistory((x) => !x)}>
               {t('visual.history')}
-            </button>
+            </Button>
           </div>
           <div
             className={`drop-zone ${over ? 'over' : ''}`}
@@ -369,12 +361,12 @@ export function VisualTab({
             </div>
           </div>
           <div className="toolbar">
-            <button type="button" disabled={busy} onClick={() => void save()}>
+            <Button variant="primary" disabled={busy} onClick={() => void save()}>
               {t('visual.save')}
-            </button>
-            <button type="button" disabled={busy} onClick={() => setDraft(null)}>
+            </Button>
+            <Button disabled={busy} onClick={() => setDraft(null)}>
               {t('visual.cancel')}
-            </button>
+            </Button>
           </div>
         </section>
       )}
@@ -382,9 +374,9 @@ export function VisualTab({
       {showHistory && (
         <section className="card" aria-label={t('visual.history')}>
           <h3>{t('visual.history')}</h3>
-          <ul className="visual-history">
+          <ul className="ds-rowcards visual-history">
             {data.history.map((v) => (
-              <li key={`${v.slot}-${v.variant}-${v.version}`}>
+              <li key={`${v.slot}-${v.variant}-${v.version}`} className="ds-rowcard">
                 <ArtImage
                   hash={v.hash}
                   crop={v.crop}
@@ -393,20 +385,16 @@ export function VisualTab({
                   height={v.slot === 'CARD' ? 53 : 40}
                   round={v.slot === 'ICON'}
                 />
-                {t('visual.version', { slot: v.slot, version: v.version, turn: v.turnIndex })}{' '}
-                {nameOf(v.hash)}{' '}
+                <span className="ds-rowcard-main">
+                  <b>{t('visual.version', { slot: v.slot, version: v.version, turn: v.turnIndex })}</b>
+                  <span className="visual-history-name">{nameOf(v.hash)}</span>
+                </span>
                 {v.active ? (
-                  <strong>{t('visual.active')}</strong>
+                  <strong className="ds-chip-static">{t('visual.active')}</strong>
                 ) : (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() =>
-                      void run(async () => setData(await actions.restore(v.slot, v.version)))
-                    }
-                  >
+                  <Button variant="secondary" disabled={busy} onClick={() => void run(async () => setData(await actions.restore(v.slot, v.version)))}>
                     {t('visual.restore')}
-                  </button>
+                  </Button>
                 )}
               </li>
             ))}

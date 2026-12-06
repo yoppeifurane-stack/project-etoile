@@ -1,0 +1,420 @@
+/* T12-16 (docs/06 §3.2): the team screens on the shared parts. Loaded after screens.css. */
+
+/* ===== Shared on these screens: the file buttons (a picture to take in) look like a white button ===== */
+label.button.team-file {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px 18px;
+  border: 2px solid var(--ds-violet-2);
+  border-radius: var(--ds-r-button);
+  background: #ffffff;
+  box-shadow: 0 3px 0 var(--ds-white-edge);
+  color: var(--ds-violet-2);
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+label.button.team-file.disabled {
+  opacity: 1;
+  color: var(--ds-ink-3);
+  border-color: var(--ds-rim);
+  box-shadow: none;
+}
+label.button.team-file:focus-within {
+  outline: 3px solid var(--ds-violet-1);
+  outline-offset: 2px;
+}
+.visual-tab .drop-zone,
+.visual-status .drop-zone,
+.bulk-add .drop-zone {
+  border: 2px dashed var(--ds-rim);
+  border-radius: var(--ds-r-panel);
+  color: var(--ds-ink-2);
+  font-weight: 700;
+  background: var(--ds-surface);
+}
+.visual-tab .drop-zone.over,
+.visual-status .drop-zone.over,
+.bulk-add .drop-zone.over {
+  border-color: var(--ds-violet-2);
+  background: var(--ds-violet-soft);
+}
+
+/* ===== The game plan (§4.6) and the halftime panel's plan fields ===== */
+.gameplan .gp-opponent,
+.gameplan .gp-preview {
+  padding: 10px 14px;
+  margin: 0 0 10px;
+}
+.gameplan .gp-preview {
+  margin-top: 10px;
+}
+.gp-columns fieldset {
+  border: 2px solid var(--ds-rim);
+  border-radius: var(--ds-r-panel);
+}
+.gp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 6px 0;
+}
+.gp-label {
+  flex: 0 0 6.5em;
+  color: var(--ds-ink-2);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.gp-row > .ds-seg {
+  flex: 1 1 220px;
+}
+.gp-row.gp-range input[type='range'] {
+  flex: 1 1 120px;
+  min-height: 44px;
+  accent-color: var(--ds-violet-2);
+}
+.gp-value {
+  font-family: var(--ds-font-num);
+  font-weight: 800;
+  color: var(--ds-violet-2);
+}
+.gp-picker {
+  margin: 6px 0;
+}
+
+/* ===== The playbook (§4.5) ===== */
+.pb-groups button {
+  min-height: 44px;
+  align-items: center;
+}
+.pb-groups button.selected,
+.pb-groups button[aria-pressed='true'] {
+  outline: 0;
+  color: var(--ds-violet-2);
+  border-color: var(--ds-violet-2);
+  background: var(--ds-violet-soft);
+}
+.pb-groups .count {
+  opacity: 1;
+  color: var(--ds-ink-2);
+  font-family: var(--ds-font-num);
+}
+.playbook .pb-preset {
+  width: auto;
+  flex: 0 1 240px;
+}
+.ds-rowcards.pb-plays {
+  width: auto;
+  font-size: 0.9rem;
+}
+.pb-play.selected {
+  border-color: var(--ds-violet-2);
+  background: var(--ds-violet-soft);
+}
+.pb-play-open {
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+  gap: 2px;
+}
+.pb-play-open:active:not(:disabled) {
+  box-shadow: none;
+}
+.pb-play-name {
+  font-weight: 800;
+}
+.pb-play-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  color: var(--ds-ink-2);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.pb-play.off .pb-play-name,
+.pb-play.off .pb-weight {
+  color: var(--ds-ink-2);
+}
+.ds-toggle.pb-on {
+  width: auto;
+  min-height: 44px;
+  padding: 4px 8px;
+  gap: 6px;
+}
+.pb-on .ds-toggle-label {
+  font-size: 0.75rem;
+  color: var(--ds-ink-2);
+}
+.pb-weight {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--ds-ink-2);
+}
+.pb-weight input[type='range'] {
+  width: 96px;
+  min-height: 44px;
+  accent-color: var(--ds-violet-2);
+}
+.pb-weight .weight {
+  min-width: 1ch;
+  color: var(--ds-violet-2);
+  font-size: 1rem;
+}
+.adopted.over,
+.playbook .warn {
+  color: var(--ds-danger);
+}
+
+/* ===== The opponent's scouting (§4.7) ===== */
+.scouting .scout-panel {
+  padding: 10px 14px;
+}
+.scouting .scout-panel h4 {
+  margin: 0 0 6px;
+  color: var(--ds-violet-2);
+}
+.scout-name {
+  font-weight: 800;
+}
+.scout-abilities small,
+.scout-ovr small {
+  color: var(--ds-ink-2);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.scout-ovr b {
+  font-size: 1.2rem;
+  color: var(--ds-violet-2);
+}
+
+/* ===== The depth chart (§4.2) ===== */
+.depth .toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.depth .field {
+  border-radius: var(--ds-r-panel);
+}
+.depth .slot-card {
+  border-radius: 12px;
+  border-color: var(--ds-rim);
+  background: #ffffff;
+  box-shadow: 0 2px 0 var(--ds-white-edge);
+  min-height: 64px;
+}
+.depth .slot-card.selected {
+  outline: 0;
+  border-color: var(--ds-violet-2);
+  background: var(--ds-violet-soft);
+}
+.depth .slot-card.empty {
+  border-color: var(--ds-danger);
+}
+.depth .slot-card.low-fit,
+.depth .depth-list li.low-fit {
+  border-color: var(--ds-danger);
+}
+.depth .slot-code {
+  color: var(--ds-violet-2);
+  opacity: 1;
+}
+.depth .slot-value {
+  color: var(--ds-ink-2);
+  opacity: 1;
+}
+.depth .depth-list {
+  padding: 0;
+}
+.depth .depth-list li.ds-rowcard {
+  justify-content: space-between;
+  padding: 4px 6px 4px 12px;
+  cursor: grab;
+}
+.depth .depth-entry {
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+.depth .row-actions {
+  display: flex;
+  gap: 4px;
+}
+.depth .row-actions button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  color: var(--ds-violet-2);
+}
+.depth .depth-up {
+  transform: rotate(90deg);
+}
+.depth .depth-down {
+  transform: rotate(90deg);
+}
+.depth .depth-remove {
+  transform: rotate(45deg);
+}
+.depth .depth-add {
+  margin-top: 8px;
+}
+.depth .bench {
+  gap: 6px;
+}
+.depth .bench button {
+  min-height: 44px;
+  padding: 4px 12px;
+  font-size: 0.8rem;
+}
+.depth .issues .error {
+  color: var(--ds-danger);
+}
+
+/* ===== The visual tab, the appearance, the prompt helper, the bulk add (docs/11) ===== */
+.visual-slots.ds-rowcards {
+  margin: 0 0 8px;
+}
+.visual-slots .ds-chip-static {
+  min-width: 52px;
+  justify-content: center;
+}
+.visual-slot-line,
+.visual-history-name {
+  color: var(--ds-ink-2);
+  font-size: 0.8rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.visual-history.ds-rowcards li {
+  padding: 6px 10px;
+}
+.visual-tab .toolbar,
+.visual-status .toolbar,
+.bulk-add .toolbar,
+.prompt-helper .toolbar,
+.appearance-editor .toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.look-options,
+.prompt-helper .prompt-options {
+  display: grid;
+  gap: 8px;
+}
+.look-row,
+.prompt-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.look-label,
+.prompt-label {
+  flex: 0 0 5.5em;
+  color: var(--ds-ink-2);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.look-row > .ds-seg,
+.prompt-row > .ds-seg {
+  flex: 1 1 220px;
+}
+.look-skin input[type='range'] {
+  flex: 1 1 120px;
+  min-height: 44px;
+  accent-color: var(--ds-violet-2);
+}
+.appearance-editor .features {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  border: 0;
+}
+.appearance-editor .memo input,
+.prompt-helper input,
+.prompt-helper textarea,
+.visual-status textarea,
+.visual-status input:not([type='file']) {
+  border: 2px solid var(--ds-rim);
+  border-radius: 12px;
+  padding: 8px 10px;
+  background: #ffffff;
+  color: var(--ds-ink);
+}
+.bulk-rows {
+  margin: 8px 0;
+}
+.bulk-row.clash {
+  border-color: var(--ds-danger);
+}
+.bulk-file {
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.bulk-meta,
+.status-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  color: var(--ds-ink-2);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.bulk-meta small {
+  font-weight: 800;
+}
+.bulk-meta .error,
+.bulk-clash {
+  color: var(--ds-danger);
+  font-weight: 800;
+}
+.bulk-target,
+.bulk-player {
+  flex: 1 1 220px;
+  width: auto;
+}
+.bulk-slot {
+  flex: 1 1 220px;
+}
+.bulk-status-OK {
+  color: var(--ds-ok-ink);
+  background: var(--ds-ok-bg);
+}
+.bulk-status-DUPLICATE {
+  color: #8f3d10; /* --ds-warn darkened for AA on the pale ground */
+  background: #fdf1e7;
+}
+.bulk-status-NOT_FOUND,
+.bulk-status-BAD_NAME,
+.bulk-status-BAD_VARIANT {
+  color: var(--ds-danger);
+  background: #fdeee7;
+}
+.status-rows {
+  margin: 10px 0;
+}
+.status-name {
+  font-weight: 800;
+}
+.status-meta .status-badge {
+  margin: 0;
+  padding: 1px 8px;
+  border: 0;
+  font-size: 0.72rem;
+  background: var(--ds-violet-soft);
+  color: var(--ds-violet-3);
+}

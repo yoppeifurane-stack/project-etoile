@@ -11,6 +11,8 @@ import { SLOT_POSITION, type Slot } from '@etoile/engine';
 import type { DepthChart as Chart, DepthData, DepthPlayer } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { tk } from './parts.tsx';
+import { Button, Picker } from '../ui/controls.tsx';
+import { Icon } from '../ui/icons/Icon.tsx';
 
 type Unit = 'offense' | 'defense' | 'special';
 
@@ -146,8 +148,8 @@ export function DepthChart({
             </button>
           ))}
         </div>
-        <button
-          type="button"
+        <Button
+          variant="secondary"
           disabled={busy}
           onClick={() =>
             run(async () => {
@@ -157,9 +159,9 @@ export function DepthChart({
           }
         >
           {t('depth.auto')}
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          variant="primary"
           disabled={busy || !dirty || blocking}
           title={blocking ? t('depth.cannotSave') : undefined}
           onClick={() =>
@@ -172,10 +174,10 @@ export function DepthChart({
           }
         >
           {t('depth.save')}
-        </button>
-        <button type="button" disabled={busy || !dirty} onClick={() => setChart(saved)}>
+        </Button>
+        <Button disabled={busy || !dirty} onClick={() => setChart(saved)}>
           {t('depth.revert')}
-        </button>
+        </Button>
         {dirty && <span className="help">{t('depth.dirty')}</span>}
       </div>
       {message && <p role="status">{message}</p>}
@@ -221,13 +223,13 @@ export function DepthChart({
           {slot ? (
             <>
               <h3>{t('depth.slotPanel', { slot, pos: posOf(slot) })}</h3>
-              <ol className="depth-list">
+              <ol className="depth-list ds-rowcards">
                 {list.map((id, k) => {
                   const p = byId.get(id);
                   const low = p !== undefined && fitAt(p, slot) < 100;
                   return (
-                    <li key={id} draggable onDragStart={drag(id)} className={low ? 'low-fit' : ''}>
-                      <span>{p ? entry(p, slot) : id}</span>
+                    <li key={id} draggable onDragStart={drag(id)} className={`ds-rowcard${low ? ' low-fit' : ''}`}>
+                      <span className="ds-rowcard-main depth-entry">{p ? entry(p, slot) : id}</span>
                       <span className="row-actions">
                         <button
                           type="button"
@@ -239,7 +241,7 @@ export function DepthChart({
                             setList(slot, x);
                           }}
                         >
-                          ↑
+                          <Icon name="chevronLeft" size={20} className="depth-up" />
                         </button>
                         <button
                           type="button"
@@ -251,7 +253,7 @@ export function DepthChart({
                             setList(slot, x);
                           }}
                         >
-                          ↓
+                          <Icon name="chevronRight" size={20} className="depth-down" />
                         </button>
                         <button
                           type="button"
@@ -263,27 +265,21 @@ export function DepthChart({
                             )
                           }
                         >
-                          ×
+                          <Icon name="plus" size={20} className="depth-remove" />
                         </button>
                       </span>
                     </li>
                   );
                 })}
               </ol>
-              <label>
-                {t('depth.add')}{' '}
-                <select
-                  value=""
-                  onChange={(e) => e.target.value && setList(slot, [...list, e.target.value])}
-                >
-                  <option value="">{t('depth.addPlaceholder')}</option>
-                  {candidates.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {entry(p, slot)}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              {/* Adding is a step (the picker shows no chosen one): the player goes to the end of the list. */}
+              <Picker
+                className="depth-add"
+                label={t('depth.add')}
+                value=""
+                options={candidates.map((p) => ({ id: p.id, label: entry(p, slot) }))}
+                onChange={(id) => setList(slot, [...list, id])}
+              />
               <ul className="bench">
                 {candidates.slice(0, 12).map((p) => (
                   <li key={p.id} draggable onDragStart={drag(p.id)}>
