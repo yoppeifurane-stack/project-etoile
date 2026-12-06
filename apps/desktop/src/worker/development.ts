@@ -481,7 +481,7 @@ export async function developmentWeek(
   const teamPlans = new Map<string, { teamId: number; unit: string }>();
   for (const p of rows) {
     const x = practice.get(p.playerId);
-    if (x && !teamPlans.has(p.team)) teamPlans.set(p.team, { teamId: x.teamId, unit: x.plan.unit });
+    if (x && x.teamId !== undefined && !teamPlans.has(p.team)) teamPlans.set(p.team, { teamId: x.teamId, unit: x.plan.unit });
   }
   const points = practicing || o1 ? await loadPracticePoints(db) : new Map<number, Map<string, number>>();
   for (const [team, { teamId, unit }] of [...teamPlans].sort(([a], [b]) => (a < b ? -1 : 1))) {

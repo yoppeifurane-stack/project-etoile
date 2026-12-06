@@ -41,8 +41,8 @@ export interface PlayerPractice {
   readonly plan: PracticePlan;
   readonly menu: StoredMenu;
   readonly effect: PracticeEffect;
-  /** Her club's id (for the practice levels, T12-04). */
-  readonly teamId: number;
+  /** Her club's id (for the practice levels, T12-04); missing for a player without a club. */
+  readonly teamId: number | undefined;
 }
 
 /** The depth chart's starters (the first of each slot), by club abbreviation. */
@@ -101,8 +101,9 @@ export async function practiceOf(
   const league = unitMeans(rows.filter((p) => starters.get(p.team)?.has(p.playerId)), dev);
   const out = new Map<number, PlayerPractice>();
   for (const [abbr, team] of [...byTeam].sort(([a], [b]) => (a < b ? -1 : 1))) {
-    const teamId = teams.get(abbr)!;
-    const stored = plans.get(teamId);
+    // A player can be left without a club (team ''): the coach's plan, no levels.
+    const teamId = teams.get(abbr);
+    const stored = teamId === undefined ? undefined : plans.get(teamId);
     const firsts = starters.get(abbr) ?? new Set<number>();
     const plan =
       stored && !stored.auto
@@ -112,7 +113,7 @@ export async function practiceOf(
             dev,
             coachUnit(team.filter((p) => firsts.has(p.playerId)), dev, league),
           );
-    const level = plan.unit === 'REST' ? 1 : practiceLevel(points.get(teamId)?.get(plan.unit) ?? 0, dev);
+    const level = plan.unit === 'REST' || teamId === undefined ? 1 : practiceLevel(points.get(teamId)?.get(plan.unit) ?? 0, dev);
     const members = team.map((p) => {
       const s = menus.get(p.playerId);
       const menu: StoredMenu = s && !s.auto ? s : { menu: autoMenu(p, dev), auto: true };
