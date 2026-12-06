@@ -286,8 +286,8 @@ async function main() {
       await check('roster', false);
       if (!doc) {
         // The visual tab's pictures full screen (T9-10): a picture added to the first player, opened, measured, closed.
-        await page.locator('.roster tbody button.link').first().click();
-        await page.getByRole('tab', { name: 'ビジュアル' }).click();
+        await page.locator('.roster .team-card').first().click();
+        await page.getByRole('button', { name: 'ビジュアル', exact: true }).click();
         await page.locator('.visual-tab input[type=file]').first().setInputFiles({ name: 'layout.png', mimeType: 'image/png', buffer: testPng() });
         await page.locator('.crop-layout').waitFor({ timeout: 60_000 });
         await page.locator('section:has(.crop-layout) > .toolbar button').first().click();
@@ -313,6 +313,9 @@ async function main() {
         await page.keyboard.press('Escape');
         await page.waitForTimeout(300);
         if ((await page.locator('.image-viewer').count()) > 0) failures.push(`${v.name} viewer: Esc did not close it`);
+        // The pictures' sheet (T12-14) closed too.
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(300);
       }
       await open('学習', /^VOCABULARY/, /学習|語彙/);
       await page.locator('.learn-today').waitFor({ timeout: 60_000 });
@@ -453,15 +456,15 @@ async function main() {
           }
           if (sec === 'ROSTER') {
             await clickTab('.main [role=tab]', 0);
-            const link = page.locator('.roster tbody button.link, .roster .pager-item button').first();
+            const link = page.locator('.roster .team-card').first();
             if ((await link.count()) > 0) {
               await link.click();
               await record('ROSTER/player');
               const ptabs: string[] = await page.evaluate(() =>
-                [...document.querySelectorAll('.player-detail [role=tab]:not([disabled])')].map((e) => e.textContent?.trim() ?? '').filter(Boolean),
+                [...document.querySelectorAll('.player-detail .cd-tabs [role=radio]:not([disabled])')].map((e) => e.textContent?.trim() ?? '').filter(Boolean),
               );
               for (let i = 1; i < ptabs.length; i++) {
-                await clickNamed('.player-detail [role=tab]:not([disabled])', ptabs[i]!);
+                await clickNamed('.player-detail .cd-tabs [role=radio]:not([disabled])', ptabs[i]!);
                 await record(`ROSTER/player/${ptabs[i]}`);
               }
             }

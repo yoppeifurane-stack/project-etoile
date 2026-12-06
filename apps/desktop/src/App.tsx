@@ -162,7 +162,7 @@ type Screen =
       /** The player open in the detail (roster). */
       readonly player?: string;
       /** The section's sub-screen (roster: list / depth; tactics: gameplan / playbook / scouting). */
-      readonly sub?: 'list' | 'depth' | 'visual' | 'contracts' | 'fa' | 'trade' | 'money' | 'staff' | 'detail' | 'assets' | ScoutingTab | TacticsSub;
+      readonly sub?: 'card' | 'list' | 'album' | 'depth' | 'visual' | 'contracts' | 'fa' | 'trade' | 'money' | 'staff' | 'detail' | 'assets' | ScoutingTab | TacticsSub;
     };
 
 /** The recollection (docs/02 §11.12): the event as it was read, with no effect. */
@@ -259,6 +259,8 @@ export function App({
   const [outcome, setOutcome] = useState<{ outcome: EventOutcome; cast: EventView['cast']; place?: string } | null>(null);
   const [replay, setReplay] = useState<ReplayData | null>(null);
   const [characters, setCharacters] = useState<CharactersData | null>(null);
+  /** The team's order last shown (the detail's arrows, T12-14). */
+  const [rosterOrderIds, setRosterOrderIds] = useState<readonly string[]>([]);
   const [roster, setRoster] = useState<RosterData | null>(null);
   const [depth, setDepth] = useState<DepthData | null>(null);
   const [playbook, setPlaybook] = useState<PlaybookData | null>(null);
@@ -733,30 +735,45 @@ export function App({
             </section>
           );
         else if (screen.section === 'ROSTER') {
-          const sub = screen.sub ?? 'list';
+          const sub = screen.sub ?? 'card';
           const p = screen.player && roster?.players.find((x) => x.id === screen.player);
-          const openSub = (x: 'list' | 'depth' | 'visual') => {
+          const openSub = (x: 'card' | 'list' | 'depth' | 'visual') => {
             setScreen({ name: 'game', section: 'ROSTER', sub: x });
             if (x === 'depth' && !depth)
               run(async () => setDepth((await jobs.run({ kind: 'depth' })).data));
             if (x === 'visual')
               run(async () => setVisualStatus((await jobs.run({ kind: 'visualStatus' })).data));
           };
+          // T12-14: カード／一覧／デプス; the visual setup from the round button beside them.
           const tabs = (
-            <div role="tablist" className="tabs">
-              {(['list', 'depth', 'visual'] as const).map((x) => (
-                <button
-                  key={x}
-                  type="button"
-                  role="tab"
-                  aria-selected={sub === x && !p}
-                  onClick={() => openSub(x)}
-                >
-                  {t(`roster.sub.${x}`)}
-                </button>
-              ))}
+            <div className="team-switch">
+              <div role="tablist" className="tabs">
+                {(['card', 'list', 'depth'] as const).map((x) => (
+                  <button
+                    key={x}
+                    type="button"
+                    role="tab"
+                    aria-selected={sub === x && !p}
+                    onClick={() => openSub(x)}
+                  >
+                    {t(`roster.sub.${x}`)}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className={`ds-picker-round team-visual${sub === 'visual' && !p ? ' on' : ''}`}
+                aria-label={t('team.visual')}
+                aria-pressed={sub === 'visual' && !p}
+                onClick={() => openSub('visual')}
+              >
+                <Icon name="image" size={22} />
+              </button>
             </div>
           );
+          const order = rosterOrderIds.length ? rosterOrderIds : (roster?.players.map((x) => x.id) ?? []);
+          const at = p ? order.indexOf(p.id) : -1;
+          const openPlayer = (id: string) => setScreen({ name: 'game', section: 'ROSTER', ...(sub === 'visual' ? { sub } : sub === 'list' ? { sub } : {}), player: id });
           main =
             sub === 'depth' ? (
               <>
@@ -804,9 +821,28 @@ export function App({
               <p>{t('app.loading')}</p>
             ) : p ? (
               <PlayerDetail
+                key={p.id}
                 p={p}
                 club={roster.club}
-                onBack={() => go('ROSTER')}
+                onBack={() => (sub === 'list' || sub === 'visual' ? openSub(sub) : go('ROSTER'))}
+                {...(at >= 0 ? { index: at, total: order.length } : {})}
+                {...(at > 0 ? { onPrev: () => openPlayer(order[at - 1]!) } : {})}
+                {...(at >= 0 && at < order.length - 1 ? { onNext: () => openPlayer(order[at + 1]!) } : {})}
+                {...(calendar?.actionSlot && !busy
+                  ? {
+                      onTalk: () => {
+                        setScreen({ name: 'game', section: 'DASHBOARD' });
+                        act(async () => (await jobs.run({ kind: 'stageAction', action: 'TALK', partner: p.id })).data);
+                      },
+                    }
+                  : {})}
+                onAlbum={() => {
+                  setScreen({ name: 'game', section: 'CHARACTERS', sub: 'album' });
+                  run(async () => {
+                    setCharacters((await jobs.run({ kind: 'characters' })).data);
+                    setAlbum((await jobs.run({ kind: 'album' })).data);
+                  });
+                }}
                 {...(visualActions(p.id) ? { visual: visualActions(p.id)! } : {})}
                 now={now}
                 {...(sub === 'visual' ? { initialTab: 'visual' as const } : {})}
@@ -831,7 +867,11 @@ export function App({
                 {tabs}
                 <Roster
                   data={roster}
-                  onOpen={(id) => setScreen({ name: 'game', section: 'ROSTER', player: id })}
+                  view={sub === 'list' ? 'list' : 'card'}
+                  onOpen={(id, ids) => {
+                    setRosterOrderIds(ids);
+                    openPlayer(id);
+                  }}
                   onDropMain={async (id, file) => {
                     const a = visualActions(id);
                     if (a) await saveMainFromFile(art, file, now(), a.save);
@@ -1086,6 +1126,8 @@ export function App({
             <p>{t('app.loading')}</p>
           );
         else if (screen.section === 'CHARACTERS') main = characters ? <Characters
+                key={screen.sub ?? 'list'}
+                {...(screen.sub === 'album' ? { initialTab: 'album' as const } : {})}
                 data={characters}
                 album={album}
                 onReplay={(id) => run(async () => setReplay((await jobs.run({ kind: 'replayEvent', id })).data))}

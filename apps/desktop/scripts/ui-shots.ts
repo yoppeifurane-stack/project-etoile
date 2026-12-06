@@ -229,17 +229,34 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
       }
       if (ts.length) await clickText('.main [role=tab]:not([disabled])', ts[0]!);
       if (sec === 'ROSTER') {
-        const link = page.locator('.roster tbody button.link, .roster .pager-item button').first();
+        // T12-14: the main characters' cards, a card's detail (its three views and the full attributes), the visual setup.
+        await clickText('.team-filters button', '主要キャラ');
+        await shot('ROSTER-main');
+        const link = page.locator('.roster .team-card').first();
         if ((await link.count()) > 0) {
           await link.click();
           await shot('ROSTER-player');
-          const pts = await page.evaluate(() => [...document.querySelectorAll('.player-detail [role=tab]:not([disabled])')].map((e) => e.textContent?.trim() ?? '').filter(Boolean));
+          const pts = await page.evaluate(() => [...document.querySelectorAll('.player-detail .cd-tabs [role=radio]:not([disabled])')].map((e) => e.textContent?.trim() ?? '').filter(Boolean));
           for (let i = 1; i < pts.length; i++) {
-            await clickText('.player-detail [role=tab]:not([disabled])', pts[i]!);
+            await clickText('.player-detail .cd-tabs [role=radio]:not([disabled])', pts[i]!);
             await shot(`ROSTER-player-${pts[i]}`);
           }
-          await page.keyboard.press('Escape');
+          await clickText('.player-detail .cd-tabs [role=radio]', pts[0] ?? '能力');
+          if (await clickText('.player-detail .cd-more', /全能力/)) {
+            await shot('ROSTER-player-attrs');
+            await page.keyboard.press('Escape');
+          }
+          if (await clickText('.player-detail .cd-costume', /衣装/)) {
+            await page.waitForTimeout(500);
+            await shot('ROSTER-player-costume');
+            await page.keyboard.press('Escape');
+          }
+          await clickText('.player-detail .cd-back', /戻る/);
+          await page.waitForTimeout(300);
         }
+        await page.evaluate(() => document.querySelector<HTMLElement>('.team-visual')?.click());
+        await page.waitForTimeout(800);
+        await shot('ROSTER-visual');
       }
       if (sec === 'CHARACTERS') {
         if (await page.evaluate(() => Boolean(document.querySelector<HTMLElement>('.main button.character-card')))) {

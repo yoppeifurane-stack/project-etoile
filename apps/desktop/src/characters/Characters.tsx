@@ -128,7 +128,10 @@ export function Characters({
   onFaceSheet,
   memorials,
   memorialActions,
+  initialTab = 'list',
 }: {
+  /** The tab it opens on (the album from a player's detail, T12-14). */
+  initialTab?: Tab;
   data: CharactersData;
   album: AlbumData | null;
   onReplay?: (eventId: string) => void;
@@ -136,7 +139,7 @@ export function Characters({
   memorials?: MemorialData | null;
   memorialActions?: MemorialActions;
 }) {
-  const [tab, setTab] = useState<Tab>('list');
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [open, setOpen] = useState<string | null>(null);
   if (open === STAFF)
     return <StaffProfile club={data.userClub} faceSheet={data.staff.faceSheet} onBack={() => setOpen(null)} {...(onFaceSheet ? { onFaceSheet } : {})} />;

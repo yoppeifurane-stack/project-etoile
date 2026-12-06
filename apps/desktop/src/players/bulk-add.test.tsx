@@ -12,7 +12,7 @@ import { runJob } from '../worker/jobs.ts';
 import type { JobResult, WorkerJob } from '../ipc/protocol.ts';
 import { ArtContext, memoryArtLibrary } from '../art/library.ts';
 import { VisualTab, type VisualActions } from './VisualTab.tsx';
-import { Roster } from './Roster.tsx';
+import { Roster, rosterOrder } from './Roster.tsx';
 import { saveMainFromFile } from './BulkAdd.tsx';
 
 const require = createRequire(import.meta.url);
@@ -161,11 +161,11 @@ describe('bulk add (T3-14)', () => {
     };
     render(
       <ArtContext.Provider value={lib}>
-        <Roster data={roster} onOpen={() => {}} onDropMain={onDropMain} />
+        <Roster data={roster} view="list" onOpen={() => {}} onDropMain={onDropMain} />
       </ArtContext.Provider>,
     );
-    const p = roster.players[0]!;
-    const row = screen.getByRole('button', { name: p.name }).closest('tr')!;
+    const p = rosterOrder(roster.players, 'ALL')[0]!;
+    const row = screen.getByRole('button', { name: new RegExp(`^${p.name}（`) }).closest('li')!;
     // Two files at once are refused; one asks first and can be cancelled.
     fireEvent.drop(row, {
       dataTransfer: { files: [file('a.png', png(), 1), file('b.png', png(), 2)] },
