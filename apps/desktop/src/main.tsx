@@ -4,7 +4,9 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
 import { ArtContext, memoryArtLibrary, tauriArtLibrary } from './art/library.ts';
 import { inTauri } from './ipc/tauri-sql.ts';
+import './fonts.css';
 import './style.css';
+import './game-look.css';
 import { installAudio } from './audio/index.ts';
 import { applyPrefs, loadPrefs } from './a11y/prefs.ts';
 
