@@ -91,6 +91,7 @@ interface Measure {
   tabbar: boolean;
   small: string[];
   commandsBottom: number;
+  talking: boolean;
   /** The learning screen (T9-06): tap targets under 44 px, and how far down the answers reach. */
   learnSmall: string[];
   answersBottom: number;
@@ -209,6 +210,8 @@ const measure = () => {
     tabbar: Boolean(tabbar && visible(tabbar)),
     small,
     commandsBottom: commands ? commands.getBoundingClientRect().bottom : 0,
+    // someone talks on the stage: the commands step aside (T11-01)
+    talking: Boolean(document.querySelector('.stage.talking')),
     learnSmall,
     answersBottom,
     // where the screen ends for the answers: the tabs' top on a portrait screen
@@ -263,7 +266,7 @@ async function main() {
         if (m.scrollWidth > m.innerWidth + 1) fail(`scrolls sideways (${m.scrollWidth} > ${m.innerWidth})`);
         if (layout === 'portrait' && !m.tabbar) fail('no tabs');
         if (layout === 'landscape' && m.tabbar) fail('tabs on a landscape screen');
-        if (stage) {
+        if (stage && !m.talking) {
           if (m.commandsBottom > m.innerHeight + 1 || m.commandsBottom === 0) fail(`commands off screen (${m.commandsBottom} > ${m.innerHeight})`);
           if (layout === 'portrait' && m.small.length) fail(`tap targets under 44px: ${m.small.join(', ')}`);
         }
@@ -435,6 +438,11 @@ async function main() {
       }
       if (v.match || doc) {
         // The match viewer: on through the off-season to week 1, watched on the portrait screen, then turned.
+        // What is said on the stage is read through first (the commands step aside meanwhile, T11-01).
+        for (let i = 0; i < 30 && (await page.locator('.stage.talking .stage-dialogue .choices button').count()) > 0; i++) {
+          await page.locator('.stage-dialogue .choices button').first().click();
+          await page.waitForTimeout(250);
+        }
         await page.getByRole('button', { name: 'チームの状況' }).click();
         let grew = false;
         // 「今週の成長」 after a week with practice (T10-08): checked once, then shown whole and closed.

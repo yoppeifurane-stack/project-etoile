@@ -137,6 +137,8 @@ describe('an outing (T6-10)', () => {
     const h = show();
     fireEvent.click(screen.getByRole('button', { name: '外出・デート' }));
     expect(screen.getByRole('dialog', { name: '誰を誘う？' })).toBeTruthy();
+    // while arranging it, the commands step aside (T11-01)
+    expect(screen.getByRole('region', { name: '舞台' }).classList.contains('talking')).toBe(true);
     expect(screen.getByRole('button', { name: '休む' })).toHaveProperty('disabled', true);
     fireEvent.click(screen.getByRole('button', { name: /Dana Kim/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Dana Kimと水族館へ' }));

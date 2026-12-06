@@ -1174,7 +1174,7 @@ export function App({
         const guideKey = match ? 'MATCH_WHY' : screen.section === 'DASHBOARD' && !screen.sub ? undefined : screen.section;
         const guide = guideKey ? guideFor(guideKey) : undefined;
         return (
-          <Layout data={data} section={screen.section} available={AVAILABLE} onNavigate={go} onHelp={() => setHelp('screen')}>
+          <Layout data={data} section={match ? 'MATCHES' : screen.section} compact={Boolean(match)} available={AVAILABLE} onNavigate={go} onHelp={() => setHelp('screen')}>
             {guide && guideKey && data && <AssistantGuide lines={guide} club={data.user} onDone={() => seen(guideKey)} />}
             {main}
             {growth && data && <WeekGrowth ups={growth} club={data.user} onClose={() => setGrowth(null)} />}

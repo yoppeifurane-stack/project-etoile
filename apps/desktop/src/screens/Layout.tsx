@@ -8,7 +8,8 @@
  */
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from 'react';
 import type { DashboardData } from '../ipc/protocol.ts';
-import { t } from '../i18n/index.ts';
+import { t, type MessageKey } from '../i18n/index.ts';
+import { Icon, type IconName } from '../ui/icons/index.ts';
 import { formatRecord, formatTurn } from '../i18n/format.ts';
 import { usePortrait } from '../ui/media.ts';
 import { FlowControl, PagedFlow } from '../ui/PagedFlow.tsx';
@@ -23,11 +24,11 @@ export type Section = (typeof SECTIONS)[number];
 
 /** The portrait screen's tabs (docs/06 §4.0): home, team, games, learning (the rest under 「他」). */
 const TABS = [
-  ['DASHBOARD', 'tab.home'],
-  ['ROSTER', 'tab.team'],
-  ['MATCHES', 'tab.matches'],
-  ['VOCABULARY', 'tab.learning'],
-] as const;
+  ['DASHBOARD', 'tab.home', 'home'],
+  ['ROSTER', 'tab.team', 'person'],
+  ['MATCHES', 'tab.matches', 'ball'],
+  ['VOCABULARY', 'tab.learning', 'book'],
+] as const satisfies readonly (readonly [Section, MessageKey, IconName])[];
 
 /** Keeps what is under `ref` fitted to its width on a portrait screen, as it changes (T10-03). */
 export function useFitWidth(ref: RefObject<HTMLElement | null>, on: boolean, again?: unknown) {
@@ -68,10 +69,13 @@ export function Layout({
   available,
   onNavigate,
   onHelp,
+  compact = false,
   children,
 }: {
   data: DashboardData | null;
   section: Section;
+  /** A screen with its own score (the match, T11-01): the season's line is left out of the bar. */
+  compact?: boolean;
   /** The sections that have a screen. */
   available: ReadonlySet<Section>;
   onNavigate: (s: Section) => void;
@@ -113,7 +117,7 @@ export function Layout({
         style={u ? { borderTopColor: u.colors.primary, borderBottomColor: u.colors.secondary } : {}}
       >
         <span className="brand">★ {t('layout.league')}</span>
-        {data && u && (
+        {data && u && !compact && (
           <>
             <span>{t('layout.season', { year: data.year, turn: formatTurn(data.turnCode) })}</span>
             <span>
@@ -126,18 +130,11 @@ export function Layout({
             </span>
           </>
         )}
-        <span>{t('layout.funds', { value: t('layout.notSet') })}</span>
-        <span>{t('layout.cap', { value: t('layout.notSet') })}</span>
-        <span>{t('layout.learning', { value: t('layout.notSet') })}</span>
-        <span>{t('layout.notifications', { n: 0 })}</span>
         {onHelp && (
           <button type="button" className="help-button" onClick={onHelp} aria-label={t('help.openLabel')} title={t('help.openLabel')}>
             {t('help.open')}
           </button>
         )}
-        <button type="button" disabled title={t('layout.nextWeekBlocked')}>
-          {t('layout.nextWeek')}
-        </button>
       </header>
       <div className="frame">
         <nav className="sidebar" aria-label={t('layout.menu')}>
@@ -182,23 +179,27 @@ export function Layout({
       </div>
       {/* The portrait screen's tabs (docs/06 §4.0, §9): home, team, games, learning, the rest. */}
       <nav className="tabbar" aria-label={t('tab.label')}>
-        {TABS.map(([s, key]) => (
+        {TABS.map(([s, key, icon]) => (
           <button
             key={s}
             type="button"
             className={s === section && !menu ? 'active' : ''}
+            aria-current={s === section && !menu ? 'page' : undefined}
             onClick={() => navigate(s)}
           >
-            {t(key)}
+            <Icon name={icon} size={22} />
+            <span>{t(key)}</span>
           </button>
         ))}
+        {/* 「他」 is the one chosen when the menu is open or the section is not on the tabs (T11-01). */}
         <button
           type="button"
-          className={menu ? 'active' : ''}
+          className={menu || !TABS.some(([s]) => s === section) ? 'active' : ''}
           aria-expanded={menu}
           onClick={() => setMenu(!menu)}
         >
-          {t('tab.more')}
+          <Icon name="list" size={22} />
+          <span>{t('tab.more')}</span>
         </button>
       </nav>
     </div>

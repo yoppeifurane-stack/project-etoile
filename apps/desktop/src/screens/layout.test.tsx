@@ -25,4 +25,30 @@ describe('Layout tabs (T6-06)', () => {
     expect(onNavigate).toHaveBeenLastCalledWith('SETTINGS');
     expect(container.querySelector('.layout')!.className).not.toContain('menu-open');
   });
+  it('one tab chosen: the section of the screen, or 「他」 for a section not on the tabs; icons on each (T11-01)', () => {
+    const show = (section: Section) =>
+      render(
+        <Layout data={null} section={section} available={new Set<Section>(['DASHBOARD', 'CHARACTERS'])} onNavigate={() => {}}>
+          <p>main</p>
+        </Layout>,
+      );
+    show('MATCHES');
+    let tabs = screen.getByRole('navigation', { name: 'タブ' });
+    expect([...tabs.querySelectorAll('button.active')].map((b) => b.textContent)).toEqual(['試合']);
+    expect(tabs.querySelectorAll('svg.icon')).toHaveLength(5);
+    cleanup();
+    show('CHARACTERS');
+    tabs = screen.getByRole('navigation', { name: 'タブ' });
+    expect([...tabs.querySelectorAll('button.active')].map((b) => b.textContent)).toEqual(['他']);
+  });
+  it('the bar has no empty fields and no button that cannot be pressed (T11-01)', () => {
+    render(
+      <Layout data={null} section="DASHBOARD" available={new Set<Section>(['DASHBOARD'])} onNavigate={() => {}} onHelp={() => {}}>
+        <p>main</p>
+      </Layout>,
+    );
+    const bar = document.querySelector('.topbar')!;
+    expect(bar.textContent).not.toContain('—');
+    expect(bar.querySelectorAll('button:disabled')).toHaveLength(0);
+  });
 });
