@@ -577,7 +577,7 @@ describe('the AI GM (T4-09)', () => {
     const mains = await db.query(
       "SELECT p.status, p.team_id = (SELECT user_team_id FROM save_meta) AS mine FROM characters c JOIN players p USING (player_id) WHERE c.role = 'MAIN'",
     );
-    expect(mains.length).toBe(15);
+    expect(mains.length).toBe(16);
     for (const m of mains) expect([m['status'], Number(m['mine'])]).toEqual(['ACTIVE', 1]);
     // AI depth charts: every active player on them, nobody else.
     const [stale] = await db.query(

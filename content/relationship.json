@@ -30,6 +30,9 @@
     "openingEvent": "eva_opening"
   },
   "storyStageWeight": 5,
+  "stageWeights": {
+    "sunny": 1.3
+  },
   "minimalKinds": [
     "PRACTICE",
     "MATCH",

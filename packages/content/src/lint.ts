@@ -538,6 +538,10 @@ function analyze(files: readonly ContentFile[]): {
     ...loaded.characters
       .filter((ch) => ch.role === 'RIVAL' && loaded.league.teams.find((t) => t.id === ch.team)?.user)
       .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'team', message: 'a rival plays for another club' })),
+    // Other stage weights (T7-25): MAIN characters, lighter than the lead.
+    ...Object.entries(loaded.relationship.stageWeights)
+      .filter(([id, w]) => !loaded.characters.some((m) => m.id === id && m.role === 'MAIN') || id === loaded.relationship.lead.character || w >= loaded.relationship.lead.stageWeight)
+      .map(([id]) => ({ file: 'relationship.json', where: `stageWeights.${id}`, message: 'a MAIN character other than the lead, lighter than the lead' })),
     // The lead character (ADR-011): a MAIN one, and her opening event exists with her as A.
     // partner_lines.json (T9-01): each set is a French-speaking character's (or `default`).
     ...Object.keys(loaded.partnerLines.sets)

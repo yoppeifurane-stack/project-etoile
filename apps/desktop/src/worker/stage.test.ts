@@ -102,7 +102,7 @@ describe('the characters (T6-08)', () => {
     await runJob({ kind: 'newGame', masterSeed: '20270301', difficulty: 'NORMAL', now: '2027-03-01T10:00:00Z', start: 'O1' }, db);
     const d = ((await runJob({ kind: 'characters' }, db)) as { data: CharactersData }).data;
     expect(d.unique).toHaveLength(22);
-    expect(d.unique.slice(0, 15).every((c) => c.role === 'MAIN' && c.club?.abbr === d.userClub.abbr && c.playerId && c.portrait)).toBe(true);
+    expect(d.unique.slice(0, 16).every((c) => c.role === 'MAIN' && c.club?.abbr === d.userClub.abbr && c.playerId && c.portrait)).toBe(true);
     const rivals = d.unique.slice(15);
     expect(rivals.every((c) => c.role === 'RIVAL' && c.club && c.club.abbr !== d.userClub.abbr && c.playerId)).toBe(true);
     expect(rivals.find((c) => c.id === 'valeria')!.profile.rivalOf).toBe('エヴァ');

@@ -373,6 +373,7 @@ export function createMatch(setup: MatchSetup): MatchSim {
           away: setup.away,
           balance: setup.balance,
           playoff: setup.options.playoff,
+          ...(setup.options.neutralSite ? { neutral: true } : {}),
         })
       : NO_ABILITIES);
   /** Every modifier the resolvers collected during the current play (recorded as triggers). */

@@ -302,3 +302,27 @@ describe('several hooks in one resolution (T2-23)', () => {
     assert.equal(p.logit, -0.8);
   });
 });
+
+describe('home game and a sack in the drive (T7-25)', () => {
+  it('HOME_GAME: the home club only, never at a neutral site', () => {
+    const a = ability({ conditions: [{ type: 'HOME_GAME' }] });
+    assert.ok(fires([a], ctx()));
+    const awayHolder = give(standardTeam('AWAY'), 'AWAY-WR1', ['TEST_HANDS']);
+    const p = createAbilityProvider({ abilities: [a], home: standardTeam('HOME'), away: awayHolder, balance });
+    assert.equal(p.collect(ctx({ involved: ['AWAY-WR1'] }), createRng(1n, 't')).length, 0);
+    const neutral = createAbilityProvider({ abilities: [a], home, away, balance, neutral: true });
+    assert.equal(neutral.collect(ctx(), createRng(1n, 't')).length, 0);
+  });
+
+  it('SACKED_THIS_DRIVE: after her sack, for the rest of that drive only', () => {
+    const a = ability({ conditions: [{ type: 'SACKED_THIS_DRIVE' }] });
+    const p = provider([a]);
+    const at = (driveNo: number) => ctx({ state: { ...state, driveNo } });
+    assert.equal(p.collect(at(3), createRng(1n, 't')).length, 0);
+    p.observe!({ result: { type: 'SACK' }, players: { tacklers: ['HOME-WR2'] }, drive: 3 });
+    assert.equal(p.collect(at(3), createRng(1n, 't')).length, 0, 'someone else sacked');
+    p.observe!({ result: { type: 'SACK' }, players: { tacklers: ['HOME-WR1'] }, drive: 3 });
+    assert.ok(p.collect(at(3), createRng(1n, 't')).length > 0);
+    assert.equal(p.collect(at(4), createRng(1n, 't')).length, 0, 'the next drive');
+  });
+});

@@ -21,10 +21,10 @@ describe('new game league (T3-03)', () => {
     }
   });
 
-  it('the expansion club (ADR-008, ADR-010): the main fifteen and new players, all 20, raw, with very high potential', () => {
+  it('the expansion club (ADR-008, ADR-010): the main sixteen and new players, all 20, raw, with very high potential', () => {
     const e = base.expansion;
-    assert.equal(e.characters.size, 15);
-    // 15 mains + 30 new players (ADR-011); each new main holds her own ability.
+    assert.equal(e.characters.size, 16);
+    // 16 mains + 29 new players (ADR-011, T7-25); each new main holds her own ability.
     assert.equal(base.rosters.get('LVE')!.team.players.length, 45);
     for (const ch of c.characters.filter((x) => x.ability)) {
       const p = base.rosters.get('LVE')!.team.players.find((x) => x.id === e.characters.get(ch.id))!;
@@ -33,6 +33,9 @@ describe('new game league (T3-03)', () => {
     const lve = base.rosters.get('LVE')!;
     const eva = lve.team.players.find((p) => p.id === e.characters.get('eva'));
     assert.equal(eva?.name, 'Eva Carlisle');
+    // Sunny and Isabela start at OLB (T7-25).
+    const olbs = lve.team.players.filter((p) => p.position === 'OLB').sort((a, b) => ovr(b, c.ratings) - ovr(a, c.ratings));
+    assert.deepEqual(new Set(olbs.slice(0, 2).map((p) => p.id)), new Set([e.characters.get('sunny'), e.characters.get('isabela')]));
     for (const p of lve.team.players) {
       const prof = lve.profiles.get(p.id)!;
       assert.equal(prof.age, 20, p.id);
