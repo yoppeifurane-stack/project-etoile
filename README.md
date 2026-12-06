@@ -214,6 +214,7 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 7 | T7-23 エヴァの特別編・季節の恋愛・グループの親密イベント | ✅ |
 | Phase 7 | T7-24 イサベラとビーの見た目の変更 | ✅ |
 | Phase 7 | T7-25a 主要キャラ16人目：サニー（キャラ・固有能力・ロスター） | ✅ |
+| Phase 7 | T7-25b サニーのストーリー12話・日常15 | ✅ |
 | Phase 8 | T8-01 iOS ターゲットの設定と保存場所（ADR-012） | ✅ |
 | Phase 8 | T8-02 データの受け渡し（画像の zip・セーブ・learning.db） | ✅ |
 | Phase 8 | T8-03 iPhone 向けの調整 | ✅ |
