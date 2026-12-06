@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import initSqlJs from 'sql.js';
 import { afterEach, describe, expect, it } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { App } from './App.tsx';
 import type { FromWorker, ToWorker } from './ipc/protocol.ts';
 import { browserSaveStore } from './save-slots/browser-store.ts';
@@ -354,9 +354,12 @@ describe('App (T3-03, T3-04)', () => {
     const half = await screen.findByRole('region', { name: 'ハーフタイム' });
     expect(half.textContent).toMatch(/相手の守備：.+ブリッツ \d+%/);
     // The commentary and 「このプレー」 with 「なぜ？」.
-    expect(
-      screen.getByRole('region', { name: '実況' }).querySelectorAll('li').length,
-    ).toBeGreaterThan(40);
+    // T12-06: the key plays only; all of them behind 「全文」.
+    const log = screen.getByRole('region', { name: '実況' });
+    const keyOnly = log.querySelectorAll('li').length;
+    fireEvent.click(within(log).getByRole('button', { name: '全文' }));
+    expect(log.querySelectorAll('li').length).toBeGreaterThan(40);
+    expect(log.querySelectorAll('li').length).toBeGreaterThan(keyOnly);
     expect(screen.getByRole('region', { name: 'このプレー' }).textContent).toContain('なぜ？');
     fireEvent.click(button('後半へ'));
     const final = await screen.findByRole('region', { name: '試合終了' }, { timeout: 30_000 });
