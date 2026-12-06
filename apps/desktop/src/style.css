@@ -1,7 +1,7 @@
 /* T3-01: the functional styles; T7-03 (docs/06 §3.1): the look — the tokens here, the
    refinements at the end of the file (they override, the layout does not move). */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   font-family: system-ui, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
   --bg: #f4f5f8;
   --surface: #ffffff;
@@ -19,22 +19,6 @@
   --radius: 8px;
   --shadow: 0 1px 2px rgba(20, 28, 45, 0.06), 0 2px 8px rgba(20, 28, 45, 0.06);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #11151d;
-    --surface: #1a2029;
-    --surface-2: #232a35;
-    --text: #e6e9ef;
-    --muted: #9aa3b2;
-    --line: #2f3744;
-    --accent: #7ea2e6;
-    --accent-soft: #23304a;
-    --accent-ink: #0d1320;
-    --up: #6aa8ff;
-    --down: #ffa24a;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 10px rgba(0, 0, 0, 0.3);
-  }
 }
 body {
   margin: 0;
@@ -749,26 +733,6 @@ ul.plain {
   font-weight: 700;
   fill: #8e1b1b;
 }
-@media (prefers-color-scheme: dark) {
-  .play-diagram .turf {
-    fill: #1d2b1f;
-  }
-  .play-diagram .yard {
-    stroke: #3a4a3c;
-  }
-  .play-diagram,
-  .play-diagram .dot-label {
-    color: #e6ebf5;
-    fill: #e6ebf5;
-  }
-  .play-diagram .route path {
-    stroke: #e6ebf5;
-  }
-  .play-diagram .dot-off circle {
-    fill: #1d2b1f;
-    stroke: #e6ebf5;
-  }
-}
 /* T3-08b: the game plan and the opponent's scouting (docs/06 §4.6–4.7). */
 .gp-opponent {
   border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
@@ -973,14 +937,6 @@ ul.plain {
 button.primary {
   font-weight: 600;
 }
-@media (prefers-color-scheme: dark) {
-  .why .factors li.plus:not([class*='ability-']) {
-    color: #81c784;
-  }
-  .why .factors li.minus:not([class*='ability-']) {
-    color: #ef9a9a;
-  }
-}
 /* T3-10: the match result and the schedule (docs/06 §4.9). */
 .report {
   display: grid;
@@ -1084,16 +1040,6 @@ button.primary {
   padding: 4px 12px;
   text-align: left;
   border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
-}
-@media (prefers-color-scheme: dark) {
-  .reasons .plus,
-  .key-plays .plus {
-    color: #81c784;
-  }
-  .reasons .minus,
-  .key-plays .minus {
-    color: #ef9a9a;
-  }
 }
 
 /* T3-12: imported pictures, the visual tab and the crop editor (docs/11 §3.1, §4.1, §9.1). */
@@ -1442,10 +1388,6 @@ label.block {
 .learn-gender { font-size: 0.85rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 2px solid; }
 .learn-gender.m { color: #1565c0; border-color: #1565c0; background: rgba(21, 101, 192, 0.1); }
 .learn-gender.f { color: #ad1457; border-color: #ad1457; background: rgba(173, 20, 87, 0.1); }
-@media (prefers-color-scheme: dark) {
-  .learn-gender.m { color: #90caf9; border-color: #90caf9; }
-  .learn-gender.f { color: #f48fb1; border-color: #f48fb1; }
-}
 .learn-choices.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .learn-choices button { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 14px; font-size: 1.15rem; text-align: left; border-radius: 10px; }
 .learn-choices button.right { outline: 3px solid #2e7d32; background: rgba(46, 125, 50, 0.14); }
@@ -1502,7 +1444,6 @@ label.block {
 .learn-chip { padding: 2px 10px; border-radius: 999px; background: rgba(127, 127, 127, 0.15); font-weight: 700; }
 .learn-chip.none { opacity: 0.5; font-weight: 400; }
 .learn-end-bond { font-weight: 700; color: #ad1457; }
-@media (prefers-color-scheme: dark) { .learn-end-bond { color: #f48fb1; } }
 .learn-end-words { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 6px; }
 .learn-end-words li { display: flex; align-items: center; gap: 8px; }
 .learn-end-words button { min-height: 44px; font-size: 1.05rem; }

@@ -173,6 +173,78 @@ export const ICONS = {
       <path d="M8 10V7a4 4 0 0 1 8 0v3" />
     </>
   ),
+  // T12-12: the commands and the shared parts
+  moon: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />,
+  walk: (
+    <>
+      <circle cx={13} cy={4.5} r={2} />
+      <path d="m9 21 2.5-6.5L14 17v4M11.5 14.5 12 9l-4 2.5V15M12 9l3 3 3.5.5" />
+    </>
+  ),
+  chevronRight: <path d="m9 5 7 7-7 7" />,
+  chevronLeft: <path d="m15 5-7 7 7 7" />,
+  back: <path d="M19 12H5m6-7-7 7 7 7" />,
+  speaker: (
+    <>
+      <path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z" />
+      <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+    </>
+  ),
+  sort: <path d="M7 4v16m-3-3 3 3 3-3M17 20V4m-3 3 3-3 3 3" />,
+  shirt: <path d="m8 3-5 3 2 5 3-1.5V21h8V9.5l3 1.5 2-5-5-3a4 4 0 0 1-8 0z" />,
+  image: (
+    <>
+      <rect x={3} y={4} width={18} height={16} rx={3} />
+      <circle cx={9} cy={10} r={2} />
+      <path d="m21 16-5-5-9 9" />
+    </>
+  ),
+  log: <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />,
+  auto: (
+    <>
+      <path d="M4 12a8 8 0 0 1 13.7-5.6L20 9" />
+      <path d="M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15" />
+      <path d="M4 20v-5h5" />
+    </>
+  ),
+  smile: (
+    <>
+      {C(9)}
+      <path d="M8.5 14a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01" />
+    </>
+  ),
+  meh: (
+    <>
+      {C(9)}
+      <path d="M8.5 15h7M9 9.5h.01M15 9.5h.01" />
+    </>
+  ),
+  frown: (
+    <>
+      {C(9)}
+      <path d="M8.5 16a4.5 4.5 0 0 1 7 0M9 9.5h.01M15 9.5h.01" />
+    </>
+  ),
+  bolt: <path d="M13 2 4 14h7l-1 8 9-12h-7z" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  gear: (
+    <>
+      {C(3)}
+      <path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9 7 7m10 10 2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x={3} y={5} width={18} height={16} rx={3} />
+      <path d="M3 10h18M8 3v4m8-4v4" />
+    </>
+  ),
+  help: (
+    <>
+      {C(9)}
+      <path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01" />
+    </>
+  ),
 } as const satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof ICONS;
@@ -190,7 +262,7 @@ export function Icon({ name, size = 20, label, className = '' }: { name: IconNam
       height={size}
       fill="none"
       stroke="currentColor"
-      strokeWidth={2}
+      strokeWidth={2.3}
       strokeLinecap="round"
       strokeLinejoin="round"
       role={label ? 'img' : undefined}

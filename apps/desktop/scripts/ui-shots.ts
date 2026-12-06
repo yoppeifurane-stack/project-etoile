@@ -35,7 +35,7 @@ type Page = {
   locator(sel: string, o?: { hasText: string | RegExp }): Loc;
   evaluate<T>(f: () => T): Promise<T>;
   evaluate<T, A>(f: (a: A) => T, arg: A): Promise<T>;
-  screenshot(o: { path: string; type?: 'jpeg' | 'png'; quality?: number }): Promise<unknown>;
+  screenshot(o: { path: string; type?: 'jpeg' | 'png'; quality?: number; fullPage?: boolean }): Promise<unknown>;
   waitForTimeout(ms: number): Promise<void>;
   keyboard: { press(key: string): Promise<void> };
   route(url: string, f: (r: { fulfill(o: { status: number; contentType: string; body: string }): Promise<void> }) => Promise<void>): Promise<void>;
@@ -76,6 +76,16 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await p.goto(url);
     await p.waitForTimeout(3000);
     await p.screenshot({ path: join(dir, `${String(n++).padStart(2, '0')}-error-worker.jpg`), type: 'jpeg', quality: 70 });
+    await p.close();
+  }
+
+  // The style guide (T12-12, the dev server only): every shared part, the whole page.
+  {
+    const p = await browser.newPage(opts);
+    await p.goto(`${url}?styleguide`);
+    await p.locator('.style-guide').waitFor({ timeout: 60_000 });
+    await p.waitForTimeout(800);
+    await p.screenshot({ path: join(dir, `${String(n++).padStart(2, '0')}-styleguide.jpg`), type: 'jpeg', quality: 75, fullPage: true });
     await p.close();
   }
 
