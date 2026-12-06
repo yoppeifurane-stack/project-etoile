@@ -259,5 +259,6 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 12 | T12-00 ADR-016 と設計書・ホームの背景の受け渡し | ✅ |
 | Phase 12 | T12-01 ゲームらしい見た目（書体・パネル・立体的なボタン） | ✅ |
 | Phase 12 | T12-02 合成の効果音（素材がないときだけ WebAudio） | ✅ |
+| Phase 12 | T12-03 ホームを育成画面に（ランク5項目・疲労・士気・大きなコマンド） | ✅ |
 
 タスクの一覧は [`docs/09_roadmap.md`](docs/09_roadmap.md)。
