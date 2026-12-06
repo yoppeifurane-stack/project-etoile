@@ -1,8 +1,8 @@
 /**
  * The player detail (docs/06 §4.4): tabs. Overview (card, profile), attributes (the 48 by group
  * with ranks, position fit, scheme fit and why), abilities (effect, counters), chemistry, visual
- * (imported pictures, T3-12). Growth, stats, character and history come with later phases
- * (shown, disabled).
+ * (imported pictures, T3-12), costume. Growth, stats, character and history are not shown until
+ * they have a screen (T11-10: no tab that cannot be pressed).
  * @see docs/06_ui_ux.md §4.4
  */
 import { useState } from 'react';
@@ -23,7 +23,6 @@ const GROUPS: readonly (readonly [string, number])[] = [
 const FIT_SHOWN = 50;
 
 const TABS = ['overview', 'attrs', 'abilities', 'chemistry', 'visual', 'costume'] as const;
-const LATER = ['growth', 'stats', 'character', 'history'] as const;
 type Tab = (typeof TABS)[number];
 
 export function PlayerDetail({
@@ -73,11 +72,6 @@ export function PlayerDetail({
             disabled={(x === 'visual' && !visual) || (x === 'costume' && !wardrobe)}
             onClick={() => setTab(x)}
           >
-            {tk(`player.tab.${x}`)}
-          </button>
-        ))}
-        {LATER.map((x) => (
-          <button key={x} type="button" role="tab" disabled title={t('player.tabLater')}>
             {tk(`player.tab.${x}`)}
           </button>
         ))}
@@ -247,13 +241,20 @@ export function PlayerDetail({
         (p.chemistry.length === 0 ? (
           <p>{t('player.noChemistry')}</p>
         ) : (
-          <ul className="plain">
-            {p.chemistry.map((x) => (
-              <li key={x.id}>
-                {x.name} <span className="bar" style={{ width: `${x.value}px` }} />{' '}
-                {Math.round(x.value)}
-              </li>
-            ))}
+          // A row a teammate: her name, a gauge of 0–100 and the value big (T11-10).
+          <ul className="chem-list">
+            {p.chemistry.map((x) => {
+              const v = Math.round(x.value);
+              return (
+                <li key={x.id} className={v >= 60 ? 'strong' : ''}>
+                  <span className="chem-name">{x.name}</span>
+                  <span className="chem-gauge" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={v} aria-label={t('player.chemOf', { name: x.name })}>
+                    <span style={{ width: `${Math.min(100, Math.max(0, v))}%` }} />
+                  </span>
+                  <b className="big-num">{v}</b>
+                </li>
+              );
+            })}
           </ul>
         ))}
       {tab === 'costume' && wardrobe && <Wardrobe api={wardrobe} />}

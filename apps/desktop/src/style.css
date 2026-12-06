@@ -4818,3 +4818,101 @@ th {
     white-space: nowrap;
   }
 }
+
+/* T11-10 (Phase 11 round-2): the player's sheet. Chemistry a row a teammate (name, a gauge of 0–100,
+   the value big; 60 and over gold); the outfits cards with tags. */
+.chem-list {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.chem-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(5rem, 40%) 2.4em;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.chem-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chem-gauge {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  overflow: hidden;
+}
+.chem-gauge > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--accent);
+}
+.chem-list .big-num {
+  text-align: right;
+  font-size: 1.3rem;
+  font-variant-numeric: tabular-nums;
+}
+.chem-list li.strong {
+  border-color: var(--gold);
+}
+.chem-list li.strong .chem-gauge > span {
+  background: linear-gradient(90deg, var(--gold), var(--gold-hi));
+}
+.wardrobe-list {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.wardrobe-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.wardrobe-item.locked {
+  background: color-mix(in srgb, var(--surface) 85%, var(--line));
+}
+.wardrobe-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  flex: 1 1 auto;
+}
+.wardrobe-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  white-space: nowrap;
+}
+.tag-have {
+  color: #1d6b3a;
+  background: #dff3e6;
+}
+.wardrobe-item button {
+  min-height: 44px;
+  margin-left: auto;
+}
