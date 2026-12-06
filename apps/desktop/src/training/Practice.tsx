@@ -1,27 +1,33 @@
 /**
- * The practice plan (docs/06 §4.8, T4-04, T12-04): the week's focus unit as big buttons (what
- * rises and how much, fatigue, injury risk, the practice level and the unit's faces), the
- * intensity and 「コーチに任せる」; each player's menu folded under 「細かい設定」.
+ * The practice plan (docs/06 §4.8, T4-04, T12-04, T12-13): the intensity switch on top; the week's
+ * focus unit as six large cards (name and level, its positions, what rises and how much, fatigue,
+ * injury risk in three colours, the unit's faces); 「コーチに任せる」 and 「○○で決定」 at the foot.
+ * Each player's menu as row cards folded under 「細かい設定」.
  * @see docs/06_ui_ux.md §4.8, docs/02_gdd.md §9.6
  */
 import { useState } from 'react';
 import { INTENSITIES, MENUS, POSITIONS, type FocusUnit, type Menu } from '@etoile/content';
 import type { PracticePlan } from '@etoile/core';
-import type { PracticeData, PracticeUnitView } from '../ipc/protocol.ts';
+import type { PracticeData, PracticeRow, PracticeUnitView } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { tk } from '../players/parts.tsx';
 import { PlayerPicture } from '../players/Portrait.tsx';
+import { Button, Picker, Segmented } from '../ui/controls.tsx';
+import { FaceRing, GoldMark } from '../ui/game.tsx';
+import { Icon } from '../ui/icons/Icon.tsx';
+import { Sheet } from '../ui/Sheet.tsx';
 
 type Edit = { readonly menu: Menu | null; readonly target?: string };
 
 /** Injury risk band from the factor. */
-export const riskOf = (f: number): 'LOW' | 'MID' | 'HIGH' => (f >= 1.4 ? 'HIGH' : f > 1 ? 'MID' : 'LOW');
+export const riskOf = (f: number): 'LOW' | 'MID' | 'HIGH' =>
+  f >= 1.4 ? 'HIGH' : f > 1 ? 'MID' : 'LOW';
 
-/** A signed number for the buttons (+0 for zero). */
+/** A signed number for the cards (+0 for zero). */
 const signed = (n: number) => `${n < 0 ? '−' : '+'}${Math.abs(n)}`;
 
-/** One focus unit's big button. */
-function UnitButton({
+/** One focus unit's large card. */
+function UnitCard({
   u,
   plan,
   chosen,
@@ -37,65 +43,168 @@ function UnitButton({
   const x = u.byIntensity[plan.intensity];
   const rest = u.unit === 'REST';
   const fill = u.next === undefined ? 1 : u.points / u.next;
+  const risk = riskOf(x.injury);
   return (
     <button
       type="button"
       role="radio"
       aria-checked={chosen}
       data-se="decide"
-      className={`unit-button unit-${u.unit}${chosen ? ' chosen' : ''}`}
+      className={`unit-button unit-card unit-${u.unit}${chosen ? ' chosen' : ''}`}
       aria-label={t('practice.unitLabel', {
         unit: tk(`practice.unit.${u.unit}`),
         level: u.level,
         exp: x.unit,
         fatigue: signed(x.fatigue),
-        risk: tk(`practice.risk.${riskOf(x.injury)}`),
+        risk: tk(`practice.risk.${risk}`),
       })}
       onClick={() => onPick(u.unit)}
     >
+      {chosen && <GoldMark className="unit-focus">{t('practice.focusMark')}</GoldMark>}
       <span className="unit-head">
         <span className="unit-name">{tk(`practice.unit.${u.unit}`)}</span>
         {!rest && (
           <span className="unit-level" title={t('practice.levelOf', { n: u.level })}>
-            <b>Lv{u.level}</b>
+            <b className="ds-num">Lv{u.level}</b>
             <span className="unit-level-bar" aria-hidden="true">
               <span style={{ width: `${Math.round(Math.min(1, fill) * 100)}%` }} />
             </span>
           </span>
         )}
       </span>
-      <span className="unit-faces" aria-hidden="true">
-        {u.faces.map((f) => (
-          <PlayerPicture key={f.playerId} p={f} slot="ICON" club={club} size={30} />
-        ))}
-        {rest && <span className="unit-rest-mark">{t('practice.restMark')}</span>}
+      <span className="unit-pos ds-num">
+        {rest ? t('practice.restAll') : u.positions.join('・')}
       </span>
       <span className="unit-attrs">
-        {rest ? t('practice.restWhat') : u.attrs.slice(0, 3).map((a) => tk(`attr.${a}`)).join('・')}
+        {rest ? (
+          <span className="ds-chip-static">{t('practice.restWhat')}</span>
+        ) : (
+          u.attrs.slice(0, 3).map((a) => (
+            <span key={a} className="ds-chip-static">
+              {tk(`attr.${a}`)}
+            </span>
+          ))
+        )}
       </span>
-      <span className="unit-stats">
-        <span className="unit-exp">
-          {rest ? t('practice.noExp') : t('practice.expShort', { n: x.unit, others: x.others })}
+      <span className="unit-exp">
+        {rest ? (
+          t('practice.noExp')
+        ) : (
+          <>
+            {t('practice.expMain', { n: x.unit })}
+            <span className="unit-exp-others">{t('practice.expOthers', { others: x.others })}</span>
+          </>
+        )}
+      </span>
+      <span className="unit-meta">
+        <span className="unit-fatigue">{t('practice.fatigueShort', { n: signed(x.fatigue) })}</span>
+        <span className={`unit-risk risk-${risk}`}>
+          {t('practice.riskShort', { risk: tk(`practice.risk.${risk}`) })}
         </span>
-        <span className="unit-meta">
-          {t('practice.fatigueShort', { n: signed(x.fatigue) })}・{t('practice.riskShort', { risk: tk(`practice.risk.${riskOf(x.injury)}`) })}
-        </span>
+      </span>
+      <span className="unit-faces" aria-hidden="true">
+        {u.faces.map((f) => (
+          <FaceRing key={f.playerId} main={f.main === true} size={30}>
+            <PlayerPicture p={f} slot="ICON" club={club} size={26} />
+          </FaceRing>
+        ))}
+        {rest && (
+          <span className="unit-rest-mark">
+            <Icon name="moon" size={22} />
+          </span>
+        )}
       </span>
     </button>
+  );
+}
+
+/** One player's row card under 「細かい設定」: name, position, OVR, condition and fatigue; the menu as a picker. */
+function MenuRow({
+  p,
+  edit,
+  onEdit,
+}: {
+  p: PracticeRow;
+  edit: Edit | undefined;
+  onEdit: (e: Edit) => void;
+}) {
+  const menu: Menu = edit ? (edit.menu ?? 'AUTO') : p.auto ? 'AUTO' : p.menu;
+  const target = edit ? edit.target : p.target;
+  return (
+    <li className="ds-rowcard practice-row">
+      <span className="ds-rowcard-main">
+        <span className="practice-row-name">{p.name}</span>
+        <span className="practice-row-meta">
+          <span className="ds-num">{p.position}</span>
+          <span>
+            OVR <b className="ds-num">{p.ovr}</b>
+          </span>
+          <span>{tk(`condition.${p.condition}`)}</span>
+          <span>{t('practice.fatigueShort', { n: Math.round(p.fatigue) })}</span>
+          <span>
+            {t('practice.col.expected')} {edit ? '—' : p.expected}
+          </span>
+          <span className={`unit-risk risk-${riskOf(p.injury)}`}>
+            {t('practice.riskShort', { risk: tk(`practice.risk.${riskOf(p.injury)}`) })}
+          </span>
+        </span>
+      </span>
+      <Picker
+        label={t('practice.menuOf', { name: p.name })}
+        value={menu}
+        options={MENUS.filter((m) => m !== 'OVERCOME' || p.reds.length > 0).map((m) => ({
+          id: m,
+          label:
+            m === 'AUTO' && p.auto
+              ? t('practice.menu.AUTO_IS', { menu: tk(`practice.menu.${p.menu}`) })
+              : tk(`practice.menu.${m}`),
+        }))}
+        onChange={(m) => {
+          if (m === 'AUTO') onEdit({ menu: null });
+          else if (m === 'CONVERT')
+            onEdit({ menu: m, target: POSITIONS.find((x) => x !== p.position)! });
+          else if (m === 'OVERCOME') onEdit({ menu: m, target: p.reds[0]!.id });
+          else onEdit({ menu: m });
+        }}
+      />
+      {menu === 'CONVERT' && (
+        <Picker
+          label={t('practice.convertTo')}
+          value={target ?? ''}
+          options={POSITIONS.filter((x) => x !== p.position).map((x) => ({ id: x, label: x }))}
+          onChange={(x) => onEdit({ menu: 'CONVERT', target: x })}
+        />
+      )}
+      {menu === 'OVERCOME' && (
+        <Picker
+          label={t('practice.overcomeWhat')}
+          value={target ?? ''}
+          options={p.reds.map((r) => ({ id: r.id, label: r.nameJa }))}
+          onChange={(x) => onEdit({ menu: 'OVERCOME', target: x })}
+        />
+      )}
+    </li>
   );
 }
 
 export function Practice({
   data,
   onSave,
+  onDone,
 }: {
   data: PracticeData;
-  onSave: (plan: PracticePlan, menus: { id: number; menu: Menu | null; target?: string }[]) => Promise<PracticeData>;
+  onSave: (
+    plan: PracticePlan,
+    menus: { id: number; menu: Menu | null; target?: string }[],
+  ) => Promise<PracticeData>;
+  /** After 「○○で決定」: back to the home. */
+  onDone?: () => void;
 }) {
   const [plan, setPlan] = useState<PracticePlan>(data.plan);
   const [edits, setEdits] = useState<ReadonlyMap<number, Edit>>(new Map());
   const [saved, setSaved] = useState(false);
-  // The plan's choices are kept at once (a tap on a big button decides the week).
+  const [detail, setDetail] = useState(false);
+  // The plan's choices are kept at once (a tap on a card decides the week).
   const choose = async (next: PracticePlan) => {
     setPlan(next);
     setSaved(false);
@@ -107,37 +216,32 @@ export function Practice({
     setSaved(false);
   };
   return (
-    <section className="practice" aria-label={t('practice.heading')}>
+    <section className="practice ds-practice" aria-label={t('practice.heading')}>
       <h2>{t('practice.heading')}</h2>
       <div className="practice-bar">
-        <div className="practice-intensity" role="radiogroup" aria-label={t('practice.intensity')}>
-          {INTENSITIES.map((x) => (
-            <button
-              key={x}
-              type="button"
-              role="radio"
-              aria-checked={plan.intensity === x}
-              className={plan.intensity === x ? 'chosen' : ''}
-              title={tk(`practice.intensity.${x}`)}
-              onClick={() => void choose({ ...plan, intensity: x, auto: false })}
-            >
-              {tk(`practice.intensityShort.${x}`)}
-            </button>
-          ))}
-        </div>
-        <label className="practice-auto">
-          <input
-            type="checkbox"
-            checked={plan.auto}
-            onChange={(e) => void choose({ ...plan, auto: e.target.checked })}
-          />{' '}
-          {t('practice.autoShort')}
-        </label>
-        <span className="practice-team-fatigue">{t('practice.teamFatigue', { n: data.teamFatigue })}</span>
+        <Segmented
+          className="practice-intensity"
+          label={t('practice.intensity')}
+          violet
+          value={plan.intensity}
+          options={INTENSITIES.map((x) => ({ id: x, label: tk(`practice.intensityShort.${x}`) }))}
+          onChange={(x) => void choose({ ...plan, intensity: x, auto: false })}
+        />
+        <span className="practice-team-fatigue">
+          {t('practice.teamFatigue', { n: data.teamFatigue })}
+        </span>
+        <Button
+          className="practice-detail-open"
+          aria-label={t('practice.detail')}
+          aria-expanded={detail}
+          onClick={() => setDetail(true)}
+        >
+          <Icon name="gear" size={20} />
+        </Button>
       </div>
       <div className="unit-grid" role="radiogroup" aria-label={t('practice.units')}>
         {data.units.map((u) => (
-          <UnitButton
+          <UnitCard
             key={u.unit}
             u={u}
             plan={plan}
@@ -147,105 +251,56 @@ export function Practice({
           />
         ))}
       </div>
-      <details className="practice-detail">
-        <summary>{t('practice.detail')}</summary>
-      <p className="help">{t('practice.help')}</p>
-      <table className="roster">
-        <thead>
-          <tr>
-            <th>{t('practice.col.name')}</th>
-            <th>{t('practice.col.pos')}</th>
-            <th>OVR</th>
-            <th>{t('practice.col.condition')}</th>
-            <th>{t('practice.col.fatigue')}</th>
-            <th>{t('practice.col.menu')}</th>
-            <th>{t('practice.col.expected')}</th>
-            <th>{t('practice.col.risk')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.players.map((p) => {
-            const e = edits.get(p.id);
-            const menu = e ? (e.menu ?? 'AUTO') : p.auto ? 'AUTO' : p.menu;
-            const target = e ? e.target : p.target;
-            return (
-              <tr key={p.id}>
-                <td>{p.name}</td>
-                <td>{p.position}</td>
-                <td>{p.ovr}</td>
-                <td>{tk(`condition.${p.condition}`)}</td>
-                <td>{Math.round(p.fatigue)}</td>
-                <td>
-                  <select
-                    aria-label={t('practice.menuOf', { name: p.name })}
-                    value={menu}
-                    onChange={(ev) => {
-                      const m = ev.target.value as Menu;
-                      if (m === 'AUTO') edit(p.id, { menu: null });
-                      else if (m === 'CONVERT') edit(p.id, { menu: m, target: POSITIONS.find((x) => x !== p.position)! });
-                      else if (m === 'OVERCOME') edit(p.id, { menu: m, target: p.reds[0]!.id });
-                      else edit(p.id, { menu: m });
-                    }}
-                  >
-                    {MENUS.filter((m) => m !== 'OVERCOME' || p.reds.length > 0).map((m) => (
-                      <option key={m} value={m}>
-                        {m === 'AUTO' && p.auto
-                          ? t('practice.menu.AUTO_IS', { menu: tk(`practice.menu.${p.menu}`) })
-                          : tk(`practice.menu.${m}`)}
-                      </option>
-                    ))}
-                  </select>
-                  {menu === 'CONVERT' && (
-                    <select
-                      aria-label={t('practice.convertTo')}
-                      value={target}
-                      onChange={(ev) => edit(p.id, { menu: 'CONVERT', target: ev.target.value })}
-                    >
-                      {POSITIONS.filter((x) => x !== p.position).map((x) => (
-                        <option key={x} value={x}>
-                          {x}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                  {menu === 'OVERCOME' && (
-                    <select
-                      aria-label={t('practice.overcomeWhat')}
-                      value={target}
-                      onChange={(ev) => edit(p.id, { menu: 'OVERCOME', target: ev.target.value })}
-                    >
-                      {p.reds.map((r) => (
-                        <option key={r.id} value={r.id}>
-                          {r.nameJa}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </td>
-                <td>{e ? '—' : p.expected}</td>
-                <td>{tk(`practice.risk.${riskOf(p.injury)}`)}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      <p>
-        <button
-          type="button"
-          onClick={async () => {
-            await onSave(
-              plan,
-              [...edits].map(([id, e]) => ({ id, menu: e.menu, ...(e.target ? { target: e.target } : {}) })),
-            );
-            setEdits(new Map());
-            setSaved(true);
-          }}
+      <div className="practice-foot">
+        <Button
+          variant="secondary"
+          className="practice-auto"
+          aria-pressed={plan.auto}
+          onClick={() => void choose({ ...plan, auto: !plan.auto })}
         >
-          {t('practice.save')}
-        </button>{' '}
-        {saved && <span role="status">{t('practice.saved')}</span>}
-      </p>
-      </details>
+          {plan.auto && <Icon name="check" size={18} />}
+          {t('practice.autoShort')}
+        </Button>
+        <Button variant="primary" chevron className="practice-decide" onClick={() => onDone?.()}>
+          {t('practice.decide', { unit: tk(`practice.unit.${plan.unit}`) })}
+        </Button>
+      </div>
+      {detail && (
+        <Sheet
+          title={t('practice.detail')}
+          onClose={() => setDetail(false)}
+          className="practice-detail"
+          footer={
+            <p className="practice-save">
+              <Button
+                variant="primary"
+                onClick={async () => {
+                  await onSave(
+                    plan,
+                    [...edits].map(([id, e]) => ({
+                      id,
+                      menu: e.menu,
+                      ...(e.target ? { target: e.target } : {}),
+                    })),
+                  );
+                  setEdits(new Map());
+                  setSaved(true);
+                }}
+              >
+                {t('practice.save')}
+              </Button>
+              {saved && <span role="status">{t('practice.saved')}</span>}
+            </p>
+          }
+        >
+          <p className="help">{t('practice.help')}</p>
+          <ul className="ds-rowcards">
+            {data.players.map((p) => (
+              <MenuRow key={p.id} p={p} edit={edits.get(p.id)} onEdit={(e) => edit(p.id, e)} />
+            ))}
+          </ul>
+        </Sheet>
+      )}
     </section>
   );
 }

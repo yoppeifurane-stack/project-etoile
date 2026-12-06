@@ -1,0 +1,755 @@
+/* ---------------------------------------------------------------------------------------------
+   T12-13〜T12-16 (docs/06 §3.2): the screens laid out like the samples, with the shared parts of
+   design.css. Loaded last. Only layout and the screens' own touches here; colours and shapes come
+   from the --ds-* variables.
+   --------------------------------------------------------------------------------------------- */
+
+/* ===== The home (T12-13, §4.0) ===== */
+.stage.ds-home {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto auto auto;
+  row-gap: 6px;
+  padding: 6px 0 8px;
+  color: var(--ds-ink);
+  background: transparent;
+}
+.stage.ds-home > :not(.stage-backdrop):not(.stage-middle) {
+  margin-left: 12px;
+  margin-right: 12px;
+}
+.ds-home .home-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  background: transparent;
+}
+.ds-home .home-day {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  min-width: 0;
+  padding: 4px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid var(--ds-rim-soft);
+  line-height: 1.3;
+}
+.ds-home .home-day strong {
+  font-size: 1rem;
+  font-weight: 800;
+}
+.ds-home .home-sky {
+  font-size: 0.72rem;
+  color: var(--ds-ink-2);
+  white-space: nowrap;
+}
+.ds-home .home-countdown {
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.ds-home .home-countdown .big-num {
+  margin: 0 2px;
+  font-size: 1.25rem;
+  color: var(--ds-violet-2);
+}
+.ds-home .home-countdown small {
+  color: var(--ds-ink-2);
+}
+.ds-home .home-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid var(--ds-rim-soft);
+}
+.ds-home .ds-weekstrip li {
+  background: rgba(255, 255, 255, 0.94);
+}
+.ds-home .ds-weekstrip li.today {
+  background: var(--ds-violet);
+}
+
+/* The middle: her picture big; the ranks top left, the record and the cash top right; her name and
+   her words over its foot (the talk row overlaps it). */
+.ds-home .stage-middle {
+  position: relative;
+  grid-row: 4 / 6;
+  grid-column: 1;
+  display: block;
+  min-height: 0;
+}
+.ds-home .stage-picture {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  overflow: hidden;
+}
+.ds-home .stage-picture .stage-art,
+.ds-home .stage-picture .showcase {
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: bottom;
+}
+.ds-home .stage-team {
+  position: absolute;
+  top: 6px;
+  left: 12px;
+  z-index: 2;
+  display: block;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 2px solid var(--ds-rim);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--ds-shadow);
+}
+.ds-home .home-ranks {
+  display: grid;
+  gap: 2px;
+}
+.ds-home .home-rank {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.7rem;
+  line-height: 1.25;
+}
+.ds-home .home-rank-name {
+  color: var(--ds-ink-2);
+}
+.ds-home .home-rank .rank {
+  font-size: 0.72rem;
+}
+.ds-home .home-tags {
+  position: absolute;
+  top: 6px;
+  right: 12px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  max-width: 52%;
+}
+.ds-home .home-tag {
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 2px solid var(--ds-rim-soft);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.ds-home .stage-record .big-num {
+  font-size: 1.1rem;
+  margin: 0 1px;
+}
+.ds-home .home-nonotice {
+  display: none;
+}
+.ds-home .stage-notices {
+  position: static;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.ds-home .stage-notices li:nth-child(n + 2) {
+  display: none;
+}
+.ds-home .stage-notices button {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.72rem;
+  white-space: normal;
+  text-align: left;
+}
+.ds-home .stage-picture-only {
+  position: absolute;
+  right: 12px;
+  bottom: calc(var(--talk-h, 96px) + 8px);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--ds-violet-2);
+}
+
+/* Her name and her words. */
+.ds-home .home-talk,
+.ds-home > .stage-dialogue {
+  grid-row: 5;
+  grid-column: 1;
+  z-index: 3;
+  margin-top: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--ds-ink);
+}
+.ds-home .home-talk {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.ds-home .home-talk .ds-nametag {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 -10px 10px;
+}
+.ds-home .home-talk .ds-bubble {
+  align-self: stretch;
+  padding: 16px 14px 10px;
+}
+.ds-home .home-talk .ds-bubble p {
+  margin: 0;
+}
+.ds-home .home-talk .choices {
+  align-self: stretch;
+  margin-top: 6px;
+}
+.ds-home .home-talk .stage-watch {
+  width: 100%;
+}
+
+/* The commands: 3 × 2 tiles, and the main step across the foot. */
+.ds-home .stage-commands.ds-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.ds-home .stage-commands .ds-tile {
+  min-height: 58px;
+  margin: 0;
+}
+.ds-home .stage-commands .ds-tile-label {
+  font-size: 0.82rem;
+  line-height: 1.15;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+/* Her name is on the tag under the picture; not a second time on the showcase's plate. */
+.ds-home .showcase-plate {
+  display: none;
+}
+.ds-home .stage-main {
+  width: auto;
+  margin-top: 2px;
+}
+.ds-home.talking .stage-main {
+  display: none;
+}
+
+/* A short phone (the SE): the tiles lower, the plan one line. */
+@media (max-height: 700px) {
+  .stage.ds-home {
+    row-gap: 4px;
+    padding-top: 4px;
+  }
+  .ds-home .ds-week {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .ds-home .ds-week-num {
+    font-size: 1.2rem;
+  }
+  .ds-home .ds-weekstrip .ds-day-kind {
+    display: none;
+  }
+  .ds-home .stage-commands .ds-tile {
+    min-height: 48px;
+    flex-direction: row;
+    gap: 4px;
+  }
+  .ds-home .stage-main.ds-big {
+    min-height: 48px;
+  }
+  .ds-home .home-rank {
+    font-size: 0.64rem;
+    line-height: 1.15;
+  }
+}
+
+/* A wide screen: the same parts, the picture beside nothing (the column stays narrow). */
+@media (min-width: 701px) and (orientation: landscape), (min-width: 1000px) {
+  .stage.ds-home {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+}
+
+/* ===== Shared: row cards in a white panel (instead of a table, T12-13〜T12-16) ===== */
+.ds-rowcards {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ds-rowcard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 8px 12px;
+  border: 2px solid var(--ds-rim-soft);
+  border-radius: 16px;
+  background: #ffffff;
+}
+.ds-rowcard-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.ds-chip-static {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: var(--ds-r-pill);
+  background: var(--ds-violet-soft);
+  color: var(--ds-violet-3);
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* ===== Practice: the focus units (T12-13, §4.8) ===== */
+.ds-practice > h2 {
+  margin: 0 0 8px;
+}
+.practice-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-bottom: 10px;
+}
+.practice-intensity {
+  flex: 1 1 240px;
+}
+.practice-team-fatigue {
+  color: var(--ds-ink-2);
+  font-size: 0.85rem;
+}
+.unit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.unit-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  min-height: 150px;
+  padding: 10px 12px;
+  border: 2px solid var(--ds-rim);
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 3px 0 var(--ds-white-edge);
+  color: var(--ds-ink);
+  text-align: left;
+}
+.unit-card.chosen {
+  border: 3px solid var(--ds-violet-2);
+  background: var(--ds-violet-soft);
+  box-shadow: 0 0 0 4px rgba(138, 95, 209, 0.22), 0 3px 0 var(--ds-violet-edge);
+  color: var(--ds-ink);
+}
+.unit-focus {
+  position: absolute;
+  top: -10px;
+  right: 8px;
+  font-size: 0.7rem;
+}
+.unit-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.unit-name {
+  font-weight: 800;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+.unit-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--ds-violet);
+  color: #ffffff;
+  font-size: 0.75rem;
+}
+.unit-level-bar {
+  display: inline-block;
+  width: 26px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.35);
+  overflow: hidden;
+}
+.unit-level-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--ds-gold-1);
+}
+.unit-pos {
+  color: var(--ds-ink-2);
+  font-size: 0.72rem;
+}
+.unit-attrs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.unit-exp {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--ds-up-ink);
+}
+.unit-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  font-size: 0.72rem;
+}
+.unit-fatigue {
+  color: var(--ds-warn);
+}
+.unit-risk {
+  font-weight: 800;
+}
+.unit-risk.risk-LOW {
+  color: var(--ds-ok-ink);
+}
+.unit-risk.risk-MID {
+  color: var(--ds-warn);
+}
+.unit-risk.risk-HIGH {
+  color: var(--ds-danger);
+}
+.unit-faces {
+  display: flex;
+  gap: 3px;
+  min-height: 30px;
+  align-items: center;
+  margin-top: auto;
+}
+.unit-faces .portrait-img,
+.unit-faces .player-picture {
+  border-radius: 50%;
+  object-fit: cover;
+  overflow: hidden;
+}
+.unit-rest-mark {
+  color: var(--ds-up);
+}
+.practice-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.practice-foot .ds-btn {
+  min-height: 52px;
+}
+.practice-detail-open {
+  width: 44px;
+  min-width: 44px;
+  padding: 0;
+  color: var(--ds-violet-2);
+}
+.practice-row-name {
+  font-weight: 800;
+}
+.practice-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  color: var(--ds-ink-2);
+  font-size: 0.78rem;
+}
+.practice-row .ds-picker {
+  flex: 1 1 180px;
+}
+.practice-save {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+@media (max-width: 700px) {
+  /* The screen's name is the menu's (the region keeps it for assistive technology). */
+  .ds-practice > h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .practice-bar {
+    flex-wrap: nowrap;
+  }
+  .practice-intensity {
+    flex: 1 1 auto;
+  }
+  .unit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .unit-card {
+    min-height: 0;
+    padding: 5px 8px 6px;
+    gap: 1px;
+  }
+  .unit-name {
+    font-size: 0.9rem;
+  }
+  .unit-pos {
+    display: none;
+  }
+  .unit-attrs {
+    flex-wrap: nowrap;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, #000 85%, transparent);
+  }
+  .unit-exp,
+  .unit-meta {
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+  .unit-faces {
+    position: absolute;
+    right: 6px;
+    bottom: 5px;
+    min-height: 0;
+  }
+  .unit-exp-others {
+    display: none;
+  }
+  .unit-faces .ds-face:nth-child(n + 3) {
+    display: none;
+  }
+  .unit-meta {
+    padding-right: 52px;
+  }
+  .practice-team-fatigue {
+    display: none;
+  }
+  .practice-bar {
+    margin-bottom: 8px;
+  }
+  .practice-foot .ds-btn {
+    min-height: 48px;
+  }
+}
+@media (max-width: 700px) and (max-height: 700px) {
+  .unit-grid {
+    gap: 6px;
+  }
+}
+
+/* ===== Practice's result (T12-13, §4.8): a white panel over the dimmed home ===== */
+.result-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--ds-dim);
+}
+.practice-result {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 61;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(440px, calc(100vw - 2 * var(--ds-edge)));
+  max-height: calc(100dvh - 24px);
+  padding: 0 0 14px;
+  border: 2px solid var(--ds-rim);
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 10px 32px rgba(42, 35, 64, 0.35);
+  color: var(--ds-ink);
+  overflow: hidden;
+  transform: translate(-50%, -50%);
+  animation: ds-rise var(--ds-rise) ease-out;
+}
+.practice-result:focus {
+  outline: none;
+}
+.result-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding: 10px 14px;
+  background: var(--ds-violet);
+  color: #ffffff;
+}
+.result-band h2 {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  color: #ffffff;
+  font-size: 1.15rem;
+  line-height: 1.25;
+}
+.result-days {
+  font-size: 0.78rem;
+  opacity: 0.92;
+}
+.result-level {
+  font-size: 0.78rem;
+}
+.result-nums {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 14px;
+}
+.result-nums > div {
+  padding: 4px 6px;
+  border-radius: 14px;
+  background: var(--ds-groove);
+  text-align: center;
+}
+.result-nums dt {
+  color: var(--ds-ink-2);
+  font-size: 0.72rem;
+}
+.result-nums dd {
+  margin: 0;
+  color: var(--ds-violet-3);
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+.result-list {
+  display: grid;
+  gap: 6px;
+  margin: 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.result-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 6px 10px;
+  border: 2px solid var(--ds-rim-soft);
+  border-radius: 16px;
+  background: #ffffff;
+}
+.result-row.rank-up {
+  border-color: var(--ds-gold-2);
+  background: #fff8e3;
+}
+.result-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.result-name {
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.result-stat {
+  overflow: hidden;
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.result-more {
+  margin-left: 6px;
+  color: var(--ds-ink-2);
+  font-size: 0.72rem;
+}
+.result-rank {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.result-stamp {
+  position: absolute;
+  top: -12px;
+  right: 6px;
+}
+.result-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 14px;
+}
+.result-rest {
+  color: var(--ds-ink-2);
+  font-size: 0.85rem;
+}
+.result-pager .ds-pagenav {
+  margin: 0;
+}
+.result-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 10px;
+  margin: 0 14px;
+}
+.result-foot .ds-btn {
+  min-height: 52px;
+}
+@media (max-height: 700px) {
+  .practice-result {
+    gap: 6px;
+  }
+  .result-row {
+    min-height: 50px;
+    padding: 4px 8px;
+  }
+  .result-nums dd {
+    font-size: 1.35rem;
+  }
+  .result-foot .ds-btn {
+    min-height: 48px;
+  }
+}
+.practice-auto .ds-btn-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+  font-size: 0.85rem;
+}

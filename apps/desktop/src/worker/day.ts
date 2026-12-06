@@ -24,12 +24,13 @@ import {
 } from '@etoile/core';
 import { hash64, parseSeed } from '@etoile/engine';
 import { seasonMatches, turnState, type SqlExecutor, type TurnState } from '@etoile/persistence';
-import type { AdvanceData, CalendarData, DayData, GrowthUp } from '../ipc/protocol.ts';
+import type { AdvanceData, CalendarData, DayData, GrowthUp, PracticeDay } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { exhibition } from './match.ts';
 import { drawEvent, eventView, pendingEvent, resolveEvent } from './events.ts';
 import { advanceTurn, growthUps } from './week.ts';
 import { applyPractice } from './development.ts';
+import { practiceNow } from './practice.ts';
 import { detectMemorials } from './memorials.ts';
 import { syncCostumes } from './costumes.ts';
 
@@ -173,11 +174,15 @@ export async function advanceDay(db: SqlExecutor, action?: DayAction): Promise<D
   if (kind === 'PRESEASON_GAME' && slot === 'DAY') await playPreseason(db, st, date);
   // A practice day's end (T12-05): its share of the week's practice turns into attributes now.
   let practice: GrowthUp[] | undefined;
+  let practiceDay: PracticeDay | undefined;
   if (kind === 'PRACTICE' && slot === 'DAY' && turnPhase(st.turnCode) !== 'OFFSEASON') {
     const days = practiceDays(st, game?.date);
+    const before = await practiceNow(db);
     const lines = await applyPractice(db, st, parseSeed(st.masterSeed), days > 0 ? 1 / days : 1);
     const [u] = await db.query('SELECT abbr FROM teams WHERE is_user = 1');
     practice = lines.length && u ? await growthUps(db, String(u['abbr']), lines) : [];
+    const after = await practiceNow(db);
+    practiceDay = { dates: [date], unit: before.unit, levelFrom: before.level, levelTo: after.unit === before.unit ? after.level : before.level, stamina: after.stamina };
   }
   let turn: AdvanceData | undefined;
   let next = { date, slot: 'NIGHT' as DaySlot };
@@ -202,7 +207,7 @@ export async function advanceDay(db: SqlExecutor, action?: DayAction): Promise<D
   // The new slot may begin with an event of its own (docs/02 §11.8).
   const auto = await drawEvent(db, calendar, 'AUTO');
   const event = auto ? await eventView(db, auto.event, auto.cast) : undefined;
-  return { calendar, ...(turn ? { turn } : {}), ...(event ? { event } : {}), ...(memorials.length ? { memorials } : {}), ...(practice?.length ? { practice } : {}) };
+  return { calendar, ...(turn ? { turn } : {}), ...(event ? { event } : {}), ...(memorials.length ? { memorials } : {}), ...(practice?.length ? { practice, ...(practiceDay ? { practiceDay } : {}) } : {}) };
 }
 
 /** The practice days of the turn (docs/02 §16.1): each turns its share of the week's practice into attributes (T12-05). */
@@ -241,6 +246,12 @@ export function mergeGrowth(a: readonly GrowthUp[], b: readonly GrowthUp[]): Gro
   return [...out.values()].sort((x, y) => sum(y) - sum(x) || y.ovrTo - y.ovrFrom - (x.ovrTo - x.ovrFrom) || x.playerId - y.playerId);
 }
 
+/** Several practice days' summary: every date, the first day's unit and level, the last day's level (of that unit) and stamina. */
+export function mergeDays(a: PracticeDay | undefined, b: PracticeDay): PracticeDay {
+  if (!a) return b;
+  return { dates: [...a.dates, ...b.dates], unit: a.unit, levelFrom: a.levelFrom, levelTo: b.unit === a.unit ? b.levelTo : a.levelTo, stamina: b.stamina };
+}
+
 /** Turns whose start the player should see (decisions and phases; docs/02 §16.3). */
 const STOP_TURNS = new Set(['O1', 'O2', 'O3', 'O5', 'O6', 'O7', 'O8', 'P1', 'W1', 'PO1', 'PO2', 'PO3', 'PO4']);
 
@@ -260,16 +271,22 @@ export async function nextStop(db: SqlExecutor): Promise<DayData> {
   let last: DayData | undefined;
   const turns: AdvanceData[] = [];
   let practice: GrowthUp[] = [];
+  let practiceDay: PracticeDay | undefined;
   for (let i = 0; i < 800; i++) {
     last = await advanceDay(db);
     if (last.turn) turns.push(last.turn);
     if (last.practice) practice = mergeGrowth(practice, last.practice);
+    if (last.practiceDay) practiceDay = mergeDays(practiceDay, last.practiceDay);
     const c = last.calendar;
     if (last.turn && (STOP_TURNS.has(c.turnCode) || noteworthy(last.turn))) break;
     if (last.event || last.memorials) break;
     if (c.slot === 'DAY' && c.kind === 'PRESEASON_GAME') break;
     if (c.slot === 'DAY' && c.game?.today && !c.game.played && !passGames) break;
   }
-  const { practice: _day, ...rest } = last!;
-  return { ...rest, ...(turns.length ? { turn: turns.at(-1)!, turns: turns.length } : {}), ...(practice.length ? { practice } : {}) };
+  const { practice: _day, practiceDay: _summary, ...rest } = last!;
+  return {
+    ...rest,
+    ...(turns.length ? { turn: turns.at(-1)!, turns: turns.length } : {}),
+    ...(practice.length ? { practice, ...(practiceDay ? { practiceDay } : {}) } : {}),
+  };
 }

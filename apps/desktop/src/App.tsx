@@ -18,6 +18,7 @@ import { turnMoments } from './scene/moments.ts';
 import { AssistantGuide } from './help/AssistantGuide.tsx';
 import { HelpPanel } from './help/HelpPanel.tsx';
 import { WeekGrowth } from './growth/WeekGrowth.tsx';
+import { PracticeResult } from './growth/PracticeResult.tsx';
 import { guideLines } from './help/glossary.ts';
 import { jobClient, type JobClient } from './ipc/jobs-client.ts';
 import { relaySql } from './ipc/relay.ts';
@@ -52,6 +53,7 @@ import { Dashboard } from './screens/Dashboard.tsx';
 import type {
   AdvanceData,
   GrowthUp,
+  PracticeDay,
   TutorialData,
   CalendarData,
   StageData,
@@ -409,7 +411,7 @@ export function App({
   // 「今週の成長」 after a turn (T10-08).
   const [growth, setGrowth] = useState<readonly GrowthUp[] | null>(null);
   /** A practice day's rises (T12-05), when no week ended with it. */
-  const [dayGrowth, setDayGrowth] = useState<readonly GrowthUp[] | null>(null);
+  const [dayGrowth, setDayGrowth] = useState<{ ups: readonly GrowthUp[]; day?: PracticeDay } | null>(null);
   /** The tutorial (T7-04): the guides seen; the help panel open (its first tab). */
   const [tutorial, setTutorial] = useState<TutorialData | null>(null);
   const [help, setHelp] = useState<'screen' | 'glossary' | null>(null);
@@ -473,7 +475,7 @@ export function App({
       setCalendar(d.calendar);
       if (d.turn) await afterTurn(d.turn);
       else setNotice(null);
-      if (!d.turn?.growth?.length && d.practice?.length) setDayGrowth(d.practice);
+      if (!d.turn?.growth?.length && d.practice?.length) setDayGrowth({ ups: d.practice, ...(d.practiceDay ? { day: d.practiceDay } : {}) });
       if (d.memorials) {
         const text = memorialNotice(d.memorials);
         setNotice((n) => (n ? `${n} ${text}` : text));
@@ -492,7 +494,7 @@ export function App({
         setCalendar(r.day.calendar);
         if (r.day.turn) await afterTurn(r.day.turn);
         else setNotice(null);
-        if (!r.day.turn?.growth?.length && r.day.practice?.length) setDayGrowth(r.day.practice);
+        if (!r.day.turn?.growth?.length && r.day.practice?.length) setDayGrowth({ ups: r.day.practice, ...(r.day.practiceDay ? { day: r.day.practiceDay } : {}) });
         if (r.day.memorials) {
           const text = memorialNotice(r.day.memorials);
           setNotice((n) => (n ? `${n} ${text}` : text));
@@ -1218,7 +1220,7 @@ export function App({
             {guide && guideKey && data && <AssistantGuide lines={guide} club={data.user} onDone={() => seen(guideKey)} />}
             {main}
             {growth && data && <WeekGrowth ups={growth} club={data.user} onClose={() => setGrowth(null)} />}
-            {!growth && dayGrowth && data && <WeekGrowth day ups={dayGrowth} club={data.user} onClose={() => setDayGrowth(null)} />}
+            {!growth && dayGrowth && data && <PracticeResult ups={dayGrowth.ups} {...(dayGrowth.day ? { day: dayGrowth.day } : {})} club={data.user} onClose={() => setDayGrowth(null)} />}
             {help && (
               <HelpPanel
                 screen={match ? 'MATCH_WHY' : screen.section}
