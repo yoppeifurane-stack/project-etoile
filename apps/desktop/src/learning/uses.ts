@@ -5,14 +5,15 @@
  * @see docs/08_data_model.md §11.1, docs/02_gdd.md §10.6
  */
 import { beginSpend, confirmSpend, gameKey, reconcileSpends, type SqlExecutor } from '@etoile/persistence';
-import type { LearningSpendJob, LearningUsesData, SpendAction } from '../ipc/protocol.ts';
+import type { GrowthUp, LearningSpendJob, LearningUsesData, SpendAction } from '../ipc/protocol.ts';
 
 export type SpendResult = 'OK' | 'SHORT' | string;
 
 /** What the use tab needs: the week's offer and a use. */
 export interface UsesApi {
   load(): Promise<LearningUsesData>;
-  spend(action: SpendAction, target: Record<string, unknown>): Promise<SpendResult>;
+  /** `onGrowth` gets what a use raised on the spot (the special training, T12-05). */
+  spend(action: SpendAction, target: Record<string, unknown>, onGrowth?: (g: GrowthUp) => void): Promise<SpendResult>;
 }
 
 /** A new reference for a spend (the two databases' common key). */
@@ -23,29 +24,32 @@ export function usesApi(
   save: SqlExecutor,
   run: {
     uses: () => Promise<LearningUsesData>;
-    spend: (job: LearningSpendJob) => Promise<{ ok: boolean; reason?: string }>;
+    spend: (job: LearningSpendJob) => Promise<{ ok: boolean; reason?: string; growth?: GrowthUp }>;
   },
   clock: () => Date = () => new Date(),
 ): UsesApi {
   return {
     load: run.uses,
-    spend: async (action, target) => {
+    spend: async (action, target, onGrowth) => {
       const data = await run.uses();
       const def = data.actions[action];
       if (!def) return 'UNKNOWN_ACTION';
       const sp = { ref: newRef(), type: def.type, amount: def.cost, action, target, now: clock().toISOString() };
       if (!(await beginSpend(learning, sp, await gameKey(save)))) return 'SHORT';
+      let grown: GrowthUp | undefined;
       try {
         const r = await run.spend({ kind: 'learningSpend', ref: sp.ref, action, type: def.type, amount: def.cost, target });
         if (!r.ok) {
           await reconcileSpends(learning, save);
           return r.reason ?? 'REFUSED';
         }
+        grown = r.growth;
       } catch (e) {
         await reconcileSpends(learning, save);
         throw e;
       }
       await confirmSpend(learning, sp.ref);
+      if (grown) onGrowth?.(grown);
       return 'OK';
     },
   };

@@ -4,7 +4,8 @@
  * the biggest rise first, at most MAX_PLAYERS players (the rest counted); a mark where the
  * special training (learning points) went in. The rows come in one after another: a tap shows
  * them all at once, the next tap (or ✕, Esc) closes. Paged on a portrait screen when long.
- * Reduced motion: all at once, the UP! as text.
+ * Reduced motion: all at once, the UP! as text. Also 「今日の練習の成果」 after a practice day (T12-05,
+ * `day`): the same rows with that day's rises.
  * @see docs/06_ui_ux.md §4.0, §3.1
  */
 import { useEffect, useState } from 'react';
@@ -61,10 +62,13 @@ export function WeekGrowth({
   ups,
   club,
   onClose,
+  day = false,
 }: {
   ups: readonly GrowthUp[];
   club: Pick<ClubRef, 'colors'>;
   onClose: () => void;
+  /** A practice day's results (T12-05) rather than the week's. */
+  day?: boolean;
 }) {
   const list = pickGrowth(ups);
   const [shown, setShown] = useState(() => (reduced() ? list.length : 0));
@@ -78,9 +82,9 @@ export function WeekGrowth({
   const rest = ups.length - list.length;
   return (
     <Sheet
-      title={t('growth.heading', { n: ups.length })}
+      title={t(day ? 'growth.dayHeading' : 'growth.heading', { n: ups.length })}
       onClose={onClose}
-      className="week-growth"
+      className={`week-growth${day ? ' day-growth' : ''}`}
       footer={
         <button type="button" className="primary main-action" onClick={tap}>
           {all ? t('growth.close') : t('growth.skip')}

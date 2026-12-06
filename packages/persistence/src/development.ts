@@ -149,6 +149,42 @@ export function devStatements(
   return out;
 }
 
+/**
+ * The attributes and experience after growth outside the week's processing (T12-05: a practice
+ * day, a special training), and the caps when they were just made.
+ * @see docs/02_gdd.md §9.6
+ */
+export function growthStatements(
+  playerId: number,
+  attrs: Attrs,
+  ovr: number,
+  exp: Readonly<Record<string, number>>,
+  turnIndex: number,
+  caps?: Attrs,
+): SqlStatement[] {
+  return [
+    ...(caps
+      ? [
+          {
+            sql: `INSERT INTO player_attribute_caps (player_id, caps_json) VALUES (?, ?)
+                    ON CONFLICT (player_id) DO UPDATE SET caps_json = excluded.caps_json`,
+            params: [playerId, JSON.stringify(caps)],
+          },
+        ]
+      : []),
+    {
+      sql: `UPDATE player_attributes SET ${ATTR_CODES.map((a) => `${a} = ?`).join(', ')}, ovr = ?,
+              updated_turn_index = ? WHERE player_id = ?`,
+      params: [...ATTR_CODES.map((a) => attrs[a]), ovr, turnIndex, playerId],
+    },
+    {
+      sql: `INSERT INTO player_attribute_exp (player_id, exp_json) VALUES (?, ?)
+              ON CONFLICT (player_id) DO UPDATE SET exp_json = excluded.exp_json`,
+      params: [playerId, JSON.stringify(exp)],
+    },
+  ];
+}
+
 /** The attributes kept for the history (docs/08 §4 player_attribute_history). */
 export function historyStatement(
   playerId: number,

@@ -938,7 +938,7 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'learningUses', data: await learningUsesData(db) };
     case 'learningSpend': {
       const r = await applyLearningSpend(db, job);
-      return r.ok ? { kind: 'learningSpend', ok: true } : { kind: 'learningSpend', ok: false, reason: r.reason };
+      return r.ok ? { kind: 'learningSpend', ok: true, ...(r.growth ? { growth: r.growth } : {}) } : { kind: 'learningSpend', ok: false, reason: r.reason };
     }
     case 'savePractice':
       await savePractice(db, job.plan, job.menus);

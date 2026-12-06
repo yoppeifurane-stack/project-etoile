@@ -36,10 +36,11 @@ import {
   frontDecline as frontDeclineOf,
   rankOf as rankAt,
 } from '@etoile/core';
-import { ATTR_CODES, createRng, type AttrCode, type Attrs, type PlayerSnapshot, type Position } from '@etoile/engine';
+import { ATTR_CODES, createRng, parseSeed, type AttrCode, type Attrs, type PlayerSnapshot, type Position } from '@etoile/engine';
 import {
   activeInjuries,
   devStatements,
+  growthStatements,
   gamesPlayed,
   historyStatement,
   loadDevRows,
@@ -49,6 +50,7 @@ import {
   retireStatements,
   seasonGames,
   seriouslyInjured,
+  turnState,
   turnLines,
   type SqlExecutor,
   type SqlStatement,
@@ -149,15 +151,11 @@ export async function developmentWeek(
       fits.set(`${Number(r['player_id'])}|${String(r['position'])}`, Number(r['proficiency']));
   const lines = await turnLines(db, st.seasonId, st.turnCode);
   const hurt = await activeInjuries(db);
-  // The training facility (docs/02 §8.5, T4-10).
-  const levels = await facilityLevels(db);
-  // The coaches' development (docs/02 §6.2 コーチ係数, T4-11).
-  const coaching = await growthFactors(db);
-  // The AI clubs' front office (D-21, T6-02): how well their practice and coaching develop players.
+  // The AI clubs' front office (D-21, T6-02): its conditioning slows or hastens the decline. (The
+  // practice's facility, coaches and front office are in `applyPractice`, T12-05.)
   const user = await userAbbr(db);
   const eco = economy();
   const aiProfiles = [...(await gmProfiles(db, st))].filter(([t]) => t !== user);
-  const front = new Map(aiProfiles.map(([t, pr]) => [t, frontGrowth(pr, eco)]));
   const frontDecline = new Map(aiProfiles.map(([t, pr]) => [t, frontDeclineOf(pr, eco)]));
   const serious = o1 ? await seriouslyInjured(db, st.seasonId - 1, dev.retirement.seriousWeeks) : new Set<number>();
   const games = (await seasonGames(db, st.seasonId)).filter(
@@ -246,6 +244,7 @@ export async function developmentWeek(
       const x = JSON.parse(String(r['target_json'])) as { playerId?: number; menu?: string };
       if (typeof x.playerId === 'number' && x.menu) trainedMenus.set(x.playerId, new Set([...(trainedMenus.get(x.playerId) ?? []), ...(dev.practice.menus[x.menu as keyof typeof dev.practice.menus] ?? [])]));
     }
+  const week = await practiceWeek(db, st);
   const rng = createRng(master, `development-${st.turnIndex}`);
   const retired: DevelopmentOut['retired'][number][] = [];
   // The free agents nobody signed retire more readily (docs/02 §6.7, T4-14).
@@ -283,32 +282,17 @@ export async function developmentWeek(
     const grows = practicing && !injured;
     const pr = practice.get(p.playerId);
     if (grows) {
-      const g = weeklyGrowth(
-        { age, growthType: p.growthType, potential: p.potential, attrs, caps, exp },
-        line?.snaps ?? 0,
-        dev,
-        trained(pr?.effect.exp ?? 1, facilityEffect('TRAINING', levels.get(p.team)?.TRAINING ?? 1, c.finance) * (coaching.get(p.team)?.(p.position) ?? 1) * (front.get(p.team) ?? 1)),
-      );
-      if (p.team === user) {
-        const menu = trainedMenus.get(p.playerId);
-        const ups: AttrUp[] = [];
-        for (const a of ATTR_CODES) {
-          if (g.attrs[a] <= attrs[a]) continue;
-          ups.push({ key: a, from: attrs[a], to: g.attrs[a], fromRank: rankAt(attrs[a], c.ratings), toRank: rankAt(g.attrs[a], c.ratings), trained: Boolean(menu?.has(a)) });
-        }
-        if (ups.length)
-          growth.push({
-            playerId: p.playerId,
-            name: p.name,
-            position: p.position,
-            ovrFrom: ovr(snap(attrs), c.ratings),
-            ovrTo: ovr(snap(g.attrs), c.ratings),
-            // the biggest rise first; then a rank's change, then the attribute's order (docs/04 §2)
-            ups: ups.sort((x, y) => y.to - y.from - (x.to - x.from) || Number(y.fromRank !== y.toRank) - Number(x.fromRank !== x.toRank)),
-          });
-      }
+      // The week's practice went in on its practice days and before the games (T12-05,
+      // `applyPractice`); here only the playing time's experience.
+      const g = weeklyGrowth({ age, growthType: p.growthType, potential: p.potential, attrs, caps, exp }, line?.snaps ?? 0, dev, 0);
       attrs = g.attrs;
       exp = g.exp;
+    }
+    // 「今週の成長」: from the week's start (before its first practice day) to now.
+    if (practicing && p.team === user) {
+      const from = week.start[String(p.playerId)] ?? p.attrs;
+      const x = growthLine(p, from, attrs, trainedMenus.get(p.playerId));
+      if (x) growth.push(x);
     }
     if (o1) {
       const before = attrs;
@@ -504,6 +488,142 @@ export async function developmentWeek(
         if (after !== pts) statements.push(practicePointsStatement(teamId, unit, after));
       }
   return { statements, retired, abilities: abilityEvents, growth };
+}
+
+/** One of the user's players' rise from `from` to `to` (none when nothing rose). @see docs/06 §4.0 */
+export function growthLine(
+  p: { readonly playerId: number; readonly name: string; readonly position: Position },
+  from: Attrs,
+  to: Attrs,
+  trainedAttrs?: ReadonlySet<string>,
+): GrowthLine | undefined {
+  const c = content();
+  const snap = (attrs: Attrs): PlayerSnapshot => ({ id: `P${p.playerId}`, position: p.position, attrs, condition: 'NORMAL', fit: { [p.position]: 100 }, abilities: [] });
+  const ups: AttrUp[] = [];
+  for (const a of ATTR_CODES) {
+    if (to[a] <= from[a]) continue;
+    ups.push({ key: a, from: from[a], to: to[a], fromRank: rankAt(from[a], c.ratings), toRank: rankAt(to[a], c.ratings), trained: Boolean(trainedAttrs?.has(a)) });
+  }
+  if (!ups.length) return undefined;
+  return {
+    playerId: p.playerId,
+    name: p.name,
+    position: p.position,
+    ovrFrom: ovr(snap(from), c.ratings),
+    ovrTo: ovr(snap(to), c.ratings),
+    // the biggest rise first; then a rank's change, then the attribute's order (docs/04 §2)
+    ups: ups.sort((x, y) => y.to - y.from - (x.to - x.from) || Number(y.fromRank !== y.toRank) - Number(x.fromRank !== x.toRank)),
+  };
+}
+
+/**
+ * The week's practice so far (T12-05): the share of the week's practice experience already turned
+ * into attributes (0–1), and the user's players' attributes at the week's start (for 「今週の成長」).
+ * Kept in `game_settings` under `practice.week`; another turn's value counts as nothing yet.
+ * @see docs/02_gdd.md §9.6
+ */
+export interface PracticeWeek {
+  readonly seasonId: number;
+  readonly turnIndex: number;
+  readonly done: number;
+  readonly start: Readonly<Record<string, Attrs>>;
+}
+const WEEK_KEY = 'practice.week';
+
+export async function practiceWeek(db: SqlExecutor, st: TurnState): Promise<PracticeWeek> {
+  const [r] = await db.query('SELECT value FROM game_settings WHERE key = ?', [WEEK_KEY]);
+  const w = r ? (JSON.parse(String(r['value'])) as PracticeWeek) : undefined;
+  return w && w.seasonId === st.seasonId && w.turnIndex === st.turnIndex ? w : { seasonId: st.seasonId, turnIndex: st.turnIndex, done: 0, start: {} };
+}
+
+function weekStatement(w: PracticeWeek): SqlStatement {
+  return { sql: 'INSERT OR REPLACE INTO game_settings (key, value) VALUES (?, ?)', params: [WEEK_KEY, JSON.stringify(w)] };
+}
+
+/** The user's players' attributes at the week's start, taken before the week's first growth. */
+export async function withWeekStart(db: SqlExecutor, st: TurnState, w: PracticeWeek): Promise<PracticeWeek> {
+  if (Object.keys(w.start).length) return w;
+  const user = await userAbbr(db);
+  const start: Record<string, Attrs> = {};
+  for (const p of [...(await loadDevRows(db)), ...(await loadDevRows(db, 'PRACTICE'))]) if (p.team === user) start[String(p.playerId)] = p.attrs;
+  return { ...w, start };
+}
+
+/** The practice experience × of the club's facility, coaches and (AI) front office (docs/02 §8.5, §6.2, D-21). */
+async function trainingFactor(db: SqlExecutor, st: TurnState): Promise<(team: string, position: Position) => number> {
+  const c = content();
+  const levels = await facilityLevels(db);
+  const coaching = await growthFactors(db);
+  const user = await userAbbr(db);
+  const eco = economy();
+  const front = new Map([...(await gmProfiles(db, st))].filter(([t]) => t !== user).map(([t, pr]) => [t, frontGrowth(pr, eco)]));
+  return (team, position) =>
+    facilityEffect('TRAINING', levels.get(team)?.TRAINING ?? 1, c.finance) * (coaching.get(team)?.(position) ?? 1) * (front.get(team) ?? 1);
+}
+
+/**
+ * A share of the week's practice turned into attributes now (T12-05): on a practice day (its share
+ * of the week) and, before the turn's games, what is left. Every club the same way, the same
+ * conversion as the week's (the caps, the age); the injured do not practise. Returns the user's
+ * players who rose with it.
+ * @see docs/02_gdd.md §9.6, docs/adr/ADR-016-phase12-training-and-rewards.md
+ */
+export async function applyPractice(db: SqlExecutor, st: TurnState, master: bigint, share: number): Promise<GrowthLine[]> {
+  if (turnPhase(st.turnCode) === 'OFFSEASON') return [];
+  const c = content();
+  const dev = c.development;
+  let w = await practiceWeek(db, st);
+  const s = Math.min(share, 1 - w.done);
+  if (s <= 1e-9) return [];
+  w = await withWeekStart(db, st, w);
+  const rows = [...(await loadDevRows(db)), ...(await loadDevRows(db, 'PRACTICE'))].sort((a, b) => a.playerId - b.playerId);
+  const practice = await practiceOf(db, rows);
+  const hurt = await activeInjuries(db);
+  const factor = await trainingFactor(db, st);
+  const user = await userAbbr(db);
+  const statements: SqlStatement[] = [];
+  const lines: GrowthLine[] = [];
+  let peakShift: number | undefined;
+  for (const p of rows) {
+    if (hurt.has(`P${p.playerId}`)) continue;
+    peakShift ??= p.caps ? undefined : potentialShift(await startersMean(db), c.draft);
+    const caps = p.caps ?? initialCaps(p.attrs, p.ovr, p.potential, dev, createRng(master, `caps-${p.playerId}`), peakShift ?? 0);
+    const g = weeklyGrowth(
+      { age: ageIn(p.birthYear, st.year), growthType: p.growthType, potential: p.potential, attrs: p.attrs, caps, exp: p.exp },
+      0,
+      dev,
+      trained(practice.get(p.playerId)?.effect.exp ?? 1, factor(p.team, p.position) * s),
+    );
+    const snap: PlayerSnapshot = { id: `P${p.playerId}`, position: p.position, attrs: g.attrs, condition: p.condition, fit: { [p.position]: 100 }, abilities: [] };
+    statements.push(...growthStatements(p.playerId, g.attrs, ovr(snap, c.ratings), g.exp, st.turnIndex, p.caps ? undefined : caps));
+    if (p.team === user) {
+      const x = growthLine(p, p.attrs, g.attrs);
+      if (x) lines.push(x);
+    }
+  }
+  statements.push(weekStatement({ ...w, done: w.done + s }));
+  await db.execBatch(statements);
+  return lines;
+}
+
+/**
+ * A special training (learning points) on the spot (T12-05, ADR-016): the experience it gave turns
+ * into attributes now, the same conversion as the week's (the caps). The week's start is kept
+ * first, so 「今週の成長」 counts it. Returns her rise (none when nothing rose).
+ * @see docs/02_gdd.md §10.6, docs/adr/ADR-016-phase12-training-and-rewards.md
+ */
+export async function convertNow(db: SqlExecutor, playerId: number, trainedAttrs: ReadonlySet<string>): Promise<GrowthLine | undefined> {
+  const c = content();
+  const dev = c.development;
+  const st = await turnState(db);
+  const w = await withWeekStart(db, st, await practiceWeek(db, st));
+  const p = [...(await loadDevRows(db)), ...(await loadDevRows(db, 'PRACTICE'))].find((x) => x.playerId === playerId);
+  if (!p) return undefined;
+  const caps = p.caps ?? initialCaps(p.attrs, p.ovr, p.potential, dev, createRng(parseSeed(st.masterSeed), `caps-${p.playerId}`), potentialShift(await startersMean(db), c.draft));
+  const g = weeklyGrowth({ age: ageIn(p.birthYear, st.year), growthType: p.growthType, potential: p.potential, attrs: p.attrs, caps, exp: p.exp }, 0, dev, 0);
+  const snap: PlayerSnapshot = { id: `P${p.playerId}`, position: p.position, attrs: g.attrs, condition: p.condition, fit: { [p.position]: 100 }, abilities: [] };
+  await db.execBatch([...growthStatements(p.playerId, g.attrs, ovr(snap, c.ratings), g.exp, st.turnIndex, p.caps ? undefined : caps), weekStatement(w)]);
+  return growthLine(p, p.attrs, g.attrs, trainedAttrs);
 }
 
 /** The league starters' mean OVR (depth 1), for the talent thermostat (docs/05 §7.1). */

@@ -3702,6 +3702,22 @@ body {
   z-index: 60;
   pointer-events: none;
 }
+.use-stamp-ups {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgb(255 248 220 / 0.95);
+  color: #5a2400;
+  font-weight: 700;
+  transform: rotate(8deg);
+}
+.use-stamp-ups li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+}
 .use-stamp .up-burst-text {
   font-size: 2.6rem;
   padding: 4px 16px;

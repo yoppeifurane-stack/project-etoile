@@ -12,7 +12,7 @@ import { content } from './content.ts';
 import { browserSaveStore } from '../save-slots/browser-store.ts';
 import { usesApi } from '../learning/uses.ts';
 import { runJob } from './jobs.ts';
-import type { AdvanceData, LearningSpendJob, LearningUsesData } from '../ipc/protocol.ts';
+import type { AdvanceData, GrowthUp, LearningSpendJob, LearningUsesData } from '../ipc/protocol.ts';
 
 const require = createRequire(import.meta.url);
 const dist = dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
@@ -27,7 +27,7 @@ async function setup(points: { IT?: number; TD?: number; MP?: number }) {
   await learn.execBatch(Object.entries(points).map(([k, v]) => ({ sql: 'UPDATE wallet SET balance = ? WHERE point_type = ?', params: [v, k] })));
   const api = usesApi(learn, db, {
     uses: async () => ((await runJob({ kind: 'learningUses' }, db)) as { data: LearningUsesData }).data,
-    spend: async (job: LearningSpendJob) => (await runJob(job, db)) as unknown as { ok: boolean; reason?: string },
+    spend: async (job: LearningSpendJob) => (await runJob(job, db)) as unknown as { ok: boolean; reason?: string; growth?: GrowthUp },
   });
   return { db, learn, api };
 }
@@ -41,10 +41,19 @@ describe('learning point uses (T5-08)', () => {
     const qb = data.players.find((p) => p.position === 'QB')!;
     const before = await db.query('SELECT exp_json FROM player_attribute_exp WHERE player_id = ?', [qb.id]);
     const exp0 = before[0] ? (JSON.parse(String(before[0]['exp_json'])) as Record<string, number>) : {};
-    expect(await api.spend('SPECIAL_TRAINING', { playerId: qb.id, menu: 'ACCURACY' })).toBe('OK');
+    const [a0] = await db.query('SELECT SAC, MAC, DAC FROM player_attributes WHERE player_id = ?', [qb.id]);
+    // T12-05: the experience turns into attributes on the spot, and the rise comes back
+    const grown: GrowthUp[] = [];
+    expect(await api.spend('SPECIAL_TRAINING', { playerId: qb.id, menu: 'ACCURACY' }, (g) => grown.push(g))).toBe('OK');
     const [after] = await db.query('SELECT exp_json FROM player_attribute_exp WHERE player_id = ?', [qb.id]);
+    const [a1] = await db.query('SELECT SAC, MAC, DAC FROM player_attributes WHERE player_id = ?', [qb.id]);
     const exp1 = JSON.parse(String(after!['exp_json'])) as Record<string, number>;
-    for (const a of ['SAC', 'MAC', 'DAC']) expect(exp1[a]! - (exp0[a] ?? 0)).toBe(150);
+    for (const a of ['SAC', 'MAC', 'DAC']) {
+      const rose = Number(a1![a]) > Number(a0![a]);
+      if (!rose) expect(exp1[a]! - (exp0[a] ?? 0)).toBeCloseTo(150, 6);
+      expect(grown.flatMap((g) => g.ups.map((u) => u.key)).includes(a)).toBe(rose);
+    }
+    for (const u of grown.flatMap((g) => g.ups).filter((x) => ['SAC', 'MAC', 'DAC'].includes(x.key))) expect(u).toMatchObject({ trained: true, to: Number(a1![u.key]), from: Number(a0![u.key]) });
     expect((await walletBalances(learn)).IT).toBe(70);
     expect(await learn.query(`SELECT status FROM wallet_ledger WHERE reason = 'SPEND'`)).toEqual([{ status: 'CONFIRMED' }]);
     expect(await db.query('SELECT action, status, amount FROM learning_spends')).toEqual([{ action: 'SPECIAL_TRAINING', status: 'APPLIED', amount: 30 }]);
@@ -55,6 +64,23 @@ describe('learning point uses (T5-08)', () => {
     expect(again.training.menus['ACCURACY']).toEqual(content().development.practice.menus.ACCURACY);
     const sac = again.training.players[qb.id]!['SAC']!;
     expect(sac.exp).toBe(Math.round(exp1['SAC']! * 100) / 100);
+  }, 60_000);
+
+  it('special training with the experience nearly full: it rises on the spot (T12-05)', async () => {
+    const { db, api } = await setup({ IT: 100 });
+    const data = await api.load();
+    const qb = data.players.find((p) => p.position === 'QB')!;
+    const [r] = await db.query('SELECT exp_json FROM player_attribute_exp WHERE player_id = ?', [qb.id]);
+    const exp = r ? (JSON.parse(String(r['exp_json'])) as Record<string, number>) : {};
+    const sac = data.training.players[qb.id]!['SAC']!;
+    exp['SAC'] = Math.max(0, sac.costs[0]! - 100);
+    await db.execBatch([{ sql: `INSERT INTO player_attribute_exp (player_id, exp_json) VALUES (?, ?) ON CONFLICT (player_id) DO UPDATE SET exp_json = excluded.exp_json`, params: [qb.id, JSON.stringify(exp)] }]);
+    const [a0] = await db.query('SELECT SAC FROM player_attributes WHERE player_id = ?', [qb.id]);
+    const grown: GrowthUp[] = [];
+    expect(await api.spend('SPECIAL_TRAINING', { playerId: qb.id, menu: 'ACCURACY' }, (g) => grown.push(g))).toBe('OK');
+    const [a1] = await db.query('SELECT SAC FROM player_attributes WHERE player_id = ?', [qb.id]);
+    expect(Number(a1!['SAC'])).toBe(Number(a0!['SAC']) + 1);
+    expect(grown[0]!.ups.find((u) => u.key === 'SAC')).toMatchObject({ from: Number(a0!['SAC']), to: Number(a0!['SAC']) + 1, trained: true });
     expect(sac.costs).toHaveLength(3);
     expect(sac.costs[1]!).toBeGreaterThanOrEqual(sac.costs[0]!);
     expect(sac.rank).toMatch(/^[SABCDEFG]$/);
