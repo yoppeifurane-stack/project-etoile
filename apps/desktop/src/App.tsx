@@ -194,6 +194,10 @@ export function App({
 }) {
   const [store, setStore] = useState<SaveStore | null>(null);
   const learning = useMemo(() => (store?.learning ? learningApi(store.learning) : null), [store]);
+  // The layout check's and the screenshots' hooks (T12-11), in the development server only.
+  useEffect(() => {
+    if (import.meta.env.DEV && store?.learning) void import('./dev/hooks.ts').then((m) => m.installDevHooks(store.learning));
+  }, [store]);
   /**
    * The learning partner (T12-07): learning.db's choice (every save shares it), given to the open
    * save; a partner this save named before is moved into learning.db once.

@@ -4,6 +4,7 @@
  * (R, SR, SSR — looks only), one is chosen and becomes a request. Reduced motion: no turning.
  * @see docs/02_gdd.md §10.11, docs/06_ui_ux.md §4.15
  */
+import { createPortal } from 'react-dom';
 import { useEffect, useState } from 'react';
 import type { CollabCard, CollabCards } from '../worker/collab.ts';
 import type { CollabView, LearningApi } from './api.ts';
@@ -36,7 +37,7 @@ export function CollabRequests({
   useEffect(() => {
     void cardsApi.labels(view.requests).then(setLabels);
   }, [cardsApi, view.requests]);
-  return (
+  return createPortal(
     <div className="collab-draw" role="dialog" aria-modal="true" aria-label={t('collab.requestsTitle')}>
       <div className="collab-draw-panel">
         <p className="collab-draw-title">{t('collab.requestsTitle')}</p>
@@ -59,7 +60,8 @@ export function CollabRequests({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -170,7 +172,7 @@ export function CollabDraw({
       onMade(id);
     }
   };
-  return (
+  return createPortal(
     <div className={`collab-draw${reduced() ? ' still' : ''}`} role="dialog" aria-modal="true" aria-label={t('collab.drawTitle')}>
       <div className="collab-draw-panel">
         <p className="collab-draw-title">{t('collab.drawTitle')}</p>
@@ -204,7 +206,8 @@ export function CollabDraw({
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -231,7 +234,7 @@ export function CollabTodayView({
 }) {
   const speaker = card ? (card.partner === partner ? card.partnerName : card.guestName) : '';
   const other = card ? (card.partner === partner ? card.guestName : card.partnerName) : '';
-  return (
+  return createPortal(
     <div className="collab-today" role="dialog" aria-modal="true" aria-label={t('collab.today.title')}>
       <div className="collab-today-panel">
         <p className="collab-today-title">
@@ -247,6 +250,7 @@ export function CollabTodayView({
           {t('collab.sheet.close')}
         </button>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

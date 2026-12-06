@@ -599,8 +599,9 @@ export function MatchViewer({
       </header>
       <div className="match-stage">
         <Field start={start} plays={visible} current={current} />
+        {/* A new moment is a new element (T12-11): its animation starts again, not left at its end. */}
         {moment && phase !== 'final' && (
-          <RaceFx moment={moment} faces={start.faces} clubs={{ HOME: start.home, AWAY: start.away }} userSide={start.userSide} onDone={() => setMoment(null)} />
+          <RaceFx key={moment.key} moment={moment} faces={start.faces} clubs={{ HOME: start.home, AWAY: start.away }} userSide={start.userSide} onDone={() => setMoment(null)} />
         )}
       </div>
       {headline && phase !== 'final' && (

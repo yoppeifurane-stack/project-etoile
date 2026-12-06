@@ -478,21 +478,32 @@ export async function matchMvp(
 ): Promise<MatchMvp | undefined> {
   const side: 'HOME' | 'AWAY' = final.home > final.away ? 'HOME' : final.away > final.home ? 'AWAY' : userSide;
   const abbr = side === 'HOME' ? home : away;
-  const [r] = await db.query(
+  // Only she who has a line of her own (a center's zero EPA is not an MVP's game, T12-11).
+  const rows = await db.query(
     `SELECT s.*, p.first_name, p.last_name, p.position FROM match_player_stats s
        JOIN players p USING (player_id) JOIN teams t ON t.team_id = s.team_id
-      WHERE s.match_id = ? AND t.abbr = ? ORDER BY s.epa DESC, s.player_id LIMIT 1`,
+      WHERE s.match_id = ? AND t.abbr = ?
+        AND (s.pass_att + s.rush_att + s.rec + s.tackles + s.sacks + s.ints + s.def_td + s.fg_made) > 0`,
     [matchId, abbr],
   );
-  if (!r) return undefined;
-  const n = (k: string) => Number(r[k] ?? 0);
-  const score: Readonly<Record<MatchMvp['kind'], number>> = {
-    PASS: n('pass_yds') / 25 + n('pass_td') * 4,
-    RUSH: n('rush_yds') / 10 + n('rush_td') * 6,
-    REC: n('rec_yds') / 10 + n('rec_td') * 6,
-    DEF: n('tackles') + n('sacks') * 4 + n('ints') * 5 + n('def_td') * 6,
-    KICK: n('fg_made') * 3,
+  const scoreOf = (row: Readonly<Record<string, unknown>>): Readonly<Record<MatchMvp['kind'], number>> => {
+    const n = (k: string) => Number(row[k] ?? 0);
+    return {
+      PASS: n('pass_yds') / 25 + n('pass_td') * 4,
+      RUSH: n('rush_yds') / 10 + n('rush_td') * 6,
+      REC: n('rec_yds') / 10 + n('rec_td') * 6,
+      DEF: n('tackles') + n('sacks') * 4 + n('ints') * 5 + n('def_td') * 6,
+      KICK: n('fg_made') * 3,
+    };
   };
+  const best = (row: Readonly<Record<string, unknown>>) => Math.max(...Object.values(scoreOf(row)));
+  // The most EPA; then the biggest line; then the id.
+  const r = [...rows].sort(
+    (a, b) => Number(b['epa'] ?? 0) - Number(a['epa'] ?? 0) || best(b) - best(a) || Number(a['player_id']) - Number(b['player_id']),
+  )[0];
+  if (!r) return undefined;
+  const score = scoreOf(r);
+  const n = (k: string) => Number(r[k] ?? 0);
   const kind = (Object.keys(score) as MatchMvp['kind'][]).reduce((a, b) => (score[b] > score[a] ? b : a));
   const id = Number(r['player_id']);
   const face = (await facesOf(db, [abbr]))[`P${id}`];

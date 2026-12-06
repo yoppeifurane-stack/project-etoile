@@ -97,8 +97,13 @@ describe('collab tickets (T12-08)', () => {
     expect(within(sheet).getByText('クロエ × ミオ「優勝の紙吹雪」')).toBeTruthy();
     expect(within(sheet).getAllByText('基本絵がまだありません')).toHaveLength(2);
     expect((within(sheet).getByRole('button', { name: '参考画像を書き出す' }) as HTMLButtonElement).disabled).toBe(true);
-    await within(sheet).findByText('PROMPT chloe mio');
-    expect((within(sheet).getByRole('button', { name: 'プロンプトをコピー' }) as HTMLButtonElement).disabled).toBe(false);
+    await waitFor(() => expect((within(sheet).getByRole('button', { name: 'プロンプトをコピー' }) as HTMLButtonElement).disabled).toBe(false));
+    // The full prompt in a sheet of its own (T12-11: paged, nothing scrolls on a phone).
+    fireEvent.click(within(sheet).getByRole('button', { name: 'プロンプト（英語）' }));
+    const prompt = await screen.findByRole('dialog', { name: 'プロンプト（英語）' });
+    expect(within(prompt).getByText('PROMPT chloe mio')).toBeTruthy();
+    fireEvent.click(within(prompt).getByRole('button', { name: '閉じる' }));
+    expect(screen.queryByRole('dialog', { name: 'プロンプト（英語）' })).toBeNull();
     expect(within(sheet).getByText(/collab_1\.png/)).toBeTruthy();
     const input = within(sheet).getByLabelText('画像を取り込む') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File([png(768, 1024) as Uint8Array<ArrayBuffer>], 'IMG_0001.PNG')] } });

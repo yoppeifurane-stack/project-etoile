@@ -6,6 +6,7 @@
  * iPhone from Photos). The desktop's bulk add also knows `collab_<id>.png`.
  * @see docs/11_art_pipeline.md §11, docs/06_ui_ux.md §4.15
  */
+import { createPortal } from 'react-dom';
 import { createContext, useEffect, useRef, useState } from 'react';
 import type { CollabRequestRow } from '@etoile/persistence';
 import type { CollabPromptJob, CollabSheetData } from '../worker/collab.ts';
@@ -15,6 +16,7 @@ import { useArt, wholeUrl } from '../art/library.ts';
 import { isMobile } from '../platform.ts';
 import { readBytes } from '../players/VisualTab.tsx';
 import { t } from '../i18n/index.ts';
+import { Sheet } from '../ui/Sheet.tsx';
 
 /** The worker side: a request's labels and prompt. */
 export interface CollabSheetApi {
@@ -54,6 +56,8 @@ export function CollabSheet({
   const [refs, setRefs] = useState<{ a: string | null; b: string | null } | null>(null);
   const [art, setArt] = useState<string | null>(request.artHash);
   const [note, setNote] = useState<string | null>(null);
+  // The prompt's full text in a sheet of its own (paged on a portrait screen, nothing scrolls; T12-11).
+  const [showPrompt, setShowPrompt] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   useEffect(() => {
     void sheetApi.sheet(request).then((d) => {
@@ -96,7 +100,7 @@ export function CollabSheet({
       </figcaption>
     </figure>
   );
-  return (
+  return createPortal(
     <div className="collab-draw" role="dialog" aria-modal="true" aria-label={t('collab.sheet.title')}>
       <div className="collab-draw-panel collab-sheet">
         <p className="collab-draw-title">
@@ -146,17 +150,22 @@ export function CollabSheet({
           </p>
         )}
         {!art && <p className="note">{t('collab.sheet.howTo', { file: collabFileName(request.requestId) })}</p>}
-        <details className="collab-prompt">
-          <summary>{t('collab.sheet.prompt')}</summary>
-          <pre>{data?.prompt ?? ''}</pre>
-        </details>
         <div className="collab-draw-actions">
+          <button type="button" disabled={!data} onClick={() => setShowPrompt(true)}>
+            {t('collab.sheet.prompt')}
+          </button>
           <button type="button" onClick={onClose}>
             {t('collab.sheet.close')}
           </button>
         </div>
       </div>
-    </div>
+      {showPrompt && data && (
+        <Sheet title={t('collab.sheet.prompt')} onClose={() => setShowPrompt(false)} className="collab-prompt">
+          <p className="collab-prompt-text">{data.prompt}</p>
+        </Sheet>
+      )}
+    </div>,
+    document.body,
   );
 }
 

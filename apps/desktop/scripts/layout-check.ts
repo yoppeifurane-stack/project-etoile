@@ -10,7 +10,7 @@
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { crc32, deflateSync } from 'node:zlib';
+import { testPng } from './test-png.ts';
 import { createServer } from 'vite';
 
 type Loc = {
@@ -18,6 +18,7 @@ type Loc = {
   count(): Promise<number>;
   waitFor(o?: object): Promise<void>;
   first(): Loc;
+  last(): Loc;
   isEnabled(): Promise<boolean>;
   selectOption(v: string): Promise<unknown>;
   setInputFiles(f: { name: string; mimeType: string; buffer: Buffer }): Promise<void>;
@@ -97,27 +98,10 @@ interface Measure {
   learnSmall: string[];
   answersBottom: number;
   floor: number;
+  /** Open dialogs (T12-11) whose panel or buttons reach off the screen. */
+  dialogOff: string[];
 }
 
-/** A real 3:4 picture (a gradient PNG) for the visual tab and the viewer (T9-10). */
-function testPng(w = 600, h = 800): Buffer {
-  const chunk = (type: string, data: Buffer) => {
-    const len = Buffer.alloc(4);
-    len.writeUInt32BE(data.length);
-    const body = Buffer.concat([Buffer.from(type, 'latin1'), data]);
-    const crc = Buffer.alloc(4);
-    crc.writeUInt32BE(crc32(body));
-    return Buffer.concat([len, body, crc]);
-  };
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(w, 0);
-  ihdr.writeUInt32BE(h, 4);
-  ihdr.set([8, 2, 0, 0, 0], 8);
-  const raw = Buffer.alloc((w * 3 + 1) * h);
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) raw.set([(x * 255) / w, (y * 255) / h, 160], y * (w * 3 + 1) + 1 + x * 3);
-  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
-}
 
 /** The viewer (T9-10): the picture inside the screen and filling one side; the close button on screen, 44 px or more. */
 const measureViewer = () => {
@@ -194,7 +178,7 @@ const measure = () => {
     })
     .map((e) => `${e.textContent?.trim().slice(0, 20)} ${Math.round(e.getBoundingClientRect().width)}×${Math.round(e.getBoundingClientRect().height)}`);
   const commands = document.querySelector('.stage-commands');
-  const learnSmall = [...document.querySelectorAll('.learn-question button, .learn-end button, .learn-start button')]
+  const learnSmall = [...document.querySelectorAll('.learn-question button, .learn-end button, .learn-start button, .collab-draw button, .collab-today button, .album button')]
     .filter(visible)
     .filter((e) => e.closest('.learn-accents') === null)
     .filter((e) => {
@@ -214,6 +198,15 @@ const measure = () => {
     // someone talks on the stage: the commands step aside (T11-01)
     talking: Boolean(document.querySelector('.stage.talking')),
     learnSmall,
+    dialogOff: [...document.querySelectorAll('[role=dialog][aria-modal=true]')]
+      .filter(visible)
+      .flatMap((d) => [d, ...d.querySelectorAll('button')])
+      .filter(visible)
+      .filter((e) => {
+        const r = e.getBoundingClientRect();
+        return r.top < -1 || r.left < -1 || r.bottom > window.innerHeight + 1 || r.right > window.innerWidth + 1;
+      })
+      .map((e) => `${e.getAttribute('aria-label') ?? e.textContent?.trim().slice(0, 20)} (${Math.round(e.getBoundingClientRect().bottom)} > ${window.innerHeight})`),
     answersBottom,
     // where the screen ends for the answers: the tabs' top on a portrait screen
     floor: tabbar && visible(tabbar) ? tabbar.getBoundingClientRect().top : window.innerHeight,
@@ -271,6 +264,7 @@ async function main() {
           if (m.commandsBottom > m.innerHeight + 1 || m.commandsBottom === 0) fail(`commands off screen (${m.commandsBottom} > ${m.innerHeight})`);
           if (layout === 'portrait' && m.small.length) fail(`tap targets under 44px: ${m.small.join(', ')}`);
         }
+        if (m.dialogOff.length) fail(`a dialog off the screen: ${m.dialogOff.join(', ')}`);
         if (learn) {
           if (layout === 'portrait' && m.learnSmall.length) fail(`tap targets under 44px: ${m.learnSmall.join(', ')}`);
           // the answers are on screen without scrolling (T9-06)
@@ -343,6 +337,52 @@ async function main() {
       await page.locator('.learn-end').waitFor({ timeout: 60_000 });
       await check('learning-end', false, v.name, v.layout, true);
       await page.getByRole('button', { name: '学習の最初へ' }).click();
+      if (!doc) {
+        // Collab (T12-08–T12-10, ADR-016): a ticket given by the dev server's hook (`src/dev/hooks.ts`),
+        // its three cards turned, a request made (its sheet), a picture taken in, the list of requests,
+        // today's picture big, and the album's collab tab.
+        const dev = (f: string) => page.evaluate((name) => (globalThis as unknown as Record<string, Record<string, (n?: number) => Promise<unknown>>>)['__etoileDev']?.[name]?.(1), f);
+        await dev('grantCollabTickets');
+        await open('試合', /^MATCHES/, '日程と結果');
+        await open('学習', /^VOCABULARY/, /学習|語彙/);
+        await page.getByRole('button', { name: '依頼券を使う' }).click({ timeout: 60_000 });
+        await page.getByRole('button', { name: 'めくる' }).click({ timeout: 60_000 });
+        await page.waitForTimeout(900);
+        await check('collab-cards', false, v.name, v.layout, true);
+        await page.locator('.collab-card').first().click();
+        await page.getByRole('button', { name: 'この案で依頼書を作る' }).click();
+        await page.getByRole('dialog', { name: 'コラボ依頼書' }).waitFor({ timeout: 60_000 });
+        await check('collab-sheet', false, v.name, v.layout, true);
+        await page.getByRole('button', { name: 'プロンプト（英語）' }).click();
+        await page.getByRole('dialog', { name: 'プロンプト（英語）' }).waitFor({ timeout: 60_000 });
+        await check('collab-prompt', false, v.name, v.layout, true);
+        await page.locator('.collab-prompt .sheet-close').click();
+        await page.locator('.collab-sheet input[type=file]').setInputFiles({ name: 'collab_1.png', mimeType: 'image/png', buffer: testPng() });
+        await page.locator('.collab-sheet-art').waitFor({ timeout: 60_000 });
+        await check('collab-sheet-art', false, v.name, v.layout, true);
+        await page.getByRole('button', { name: '閉じる' }).last().click();
+        await page.getByRole('button', { name: /^依頼書 \d+件$/ }).click();
+        await page.getByRole('dialog', { name: 'コラボ依頼書の一覧' }).waitFor({ timeout: 60_000 });
+        await check('collab-requests', false, v.name, v.layout, true);
+        await page.locator('.collab-draw-actions button').last().click();
+        await dev('pickCollabToday');
+        await open('試合', /^MATCHES/, '日程と結果');
+        await open('学習', /^VOCABULARY/, /学習|語彙/);
+        await page.locator('.learn-today-open').click({ timeout: 60_000 });
+        await page.locator('.collab-today').waitFor({ timeout: 60_000 });
+        await check('collab-today', false, v.name, v.layout, true);
+        await page.locator('.collab-today button').last().click();
+        if (v.layout === 'portrait') {
+          await page.locator('.tabbar button', { hasText: /^他$/ }).click();
+          await page.locator('.sidebar button:not([disabled])', { hasText: /^CHARACTERS/ }).first().click();
+        } else await page.getByRole('button', { name: /^CHARACTERS/ }).first().click();
+        await page.waitForTimeout(600);
+        await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.main [role=tab]')].find((e) => e.textContent?.trim() === 'アルバム・回想')?.click());
+        await page.waitForTimeout(400);
+        await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.album [role=tab]')].find((e) => e.textContent?.trim() === 'コラボ')?.click());
+        await page.locator('.album-count').waitFor({ timeout: 60_000 });
+        await check('album-collab', false, v.name, v.layout, true);
+      }
       await open('試合', /^MATCHES/, '日程と結果');
       await check('matches', false);
       await open('ホーム', /^DASHBOARD/, '舞台');

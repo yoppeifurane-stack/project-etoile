@@ -60,11 +60,15 @@ describe('match viewer jobs (T3-09c)', () => {
     const winner = fin.final.home > fin.final.away ? 'HOME' : fin.final.away > fin.final.home ? 'AWAY' : start.userSide;
     expect(mvp.side).toBe(winner);
     const abbr = winner === 'HOME' ? start.home.abbr : start.away.abbr;
+    // Among those with a line of their own (T12-11: not a center with no numbers), the most EPA.
     const [best] = await db.query(
-      `SELECT s.player_id FROM match_player_stats s JOIN teams t ON t.team_id = s.team_id WHERE s.match_id = ? AND t.abbr = ? ORDER BY s.epa DESC, s.player_id LIMIT 1`,
+      `SELECT MAX(s.epa) AS epa FROM match_player_stats s JOIN teams t ON t.team_id = s.team_id
+        WHERE s.match_id = ? AND t.abbr = ? AND (s.pass_att + s.rush_att + s.rec + s.tackles + s.sacks + s.ints + s.def_td + s.fg_made) > 0`,
       [start.matchId, abbr],
     );
-    expect(mvp.playerId).toBe(Number(best!['player_id']));
+    const [mvpRow] = await db.query(`SELECT epa FROM match_player_stats WHERE match_id = ? AND player_id = ?`, [start.matchId, mvp.playerId]);
+    expect(Number(mvpRow!['epa'])).toBe(Number(best!['epa']));
+    expect(Object.values(mvp.line).some((v) => v > 0)).toBe(true);
     expect(['PASS', 'RUSH', 'REC', 'DEF', 'KICK']).toContain(mvp.kind);
     expect(mvp.portrait.seed).toBeTypeOf('number');
     // The schedule and the result screen (T3-10).
