@@ -127,8 +127,8 @@ export function Roster({
     });
   }, [data.players, pos, unit, sort]);
 
-  const head = (key: SortKey, label: string) => (
-    <th aria-sort={sort.key === key ? (sort.desc ? 'descending' : 'ascending') : 'none'}>
+  const head = (key: SortKey, label: string, className?: string) => (
+    <th className={className} aria-sort={sort.key === key ? (sort.desc ? 'descending' : 'ascending') : 'none'}>
       <button
         type="button"
         className="sort"
@@ -146,7 +146,7 @@ export function Roster({
   );
 
   return (
-    <section className="roster" aria-label={t('roster.heading', { n: data.players.length })}>
+    <section className={`roster view-${view}`} aria-label={t('roster.heading', { n: data.players.length })}>
       <h2>{t('roster.heading', { n: data.players.length })}</h2>
       <div className="toolbar">
         <div role="tablist" className="tabs">
@@ -162,9 +162,10 @@ export function Roster({
             </button>
           ))}
         </div>
-        <label>
-          {t('roster.filterPos')}{' '}
-          <select value={pos} onChange={(e) => setPos(e.target.value)}>
+        {/* On a portrait screen the filters sit side by side, their names left to the select's label (T11-08). */}
+        <label className="roster-filter">
+          <span className="filter-name">{t('roster.filterPos')}</span>{' '}
+          <select value={pos} aria-label={t('roster.filterPos')} onChange={(e) => setPos(e.target.value)}>
             <option value="ALL">{t('pos.ALL')}</option>
             {positions.map((x) => (
               <option key={x} value={x}>
@@ -173,9 +174,9 @@ export function Roster({
             ))}
           </select>
         </label>
-        <label>
-          {t('roster.filterUnit')}{' '}
-          <select value={unit} onChange={(e) => setUnit(e.target.value as typeof unit)}>
+        <label className="roster-filter">
+          <span className="filter-name">{t('roster.filterUnit')}</span>{' '}
+          <select value={unit} aria-label={t('roster.filterUnit')} onChange={(e) => setUnit(e.target.value as typeof unit)}>
             <option value="ALL">{t('unit.ALL')}</option>
             {(Object.keys(UNITS) as (keyof typeof UNITS)[]).map((u) => (
               <option key={u} value={u}>
@@ -186,7 +187,7 @@ export function Roster({
         </label>
       </div>
       {view === 'contract' && <p className="help">{t('roster.contractLater')}</p>}
-      {onDropMain && !drop && !dropNote && <p className="help">{t('roster.dropMain.hint')}</p>}
+      {onDropMain && !drop && !dropNote && <p className="help drop-hint">{t('roster.dropMain.hint')}</p>}
       {dropNote && (
         <p role={dropNote.error ? 'alert' : 'status'} className={dropNote.error ? 'error' : ''}>
           {dropNote.text}
@@ -207,10 +208,10 @@ export function Roster({
         <table className="roster-table">
           <thead>
             <tr>
-              {head('no', t('roster.col.no'))}
+              {head('no', t('roster.col.no'), 'col-minor')}
               {head('name', t('roster.col.name'))}
-              {head('pos', t('roster.col.pos'))}
-              {head('age', t('roster.col.age'))}
+              {head('pos', t('roster.col.pos'), 'col-pos')}
+              {head('age', t('roster.col.age'), 'col-minor')}
               {head('ovr', t('roster.col.ovr'))}
               {view === 'card' && (
                 <>
@@ -243,7 +244,7 @@ export function Roster({
                 className={`clickable ${overRow === p.id ? 'drop-over' : ''}`}
                 {...rowDrop(p)}
               >
-                <td>{p.jersey ?? ''}</td>
+                <td className="col-minor">{p.jersey ?? ''}</td>
                 <td>
                   <span className="name-cell">
                     <PlayerPicture
@@ -264,10 +265,10 @@ export function Roster({
                     </button>
                   </span>
                 </td>
-                <td>
+                <td className="col-pos">
                   <Term>{p.position}</Term>
                 </td>
-                <td>{p.age}</td>
+                <td className="col-minor">{p.age}</td>
                 <td>
                   {p.ovr} <Stars n={p.stars} />
                 </td>

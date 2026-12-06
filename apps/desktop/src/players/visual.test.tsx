@@ -183,6 +183,19 @@ describe('visual tab (T3-12)', () => {
     await screen.findByText(/編集できません/);
   });
 
+  it('the roster: the tab is on the section, the filters say what they are, the minor columns are marked (T11-08)', async () => {
+    const { run } = await newGame();
+    const roster = (await run({ kind: 'roster' })).data;
+    const { container } = render(<Roster data={roster} onOpen={() => {}} />);
+    const section = container.querySelector('section.roster')!;
+    expect(section.classList.contains('view-card')).toBe(true);
+    expect(screen.getByRole('combobox', { name: 'ポジション' })).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: 'ユニット' })).toBeTruthy();
+    expect(container.querySelectorAll('thead .col-minor')).toHaveLength(2);
+    expect(container.querySelector('thead .col-pos')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: '能力値' }));
+    expect(section.classList.contains('view-ratings')).toBe(true);
+  });
   it('the roster row shows the imported icon, or the portrait when the file is missing', async () => {
     const { run } = await newGame();
     const roster = (await run({ kind: 'roster' })).data;

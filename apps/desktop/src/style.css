@@ -4703,3 +4703,63 @@ th {
     word-break: keep-all;
   }
 }
+
+/* T11-08 (Phase 11 round-2): the roster on a portrait screen. The filters side by side without their
+   names (the select says it), the drop hint (a desktop thing) away, the number and the age columns
+   away so each tab's own columns (abilities, contract, state) have the room; rows a little tighter. */
+@media (max-width: 700px) {
+  .roster h2 {
+    font-size: 1.15rem;
+    margin: 4px 0;
+  }
+  .roster .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .roster .toolbar .tabs {
+    flex: 1 1 100%;
+    margin: 0;
+  }
+  .roster .roster-filter {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .roster .roster-filter .filter-name {
+    display: none;
+  }
+  .roster .roster-filter select {
+    width: 100%;
+    min-height: 44px;
+  }
+  .roster .drop-hint {
+    display: none;
+  }
+  .roster-table .col-minor {
+    display: none;
+  }
+  .roster-table td {
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+  /* The abilities tab: its chips need the room of the position (the player's sheet has it). */
+  .roster.view-ratings .roster-table .col-pos {
+    display: none;
+  }
+  .roster.view-ratings .roster-table .name-cell .link {
+    max-width: 5.5em;
+  }
+  /* Outside the card tab the stars go and long names are cut short, so the tab's columns fit. */
+  .roster:not(.view-card) .roster-table .stars {
+    display: none;
+  }
+  .roster-table .name-cell .link {
+    display: inline-block;
+    max-width: 7.5em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+}
