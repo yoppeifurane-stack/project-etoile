@@ -4652,3 +4652,54 @@ th {
 .a11y-settings select {
   min-height: 36px;
 }
+
+/* T11-07 (Phase 11): the stage, round-1. While someone talks the picture takes the whole width (the
+   notices step aside, T11-03; on a wide screen it kept to their narrow column). The header's two
+   lines flow as one where there is room; each item keeps together (no cut words at the edge). The
+   big main buttons keep their colour under the pointer (a pale ground under white words was unreadable). */
+.stage {
+  /* One column no wider than the stage: the widest row (the commands, the header) no longer pushes it past the right edge. */
+  grid-template-columns: minmax(0, 1fr);
+}
+.stage.talking .stage-picture {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+.stage-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1em;
+}
+.stage-header p {
+  margin: 0;
+  gap: 0 1em;
+}
+.stage-header span {
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .learn-today:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--accent) 85%, #000);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+}
+@media (max-width: 700px) {
+  /* The commands in four narrow columns, the icon over the word (as the tabs): one row fewer, the
+     picture taller, nothing past the right edge. */
+  .stage-commands {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .stage-commands button:not(.stage-main) {
+    flex-direction: column;
+    gap: 1px;
+    min-height: 50px;
+    padding: 2px;
+    font-size: 0.72rem;
+    line-height: 1.15;
+    white-space: normal;
+    word-break: keep-all;
+  }
+}

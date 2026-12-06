@@ -76,6 +76,8 @@ describe('the stage (T6-05)', () => {
     expect(stage.textContent).toContain('2勝0敗 地区2位');
     // T10-09: the record in big numbers; the one main step big, with an icon; the others an icon and a word
     expect([...stage.querySelectorAll('.stage-record .big-num')].map((e) => e.textContent)).toEqual(['2', '0']);
+    // T11-07: no turn code (O1・W1) in the record; the day's kind says it in words.
+    expect(stage.querySelector('.stage-record')!.textContent).toBe('2勝0敗 地区2位');
     const main = screen.getByRole('button', { name: /次の予定へ/ });
     expect(main.classList.contains('stage-main')).toBe(true);
     expect(main.querySelector('svg.icon')).toBeTruthy();
