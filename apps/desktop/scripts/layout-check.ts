@@ -511,15 +511,14 @@ async function main() {
             await clickText('.main [role=tab]:not([disabled])', rtabs[i]!);
             await record(`match-report/${rtabs[i]}`);
           }
-          // On to the next week: the first growth of the season (week 1 → 2, T10-08).
-          if (!grew) {
-            await page.locator('.tabbar button', { hasText: /^ホーム$/ }).click();
-            await page.evaluate(() => { const b = document.querySelector<HTMLElement>('.stage-team'); b?.click(); return Boolean(b); });
-            await page.getByRole('button', { name: /^次へ進む/ }).click({ timeout: 120_000 });
-            await page.locator('.week-growth').waitFor({ timeout: 120_000 }).catch(() => {});
-            await growth();
-            if (!grew) failures.push(`${v.name}: 「今週の成長」 did not come after week 1`);
-          }
+          // On to the next week: the first growth of the season by week 1 → 2 at the latest (T10-08;
+          // since T12-04 the preseason's week can already bring one).
+          await page.locator('.tabbar button', { hasText: /^ホーム$/ }).click();
+          await page.evaluate(() => { const b = document.querySelector<HTMLElement>('.stage-team'); b?.click(); return Boolean(b); });
+          await page.getByRole('button', { name: /^次へ進む/ }).click({ timeout: 120_000 });
+          if (!grew) await page.locator('.week-growth').waitFor({ timeout: 120_000 }).catch(() => {});
+          await growth();
+          if (!grew) failures.push(`${v.name}: 「今週の成長」 did not come after week 1`);
           await toWatch();
           await page.getByRole('region', { name: '試合観戦' }).waitFor({ timeout: 120_000 });
         }

@@ -9,7 +9,6 @@ import { conferenceOf, divisionIds, type League, type LoadedContent } from '@eto
 import {
   appearanceOf,
   autoPlan,
-  DEFENSE_POSITIONS,
   injuryFactor,
   injWithFactor,
   jerseyNumbers,
@@ -401,8 +400,8 @@ export async function loadTeam(
     const ability = `${String(r['ability_id'])}${Number(r['inherited'] ?? 0) === 1 ? INHERITED : ''}`;
     abOf.set(id, [...(abOf.get(id) ?? []), ability]);
   }
-  // Game day (T4-04): the week's practice. OPPONENT focus gives the defense PRC; season fatigue
-  // and the intensity scale the injury chance through INJ (docs/02 §6.5, §9.6).
+  // Game day (T4-04): the week's practice. Season fatigue and the intensity scale the injury
+  // chance through INJ (docs/02 §6.5, §9.6).
   const dev = content.development;
   let gameDay: ((p: Position, fatigue: number, attrs: Record<string, number>) => void) | undefined;
   if (options.available) {
@@ -411,9 +410,7 @@ export async function loadTeam(
       rows.reduce((t, r) => t + Number(r['season_fatigue']), 0) / Math.max(1, rows.length);
     const plan = stored && !stored.auto ? stored : autoPlan(mean, dev);
     const I = content.balance.injury;
-    gameDay = (pos, fatigue, attrs) => {
-      if (plan.focus === 'OPPONENT' && DEFENSE_POSITIONS.has(pos))
-        attrs['PRC'] = Math.min(99, attrs['PRC']! + dev.practice.opponentPrc);
+    gameDay = (_pos, fatigue, attrs) => {
       const f = injuryFactor(fatigue, plan.intensity, dev);
       if (f !== 1) attrs['INJ'] = injWithFactor(attrs['INJ']!, f, I.injBase, I.injDiv);
     };

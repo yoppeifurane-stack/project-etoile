@@ -599,8 +599,9 @@ CREATE TABLE training_plans (
   season_id        INTEGER NOT NULL REFERENCES seasons(season_id),
   turn_index       INTEGER NOT NULL,
   intensity        TEXT    NOT NULL,        -- LIGHT / NORMAL / HARD
-  focus            TEXT    NOT NULL,
-  unit_drills_json TEXT    NOT NULL,
+  focus            TEXT    NOT NULL,        -- T12-04 から使わない（'BALANCED' を入れる）
+  unit_drills_json TEXT    NOT NULL,        -- T12-04 から使わない（'[]'）
+  unit             TEXT,                    -- 重点ユニット（T12-04、migration 0030）：PASS_GAME / RUN_GAME / PASS_RUSH / COVERAGE / KICKING / REST。NULL（前のセーブ）はコーチ
   auto             INTEGER NOT NULL DEFAULT 1,
   PRIMARY KEY (team_id, season_id, turn_index)
 );
@@ -611,12 +612,12 @@ CREATE TABLE player_training (
   auto      INTEGER NOT NULL DEFAULT 1
 );
 
--- 練習レベル（ADR-016、T12-04）：球団×重点ユニットごとの経験の点と Lv1〜5。新しいシーズンの初めに1段下げる
+-- 練習レベル（ADR-016、T12-04、migration 0030）：球団×重点ユニットごとの経験の点。Lv1〜5 は点から読む
+-- （development.json の practice.level.points）。新しいシーズンの初め（O1）に1段下げる
 CREATE TABLE practice_levels (
   team_id  INTEGER NOT NULL REFERENCES teams(team_id),
   unit     TEXT    NOT NULL,                -- PASS_GAME / RUN_GAME / PASS_RUSH / COVERAGE / KICKING
   points   INTEGER NOT NULL DEFAULT 0,
-  level    INTEGER NOT NULL DEFAULT 1,      -- 1..5
   PRIMARY KEY (team_id, unit)
 );
 
@@ -1148,6 +1149,7 @@ advanceTurn():
   - T4-07：`trades`・`trade_assets`（migration 0011）。AI の提案は⑨の前に `PROPOSED`（次のターンの `turn_index`）で入り、答えのないまま次のターンが終わると `EXPIRED`。ユーザーの提案は答えと一緒に `ACCEPTED`／`REJECTED` で残り、`ai_eval_json` に評価（比と理由）を入れる。`trade_assets.pick_id` は T4-08 から使う。
   - T4-06：`fa_offers`（migration 0010）。O3・O4 の②③で封印入札を決める（`02` §7.4 の実装）。
   - T4-05：`contracts`・`dead_cap`・`negotiations`（migration 0009）。O2 の②で満了した契約を処理（`02` §8.4 の実装）。翌年の `seasons.salary_cap_m` は前年 ×（1 + `cap.growth`）。引退した選手の契約は `RETIRED`。
+  - T12-04：`training_plans.unit`・`practice_levels`（migration 0030）。⑥の週の成長で選んだユニットに +1 点（休養は増えない）、O1 で1段下げる。**判断**：Lv は点から読めるので列にしない（設計の `level` 列はやめた）。
   - T4-04：`training_plans`・`player_training`（migration 0008）。`player_training.menu` は `CONVERT:WR`・`OVERCOME:RED_FUMBLER` のように対象を `:` のあとに書く。`AUTO` はコーチ。
   - T4-03：選手の週（成長・調子・蓄積疲労・士気・人気）と O1 の衰え・能力の履歴・引退を2つ目のバッチに入れる（`02` §6.9）。潜在上限と経験値は `player_attribute_caps`・`player_attribute_exp`（JSON、migration 0007）、O1 の能力は `player_attribute_history`。`players.condition` は実装では文字列（`GREAT`〜`AWFUL`）。
 

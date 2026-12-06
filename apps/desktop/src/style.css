@@ -5335,3 +5335,180 @@ th {
 .collab-home { min-height: 44px; font-size: 0.85rem; }
 .collab-home.on { background: var(--gold-hi); color: #3a2a00; font-weight: 800; }
 .collab-album-help { font-size: 0.85rem; }
+
+/* T12-04 (ADR-016, docs/06 §4.8): the week's focus unit as big buttons — the name and the
+   practice level, the unit's faces, the attributes that rise, the experience, fatigue and the
+   injury risk; the intensity as three pills; the players' menus folded under 「細かい設定」. */
+.practice-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 10px;
+}
+.practice-intensity {
+  display: inline-flex;
+  gap: 4px;
+}
+.practice-intensity button {
+  min-height: 44px;
+  min-width: 64px;
+  padding: 0 12px;
+}
+.practice-intensity button.chosen,
+.unit-button.chosen {
+  color: var(--action-ink);
+  border-color: var(--action-2);
+  background: linear-gradient(180deg, var(--action), var(--action-2));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 3px 0 var(--action-edge);
+}
+.practice-auto {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.practice-team-fatigue {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.unit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.unit-button {
+  display: grid;
+  grid-template-rows: auto auto auto auto;
+  gap: 4px;
+  align-content: start;
+  text-align: left;
+  min-height: 132px;
+  padding: 10px 12px;
+}
+.unit-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.unit-name {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+.unit-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-num);
+}
+.unit-level-bar {
+  display: inline-block;
+  width: 36px;
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, currentColor 20%, transparent);
+  overflow: hidden;
+}
+.unit-level-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+}
+.unit-faces {
+  display: flex;
+  gap: 4px;
+  min-height: 30px;
+  align-items: center;
+}
+.unit-faces .portrait-img,
+.unit-faces .player-picture {
+  border-radius: 50%;
+  object-fit: cover;
+  width: 30px;
+  height: 30px;
+  overflow: hidden;
+}
+.unit-rest-mark {
+  font-family: var(--font-num);
+  font-weight: 800;
+  opacity: 0.7;
+}
+.unit-attrs {
+  font-size: 0.8rem;
+  opacity: 0.85;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.unit-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 0.85rem;
+}
+.unit-exp {
+  font-family: var(--font-num);
+  font-weight: 800;
+}
+.practice-detail > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+}
+@media (max-width: 700px) {
+  .unit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .unit-button {
+    min-height: 0;
+    padding: 4px 7px 5px;
+    gap: 0;
+  }
+  .unit-name {
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+  .unit-level-bar {
+    width: 22px;
+  }
+  .unit-faces {
+    min-height: 24px;
+  }
+  .unit-faces .portrait-img,
+  .unit-faces .player-picture {
+    width: 24px;
+    height: 24px;
+  }
+  .unit-stats {
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+  .unit-attrs {
+    font-size: 0.68rem;
+  }
+  .practice-bar {
+    gap: 4px 8px;
+    margin-bottom: 6px;
+  }
+  /* The team's fatigue is on the home already. */
+  .practice-team-fatigue {
+    display: none;
+  }
+  /* The six buttons on the first page of the iPhone SE (ADR-015). */
+  .practice > h2 {
+    margin: 0 0 4px;
+  }
+  .unit-grid {
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+  .practice-intensity button {
+    min-width: 0;
+    padding: 0 10px;
+  }
+}
