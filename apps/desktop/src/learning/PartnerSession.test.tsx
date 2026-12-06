@@ -136,7 +136,7 @@ describe('the end of a session (T9-05)', () => {
     await screen.findByRole('region', { name: '今日の学習の終わり' });
     expect(screen.getByText('正答率 100%（1 / 1）')).toBeTruthy();
     expect(screen.getByText(/^学習時間 \d+分\d+秒$/)).toBeTruthy();
-    expect(screen.getByText('IT +3')).toBeTruthy();
+    expect(screen.getByLabelText('IT +3')).toBeTruthy();
     expect(shown()).toBe('art://smile');
     await screen.findByText(/^END fr/);
     await screen.findByText(/明日の復習：\d+枚/);

@@ -19,7 +19,8 @@ async function open(voice: Voice = { available: async () => false, speak: async 
   const store = browserSaveStore(await initSqlJs({ locateFile: (f: string) => join(dist, f) }));
   const api = learningApi(store.learning!, clock);
   render(<Vocabulary api={api} voice={voice} time="day" />);
-  await screen.findByText(/今日：復習/);
+  // A loaded run (the whole suite) can take longer than the default second to open the save.
+  await screen.findByText(/今日：復習/, undefined, { timeout: 5000 });
   return api;
 }
 const choices = () => screen.getAllByRole('button').filter((b) => b.querySelector('.learn-key'));

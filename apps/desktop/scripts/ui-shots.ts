@@ -224,6 +224,7 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await page.locator('.learn-next').click();
     await page.getByRole('button', { name: '終える' }).click();
     await page.locator('.learn-end').waitFor({ timeout: 60_000 });
+    await page.waitForTimeout(1000); // the points count up (T11-05)
     await shot('learn-end');
     await page.getByRole('button', { name: '学習の最初へ' }).click();
   });
