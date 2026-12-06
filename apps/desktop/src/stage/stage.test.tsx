@@ -102,6 +102,15 @@ describe('the stage (T6-05)', () => {
     fireEvent.click(screen.getByRole('button', { name: /次の予定へ/ }));
     expect(h.onNextStop).toHaveBeenCalled();
   });
+  it('without her picture she stands in her own light with her name on a plate, not in the team square (T11-03)', () => {
+    show();
+    const img = screen.getByRole('img', { name: 'ソフィー' }) as HTMLImageElement;
+    const showcase = img.closest('.showcase') as HTMLElement;
+    expect(showcase).toBeTruthy();
+    expect(showcase.style.getPropertyValue('--accent')).toMatch(/^#[0-9a-f]{6}$/);
+    expect(showcase.querySelector('.showcase-plate')!.textContent).toBe('ソフィー');
+    expect(decodeURIComponent(img.src)).not.toContain('url(#bg)');
+  });
   it('「絵だけ見る」 hides the rest; a tap brings it back', () => {
     show();
     fireEvent.click(screen.getByRole('button', { name: '絵だけ見る' }));

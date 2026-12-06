@@ -32,6 +32,15 @@ describe('appearance and portraits (T3-11)', () => {
     assert.ok(svg.includes(colors.primary));
   });
 
+  it('without the backdrop she stands on nothing; the rest of her is the same (T11-03)', () => {
+    const a = appearanceOf(player(123));
+    const full = portraitSvg({ seed: 123, appearance: a, colors, jersey: 7 });
+    const bare = portraitSvg({ seed: 123, appearance: a, colors, jersey: 7, backdrop: false });
+    assert.ok(full.includes('fill="url(#bg)"'));
+    assert.ok(!bare.includes('fill="url(#bg)"'));
+    assert.equal(bare, full.replace('<rect width="120" height="140" fill="url(#bg)"/><circle cx="60" cy="58" r="46" fill="#ffffff" opacity="0.08"/>', ''));
+  });
+
   it('every region keeps every skin tone and every hair style (no caricature)', () => {
     for (const region of ['US', 'FR', 'BE', 'QC']) {
       const tones = new Set<number>();

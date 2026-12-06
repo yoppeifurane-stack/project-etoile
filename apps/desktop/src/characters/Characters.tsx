@@ -20,15 +20,17 @@ type Tab = 'list' | 'album';
 /** The open profile of the staff (T9-08); a character's is her content id. */
 const STAFF = '#staff';
 
-function Card({ name, sub, club, who, onOpen }: { name: string; sub: string; club: Pick<ClubRef, 'colors'>; who: Unique | CharactersData['generated'][number]; onOpen?: () => void }) {
+function Card({ name, sub, club, who, onOpen, showcase = false }: { name: string; sub: string; club: Pick<ClubRef, 'colors'>; who: Unique | CharactersData['generated'][number]; onOpen?: () => void; showcase?: boolean }) {
+  // The named characters are a showpiece (T11-03): her own light behind her.
   const body = (
     <>
-      {who.portrait ? <PlayerPicture p={{ portrait: who.portrait, art: who.art, jersey: who.jersey }} slot="CARD" club={club} size={110} /> : null}
+      {who.portrait ? <PlayerPicture p={{ portrait: who.portrait, art: who.art, jersey: who.jersey }} slot="CARD" club={club} size={110} {...(showcase ? { showcase: name } : {})} /> : null}
       <span className="character-name">{name}</span>
       <span className="muted">{sub}</span>
     </>
   );
-  return <li>{onOpen ? <button type="button" className="character-card" onClick={onOpen}>{body}</button> : <div className="character-card">{body}</div>}</li>;
+  const cls = showcase ? 'character-card showpiece' : 'character-card';
+  return <li>{onOpen ? <button type="button" className={cls} onClick={onOpen}>{body}</button> : <div className={cls}>{body}</div>}</li>;
 }
 
 /** The FACE SHEET (T7-17): her face in English, for the memorial and event prompts. */
@@ -76,7 +78,7 @@ function Profile({ c, club, album, onBack, onFaceSheet }: { c: Unique; club: Clu
         {t('chars.back')}
       </button>
       <div className="character-profile-top">
-        {c.portrait ? <PlayerPicture p={{ portrait: c.portrait, art: c.art, jersey: c.jersey }} slot="CARD" club={c.club ?? club} size={220} label={c.nameJa} /> : null}
+        {c.portrait ? <PlayerPicture p={{ portrait: c.portrait, art: c.art, jersey: c.jersey }} slot="CARD" club={c.club ?? club} size={220} label={c.nameJa} showcase={c.nickname} /> : null}
         <div>
           <h2>
             {c.nameJa}（{c.nickname}）
@@ -162,7 +164,7 @@ export function Characters({
           <h3>{t('chars.mains', { n: mains.length })}</h3>
           <ul className="character-grid">
             {mains.map((c) => (
-              <Card key={c.id} name={c.nickname} sub={`${c.position}・${t('chars.ageValue', { n: c.age })}`} club={c.club ?? data.userClub} who={c} onOpen={() => setOpen(c.id)} />
+              <Card key={c.id} name={c.nickname} sub={`${c.position}・${t('chars.ageValue', { n: c.age })}`} club={c.club ?? data.userClub} who={c} onOpen={() => setOpen(c.id)} showcase />
             ))}
           </ul>
           <h3>{t('chars.rivals', { n: rivals.length })}</h3>

@@ -15,6 +15,7 @@ import {
 } from '@etoile/core';
 import type { ClubRef } from '../ipc/protocol.ts';
 import { ArtImage } from '../art/ArtImage.tsx';
+import { Showcase } from '../stage/Showcase.tsx';
 
 /** ③ The last resort (docs/11 §1). */
 const SILHOUETTE = `data:image/svg+xml;utf8,${encodeURIComponent(
@@ -30,6 +31,7 @@ export function Portrait({
   uniform,
   expression,
   label,
+  backdrop = true,
 }: {
   seed: number;
   appearance: Appearance;
@@ -41,6 +43,8 @@ export function Portrait({
   expression?: Expression;
   /** Alternative text (empty = decorative). */
   label?: string;
+  /** The team-colour square behind her; off on a showpiece that lays its own light (T11-03). */
+  backdrop?: boolean;
 }) {
   const src = useMemo(() => {
     try {
@@ -52,12 +56,13 @@ export function Portrait({
           ...(jersey !== undefined ? { jersey } : {}),
           ...(uniform ? { uniform } : {}),
           ...(expression ? { expression } : {}),
+          ...(backdrop ? {} : { backdrop: false }),
         }),
       )}`;
     } catch {
       return SILHOUETTE;
     }
-  }, [seed, appearance, club.colors, jersey, uniform, expression]);
+  }, [seed, appearance, club.colors, jersey, uniform, expression, backdrop]);
   return (
     <img
       className="portrait-img"
@@ -87,6 +92,7 @@ export function PlayerPicture({
   size,
   label,
   live = false,
+  showcase,
 }: {
   p: Pictured;
   slot: 'ICON' | 'CARD';
@@ -94,6 +100,8 @@ export function PlayerPicture({
   size: number;
   label?: string;
   live?: boolean;
+  /** Her name: without her picture, the generated one stands in her own light with the name plate (T11-03). */
+  showcase?: string;
 }) {
   const art = artFor(p.art, slot);
   const [failed, setFailed] = useState<string | null>(null);
@@ -124,7 +132,7 @@ export function PlayerPicture({
       </span>
     );
   }
-  return (
+  const portrait = (
     <Portrait
       seed={p.portrait.seed}
       appearance={p.portrait.appearance}
@@ -132,6 +140,8 @@ export function PlayerPicture({
       {...(p.jersey !== undefined ? { jersey: p.jersey } : {})}
       size={size}
       {...(label !== undefined ? { label } : {})}
+      backdrop={showcase === undefined}
     />
   );
+  return showcase === undefined ? portrait : <Showcase seed={p.portrait.seed} name={showcase} className="card-showcase">{portrait}</Showcase>;
 }

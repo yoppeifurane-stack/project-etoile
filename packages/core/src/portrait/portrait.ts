@@ -31,6 +31,8 @@ export interface PortraitInput {
   readonly expression?: Expression;
   /** Overrides of the seed's part choices (docs/11 §6.3, later). */
   readonly parts?: Partial<PortraitParts>;
+  /** The team-colour square behind her (default true). Off for a stage that lays its own light behind her (T11-03). */
+  readonly backdrop?: boolean;
 }
 
 /** Face shapes: half width, jaw half width, top, cheek line, chin (6). */
@@ -257,8 +259,9 @@ export function portraitSvg(input: PortraitInput): string {
   out.push(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" width="120" height="140">`,
     `<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${primary}"/><stop offset="1" stop-color="${shade(primary, 0.45)}"/></linearGradient></defs>`,
-    `<rect width="120" height="140" fill="url(#bg)"/>`,
-    `<circle cx="60" cy="58" r="46" fill="#ffffff" opacity="0.08"/>`,
+    ...(input.backdrop === false
+      ? []
+      : [`<rect width="120" height="140" fill="url(#bg)"/>`, `<circle cx="60" cy="58" r="46" fill="#ffffff" opacity="0.08"/>`]),
     backHair(a.hairStyle, w, top, hair),
   );
   // Neck and the jersey with shoulder pads.

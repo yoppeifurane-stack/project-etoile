@@ -13,6 +13,7 @@ import type { Appearance } from '@etoile/core';
 import { useArt, wholeUrl } from '../art/library.ts';
 import { TUTORIAL } from './glossary.ts';
 import { assistantArt, useAssistantPresets } from './assistantArt.ts';
+import { Showcase } from '../stage/Showcase.tsx';
 
 const a = TUTORIAL.assistant;
 const appearance = a.portrait.appearance as unknown as Appearance; // checked against the portrait's lists in the test
@@ -45,14 +46,10 @@ export function AssistantStagePicture({ club, expression }: { club: Pick<ClubRef
   if (hash && failed !== hash)
     return <img className="stage-art" src={wholeUrl(lib, hash)} alt={a.nameJa} draggable={false} onError={() => setFailed(hash)} />;
   return (
-    <span className="stage-portrait">
-      <AssistantPortraitGenerated club={club} />
-    </span>
+    <Showcase seed={a.portrait.seed} name={a.nameJa}>
+      <Portrait seed={a.portrait.seed} appearance={appearance} club={club} uniform="PRACTICE" size={360} label={a.nameJa} backdrop={false} />
+    </Showcase>
   );
-}
-
-function AssistantPortraitGenerated({ club }: { club: Pick<ClubRef, 'colors'> }) {
-  return <Portrait seed={a.portrait.seed} appearance={appearance} club={club} uniform="PRACTICE" size={360} label={a.nameJa} />;
 }
 
 export function AssistantGuide({
