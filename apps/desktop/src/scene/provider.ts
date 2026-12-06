@@ -54,6 +54,11 @@ export class AssetProvider {
     return resolveBgm(this.manifest, this.vocabulary, this.state, p.parts.scene!, p.parts.mood ?? '', current);
   }
 
+  /** Whether there is a file for the event (without moving on its rotation; T12-02). */
+  has(kind: 'jingle' | 'fx', name: string): boolean {
+    return (this.manifest[kind][name]?.length ?? 0) > 0;
+  }
+
   /** A jingle or an effect by its event. */
   one(kind: 'jingle' | 'fx', name: string): ManifestEntry | undefined {
     return resolveOne(this.manifest[kind], this.state, name, kind);

@@ -46,7 +46,7 @@ export function Sheet({
       <div ref={box} className={`sheet ${className}`} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
         <header className="sheet-head">
           <h2>{title}</h2>
-          <button type="button" className="sheet-close" aria-label={t('sheet.close')} onClick={onClose}>
+          <button type="button" className="sheet-close" data-se="cancel" aria-label={t('sheet.close')} onClick={onClose}>
             ✕
           </button>
         </header>

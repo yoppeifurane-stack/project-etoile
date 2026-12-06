@@ -7,6 +7,8 @@ import { director } from '../scene/director.ts';
 import { AudioManager } from './manager.ts';
 import { loadVolumes, saveVolumes, type Volumes } from './settings.ts';
 import { primeSpeech } from '../learning/speech.ts';
+import { lastSeAt, playSe } from '../stage/audio.ts';
+import { isSeName } from './synth.ts';
 
 export const audio = new AudioManager({ volumes: loadVolumes(), onError: (file) => director.fail(file) });
 director.audio = audio;
@@ -37,4 +39,13 @@ export function installAudio(win: Window = window): void {
   };
   for (const g of GESTURES) win.addEventListener(g, unlock, { capture: true, passive: true });
   win.document.addEventListener('visibilitychange', () => audio.setHidden(win.document.hidden));
+  // Every button sounds (T12-02): after the button's own handler (bubbling to the window), unless
+  // it asked for its own effect just now. The main step decides, `data-se` names another effect.
+  win.addEventListener('click', (e) => {
+    const b = (e.target as Element | null)?.closest?.('button');
+    if (!b || (b as HTMLButtonElement).disabled) return;
+    if (performance.now() - lastSeAt() < 60) return;
+    const named = b.getAttribute('data-se');
+    playSe(named && isSeName(named) ? named : b.matches('.primary, .main-action') ? 'decide' : 'tap');
+  });
 }
