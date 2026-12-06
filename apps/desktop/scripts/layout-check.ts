@@ -487,7 +487,19 @@ async function main() {
         await page.getByRole('button', { name: 'チームの状況' }).click();
         let grew = false;
         // 「今週の成長」 after a week with practice (T10-08): checked once, then shown whole and closed.
+        let resulted = false;
         const growth = async () => {
+          // The practice day's result (T12-13): checked once, then 「次へ」.
+          if ((await page.locator('.practice-result').count()) > 0) {
+            if (!resulted) {
+              resulted = true;
+              await page.waitForTimeout(900);
+              await record('practice-result');
+              if (out) await page.screenshot({ path: join(out, `${v.name}-practice-result.png`) });
+            }
+            await clickText('.practice-result .result-foot button', '次へ');
+            await page.waitForTimeout(300);
+          }
           if ((await page.locator('.week-growth').count()) === 0) return;
           await clickText('.week-growth .sheet-foot button', 'まとめて見る');
           if (!grew) {
@@ -503,7 +515,7 @@ async function main() {
           for (let i = 0; i < 240; i++) {
             await growth();
             const b = page.getByRole('button', { name: '観戦する' });
-            if ((await page.locator('.week-growth').count()) === 0 && (await b.count()) > 0 && (await b.first().isEnabled())) {
+            if ((await page.locator('.week-growth, .practice-result').count()) === 0 && (await b.count()) > 0 && (await b.first().isEnabled())) {
               await b.first().click();
               return;
             }

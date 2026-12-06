@@ -9,6 +9,7 @@ import initSqlJs from 'sql.js';
 import { describe, expect, it } from 'vitest';
 import { browserSaveStore } from '../save-slots/browser-store.ts';
 import { runJob } from './jobs.ts';
+import { mergeDays } from './day.ts';
 import type { JobResult, WorkerJob } from '../ipc/protocol.ts';
 
 const require = createRequire(import.meta.url);
@@ -69,6 +70,11 @@ describe('the year by the day (T6-03)', () => {
         const [a] = await db.query(`SELECT ${u.key} AS v FROM player_attributes WHERE player_id = ?`, [d.practice[0]!.playerId]);
         expect(Number(a!['v'])).toBeGreaterThanOrEqual(u.to);
         expect(u.to).toBeGreaterThan(u.from);
+        // T12-13: the day(s)' summary for the result panel
+        expect(d.practiceDay!.dates.length).toBeGreaterThan(0);
+        expect(d.practiceDay!.levelTo).toBeGreaterThanOrEqual(d.practiceDay!.levelFrom);
+        expect(d.practiceDay!.stamina).toBeGreaterThanOrEqual(0);
+        expect(d.practiceDay!.stamina).toBeLessThanOrEqual(100);
       }
       seen.push(`${c.turnCode}:${c.kind}`);
       if (c.kind === 'GAME' && c.game?.today) {
@@ -93,5 +99,13 @@ describe('the year by the day (T6-03)', () => {
       `SELECT t.is_user FROM draft_picks d JOIN teams t ON t.team_id = d.original_team_id WHERE d.year = 2027 AND d.round = 1 ORDER BY d.pick_no LIMIT 1`,
     );
     expect(Number(first!['is_user'])).toBe(1);
+  });
+  it('several practice days in one stop: every date, the first unit and level, the last stamina (T12-13)', () => {
+    const a = { dates: ['2027-09-14'], unit: 'PASS_GAME' as const, levelFrom: 2, levelTo: 2, stamina: 80 };
+    expect(mergeDays(undefined, a)).toBe(a);
+    expect(mergeDays(a, { dates: ['2027-09-15'], unit: 'PASS_GAME', levelFrom: 2, levelTo: 3, stamina: 74 })).toEqual({
+      dates: ['2027-09-14', '2027-09-15'], unit: 'PASS_GAME', levelFrom: 2, levelTo: 3, stamina: 74,
+    }); // prettier-ignore
+    expect(mergeDays(a, { dates: ['2027-09-21'], unit: 'REST', levelFrom: 1, levelTo: 1, stamina: 90 }).levelTo).toBe(2);
   });
 });

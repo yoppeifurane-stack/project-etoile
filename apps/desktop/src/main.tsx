@@ -7,6 +7,7 @@ import { inTauri } from './ipc/tauri-sql.ts';
 import './fonts.css';
 import './style.css';
 import './design.css';
+import './screens.css';
 import { installAudio } from './audio/index.ts';
 import { applyPrefs, loadPrefs } from './a11y/prefs.ts';
 

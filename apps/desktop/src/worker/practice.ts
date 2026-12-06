@@ -3,7 +3,7 @@
  * (the coach's when set to auto), and the screen's data and saving.
  * @see docs/02_gdd.md §9.6, docs/06_ui_ux.md §4.8
  */
-import { FOCUS_UNITS, INTENSITIES, type Menu } from '@etoile/content';
+import { FOCUS_UNITS, INTENSITIES, type FocusUnit, type Menu } from '@etoile/content';
 import {
   autoMenu,
   autoPlan,
@@ -139,6 +139,25 @@ export async function practiceOf(
 /** The faces on a unit's button: the club's characters in it (the main ones first), then its starters by OVR. */
 const FACES = 3;
 
+/**
+ * The user's practice right now, for the practice day's results (T12-13): the focus unit (the
+ * coach's when left to him), its level and the squad's stamina (100 − the mean season fatigue).
+ * @see docs/06 §4.8
+ */
+export async function practiceNow(db: SqlExecutor): Promise<{ unit: FocusUnit; level: number; stamina: number }> {
+  const dev = content().development;
+  const [u] = await db.query('SELECT t.team_id, t.abbr FROM save_meta m JOIN teams t ON t.team_id = m.user_team_id');
+  const user = String(u!['abbr']);
+  const userId = Number(u!['team_id']);
+  const all = await loadDevRows(db);
+  const rows = all.filter((p) => p.team === user);
+  const practice = await practiceOf(db, all);
+  const plan = practice.get(rows[0]?.playerId ?? -1)?.plan ?? autoPlan(0, dev);
+  const pts = plan.unit === 'REST' ? 0 : ((await loadPracticePoints(db)).get(userId)?.get(plan.unit) ?? 0);
+  const fatigue = rows.reduce((t, p) => t + p.fatigue, 0) / Math.max(1, rows.length);
+  return { unit: plan.unit, level: practiceLevel(pts, dev), stamina: Math.round(100 - fatigue) };
+}
+
 /** The user's practice screen. @see docs/06 §4.8 */
 export async function practiceData(db: SqlExecutor): Promise<PracticeData> {
   const c = content();
@@ -242,6 +261,7 @@ export async function practiceData(db: SqlExecutor): Promise<PracticeData> {
               portrait: { seed: bio.portraitSeed, appearance: bio.appearance },
               ...(art ? { art } : {}),
               ...(bio.jersey !== undefined ? { jersey: bio.jersey } : {}),
+              ...(ch?.role === 'MAIN' ? { main: true } : {}),
             }];
           });
     const t = dev.practice.level.points;

@@ -1058,6 +1058,8 @@ export interface PracticeUnitView {
     readonly portrait: { readonly seed: number; readonly appearance: Appearance };
     readonly art?: PlayerArt;
     readonly jersey?: number;
+    /** A main character (her face ring gold, T12-13). */
+    readonly main?: boolean;
   }[];
 }
 
@@ -1482,6 +1484,17 @@ export interface DayData {
   readonly memorials?: readonly MemorialNotice[];
   /** The user's players who rose on the practice day(s) just ended (T12-05), the biggest rise first. */
   readonly practice?: readonly GrowthUp[];
+  /** The practice day(s) just ended (T12-13): their dates, the focus unit, its level before and after, the squad's stamina after. */
+  readonly practiceDay?: PracticeDay;
+}
+
+/** A practice day's summary for its results (T12-13, docs/06 §4.8). */
+export interface PracticeDay {
+  readonly dates: readonly string[];
+  readonly unit: FocusUnit;
+  readonly levelFrom: number;
+  readonly levelTo: number;
+  readonly stamina: number;
 }
 
 /** The milestones of a memorial picture (docs/02 §11.11). */

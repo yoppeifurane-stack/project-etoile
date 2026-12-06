@@ -62,9 +62,12 @@ describe('practice screen (T4-04, T12-04)', () => {
     await waitFor(() => expect(onSave).toHaveBeenLastCalledWith({ intensity: 'HARD', unit: 'PASS_GAME', auto: false }, []));
     // The buttons follow the intensity.
     expect(screen.getByRole('radio', { name: /^パスゲーム/ }).textContent).toContain('経験値 +27.3');
+    // T12-13: the menus as row cards with a picker (a sheet from below), not a table.
+    fireEvent.click(screen.getByRole('button', { name: /細かい設定/ }));
+    expect(screen.queryByRole('table')).toBeNull();
     expect(screen.getByText('コーチ（精度）')).toBeTruthy();
-    expect(screen.getByText('中')).toBeTruthy();
-    fireEvent.change(screen.getByLabelText('C Doreの個別メニュー'), { target: { value: 'OVERCOME' } });
+    fireEvent.click(screen.getByRole('button', { name: /C Doreの個別メニュー/ }));
+    fireEvent.click(within(screen.getAllByRole('dialog').at(-1)!).getByRole('radio', { name: /ファンブル|克服/ }));
     fireEvent.click(screen.getByRole('button', { name: '保存' }));
     await waitFor(() =>
       expect(onSave).toHaveBeenLastCalledWith({ intensity: 'HARD', unit: 'PASS_GAME', auto: false }, [
@@ -72,6 +75,22 @@ describe('practice screen (T4-04, T12-04)', () => {
       ]),
     );
     expect(await screen.findByText('保存しました')).toBeTruthy();
+  });
+
+  it('the chosen card has the gold 重点; 「○○で決定」 goes back; 「コーチに任せる」 is a pressed button', async () => {
+    const onDone = vi.fn();
+    const onSave = vi.fn(async (plan: PracticeData['plan']) => ({ ...data, plan }));
+    render(<Practice data={data} onSave={onSave} onDone={onDone} />);
+    const chosen = screen.getByRole('radio', { name: /^カバレッジ/ });
+    expect(chosen.querySelector('.ds-goldmark')!.textContent).toBe('重点');
+    expect(screen.getAllByText('重点')).toHaveLength(1);
+    const auto = screen.getByRole('button', { name: 'コーチに任せる' });
+    expect(auto.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(auto);
+    await waitFor(() => expect(onSave).toHaveBeenLastCalledWith({ intensity: 'NORMAL', unit: 'COVERAGE', auto: false }, []));
+    fireEvent.click(screen.getByRole('button', { name: 'カバレッジで決定' }));
+    expect(onDone).toHaveBeenCalled();
+    expect(screen.getByRole('radiogroup', { name: '強度' })).toBeTruthy();
   });
 
   it('risk bands', () => {

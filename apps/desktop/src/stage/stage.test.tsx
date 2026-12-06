@@ -105,12 +105,17 @@ describe('the stage (T6-05)', () => {
       '層の厚さ E（48）',
       '戦術理解 A（81）',
     ]);
-    expect(team.querySelector('[role=meter]')!.getAttribute('aria-valuenow')).toBe('35');
-    expect(screen.getByRole('img', { name: '士気：高い' })).toBeTruthy();
+    // T12-13: the stamina (100 − the fatigue) and the morale in a band of their own; the week's plan.
+    expect(stage.querySelector('.home-status [role=meter]')!.getAttribute('aria-valuenow')).toBe('65');
+    expect(stage.querySelector('.home-status .ds-morale')).toBeTruthy();
+    expect(screen.getByRole('img', { name: /週|オフ|プレ|PO/ })).toBeTruthy();
+    expect(stage.querySelectorAll('.ds-weekstrip li')).toHaveLength(7);
+    expect(stage.querySelectorAll('.stage-commands .ds-tile').length).toBeGreaterThanOrEqual(6);
     expect(screen.queryByRole('button', { name: 'チーム' })).toBeNull();
     expect(stage.textContent).toContain('資金 $12.4M');
     expect(screen.getByRole('img', { name: 'ソフィー' })).toBeTruthy();
-    expect(screen.getByRole('log').textContent).toContain('ソフィー「');
+    expect(screen.getByRole('log').querySelector('.ds-nametag')!.textContent).toContain('ソフィー');
+    expect(screen.getByRole('log').querySelector('.ds-bubble')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /負傷：Mio Sato（2週）/ }));
     expect(h.onOpen).toHaveBeenLastCalledWith('ROSTER');
     fireEvent.click(screen.getByRole('button', { name: /契約/ }));

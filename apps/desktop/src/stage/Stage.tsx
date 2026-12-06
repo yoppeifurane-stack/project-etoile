@@ -9,9 +9,11 @@ import { AssistantGuide, AssistantStagePicture } from '../help/AssistantGuide.ts
 import { useEffect, useRef, useState } from 'react';
 import { KEY_LAYER, choiceButtons, stepKeys, useKeyLayer } from '../a11y/keys.ts';
 import { loadPrefs } from '../a11y/prefs.ts';
-import { artFor, dayNumber, type DayAction, type SceneLocation } from '@etoile/core';
+import { addDays, artFor, dayKind, dayNumber, type DayAction, type SceneLocation } from '@etoile/core';
 import type { ClubRef, DashboardData, EventOutcome, EventView, StageData, StageNotice } from '../ipc/protocol.ts';
-import { Gauge, MoraleFace, RankBadge } from '../ui/status.tsx';
+import { RankBadge } from '../ui/status.tsx';
+import { Button, CommandTile } from '../ui/controls.tsx';
+import { MoraleBadge, NameTag, SpeechBubble, StaminaGauge, WeekBadge, WeekStrip, type PlanDay } from '../ui/game.tsx';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { useArt, wholeUrl } from '../art/library.ts';
 import { useOneScreen } from '../ui/PagedFlow.tsx';
@@ -54,6 +56,26 @@ function withPartner(event: EventView, line: string | undefined): EventView['sce
   const a = event.cast['A'];
   if (!event.partnerWord || !line || !a) return event.scenes;
   return [...event.scenes, { speaker: 'A', name: a.name, text: line, expression: 'SMILE' }];
+}
+
+/** The week's badge (T12-13): the week's number in the season, a short word off it. */
+export function weekBadgeOf(code: string): { week?: number; word?: string } {
+  const m = /^(O|P|W|PO)(\d+)$/.exec(code);
+  if (!m) return { word: code };
+  const n = Number(m[2]);
+  if (m[1] === 'W') return { week: n };
+  return { word: t(`home.badge.${m[1]}` as MessageKey, { n }) };
+}
+
+/** The week's plan (T12-13): Monday to Sunday, each day's kind from the calendar (practice, the game, off). */
+export function weekPlan(c: StageData['calendar']): PlanDay[] {
+  const monday = addDays(c.date, -c.weekday);
+  return Array.from({ length: 7 }, (_, i) => {
+    const date = addDays(monday, i);
+    const k = dayKind(date, c.year, c.turnCode, c.game?.date);
+    const kind: PlanDay['kind'] = k === 'PRACTICE' ? 'practice' : k === 'GAME' || k === 'PRESEASON_GAME' ? 'game' : 'off';
+    return { label: t(`day.weekday.${i}` as MessageKey), kind, ...(i === c.weekday ? { today: true } : {}) };
+  });
 }
 
 export function StagePicture({ who, club }: { who: Pick<NonNullable<StageData['character']>, 'name' | 'portrait' | 'art' | 'jersey'>; club: Pick<ClubRef, 'colors'> }) {
@@ -122,7 +144,7 @@ function OutingPicker({
 }
 
 /** The day's actions' icons (T10-09). */
-const ACTION_ICON: Readonly<Record<'TALK' | 'OUTING' | 'COACHING', IconName>> = { TALK: 'bubble', OUTING: 'heart', COACHING: 'whistle' };
+const ACTION_ICON: Readonly<Record<'TALK' | 'OUTING' | 'COACHING', IconName>> = { TALK: 'bubble', OUTING: 'walk', COACHING: 'whistle' };
 
 /** The moments of an event's outcome: `level_up` for a bond level, `knack` for a knack. */
 export function milestones(o: EventOutcome): string[] {
@@ -216,9 +238,7 @@ export function Stage({
     (e) => (locked || pictureOnly ? 'pass' : stepKeys(e, commands.current, { next: press(() => (c.actionSlot ? onAdvance('REST') : onAdvance())) })),
     stageEnter,
   );
-  const greeting = who
-    ? t('stage.greeting', { name: who.name, line: t(`stage.line.${data.scene.time}` as MessageKey) })
-    : t(`stage.narration.${data.scene.location}` as MessageKey);
+  const greeting = who ? t(`stage.line.${data.scene.time}` as MessageKey) : t(`stage.narration.${data.scene.location}` as MessageKey);
   const press = (f: () => void) => () => {
     playSe('click');
     f();
@@ -252,18 +272,16 @@ export function Stage({
   return (
     // While someone talks (an event, what came of it, the guide, an outing being arranged) the
     // commands step aside (T11-01): nothing looks pressable but greyed, the picture gets the room.
-    <section className={`stage${idle ? '' : ' talking'}`} data-scene={scene.key} aria-label={t('stage.heading')}>
+    <section className={`stage ds-home${idle ? '' : ' talking'}`} data-scene={scene.key} aria-label={t('stage.heading')}>
       {backdrop}
-      <header className="stage-header">
-        {/* The day, the phase and the days to the game (ADR-016, T12-03). */}
+      {/* The day (T12-13, docs/06 §3.2・§4.0): the week's badge, the date and the days to the game. */}
+      <header className="stage-header home-top">
+        <WeekBadge {...weekBadgeOf(c.turnCode)} />
         <p className="home-day">
           <strong>{dayLabel(c.date, c.weekday)}</strong>
-          <span>{c.phase === 'REGULAR' ? `${t('home.phase.REGULAR')}・${formatTurn(c.turnCode)}` : formatTurn(c.turnCode)}</span>
           <span className="home-sky">
-            {t(`day.kind.${c.kind}`)}・{t(`day.slot.${c.slot}`)}　{t('day.sky', { weather: t(`day.weather.${c.weather}`), temp: c.temperature })}　{t(`stage.place.${data.scene.location}` as MessageKey)}
+            {t(`day.slot.${c.slot}`)}・{t('day.sky', { weather: t(`day.weather.${c.weather}`), temp: c.temperature })}
           </span>
-        </p>
-        <p className="home-next">
           {c.game && !c.game.played ? (
             <span className="home-countdown" aria-label={t('stage.nextGame', { team: c.game.opponent, venue: t(c.game.home ? 'stage.home' : 'stage.away'), days: Math.max(0, dayNumber(c.game.date) - dayNumber(c.date)) })}>
               <span aria-hidden="true">
@@ -277,15 +295,28 @@ export function Stage({
                   </>
                 )}
                 <small>
-                  vs {c.game.opponent}（{t(c.game.home ? 'stage.home' : 'stage.away')}）
+                  {' '}vs {c.game.opponent}（{t(c.game.home ? 'stage.home' : 'stage.away')}）
                 </small>
               </span>
             </span>
           ) : nm ? (
-            <span>{t('stage.nextMatch', { turn: formatTurn(nm.turnCode), team: nm.opponent.abbr })}</span>
+            <span className="home-countdown">{t('stage.nextMatch', { turn: formatTurn(nm.turnCode), team: nm.opponent.abbr })}</span>
           ) : null}
-          {/* The record in big numbers (T10-09); read out as one line. */}
-          <span className="stage-record" aria-label={t('stage.record', { turn: formatTurn(c.turnCode), w: user.wins, l: user.losses, place: user.place })}>
+        </p>
+      </header>
+      {data.team && (
+        <div className="home-status">
+          <StaminaGauge value={100 - data.team.fatigue} />
+          <MoraleBadge level={data.team.face} />
+        </div>
+      )}
+      <WeekStrip days={weekPlan(c)} />
+      <div className="stage-middle">
+        {picture}
+        {data.team && <HomeTeamPanel team={data.team} onOpen={press(() => onOpen('DASHBOARD_DETAIL'))} />}
+        <div className="home-tags">
+          {/* The record and the cash (T10-09); read out as one line. */}
+          <span className="stage-record home-tag" aria-label={t('stage.record', { turn: formatTurn(c.turnCode), w: user.wins, l: user.losses, place: user.place })}>
             <span aria-hidden="true">
               <b className="big-num">{user.wins}</b>
               {t('stage.win')}
@@ -294,16 +325,11 @@ export function Stage({
             </span>{' '}
             <span aria-hidden="true">{t('stage.standing', { place: user.place })}</span>
           </span>
-          <span className="home-cash">{t('stage.cash', { cash: data.cash.toFixed(1) })}</span>
-        </p>
-      </header>
-      <div className="stage-middle">
-        {data.team && <HomeTeamPanel team={data.team} onOpen={press(() => onOpen('DASHBOARD_DETAIL'))} />}
-        <aside className="stage-notices" aria-label={t('stage.notices')}>
+          <span className="home-cash home-tag">{t('stage.cash', { cash: data.cash.toFixed(1) })}</span>
           {data.notices.length === 0 ? (
-            <p className="muted">{t('stage.noNotices')}</p>
+            <span className="muted home-nonotice">{t('stage.noNotices')}</span>
           ) : (
-            <ul>
+            <ul className="stage-notices" aria-label={t('stage.notices')}>
               {data.notices.map((n, i) => (
                 <li key={i}>
                   <button type="button" onClick={press(() => onOpen(n.kind === 'INJURY' ? 'ROSTER' : 'CONTRACTS'))}>
@@ -313,11 +339,10 @@ export function Stage({
               ))}
             </ul>
           )}
-          {c.preseason && <p>{t('day.preseason', { team: c.preseason.opponent, us: c.preseason.userScore, them: c.preseason.opponentScore })}</p>}
-        </aside>
-        {picture}
-        <button type="button" className="stage-picture-only" onClick={() => setPictureOnly(true)}>
-          {t('stage.pictureOnly')}
+          {c.preseason && <span className="home-tag">{t('day.preseason', { team: c.preseason.opponent, us: c.preseason.userScore, them: c.preseason.opponentScore })}</span>}
+        </div>
+        <button type="button" className="stage-picture-only" aria-label={t('stage.pictureOnly')} onClick={() => setPictureOnly(true)}>
+          <Icon name="image" size={20} />
         </button>
       </div>
       {inviting && data.outing ? (
@@ -340,49 +365,44 @@ export function Stage({
       ) : guiding && dashboard.user ? (
         <AssistantGuide variant="stage" lines={guiding.lines} club={dashboard.user} onDone={guiding.onDone} onFace={setGuideFace} />
       ) : (
-        <div ref={plain} className="stage-dialogue" role="log">
-          <p>{greeting}</p>
+        <div ref={plain} className="stage-dialogue home-talk" role="log">
+          {who && <NameTag name={who.name} {...(who.jersey !== undefined ? { jersey: who.jersey } : {})} />}
+          <SpeechBubble more={false}>
+            <p>{greeting}</p>
+          </SpeechBubble>
           {watchable && (
             <div className="choices">
-              <button type="button" className="primary stage-watch" disabled={busy} onClick={press(onWatch)}>
+              <Button variant="primary" big className="stage-watch" disabled={busy} onClick={press(onWatch)}>
                 <Icon name="play" size={22} /> {t('stage.watch')}
-              </button>
+              </Button>
             </div>
           )}
         </div>
       )}
-      <nav ref={commands} className="stage-commands" aria-label={t('day.actions')}>
+      <nav ref={commands} className="stage-commands ds-tiles" aria-label={t('day.actions')}>
         {c.actionSlot &&
           (data.settings.display === 'MINIMAL' ? (['COACHING'] as const) : (['TALK', 'OUTING', 'COACHING'] as const)).map((a) => (
-            <button
+            <CommandTile
               key={a}
-              type="button"
+              icon={a === 'OUTING' ? (data.settings.romance === 0 ? 'walk' : 'heart') : ACTION_ICON[a]}
+              tone={a === 'OUTING' && data.settings.romance !== 0 ? 'heart' : 'violet'}
+              label={a === 'OUTING' ? outingLabel : t(`day.action.${a}`)}
               disabled={locked || (a === 'OUTING' && !data.outing?.partners.length)}
               onClick={press(() => (a === 'OUTING' ? setInviting({}) : onAction(a)))}
-            >
-              <Icon name={ACTION_ICON[a]} size={18} /> {a === 'OUTING' ? outingLabel : t(`day.action.${a}`)}
-            </button>
+            />
           ))}
-        <button type="button" onClick={press(() => onOpen('VOCABULARY'))}>
-          <Icon name="book" size={18} /> {t('stage.french')}
-        </button>
-        <button type="button" onClick={press(() => onOpen('CONTRACTS'))}>
-          <Icon name="coin" size={18} /> {t('stage.office')}
-        </button>
+        <CommandTile icon="book" label={t('stage.french')} onClick={press(() => onOpen('VOCABULARY'))} />
+        <CommandTile icon="coin" label={t('stage.office')} onClick={press(() => onOpen('CONTRACTS'))} />
         {c.actionSlot ? (
-          <button type="button" disabled={locked} onClick={press(() => onAdvance('REST'))}>
-            <Icon name="calm" size={18} /> {t('day.action.REST')}
-          </button>
+          <CommandTile icon="moon" tone="moon" label={t('day.action.REST')} disabled={locked} onClick={press(() => onAdvance('REST'))} />
         ) : (
-          <button type="button" disabled={locked} onClick={press(() => onAdvance())}>
-            <Icon name="next" size={18} /> {t('day.next')}
-          </button>
+          <CommandTile icon="next" label={t('day.next')} disabled={locked} onClick={press(() => onAdvance())} />
         )}
-        {/* The one main step (T10-09): big, across the row. */}
-        <button type="button" className="primary stage-main" disabled={locked} onClick={press(onNextStop)}>
-          {t('day.nextStop')} <Icon name="play" size={22} />
-        </button>
       </nav>
+      {/* The one main step (T10-09): big, across the row. */}
+      <Button variant="primary" big chevron className="stage-main" disabled={locked} onClick={press(onNextStop)}>
+        {t('day.nextStop')}
+      </Button>
     </section>
   );
 }
@@ -404,15 +424,6 @@ function HomeTeamPanel({ team, onOpen }: { team: NonNullable<StageData['team']>;
             <RankBadge rank={r.rank} />
           </span>
         ))}
-      </span>
-      <span className="home-condition">
-        <span className="home-fatigue">
-          <span className="home-rank-name" aria-hidden="true">
-            {t('home.fatigue')}
-          </span>
-          <Gauge kind="fatigue" value={team.fatigue} />
-        </span>
-        <MoraleFace face={team.face} />
       </span>
     </button>
   );

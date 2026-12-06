@@ -51,6 +51,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const round = arg('--round') ?? '0';
 const outDir = arg('--out') ?? join(root, '..', '..', 'docs', 'reports', 'ui-review', `round-${round}`);
 const only = arg('--only')?.split(',');
+/** Stop after this shot (to look at one screen quickly while working; one device with --only). */
+const until = arg('--until');
 
 const DEVICES = [
   { name: 'pro-max', width: 440, height: 956, phone: true },
@@ -96,6 +98,10 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     // Not while a screen is still getting ready (T11-12: the vocabulary was shot as its spinner).
     for (let i = 0; i < 60 && (await page.locator('.main .loading').count()) > 0; i++) await page.waitForTimeout(250);
     await page.screenshot({ path: join(dir, `${String(n++).padStart(2, '0')}-${name.replace(/[\/:*?"<>|\s]+/g, '_')}.jpg`), type: 'jpeg', quality: 70 });
+    if (until === name) {
+      console.log(`stopped after ${name} → ${dir}`);
+      process.exit(0);
+    }
   };
   const step = async (name: string, f: () => Promise<void>) => {
     try {
@@ -151,8 +157,22 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await go('DASHBOARD');
     await page.getByRole('region', { name: '舞台' }).waitFor({ timeout: 60_000 });
   };
+  /** The practice day's result (T12-13): shot once, then 「次へ」. */
+  let resultShot = false;
+  const closeResult = async () => {
+    for (let k = 0; k < 5 && (await page.locator('.practice-result').count()) > 0; k++) {
+      await page.waitForTimeout(900);
+      if (!resultShot) {
+        resultShot = true;
+        await shot('practice-result');
+      }
+      await clickText('.practice-result .result-foot button', '次へ');
+      await page.waitForTimeout(300);
+    }
+  };
   /** The day on: a talk's event read through, the growth closed. */
   const settle = async () => {
+    await closeResult();
     for (let i = 0; i < 30 && (await page.locator('.stage-dialogue .choices button').count()) > 0; i++) {
       await page.locator('.stage-dialogue .choices button').first().click();
       await page.waitForTimeout(250);
@@ -362,6 +382,7 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     // A growth panel (「今週の成長」, 「今日の練習の成果」; T10-08, T12-05) can open over it: shot once, closed.
     let grewShot = false;
     const closeGrowth = async () => {
+      await closeResult();
       for (let k = 0; k < 20 && (await page.locator('.week-growth').count()) > 0; k++) {
         await clickText('.week-growth .sheet-foot button', 'まとめて見る');
         await page.waitForTimeout(300);
@@ -455,6 +476,34 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await clickText('.week-growth .sheet-foot button', 'まとめて見る');
     await shot('growth');
     await clickText('.week-growth .sheet-foot button', 'OK');
+  });
+  // The practice day's result (T12-13): on with 「次の予定へ」 until a practice day ends.
+  await step('practice-result', async () => {
+    await home();
+    for (let i = 0; i < 20 && !resultShot; i++) {
+      if ((await page.locator('.practice-result').count()) > 0) {
+        await closeResult();
+        break;
+      }
+      for (let k = 0; k < 30 && (await page.locator('.stage-dialogue .choices button').count()) > 0; k++) {
+        await page.locator('.stage-dialogue .choices button').first().click();
+        await page.waitForTimeout(250);
+      }
+      for (let k = 0; k < 5 && (await page.locator('.week-growth').count()) > 0; k++) {
+        await clickText('.week-growth .sheet-foot button', 'まとめて見る');
+        await clickText('.week-growth .sheet-foot button', 'OK');
+        await page.waitForTimeout(300);
+      }
+      if ((await page.locator('.practice-result').count()) > 0) {
+        await closeResult();
+        break;
+      }
+      const next = page.locator('.stage-main');
+      if ((await next.count()) && (await next.isEnabled())) await next.click();
+      for (let k = 0; k < 60 && (await page.locator('.practice-result, .week-growth, .stage-dialogue .choices button').count()) === 0; k++)
+        await page.waitForTimeout(500);
+    }
+    if (!resultShot) throw new Error('no practice day came');
   });
   await page.close();
   return { shots: n, failed };
