@@ -16,6 +16,7 @@ import { useOneScreen } from '../ui/PagedFlow.tsx';
 import { Icon, type IconName } from '../ui/icons/index.ts';
 import { Portrait } from '../players/Portrait.tsx';
 import { Showcase } from './Showcase.tsx';
+import { formatTurn } from '../i18n/format.ts';
 import { playSe } from './audio.ts';
 import { useScene, useSceneSnapshot } from '../scene/useScene.ts';
 import { LAYER, director } from '../scene/director.ts';
@@ -248,8 +249,7 @@ export function Stage({
           <span>{t('day.sky', { weather: t(`day.weather.${c.weather}`), temp: c.temperature })}</span>
           <span>{t(`stage.place.${data.scene.location}` as MessageKey)}</span>
           {/* The record in big numbers (T10-09); read out as one line. */}
-          <span className="stage-record" aria-label={t('stage.record', { turn: c.turnCode, w: user.wins, l: user.losses, place: user.place })}>
-            <span aria-hidden="true">{c.turnCode}</span>{' '}
+          <span className="stage-record" aria-label={t('stage.record', { turn: formatTurn(c.turnCode), w: user.wins, l: user.losses, place: user.place })}>
             <span aria-hidden="true">
               <b className="big-num">{user.wins}</b>
               {t('stage.win')}
@@ -268,7 +268,7 @@ export function Stage({
                   days: Math.max(0, dayNumber(c.game.date) - dayNumber(c.date)),
                 })
               : nm
-                ? t('stage.nextMatch', { turn: nm.turnCode, team: nm.opponent.abbr })
+                ? t('stage.nextMatch', { turn: formatTurn(nm.turnCode), team: nm.opponent.abbr })
                 : ''}
           </span>
           <span>{t('stage.cash', { cash: data.cash.toFixed(1) })}</span>

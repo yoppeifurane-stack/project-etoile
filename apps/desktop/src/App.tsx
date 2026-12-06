@@ -1175,8 +1175,9 @@ export function App({
         // first game the 「なぜ？」 panel's).
         const guideKey = match ? 'MATCH_WHY' : screen.section === 'DASHBOARD' && !screen.sub ? undefined : screen.section;
         const guide = guideKey ? guideFor(guideKey) : undefined;
+        // The stage and the match have their own record (T11-07, T11-01): the bar does not repeat it.
         return (
-          <Layout data={data} section={match ? 'MATCHES' : screen.section} compact={Boolean(match)} available={AVAILABLE} onNavigate={go} onHelp={() => setHelp('screen')}>
+          <Layout data={data} section={match ? 'MATCHES' : screen.section} compact={Boolean(match) || (screen.section === 'DASHBOARD' && screen.sub !== 'detail')} available={AVAILABLE} onNavigate={go} onHelp={() => setHelp('screen')}>
             {guide && guideKey && data && <AssistantGuide lines={guide} club={data.user} onDone={() => seen(guideKey)} />}
             {main}
             {growth && data && <WeekGrowth ups={growth} club={data.user} onClose={() => setGrowth(null)} />}
