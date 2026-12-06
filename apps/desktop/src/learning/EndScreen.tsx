@@ -11,6 +11,7 @@ import { withArticle, type PointType, type VocabItem } from '@etoile/learning';
 import type { EventOutcome } from '../ipc/protocol.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { fmt } from './Card.tsx';
+import { CountUp } from '../ui/CountUp.tsx';
 import type { PartnerApi } from './Partner.tsx';
 import { PartnerStage } from './PartnerStage.tsx';
 import type { PartnerSize } from './partnerTalk.ts';
@@ -66,13 +67,19 @@ export function EndScreen({
             <span>{t('learn.end.accuracy', { n: summary.accuracy, right: summary.right, of: summary.answered })}</span>
             <span>{t('learn.end.time', { m: summary.minutes, s: summary.seconds })}</span>
           </p>
-          <p className="learn-end-points">
+          {/* The points earned, big, counting up (T11-05): what the session brought, felt. */}
+          <ul className="learn-end-points">
             {(['IT', 'TD', 'MP'] as const).map((k) => (
-              <span key={k} className={`learn-chip ${earned[k] > 0 ? '' : 'none'}`}>
-                {k} +{fmt(earned[k])}
-              </span>
+              <li key={k} className={`point-tile ${earned[k] > 0 ? 'gain' : 'none'}`} aria-label={`${k} +${fmt(earned[k])}`}>
+                <span className="point-kind" aria-hidden="true">
+                  {k}
+                </span>
+                <b className="big-num" aria-hidden="true">
+                  +<CountUp to={earned[k]} format={fmt} />
+                </b>
+              </li>
             ))}
-          </p>
+          </ul>
           {example && (
             <p className="learn-end-example">
               {example.text}
@@ -123,15 +130,16 @@ export function EndScreen({
           )}
           <p>{tomorrow === undefined ? '…' : t('learn.end.tomorrow', { n: tomorrow })}</p>
           <div className="learn-end-actions">
-            <button type="button" className="learn-today" onClick={onMore}>
-              {t('learn.end.more')}
-            </button>
+            {/* The main step at the foot (T11-05): use the points just earned, else back to the start. */}
             {onUse && (
-              <button type="button" onClick={onUse}>
+              <button type="button" className="primary main-action" onClick={onUse}>
                 {t('learn.end.use')}
               </button>
             )}
-            <button type="button" onClick={onBack}>
+            <button type="button" className="learn-today" onClick={onMore}>
+              {t('learn.end.more')}
+            </button>
+            <button type="button" className={onUse ? '' : 'primary main-action'} onClick={onBack}>
               {t('learn.end.back')}
             </button>
           </div>

@@ -43,6 +43,7 @@ import type { LearningApi, TodayView } from './api.ts';
 import { Feedback, GenderBadge, fmt } from './Card.tsx';
 import { Uses } from './Uses.tsx';
 import type { UsesApi } from './uses.ts';
+import { Loading } from '../ui/Loading.tsx';
 
 const tk = (k: string) => t(k as MessageKey);
 
@@ -243,7 +244,7 @@ function Study({
     return () => onSession(false);
   }, [running, onSession]);
   if (error) return <p role="alert">{error}</p>;
-  if (!today) return <p>{t('app.loading')}</p>;
+  if (!today) return <Loading text={t('learn.loading')} />;
   /** A session: minutes, reviews only (`null`), or today's study (every card, no time). */
   const start = (minutes: number | null | 'TODAY') => {
     const queue = minutes === null ? today.due : [...today.due, ...today.fresh];
@@ -665,7 +666,7 @@ function Stats({ api }: { api: LearningApi }) {
     void api.stats().then(setS);
     void api.settings().then((x) => setAsked(x.modes));
   }, [api]);
-  if (!s) return <p>{t('app.loading')}</p>;
+  if (!s) return <Loading text={t('app.loading')} />;
   return (
     <div className="learn-stats">
       <p>{t('learn.stats.days', { n: s.daysThisMonth })}</p>
@@ -714,7 +715,7 @@ function Decks({ api }: { api: LearningApi }) {
   const [message, setMessage] = useState<string | null>(null);
   const load = () => void api.decks().then(setDecks);
   useEffect(load, [api]);
-  if (!decks) return <p>{t('app.loading')}</p>;
+  if (!decks) return <Loading text={t('app.loading')} />;
   return (
     <div className="learn-decks">
       <ul>
@@ -770,7 +771,7 @@ function Settings({ api, prefs, onPrefs }: { api: LearningApi; prefs: LearnPrefs
   useEffect(() => {
     void api.settings().then(setS);
   }, [api]);
-  if (!s) return <p>{t('app.loading')}</p>;
+  if (!s) return <Loading text={t('app.loading')} />;
   const save = (v: LearningSettings) => {
     setS(v);
     void api.saveSettings(v);

@@ -4524,3 +4524,91 @@ th {
     transform: translateX(250%);
   }
 }
+
+/* T11-05 (Phase 11): the start and the end of the learning (docs/06 §4.15). Waiting shows a ring and
+   what is made ready; the points earned are big tiles that count up (a glow on what rose); the end's
+   one main step is across the foot, the others plain. */
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 24px 0;
+  color: var(--muted);
+}
+.loading-ring {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 3px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  border-top-color: var(--accent);
+  animation: showcase-spin 0.9s linear infinite;
+}
+.learn-end-points {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.point-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 4px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.point-tile .point-kind {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.point-tile .big-num {
+  font-size: 2rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.point-tile.gain {
+  border-color: var(--gold);
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--gold-hi) 45%, transparent), transparent 70%), var(--surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 40%, transparent), 0 4px 14px color-mix(in srgb, var(--gold) 30%, transparent);
+  animation: point-pop 0.5s var(--ease) both;
+}
+.point-tile.none {
+  opacity: 0.55;
+}
+@keyframes point-pop {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.learn-end-actions .learn-today {
+  width: auto;
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 1rem;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+.learn-end-actions .main-action {
+  flex: 1 1 100%;
+}
+@media (max-width: 700px) {
+  /* Tabs a little tighter, so five short ones (the learning's) keep to one row. */
+  .main [role='tablist'] {
+    gap: 4px;
+  }
+  .main [role='tablist'] [role='tab'] {
+    padding: 6px 8px;
+    font-size: 0.9rem;
+  }
+}

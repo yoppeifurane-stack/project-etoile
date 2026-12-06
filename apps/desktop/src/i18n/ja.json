@@ -1297,6 +1297,7 @@
   "learn.tab.SETTINGS": "設定",
   "learn.minutes": "{n}分",
   "learn.end.heading": "今日の学習の終わり",
+  "learn.loading": "今日のカードを用意しています…",
   "learn.end.accuracy": "正答率 {n}%（{right} / {of}）",
   "learn.end.time": "学習時間 {m}分{s}秒",
   "learn.end.words": "今日の語",
