@@ -34,7 +34,7 @@ import { loadBrowserStore } from './save-slots/browser-store.ts';
 import { prepareLearning, settleSpends } from './learning/setup.ts';
 import { learningApi } from './learning/api.ts';
 import { learningNumbers } from './learning/setup.ts';
-import { QuickStudy, TOPIC_COSTS, TopicShortSheet, type ShortWay, type TopicGate } from './learning/Topics.tsx';
+import { LETTER_ANSWERS, QuickStudy, TOPIC_COSTS, TopicShortSheet, type ShortWay, type TopicGate } from './learning/Topics.tsx';
 import { partnerLine, pickBy } from './learning/partnerLines.ts';
 import { buyWithEtoiles, usesApi } from './learning/uses.ts';
 import { audioAvailable, speak } from './learning/speech.ts';
@@ -94,6 +94,7 @@ import type {
   PlaybookData,
   RosterData,
   SceneCharacterView,
+  SceneLetterView,
 } from './ipc/protocol.ts';
 import { Gameplan } from './tactics/Gameplan.tsx';
 import { MatchViewer } from './match/MatchViewer.tsx';
@@ -494,6 +495,7 @@ export function App({
       setCalendar(d.calendar);
       if (d.turn) await afterTurn(d.turn);
       else setNotice(null);
+      if (d.filed) setNotice((n) => (n ? `${n} ${t('letters.filed')}` : t('letters.filed')));
       if (!d.turn?.growth?.length && d.practice?.length) setDayGrowth({ ups: d.practice, ...(d.practiceDay ? { day: d.practiceDay } : {}) });
       if (d.memorials) {
         const text = memorialNotice(d.memorials);
@@ -562,6 +564,17 @@ export function App({
       } finally {
         if (learning) await learning.topics().then(setTopics, () => {});
       }
+    });
+
+  /** A locked scene or a letter being opened (T15-03): its answers first, then it plays on the stage. */
+  const [sceneFlow, setSceneFlow] = useState<{ readonly id: number } | null>(null);
+  const [letters, setLetters] = useState<readonly SceneLetterView[]>([]);
+  const openScene = (id: number) =>
+    run(async () => {
+      await jobs!.run({ kind: 'openScene', id });
+      setScreen({ name: 'game', section: 'DASHBOARD' });
+      setStage((await jobs!.run({ kind: 'stage' })).data);
+      setLetters((await jobs!.run({ kind: 'letters' })).data.letters);
     });
 
   const watch = () =>
@@ -659,7 +672,13 @@ export function App({
             run(async () => setGameplan((await jobs.run({ kind: 'gameplan' })).data));
           if (section === 'CONTRACTS')
             run(async () => setContracts((await jobs.run({ kind: 'contracts' })).data));
-          if (section === 'VOCABULARY') run(async () => setPartner(await loadPartner()));
+          // The home is read again (a scene locked or opened meanwhile, T15-03).
+          if (section === 'DASHBOARD' && stage) run(async () => setStage((await jobs.run({ kind: 'stage' })).data));
+          if (section === 'VOCABULARY')
+            run(async () => {
+              setPartner(await loadPartner());
+              setLetters((await jobs.run({ kind: 'letters' })).data.letters);
+            });
           if (section === 'TRAINING')
             run(async () => setPractice((await jobs.run({ kind: 'practice' })).data));
           if (section === 'SCOUTING')
@@ -1217,6 +1236,7 @@ export function App({
                     }
                   : null
               }
+              letters={{ items: letters, onOpen: (id) => setSceneFlow({ id }) }}
               collab={{
                 cards: async (partner, seed, recent) => (await jobs.run({ kind: 'collabCards', partner, seed, recent })).data,
                 sheet: async (r) => (await jobs.run({ kind: 'collabPrompt', ...collabKeys(r) })).data,
@@ -1337,6 +1357,18 @@ export function App({
                   setTopicFlow(null);
                   // Back where the GM was: the action goes on, or the sheet says what is left.
                   needTopics(topicFlow.action, topicFlow.go);
+                }}
+              />
+            )}
+            {sceneFlow && learning && (
+              <QuickStudy
+                api={learning}
+                voice={VOICE}
+                goal={{ kind: 'ANSWERS', count: LETTER_ANSWERS }}
+                title={t('letters.studyTitle')}
+                onDone={(reached) => {
+                  setSceneFlow(null);
+                  if (reached) openScene(sceneFlow.id);
                 }}
               />
             )}

@@ -474,6 +474,28 @@ async function main() {
         await page.locator('.event-dialogue .choices button').first().click();
         await page.waitForTimeout(300);
       }
+      // A scene locked on the stage (T15-03): the bubble under her line keeps the home one screen.
+      const devCall = (f: string) => page.evaluate((name) => (globalThis as unknown as Record<string, Record<string, () => Promise<unknown>>>)['__etoileDev']?.[name]?.() ?? false, f);
+      // What came of the event and the assistant's guide are read to their end first (the bubble shows on her plain line).
+      for (let i = 0; i < 40; i++) {
+        const more = await page.evaluate(() => {
+          const box = document.querySelector('.stage-dialogue:not(.home-talk)');
+          const b = box?.querySelector<HTMLButtonElement>('.event-more') ?? [...(box?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find((x) => /^(閉じる|続ける|次へ|はじめる|わかった)/.test(x.textContent?.trim() ?? '')) ?? box?.querySelector<HTMLButtonElement>('.choices button');
+          b?.click();
+          return Boolean(b);
+        });
+        if (!more) break;
+        await page.waitForTimeout(250);
+      }
+      if (await devCall('lockScene')) {
+        await open('試合', /^MATCHES/, '日程と結果');
+        await open('ホーム', /^DASHBOARD/, '舞台');
+        await page.locator('.locked-scene').waitFor({ timeout: 60_000 });
+        await check('stage-locked', true);
+        await devCall('clearScenes');
+        await open('試合', /^MATCHES/, '日程と結果');
+        await open('ホーム', /^DASHBOARD/, '舞台');
+      }
       if (v.phone) {
         // The phone tour (T10-02, ADR-015, T12-18): every section of the menu, the tabs in it, and a player's detail.
         const sections = ['DASHBOARD', 'ROSTER', 'PLAYERS', 'TACTICS', 'TRAINING', 'MATCHES', 'LEAGUE', 'SCOUTING', 'CONTRACTS', 'FINANCE', 'CHARACTERS', 'VOCABULARY', 'HISTORY', 'SETTINGS'];

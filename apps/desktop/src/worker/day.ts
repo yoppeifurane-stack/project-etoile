@@ -27,7 +27,8 @@ import { seasonMatches, turnState, type SqlExecutor, type TurnState } from '@eto
 import type { AdvanceData, CalendarData, DayData, GrowthUp, PracticeDay } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { exhibition } from './match.ts';
-import { drawEvent, eventView, pendingEvent, resolveEvent } from './events.ts';
+import { drawEvent, pendingEvent, resolveEvent } from './events.ts';
+import { fileLetters } from './letters.ts';
 import { advanceTurn, growthUps } from './week.ts';
 import { applyPractice } from './development.ts';
 import { practiceNow } from './practice.ts';
@@ -163,6 +164,8 @@ async function playPreseason(db: SqlExecutor, st: TurnState, date: string): Prom
  * @see docs/02 §16.2, §16.3
  */
 export async function advanceDay(db: SqlExecutor, action?: DayAction): Promise<DayData> {
+  // A locked scene left unopened becomes a letter (T15-03).
+  const filed = await fileLetters(db);
   // An event left on the stage is settled first (its declining choice, else its first; T6-09).
   if (await pendingEvent(db)) await resolveEvent(db, undefined, await calendarData(db));
   // So is an intimate spot's scene (its declining choice, T13-02).
@@ -207,10 +210,9 @@ export async function advanceDay(db: SqlExecutor, action?: DayAction): Promise<D
   const memorials = await detectMemorials(db, date, calendar.weather, Boolean(turn));
   // Outfits reached (an affinity level, a won Étoile Bowl; T6-15).
   await syncCostumes(db, date, Boolean(turn));
-  // The new slot may begin with an event of its own (docs/02 §11.8).
-  const auto = await drawEvent(db, calendar, 'AUTO');
-  const event = auto ? await eventView(db, auto.event, auto.cast) : undefined;
-  return { calendar, ...(turn ? { turn } : {}), ...(event ? { event } : {}), ...(memorials.length ? { memorials } : {}), ...(practice?.length ? { practice, ...(practiceDay ? { practiceDay } : {}) } : {}) };
+  // The new slot may begin with a scene of its own (docs/02 §11.8): it waits locked on the stage (T15-03).
+  const locked = await drawEvent(db, calendar, 'AUTO');
+  return { calendar, ...(turn ? { turn } : {}), ...(locked ? { locked: true } : {}), ...(filed ? { filed } : {}), ...(memorials.length ? { memorials } : {}), ...(practice?.length ? { practice, ...(practiceDay ? { practiceDay } : {}) } : {}) };
 }
 
 /** The practice days of the turn (docs/02 §16.1): each turns its share of the week's practice into attributes (T12-05). */
@@ -275,20 +277,23 @@ export async function nextStop(db: SqlExecutor): Promise<DayData> {
   const turns: AdvanceData[] = [];
   let practice: GrowthUp[] = [];
   let practiceDay: PracticeDay | undefined;
+  let filed = 0;
   for (let i = 0; i < 800; i++) {
     last = await advanceDay(db);
+    filed += last.filed ?? 0;
     if (last.turn) turns.push(last.turn);
     if (last.practice) practice = mergeGrowth(practice, last.practice);
     if (last.practiceDay) practiceDay = mergeDays(practiceDay, last.practiceDay);
     const c = last.calendar;
     if (last.turn && (STOP_TURNS.has(c.turnCode) || noteworthy(last.turn))) break;
-    if (last.event || last.memorials) break;
+    if (last.event || last.locked || last.memorials) break;
     if (c.slot === 'DAY' && c.kind === 'PRESEASON_GAME') break;
     if (c.slot === 'DAY' && c.game?.today && !c.game.played && !passGames) break;
   }
-  const { practice: _day, practiceDay: _summary, ...rest } = last!;
+  const { practice: _day, practiceDay: _summary, filed: _filed, ...rest } = last!;
   return {
     ...rest,
+    ...(filed ? { filed } : {}),
     ...(turns.length ? { turn: turns.at(-1)!, turns: turns.length } : {}),
     ...(practice.length ? { practice, ...(practiceDay ? { practiceDay } : {}) } : {}),
   };

@@ -4,6 +4,7 @@
  * loop so tests can run the jobs in-process.
  * @see docs/07_tech_architecture.md §3.3
  */
+import { openScene, sceneLetters } from './letters.ts';
 import { markSeen, resetTutorial, tutorialData } from './tutorial.ts';
 import {
   archetype,
@@ -861,6 +862,11 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
     case 'venuePhoto':
       await setVenuePhoto(db, job.hash);
       return { kind: 'venuePhoto' };
+    case 'openScene':
+      await openScene(db, job.id);
+      return { kind: 'openScene' };
+    case 'letters':
+      return { kind: 'letters', data: { letters: await sceneLetters(db), answers: content().relationship.letters.answers } };
     case 'sceneCatalog':
       return { kind: 'sceneCatalog', data: await sceneCatalog(db) };
     case 'scenePrompt':

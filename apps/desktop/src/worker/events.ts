@@ -7,6 +7,7 @@
 import {
   affinityLevel,
   eventDeltas,
+  letterDeltas,
   pickEvent,
   refuses,
   stageLocation,
@@ -183,7 +184,10 @@ export async function eventContext(
   const seen = new Map(
     (
       await db.query(
-        'SELECT event_id, COUNT(*) AS n, MAX(date) AS last FROM event_log GROUP BY event_id',
+        // A locked scene or a letter (T15-03) counts as read: it is not drawn again meanwhile.
+        `SELECT event_id, COUNT(*) AS n, MAX(date) AS last FROM (
+           SELECT event_id, date FROM event_log UNION ALL SELECT event_id, date FROM scene_letters
+         ) GROUP BY event_id`,
       )
     ).map((r) => [String(r['event_id']), { count: Number(r['n']), last: String(r['last']) }]),
   );
@@ -222,7 +226,15 @@ export async function drawEvent(
     await eventContext(db, calendar, trigger, partner, place),
     content().relationship,
   );
-  if (pick)
+  // A scene that begins on its own waits locked on the stage (T15-03, ADR-021): it opens with answers.
+  if (pick && trigger === 'AUTO')
+    await db.execBatch([
+      {
+        sql: "INSERT INTO scene_letters (event_id, cast_json, place, date, slot, state) VALUES (?, ?, ?, ?, ?, 'LOCKED')",
+        params: [pick.event.id, JSON.stringify(pick.cast), place ?? null, calendar.date, calendar.slot],
+      },
+    ]);
+  else if (pick)
     await db.execBatch([
       {
         sql: 'INSERT OR REPLACE INTO pending_event (id, event_id, trigger, cast_json, date, slot, place) VALUES (1, ?, ?, ?, ?, ?, ?)',
@@ -243,11 +255,11 @@ export async function drawEvent(
 export async function pendingEvent(
   db: SqlExecutor,
 ): Promise<
-  | { event: EventDef; trigger: EventTrigger; cast: Record<string, string>; place?: string }
+  | { event: EventDef; trigger: EventTrigger; cast: Record<string, string>; place?: string; letter: boolean }
   | undefined
 > {
   const [r] = await db.query(
-    'SELECT event_id, trigger, cast_json, place FROM pending_event WHERE id = 1',
+    'SELECT event_id, trigger, cast_json, place, letter FROM pending_event WHERE id = 1',
   );
   if (!r) return undefined;
   const event = content().events.find((e) => e.id === String(r['event_id']));
@@ -261,6 +273,7 @@ export async function pendingEvent(
     trigger: String(r['trigger']) as EventTrigger,
     cast: JSON.parse(String(r['cast_json'])) as Record<string, string>,
     ...(r['place'] !== null && r['place'] !== undefined ? { place: String(r['place']) } : {}),
+    letter: Number(r['letter'] ?? 0) === 1,
   };
 }
 
@@ -421,7 +434,8 @@ export async function resolveEvent(
     : 1;
   const refused = choice ? refuses(choice, partnerLevel) : false;
   const effects = [...e.effects, ...(choice && !refused ? choice.effects : [])];
-  const d = eventDeltas(effects, ids, content().relationship);
+  // Read from a letter (T15-03): a step smaller.
+  const d = (p.letter ? letterDeltas : eventDeltas)(effects, ids, content().relationship);
   const lines: EventOutcome['lines'][number][] = [];
   const nameOf = (id: string) => Object.values(cast).find((x) => x.playerId === id)?.name ?? id;
   for (const [id, pts] of [...d.affinity].sort()) {

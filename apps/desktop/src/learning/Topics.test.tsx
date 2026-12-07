@@ -103,3 +103,33 @@ describe('the actions need topics (T15-02)', () => {
     expect(onVenue).toHaveBeenCalledWith('nightpool', 'P1');
   });
 });
+
+describe('letters (T15-03)', () => {
+  it('「手紙 n 通」 opens the list; each is read with the answers; none, nothing shown', async () => {
+    const { LettersBar } = await import('./Letters.tsx');
+    const onOpen = vi.fn();
+    const { container } = render(<LettersBar letters={[]} onOpen={onOpen} />);
+    expect(container.textContent).toBe('');
+    cleanup();
+    render(<LettersBar letters={[{ id: 4, title: '雨の日の約束', date: '2027-09-13' }, { id: 2, title: 'チームの夕食', date: '2027-09-10' }]} onOpen={onOpen} />);
+    fireEvent.click(screen.getByRole('button', { name: /手紙 2 通/ }));
+    expect(screen.getByText('手紙で読んだ場面は、効果が1段小さくなります')).toBeTruthy();
+    fireEvent.click(screen.getAllByRole('button', { name: /読む（カード3枚に答えて開く）/ })[1]!);
+    expect(onOpen).toHaveBeenCalledWith(2);
+  });
+
+  it('the scene\'s answers on a day with no card left: a practice of the last right words; with none, it opens at once', async () => {
+    const store = browserSaveStore(await initSqlJs({ locateFile: (f: string) => join(dist, f) }));
+    const real = learningApi(store.learning!, clock);
+    const none = { ...real, today: async (a: boolean) => ({ ...(await real.today(a)), due: [], fresh: [] }) };
+    const onDone = vi.fn();
+    render(<QuickStudy api={{ ...none, practice: async () => [] }} voice={{ available: async () => false, speak: async () => undefined }} goal={{ kind: 'ANSWERS', count: 3 }} title="場面を開く" onDone={onDone} />);
+    await waitFor(() => expect(onDone).toHaveBeenCalledWith(true));
+    cleanup();
+    const practice = vi.fn(async (n: number) => (await real.today(false)).fresh.slice(0, n));
+    const done2 = vi.fn();
+    render(<QuickStudy api={{ ...none, practice }} voice={{ available: async () => false, speak: async () => undefined }} goal={{ kind: 'ANSWERS', count: 3 }} title="場面を開く" onDone={done2} />);
+    await screen.findByText(/あと 3 問/, undefined, { timeout: 5000 });
+    expect(practice).toHaveBeenCalledWith(3);
+  });
+});

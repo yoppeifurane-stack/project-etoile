@@ -237,3 +237,32 @@ export function eventDeltas(effects: readonly EventEffect[], cast: Readonly<Reco
   }
   return { affinity, morale, flags, knacks, costumes, dating };
 }
+
+/** One size down (a letter's effects, T15-03): L→M→S→none. */
+const SMALLER = { L: 'M', M: 'S', S: undefined } as const;
+
+/**
+ * The effects of a scene read from a letter (T15-03, docs/02 §10.12 の2): one step smaller —
+ * affinity L→M→S→none, morale halved (the deltas' `moraleFactor`), a knack's levels halved and
+ * rounded down; flags, outfits and dating stay as they are (the story goes on).
+ * @see docs/02_gdd.md §10.12 の2
+ */
+export function letterDeltas(effects: readonly EventEffect[], cast: Readonly<Record<string, string>>, rel: Relationship): EventDeltas {
+  const smaller: EventEffect[] = [];
+  for (const x of effects) {
+    if (x.type === 'AFFINITY') {
+      const size = SMALLER[x.size];
+      if (size) smaller.push({ ...x, size });
+    } else if (x.type === 'KNACK') {
+      const levels = Math.floor(x.levels / 2);
+      if (levels > 0) smaller.push({ ...x, levels });
+    } else smaller.push(x);
+  }
+  const d = eventDeltas(smaller, cast, rel);
+  const morale = new Map<string, number>();
+  for (const [id, pts] of d.morale) {
+    const v = Math.floor(pts * rel.letters.moraleFactor);
+    if (v !== 0) morale.set(id, v);
+  }
+  return { ...d, morale };
+}

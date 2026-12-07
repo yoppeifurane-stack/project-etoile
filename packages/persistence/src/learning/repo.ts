@@ -213,6 +213,30 @@ async function dayState(db: SqlExecutor, date: string, cfg: LearningNumbers): Pr
  * Today's cards: those due, then new ones up to the cap (setting) less those started today.
  * @see docs/02 §10.3
  */
+/**
+ * Practice cards (a locked scene on a day with no card left, T15-03): the recognition cards of the
+ * words last answered right, the latest first. Answered, they count as an early practice: no
+ * points, no topic (rule 9).
+ * @see docs/02_gdd.md §10.12 の2
+ */
+export async function practiceCards(db: SqlExecutor, limit: number): Promise<QueueCard[]> {
+  const rows = await db.query(
+    `SELECT c.*, i.freq_rank FROM vocab_cards c JOIN vocab_items i ON i.item_id = c.item_id JOIN (
+       SELECT c2.item_id, MAX(l.reviewed_at) AS at FROM review_logs l JOIN vocab_cards c2 ON c2.card_id = l.card_id
+        WHERE l.correct = 1 GROUP BY c2.item_id
+     ) r ON r.item_id = c.item_id
+      WHERE c.mode = 'RECOG' AND c.suspended = 0 ORDER BY r.at DESC, c.card_id LIMIT ?`,
+    [limit],
+  );
+  return rows.map((r) => ({
+    cardId: n(r['card_id']),
+    itemId: String(r['item_id']),
+    mode: String(r['mode']) as Mode,
+    memory: memoryOf(r),
+    rank: r['freq_rank'] === null ? 1e9 : n(r['freq_rank']),
+  }));
+}
+
 export async function todaysCards(db: SqlExecutor, now: string, localDate: string, cfg: LearningNumbers): Promise<{ due: QueueCard[]; fresh: QueueCard[] }> {
   const day = countingDay(localDate, await maxSeenDate(db), cfg.rewards) ?? localDate;
   const settings = { ...(await learningSettings(db, cfg)), newPerDay: await newCardsToday(db, day, cfg) };

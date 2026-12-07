@@ -173,6 +173,13 @@ export const ICONS = {
       <path d="M8 10V7a4 4 0 0 1 8 0v3" />
     </>
   ),
+  // T15-03: a letter
+  mail: (
+    <>
+      <rect x={3} y={6} width={18} height={13} rx={2} />
+      <path d="M3.5 7l8.5 6.5L20.5 7" />
+    </>
+  ),
   // T12-12: the commands and the shared parts
   moon: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />,
   walk: (

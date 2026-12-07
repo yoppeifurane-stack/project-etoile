@@ -4,6 +4,8 @@
  * and the settings (new cards a day, the learning bonus).
  * @see docs/06_ui_ux.md §4.15, docs/02_gdd.md §10
  */
+import type { SceneLetterView } from '../ipc/protocol.ts';
+import { LettersBar } from './Letters.tsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BONUS_STRENGTHS,
@@ -83,6 +85,7 @@ export function Vocabulary({
   collab = null,
   cue = directorCue,
   time,
+  letters = null,
 }: {
   api: LearningApi;
   voice: Voice;
@@ -93,6 +96,8 @@ export function Vocabulary({
   cue?: Cue;
   /** The game's time of day (the place of the study: the library by day, the cafe after). */
   time?: StudyTime | undefined;
+  /** The letters of the open save (T15-03): read with the same answers as a locked scene. */
+  letters?: { readonly items: readonly SceneLetterView[]; readonly onOpen: (id: number) => void } | null;
 }) {
   const [tab, setTab] = useState<Tab>('STUDY');
   const [prefs, setPrefsState] = useState<LearnPrefs>(() => loadLearnPrefs());
@@ -105,6 +110,7 @@ export function Vocabulary({
   return (
     <section className={`vocabulary${inSession ? ' in-session' : ''}`} aria-label={t('learn.heading')}>
       <h2 className={inSession ? 'visually-hidden' : undefined}>{t('learn.heading')}</h2>
+      {!inSession && letters && <LettersBar letters={letters.items} onOpen={letters.onOpen} />}
       {!inSession && (
         <div role="tablist" className="tabs">
           {TABS.filter((x) => x !== 'USE' || uses).map((x) => (

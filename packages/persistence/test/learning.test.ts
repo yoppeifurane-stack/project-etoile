@@ -419,3 +419,20 @@ describe('new cards added for today (T15-02)', () => {
     assert.equal(await addNewCardsToday(db, '2027-01-06', 5, cfg), false, 'the bound reached');
   });
 });
+
+describe('practice cards for a locked scene (T15-03)', () => {
+  it('the words last answered right, the latest first; answered, no points and no topic', async () => {
+    const { practiceCards, topicState } = await import('../src/index.ts');
+    const db = await learningDb();
+    await installDeck(db, deck, NOW);
+    assert.deepEqual(await practiceCards(db, 3), [], 'nothing answered right yet');
+    const cards = (await todaysCards(db, NOW, '2027-01-05', cfg)).fresh;
+    for (let i = 0; i < 4; i++) await recordReview(db, { cardId: cards[i]!.cardId, verdict: i === 2 ? 'WRONG' : 'CORRECT', responseMs: 2000, now: later(i), localDate: '2027-01-05' }, cfg);
+    const p = await practiceCards(db, 3);
+    assert.deepEqual(p.map((c) => c.itemId), [cards[3]!.itemId, cards[1]!.itemId, cards[0]!.itemId]);
+    const before = (await topicState(db, cfg.topics)).progress;
+    const r = await recordReview(db, { cardId: p[0]!.cardId, verdict: 'CORRECT', responseMs: 2000, now: later(5), localDate: '2027-01-05' }, cfg);
+    assert.equal(r.earned, 0);
+    assert.equal((await topicState(db, cfg.topics)).progress, before);
+  });
+});

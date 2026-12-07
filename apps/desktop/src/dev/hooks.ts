@@ -4,7 +4,8 @@
  * points toward the next ticket, `collabCredit`), so the ticket's cards, the request sheet and the
  * list can be reached without hundreds of answers; today's picture recorded as if the goal were met;
  * the intimate spots opened (T13-05: fan service 3, every main at level 4, the recovery facility at
- * level 4) so their invitations, scene and photos can be shot.
+ * level 4) so their invitations, scene and photos can be shot; a scene locked on the stage and a
+ * letter (T15-03).
  * @see docs/06_ui_ux.md §9, docs/02_gdd.md §10.11
  */
 import { collabCredit, type SqlExecutor } from '@etoile/persistence';
@@ -20,6 +21,10 @@ export interface DevHooks {
   openIntimateSpots(): Promise<boolean>;
   /** Puts `n` learning points in the wallet (T12-19), for the uses' player cards. */
   grantPoints(n: number): Promise<boolean>;
+  /** A scene locked on the stage and a letter (T15-03): the team dinner with two mains; false while an event plays. */
+  lockScene(): Promise<boolean>;
+  /** Takes the locked scenes and the letters away again. */
+  clearScenes(): Promise<boolean>;
 }
 
 /** Puts the hooks on `globalThis.__etoileDev` (the development server only). */
@@ -42,6 +47,27 @@ export function installDevHooks(learning: SqlExecutor | null | undefined, game?:
       const [r] = await learning.query('SELECT request_id FROM collab_requests WHERE art_hash IS NOT NULL ORDER BY request_id LIMIT 1');
       if (!r) return false;
       await learning.execBatch([{ sql: 'INSERT OR REPLACE INTO collab_today (local_date, request_id, line) VALUES (?, ?, 0)', params: [localDateOf(new Date()), Number(r['request_id'])] }]);
+      return true;
+    },
+    async lockScene() {
+      if (!game || (await game.query('SELECT 1 FROM pending_event')).length) return false;
+      const mains = await game.query(
+        "SELECT c.player_id FROM characters c JOIN players p ON p.player_id = c.player_id JOIN teams t ON t.team_id = p.team_id AND t.is_user = 1 WHERE c.role = 'MAIN' ORDER BY c.player_id LIMIT 2",
+      );
+      if (mains.length < 2) return false;
+      const cast = JSON.stringify({ A: `P${Number(mains[0]!['player_id'])}`, B: `P${Number(mains[1]!['player_id'])}` });
+      const [cal] = await game.query('SELECT date, slot FROM calendar_state WHERE id = 1');
+      await game.execBatch(
+        ['LETTER', 'LOCKED'].map((state) => ({
+          sql: "INSERT INTO scene_letters (event_id, cast_json, place, date, slot, state) VALUES ('auto_team_dinner', ?, NULL, ?, ?, ?)",
+          params: [cast, String(cal?.['date'] ?? '2027-03-01'), String(cal?.['slot'] ?? 'DAY'), state],
+        })),
+      );
+      return true;
+    },
+    async clearScenes() {
+      if (!game) return false;
+      await game.execBatch([{ sql: 'DELETE FROM scene_letters' }]);
       return true;
     },
     async openIntimateSpots() {

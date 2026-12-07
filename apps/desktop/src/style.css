@@ -5533,3 +5533,13 @@ button.topic-count { cursor: pointer; min-height: 0; }
 .quick-study { position: fixed; inset: 0; z-index: 60; overflow-y: auto; padding: max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom)); background: var(--ds-bg, #f4f1fb); }
 .quick-study-head { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-weight: 700; }
 .quick-study-head b { margin-left: auto; }
+
+/* Locked scenes and letters (T15-03, docs/06 §4.21). */
+.locked-scene { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; width: 100%; min-height: 44px; margin-top: 8px; padding: 8px 12px; border: 2px dashed var(--ds-rim-soft, #b9a8e6); border-radius: 14px; background: rgba(255, 255, 255, 0.92); font: inherit; text-align: left; cursor: pointer; }
+.locked-scene-title { font-weight: 700; }
+.locked-scene-how { margin-left: auto; font-size: 0.8rem; opacity: 0.8; }
+.letters-bar { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0 0 8px; padding: 4px 14px; border: 2px solid var(--ds-rim-soft, #b9a8e6); border-radius: 22px; background: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.letters-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.letters-list li { display: grid; gap: 4px; }
+.letters-title { font-weight: 700; }
+.event-letter { display: block; font-size: 0.75rem; opacity: 0.8; }

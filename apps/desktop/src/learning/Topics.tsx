@@ -19,6 +19,9 @@ import { t } from '../i18n/index.ts';
 /** Each action's cost in topics (`content/relationship.json` `topicCosts`, docs/02 §10.12 の1). */
 export const TOPIC_COSTS: Readonly<Record<TopicAction, number>> = relationshipJson.topicCosts;
 
+/** The answers that open a locked scene or a letter (`relationship.json` `letters.answers`, T15-03). */
+export const LETTER_ANSWERS: number = relationshipJson.letters.answers;
+
 /**
  * Topics for a screen with actions (the stage, the player's page): what is held, and `need`, which
  * runs `go` when the action's cost is held or opens 「あと n 問」 (which runs `go` after the study).
@@ -114,7 +117,14 @@ export function QuickStudy({
       const audio = await voice.available();
       const today = await api.today(audio);
       const items = new Map((await api.items()).map((x) => [x.id, x]));
-      setCards({ queue: [...today.due, ...today.fresh], items, audio, capped: today.capped, cap: today.cap });
+      let queue = [...today.due, ...today.fresh];
+      // A locked scene on a day with no card left (T15-03): a practice of the words last answered
+      // right (no points, no topic); with none at all, nothing is asked and it opens.
+      if (!queue.length && goal.kind === 'ANSWERS') {
+        queue = await api.practice(goal.count);
+        if (!queue.length) return onDone(true);
+      }
+      setCards({ queue, items, audio, capped: today.capped, cap: today.cap });
     })().catch(() => onDone(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

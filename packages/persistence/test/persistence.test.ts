@@ -145,10 +145,22 @@ describe('migrations (docs/08 §15)', () => {
   it('0031 (ADR-018): the visits to the intimate spots', async () => {
     const db = nodeSqliteExecutor();
     await migrate(db, MIGRATIONS.slice(0, 30));
-    assert.deepEqual(await migrate(db), [31]);
+    assert.deepEqual(await migrate(db, MIGRATIONS.slice(0, 31)), [31]);
     await db.execBatch([{ sql: "INSERT INTO venue_visits (date, slot, player_id, venue, accepted) VALUES ('2027-10-05', 'NIGHT', 7, 'sauna', 1)" }]);
     const [r] = await db.query('SELECT venue, choice, photo_hash FROM venue_visits');
     assert.deepEqual({ ...r }, { venue: 'sauna', choice: null, photo_hash: null });
+    db.close();
+  });
+
+  it('0032 (T15-03): locked scenes and letters; a waiting event keeps its place, not a letter', async () => {
+    const db = nodeSqliteExecutor();
+    await migrate(db, MIGRATIONS.slice(0, 31));
+    await db.execBatch([{ sql: "INSERT INTO pending_event (id, event_id, trigger, cast_json, date, slot) VALUES (1, 'e1', 'TALK', '{}', '2027-10-05', 'NIGHT')" }]);
+    assert.deepEqual(await migrate(db), [32]);
+    const [p] = await db.query('SELECT event_id, letter FROM pending_event');
+    assert.deepEqual({ ...p }, { event_id: 'e1', letter: 0 });
+    await db.execBatch([{ sql: "INSERT INTO scene_letters (event_id, cast_json, date, slot, state) VALUES ('e2', '{}', '2027-10-05', 'DAY', 'LOCKED')" }]);
+    await assert.rejects(db.execBatch([{ sql: "INSERT INTO scene_letters (event_id, cast_json, date, slot, state) VALUES ('e3', '{}', '2027-10-05', 'DAY', 'OPEN')" }]));
     db.close();
   });
 
