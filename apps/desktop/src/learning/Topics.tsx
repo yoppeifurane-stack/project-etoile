@@ -102,12 +102,15 @@ export function QuickStudy({
   goal,
   title,
   onDone,
+  spot,
 }: {
   api: LearningApi;
   voice: Voice;
   goal: { readonly kind: 'RIGHT' | 'ANSWERS'; readonly count: number };
   title: string;
   onDone: (reached: boolean) => void;
+  /** A locked scene's place: its Paris words first in a practice (T15-06). */
+  spot?: string;
 }) {
   const [cards, setCards] = useState<{ queue: QueueCard[]; items: Map<string, VocabItem>; audio: boolean; capped: number; cap: number } | null>(null);
   const [index, setIndex] = useState(0);
@@ -121,7 +124,7 @@ export function QuickStudy({
       // A locked scene on a day with no card left (T15-03): a practice of the words last answered
       // right (no points, no topic); with none at all, nothing is asked and it opens.
       if (!queue.length && goal.kind === 'ANSWERS') {
-        queue = await api.practice(goal.count);
+        queue = await (spot ? api.practice(goal.count, spot) : api.practice(goal.count));
         if (!queue.length) return onDone(true);
       }
       setCards({ queue, items, audio, capped: today.capped, cap: today.cap });

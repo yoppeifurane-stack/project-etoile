@@ -4,6 +4,7 @@
  * and the settings (new cards a day, the learning bonus).
  * @see docs/06_ui_ux.md §4.15, docs/02_gdd.md §10
  */
+import { ParisMap } from './ParisMap.tsx';
 import type { SceneLetterView } from '../ipc/protocol.ts';
 import { LettersBar } from './Letters.tsx';
 import { MessageCard, messageDue, shareOf, voiced, type MessagesApi } from './Messages.tsx';
@@ -72,7 +73,7 @@ export interface Voice {
   readonly speak: (text: string) => Promise<void>;
 }
 
-const TABS = ['STUDY', 'USE', 'STATS', 'DECKS', 'SETTINGS'] as const;
+const TABS = ['STUDY', 'USE', 'MAP', 'STATS', 'DECKS', 'SETTINGS'] as const;
 type Tab = (typeof TABS)[number];
 
 /** Plays a moment of the learning scene (a jingle, T9-02); the scene director by default. */
@@ -127,6 +128,7 @@ export function Vocabulary({
       )}
       {tab === 'STUDY' && <Study api={api} voice={voice} prefs={prefs} cue={cue} time={time} onSession={setInSession} {...(uses ? { onUse: () => setTab('USE') } : {})} {...(partner ? { partner } : {})} {...(collab ? { collab } : {})} {...(messages ? { messages } : {})} />}
       {tab === 'USE' && uses && <Uses api={uses} wallet={async () => (await api.today(false)).wallet} />}
+      {tab === 'MAP' && <ParisMap load={api.parisMap} />}
       {tab === 'STATS' && <Stats api={api} />}
       {tab === 'DECKS' && <Decks api={api} />}
       {tab === 'SETTINGS' && <Settings api={api} prefs={prefs} onPrefs={setPrefs} />}

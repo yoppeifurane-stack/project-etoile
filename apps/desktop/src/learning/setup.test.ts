@@ -11,14 +11,15 @@ const require = createRequire(import.meta.url);
 const dist = dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
 
 describe('learning.db setup (T5-04)', () => {
-  it('migrates and installs Core A1–C1 once; the day has 15 new cards, A1 first (T7-10)', async () => {
+  it('migrates and installs Core A1–C1 and Paris once; the day has 15 new cards, A1 first (T7-10), a Paris word among them (T15-06)', async () => {
     const store = browserSaveStore(await initSqlJs({ locateFile: (f: string) => join(dist, f) }));
     const db = store.learning!;
     await prepareLearning(db, '2027-01-05T09:00:00.000Z');
     await prepareLearning(db, '2027-01-05T09:00:00.000Z');
-    expect((await enabledItems(db)).length).toBe(6000);
+    expect((await enabledItems(db)).length).toBe(6160);
     const q = await todaysCards(db, '2027-01-05T09:00:00.000Z', '2027-01-05', learningNumbers);
     expect(q.fresh.length).toBe(15);
+    expect(q.fresh.map((c) => c.itemId)).toContain('pa-0001');
     expect(q.fresh[0]!.itemId).toBe('a1-0001');
   });
 });

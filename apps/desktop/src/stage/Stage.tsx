@@ -22,6 +22,9 @@ import { Icon, type IconName } from '../ui/icons/index.ts';
 import { Portrait } from '../players/Portrait.tsx';
 import { Showcase } from './Showcase.tsx';
 import { OutingScreen } from './OutingScreen.tsx';
+import { ParisMap } from '../learning/ParisMap.tsx';
+import { Sheet } from '../ui/Sheet.tsx';
+import type { DistrictView } from '../learning/paris.ts';
 import { formatTurn } from '../i18n/format.ts';
 import { LETTER_ANSWERS, TOPIC_COSTS, TopicCount, type TopicGate } from '../learning/Topics.tsx';
 import { playSe } from './audio.ts';
@@ -194,6 +197,7 @@ export function Stage({
   topics,
   onUnlock,
   onPromise,
+  paris,
 }: {
   data: StageData;
   dashboard: DashboardData;
@@ -225,6 +229,8 @@ export function Stage({
   onUnlock?: (id: number) => void;
   /** Keeps a promise (T15-04): the outing or the intimate spot with her, without topics. */
   onPromise?: (promise: PromiseView) => void;
+  /** The Paris map (T15-06): which outing spots are open; without it (no learning.db) all are. */
+  paris?: { readonly load: () => Promise<DistrictView[]> } | undefined;
 }) {
   // The stage is one screen by itself (ADR-015): the section's flow does not page it.
   useOneScreen();
@@ -234,6 +240,14 @@ export function Stage({
   const [line, setLine] = useState<string | undefined>(undefined);
   /** What is being arranged (T12-17): an outing on its own screen of cards, or the intimate spots' invitations (ADR-018). */
   const [inviting, setInviting] = useState<'outing' | 'venue' | null>(null);
+  // The Paris map while arranging an outing (T15-06): the locked spots, and the map's sheet
+  // (undefined: closed; null: open on no district).
+  const [parisMap, setParisMap] = useState<DistrictView[] | null>(null);
+  const [mapAt, setMapAt] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (inviting === 'outing' && paris) void paris.load().then(setParisMap, () => setParisMap(null));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inviting]);
   /** Runs `go` when the action's topics are held, else 「あと n 問」 first (docs/02 §10.12 の1). */
   const need = (a: 'TALK' | 'COACHING' | 'OUTING' | 'VENUE', go: () => void) => (topics ? topics.need(a, go) : go());
   const c = data.calendar;
@@ -337,7 +351,13 @@ export function Stage({
             })
           }
           onClose={() => setInviting(null)}
+          {...(paris ? { locked: new Map((parisMap ?? []).filter((d) => !d.open).map((d) => [d.id, d.left])), onMap: (spot?: string) => setMapAt(spot ?? null) } : {})}
         />
+        {paris && mapAt !== undefined && (
+          <Sheet title={t('paris.heading')} onClose={() => setMapAt(undefined)} className="paris-map-sheet">
+            <ParisMap load={paris.load} {...(mapAt ? { focus: mapAt } : {})} />
+          </Sheet>
+        )}
       </section>
     );
   if (pictureOnly)

@@ -32,6 +32,11 @@ describe('locked scenes and letters (T15-03)', () => {
     expect(s.event).toBeUndefined();
     expect(s.lockedScene?.title).toBeTruthy();
     expect(s.lockedScene?.who?.playerId).toBe(mains[0]);
+    // Its place (T15-06): none for the cafeteria (not an outing spot); the spot it was drawn at when kept.
+    expect(s.lockedScene?.place).toBeUndefined();
+    await db.execBatch([{ sql: "UPDATE scene_letters SET place = 'cruise'", params: [] }]);
+    expect((await job<StageData>({ kind: 'stage' })).lockedScene?.place).toBe('cruise');
+    await db.execBatch([{ sql: 'UPDATE scene_letters SET place = NULL', params: [] }]);
 
     // The day goes on unopened: a letter, and one line to say so.
     const d = await job<DayData>({ kind: 'advanceDay', action: 'REST' });

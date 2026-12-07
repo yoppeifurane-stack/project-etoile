@@ -1058,7 +1058,7 @@ CREATE TABLE collab_today (
   - 話題の使用は `learning_spends` の2段階を使わない（強さに直接効かないため、ADR-021 の判断）。先に `used_at` を書き、セーブ側の行動が断られたら同じ画面の中で NULL に戻す。
   - `pair_words`（character_key・item_id・line（台詞）・scene_title・seen_at、主キーは character_key と item_id。同じ語はより新しい場面で上書き）：ふたりの単語帳。T15-07。
   - `vocab_items` に `genre`（食・街・スポーツ・気持ち・季節・芸術・自然・暮らし・仕事・ファッションのキー）。デッキの JSON から入る。T15-08。
-  - パリの街デッキ（`content/vocab/paris.json`）の各語に `district`（外出先の ID）。地図の開き方は「覚えた語」からその場で数える（表に持たない）。T15-06。
+  - パリの街デッキ（`content/vocab/paris.json`）の各語に `district`（外出先の ID）。地図の開き方は「覚えた語」からその場で数える（表に持たない）。T15-06。`district` は learning.db の `vocab_items` に入れず、アプリがデッキの JSON から読む（`apps/desktop/src/learning/paris.ts`）。
 
 ### 11.1 2つのDBにまたがる使用処理
 

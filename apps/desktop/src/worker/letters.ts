@@ -15,7 +15,13 @@ const view = async (db: SqlExecutor, r: Record<string, unknown>): Promise<SceneL
   if (!e) return undefined;
   const cast = await castView(db, JSON.parse(String(r['cast_json'])) as Record<string, string>);
   const who = cast['A'];
-  return { id: Number(r['letter_id']), title: e.titleJa, date: String(r['date']), ...(who ? { who } : {}) };
+  // Its place (the practice prefers its Paris words, T15-06): the spot it was drawn at, else the
+  // outing spot of its first scene's background.
+  const spots = content().dates.spots;
+  const location = e.scenes.find((s) => s.location)?.location;
+  const kept = r['place'] ? spots.find((s) => s.id === String(r['place']))?.id : undefined;
+  const place = kept ?? (location ? spots.find((s) => s.location === location)?.id : undefined);
+  return { id: Number(r['letter_id']), title: e.titleJa, date: String(r['date']), ...(who ? { who } : {}), ...(place ? { place } : {}) };
 };
 
 /** The scene locked on the stage now (none while an event plays). */
