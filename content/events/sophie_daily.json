@@ -147,7 +147,7 @@
       "id": "sophie_daily_03",
       "kind": "DAILY",
       "trigger": "TALK",
-      "titleJa": "ラスベガスの熱",
+      "titleJa": "パリの熱波",
       "cast": [
         {
           "role": "A",
@@ -166,7 +166,7 @@
         },
         {
           "speaker": "A",
-          "textJa": "リヨンの夏も暑いけど、ここは別物ね。空気がオーブンみたい。",
+          "textJa": "リヨンの夏も暑いけど、パリの熱波は逃げ場がないの。石の街が熱をためこんで、空気がオーブンみたい。",
           "expression": "NORMAL"
         },
         {
