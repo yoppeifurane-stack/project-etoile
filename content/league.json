@@ -147,7 +147,7 @@
       "name": "Chicago Rooks",
       "city": "Chicago",
       "nickname": "Rooks",
-      "division": "SOL_E",
+      "division": "LUN_E",
       "main": true,
       "personality": "GROUND",
       "colors": {
@@ -261,11 +261,11 @@
       }
     },
     {
-      "id": "LVE",
-      "name": "Las Vegas Étoiles",
-      "city": "Las Vegas",
-      "nickname": "Étoiles",
-      "division": "LUN_W",
+      "id": "PCE",
+      "name": "Paris Charles-de-Gaulle Étoile",
+      "city": "Paris",
+      "nickname": "Charles-de-Gaulle Étoile",
+      "division": "SOL_E",
       "main": true,
       "user": true,
       "personality": "BALANCED",
@@ -931,7 +931,7 @@
       "name": "Oklahoma City Muses",
       "city": "Oklahoma City",
       "nickname": "Muses",
-      "division": "LUN_E",
+      "division": "LUN_W",
       "main": false,
       "personality": "GROUND",
       "colors": {

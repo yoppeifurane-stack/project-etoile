@@ -67,7 +67,7 @@ describe('App (T3-03, T3-04)', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('PROJECT ÉTOILE');
     fireEvent.click(button('ニューゲーム'));
     const nick = screen.getByRole('textbox');
-    expect((nick as HTMLInputElement).value).toBe('Étoiles');
+    expect((nick as HTMLInputElement).value).toBe('Charles-de-Gaulle Étoile');
     // An invalid nickname blocks the start.
     fireEvent.change(nick, { target: { value: '!!' } });
     expect((button('この設定で始める') as HTMLButtonElement).disabled).toBe(true);
@@ -79,12 +79,12 @@ describe('App (T3-03, T3-04)', () => {
     fireEvent.click(button('チームの状況'));
     await screen.findByRole('region', { name: '次の試合' });
     expect(screen.getByText('2027シーズン オフシーズン 1')).toBeTruthy();
-    expect(screen.getByText(/^LVE 0-0・Lune West \d位$/)).toBeTruthy();
+    expect(screen.getByText(/^PCE 0-0・Soleil East \d位$/)).toBeTruthy();
     expect(screen.getByText(/^第\d+週 (vs|@) .+（(ホーム|アウェー)）$/)).toBeTruthy();
     expect(screen.getByText(/予想勝率 \d+%/)).toBeTruthy();
     const table = screen.getByRole('region', { name: /^順位/ });
     expect(table.querySelectorAll('.ds-rowcard')).toHaveLength(4);
-    expect(table.querySelector('.ds-rowcard.mine')!.textContent).toContain('Las Vegas Comets');
+    expect(table.querySelector('.ds-rowcard.mine')!.textContent).toContain('Paris Comets');
     expect((button(/PLAYERS/) as HTMLButtonElement).disabled).toBe(true);
     expect(worker.posted[0]).toMatchObject({ job: { kind: 'newGame', difficulty: 'VETERAN' } });
     expect((await store.list()).map((s) => s.slot)).toEqual(['auto-1']);
@@ -96,14 +96,14 @@ describe('App (T3-03, T3-04)', () => {
     await screen.findByRole('status');
     expect(screen.getByRole('status').textContent).toBe('スロット 1 にセーブしました。');
     // Overwriting asks once.
-    fireEvent.click(await screen.findByRole('button', { name: /スロット 1\s*Las Vegas Comets/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /スロット 1\s*Paris Comets/ }));
     expect(button('上書きする')).toBeTruthy();
     fireEvent.click(button('やめる'));
     fireEvent.click(button('戻る'));
     fireEvent.click(button('タイトルへ'));
     await screen.findByRole('button', { name: 'ロード' });
     // The open game can be continued from the title.
-    fireEvent.click(button('つづきから（Las Vegas Comets）'));
+    fireEvent.click(button('つづきから（Paris Comets）'));
     await screen.findByRole('region', { name: '舞台' });
     fireEvent.click(button(/SETTINGS/));
     fireEvent.click(button('タイトルへ'));
@@ -112,13 +112,13 @@ describe('App (T3-03, T3-04)', () => {
     await act(() => store.openGame(true));
     fireEvent.click(button('ロード'));
     const slot = await screen.findByRole('button', {
-      name: /スロット 1\s*Las Vegas Comets・2027年・オフシーズン 1/,
+      name: /スロット 1\s*Paris Comets・2027年・オフシーズン 1/,
     });
     expect(screen.getByRole('button', { name: /自動セーブ 1/ })).toBeTruthy();
     fireEvent.click(slot);
     await screen.findByRole('region', { name: '舞台' });
     fireEvent.click(button('チームの状況'));
-    expect(screen.getByRole('region', { name: /^順位/ }).textContent).toContain('Las Vegas Comets');
+    expect(screen.getByRole('region', { name: /^順位/ }).textContent).toContain('Paris Comets');
   }, 60_000);
 
   it('deletes a slot after asking', async () => {
@@ -215,14 +215,14 @@ describe('App (T3-03, T3-04)', () => {
     const rows = await store.executor.query(
       `SELECT p.first_name || ' ' || p.last_name AS name FROM depth_charts d
          JOIN players p USING (player_id) JOIN teams t ON t.team_id = d.team_id
-        WHERE t.abbr = 'LVE' AND d.slot = 'QB' AND d.depth = 1`,
+        WHERE t.abbr = 'PCE' AND d.slot = 'QB' AND d.depth = 1`,
     );
     expect(second).toContain(String(rows[0]!['name']));
     // Dropping an offensive lineman on CB1 (defense) gives a red warning.
     fireEvent.click(screen.getByRole('tab', { name: '守備' }));
     const [ltRow] = await store.executor.query(
       `SELECT d.player_id FROM depth_charts d JOIN teams t ON t.team_id = d.team_id
-        WHERE t.abbr = 'LVE' AND d.slot = 'LT' AND d.depth = 1`,
+        WHERE t.abbr = 'PCE' AND d.slot = 'LT' AND d.depth = 1`,
     );
     const lt = `P${Number(ltRow!['player_id'])}`;
     fireEvent.drop(screen.getByRole('button', { name: /^CB1 / }), {
@@ -264,7 +264,7 @@ describe('App (T3-03, T3-04)', () => {
     await screen.findByText('保存しました。');
     const rows = await store.executor.query(
       `SELECT b.play_id, b.enabled, b.weight FROM team_playbooks b
-         JOIN teams t ON t.team_id = b.team_id WHERE t.abbr = 'LVE' AND b.side = 'OFFENSE'`,
+         JOIN teams t ON t.team_id = b.team_id WHERE t.abbr = 'PCE' AND b.side = 'OFFENSE'`,
     );
     expect(rows.some((r) => Number(r['enabled']) === 0)).toBe(true);
     expect(rows.some((r) => Number(r['weight']) === 5)).toBe(true);
@@ -324,7 +324,7 @@ describe('App (T3-03, T3-04)', () => {
     await screen.findByText('保存しました。');
     const rows = await store.executor.query(
       `SELECT g.plan_json, o.abbr FROM gameplans g JOIN teams t ON t.team_id = g.team_id
-         JOIN teams o ON o.team_id = g.opponent_team_id WHERE t.abbr = 'LVE'`,
+         JOIN teams o ON o.team_id = g.opponent_team_id WHERE t.abbr = 'PCE'`,
     );
     expect(rows).toHaveLength(1);
     const saved = JSON.parse(String(rows[0]!['plan_json']));

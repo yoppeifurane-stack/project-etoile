@@ -35,7 +35,7 @@ describe('the year by the day (T6-03)', () => {
     expect(c0.date >= '2027-02-19' && c0.date <= '2027-02-25').toBe(true);
     // T6-04: the sky and the time, for display, the same each time it is asked.
     expect(['clear', 'rain', 'snow', 'fog']).toContain(c0.weather);
-    expect(c0).toMatchObject({ time: 'day', place: 'LVE', away: false });
+    expect(c0).toMatchObject({ time: 'day', place: 'PCE', away: false });
     expect((await run({ kind: 'calendar' })).data.weather).toBe(c0.weather);
     const d1 = (await run({ kind: 'advanceDay', action: 'TALK' })).data;
     expect(d1.calendar).toMatchObject({ date: c0.date, slot: 'NIGHT' });

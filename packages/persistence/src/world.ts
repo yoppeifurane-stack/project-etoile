@@ -55,7 +55,7 @@ export interface NewGameInput {
   /** The first season's year. */
   readonly year: number;
   readonly masterSeed: bigint;
-  /** The user's club (its league id, e.g. LVE). */
+  /** The user's club (its league id, e.g. PCE; LVE in saves from before ADR-020). */
   readonly userTeam: string;
   readonly difficulty: string;
   /** Every club's roster by club id. */

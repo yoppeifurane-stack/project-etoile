@@ -1,6 +1,6 @@
 /**
  * A new game's league (docs/02 §4.2, ADR-004, T3-03): every club's generated roster (with the
- * players' profiles) and starting chemistry, and the user's club in the Las Vegas slot with an
+ * players' profiles) and starting chemistry, and the user's club in its slot (Paris since ADR-020) with an
  * optional nickname. Since ADR-008 (T6-01) the user's club is a new expansion club: the club in
  * that slot through the generated decade leaves, and the user's roster comes from the expansion
  * draft, the main characters and undrafted rookies at the difficulty's starting TSI

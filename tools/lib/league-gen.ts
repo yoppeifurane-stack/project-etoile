@@ -18,7 +18,15 @@ import {
 } from '../../packages/content/src/index.ts';
 import { createRng, type Rng } from '../../packages/engine/src/index.ts';
 
-/** Cities of the generated divisions (the main clubs fill Soleil East and Lune West). */
+/**
+ * The Paris move (ADR-020, T14-01): divisions changed after the draw. The draw still runs on the
+ * divisions it was made with (`DRAWN_IN`), so names, colours, personalities and levels stay the
+ * same; only the division a club plays in moves (`MOVED_TO`).
+ */
+export const DRAWN_IN: Readonly<Record<string, string>> = { PCE: 'LUN_W', CHI: 'SOL_E' };
+export const MOVED_TO: Readonly<Record<string, string>> = { OKC: 'LUN_W' };
+
+/** Cities of the generated divisions (the main clubs filled Soleil East and Lune West at the draw). */
 export const GENERATED_DIVISIONS: Readonly<Record<string, readonly (readonly [string, string])[]>> =
   {
     SOL_N: [['PHI', 'Philadelphia'], ['PIT', 'Pittsburgh'], ['CLE', 'Cleveland'], ['DET', 'Detroit']],
@@ -79,7 +87,9 @@ const pick = <T>(rng: Rng, xs: readonly T[]): T => xs[rng.int(0, xs.length - 1)]
  */
 export function generateClubs(league: League, seed: bigint = LEAGUE_GEN_SEED): LeagueTeam[] {
   const rng = createRng(seed, 'league-gen');
-  const main = league.teams.filter((t) => t.main);
+  const main = league.teams
+    .filter((t) => t.main)
+    .map((t) => (DRAWN_IN[t.id] ? { ...t, division: DRAWN_IN[t.id]! } : t));
   const conferenceOf = new Map(
     league.conferences.flatMap((c) => c.divisions.map((d) => [d.id, c.id] as const)),
   );
@@ -159,5 +169,5 @@ export function generateClubs(league: League, seed: bigint = LEAGUE_GEN_SEED): L
       });
     });
   }
-  return out;
+  return out.map((t) => (MOVED_TO[t.id] ? { ...t, division: MOVED_TO[t.id]! } : t));
 }

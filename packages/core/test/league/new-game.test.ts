@@ -8,13 +8,13 @@ const c = content();
 const base = newGameLeague({ content: c, masterSeed: 5n, difficulty: 'NORMAL' });
 
 describe('new game league (T3-03)', () => {
-  it('32 rosters with chemistry; the user club is the Las Vegas slot', () => {
+  it('32 rosters with chemistry; the user club is the Paris slot (ADR-020)', () => {
     assert.equal(base.rosters.size, 32);
-    assert.equal(base.userTeam, 'LVE');
+    assert.equal(base.userTeam, 'PCE');
     // 31 AI clubs + the departed club's 45 players dispersed + the user's 45 new ones (ADR-010).
     const total = [...base.rosters.values()].reduce((s, r) => s + r.team.players.length, 0);
     assert.equal(total, 31 * 45 + 45 + 45);
-    assert.equal(base.rosters.get('LVE')!.team.players.length, 45);
+    assert.equal(base.rosters.get('PCE')!.team.players.length, 45);
     for (const r of base.rosters.values()) {
       assert.equal(r.profiles.size, r.team.players.length);
       assert.ok(Object.keys(r.team.chemistry ?? {}).length > 0);
@@ -25,12 +25,12 @@ describe('new game league (T3-03)', () => {
     const e = base.expansion;
     assert.equal(e.characters.size, 16);
     // 16 mains + 29 new players (ADR-011, T7-25); each new main holds her own ability.
-    assert.equal(base.rosters.get('LVE')!.team.players.length, 45);
+    assert.equal(base.rosters.get('PCE')!.team.players.length, 45);
     for (const ch of c.characters.filter((x) => x.ability)) {
-      const p = base.rosters.get('LVE')!.team.players.find((x) => x.id === e.characters.get(ch.id))!;
+      const p = base.rosters.get('PCE')!.team.players.find((x) => x.id === e.characters.get(ch.id))!;
       assert.ok(p.abilities.includes(ch.ability!), ch.id);
     }
-    const lve = base.rosters.get('LVE')!;
+    const lve = base.rosters.get('PCE')!;
     const eva = lve.team.players.find((p) => p.id === e.characters.get('eva'));
     assert.equal(eva?.name, 'Eva Carlisle');
     // Sunny and Isabela start at OLB (T7-25).
@@ -45,7 +45,7 @@ describe('new game league (T3-03)', () => {
     assert.equal(lve.profiles.get(eva!.id)!.potential, 'S');
     // Far under every AI club; nobody comes from them.
     assert.ok(e.tsi.user < e.tsi.aiMin - 5, JSON.stringify(e.tsi));
-    const aiIds = new Set([...base.rosters].filter(([id]) => id !== 'LVE').flatMap(([, r]) => r.team.players.map((p) => p.id)));
+    const aiIds = new Set([...base.rosters].filter(([id]) => id !== 'PCE').flatMap(([, r]) => r.team.players.map((p) => p.id)));
     assert.ok(lve.team.players.every((p) => !aiIds.has(p.id)));
     assert.equal(e.dispersal.length, 45);
   });
@@ -63,8 +63,8 @@ describe('new game league (T3-03)', () => {
       difficulty: 'NORMAL',
       nickname: ' Comètes ',
     });
-    const t = g.league.teams.find((x) => x.id === 'LVE')!;
-    assert.equal(t.name, 'Las Vegas Comètes');
+    const t = g.league.teams.find((x) => x.id === 'PCE')!;
+    assert.equal(t.name, 'Paris Comètes');
     assert.equal(t.nickname, 'Comètes');
     assert.ok(validNickname('Stars of Nevada'));
     assert.ok(!validNickname(''));
