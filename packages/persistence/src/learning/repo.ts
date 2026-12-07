@@ -24,7 +24,6 @@ import {
   type DayState,
   type Mode,
   type PartOfSpeech,
-  type PointType,
   type QueueCard,
   type RewardConfig,
   type SrsConfig,
@@ -251,13 +250,12 @@ async function maxSeenDate(db: SqlExecutor): Promise<string | null> {
 export async function walletBalances(db: SqlExecutor): Promise<Wallet> {
   const rows = await db.query('SELECT point_type, balance FROM wallet');
   const get = (t: string) => n(rows.find((r) => r['point_type'] === t)?.['balance']);
-  return { IT: get('IT'), TD: get('TD'), MP: get('MP'), ETOILE: get('ETOILE') };
+  return { PT: get('PT'), ETOILE: get('ETOILE') };
 }
 
 /** What a review did. */
 export interface ReviewOutcome {
   readonly rating: SrsRating;
-  readonly type: PointType;
   /** Points of the answer before the day (0 for an early card), and what reached the wallet. */
   readonly points: number;
   readonly earned: number;
@@ -288,7 +286,7 @@ export async function recordReview(
   );
   const rating = rateAnswer(a.verdict, a.responseMs, speedLines(times.map((t) => n(t['response_ms'])), cfg.srs));
   const next = reviewCard(memory, rating, a.now, cfg.srs);
-  const { type, points } = answerPoints({ mode, rating, wasDue, wasNew }, cfg.rewards);
+  const points = answerPoints({ mode, rating, wasDue, wasNew }, cfg.rewards);
 
   const maxSeen = await maxSeenDate(db);
   const date = countingDay(a.localDate, maxSeen, cfg.rewards);
@@ -306,25 +304,24 @@ export async function recordReview(
     const day = await dayState(db, date, cfg);
     const credit = creditDay(day, points, settings.bonusStrength, cfg.rewards);
     earned = credit.earned;
-    const col = `points_${type.toLowerCase()}`;
     if (!day.exists)
       st.push({
         sql: 'INSERT INTO daily_learning (local_date, rested_bonus_left, rested_rate) VALUES (?, ?, ?)',
         params: [date, day.restedLeft, day.restedRate],
       });
     st.push({
-      sql: `UPDATE daily_learning SET ${col} = ${col} + ?, capped = ?, rested_bonus_left = ?, reviews = reviews + 1,
+      sql: `UPDATE daily_learning SET points = points + ?, capped = ?, rested_bonus_left = ?, reviews = reviews + 1,
               new_cards = new_cards + ? WHERE local_date = ?`,
       params: [earned, credit.day.capped, credit.day.restedLeft, wasNew ? 1 : 0, date],
     });
     if (maxSeen === null || date > maxSeen) st.push({ sql: 'UPDATE learning_profile SET max_seen_date = ? WHERE id = 1', params: [date] });
     if (earned > 0) {
       const w = await walletBalances(db);
-      const added = addToWallet(w, type, earned, cfg.rewards);
+      const added = addToWallet(w, earned, cfg.rewards);
       overflow = added.overflow;
       st.push(
-        { sql: 'UPDATE wallet SET balance = ?, lifetime_earned = lifetime_earned + ? WHERE point_type = ?', params: [added.wallet[type], earned, type] },
-        { sql: `INSERT INTO wallet_ledger (at, point_type, delta, reason) VALUES (?, ?, ?, 'EARN')`, params: [a.now, type, earned - overflow * cfg.rewards.overflowRate] },
+        { sql: `UPDATE wallet SET balance = ?, lifetime_earned = lifetime_earned + ? WHERE point_type = 'PT'`, params: [added.wallet.PT, earned] },
+        { sql: `INSERT INTO wallet_ledger (at, point_type, delta, reason) VALUES (?, 'PT', ?, 'EARN')`, params: [a.now, earned - overflow * cfg.rewards.overflowRate] },
       );
       if (overflow > 0)
         st.push(
@@ -340,23 +337,9 @@ export async function recordReview(
             rating, was_due, was_new, points, point_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     params: [
       a.cardId, a.now, date ?? a.localDate, mode, a.verdict === 'WRONG' ? 0 : 1, a.verdict === 'ACCENT' ? 1 : 0, a.answerText ?? null,
-      Math.round(a.responseMs), RATINGS.indexOf(rating) + 1, wasDue ? 1 : 0, wasNew ? 1 : 0, earned, earned > 0 ? type : null,
+      Math.round(a.responseMs), RATINGS.indexOf(rating) + 1, wasDue ? 1 : 0, wasNew ? 1 : 0, earned, earned > 0 ? 'PT' : null,
     ],
   });
   await db.execBatch(st);
-  return { rating, type, points, earned, overflow, memory: next };
-}
-
-/** Exchanges points between types (docs/02 §10.4); false when not possible. */
-export async function exchangePoints(db: SqlExecutor, from: PointType, to: PointType, get: number, now: string, cfg: LearningNumbers): Promise<boolean> {
-  const w = await walletBalances(db);
-  const cost = get * cfg.rewards.exchangeRate;
-  if (from === to || get <= 0 || w[from] < cost || w[to] + get > cfg.rewards.walletCap) return false;
-  await db.execBatch([
-    { sql: 'UPDATE wallet SET balance = balance - ? WHERE point_type = ?', params: [cost, from] },
-    { sql: 'UPDATE wallet SET balance = balance + ? WHERE point_type = ?', params: [get, to] },
-    { sql: `INSERT INTO wallet_ledger (at, point_type, delta, reason) VALUES (?, ?, ?, 'EXCHANGE')`, params: [now, from, -cost] },
-    { sql: `INSERT INTO wallet_ledger (at, point_type, delta, reason) VALUES (?, ?, ?, 'EXCHANGE')`, params: [now, to, get] },
-  ]);
-  return true;
+  return { rating, points, earned, overflow, memory: next };
 }

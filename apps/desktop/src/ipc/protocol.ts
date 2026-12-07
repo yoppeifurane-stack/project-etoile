@@ -1006,7 +1006,8 @@ export interface LearningSpendJob {
   readonly kind: 'learningSpend';
   readonly ref: string;
   readonly action: SpendAction;
-  readonly type: 'IT' | 'TD' | 'MP';
+  /** The one kind of learning points (T12-19, ADR-019). */
+  readonly type: 'PT';
   readonly amount: number;
   readonly target: Record<string, unknown>;
 }
@@ -1018,20 +1019,33 @@ export interface TrainingSkill {
   readonly rank: string;
   readonly exp: number;
   readonly costs: readonly number[];
+  /** Points left to the skill's cap (the potential, T12-19); the cards show it as a band. */
+  readonly room: number;
 }
 
 export interface LearningUsesData {
+  /** The club's colours (the generated portraits on the player cards, T12-19). */
+  readonly club: Pick<ClubRef, 'colors'>;
   /** The special training's preview (T10-07): experience per use, the menus' skills, each player's skills. */
   readonly training: {
     readonly exp: number;
     readonly menus: Readonly<Record<string, readonly string[]>>;
     readonly players: Readonly<Record<number, Readonly<Record<string, TrainingSkill>>>>;
   };
-  readonly weekly: Readonly<Record<'IT' | 'TD' | 'MP', number>>;
-  readonly used: Readonly<Record<'IT' | 'TD' | 'MP', number>>;
-  readonly actions: Readonly<Partial<Record<SpendAction, { readonly type: 'IT' | 'TD' | 'MP'; readonly cost: number; readonly gain?: number }>>>;
-  /** `knacks`: the abilities a top-level knack lets the special training teach her (T6-11). */
-  readonly players: readonly { readonly id: number; readonly name: string; readonly position: string; readonly knacks?: readonly { readonly id: string; readonly name: string }[] }[];
+  /** Each use's cost, in the one kind of points (no weekly limit since T12-19, ADR-019). */
+  readonly actions: Readonly<Partial<Record<SpendAction, { readonly cost: number; readonly gain?: number }>>>;
+  /**
+   * The user's players as cards (T12-19): the face, the number, the OVR and its rank. `knacks`: the
+   * abilities a top-level knack lets the special training teach her (T6-11).
+   */
+  readonly players: readonly (MatchFace & {
+    readonly id: number;
+    readonly name: string;
+    readonly position: string;
+    readonly ovr: number;
+    readonly ovrRank: string;
+    readonly knacks?: readonly { readonly id: string; readonly name: string }[];
+  })[];
   readonly menus: readonly string[];
   readonly chemistry: readonly { readonly kind: string; readonly value: number }[];
   readonly familiarity: { readonly OFF: number; readonly DEF: number };

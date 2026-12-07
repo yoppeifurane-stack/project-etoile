@@ -15,16 +15,17 @@ describe('end summary (T9-05)', () => {
     expect(s).toEqual({ answered: 3, right: 2, accuracy: 67, words: ['a', 'b'], minutes: 2, seconds: 5 });
     expect(summarize([], 0).accuracy).toBe(0);
   });
-  it('suggests the cheapest affordable use of the kinds earned most, at most two', () => {
-    const actions = { A: { type: 'IT', cost: 30 }, B: { type: 'IT', cost: 10 }, C: { type: 'TD', cost: 40 }, D: { type: 'MP', cost: 5 } };
-    expect(suggestUses({ IT: 50, TD: 50, MP: 50 }, { IT: 3, TD: 9, MP: 1 }, actions)).toEqual([
-      { action: 'C', type: 'TD', cost: 40 },
-      { action: 'B', type: 'IT', cost: 10 },
+  it('after points were earned, the cheapest uses the wallet can pay for, at most two (one kind, T12-19)', () => {
+    const actions = { A: { cost: 30 }, B: { cost: 10 }, C: { cost: 40 }, D: { cost: 5 } };
+    expect(suggestUses({ PT: 35 }, 4, actions)).toEqual([
+      { action: 'D', cost: 5 },
+      { action: 'B', cost: 10 },
     ]);
-    // nothing earned of a kind, or nothing affordable: not suggested
-    expect(suggestUses({ IT: 5, TD: 0, MP: 0 }, { IT: 3, TD: 0, MP: 0 }, actions)).toEqual([]);
+    // nothing earned, or nothing affordable: not suggested
+    expect(suggestUses({ PT: 50 }, 0, actions)).toEqual([]);
+    expect(suggestUses({ PT: 4 }, 3, actions)).toEqual([]);
   });
   it('uses the real costs of content/learning.json', () => {
-    expect(suggestUses({ IT: 30, TD: 0, MP: 0 }, { IT: 1, TD: 0, MP: 0 })).toEqual([{ action: 'SPECIAL_TRAINING', type: 'IT', cost: 30 }]);
+    expect(suggestUses({ PT: 30 }, 1)).toEqual([{ action: 'SPECIAL_TRAINING', cost: 30 }]);
   });
 });

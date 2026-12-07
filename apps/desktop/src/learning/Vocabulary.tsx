@@ -16,7 +16,6 @@ import {
   type BonusStrength,
   type FrenchRank,
   type Mode,
-  type PointType,
   type Question,
   type QueueCard,
   type Verdict,
@@ -51,7 +50,7 @@ import { KEY_LAYER, typing, useKeyLayer, type KeyResult } from '../a11y/keys.ts'
 import { t, type MessageKey } from '../i18n/index.ts';
 import type { LearningApi, TodayView } from './api.ts';
 import { Feedback, GenderBadge, fmt } from './Card.tsx';
-import { Uses } from './Uses.tsx';
+import { POINT_ICON, Uses } from './Uses.tsx';
 import type { UsesApi } from './uses.ts';
 import { Loading } from '../ui/Loading.tsx';
 import { Button, Segmented, Toggle } from '../ui/controls.tsx';
@@ -135,8 +134,9 @@ export function estimateMinutes(due: number, fresh: number): number {
   return Math.max(1, Math.round((due * SECONDS_DUE + fresh * SECONDS_FRESH) / 60));
 }
 
-type Earned = Readonly<Record<PointType, number>>;
-const noPoints: Earned = { IT: 0, TD: 0, MP: 0 };
+/** The points a session earned (one kind since T12-19). */
+type Earned = number;
+const noPoints: Earned = 0;
 
 interface Session {
   readonly queue: readonly QueueCard[];
@@ -361,7 +361,7 @@ function Study({
           return api.answer(card.cardId, verdict, ms, text);
         }}
         onNext={(outcome) => {
-          const earned = outcome ? { ...session.earned, [outcome.type]: session.earned[outcome.type] + outcome.earned } : session.earned;
+          const earned = session.earned + (outcome?.earned ?? 0);
           // A card missed comes back once at the end of the session.
           const again = outcome?.rating === 'AGAIN' && session.queue.filter((c) => c.cardId === card.cardId).length < 2;
           const queue = again ? [...session.queue, { ...card, memory: outcome.memory }] : session.queue;
@@ -496,7 +496,7 @@ function Study({
       </div>
       <p>{t('learn.todayCards', { due: today.due.length, fresh: today.fresh.length })}</p>
       <p>{t('learn.dayPoints', { n: fmt(today.capped), cap: today.cap })}</p>
-      <p>{t('learn.wallet', { it: fmt(w.IT), td: fmt(w.TD), mp: fmt(w.MP), etoile: fmt(w.ETOILE) })}</p>
+      <p>{t('learn.wallet', { n: fmt(w.PT), etoile: fmt(w.ETOILE) })}</p>
       {!audio && <p className="note">{t('learn.noVoice')}</p>}
     </div>
   );
@@ -668,8 +668,8 @@ function QuestionView({
       <div className={`learn-card${item.gender && card.mode !== 'GENDER' ? ` gender-${item.gender}` : ''}`}>
         <div className="learn-card-head">
           <span className="ds-chip-static learn-mode-chip">{tk(`learn.mode.${card.mode}`)}</span>
-          <span className={`learn-card-points type-${worth.type}`} title={t('learn.dayPoints', { n: fmt(dayPoints), cap })}>
-            <Icon name="coin" size={16} /> {capLeft <= 0 ? t('learn.cardCapped') : worth.points > 0 ? t('learn.earned', { n: fmt(Math.min(worth.points, capLeft)), type: worth.type }) : t('learn.cardPractice')}
+          <span className="learn-card-points" title={t('learn.dayPoints', { n: fmt(dayPoints), cap })}>
+            <Icon name={POINT_ICON} size={16} /> {capLeft <= 0 ? t('learn.cardCapped') : worth > 0 ? t('learn.earned', { n: fmt(Math.min(worth, capLeft)) }) : t('learn.cardPractice')}
           </span>
           {item.gender && card.mode === 'RECOG' && p.kind === 'WORD' && <GenderBadge gender={item.gender} />}
         </div>

@@ -9,7 +9,7 @@ import type { GrowthUp, LearningSpendJob, LearningUsesData, SpendAction } from '
 
 export type SpendResult = 'OK' | 'SHORT' | string;
 
-/** What the use tab needs: the week's offer and a use. */
+/** What the use tab needs: the offer and a use. */
 export interface UsesApi {
   load(): Promise<LearningUsesData>;
   /** `onGrowth` gets what a use raised on the spot (the special training, T12-05). */
@@ -34,11 +34,11 @@ export function usesApi(
       const data = await run.uses();
       const def = data.actions[action];
       if (!def) return 'UNKNOWN_ACTION';
-      const sp = { ref: newRef(), type: def.type, amount: def.cost, action, target, now: clock().toISOString() };
+      const sp = { ref: newRef(), type: 'PT' as const, amount: def.cost, action, target, now: clock().toISOString() };
       if (!(await beginSpend(learning, sp, await gameKey(save)))) return 'SHORT';
       let grown: GrowthUp | undefined;
       try {
-        const r = await run.spend({ kind: 'learningSpend', ref: sp.ref, action, type: def.type, amount: def.cost, target });
+        const r = await run.spend({ kind: 'learningSpend', ref: sp.ref, action, type: 'PT', amount: def.cost, target });
         if (!r.ok) {
           await reconcileSpends(learning, save);
           return r.reason ?? 'REFUSED';

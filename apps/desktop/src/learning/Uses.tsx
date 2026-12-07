@@ -1,11 +1,12 @@
 /**
- * Using learning points (docs/02 §10.6, T5-08; rebuilt in T10-07, ADR-015): the three wallets large
- * with the week's uses left as dots, a big card for each use (icon, cost, effect in a line; dimmed
+ * Using learning points (docs/02 §10.6, T5-08; rebuilt in T10-07, ADR-015): the wallet large (one
+ * kind of points and no weekly limit since T12-19, ADR-019), a big card for each use (icon, cost, effect in a line; dimmed
  * with the reason when it cannot be used), and a sheet with the target, a preview and the button.
  * The special training shows the skills' experience with what this use adds lit up, 「あと○回で UP」
  * and 「使うと +1」; a use drops the wallet, grows the gauges and, since T12-05, raises the skills on the
  * spot: the stamp shows 「UP!」 with each attribute old→new and its rank, with a sound. The sheet stays
- * open for 「もう1回」.
+ * open for 「もう1回」. The player of the special training, coach teaching and overcoming is picked
+ * on her card (T12-19, `PlayerPick`).
  * @see docs/02_gdd.md §10.5–10.6, docs/06_ui_ux.md §4.15
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -18,6 +19,7 @@ import { RankBadge, UpBurst } from '../ui/status.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
 import { Button, Picker, Segmented } from '../ui/controls.tsx';
 import { director } from '../scene/director.ts';
+import { PlayerPick } from './PlayerPick.tsx';
 
 const tk = (k: string, v?: Readonly<Record<string, string | number>>) => t(k as MessageKey, v);
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
@@ -25,10 +27,8 @@ const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 /** The uses in the order of docs/02 §10.6 (coach teaching and overcoming T5-09). */
 export const USE_ORDER: readonly SpendAction[] = ['SPECIAL_TRAINING', 'COACH_TEACHING', 'OVERCOME', 'CHEMISTRY', 'FAMILIARITY', 'SCOUT_FOCUS', 'RUSH_BUILD', 'STAFF_TRAINING', 'FAN_EVENT'];
 
-type PointType = 'IT' | 'TD' | 'MP';
-const TYPES: readonly PointType[] = ['IT', 'TD', 'MP'];
-/** The wallets' icons: a person (individual), a link (team), a coin (management). */
-export const TYPE_ICON: Readonly<Record<PointType, IconName>> = { IT: 'person', TD: 'link', MP: 'coin' };
+/** The learning points' icon (one kind since T12-19). */
+export const POINT_ICON: IconName = 'coin';
 const ACTION_ICON: Readonly<Record<SpendAction, IconName>> = {
   SPECIAL_TRAINING: 'up',
   COACH_TEACHING: 'book',
@@ -77,19 +77,22 @@ export function trainingPreview(s: TrainingSkill, add: number): { points: number
   return { points, uses, fill, after };
 }
 
-/** Why a use cannot be bought now (the week's limit, the points, no target), or null. */
+/** Why a use cannot be bought now (the points, no target), or null. No weekly limit since T12-19. */
 export function blockedReason(a: SpendAction, data: LearningUsesData, w: Wallet): string | null {
   const def = data.actions[a];
   if (!def) return t('uses.refused.UNKNOWN_ACTION');
-  if (data.used[def.type] >= data.weekly[def.type]) return t('uses.weekDone');
-  if (w[def.type] < def.cost) return t('uses.short');
+  if (w.PT < def.cost) return t('uses.short');
   const none =
     (a === 'SPECIAL_TRAINING' && data.players.length === 0) ||
     (a === 'SCOUT_FOCUS' && data.prospects.length === 0) ||
     (a === 'RUSH_BUILD' && !data.building.some((b) => b.weeksLeft > 1)) ||
     (a === 'STAFF_TRAINING' && !data.staff.some((s) => !s.trained)) ||
     (a === 'COACH_TEACHING' && data.teaching.length === 0) ||
-    (a === 'OVERCOME' && data.red.length === 0);
+    (a === 'OVERCOME' && data.red.length === 0) ||
+    // T12-19: no weekly limit, so a use whose target is full (100) is not offered.
+    (a === 'CHEMISTRY' && !data.chemistry.some((c) => c.value < 100)) ||
+    (a === 'FAMILIARITY' && data.familiarity.OFF >= 100 && data.familiarity.DEF >= 100) ||
+    (a === 'FAN_EVENT' && data.popularity >= 100);
   return none ? t('uses.noTarget') : null;
 }
 
@@ -97,24 +100,14 @@ export function blockedReason(a: SpendAction, data: LearningUsesData, w: Wallet)
 export type PointsCue = (key: 'points.spend' | 'points.up') => void;
 const directorCue: PointsCue = (key) => director.cue(key, {});
 
-function Dots({ left, of }: { left: number; of: number }) {
+function WalletTile({ amount, drop }: { amount: number; drop: { n: number; key: number } | null }) {
   return (
-    <span className="use-dots" aria-label={t('uses.walletLeft', { n: left })}>
-      {Array.from({ length: of }, (_, i) => (
-        <span key={i} className={i < left ? 'on' : 'off'} aria-hidden="true">
-          {i < left ? '●' : '○'}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-function WalletTile({ type, amount, left, of, drop }: { type: PointType; amount: number; left: number; of: number; drop: { n: number; key: number } | null }) {
-  return (
-    <div className={`wallet wallet-${type}`}>
-      <Icon name={TYPE_ICON[type]} size={26} />
-      <span className="wallet-type">{type}</span>
-      <span className="wallet-amount" key={drop?.key ?? 0}>
+    <div className="wallet wallet-PT" aria-label={t('uses.walletLabel', { n: fmt(amount) })}>
+      <Icon name={POINT_ICON} size={26} />
+      <span className="wallet-type" aria-hidden="true">
+        {t('uses.wallet')}
+      </span>
+      <span className="wallet-amount" key={drop?.key ?? 0} aria-hidden="true">
         {fmt(amount)}
       </span>
       {drop && (
@@ -122,19 +115,18 @@ function WalletTile({ type, amount, left, of, drop }: { type: PointType; amount:
           {t('uses.spent', { n: fmt(drop.n) })}
         </span>
       )}
-      <Dots left={left} of={of} />
     </div>
   );
 }
 
-/** The points screen: the wallets, the uses and the sheet of one. @see docs/02_gdd.md §10.6 */
+/** The points screen: the wallet, the uses and the sheet of one. @see docs/02_gdd.md §10.6 */
 export function Uses({ api, wallet, onSpent, cue = directorCue }: { api: UsesApi; wallet: () => Promise<Wallet>; onSpent?: () => void; cue?: PointsCue }) {
   const [data, setData] = useState<LearningUsesData | null>(null);
   const [w, setW] = useState<Wallet | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState<SpendAction | null>(null);
-  const [drop, setDrop] = useState<{ type: PointType; n: number; key: number } | null>(null);
+  const [drop, setDrop] = useState<{ n: number; key: number } | null>(null);
   const [stamp, setStamp] = useState<{ key: number; growth: GrowthUp } | null>(null);
   const [usedHere, setUsedHere] = useState(0);
   const load = async () => {
@@ -156,7 +148,7 @@ export function Uses({ api, wallet, onSpent, cue = directorCue }: { api: UsesApi
       if (r === 'OK') {
         const def = data.actions[action]!;
         setMessage(t('uses.done', { name: tk(`uses.${action}.name`) }));
-        setDrop({ type: def.type, n: def.cost, key: Date.now() });
+        setDrop({ n: def.cost, key: Date.now() });
         setUsedHere((n) => n + 1);
         cue('points.spend');
         await load();
@@ -177,15 +169,11 @@ export function Uses({ api, wallet, onSpent, cue = directorCue }: { api: UsesApi
       setBusy(false);
     }
   };
-  const left = (type: PointType) => Math.max(0, data.weekly[type] - data.used[type]);
   return (
     <div className="learn-uses">
       <div className="wallets">
-        {TYPES.map((type) => (
-          <WalletTile key={type} type={type} amount={w[type]} left={left(type)} of={data.weekly[type]} drop={drop?.type === type ? drop : null} />
-        ))}
+        <WalletTile amount={w.PT} drop={drop} />
       </div>
-      <p className="visually-hidden">{t('uses.weekly', { it: left('IT'), td: left('TD'), mp: left('MP') })}</p>
       <p className="use-etoile help">
         <Icon name="star" size={14} /> {t('uses.etoile', { n: fmt(w.ETOILE) })}
       </p>
@@ -203,7 +191,7 @@ export function Uses({ api, wallet, onSpent, cue = directorCue }: { api: UsesApi
             <li key={a}>
               <button
                 type="button"
-                className={`use-card use-${def.type}`}
+                className="use-card"
                 disabled={reason !== null}
                 onClick={() => {
                   setOpen(a);
@@ -215,7 +203,7 @@ export function Uses({ api, wallet, onSpent, cue = directorCue }: { api: UsesApi
                 <Icon name={ACTION_ICON[a]} size={28} />
                 <span className="use-card-name">{tk(`uses.${a}.name`)}</span>
                 <span className="use-card-cost">
-                  <Icon name={TYPE_ICON[def.type]} size={14} /> {t('uses.cost', { type: def.type, cost: def.cost })}
+                  <Icon name={POINT_ICON} size={14} /> {t('uses.cost', { cost: def.cost })}
                 </span>
                 <span className="use-card-effect">{tk(`uses.${a}.short`)}</span>
                 {reason && <span className="use-card-reason">{reason}</span>}
@@ -228,7 +216,6 @@ export function Uses({ api, wallet, onSpent, cue = directorCue }: { api: UsesApi
         <UseRow
           action={open}
           cost={data.actions[open]!.cost}
-          type={data.actions[open]!.type}
           gain={data.actions[open]!.gain}
           data={data}
           blocked={blockedReason(open, data, w)}
@@ -236,7 +223,7 @@ export function Uses({ api, wallet, onSpent, cue = directorCue }: { api: UsesApi
           again={usedHere > 0}
           onUse={(target) => void use(open, target)}
           onClose={() => setOpen(null)}
-          wallet={<WalletTile type={data.actions[open]!.type} amount={w[data.actions[open]!.type]} left={left(data.actions[open]!.type)} of={data.weekly[data.actions[open]!.type]} drop={drop?.type === data.actions[open]!.type ? drop : null} />}
+          wallet={<WalletTile amount={w.PT} drop={drop} />}
           message={message}
           stamp={stamp}
         />
@@ -290,7 +277,6 @@ function TrainingRows({ skills, add, menu }: { skills: readonly (readonly [strin
 function UseRow({
   action,
   cost,
-  type,
   gain,
   data,
   blocked,
@@ -304,7 +290,6 @@ function UseRow({
 }: {
   action: SpendAction;
   cost: number;
-  type: PointType;
   gain: number | undefined;
   data: LearningUsesData;
   blocked: string | null;
@@ -333,9 +318,17 @@ function UseRow({
   const lesson = data.teaching[teach];
   const [learner, setLearner] = useState<number>(0);
   const pupil = lesson?.players.find((p) => p.id === learner) ?? lesson?.players[0];
-  const [red, setRed] = useState<number>(0);
+  // Overcoming (T12-19): her card, then which red ability when she has more than one.
+  const redPlayers = data.players.filter((p) => data.red.some((r) => r.playerId === p.id));
+  const [redPlayer, setRedPlayer] = useState<number>(redPlayers[0]?.id ?? 0);
+  const redsOf = data.red.filter((r) => r.playerId === redPlayer);
+  const [redAbility, setRedAbility] = useState<string>(redsOf[0]?.abilityId ?? '');
+  const redPick = redsOf.find((r) => r.abilityId === redAbility) ?? redsOf[0];
   const [knack, setKnack] = useState<string>('');
   const nameOf = (id: number) => data.players.find((p) => p.id === id);
+  /** A player's skills of a group (the special training's card and preview). */
+  const skillsOf = (id: number, m: string) =>
+    (data.training.menus[m] ?? []).map((a) => [a, data.training.players[id]?.[a]] as const).filter((x): x is readonly [string, TrainingSkill] => Boolean(x[1]));
   const label = tk(`uses.${action}.name`);
   let picker: ReactNode = null;
   let preview: ReactNode = null;
@@ -345,12 +338,6 @@ function UseRow({
     case 'SPECIAL_TRAINING':
       picker = (
         <>
-          <Picker
-            label={t('uses.player')}
-            value={String(player)}
-            options={data.players.map((p) => ({ id: String(p.id), label: `${p.position} ${p.name}` }))}
-            onChange={(id) => setPlayer(Number(id))}
-          />
           <div className="use-menus" role="radiogroup" aria-label={t('uses.menu')}>
             {data.menus.map((m) => (
               <button key={m} type="button" role="radio" aria-checked={menu === m} className="use-chip" onClick={() => setMenu(m)}>
@@ -358,6 +345,7 @@ function UseRow({
               </button>
             ))}
           </div>
+          <PlayerPick players={data.players} value={player} onChange={setPlayer} club={data.club} skills={(id) => skillsOf(id, menu)} />
           {(nameOf(player)?.knacks?.length ?? 0) > 0 && (
             <Picker
               label={t('uses.knack')}
@@ -370,7 +358,7 @@ function UseRow({
       );
       target = player ? { playerId: player, menu, ...(knack && nameOf(player)?.knacks?.some((k) => k.id === knack) ? { knack } : {}) } : null;
       {
-        const skills = (data.training.menus[menu] ?? []).map((a) => [a, data.training.players[player]?.[a]] as const).filter((x): x is readonly [string, TrainingSkill] => Boolean(x[1]));
+        const skills = skillsOf(player, menu);
         before = skills.map(([, s]) => s);
         preview = skills.length > 0 && (
           <>
@@ -481,14 +469,12 @@ function UseRow({
               options={data.teaching.map((o, i) => ({ id: String(i), label: t('uses.teachOption', { staff: o.staff, ability: o.ability, rarity: tk(`rarity.${o.rarity}`) }) }))}
               onChange={(i) => setTeach(Number(i))}
             />
-            <Picker
-              label={t('uses.player')}
-              value={String(pupil.id)}
-              options={lesson.players.map((p) => ({
-                id: String(p.id),
-                label: t('uses.teachPlayer', { pos: nameOf(p.id)?.position ?? '', name: nameOf(p.id)?.name ?? String(p.id), pct: Math.round(p.chance * 100) }),
-              }))}
-              onChange={(id) => setLearner(Number(id))}
+            <PlayerPick
+              players={lesson.players.flatMap((p) => nameOf(p.id) ?? [])}
+              value={pupil.id}
+              onChange={setLearner}
+              club={data.club}
+              chance={(id) => lesson.players.find((p) => p.id === id)?.chance}
             />
           </>
         );
@@ -499,14 +485,29 @@ function UseRow({
         data.red.length === 0 ? (
           <span className="note">{t('uses.noRed')}</span>
         ) : (
-          <Picker
-            label={t('uses.red')}
-            value={String(red)}
-            options={data.red.map((r, i) => ({ id: String(i), label: t('uses.redOption', { player: r.player, ability: r.ability }) }))}
-            onChange={(i) => setRed(Number(i))}
-          />
+          <>
+            <PlayerPick
+              players={redPlayers}
+              value={redPlayer}
+              onChange={(id) => {
+                setRedPlayer(id);
+                setRedAbility(data.red.find((r) => r.playerId === id)?.abilityId ?? '');
+              }}
+              club={data.club}
+              reds={(id) => data.red.filter((r) => r.playerId === id).map((r) => r.ability)}
+            />
+            {redsOf.length > 1 && (
+              <div className="use-menus" role="radiogroup" aria-label={t('uses.pick.whichRed')}>
+                {redsOf.map((r) => (
+                  <button key={r.abilityId} type="button" role="radio" aria-checked={redPick?.abilityId === r.abilityId} className="use-chip" onClick={() => setRedAbility(r.abilityId)}>
+                    {r.ability}
+                  </button>
+                ))}
+              </div>
+            )}
+          </>
         );
-      target = data.red[red] ? { playerId: data.red[red].playerId, abilityId: data.red[red].abilityId } : null;
+      target = redPick ? { playerId: redPick.playerId, abilityId: redPick.abilityId } : null;
       break;
     case 'FAN_EVENT':
       picker = <GainBar label={t('uses.popularity', { n: data.popularity })} value={data.popularity} gain={gain ?? 0} />;
@@ -527,7 +528,7 @@ function UseRow({
             </p>
           )}
           <Button variant="primary" big className="use-go" disabled={busy || blocked !== null || target === null} onClick={() => target && onUse(target, before)}>
-            {blocked ?? t(again ? 'uses.again' : 'uses.use', { cost, type })}
+            {blocked ?? t(again ? 'uses.again' : 'uses.use', { cost })}
           </Button>
         </>
       }
@@ -535,7 +536,7 @@ function UseRow({
       <div className="use-row">
         <div className="wallets wallets-small">{wallet}</div>
         <p className="use-effect">
-          <Icon name={TYPE_ICON[type]} size={16} /> <strong>{t('uses.cost', { type, cost })}</strong> {tk(`uses.${action}.effect`)}
+          <Icon name={POINT_ICON} size={16} /> <strong>{t('uses.cost', { cost })}</strong> {tk(`uses.${action}.effect`)}
         </p>
         <div className="use-picker">{picker}</div>
         {preview}

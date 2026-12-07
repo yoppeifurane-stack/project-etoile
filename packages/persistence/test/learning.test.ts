@@ -11,7 +11,7 @@ import {
   beginSpend,
   DEFAULT_MODES,
   enabledItems,
-  exchangePoints,
+  LEARNING_MIGRATIONS,
   gameKey,
   installDeck,
   learningSettings,
@@ -100,9 +100,9 @@ describe('learning.db', () => {
     const first = (await todaysCards(db, NOW, '2027-01-05', cfg)).fresh[0]!;
     const r = await recordReview(db, { cardId: first.cardId, verdict: 'CORRECT', responseMs: 2000, now: NOW, localDate: '2027-01-05' }, cfg);
     assert.equal(r.rating, 'GOOD');
-    assert.equal(r.type, 'IT');
     assert.equal(r.earned, 3);
-    assert.equal((await walletBalances(db)).IT, 3);
+    assert.equal((await walletBalances(db)).PT, 3);
+    assert.deepEqual(await db.query(`SELECT points, capped FROM daily_learning`), [{ points: 3, capped: 3 }]);
     // The same card again before it is due: free practice.
     const again = await recordReview(db, { cardId: first.cardId, verdict: 'CORRECT', responseMs: 2000, now: later(1), localDate: '2027-01-05' }, cfg);
     assert.equal(again.earned, 0);
@@ -173,12 +173,57 @@ describe('learning.db', () => {
     assert.equal(back.earned, 0, 'the date put back is on the 5th, already capped');
   });
 
-  it('exchanges 2:1', async () => {
-    const db = await learningDb();
-    await db.execBatch([{ sql: `UPDATE wallet SET balance = 100 WHERE point_type = 'IT'` }]);
-    assert.equal(await exchangePoints(db, 'IT', 'TD', 30, NOW, cfg), true);
-    assert.deepEqual(await walletBalances(db), { IT: 40, TD: 30, MP: 0, ETOILE: 0 });
-    assert.equal(await exchangePoints(db, 'IT', 'TD', 30, NOW, cfg), false);
+});
+
+describe('one kind of points (T12-19, ADR-019): learning.db 0005', () => {
+  /** A learning.db as before T12-19 (migrations 0001–0004) with three wallets and a pending spend. */
+  async function oldDb(it: number, td: number, mp: number) {
+    const db = nodeSqliteExecutor();
+    await migrate(db, LEARNING_MIGRATIONS.slice(0, 4));
+    await db.execBatch([
+      { sql: `UPDATE wallet SET balance = ?, lifetime_earned = ? WHERE point_type = 'IT'`, params: [it, it + 100] },
+      { sql: `UPDATE wallet SET balance = ?, lifetime_earned = ? WHERE point_type = 'TD'`, params: [td, td] },
+      { sql: `UPDATE wallet SET balance = ?, lifetime_earned = ? WHERE point_type = 'MP'`, params: [mp, mp] },
+      { sql: `UPDATE wallet SET balance = 2 WHERE point_type = 'ETOILE'` },
+      { sql: `INSERT INTO daily_learning (local_date, points_it, points_td, points_mp, capped, reviews) VALUES ('2027-01-04', 10, 4, 2, 16, 8)` },
+    ]);
+    return db;
+  }
+  it('adds the three wallets up into one, keeps the day and the ledger adding up', async () => {
+    const db = await oldDb(1200, 800, 300);
+    await migrateLearning(db);
+    assert.deepEqual(await walletBalances(db), { PT: 2300, ETOILE: 2 });
+    assert.deepEqual(await db.query(`SELECT point_type FROM wallet ORDER BY point_type`), [{ point_type: 'ETOILE' }, { point_type: 'PT' }]);
+    assert.deepEqual(await db.query(`SELECT lifetime_earned FROM wallet WHERE point_type = 'PT'`), [{ lifetime_earned: 2400 }]);
+    assert.deepEqual(await db.query(`SELECT points, capped FROM daily_learning`), [{ points: 16, capped: 16 }]);
+    const ledger = await db.query(`SELECT point_type, SUM(delta) AS d FROM wallet_ledger WHERE reason = 'MERGE' GROUP BY point_type ORDER BY point_type`);
+    assert.deepEqual(ledger, [
+      { point_type: 'IT', d: -1200 },
+      { point_type: 'MP', d: -300 },
+      { point_type: 'PT', d: 2300 },
+      { point_type: 'TD', d: -800 },
+    ]);
+  });
+  it('above 4,500, étoiles at 10:1 (the rule of earning)', async () => {
+    const db = await oldDb(2000, 1500, 1500);
+    await migrateLearning(db);
+    assert.deepEqual(await walletBalances(db), { PT: 4500, ETOILE: 52 });
+    assert.deepEqual(await db.query(`SELECT delta FROM wallet_ledger WHERE reason = 'OVERFLOW'`), [{ delta: 50 }]);
+  });
+  it('a fresh learning.db has the one wallet', async () => {
+    assert.deepEqual(await walletBalances(await learningDb()), { PT: 0, ETOILE: 0 });
+  });
+  it('a pending spend of an old kind: confirmed if the save has it, else refunded in the one kind', async () => {
+    const learn = await oldDb(100, 100, 100);
+    const save = await tinySave();
+    const key = await gameKey(save);
+    await beginSpend(learn, { ref: 'old-a', type: 'MP' as never, amount: 40, action: 'SCOUT_FOCUS', target: {}, now: NOW }, key);
+    await beginSpend(learn, { ref: 'old-b', type: 'IT' as never, amount: 30, action: 'SPECIAL_TRAINING', target: {}, now: NOW }, key);
+    await save.execBatch([{ sql: `INSERT INTO learning_spends (ref, team_id, season_id, turn_index, point_type, amount, action, target_json, status) VALUES ('old-a', 1, 1, 3, 'MP', 40, 'SCOUT_FOCUS', '{}', 'APPLIED')` }]);
+    await migrateLearning(learn);
+    assert.equal((await walletBalances(learn)).PT, 100 + 100 + 100 - 40 - 30);
+    assert.deepEqual(await reconcileSpends(learn, save), { confirmed: 1, cancelled: 1 });
+    assert.equal((await walletBalances(learn)).PT, 300 - 40);
   });
 });
 
@@ -186,10 +231,10 @@ describe('the two-phase spend (docs/08 §11.1)', () => {
   it('debits the wallet and records the same ref in the save, with the effect', async () => {
     const learn = await learningDb();
     const save = await tinySave();
-    await learn.execBatch([{ sql: `UPDATE wallet SET balance = 100 WHERE point_type = 'IT'` }]);
-    const sp = { ref: 'r1', type: 'IT' as const, amount: 30, action: 'SPECIAL_TRAINING', target: { playerId: 9 }, now: NOW };
+    await learn.execBatch([{ sql: `UPDATE wallet SET balance = 100 WHERE point_type = 'PT'` }]);
+    const sp = { ref: 'r1', type: 'PT' as const, amount: 30, action: 'SPECIAL_TRAINING', target: { playerId: 9 }, now: NOW };
     assert.equal(await spendPoints(learn, save, sp, [{ sql: 'CREATE TABLE effect_done (x)' }]), true);
-    assert.equal((await walletBalances(learn)).IT, 70);
+    assert.equal((await walletBalances(learn)).PT, 70);
     assert.deepEqual(await learn.query(`SELECT status FROM wallet_ledger WHERE ref = 'r1'`), [{ status: 'CONFIRMED' }]);
     assert.deepEqual(await save.query(`SELECT status, turn_index, amount FROM learning_spends WHERE ref = 'r1'`), [{ status: 'APPLIED', turn_index: 3, amount: 30 }]);
     assert.equal(await spendPoints(learn, save, { ...sp, ref: 'r2', amount: 80 }, []), false, 'short');
@@ -198,10 +243,10 @@ describe('the two-phase spend (docs/08 §11.1)', () => {
   it('a failed save batch gives the points back', async () => {
     const learn = await learningDb();
     const save = await tinySave();
-    await learn.execBatch([{ sql: `UPDATE wallet SET balance = 50 WHERE point_type = 'TD'` }]);
-    const sp = { ref: 'r3', type: 'TD' as const, amount: 40, action: 'CHEMISTRY', target: {}, now: NOW };
+    await learn.execBatch([{ sql: `UPDATE wallet SET balance = 50 WHERE point_type = 'PT'` }]);
+    const sp = { ref: 'r3', type: 'PT' as const, amount: 40, action: 'CHEMISTRY', target: {}, now: NOW };
     await assert.rejects(spendPoints(learn, save, sp, [{ sql: 'INSERT INTO no_such_table VALUES (1)' }]));
-    assert.equal((await walletBalances(learn)).TD, 50);
+    assert.equal((await walletBalances(learn)).PT, 50);
     assert.deepEqual(await learn.query(`SELECT status FROM wallet_ledger WHERE ref = 'r3'`), [{ status: 'CANCELLED' }]);
   });
 
@@ -209,14 +254,14 @@ describe('the two-phase spend (docs/08 §11.1)', () => {
     const learn = await learningDb();
     const save = await tinySave();
     const key = await gameKey(save);
-    await learn.execBatch([{ sql: `UPDATE wallet SET balance = 200 WHERE point_type = 'MP'` }]);
-    const sp = (ref: string) => ({ ref, type: 'MP' as const, amount: 40, action: 'SCOUT', target: {}, now: NOW });
+    await learn.execBatch([{ sql: `UPDATE wallet SET balance = 200 WHERE point_type = 'PT'` }]);
+    const sp = (ref: string) => ({ ref, type: 'PT' as const, amount: 40, action: 'SCOUT', target: {}, now: NOW });
     await beginSpend(learn, sp('a'), key); // crashed after the save's batch
-    await save.execBatch([{ sql: `INSERT INTO learning_spends (ref, team_id, season_id, turn_index, point_type, amount, action, target_json, status) VALUES ('a', 1, 1, 3, 'MP', 40, 'SCOUT', '{}', 'APPLIED')` }]);
+    await save.execBatch([{ sql: `INSERT INTO learning_spends (ref, team_id, season_id, turn_index, point_type, amount, action, target_json, status) VALUES ('a', 1, 1, 3, 'PT', 40, 'SCOUT', '{}', 'APPLIED')` }]);
     await beginSpend(learn, sp('b'), key); // crashed before it
     await beginSpend(learn, sp('c'), 'another-game');
     assert.deepEqual(await reconcileSpends(learn, save), { confirmed: 1, cancelled: 1 });
-    assert.equal((await walletBalances(learn)).MP, 200 - 40 - 40);
+    assert.equal((await walletBalances(learn)).PT, 200 - 40 - 40);
     assert.deepEqual(await learn.query(`SELECT ref, status FROM wallet_ledger ORDER BY entry_id`), [
       { ref: 'a', status: 'CONFIRMED' },
       { ref: 'b', status: 'CANCELLED' },

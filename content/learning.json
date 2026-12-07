@@ -30,9 +30,8 @@
       "max": 0.75,
       "first": 60
     },
-    "walletCap": 1500,
+    "walletCap": 4500,
     "overflowRate": 10,
-    "exchangeRate": 2,
     "strength": {
       "STANDARD": 1,
       "MODEST": 0.5,
@@ -41,19 +40,12 @@
     "futureDays": 366
   },
   "uses": {
-    "weekly": {
-      "IT": 5,
-      "TD": 2,
-      "MP": 2
-    },
     "actions": {
       "SPECIAL_TRAINING": {
-        "type": "IT",
         "cost": 30,
         "exp": 150
       },
       "COACH_TEACHING": {
-        "type": "IT",
         "cost": 200,
         "weeks": 4,
         "teaching": {
@@ -65,37 +57,30 @@
         }
       },
       "OVERCOME": {
-        "type": "IT",
         "cost": 40,
         "chance": 0.1
       },
       "CHEMISTRY": {
-        "type": "TD",
         "cost": 40,
         "gain": 5
       },
       "FAMILIARITY": {
-        "type": "TD",
         "cost": 50,
         "gain": 4
       },
       "SCOUT_FOCUS": {
-        "type": "MP",
         "cost": 40,
         "prospects": 3
       },
       "RUSH_BUILD": {
-        "type": "MP",
         "cost": 100,
         "weeks": 1
       },
       "STAFF_TRAINING": {
-        "type": "MP",
         "cost": 120,
         "gain": 1
       },
       "FAN_EVENT": {
-        "type": "MP",
         "cost": 60,
         "gain": 3
       }

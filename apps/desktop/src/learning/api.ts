@@ -25,7 +25,6 @@ import {
   enabledItems,
   learnedItems,
   learnedWords,
-  exchangePoints,
   partnerKey,
   rankSeen,
   setPartnerKey,
@@ -105,7 +104,6 @@ export interface LearningApi {
   importCsv(name: string, text: string): Promise<{ added: number; issues: CsvIssue[] }>;
   settings(): Promise<LearningSettings>;
   saveSettings(s: LearningSettings): Promise<void>;
-  exchange(from: 'IT' | 'TD' | 'MP', to: 'IT' | 'TD' | 'MP', get: number): Promise<boolean>;
   /** The French rank (T12-07) and the step last shown; `markRank` records one as shown. */
   rank(): Promise<RankView>;
   markRank(cefr: Cefr): Promise<void>;
@@ -182,7 +180,6 @@ export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date(
     },
     settings: async () => (await ready(), learningSettings(db, cfg)),
     saveSettings: (s) => saveLearningSettings(db, s),
-    exchange: (from, to, get) => exchangePoints(db, from, to, get, now(), cfg),
     rank: async () => {
       await ready();
       const rank = frenchRank(await learnedWords(db, cfg.rank), cfg.rank);

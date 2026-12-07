@@ -30,10 +30,10 @@ describe('the learning card (T9-03)', () => {
   it('after an answer: the verdict with the points, the word with its article and sound, the meaning, the example', () => {
     const said: string[] = [];
     render(
-      <Feedback item={noun} verdict="CORRECT" outcome={{ earned: 3, points: 3, type: 'IT' } as never} say={(s) => said.push(s)} />,
+      <Feedback item={noun} verdict="CORRECT" outcome={{ earned: 3, points: 3 } as never} say={(s) => said.push(s)} />,
     );
     expect(screen.getByText('✔ 正解')).toBeTruthy();
-    expect(screen.getByText('+3 IT')).toBeTruthy();
+    expect(screen.getByText('+3ポイント')).toBeTruthy();
     expect(screen.getByText('la défense').getAttribute('lang')).toBe('fr');
     expect(screen.getByText('/de.fɑ̃s/')).toBeTruthy();
     expect(screen.getByText('♀ 女性名詞')).toBeTruthy();

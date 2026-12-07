@@ -1512,9 +1512,7 @@ label.block {
 .learn-mode-name { font-size: 1.05rem; font-weight: 700; line-height: 1.2; }
 .learn-mode-cards { font-size: 0.85rem; opacity: 0.85; }
 .learn-mode-points { display: inline-flex; align-items: center; gap: 4px; font-size: 0.9rem; font-weight: 700; }
-.learn-mode-points.type-IT { color: #2f6fd0; }
-.learn-mode-points.type-TD { color: #1f8a5a; }
-.learn-mode-points.type-MP { color: #b07a10; }
+.learn-mode-points { color: var(--ds-violet-2, #6a37b0); }
 .learn-rankup { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(10, 16, 32, 0.6); animation: learn-rankup-in 300ms ease-out; }
 .learn-rankup-card { width: min(100%, 22rem); padding: 20px; border-radius: 18px; text-align: center; background: var(--surface); color: var(--text); animation: learn-rankup-pop 600ms cubic-bezier(0.2, 1.4, 0.4, 1); }
 .learn-rankup-title { margin: 0; font-size: 1.5rem; font-weight: 800; color: var(--gold); }
@@ -3373,10 +3371,10 @@ body {
   }
 }
 
-/* T10-07 (ADR-015): 「ポイントを使う」 — wallets, dots, big cards, the sheet with the preview, the stamp. */
+/* T10-07 (ADR-015): 「ポイントを使う」 — the wallet (one since T12-19), big cards, the sheet with the preview, the stamp. */
 .wallets {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   margin: 4px 0 6px;
 }
@@ -3384,7 +3382,7 @@ body {
   position: relative;
   display: grid;
   grid-template-columns: auto 1fr;
-  grid-template-areas: 'icon type' 'amount amount' 'dots dots';
+  grid-template-areas: 'icon type' 'amount amount';
   align-items: center;
   gap: 2px 6px;
   padding: 8px 10px;
@@ -3394,14 +3392,8 @@ body {
   border-top: 4px solid var(--wallet);
   overflow: hidden;
 }
-.wallet-IT {
-  --wallet: #e5484d;
-}
-.wallet-TD {
-  --wallet: #2f7be0;
-}
-.wallet-MP {
-  --wallet: #36a862;
+.wallet-PT {
+  --wallet: var(--ds-violet-2, #6a37b0);
 }
 .wallet > .icon {
   grid-area: icon;
@@ -3448,15 +3440,6 @@ body {
     transform: translateY(-22px);
   }
 }
-.use-dots {
-  grid-area: dots;
-  letter-spacing: 2px;
-  color: var(--wallet, var(--accent));
-  font-size: 0.95rem;
-}
-.use-dots .off {
-  opacity: 0.35;
-}
 .use-etoile {
   margin: 0 0 6px;
 }
@@ -3483,14 +3466,8 @@ body {
   border-left: 5px solid var(--wallet);
   background: var(--surface);
 }
-.use-card.use-IT {
-  --wallet: #e5484d;
-}
-.use-card.use-TD {
-  --wallet: #2f7be0;
-}
-.use-card.use-MP {
-  --wallet: #36a862;
+.use-card {
+  --wallet: var(--ds-violet-2, #6a37b0);
 }
 .use-card > .icon {
   grid-area: icon;

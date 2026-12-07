@@ -1,11 +1,12 @@
 /**
  * Rewards (T5-03): points of an answer, the daily cap, the rested bonus, the wallet (cap and
- * overflow into étoiles), the 2:1 exchange, the bonus strength setting and the date guard.
+ * overflow into étoiles), the bonus strength setting and the date guard. One kind of points since
+ * T12-19 (ADR-019): no exchange.
  * Days are the device's local dates 'YYYY-MM-DD', given by the caller.
  * @see docs/02_gdd.md §10.4–10.5, §10.7, docs/05_balance.md §8.2
  */
 import type { SrsRating } from './schedule.ts';
-import { MODE_POINTS, POINT_TYPES, TYPED_MODES, type Mode, type PointType } from './types.ts';
+import { POINT, TYPED_MODES, type Mode } from './types.ts';
 
 export const BONUS_STRENGTHS = ['STANDARD', 'MODEST', 'DISPLAY_ONLY'] as const;
 export type BonusStrength = (typeof BONUS_STRENGTHS)[number];
@@ -18,7 +19,6 @@ export interface RewardConfig {
   readonly rested: { readonly perDay: number; readonly max: number; readonly first: number };
   readonly walletCap: number;
   readonly overflowRate: number;
-  readonly exchangeRate: number;
   readonly strength: Readonly<Record<BonusStrength, number>>;
   readonly futureDays: number;
 }
@@ -29,11 +29,10 @@ export interface RewardConfig {
  * `base.NEW`.
  * @see docs/02 §10.4
  */
-export function answerPoints(a: { mode: Mode; rating: SrsRating; wasDue: boolean; wasNew: boolean }, cfg: RewardConfig): { type: PointType; points: number } {
-  const type = MODE_POINTS[a.mode];
-  if (!a.wasDue && !a.wasNew) return { type, points: 0 };
+export function answerPoints(a: { mode: Mode; rating: SrsRating; wasDue: boolean; wasNew: boolean }, cfg: RewardConfig): number {
+  if (!a.wasDue && !a.wasNew) return 0;
   const base = a.wasNew && a.rating !== 'AGAIN' ? cfg.base.NEW : cfg.base[a.rating];
-  return { type, points: base * (TYPED_MODES.has(a.mode) ? cfg.typedFactor : 1) };
+  return base * (TYPED_MODES.has(a.mode) ? cfg.typedFactor : 1);
 }
 
 const dayNumber = (d: string) => Date.parse(`${d}T00:00:00Z`) / 86_400_000;
@@ -82,30 +81,29 @@ export function creditDay(day: DayState, points: number, strength: BonusStrength
   return { day: { ...day, capped: day.capped + counted, restedLeft: day.restedLeft - rested }, earned };
 }
 
-export const WALLET_TYPES = [...POINT_TYPES, 'ETOILE'] as const;
+export const WALLET_TYPES = [POINT, 'ETOILE'] as const;
 export type WalletType = (typeof WALLET_TYPES)[number];
 export type Wallet = Readonly<Record<WalletType, number>>;
 
-export const emptyWallet = (): Wallet => ({ IT: 0, TD: 0, MP: 0, ETOILE: 0 });
+export const emptyWallet = (): Wallet => ({ PT: 0, ETOILE: 0 });
 
 /**
- * Adds points of a type; above the cap of the type they go into étoiles at `overflowRate`:1.
+ * Adds points; above the wallet's cap they go into étoiles at `overflowRate`:1.
  * @see docs/02 §10.5
  */
-export function addToWallet(w: Wallet, type: PointType, amount: number, cfg: RewardConfig): { wallet: Wallet; overflow: number } {
-  const room = Math.max(0, cfg.walletCap - w[type]);
+export function addToWallet(w: Wallet, amount: number, cfg: RewardConfig): { wallet: Wallet; overflow: number } {
+  const room = Math.max(0, cfg.walletCap - w.PT);
   const kept = Math.min(amount, room);
   const overflow = (amount - kept) / cfg.overflowRate;
-  return { wallet: { ...w, [type]: w[type] + kept, ETOILE: w.ETOILE + overflow }, overflow };
+  return { wallet: { PT: w.PT + kept, ETOILE: w.ETOILE + overflow }, overflow };
 }
 
 /**
- * Exchanges points between types at `exchangeRate`:1 (`get` of `to` for `get` × rate of `from`).
- * Null when `from` is short or `to` would pass its cap.
- * @see docs/02 §10.4
+ * The wallet of before T12-19 (IT, TD, MP) as one (ADR-019): the three balances added up; above the
+ * cap, étoiles at `overflowRate`:1 — the same rule as earning. learning.db's migration 0005 does
+ * the same in SQL.
+ * @see docs/02 §10.5, docs/08 §11
  */
-export function exchange(w: Wallet, from: PointType, to: PointType, get: number, cfg: RewardConfig): Wallet | null {
-  const cost = get * cfg.exchangeRate;
-  if (from === to || get <= 0 || w[from] < cost || w[to] + get > cfg.walletCap) return null;
-  return { ...w, [from]: w[from] - cost, [to]: w[to] + get };
+export function mergeWallets(old: { readonly IT: number; readonly TD: number; readonly MP: number; readonly ETOILE: number }, cfg: RewardConfig): { wallet: Wallet; overflow: number } {
+  return addToWallet({ PT: 0, ETOILE: old.ETOILE }, old.IT + old.TD + old.MP, cfg);
 }

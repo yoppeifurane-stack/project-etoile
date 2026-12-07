@@ -1,27 +1,28 @@
 /**
- * T5-03: points, the daily cap, the rested bonus, the wallet, the exchange, the date guard.
+ * T5-03: points, the daily cap, the rested bonus, the wallet, the date guard. T12-19: one kind of
+ * points, one cap of 4,500, the old three wallets merged.
  * @see docs/02 §10.4–10.5, docs/05 §8.2
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { addToWallet, answerPoints, countingDay, creditDay, emptyWallet, exchange, startDay, type RewardConfig } from '../src/index.ts';
+import { addToWallet, answerPoints, countingDay, creditDay, emptyWallet, mergeWallets, startDay, type RewardConfig } from '../src/index.ts';
 
 const cfg = (JSON.parse(readFileSync(new URL('../../../content/learning.json', import.meta.url), 'utf8')) as { rewards: RewardConfig }).rewards;
 
 describe('points of an answer (docs/02 §10.4)', () => {
-  it('base by rating × 1.5 for typed forms; the type by form', () => {
-    assert.deepEqual(answerPoints({ mode: 'RECOG', rating: 'GOOD', wasDue: true, wasNew: false }, cfg), { type: 'IT', points: 2 });
-    assert.deepEqual(answerPoints({ mode: 'RECALL', rating: 'HARD', wasDue: true, wasNew: false }, cfg), { type: 'TD', points: 1.5 });
-    assert.deepEqual(answerPoints({ mode: 'CONTEXT', rating: 'AGAIN', wasDue: true, wasNew: false }, cfg), { type: 'MP', points: 0.5 });
+  it('base by rating × 1.5 for typed forms (one kind of points, T12-19)', () => {
+    assert.equal(answerPoints({ mode: 'RECOG', rating: 'GOOD', wasDue: true, wasNew: false }, cfg), 2);
+    assert.equal(answerPoints({ mode: 'RECALL', rating: 'HARD', wasDue: true, wasNew: false }, cfg), 1.5);
+    assert.equal(answerPoints({ mode: 'CONTEXT', rating: 'AGAIN', wasDue: true, wasNew: false }, cfg), 0.5);
   });
   it('a new card right the first time is 3 (× 1.5 typed); wrong is Again', () => {
-    assert.equal(answerPoints({ mode: 'RECOG', rating: 'EASY', wasDue: false, wasNew: true }, cfg).points, 3);
-    assert.equal(answerPoints({ mode: 'DICTATION', rating: 'GOOD', wasDue: false, wasNew: true }, cfg).points, 4.5);
-    assert.equal(answerPoints({ mode: 'RECOG', rating: 'AGAIN', wasDue: false, wasNew: true }, cfg).points, 0.5);
+    assert.equal(answerPoints({ mode: 'RECOG', rating: 'EASY', wasDue: false, wasNew: true }, cfg), 3);
+    assert.equal(answerPoints({ mode: 'DICTATION', rating: 'GOOD', wasDue: false, wasNew: true }, cfg), 4.5);
+    assert.equal(answerPoints({ mode: 'RECOG', rating: 'AGAIN', wasDue: false, wasNew: true }, cfg), 0.5);
   });
   it('an early card is 0 (rule 9)', () => {
-    assert.equal(answerPoints({ mode: 'RECALL', rating: 'EASY', wasDue: false, wasNew: false }, cfg).points, 0);
+    assert.equal(answerPoints({ mode: 'RECALL', rating: 'EASY', wasDue: false, wasNew: false }, cfg), 0);
   });
 });
 
@@ -69,18 +70,18 @@ describe('the date guard (docs/05 §8.2)', () => {
   });
 });
 
-describe('the wallet', () => {
-  it('above 1,500 of a type, points go into étoiles at 10:1', () => {
-    const { wallet, overflow } = addToWallet({ ...emptyWallet(), IT: 1490 }, 'IT', 30, cfg);
-    assert.equal(wallet.IT, 1500);
+describe('the wallet (T12-19: one kind, one cap)', () => {
+  it('above 4,500, points go into étoiles at 10:1', () => {
+    assert.equal(cfg.walletCap, 4500);
+    const { wallet, overflow } = addToWallet({ ...emptyWallet(), PT: 4490 }, 30, cfg);
+    assert.equal(wallet.PT, 4500);
     assert.equal(overflow, 2);
     assert.equal(wallet.ETOILE, 2);
   });
-  it('exchanges 2:1, not when short or over the cap', () => {
-    const w = { ...emptyWallet(), IT: 100, TD: 1495 };
-    assert.deepEqual(exchange(w, 'IT', 'MP', 30, cfg), { ...w, IT: 40, MP: 30 });
-    assert.equal(exchange(w, 'IT', 'MP', 60, cfg), null);
-    assert.equal(exchange(w, 'IT', 'TD', 10, cfg), null);
-    assert.equal(exchange(w, 'IT', 'IT', 10, cfg), null);
+  it('the old three wallets add up into one; above the cap into étoiles', () => {
+    assert.deepEqual(mergeWallets({ IT: 1200, TD: 800, MP: 300, ETOILE: 5 }, cfg), { wallet: { PT: 2300, ETOILE: 5 }, overflow: 0 });
+    assert.deepEqual(mergeWallets({ IT: 1500, TD: 1500, MP: 1500, ETOILE: 0 }, cfg), { wallet: { PT: 4500, ETOILE: 0 }, overflow: 0 });
+    // Only a wallet above 4,500 (impossible before, the caps were 1,500 each) sends some to étoiles.
+    assert.deepEqual(mergeWallets({ IT: 2000, TD: 1500, MP: 1500, ETOILE: 1 }, cfg), { wallet: { PT: 4500, ETOILE: 51 }, overflow: 50 });
   });
 });

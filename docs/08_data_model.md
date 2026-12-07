@@ -630,7 +630,7 @@ CREATE TABLE learning_spends (
   team_id     INTEGER NOT NULL REFERENCES teams(team_id),
   season_id   INTEGER NOT NULL REFERENCES seasons(season_id),
   turn_index  INTEGER NOT NULL,
-  point_type  TEXT    NOT NULL,             -- IT / TD / MP
+  point_type  TEXT    NOT NULL,             -- PT（T12-19 から。それまでの行は IT / TD / MP のまま）
   amount      REAL    NOT NULL,
   action      TEXT    NOT NULL,             -- SPECIAL_TRAINING / CHEMISTRY / FAMILIARITY / SCOUT / RUSH_BUILD / ...
   target_json TEXT    NOT NULL,
@@ -948,7 +948,7 @@ CREATE TABLE review_logs (
   was_due       INTEGER NOT NULL,
   was_new       INTEGER NOT NULL,
   points        REAL    NOT NULL,
-  point_type    TEXT                        -- IT / TD / MP / NULL（0ポイント時）
+  point_type    TEXT                        -- PT / NULL（0ポイント時）。T12-19 より前の行は IT / TD / MP のまま
 );
 CREATE INDEX idx_reviews_date ON review_logs(local_date);
 
@@ -956,7 +956,8 @@ CREATE TABLE daily_learning (
   local_date        TEXT PRIMARY KEY,
   points_it         REAL NOT NULL DEFAULT 0,
   points_td         REAL NOT NULL DEFAULT 0,
-  points_mp         REAL NOT NULL DEFAULT 0,
+  points_mp         REAL NOT NULL DEFAULT 0,  -- 3列は T12-19 から使わない（履歴として残す）
+  points            REAL NOT NULL DEFAULT 0,  -- その日の獲得（T12-19、マイグレーション 0005）
   reviews           INTEGER NOT NULL DEFAULT 0,
   new_cards         INTEGER NOT NULL DEFAULT 0,
   rested_bonus_left REAL NOT NULL DEFAULT 0,
@@ -964,7 +965,7 @@ CREATE TABLE daily_learning (
 );
 
 CREATE TABLE wallet (
-  point_type      TEXT PRIMARY KEY,         -- IT / TD / MP / ETOILE
+  point_type      TEXT PRIMARY KEY,         -- PT / ETOILE（T12-19 から。上限は PT 4,500）
   balance         REAL NOT NULL DEFAULT 0,
   lifetime_earned REAL NOT NULL DEFAULT 0
 );
@@ -974,7 +975,7 @@ CREATE TABLE wallet_ledger (
   at         TEXT    NOT NULL,
   point_type TEXT    NOT NULL,
   delta      REAL    NOT NULL,
-  reason     TEXT    NOT NULL,              -- EARN / SPEND / EXCHANGE / OVERFLOW
+  reason     TEXT    NOT NULL,              -- EARN / SPEND / OVERFLOW / MERGE（T12-19 の統合）。EXCHANGE は T12-18 までの履歴
   save_slot  TEXT,
   ref        TEXT    UNIQUE,                -- 使用時はセーブ側 learning_spends.ref と一致
   status     TEXT    NOT NULL DEFAULT 'CONFIRMED'  -- PENDING / CONFIRMED / CANCELLED
@@ -1037,12 +1038,19 @@ CREATE TABLE collab_today (
 
   今日の目標を達成したときに1行（同じ日は選び直さない）。絵を外した依頼書の行は無いものとして扱う。
 - 券・依頼書・絵はすべてのセーブで共通（learning.db）。チームの強さに影響しないので、`learning_spends` の2段階処理（§11.1）は要らない。
+- **ポイントの1種類化（T12-19、ADR-019、learning.db のマイグレーション 0005）**：
+  1. `daily_learning` に `points` を足し、今までの日は `points_it + points_td + points_mp` を入れる（今日の上限150は `capped` のまま。3列は履歴として残す）。
+  2. IT・TD・MP の残高を合計して `PT` の行を作る（`lifetime_earned` も合計）。台帳には、古い種類ごとに残高を引く行と、`PT` に足す行を `reason = 'MERGE'` で書く（台帳の合計が残高と合う）。
+  3. 合計が4,500を超えたら、`PT` は4,500にし、超えた分の 1/10 を `ETOILE` に足す（台帳は `OVERFLOW`。ふだんの財布の上限と同じ 10:1）。例：2,000＋1,500＋1,500＝5,000 → PT 4,500、エトワール +50。
+  4. IT・TD・MP の `wallet` の行を消す。`review_logs`・`wallet_ledger` の古い行（IT・TD・MP、EXCHANGE）は書き換えない（履歴）。
+  - 照合（§11.1）：0005 より前に作られて `PENDING` のまま残った使用（`point_type` が IT・TD・MP）は、取り消すとき `PT` に戻す（`spend.ts` の `reconcileSpends`。ETOILE はそのまま）。確定のときは何もしない。
+  - コラボ依頼券（300ポイントごとに1枚）は `recordReview` の入ったポイントで数えるので変わらない。
 
 ### 11.1 2つのDBにまたがる使用処理
 
 SQLiteのWALモードでは、ATTACHした複数DBにまたがるトランザクションの原子性が保証されない。そこで**冪等な2段階処理**にする：
 
-1. 学習DB：`wallet_ledger` に `PENDING` で減算を記録（`ref` を発行）、`wallet.balance` を減らす。
+1. 学習DB：`wallet_ledger` に `PENDING` で減算を記録（`ref` を発行）、`wallet.balance` を減らす（T12-19 から種類は `PT`）。
 2. セーブDB：`learning_spends` に同じ `ref` で記録し、効果を適用（`APPLIED`）。
 3. 学習DB：`wallet_ledger` を `CONFIRMED` に更新。
 4. 起動時の照合：`PENDING` のまま残った `ref` について、セーブ側に `APPLIED` があれば `CONFIRMED`、なければ `CANCELLED` にして残高を戻す。

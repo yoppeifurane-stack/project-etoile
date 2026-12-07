@@ -6,7 +6,7 @@
  * and refunded. A confirmed spend is final, like any other action in the game.
  * @see docs/08_data_model.md §11.1
  */
-import type { PointType } from '@etoile/learning';
+import type { WalletType } from '@etoile/learning';
 import type { SqlExecutor, SqlStatement } from '../index.ts';
 
 /** A game's key in learning.db (`wallet_ledger.save_slot`): its seed and when it was made. */
@@ -19,7 +19,8 @@ export async function gameKey(save: SqlExecutor): Promise<string> {
 /** A use of points in a game (docs/02 §10.6). */
 export interface Spend {
   readonly ref: string;
-  readonly type: PointType | 'ETOILE';
+  /** 'PT' (the one kind of points since T12-19), or étoiles. */
+  readonly type: WalletType;
   readonly amount: number;
   readonly action: string;
   readonly target: unknown;
@@ -93,7 +94,8 @@ export async function reconcileSpends(learn: SqlExecutor, save: SqlExecutor): Pr
     } else {
       st.push(
         { sql: `UPDATE wallet_ledger SET status = 'CANCELLED' WHERE ref = ?`, params: [ref] },
-        { sql: 'UPDATE wallet SET balance = balance - ? WHERE point_type = ?', params: [Number(p['delta']), String(p['point_type'])] },
+        // A spend of before T12-19 (IT, TD, MP) is refunded in the one kind of points (ADR-019).
+        { sql: 'UPDATE wallet SET balance = balance - ? WHERE point_type = ?', params: [Number(p['delta']), String(p['point_type']) === 'ETOILE' ? 'ETOILE' : 'PT'] },
       );
       cancelled++;
     }

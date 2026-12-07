@@ -1,25 +1,26 @@
 /**
- * Learning points used in the game (T5-08, docs/02 §10.6): what can be bought this game week, and
- * the effect of a use, written with its `learning_spends` row in one batch (the second phase of
- * the spend, docs/08 §11.1). The weekly limits count the uses of the turn by point type.
+ * Learning points used in the game (T5-08, docs/02 §10.6): what can be bought, and the effect of a
+ * use, written with its `learning_spends` row in one batch (the second phase of the spend, docs/08
+ * §11.1). One kind of points and no weekly limit since T12-19 (ADR-019): only each use's own limits
+ * on its target (a staff once a season, chemistry and familiarity to 100, the potential's caps).
  * @see docs/02_gdd.md §10.5–10.6, docs/08_data_model.md §11.1
  */
 import type { Menu } from '@etoile/content';
-import { growthCost, rankOf, scoutLevel } from '@etoile/core';
-import { turnState, type SqlExecutor, type SqlStatement } from '@etoile/persistence';
+import { growthCost, initialCaps, potentialShift, rankOf, scoutLevel } from '@etoile/core';
+import { createRng, parseSeed } from '@etoile/engine';
+import { clubArt, leagueClubs, loadDevRows, playerBios, turnState, type SqlExecutor, type SqlStatement } from '@etoile/persistence';
 import learningJson from '../../../../content/learning.json';
 import type { GrowthUp, LearningSpendJob, LearningUsesData, SpendAction } from '../ipc/protocol.ts';
 import { content } from './content.ts';
-import { convertNow } from './development.ts';
+import { convertNow, startersMean } from './development.ts';
 import { knacksReady } from './knacks.ts';
 import { ensureStaff } from './staff.ts';
 import { startProgram, teachingOptions, type TeachingDef } from './teaching.ts';
 import { growthUps } from './week.ts';
 
 /** `content/learning.json` `uses`. */
-export const USES = (learningJson as unknown as { uses: { weekly: Record<'IT' | 'TD' | 'MP', number>; actions: Record<string, UseDef> } }).uses;
+export const USES = (learningJson as unknown as { uses: { actions: Record<string, UseDef> } }).uses;
 export interface UseDef {
-  readonly type: 'IT' | 'TD' | 'MP';
   readonly cost: number;
   readonly exp?: number;
   readonly gain?: number;
@@ -37,14 +38,6 @@ async function userTeam(db: SqlExecutor): Promise<number> {
   return n(r['team_id']);
 }
 
-/** Uses of this game week by point type. */
-async function usedThisWeek(db: SqlExecutor): Promise<Record<'IT' | 'TD' | 'MP', number>> {
-  const st = await turnState(db);
-  const rows = await db.query('SELECT point_type, COUNT(*) AS c FROM learning_spends WHERE season_id = ? AND turn_index = ? GROUP BY point_type', [st.seasonId, st.turnIndex]);
-  const get = (t: string) => n(rows.find((r) => r['point_type'] === t)?.['c']);
-  return { IT: get('IT'), TD: get('TD'), MP: get('MP') };
-}
-
 /** Staff trained this season (STAFF_TRAINING once a season each, docs/02 §10.6). */
 async function trainedStaff(db: SqlExecutor, seasonId: number): Promise<Set<number>> {
   const rows = await db.query(`SELECT target_json FROM learning_spends WHERE action = 'STAFF_TRAINING' AND season_id = ?`, [seasonId]);
@@ -52,7 +45,7 @@ async function trainedStaff(db: SqlExecutor, seasonId: number): Promise<Set<numb
 }
 
 /**
- * What the use screen offers: the week's uses left, the user's players, the chemistry units,
+ * What the use screen offers: the user's players (as cards: the face, the number, the OVR), the chemistry units,
  * scheme familiarity, prospects to scout, facilities being built, staff, popularity.
  * @see docs/02 §10.6
  */
@@ -60,7 +53,6 @@ export async function learningUsesData(db: SqlExecutor): Promise<LearningUsesDat
   await ensureStaff(db); // the league's staff are made on first need (T4-11)
   const st = await turnState(db);
   const tid = await userTeam(db);
-  const used = await usedThisWeek(db);
   const players = await db.query(
     `SELECT player_id, first_name, last_name, position FROM players WHERE team_id = ? AND status IN ('ACTIVE', 'PRACTICE', 'INJURED') ORDER BY position, last_name, player_id`,
     [tid],
@@ -110,6 +102,22 @@ export async function learningUsesData(db: SqlExecutor): Promise<LearningUsesDat
   const expRows = ids.length ? await db.query(`SELECT player_id, exp_json FROM player_attribute_exp WHERE player_id IN (${ids.map(() => '?').join(', ')})`, ids) : [];
   const expOf = new Map(expRows.map((r) => [n(r['player_id']), JSON.parse(String(r['exp_json'])) as Record<string, number>]));
   const dev = content().development;
+  // The player cards (T12-19): the OVR and each skill's caps (the potential; made as the first growth
+  // would make them for a player who has none yet, not written here).
+  const devRows = new Map([...(await loadDevRows(db)), ...(await loadDevRows(db, 'PRACTICE'))].map((p) => [p.playerId, p]));
+  const master = parseSeed(st.masterSeed);
+  let shift: number | undefined;
+  const capsOf = new Map<number, Readonly<Record<string, number>>>();
+  for (const id of ids) {
+    const p = devRows.get(id);
+    if (!p) continue;
+    if (!p.caps) shift ??= potentialShift(await startersMean(db), content().draft);
+    capsOf.set(id, p.caps ?? initialCaps(p.attrs, p.ovr, p.potential, dev, createRng(master, `caps-${p.playerId}`), shift ?? 0));
+  }
+  const [club] = await db.query('SELECT abbr FROM teams WHERE team_id = ?', [tid]);
+  const abbr = String(club?.['abbr'] ?? '');
+  const bios = await playerBios(db, abbr);
+  const arts = await clubArt(db, abbr);
   const training = {
     exp: USES.actions['SPECIAL_TRAINING']?.exp ?? 0,
     menus,
@@ -122,7 +130,17 @@ export async function learningUsesData(db: SqlExecutor): Promise<LearningUsesDat
           Object.fromEntries(
             skills.map((a) => {
               const v = n(r[a]);
-              return [a, { value: v, rank: rankOf(v, content().ratings), exp: Math.round((exp[a] ?? 0) * 100) / 100, costs: [0, 1, 2].map((k) => Math.round(growthCost(v + k, dev) * 100) / 100) }];
+              const cap = capsOf.get(id)?.[a];
+              return [
+                a,
+                {
+                  value: v,
+                  rank: rankOf(v, content().ratings),
+                  exp: Math.round((exp[a] ?? 0) * 100) / 100,
+                  costs: [0, 1, 2].map((k) => Math.round(growthCost(v + k, dev) * 100) / 100),
+                  room: cap === undefined ? 0 : Math.max(0, Math.round(cap) - v),
+                },
+              ];
             }),
           ),
         ];
@@ -130,17 +148,25 @@ export async function learningUsesData(db: SqlExecutor): Promise<LearningUsesDat
     ),
   };
   return {
+    club: { colors: (await leagueClubs(db)).find((x) => x.abbr === abbr)?.colors ?? { primary: '#333333', secondary: '#ffffff' } },
     training,
-    weekly: USES.weekly,
-    used,
-    actions: Object.fromEntries(Object.entries(USES.actions).map(([k, v]) => [k, { type: v.type, cost: v.cost, ...(v.gain !== undefined ? { gain: v.gain } : {}) }])) as LearningUsesData['actions'],
+    actions: Object.fromEntries(Object.entries(USES.actions).map(([k, v]) => [k, { cost: v.cost, ...(v.gain !== undefined ? { gain: v.gain } : {}) }])) as LearningUsesData['actions'],
     players: await Promise.all(
       players.map(async (r) => {
-        const ready = readyKnacks.has(n(r['player_id'])) ? await knacksReady(db, `P${n(r['player_id'])}`) : [];
+        const id = n(r['player_id']);
+        const ready = readyKnacks.has(id) ? await knacksReady(db, `P${id}`) : [];
+        const bio = bios.get(`P${id}`);
+        const art = arts.get(`P${id}`);
+        const o = devRows.get(id)?.ovr ?? 0;
         return {
-          id: n(r['player_id']),
+          id,
           name: `${String(r['first_name'])} ${String(r['last_name'])}`,
           position: String(r['position']),
+          ovr: o,
+          ovrRank: rankOf(o, content().ratings),
+          portrait: { seed: bio?.portraitSeed ?? id, appearance: bio?.appearance ?? ({} as LearningUsesData['players'][number]['portrait']['appearance']) },
+          ...(art ? { art } : {}),
+          ...(bio?.jersey !== undefined ? { jersey: bio.jersey } : {}),
           ...(ready.length ? { knacks: ready.map((id) => ({ id, name: abilityName(id) })) } : {}),
         };
       }),
@@ -177,10 +203,10 @@ export async function learningUsesData(db: SqlExecutor): Promise<LearningUsesDat
 }
 
 /** Why a use was refused (nothing was written). */
-export type SpendRefusal = 'WEEKLY_LIMIT' | 'BAD_TARGET' | 'UNKNOWN_ACTION' | 'ALREADY_TRAINED' | 'COST';
+export type SpendRefusal = 'BAD_TARGET' | 'UNKNOWN_ACTION' | 'ALREADY_TRAINED' | 'COST';
 
 /**
- * The second phase of a spend: checks the week's limit and the target, then writes the effect and
+ * The second phase of a spend: checks the cost and the target, then writes the effect and
  * the `learning_spends` row (APPLIED) in one batch. A refusal writes nothing (the caller cancels
  * the wallet's PENDING entry).
  * @see docs/02 §10.6, docs/08 §11.1
@@ -188,16 +214,15 @@ export type SpendRefusal = 'WEEKLY_LIMIT' | 'BAD_TARGET' | 'UNKNOWN_ACTION' | 'A
 export async function applyLearningSpend(db: SqlExecutor, job: LearningSpendJob): Promise<{ ok: true; growth?: GrowthUp } | { ok: false; reason: SpendRefusal }> {
   const def = USES.actions[job.action];
   if (!def) return { ok: false, reason: 'UNKNOWN_ACTION' };
-  if (def.type !== job.type || Math.abs(def.cost - job.amount) > 1e-9) return { ok: false, reason: 'COST' };
+  if (job.type !== 'PT' || Math.abs(def.cost - job.amount) > 1e-9) return { ok: false, reason: 'COST' };
   const st = await turnState(db);
   const tid = await userTeam(db);
-  if ((await usedThisWeek(db))[def.type] >= USES.weekly[def.type]) return { ok: false, reason: 'WEEKLY_LIMIT' };
   const effect = await effectOf(db, job.action, job.target, def, tid, st);
   if (typeof effect === 'string') return { ok: false, reason: effect };
   const record: SqlStatement = {
     sql: `INSERT INTO learning_spends (ref, team_id, season_id, turn_index, point_type, amount, action, target_json, status)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'APPLIED')`,
-    params: [job.ref, tid, st.seasonId, st.turnIndex, def.type, def.cost, job.action, JSON.stringify(job.target)],
+    params: [job.ref, tid, st.seasonId, st.turnIndex, 'PT', def.cost, job.action, JSON.stringify(job.target)],
   };
   await db.execBatch([...effect, record]);
   // The special training rises on the spot (T12-05, ADR-016): its experience turns into attributes now.
@@ -255,8 +280,9 @@ async function effectOf(db: SqlExecutor, action: SpendAction, target: Record<str
     case 'CHEMISTRY': {
       const kind = str('kind');
       if (kind === 'OTHER') return 'BAD_TARGET';
-      const [has] = await db.query('SELECT 1 AS x FROM chemistry WHERE kind = ? AND player_a_id IN (SELECT player_id FROM players WHERE team_id = ?) LIMIT 1', [kind, tid]);
-      if (!has) return 'BAD_TARGET';
+      // Without the weekly limit (T12-19), a unit already at 100 everywhere is not a target.
+      const [has] = await db.query('SELECT MIN(value) AS v FROM chemistry WHERE kind = ? AND player_a_id IN (SELECT player_id FROM players WHERE team_id = ?)', [kind, tid]);
+      if (has?.['v'] === null || has?.['v'] === undefined || n(has['v']) >= 100) return 'BAD_TARGET';
       return [
         {
           sql: `UPDATE chemistry SET value = MIN(100, value + ?), updated_turn_index = ?
@@ -269,6 +295,8 @@ async function effectOf(db: SqlExecutor, action: SpendAction, target: Record<str
       const side = str('side');
       if (side !== 'OFF' && side !== 'DEF') return 'BAD_TARGET';
       const col = side === 'OFF' ? 'scheme_fam_off' : 'scheme_fam_def';
+      const [fam] = await db.query(`SELECT ${col} AS v FROM teams WHERE team_id = ?`, [tid]);
+      if (n(fam?.['v']) >= 100) return 'BAD_TARGET';
       return [{ sql: `UPDATE teams SET ${col} = MIN(100, ${col} + ?) WHERE team_id = ?`, params: [def.gain ?? 0, tid] }];
     }
     case 'SCOUT_FOCUS': {
@@ -332,8 +360,11 @@ async function effectOf(db: SqlExecutor, action: SpendAction, target: Record<str
       if (!red || !p) return 'BAD_TARGET';
       return [];
     }
-    case 'FAN_EVENT':
+    case 'FAN_EVENT': {
+      const [team] = await db.query('SELECT popularity FROM teams WHERE team_id = ?', [tid]);
+      if (n(team?.['popularity']) >= 100) return 'BAD_TARGET';
       return [{ sql: 'UPDATE teams SET popularity = MIN(100, popularity + ?) WHERE team_id = ?', params: [def.gain ?? 0, tid] }];
+    }
     default:
       return 'UNKNOWN_ACTION';
   }

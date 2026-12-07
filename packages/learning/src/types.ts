@@ -38,20 +38,13 @@ export interface VocabItem {
 export const MODES = ['RECOG', 'RECALL', 'LISTEN', 'DICTATION', 'SOUND', 'GENDER', 'CONTEXT'] as const;
 export type Mode = (typeof MODES)[number];
 
-/** The three kinds of points (docs/02 §10.4). */
-export const POINT_TYPES = ['IT', 'TD', 'MP'] as const;
-export type PointType = (typeof POINT_TYPES)[number];
-
-/** The kind of points a form earns (docs/02 §10.2). */
-export const MODE_POINTS: Readonly<Record<Mode, PointType>> = {
-  RECOG: 'IT',
-  RECALL: 'TD',
-  LISTEN: 'IT',
-  DICTATION: 'TD',
-  SOUND: 'IT',
-  GENDER: 'IT',
-  CONTEXT: 'MP',
-};
+/**
+ * The one kind of learning points (T12-19, ADR-019; IT/TD/MP before): its key in the wallet and in
+ * learning.db (`wallet.point_type`, `wallet_ledger.point_type`).
+ * @see docs/02 §10.4
+ */
+export const POINT = 'PT' as const;
+export type PointType = typeof POINT;
 
 /** Forms answered by typing (productive: × the production factor, docs/02 §10.4). */
 export const TYPED_MODES: ReadonlySet<Mode> = new Set<Mode>(['RECALL', 'DICTATION']);

@@ -151,4 +151,38 @@ export const LEARNING_MIGRATION_0004: readonly string[] = [
   )`,
 ];
 
-export const LEARNING_MIGRATIONS: readonly (readonly string[])[] = [LEARNING_MIGRATION_0001, LEARNING_MIGRATION_0002, LEARNING_MIGRATION_0003, LEARNING_MIGRATION_0004];
+/**
+ * 0005 (T12-19, ADR-019): one kind of learning points. The day's points in one column (the old
+ * three kept as history); the wallets IT, TD and MP added up into 'PT', above 4,500 (the cap of
+ * the time, fixed here) into étoiles at 10:1 — the rule of earning. The merge is written in the
+ * ledger ('MERGE', 'OVERFLOW'), so the ledger still adds up to the balances. PENDING spends of the
+ * old kinds stay as they are: their refund goes to 'PT' (`reconcileSpends`).
+ * @see docs/08_data_model.md §11
+ */
+export const LEARNING_MIGRATION_0005: readonly string[] = [
+  `ALTER TABLE daily_learning ADD COLUMN points REAL NOT NULL DEFAULT 0`,
+  `UPDATE daily_learning SET points = points_it + points_td + points_mp`,
+  `INSERT INTO wallet_ledger (at, point_type, delta, reason)
+     SELECT strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), point_type, -balance, 'MERGE' FROM wallet
+      WHERE point_type IN ('IT', 'TD', 'MP') AND balance <> 0 ORDER BY point_type`,
+  `INSERT INTO wallet (point_type, balance, lifetime_earned)
+     SELECT 'PT', COALESCE(SUM(balance), 0), COALESCE(SUM(lifetime_earned), 0) FROM wallet WHERE point_type IN ('IT', 'TD', 'MP')`,
+  `INSERT INTO wallet_ledger (at, point_type, delta, reason)
+     SELECT strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), 'PT', MIN(balance, 4500), 'MERGE' FROM wallet WHERE point_type = 'PT' AND balance <> 0`,
+  `INSERT INTO wallet_ledger (at, point_type, delta, reason)
+     SELECT strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), 'ETOILE', (balance - 4500) / 10.0, 'OVERFLOW' FROM wallet WHERE point_type = 'PT' AND balance > 4500`,
+  `UPDATE wallet SET
+     balance = balance + MAX(0, (SELECT balance FROM wallet WHERE point_type = 'PT') - 4500) / 10.0,
+     lifetime_earned = lifetime_earned + MAX(0, (SELECT balance FROM wallet WHERE point_type = 'PT') - 4500) / 10.0
+   WHERE point_type = 'ETOILE'`,
+  `UPDATE wallet SET balance = MIN(balance, 4500) WHERE point_type = 'PT'`,
+  `DELETE FROM wallet WHERE point_type IN ('IT', 'TD', 'MP')`,
+];
+
+export const LEARNING_MIGRATIONS: readonly (readonly string[])[] = [
+  LEARNING_MIGRATION_0001,
+  LEARNING_MIGRATION_0002,
+  LEARNING_MIGRATION_0003,
+  LEARNING_MIGRATION_0004,
+  LEARNING_MIGRATION_0005,
+];

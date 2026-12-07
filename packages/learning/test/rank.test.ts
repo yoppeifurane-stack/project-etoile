@@ -58,12 +58,12 @@ describe("the forms' buttons", () => {
     { mode: 'RECOG' as const, isNew: true },
     { mode: 'RECALL' as const, isNew: false },
   ];
-  it("each form's cards, its point type and the points if all are right", () => {
+  it("each form's cards and the points if all are right (one kind of points, T12-19)", () => {
     const o = modeOffers(['RECOG', 'RECALL', 'LISTEN'], cards, 150, 'STANDARD', json.rewards);
     assert.deepEqual(o, [
-      { mode: 'RECOG', cards: 2, type: 'IT', points: 5 },
-      { mode: 'RECALL', cards: 1, type: 'TD', points: 3 },
-      { mode: 'LISTEN', cards: 0, type: 'IT', points: 0 },
+      { mode: 'RECOG', cards: 2, points: 5 },
+      { mode: 'RECALL', cards: 1, points: 3 },
+      { mode: 'LISTEN', cards: 0, points: 0 },
     ]);
   });
   it("cut at the day's cap left and × the bonus strength", () => {

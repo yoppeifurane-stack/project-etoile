@@ -24,7 +24,7 @@ export function Feedback({ item, verdict, outcome, say }: { item: VocabItem; ver
       <div className="learn-verdict">
         <strong>{tk(`learn.verdict.${verdict}`)}</strong>
         {outcome && (
-          <span className="learn-points">{outcome.earned > 0 ? t('learn.earned', { n: fmt(outcome.earned), type: outcome.type }) : outcome.points > 0 ? t('learn.capped') : t('learn.practice')}</span>
+          <span className="learn-points">{outcome.earned > 0 ? t('learn.earned', { n: fmt(outcome.earned) }) : outcome.points > 0 ? t('learn.capped') : t('learn.practice')}</span>
         )}
       </div>
       <p className="learn-entry">
