@@ -490,18 +490,18 @@
       "repeatable": false,
       "art": {
         "scene": "standing on tiptoe under a canopy of colorful lights, eyes half closed, leaning toward the club's general manager seen from behind",
-        "place": "an old downtown arcade under a giant LED canopy",
+        "place": "under the great stained-glass dome of a grand Paris department store during a light show",
         "time": "night"
       },
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "付き合いはじめて最初の休日の夜。旧市街のアーケードでは、頭上一面の光の天井に、次のショーを待つ人たちが集まっていた。",
+          "textJa": "付き合いはじめて最初の休日の夜。オスマン大通りの百貨店では、ステンドグラスの大きなドームの下に、光のショーを待つ人たちが集まっていた。",
           "location": "city"
         },
         {
           "speaker": "A",
-          "textJa": "ここ、地元の人は「観光客の場所」って言うんだけど、あたしは好きなの。バイト帰りに、よくひとりで見上げてた。",
+          "textJa": "ここ、パリの人は「観光客の場所」って言うんだけど、あたしは好きなの。来たばっかりのころ、よくひとりで見上げてた。",
           "expression": "SMILE"
         },
         {
@@ -923,7 +923,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "休日の夜、ブリーの部屋。窓の外では、遠くの大通りのネオンがゆっくり色を変えている。",
+          "textJa": "休日の夜、ブリーの部屋。窓の外では、ピガールのネオンがゆっくり色を変えている。",
           "location": "apartment"
         },
         {

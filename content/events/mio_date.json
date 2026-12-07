@@ -521,7 +521,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "街を見下ろす高台。眼下には、砂漠の中に光の盤面が広がっていた。",
+          "textJa": "モンマルトルの石段の上。眼下には、光の盤面のようなパリの街が広がっていた。",
           "location": "night_view"
         },
         {
@@ -630,7 +630,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "砂漠の外れにある、日本式の温泉宿。入口ののれんを見た瞬間、{A}の足が止まった。",
+          "textJa": "アンギャンの湖のほとりにある、日本式の湯宿。入口ののれんを見た瞬間、{A}の足が止まった。",
           "location": "onsen"
         },
         {
@@ -735,13 +735,13 @@
       "repeatable": false,
       "art": {
         "scene": "sitting on the hood of a parked car under a sky full of stars, long bangs stirred by the wind, resting her head on the shoulder of the club's general manager, seen from behind",
-        "place": "empty desert highway far from the city",
+        "place": "empty country road through wheat fields far from Paris",
         "time": "night"
       },
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夜の砂漠を貫く一本道。ハンドルを握っているのは{A}だった。",
+          "textJa": "夜の麦畑を貫く一本道。ハンドルを握っているのは{A}だった。",
           "location": "night_drive"
         },
         {

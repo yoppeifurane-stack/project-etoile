@@ -24,7 +24,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "ネオンが光るボウリング場。ブリーが、ラメ入りのピンクのボールを選んで振り返った。",
+          "textJa": "ネオンが光るモンパルナスのボウリング場。ブリーが、ラメ入りのピンクのボールを選んで振り返った。",
           "location": "bowling"
         },
         {
@@ -191,7 +191,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "美術館の展示室。ひそひそ声しか聞こえない空間で、ブリーがそわそわと周りを見回している。",
+          "textJa": "ポンピドゥー・センターの展示室。ひそひそ声しか聞こえない空間で、ブリーがそわそわと周りを見回している。",
           "location": "museum"
         },
         {
@@ -349,7 +349,7 @@
       "id": "bree_date_05",
       "kind": "DATE",
       "trigger": "OUTING",
-      "titleJa": "丘の上のネオン",
+      "titleJa": "丘の上の灯り",
       "when": {
         "locations": [
           "drive"
@@ -378,7 +378,7 @@
         },
         {
           "speaker": "A",
-          "textJa": "ここ、ローカルしか知らない穴場なの。ネオン全部、ひとりじめ。",
+          "textJa": "ここ、ピガールのネイルサロンの子に教わった穴場なの。パリの灯り、全部ひとりじめ。",
           "expression": "SMILE"
         },
         {
@@ -593,12 +593,12 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夏の夜、ホテルの屋上のナイトプール。水面の下からライトが光り、DJの音楽が夜風に流れている。",
+          "textJa": "夏の夜、パレス・ホテルの屋上プール。水面の下からライトが光り、DJの音楽が夜風に流れている。",
           "location": "night_pool"
         },
         {
           "speaker": "A",
-          "textJa": "ここ、前に働いてたプールクラブと同じ系列なの。トレー持ってない自分が、なんか変な感じ。",
+          "textJa": "ここ、ベガスで働いてたプールクラブと同じ系列なの。トレー持ってない自分が、なんか変な感じ。",
           "expression": "SMILE"
         },
         {
@@ -701,13 +701,13 @@
       "repeatable": false,
       "art": {
         "scene": "lying on a blanket on a car hood, gold-to-pink hair spread out, pointing up at the stars with a soft smile; the club's general manager out of frame",
-        "place": "an open desert road far from the city lights",
+        "place": "an open country road through wheat fields far from the lights of Paris",
         "time": "late night under a starry sky"
       },
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夜のドライブ。今夜はブリーがハンドルを握り、街の光を背に、砂漠へまっすぐ延びる道を走っていた。",
+          "textJa": "夜のドライブ。今夜はブリーがハンドルを握り、パリの光を背に、麦畑へまっすぐ延びる道を走っていた。",
           "location": "night_drive"
         },
         {
@@ -721,7 +721,7 @@
         },
         {
           "speaker": "A",
-          "textJa": "……ね。エトワールって、フランス語で星でしょ。ソフィーに教わったとき、ここを思い出したの。",
+          "textJa": "……ね。エトワルって、フランス語で星でしょ。ソフィーに教わったとき、ベガスの外で見た星を思い出して、こっちでも探したの。",
           "expression": "NORMAL"
         },
         {
