@@ -1,0 +1,523 @@
+{
+  "id": "seraphina_messages",
+  "events": [
+    {
+      "id": "msg_seraphina_01",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "午後の紅茶",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Il est quatre heures. Je prépare du thé. Tu en veux une tasse ?",
+        "textJa": "四時ですわ。紅茶を淹れますの。一杯いかが？",
+        "replies": [
+          {
+            "textFr": "Oui, avec du lait, s'il te plaît.",
+            "textJa": "うん、ミルク入りでお願い。",
+            "right": true,
+            "reactionJa": "ミルクは後から、ですわね。あら、当然でしょう？"
+          },
+          {
+            "textFr": "Je joue au tennis demain.",
+            "textJa": "明日テニスをする。",
+            "reactionJa": "テニスの予定は聞いていませんわ。……紅茶、冷めてしまいますわよ？"
+          },
+          {
+            "textFr": "Elle habite à Londres.",
+            "textJa": "彼女はロンドンに住んでる。",
+            "reactionJa": "どなたのお話？ ……とにかく、一杯淹れておきますわ。"
+          }
+        ],
+        "words": [
+          "heure:heures",
+          "préparer:prépare",
+          "thé",
+          "tasse",
+          "lait"
+        ]
+      }
+    },
+    {
+      "id": "msg_seraphina_02",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "朝のフェンシング",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "J'ai fait de l'escrime ce matin. Mes jambes tremblent encore !",
+        "textJa": "今朝フェンシングをしてきましたの。脚がまだ震えていますわ！",
+        "replies": [
+          {
+            "textFr": "Je n'ai pas de stylo.",
+            "textJa": "ペンを持ってない。",
+            "reactionJa": "ペンは要りませんわ。……わたくしの脚の話ですのよ？"
+          },
+          {
+            "textFr": "Bravo ! Repose-toi un peu.",
+            "textJa": "すごい！ 少し休んで。",
+            "right": true,
+            "reactionJa": "休むのも練習のうち、ですわね。……少しだけ、そうしますわ。"
+          },
+          {
+            "textFr": "La boulangerie ouvre à sept heures.",
+            "textJa": "パン屋は7時に開く。",
+            "reactionJa": "まあ、よくご存じね。でも今はフェンシングのお話ですわ。"
+          }
+        ],
+        "words": [
+          "escrime",
+          "matin",
+          "jambe:jambes",
+          "trembler:tremblent",
+          "encore"
+        ]
+      }
+    },
+    {
+      "id": "msg_seraphina_03",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "夜のピアノ",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Ce soir, je joue du piano. Quelle musique tu aimes ?",
+        "textJa": "今夜はピアノを弾きますの。どんな音楽がお好き？",
+        "replies": [
+          {
+            "textFr": "Il y a deux pommes.",
+            "textJa": "りんごがふたつある。",
+            "reactionJa": "りんご……？ 音楽のお話ですわよ。ふふ、お疲れなのね。"
+          },
+          {
+            "textFr": "Mon bureau est au deuxième étage.",
+            "textJa": "オフィスは三階だよ。",
+            "reactionJa": "存じておりますわ。……では、わたくしの好きな曲を弾きますわね。"
+          },
+          {
+            "textFr": "J'aime la musique classique.",
+            "textJa": "クラシックが好き。",
+            "right": true,
+            "reactionJa": "まあ、趣味がよろしいのね。では一曲、とっておきを。"
+          }
+        ],
+        "words": [
+          "soir",
+          "jouer:joue",
+          "piano",
+          "musique",
+          "aimer:aimes"
+        ]
+      }
+    },
+    {
+      "id": "msg_seraphina_04",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "はじめての地下鉄",
+      "when": {
+        "phases": [
+          "OFFSEASON",
+          "PRESEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Aujourd'hui, j'ai pris le métro seule pour la première fois !",
+        "textJa": "今日、はじめてひとりで地下鉄に乗りましたの！",
+        "replies": [
+          {
+            "textFr": "Bravo ! C'était facile ?",
+            "textJa": "すごい！ 簡単だった？",
+            "right": true,
+            "reactionJa": "……二回、反対方向に乗りましたわ。でも、ちゃんと着きましたもの。"
+          },
+          {
+            "textFr": "Non merci, je n'ai pas soif.",
+            "textJa": "いいえ、のどは渇いてない。",
+            "reactionJa": "飲み物はおすすめしていませんわ。地下鉄のお話ですの！"
+          },
+          {
+            "textFr": "Le chat dort sur le lit.",
+            "textJa": "猫がベッドで寝てる。",
+            "reactionJa": "かわいらしいこと。……わたくしの大冒険も聞いてくださいな。"
+          }
+        ],
+        "words": [
+          "aujourd'hui",
+          "métro",
+          "seul:seule",
+          "premier:première",
+          "facile"
+        ]
+      }
+    },
+    {
+      "id": "msg_seraphina_05",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "インターセプト",
+      "when": {
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Nous avons gagné ! J'ai intercepté un ballon, tu as vu ?",
+        "textJa": "勝ちましたわ！ インターセプトしましたの、ご覧になって？",
+        "replies": [
+          {
+            "textFr": "Je cherche mes clés.",
+            "textJa": "鍵を探してる。",
+            "reactionJa": "鍵より先に、わたくしのプレーをご覧になって？ ……見つかるといいですわね。"
+          },
+          {
+            "textFr": "Oui, j'ai vu ! Tu étais super.",
+            "textJa": "うん、見た！ すごかった。",
+            "right": true,
+            "reactionJa": "あら、当然でしょう？ ……でも、見ていてくださったのね。"
+          },
+          {
+            "textFr": "Il neige à la montagne.",
+            "textJa": "山は雪だよ。",
+            "reactionJa": "雪……？ 今日のスタジアムは晴れていましたわよ。"
+          }
+        ],
+        "words": [
+          "gagner:gagné",
+          "ballon",
+          "voir:vu",
+          "super"
+        ]
+      }
+    },
+    {
+      "id": "msg_seraphina_06",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "認めたくない夜",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Nous avons perdu. Je n'aime pas le dire, mais j'ai fait une erreur.",
+        "textJa": "負けましたわ。認めたくありませんけれど……わたくしのミスですの。",
+        "replies": [
+          {
+            "textFr": "Quelle belle victoire !",
+            "textJa": "見事な勝利だ！",
+            "reactionJa": "勝ってはいませんわよ！ ……でも、少し気が楽になりましたわ。"
+          },
+          {
+            "textFr": "J'aime les fraises.",
+            "textJa": "いちごが好き。",
+            "reactionJa": "わたくしも好きですけれど……今はそのお話ではありませんわ。"
+          },
+          {
+            "textFr": "Tout le monde fait des erreurs. Demain, on travaille ensemble.",
+            "textJa": "誰でもミスはする。明日、一緒に練習しよう。",
+            "right": true,
+            "reactionJa": "……ええ。明日は誰よりも早く練習場に行きますわ。"
+          }
+        ],
+        "words": [
+          "perdre:perdu",
+          "erreur:erreurs",
+          "demain",
+          "ensemble"
+        ]
+      }
+    },
+    {
+      "id": "msg_seraphina_07",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "光る塔",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Ce soir, la tour Eiffel brille. Je pense à toi… c'est étrange, non ?",
+        "textJa": "今夜、エッフェル塔が光っていますわ。GMのことを考えてしまって……不思議ですわね？",
+        "replies": [
+          {
+            "textFr": "Non, ce n'est pas étrange. Bonne nuit.",
+            "textJa": "ううん、不思議じゃないよ。おやすみ。",
+            "right": true,
+            "reactionJa": "……そう、ですの。では、おやすみなさいませ、GM。"
+          },
+          {
+            "textFr": "Le métro est en retard.",
+            "textJa": "地下鉄が遅れてる。",
+            "reactionJa": "まあ、それは大変。……わたくしの話、聞いていらして？"
+          },
+          {
+            "textFr": "J'ai trois sœurs.",
+            "textJa": "姉妹が三人いる。",
+            "reactionJa": "初耳ですわ。……いつか、ゆっくりお聞かせくださいな。"
+          }
+        ],
+        "words": [
+          "soir",
+          "briller:brille",
+          "penser:pense",
+          "étrange",
+          "nuit"
+        ]
+      }
+    },
+    {
+      "id": "msg_seraphina_08",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "ルーヴルの誘い",
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Le prochain jour libre, on va au Louvre ? Je veux voir les peintures italiennes.",
+        "textJa": "次のお休みの日、ルーヴルに参りません？ イタリアの絵画を見たいのですわ。",
+        "replies": [
+          {
+            "textFr": "Je ne mange pas de viande.",
+            "textJa": "肉は食べない。",
+            "reactionJa": "美術館で食事はしませんわ。……ご一緒してくださる？"
+          },
+          {
+            "textFr": "Avec plaisir ! On se retrouve devant la pyramide ?",
+            "textJa": "よろこんで！ ピラミッドの前で待ち合わせる？",
+            "right": true,
+            "reactionJa": "ええ、ピラミッドの前で。遅刻は許しませんわよ。"
+          },
+          {
+            "textFr": "La mer est loin d'ici.",
+            "textJa": "海はここから遠い。",
+            "reactionJa": "海ではなく、ルーヴルですわ。……お返事、お待ちしておりますわね。"
+          }
+        ],
+        "words": [
+          "jour",
+          "libre",
+          "voir",
+          "peinture:peintures",
+          "plaisir"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "museum"
+        }
+      }
+    },
+    {
+      "id": "msg_seraphina_09",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "屋台の誘い",
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Il y a un marché de rue au Canal Saint-Martin. Tu viens goûter avec moi ?",
+        "textJa": "サン・マルタン運河で屋台の市が出ていますの。一緒に味見しに参りません？",
+        "replies": [
+          {
+            "textFr": "Mon stylo est noir.",
+            "textJa": "ペンは黒い。",
+            "reactionJa": "ペンの色はどうでもよろしいの。……屋台ですわよ、屋台！"
+          },
+          {
+            "textFr": "Je lis un livre d'histoire.",
+            "textJa": "歴史の本を読んでる。",
+            "reactionJa": "お勉強熱心ね。でも、たまには外で学ぶのもよろしくてよ？"
+          },
+          {
+            "textFr": "Oui, j'ai très faim !",
+            "textJa": "うん、すごくおなかすいてる！",
+            "right": true,
+            "reactionJa": "まあ。では、全部の屋台を制覇しますわよ。"
+          }
+        ],
+        "words": [
+          "marché",
+          "rue",
+          "venir:viens",
+          "goûter",
+          "faim"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "food_stall"
+        }
+      }
+    },
+    {
+      "id": "msg_seraphina_10",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "サウナの誘い",
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Après l'entraînement, j'ai mal au dos. On va au sauna du club demain ?",
+        "textJa": "練習のあと、背中が痛みますの。明日、クラブのサウナにご一緒しません？",
+        "replies": [
+          {
+            "textFr": "Oui, ça va te faire du bien.",
+            "textJa": "うん、体にいいと思う。",
+            "right": true,
+            "reactionJa": "では明日。タオルは二枚、きちんと畳んで持っていきますわ。"
+          },
+          {
+            "textFr": "Je n'ai pas de vélo.",
+            "textJa": "自転車を持ってない。",
+            "reactionJa": "自転車は要りませんわ。クラブの中ですもの。"
+          },
+          {
+            "textFr": "Le film commence à neuf heures.",
+            "textJa": "映画は9時に始まる。",
+            "reactionJa": "映画のお誘いではありませんわ。……サウナ、ですのよ？"
+          }
+        ],
+        "words": [
+          "entraînement",
+          "mal",
+          "dos",
+          "demain"
+        ],
+        "invite": {
+          "kind": "VENUE",
+          "venue": "sauna"
+        }
+      }
+    }
+  ]
+}

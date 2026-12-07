@@ -1,0 +1,536 @@
+{
+  "id": "sunny_messages",
+  "events": [
+    {
+      "id": "msg_sunny_01",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "新しい決めダンス",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "J'ai inventé une nouvelle danse pour la victoire ! Tu veux la voir ?",
+        "textJa": "勝利の新しいダンス、考えたの！ 見たい？",
+        "replies": [
+          {
+            "textFr": "Oui, envoie-moi une vidéo !",
+            "textJa": "うん、動画送って！",
+            "right": true,
+            "reactionJa": "送った！ 3回は見てね。回転のとこが見どころ！"
+          },
+          {
+            "textFr": "Je n'ai pas de voiture.",
+            "textJa": "車を持ってない。",
+            "reactionJa": "車は要らないよ！ 動画だもん。……見てて！"
+          },
+          {
+            "textFr": "Le musée est fermé le mardi.",
+            "textJa": "美術館は火曜休み。",
+            "reactionJa": "美術館の話じゃないよー。ダンス、ダンス！"
+          }
+        ],
+        "words": [
+          "nouveau:nouvelle",
+          "danse",
+          "victoire",
+          "voir",
+          "vouloir:veux"
+        ]
+      }
+    },
+    {
+      "id": "msg_sunny_02",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "運河でローラー",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "phases": [
+          "OFFSEASON",
+          "PRESEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Je fais du roller au Canal Saint-Martin. Il fait trop beau !",
+        "textJa": "サン・マルタン運河でローラースケートしてるの。天気、最高！",
+        "replies": [
+          {
+            "textFr": "Il neige beaucoup ici.",
+            "textJa": "こっちは雪がすごい。",
+            "reactionJa": "え、どこにいるの？ こっちは青空だよ！"
+          },
+          {
+            "textFr": "J'ai un examen demain.",
+            "textJa": "明日試験がある。",
+            "reactionJa": "がんばって！ ……でも今は、こっちの青空を見てほしかったな。"
+          },
+          {
+            "textFr": "Fais attention, ne tombe pas !",
+            "textJa": "気をつけて、転ばないでね！",
+            "right": true,
+            "reactionJa": "転ばない転ばない。……たぶん！"
+          }
+        ],
+        "words": [
+          "faire:fais",
+          "beau",
+          "attention",
+          "tomber:tombe"
+        ]
+      }
+    },
+    {
+      "id": "msg_sunny_03",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "暑い日のおやつ",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "months": [
+          6,
+          7,
+          8
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Il fait chaud ! Tu préfères une glace ou une boisson froide ?",
+        "textJa": "暑い！ アイスと冷たい飲み物、どっちがいい？",
+        "replies": [
+          {
+            "textFr": "Il est huit heures.",
+            "textJa": "8時だよ。",
+            "reactionJa": "時間じゃなくて！ ……じゃあ両方買っちゃお。"
+          },
+          {
+            "textFr": "Une glace, s'il te plaît !",
+            "textJa": "アイスをお願い！",
+            "right": true,
+            "reactionJa": "了解、ふたつ買っちゃお。レモン味ね！"
+          },
+          {
+            "textFr": "Je suis dans le bus.",
+            "textJa": "バスに乗ってる。",
+            "reactionJa": "じゃあ降りたら教えて。溶ける前に渡したいから！"
+          }
+        ],
+        "words": [
+          "chaud",
+          "préférer:préfères",
+          "glace",
+          "boisson",
+          "froid:froide"
+        ]
+      }
+    },
+    {
+      "id": "msg_sunny_04",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "ひとりの居残り",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "phases": [
+          "PRESEASON",
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Il est tard, mais je suis encore au terrain. Encore vingt départs, et je rentre !",
+        "textJa": "遅いけど、まだグラウンド。あと20本スタートしたら帰る！",
+        "replies": [
+          {
+            "textFr": "Bon appétit !",
+            "textJa": "めしあがれ！",
+            "reactionJa": "まだ食べてないよー。……でも帰ったら食べる。いっぱい！"
+          },
+          {
+            "textFr": "La mer est calme.",
+            "textJa": "海はおだやか。",
+            "reactionJa": "海？ ……こっちは照明とコーンだけだよ。"
+          },
+          {
+            "textFr": "Courage ! Et rentre bien après.",
+            "textJa": "がんばれ！ 終わったら気をつけて帰って。",
+            "right": true,
+            "reactionJa": "うん！ ……みんなには内緒ね？"
+          }
+        ],
+        "words": [
+          "tard",
+          "encore",
+          "terrain",
+          "rentrer:rentre",
+          "courage"
+        ]
+      }
+    },
+    {
+      "id": "msg_sunny_05",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "決めポーズ",
+      "when": {
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "On a gagné ! J'ai fait ma pose devant tout le stade !",
+        "textJa": "勝った！ スタジアム全部の前で決めポーズしたよ！",
+        "replies": [
+          {
+            "textFr": "Je l'ai vue ! Tu étais la star.",
+            "textJa": "見たよ！ 主役だった。",
+            "right": true,
+            "reactionJa": "でしょ！ 見てて！ 次も私が主役だから！"
+          },
+          {
+            "textFr": "Dommage, la prochaine fois !",
+            "textJa": "残念、また次があるよ！",
+            "reactionJa": "負けてないよ！？ 勝ったの、勝ったの！"
+          },
+          {
+            "textFr": "Mon café est froid.",
+            "textJa": "コーヒーが冷めた。",
+            "reactionJa": "淹れなおして！ で、私のポーズの話、聞いて！"
+          }
+        ],
+        "words": [
+          "gagner:gagné",
+          "stade",
+          "voir:vue",
+          "fois"
+        ]
+      }
+    },
+    {
+      "id": "msg_sunny_06",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "笑顔のあと",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "On a perdu. Je souris devant les caméras, mais ce soir, je suis triste.",
+        "textJa": "負けちゃった。カメラの前では笑ってたけど、今夜は悲しい。",
+        "replies": [
+          {
+            "textFr": "Bravo pour la victoire !",
+            "textJa": "勝利おめでとう！",
+            "reactionJa": "えっ、勝ってないよ……？ ふふ、でもちょっと元気出た。"
+          },
+          {
+            "textFr": "C'est normal. Je suis là pour toi.",
+            "textJa": "当たり前だよ。ここにいるから。",
+            "right": true,
+            "reactionJa": "……ありがと。GMの前でだけ、ちょっと弱音。明日はまた笑うよ。"
+          },
+          {
+            "textFr": "Je vais à la plage demain.",
+            "textJa": "明日ビーチに行く。",
+            "reactionJa": "いいなあ。……おみやげ話、聞かせてね。"
+          }
+        ],
+        "words": [
+          "perdre:perdu",
+          "sourire:souris",
+          "soir",
+          "triste"
+        ]
+      }
+    },
+    {
+      "id": "msg_sunny_07",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "部屋でダンス",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Je danse seule dans ma chambre. Je pense à toi, et je souris.",
+        "textJa": "部屋でひとりで踊ってるの。GMのこと考えたら、にやけちゃう。",
+        "replies": [
+          {
+            "textFr": "Le magasin ouvre à neuf heures.",
+            "textJa": "お店は9時に開く。",
+            "reactionJa": "お店の話じゃないよー。……もう、照れ隠し？"
+          },
+          {
+            "textFr": "Ça me fait plaisir. Bonne nuit, Sunny !",
+            "textJa": "嬉しいよ。おやすみ、サニー！",
+            "right": true,
+            "reactionJa": "えへへ。おやすみ、GM。夢でも踊ってるね！"
+          },
+          {
+            "textFr": "J'ai perdu mes clés.",
+            "textJa": "鍵をなくした。",
+            "reactionJa": "えっ、大変！ ……見つかったら教えてね。"
+          }
+        ],
+        "words": [
+          "danser:danse",
+          "chambre",
+          "penser:pense",
+          "sourire:souris",
+          "nuit"
+        ]
+      }
+    },
+    {
+      "id": "msg_sunny_08",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "遊園地の誘い",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Le prochain jour libre, on va au parc d'attractions ? Je veux crier dans les montagnes russes !",
+        "textJa": "次のオフの日、遊園地行かない？ ジェットコースターで叫びたいの！",
+        "replies": [
+          {
+            "textFr": "Oui ! Je viens avec toi.",
+            "textJa": "うん！ 一緒に行く。",
+            "right": true,
+            "reactionJa": "やったー！ 約束ね。いちばん前の席、取るから！"
+          },
+          {
+            "textFr": "Je n'aime pas le poisson.",
+            "textJa": "魚は好きじゃない。",
+            "reactionJa": "魚は出てこないよ！ ……たぶん。遊園地だもん。"
+          },
+          {
+            "textFr": "La bibliothèque est fermée.",
+            "textJa": "図書館は閉まってる。",
+            "reactionJa": "図書館じゃなくて遊園地！ 返事、待ってるね。"
+          }
+        ],
+        "words": [
+          "jour",
+          "libre",
+          "parc",
+          "crier",
+          "venir:viens"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "amusement_park"
+        }
+      }
+    },
+    {
+      "id": "msg_sunny_09",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "ボウリングの誘い",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "On joue au bowling, le prochain jour libre ? Qui perd paie les boissons !",
+        "textJa": "次のオフの日、ボウリングしない？ 負けたほうが飲み物おごりね！",
+        "replies": [
+          {
+            "textFr": "Il pleut à Londres.",
+            "textJa": "ロンドンは雨。",
+            "reactionJa": "ロンドンの天気は聞いてないよー。ボウリング、来る？"
+          },
+          {
+            "textFr": "J'ai mal aux dents.",
+            "textJa": "歯が痛い。",
+            "reactionJa": "えっ、歯医者さん行って！ ……治ったらボウリングね。"
+          },
+          {
+            "textFr": "D'accord, mais je vais gagner !",
+            "textJa": "いいよ、でも勝つのはこっち！",
+            "right": true,
+            "reactionJa": "言ったね？ ストライクのポーズ、用意しとこ。"
+          }
+        ],
+        "words": [
+          "jouer:joue",
+          "perdre:perd",
+          "payer:paie",
+          "boisson:boissons",
+          "gagner"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "bowling"
+        }
+      }
+    },
+    {
+      "id": "msg_sunny_10",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "ナイトプールの誘い",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Mes jambes sont lourdes après le match. On nage à la piscine de nuit du club, demain soir ?",
+        "textJa": "試合のあとで脚が重いの。明日の夜、クラブのナイトプールで泳がない？",
+        "replies": [
+          {
+            "textFr": "Je déteste le chocolat.",
+            "textJa": "チョコレートは大嫌い。",
+            "reactionJa": "えっ、もったいない！ ……で、プールは？"
+          },
+          {
+            "textFr": "Oui, ça va te faire du bien.",
+            "textJa": "うん、体にいいと思う。",
+            "right": true,
+            "reactionJa": "でしょ！ 浮き輪で、ぷかぷか回復タイム。見てて、ライトの下でも主役だから！"
+          },
+          {
+            "textFr": "Mon train part à six heures.",
+            "textJa": "電車は6時に出る。",
+            "reactionJa": "朝の話？ 夜のプールのお誘いだよー。"
+          }
+        ],
+        "words": [
+          "jambe:jambes",
+          "lourd:lourdes",
+          "nager:nage",
+          "nuit",
+          "demain"
+        ],
+        "invite": {
+          "kind": "VENUE",
+          "venue": "nightpool"
+        }
+      }
+    }
+  ]
+}
