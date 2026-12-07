@@ -97,7 +97,15 @@ export interface ScenePromptInput {
     /** The place's fan-service level (2 swimwear, 3 towels). */
     readonly tier: number;
   };
-  readonly shared: { readonly attach: string; readonly style: string; readonly rules: string; readonly softer: string };
+  readonly shared: {
+    readonly attach: string;
+    readonly style: string;
+    /** Expressions and head angles; one of each drawn by the seed (T13-06). */
+    readonly expressions: readonly string[];
+    readonly heads: readonly string[];
+    readonly rules: string;
+    readonly softer: string;
+  };
   /** The gestures are drawn by its hash (a new draw each time the user asks for one). */
   readonly seed: string;
 }
@@ -113,10 +121,17 @@ export function sceneGestures(gestures: readonly string[], seed: string, n = 3):
   return out;
 }
 
+/** One of the choices by the seed's hash, on its own stream (independent of the gestures). */
+export function sceneDraw(choices: readonly string[], stream: string, seed: string): string {
+  if (choices.length === 0) return '';
+  return choices[Number(hash64(stream, seed) % BigInt(choices.length))]!;
+}
+
 /**
  * A scene photo's English prompt (docs/11 §12): the attachment line first, her looks and FACE
- * SHEET, the place's sheet (the same paragraph for everyone), three gestures to choose from, the
- * outfit, the photo style and the rules; the line to add when refused last. The game copies it and
+ * SHEET, the place's sheet (the same paragraph for everyone), three gestures to choose from, an
+ * expression and a head angle (T13-06, each drawn on its own stream), the outfit, the photo style
+ * and the rules; the line to add when refused last. The game copies it and
  * never sends it anywhere (rule 8).
  * @see docs/11 §12
  */
@@ -128,6 +143,8 @@ export function scenePrompt(i: ScenePromptInput): string {
     `CHARACTER — ${i.name}: adult woman, 20 years old, professional American football ${positionEn(i.position)}; ${i.looks}${face ? `; FACE SHEET (keep this exact face): ${face}` : ''}`,
     `PLACE: ${i.place.setting}`,
     `POSE (choose one): ${gestures.map((g, k) => `${k + 1}) ${g}`).join('; ')}.`,
+    `EXPRESSION: ${sceneDraw(i.shared.expressions, 'scene-expression', i.seed)}, clear and strong.`,
+    `HEAD: ${sceneDraw(i.shared.heads, 'scene-head', i.seed)}; her eyes meet the camera.`,
     `OUTFIT: ${i.place.outfit}.`,
     i.shared.style,
     i.shared.rules.replaceAll('{cover}', i.place.cover).replaceAll('{tier}', String(i.place.tier)),
