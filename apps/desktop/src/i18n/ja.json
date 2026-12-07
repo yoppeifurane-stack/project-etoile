@@ -2467,5 +2467,22 @@
   "topics.pickHelp": "好きな話題：{likes}。好きな話題だと、話が合って親密度が1段上がります。",
   "topics.pickHelpNone": "使う話題を選んでください。",
   "topics.liked": "★ 好きな話題",
-  "topics.noGenre": "話題"
+  "topics.noGenre": "話題",
+  "press.card": "記者会見",
+  "press.result.WIN": "{opp}に {score} で勝利",
+  "press.result.LOSS": "{opp}に {score} で敗戦",
+  "press.result.TIE": "{opp}と {score} で引き分け",
+  "press.title": "試合後の記者会見",
+  "press.progress": "質問 {at} / {of}",
+  "press.listen": "質問を聞く",
+  "press.skip": "今回は出ない",
+  "press.next": "次の質問へ",
+  "press.finish": "会見を終える",
+  "press.right": "✔ 話がかみ合いました。",
+  "press.wrong": "✘ 少しずれました。",
+  "press.meaning": "意味の合う答え：{ja}",
+  "press.score": "正解 {n} / {of}",
+  "press.gain": "チームの人気 +{n}",
+  "press.noGain": "人気は変わりませんでした（減ることはありません）。",
+  "press.close": "閉じる"
 }

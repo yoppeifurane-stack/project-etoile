@@ -39,6 +39,7 @@ import { partnerLine, pickBy } from './learning/partnerLines.ts';
 import relationshipJson from '../../../content/relationship.json';
 import { buyWithEtoiles, usesApi } from './learning/uses.ts';
 import { audioAvailable, speak } from './learning/speech.ts';
+import { PressConference } from './stage/Press.tsx';
 import { Vocabulary, type Voice } from './learning/Vocabulary.tsx';
 import { CollabArtContext, collabKeys } from './learning/CollabSheet.tsx';
 
@@ -596,6 +597,14 @@ export function App({
     })().catch(() => go());
   };
   const [topicPick, setTopicPick] = useState<{ readonly held: readonly Topic[]; readonly likes: readonly string[]; readonly lemmas: ReadonlyMap<string, string>; readonly go: (first?: number) => void } | null>(null);
+
+  /** The press conference after the last game (T15-09); the voice when the device has one. */
+  const [pressOpen, setPressOpen] = useState(false);
+  const [canSpeak, setCanSpeak] = useState(false);
+  useEffect(() => {
+    void audioAvailable().then(setCanSpeak, () => setCanSpeak(false));
+  }, []);
+  const reloadStage = () => run(async () => setStage((await jobs!.run({ kind: 'stage' })).data));
 
   /** A locked scene or a letter being opened (T15-03): its answers first, then it plays on the stage. */
   const [sceneFlow, setSceneFlow] = useState<{ readonly id: number; readonly place?: string } | null>(null);
@@ -1348,6 +1357,7 @@ export function App({
                         : (await jobs.run({ kind: 'visitVenue', venue: p.target, partner: p.with.playerId, promise: p.id })).data,
                     )
                   }
+                  onPress={() => setPressOpen(true)}
                   onVenueChoice={(choice) => act(async () => (await jobs.run({ kind: 'chooseVenue', ...(choice ? { choice } : {}) })).data)}
                   onVenuePhoto={(hash) => void jobs.run({ kind: 'venuePhoto', hash }).catch(() => {})}
                   onChoose={(choice) => act(async () => (await jobs.run({ kind: 'chooseEvent', ...(choice ? { choice } : {}) })).data)}
@@ -1429,6 +1439,25 @@ export function App({
                   setTopicFlow(null);
                   // Back where the GM was: the action goes on, or the sheet says what is left.
                   needTopics(topicFlow.action, topicFlow.go);
+                }}
+              />
+            )}
+            {pressOpen && stage?.press && (
+              <PressConference
+                press={stage.press}
+                speak={canSpeak ? (text) => speak(text) : null}
+                onAnswer={async (answers) => (await jobs!.run({ kind: 'answerPress', matchId: stage.press!.matchId, answers })).data}
+                onSkip={() => {
+                  const matchId = stage.press!.matchId;
+                  setPressOpen(false);
+                  run(async () => {
+                    await jobs!.run({ kind: 'skipPress', matchId });
+                    setStage((await jobs!.run({ kind: 'stage' })).data);
+                  });
+                }}
+                onClose={() => {
+                  setPressOpen(false);
+                  reloadStage();
                 }}
               />
             )}

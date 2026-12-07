@@ -212,3 +212,40 @@ describe('the old setting after the move to Paris (T14-09)', () => {
     assert.ok(findOldSetting(realFiles(), { files: [], events: [] }).length >= 6, 'Bree\'s origin is still there and only allowed');
   });
 });
+
+describe('the press conference (T15-09)', () => {
+  it('one fitting answer, known slots, {player} only in player questions, French spacing, enough per result', async () => {
+    const { checkPress } = await import('../src/index.ts');
+    const a = (fr: string, right?: boolean) => ({ textFr: fr, textJa: 'x', ...(right ? { right: true } : {}) });
+    const q = (id: string, when: 'WIN' | 'LOSS' | 'TIE' | 'ANY', fr: string, answers = [a('Oui.', true), a('Non.'), a('Peut-être.')], player?: boolean) => ({
+      id, when, textFr: fr, textJa: 'x', answers, ...(player ? { player: true } : {}),
+    });
+    const ok = [q('a1', 'ANY', 'Un mot ?'), q('a2', 'ANY', 'Encore ?'), q('a3', 'ANY', 'Et {opp} ?'), q('p1', 'ANY', 'Et {player} ?', undefined, true)];
+    assert.deepEqual(checkPress({ version: '1', popularity: [0, 1, 1, 2], questions: ok } as never), []);
+    const bad = [
+      ...ok,
+      q('a1', 'WIN', 'Deux ?'),
+      q('b1', 'WIN', 'Pourquoi?', [a('Oui.', true), a('Non.', true), a('Si.')]),
+      q('b2', 'LOSS', 'Et {player} ? {coach}'),
+      q('p2', 'TIE', 'Et elle ?', undefined, true),
+    ];
+    const msgs = checkPress({ version: '1', popularity: [0, 1, 1, 2], questions: bad } as never).map((i) => `${i.where}: ${i.message}`);
+    assert.ok(msgs.some((m) => m.startsWith('a1: the id is used twice')), msgs.join('\n'));
+    assert.ok(msgs.some((m) => m.startsWith('b1: 2 answers fit')));
+    assert.ok(msgs.some((m) => m.startsWith('b1: French typography')));
+    assert.ok(msgs.some((m) => m === 'b2: unknown slot {coach}'));
+    assert.ok(msgs.some((m) => m.startsWith('b2: {player} in a question')));
+    assert.ok(msgs.some((m) => m === 'p2: a player question names {player}'));
+  });
+
+  it('a question with no fitting answer is an error of the real lint', () => {
+    const issues = lintContent(
+      withFile('press.json', (j) => {
+        const qs = j['questions'] as { answers: { right?: boolean }[] }[];
+        delete qs[0]!.answers[0]!.right;
+        return j;
+      }),
+    );
+    assert.ok(errors(issues).some((i) => i.file === 'press.json' && /0 answers fit/.test(i.message)), show(issues));
+  });
+});

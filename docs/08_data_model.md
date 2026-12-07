@@ -815,6 +815,7 @@ CREATE TABLE album_seen (
   - `scene_letters`（マイグレーション 0032。letter_id・event_id・cast_json・place・date・slot・state（`LOCKED`＝今の枠の鍵つきの場面／`LETTER`＝手紙））：時間帯の始まりに自然に起きた場面は `LOCKED` で入り、舞台の吹き出しになる。開くと `pending_event` に移って（`pending_event.letter`＝手紙から読んだら1）行が消える。開かずに日を進めると `LETTER` になり、手紙は新しい3つ（`relationship.json` の `letters.max`）だけ残す。鍵つきの場面と手紙は、イベントの選び方では「既読」と同じに数える（同じ場面が重ならない）。T15-03。**判断**：設計の時点の `opened_at`・`dropped` の列は持たない（開いた手紙・消えた手紙は行ごと消す。読んだ記録は `event_log` に残る）。今日の鍵つきの場面も同じ表に置く（`day_log` には持たない）。
   - `learning_messages`（マイグレーション 0033。message_id・event_id・player_id（送り手）・date・slot（ゲーム内の届いた枠）・reply（選んだ返事の番号、NULL＝まだ）・is_right（1／0、NULL＝まだ））：届いたメッセージ。イベントの選び方では「既読」と同じに数える（同じメッセージを続けて出さない）。返事は1回だけ。T15-04。
   - `promises`（マイグレーション 0033。promise_id・player_id・kind（`OUTING`／`VENUE`、CHECK）・target（外出先か親密スポットの ID）・made_date・expires（made_date＋`relationship.json` の `messages.promiseDays`＝14日、その日まで有効）・used_date（行った日、NULL＝まだ））：誘いのメッセージに正しく返したときの約束。ホームには、使っていない・期限内・その子が自チームの現役のものだけ出す。T15-04。**判断**：設計の時点の列名（`content_id`・`answered_correct`・`affinity`・`spot`・`made_on` など）は、既存の表（`event_log` の `event_id`、`venue_visits` の `date`）に合わせて変えた。親密度は `relationships` に入るので、メッセージの行には持たない。
+  - `press_conferences`（マイグレーション 0035。match_id（主キー）・date・correct（正解の数 0〜3）・popularity（上がった人気）・skipped（1＝飛ばした））：試合のあとの記者会見を、1試合に1回だけにする。T15-09。
   - `press_conferences`（game_id を主キーに・date・correct（0〜3）・popularity・skipped）：1試合1回。T15-09。
 
 ## 10. 表彰・記録・ニュース

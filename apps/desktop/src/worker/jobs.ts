@@ -48,6 +48,7 @@ import {
 } from '@etoile/engine';
 import { advanceDay, calendarData, nextStop, syncCalendar } from './day.ts';
 import { stageAction, chooseEvent } from './eventFlow.ts';
+import { answerPress, skipPress } from './press.ts';
 import { chooseVenue, sceneCatalog, scenePromptOf, setVenuePhoto, visitVenue } from './venues.ts';
 import { replayEvent } from './events.ts';
 import { setKnackFocus } from './knacks.ts';
@@ -863,6 +864,11 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
     case 'openScene':
       await openScene(db, job.id);
       return { kind: 'openScene' };
+    case 'answerPress':
+      return { kind: 'answerPress', data: await answerPress(db, job.matchId, job.answers) };
+    case 'skipPress':
+      await skipPress(db, job.matchId);
+      return { kind: 'skipPress' };
     case 'topicLikes': {
       // T15-08: the club's characters' liked genres (the topic picker puts them first).
       const defs = new Map(content().characters.map((c) => [c.id, c.topicLikes ?? []]));

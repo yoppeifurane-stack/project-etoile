@@ -1,0 +1,859 @@
+{
+  "version": "1.0.0",
+  "popularity": [
+    0,
+    1,
+    1,
+    2
+  ],
+  "questions": [
+    {
+      "id": "win-01",
+      "when": "WIN",
+      "textFr": "Félicitations ! Comment vous sentez-vous après cette victoire ?",
+      "textJa": "おめでとうございます！ この勝利のあと、どんな気分ですか？",
+      "answers": [
+        {
+          "textFr": "Très heureux. Les joueuses ont été formidables.",
+          "textJa": "とてもうれしいです。選手たちは素晴らしかった。",
+          "right": true
+        },
+        {
+          "textFr": "Le match commence à vingt heures.",
+          "textJa": "試合は20時に始まります。"
+        },
+        {
+          "textFr": "Nous avons perdu, mais on apprend.",
+          "textJa": "負けましたが、学びはあります。"
+        }
+      ]
+    },
+    {
+      "id": "win-02",
+      "when": "WIN",
+      "textFr": "Qu'est-ce qui a fait la différence contre {opp} ?",
+      "textJa": "{opp}との差を生んだのは何ですか？",
+      "answers": [
+        {
+          "textFr": "Notre défense. Elle a été solide du début à la fin.",
+          "textJa": "守備です。最初から最後まで堅かった。",
+          "right": true
+        },
+        {
+          "textFr": "Je préfère le café sans sucre.",
+          "textJa": "コーヒーは砂糖なしが好きです。"
+        },
+        {
+          "textFr": "Nous jouons contre {opp} la semaine prochaine pour la première fois.",
+          "textJa": "来週、初めて{opp}と対戦します。"
+        }
+      ]
+    },
+    {
+      "id": "win-03",
+      "when": "WIN",
+      "textFr": "Vous avez gagné {score}. Le score reflète-t-il le match ?",
+      "textJa": "{score}で勝ちました。スコアは試合内容どおりですか？",
+      "answers": [
+        {
+          "textFr": "Oui, je pense que nous méritions de gagner.",
+          "textJa": "はい、勝つにふさわしかったと思います。",
+          "right": true
+        },
+        {
+          "textFr": "Non, nous n'avons pas encore joué.",
+          "textJa": "いいえ、まだ試合をしていません。"
+        },
+        {
+          "textFr": "Le stade est à côté de la gare.",
+          "textJa": "スタジアムは駅の隣です。"
+        }
+      ]
+    },
+    {
+      "id": "win-04",
+      "when": "WIN",
+      "textFr": "Les supporters étaient nombreux ce soir. Un message pour eux ?",
+      "textJa": "今夜はサポーターがたくさん来ていました。彼らにひとことありますか？",
+      "answers": [
+        {
+          "textFr": "Merci ! Leur énergie nous a portées.",
+          "textJa": "ありがとう！ 彼らの熱気が背中を押してくれました。",
+          "right": true
+        },
+        {
+          "textFr": "Je ne connais pas cette joueuse.",
+          "textJa": "その選手は知りません。"
+        },
+        {
+          "textFr": "Il va pleuvoir demain matin.",
+          "textJa": "明日の朝は雨が降るでしょう。"
+        }
+      ]
+    },
+    {
+      "id": "win-05",
+      "when": "WIN",
+      "textFr": "Après cette victoire, quel est l'objectif ?",
+      "textJa": "この勝利のあと、目標は何ですか？",
+      "answers": [
+        {
+          "textFr": "Rester concentrées et gagner le prochain match.",
+          "textJa": "集中を保って、次の試合に勝つことです。",
+          "right": true
+        },
+        {
+          "textFr": "J'ai oublié mes clés au bureau.",
+          "textJa": "事務所に鍵を忘れました。"
+        },
+        {
+          "textFr": "Nous avons eu beaucoup de blessées l'an dernier, c'est tout.",
+          "textJa": "去年はけが人が多かった、それだけです。"
+        }
+      ]
+    },
+    {
+      "id": "win-06",
+      "when": "WIN",
+      "textFr": "L'attaque a marqué beaucoup de points. Êtes-vous surpris ?",
+      "textJa": "攻撃がたくさん点を取りました。驚いていますか？",
+      "answers": [
+        {
+          "textFr": "Pas vraiment. On a beaucoup travaillé à l'entraînement.",
+          "textJa": "それほどでも。練習でたくさん取り組んできたので。",
+          "right": true
+        },
+        {
+          "textFr": "Oui, je suis très triste ce soir.",
+          "textJa": "はい、今夜はとても悲しいです。"
+        },
+        {
+          "textFr": "Je rentre à Paris en train.",
+          "textJa": "電車でパリに帰ります。"
+        }
+      ]
+    },
+    {
+      "id": "win-07",
+      "when": "WIN",
+      "textFr": "Cette victoire est-elle la plus importante de la saison ?",
+      "textJa": "この勝利は今季いちばん大事なものですか？",
+      "answers": [
+        {
+          "textFr": "Elle compte beaucoup, mais la saison est encore longue.",
+          "textJa": "とても大きいですが、シーズンはまだ長いです。",
+          "right": true
+        },
+        {
+          "textFr": "Je n'aime pas le froid.",
+          "textJa": "寒いのは好きではありません。"
+        },
+        {
+          "textFr": "Je ne sais pas, je n'ai pas vu le match.",
+          "textJa": "わかりません。試合を見ていないので。"
+        }
+      ]
+    },
+    {
+      "id": "win-08",
+      "when": "WIN",
+      "textFr": "Vous avez souri à la fin du match. Pourquoi ?",
+      "textJa": "試合の終わりに笑っていましたね。なぜですか？",
+      "answers": [
+        {
+          "textFr": "Parce que l'équipe a montré beaucoup de caractère.",
+          "textJa": "チームが強い気持ちを見せてくれたからです。",
+          "right": true
+        },
+        {
+          "textFr": "Parce que nous avons perdu de dix points.",
+          "textJa": "10点差で負けたからです。"
+        },
+        {
+          "textFr": "Parce que le bus est en retard.",
+          "textJa": "バスが遅れているからです。"
+        }
+      ]
+    },
+    {
+      "id": "win-09",
+      "when": "WIN",
+      "textFr": "Comment allez-vous fêter cette victoire ?",
+      "textJa": "この勝利をどう祝いますか？",
+      "answers": [
+        {
+          "textFr": "Un bon dîner ce soir, puis repos demain.",
+          "textJa": "今夜はおいしい夕食、明日は休みです。",
+          "right": true
+        },
+        {
+          "textFr": "Nous allons changer d'entraîneur.",
+          "textJa": "監督を交代します。"
+        },
+        {
+          "textFr": "Je cherche un appartement plus grand.",
+          "textJa": "もっと広いアパートを探しています。"
+        }
+      ]
+    },
+    {
+      "id": "win-10",
+      "when": "WIN",
+      "textFr": "{opp} est une équipe difficile. Avez-vous eu peur ?",
+      "textJa": "{opp}は手ごわいチームです。不安はありましたか？",
+      "answers": [
+        {
+          "textFr": "Un peu, au début. Puis nous avons pris confiance.",
+          "textJa": "最初は少し。そのあと自信がついてきました。",
+          "right": true
+        },
+        {
+          "textFr": "Je ne connais pas les règles du football.",
+          "textJa": "フットボールのルールを知りません。"
+        },
+        {
+          "textFr": "Oui, j'ai peur des chiens.",
+          "textJa": "はい、犬が怖いです。"
+        }
+      ]
+    },
+    {
+      "id": "loss-01",
+      "when": "LOSS",
+      "textFr": "Une défaite {score}. Quelle est votre réaction ?",
+      "textJa": "{score}での敗戦です。どう受け止めていますか？",
+      "answers": [
+        {
+          "textFr": "C'est difficile, mais nous allons apprendre de nos erreurs.",
+          "textJa": "つらいですが、ミスから学びます。",
+          "right": true
+        },
+        {
+          "textFr": "C'est notre plus belle victoire !",
+          "textJa": "最高の勝利です！"
+        },
+        {
+          "textFr": "Je préfère les films français.",
+          "textJa": "フランス映画の方が好きです。"
+        }
+      ]
+    },
+    {
+      "id": "loss-02",
+      "when": "LOSS",
+      "textFr": "Qu'est-ce qui n'a pas marché ce soir ?",
+      "textJa": "今夜はなにがうまくいかなかったのですか？",
+      "answers": [
+        {
+          "textFr": "Nous avons fait trop de fautes en attaque.",
+          "textJa": "攻撃で反則やミスが多すぎました。",
+          "right": true
+        },
+        {
+          "textFr": "Tout a parfaitement marché, merci.",
+          "textJa": "すべて完璧でした、ありがとう。"
+        },
+        {
+          "textFr": "Le restaurant ferme à minuit.",
+          "textJa": "レストランは深夜0時に閉まります。"
+        }
+      ]
+    },
+    {
+      "id": "loss-03",
+      "when": "LOSS",
+      "textFr": "{opp} a été plus fort aujourd'hui ?",
+      "textJa": "今日は{opp}の方が強かったですか？",
+      "answers": [
+        {
+          "textFr": "Oui, il faut le reconnaître. Ils ont bien joué.",
+          "textJa": "はい、認めるしかありません。彼女たちはよくプレーしました。",
+          "right": true
+        },
+        {
+          "textFr": "Nous avons gagné facilement.",
+          "textJa": "私たちが楽に勝ちました。"
+        },
+        {
+          "textFr": "Je ne regarde jamais la télévision.",
+          "textJa": "テレビはまったく見ません。"
+        }
+      ]
+    },
+    {
+      "id": "loss-04",
+      "when": "LOSS",
+      "textFr": "Comment allez-vous préparer le prochain match ?",
+      "textJa": "次の試合にどう備えますか？",
+      "answers": [
+        {
+          "textFr": "On va regarder la vidéo et travailler dur cette semaine.",
+          "textJa": "映像を見て、今週はしっかり練習します。",
+          "right": true
+        },
+        {
+          "textFr": "Nous fêtons la victoire ce soir.",
+          "textJa": "今夜は勝利を祝います。"
+        },
+        {
+          "textFr": "J'ai acheté une nouvelle voiture.",
+          "textJa": "新しい車を買いました。"
+        }
+      ]
+    },
+    {
+      "id": "loss-05",
+      "when": "LOSS",
+      "textFr": "Les joueuses semblaient fatiguées. Est-ce un problème ?",
+      "textJa": "選手たちは疲れているように見えました。問題がありますか？",
+      "answers": [
+        {
+          "textFr": "Un peu. Nous allons gérer le repos avec attention.",
+          "textJa": "少し。休養を注意して管理します。",
+          "right": true
+        },
+        {
+          "textFr": "Non, elles ne jouent pas au football.",
+          "textJa": "いいえ、彼女たちはフットボールをしません。"
+        },
+        {
+          "textFr": "Mon chat dort toute la journée.",
+          "textJa": "うちの猫は一日中寝ています。"
+        }
+      ]
+    },
+    {
+      "id": "loss-06",
+      "when": "LOSS",
+      "textFr": "Êtes-vous inquiet pour la suite de la saison ?",
+      "textJa": "シーズンの残りが心配ですか？",
+      "answers": [
+        {
+          "textFr": "Non. Une défaite ne change pas notre plan.",
+          "textJa": "いいえ。一敗で計画は変わりません。",
+          "right": true
+        },
+        {
+          "textFr": "Oui, il fait très beau aujourd'hui.",
+          "textJa": "はい、今日はとてもいい天気です。"
+        },
+        {
+          "textFr": "La saison est terminée depuis un mois.",
+          "textJa": "シーズンは1か月前に終わりました。"
+        }
+      ]
+    },
+    {
+      "id": "loss-07",
+      "when": "LOSS",
+      "textFr": "Un message pour les supporters déçus ?",
+      "textJa": "がっかりしたサポーターにひとことありますか？",
+      "answers": [
+        {
+          "textFr": "Pardon pour ce soir. Nous allons revenir plus fortes.",
+          "textJa": "今夜はごめんなさい。もっと強くなって戻ってきます。",
+          "right": true
+        },
+        {
+          "textFr": "Merci pour cette belle victoire !",
+          "textJa": "この素晴らしい勝利をありがとう！"
+        },
+        {
+          "textFr": "Le parking est payant.",
+          "textJa": "駐車場は有料です。"
+        }
+      ]
+    },
+    {
+      "id": "loss-08",
+      "when": "LOSS",
+      "textFr": "La fin du match a été serrée. Des regrets ?",
+      "textJa": "試合の終盤は接戦でした。悔いはありますか？",
+      "answers": [
+        {
+          "textFr": "Oui, nous avions des occasions et nous ne les avons pas prises.",
+          "textJa": "はい、チャンスがあったのに生かせませんでした。",
+          "right": true
+        },
+        {
+          "textFr": "Non, nous menions de trente points.",
+          "textJa": "いいえ、30点リードしていました。"
+        },
+        {
+          "textFr": "J'aime le chocolat noir.",
+          "textJa": "ビターチョコが好きです。"
+        }
+      ]
+    },
+    {
+      "id": "loss-09",
+      "when": "LOSS",
+      "textFr": "Allez-vous changer quelque chose dans l'équipe ?",
+      "textJa": "チームでなにか変えますか？",
+      "answers": [
+        {
+          "textFr": "Peut-être quelques détails, mais je fais confiance aux joueuses.",
+          "textJa": "細かいところは少し。でも選手たちを信頼しています。",
+          "right": true
+        },
+        {
+          "textFr": "Je change de téléphone demain.",
+          "textJa": "明日スマホを替えます。"
+        },
+        {
+          "textFr": "Nous n'avons pas d'équipe.",
+          "textJa": "チームはありません。"
+        }
+      ]
+    },
+    {
+      "id": "loss-10",
+      "when": "LOSS",
+      "textFr": "Comment est l'ambiance dans le vestiaire ?",
+      "textJa": "ロッカールームの雰囲気はどうですか？",
+      "answers": [
+        {
+          "textFr": "Calme. Tout le monde veut réagir dès le prochain match.",
+          "textJa": "静かです。みんな次の試合で巻き返したいと思っています。",
+          "right": true
+        },
+        {
+          "textFr": "Le vestiaire est en rouge et blanc.",
+          "textJa": "ロッカールームは赤と白です。"
+        },
+        {
+          "textFr": "Il y a un bon café près d'ici.",
+          "textJa": "この近くにいいカフェがあります。"
+        }
+      ]
+    },
+    {
+      "id": "tie-01",
+      "when": "TIE",
+      "textFr": "Un match nul {score}. Êtes-vous satisfait ?",
+      "textJa": "{score}の引き分けです。満足していますか？",
+      "answers": [
+        {
+          "textFr": "À moitié. Nous voulions gagner, mais nous n'avons pas perdu.",
+          "textJa": "半分です。勝ちたかったですが、負けなかった。",
+          "right": true
+        },
+        {
+          "textFr": "Oui, c'est notre plus large victoire.",
+          "textJa": "はい、今季最大の点差の勝利です。"
+        },
+        {
+          "textFr": "Je n'ai pas faim.",
+          "textJa": "おなかは空いていません。"
+        }
+      ]
+    },
+    {
+      "id": "tie-02",
+      "when": "TIE",
+      "textFr": "Un nul contre {opp}, c'est un bon résultat ?",
+      "textJa": "{opp}相手の引き分けはいい結果ですか？",
+      "answers": [
+        {
+          "textFr": "Oui, ils sont forts. Ce point compte.",
+          "textJa": "はい、相手は強いので。この結果には意味があります。",
+          "right": true
+        },
+        {
+          "textFr": "Non, nous avons perdu de vingt points.",
+          "textJa": "いいえ、20点差で負けました。"
+        },
+        {
+          "textFr": "Le train part à neuf heures.",
+          "textJa": "電車は9時に出ます。"
+        }
+      ]
+    },
+    {
+      "id": "tie-03",
+      "when": "TIE",
+      "textFr": "Les deux équipes ont eu des occasions. Qu'avez-vous pensé du match ?",
+      "textJa": "両チームにチャンスがありました。試合をどう見ましたか？",
+      "answers": [
+        {
+          "textFr": "Un match intense et équilibré, du début à la fin.",
+          "textJa": "最初から最後まで、激しくて互角の試合でした。",
+          "right": true
+        },
+        {
+          "textFr": "Un match très facile pour nous.",
+          "textJa": "私たちには簡単な試合でした。"
+        },
+        {
+          "textFr": "Je pense acheter un vélo.",
+          "textJa": "自転車を買おうかと思っています。"
+        }
+      ]
+    },
+    {
+      "id": "tie-04",
+      "when": "TIE",
+      "textFr": "Que faut-il améliorer pour gagner ces matchs serrés ?",
+      "textJa": "こうした接戦に勝つには、なにを良くするべきですか？",
+      "answers": [
+        {
+          "textFr": "Être plus précises dans les derniers moments.",
+          "textJa": "最後の場面で、もっと正確になることです。",
+          "right": true
+        },
+        {
+          "textFr": "Rien, nous avons gagné.",
+          "textJa": "なにも。勝ったので。"
+        },
+        {
+          "textFr": "Il faut acheter du pain.",
+          "textJa": "パンを買わなくては。"
+        }
+      ]
+    },
+    {
+      "id": "any-01",
+      "when": "ANY",
+      "textFr": "Comment va l'équipe physiquement ?",
+      "textJa": "チームの体の状態はどうですか？",
+      "answers": [
+        {
+          "textFr": "Bien. Quelques petites douleurs, rien de grave.",
+          "textJa": "いいです。少し痛みはありますが、深刻ではありません。",
+          "right": true
+        },
+        {
+          "textFr": "L'équipe joue en bleu.",
+          "textJa": "チームは青いユニフォームです。"
+        },
+        {
+          "textFr": "Je vais à la plage dimanche.",
+          "textJa": "日曜日に海に行きます。"
+        }
+      ]
+    },
+    {
+      "id": "any-02",
+      "when": "ANY",
+      "textFr": "Quel est le prochain adversaire ?",
+      "textJa": "次の対戦相手はどこですか？",
+      "answers": [
+        {
+          "textFr": "Je regarderai le calendrier ce soir, mais nous serons prêtes.",
+          "textJa": "今夜日程を確かめますが、準備はできています。",
+          "right": true
+        },
+        {
+          "textFr": "Mon adversaire préféré est le froid.",
+          "textJa": "好きな相手は寒さです。"
+        },
+        {
+          "textFr": "Hier, nous avons mangé des crêpes.",
+          "textJa": "昨日はクレープを食べました。"
+        }
+      ]
+    },
+    {
+      "id": "any-03",
+      "when": "ANY",
+      "textFr": "Que pensez-vous du public de Paris ?",
+      "textJa": "パリの観客をどう思いますか？",
+      "answers": [
+        {
+          "textFr": "Il est chaleureux et il nous aide beaucoup.",
+          "textJa": "温かくて、とても助けになっています。",
+          "right": true
+        },
+        {
+          "textFr": "Je ne suis jamais allé à Paris.",
+          "textJa": "パリには行ったことがありません。"
+        },
+        {
+          "textFr": "Le public commence à dix-huit ans.",
+          "textJa": "観客は18歳から始まります。"
+        }
+      ]
+    },
+    {
+      "id": "any-04",
+      "when": "ANY",
+      "textFr": "Quelle a été la clé du match ?",
+      "textJa": "試合の鍵はなんでしたか？",
+      "answers": [
+        {
+          "textFr": "La patience. Nous avons suivi notre plan.",
+          "textJa": "忍耐です。計画どおりに戦いました。",
+          "right": true
+        },
+        {
+          "textFr": "La clé est dans ma poche.",
+          "textJa": "鍵はポケットの中です。"
+        },
+        {
+          "textFr": "Le match a été annulé.",
+          "textJa": "試合は中止になりました。"
+        }
+      ]
+    },
+    {
+      "id": "any-05",
+      "when": "ANY",
+      "textFr": "Les jeunes joueuses ont eu du temps de jeu. Pourquoi ?",
+      "textJa": "若い選手に出場機会がありました。なぜですか？",
+      "answers": [
+        {
+          "textFr": "Elles travaillent bien. Elles méritent leur chance.",
+          "textJa": "よく練習しているので、チャンスにふさわしいです。",
+          "right": true
+        },
+        {
+          "textFr": "Elles sont trop jeunes pour jouer.",
+          "textJa": "若すぎてプレーできません。"
+        },
+        {
+          "textFr": "Parce qu'il fait chaud en été.",
+          "textJa": "夏は暑いからです。"
+        }
+      ]
+    },
+    {
+      "id": "any-06",
+      "when": "ANY",
+      "textFr": "Comment s'est passée la semaine d'entraînement ?",
+      "textJa": "今週の練習はどうでしたか？",
+      "answers": [
+        {
+          "textFr": "Très bien. Tout le monde était concentré.",
+          "textJa": "とてもよかったです。みんな集中していました。",
+          "right": true
+        },
+        {
+          "textFr": "Nous n'avons pas de stade.",
+          "textJa": "スタジアムがありません。"
+        },
+        {
+          "textFr": "J'ai lu un roman très long.",
+          "textJa": "とても長い小説を読みました。"
+        }
+      ]
+    },
+    {
+      "id": "any-07",
+      "when": "ANY",
+      "textFr": "Que dites-vous aux joueuses après un match comme celui-ci ?",
+      "textJa": "こういう試合のあと、選手たちになにを伝えますか？",
+      "answers": [
+        {
+          "textFr": "Je leur dis de garder la tête haute et de continuer.",
+          "textJa": "胸を張って、続けようと伝えます。",
+          "right": true
+        },
+        {
+          "textFr": "Je leur dis l'heure.",
+          "textJa": "時間を伝えます。"
+        },
+        {
+          "textFr": "Je ne parle jamais aux joueuses.",
+          "textJa": "選手とは一度も話しません。"
+        }
+      ]
+    },
+    {
+      "id": "any-08",
+      "when": "ANY",
+      "textFr": "Le jeu au sol a-t-il bien fonctionné ?",
+      "textJa": "ランプレーはうまく機能しましたか？",
+      "answers": [
+        {
+          "textFr": "Plutôt bien. La ligne offensive a fait du bon travail.",
+          "textJa": "まずまずです。オフェンスラインがいい仕事をしました。",
+          "right": true
+        },
+        {
+          "textFr": "Je ne joue pas au sol, je joue au tennis.",
+          "textJa": "地面では遊びません、テニスをします。"
+        },
+        {
+          "textFr": "Le sol de la cuisine est propre.",
+          "textJa": "台所の床はきれいです。"
+        }
+      ]
+    },
+    {
+      "id": "player-01",
+      "when": "ANY",
+      "player": true,
+      "textFr": "{player} a été remarquable ce soir. Votre avis ?",
+      "textJa": "今夜の{player}は見事でした。どう思いますか？",
+      "answers": [
+        {
+          "textFr": "Elle a été excellente. Elle a beaucoup travaillé pour ça.",
+          "textJa": "素晴らしかった。そのためにたくさん努力してきました。",
+          "right": true
+        },
+        {
+          "textFr": "Je ne connais pas {player}.",
+          "textJa": "{player}は知りません。"
+        },
+        {
+          "textFr": "Elle n'a pas joué ce soir.",
+          "textJa": "彼女は今夜出場していません。"
+        }
+      ]
+    },
+    {
+      "id": "player-02",
+      "when": "ANY",
+      "player": true,
+      "textFr": "Qu'est-ce qui rend {player} si spéciale ?",
+      "textJa": "{player}はなにが特別なのですか？",
+      "answers": [
+        {
+          "textFr": "Sa concentration. Elle ne lâche jamais rien.",
+          "textJa": "集中力です。決してあきらめません。",
+          "right": true
+        },
+        {
+          "textFr": "Sa voiture est rouge.",
+          "textJa": "彼女の車は赤です。"
+        },
+        {
+          "textFr": "Elle habite loin d'ici, c'est tout.",
+          "textJa": "ここから遠くに住んでいる、それだけです。"
+        }
+      ]
+    },
+    {
+      "id": "player-03",
+      "when": "WIN",
+      "player": true,
+      "textFr": "{player} a été décisive dans la victoire. Allez-vous la féliciter ?",
+      "textJa": "{player}は勝利の決め手でした。ほめてあげますか？",
+      "answers": [
+        {
+          "textFr": "Bien sûr, mais c'est toute l'équipe qui a gagné.",
+          "textJa": "もちろん。でも勝ったのはチーム全員です。",
+          "right": true
+        },
+        {
+          "textFr": "Non, elle a perdu le match.",
+          "textJa": "いいえ、彼女は試合に負けました。"
+        },
+        {
+          "textFr": "Je vais au cinéma demain.",
+          "textJa": "明日映画に行きます。"
+        }
+      ]
+    },
+    {
+      "id": "player-04",
+      "when": "LOSS",
+      "player": true,
+      "textFr": "Malgré la défaite, {player} a bien joué. Une consolation ?",
+      "textJa": "敗れはしましたが、{player}はよくプレーしました。救いになりますか？",
+      "answers": [
+        {
+          "textFr": "Oui, c'est un point positif pour la suite.",
+          "textJa": "はい、これからに向けていい材料です。",
+          "right": true
+        },
+        {
+          "textFr": "Non, elle a marqué contre nous.",
+          "textJa": "いいえ、彼女は私たちから点を取りました。"
+        },
+        {
+          "textFr": "Il fait nuit très tôt en hiver.",
+          "textJa": "冬はとても早く暗くなります。"
+        }
+      ]
+    },
+    {
+      "id": "player-05",
+      "when": "ANY",
+      "player": true,
+      "textFr": "{player} peut-elle devenir une star de la ligue ?",
+      "textJa": "{player}はリーグのスターになれますか？",
+      "answers": [
+        {
+          "textFr": "Elle en a le talent. Il faut rester patient.",
+          "textJa": "その才能はあります。焦らずにいくことです。",
+          "right": true
+        },
+        {
+          "textFr": "Elle est déjà à la retraite.",
+          "textJa": "彼女はもう引退しています。"
+        },
+        {
+          "textFr": "Les étoiles sont belles à la montagne.",
+          "textJa": "山で見る星はきれいです。"
+        }
+      ]
+    },
+    {
+      "id": "player-06",
+      "when": "ANY",
+      "player": true,
+      "textFr": "Comment {player} a-t-elle préparé ce match ?",
+      "textJa": "{player}はこの試合にどう備えていましたか？",
+      "answers": [
+        {
+          "textFr": "Elle a regardé beaucoup de vidéos de l'adversaire.",
+          "textJa": "相手の映像をたくさん見ていました。",
+          "right": true
+        },
+        {
+          "textFr": "Elle a préparé un gâteau au chocolat.",
+          "textJa": "チョコレートケーキを作りました。"
+        },
+        {
+          "textFr": "Elle ne savait pas qu'il y avait un match.",
+          "textJa": "試合があることを知りませんでした。"
+        }
+      ]
+    },
+    {
+      "id": "player-07",
+      "when": "ANY",
+      "player": true,
+      "textFr": "{player} a souri après chaque action. Elle s'amuse ?",
+      "textJa": "{player}はプレーのたびに笑っていました。楽しんでいますか？",
+      "answers": [
+        {
+          "textFr": "Oui, elle adore jouer devant ce public.",
+          "textJa": "はい、この観客の前でプレーするのが大好きなんです。",
+          "right": true
+        },
+        {
+          "textFr": "Non, elle a mal aux dents.",
+          "textJa": "いいえ、歯が痛いんです。"
+        },
+        {
+          "textFr": "Elle s'amuse au parc d'attractions.",
+          "textJa": "遊園地で楽しんでいます。"
+        }
+      ]
+    },
+    {
+      "id": "player-08",
+      "when": "WIN",
+      "player": true,
+      "textFr": "Est-ce le meilleur match de {player} ?",
+      "textJa": "これは{player}のベストゲームですか？",
+      "answers": [
+        {
+          "textFr": "Un de ses meilleurs, oui. Et elle peut encore progresser.",
+          "textJa": "ベストのひとつです。まだ伸びしろもあります。",
+          "right": true
+        },
+        {
+          "textFr": "Non, elle n'a jamais joué.",
+          "textJa": "いいえ、一度もプレーしていません。"
+        },
+        {
+          "textFr": "Le meilleur restaurant est à Lyon.",
+          "textJa": "いちばんのレストランはリヨンにあります。"
+        }
+      ]
+    }
+  ]
+}

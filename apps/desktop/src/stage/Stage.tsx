@@ -33,6 +33,7 @@ import { LAYER, director } from '../scene/director.ts';
 import { SceneBackdrop } from '../scene/SceneBackdrop.tsx';
 import { sceneBackground } from './background.ts';
 import { EventPlayer, eventFigure, outcomeLines } from './EventPlayer.tsx';
+import { PressCard } from './Press.tsx';
 
 /** 'YYYY-MM-DD' → 「M月D日（曜）」. */
 export function dayLabel(date: string, weekday: number): string {
@@ -197,6 +198,7 @@ export function Stage({
   topics,
   onUnlock,
   onPromise,
+  onPress,
   paris,
 }: {
   data: StageData;
@@ -229,6 +231,8 @@ export function Stage({
   onUnlock?: (id: number) => void;
   /** Keeps a promise (T15-04): the outing or the intimate spot with her, without topics. */
   onPromise?: (promise: PromiseView) => void;
+  /** Opens the press conference after the last game (T15-09). */
+  onPress?: () => void;
   /** The Paris map (T15-06): which outing spots are open; without it (no learning.db) all are. */
   paris?: { readonly load: () => Promise<DistrictView[]> } | undefined;
 }) {
@@ -494,6 +498,7 @@ export function Stage({
             </button>
           )}
           {data.promises && onPromise && <PromiseCards promises={data.promises} canGo={data.calendar.actionSlot && !busy} onGo={(p) => press(() => onPromise(p))()} />}
+          {data.press && onPress && <PressCard press={data.press} disabled={busy} onOpen={press(onPress)} />}
           {watchable && (
             <div className="choices">
               <Button variant="primary" big className="stage-watch" disabled={busy} onClick={press(onWatch)}>
