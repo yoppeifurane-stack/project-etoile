@@ -383,7 +383,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "丘の上の展望台。眼下に、ラスベガスの光が地平線まで広がっていた。",
+          "textJa": "モンマルトルの丘の上。眼下に、パリの光が地平線まで広がっていた。",
           "location": "night_view"
         },
         {
@@ -689,13 +689,13 @@
       "repeatable": false,
       "art": {
         "scene": "in an elegant evening dress on the deck, wind in her long highlighted hair, laughing as she leads the club's general manager (seen from behind) into a slow dance",
-        "place": "deck of a lake dinner cruise",
+        "place": "deck of a dinner cruise boat on the Seine in Paris",
         "time": "sunset"
       },
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "湖のディナークルーズ。夕日が水面を金色に染めて、甲板では生演奏のバンドがゆったりした曲を始めた。",
+          "textJa": "セーヌのディナークルーズ。夕日が水面を金色に染めて、甲板では生演奏のバンドがゆったりした曲を始めた。",
           "location": "cruise"
         },
         {

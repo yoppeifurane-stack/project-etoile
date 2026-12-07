@@ -391,7 +391,7 @@
       "id": "isabela_daily_06",
       "kind": "DAILY",
       "trigger": "TALK",
-      "titleJa": "ネオンの街は嫌い？",
+      "titleJa": "光の都は嫌い？",
       "cast": [
         {
           "role": "A",
@@ -405,8 +405,8 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "練習帰りの車の中。フロントガラスの向こうで、ストリップ大通りのネオンが洪水のように瞬いている。",
-          "location": "city"
+          "textJa": "練習帰りの車の中。フロントガラスの向こうで、シャンゼリゼの光の並木が洪水のように瞬いている。",
+          "location": "city_champs"
         },
         {
           "speaker": "A",

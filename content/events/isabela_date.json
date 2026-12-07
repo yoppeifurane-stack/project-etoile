@@ -5,7 +5,7 @@
       "id": "isabela_date_01",
       "kind": "DATE",
       "trigger": "OUTING",
-      "titleJa": "ネオンを見下ろして",
+      "titleJa": "光の都を見下ろして",
       "when": {
         "locations": [
           "night_view"
@@ -24,7 +24,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "街を見下ろす展望台。眼下に広がるラスベガスの光の海を、イサが手すりに肘をついて眺めていた。",
+          "textJa": "モンマルトルの丘の上。眼下に広がるパリの光の海を、イサが手すりに肘をついて眺めていた。",
           "location": "night_view"
         },
         {
@@ -81,7 +81,7 @@
       "id": "isabela_date_02",
       "kind": "DATE",
       "trigger": "OUTING",
-      "titleJa": "砂漠のハイウェイ",
+      "titleJa": "海へのハイウェイ",
       "when": {
         "locations": [
           "drive"
@@ -100,7 +100,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夕暮れの砂漠を貫くハイウェイ。助手席のイサが、勝手にカーステレオをタンゴに切り替えた。",
+          "textJa": "夕暮れのノルマンディーへ向かうハイウェイ。助手席のイサが、勝手にカーステレオをタンゴに切り替えた。",
           "location": "drive"
         },
         {
@@ -353,8 +353,8 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夜のミロンガ。踊り終えたイサが、フロアの端に立つこちらへまっすぐ歩いてきた。",
-          "location": "city"
+          "textJa": "夏の夜、セーヌ河岸の野外のミロンガ。踊り終えたイサが、フロアの端に立つこちらへまっすぐ歩いてきた。",
+          "location": "city_seine"
         },
         {
           "speaker": "A",
@@ -391,7 +391,7 @@
             {
               "speaker": "NARRATION",
               "textJa": "バンドネオンが鳴る。イサの腕がそっと背中に回り、二人の距離が静かに閉じた。",
-              "location": "city"
+              "location": "city_seine"
             },
             {
               "speaker": "A",
@@ -547,7 +547,7 @@
       "id": "isabela_date_07",
       "kind": "DATE",
       "trigger": "OUTING",
-      "titleJa": "水面に揺れるネオン",
+      "titleJa": "水面に揺れる塔の光",
       "when": {
         "locations": [
           "night_pool"
@@ -578,7 +578,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夏の夜、ホテルの屋上のナイトプール。客がまばらになった水辺で、サマードレスのイサが裾を膝までたくし上げ、足だけを水に浸していた。",
+          "textJa": "夏の夜、パレス・ホテルの屋上プール。客がまばらになった水辺で、サマードレスのイサが裾を膝までたくし上げ、足だけを水に浸していた。",
           "location": "night_pool"
         },
         {
@@ -593,7 +593,7 @@
         },
         {
           "speaker": "A",
-          "textJa": "今は平気。水がネオンを揺らしてるのを、ただ見てるだけ。……隣、座って。足、冷たくて気持ちいいわよ。",
+          "textJa": "今は平気。水がエッフェル塔の光を揺らしてるのを、ただ見てるだけ。……隣、座って。足、冷たくて気持ちいいわよ。",
           "expression": "NORMAL"
         }
       ],
@@ -655,7 +655,7 @@
       "id": "isabela_date_08",
       "kind": "DATE",
       "trigger": "OUTING",
-      "titleJa": "砂漠の湯けむり",
+      "titleJa": "湖畔の湯けむり",
       "when": {
         "locations": [
           "onsen"
@@ -684,7 +684,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "砂漠の奥の温泉宿。日が沈むと、岩に囲まれた露天の湯の上に、こぼれそうなほどの星が出た。",
+          "textJa": "アンギャンの湖のほとりの温泉宿。日が沈むと、岩に囲まれた露天の湯の上に、こぼれそうなほどの星が出た。",
           "location": "onsen"
         },
         {
@@ -768,7 +768,7 @@
       ],
       "art": {
         "scene": "soaking in a starlit outdoor hot spring in a modest swimsuit, her platinum bob tucked back with a pin, resting her head on the general manager's shoulder (seen from behind), a soft earnest smile",
-        "place": "rock-ringed outdoor hot spring in the Nevada desert",
+        "place": "rock-ringed outdoor thermal bath at a lakeside spa town near Paris",
         "time": "starry night"
       }
     }

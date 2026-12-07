@@ -434,8 +434,8 @@
       "repeatable": false,
       "weight": 6,
       "art": {
-        "scene": "in a chic black outfit and flat shoes under neon lights, leaning in close with her eyes half-closed and a bold yet trembling smile, the club's general manager seen from behind",
-        "place": "city street at night",
+        "scene": "in a chic black outfit and flat shoes under warm Paris streetlights, leaning in close with her eyes half-closed and a bold yet trembling smile, the club's general manager seen from behind",
+        "place": "a Saint-Germain-des-Pres street at night in Paris",
         "time": "night"
       },
       "scenes": [
@@ -456,8 +456,8 @@
         },
         {
           "speaker": "NARRATION",
-          "textJa": "食事のあと、ネオンの通りを並んで歩く。人通りが途切れたところで、{A}がふと足を止めた。",
-          "location": "city"
+          "textJa": "食事のあと、サン＝ジェルマンの夜の通りを並んで歩く。人通りが途切れたところで、{A}がふと足を止めた。",
+          "location": "city_saint_germain"
         },
         {
           "speaker": "A",
@@ -485,7 +485,7 @@
           "reply": [
             {
               "speaker": "NARRATION",
-              "textJa": "ネオンの光が、ほんの一瞬だけ遠くなった。"
+              "textJa": "街灯の光が、ほんの一瞬だけ遠くなった。"
             },
             {
               "speaker": "A",
@@ -853,7 +853,7 @@
         },
         {
           "speaker": "NARRATION",
-          "textJa": "{A}は窓際のソファに座ると、GMの肩にそっと頭を預けた。眼下には、ラスベガスの灯りが滲んでいる。",
+          "textJa": "{A}は窓際のソファに座ると、GMの肩にそっと頭を預けた。眼下には、パリの屋根と灯りが滲んでいる。",
           "location": "apartment"
         },
         {
