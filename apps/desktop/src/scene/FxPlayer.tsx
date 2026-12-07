@@ -60,7 +60,7 @@ function reducedMotion(): boolean {
  * An imported video (AS-13) is read whole into a blob first: the library's protocol answers
  * without byte ranges, which a WebView's video player may ask for. The app's files play directly.
  */
-function usePlayableUrl(url: string | undefined): string | undefined {
+export function usePlayableUrl(url: string | undefined): string | undefined {
   const library = url !== undefined && isLibraryUrl(url);
   const [blob, setBlob] = useState<{ from: string; url: string } | null>(null);
   useEffect(() => {

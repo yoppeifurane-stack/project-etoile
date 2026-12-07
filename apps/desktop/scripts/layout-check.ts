@@ -525,6 +525,27 @@ async function main() {
               }
             }
           }
+          if (sec === 'SETTINGS') {
+            // The 「素材」 screen (AS-13b): every kind's tab, a cell's screen, a page of places.
+            if (await page.evaluate(() => Boolean(document.querySelector<HTMLElement>('.main .settings-assets')))) {
+              await clickTab('.main .settings-assets', 0);
+              await page.locator('.asset-lib').waitFor({ timeout: 30_000 });
+              await record('SETTINGS/assets');
+              for (const k of ['BGM', 'ジングル', '演出動画', '背景']) {
+                await clickNamed('.asset-lib [role=tab]', k);
+                if (k !== '背景') await record(`SETTINGS/assets/${k}`);
+              }
+              await clickTab('.asset-lib .asset-cell', 0);
+              await page.locator('.asset-key-sheet').waitFor({ timeout: 10_000 });
+              await record('SETTINGS/assets/cell');
+              await page.keyboard.press('Escape');
+              await page.waitForTimeout(300);
+              await clickTab('.asset-lib .asset-group', 0);
+              await clickNamed('.ds-pick-list [role=radio]', '外出');
+              await page.waitForTimeout(300);
+              await record('SETTINGS/assets/outing');
+            }
+          }
           if (sec === 'ROSTER') {
             await clickTab('.main [role=tab]', 0);
             const link = page.locator('.roster .team-card').first();
