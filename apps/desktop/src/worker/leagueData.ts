@@ -51,7 +51,8 @@ export async function latestNews(db: SqlExecutor, limit = 8): Promise<NewsItem[]
     if (r['kind'] === 'EXPANSION') {
       const x = refs as { departed?: string; picks?: number };
       const c = user ? byAbbr.get(user) : undefined;
-      if (c) out.push({ id: Number(r['news_id']), kind: 'EXPANSION', turnCode: refs.turnCode ?? '', departed: x.departed ?? '', club: ref(c), picks: x.picks ?? 0, user: true });
+      const paris = content().league.teams.find((t) => t.user)?.id;
+      if (c) out.push({ id: Number(r['news_id']), kind: 'EXPANSION', turnCode: refs.turnCode ?? '', departed: x.departed ?? '', club: ref(c), picks: x.picks ?? 0, firstInEurope: c.abbr === paris, user: true });
       continue;
     }
     if (r['kind'] !== 'TRADE' || refs.tradeId === undefined) continue;

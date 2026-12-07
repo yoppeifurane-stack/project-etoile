@@ -160,7 +160,7 @@ export function Dashboard({
             {data.news.map((n) => (
               <li key={n.id} className={`ds-rowcard lg-row lg-news${n.user ? ' mine' : ''}`}>
                 {n.kind === 'EXPANSION'
-                  ? t(n.picks > 0 ? 'dash.newsExpansion' : 'dash.newsExpansionYoung', { departed: n.departed, club: n.club.name, n: n.picks })
+                  ? t(`dash.newsExpansion${n.picks > 0 ? '' : 'Young'}${n.firstInEurope ? 'Europe' : ''}`, { departed: n.departed, club: n.club.name, n: n.picks })
                   : n.kind === 'BAILOUT'
                   ? t('dash.newsBailout', { turn: formatTurn(n.turnCode), club: n.club.name, amount: n.amount.toFixed(1) })
                   : t('dash.newsTrade', {

@@ -533,6 +533,11 @@ export interface ExpansionNews {
   readonly club: ClubRef;
   /** Players picked in the expansion draft. */
   readonly picks: number;
+  /**
+   * The club is the content's Paris club (ADR-020): the league's first in Europe. False in a save
+   * made before the move (its club is the Las Vegas one), so its news keeps the old wording.
+   */
+  readonly firstInEurope: boolean;
   readonly user: true;
 }
 

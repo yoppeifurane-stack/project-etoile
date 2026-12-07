@@ -56,6 +56,19 @@ describe('the dashboard (T12-16)', () => {
     expect(screen.getByRole('button', { name: '観戦する' }).classList.contains('ds-btn')).toBe(true);
   });
 
+  it('the expansion news: Europe\'s first club for Paris, the old wording for an old save (T14-08)', () => {
+    const news = (firstInEurope: boolean) => ({
+      ...data,
+      news: [{ id: 1, kind: 'EXPANSION' as const, turnCode: 'O1', departed: 'Baltimore Lamplighters', club: { abbr: 'PCE', name: 'Paris Charles-de-Gaulle Étoile', colors }, picks: 0, firstInEurope, user: true as const }],
+    });
+    render(<Dashboard data={news(true)} />);
+    expect(document.body.textContent).toContain('ヨーロッパ初の球団 Paris Charles-de-Gaulle Étoile');
+    cleanup();
+    render(<Dashboard data={news(false)} />);
+    expect(document.body.textContent).toContain('拡張球団 Paris Charles-de-Gaulle Étoile が加盟。全員20歳');
+    expect(document.body.textContent).not.toContain('ヨーロッパ');
+  });
+
   it("the team's five ranks are here (T12-17: off the home)", () => {
     render(<Dashboard data={data} ranks={[{ key: 'OFF', value: 72, rank: 'B' }, { key: 'TACTICS', value: 81, rank: 'A' }]} />);
     const list = screen.getByRole('list', { name: 'チームの力' });
