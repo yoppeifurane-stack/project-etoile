@@ -59,6 +59,7 @@ import { PERSONALITIES } from './schemas/generation.ts';
 import { CalendarSchema, type Calendar } from './schemas/calendar.ts';
 import { CharacterSchema, type CharacterDef } from './schemas/character.ts';
 import { checkEvents } from './eventLint.ts';
+import { checkMessageWords } from './messageLint.ts';
 import { findOldSetting } from './setting.ts';
 import { GlossarySchema, TutorialSchema, type Glossary } from './schemas/help.ts';
 import { EVENT_LOCATIONS, CostumesSchema, DatesSchema, EventPackSchema, MemorialPromptsSchema, type Costumes, RelationshipSchema, type Dates, type EventDef, type EventPack, type MemorialPrompts, type Relationship } from './schemas/events.ts';
@@ -807,6 +808,11 @@ function analyze(files: readonly ContentFile[]): {
     ...termIds.filter((id, i) => termIds.indexOf(id) !== i).map((id) => ({ where: `terms.${id}`, message: 'the term id is used twice' })),
     ...termNames.filter((n, i) => termNames.indexOf(n) !== i).map((n) => ({ where: n, message: 'the term (or alias) is used twice' })),
   ].map((x) => ({ severity: 'error' as const, file: 'glossary.ja.json', ...x }));
+  // The messages' words (T15-05): in a deck, in the text, mostly A1–A2.
+  const messageWordIssues = checkMessageWords(
+    parsed.items.events.flatMap((p) => (p.data as unknown as EventPack).events.map((event) => ({ pack: p.data.id, event }))),
+    VOCAB_DECKS.map((f) => parsed.single[f] as VocabDeck | undefined),
+  );
   const vocabIssues = checkVocabDecks(VOCAB_DECKS.map((f) => ({ file: f, deck: parsed.single[f] as VocabDeck | undefined })));
-  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues, ...talkIssues, ...inviteIssues, ...assetIssues, ...dateIssues, ...costumeIssues, ...checkCollab(loaded.collab, loaded.characters.filter((ch) => ch.role === 'MAIN')), ...glossaryIssues, ...vocabIssues, ...findOldSetting(files)], loaded };
+  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues, ...talkIssues, ...inviteIssues, ...assetIssues, ...dateIssues, ...costumeIssues, ...checkCollab(loaded.collab, loaded.characters.filter((ch) => ch.role === 'MAIN')), ...glossaryIssues, ...vocabIssues, ...messageWordIssues, ...findOldSetting(files)], loaded };
 }

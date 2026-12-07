@@ -1,0 +1,528 @@
+{
+  "id": "sophie_messages",
+  "events": [
+    {
+      "id": "msg_sophie_01",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "マレのカフェ",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Je bois un café crème dans le Marais. Tu préfères le café ou le thé ?",
+        "textJa": "マレでカフェ・クレームを飲んでるの。コーヒーと紅茶、どっちが好き？",
+        "replies": [
+          {
+            "textFr": "J'ai deux sœurs.",
+            "textJa": "姉妹がふたりいる。",
+            "reactionJa": "家族の話は聞いてないわ。……ほら、言ってみて？ コーヒーか、紅茶か。"
+          },
+          {
+            "textFr": "Le café, comme toi !",
+            "textJa": "コーヒー。そっちと同じ！",
+            "right": true,
+            "reactionJa": "いい趣味。でも甘いのは禁止よ？"
+          },
+          {
+            "textFr": "La piscine est fermée.",
+            "textJa": "プールは閉まってる。",
+            "reactionJa": "プール？ ……ふふ、寝ぼけてるの？"
+          }
+        ],
+        "words": [
+          "boire:bois",
+          "café",
+          "crème",
+          "préférer:préfères",
+          "thé"
+        ]
+      }
+    },
+    {
+      "id": "msg_sophie_02",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "今夜の映画",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Ce soir, je regarde un vieux film français. Tu veux le titre ?",
+        "textJa": "今夜は古いフランス映画を観るの。タイトル、知りたい？",
+        "replies": [
+          {
+            "textFr": "Oui, dis-moi !",
+            "textJa": "うん、教えて！",
+            "right": true,
+            "reactionJa": "じゃあ宿題。観たら感想をひとこと、フランス語でね。"
+          },
+          {
+            "textFr": "Non, j'ai mangé à midi.",
+            "textJa": "ううん、お昼に食べた。",
+            "reactionJa": "食事には誘ってないわ。……映画の話よ。"
+          },
+          {
+            "textFr": "Le stade est grand.",
+            "textJa": "スタジアムは大きい。",
+            "reactionJa": "知ってる。毎日走ってるもの。……タイトルはまた今度ね。"
+          }
+        ],
+        "words": [
+          "soir",
+          "regarder:regarde",
+          "vieux",
+          "film",
+          "vouloir:veux"
+        ]
+      }
+    },
+    {
+      "id": "msg_sophie_03",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "傘を忘れた",
+      "when": {
+        "weather": [
+          "rain"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Il pleut et j'ai oublié mon parapluie. Tu en as un au bureau ?",
+        "textJa": "雨なのに傘を忘れたの。オフィスに一本ある？",
+        "replies": [
+          {
+            "textFr": "Il fait beau et chaud.",
+            "textJa": "晴れてて暑いよ。",
+            "reactionJa": "どこの空の話？ 窓の外を見て。"
+          },
+          {
+            "textFr": "J'aime les croissants.",
+            "textJa": "クロワッサンが好き。",
+            "reactionJa": "知ってる。……でも今ほしいのは傘なの。"
+          },
+          {
+            "textFr": "Oui, je te l'apporte.",
+            "textJa": "うん、持っていくよ。",
+            "right": true,
+            "reactionJa": "優しいのね。……ふふ、こういうの、嫌いじゃないわ。"
+          }
+        ],
+        "words": [
+          "pleuvoir:pleut",
+          "oublier:oublié",
+          "parapluie",
+          "bureau",
+          "apporter:apporte"
+        ]
+      }
+    },
+    {
+      "id": "msg_sophie_04",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "ルート20本",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "phases": [
+          "PRESEASON",
+          "REGULAR"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Ce matin, j'ai couru vingt routes. Je suis fatiguée mais contente.",
+        "textJa": "今朝、ルートを20本走ったの。疲れたけど、満足。",
+        "replies": [
+          {
+            "textFr": "Bravo ! Bois de l'eau et repose-toi.",
+            "textJa": "えらい！ 水を飲んで休んで。",
+            "right": true,
+            "reactionJa": "はいはい、GM。……選手の体調が先、ね。正しいわ。"
+          },
+          {
+            "textFr": "Je n'ai pas de télévision.",
+            "textJa": "テレビを持ってない。",
+            "reactionJa": "テレビの話はしてないわ。……今度、映画をタブレットで貸してあげる。"
+          },
+          {
+            "textFr": "Le restaurant est complet.",
+            "textJa": "レストランは満席だ。",
+            "reactionJa": "誘ってないわよ？ ……でも、おなかはすいたかも。"
+          }
+        ],
+        "words": [
+          "matin",
+          "courir:couru",
+          "fatigué:fatiguée",
+          "content:contente",
+          "eau"
+        ]
+      }
+    },
+    {
+      "id": "msg_sophie_05",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "タッチダウンの感想",
+      "when": {
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "On a gagné ! Et mon touchdown, tu l'as aimé ?",
+        "textJa": "勝ったわ。で、わたしのタッチダウン、気に入った？",
+        "replies": [
+          {
+            "textFr": "Je n'aime pas la neige.",
+            "textJa": "雪は好きじゃない。",
+            "reactionJa": "雪なんて降ってなかったわ。……タッチダウンの話よ？"
+          },
+          {
+            "textFr": "Oui, il était très beau !",
+            "textJa": "うん、すごくきれいだった！",
+            "right": true,
+            "reactionJa": "でしょう？ ……ほら、今度はフランス語でもう一回言ってみて？"
+          },
+          {
+            "textFr": "Ma sœur est médecin.",
+            "textJa": "姉妹は医者だ。",
+            "reactionJa": "あら、立派。……それで、わたしのタッチダウンは？"
+          }
+        ],
+        "words": [
+          "gagner:gagné",
+          "aimer:aimé",
+          "beau",
+          "neige"
+        ]
+      }
+    },
+    {
+      "id": "msg_sophie_06",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "落としたボール",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "On a perdu. J'ai fait tomber un ballon facile. Ne me dis rien, d'accord ?",
+        "textJa": "負けたわ。簡単なボールを落としたの。何も言わないで、いい？",
+        "replies": [
+          {
+            "textFr": "Félicitations, quel beau match !",
+            "textJa": "おめでとう、いい試合だった！",
+            "reactionJa": "……皮肉？ ふふ、違うのね。分かってる。ありがと。"
+          },
+          {
+            "textFr": "D'accord. Mais je suis là si tu veux parler.",
+            "textJa": "わかった。でも話したくなったら、ここにいるから。",
+            "right": true,
+            "reactionJa": "……ありがと。少しだけ、あとで電話するかも。"
+          },
+          {
+            "textFr": "Je vais acheter du pain.",
+            "textJa": "パンを買いに行く。",
+            "reactionJa": "……バゲット、半分ちょうだい。それで許してあげる。"
+          }
+        ],
+        "words": [
+          "perdre:perdu",
+          "tomber",
+          "ballon",
+          "facile",
+          "parler"
+        ]
+      }
+    },
+    {
+      "id": "msg_sophie_07",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "眠れない夜",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Il est minuit et je ne dors pas. Dis-moi un mot en français, pour m'endormir.",
+        "textJa": "もう0時なのに眠れないの。眠れるように、フランス語でひとこと言って？",
+        "replies": [
+          {
+            "textFr": "J'ai faim, je mange une pizza.",
+            "textJa": "おなかすいた、ピザ食べる。",
+            "reactionJa": "こんな時間に？ ……ずるい、わたしまでおなかすいてきた。"
+          },
+          {
+            "textFr": "Le train part demain matin.",
+            "textJa": "電車は明日の朝に出る。",
+            "reactionJa": "どこへ行くの？ ……眠れる言葉、待ってたのに。"
+          },
+          {
+            "textFr": "Bonne nuit, Sophie. Fais de beaux rêves.",
+            "textJa": "おやすみ、ソフィー。いい夢を。",
+            "right": true,
+            "reactionJa": "……発音、ちょっと惜しい。でも、ちゃんと眠れそう。おやすみ、GM。"
+          }
+        ],
+        "words": [
+          "minuit",
+          "dormir:dors",
+          "mot",
+          "nuit",
+          "rêve:rêves"
+        ]
+      }
+    },
+    {
+      "id": "msg_sophie_08",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "カフェの誘い",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Le prochain jour libre, je t'emmène dans mon café préféré à Saint-Germain. D'accord ?",
+        "textJa": "次のオフの日、サンジェルマンのお気に入りのカフェに連れていってあげる。いい？",
+        "replies": [
+          {
+            "textFr": "D'accord, avec plaisir !",
+            "textJa": "うん、よろこんで！",
+            "right": true,
+            "reactionJa": "約束ね。急かさないでよ、ゆっくり飲むんだから。"
+          },
+          {
+            "textFr": "Mon chien s'appelle Max.",
+            "textJa": "犬の名前はマックス。",
+            "reactionJa": "かわいい名前。……でも犬はカフェに連れてこないでね？"
+          },
+          {
+            "textFr": "Il y a du vent sur la mer.",
+            "textJa": "海は風が強い。",
+            "reactionJa": "海じゃなくて、サンジェルマン。……ほら、返事は？"
+          }
+        ],
+        "words": [
+          "jour",
+          "libre",
+          "café",
+          "préféré",
+          "plaisir"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "cafe"
+        }
+      }
+    },
+    {
+      "id": "msg_sophie_09",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "映画の誘い",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Il y a un vieux film au cinéma du Quartier latin. On y va ensemble ?",
+        "textJa": "カルチエ・ラタンの映画館で古い映画をやってるの。一緒に行かない？",
+        "replies": [
+          {
+            "textFr": "Je mange des pâtes.",
+            "textJa": "パスタを食べてる。",
+            "reactionJa": "ごゆっくり。……食べ終わったら、映画の返事をちょうだい。"
+          },
+          {
+            "textFr": "Oui ! Tu m'expliques les mots difficiles ?",
+            "textJa": "うん！ 難しい言葉、教えてくれる？",
+            "right": true,
+            "reactionJa": "もちろん。耳元で訳してあげる。……約束よ。"
+          },
+          {
+            "textFr": "Il fait froid à la montagne.",
+            "textJa": "山は寒い。",
+            "reactionJa": "山には行かないわ。映画館は暖かいわよ？"
+          }
+        ],
+        "words": [
+          "vieux",
+          "film",
+          "cinéma",
+          "ensemble",
+          "difficile:difficiles"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "cinema"
+        }
+      }
+    },
+    {
+      "id": "msg_sophie_10",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "ジャグジーの誘い",
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Mes muscles sont fatigués après le match. On se repose au jacuzzi du club demain soir ?",
+        "textJa": "試合のあとで筋肉がくたくた。明日の夜、クラブのジャグジーでゆっくりしない？",
+        "replies": [
+          {
+            "textFr": "Je n'ai pas de stylo.",
+            "textJa": "ペンを持ってない。",
+            "reactionJa": "ペンは要らないわ。要るのはタオルだけ。"
+          },
+          {
+            "textFr": "La bibliothèque ferme à midi.",
+            "textJa": "図書館は正午に閉まる。",
+            "reactionJa": "本は濡れちゃうから持ってこないでね。……ジャグジーの話よ。"
+          },
+          {
+            "textFr": "Oui, bonne idée. Ça va te faire du bien.",
+            "textJa": "うん、いいね。体にいいと思う。",
+            "right": true,
+            "reactionJa": "じゃあ明日の夜。のぼせないように、ちゃんと見張っててね。"
+          }
+        ],
+        "words": [
+          "muscle:muscles",
+          "fatigué:fatigués",
+          "demain",
+          "soir",
+          "idée"
+        ],
+        "invite": {
+          "kind": "VENUE",
+          "venue": "jacuzzi"
+        }
+      }
+    }
+  ]
+}

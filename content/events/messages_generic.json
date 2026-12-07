@@ -6,16 +6,42 @@
       "kind": "MESSAGE",
       "trigger": "LEARNING",
       "titleJa": "セーヌの夕日",
-      "cast": [{ "role": "A", "where": { "unique": true } }],
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true
+          }
+        }
+      ],
       "repeatable": true,
       "cooldownDays": 60,
       "message": {
         "textFr": "Le soleil est très beau sur la Seine ce soir.",
         "textJa": "今夜はセーヌに沈む夕日がすごくきれい。",
         "replies": [
-          { "textFr": "Oui, prends une photo !", "textJa": "うん、写真を撮って！", "right": true, "reactionJa": "撮った！あとで見せるね。" },
-          { "textFr": "Il pleut beaucoup.", "textJa": "雨がたくさん降ってる。", "reactionJa": "え、こっちは晴れてるよ？　ふふ、寝ぼけてる？" },
-          { "textFr": "J'ai faim.", "textJa": "おなかすいた。", "reactionJa": "夕日の話だよ！……でも、わたしもおなかすいた。" }
+          {
+            "textFr": "Oui, prends une photo !",
+            "textJa": "うん、写真を撮って！",
+            "right": true,
+            "reactionJa": "撮った！あとで見せるね。"
+          },
+          {
+            "textFr": "Il pleut beaucoup.",
+            "textJa": "雨がたくさん降ってる。",
+            "reactionJa": "え、こっちは晴れてるよ？　ふふ、寝ぼけてる？"
+          },
+          {
+            "textFr": "J'ai faim.",
+            "textJa": "おなかすいた。",
+            "reactionJa": "夕日の話だよ！……でも、わたしもおなかすいた。"
+          }
+        ],
+        "words": [
+          "soleil",
+          "beau",
+          "soir",
+          "photo"
         ]
       }
     },
@@ -24,17 +50,46 @@
       "kind": "MESSAGE",
       "trigger": "LEARNING",
       "titleJa": "朝のパン屋",
-      "when": { "slots": ["DAY"] },
-      "cast": [{ "role": "A", "where": { "unique": true } }],
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true
+          }
+        }
+      ],
       "repeatable": true,
       "cooldownDays": 60,
       "message": {
         "textFr": "Je suis à la boulangerie. Tu veux un croissant ?",
         "textJa": "いまパン屋にいるの。クロワッサン、いる？",
         "replies": [
-          { "textFr": "Oui, merci beaucoup !", "textJa": "うん、ありがとう！", "right": true, "reactionJa": "了解、ふたつ買っていくね。" },
-          { "textFr": "Je suis au stade.", "textJa": "スタジアムにいるよ。", "reactionJa": "知ってる。いるかどうか聞いたの！　……まあ、持っていくね。" },
-          { "textFr": "Il est huit heures.", "textJa": "8時だよ。", "reactionJa": "時間じゃなくて、クロワッサン！" }
+          {
+            "textFr": "Oui, merci beaucoup !",
+            "textJa": "うん、ありがとう！",
+            "right": true,
+            "reactionJa": "了解、ふたつ買っていくね。"
+          },
+          {
+            "textFr": "Je suis au stade.",
+            "textJa": "スタジアムにいるよ。",
+            "reactionJa": "知ってる。いるかどうか聞いたの！　……まあ、持っていくね。"
+          },
+          {
+            "textFr": "Il est huit heures.",
+            "textJa": "8時だよ。",
+            "reactionJa": "時間じゃなくて、クロワッサン！"
+          }
+        ],
+        "words": [
+          "boulangerie",
+          "vouloir:veux",
+          "merci"
         ]
       }
     },
@@ -43,17 +98,46 @@
       "kind": "MESSAGE",
       "trigger": "LEARNING",
       "titleJa": "練習のあと",
-      "when": { "slots": ["NIGHT"] },
-      "cast": [{ "role": "A", "where": { "unique": true } }],
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true
+          }
+        }
+      ],
       "repeatable": true,
       "cooldownDays": 60,
       "message": {
         "textFr": "Je suis fatiguée après l'entraînement. Et toi ?",
         "textJa": "練習のあとで疲れちゃった。そっちは？",
         "replies": [
-          { "textFr": "Moi aussi. Repose-toi bien.", "textJa": "こっちも。ゆっくり休んでね。", "right": true, "reactionJa": "うん、ありがとう。おやすみ。" },
-          { "textFr": "Le café est fermé.", "textJa": "カフェは閉まってる。", "reactionJa": "カフェの話はしてないよ〜。でも、なんか笑った。" },
-          { "textFr": "J'aime le rouge.", "textJa": "赤が好き。", "reactionJa": "急にどうしたの？　……わたしも赤、好き。" }
+          {
+            "textFr": "Moi aussi. Repose-toi bien.",
+            "textJa": "こっちも。ゆっくり休んでね。",
+            "right": true,
+            "reactionJa": "うん、ありがとう。おやすみ。"
+          },
+          {
+            "textFr": "Le café est fermé.",
+            "textJa": "カフェは閉まってる。",
+            "reactionJa": "カフェの話はしてないよ〜。でも、なんか笑った。"
+          },
+          {
+            "textFr": "J'aime le rouge.",
+            "textJa": "赤が好き。",
+            "reactionJa": "急にどうしたの？　……わたしも赤、好き。"
+          }
+        ],
+        "words": [
+          "fatigué:fatiguée",
+          "entraînement",
+          "bien"
         ]
       }
     },
@@ -62,19 +146,52 @@
       "kind": "MESSAGE",
       "trigger": "LEARNING",
       "titleJa": "カフェの誘い",
-      "cast": [{ "role": "A", "where": { "unique": true } }],
-      "requires": { "level": { "A": 2 } },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true
+          }
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
       "repeatable": true,
       "cooldownDays": 45,
       "message": {
         "textFr": "On va au café ensemble, le prochain jour libre ?",
         "textJa": "次のオフの日、いっしょにカフェに行かない？",
         "replies": [
-          { "textFr": "Avec plaisir !", "textJa": "よろこんで！", "right": true, "reactionJa": "やった。約束だよ！" },
-          { "textFr": "Je n'ai pas de voiture.", "textJa": "車を持ってない。", "reactionJa": "歩いて行けるところだよ？　ふふ。" },
-          { "textFr": "C'est mon livre.", "textJa": "それは自分の本だ。", "reactionJa": "本の話じゃないよ。……返事、待ってるね。" }
+          {
+            "textFr": "Avec plaisir !",
+            "textJa": "よろこんで！",
+            "right": true,
+            "reactionJa": "やった。約束だよ！"
+          },
+          {
+            "textFr": "Je n'ai pas de voiture.",
+            "textJa": "車を持ってない。",
+            "reactionJa": "歩いて行けるところだよ？　ふふ。"
+          },
+          {
+            "textFr": "C'est mon livre.",
+            "textJa": "それは自分の本だ。",
+            "reactionJa": "本の話じゃないよ。……返事、待ってるね。"
+          }
         ],
-        "invite": { "kind": "OUTING", "spot": "cafe" }
+        "invite": {
+          "kind": "OUTING",
+          "spot": "cafe"
+        },
+        "words": [
+          "café",
+          "ensemble",
+          "jour",
+          "plaisir"
+        ]
       }
     },
     {
@@ -82,7 +199,14 @@
       "kind": "MESSAGE",
       "trigger": "LEARNING",
       "titleJa": "サウナの誘い",
-      "cast": [{ "role": "A", "where": { "unique": true } }],
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true
+          }
+        }
+      ],
       "fanService": 2,
       "repeatable": true,
       "cooldownDays": 60,
@@ -90,11 +214,778 @@
         "textFr": "Mes jambes sont lourdes. On va au sauna du club demain ?",
         "textJa": "脚が重いの。明日、クラブのサウナに行かない？",
         "replies": [
-          { "textFr": "Bonne idée, à demain.", "textJa": "いいね、また明日。", "right": true, "reactionJa": "じゃあ約束。タオルは自分で持ってきてね。" },
-          { "textFr": "J'ai deux frères.", "textJa": "兄弟がふたりいる。", "reactionJa": "それは初耳。……で、サウナは？" },
-          { "textFr": "La mer est bleue.", "textJa": "海は青い。", "reactionJa": "そうだね……？　サウナの話だよ。" }
+          {
+            "textFr": "Bonne idée, à demain.",
+            "textJa": "いいね、また明日。",
+            "right": true,
+            "reactionJa": "じゃあ約束。タオルは自分で持ってきてね。"
+          },
+          {
+            "textFr": "J'ai deux frères.",
+            "textJa": "兄弟がふたりいる。",
+            "reactionJa": "それは初耳。……で、サウナは？"
+          },
+          {
+            "textFr": "La mer est bleue.",
+            "textJa": "海は青い。",
+            "reactionJa": "そうだね……？　サウナの話だよ。"
+          }
         ],
-        "invite": { "kind": "VENUE", "venue": "sauna" }
+        "invite": {
+          "kind": "VENUE",
+          "venue": "sauna"
+        },
+        "words": [
+          "jambe:jambes",
+          "lourd:lourdes",
+          "demain",
+          "idée"
+        ]
+      }
+    },
+    {
+      "id": "msg_generic_montmartre",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "モンマルトルの階段",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Je monte l'escalier de Montmartre. Il y a beaucoup de marches !",
+        "textJa": "モンマルトルの階段をのぼってるの。段がすっごく多い！",
+        "replies": [
+          {
+            "textFr": "Courage, la vue est belle en haut !",
+            "textJa": "がんばって、上からの眺めはきれいだよ！",
+            "right": true,
+            "reactionJa": "ありがと。……着いた！　ほんとにきれい。"
+          },
+          {
+            "textFr": "Je n'aime pas le poisson.",
+            "textJa": "魚は好きじゃない。",
+            "reactionJa": "魚の話？　いまは階段と戦ってるの！"
+          },
+          {
+            "textFr": "Mon frère est grand.",
+            "textJa": "兄（弟）は背が高い。",
+            "reactionJa": "へえ……。でも階段のほうが高いよ、たぶん。"
+          }
+        ],
+        "words": [
+          "monter:monte",
+          "escalier",
+          "beaucoup",
+          "haut"
+        ]
+      }
+    },
+    {
+      "id": "msg_generic_louvre_line",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "ルーヴルの行列",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Il y a une longue queue devant le Louvre. J'attends depuis une heure.",
+        "textJa": "ルーヴルの前に長い行列。もう1時間待ってるの。",
+        "replies": [
+          {
+            "textFr": "Il fait très chaud ici.",
+            "textJa": "ここはとても暑い。",
+            "reactionJa": "そっちは暑いの？　こっちは並んでて足が痛いよ〜。"
+          },
+          {
+            "textFr": "Une heure ? Prends un livre !",
+            "textJa": "1時間？　本でも持っていって！",
+            "right": true,
+            "reactionJa": "いい考え。次はそうする！"
+          },
+          {
+            "textFr": "Je mange une pomme.",
+            "textJa": "りんごを食べてる。",
+            "reactionJa": "いいなあ、わたしにもひと口ちょうだい。"
+          }
+        ],
+        "words": [
+          "long:longue",
+          "devant",
+          "attendre:attends",
+          "heure",
+          "livre"
+        ]
+      }
+    },
+    {
+      "id": "msg_generic_canal",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "サン・マルタン運河",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "weather": [
+          "clear"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Je suis assise au bord du canal Saint-Martin. C'est calme ce soir.",
+        "textJa": "サン・マルタン運河のほとりに座ってるの。今夜は静か。",
+        "replies": [
+          {
+            "textFr": "Mon ordinateur est cassé.",
+            "textJa": "パソコンが壊れた。",
+            "reactionJa": "それは大変……でもいまは運河の話をしてたんだよ？"
+          },
+          {
+            "textFr": "Le train part à huit heures.",
+            "textJa": "電車は8時に出る。",
+            "reactionJa": "時刻表？　ふふ、のんびりしようよ。"
+          },
+          {
+            "textFr": "Ça a l'air bien. Profite du calme.",
+            "textJa": "よさそうだね。静けさを楽しんで。",
+            "right": true,
+            "reactionJa": "うん。水の音がやさしいの。"
+          }
+        ],
+        "words": [
+          "calme",
+          "soir"
+        ]
+      }
+    },
+    {
+      "id": "msg_generic_rain_metro",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "雨とメトロ",
+      "when": {
+        "weather": [
+          "rain"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Il pleut fort ! Je prends le métro pour rentrer.",
+        "textJa": "雨がすごい！　メトロで帰るね。",
+        "replies": [
+          {
+            "textFr": "Bonne idée, rentre bien !",
+            "textJa": "いい考え、気をつけて帰ってね！",
+            "right": true,
+            "reactionJa": "うん、駅に着いたらまた送るね。"
+          },
+          {
+            "textFr": "J'adore la plage en été.",
+            "textJa": "夏のビーチが大好き。",
+            "reactionJa": "わたしも！　でも今日は雨だよ〜。"
+          },
+          {
+            "textFr": "Mon chat dort.",
+            "textJa": "うちの猫が寝てる。",
+            "reactionJa": "かわいい……。わたしは雨に濡れてるけどね。"
+          }
+        ],
+        "words": [
+          "pleuvoir:pleut",
+          "fort",
+          "prendre:prends",
+          "rentrer"
+        ]
+      }
+    },
+    {
+      "id": "msg_generic_market",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "朝市",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "phases": [
+          "OFFSEASON",
+          "PRESEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Le marché est plein de fruits. Tu préfères les fraises ou les cerises ?",
+        "textJa": "朝市は果物でいっぱい。いちごとさくらんぼ、どっちが好き？",
+        "replies": [
+          {
+            "textFr": "Il est dix heures.",
+            "textJa": "10時だよ。",
+            "reactionJa": "時間じゃなくて果物の話！"
+          },
+          {
+            "textFr": "Les fraises, s'il te plaît !",
+            "textJa": "いちごがいいな！",
+            "right": true,
+            "reactionJa": "了解、いちごを買っていくね。"
+          },
+          {
+            "textFr": "Je n'ai pas de voiture.",
+            "textJa": "車がない。",
+            "reactionJa": "歩きで来たから大丈夫。で、どっち？"
+          }
+        ],
+        "words": [
+          "marché",
+          "fruit:fruits",
+          "préférer:préfères",
+          "fraise:fraises"
+        ]
+      }
+    },
+    {
+      "id": "msg_generic_tuileries",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "チュイルリー公園",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "weather": [
+          "clear"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Je me promène aux Tuileries. Les fleurs sont jolies aujourd'hui.",
+        "textJa": "チュイルリー公園を散歩してるの。今日は花がきれい。",
+        "replies": [
+          {
+            "textFr": "Je dois travailler demain.",
+            "textJa": "明日は仕事しなきゃ。",
+            "reactionJa": "わかってるよ。でもいまは花を見て！"
+          },
+          {
+            "textFr": "La soupe est froide.",
+            "textJa": "スープが冷めてる。",
+            "reactionJa": "え、なんのスープ？　ふふ。"
+          },
+          {
+            "textFr": "Envoie-moi une photo des fleurs !",
+            "textJa": "花の写真を送って！",
+            "right": true,
+            "reactionJa": "はい、いちばんきれいなのを撮ったよ。"
+          }
+        ],
+        "words": [
+          "fleur:fleurs",
+          "joli:jolies",
+          "aujourd'hui",
+          "photo"
+        ]
+      }
+    },
+    {
+      "id": "msg_generic_bookshop",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "セーヌ河岸の古本屋",
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "J'ai trouvé un vieux livre chez un bouquiniste sur les quais.",
+        "textJa": "河岸の古本屋で古い本を見つけたの。",
+        "replies": [
+          {
+            "textFr": "C'est un livre sur quoi ?",
+            "textJa": "なんの本？",
+            "right": true,
+            "reactionJa": "パリの古い地図の本。こんど見せてあげる。"
+          },
+          {
+            "textFr": "Je suis en retard.",
+            "textJa": "遅刻してる。",
+            "reactionJa": "えっ、急いで！　……本の話はあとでね。"
+          },
+          {
+            "textFr": "Il neige à Tokyo.",
+            "textJa": "東京は雪だ。",
+            "reactionJa": "そうなの？　こっちは本を読む天気だよ。"
+          }
+        ],
+        "words": [
+          "trouver:trouvé",
+          "vieux",
+          "livre"
+        ]
+      }
+    },
+    {
+      "id": "msg_generic_eiffel_night",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "夜のエッフェル塔",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "La tour Eiffel brille ! Ça dure seulement cinq minutes.",
+        "textJa": "エッフェル塔がきらきらしてる！　5分だけなんだよ。",
+        "replies": [
+          {
+            "textFr": "J'ai mal à la tête.",
+            "textJa": "頭が痛い。",
+            "reactionJa": "大丈夫？　あったかくして休んでね。"
+          },
+          {
+            "textFr": "Vite, regarde bien !",
+            "textJa": "早く、よく見て！",
+            "right": true,
+            "reactionJa": "見てるよ。……動画も撮っちゃった。"
+          },
+          {
+            "textFr": "Le lundi, je cours.",
+            "textJa": "月曜は走ってる。",
+            "reactionJa": "えらい。でもいまは塔を見て〜。"
+          }
+        ],
+        "words": [
+          "seulement",
+          "minute:minutes",
+          "vite",
+          "regarder:regarde"
+        ]
+      }
+    },
+    {
+      "id": "msg_generic_crepe",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "クレープ屋",
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Je mange une crêpe au chocolat. C'est très bon !",
+        "textJa": "チョコのクレープを食べてるの。すっごくおいしい！",
+        "replies": [
+          {
+            "textFr": "Mon bureau est petit.",
+            "textJa": "オフィスが狭い。",
+            "reactionJa": "そうなの？　クレープ持っていってあげようか。"
+          },
+          {
+            "textFr": "Il est où, le stade ?",
+            "textJa": "スタジアムはどこ？",
+            "reactionJa": "GMならわかるでしょ〜。いまはクレープ！"
+          },
+          {
+            "textFr": "Ça a l'air délicieux !",
+            "textJa": "おいしそう！",
+            "right": true,
+            "reactionJa": "でしょ？　次はいっしょに来ようね。"
+          }
+        ],
+        "words": [
+          "manger:mange",
+          "chocolat",
+          "bon",
+          "délicieux"
+        ]
+      }
+    },
+    {
+      "id": "msg_generic_practice_tired",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "練習のあとのカフェ",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "L'entraînement était dur. Je bois un thé chaud au café.",
+        "textJa": "練習がきつかった。カフェで温かいお茶を飲んでるの。",
+        "replies": [
+          {
+            "textFr": "Bien joué aujourd'hui. Repose-toi.",
+            "textJa": "今日はよくやったね。休んで。",
+            "right": true,
+            "reactionJa": "ありがとう、GM。そう言われると元気が出る。"
+          },
+          {
+            "textFr": "Le musée est fermé le mardi.",
+            "textJa": "美術館は火曜休み。",
+            "reactionJa": "知らなかった……でもいまはお茶の時間だよ。"
+          },
+          {
+            "textFr": "J'ai trois sœurs.",
+            "textJa": "姉妹が3人いる。",
+            "reactionJa": "にぎやかそう！　今度話を聞かせて。"
+          }
+        ],
+        "words": [
+          "dur",
+          "boire:bois",
+          "thé",
+          "chaud"
+        ]
+      }
+    },
+    {
+      "id": "msg_generic_win",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "勝った夜",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "On a gagné ! Je suis encore très contente.",
+        "textJa": "勝ったね！　まだすっごくうれしい。",
+        "replies": [
+          {
+            "textFr": "Il faut acheter du pain.",
+            "textJa": "パンを買わなきゃ。",
+            "reactionJa": "いまそれ？　ふふ、勝利のパンにしよう。"
+          },
+          {
+            "textFr": "Moi aussi ! Tu as très bien joué.",
+            "textJa": "こっちも！　すごくいいプレーだった。",
+            "right": true,
+            "reactionJa": "えへへ。明日からもがんばるね。"
+          },
+          {
+            "textFr": "La mer est loin.",
+            "textJa": "海は遠い。",
+            "reactionJa": "うん……？　いまは勝ったお祝いの話だよ！"
+          }
+        ],
+        "words": [
+          "gagner:gagné",
+          "encore",
+          "content:contente",
+          "jouer:joué"
+        ]
+      }
+    },
+    {
+      "id": "msg_generic_loss",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "負けた夜",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "On a perdu ce soir. Je suis un peu triste.",
+        "textJa": "今夜は負けちゃった。ちょっと悲しい。",
+        "replies": [
+          {
+            "textFr": "J'aime les chats noirs.",
+            "textJa": "黒猫が好き。",
+            "reactionJa": "……ちょっと笑っちゃった。ありがと。"
+          },
+          {
+            "textFr": "Le café ouvre à sept heures.",
+            "textJa": "カフェは7時に開く。",
+            "reactionJa": "そうなんだ。明日の朝、行こうかな。"
+          },
+          {
+            "textFr": "Ce n'est pas grave. On va gagner la prochaine fois.",
+            "textJa": "大丈夫。次は勝とう。",
+            "right": true,
+            "reactionJa": "うん。次は絶対に勝つ。"
+          }
+        ],
+        "words": [
+          "perdre:perdu",
+          "triste",
+          "prochain:prochaine",
+          "fois"
+        ]
+      }
+    },
+    {
+      "id": "msg_generic_bike",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "自転車でセーヌ沿い",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "weather": [
+          "clear"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Je fais du vélo le long de la Seine. Il fait beau !",
+        "textJa": "セーヌ沿いを自転車で走ってるの。いい天気！",
+        "replies": [
+          {
+            "textFr": "Fais attention aux voitures !",
+            "textJa": "車に気をつけてね！",
+            "right": true,
+            "reactionJa": "うん、ゆっくり走るね。"
+          },
+          {
+            "textFr": "Je cherche mes clés.",
+            "textJa": "鍵を探してる。",
+            "reactionJa": "見つかるといいね。こっちは風が気持ちいいよ。"
+          },
+          {
+            "textFr": "Le film commence bientôt.",
+            "textJa": "映画がもうすぐ始まる。",
+            "reactionJa": "え、映画行くの？　わたしは自転車〜。"
+          }
+        ],
+        "words": [
+          "vélo",
+          "beau",
+          "attention",
+          "voiture:voitures"
+        ]
+      }
+    },
+    {
+      "id": "msg_generic_shopping_marais",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "マレの小さな店",
+      "when": {
+        "phases": [
+          "OFFSEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Dans le Marais, j'ai vu un joli chapeau. Il est un peu cher.",
+        "textJa": "マレでかわいい帽子を見つけたの。ちょっと高いけど。",
+        "replies": [
+          {
+            "textFr": "Il fait nuit.",
+            "textJa": "夜だね。",
+            "reactionJa": "まだ昼だよ〜？　帽子の話！"
+          },
+          {
+            "textFr": "Essaie-le, pour voir !",
+            "textJa": "試しにかぶってみて！",
+            "right": true,
+            "reactionJa": "かぶってみた。……似合うって言ってくれる？"
+          },
+          {
+            "textFr": "Mon téléphone est vieux.",
+            "textJa": "スマホが古い。",
+            "reactionJa": "新しいのにしたら？　わたしは帽子にする。"
+          }
+        ],
+        "words": [
+          "voir:vu",
+          "chapeau",
+          "cher",
+          "essayer:essaie"
+        ]
+      }
+    },
+    {
+      "id": "msg_generic_good_morning",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "おはよう",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {
+            "unique": true
+          }
+        }
+      ],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Bonjour GM ! Tu as bien dormi ?",
+        "textJa": "おはよう、GM！　よく眠れた？",
+        "replies": [
+          {
+            "textFr": "Le bus est en retard.",
+            "textJa": "バスが遅れてる。",
+            "reactionJa": "あらら。でも質問の答えは？"
+          },
+          {
+            "textFr": "C'est mon anniversaire en mai.",
+            "textJa": "誕生日は5月。",
+            "reactionJa": "覚えておくね。で、眠れたの？"
+          },
+          {
+            "textFr": "Oui, très bien. Et toi ?",
+            "textJa": "うん、よく眠れた。そっちは？",
+            "right": true,
+            "reactionJa": "わたしもぐっすり。今日もがんばろうね。"
+          }
+        ],
+        "words": [
+          "bonjour",
+          "dormir:dormi",
+          "bien"
+        ]
       }
     }
   ]

@@ -150,8 +150,9 @@ export function PromiseCards({ promises, canGo, onGo }: { promises: readonly Pro
           <span className="promise-text">
             {t('promises.with', { name: p.with.name, place: p.targetName })}
             <span className="muted"> {p.daysLeft === 0 ? t('promises.lastDay') : t('promises.daysLeft', { n: p.daysLeft })}</span>
+            {p.hurt && <span className="muted"> {t('promises.hurt')}</span>}
           </span>
-          <Button variant="primary" disabled={!canGo} onClick={() => onGo(p)}>
+          <Button variant="primary" disabled={!canGo || p.hurt === true} onClick={() => onGo(p)}>
             {t('promises.go')}
           </Button>
         </li>

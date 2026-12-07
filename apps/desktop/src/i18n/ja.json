@@ -2400,6 +2400,7 @@
   "promises.with": "{name}と{place}へ行く約束",
   "promises.daysLeft": "あと{n}日",
   "promises.lastDay": "今日まで",
+  "promises.hurt": "（けがが治るまで待つ）",
   "promises.go": "行く",
   "promises.free": "約束なので話題は使いません"
 }

@@ -183,6 +183,7 @@ function count(e: EventView, phase: string, date: string) {
 }
 
 const watched = new Set<string>();
+const studied = new Set<string>();
 const decided = new Set<string>();
 for (;;) {
   const s = await job<StageData>({ kind: 'stage' });
@@ -209,10 +210,16 @@ for (;;) {
     ]);
     if (cal.phase === 'REGULAR' || cal.phase === 'PLAYOFF') y.seasonDays++;
     else y.offDays++;
+  }
+  {
     // A day's study (T15-04): a message every `every` answers by the chance, at most `perSession`.
     const m = learningJson.messages;
     let shown = 0;
-    for (let a = m.every; a <= answersPerDay && shown < m.perSession; a += m.every) {
+    // One session a day, in the day or at night by the seed (the loop comes back to the slot after an event).
+    const studySlot = unit('studySlot', cal.date) < 0.5 ? 'DAY' : 'NIGHT';
+    const studies = cal.slot === studySlot && !studied.has(cal.date);
+    if (studies) studied.add(cal.date);
+    for (let a = m.every; studies && a <= answersPerDay && shown < m.perSession; a += m.every) {
       if (unit('message', cal.date, a) >= m.chance) continue;
       shown++;
       const v = await job<MessageView | null>({ kind: 'drawMessage', n: a });
@@ -220,6 +227,12 @@ for (;;) {
       y.messages++;
       const [row] = await db.query('SELECT event_id FROM learning_messages WHERE message_id = ?', [v.id]);
       const e = c.events.find((x) => x.id === String(row?.['event_id']));
+      // A message read counts as seen (the recollection lists it, docs/02 §10.12 の3).
+      if (e && !seen.has(e.id)) {
+        seen.add(e.id);
+        firstYear.set(e.id, y.year);
+        y.newSeen++;
+      }
       const right = e?.message?.replies.findIndex((r) => r.right) ?? 0;
       const reply = unit('reply', cal.date, a) < rightRate ? right : (right + 1) % 3;
       const r = await job<MessageAnswer>({ kind: 'answerMessage', id: v.id, reply });
@@ -263,9 +276,9 @@ for (;;) {
         await play(r.event, cal.date);
       }
     } else await job<DayData>({ kind: 'advanceDay', action: 'REST' });
-  } else if (cal.actionSlot && s.promises?.length) {
-    // A promise (T15-04) is kept at the first action slot: the outing or the intimate spot with her.
-    const p = s.promises[0]!;
+  } else if (cal.actionSlot && s.promises?.some((x) => !x.hurt)) {
+    // A promise (T15-04) is kept at the first action slot: the outing or the intimate spot with her (not while she is hurt).
+    const p = s.promises.find((x) => !x.hurt)!;
     const r =
       p.kind === 'OUTING'
         ? await job<ActionData>({ kind: 'stageAction', action: 'OUTING', partner: p.with.playerId, spot: p.target, promise: p.id })

@@ -158,7 +158,8 @@ export async function promises(db: SqlExecutor): Promise<PromiseView[]> {
       kind === 'OUTING' ? content().dates.spots.find((x) => x.id === target)?.nameJa : content().venues.venues.find((x) => x.id === target)?.nameJa;
     const cast = await castView(db, { A: `P${Number(r['player_id'])}` });
     if (!name || !cast['A']) continue;
-    out.push({ id: Number(r['promise_id']), with: cast['A'], kind, target, targetName: name, daysLeft: dayNumber(String(r['expires'])) - dayNumber(cal.date) });
+    const [hurt] = kind === 'OUTING' ? await db.query('SELECT 1 AS x FROM injuries WHERE player_id = ? AND resolved = 0 LIMIT 1', [Number(r['player_id'])]) : [];
+    out.push({ id: Number(r['promise_id']), with: cast['A'], kind, target, targetName: name, daysLeft: dayNumber(String(r['expires'])) - dayNumber(cal.date), ...(hurt ? { hurt: true } : {}) });
   }
   return out;
 }

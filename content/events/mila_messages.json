@@ -1,0 +1,521 @@
+{
+  "id": "mila_messages",
+  "events": [
+    {
+      "id": "msg_mila_01",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "毛布の中から",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Je suis dans mon lit avec mes peluches. Bonne nuit, GM…",
+        "textJa": "……ベッドで、ぬいぐるみたちといっしょ。おやすみ、GM……",
+        "replies": [
+          {
+            "textFr": "Bonne nuit, Mila. Dors bien.",
+            "textJa": "おやすみ、ミラ。ぐっすりね。",
+            "right": true,
+            "reactionJa": "……うん。……ナマケモノも、おやすみって言ってる。"
+          },
+          {
+            "textFr": "Bon appétit !",
+            "textJa": "いただきます！",
+            "reactionJa": "……ごはんは、もう食べた。……夢の中で、もう一回食べる。"
+          },
+          {
+            "textFr": "On commence l'entraînement ?",
+            "textJa": "練習、始めようか？",
+            "reactionJa": "……今から？ ……むり。毛布が離してくれない。"
+          }
+        ],
+        "words": [
+          "lit",
+          "bonne nuit",
+          "dormir:dors",
+          "commencer:commence"
+        ]
+      }
+    },
+    {
+      "id": "msg_mila_02",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "日なたのベンチ",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "J'ai trouvé un bon endroit pour la sieste : un banc aux Tuileries, au soleil.",
+        "textJa": "……昼寝にいい場所、見つけた。チュイルリーのベンチ。日なた。",
+        "replies": [
+          {
+            "textFr": "Il pleut fort ici.",
+            "textJa": "こっちは雨が強いよ。",
+            "reactionJa": "……こっちは晴れ。……GMのとこにも、太陽送る。"
+          },
+          {
+            "textFr": "Je cherche un taxi.",
+            "textJa": "タクシーを探してる。",
+            "reactionJa": "……タクシーより、ベンチがいい。……となり、空いてる。"
+          },
+          {
+            "textFr": "Ça a l'air très agréable !",
+            "textJa": "すごく気持ちよさそう！",
+            "right": true,
+            "reactionJa": "……星五つ。……あと5分だけ、ここにいる。"
+          }
+        ],
+        "words": [
+          "trouver:trouvé",
+          "bon",
+          "soleil",
+          "agréable"
+        ]
+      }
+    },
+    {
+      "id": "msg_mila_03",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "雨とローファイ",
+      "when": {
+        "weather": [
+          "rain"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Il pleut. J'écoute la pluie avec ma musique. C'est parfait.",
+        "textJa": "……雨。雨の音とローファイ、いっしょに聴いてる。……完璧。",
+        "replies": [
+          {
+            "textFr": "J'ai oublié mes chaussures.",
+            "textJa": "靴を忘れた。",
+            "reactionJa": "……靴？ ……今日は外に出ないから、平気。"
+          },
+          {
+            "textFr": "Tu m'envoies la chanson ?",
+            "textJa": "その曲、送ってくれる？",
+            "right": true,
+            "reactionJa": "……送った。片耳だけで聴いて。……もう片方は、雨用。"
+          },
+          {
+            "textFr": "Il fait très chaud et sec.",
+            "textJa": "すごく暑くて乾いてる。",
+            "reactionJa": "……そっち、晴れてるの？ ……こっちは、ずっとぽつぽつ。"
+          }
+        ],
+        "words": [
+          "pleuvoir:pleut",
+          "écouter:écoute",
+          "pluie",
+          "musique",
+          "chanson"
+        ]
+      }
+    },
+    {
+      "id": "msg_mila_04",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "勝った、眠い",
+      "when": {
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "On a gagné… Je suis fatiguée, mais contente.",
+        "textJa": "……勝った。……疲れた。でも、うれしい。",
+        "replies": [
+          {
+            "textFr": "Ne pleure pas, ce n'est pas grave.",
+            "textJa": "泣かないで、たいしたことないよ。",
+            "reactionJa": "……泣いてない。……あくび。"
+          },
+          {
+            "textFr": "Bravo ! Repose-toi bien.",
+            "textJa": "おめでとう！ ゆっくり休んで。",
+            "right": true,
+            "reactionJa": "……うん。……明日の朝は、起こさないでね。"
+          },
+          {
+            "textFr": "Le match commence à quelle heure ?",
+            "textJa": "試合は何時から？",
+            "reactionJa": "……もう終わったよ。……GM、寝てた？"
+          }
+        ],
+        "words": [
+          "gagner:gagné",
+          "fatigué:fatiguée",
+          "content:contente",
+          "bravo"
+        ]
+      }
+    },
+    {
+      "id": "msg_mila_05",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "昼寝のあとで",
+      "when": {
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "On a perdu. Demain, je vais pousser plus fort… après la sieste.",
+        "textJa": "……負けた。明日は、もっと強く押す。……昼寝のあとで。",
+        "replies": [
+          {
+            "textFr": "Quelle belle victoire !",
+            "textJa": "見事な勝利だね！",
+            "reactionJa": "……勝ってない。……でも、その言い方、ちょっと元気出た。"
+          },
+          {
+            "textFr": "D'accord, mais dors d'abord.",
+            "textJa": "いいね、でもまずは寝て。",
+            "right": true,
+            "reactionJa": "……GMが言うなら、寝る。……ちゃんと、本気で寝る。"
+          },
+          {
+            "textFr": "Je vais à la plage.",
+            "textJa": "海に行ってくる。",
+            "reactionJa": "……海？ ……いいな。わたしは、毛布の海に行く。"
+          }
+        ],
+        "words": [
+          "perdre:perdu",
+          "demain",
+          "pousser",
+          "fort",
+          "d'abord"
+        ]
+      }
+    },
+    {
+      "id": "msg_mila_06",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "いちばん好きな単語",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "J'ai appris un nouveau mot : « sommeil ». C'est mon mot préféré.",
+        "textJa": "……新しい単語、覚えた。「ソメイユ」。……いちばん好きな単語。",
+        "replies": [
+          {
+            "textFr": "Je n'ai pas de voiture.",
+            "textJa": "車は持ってない。",
+            "reactionJa": "……車の話じゃない。……眠いの話。"
+          },
+          {
+            "textFr": "C'est un joli mot, en effet !",
+            "textJa": "たしかに、きれいな単語だね！",
+            "right": true,
+            "reactionJa": "……でしょ。……もう一個覚えた。「シエスト」。"
+          },
+          {
+            "textFr": "Le magasin est fermé.",
+            "textJa": "お店は閉まってる。",
+            "reactionJa": "……お店？ ……単語は、閉まらないよ。"
+          }
+        ],
+        "words": [
+          "apprendre:appris",
+          "nouveau",
+          "mot",
+          "sommeil",
+          "préféré"
+        ]
+      }
+    },
+    {
+      "id": "msg_mila_07",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "もうちょっとだけ",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Je ne dors pas encore… Je préfère te parler encore un peu.",
+        "textJa": "……まだ、寝てない。……もうちょっとだけ、GMと話してたい。",
+        "replies": [
+          {
+            "textFr": "Le café est fermé.",
+            "textJa": "カフェは閉まってる。",
+            "reactionJa": "……カフェじゃない。……わたしと、話そ。"
+          },
+          {
+            "textFr": "C'est un beau tableau.",
+            "textJa": "きれいな絵だね。",
+            "reactionJa": "……絵？ ……GM、眠いんでしょ。わたしの勝ち。"
+          },
+          {
+            "textFr": "D'accord, je reste un peu avec toi.",
+            "textJa": "いいよ、もう少しだけ付き合う。",
+            "right": true,
+            "reactionJa": "……うん。……GMの声、雨の音より眠くなる。……いい意味で。"
+          }
+        ],
+        "words": [
+          "dormir:dors",
+          "encore",
+          "parler",
+          "rester:reste"
+        ]
+      }
+    },
+    {
+      "id": "msg_mila_08",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "ゆっくり泳ぐ魚",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Les poissons nagent si lentement… J'aime ça. On va à l'aquarium ensemble ?",
+        "textJa": "……魚って、ゆっくり泳ぐでしょ。……好き。いっしょに水族館、行く？",
+        "replies": [
+          {
+            "textFr": "Je n'aime pas courir.",
+            "textJa": "走るのは好きじゃない。",
+            "reactionJa": "……走らないよ。……ゆっくり歩くだけ。"
+          },
+          {
+            "textFr": "Oui, j'aimerais bien !",
+            "textJa": "うん、行きたい！",
+            "right": true,
+            "reactionJa": "……約束。……クラゲの前で、ずっと立っててもいい？"
+          },
+          {
+            "textFr": "Mon frère habite à Berlin.",
+            "textJa": "兄弟がベルリンに住んでる。",
+            "reactionJa": "……そうなんだ。……で、水族館は？"
+          }
+        ],
+        "words": [
+          "poisson:poissons",
+          "nager:nagent",
+          "lentement",
+          "ensemble"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "aquarium"
+        }
+      }
+    },
+    {
+      "id": "msg_mila_09",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "寝ないって約束",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Un vieux film passe au cinéma du Quartier latin. On y va ? Je promets de ne pas dormir.",
+        "textJa": "……カルチェ・ラタンの映画館で、古い映画やってる。行く？ ……寝ないって、約束する。",
+        "replies": [
+          {
+            "textFr": "Oui, allons-y !",
+            "textJa": "うん、行こう！",
+            "right": true,
+            "reactionJa": "……やった。……もし寝ちゃったら、肩、貸して。"
+          },
+          {
+            "textFr": "Non merci, j'ai déjà mangé.",
+            "textJa": "ううん、もう食べたから大丈夫。",
+            "reactionJa": "……ごはんの誘いじゃない。……映画だよ。"
+          },
+          {
+            "textFr": "Il fait beau à la plage.",
+            "textJa": "海は晴れてるよ。",
+            "reactionJa": "……海じゃなくて、映画館。……暗くて、ふかふか。"
+          }
+        ],
+        "words": [
+          "vieux",
+          "film",
+          "cinéma",
+          "promettre:promets",
+          "dormir"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "cinema"
+        }
+      }
+    },
+    {
+      "id": "msg_mila_10",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "ジャグジーでほぐす",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mila"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Mon dos est fatigué après le match. On se détend dans le jacuzzi du club ce soir ?",
+        "textJa": "……試合のあと、背中がくたくた。今夜、クラブのジャグジーでのんびりしない？",
+        "replies": [
+          {
+            "textFr": "J'ai perdu mes clés.",
+            "textJa": "鍵をなくした。",
+            "reactionJa": "……鍵？ ……いっしょに探す。そのあと、ジャグジー。"
+          },
+          {
+            "textFr": "La neige tombe en montagne.",
+            "textJa": "山では雪が降ってる。",
+            "reactionJa": "……山の雪？ ……ジャグジーは、あったかいよ。"
+          },
+          {
+            "textFr": "Oui, ça va te faire du bien.",
+            "textJa": "うん、きっと体にいいよ。",
+            "right": true,
+            "reactionJa": "……約束。……あったかいお湯、毛布の次に好き。"
+          }
+        ],
+        "words": [
+          "dos",
+          "fatigué",
+          "se détendre:détend",
+          "soir"
+        ],
+        "invite": {
+          "kind": "VENUE",
+          "venue": "jacuzzi"
+        }
+      }
+    }
+  ]
+}

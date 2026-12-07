@@ -1,0 +1,528 @@
+{
+  "id": "nico_messages",
+  "events": [
+    {
+      "id": "msg_nico_01",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "練習で全勝",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "phases": [
+          "PRESEASON",
+          "REGULAR"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Aujourd'hui, j'ai gagné tous mes duels à l'entraînement. Tu m'as vue ?",
+        "textJa": "今日の練習、1対1ぜんぶ勝ったんだけど。見てた？",
+        "replies": [
+          {
+            "textFr": "Oui, tu étais très forte !",
+            "textJa": "うん、すごく強かった！",
+            "right": true,
+            "reactionJa": "でしょ？ ……見とれてた？"
+          },
+          {
+            "textFr": "Non, je n'ai pas faim.",
+            "textJa": "ううん、おなかすいてない。",
+            "reactionJa": "おなかの話はしてないって。……さては見てなかったな？"
+          },
+          {
+            "textFr": "Le train part à midi.",
+            "textJa": "電車は正午に出る。",
+            "reactionJa": "電車？ ……まあいいや。次はちゃんと見ててよね。"
+          }
+        ],
+        "words": [
+          "aujourd'hui",
+          "gagner:gagné",
+          "entraînement",
+          "fort:forte"
+        ]
+      }
+    },
+    {
+      "id": "msg_nico_02",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "新作のスニーカー",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "J'ai acheté de nouvelles baskets. Elles sont rouges et blanches !",
+        "textJa": "新しいスニーカー買っちゃった。赤と白！",
+        "replies": [
+          {
+            "textFr": "Je préfère le thé.",
+            "textJa": "紅茶のほうが好き。",
+            "reactionJa": "飲み物の話じゃないって。スニーカーだよ、スニーカー。"
+          },
+          {
+            "textFr": "Montre-moi une photo !",
+            "textJa": "写真見せて！",
+            "right": true,
+            "reactionJa": "待ってて、いちばん映える角度で撮るから。"
+          },
+          {
+            "textFr": "Il fait froid ce matin.",
+            "textJa": "今朝は寒いね。",
+            "reactionJa": "たしかに寒いけど。……あったかい靴下に合わせよっかな。"
+          }
+        ],
+        "words": [
+          "acheter:acheté",
+          "nouveau:nouvelles",
+          "basket:baskets",
+          "rouge:rouges",
+          "photo"
+        ]
+      }
+    },
+    {
+      "id": "msg_nico_03",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "マレで迷う",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "phases": [
+          "OFFSEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Je suis dans le Marais. Quelle couleur pour mon sac : noir ou rose ?",
+        "textJa": "今マレにいるの。バッグの色、黒とピンク、どっちがいい？",
+        "replies": [
+          {
+            "textFr": "Je suis au bureau.",
+            "textJa": "オフィスにいるよ。",
+            "reactionJa": "場所は聞いてないよ。色！ 色を選んで！"
+          },
+          {
+            "textFr": "Il a vingt ans.",
+            "textJa": "彼は二十歳だよ。",
+            "reactionJa": "誰の話？ ……ねえ、早く選んでってば。"
+          },
+          {
+            "textFr": "Le rose, c'est plus joli !",
+            "textJa": "ピンクのほうがかわいい！",
+            "right": true,
+            "reactionJa": "だよね。地味なのはあたしらしくないし。決まり！"
+          }
+        ],
+        "words": [
+          "couleur",
+          "sac",
+          "noir",
+          "rose",
+          "joli"
+        ]
+      }
+    },
+    {
+      "id": "msg_nico_04",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "勝利の夜",
+      "when": {
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "On a gagné ! Tout le stade a crié mon nom !",
+        "textJa": "勝った！ スタジアム中があたしの名前を叫んでたよ！",
+        "replies": [
+          {
+            "textFr": "Bravo, tu étais la meilleure !",
+            "textJa": "おめでとう、いちばんだったよ！",
+            "right": true,
+            "reactionJa": "当然。……でも、GMに言われるとやっぱり嬉しい。"
+          },
+          {
+            "textFr": "Je vais chez le médecin.",
+            "textJa": "医者に行ってくる。",
+            "reactionJa": "え、大丈夫？ ……っていうか、今あたしの勝利の話してるんだけど。"
+          },
+          {
+            "textFr": "Le magasin est fermé.",
+            "textJa": "お店は閉まってるよ。",
+            "reactionJa": "買い物の話じゃないって。……あとで動画、見せてあげる。"
+          }
+        ],
+        "words": [
+          "gagner:gagné",
+          "stade",
+          "crier:crié",
+          "nom",
+          "meilleur:meilleure"
+        ]
+      }
+    },
+    {
+      "id": "msg_nico_05",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "負けた夜",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "On a perdu… Je suis en colère contre moi. Demain, je travaille encore plus.",
+        "textJa": "負けた……。自分に腹が立つ。明日はもっと練習する。",
+        "replies": [
+          {
+            "textFr": "Félicitations pour la victoire !",
+            "textJa": "勝利おめでとう！",
+            "reactionJa": "勝ってないってば。……でも、ちょっと笑えた。ありがと。"
+          },
+          {
+            "textFr": "Je crois en toi. Mais dors bien ce soir.",
+            "textJa": "信じてる。でも今夜はちゃんと寝て。",
+            "right": true,
+            "reactionJa": "……うん、寝る。で、明日は見てなよ。"
+          },
+          {
+            "textFr": "J'adore les chats.",
+            "textJa": "猫が大好き。",
+            "reactionJa": "急に猫？ ……かわいいけど。あたしも好き。"
+          }
+        ],
+        "words": [
+          "perdre:perdu",
+          "colère",
+          "demain",
+          "croire:crois",
+          "dormir:dors"
+        ]
+      }
+    },
+    {
+      "id": "msg_nico_06",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "投稿しない夜",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Ce soir, je ne poste rien. Je pense à toi, c'est tout. Tu dors ?",
+        "textJa": "今夜は何も投稿しない。GMのこと考えてるだけ。もう寝た？",
+        "replies": [
+          {
+            "textFr": "Le bus arrive à huit heures.",
+            "textJa": "バスは8時に来る。",
+            "reactionJa": "バスの時刻表、送ってこないでよ。……ふふ、ずるい返し。"
+          },
+          {
+            "textFr": "J'ai trois chiens.",
+            "textJa": "犬を三匹飼ってる。",
+            "reactionJa": "初耳なんだけど。……今度、写真見せてよ。"
+          },
+          {
+            "textFr": "Pas encore. Bonne nuit, Nico.",
+            "textJa": "まだだよ。おやすみ、ニコ。",
+            "right": true,
+            "reactionJa": "……うん。おやすみ、GM。今の、ちょっと嬉しかった。"
+          }
+        ],
+        "words": [
+          "soir",
+          "penser:pense",
+          "dormir:dors",
+          "nuit"
+        ]
+      }
+    },
+    {
+      "id": "msg_nico_07",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "雨の日の撮影",
+      "when": {
+        "weather": [
+          "rain"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Il pleut sur Paris. Pas de photos dehors aujourd'hui…",
+        "textJa": "パリは雨。今日は外で撮影できない……。",
+        "replies": [
+          {
+            "textFr": "Il fait très chaud et sec.",
+            "textJa": "すごく暑くて乾いてるね。",
+            "reactionJa": "どこの天気？ こっちは土砂降りだよ。"
+          },
+          {
+            "textFr": "Fais des photos à l'intérieur, alors !",
+            "textJa": "じゃあ室内で撮ったら？",
+            "right": true,
+            "reactionJa": "それ、アリ。クラブハウスの階段、意外と映えるんだよね。"
+          },
+          {
+            "textFr": "Mon frère habite à Lyon.",
+            "textJa": "兄弟はリヨンに住んでる。",
+            "reactionJa": "へえ。……で、雨の日の撮影の話なんだけど？"
+          }
+        ],
+        "words": [
+          "pleuvoir:pleut",
+          "photo:photos",
+          "dehors",
+          "aujourd'hui"
+        ]
+      }
+    },
+    {
+      "id": "msg_nico_08",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "買い物の誘い",
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Le prochain jour libre, on va faire du shopping à Saint-Germain ? Je choisis tes vêtements !",
+        "textJa": "次のオフの日、サンジェルマンに買い物行かない？ GMの服、あたしが選ぶから！",
+        "replies": [
+          {
+            "textFr": "D'accord, je te fais confiance !",
+            "textJa": "いいよ、任せる！",
+            "right": true,
+            "reactionJa": "よし、約束。紺のポロシャツは禁止ね。"
+          },
+          {
+            "textFr": "Je n'ai pas de chien.",
+            "textJa": "犬は飼ってない。",
+            "reactionJa": "犬は連れてこなくていいよ。……服を選ぶの！ 来るでしょ？"
+          },
+          {
+            "textFr": "Il est midi.",
+            "textJa": "お昼だよ。",
+            "reactionJa": "時間は聞いてないってば。……返事、待ってるからね。"
+          }
+        ],
+        "words": [
+          "jour",
+          "libre",
+          "choisir:choisis",
+          "vêtement:vêtements",
+          "confiance"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "shopping"
+        }
+      }
+    },
+    {
+      "id": "msg_nico_09",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "遊園地の誘い",
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Tu aimes les montagnes russes ? On va au parc d'attractions ensemble ?",
+        "textJa": "ジェットコースター、好き？ 一緒に遊園地行かない？",
+        "replies": [
+          {
+            "textFr": "Le livre est sur la table.",
+            "textJa": "本はテーブルの上だよ。",
+            "reactionJa": "本の話はしてないって。……遊園地、行くの？ 行かないの？"
+          },
+          {
+            "textFr": "Oui, j'adore ça ! On y va.",
+            "textJa": "うん、大好き！ 行こう。",
+            "right": true,
+            "reactionJa": "決まり。いちばん高いのから乗るよ。叫んだら写真撮るからね。"
+          },
+          {
+            "textFr": "Ma sœur est professeur.",
+            "textJa": "姉妹は先生をしてる。",
+            "reactionJa": "へえ、そうなんだ。……で、遊園地の返事は？"
+          }
+        ],
+        "words": [
+          "aimer:aimes",
+          "parc",
+          "ensemble",
+          "adorer:adore"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "amusement_park"
+        }
+      }
+    },
+    {
+      "id": "msg_nico_10",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "プールの誘い",
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Mes épaules sont dures après le match. On nage un peu à la piscine du club demain ?",
+        "textJa": "試合のあと肩がガチガチ。明日、クラブのプールで少し泳がない？",
+        "replies": [
+          {
+            "textFr": "Ma voiture est bleue.",
+            "textJa": "車は青いよ。",
+            "reactionJa": "車の色は聞いてないって。……プール、行くよね？"
+          },
+          {
+            "textFr": "Je n'aime pas le pain.",
+            "textJa": "パンは好きじゃない。",
+            "reactionJa": "パンの話もしてないよ。泳ごうって言ってるの。"
+          },
+          {
+            "textFr": "Bonne idée, ça va te faire du bien.",
+            "textJa": "いいね、体にいいと思う。",
+            "right": true,
+            "reactionJa": "でしょ？ 新しい水着、見せてあげる。……見とれないでよ？"
+          }
+        ],
+        "words": [
+          "épaule:épaules",
+          "nager:nage",
+          "piscine",
+          "demain",
+          "idée"
+        ],
+        "invite": {
+          "kind": "VENUE",
+          "venue": "pool"
+        }
+      }
+    }
+  ]
+}

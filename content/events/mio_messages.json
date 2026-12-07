@@ -1,0 +1,514 @@
+{
+  "id": "mio_messages",
+  "events": [
+    {
+      "id": "msg_mio_01",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "新聞の上のこはだ",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Ma mère m'a envoyé une photo de mon chat. Il dort sur le journal.",
+        "textJa": "……母から、猫の写真が届きました。新聞の上で寝てます。",
+        "replies": [
+          {
+            "textFr": "Je n'ai pas faim.",
+            "textJa": "おなかはすいてない。",
+            "reactionJa": "……食べ物の話ではないです。……でも、こはだはおなかいっぱいそうです。"
+          },
+          {
+            "textFr": "Il est trop mignon !",
+            "textJa": "かわいすぎる！",
+            "right": true,
+            "reactionJa": "……はい。本人も、たぶん分かってます。"
+          },
+          {
+            "textFr": "Le train part à midi.",
+            "textJa": "電車は正午に出るよ。",
+            "reactionJa": "……電車は関係ないです。……猫の話です。"
+          }
+        ],
+        "words": [
+          "mère",
+          "envoyer:envoyé",
+          "chat",
+          "journal",
+          "mignon"
+        ]
+      }
+    },
+    {
+      "id": "msg_mio_02",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "夜の三連勝",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Je joue au shogi en ligne. J'ai gagné trois fois de suite.",
+        "textJa": "……ネットで将棋を指してます。三連勝です。",
+        "replies": [
+          {
+            "textFr": "Bravo, tu es très forte !",
+            "textJa": "すごい、本当に強いね！",
+            "right": true,
+            "reactionJa": "……想定内です。でも、ありがとうございます。"
+          },
+          {
+            "textFr": "Dommage, ce n'est pas grave.",
+            "textJa": "残念、気にしないで。",
+            "reactionJa": "……負けてません。勝ちました。三回。"
+          },
+          {
+            "textFr": "Je vais au marché.",
+            "textJa": "市場に行ってくる。",
+            "reactionJa": "……市場ですか。気をつけて。……将棋は、続けます。"
+          }
+        ],
+        "words": [
+          "jouer:joue",
+          "gagner:gagné",
+          "trois",
+          "fois",
+          "fort:forte"
+        ]
+      }
+    },
+    {
+      "id": "msg_mio_03",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "砂糖の味の抹茶",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Le thé vert de ce café a le goût du sucre. Encore une fois.",
+        "textJa": "……このカフェの抹茶、砂糖の味がします。また、です。",
+        "replies": [
+          {
+            "textFr": "Oui, c'est très salé.",
+            "textJa": "うん、すごくしょっぱいね。",
+            "reactionJa": "……塩辛くはないです。甘いんです。"
+          },
+          {
+            "textFr": "Je préfère le vin rouge.",
+            "textJa": "赤ワインのほうが好き。",
+            "reactionJa": "……ワインの話はしてません。……抹茶です。"
+          },
+          {
+            "textFr": "Oh non, trop sucré !",
+            "textJa": "ああ、甘すぎたんだね！",
+            "right": true,
+            "reactionJa": "……はい。甘すぎます。……でも、全部飲みました。"
+          }
+        ],
+        "words": [
+          "thé",
+          "vert",
+          "sucre",
+          "sucré",
+          "salé"
+        ]
+      }
+    },
+    {
+      "id": "msg_mio_04",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "読みどおりの勝利",
+      "when": {
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Victoire. Leur quarterback regardait toujours à droite. Comme prévu.",
+        "textJa": "……勝ちました。相手のQB、いつも右を見てました。……想定内です。",
+        "replies": [
+          {
+            "textFr": "C'est dommage, on a perdu.",
+            "textJa": "残念、負けちゃったね。",
+            "reactionJa": "……勝ちました。スコア、見てください。"
+          },
+          {
+            "textFr": "Bien vu, Mio !",
+            "textJa": "よく見てたね、ミオ！",
+            "right": true,
+            "reactionJa": "……読みは、得意なので。"
+          },
+          {
+            "textFr": "Je dois acheter du lait.",
+            "textJa": "牛乳を買わなきゃ。",
+            "reactionJa": "……牛乳は、帰りに買えます。……試合の話です。"
+          }
+        ],
+        "words": [
+          "victoire",
+          "regarder:regardait",
+          "toujours",
+          "droite"
+        ]
+      }
+    },
+    {
+      "id": "msg_mio_05",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "読み違えた夜",
+      "when": {
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Défaite. J'ai mal lu leur dernier jeu. Je regarde la vidéo ce soir.",
+        "textJa": "……負けました。最後のプレー、読み違えました。今夜、映像を見直します。",
+        "replies": [
+          {
+            "textFr": "Bravo pour la victoire !",
+            "textJa": "勝利おめでとう！",
+            "reactionJa": "……勝ってません。……気持ちだけ、受け取っておきます。"
+          },
+          {
+            "textFr": "J'adore les chiens.",
+            "textJa": "犬が大好き。",
+            "reactionJa": "……わたしは猫派です。……映像、見ます。"
+          },
+          {
+            "textFr": "D'accord, mais ne te couche pas trop tard.",
+            "textJa": "わかった、でもあんまり遅くまで起きてないでね。",
+            "right": true,
+            "reactionJa": "……はい。0時までには寝ます。……たぶん。"
+          }
+        ],
+        "words": [
+          "défaite",
+          "lire:lu",
+          "dernier",
+          "soir",
+          "tard"
+        ]
+      }
+    },
+    {
+      "id": "msg_mio_06",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "ルーヴルの人混み",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Il y a trop de monde au Louvre aujourd'hui. Je rentre.",
+        "textJa": "……今日のルーヴル、人が多すぎます。帰ります。",
+        "replies": [
+          {
+            "textFr": "D'accord, reviens un autre jour.",
+            "textJa": "そっか、別の日にまた行こう。",
+            "right": true,
+            "reactionJa": "……はい。平日の朝を狙います。"
+          },
+          {
+            "textFr": "Il n'y a personne ? Super !",
+            "textJa": "誰もいないの？ いいね！",
+            "reactionJa": "……逆です。人だらけです。"
+          },
+          {
+            "textFr": "Mon chat est noir.",
+            "textJa": "うちの猫は黒いよ。",
+            "reactionJa": "……GMの猫ですか。……初耳です。"
+          }
+        ],
+        "words": [
+          "trop",
+          "monde",
+          "aujourd'hui",
+          "rentrer:rentre",
+          "revenir:reviens"
+        ]
+      }
+    },
+    {
+      "id": "msg_mio_07",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "想定外の夜",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Je n'aime pas les surprises. Mais parler avec toi le soir, ça, j'aime bien.",
+        "textJa": "……予想外のことは、苦手です。でも、夜にGMと話すのは……好きです。",
+        "replies": [
+          {
+            "textFr": "Le chat mange du poisson.",
+            "textJa": "猫が魚を食べてる。",
+            "reactionJa": "……こはだの話ですか。……今は、GMとの話です。"
+          },
+          {
+            "textFr": "Moi aussi, j'aime bien parler avec toi.",
+            "textJa": "こっちも、話すのが好きだよ。",
+            "right": true,
+            "reactionJa": "……想定外でした。……いい意味で。"
+          },
+          {
+            "textFr": "Il fait trop chaud ici.",
+            "textJa": "ここは暑すぎる。",
+            "reactionJa": "……暑いなら、窓を開けてください。……今の、聞いてました？"
+          }
+        ],
+        "words": [
+          "surprise:surprises",
+          "parler",
+          "soir",
+          "aimer:aime"
+        ]
+      }
+    },
+    {
+      "id": "msg_mio_08",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "猫の展覧会",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Il y a une exposition sur les chats au musée. C'est rare. Tu viens avec moi ?",
+        "textJa": "……美術館で、猫の展覧会があります。珍しいです。……一緒に来ますか。",
+        "replies": [
+          {
+            "textFr": "Le bus est rouge.",
+            "textJa": "バスは赤いよ。",
+            "reactionJa": "……そうですね。……で、美術館は。"
+          },
+          {
+            "textFr": "Je bois un café.",
+            "textJa": "コーヒーを飲んでる。",
+            "reactionJa": "……どうぞ。飲み終わったら、返事をください。"
+          },
+          {
+            "textFr": "Oui, je viens !",
+            "textJa": "うん、行く！",
+            "right": true,
+            "reactionJa": "……約束です。人の少ない朝の時間にしましょう。"
+          }
+        ],
+        "words": [
+          "exposition",
+          "chat:chats",
+          "musée",
+          "rare",
+          "venir:viens"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "museum"
+        }
+      }
+    },
+    {
+      "id": "msg_mio_09",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "朝の水族館",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "À l'aquarium, il y a peu de monde le matin. On y va ensemble, un jour libre ?",
+        "textJa": "……水族館、朝は人が少ないです。オフの日に、一緒に行きませんか。",
+        "replies": [
+          {
+            "textFr": "Avec plaisir, le matin alors !",
+            "textJa": "よろこんで、じゃあ朝に！",
+            "right": true,
+            "reactionJa": "……はい。開館の時間に、入口で。"
+          },
+          {
+            "textFr": "Il y a beaucoup de bruit ici.",
+            "textJa": "こっちはすごくうるさい。",
+            "reactionJa": "……そっちはにぎやかなんですね。水族館は、静かです。"
+          },
+          {
+            "textFr": "Je n'ai pas fini mon dîner.",
+            "textJa": "まだ夕食を食べ終わってない。",
+            "reactionJa": "……どうぞ、ゆっくり。……返事は、そのあとで。"
+          }
+        ],
+        "words": [
+          "peu",
+          "monde",
+          "matin",
+          "libre",
+          "plaisir"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "aquarium"
+        }
+      }
+    },
+    {
+      "id": "msg_mio_10",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "朝のサウナ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Après le match, mes épaules sont dures. Le sauna du club, demain matin ? Il n'y a personne.",
+        "textJa": "……試合のあと、肩が固いです。明日の朝、クラブのサウナ、どうですか。誰もいませんから。",
+        "replies": [
+          {
+            "textFr": "J'aime la neige en hiver.",
+            "textJa": "冬の雪が好き。",
+            "reactionJa": "……サウナは、冬でも夏でも温かいです。"
+          },
+          {
+            "textFr": "D'accord, à demain matin.",
+            "textJa": "いいよ、じゃあ明日の朝に。",
+            "right": true,
+            "reactionJa": "……約束です。タオルは各自で。"
+          },
+          {
+            "textFr": "Ma voiture est bleue.",
+            "textJa": "車は青いよ。",
+            "reactionJa": "……知りませんでした。……で、サウナは。"
+          }
+        ],
+        "words": [
+          "épaule:épaules",
+          "dur:dures",
+          "demain",
+          "matin"
+        ],
+        "invite": {
+          "kind": "VENUE",
+          "venue": "sauna"
+        }
+      }
+    }
+  ]
+}

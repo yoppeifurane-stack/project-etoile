@@ -97,5 +97,9 @@ describe('the home promises (T15-04)', () => {
     expect(go).toHaveBeenCalledWith(promise);
     rerender(<PromiseCards promises={[promise]} canGo={false} onGo={go} />);
     expect((screen.getByText('行く').closest('button') as HTMLButtonElement).disabled).toBe(true);
+    // Hurt: the outing waits.
+    rerender(<PromiseCards promises={[{ ...promise, hurt: true }]} canGo={true} onGo={go} />);
+    expect(screen.getByText(/けがが治るまで待つ/)).toBeTruthy();
+    expect((screen.getByText('行く').closest('button') as HTMLButtonElement).disabled).toBe(true);
   });
 });

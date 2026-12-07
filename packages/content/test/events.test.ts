@@ -25,16 +25,16 @@ describe('the events lint (T6-09, docs/02 §11.8)', () => {
   });
   it('checks a message (T15-04): LEARNING with a message, no scenes, one reply that fits, flags only', () => {
     const replies = (right: number[]) => [0, 1, 2].map((i) => ({ textFr: 'r', textJa: 'r', reactionJa: 'r', ...(right.includes(i) ? { right: true } : {}) }));
-    const m = (o: Record<string, unknown> = {}) => ev({ kind: 'MESSAGE', trigger: 'LEARNING', scenes: [], message: { textFr: 'x', textJa: 'x', replies: replies([0]) }, ...o });
+    const m = (o: Record<string, unknown> = {}) => ev({ kind: 'MESSAGE', trigger: 'LEARNING', scenes: [], message: { textFr: 'x', textJa: 'x', words: ['a', 'b'], replies: replies([0]) }, ...o });
     assert.deepEqual(issues(m()), []);
-    assert.ok(issues(m({ message: { textFr: 'x', textJa: 'x', replies: replies([0, 1]) } })).includes('error:e.message.replies'));
-    assert.ok(issues(m({ message: { textFr: 'x', textJa: 'x', replies: replies([]) } })).includes('error:e.message.replies'));
+    assert.ok(issues(m({ message: { textFr: 'x', textJa: 'x', words: ['a', 'b'], replies: replies([0, 1]) } })).includes('error:e.message.replies'));
+    assert.ok(issues(m({ message: { textFr: 'x', textJa: 'x', words: ['a', 'b'], replies: replies([]) } })).includes('error:e.message.replies'));
     assert.ok(issues(m({ scenes: [{ speaker: 'A', textJa: 'x' }] })).includes('error:e.scenes'));
     assert.ok(issues(m({ effects: [{ type: 'AFFINITY', role: 'A', size: 'L' }] })).includes('error:e.effects'));
     assert.ok(issues(m({ message: undefined })).includes('error:e.message'));
     assert.ok(issues(ev({ scenes: [] })).includes('error:e.scenes'));
     assert.ok(issues(ev({ kind: 'MESSAGE' })).includes('error:e.kind'));
-    assert.throws(() => m({ message: { textFr: 'x', textJa: 'x', replies: replies([0]).slice(0, 2) } }));
+    assert.throws(() => m({ message: { textFr: 'x', textJa: 'x', words: ['a', 'b'], replies: replies([0]).slice(0, 2) } }));
   });
   it('finds flags no event sets, a missing after, and a repeatable story', () => {
     assert.ok(issues(ev({ requires: { flags: ['ghost'] } })).length > 0);
@@ -59,5 +59,27 @@ describe('the romance lint (T7-17, docs/02 §11.5)', () => {
     assert.ok(issues(ev({ romance: 2, trigger: 'AUTO', when: { anniversaryOf: 'A' } })).includes('error:e.requires.relation'));
     assert.ok(issues(ev({ romance: 1, requires: { relation: { A: 'DATING' } } })).includes('error:e.romance'));
     assert.deepEqual(issues(ev({ romance: 2, trigger: 'AUTO', when: { anniversaryOf: 'A' }, requires: { relation: { A: 'DATING' } } })), []);
+  });
+});
+
+describe("the messages' words (T15-05, docs/02 §10.12 の3)", async () => {
+  const { checkMessageWords, hasWord } = await import('../src/index.ts');
+  const deck = (cefr: string, lemmas: string[]) => ({ id: 'd', name: 'd', cefr, source: 's', license: 'l', items: lemmas.map((lemma, i) => ({ id: `x${i}`, lemma, pos: 'n', meanings: ['m'], exampleFr: 'x', exampleJa: 'x' })) }) as never;
+  const decks = [deck('A1', ['aller', 'café', 'jour']), deck('B2', ['flâner'])];
+  const msg = (words: string[], fr = 'On va au café ce jour ?') =>
+    ev({ kind: 'MESSAGE', trigger: 'LEARNING', scenes: [], message: { textFr: fr, textJa: 'x', words, replies: [0, 1, 2].map((i) => ({ textFr: i ? 'Non.' : 'Oui, flânons !', textJa: 'r', reactionJa: 'r', ...(i === 0 ? { right: true } : {}) })) } });
+  const run = (...es: EventDef[]) => checkMessageWords(es.map((event) => ({ pack: 'p', event })), decks).map((i) => i.message);
+  it('finds a form as a whole word, case aside', () => {
+    assert.equal(hasWord('On va au Café ?', 'café'), true);
+    assert.equal(hasWord("L'escalier", 'escalier'), true);
+    assert.equal(hasWord('cafés', 'café'), false);
+    assert.equal(hasWord('Jour', 'jou'), false);
+  });
+  it('each word in a deck and in the text; one easy word a message; mostly A1–A2', () => {
+    assert.deepEqual(run(msg(['aller:va', 'café'])), []);
+    assert.ok(run(msg(['aller', 'café'])).some((m) => m.includes('"aller"')));
+    assert.ok(run(msg(['café', 'ghost'])).some((m) => m.includes('ghost is in no deck')));
+    assert.ok(run(msg(['flâner:flânons', 'flâner:flânons'])).some((m) => m === 'no A1–A2 word'));
+    assert.ok(run(msg(['café', 'flâner:flânons'])).some((m) => m.includes('% of the messages')));
   });
 });

@@ -1,0 +1,505 @@
+{
+  "id": "camille_messages",
+  "events": [
+    {
+      "id": "msg_camille_01",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "新作まであと1日",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Le nouveau jeu sort demain ! Je ne peux pas attendre !",
+        "textJa": "新作ゲーム、明日発売なんです！　もう待てません！",
+        "replies": [
+          {
+            "textFr": "Courage, c'est demain !",
+            "textJa": "がんばれ、明日だよ！",
+            "right": true,
+            "reactionJa": "ですよね！　寝たらすぐ明日！　おやすみなさい！"
+          },
+          {
+            "textFr": "Oui, il fait beau.",
+            "textJa": "うん、いい天気だね。",
+            "reactionJa": "天気……？　夜ですよ、GM！　ゲームの話です！"
+          },
+          {
+            "textFr": "Je bois un café.",
+            "textJa": "コーヒーを飲んでる。",
+            "reactionJa": "こんな時間に!?　GMも眠れない仲間ですね！"
+          }
+        ],
+        "words": [
+          "nouveau",
+          "jeu",
+          "demain",
+          "attendre"
+        ]
+      }
+    },
+    {
+      "id": "msg_camille_02",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "メープルシロップ",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "J'ai du sirop d'érable. Tu en veux sur tes crêpes ?",
+        "textJa": "メープルシロップあります！　GMのクレープにかけます？",
+        "replies": [
+          {
+            "textFr": "Ma sœur est médecin.",
+            "textJa": "姉妹が医者なんだ。",
+            "reactionJa": "すごい！　……で、シロップはかけます？　かけますよね？"
+          },
+          {
+            "textFr": "Oui, merci, j'adore ça !",
+            "textJa": "うん、ありがとう、大好き！",
+            "right": true,
+            "reactionJa": "やった！　たっぷりかけますね！　なんにでも合うんです！"
+          },
+          {
+            "textFr": "Je vais à la gare.",
+            "textJa": "駅に行くところ。",
+            "reactionJa": "えっ、クレープ置いてっちゃうんですか!?"
+          }
+        ],
+        "words": [
+          "vouloir:veux",
+          "merci",
+          "adorer:adore"
+        ]
+      }
+    },
+    {
+      "id": "msg_camille_03",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "インターセプト",
+      "when": {
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "On a gagné ! J'ai fait une interception !",
+        "textJa": "勝ちました！　インターセプト、決めましたよ！",
+        "replies": [
+          {
+            "textFr": "Ce n'est pas grave, la prochaine fois.",
+            "textJa": "気にしないで、次があるよ。",
+            "reactionJa": "え、勝ったんですよ!?　……次もがんばりますけど！"
+          },
+          {
+            "textFr": "J'achète du lait.",
+            "textJa": "牛乳を買ってる。",
+            "reactionJa": "牛乳！　骨が強くなりますね！　……見てました？"
+          },
+          {
+            "textFr": "Bravo, tu es la meilleure !",
+            "textJa": "すごい、最高だよ！",
+            "right": true,
+            "reactionJa": "えへへ……！　リーグ一のCBに、一歩近づきました！"
+          }
+        ],
+        "words": [
+          "gagner:gagné",
+          "faire:fait",
+          "meilleur:meilleure"
+        ]
+      }
+    },
+    {
+      "id": "msg_camille_04",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "負けから学ぶ",
+      "when": {
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "On a perdu, mais j'ai appris beaucoup. On essaie encore !",
+        "textJa": "負けちゃいました。でも、いっぱい学びました。またやってみます！",
+        "replies": [
+          {
+            "textFr": "Oui ! Tu vas faire mieux.",
+            "textJa": "うん！次はもっとよくなる。",
+            "right": true,
+            "reactionJa": "はい！　やってみなきゃ分かんない、ですから！"
+          },
+          {
+            "textFr": "Félicitations pour la victoire !",
+            "textJa": "勝利おめでとう！",
+            "reactionJa": "負けたんですってば！　……でも気分は勝った気がしてきました！"
+          },
+          {
+            "textFr": "Le chat est noir.",
+            "textJa": "その猫は黒い。",
+            "reactionJa": "どの猫ですか!?　……ちょっと見たいです。"
+          }
+        ],
+        "words": [
+          "perdre:perdu",
+          "apprendre:appris",
+          "essayer:essaie",
+          "mieux"
+        ]
+      }
+    },
+    {
+      "id": "msg_camille_05",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "騎士のコスプレ",
+      "when": {
+        "phases": [
+          "OFFSEASON",
+          "PRESEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Je fais un costume de chevalier. C'est difficile, mais c'est amusant !",
+        "textJa": "女騎士の衣装、作ってるんです。むずかしいけど、楽しいです！",
+        "replies": [
+          {
+            "textFr": "J'habite près de la mer.",
+            "textJa": "海の近くに住んでる。",
+            "reactionJa": "いいなあ！　……あ、衣装の写真、見ます？"
+          },
+          {
+            "textFr": "Il est sept heures.",
+            "textJa": "7時だよ。",
+            "reactionJa": "もうそんな時間!?　……でも、まだ縫います！"
+          },
+          {
+            "textFr": "Montre-moi une photo !",
+            "textJa": "写真を見せて！",
+            "right": true,
+            "reactionJa": "はい！　マントの裾、今日はちゃんと揃いました！"
+          }
+        ],
+        "words": [
+          "difficile",
+          "photo",
+          "montrer:montre"
+        ]
+      }
+    },
+    {
+      "id": "msg_camille_06",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "ケベックのことば",
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "À Paris, on dit « voiture ». Chez moi, au Québec, on dit « char » !",
+        "textJa": "パリでは「voiture」って言うでしょう？　ケベックでは「char」なんです！",
+        "replies": [
+          {
+            "textFr": "C'est drôle ! J'apprends un nouveau mot.",
+            "textJa": "おもしろい！新しい単語を覚えた。",
+            "right": true,
+            "reactionJa": "やった！　GMもケベック語、デビューですね！"
+          },
+          {
+            "textFr": "Je n'ai pas faim.",
+            "textJa": "おなかすいてない。",
+            "reactionJa": "ごはんの話じゃないですよ〜。車の話です！"
+          },
+          {
+            "textFr": "Il pleut à Londres.",
+            "textJa": "ロンドンは雨。",
+            "reactionJa": "ロンドン!?　ケベックの話ですってば！"
+          }
+        ],
+        "words": [
+          "dire:dit",
+          "voiture",
+          "drôle",
+          "mot"
+        ]
+      }
+    },
+    {
+      "id": "msg_camille_07",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "おやすみ",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Ce soir, je pense à toi... euh, à l'équipe ! Bonne nuit !",
+        "textJa": "今夜、GMのこと考えて……じゃなくて、チームのことです！　おやすみなさい！",
+        "replies": [
+          {
+            "textFr": "Je mange une pizza.",
+            "textJa": "ピザを食べてる。",
+            "reactionJa": "こんな時間に!?　……あの、さっきのは聞かなかったことに！"
+          },
+          {
+            "textFr": "Bonne nuit, à demain !",
+            "textJa": "おやすみ、また明日！",
+            "right": true,
+            "reactionJa": "は、はい！　また明日！　……今のは忘れてください！"
+          },
+          {
+            "textFr": "Le stade est fermé.",
+            "textJa": "スタジアムは閉まってる。",
+            "reactionJa": "知ってます！　……もう、寝ます！"
+          }
+        ],
+        "words": [
+          "soir",
+          "penser:pense",
+          "équipe",
+          "nuit"
+        ]
+      }
+    },
+    {
+      "id": "msg_camille_08",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "遊園地の誘い",
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Je ne peux pas attendre ! On va au parc d'attractions, le prochain jour libre ?",
+        "textJa": "もう待てません！　次のオフの日、遊園地に行きませんか？",
+        "replies": [
+          {
+            "textFr": "Oui, allons-y ensemble !",
+            "textJa": "うん、いっしょに行こう！",
+            "right": true,
+            "reactionJa": "やった！　絶叫系、全部乗りましょうね！"
+          },
+          {
+            "textFr": "Mon stylo est rouge.",
+            "textJa": "ペンが赤い。",
+            "reactionJa": "ペン!?　……遊園地の返事、待ってますよ！"
+          },
+          {
+            "textFr": "Il fait froid à Moscou.",
+            "textJa": "モスクワは寒い。",
+            "reactionJa": "モスクワじゃなくて、遊園地です〜！"
+          }
+        ],
+        "words": [
+          "attendre",
+          "parc",
+          "libre",
+          "ensemble"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "amusement_park"
+        }
+      }
+    },
+    {
+      "id": "msg_camille_09",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "ボウリングの誘い",
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "On fait une partie de bowling ? Je suis très forte, tu sais !",
+        "textJa": "ボウリングしませんか？　わたし、けっこう強いんですよ！",
+        "replies": [
+          {
+            "textFr": "Je lis le journal.",
+            "textJa": "新聞を読んでる。",
+            "reactionJa": "新聞より、ボウリングです！"
+          },
+          {
+            "textFr": "J'ai deux chats.",
+            "textJa": "猫を2匹飼ってる。",
+            "reactionJa": "えっ、見たいです！　……でもまずボウリング！"
+          },
+          {
+            "textFr": "D'accord, on joue ensemble !",
+            "textJa": "いいよ、いっしょにやろう！",
+            "right": true,
+            "reactionJa": "やった！　ストライク、見せてあげますね！"
+          }
+        ],
+        "words": [
+          "fort:forte",
+          "d'accord",
+          "jouer:joue",
+          "ensemble"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "bowling"
+        }
+      }
+    },
+    {
+      "id": "msg_camille_10",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "泡のジャグジー",
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "J'ai mal partout après le match. On va au jacuzzi du club pour se reposer ?",
+        "textJa": "試合のあと、体じゅう痛いです。クラブのジャグジーで休みませんか？",
+        "replies": [
+          {
+            "textFr": "Bonne idée, ça va te faire du bien.",
+            "textJa": "いいね、体が楽になるよ。",
+            "right": true,
+            "reactionJa": "ですよね！　泡で全部ほぐしちゃいましょう！"
+          },
+          {
+            "textFr": "J'ai acheté une chemise.",
+            "textJa": "シャツを買ったよ。",
+            "reactionJa": "おしゃれ！　……でも、ジャグジーの話ですよ？"
+          },
+          {
+            "textFr": "Le musée est loin.",
+            "textJa": "美術館は遠い。",
+            "reactionJa": "美術館は行きません〜！　ジャグジーです！"
+          }
+        ],
+        "words": [
+          "mal",
+          "partout",
+          "match",
+          "bien"
+        ],
+        "invite": {
+          "kind": "VENUE",
+          "venue": "jacuzzi"
+        }
+      }
+    }
+  ]
+}

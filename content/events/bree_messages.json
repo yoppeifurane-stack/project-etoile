@@ -1,0 +1,516 @@
+{
+  "id": "bree_messages",
+  "events": [
+    {
+      "id": "msg_bree_01",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "カラオケの夜",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Ce soir, karaoké avec les filles ! Tu chantes avec nous ?",
+        "textJa": "今夜、みんなでカラオケ！　GMもいっしょに歌う？",
+        "replies": [
+          {
+            "textFr": "Oui, je chante une chanson !",
+            "textJa": "うん、一曲歌う！",
+            "right": true,
+            "reactionJa": "やった！　デュエットの曲、もう入れといたからね！"
+          },
+          {
+            "textFr": "J'ai un stylo bleu.",
+            "textJa": "青いペンを持ってる。",
+            "reactionJa": "ペン……？　マイクの話だよ！　ほら、早く来て！"
+          },
+          {
+            "textFr": "Le musée est fermé le lundi.",
+            "textJa": "美術館は月曜休み。",
+            "reactionJa": "美術館は行かないってば〜。カラオケ！"
+          }
+        ],
+        "words": [
+          "soir",
+          "fille:filles",
+          "chanter:chantes",
+          "chanson"
+        ]
+      }
+    },
+    {
+      "id": "msg_bree_02",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "チームカラーのネイル",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Mes ongles sont bleus et rouges, les couleurs de l'équipe !",
+        "textJa": "ネイル、青と赤にしたの！　チームカラー！",
+        "replies": [
+          {
+            "textFr": "Je suis en retard pour le train.",
+            "textJa": "電車に遅れそう。",
+            "reactionJa": "え、急いで！　……ネイルは、あとでちゃんと見てね？"
+          },
+          {
+            "textFr": "Il fait froid ce matin.",
+            "textJa": "今朝は寒いね。",
+            "reactionJa": "寒いけど、ネイルはアツいよ！　見て見て！"
+          },
+          {
+            "textFr": "Super, c'est très joli !",
+            "textJa": "いいね、すごくきれい！",
+            "right": true,
+            "reactionJa": "でしょ!?　GMのぶんもやってあげる。おそろいね！"
+          }
+        ],
+        "words": [
+          "couleur:couleurs",
+          "équipe",
+          "joli",
+          "rouge:rouges"
+        ]
+      }
+    },
+    {
+      "id": "msg_bree_03",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "2本キャッチ",
+      "when": {
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "On a gagné ! J'ai attrapé deux passes. C'est trop bien !",
+        "textJa": "勝った！　パス、2本キャッチしたよ。マジでアガる！",
+        "replies": [
+          {
+            "textFr": "Pas de chance pour la défaite.",
+            "textJa": "負けたのは運が悪かったね。",
+            "reactionJa": "負けてないし！　勝ったの！　……でも気遣いはうれしい。"
+          },
+          {
+            "textFr": "Bravo ! Tu as très bien joué.",
+            "textJa": "すごい！最高のプレーだった。",
+            "right": true,
+            "reactionJa": "えへへ、GMに言われるといちばんアガる！"
+          },
+          {
+            "textFr": "Je préfère le thé.",
+            "textJa": "紅茶のほうが好き。",
+            "reactionJa": "じゃあ祝勝会は紅茶で乾杯ね！　……で、キャッチ見てた？"
+          }
+        ],
+        "words": [
+          "gagner:gagné",
+          "deux",
+          "jouer:joué",
+          "bien"
+        ]
+      }
+    },
+    {
+      "id": "msg_bree_04",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "負けても",
+      "when": {
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "On a perdu... Mais demain, on recommence ensemble, d'accord ?",
+        "textJa": "負けちゃった……。でも明日、いっしょにまたやろ。ね？",
+        "replies": [
+          {
+            "textFr": "Bravo pour la victoire !",
+            "textJa": "勝利おめでとう！",
+            "reactionJa": "え、負けたんだってば。……でも、そのテンションもらっとく！"
+          },
+          {
+            "textFr": "Mon appartement est petit.",
+            "textJa": "うちの部屋は狭い。",
+            "reactionJa": "急に部屋の話？　……ふふ、元気出た。ありがと。"
+          },
+          {
+            "textFr": "D'accord, on recommence ensemble !",
+            "textJa": "わかった、いっしょにまたやろう！",
+            "right": true,
+            "reactionJa": "うん！　今日のぶん、明日ぜんぶ取り返そ！"
+          }
+        ],
+        "words": [
+          "perdre:perdu",
+          "demain",
+          "ensemble",
+          "d'accord"
+        ]
+      }
+    },
+    {
+      "id": "msg_bree_05",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "おそろいのブレスレット",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "phases": [
+          "OFFSEASON",
+          "PRESEASON"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Je suis sur les Champs-Élysées. On prend le même bracelet, toi et moi ?",
+        "textJa": "いまシャンゼリゼにいるの。GMとあたし、おそろいのブレスレットにしない？",
+        "replies": [
+          {
+            "textFr": "Oui, j'adore l'idée !",
+            "textJa": "うん、そのアイデア最高！",
+            "right": true,
+            "reactionJa": "決まり！　色はチームカラーね。明日わたすから！"
+          },
+          {
+            "textFr": "Il n'y a pas de bus ici.",
+            "textJa": "ここはバスがない。",
+            "reactionJa": "え、迷子？　……ブレスレットの話だよ〜。"
+          },
+          {
+            "textFr": "Je mange une soupe.",
+            "textJa": "スープを飲んでる。",
+            "reactionJa": "いいな〜。じゃあ、おそろいは勝手に買っちゃう！"
+          }
+        ],
+        "words": [
+          "même",
+          "adorer:adore",
+          "idée",
+          "bus"
+        ]
+      }
+    },
+    {
+      "id": "msg_bree_06",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "まだ仕事？",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Tu travailles encore ? Va dormir... ou parle un peu avec moi !",
+        "textJa": "まだ仕事してるの？　早く寝て。……それか、ちょっとだけあたしと話そ！",
+        "replies": [
+          {
+            "textFr": "Le stade est grand.",
+            "textJa": "スタジアムは大きい。",
+            "reactionJa": "知ってる〜。……話そって言ったのに、スタジアムの話？"
+          },
+          {
+            "textFr": "D'accord, je parle avec toi cinq minutes.",
+            "textJa": "わかった、5分だけ話そう。",
+            "right": true,
+            "reactionJa": "5分ね！　……ぜったい5分じゃ終わらないけど。"
+          },
+          {
+            "textFr": "Je n'aime pas le fromage.",
+            "textJa": "チーズは好きじゃない。",
+            "reactionJa": "パリでそれ言う!?　……ふふ、眠いんでしょ。"
+          }
+        ],
+        "words": [
+          "travailler:travailles",
+          "dormir",
+          "parler:parle",
+          "cinq"
+        ]
+      }
+    },
+    {
+      "id": "msg_bree_07",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "雨と髪",
+      "when": {
+        "weather": [
+          "rain"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Il pleut et mes cheveux sont horribles ! Tu as un parapluie au bureau ?",
+        "textJa": "雨で髪がぐちゃぐちゃ！　GM、オフィスに傘ある？",
+        "replies": [
+          {
+            "textFr": "Le ciel est bleu aujourd'hui.",
+            "textJa": "今日は空が青いね。",
+            "reactionJa": "どこの空!?　こっちは土砂降りだよ〜！"
+          },
+          {
+            "textFr": "J'aime beaucoup le football.",
+            "textJa": "フットボールが大好き。",
+            "reactionJa": "知ってる〜。それより傘！　髪がピンチなの！"
+          },
+          {
+            "textFr": "Oui, j'ai un parapluie. Viens !",
+            "textJa": "うん、傘あるよ。おいで！",
+            "right": true,
+            "reactionJa": "神！　いますぐ行く！"
+          }
+        ],
+        "words": [
+          "pleuvoir:pleut",
+          "cheveu:cheveux",
+          "bureau",
+          "venir:viens"
+        ]
+      }
+    },
+    {
+      "id": "msg_bree_08",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "ボウリングの誘い",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "On fait un bowling ? Si tu perds, tu paies les frites !",
+        "textJa": "ボウリングしよ！　負けたほうがポテトおごりね！",
+        "replies": [
+          {
+            "textFr": "Je lis un livre sur Rome.",
+            "textJa": "ローマの本を読んでる。",
+            "reactionJa": "ローマ!?　……それより、ボウリング！　返事して！"
+          },
+          {
+            "textFr": "D'accord ! Mais je vais gagner.",
+            "textJa": "いいよ！でも勝つのはこっち。",
+            "right": true,
+            "reactionJa": "言ったね〜？　次のオフ、ぜったいね！"
+          },
+          {
+            "textFr": "Mon train part à midi.",
+            "textJa": "電車は正午に出る。",
+            "reactionJa": "え、どこ行くの？　帰ってきたらボウリングだからね！"
+          }
+        ],
+        "words": [
+          "perdre:perds",
+          "payer:paies",
+          "gagner",
+          "d'accord"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "bowling"
+        }
+      }
+    },
+    {
+      "id": "msg_bree_09",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "トロカデロの夜景",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "La nuit, la tour Eiffel brille. On va la voir ensemble au Trocadéro ?",
+        "textJa": "夜のエッフェル塔、キラキラなの。いっしょにトロカデロで見よ？",
+        "replies": [
+          {
+            "textFr": "Oui, j'ai envie de voir ça !",
+            "textJa": "うん、それ見たい！",
+            "right": true,
+            "reactionJa": "やった！　キラキラの時間、ちゃんと調べとくね！"
+          },
+          {
+            "textFr": "Non, j'ai déjà mangé.",
+            "textJa": "ううん、もう食べたよ。",
+            "reactionJa": "ごはんじゃなくて夜景だよ〜！　……来てくれるよね？"
+          },
+          {
+            "textFr": "Le magasin ouvre à neuf heures.",
+            "textJa": "店は9時に開く。",
+            "reactionJa": "夜の話だってば！　朝じゃなくて！"
+          }
+        ],
+        "words": [
+          "nuit",
+          "voir",
+          "ensemble",
+          "envie"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "night_view"
+        }
+      }
+    },
+    {
+      "id": "msg_bree_10",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "夜のプール",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "La piscine du club est ouverte la nuit, avec des lumières ! On nage pour se reposer ?",
+        "textJa": "クラブのプール、夜はライトアップしてるの！　泳いで疲れ取ろ？",
+        "replies": [
+          {
+            "textFr": "Je n'ai pas de chien.",
+            "textJa": "犬は飼ってない。",
+            "reactionJa": "犬は連れてこなくていいよ〜。……来るよね？"
+          },
+          {
+            "textFr": "Il fait beau ce matin.",
+            "textJa": "今朝はいい天気。",
+            "reactionJa": "いまは夜だってば！　ほら、ライト見に来て！"
+          },
+          {
+            "textFr": "Bonne idée, j'arrive !",
+            "textJa": "いいね、すぐ行く！",
+            "right": true,
+            "reactionJa": "やった！　ネオンみたいでマジでアガるよ！"
+          }
+        ],
+        "words": [
+          "piscine",
+          "ouvert:ouverte",
+          "nuit",
+          "nager:nage"
+        ],
+        "invite": {
+          "kind": "VENUE",
+          "venue": "nightpool"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,527 @@
+{
+  "id": "naomi_messages",
+  "events": [
+    {
+      "id": "msg_naomi_01",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "明日は8時から",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Demain, l'entraînement commence à huit heures. Ne sois pas en retard !",
+        "textJa": "明日の練習は8時からです。遅刻しないでくださいね！",
+        "replies": [
+          {
+            "textFr": "J'ai déjà dîné, merci.",
+            "textJa": "もう夕食は済ませたよ、ありがとう。",
+            "reactionJa": "……夕食の話ではありません。明日の朝、8時です。"
+          },
+          {
+            "textFr": "Promis, j'arrive à l'heure.",
+            "textJa": "約束する、時間どおりに行くよ。",
+            "right": true,
+            "reactionJa": "よろしい。手帳に「GM・定刻」と書いておきます。"
+          },
+          {
+            "textFr": "Il fait beau à la mer.",
+            "textJa": "海は晴れてるよ。",
+            "reactionJa": "海……？ GM、ちゃんと聞いてください。8時です。"
+          }
+        ],
+        "words": [
+          "entraînement",
+          "commencer:commence",
+          "heure:heures",
+          "en retard",
+          "à l'heure"
+        ]
+      }
+    },
+    {
+      "id": "msg_naomi_02",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "21時までのチェロ",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Je joue du violoncelle dans ma chambre. Jusqu'à vingt et une heures, c'est la règle.",
+        "textJa": "部屋でチェロを弾いています。21時まで。それが規則です。",
+        "replies": [
+          {
+            "textFr": "Tu es en retard !",
+            "textJa": "遅刻だよ！",
+            "reactionJa": "遅れていません。……むしろ、あと30分あります。"
+          },
+          {
+            "textFr": "Le sauna est trop chaud.",
+            "textJa": "サウナが熱すぎる。",
+            "reactionJa": "サウナの話はしていません。チェロです。"
+          },
+          {
+            "textFr": "J'aimerais bien t'écouter un jour.",
+            "textJa": "いつか聴いてみたいな。",
+            "right": true,
+            "reactionJa": "……では、いつか一曲だけ。21時までに終わる曲で。"
+          }
+        ],
+        "words": [
+          "jouer:joue",
+          "chambre",
+          "jusqu'à",
+          "règle",
+          "écouter"
+        ]
+      }
+    },
+    {
+      "id": "msg_naomi_03",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "ふたりだけの秘密",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "J'ai fini un roman… d'amour. C'est un secret entre nous, d'accord ?",
+        "textJa": "小説を一冊、読み終えました。……恋愛小説です。ふたりだけの秘密ですよ？",
+        "replies": [
+          {
+            "textFr": "D'accord, je ne dis rien.",
+            "textJa": "わかった、誰にも言わない。",
+            "right": true,
+            "reactionJa": "……ありがとうございます。続きが出たら……感想、聞いてくれますか。"
+          },
+          {
+            "textFr": "Je le dis à toute l'équipe !",
+            "textJa": "チームのみんなに言っちゃおう！",
+            "reactionJa": "だ、だめです！ ……冗談ですよね？ 規則違反ですよ。"
+          },
+          {
+            "textFr": "Le stade est loin d'ici.",
+            "textJa": "スタジアムはここから遠いよ。",
+            "reactionJa": "……スタジアムは関係ありません。秘密の話です。"
+          }
+        ],
+        "words": [
+          "finir:fini",
+          "roman",
+          "amour",
+          "secret",
+          "d'accord"
+        ]
+      }
+    },
+    {
+      "id": "msg_naomi_04",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "計画どおりの勝利",
+      "when": {
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Victoire ! Et Eva n'est pas tombée une seule fois. Le plan a marché.",
+        "textJa": "勝利です！ エヴァは一度も倒されませんでした。計画どおりです。",
+        "replies": [
+          {
+            "textFr": "Ce n'est pas grave, on gagnera la prochaine fois.",
+            "textJa": "気にしないで、次は勝てるよ。",
+            "reactionJa": "……勝ったんです。GM、スコアを見てください。"
+          },
+          {
+            "textFr": "Bravo, quel beau travail !",
+            "textJa": "すごい、見事な仕事ぶりだね！",
+            "right": true,
+            "reactionJa": "ありがとうございます。……今日の手帳には、花丸をつけます。"
+          },
+          {
+            "textFr": "J'ai perdu mon parapluie.",
+            "textJa": "傘をなくした。",
+            "reactionJa": "傘？ ……落とし物係に聞いておきます。それより、勝ちましたよ。"
+          }
+        ],
+        "words": [
+          "victoire",
+          "tomber:tombée",
+          "fois",
+          "plan",
+          "travail"
+        ]
+      }
+    },
+    {
+      "id": "msg_naomi_05",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "遅すぎた左足",
+      "when": {
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Défaite. Mon pied gauche était trop lent. Je l'écris dans mon cahier.",
+        "textJa": "敗戦です。左足が遅すぎました。手帳に書いておきます。",
+        "replies": [
+          {
+            "textFr": "On fête la victoire ce soir ?",
+            "textJa": "今夜は勝利のお祝いする？",
+            "reactionJa": "……負けたんです。お祝いは、次に勝ったときに。"
+          },
+          {
+            "textFr": "Je cherche un bon restaurant.",
+            "textJa": "いいレストランを探してる。",
+            "reactionJa": "……レストランは、あとで一緒に探しましょう。今は反省の時間です。"
+          },
+          {
+            "textFr": "Courage, demain ça ira mieux.",
+            "textJa": "大丈夫、明日はきっとよくなるよ。",
+            "right": true,
+            "reactionJa": "……はい。明日の朝いちばんに練習します。もちろん、時間どおりに。"
+          }
+        ],
+        "words": [
+          "défaite",
+          "pied",
+          "gauche",
+          "lent",
+          "écrire:écris"
+        ]
+      }
+    },
+    {
+      "id": "msg_naomi_06",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "GMの一週間",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "J'ai fait ton planning de la semaine. Il y a une pause pour le déjeuner chaque jour !",
+        "textJa": "GMの一週間の予定、作っておきました。毎日、お昼休みがありますよ！",
+        "replies": [
+          {
+            "textFr": "Merci, je vais bien manger !",
+            "textJa": "ありがとう、ちゃんと食べるね！",
+            "right": true,
+            "reactionJa": "約束ですよ。緑のペンは「休憩」です。守ってくださいね。"
+          },
+          {
+            "textFr": "Je suis au cinéma.",
+            "textJa": "映画館にいるよ。",
+            "reactionJa": "……映画館？ 手帳では、今は勤務時間のはずです。"
+          },
+          {
+            "textFr": "Le chat dort sur le lit.",
+            "textJa": "猫がベッドで寝てる。",
+            "reactionJa": "……猫の予定は作っていません。GMの予定です。"
+          }
+        ],
+        "words": [
+          "semaine",
+          "déjeuner",
+          "chaque",
+          "jour",
+          "manger"
+        ]
+      }
+    },
+    {
+      "id": "msg_naomi_07",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "夜のメッセージを待つ",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Dans mon roman, l'héroïne attend une lettre. Moi… j'attends ton message du soir.",
+        "textJa": "小説のヒロインは、手紙を待っています。わたしは……GMからの夜のメッセージを待っています。",
+        "replies": [
+          {
+            "textFr": "Je n'aime pas lire.",
+            "textJa": "読書は好きじゃない。",
+            "reactionJa": "……読書の話は、今はいいんです。……もう。"
+          },
+          {
+            "textFr": "Le match est à quinze heures.",
+            "textJa": "試合は15時からだよ。",
+            "reactionJa": "……試合の時間は知っています。……そうじゃなくて。"
+          },
+          {
+            "textFr": "Le voici : bonne nuit, Naomi.",
+            "textJa": "はい、どうぞ。おやすみ、ナオミ。",
+            "right": true,
+            "reactionJa": "……受け取りました。今夜の手帳に書いておきます。……秘密の欄に。"
+          }
+        ],
+        "words": [
+          "roman",
+          "attendre:attends",
+          "lettre",
+          "message",
+          "bonne nuit"
+        ]
+      }
+    },
+    {
+      "id": "msg_naomi_08",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "古い恋愛映画",
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Un vieux film d'amour passe au cinéma. On y va ensemble, un soir libre ?",
+        "textJa": "古い恋愛映画が上映されています。空いている夜に、一緒に行きませんか？",
+        "replies": [
+          {
+            "textFr": "Je n'aime pas le football.",
+            "textJa": "フットボールは好きじゃない。",
+            "reactionJa": "……フットボールの映画ではありません。……来てくれますか？"
+          },
+          {
+            "textFr": "Oui, et j'arrive en avance !",
+            "textJa": "うん、早めに行くね！",
+            "right": true,
+            "reactionJa": "よろしい。では開始の15分前に、映画館の前で。約束です。"
+          },
+          {
+            "textFr": "Mes clés sont dans la voiture.",
+            "textJa": "鍵は車の中だよ。",
+            "reactionJa": "……鍵は取ってきてください。返事は、そのあとで。"
+          }
+        ],
+        "words": [
+          "vieux",
+          "film",
+          "cinéma",
+          "soir",
+          "en avance"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "cinema"
+        }
+      }
+    },
+    {
+      "id": "msg_naomi_09",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "予約済みの二枚",
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Il y a une nouvelle exposition au Louvre. J'ai déjà réservé deux billets… pour nous ?",
+        "textJa": "ルーヴルで新しい展示が始まりました。チケット、もう二枚予約してあります……わたしたちの分です。",
+        "replies": [
+          {
+            "textFr": "Je n'ai pas faim, merci.",
+            "textJa": "おなかはすいてないよ、ありがとう。",
+            "reactionJa": "……食事のお誘いではありません。展示です。"
+          },
+          {
+            "textFr": "Super, j'accepte avec plaisir !",
+            "textJa": "いいね、よろこんで！",
+            "right": true,
+            "reactionJa": "……計画どおりです。当日は、開館の10分前に集合で。"
+          },
+          {
+            "textFr": "Il neige beaucoup ici.",
+            "textJa": "こっちは雪がすごい。",
+            "reactionJa": "……雪なら、なおさら美術館です。中は暖かいですから。"
+          }
+        ],
+        "words": [
+          "nouveau:nouvelle",
+          "exposition",
+          "réserver:réservé",
+          "billet:billets",
+          "plaisir"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "museum"
+        }
+      }
+    },
+    {
+      "id": "msg_naomi_10",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "夜のプール",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Cette semaine, la piscine du club est ouverte la nuit. On nage un peu ensemble ? Pour les muscles, bien sûr.",
+        "textJa": "今週、クラブのプールが夜も開いています。少し一緒に泳ぎませんか？ ……筋肉のために、です。もちろん。",
+        "replies": [
+          {
+            "textFr": "J'ai oublié mon livre au bureau.",
+            "textJa": "本を事務所に忘れた。",
+            "reactionJa": "……本はあとで取りに行けます。プールの話です。"
+          },
+          {
+            "textFr": "Je préfère le printemps.",
+            "textJa": "春のほうが好き。",
+            "reactionJa": "……季節の話ではありません。今夜のことです。"
+          },
+          {
+            "textFr": "D'accord, pour les muscles !",
+            "textJa": "いいよ、筋肉のためにね！",
+            "right": true,
+            "reactionJa": "……はい。規則どおり、閉まる時間には上がりますからね。"
+          }
+        ],
+        "words": [
+          "piscine",
+          "nuit",
+          "nager:nage",
+          "ensemble",
+          "muscle:muscles"
+        ],
+        "invite": {
+          "kind": "VENUE",
+          "venue": "nightpool"
+        }
+      }
+    }
+  ]
+}

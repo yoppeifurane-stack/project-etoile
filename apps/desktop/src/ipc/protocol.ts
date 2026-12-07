@@ -1679,6 +1679,8 @@ export interface PromiseView {
   readonly targetName: string;
   /** Days left (0: the last day). */
   readonly daysLeft: number;
+  /** Hurt: an outing waits until she is well (the promise keeps to its last day). */
+  readonly hurt?: boolean;
 }
 
 /** The letters kept, the newest first, and the answers one takes to open (T15-03). */
