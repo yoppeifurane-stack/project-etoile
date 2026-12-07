@@ -6,6 +6,7 @@
  */
 import { hash64 } from '@etoile/engine';
 import { normalizeName } from './filename.ts';
+import { positionEn } from './prompt.ts';
 
 /** The place words of the file names (the ids of `content/scenes/venues.json`). */
 export const SCENE_VENUES = ['sauna', 'pool', 'jacuzzi', 'massage', 'nightpool', 'spa'] as const;
@@ -77,4 +78,59 @@ export function pickScenePhoto(
   const pool = reset ? (sorted.length > 1 ? sorted.filter((p) => p.hash !== last) : sorted) : unseen;
   const i = Number(hash64('scene-photo', visit) % BigInt(pool.length));
   return { hash: pool[i]!.hash, reset };
+}
+
+/** What a scene photo's prompt is made of (docs/11 §12, T13-04; content `scenes/venues.json` `photo`). */
+export interface ScenePromptInput {
+  /** Her name in English (first and last). */
+  readonly name: string;
+  readonly position: string;
+  /** Her looks in English (content `looks.en`). */
+  readonly looks: string;
+  /** The user's FACE SHEET (T7-17), if any. */
+  readonly faceSheet?: string | undefined;
+  readonly place: {
+    readonly setting: string;
+    readonly gestures: readonly string[];
+    readonly outfit: string;
+    readonly cover: string;
+    /** The place's fan-service level (2 swimwear, 3 towels). */
+    readonly tier: number;
+  };
+  readonly shared: { readonly attach: string; readonly style: string; readonly rules: string; readonly softer: string };
+  /** The gestures are drawn by its hash (a new draw each time the user asks for one). */
+  readonly seed: string;
+}
+
+/** Three of the place's gestures, different ones, by the seed's hash. */
+export function sceneGestures(gestures: readonly string[], seed: string, n = 3): string[] {
+  const pool = [...gestures];
+  const out: string[] = [];
+  for (let k = 0; k < n && pool.length > 0; k++) {
+    const i = Number(hash64('scene-gesture', seed, k) % BigInt(pool.length));
+    out.push(pool.splice(i, 1)[0]!);
+  }
+  return out;
+}
+
+/**
+ * A scene photo's English prompt (docs/11 §12): the attachment line first, her looks and FACE
+ * SHEET, the place's sheet (the same paragraph for everyone), three gestures to choose from, the
+ * outfit, the photo style and the rules; the line to add when refused last. The game copies it and
+ * never sends it anywhere (rule 8).
+ * @see docs/11 §12
+ */
+export function scenePrompt(i: ScenePromptInput): string {
+  const face = i.faceSheet?.trim();
+  const gestures = sceneGestures(i.place.gestures, i.seed);
+  return [
+    i.shared.attach,
+    `CHARACTER — ${i.name}: adult woman, 20 years old, professional American football ${positionEn(i.position)}; ${i.looks}${face ? `; FACE SHEET (keep this exact face): ${face}` : ''}`,
+    `PLACE: ${i.place.setting}`,
+    `POSE (choose one): ${gestures.map((g, k) => `${k + 1}) ${g}`).join('; ')}.`,
+    `OUTFIT: ${i.place.outfit}.`,
+    i.shared.style,
+    i.shared.rules.replaceAll('{cover}', i.place.cover).replaceAll('{tier}', String(i.place.tier)),
+    `IF REFUSED: ${i.shared.softer}`,
+  ].join('\n\n');
 }

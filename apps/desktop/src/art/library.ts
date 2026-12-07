@@ -83,6 +83,11 @@ export interface ArtLibrary {
   sceneRemove(key: string, venue: string, number: number): Promise<void>;
   /** A scene photo's address. */
   sceneUrl(hash: string): string;
+  /**
+   * Writes a character's reference pictures (library originals or scene photos) to
+   * `scene_refs/<key>/` (T13-04; the Files app on iPhone); the folder, or null without one.
+   */
+  exportSceneRefs(key: string, files: readonly { readonly name: string; readonly hash: string }[]): Promise<string | null>;
 }
 
 /** A scene photo (art.db `scene_photos`, T13-03), shared by every save. */
@@ -142,6 +147,7 @@ export function tauriArtLibrary(): ArtLibrary {
     sceneSeen: (key, venue, hash, reset) => invoke('scene_seen', { key, venue, hash, reset }),
     sceneRemove: (key, venue, number) => invoke('scene_remove', { key, venue, number }),
     sceneUrl: (hash) => protocolUrl(hash, 'scenes'),
+    exportSceneRefs: (key, files) => invoke<string>('scene_export_refs', { key, files: files.map((f) => ({ name: f.name, hash: f.hash })) }),
   };
 }
 
@@ -264,6 +270,7 @@ export function memoryArtLibrary(): ArtLibrary {
       if (i >= 0) scenes.splice(i, 1);
     },
     sceneUrl: (hash) => sceneUrls.get(hash) ?? '',
+    exportSceneRefs: async () => null,
   };
 }
 

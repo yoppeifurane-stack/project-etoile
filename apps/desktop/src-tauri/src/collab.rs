@@ -121,17 +121,22 @@ fn check_name(name: &str) -> Result<(), String> {
 /// Writes the reference pictures (library originals by hash) to `collab_refs/<request>/<name>.<ext>`;
 /// the folder is emptied first. Returns the folder.
 pub fn export_refs(art_dir: &Path, user_dir: &Path, request: u32, files: &[(String, String)]) -> Result<PathBuf, String> {
-    let dir = user_dir.join("collab_refs").join(request.to_string());
-    let _ = fs::remove_dir_all(&dir);
-    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    export_refs_to(art_dir, &user_dir.join("collab_refs").join(request.to_string()), files)
+}
+
+/// Writes reference pictures (a library original, or a scene photo, by hash) to `<dir>/<name>.<ext>`;
+/// the folder is emptied first (T12-09; T13-04 `scene_refs/<character>/`).
+pub fn export_refs_to(art_dir: &Path, dir: &Path, files: &[(String, String)]) -> Result<PathBuf, String> {
+    let _ = fs::remove_dir_all(dir);
+    fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     for (name, hash) in files {
         check_name(name)?;
         check_hash(hash)?;
-        let (src, f) = find_original(art_dir, hash).ok_or("picture not found")?;
+        let (src, f) = find_original(art_dir, hash).or_else(|| find_in(art_dir, "scenes", hash)).ok_or("picture not found")?;
         let ext = ext_of(f).unwrap_or("png");
         fs::copy(&src, dir.join(format!("{name}.{ext}"))).map_err(|e| e.to_string())?;
     }
-    Ok(dir)
+    Ok(dir.to_path_buf())
 }
 
 #[cfg(test)]

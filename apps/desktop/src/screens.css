@@ -2585,3 +2585,9 @@
   font-size: 0.85rem;
   font-weight: 900;
 }
+.scene-prompt-text {
+  white-space: pre-wrap;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  user-select: text;
+}

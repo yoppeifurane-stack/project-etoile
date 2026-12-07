@@ -46,7 +46,7 @@ import {
 } from '@etoile/engine';
 import { advanceDay, calendarData, nextStop, syncCalendar } from './day.ts';
 import { stageAction, chooseEvent } from './eventFlow.ts';
-import { chooseVenue, sceneCatalog, setVenuePhoto, visitVenue } from './venues.ts';
+import { chooseVenue, sceneCatalog, scenePromptOf, setVenuePhoto, visitVenue } from './venues.ts';
 import { replayEvent } from './events.ts';
 import { setKnackFocus } from './knacks.ts';
 import { stageData } from './stage.ts';
@@ -863,6 +863,8 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'venuePhoto' };
     case 'sceneCatalog':
       return { kind: 'sceneCatalog', data: await sceneCatalog(db) };
+    case 'scenePrompt':
+      return { kind: 'scenePrompt', data: await scenePromptOf(db, job.character, job.venue, job.seed) };
     case 'setKnackFocus':
       await setKnackFocus(db, job.playerId, job.ability);
       return { kind: 'setKnackFocus', data: { ok: true } };

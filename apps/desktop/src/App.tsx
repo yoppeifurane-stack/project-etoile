@@ -107,7 +107,7 @@ import { saveMainFromFile } from './players/BulkAdd.tsx';
 import { useArt } from './art/library.ts';
 import { refreshHomeCollab } from './home/background.ts';
 import { AlbumCollabContext, type AlbumCollabApi } from './album/AlbumCollab.tsx';
-import { SceneCharactersContext } from './album/ScenePhotos.tsx';
+import { SceneCharactersContext, ScenePromptContext, type ScenePromptApi } from './album/ScenePhotos.tsx';
 import { Practice } from './training/Practice.tsx';
 import { Contracts } from './contracts/Contracts.tsx';
 import { FreeAgents } from './contracts/FreeAgents.tsx';
@@ -1319,6 +1319,11 @@ export function App({
       live = false;
     };
   }, [screen.name, jobs]);
+  // The scene photo's prompt (T13-04), built by the worker.
+  const scenePromptApi = useMemo<ScenePromptApi | null>(
+    () => (jobs ? async (character, venue, seed) => (await jobs.run({ kind: 'scenePrompt', character, venue, seed })).data : null),
+    [jobs],
+  );
   const alert = error && <p role="alert">{t('error.generic', { message: error })}</p>;
   // The worker could not load (T10-01): say so over everything, with the one way out.
   if (broken)
@@ -1341,11 +1346,13 @@ export function App({
       <CollabArtContext.Provider value={collabArt}>
         <AlbumCollabContext.Provider value={albumCollab}>
           <SceneCharactersContext.Provider value={sceneCharacters}>
-            <div className="app-game">
-              {body}
-              {alert}
-              <FxPlayer />
-            </div>
+            <ScenePromptContext.Provider value={scenePromptApi}>
+              <div className="app-game">
+                {body}
+                {alert}
+                <FxPlayer />
+              </div>
+            </ScenePromptContext.Provider>
           </SceneCharactersContext.Provider>
         </AlbumCollabContext.Provider>
       </CollabArtContext.Provider>

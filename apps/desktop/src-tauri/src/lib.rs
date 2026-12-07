@@ -239,6 +239,18 @@ fn scene_seen(app: tauri::AppHandle, state: State<'_, Art>, key: String, venue: 
     with_art(&app, &state, |lib| scenes::mark_seen(lib, &key, &venue, &hash, reset))
 }
 
+/// Writes a character's reference pictures for a scene photo to `scene_refs/<key>/` (T13-04); the folder's path.
+#[tauri::command]
+fn scene_export_refs(app: tauri::AppHandle, key: String, files: Vec<CollabRef>) -> Result<String, String> {
+    if key.is_empty() || !key.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_') {
+        return Err(format!("not a character key: {key}"));
+    }
+    let files: Vec<(String, String)> = files.into_iter().map(|f| (f.name, f.hash)).collect();
+    let dir = paths::user_data_dir(&app)?.join("scene_refs").join(&key);
+    let dir = collab::export_refs_to(&art_dir(&app)?, &dir, &files)?;
+    Ok(dir.to_string_lossy().into_owned())
+}
+
 /// Takes a scene photo off the ledger.
 #[tauri::command]
 fn scene_remove(app: tauri::AppHandle, state: State<'_, Art>, key: String, venue: String, number: u32) -> Result<(), String> {
@@ -544,7 +556,8 @@ pub fn run() {
             scene_import,
             scene_list,
             scene_seen,
-            scene_remove
+            scene_remove,
+            scene_export_refs
         ])
         .run(tauri::generate_context!())
         .expect("error while running the PROJECT ÉTOILE app");

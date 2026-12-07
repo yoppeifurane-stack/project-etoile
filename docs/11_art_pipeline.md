@@ -574,3 +574,11 @@ CREATE INDEX idx_visual_active ON player_visual_slots(player_id, active);
 - 選び方（core `pickScenePhoto`）：表示用の別の乱数（`hash64('scene-photo', <セーブの種>|<日付>|<枠>|<訪問ID>)`）。舞台で選び、`scene_seen` で見たことにして、ワーカーの `venuePhoto` で `venue_visits.photo_hash` に書く（読み直しても同じ写真）。「直前の1枚」は、その子のその場所の前の訪問の `photo_hash`。
 - アルバムで写真を開くと見たことになる（NEW が消える）。
 - ナイトプールで主要キャラのデートイベントを引いたときは、イベントの絵と背景のまま（写真はテンプレートの場面だけ。ADR-018 の判断を変更）。
+
+**実装メモ（T13-04）**
+- content：`scenes/venues.json` の各場所に `photo`（`setting`＝場所の設定書の英語1段落、`gestures`＝しぐさ10、`outfit`＝衣装、`cover`＝覆い方）。共通の `photo` に `attach`（参考画像の添付の一文）・`style`（画風）・`rules`（決まり、`{cover}`・`{tier}` を埋める）・`softer`（断られたときの一言）。スキーマで必須。
+- core：`scenePrompt`（順に 参考画像の一文 → キャラ（en の見た目・FACE SHEET）→ PLACE（設定書）→ POSE（しぐさ3つから1つを選ぶ）→ OUTFIT → 画風 → 決まり → IF REFUSED）、`sceneGestures`（種のハッシュで重ならない3つ）。ワーカーの `scenePrompt` が content とセーブの FACE SHEET（`game_settings` の `faceSheet:<key>`）で組み立てる。
+- 画面：場面の「この場面の写真を作る」とアルバムの「写真を追加」に、①「参考画像を書き出す」②「プロンプトをコピー」③「プロンプトを見る」（全文、「ほかのしぐさにする」で引き直す）と「写真を取り込む」。
+- 参考画像：その子の最初の水着の場所の写真（サウナ・プール・ジャグジー・ナイトプールで番号の小さいもの）と基本絵を `<ユーザーデータ>/scene_refs/<key>/`（`1_<key>_photo`・`2_<key>_base`）に書き出す（Rust の `scene_export_refs`）。iPhone では「ファイル」アプリの ÉTOILE の中。
+- iPhone の取り込み：写真の選択（`<input type="file" multiple>`、iOS では写真ライブラリが開く）から複数をそのまま。コラボの依頼書と同じ流れ。
+- 決まりとの整合：衣装の文に「透ける」生地は書かない（不透明の決まり）。ナイトプールの飲み物はモクテル（全員20歳）。

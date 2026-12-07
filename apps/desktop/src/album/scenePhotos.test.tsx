@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ArtContext, memoryArtLibrary, type ArtLibrary } from '../art/library.ts';
 import type { SceneCatalog, VenueSceneView } from '../ipc/protocol.ts';
-import { AlbumScenes, useVenuePhoto } from './ScenePhotos.tsx';
+import { AlbumScenes, ScenePhotoSheet, ScenePromptContext, useVenuePhoto } from './ScenePhotos.tsx';
 
 afterEach(cleanup);
 
@@ -119,5 +119,42 @@ describe('the photo a visit shows (docs/11 §12)', () => {
     );
     await act(async () => {});
     await waitFor(() => expect(screen.getByTestId('photo').textContent).toBe('none'));
+  });
+});
+
+describe('making a scene photo (docs/11 §12, T13-04)', () => {
+  it('copies the prompt, shows it with other gestures on request, and takes the photos in at once', async () => {
+    const lib = memoryArtLibrary();
+    const prompt = vi.fn(async (c: string, v: string, seed: string) => `PROMPT ${c} ${v} ${seed}`);
+    const writeText = vi.fn(async () => {});
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const onAdded = vi.fn();
+    render(
+      <ArtContext.Provider value={lib}>
+        <ScenePromptContext.Provider value={prompt}>
+          <ScenePhotoSheet scene={scene('v7')} onClose={() => {}} onAdded={onAdded} />
+        </ScenePromptContext.Provider>
+      </ArtContext.Provider>,
+    );
+    const copy = await screen.findByRole('button', { name: 'プロンプトをコピー' });
+    await waitFor(() => expect((copy as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(copy);
+    await screen.findByText('プロンプトをコピーしました。');
+    expect(writeText).toHaveBeenCalledWith('PROMPT eva sauna v7|0');
+    fireEvent.click(screen.getByRole('button', { name: 'プロンプトを見る' }));
+    expect(await screen.findByText('PROMPT eva sauna v7|0')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'ほかのしぐさにする' }));
+    expect(await screen.findByText('PROMPT eva sauna v7|1')).toBeTruthy();
+    // No reference picture yet: one line says what to do first.
+    fireEvent.click(screen.getByRole('button', { name: '参考画像を書き出す' }));
+    await screen.findByText('参考にする絵がありません。先にこの子の基本絵を入れてください。');
+    // The photos chosen are numbered for her and the place.
+    const input = screen.getByLabelText('写真を取り込む') as HTMLInputElement;
+    expect(input.multiple).toBe(true);
+    await act(async () => {
+      fireEvent.change(input, { target: { files: [new File([png(700, 900) as Uint8Array<ArrayBuffer>], 'IMG_0001.PNG')] } });
+    });
+    await waitFor(() => expect(onAdded).toHaveBeenCalled());
+    expect((await lib.scenes()).map((p) => [p.contentKey, p.venue, p.number])).toEqual([['eva', 'sauna', 1]]);
   });
 });

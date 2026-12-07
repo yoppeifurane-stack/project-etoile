@@ -1,7 +1,7 @@
 /** Scene photos (ADR-018, docs/11 §12): file names, and the photo a visit shows. */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseSceneFilename, pickScenePhoto, sceneFilename } from '../../src/art/scenePhoto.ts';
+import { parseSceneFilename, pickScenePhoto, sceneFilename, sceneGestures, scenePrompt } from '../../src/art/scenePhoto.ts';
 
 const chars = [
   { key: 'eva', firstName: 'Eva', lastName: 'Carlisle' },
@@ -61,5 +61,36 @@ describe('the photo a visit shows', () => {
   });
   it('one photo comes back every time', () => {
     assert.deepEqual(pickScenePhoto(photos([true]), 'x', 'h1'), { hash: 'h1', reset: true });
+  });
+});
+
+describe('the scene photo prompt (docs/11 §12)', () => {
+  const place = {
+    setting: 'A modern Finnish-style sauna with pale aspen benches and a black stone heater.',
+    gestures: ['g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9', 'g10'],
+    outfit: 'a sporty two-piece swimsuit',
+    cover: 'swimwear that covers at least as much as a sporty bikini',
+    tier: 2,
+  };
+  const shared = { attach: 'ATTACHED REFERENCE: attach her picture.', style: 'PHOTO STYLE: realistic, 3:4, 85 mm.', rules: 'RULES: 20, opaque. Coverage: {cover} (level {tier} of 3). No nudity.', softer: 'make it more modest.' };
+  const input = { name: 'Eva Carlisle', position: 'WR', looks: 'long auburn hair', seed: 's1', place, shared };
+  it('puts the attachment first, the place sheet, three gestures, the rules and the softer line', () => {
+    const p = scenePrompt(input);
+    assert.ok(p.startsWith('ATTACHED REFERENCE'));
+    assert.ok(p.includes('CHARACTER — Eva Carlisle: adult woman, 20 years old'));
+    assert.ok(p.includes(`PLACE: ${place.setting}`));
+    assert.match(p, /POSE \(choose one\): 1\) g\d+; 2\) g\d+; 3\) g\d+\./);
+    assert.ok(p.includes('Coverage: swimwear that covers at least as much as a sporty bikini (level 2 of 3)'));
+    assert.ok(p.trimEnd().endsWith('IF REFUSED: make it more modest.'));
+    assert.ok(!p.includes('FACE SHEET'));
+    assert.ok(scenePrompt({ ...input, faceSheet: 'oval face' }).includes('FACE SHEET (keep this exact face): oval face'));
+  });
+  it('three different gestures, the same for the same seed, others for another', () => {
+    const a = sceneGestures(place.gestures, 's1');
+    assert.equal(new Set(a).size, 3);
+    assert.deepEqual(sceneGestures(place.gestures, 's1'), a);
+    const seen = new Set<string>();
+    for (let k = 0; k < 20; k++) seen.add(sceneGestures(place.gestures, `s${k}`).join());
+    assert.ok(seen.size > 10);
   });
 });
