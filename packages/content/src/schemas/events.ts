@@ -142,6 +142,11 @@ export const MessageSchema = z.strictObject({
   invite: z
     .union([z.strictObject({ kind: z.literal('OUTING'), spot: z.string().min(1) }), z.strictObject({ kind: z.literal('VENUE'), venue: z.string().min(1) })])
     .optional(),
+  /**
+   * The deck words it uses (T15-05): `lemma`, or `lemma:form` when the text has another form
+   * (`aller:va`). The lint finds each in a deck and the form in the message or a reply.
+   */
+  words: z.array(z.string().regex(/^[^:\s][^:]*(:[^:\s][^:]*)?$/)).min(2).max(5),
 });
 export type EventMessage = z.infer<typeof MessageSchema>;
 

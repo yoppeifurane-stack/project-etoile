@@ -315,7 +315,7 @@ describe('messages while studying (T15-04, docs/02 §10.12 の3)', () => {
       trigger: 'LEARNING',
       scenes: [],
       cast: [{ role: 'A', where: { unique: true } }],
-      message: { textFr: 'x', textJa: 'x', replies: [1, 2, 3].map((i) => ({ textFr: `r${i}`, textJa: 'r', reactionJa: 'r', ...(i === 1 ? { right: true } : {}) })) },
+      message: { textFr: 'x', textJa: 'x', words: ['a', 'b'], replies: [1, 2, 3].map((i) => ({ textFr: `r${i}`, textJa: 'r', reactionJa: 'r', ...(i === 1 ? { right: true } : {}) })) },
       ...o,
     });
   it('always comes for the sender (cast A), the draw told apart by its number', () => {
