@@ -93,7 +93,6 @@ import type {
 } from './ipc/protocol.ts';
 import { Gameplan } from './tactics/Gameplan.tsx';
 import { MatchViewer } from './match/MatchViewer.tsx';
-import { usePortrait } from './ui/media.ts';
 import { PagedFlow } from './ui/PagedFlow.tsx';
 import { MatchReport } from './match/MatchReport.tsx';
 import { Schedule } from './match/Schedule.tsx';
@@ -238,7 +237,6 @@ export function App({
   const [error, setError] = useState<string | null>(null);
   /** The simulation worker could not load (T10-01): nothing can be calculated until a reload. */
   const [broken, setBroken] = useState<string | null>(null);
-  const portrait = usePortrait();
   // The background follows the screen's shape (AS-12): portrait pictures first on a tall screen.
   useEffect(() => {
     if (typeof matchMedia !== 'function') return;
@@ -1362,9 +1360,9 @@ export function App({
     );
   return (
     <main className={screen.name === 'title' ? 'app app-title' : 'app'}>
-      {/* The title side is one screen too on a portrait screen (ADR-015): paged below the title; the
-          title itself is laid out to one screen (T11-04), the picture taking what is left. */}
-      <PagedFlow enabled={portrait && screen.name !== 'title'}>
+      {/* The title side scrolls on a portrait screen (T12-18); the title itself is laid out to one
+          screen (T11-04), the picture taking what is left. */}
+      <PagedFlow enabled={false}>
         <header>
           <h1>{t('app.title')}</h1>
           <p className="subtitle">{t('app.subtitle')}</p>

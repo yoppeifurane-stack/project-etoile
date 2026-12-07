@@ -143,18 +143,18 @@ describe('App (T3-03, T3-04)', () => {
     await screen.findByRole('region', { name: '舞台' }, { timeout: 30_000 });
     fireEvent.click(button(/ROSTER/));
     const team = await screen.findByRole('region', { name: 'ロースター（45人）' });
-    // The team opens on the cards: nine to a page, the rank top left, the position and the OVR.
+    // The team opens on the cards: every player (no pages, T12-18), the rank top left, the position and the OVR.
     expect(screen.getByRole('tab', { name: 'カード' }).getAttribute('aria-selected')).toBe('true');
     const cards = () => [...team.querySelectorAll('.team-card')] as HTMLElement[];
-    expect(cards()).toHaveLength(9);
-    expect(team.querySelector('.page-count')!.textContent).toBe('1 / 5');
+    expect(cards()).toHaveLength(45);
+    expect(team.querySelector('.page-count')).toBeNull();
     expect(cards()[0]!.querySelector('.rank')).toBeTruthy();
     expect(cards()[0]!.querySelector('.team-card-ovr')!.textContent).toMatch(/^\d+$/);
     // The main characters: fifteen, gold cards with their hearts.
     fireEvent.click(button('主要キャラ'));
     expect(cards().every((c) => c.classList.contains('main'))).toBe(true);
     expect(cards()[0]!.querySelector('.ds-hearts')).toBeTruthy();
-    expect(team.querySelector('.page-count')!.textContent).toBe('1 / 2');
+    expect(cards().length).toBeGreaterThan(9);
     fireEvent.click(button('全員'));
     // The list: row cards, sorted by OVR from the round button.
     fireEvent.click(screen.getByRole('tab', { name: '一覧' }));

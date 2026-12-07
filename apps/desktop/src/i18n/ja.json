@@ -2100,7 +2100,6 @@
   "result.ranks": "ランクアップ",
   "result.stamina": "体力",
   "result.rank": "ランク {from} → {to}",
-  "result.rest": "ほか{n}人",
   "result.all": "全員を見る",
   "result.next": "次へ",
   "practice.expMain": "経験値 +{n}",

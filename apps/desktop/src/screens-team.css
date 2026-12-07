@@ -213,6 +213,12 @@ label.button.team-file:focus-within {
   box-shadow: 0 2px 0 var(--ds-white-edge);
   min-height: 64px;
 }
+/* Where a phone shrinks the field to the width (--fit-zoom), the slot stays 45 px on the screen (T12-18). */
+@media (max-width: 700px) {
+  .depth .slot-card {
+    min-height: max(64px, calc(45px / var(--fit-zoom, 1)));
+  }
+}
 .depth .slot-card.selected {
   outline: 0;
   border-color: var(--ds-violet-2);

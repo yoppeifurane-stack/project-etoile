@@ -1,6 +1,6 @@
 /**
  * A full-screen panel (ADR-015, docs/06 §9): the title and a 44 px ✕ on top, the content below —
- * itself one screen, paged on a portrait screen, and a footer kept below the pages. On the desktop a panel in the middle. Esc or ✕
+ * its body scrolling (T12-18), and a footer kept below it. On the desktop a panel in the middle. Esc or ✕
  * closes it; it is put on the body so nothing under it cuts it off.
  * @see docs/06_ui_ux.md §9
  */
@@ -9,7 +9,6 @@ import { createPortal } from 'react-dom';
 import { KEY_LAYER, useKeyLayer } from '../a11y/keys.ts';
 import { t } from '../i18n/index.ts';
 import { InFlow, PagedFlow } from './PagedFlow.tsx';
-import { usePortrait } from './media.ts';
 
 export function Sheet({
   title,
@@ -26,8 +25,7 @@ export function Sheet({
   className?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
-  // Paged on a portrait screen; on a wide one the panel scrolls inside (the desktop may scroll, ADR-015).
-  const portrait = usePortrait();
+  // The panel scrolls inside, on a phone too (T12-18, ADR-015 revised).
   useKeyLayer(KEY_LAYER.modal, (e) => {
     if (e.key === 'Escape') {
       onClose();
@@ -50,7 +48,7 @@ export function Sheet({
             ✕
           </button>
         </header>
-        <PagedFlow enabled={portrait} className="sheet-body">{children}</PagedFlow>
+        <PagedFlow enabled={false} className="sheet-body">{children}</PagedFlow>
         {footer && <footer className="sheet-foot">{footer}</footer>}
       </div>
     </InFlow.Provider>,

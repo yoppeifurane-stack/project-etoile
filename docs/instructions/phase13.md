@@ -55,7 +55,7 @@ PROJECT ÉTOILE：Phase 13「親密スポット（セクシーな施設と場所
 - T13-02 場面の文のテンプレートと選択肢（content と content:lint）。
 - T13-03 場面の写真の枠・取り込み・ランダム表示と NEW・アルバムの欄。
 - T13-04 場所の設定書とプロンプトの作成・コピー・iPhone の写真からの取り込み。
-- T13-05 仕上げ：見た目は T12-12 のデザインの決まりで作る、iPhone の縦画面はスクロールなし・44px、pnpm layout-check、pnpm ui-shots、docs/mac-checks.md、README。
+- T13-05 仕上げ：見た目は T12-12 のデザインの決まりで作る、iPhone の縦画面は縦スクロール可・横のはみ出しなし・44px（T12-18。ホーム・イベントと会話・試合の観戦・単語の出題中は1画面）、pnpm layout-check、pnpm ui-shots、docs/mac-checks.md、README。
 
 ## 完了の定義
 

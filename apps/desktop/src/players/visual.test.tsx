@@ -201,7 +201,9 @@ describe('visual tab (T3-12)', () => {
     unmount();
     const list = render(<Roster data={roster} view="list" onOpen={() => {}} />);
     expect(list.container.querySelector('section.roster')!.classList.contains('view-list')).toBe(true);
-    expect(list.container.querySelectorAll('.team-row')).toHaveLength(5);
+    // Every player, no pages (T12-18: the screen scrolls).
+    expect(list.container.querySelectorAll('.team-row')).toHaveLength(roster.players.length);
+    expect(list.container.querySelector('.ds-pagenav')).toBeNull();
     expect(screen.getByRole('button', { name: /^並べ替え：ポジション順/ })).toBeTruthy();
   });
   it('the roster row shows the imported icon, or the portrait when the file is missing', async () => {

@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { AttrUp, GrowthUp } from '../ipc/protocol.ts';
-import { PER_PAGE, PracticeResult, resultCounts } from './PracticeResult.tsx';
+import { PracticeResult, resultCounts } from './PracticeResult.tsx';
 
 afterEach(() => {
   cleanup();
@@ -29,7 +29,7 @@ const ups = [
 const day = { dates: ['2025-09-16'], unit: 'PASS_GAME' as const, levelFrom: 3, levelTo: 4, stamina: 72 };
 
 describe('the practice result (T12-13)', () => {
-  it('the band, the level, the numbers; the rank-up row in gold with UP!; four to a page', () => {
+  it('the band, the level, the numbers; the rank-up row in gold with UP!; every player, the panel scrolls (T12-18)', () => {
     document.documentElement.dataset['motion'] = 'reduce';
     const close = vi.fn();
     render(<PracticeResult ups={ups} day={day} club={club} onClose={close} />);
@@ -37,16 +37,14 @@ describe('the practice result (T12-13)', () => {
     expect(panel.querySelector('.result-level')!.textContent).toBe('練習レベル Lv3 → 4');
     expect([...panel.querySelectorAll('.result-nums dd')].map((d) => d.textContent)).toEqual(['8', '1', '72']);
     const rows = panel.querySelectorAll('.result-row');
-    expect(rows).toHaveLength(PER_PAGE);
+    expect(rows).toHaveLength(ups.length);
     expect(rows[0]!.classList.contains('rank-up')).toBe(true);
     expect(rows[0]!.textContent).toContain('58 → 61');
     expect(rows[0]!.textContent).toContain('▲3');
     expect(rows[0]!.querySelector('.ds-upstamp')).toBeTruthy();
     expect([...rows[0]!.querySelectorAll('.rank')].map((r) => r.textContent)).toEqual(['D', 'C']);
     expect(rows[1]!.classList.contains('rank-up')).toBe(false);
-    expect(panel.querySelector('.result-rest')!.textContent).toBe('ほか3人');
-    fireEvent.click(within(panel).getByRole('button', { name: '次のページ' }));
-    expect(panel.querySelectorAll('.result-row')).toHaveLength(3);
+    expect(panel.querySelector('.result-pager')).toBeNull();
     fireEvent.click(within(panel).getByRole('button', { name: /次へ/ }));
     expect(close).toHaveBeenCalled();
   });

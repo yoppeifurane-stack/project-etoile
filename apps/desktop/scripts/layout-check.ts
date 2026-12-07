@@ -3,7 +3,10 @@
  * 390×844 (portrait), and on the iPhones' portrait screens (T8-03). A new game; then the stage, an event (T6-09), the roster, a picture full screen (T9-10), the learning screen, the schedule and
  * the match viewer (week 1, watched on the portrait screen and turned):
  * the page never scrolls sideways, the stage's commands are on screen, and on the portrait screen
- * the tabs are there and every tap target of the stage and the tabs is at least 44 px.
+ * the tabs are there and every tap target of the stage and the tabs is at least 44 px. On the iPhones
+ * (T12-18, ADR-015 revised) every screen of the tour: nothing sideways, every target 44 px, and the
+ * four one-screen screens (the stage, an event, the match viewer, the word session) fit one screen;
+ * the other screens may scroll up and down.
  * Needs Playwright with its Chromium (not a dependency of the repo): `pnpm layout-check [--out DIR]`.
  * @see docs/06_ui_ux.md §9
  */
@@ -78,7 +81,7 @@ const VIEWS: readonly View[] = [
   { name: 'iphone-16-pro-max', layout: 'portrait', width: 440, height: 956, phone: true },
 ];
 /**
- * Where to write the no-scroll report (T10-02, ADR-015). A violation fails the run (T10-10: the
+ * Where to write the phone report (T10-02, ADR-015; T12-18: sideways, 44 px, the four one-screen screens). A violation fails the run (T10-10: the
  * default); `--no-strict-scroll` only reports it (`--strict-scroll` is still taken, as before).
  */
 const reportAt = process.argv.indexOf('--scroll-report');
@@ -120,9 +123,11 @@ const measureViewer = () => {
 };
 
 /**
- * The no-scroll rule on a portrait screen (ADR-015): the document does not scroll either way; no
- * element that scrolls (overflow auto / scroll) has more than it shows; nothing in the screen is
- * wider than the screen (it would be cut off or overlap the next page).
+ * The phone rule (ADR-015, revised by T12-18): nothing goes sideways — the document and no element
+ * scroll sideways, nothing in the screen is wider than the screen. Up and down the screens scroll,
+ * except the four that stay one screen (the stage with its events, the match viewer, the word
+ * session): they hold the fixed frame (`.main` without `.scrolls`), and there nothing scrolls up and
+ * down either (a sheet or dialog over them scrolls inside, as everywhere).
  */
 const scrollViolations = () => {
   const out: string[] = [];
@@ -132,7 +137,8 @@ const scrollViolations = () => {
     return `${e.tagName.toLowerCase()}${cls ? `.${cls}` : ''}${label ? `「${label.slice(0, 20)}」` : ''}`;
   };
   const d = document.documentElement;
-  if (d.scrollHeight > window.innerHeight + 1) out.push(`page scrolls ↕ (${d.scrollHeight} > ${window.innerHeight})`);
+  const one = document.querySelector('.app-game #main:not(.scrolls)') !== null;
+  if (one && d.scrollHeight > window.innerHeight + 1) out.push(`one screen, but the page scrolls ↕ (${d.scrollHeight} > ${window.innerHeight})`);
   if (d.scrollWidth > window.innerWidth + 1) out.push(`page scrolls ↔ (${d.scrollWidth} > ${window.innerWidth})`);
   for (const e of document.querySelectorAll('body *')) {
     if (e.closest('.image-viewer')) continue;
@@ -140,22 +146,24 @@ const scrollViolations = () => {
     if (r.width === 0 || r.height === 0) continue;
     const cs = getComputedStyle(e);
     const scrolls = (o: string) => o === 'auto' || o === 'scroll';
-    if (scrolls(cs.overflowY) && e.scrollHeight > e.clientHeight + 1) out.push(`${name(e)} scrolls ↕ (${e.scrollHeight} > ${e.clientHeight})`);
+    const over = e.closest('.sheet, [role=dialog]') !== null;
+    if (one && !over && scrolls(cs.overflowY) && e.scrollHeight > e.clientHeight + 1) out.push(`one screen, but ${name(e)} scrolls ↕ (${e.scrollHeight} > ${e.clientHeight})`);
     if (scrolls(cs.overflowX) && e.scrollWidth > e.clientWidth + 1) out.push(`${name(e)} scrolls ↔ (${e.scrollWidth} > ${e.clientWidth})`);
     // An element split over pages has one box a page: each must fit the screen's width.
     const wide = Math.max(...[...e.getClientRects()].map((x) => x.width));
     if (wide > window.innerWidth + 1 && e.closest('.main, .sheet') && !e.closest('[aria-hidden=true]')) out.push(`${name(e)} wider than the screen (${Math.round(wide)} > ${window.innerWidth})`);
-    // Content taller than a page cannot be seen past the page's foot.
-    if ((e.classList.contains('paged-flow-cols') || e.classList.contains('pager-view')) && e.scrollHeight > e.clientHeight + 1)
+    // The match viewer's pages (it still pages): content taller than a page cannot be seen.
+    if ((e.classList.contains('paged-flow-cols') || e.classList.contains('pager-view')) && e.closest('.paged-flow.on, .pager.on') && e.scrollHeight > e.clientHeight + 1)
       out.push(`${name(e)} cut at the foot (${e.scrollHeight} > ${e.clientHeight})`);
-    if (e.classList.contains('main') && e.scrollHeight > e.clientHeight + 1) out.push(`${name(e)} cut at the foot (${e.scrollHeight} > ${e.clientHeight})`);
+    if (one && e.id === 'main' && e.scrollHeight > e.clientHeight + 1) out.push(`one screen, but ${name(e)} cut at the foot (${e.scrollHeight} > ${e.clientHeight})`);
   }
-  // A tap target under 44 px (T10-10, ADR-015) on the page shown: a button, a tab, a link, a choice.
+  // A tap target under 44 px (T10-10, ADR-015), anywhere up or down the screen: a button, a tab, a link, a choice.
   // A small box inside a label (a checkbox) counts the label's height.
   for (const e of document.querySelectorAll<HTMLElement>('button, [role=tab], a[href], select, input[type=checkbox], input[type=radio], summary')) {
     if (e.closest('[aria-hidden=true], .image-viewer') || (e as HTMLButtonElement).disabled) continue;
     const r = e.getBoundingClientRect();
-    if (r.width === 0 || r.height === 0 || r.right <= 0 || r.left >= window.innerWidth || r.bottom <= 0 || r.top >= window.innerHeight) continue;
+    // Not the skip link waiting above the screen (it comes in on focus).
+    if (r.width === 0 || r.height === 0 || r.right <= 0 || r.left >= window.innerWidth || r.bottom <= 0) continue;
     if (getComputedStyle(e).visibility === 'hidden') continue;
     const box = e.closest('label, tr')?.getBoundingClientRect() ?? r;
     const h = Math.max(r.height, box.height);
@@ -287,7 +295,7 @@ async function main() {
         ...(v.phone ? { hasTouch: true, isMobile: true } : {}),
       });
       await page.goto(url);
-      // Records the no-scroll check of the screen shown (T10-02, ADR-015), on the phones only.
+      // Records the phone check of the screen shown (T10-02, ADR-015, T12-18), on the phones only.
       const record = async (where: string) => {
         if (!v.phone) return;
         await page.waitForTimeout(400);
@@ -467,7 +475,7 @@ async function main() {
         await page.waitForTimeout(300);
       }
       if (v.phone) {
-        // The no-scroll tour (T10-02, ADR-015): every section of the menu, the tabs in it, and a player's detail.
+        // The phone tour (T10-02, ADR-015, T12-18): every section of the menu, the tabs in it, and a player's detail.
         const sections = ['DASHBOARD', 'ROSTER', 'PLAYERS', 'TACTICS', 'TRAINING', 'MATCHES', 'LEAGUE', 'SCOUTING', 'CONTRACTS', 'FINANCE', 'CHARACTERS', 'VOCABULARY', 'HISTORY', 'SETTINGS'];
         for (const sec of sections) {
           await page.locator('.tabbar button', { hasText: /^他$/ }).click();
@@ -653,7 +661,7 @@ async function main() {
   if (scrollReport) {
     const { writeFileSync } = await import('node:fs');
     const lines = [
-      '# 縦画面のスクロールの違反（layout-check、ADR-015）',
+      '# 縦画面の違反（layout-check、ADR-015・T12-18：横のはみ出し・44px・1画面の4画面）',
       '',
       `画面の数：${scrollFound.length}、違反のある画面：${bad.length}`,
       '',
@@ -664,10 +672,10 @@ async function main() {
     ];
     writeFileSync(scrollReport, lines.join('\n'));
   }
-  if (scrollFound.length) console.log(`${bad.length ? '•' : '✓'} no-scroll and 44 px: ${bad.length} of ${scrollFound.length} phone screens scroll, are too wide or have a small target`);
+  if (scrollFound.length) console.log(`${bad.length ? '•' : '✓'} no sideways, 44 px, one screen where it must be: ${bad.length} of ${scrollFound.length} phone screens go sideways, have a small target or overflow a one-screen screen`);
   if (strictScroll) for (const x of bad) failures.push(`${x.view} ${x.where}: ${x.found.join(' / ')}`);
   for (const f of failures) console.log(`✗ ${f}`);
-  console.log(failures.length ? `✗ ${failures.length} problem(s)` : '✓ the stage, an event, the roster, the pictures full screen, the learning screen (start, session, answer, end), the schedule and the match viewer fit every screen');
+  console.log(failures.length ? `✗ ${failures.length} problem(s)` : '✓ the stage, an event, the match viewer and the word session fit one screen; the other screens scroll up and down only');
   process.exit(failures.length ? 1 : 0);
 }
 

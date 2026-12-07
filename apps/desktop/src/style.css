@@ -1577,12 +1577,6 @@ label.block {
 .collab-sheet-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
 .collab-sheet-actions button { min-height: 44px; }
 .collab-prompt-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: ui-monospace, monospace; font-size: 0.8rem; line-height: 1.5; text-align: left; }
-/* T12-11: a short screen (iPhone SE) keeps the sheet on one screen. */
-@media (max-height: 720px) {
-  .collab-ref img, .collab-ref-none { max-height: 24vh; }
-  .collab-sheet-art { max-height: 30vh; }
-  .collab-draw-panel { padding: 12px; }
-}
 .collab-request-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; text-align: left; }
 .collab-request-list button { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 44px; }
 .collab-state { font-size: 0.8rem; opacity: 0.8; }
@@ -2665,7 +2659,7 @@ body {
   background: var(--surface-2);
 }
 
-/* ── T10-02 (ADR-015, docs/06 §9): one screen on a portrait screen — nothing scrolls ── */
+/* ── T10-02 (ADR-015, docs/06 §9): the paging machinery; since T12-18 only the match viewer pages ── */
 .paged-flow.off,
 .paged-flow.off > .paged-flow-view,
 .paged-flow.off > .paged-flow-view > .paged-flow-cols {
@@ -2791,6 +2785,16 @@ body {
     min-height: 0;
     overflow: hidden;
     padding: 6px 8px 0;
+  }
+  /* T12-18 (ADR-015 revised): the section scrolls up and down; never sideways. A screen that is one
+     by itself (the stage, the match, the word session) keeps the fixed frame. */
+  .app-game .main.scrolls {
+    display: block;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 16px;
   }
   .app-game .tabbar {
     position: static;
@@ -2946,16 +2950,24 @@ body {
     flex-direction: column;
     padding: calc(8px + env(safe-area-inset-top)) 12px env(safe-area-inset-bottom);
   }
+  .help-panel > .paged-flow.off {
+    display: block;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
   .help-head button {
     min-width: 44px;
   }
-  /* The title side (ADR-015): exactly the window, paged under the title. */
+  /* The title side (ADR-015): exactly the window; it scrolls under the title (T12-18). */
   main.app {
     box-sizing: border-box;
     height: calc(100dvh / var(--ui-zoom, 1));
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
     padding: calc(8px + env(safe-area-inset-top)) 12px env(safe-area-inset-bottom);
   }
 }
