@@ -436,3 +436,35 @@ describe('practice cards for a locked scene (T15-03)', () => {
     assert.equal((await topicState(db, cfg.topics)).progress, before);
   });
 });
+
+describe('the pair word book (T15-07, ADR-021, docs/02 §10.12 の5)', () => {
+  it("a word met in her scene is kept with her line; a newer scene writes over it; the latest speaker's line", async () => {
+    const { recordPairWords, pairWordsOf, pairLines } = await import('../src/index.ts');
+    const db = await learningDb();
+    await installDeck(db, deck, NOW);
+    const [a, b] = deck.items;
+    const n = await recordPairWords(db, {
+      characterKey: 'sophie',
+      speaker: 'ソフィー',
+      now: NOW,
+      words: [
+        { itemId: a!.id, line: 'first', sceneTitle: 'カフェ' },
+        { itemId: 'nope-0001', line: 'x', sceneTitle: 'x' },
+        { itemId: a!.id, line: 'dup', sceneTitle: 'x' },
+      ],
+    });
+    assert.equal(n, 1, 'only words learning.db holds, once');
+    await recordPairWords(db, { characterKey: 'sophie', speaker: 'ソフィー', now: later(1), words: [{ itemId: b!.id, line: 'second', sceneTitle: '散歩' }] });
+    let book = await pairWordsOf(db, 'sophie');
+    assert.deepEqual(book.map((w) => [w.itemId, w.line]), [[b!.id, 'second'], [a!.id, 'first']]);
+    assert.equal(book[0]!.lemma, b!.lemma);
+    await recordPairWords(db, { characterKey: 'sophie', speaker: 'ソフィー', now: later(2), words: [{ itemId: a!.id, line: 'again', sceneTitle: '夜' }] });
+    book = await pairWordsOf(db, 'sophie');
+    assert.deepEqual(book.map((w) => [w.itemId, w.line, w.sceneTitle]), [[a!.id, 'again', '夜'], [b!.id, 'second', '散歩']]);
+    await recordPairWords(db, { characterKey: 'nico', speaker: 'ニコ', now: later(3), words: [{ itemId: b!.id, line: 'hers', sceneTitle: '買い物' }] });
+    const lines = await pairLines(db);
+    assert.equal(lines.get(b!.id)?.speaker, 'ニコ', 'the latest');
+    assert.equal(lines.get(a!.id)?.line, 'again');
+    assert.equal((await pairWordsOf(db, 'nico')).length, 1);
+  });
+});

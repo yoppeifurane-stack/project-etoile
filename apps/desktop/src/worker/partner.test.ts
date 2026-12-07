@@ -42,11 +42,14 @@ describe('learning partner (T6-14, T12-07)', () => {
     await runJob({ kind: 'setSetting', key: 'display', value: 'FULL' }, db);
     expect(((await runJob({ kind: 'partnerSession' }, db)) as { data: Session }).data.outcome).toBeDefined();
     const daily = content().events.find((e) => e.kind === 'DAILY')!;
-    expect((await eventView(db, daily, { A: sunny })).partnerWord).toBe(true);
+    expect((await eventView(db, daily, { A: sunny })).wordLine).toBe(true);
     // learning.db's choice is given again on opening the screen; another save follows it.
     p = ((await runJob({ kind: 'partner', character: 'eva' }, db)) as { data: PartnerData }).data;
     expect(p.key).toBe('eva');
-    expect((await eventView(db, daily, { A: sunny })).partnerWord).toBeUndefined();
+    // Every event with a unique character in A has her word line since T15-07, partner or not.
+    const v = await eventView(db, daily, { A: sunny });
+    expect(v.wordLine).toBe(true);
+    expect(v.cast['A']?.key).toBe('sunny');
   });
 
   it('a partner not playing in this save: her portrait from her looks, no affinity', { timeout: 240_000 }, async () => {

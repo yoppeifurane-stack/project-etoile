@@ -36,6 +36,10 @@ describe('messages and promises (T15-04)', () => {
     expect(a.right).toBe(true);
     expect(a.translation).toBeTruthy();
     expect(a.lines[0]?.points).toBe(4);
+    // Her words go to the pair word book (T15-07): her key, the message, its title, the lemmas.
+    expect(a.pair?.key).toMatch(/^[a-z_]+$/);
+    expect(a.pair?.words.length).toBeGreaterThanOrEqual(2);
+    expect(a.pair?.line).toBe(m!.text);
     await expect(job({ kind: 'answerMessage', id: m!.id, reply: right })).rejects.toThrow();
 
     // An invite: a wrong reply gives S and no promise; the right one makes a promise.

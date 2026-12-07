@@ -5,7 +5,7 @@
  * @see docs/06_ui_ux.md §2, docs/07_tech_architecture.md §3.3, docs/02_gdd.md §13
  */
 import { AccessibilitySettings } from './a11y/AccessibilitySettings.tsx';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { gameKey, migrate, OldFormatError, saveSummary, touchSave, type TopicAction, type TopicState } from '@etoile/persistence';
 import { answersToGo } from '@etoile/learning';
 import league from '../../../content/league.json';
@@ -36,6 +36,7 @@ import { learningApi } from './learning/api.ts';
 import { learningNumbers } from './learning/setup.ts';
 import { LETTER_ANSWERS, QuickStudy, TOPIC_COSTS, TopicShortSheet, type ShortWay, type TopicGate } from './learning/Topics.tsx';
 import { partnerLine, pickBy } from './learning/partnerLines.ts';
+import relationshipJson from '../../../content/relationship.json';
 import { buyWithEtoiles, usesApi } from './learning/uses.ts';
 import { audioAvailable, speak } from './learning/speech.ts';
 import { Vocabulary, type Voice } from './learning/Vocabulary.tsx';
@@ -257,21 +258,30 @@ export function App({
   const [album, setAlbum] = useState<AlbumData | null>(null);
   const [memorials, setMemorials] = useState<MemorialData | null>(null);
   const [partner, setPartner] = useState<PartnerData | null>(null);
-  /** Her line with a learned word in her own scene (T6-14). */
+  /** A's line with a learned word (T6-14; every event with a unique character in A since T15-07). */
   const [partnerSay, setPartnerSay] = useState<string | undefined>(undefined);
-  // The learning partner's own scene brings back a word the user learned (T6-14).
-  const partnerEvent = stage?.event?.partnerWord ? stage.event.id : undefined;
+  /** The words of the topics last used (an action's event says one of them first, T15-07). */
+  const topicWords = useRef<readonly string[]>([]);
+  const wordEvent = stage?.event?.wordLine ? stage.event : undefined;
   useEffect(() => {
     setPartnerSay(undefined);
-    if (!partnerEvent || !learning || !stage?.event) return;
-    const lines = partner?.lines.EVENT ?? [];
-    void learning.learned(10).then((words) => {
-      const word = pickBy(words, partnerEvent);
-      const tpl = pickBy(lines, partnerEvent);
-      setPartnerSay(word && tpl ? partnerLine(tpl, word) : undefined);
-    });
+    const ev = wordEvent;
+    const a = ev?.cast['A'];
+    if (!ev || !a?.key || !learning) return;
+    const fromTopic = topicWords.current;
+    topicWords.current = [];
+    void (async () => {
+      const topicItems = fromTopic.length ? await learning.itemsOf(fromTopic) : [];
+      const pool = topicItems.length ? topicItems : await learning.learned(10);
+      const word = pickBy(pool, ev.id);
+      const tpl = pickBy(relationshipJson.partner.lines.EVENT, ev.id);
+      const line = word && tpl ? partnerLine(tpl, word) : undefined;
+      setPartnerSay(line);
+      // Her pair word book (docs/02 §10.12 の5): the word, her line, the scene's title.
+      if (word && line) await learning.recordPairWords(a.key!, a.name, [{ itemId: word.id, line, sceneTitle: ev.title }]);
+    })().catch(() => undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [partnerEvent, learning, partner]);
+  }, [wordEvent?.id, learning]);
   const [outcome, setOutcome] = useState<{ outcome: EventOutcome; cast: EventView['cast']; place?: string } | null>(null);
   const [replay, setReplay] = useState<ReplayData | null>(null);
   const [characters, setCharacters] = useState<CharactersData | null>(null);
@@ -556,6 +566,7 @@ export function App({
     act(async () => {
       const used = learning ? await learning.useTopics(TOPIC_COSTS[action], action, await gameKey(store!.executor)) : null;
       if (learning && !used) throw new Error(t('topics.shortTitle'));
+      topicWords.current = used ? used.flatMap((u) => u.words) : [];
       try {
         return await job();
       } catch (e) {
@@ -902,6 +913,7 @@ export function App({
                     }
                   : {})}
                 topics={topicGate}
+                pairWords={learning?.pairWords}
                 onAlbum={() => {
                   setScreen({ name: 'game', section: 'CHARACTERS', sub: 'album' });
                   run(async () => {
@@ -1239,7 +1251,17 @@ export function App({
               letters={{ items: letters, onOpen: (id) => setSceneFlow({ id, ...(letters.find((l) => l.id === id)?.place ? { place: letters.find((l) => l.id === id)!.place! } : {}) }) }}
               messages={{
                 draw: async (n) => (await jobs.run({ kind: 'drawMessage', n })).data,
-                answer: async (id, reply) => (await jobs.run({ kind: 'answerMessage', id, reply })).data,
+                answer: async (id, reply) => {
+                  const r = (await jobs.run({ kind: 'answerMessage', id, reply })).data;
+                  // Her words in it go into the pair word book (T15-07).
+                  const pair = r.pair;
+                  if (pair && learning)
+                    await learning
+                      .itemsOfLemmas(pair.words)
+                      .then((items) => learning.recordPairWords(pair.key, pair.speaker, items.map((x) => ({ itemId: x.id, line: pair.line, sceneTitle: pair.title }))))
+                      .catch(() => undefined);
+                  return r;
+                },
               }}
               collab={{
                 cards: async (partner, seed, recent) => (await jobs.run({ kind: 'collabCards', partner, seed, recent })).data,

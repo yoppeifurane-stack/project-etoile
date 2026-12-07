@@ -16,8 +16,17 @@ export function GenderBadge({ gender }: { gender: 'm' | 'f' }) {
   return <span className={`learn-gender ${gender}`}>{tk(`learn.genderBadge.${gender}`)}</span>;
 }
 
-/** After an answer (T9-03): the verdict and the points, the word, its meaning, its example. */
-export function Feedback({ item, verdict, outcome, say }: { item: VocabItem; verdict: Verdict; outcome: ReviewOutcome | null; say: ((text: string) => void) | null }) {
+/** Who said the word in a scene with her (the pair word book, T15-07). */
+export interface Said {
+  readonly speaker: string;
+  readonly line: string;
+}
+
+/**
+ * After an answer (T9-03): the verdict and the points, the word, its meaning, its example — or,
+ * when a character said the word in a scene, 「ソフィーがこう言った：…」 instead (T15-07).
+ */
+export function Feedback({ item, verdict, outcome, say, said }: { item: VocabItem; verdict: Verdict; outcome: ReviewOutcome | null; say: ((text: string) => void) | null; said?: Said | undefined }) {
   const word = withArticle(item);
   return (
     <div className={`learn-feedback ${verdict.toLowerCase()}`} role="status">
@@ -44,7 +53,12 @@ export function Feedback({ item, verdict, outcome, say }: { item: VocabItem; ver
       </p>
       <p className="learn-meaning">{item.meanings.join('、')}</p>
       {item.feminine && <p className="learn-feminine">{t('learn.feminine', { w: item.feminine })}</p>}
-      {item.exampleFr && (
+      {said ? (
+        <div className="learn-example learn-said">
+          <p className="learn-said-who">{t('pairWords.said', { name: said.speaker })}</p>
+          <p>{said.line}</p>
+        </div>
+      ) : item.exampleFr && (
         <div className="learn-example">
           <p>
             <span lang="fr">{item.exampleFr}</span>{' '}

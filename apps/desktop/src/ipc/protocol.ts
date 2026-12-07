@@ -417,7 +417,7 @@ export interface RosterPlayer {
   /** The potential grade (S–E): only a main character's (the others' stays hidden, docs/04 §1). */
   readonly potential?: string;
   /** A unique character: a main one (her card's gold rim) and her affinity level 1–5 (the hearts). */
-  readonly character?: { readonly main: boolean; readonly level: number };
+  readonly character?: { readonly main: boolean; readonly level: number; /** Her content key (the pair word book, T15-07). */ readonly key?: string };
   readonly archetype: string;
   /** The six display stats (three for K, P) with their Japanese names. */
   readonly stats: readonly (Rated & { readonly ja: string })[];
@@ -1625,6 +1625,8 @@ export interface EventView {
         readonly portrait: { readonly seed: number; readonly appearance: Appearance };
         readonly art?: PlayerArt;
         readonly jersey?: number;
+        /** A unique character's content key (her pair word book, T15-07). */
+        readonly key?: string;
       }
     >
   >;
@@ -1632,8 +1634,11 @@ export interface EventView {
   readonly choices: readonly { readonly id: string; readonly text: string; readonly effects?: readonly ChoiceEffect[] }[];
   /** A character's story: its episode number (「第3話」, T12-15). */
   readonly episode?: number;
-  /** A: the learning partner, in her own scene: a learned word comes back in a line (T6-14). */
-  readonly partnerWord?: boolean;
+  /**
+   * A (a unique character) says a word learned in a line (T6-14 for the learning partner; every
+   * event since T15-07): the topic's words first, else the latest right.
+   */
+  readonly wordLine?: boolean;
   /** Read from a letter (T15-03): its effects are a step smaller. */
   readonly letter?: boolean;
 }
@@ -1669,6 +1674,8 @@ export interface MessageAnswer {
   readonly reaction: string;
   readonly lines: EventOutcome['lines'];
   readonly promise?: PromiseView;
+  /** Her words in it for the pair word book (T15-07): her key, name, the message, its title, the lemmas. */
+  readonly pair?: { readonly key: string; readonly speaker: string; readonly line: string; readonly title: string; readonly words: readonly string[] };
 }
 
 /** A promise (T15-04): an outing or an intimate spot with her, without topics, for some days more. */

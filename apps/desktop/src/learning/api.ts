@@ -59,6 +59,14 @@ import {
   returnTopics,
   topicState,
   useTopics,
+  itemsByIds,
+  itemsByLemmas,
+  recordPairWords,
+  pairWordsOf,
+  pairLines,
+  type PairLine,
+  type PairWord,
+  type PairWordEntry,
   type Topic,
   type TopicAction,
   type TopicState,
@@ -148,6 +156,16 @@ export interface LearningApi {
   practice(count: number, spot?: string): Promise<QueueCard[]>;
   /** The Paris map (T15-06): the districts, their words and which are open. */
   parisMap(): Promise<DistrictView[]>;
+  /** The items of these ids, in that order (a topic's words, T15-07). */
+  itemsOf(ids: readonly string[]): Promise<VocabItem[]>;
+  /** The items of these lemmas (`lemma` or `lemma:form`; a message's words, T15-07). */
+  itemsOfLemmas(lemmas: readonly string[]): Promise<VocabItem[]>;
+  /** Records words met in a scene with a character (the pair word book, T15-07). */
+  recordPairWords(characterKey: string, speaker: string, words: readonly PairWordEntry[]): Promise<number>;
+  /** A character's pair word book, the newest first. */
+  pairWords(characterKey: string): Promise<PairWord[]>;
+  /** Who said each word last (shown after its card instead of the example). */
+  pairLines(): Promise<Map<string, PairLine>>;
 }
 
 /** Today's collab picture and the index of the line said with it (T12-10). */
@@ -230,6 +248,11 @@ export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date(
     addNewToday: async (count) => (await ready(), addNewCardsToday(db, day(), count, cfg)),
     practice: async (count, spot) => (await ready(), practiceCards(db, count, spot ? wordsOfSpot(spot) : [])),
     parisMap: async () => (await ready(), parisMapOf(await learnedOfDeck(db, PARIS_DECK, cfg.rank))),
+    itemsOf: async (ids) => (await ready(), itemsByIds(db, ids)),
+    itemsOfLemmas: async (lemmas) => (await ready(), itemsByLemmas(db, lemmas)),
+    recordPairWords: async (characterKey, speaker, words) => (await ready(), recordPairWords(db, { characterKey, speaker, now: now(), words })),
+    pairWords: async (key) => (await ready(), pairWordsOf(db, key)),
+    pairLines: async () => (await ready(), pairLines(db)),
     todayArt: async () => {
       await ready();
       const got = await collabToday(db, day());

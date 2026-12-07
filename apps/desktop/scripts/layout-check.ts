@@ -599,7 +599,9 @@ async function main() {
           }
           if (sec === 'ROSTER') {
             await clickTab('.main [role=tab]', 0);
-            const link = page.locator('.roster .team-card').first();
+            // A main character's page (her pair word book is on the profile, T15-07).
+            const mainCard = page.locator('.roster .team-card.main').first();
+            const link = (await mainCard.count()) > 0 ? mainCard : page.locator('.roster .team-card').first();
             if ((await link.count()) > 0) {
               await link.click();
               await record('ROSTER/player');
@@ -609,6 +611,14 @@ async function main() {
               for (let i = 1; i < ptabs.length; i++) {
                 await clickNamed('.player-detail .cd-tabs [role=radio]:not([disabled])', ptabs[i]!);
                 await record(`ROSTER/player/${ptabs[i]}`);
+              }
+              const book = page.locator('.player-detail .cd-more', { hasText: 'ふたりの単語帳' });
+              if ((await book.count()) > 0) {
+                await book.first().click();
+                await page.locator('.pair-sheet').waitFor({ timeout: 30_000 });
+                await record('ROSTER/player/pairWords');
+                await page.locator('.pair-sheet .sheet-close').click();
+                await page.waitForTimeout(250);
               }
             }
           }

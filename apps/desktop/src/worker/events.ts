@@ -31,7 +31,6 @@ import { eventMemorial } from './memorials.ts';
 import { content } from './content.ts';
 import { addKnack } from './knacks.ts';
 import { eventCostumes } from './costumes.ts';
-import { learningPartner } from './partner.ts';
 
 const pid = (n: unknown) => `P${Number(n)}`;
 /** The dating flag keeps the day as YYYYMMDD (T7-17). */
@@ -308,6 +307,7 @@ export async function castView(
       portrait: { seed: bio.portraitSeed, appearance: bio.appearance },
       ...(art ? { art } : {}),
       ...(bio.jersey !== undefined ? { jersey: bio.jersey } : {}),
+      ...(def ? { key: def.id } : {}),
     };
   }
   return out;
@@ -337,15 +337,11 @@ export async function eventView(
 ): Promise<EventView> {
   const cast = await castView(db, castIds);
   const location = place ?? e.scenes.find((x) => x.location)?.location;
-  // Her own scene with the learning partner brings back a learned word (docs/02 §10.8, T6-14).
-  const partner = await learningPartner(db);
-  const partnerWord = Boolean(
-    partner &&
-    castIds['A'] === partner &&
-    ['STORY', 'DAILY', 'DATE'].includes(e.kind),
-  );
+  // A unique character in role A brings back a learned word (docs/02 §10.8, §10.12 の5; T6-14 for
+  // the learning partner, every event since T15-07).
+  const wordLine = Boolean(cast['A']?.key) && e.kind !== 'MESSAGE';
   return {
-    ...(partnerWord ? { partnerWord } : {}),
+    ...(wordLine ? { wordLine } : {}),
     ...(location ? { location } : {}),
     id: e.id,
     title: e.titleJa,

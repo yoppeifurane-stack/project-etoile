@@ -5585,3 +5585,12 @@ button.topic-count { cursor: pointer; min-height: 0; }
 .outing-spot.locked { filter: grayscale(0.8) brightness(0.75); }
 .outing-spot-lock { position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 12px; background: rgba(20, 16, 40, 0.75); color: #fff; font-size: 0.8rem; }
 .outing-map-button { justify-self: start; min-height: 44px; }
+
+/* The pair word book (T15-07, docs/06 §4.21). */
+.pair-words { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pair-words li { padding: 10px 12px; border-radius: 10px; background: var(--ds-surface-2, rgba(255, 255, 255, 0.04)); }
+.pair-word { margin: 0; overflow-wrap: anywhere; }
+.pair-scene { margin: 4px 0 0; font-size: 0.85em; color: var(--muted, #9aa); }
+.pair-line { margin: 2px 0 0; font-size: 0.9em; overflow-wrap: anywhere; }
+.pair-empty { margin: 8px 0; }
+.learn-said .learn-said-who { font-weight: 600; margin-bottom: 2px; }

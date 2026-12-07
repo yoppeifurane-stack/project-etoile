@@ -8,7 +8,7 @@
  * Without her picture, the generated portrait.
  * @see docs/06_ui_ux.md §4.4
  */
-import { useRef, useState, type PointerEvent } from 'react';
+import { useCallback, useRef, useState, type PointerEvent } from 'react';
 import type { ClubRef, RosterPlayer } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { AbilityChip, RankBadge, Stars, tk } from './parts.tsx';
@@ -20,6 +20,8 @@ import { GoldMark, NameTag, StatRow } from '../ui/game.tsx';
 import { Icon } from '../ui/icons/Icon.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
 import { TOPIC_COSTS, TopicCount, type TopicGate } from '../learning/Topics.tsx';
+import { PairWordBook } from '../learning/PairWords.tsx';
+import type { PairWord } from '@etoile/persistence';
 
 /** docs/04 §2 groups, by their first attribute code (the order of ATTR_CODES). */
 const GROUPS: readonly (readonly [string, number])[] = [
@@ -35,7 +37,7 @@ const ABILITIES_SHOWN = 3;
 const SWIPE = 50;
 
 type Tab = 'attrs' | 'abilities' | 'profile';
-type Panel = 'attrs' | 'growth' | 'chemistry' | 'visual' | 'costume' | null;
+type Panel = 'attrs' | 'growth' | 'chemistry' | 'visual' | 'costume' | 'pairWords' | null;
 
 export function PlayerDetail({
   p,
@@ -53,6 +55,7 @@ export function PlayerDetail({
   onTalk,
   onAlbum,
   topics,
+  pairWords,
 }: {
   p: RosterPlayer;
   club: ClubRef;
@@ -77,11 +80,15 @@ export function PlayerDetail({
   onAlbum?: () => void;
   /** Topics (ADR-021, T15-02): shown in the heading; a talk needs its cost (else 「あと n 問」 first). */
   topics?: TopicGate | undefined;
+  /** Her pair word book from learning.db (T15-07; a unique character's). */
+  pairWords?: ((key: string) => Promise<PairWord[]>) | undefined;
 }) {
   const [tab, setTab] = useState<Tab>('attrs');
   const [panel, setPanel] = useState<Panel>(initialTab === 'visual' && visual ? 'visual' : null);
   const touch = useRef<number | null>(null);
   const main = p.character?.main === true;
+  const charKey = p.character?.key;
+  const bookOf = useCallback(() => (pairWords && charKey ? pairWords(charKey) : Promise.resolve([])), [pairWords, charKey]);
   let at = 0;
   const groups = GROUPS.map(([g, n]) => {
     const rows = p.attrs.slice(at, at + n);
@@ -234,6 +241,12 @@ export function PlayerDetail({
                 {tk('player.tab.chemistry')}
                 <Icon name="chevronRight" size={18} />
               </Button>
+              {pairWords && p.character?.key && (
+                <Button className="cd-more" onClick={() => setPanel('pairWords')}>
+                  {t('pairWords.heading')}
+                  <Icon name="chevronRight" size={18} />
+                </Button>
+              )}
             </>
           )}
         </div>
@@ -382,6 +395,11 @@ export function PlayerDetail({
         </Sheet>
       )}
 
+      {panel === 'pairWords' && pairWords && p.character?.key && (
+        <Sheet title={t('pairWords.heading')} onClose={() => setPanel(null)} className="cd-panel pair-sheet">
+          <PairWordBook load={bookOf} />
+        </Sheet>
+      )}
       {panel === 'chemistry' && (
         <Sheet title={tk('player.tab.chemistry')} onClose={() => setPanel(null)} className="cd-panel">
           {p.chemistry.length === 0 ? (
