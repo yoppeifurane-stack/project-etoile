@@ -263,9 +263,9 @@ for (;;) {
         await play(r.event, cal.date);
       }
     } else await job<DayData>({ kind: 'advanceDay', action: 'REST' });
-  } else if (cal.actionSlot && s.promises?.length) {
-    // A promise (T15-04) is kept at the first action slot: the outing or the intimate spot with her.
-    const p = s.promises[0]!;
+  } else if (cal.actionSlot && s.promises?.some((x) => !x.hurt)) {
+    // A promise (T15-04) is kept at the first action slot: the outing or the intimate spot with her (not while she is hurt).
+    const p = s.promises.find((x) => !x.hurt)!;
     const r =
       p.kind === 'OUTING'
         ? await job<ActionData>({ kind: 'stageAction', action: 'OUTING', partner: p.with.playerId, spot: p.target, promise: p.id })
