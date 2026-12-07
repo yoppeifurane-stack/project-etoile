@@ -13,3 +13,4 @@ export * from './speech.ts';
 export * from './csv.ts';
 export * from './rank.ts';
 export * from './collab.ts';
+export * from './topics.ts';

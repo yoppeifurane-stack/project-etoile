@@ -32,8 +32,10 @@ import {
   type VocabItem,
   type Wallet,
   type RankConfig,
+  type TopicConfig,
 } from '@etoile/learning';
 import { collabCredit } from './collab.ts';
+import { topicStatements } from './topics.ts';
 import type { SqlExecutor, SqlRow, SqlStatement, SqlValue } from '../index.ts';
 import { migrate } from '../migrate.ts';
 import { LEARNING_MIGRATIONS } from './schema.ts';
@@ -47,6 +49,8 @@ export interface LearningNumbers {
   readonly goal: { readonly emptyDayAnswers: number };
   /** Collab tickets (T12-08). */
   readonly collab: { readonly pointsPerTicket: number };
+  /** Topics (T15-01, ADR-021). */
+  readonly topics: TopicConfig;
 }
 
 /** Brings learning.db up to date. */
@@ -331,6 +335,11 @@ export async function recordReview(
     }
     // Collab tickets (T12-08): the points earned count toward a ticket per 300, in the same batch.
     st.push(...(await collabCredit(db, earned, { now: a.now, localDate: date }, cfg.collab.pointsPerTicket)));
+    // Topics (T15-01, ADR-021): a graded right answer of today's cards (not an early one), in the same batch;
+    // counted even when the bonus strength earns no points.
+    st.push(
+      ...(await topicStatements(db, { counts: (wasDue || wasNew) && a.verdict !== 'WRONG', itemId: String(row['item_id']), now: a.now, localDate: date }, cfg.topics)),
+    );
   }
   st.push({
     sql: `INSERT INTO review_logs (card_id, reviewed_at, local_date, mode, correct, accent_only_error, answer_text, response_ms,

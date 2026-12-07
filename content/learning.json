@@ -118,5 +118,6 @@
   },
   "collab": {
     "pointsPerTicket": 300
-  }
+  },
+  "topics": { "perTopic": 10, "cap": 6, "words": 3 }
 }

@@ -345,3 +345,61 @@ describe('collab tickets (T12-08)', () => {
     assert.equal(await collabToday(db, '2027-01-05'), undefined);
   });
 });
+
+describe('topics (T15-01, ADR-021, docs/02 §10.12)', () => {
+  it('ten graded right answers make a topic with its latest three words; wrong and early answers do not count', async () => {
+    const { topicState } = await import('../src/index.ts');
+    const db = await learningDb();
+    await installDeck(db, deck, NOW);
+    const cards = (await todaysCards(db, NOW, '2027-01-05', cfg)).fresh;
+    const answer = (i: number, verdict: 'CORRECT' | 'WRONG' | 'ACCENT', at: number) =>
+      recordReview(db, { cardId: cards[i]!.cardId, verdict, responseMs: 2000, now: later(at), localDate: '2027-01-05' }, cfg);
+    await answer(0, 'WRONG', 0); // Again: no count
+    for (let i = 1; i <= 9; i++) await answer(i, i === 5 ? 'ACCENT' : 'CORRECT', i); // Hard counts
+    let s = await topicState(db, cfg.topics);
+    assert.equal(s.held.length, 0);
+    assert.equal(s.progress, 9);
+    await answer(9, 'CORRECT', 9.5); // the same card half a minute later: early, free practice, no count
+    assert.equal((await topicState(db, cfg.topics)).progress, 9);
+    await answer(10, 'CORRECT', 21);
+    s = await topicState(db, cfg.topics);
+    assert.equal(s.progress, 0);
+    assert.equal(s.held.length, 1);
+    assert.deepEqual(s.held[0]!.words, [cards[10]!.itemId, cards[9]!.itemId, cards[8]!.itemId]);
+  });
+
+  it('the bonus set to display only still counts topics', async () => {
+    const { topicState } = await import('../src/index.ts');
+    const db = await learningDb();
+    await installDeck(db, deck, NOW);
+    await saveLearningSettings(db, { ...(await learningSettings(db, cfg)), bonusStrength: 'DISPLAY_ONLY' });
+    const [c] = (await todaysCards(db, NOW, '2027-01-05', cfg)).fresh;
+    const r = await recordReview(db, { cardId: c!.cardId, verdict: 'CORRECT', responseMs: 2000, now: NOW, localDate: '2027-01-05' }, cfg);
+    assert.equal(r.earned, 0);
+    assert.equal((await topicState(db, cfg.topics)).progress, 1);
+  });
+
+  it('at the cap the count stops; topics are used for an action, the chosen one first, and given back', async () => {
+    const { topicState, useTopics, returnTopics, topicAnswersToGo } = await import('../src/index.ts');
+    const db = await learningDb();
+    await installDeck(db, deck, NOW);
+    const st = Array.from({ length: 6 }, (_, k) => ({ sql: `INSERT INTO topics (earned_at, local_date, words) VALUES (?, '2027-01-04', ?)`, params: [`2027-01-04T0${k}:00:00Z`, JSON.stringify([`w${k}`])] }));
+    await db.execBatch([...st, { sql: 'UPDATE learning_profile SET topic_progress = 4 WHERE id = 1' }]);
+    const [c] = (await todaysCards(db, NOW, '2027-01-05', cfg)).fresh;
+    await recordReview(db, { cardId: c!.cardId, verdict: 'CORRECT', responseMs: 2000, now: NOW, localDate: '2027-01-05' }, cfg);
+    let s = await topicState(db, cfg.topics);
+    assert.equal(s.held.length, 6);
+    assert.equal(s.progress, 4, 'held at the cap: the count stops');
+    const chosen = s.held[3]!.topicId;
+    const used = await useTopics(db, { count: 2, action: 'OUTING', save: 'g1', now: later(1), first: chosen }, cfg.topics);
+    assert.deepEqual(used!.map((t) => t.topicId), [chosen, s.held[0]!.topicId]);
+    s = await topicState(db, cfg.topics);
+    assert.equal(s.held.length, 4);
+    assert.equal(await useTopics(db, { count: 5, action: 'VENUE', save: 'g1', now: later(2) }, cfg.topics), null);
+    assert.equal((await topicState(db, cfg.topics)).held.length, 4, 'nothing used when short');
+    assert.equal(await topicAnswersToGo(db, 5, cfg.topics), 6);
+    await returnTopics(db, used!.map((t) => t.topicId));
+    assert.equal((await topicState(db, cfg.topics)).held.length, 6);
+    assert.deepEqual(await db.query(`SELECT used_action FROM topics WHERE topic_id = ?`, [chosen]), [{ used_action: null }]);
+  });
+});

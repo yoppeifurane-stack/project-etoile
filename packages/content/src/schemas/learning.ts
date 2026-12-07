@@ -80,6 +80,11 @@ export const LearningSchema = z.strictObject({
   /** Collab tickets (ADR-016, docs/02 §10.11, T12-08): one per this many learning points earned. */
   collab: z.strictObject({ pointsPerTicket: z.number().int().positive() }),
   /**
+   * Topics (ADR-021, docs/02 §10.12 の1, T15-01): one per `perTopic` graded right answers of
+   * today's cards, at most `cap` held; a topic keeps up to `words` words of its answers. 【仮決定】
+   */
+  topics: z.strictObject({ perTopic: z.number().int().positive(), cap: z.number().int().positive(), words: z.number().int().positive() }),
+  /**
    * Uses in the game (T5-08, docs/02 §10.6): each action's cost (in the one kind of points, no
    * weekly limit since T12-19, ADR-019) and size (`exp` a skill, `gain` points, `weeks` sooner or long, `prospects` at once,
    * `chance` of a roll).
