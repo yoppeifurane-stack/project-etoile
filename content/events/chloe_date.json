@@ -100,7 +100,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "薄暗い水族館の一角。青い光の中を、たくさんのクラゲがゆっくりと漂っている。",
+          "textJa": "トロカデロの丘の下の水族館。青い光の中を、たくさんのクラゲがゆっくりと漂っている。",
           "location": "aquarium"
         },
         {
@@ -271,7 +271,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "美術館の企画展。古いフランドル絵画の前で、クロエが足を止めた。窓から差しこむ光の中で、女性が静かに手紙を読んでいる絵だ。",
+          "textJa": "ルーヴルの企画展。古いフランドル絵画の前で、クロエが足を止めた。窓から差しこむ光の中で、女性が静かに手紙を読んでいる絵だ。",
           "location": "museum"
         },
         {
@@ -332,7 +332,7 @@
       "id": "chloe_date_05",
       "kind": "DATE",
       "trigger": "OUTING",
-      "titleJa": "砂漠の向こうの灯り",
+      "titleJa": "石段の上の灯り",
       "when": {
         "locations": [
           "night_view"
@@ -355,7 +355,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "街はずれの高台。砂漠の暗がりの向こうに、ラスベガスの灯りが宝石箱のように広がっている。",
+          "textJa": "モンマルトルの高台。石段の下に、パリの灯りが宝石箱のように広がっている。",
           "location": "night_view"
         },
         {
@@ -555,12 +555,12 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夕方の湖。遊覧船のデッキに出ると、乾いた風がクロエの長い髪を巻き上げた。",
+          "textJa": "夕方のセーヌ。遊覧船のデッキに出ると、川風がクロエの長い髪を巻き上げた。",
           "location": "cruise"
         },
         {
           "speaker": "A",
-          "textJa": "ゲントでは運河のボートによく乗ったんです。橋の下をくぐるたびに、頭を下げなきゃいけなくて。ここは空が広すぎて、下げる橋がひとつもない。",
+          "textJa": "ゲントでは運河のボートによく乗ったんです。橋の下をくぐるたびに、頭を下げなきゃいけなくて。ここの橋は高くて、頭を下げなくてもくぐれちゃう。",
           "expression": "SMILE"
         },
         {
@@ -643,7 +643,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夜のドライブ。街の灯りを背にして砂漠の一本道を走るうちに、助手席が静かになった。見ると、クロエが窓にもたれて眠っている。",
+          "textJa": "夜のドライブ。街の灯りを背にして麦畑の一本道を走るうちに、助手席が静かになった。見ると、クロエが窓にもたれて眠っている。",
           "location": "night_drive"
         },
         {
@@ -714,7 +714,7 @@
       ],
       "art": {
         "scene": "just waking in the passenger seat with a blanket over her shoulders, crimson hair tousled, smiling sleepily at the club's general manager in the driver's seat, out of frame",
-        "place": "a car parked at a desert highway pull-off under a sky full of stars",
+        "place": "a car parked at a country road pull-off among wheat fields outside Paris under a sky full of stars",
         "time": "night"
       }
     }

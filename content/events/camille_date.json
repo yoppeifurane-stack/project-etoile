@@ -282,7 +282,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夜の屋台通り。甘い匂いに誘われて、カミーユが一軒の前で立ち止まった。",
+          "textJa": "ベルヴィルの夜の屋台通り。甘い匂いに誘われて、カミーユが一軒の前で立ち止まった。",
           "location": "food_stall"
         },
         {
@@ -458,7 +458,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "街を見下ろす丘の上。いつもはよく喋るカミーユが、さっきから黙ったままだ。",
+          "textJa": "パリを見下ろすモンマルトルの丘の上。いつもはよく喋るカミーユが、さっきから黙ったままだ。",
           "location": "night_view"
         },
         {
@@ -553,12 +553,12 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "湖をめぐるクルーズ船。出航の汽笛が鳴ったとたん、カミーユは甲板の先頭まで走っていった。",
+          "textJa": "セーヌをめぐるクルーズ船。出航の汽笛が鳴ったとたん、カミーユは甲板の先頭まで走っていった。",
           "location": "cruise"
         },
         {
           "speaker": "A",
-          "textJa": "GM、見てください！ 水がきらきらしてる！ 砂漠の真ん中にこんな湖があるなんて、反則ですよ！",
+          "textJa": "GM、見てください！ 水がきらきらしてる！ 船でノートルダムの横を通れるなんて、反則ですよ！",
           "expression": "SMILE"
         },
         {
@@ -623,7 +623,7 @@
             },
             {
               "speaker": "NARRATION",
-              "textJa": "数分後、湖じゅうに、少し勢いのよすぎる鐘の音が響きわたった。"
+              "textJa": "数分後、セーヌの両岸に、少し勢いのよすぎる鐘の音が響きわたった。"
             }
           ]
         }
@@ -658,13 +658,13 @@
       "repeatable": false,
       "art": {
         "scene": "sitting shoulder to shoulder with the general manager at a steaming footbath in a yukata, cheeks rosy, laughing, the general manager seen from behind",
-        "place": "a hot spring inn's outdoor footbath",
+        "place": "the outdoor footbath of a Japanese-style inn in a lakeside spa town near Paris",
         "time": "dusk"
       },
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "ふたりで出かけた温泉宿。浴衣に着替えたカミーユが、湯けむりの立つ足湯のふちに腰かけていた。",
+          "textJa": "アンギャンの湖のほとりの、日本式の湯宿。浴衣に着替えたカミーユが、湯けむりの立つ足湯のふちに腰かけていた。",
           "location": "onsen"
         },
         {

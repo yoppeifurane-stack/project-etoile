@@ -286,8 +286,8 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "ラスベガスには珍しい夕立。クラブハウスの軒先で、{A}が濡れた髪をかき上げていた。",
-          "location": "city"
+          "textJa": "パリらしい、にわか雨。サン＝ジェルマンのカフェの軒先で、{A}が濡れた髪をかき上げていた。",
+          "location": "city_saint_germain"
         },
         {
           "speaker": "A",
@@ -493,7 +493,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "クラブハウスのロビー。フランスから来たスポンサーの担当者を、ぎこちない握手で見送ったところだった。",
+          "textJa": "クラブハウスのロビー。地元のスポンサーの担当者を、ぎこちない握手で見送ったところだった。",
           "location": "office"
         },
         {
