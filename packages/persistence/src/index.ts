@@ -41,4 +41,5 @@ export * from './learning/spend.ts';
 export * from './learning/stats.ts';
 export * from './learning/profile.ts';
 export * from './learning/collab.ts';
+export * from './learning/topics.ts';
 export * from './readCache.ts';

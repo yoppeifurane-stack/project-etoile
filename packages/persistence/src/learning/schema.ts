@@ -179,10 +179,31 @@ export const LEARNING_MIGRATION_0005: readonly string[] = [
   `DELETE FROM wallet WHERE point_type IN ('IT', 'TD', 'MP')`,
 ];
 
+/**
+ * 0006 (T15-01, ADR-021): topics. One row a topic (its words, and when, where and for what it was
+ * used); the graded right answers toward the next one in the profile.
+ * @see docs/08_data_model.md §11
+ */
+export const LEARNING_MIGRATION_0006: readonly string[] = [
+  `ALTER TABLE learning_profile ADD COLUMN topic_progress INTEGER NOT NULL DEFAULT 0`,
+  `CREATE TABLE topics (
+    topic_id    INTEGER PRIMARY KEY,
+    earned_at   TEXT NOT NULL,
+    local_date  TEXT NOT NULL,
+    genre       TEXT,
+    words       TEXT NOT NULL DEFAULT '[]',
+    used_at     TEXT,
+    used_save   TEXT,
+    used_action TEXT
+  )`,
+  `CREATE INDEX topics_held ON topics (used_at, topic_id)`,
+];
+
 export const LEARNING_MIGRATIONS: readonly (readonly string[])[] = [
   LEARNING_MIGRATION_0001,
   LEARNING_MIGRATION_0002,
   LEARNING_MIGRATION_0003,
   LEARNING_MIGRATION_0004,
   LEARNING_MIGRATION_0005,
+  LEARNING_MIGRATION_0006,
 ];
