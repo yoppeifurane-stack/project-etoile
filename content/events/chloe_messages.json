@@ -1,0 +1,510 @@
+{
+  "id": "chloe_messages",
+  "events": [
+    {
+      "id": "msg_chloe_01",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "静かな朝",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Le matin, Paris est calme. J'aime ce moment avec un café.",
+        "textJa": "朝のパリは静かですね。コーヒーと過ごすこの時間が好きなんです。",
+        "replies": [
+          {
+            "textFr": "Moi aussi, c'est agréable.",
+            "textJa": "こっちも好き、気持ちいいよね。",
+            "right": true,
+            "reactionJa": "ですよね。焦らない朝が、一日をよくしてくれます。"
+          },
+          {
+            "textFr": "Je cherche mon passeport.",
+            "textJa": "パスポートを探してる。",
+            "reactionJa": "あら。落ち着いて、引き出しの奥から見てみて。"
+          },
+          {
+            "textFr": "Il y a beaucoup de bruit.",
+            "textJa": "すごくうるさい。",
+            "reactionJa": "こっちは静かですよ？　……ふふ、どこにいるんですか。"
+          }
+        ],
+        "words": [
+          "matin",
+          "calme",
+          "moment",
+          "café"
+        ]
+      }
+    },
+    {
+      "id": "msg_chloe_02",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "ワッフルを取っておく",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "J'ai fait des gaufres. Je t'en garde une pour demain ?",
+        "textJa": "ワッフルを焼いたんです。明日のぶん、ひとつ取っておきましょうか？",
+        "replies": [
+          {
+            "textFr": "Mon frère habite à Lyon.",
+            "textJa": "兄弟はリヨンに住んでる。",
+            "reactionJa": "リヨン、いい街ですね。……で、ワッフルは？"
+          },
+          {
+            "textFr": "Oui, merci ! J'adore les gaufres.",
+            "textJa": "うん、ありがとう！ワッフル大好き。",
+            "right": true,
+            "reactionJa": "じゃあ、いちばんカリッとしたのを取っておきますね。"
+          },
+          {
+            "textFr": "Le bus est en retard.",
+            "textJa": "バスが遅れてる。",
+            "reactionJa": "あらあら。焦らない、焦らない。ワッフルは待ってますよ。"
+          }
+        ],
+        "words": [
+          "faire:fait",
+          "garder:garde",
+          "demain",
+          "merci"
+        ]
+      }
+    },
+    {
+      "id": "msg_chloe_03",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "窓辺のトマト",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "months": [
+          6,
+          7,
+          8
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Mes tomates sont rouges ! Le jardin aime le soleil de Paris.",
+        "textJa": "トマトが赤くなりました。庭はパリの太陽が好きみたいです。",
+        "replies": [
+          {
+            "textFr": "J'ai froid aux mains.",
+            "textJa": "手が冷たい。",
+            "reactionJa": "あら、手袋を。……トマトはぽかぽかですよ。"
+          },
+          {
+            "textFr": "Il est minuit.",
+            "textJa": "真夜中だよ。",
+            "reactionJa": "まだお昼ですよ？　寝ぼけてますね。"
+          },
+          {
+            "textFr": "Super ! Elles ont l'air délicieuses.",
+            "textJa": "いいね！おいしそう。",
+            "right": true,
+            "reactionJa": "ふふ、明日のサラダに入れますね。GMのぶんも。"
+          }
+        ],
+        "words": [
+          "tomate:tomates",
+          "rouge:rouges",
+          "jardin",
+          "soleil"
+        ]
+      }
+    },
+    {
+      "id": "msg_chloe_04",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "いい勝ち方",
+      "when": {
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "On a gagné. Tout le monde a bien joué, calmement.",
+        "textJa": "勝ちましたね。みんな、落ち着いていいプレーでした。",
+        "replies": [
+          {
+            "textFr": "Oui, c'est une belle victoire !",
+            "textJa": "うん、いい勝利だった！",
+            "right": true,
+            "reactionJa": "ええ。今夜は、ちゃんと休ませてあげましょう。"
+          },
+          {
+            "textFr": "Dommage pour la défaite.",
+            "textJa": "負けて残念だね。",
+            "reactionJa": "勝ったんですよ？　……疲れてるでしょう、GM。"
+          },
+          {
+            "textFr": "J'ai un nouveau vélo.",
+            "textJa": "新しい自転車を買った。",
+            "reactionJa": "あら、いいですね。乗るときは焦らずに。"
+          }
+        ],
+        "words": [
+          "gagner:gagné",
+          "jouer:joué",
+          "bien",
+          "calmement"
+        ]
+      }
+    },
+    {
+      "id": "msg_chloe_05",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "ベルギーの数え方",
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "En Belgique, on dit « septante » pour 70. C'est plus simple, non ?",
+        "textJa": "ベルギーでは70を「septante」って言うんです。そのほうが簡単でしょう？",
+        "replies": [
+          {
+            "textFr": "Je n'ai pas de voiture.",
+            "textJa": "車を持ってない。",
+            "reactionJa": "あら。……数の話ですよ？"
+          },
+          {
+            "textFr": "Oui, c'est plus facile !",
+            "textJa": "うん、そっちのほうが簡単！",
+            "right": true,
+            "reactionJa": "でしょう？　ソフィーには内緒ですよ。"
+          },
+          {
+            "textFr": "Il fait chaud à la plage.",
+            "textJa": "ビーチは暑い。",
+            "reactionJa": "ビーチ……？　数の話をしてたんですけどね。ふふ。"
+          }
+        ],
+        "words": [
+          "dire:dit",
+          "simple",
+          "facile",
+          "plus"
+        ]
+      }
+    },
+    {
+      "id": "msg_chloe_06",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "負けた日の言葉",
+      "when": {
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "On a perdu. Ne t'inquiète pas : on travaille doucement, pas à pas.",
+        "textJa": "負けましたね。心配しないで。少しずつ、ゆっくりやっていきましょう。",
+        "replies": [
+          {
+            "textFr": "J'aime les chats noirs.",
+            "textJa": "黒猫が好き。",
+            "reactionJa": "あら、かわいい。……少しは気が晴れました？"
+          },
+          {
+            "textFr": "Bravo pour la victoire !",
+            "textJa": "勝利おめでとう！",
+            "reactionJa": "……負けたんですよ。でも、その明るさ、大事です。"
+          },
+          {
+            "textFr": "Merci, tu as raison.",
+            "textJa": "ありがとう、そのとおりだね。",
+            "right": true,
+            "reactionJa": "焦らない、焦らない。今夜はよく寝てくださいね。"
+          }
+        ],
+        "words": [
+          "perdre:perdu",
+          "travailler:travaille",
+          "merci"
+        ]
+      }
+    },
+    {
+      "id": "msg_chloe_07",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "遅い時間",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Il est tard. Ne travaille pas trop... je m'inquiète un peu pour toi.",
+        "textJa": "もう遅いですよ。働きすぎないで。……少し、心配なんです。",
+        "replies": [
+          {
+            "textFr": "Merci. Je vais dormir maintenant.",
+            "textJa": "ありがとう。もう寝るよ。",
+            "right": true,
+            "reactionJa": "よろしい。……おやすみなさい、GM。いい夢を。"
+          },
+          {
+            "textFr": "Le restaurant est plein.",
+            "textJa": "レストランは満席だよ。",
+            "reactionJa": "あら、外にいるんですか？　……早く帰って休んでね。"
+          },
+          {
+            "textFr": "J'aime le printemps.",
+            "textJa": "春が好き。",
+            "reactionJa": "わたしもです。……でも、今は寝る時間ですよ。"
+          }
+        ],
+        "words": [
+          "tard",
+          "travailler:travaille",
+          "dormir",
+          "maintenant"
+        ]
+      }
+    },
+    {
+      "id": "msg_chloe_08",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "マレのカフェ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Je connais un petit café calme dans le Marais. On y va, le prochain jour libre ?",
+        "textJa": "マレに静かな小さいカフェがあるんです。次のオフの日、行きませんか？",
+        "replies": [
+          {
+            "textFr": "J'ai deux frères.",
+            "textJa": "兄弟がふたりいる。",
+            "reactionJa": "にぎやかそうですね。……で、カフェはどうします？"
+          },
+          {
+            "textFr": "Avec plaisir !",
+            "textJa": "よろこんで！",
+            "right": true,
+            "reactionJa": "うれしい。焦らず、ゆっくりお茶しましょう。"
+          },
+          {
+            "textFr": "Il neige à Tokyo.",
+            "textJa": "東京は雪だ。",
+            "reactionJa": "東京……？　ここはパリですよ。ふふ。"
+          }
+        ],
+        "words": [
+          "connaître:connais",
+          "petit",
+          "café",
+          "plaisir"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "cafe"
+        }
+      }
+    },
+    {
+      "id": "msg_chloe_09",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "水族館の誘い",
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Regarder les poissons, ça calme. On va à l'aquarium ensemble ?",
+        "textJa": "魚を眺めてると、落ち着くんです。いっしょに水族館に行きませんか？",
+        "replies": [
+          {
+            "textFr": "Je mange du fromage.",
+            "textJa": "チーズを食べてる。",
+            "reactionJa": "おいしそう。……水族館のお返事は？"
+          },
+          {
+            "textFr": "Mon train arrive à midi.",
+            "textJa": "電車は正午に着く。",
+            "reactionJa": "お疲れさま。……返事は、着いてからでいいですよ。"
+          },
+          {
+            "textFr": "Oui, allons-y ensemble !",
+            "textJa": "うん、いっしょに行こう！",
+            "right": true,
+            "reactionJa": "よかった。のんびり、全部見て回りましょうね。"
+          }
+        ],
+        "words": [
+          "regarder",
+          "poisson:poissons",
+          "ensemble"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "aquarium"
+        }
+      }
+    },
+    {
+      "id": "msg_chloe_10",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "朝のサウナ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Mon dos est fatigué. Un peu de sauna au club demain matin ?",
+        "textJa": "背中が疲れてて。明日の朝、クラブのサウナで少し温まりませんか？",
+        "replies": [
+          {
+            "textFr": "Bonne idée, à demain matin !",
+            "textJa": "いいね、明日の朝に！",
+            "right": true,
+            "reactionJa": "じゃあ約束。お水とタオル、用意しておきますね。"
+          },
+          {
+            "textFr": "J'ai perdu mon parapluie.",
+            "textJa": "傘をなくした。",
+            "reactionJa": "あら……。サウナでは要りませんよ。ふふ。"
+          },
+          {
+            "textFr": "Le film commence à huit heures.",
+            "textJa": "映画は8時から。",
+            "reactionJa": "夜の予定ですか？　サウナは朝ですよ。"
+          }
+        ],
+        "words": [
+          "dos",
+          "fatigué",
+          "demain",
+          "matin"
+        ],
+        "invite": {
+          "kind": "VENUE",
+          "venue": "sauna"
+        }
+      }
+    }
+  ]
+}

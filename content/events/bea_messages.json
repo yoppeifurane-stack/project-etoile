@@ -1,0 +1,513 @@
+{
+  "id": "bea_messages",
+  "events": [
+    {
+      "id": "msg_bea_01",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "夜の編み物",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Je fais une écharpe ce soir. Tu aimes quelle couleur ?",
+        "textJa": "今夜、マフラーを編んでるの。……GMは、何色が好き？",
+        "replies": [
+          {
+            "textFr": "J'aime le bleu.",
+            "textJa": "青が好き。",
+            "right": true,
+            "reactionJa": "青……。うん、空の色だね。いちばんきれいなの、選んでおく。"
+          },
+          {
+            "textFr": "Je suis au bureau.",
+            "textJa": "オフィスにいるよ。",
+            "reactionJa": "……知ってる。色を聞いたんだよ。ふふ、じゃあ勝手に決めちゃう。"
+          },
+          {
+            "textFr": "Il est minuit.",
+            "textJa": "真夜中だよ。",
+            "reactionJa": "え、もうそんな時間？　……ほんとだ。色は、明日また聞くね。"
+          }
+        ],
+        "words": [
+          "écharpe",
+          "couleur",
+          "aimer:aimes",
+          "bleu"
+        ]
+      }
+    },
+    {
+      "id": "msg_bea_02",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "ジュニパーの写真",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Ma mère m'envoie une photo de mon cheval. Il est beau, non ?",
+        "textJa": "母さんが、うちの馬の写真を送ってくれたの。……きれいでしょ？",
+        "replies": [
+          {
+            "textFr": "J'ai deux stylos.",
+            "textJa": "ペンを2本持ってる。",
+            "reactionJa": "ペン……？　馬の話だよ。……でも、なんか和んだ。"
+          },
+          {
+            "textFr": "Oui, il est magnifique !",
+            "textJa": "うん、すごくきれい！",
+            "right": true,
+            "reactionJa": "でしょ。ジュニパーに伝えておくね。……GMにほめられたよって。"
+          },
+          {
+            "textFr": "Le train part à midi.",
+            "textJa": "電車は正午に出る。",
+            "reactionJa": "……どこか行くの？　馬の写真、ちゃんと見てね。"
+          }
+        ],
+        "words": [
+          "mère",
+          "photo",
+          "cheval",
+          "beau"
+        ]
+      }
+    },
+    {
+      "id": "msg_bea_03",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "守り切った日",
+      "when": {
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "On a gagné ! Ma ligne a bien protégé la quarterback.",
+        "textJa": "勝ったよ。……わたしのライン、ちゃんとクォーターバックを守った。",
+        "replies": [
+          {
+            "textFr": "Dommage, on a perdu.",
+            "textJa": "残念、負けたね。",
+            "reactionJa": "え……勝ったんだよ？　スコア、もう一回見て。ふふ。"
+          },
+          {
+            "textFr": "Je vais à la piscine.",
+            "textJa": "プールに行ってくる。",
+            "reactionJa": "プール……？　えっと、いってらっしゃい。……勝ったんだよ？"
+          },
+          {
+            "textFr": "Bravo, tu as été très forte !",
+            "textJa": "すごい、ほんとに強かった！",
+            "right": true,
+            "reactionJa": "……うん、守ったよ。次も、最後まで。"
+          }
+        ],
+        "words": [
+          "gagner:gagné",
+          "protéger:protégé",
+          "fort:forte"
+        ]
+      }
+    },
+    {
+      "id": "msg_bea_04",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "負けた夜",
+      "when": {
+        "result": [
+          "L"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "On a perdu... C'est ma faute. Je suis désolée.",
+        "textJa": "負けちゃった……。わたしのせい。ごめんね。",
+        "replies": [
+          {
+            "textFr": "Ce n'est pas ta faute. Repose-toi bien.",
+            "textJa": "ビーのせいじゃない。ゆっくり休んで。",
+            "right": true,
+            "reactionJa": "……ありがと。GMにそう言われると、少し楽になる。"
+          },
+          {
+            "textFr": "Félicitations pour la victoire !",
+            "textJa": "勝利、おめでとう！",
+            "reactionJa": "……負けたんだよ。でも、ちょっと笑っちゃった。ありがと。"
+          },
+          {
+            "textFr": "J'adore ce restaurant.",
+            "textJa": "このレストラン、大好き。",
+            "reactionJa": "ごはん中……？　いいな。わたしも、何か食べてから寝る。"
+          }
+        ],
+        "words": [
+          "perdre:perdu",
+          "faute",
+          "désolé:désolée",
+          "bien"
+        ]
+      }
+    },
+    {
+      "id": "msg_bea_05",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "パリの渋滞",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Il y a trop de voitures à Paris ! Demain, je prends le métro.",
+        "textJa": "パリ、車が多すぎ。……明日は、メトロで行く。",
+        "replies": [
+          {
+            "textFr": "Le gâteau est délicieux.",
+            "textJa": "このケーキ、おいしい。",
+            "reactionJa": "ケーキ……？　いいな。わたしは、まだ渋滞の中。"
+          },
+          {
+            "textFr": "Bonne idée, c'est plus rapide.",
+            "textJa": "いい考え、そのほうが速いよ。",
+            "right": true,
+            "reactionJa": "うん。馬ならもっと速いけど……メトロで我慢する。"
+          },
+          {
+            "textFr": "Je n'ai pas de chien.",
+            "textJa": "犬は飼ってない。",
+            "reactionJa": "……わたしも、パリでは飼ってない。車の話だったんだけどな。"
+          }
+        ],
+        "words": [
+          "voiture:voitures",
+          "métro",
+          "demain",
+          "rapide"
+        ]
+      }
+    },
+    {
+      "id": "msg_bea_06",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "小さな空",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Ici, le ciel est petit. Mais parler avec toi, ça me fait du bien.",
+        "textJa": "ここの空は、小さいね。……でも、GMと話してると、落ち着く。",
+        "replies": [
+          {
+            "textFr": "Je cherche mes clés.",
+            "textJa": "鍵を探してる。",
+            "reactionJa": "……鍵？　見つかるといいね。ちょっと恥ずかしいこと言ったのに。"
+          },
+          {
+            "textFr": "Il fait chaud à la plage.",
+            "textJa": "ビーチは暑いよ。",
+            "reactionJa": "ビーチ……？　今は夜だよ。……ふふ、なんでもない。"
+          },
+          {
+            "textFr": "Moi aussi, ça me fait plaisir.",
+            "textJa": "こっちも、話せてうれしい。",
+            "right": true,
+            "reactionJa": "……そっか。よかった。じゃあ、もう少しだけ。"
+          }
+        ],
+        "words": [
+          "ciel",
+          "petit",
+          "parler",
+          "plaisir"
+        ]
+      }
+    },
+    {
+      "id": "msg_bea_07",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "雪の日",
+      "when": {
+        "weather": [
+          "snow"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Il neige ! Comme dans le Montana. Tu as une écharpe ?",
+        "textJa": "雪だ。モンタナみたい。……GM、マフラーある？",
+        "replies": [
+          {
+            "textFr": "Oui, j'ai une écharpe chaude.",
+            "textJa": "うん、あたたかいマフラーがある。",
+            "right": true,
+            "reactionJa": "よかった。……なかったら、編んであげようと思ってた。"
+          },
+          {
+            "textFr": "Non, il fait très chaud.",
+            "textJa": "ううん、すごく暑いよ。",
+            "reactionJa": "暑い……？　外、真っ白だよ。ちゃんと窓の外を見て。"
+          },
+          {
+            "textFr": "Je mange une pomme.",
+            "textJa": "りんごを食べてる。",
+            "reactionJa": "りんご、いいね。……でも、首は冷やさないでね。"
+          }
+        ],
+        "words": [
+          "neiger:neige",
+          "écharpe",
+          "chaud:chaude"
+        ]
+      }
+    },
+    {
+      "id": "msg_bea_08",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "ビーチの誘い",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Il fait beau. Tu viens à la plage avec moi, le prochain jour libre ?",
+        "textJa": "いい天気。……次のオフの日、いっしょにビーチに行かない？",
+        "replies": [
+          {
+            "textFr": "Oui, avec plaisir !",
+            "textJa": "うん、よろこんで！",
+            "right": true,
+            "reactionJa": "……ほんと？　じゃあ約束。広い空、いっしょに見よう。"
+          },
+          {
+            "textFr": "Je n'aime pas les livres.",
+            "textJa": "本は好きじゃない。",
+            "reactionJa": "本の話、してないよ……？　えっと、ビーチ、どう？"
+          },
+          {
+            "textFr": "Il est dans la cuisine.",
+            "textJa": "キッチンにいるよ。",
+            "reactionJa": "誰が……？　……返事、待ってる。"
+          }
+        ],
+        "words": [
+          "beau",
+          "venir:viens",
+          "plage",
+          "libre"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "beach"
+        }
+      }
+    },
+    {
+      "id": "msg_bea_09",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "水族館の誘い",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "J'aime regarder les poissons. On va à l'aquarium ensemble ?",
+        "textJa": "魚を見てるの、好きなんだ。……いっしょに水族館、行かない？",
+        "replies": [
+          {
+            "textFr": "Mon frère est grand.",
+            "textJa": "兄弟は背が高い。",
+            "reactionJa": "わたしより……？　ふふ。それより、水族館。"
+          },
+          {
+            "textFr": "Le bus est en retard.",
+            "textJa": "バスが遅れてる。",
+            "reactionJa": "大変……。でも、聞いたのは水族館のことだよ。"
+          },
+          {
+            "textFr": "Bonne idée ! On y va.",
+            "textJa": "いいね！行こう。",
+            "right": true,
+            "reactionJa": "うん。……静かなところで、ゆっくり見ようね。"
+          }
+        ],
+        "words": [
+          "aimer:aime",
+          "regarder",
+          "poisson:poissons",
+          "ensemble"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "aquarium"
+        }
+      }
+    },
+    {
+      "id": "msg_bea_10",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "プールで回復",
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Mon dos est fatigué après le match. On nage un peu à la piscine du club demain ?",
+        "textJa": "試合のあと、背中が疲れてて。……明日、クラブのプールで少し泳がない？",
+        "replies": [
+          {
+            "textFr": "D'accord, à demain !",
+            "textJa": "わかった、また明日！",
+            "right": true,
+            "reactionJa": "……うん。ゆっくり泳ごう。水の中だと、体が軽くなるんだ。"
+          },
+          {
+            "textFr": "J'ai acheté du pain.",
+            "textJa": "パンを買ったよ。",
+            "reactionJa": "パン……おいしそう。……泳いだあとに、食べよっか。"
+          },
+          {
+            "textFr": "Mon chat dort.",
+            "textJa": "うちの猫が寝てる。",
+            "reactionJa": "かわいい……。でも、プールの話だよ。"
+          }
+        ],
+        "words": [
+          "dos",
+          "fatigué",
+          "nager:nage",
+          "piscine"
+        ],
+        "invite": {
+          "kind": "VENUE",
+          "venue": "pool"
+        }
+      }
+    }
+  ]
+}
