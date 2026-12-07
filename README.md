@@ -196,6 +196,7 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 13 | T13-03 場面の写真の枠・取り込み・ランダム表示と NEW・アルバムの欄 | ✅ |
 | Phase 13 | T13-04 場所の設定書とプロンプトの作成・コピー・iPhone の写真からの取り込み | ✅ |
 | Phase 13 | T13-05 仕上げ（デザインの決まり・layout-check・ui-shots・mac-checks） | ✅ |
+| Phase 13 | T13-06 場面の写真のプロンプトに表情と顔の向きのくじ | ✅ |
 | Phase 7 | ミオの母語 ja | ✅ |
 | Phase 7 | T7-06c 能力カタログ112種 | ✅ |
 | Phase 7 | T7-06a 攻撃コンテンツ（13隊形・25ルート・91プレー） | ✅ |

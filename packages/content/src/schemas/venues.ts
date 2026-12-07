@@ -41,6 +41,8 @@ export const VenueSchema = z.strictObject({
 export type Venue = z.infer<typeof VenueSchema>;
 
 const share = z.number().min(0).max(1);
+/** A phrase of an English prompt: printable ASCII only (no Japanese slipped in). */
+const english = z.string().min(5).regex(/^[\x20-\x7E]+$/, 'English (ASCII) only');
 export const VenuesSchema = z.strictObject({
   version: z.string(),
   description: z.string(),
@@ -68,8 +70,12 @@ export const VenuesSchema = z.strictObject({
   photo: z.strictObject({
     /** Put before the prompt: attach a picture of her. */
     attach: z.string().min(10),
-    /** The photo's style. */
+    /** The photo's style (no expression: the EXPRESSION line decides it, T13-06). */
     style: z.string().min(10),
+    /** Expressions, one drawn for a prompt (T13-06); her eyes always meet the camera. English only. */
+    expressions: z.array(english).min(4),
+    /** Head angles, one drawn for a prompt (T13-06). English only. */
+    heads: z.array(english).min(3),
     /** The rules; `{cover}` and `{tier}` are filled in. */
     rules: z.string().includes('{cover}').includes('{tier}'),
     /** The line to add when an image AI refuses. */

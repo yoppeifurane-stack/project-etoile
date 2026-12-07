@@ -744,3 +744,13 @@ describe('AbilitySchema (docs/04 §7.3, T2-04)', () => {
     invalid(AbilitySchema, { ...example(), procChance: 1.5 }, ['procChance']);
   });
 });
+
+describe('venues: the scene photo prompt draws (T13-06)', () => {
+  it('expressions and head angles are English and not empty', async () => {
+    const { VenuesSchema } = await import('../src/index.ts');
+    const v = JSON.parse(readFileSync(new URL('../../../content/scenes/venues.json', import.meta.url), 'utf8'));
+    assert.ok(VenuesSchema.safeParse(v).success);
+    assert.equal(VenuesSchema.safeParse({ ...v, photo: { ...v.photo, expressions: [...v.photo.expressions, '柔らかい笑顔です'] } }).success, false);
+    assert.equal(VenuesSchema.safeParse({ ...v, photo: { ...v.photo, heads: [] } }).success, false);
+  });
+});
