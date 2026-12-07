@@ -65,9 +65,12 @@ function SpotCard({ spot, time, label, onGo, disabled }: { spot: NonNullable<Sta
   const thumb = director.provider.thumb(spot.location, time);
   const style = { background: sceneBackground({ location: spot.location as SceneLocation, time, weather: 'clear' }) } as CSSProperties;
   return (
-    <button type="button" className="outing-spot" aria-label={label} disabled={disabled} onClick={onGo} style={style}>
+    <button type="button" className="outing-spot" aria-label={label} title={spot.desc} disabled={disabled} onClick={onGo} style={style}>
       {thumb && <img className="outing-spot-thumb" src={thumb} alt="" draggable={false} />}
-      <span className="outing-spot-name">{spot.name}</span>
+      <span className="outing-spot-name">
+        {spot.name}
+        {spot.desc && <small className="outing-spot-desc">{spot.desc}</small>}
+      </span>
     </button>
   );
 }

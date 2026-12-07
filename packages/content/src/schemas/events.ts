@@ -288,6 +288,8 @@ export const DatesSchema = z.strictObject({
       z.strictObject({
         id: Id,
         nameJa: z.string().min(1),
+        /** Where it is (ADR-020: the Paris place), one line under the name. */
+        descJa: z.string().min(1).optional(),
         location: z.enum(EVENT_LOCATIONS),
         tags: z.array(z.enum(SPOT_TAGS)).min(1),
       }),

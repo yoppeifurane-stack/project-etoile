@@ -11,7 +11,7 @@
       "minLevel": 2,
       "location": "sauna",
       "photo": {
-        "setting": "A modern Finnish-style sauna in a pro football club's recovery facility: walls and two-tier benches of pale aspen wood with soft vertical grain, a black stone heater in the corner with a wooden bucket and ladle beside it, warm amber light from a strip hidden under the upper bench, a small square window of fogged glass in the door, a sand timer and a thermometer on the wall, faint steam in the air.",
+        "setting": "A modern Finnish-style sauna in a pro football club's recovery facility: walls and two-tier benches of pale aspen wood with soft vertical grain, a black stone heater in the corner with a wooden bucket and ladle beside it, warm amber light from a strip hidden under the upper bench, a small square window of fogged glass in the door, the grey rooftops of the Paris suburbs blurred beyond it, a sand timer and a thermometer on the wall, faint steam in the air.",
         "gestures": [
           "sitting on the upper bench with her knees drawn up, smiling at the camera",
           "wiping sweat from her forehead with the back of her hand",
@@ -37,7 +37,7 @@
       "minLevel": 2,
       "location": "pool",
       "photo": {
-        "setting": "An indoor 25 m training pool in a pro football club's recovery facility: pale blue tiles and white lane ropes, a separate small plunge pool of cold water with a chrome handrail, tall frosted windows along one wall letting in soft daylight, white tiled edges with a navy stripe, stacked kickboards and a wall clock with a large second hand, gentle reflections of water on the ceiling.",
+        "setting": "An indoor 25 m training pool in a pro football club's recovery facility: pale blue tiles and white lane ropes, a separate small plunge pool of cold water with a chrome handrail, tall windows along one wall letting in soft daylight, the low roofs of the airport district outside and a slender delta-wing airliner (no real model) crossing the sky, white tiled edges with a navy stripe, stacked kickboards and a wall clock with a large second hand, gentle reflections of water on the ceiling.",
         "gestures": [
           "resting her arms on the pool edge, chin on her hands, smiling",
           "sitting on the edge with her feet in the water, kicking lightly",
@@ -63,14 +63,14 @@
       "minLevel": 3,
       "location": "jacuzzi",
       "photo": {
-        "setting": "A round jacuzzi in a quiet corner of a pro football club's recovery facility: dark slate tiles, bubbling water lit from below in soft turquoise, a low wooden deck around it with folded white towels and two glasses of lemon water, warm dimmed spotlights in the ceiling, a large window behind it showing the city lights at dusk, light steam over the water.",
+        "setting": "A round jacuzzi in a quiet corner of a pro football club's recovery facility: dark slate tiles, bubbling water lit from below in soft turquoise, a low wooden deck around it with folded white towels and two glasses of lemon water, warm dimmed spotlights in the ceiling, a large window behind it showing the lights of Paris at dusk, the Eiffel Tower small on the horizon, light steam over the water.",
         "gestures": [
           "leaning back with her arms along the jacuzzi rim, eyes closed",
           "resting her chin on her folded arms at the rim, smiling",
           "raising a glass of lemon water toward the camera",
           "sinking to her shoulders in the bubbles with a happy sigh",
           "tying her hair up in a loose bun",
-          "turning to look at the city lights through the window",
+          "turning to look at the lights of Paris through the window",
           "laughing as the bubbles start up again",
           "sitting on the step with the water at her waist, talking",
           "resting her head back on a folded towel",
@@ -89,7 +89,7 @@
       "minLevel": 4,
       "location": "massage",
       "photo": {
-        "setting": "A calm massage and stretching room in a pro football club's recovery facility: a padded treatment table with white linen, light oak floor and walls, a rack of foam rollers and resistance bands, a wall shelf with massage oils in amber bottles and a small potted plant, soft warm light from paper lamps, a frosted window with daylight, quiet and clean.",
+        "setting": "A calm massage and stretching room in a pro football club's recovery facility: a padded treatment table with white linen, light oak floor and walls, a rack of foam rollers and resistance bands, a wall shelf with massage oils in amber bottles and a small potted plant, soft warm light from paper lamps, a window with daylight over grey Paris zinc rooftops, quiet and clean.",
         "gestures": [
           "lying face down on the treatment table, head turned toward the camera with a relaxed smile",
           "sitting on the table edge, holding the towel snug around her",
@@ -108,22 +108,22 @@
     },
     {
       "id": "nightpool",
-      "nameJa": "ホテルのナイトプール",
+      "nameJa": "パレス・ホテルの屋上プール",
       "place": "OUTSIDE",
       "tier": 2,
       "minLevel": 3,
       "location": "night_pool",
       "spot": "night_pool",
       "photo": {
-        "setting": "A hotel rooftop night pool: glowing turquoise water lit from below, palm trees in large planters, strings of warm bulb lights overhead, a row of white cabana daybeds with cushions, the city skyline glittering behind a glass railing, colorful fruit mocktails on a low table, a few floating ring lights on the water, night sky.",
+        "setting": "The rooftop night pool of an elegant fictional palace hotel in Paris's 8th arrondissement: glowing turquoise water lit from below, potted olive trees and clipped boxwood in stone planters, strings of warm bulb lights overhead, a row of white cabana daybeds with cushions, grey zinc Haussmann rooftops all around, the Eiffel Tower sparkling beyond a glass railing, colorful fruit mocktails on a low table, a few floating ring lights on the water, night sky.",
         "gestures": [
           "sitting on the pool edge with her feet in the glowing water, smiling",
-          "leaning on the glass railing with the skyline behind her",
+          "leaning on the glass railing with the Eiffel Tower behind her",
           "holding a colorful fruit mocktail and toasting the camera",
           "lounging on a white cabana daybed",
           "floating in a large inflatable ring under the string lights",
           "looking back over her shoulder at the camera with a playful grin",
-          "resting her arms on the pool edge, the city lights behind her",
+          "resting her arms on the pool edge, the lights of Paris behind her",
           "walking along the poolside, hair moving in the night breeze",
           "laughing as she splashes a little water",
           "adjusting the strap of her swimsuit, glancing at the camera"
@@ -134,21 +134,21 @@
     },
     {
       "id": "spa",
-      "nameJa": "スパリゾート",
+      "nameJa": "ドーヴィルのタラソ",
       "place": "OUTSIDE",
       "tier": 3,
       "minLevel": 4,
       "location": "spa",
       "photo": {
-        "setting": "A luxury spa resort's private relaxation area: natural stone walls, a calm outdoor stone bath with steam rising, wooden lounge chairs with cream cushions, bamboo and green plants, a tray of tea and fruit, soft late-afternoon light filtering through wooden lattice screens, folded white robes and towels.",
+        "setting": "A seaside thalassotherapy resort in Deauville on the Normandy coast, its private relaxation room: pale stone and white-painted wood, a warm seawater pool with gentle jets and light steam, wooden lounge chairs with cream cushions, tall windows looking out over a wide sandy beach, folded striped parasols and the grey-blue English Channel, a tray of tea and fruit, soft late-afternoon sea light, folded white robes and towels.",
         "gestures": [
           "sitting on a wooden lounge chair, towel wrapped snugly, smiling softly",
-          "dipping her toes into the stone bath",
+          "dipping her toes into the warm seawater pool",
           "resting on her side on the lounge chair with a cup of tea",
-          "tying her hair up while sitting by the stone bath",
-          "looking out through the lattice screen at the garden",
+          "tying her hair up while sitting by the seawater pool",
+          "looking out of the tall window at the beach and the sea",
           "laughing while holding a slice of fruit",
-          "sitting at the edge of the bath with steam around her",
+          "sitting at the edge of the seawater pool with light steam around her",
           "stretching her arms over her head, towel secure",
           "holding a folded robe and looking at the camera",
           "leaning back with her eyes closed, enjoying the warm light"
