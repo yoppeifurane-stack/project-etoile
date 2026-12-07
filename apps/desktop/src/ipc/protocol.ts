@@ -1761,7 +1761,7 @@ export interface StageData {
   /** An action slot: whom the GM can take out, and where (docs/02 §11.9, T6-10). */
   readonly outing?: {
     readonly partners: readonly OutingPartner[];
-    readonly spots: readonly { readonly id: string; readonly name: string; readonly location: string }[];
+    readonly spots: readonly { readonly id: string; readonly name: string; readonly desc?: string; readonly location: string }[];
   };
   /** An action slot: the intimate spots, who is there and who invites the GM (ADR-018, docs/02 §11.13). */
   readonly venues?: { readonly facility: readonly VenueView[]; readonly outside: readonly VenueView[] };

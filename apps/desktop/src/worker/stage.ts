@@ -68,7 +68,7 @@ async function outingChoices(db: SqlExecutor, userId: number, abbr: string): Pro
   );
   // A spot an intimate spot took over (ADR-018: the night pool) is no longer one the GM asks to.
   const taken = new Set(content().venues.venues.flatMap((v) => (v.spot ? [v.spot] : [])));
-  return { partners, spots: content().dates.spots.filter((x) => !taken.has(x.id)).map((x) => ({ id: x.id, name: x.nameJa, location: x.location })) };
+  return { partners, spots: content().dates.spots.filter((x) => !taken.has(x.id)).map((x) => ({ id: x.id, name: x.nameJa, ...(x.descJa ? { desc: x.descJa } : {}), location: x.location })) };
 }
 
 /** The home's team (ADR-016, T12-03): the five ranks, the fatigue, the morale, the days to the game. @see docs/06 §4.0 */
