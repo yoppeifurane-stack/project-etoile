@@ -88,6 +88,8 @@ export type WorkerJob =
   | { readonly kind: 'visitVenue'; readonly venue: string; readonly partner: string }
   /** The choice of the intimate spot's scene (T13-02); none = the declining one. */
   | { readonly kind: 'chooseVenue'; readonly choice?: string }
+  | { readonly kind: 'venuePhoto'; readonly hash: string }
+  | { readonly kind: 'sceneCatalog' }
   | { readonly kind: 'replayEvent'; readonly id: string }
   /** Points a player's knacks at an ability (none: her nearest epiphany; T6-11). */
   | { readonly kind: 'setKnackFocus'; readonly playerId: string; readonly ability?: string }
@@ -682,6 +684,8 @@ export type JobResult =
   | { readonly kind: 'chooseEvent'; readonly data: ActionData }
   | { readonly kind: 'visitVenue'; readonly data: ActionData }
   | { readonly kind: 'chooseVenue'; readonly data: ActionData }
+  | { readonly kind: 'venuePhoto' }
+  | { readonly kind: 'sceneCatalog'; readonly data: SceneCatalog }
   | { readonly kind: 'replayEvent'; readonly data: ReplayData }
   | { readonly kind: 'setKnackFocus'; readonly data: { readonly ok: true } }
   | { readonly kind: 'setSetting'; readonly data: CalendarData }
@@ -1758,6 +1762,31 @@ export interface VenueSceneView {
   readonly cast: EventView['cast'];
   readonly lines: readonly EventLine[];
   readonly choices: readonly { readonly id: string; readonly text: string; readonly decline?: true }[];
+  /** Her content key and romaji names (the scene photos are filed by them, T13-03). */
+  readonly character?: SceneCharacterView;
+  /** The photo this visit shows, once chosen (`venue_visits.photo_hash`): the same after a reload. */
+  readonly photo?: string;
+  /** The photo of her last visit there (not shown twice in a row). */
+  readonly lastPhoto?: string;
+  /** The visit's key: the photo is chosen by its hash (docs/11 §12). */
+  readonly visit: string;
+}
+
+/** A main character as the scene photos know her (T13-03). */
+export interface SceneCharacterView {
+  readonly key: string;
+  readonly name: string;
+  readonly firstName: string;
+  readonly lastName: string;
+}
+
+/**
+ * Who and where the scene photos are for (ADR-018, docs/11 §12, T13-03): the mains, and the spots
+ * the save's fan-service setting shows (a photo of a spot above it is not shown).
+ */
+export interface SceneCatalog {
+  readonly characters: readonly SceneCharacterView[];
+  readonly venues: readonly { readonly id: string; readonly name: string; readonly tier: number; readonly location: string }[];
 }
 
 /** An intimate spot in this slot (docs/02 §11.13). */
@@ -1798,6 +1827,8 @@ export interface AlbumData {
     /** The events read (replayed in the recollection, without effects). */
     readonly events: readonly { readonly id: string; readonly date: string; readonly times: number; readonly title?: string }[];
   }[];
+  /** The scene photos' characters and spots (T13-03; the photos themselves are in art.db). */
+  readonly scenes?: SceneCatalog;
 }
 
 /** A character's picture as the picture components need it. */

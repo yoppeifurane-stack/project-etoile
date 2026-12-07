@@ -70,6 +70,30 @@ export interface ArtLibrary {
    * the folder's path, or null where there is no folder (the browser preview).
    */
   exportCollabRefs(request: number, files: readonly { readonly name: string; readonly hash: string }[]): Promise<string | null>;
+  /**
+   * Stores a scene photo under `art/scenes/` and numbers it in art.db `scene_photos` (ADR-018,
+   * docs/11 §12, T13-03): the number given when free, else the next one.
+   */
+  sceneImport(bytes: Uint8Array, key: string, venue: string, number: number | undefined, now: string): Promise<ScenePhoto>;
+  /** Every scene photo, by character, place and number. */
+  scenes(): Promise<ScenePhoto[]>;
+  /** Marks a photo seen; with `reset` the pair's others are unseen first (all had been seen). */
+  sceneSeen(key: string, venue: string, hash: string, reset: boolean): Promise<void>;
+  /** Takes a photo off the ledger. */
+  sceneRemove(key: string, venue: string, number: number): Promise<void>;
+  /** A scene photo's address. */
+  sceneUrl(hash: string): string;
+}
+
+/** A scene photo (art.db `scene_photos`, T13-03), shared by every save. */
+export interface ScenePhoto {
+  readonly contentKey: string;
+  readonly venue: string;
+  readonly number: number;
+  readonly hash: string;
+  readonly ext: string;
+  readonly seen: boolean;
+  readonly addedAt: string;
 }
 
 /** A stored collab picture (T12-09). */
@@ -110,6 +134,14 @@ export function tauriArtLibrary(): ArtLibrary {
     collabImport: (bytes) => invoke<CollabArt>('collab_import', bytes),
     collabUrl: (hash) => protocolUrl(hash, 'collab'),
     exportCollabRefs: (request, files) => invoke<string>('collab_export_refs', { request, files: files.map((f) => ({ name: f.name, hash: f.hash })) }),
+    sceneImport: (bytes, key, venue, number, now) =>
+      invoke<ScenePhoto>('scene_import', bytes, {
+        headers: { 'x-scene-key': key, 'x-scene-venue': venue, 'x-scene-now': now, ...(number !== undefined ? { 'x-scene-number': String(number) } : {}) },
+      }),
+    scenes: () => invoke<ScenePhoto[]>('scene_list'),
+    sceneSeen: (key, venue, hash, reset) => invoke('scene_seen', { key, venue, hash, reset }),
+    sceneRemove: (key, venue, number) => invoke('scene_remove', { key, venue, number }),
+    sceneUrl: (hash) => protocolUrl(hash, 'scenes'),
   };
 }
 
@@ -138,6 +170,8 @@ export function memoryArtLibrary(): ArtLibrary {
   const templates = new Map<number, PromptTemplate>();
   const presets = new Map<string, CharacterPreset>();
   const collab = new Map<string, string>();
+  const scenes: ScenePhoto[] = [];
+  const sceneUrls = new Map<string, string>();
   const presetKey = (key: string, slot: string, variant: string) => `${key}\u0000${slot}\u0000${variant}`;
   let nextTemplate = 1;
   return {
@@ -201,6 +235,35 @@ export function memoryArtLibrary(): ArtLibrary {
     },
     collabUrl: (hash) => collab.get(hash) ?? '',
     exportCollabRefs: async () => null,
+    sceneImport: async (bytes, key, venue, number, now) => {
+      const { info, issues } = checkImage(bytes.length, inspectImage(bytes));
+      const error = issues.find((i) => i.level === 'error');
+      if (!info || error) throw new Error(`picture refused: ${error?.code ?? 'FORMAT'}`);
+      const hash = await sha256(bytes);
+      const pair = scenes.filter((p) => p.contentKey === key && p.venue === venue);
+      const known = pair.find((p) => p.hash === hash);
+      if (known) return known;
+      if (!sceneUrls.has(hash)) sceneUrls.set(hash, dataUrl(bytes, MIME[info.format]));
+      const free = number !== undefined && number > 0 && !pair.some((p) => p.number === number);
+      const n = free ? number : Math.max(0, ...pair.map((p) => p.number)) + 1;
+      const photo: ScenePhoto = { contentKey: key, venue, number: n, hash, ext: info.format, seen: false, addedAt: now };
+      scenes.push(photo);
+      return photo;
+    },
+    scenes: async () =>
+      [...scenes].sort((a, b) => (a.contentKey !== b.contentKey ? (a.contentKey < b.contentKey ? -1 : 1) : a.venue !== b.venue ? (a.venue < b.venue ? -1 : 1) : a.number - b.number)),
+    sceneSeen: async (key, venue, hash, reset) => {
+      scenes.forEach((p, i) => {
+        if (p.contentKey !== key || p.venue !== venue) return;
+        const seen = p.hash === hash ? true : reset ? false : p.seen;
+        scenes[i] = { ...p, seen };
+      });
+    },
+    sceneRemove: async (key, venue, number) => {
+      const i = scenes.findIndex((p) => p.contentKey === key && p.venue === venue && p.number === number);
+      if (i >= 0) scenes.splice(i, 1);
+    },
+    sceneUrl: (hash) => sceneUrls.get(hash) ?? '',
   };
 }
 

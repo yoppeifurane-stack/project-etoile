@@ -15,6 +15,7 @@ import { Button, CommandTile } from '../ui/controls.tsx';
 import { MoraleBadge, NameTag, SpeechBubble, StaminaGauge, WeekBadge, WeekStrip, type PlanDay } from '../ui/game.tsx';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { useArt, wholeUrl } from '../art/library.ts';
+import { ScenePhotoSheet, useVenuePhoto } from '../album/ScenePhotos.tsx';
 import { useOneScreen } from '../ui/PagedFlow.tsx';
 import { Icon, type IconName } from '../ui/icons/index.ts';
 import { Portrait } from '../players/Portrait.tsx';
@@ -183,6 +184,7 @@ export function Stage({
   onOuting,
   onVenue,
   onVenueChoice,
+  onVenuePhoto,
   onChoose,
   onDismiss,
   partnerLine,
@@ -204,6 +206,8 @@ export function Stage({
   onVenue?: (venue: string, partner: string) => void;
   /** The choice of the intimate spot's scene (T13-02). */
   onVenueChoice?: (choice?: string) => void;
+  /** Records the photo the intimate spot's scene shows (T13-03). */
+  onVenuePhoto?: (hash: string) => void;
   onChoose: (choice?: string) => void;
   onDismiss: () => void;
   /** The learning partner's line with a learned word, added to her own scene (T6-14). */
@@ -257,6 +261,17 @@ export function Stage({
   const plain = useRef<HTMLDivElement>(null);
   const commands = useRef<HTMLElement>(null);
   const idle = !inviting && !event && !venueScene && !shownOutcome && !guiding;
+  // The scene photo (T13-03, docs/11 §12): one not seen yet; kept on through what came of it.
+  const venuePhoto = useVenuePhoto(venueScene, onVenuePhoto);
+  const [shownPhoto, setShownPhoto] = useState<string | null>(null);
+  const [making, setMaking] = useState(false);
+  useEffect(() => {
+    if (typeof venuePhoto.photo === 'string') setShownPhoto(venuePhoto.photo);
+  }, [venuePhoto.photo]);
+  useEffect(() => {
+    if (idle) setShownPhoto(null);
+  }, [idle]);
+  const photoName = venueScene?.character?.name ?? '';
   useKeyLayer(KEY_LAYER.screen, (e) => stepKeys(e, plain.current, { choices: watchable ? choiceButtons(plain.current?.querySelector('.choices') as HTMLElement | null) : [] }), idle && watchable);
   useKeyLayer(
     KEY_LAYER.stageCommands,
@@ -274,7 +289,9 @@ export function Stage({
   const home = homeBackground({ ...(who ? { character: who } : {}), ...(data.memorial ? { memorial: data.memorial } : {}), ...(idle ? { collab: homeCollab } : {}) });
   const picture = (
     <div className="stage-picture">
-      {guiding && dashboard.user ? (
+      {shownPhoto && (venueScene || shownOutcome) ? (
+        <img className="stage-art stage-scene-photo" src={lib.sceneUrl(shownPhoto)} alt={t('scenePhoto.alt', { name: photoName, spot: venueScene?.title ?? '' })} draggable={false} />
+      ) : guiding && dashboard.user ? (
         <AssistantStagePicture key="assistant" club={dashboard.user} {...(guideFace ? { expression: guideFace } : {})} />
       ) : home.kind === 'collab' ? (
         <img className="stage-art stage-collab" src={home.art.url} alt={t('home.collabAlt')} draggable={false} />
@@ -392,7 +409,23 @@ export function Stage({
         <button type="button" className="stage-picture-only" aria-label={t('stage.pictureOnly')} onClick={() => setPictureOnly(true)}>
           <Icon name="image" size={20} />
         </button>
+        {/* No photo of her there yet (docs/11 §12): the place's background and her picture, and the way to make one. */}
+        {venueScene && venuePhoto.photo === null && venueScene.character && (
+          <button type="button" className="scene-photo-make" onClick={press(() => setMaking(true))}>
+            <Icon name="image" size={18} /> {t('scenePhoto.make')}
+          </button>
+        )}
       </div>
+      {making && venueScene && (
+        <ScenePhotoSheet
+          scene={venueScene}
+          onClose={() => setMaking(false)}
+          onAdded={() => {
+            setMaking(false);
+            venuePhoto.reload();
+          }}
+        />
+      )}
       {inviting === 'venue' && data.venues ? (
         <VenuePicker
           venues={data.venues.facility}

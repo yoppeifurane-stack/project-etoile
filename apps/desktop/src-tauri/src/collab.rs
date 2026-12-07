@@ -25,6 +25,12 @@ pub struct CollabArt {
 
 /// Checks and stores a collab picture as given (the same file twice is stored once).
 pub fn import(art_dir: &Path, bytes: &[u8]) -> Result<CollabArt, String> {
+    store_in(art_dir, "collab", bytes)
+}
+
+/// Checks and stores a picture whole under `art/<sub>/<SHA-256>.<ext>` (collab pictures, and the
+/// scene photos of ADR-018 under `scenes`).
+pub fn store_in(art_dir: &Path, sub: &str, bytes: &[u8]) -> Result<CollabArt, String> {
     if bytes.len() > MAX_BYTES {
         return Err(format!("the file is larger than {} MB", MAX_BYTES / 1024 / 1024));
     }
@@ -41,7 +47,7 @@ pub fn import(art_dir: &Path, bytes: &[u8]) -> Result<CollabArt, String> {
     }
     check_pixels(w, h)?;
     let hash = format!("{:x}", Sha256::digest(bytes));
-    let dir = art_dir.join("collab");
+    let dir = art_dir.join(sub);
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let path = dir.join(format!("{hash}.{ext}"));
     if !path.exists() {
@@ -55,7 +61,12 @@ pub fn import(art_dir: &Path, bytes: &[u8]) -> Result<CollabArt, String> {
 /// Every stored collab picture: its file name (`<hash>.<ext>`) and path, by name (T12-10, the
 /// pictures' zip carries them).
 pub fn list(art_dir: &Path) -> Vec<(String, PathBuf)> {
-    let Ok(rd) = fs::read_dir(art_dir.join("collab")) else { return Vec::new() };
+    list_in(art_dir, "collab")
+}
+
+/// Every picture stored under `art/<sub>/`, by name.
+pub fn list_in(art_dir: &Path, sub: &str) -> Vec<(String, PathBuf)> {
+    let Ok(rd) = fs::read_dir(art_dir.join(sub)) else { return Vec::new() };
     let mut out: Vec<(String, PathBuf)> = rd
         .filter_map(|e| e.ok())
         .filter_map(|e| {
@@ -70,16 +81,26 @@ pub fn list(art_dir: &Path) -> Vec<(String, PathBuf)> {
 
 /// The stored collab picture of a hash and its format.
 pub fn find(art_dir: &Path, hash: &str) -> Option<(PathBuf, ImageFormat)> {
+    find_in(art_dir, "collab", hash)
+}
+
+/// The picture of a hash stored under `art/<sub>/` and its format.
+pub fn find_in(art_dir: &Path, sub: &str, hash: &str) -> Option<(PathBuf, ImageFormat)> {
     [("png", ImageFormat::Png), ("jpeg", ImageFormat::Jpeg), ("webp", ImageFormat::WebP)]
         .into_iter()
-        .map(|(ext, f)| (art_dir.join("collab").join(format!("{hash}.{ext}")), f))
+        .map(|(ext, f)| (art_dir.join(sub).join(format!("{hash}.{ext}")), f))
         .find(|(p, _)| p.exists())
 }
 
 /// The bytes and media type of a collab picture (`etoile-art://<hash>/collab`).
 pub fn serve(art_dir: &Path, hash: &str) -> Result<(Vec<u8>, &'static str), String> {
+    serve_in(art_dir, "collab", hash)
+}
+
+/// The bytes and media type of a picture stored under `art/<sub>/`.
+pub fn serve_in(art_dir: &Path, sub: &str, hash: &str) -> Result<(Vec<u8>, &'static str), String> {
     check_hash(hash)?;
-    let (path, f) = find(art_dir, hash).ok_or("picture not found")?;
+    let (path, f) = find_in(art_dir, sub, hash).ok_or("picture not found")?;
     let mime = match f {
         ImageFormat::Png => "image/png",
         ImageFormat::Jpeg => "image/jpeg",

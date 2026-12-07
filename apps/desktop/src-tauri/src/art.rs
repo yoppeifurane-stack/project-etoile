@@ -85,7 +85,18 @@ CREATE TABLE IF NOT EXISTS prompt_templates (
   body        TEXT NOT NULL,
   is_default  INTEGER NOT NULL DEFAULT 0
 );
-PRAGMA user_version = 1;
+CREATE TABLE IF NOT EXISTS scene_photos (
+  content_key TEXT NOT NULL,
+  venue       TEXT NOT NULL,
+  number      INTEGER NOT NULL,
+  asset_hash  TEXT NOT NULL,
+  ext         TEXT NOT NULL,
+  seen        INTEGER NOT NULL DEFAULT 0,
+  added_at    TEXT NOT NULL,
+  PRIMARY KEY (content_key, venue, number),
+  UNIQUE (content_key, venue, asset_hash)
+);
+PRAGMA user_version = 2;
 ";
 
 /// A picture in the library, as the TypeScript `ArtAsset`.

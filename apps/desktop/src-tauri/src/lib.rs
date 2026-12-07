@@ -5,6 +5,7 @@
 
 mod art;
 mod collab;
+mod scenes;
 mod db;
 mod paths;
 mod saves;
@@ -211,6 +212,39 @@ fn collab_import(app: tauri::AppHandle, request: tauri::ipc::Request<'_>) -> Res
     collab::import(&art_dir(&app)?, bytes)
 }
 
+/// Stores a scene photo (ADR-018, docs/11 §12, T13-03): the file's bytes as the raw body; the
+/// headers `x-scene-key`, `x-scene-venue`, `x-scene-number` (optional) and `x-scene-now`.
+#[tauri::command]
+fn scene_import(app: tauri::AppHandle, state: State<'_, Art>, request: tauri::ipc::Request<'_>) -> Result<scenes::ScenePhoto, String> {
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("the picture must be sent as raw bytes".into());
+    };
+    let header = |k: &str| request.headers().get(k).and_then(|v| v.to_str().ok()).map(str::to_string);
+    let key = header("x-scene-key").unwrap_or_default();
+    let venue = header("x-scene-venue").unwrap_or_default();
+    let number = header("x-scene-number").and_then(|n| n.parse::<u32>().ok());
+    let now = header("x-scene-now").unwrap_or_default();
+    with_art(&app, &state, |lib| scenes::import(lib, bytes, &key, &venue, number, &now))
+}
+
+/// Every scene photo (T13-03).
+#[tauri::command]
+fn scene_list(app: tauri::AppHandle, state: State<'_, Art>) -> Result<Vec<scenes::ScenePhoto>, String> {
+    with_art(&app, &state, scenes::list)
+}
+
+/// Marks a scene photo seen (with `reset`, the pair's others are unseen first).
+#[tauri::command]
+fn scene_seen(app: tauri::AppHandle, state: State<'_, Art>, key: String, venue: String, hash: String, reset: bool) -> Result<(), String> {
+    with_art(&app, &state, |lib| scenes::mark_seen(lib, &key, &venue, &hash, reset))
+}
+
+/// Takes a scene photo off the ledger.
+#[tauri::command]
+fn scene_remove(app: tauri::AppHandle, state: State<'_, Art>, key: String, venue: String, number: u32) -> Result<(), String> {
+    with_art(&app, &state, |lib| scenes::remove(lib, &key, &venue, number))
+}
+
 /// One reference picture to write out: its file name (no extension) and the library hash.
 #[derive(serde::Deserialize)]
 struct CollabRef {
@@ -236,6 +270,10 @@ fn art_response(
         // Collab pictures (T12-09) live under art/collab/, served whole.
         if variant == "collab" {
             return collab::serve(&dir, hash);
+        }
+        // Scene photos (T13-03) live under art/scenes/, served whole.
+        if variant == "scenes" {
+            return collab::serve_in(&dir, "scenes", hash);
         }
         art::serve(&dir, hash, variant)
     });
@@ -502,7 +540,11 @@ pub fn run() {
             transfer_read,
             transfer_delete,
             collab_import,
-            collab_export_refs
+            collab_export_refs,
+            scene_import,
+            scene_list,
+            scene_seen,
+            scene_remove
         ])
         .run(tauri::generate_context!())
         .expect("error while running the PROJECT ÉTOILE app");

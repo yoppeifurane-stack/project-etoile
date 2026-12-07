@@ -13,10 +13,11 @@ import { ImageViewer, type ViewerItem } from '../art/ImageViewer.tsx';
 import { dayLabel } from '../stage/Stage.tsx';
 import { weekday } from '@etoile/core';
 import { AlbumCollab, useAlbumCollab } from './AlbumCollab.tsx';
+import { AlbumScenes } from './ScenePhotos.tsx';
 import { Button, Picker } from '../ui/controls.tsx';
 import { Tabs } from '../ui/Tabs.tsx';
 
-type Tab = 'pictures' | 'memorials' | 'collab' | 'events';
+type Tab = 'pictures' | 'memorials' | 'collab' | 'scenes' | 'events';
 
 const dateText = (d: string) => `${d.slice(0, 4)}・${dayLabel(d, weekday(d))}`;
 
@@ -35,7 +36,7 @@ export function Album({
   const [tab, setTab] = useState<Tab>('pictures');
   // The collab pictures (T12-10), from learning.db when the app gives it.
   const collab = useAlbumCollab();
-  const tabs: readonly Tab[] = ['pictures', ...(memorials && memorialActions ? (['memorials'] as const) : []), ...(collab ? (['collab'] as const) : []), 'events'];
+  const tabs: readonly Tab[] = ['pictures', ...(memorials && memorialActions ? (['memorials'] as const) : []), ...(collab ? (['collab'] as const) : []), ...(data.scenes ? (['scenes'] as const) : []), 'events'];
   const [who, setWho] = useState<string | null>(null);
   const [open, setOpen] = useState<{ items: readonly ViewerItem[]; start: number } | null>(null);
   const shown = data.characters.filter((c) => who === null || c.id === who);
@@ -56,6 +57,8 @@ export function Album({
       <Tabs tabs={tabs.map((x) => ({ id: x, label: x === 'collab' ? t('collab.album.tab') : t(`album.tab.${x}`) }))} value={tab} onChange={setTab} label={t('album.heading')} />
       {tab === 'collab' && collab ? (
         <AlbumCollab api={collab} />
+      ) : tab === 'scenes' && data.scenes ? (
+        <AlbumScenes catalog={data.scenes} />
       ) : tab === 'memorials' && memorials && memorialActions ? (
         <Memorials data={memorials} actions={memorialActions} onOpen={(hash) => setOpen({ items: [{ hash, label: t('album.memorial') }], start: 0 })} />
       ) : (

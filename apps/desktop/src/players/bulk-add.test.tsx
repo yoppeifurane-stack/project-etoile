@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import initSqlJs from 'sql.js';
 import { describe, expect, it } from 'vitest';
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { browserSaveStore } from '../save-slots/browser-store.ts';
 import { runJob } from '../worker/jobs.ts';
 import type { JobResult, WorkerJob } from '../ipc/protocol.ts';
@@ -14,6 +14,7 @@ import { ArtContext, memoryArtLibrary } from '../art/library.ts';
 import { VisualTab, type VisualActions } from './VisualTab.tsx';
 import { Roster, rosterOrder } from './Roster.tsx';
 import { saveMainFromFile } from './BulkAdd.tsx';
+import { SceneCharactersContext } from '../album/ScenePhotos.tsx';
 import { choose, pickerValue } from '../ui/testControls.ts';
 
 const require = createRequire(import.meta.url);
@@ -66,6 +67,33 @@ function actionsFor(run: Awaited<ReturnType<typeof newGame>>['run'], player: str
 }
 
 describe('bulk add (T3-14)', () => {
+  it('a scene photo named 名_姓_場所_番号 goes to the scene photos, not into a slot (T13-03)', async () => {
+    const { run } = await newGame();
+    const roster = (await run({ kind: 'roster' })).data;
+    const p = roster.players[0]!;
+    const { actions, saved } = actionsFor(run, p.id);
+    const lib = memoryArtLibrary();
+    render(
+      <ArtContext.Provider value={lib}>
+        <SceneCharactersContext.Provider value={[{ key: 'eva', name: 'エヴァ', firstName: 'Eva', lastName: 'Carlisle' }]}>
+          <VisualTab p={p} club={roster.club} actions={actions} now={() => '2027-03-01T10:00:00Z'} />
+        </SceneCharactersContext.Provider>
+      </ArtContext.Provider>,
+    );
+    await screen.findByRole('heading', { name: 'まとめて追加' });
+    const input = screen.getByLabelText('画像を選ぶ（複数可）') as HTMLInputElement;
+    await act(async () => {
+      fireEvent.change(input, { target: { files: [file('eva_carlisle_sauna_03.png', png(900, 1200, 2), 1), file('Eva_Carlisle_Spa_01.jpg', png(901, 1200, 2), 2)] } });
+    });
+    await screen.findByText('場面の写真 2 枚を入れました（アルバムの「場面の写真」）。');
+    expect((await lib.scenes()).map((x) => [x.contentKey, x.venue, x.number])).toEqual([
+      ['eva', 'sauna', 3],
+      ['eva', 'spa', 1],
+    ]);
+    expect(saved).toHaveLength(0);
+    cleanup();
+  });
+
   it('sorts pictures into families by shape, orders them by file time, and can be corrected', async () => {
     const { run } = await newGame();
     const roster = (await run({ kind: 'roster' })).data;

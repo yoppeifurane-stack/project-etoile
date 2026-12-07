@@ -23,6 +23,8 @@ export interface ArtImportReport {
   readonly templates: number;
   /** Collab pictures new to this library (T12-10; absent from an older app). */
   readonly collab?: number;
+  /** Scene photos new to this library (T13-03; absent from an older app). */
+  readonly scenes?: number;
   readonly skipped: readonly string[];
 }
 
