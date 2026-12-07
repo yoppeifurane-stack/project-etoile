@@ -87,7 +87,7 @@
       "id": "iris_date_02",
       "kind": "DATE",
       "trigger": "OUTING",
-      "titleJa": "砂漠の縁で",
+      "titleJa": "丘の上の星",
       "when": {
         "locations": [
           "night_view"
@@ -112,12 +112,12 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "街の明かりを見下ろす高台。振り返れば、砂漠の上に星が広がっている。",
+          "textJa": "モンマルトルの丘の上。見上げれば、街の明かりに負けない星がいくつか光っている。",
           "location": "night_view"
         },
         {
           "speaker": "A",
-          "textJa": "下には光の海、上には星の海。……どっちを見ればいいか、迷いますね。",
+          "textJa": "下には光の海、上にはまばらな星。……どっちを見ればいいか、迷いますね。",
           "expression": "SMILE"
         },
         {
@@ -300,12 +300,12 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夜の展望台。日が落ちると、砂漠の風は急に冷たくなる。",
+          "textJa": "夜のモンマルトルの展望台。日が落ちると、丘の風は急に冷たくなる。",
           "location": "night_view"
         },
         {
           "speaker": "A",
-          "textJa": "砂漠の夜って、こんなに冷えるんですね。……スウェーデン育ちなのに、手袋を忘れました。",
+          "textJa": "パリの夜って、こんなに冷えるんですね。……スウェーデン育ちなのに、手袋を忘れました。",
           "expression": "NORMAL"
         },
         {
@@ -587,7 +587,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夜のハイウェイ。街の光を背にして、まっすぐな道が砂漠の奥へ続いている。",
+          "textJa": "夜のハイウェイ。街の光を背にして、まっすぐな道が麦畑の奥へ続いている。",
           "location": "night_drive"
         },
         {
@@ -683,13 +683,13 @@
       "repeatable": false,
       "art": {
         "scene": "standing at the deck railing with her long pale-blue hair stirred by the night wind, smiling softly at the club's general manager, who is seen from behind, stars reflected on the water",
-        "place": "deck of a small cruise boat on a lake",
+        "place": "deck of a small cruise boat on the lake of Enghien-les-Bains near Paris",
         "time": "starry night"
       },
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "湖をめぐるナイトクルーズ。船が沖に出てエンジンの音が静まると、甲板の上に満天の星が広がった。",
+          "textJa": "パリ郊外、アンギャンの湖をめぐるナイトクルーズ。船が沖に出てエンジンの音が静まると、甲板の上に満天の星が広がった。",
           "location": "cruise"
         },
         {
