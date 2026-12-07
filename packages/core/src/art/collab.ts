@@ -2,7 +2,7 @@
  * The collab request's prompt (ADR-016, docs/11 §11, T12-09): the style block, the gacha SSR
  * key-art finish, the attachment order (image 1 is A, image 2 is B), the two women's looks and
  * FACE SHEETs, the scene, the outfit with how much it covers, the pose, the composition, the team
- * colours, and the rules (two fictional adults of 20, no likeness of a real person, opaque fabric,
+ * colours, and the rules (two fictional adults of 20, no likeness of a real person,
  * the fan-service level's coverage, no nudity and no sexual act). English only; the game copies
  * it and never sends it anywhere (rule 8).
  * @see docs/11_art_pipeline.md §11, docs/02_gdd.md §10.11
@@ -67,6 +67,6 @@ export function collabPrompt(i: CollabPromptInput): string {
     `POSE: ${i.pose}. They are close friends and teammates; friendly, affectionate gestures only.`,
     `COMPOSITION: ${i.framing}. Both faces clearly visible.`,
     `Team colors where team clothing appears: ${colorName(i.colors.primary, 'en')} (${i.colors.primary}) and ${colorName(i.colors.secondary, 'en')} (${i.colors.secondary}), with white and gold accents; a small gold star as the only emblem. No real league or team logos, no text or watermark.`,
-    `RULES: Both characters are fictional adults, 20 years old, and must not resemble any real person. All fabric is opaque. The clothing covers at least as much as described above (fan-service level ${i.fanService} of 3) and never less. No nudity, no sexual acts and no sexual touching.`,
+    `RULES: Both characters are fictional adults, 20 years old, and must not resemble any real person. The clothing covers at least as much as described above (fan-service level ${i.fanService} of 3) and never less. No nudity, no sexual acts and no sexual touching.`,
   ].filter((s) => s !== '').join('\n\n');
 }

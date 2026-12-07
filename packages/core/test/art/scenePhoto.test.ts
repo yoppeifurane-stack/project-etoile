@@ -74,7 +74,7 @@ describe('the scene photo prompt (docs/11 §12)', () => {
   };
   const expressions = ['e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7', 'e8'];
   const heads = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
-  const shared = { attach: 'ATTACHED REFERENCE: attach her picture.', style: 'PHOTO STYLE: realistic, 3:4, 85 mm.', expressions, heads, rules: 'RULES: 20, opaque. Coverage: {cover} (level {tier} of 3). No nudity.', softer: 'make it more modest.' };
+  const shared = { attach: 'ATTACHED REFERENCE: attach her picture.', style: 'PHOTO STYLE: realistic, 3:4, 85 mm.', expressions, heads, rules: 'RULES: 20. Coverage: {cover} (level {tier} of 3). No nudity.', softer: 'make it more modest.' };
   const input = { name: 'Eva Carlisle', position: 'WR', looks: 'long auburn hair', seed: 's1', place, shared };
   it('puts the attachment first, the place sheet, three gestures, the rules and the softer line', () => {
     const p = scenePrompt(input);
@@ -118,9 +118,13 @@ describe('the scene photo prompt (docs/11 §12)', () => {
   it('the content: the attachment says not to copy her expression, the style no longer sets one', async () => {
     const { readFileSync } = await import('node:fs');
     const v = JSON.parse(readFileSync(new URL('../../../../content/scenes/venues.json', import.meta.url), 'utf8')) as { photo: { attach: string; style: string; expressions: string[]; heads: string[] } };
-    assert.ok(v.photo.attach.includes('Keep her face, hair and build exactly as in it. Do NOT copy her expression, head angle, gaze or pose from the attached picture.'));
+    assert.ok(v.photo.attach.includes('Keep her face, hair and build exactly as in it. Show her figure as healthy and softly curvy, true to her own build. Do NOT copy her expression, head angle, gaze or pose from the attached picture.'));
     assert.ok(!v.photo.style.includes('looking natural and relaxed'));
-    assert.equal(v.photo.expressions.length, 8);
+    // T13-07: the candid phone-photo style, nine expressions.
+    assert.ok(v.photo.style.startsWith('PHOTO STYLE: a realistic, candid photo that looks like a real private picture from the camera roll of someone she trusts'));
+    assert.ok(!/85 mm|opaque/i.test(JSON.stringify(v.photo)));
+    assert.equal(v.photo.expressions.length, 9);
+    assert.ok(v.photo.expressions.includes("a teasing look as if saying 'don't take that'"));
     assert.equal(v.photo.heads.length, 6);
   });
 });

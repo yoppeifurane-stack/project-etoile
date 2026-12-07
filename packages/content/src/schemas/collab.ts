@@ -48,7 +48,7 @@ export const CollabCostumeSchema = z.strictObject({
   level: z.number().int().min(0).max(3),
   ja: z.string().min(1),
   en: z.string().min(1),
-  /** How much it covers, written into the prompt (opaque fabric at every level). */
+  /** How much it covers, written into the prompt (the fan-service level's coverage). */
   cover: z.string().min(1),
   settings: z.array(setting).min(1),
 });
