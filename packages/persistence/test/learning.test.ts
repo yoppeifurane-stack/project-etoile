@@ -468,3 +468,23 @@ describe('the pair word book (T15-07, ADR-021, docs/02 §10.12 の5)', () => {
     assert.equal((await pairWordsOf(db, 'nico')).length, 1);
   });
 });
+
+describe("topics' genres (T15-08, docs/02 §10.12 の6)", () => {
+  it("a word's genre comes from the deck, is written again when the deck changes it; a topic takes its answers' genre", async () => {
+    const { topicState } = await import('../src/index.ts');
+    const db = await learningDb();
+    const withGenre = { ...deck, items: deck.items.map((x, i) => ({ ...x, genre: i % 3 === 0 ? 'food' : 'life' })) };
+    await installDeck(db, withGenre, NOW);
+    assert.deepEqual(await db.query("SELECT genre FROM vocab_items WHERE item_id = ?", [deck.items[0]!.id]), [{ genre: 'food' }]);
+    await installDeck(db, { ...withGenre, items: withGenre.items.map((x, i) => (i === 0 ? { ...x, genre: 'art' } : x)) }, NOW);
+    assert.deepEqual(await db.query("SELECT genre FROM vocab_items WHERE item_id = ?", [deck.items[0]!.id]), [{ genre: 'art' }], 'written again');
+    // Ten graded right answers: all food words → a food topic.
+    await db.execBatch([{ sql: "UPDATE vocab_items SET genre = 'food'" }]);
+    const cards = (await todaysCards(db, NOW, '2027-01-05', cfg)).fresh.slice(0, cfg.topics.perTopic);
+    let k = 0;
+    for (const c of cards) await recordReview(db, { cardId: c.cardId, verdict: 'CORRECT', responseMs: 2000, now: later(++k), localDate: '2027-01-05' }, cfg);
+    const s = await topicState(db, cfg.topics);
+    assert.equal(s.held.length, 1);
+    assert.equal(s.held[0]!.genre, 'food');
+  });
+});

@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { EventSchema, RelationshipSchema, type EventDef } from '@etoile/content';
-import { affinityLevel, eventCast, eventDeltas, eventOpen, letterDeltas, pickEvent, refuses, storyReady, type EventContext } from '../src/index.ts';
+import { affinityLevel, eventCast, eventDeltas, eventOpen, largerPoints, letterDeltas, likedEffects, pickEvent, refuses, storyReady, type EventContext } from '../src/index.ts';
 
 const rel = RelationshipSchema.parse({
   version: 't',
@@ -19,6 +19,7 @@ const rel = RelationshipSchema.parse({
   partner: { points: 1, lines: { GREET: ['g'], DONE: ['d'], EXAMPLE: ['e'], EVENT: ['v'] } },
   topicCosts: { TALK: 1, COACHING: 1, OUTING: 2, VENUE: 3 },
   letters: { answers: 3, max: 3, moraleFactor: 0.5 },
+  liked: { lines: ['x'] },
   messages: { right: 'M', wrong: 'S', promiseDays: 14, partnerWeight: 2 },
 });
 const ev = (o: Record<string, unknown>): EventDef => EventSchema.parse({ kind: 'DAILY', trigger: 'TALK', titleJa: 't', scenes: [{ speaker: 'A', textJa: 'x' }], ...o });
@@ -305,6 +306,23 @@ describe('a scene read from a letter (T15-03, docs/02 §10.12 の2)', () => {
     assert.deepEqual([...d.knacks], [['P2', 1]]);
     assert.deepEqual(d.flags, ['P1:met']);
     assert.deepEqual(d.dating, ['P1']);
+  });
+
+  it('a liked topic (T15-08): her affinity one size larger, L stays, the others as they are; plain points up a size', () => {
+    const effects = [
+      { type: 'AFFINITY', role: 'A', size: 'S' },
+      { type: 'AFFINITY', role: 'A', size: 'L' },
+      { type: 'AFFINITY', role: 'B', size: 'S' },
+      { type: 'MORALE', role: 'A', size: 'S' },
+    ] as const;
+    const cast = { A: 'P1', B: 'P2' };
+    const d = eventDeltas(likedEffects(effects, 'A'), cast, rel);
+    assert.deepEqual([...d.affinity], [['P1', rel.affinity.M + rel.affinity.L], ['P2', rel.affinity.S]]);
+    assert.deepEqual([...d.morale], [['P1', rel.morale.S]]);
+    assert.equal(largerPoints(rel.affinity.S, rel), rel.affinity.M);
+    assert.equal(largerPoints(rel.affinity.M, rel), rel.affinity.L);
+    assert.equal(largerPoints(rel.affinity.L, rel), rel.affinity.L);
+    assert.equal(largerPoints(1, rel), rel.affinity.S);
   });
 });
 

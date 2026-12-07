@@ -7,7 +7,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import type { Topic, TopicState } from '@etoile/persistence';
 import { browserSaveStore } from '../save-slots/browser-store.ts';
 import { learningApi } from './api.ts';
-import { QuickStudy, TOPIC_COSTS, TopicCount, TopicShortSheet, type TopicGate } from './Topics.tsx';
+import { QuickStudy, TOPIC_COSTS, TopicCount, TopicPicker, TopicShortSheet, type TopicGate } from './Topics.tsx';
 import { PlayerDetail } from '../players/PlayerDetail.tsx';
 import { OutingScreen } from '../stage/OutingScreen.tsx';
 import type { RosterPlayer } from '../ipc/protocol.ts';
@@ -131,5 +131,26 @@ describe('letters (T15-03)', () => {
     render(<QuickStudy api={{ ...none, practice }} voice={{ available: async () => false, speak: async () => undefined }} goal={{ kind: 'ANSWERS', count: 3 }} title="場面を開く" onDone={done2} />);
     await screen.findByText(/あと 3 問/, undefined, { timeout: 5000 });
     expect(practice).toHaveBeenCalledWith(3);
+  });
+});
+
+describe("topics' genres (T15-08)", () => {
+  const topic = (topicId: number, genre: string | null, words: string[]): Topic => ({ topicId, earnedAt: '2027-01-05', genre, words });
+  it('the count shows the genres held; the picker puts her liked genres first, marked, and uses the one picked', () => {
+    const held = [topic(1, 'work', ['w1']), topic(2, 'food', ['f1', 'f2']), topic(3, null, [])];
+    const { container } = render(<TopicCount topics={{ held, progress: 0, perTopic: 10, cap: 6 }} />);
+    expect(container.querySelector('.topic-genres')?.textContent).toBe('💼🍽');
+    cleanup();
+    const picked: number[] = [];
+    render(<TopicPicker held={held} likes={['food', 'nature']} lemmas={new Map([['f1', 'pain'], ['f2', 'fromage'], ['w1', 'bureau']])} onPick={(id) => picked.push(id)} onClose={() => undefined} />);
+    const rows = screen.getAllByRole('button').filter((b) => b.classList.contains('topic-pick-row'));
+    expect(rows[0]!.textContent).toContain('食');
+    expect(rows[0]!.textContent).toContain('★ 好きな話題');
+    expect(rows[0]!.textContent).toContain('pain · fromage');
+    expect(rows[1]!.textContent).toContain('仕事');
+    expect(rows[1]!.classList.contains('liked')).toBe(false);
+    expect(screen.getByText(/好きな話題：食・自然/)).toBeTruthy();
+    fireEvent.click(rows[1]!);
+    expect(picked).toEqual([1]);
   });
 });

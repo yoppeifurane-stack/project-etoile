@@ -850,7 +850,7 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
     case 'nextStop':
       return { kind: 'nextStop', data: await nextStop(db) };
     case 'stageAction':
-      return { kind: 'stageAction', data: await stageAction(db, job.action, job.partner, job.spot, job.promise) };
+      return { kind: 'stageAction', data: await stageAction(db, job.action, job.partner, job.spot, job.promise, job.genre) };
     case 'chooseEvent':
       return { kind: 'chooseEvent', data: await chooseEvent(db, job.choice) };
     case 'visitVenue':
@@ -863,6 +863,20 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
     case 'openScene':
       await openScene(db, job.id);
       return { kind: 'openScene' };
+    case 'topicLikes': {
+      // T15-08: the club's characters' liked genres (the topic picker puts them first).
+      const defs = new Map(content().characters.map((c) => [c.id, c.topicLikes ?? []]));
+      const rows = await db.query(
+        `SELECT c.player_id, c.content_key FROM characters c JOIN players p ON p.player_id = c.player_id JOIN teams t ON t.team_id = p.team_id
+          WHERE t.is_user = 1 ORDER BY c.player_id`,
+      );
+      const likes: Record<string, readonly string[]> = {};
+      for (const r of rows) {
+        const l = defs.get(String(r['content_key'])) ?? [];
+        if (l.length) likes[`P${Number(r['player_id'])}`] = l;
+      }
+      return { kind: 'topicLikes', data: { likes } };
+    }
     case 'letters':
       return { kind: 'letters', data: { letters: await sceneLetters(db), answers: content().relationship.letters.answers } };
     case 'drawMessage':

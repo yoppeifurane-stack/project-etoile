@@ -8,6 +8,7 @@ import {
   affinityLevel,
   eventDeltas,
   letterDeltas,
+  likedEffects,
   pickEvent,
   refuses,
   stageLocation,
@@ -219,6 +220,8 @@ export async function drawEvent(
   trigger: EventTrigger,
   partner?: string,
   place?: string,
+  /** On a topic of a genre A likes (T15-08): kept with the waiting event. */
+  liked = false,
 ): Promise<EventPick | undefined> {
   const pick = pickEvent(
     content().events,
@@ -236,7 +239,7 @@ export async function drawEvent(
   else if (pick)
     await db.execBatch([
       {
-        sql: 'INSERT OR REPLACE INTO pending_event (id, event_id, trigger, cast_json, date, slot, place) VALUES (1, ?, ?, ?, ?, ?, ?)',
+        sql: 'INSERT OR REPLACE INTO pending_event (id, event_id, trigger, cast_json, date, slot, place, liked) VALUES (1, ?, ?, ?, ?, ?, ?, ?)',
         params: [
           pick.event.id,
           trigger,
@@ -244,6 +247,7 @@ export async function drawEvent(
           calendar.date,
           calendar.slot,
           place ?? null,
+          liked && pick.cast['A'] === partner ? 1 : 0,
         ],
       },
     ]);
@@ -254,11 +258,11 @@ export async function drawEvent(
 export async function pendingEvent(
   db: SqlExecutor,
 ): Promise<
-  | { event: EventDef; trigger: EventTrigger; cast: Record<string, string>; place?: string; letter: boolean }
+  | { event: EventDef; trigger: EventTrigger; cast: Record<string, string>; place?: string; letter: boolean; liked: boolean }
   | undefined
 > {
   const [r] = await db.query(
-    'SELECT event_id, trigger, cast_json, place, letter FROM pending_event WHERE id = 1',
+    'SELECT event_id, trigger, cast_json, place, letter, liked FROM pending_event WHERE id = 1',
   );
   if (!r) return undefined;
   const event = content().events.find((e) => e.id === String(r['event_id']));
@@ -273,7 +277,16 @@ export async function pendingEvent(
     cast: JSON.parse(String(r['cast_json'])) as Record<string, string>,
     ...(r['place'] !== null && r['place'] !== undefined ? { place: String(r['place']) } : {}),
     letter: Number(r['letter'] ?? 0) === 1,
+    liked: Number(r['liked'] ?? 0) === 1,
   };
+}
+
+/** Her 「話が合う」 line (T15-08), one of `relationship.json` `liked.lines` by the day. */
+export function likedLine(cast: EventView['cast'], key: string): EventOutcome['reply'][number] {
+  const lines = content().relationship.liked.lines;
+  let h = 0;
+  for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return { speaker: 'A', name: cast['A']?.name ?? '', text: fill(lines[h % lines.length]!, cast), expression: 'SMILE' };
 }
 
 /** The cast as the stage shows them: names (a unique character's nickname) and pictures. */
@@ -334,6 +347,8 @@ export async function eventView(
   e: EventDef,
   castIds: Readonly<Record<string, string>>,
   place?: string,
+  /** On a topic of a genre A likes (T15-08): 「話が合う」 first. */
+  liked = false,
 ): Promise<EventView> {
   const cast = await castView(db, castIds);
   const location = place ?? e.scenes.find((x) => x.location)?.location;
@@ -347,7 +362,9 @@ export async function eventView(
     title: e.titleJa,
     kind: e.kind,
     cast,
-    scenes: scenes(e.scenes, cast),
+    // On a topic of a genre she likes (T15-08): her 「話が合う」 first.
+    scenes: liked && cast['A'] ? [likedLine(cast, e.id), ...scenes(e.scenes, cast)] : scenes(e.scenes, cast),
+    ...(liked && cast['A'] ? { liked: true } : {}),
     choices: e.choices.map((c) => {
       // The marks of what a choice does (T12-15): the kind and the size, nothing hidden is told.
       const effects = c.effects.flatMap((x): ChoiceEffect[] =>
@@ -431,7 +448,8 @@ export async function resolveEvent(
   const refused = choice ? refuses(choice, partnerLevel) : false;
   const effects = [...e.effects, ...(choice && !refused ? choice.effects : [])];
   // Read from a letter (T15-03): a step smaller.
-  const d = (p.letter ? letterDeltas : eventDeltas)(effects, ids, content().relationship);
+  // On a topic of a genre she likes (T15-08): A's affinity a size larger.
+  const d = (p.letter ? letterDeltas : eventDeltas)(p.liked ? likedEffects(effects, 'A') : effects, ids, content().relationship);
   const lines: EventOutcome['lines'][number][] = [];
   const nameOf = (id: string) => Object.values(cast).find((x) => x.playerId === id)?.name ?? id;
   for (const [id, pts] of [...d.affinity].sort()) {

@@ -167,7 +167,7 @@ describe('migrations (docs/08 §15)', () => {
   it('0033 (T15-04): messages and promises', async () => {
     const db = nodeSqliteExecutor();
     await migrate(db, MIGRATIONS.slice(0, 32));
-    assert.deepEqual(await migrate(db), [33]);
+    assert.deepEqual(await migrate(db, MIGRATIONS.slice(0, 33)), [33]);
     await db.execBatch([
       { sql: "INSERT INTO learning_messages (event_id, player_id, date, slot) VALUES ('m1', 5, '2027-10-05', 'DAY')" },
       { sql: "INSERT INTO promises (player_id, kind, target, made_date, expires) VALUES (5, 'VENUE', 'sauna', '2027-10-05', '2027-10-19')" },
@@ -175,6 +175,15 @@ describe('migrations (docs/08 §15)', () => {
     const [m] = await db.query('SELECT reply, is_right FROM learning_messages');
     assert.deepEqual({ ...m }, { reply: null, is_right: null });
     await assert.rejects(db.execBatch([{ sql: "INSERT INTO promises (player_id, kind, target, made_date, expires) VALUES (5, 'TALK', 'x', '2027-10-05', '2027-10-19')" }]));
+    db.close();
+  });
+
+  it('0034 (T15-08): the waiting event remembers a liked topic', async () => {
+    const db = nodeSqliteExecutor();
+    await migrate(db, MIGRATIONS.slice(0, 33));
+    assert.deepEqual(await migrate(db), [34]);
+    const cols = (await db.query('PRAGMA table_info(pending_event)')).map((r) => String(r['name']));
+    assert.ok(cols.includes('liked'));
     db.close();
   });
 

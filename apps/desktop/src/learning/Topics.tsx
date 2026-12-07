@@ -6,7 +6,7 @@
  */
 import { useEffect, useState } from 'react';
 import type { QueueCard, VocabItem } from '@etoile/learning';
-import type { TopicAction, TopicState } from '@etoile/persistence';
+import type { Topic, TopicAction, TopicState } from '@etoile/persistence';
 import relationshipJson from '../../../../content/relationship.json';
 import type { LearningApi } from './api.ts';
 import { QuestionView, type Voice } from './Vocabulary.tsx';
@@ -15,7 +15,7 @@ import { Sheet } from '../ui/Sheet.tsx';
 import { Button } from '../ui/controls.tsx';
 import { Icon } from '../ui/icons/index.ts';
 import { Loading } from '../ui/Loading.tsx';
-import { t } from '../i18n/index.ts';
+import { t, type MessageKey } from '../i18n/index.ts';
 
 /** Each action's cost in topics (`content/relationship.json` `topicCosts`, docs/02 §10.12 の1). */
 export const TOPIC_COSTS: Readonly<Record<TopicAction, number>> = relationshipJson.topicCosts;
@@ -37,10 +37,19 @@ export function TopicCount({ topics, onOpen }: { topics: TopicState; onOpen?: ()
   const full = topics.held.length >= topics.cap;
   const toGo = topics.perTopic - topics.progress;
   const label = full ? t('topics.countFull', { n: topics.held.length }) : t('topics.count', { n: topics.held.length, rest: toGo });
+  // The genres held (T15-08): their icons, at most three, beside the count.
+  const genres = [...new Set(topics.held.map((x) => x.genre).filter((g): g is string => !!g))].slice(0, 3);
   const body = (
     <>
       <Icon name="bubble" size={16} />
       <b className="big-num">{topics.held.length}</b>
+      {genres.length > 0 && (
+        <span className="topic-genres" aria-hidden="true">
+          {genres.map((g) => (
+            <span key={g}>{genreIcon(g)}</span>
+          ))}
+        </span>
+      )}
       <span className="topic-bar" aria-hidden="true">
         <span style={{ width: `${full ? 100 : Math.round((topics.progress / topics.perTopic) * 100)}%` }} />
       </span>
@@ -54,6 +63,57 @@ export function TopicCount({ topics, onOpen }: { topics: TopicState; onOpen?: ()
     <span className="topic-count home-tag" role="img" aria-label={label}>
       {body}
     </span>
+  );
+}
+
+/** A genre's icon and name (T15-08, `ja.json` `genre.*`). */
+export const genreIcon = (g: string) => t(`genre.icon.${g}` as MessageKey);
+export const genreName = (g: string) => t(`genre.${g}` as MessageKey);
+
+/**
+ * The topic to use (T15-08, docs/06 §4.21 「話題を選ぶ」): each held topic with its genre's icon and
+ * name and its words; the genres she likes first, marked. The one picked is used first.
+ * @see docs/02 §10.12 の6
+ */
+export function TopicPicker({
+  held,
+  likes,
+  lemmas,
+  onPick,
+  onClose,
+}: {
+  held: readonly Topic[];
+  likes: readonly string[];
+  lemmas: ReadonlyMap<string, string>;
+  onPick: (topicId: number) => void;
+  onClose: () => void;
+}) {
+  const liked = (x: Topic) => !!x.genre && likes.includes(x.genre);
+  const order = [...held.filter(liked), ...held.filter((x) => !liked(x))];
+  return (
+    <Sheet title={t('topics.pickTitle')} onClose={onClose} className="topic-pick">
+      <p className="help">{likes.length ? t('topics.pickHelp', { likes: likes.map(genreName).join('・') }) : t('topics.pickHelpNone')}</p>
+      <ul className="ds-rowcards topic-pick-list">
+        {order.map((x) => (
+          <li key={x.topicId}>
+            <button type="button" className={`ds-rowcard topic-pick-row${liked(x) ? ' liked' : ''}`} onClick={() => onPick(x.topicId)}>
+              <span className="topic-pick-icon" aria-hidden="true">
+                {x.genre ? genreIcon(x.genre) : '💬'}
+              </span>
+              <span className="ds-rowcard-main">
+                <b>
+                  {x.genre ? genreName(x.genre) : t('topics.noGenre')}
+                  {liked(x) && <span className="topic-liked">{t('topics.liked')}</span>}
+                </b>
+                <span className="muted" lang="fr">
+                  {x.words.map((w) => lemmas.get(w) ?? '').filter(Boolean).join(' · ')}
+                </span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Sheet>
   );
 }
 

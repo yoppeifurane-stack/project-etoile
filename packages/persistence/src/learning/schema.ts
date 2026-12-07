@@ -230,6 +230,13 @@ export const LEARNING_MIGRATION_0008: readonly string[] = [
   `CREATE INDEX pair_words_item ON pair_words (item_id, seen_at)`,
 ];
 
+/**
+ * 0009 (T15-08, ADR-021): a word's genre (food, city, sport, feeling, season, art, nature, life,
+ * work, fashion), from the deck's JSON; a topic takes the genre most of its answers have.
+ * @see docs/02_gdd.md §10.12 の6, docs/08_data_model.md §11
+ */
+export const LEARNING_MIGRATION_0009: readonly string[] = [`ALTER TABLE vocab_items ADD COLUMN genre TEXT`];
+
 export const LEARNING_MIGRATIONS: readonly (readonly string[])[] = [
   LEARNING_MIGRATION_0001,
   LEARNING_MIGRATION_0002,
@@ -239,4 +246,5 @@ export const LEARNING_MIGRATIONS: readonly (readonly string[])[] = [
   LEARNING_MIGRATION_0006,
   LEARNING_MIGRATION_0007,
   LEARNING_MIGRATION_0008,
+  LEARNING_MIGRATION_0009,
 ];

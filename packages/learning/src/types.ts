@@ -32,6 +32,8 @@ export interface VocabItem {
   readonly freqRank?: number | null;
   readonly notes?: string | null;
   readonly tags?: readonly string[];
+  /** Its genre (T15-08): food, city, sport, feeling, season, art, nature, life, work, fashion. */
+  readonly genre?: string | null;
 }
 
 /** The question forms (docs/02 §10.2); one card per word and form (docs/02 §10.3). */

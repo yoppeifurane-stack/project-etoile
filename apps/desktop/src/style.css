@@ -5594,3 +5594,11 @@ button.topic-count { cursor: pointer; min-height: 0; }
 .pair-line { margin: 2px 0 0; font-size: 0.9em; overflow-wrap: anywhere; }
 .pair-empty { margin: 8px 0; }
 .learn-said .learn-said-who { font-weight: 600; margin-bottom: 2px; }
+
+/* Topics' genres (T15-08, docs/06 §4.21). */
+.topic-genres { display: inline-flex; gap: 1px; font-size: 0.8em; line-height: 1; }
+.topic-pick-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.topic-pick-row { min-height: 44px; width: 100%; text-align: left; }
+.topic-pick-row.liked { border-color: var(--ds-gold, #d4af37); }
+.topic-pick-icon { font-size: 1.4em; flex: none; }
+.topic-liked { margin-left: 6px; font-size: 0.8em; color: var(--ds-gold, #d4af37); font-weight: 600; }

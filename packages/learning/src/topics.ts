@@ -42,3 +42,19 @@ export function answersToGo(s: { readonly progress: number; readonly held: numbe
   const short = need - s.held;
   return short <= 0 ? 0 : short * cfg.perTopic - s.progress;
 }
+
+/** The genres of words and topics (docs/02 §10.12 の6, T15-08). */
+export const TOPIC_GENRES = ['food', 'city', 'sport', 'feeling', 'season', 'art', 'nature', 'life', 'work', 'fashion'] as const;
+export type TopicGenre = (typeof TOPIC_GENRES)[number];
+
+/**
+ * A topic's genre: the one most of its answers' words have; a tie goes to the genre of the latest
+ * word among the tied. Words without a genre do not count; none at all: null.
+ * @see docs/02 §10.12 の6
+ */
+export function topicGenre(latestFirst: readonly (string | null | undefined)[]): string | null {
+  const count = new Map<string, number>();
+  for (const g of latestFirst) if (g) count.set(g, (count.get(g) ?? 0) + 1);
+  const top = Math.max(0, ...count.values());
+  return latestFirst.find((g): g is string => !!g && count.get(g) === top) ?? null;
+}
