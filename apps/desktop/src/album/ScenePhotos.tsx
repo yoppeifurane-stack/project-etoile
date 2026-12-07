@@ -4,15 +4,18 @@
  * file names (numbered on from the last; on iPhone from Photos), and the album's tab — by character
  * and by place, with the count and NEW on the ones not seen — opening in the full-screen viewer.
  * The photos live in art.db and `art/scenes/` (every save); a place above the save's fan-service
- * setting is not shown.
+ * setting is not shown. The prompt to make one (T13-04) is built by the worker and copied; the
+ * game never calls an image AI (rule 8).
  * @see docs/11_art_pipeline.md §12, docs/06_ui_ux.md §4.19
  */
-import { createContext, useCallback, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { pickScenePhoto } from '@etoile/core';
 import type { SceneCatalog, SceneCharacterView, VenueSceneView } from '../ipc/protocol.ts';
 import { useArt, type ScenePhoto } from '../art/library.ts';
 import { ImageViewer, type ViewerItem } from '../art/ImageViewer.tsx';
 import { readBytes } from '../players/VisualTab.tsx';
+import { copyText } from '../art/PromptHelper.tsx';
+import { isMobile } from '../platform.ts';
 import { t } from '../i18n/index.ts';
 import { Button, Picker } from '../ui/controls.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
@@ -21,6 +24,100 @@ const ACCEPT = 'image/png,image/jpeg,image/webp';
 
 /** The mains as the desktop's bulk add reads scene photos' file names by (null outside a game). */
 export const SceneCharactersContext = createContext<readonly SceneCharacterView[] | null>(null);
+
+/** The worker's prompt of a scene photo for a main and a place (T13-04; null outside a game). */
+export type ScenePromptApi = (character: string, venue: string, seed: string) => Promise<string>;
+export const ScenePromptContext = createContext<ScenePromptApi | null>(null);
+
+/**
+ * The reference pictures of a scene photo (docs/11 §12): her base picture and, when there is one,
+ * her first realistic photo (the lowest number at a swimwear place).
+ */
+async function referenceFiles(lib: ReturnType<typeof useArt>, key: string): Promise<{ name: string; hash: string }[]> {
+  const base = (await lib.presets(key)).find((p) => p.slot === 'MAIN' && p.variant === '');
+  const first = (await lib.scenes())
+    .filter((p) => p.contentKey === key && (p.venue === 'sauna' || p.venue === 'pool' || p.venue === 'jacuzzi' || p.venue === 'nightpool'))
+    .sort((a, b) => a.number - b.number || (a.venue < b.venue ? -1 : 1))[0];
+  return [...(first ? [{ name: `1_${key}_photo`, hash: first.hash }] : []), ...(base ? [{ name: `2_${key}_base`, hash: base.hash }] : [])];
+}
+
+/**
+ * Making a photo (docs/11 §12, T13-04): writing out her reference pictures, copying the English
+ * prompt, and the prompt in full with other gestures on request.
+ */
+function PromptTools({ character, venue, seed }: { character: SceneCharacterView; venue: string; seed: string }) {
+  const lib = useArt();
+  const api = useContext(ScenePromptContext);
+  const [round, setRound] = useState(0);
+  const [prompt, setPrompt] = useState<string | null>(null);
+  const [show, setShow] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  useEffect(() => {
+    if (!api) return;
+    let live = true;
+    void api(character.key, venue, `${seed}|${round}`)
+      .then((p) => live && setPrompt(p))
+      .catch(() => live && setPrompt(null));
+    return () => {
+      live = false;
+    };
+  }, [api, character.key, venue, seed, round]);
+  if (!api) return null;
+  const copy = async () => setNote((await copyText(prompt ?? '')) ? t('scenePhoto.copied') : t('scenePhoto.copyFailed'));
+  const exportRefs = async () => {
+    try {
+      const files = await referenceFiles(lib, character.key);
+      if (files.length === 0) {
+        setNote(t('scenePhoto.noRefs'));
+        return;
+      }
+      const dir = await lib.exportSceneRefs(character.key, files);
+      setNote(dir === null ? t('scenePhoto.noExport') : isMobile() ? t('scenePhoto.exportedPhone', { key: character.key }) : t('scenePhoto.exported', { dir }));
+    } catch (e) {
+      setNote(t('scenePhoto.failed', { error: String(e) }));
+    }
+  };
+  return (
+    <>
+      <p className="muted">{t('scenePhoto.promptHelp')}</p>
+      <div className="scene-photo-actions">
+        <Button variant="secondary" onClick={() => void exportRefs()}>
+          {t('scenePhoto.exportRefs')}
+        </Button>
+        <Button variant="primary" disabled={!prompt} onClick={() => void copy()}>
+          {t('scenePhoto.copy')}
+        </Button>
+        <Button variant="secondary" disabled={!prompt} onClick={() => setShow(true)}>
+          {t('scenePhoto.showPrompt')}
+        </Button>
+      </div>
+      {note && (
+        <p className="note" role="status">
+          {note}
+        </p>
+      )}
+      {show && prompt && (
+        <Sheet
+          title={t('scenePhoto.showPrompt')}
+          onClose={() => setShow(false)}
+          className="scene-prompt"
+          footer={
+            <div className="scene-photo-actions">
+              <Button variant="secondary" onClick={() => setRound((n) => n + 1)}>
+                {t('scenePhoto.reshuffle')}
+              </Button>
+              <Button variant="primary" onClick={() => void copy()}>
+                {t('scenePhoto.copy')}
+              </Button>
+            </div>
+          }
+        >
+          <p className="scene-prompt-text">{prompt}</p>
+        </Sheet>
+      )}
+    </>
+  );
+}
 
 /**
  * The photo of the waiting scene: the one recorded for the visit, or one picked now (marked seen
@@ -113,8 +210,8 @@ function AddButton({ label, onFiles, primary }: { label: string; onFiles: (files
 }
 
 /**
- * 「この場面の写真を作る」 (docs/11 §12): taking in photos for this character and place; they show at
- * once. (The prompt and the reference pictures come with T13-04.)
+ * 「この場面の写真を作る」 (docs/11 §12): the reference pictures and the prompt (T13-04), then taking in
+ * photos for this character and place (on iPhone from Photos); they show at once.
  */
 export function ScenePhotoSheet({ scene, onClose, onAdded }: { scene: VenueSceneView; onClose: () => void; onAdded: () => void }) {
   const lib = useArt();
@@ -129,6 +226,7 @@ export function ScenePhotoSheet({ scene, onClose, onAdded }: { scene: VenueScene
   return (
     <Sheet title={t('scenePhoto.make')} onClose={onClose} className="scene-photo-sheet" footer={<Button onClick={onClose}>{t('scenePhoto.close')}</Button>}>
       <p className="scene-photo-pair">{t('scenePhoto.pair', { name: c.name, spot: scene.title })}</p>
+      <PromptTools character={c} venue={scene.venue} seed={scene.visit} />
       <p className="muted">{t('scenePhoto.howTo')}</p>
       <div className="scene-photo-actions">
         <AddButton primary label={t('scenePhoto.import')} onFiles={(f) => void take(f)} />
@@ -247,6 +345,7 @@ function SceneAddSheet({ catalog, initial, onClose, onAdded }: { catalog: SceneC
   const [key, setKey] = useState(initial.key);
   const [venue, setVenue] = useState(initial.venue);
   const [note, setNote] = useState<string | null>(null);
+  const who = catalog.characters.find((c) => c.key === key);
   const take = async (files: File[]) => {
     const r = await addPhotos(lib, files, key, venue);
     setNote([t('scenePhoto.added', { n: r.added }), ...r.failed].join(' '));
@@ -256,6 +355,7 @@ function SceneAddSheet({ catalog, initial, onClose, onAdded }: { catalog: SceneC
     <Sheet title={t('scenePhoto.add')} onClose={onClose} className="scene-photo-sheet" footer={<Button onClick={onClose}>{t('scenePhoto.close')}</Button>}>
       <Picker label={t('album.who')} value={key} options={catalog.characters.map((c) => ({ id: c.key, label: c.name }))} onChange={setKey} />
       <Picker label={t('scenePhoto.where')} value={venue} options={catalog.venues.map((v) => ({ id: v.id, label: v.name }))} onChange={setVenue} />
+      {who && venue && <PromptTools character={who} venue={venue} seed={`album|${key}|${venue}`} />}
       <p className="muted">{t('scenePhoto.addHelp')}</p>
       <div className="scene-photo-actions">
         <AddButton primary label={t('scenePhoto.import')} onFiles={(f) => void take(f)} />

@@ -2,14 +2,181 @@
   "version": "0.1.0",
   "description": "親密スポット（ADR-018、docs/02 §11.13）。場所・リカバリー施設・誘いと効果の係数。強さ（KPI）には関係しない。",
   "venues": [
-    { "id": "sauna", "nameJa": "サウナ", "place": "FACILITY", "facilityLevel": 1, "tier": 2, "minLevel": 2, "location": "sauna" },
-    { "id": "pool", "nameJa": "プール・水風呂", "place": "FACILITY", "facilityLevel": 2, "tier": 2, "minLevel": 2, "location": "pool" },
-    { "id": "jacuzzi", "nameJa": "ジャグジー", "place": "FACILITY", "facilityLevel": 3, "tier": 2, "minLevel": 3, "location": "jacuzzi" },
-    { "id": "massage", "nameJa": "マッサージ・ストレッチ室", "place": "FACILITY", "facilityLevel": 4, "tier": 3, "minLevel": 4, "location": "massage" },
-    { "id": "nightpool", "nameJa": "ホテルのナイトプール", "place": "OUTSIDE", "tier": 2, "minLevel": 3, "location": "night_pool", "spot": "night_pool" },
-    { "id": "spa", "nameJa": "スパリゾート", "place": "OUTSIDE", "tier": 3, "minLevel": 4, "location": "spa" }
+    {
+      "id": "sauna",
+      "nameJa": "サウナ",
+      "place": "FACILITY",
+      "facilityLevel": 1,
+      "tier": 2,
+      "minLevel": 2,
+      "location": "sauna",
+      "photo": {
+        "setting": "A modern Finnish-style sauna in a pro football club's recovery facility: walls and two-tier benches of pale aspen wood with soft vertical grain, a black stone heater in the corner with a wooden bucket and ladle beside it, warm amber light from a strip hidden under the upper bench, a small square window of fogged glass in the door, a sand timer and a thermometer on the wall, faint steam in the air.",
+        "gestures": [
+          "sitting on the upper bench with her knees drawn up, smiling at the camera",
+          "wiping sweat from her forehead with the back of her hand",
+          "ladling water onto the hot stones, steam rising",
+          "leaning back against the wooden wall with her eyes half closed",
+          "fanning herself with one hand, cheeks flushed",
+          "pushing damp hair behind her ear and laughing",
+          "holding a water bottle against her cheek to cool down",
+          "checking the sand timer on the wall with a teasing look",
+          "sitting cross-legged on the lower bench, towel over her shoulders",
+          "stretching her arms above her head, relaxed after practice"
+        ],
+        "outfit": "a sporty two-piece swimsuit in the team colors, with a small towel around her neck",
+        "cover": "swimwear that covers at least as much as a sporty bikini"
+      }
+    },
+    {
+      "id": "pool",
+      "nameJa": "プール・水風呂",
+      "place": "FACILITY",
+      "facilityLevel": 2,
+      "tier": 2,
+      "minLevel": 2,
+      "location": "pool",
+      "photo": {
+        "setting": "An indoor 25 m training pool in a pro football club's recovery facility: pale blue tiles and white lane ropes, a separate small plunge pool of cold water with a chrome handrail, tall frosted windows along one wall letting in soft daylight, white tiled edges with a navy stripe, stacked kickboards and a wall clock with a large second hand, gentle reflections of water on the ceiling.",
+        "gestures": [
+          "resting her arms on the pool edge, chin on her hands, smiling",
+          "sitting on the edge with her feet in the water, kicking lightly",
+          "climbing out by the chrome handrail, water running off her shoulders",
+          "gasping and laughing as she steps into the cold plunge pool",
+          "adjusting her swim goggles on top of her head",
+          "floating on her back, hair spread on the water",
+          "splashing water toward the camera playfully",
+          "wringing water from her hair at the poolside",
+          "holding a kickboard and looking back over her shoulder",
+          "stretching her shoulders at the poolside before a swim"
+        ],
+        "outfit": "an athletic one-piece or sporty two-piece swimsuit in the team colors",
+        "cover": "swimwear that covers at least as much as a sporty bikini"
+      }
+    },
+    {
+      "id": "jacuzzi",
+      "nameJa": "ジャグジー",
+      "place": "FACILITY",
+      "facilityLevel": 3,
+      "tier": 2,
+      "minLevel": 3,
+      "location": "jacuzzi",
+      "photo": {
+        "setting": "A round jacuzzi in a quiet corner of a pro football club's recovery facility: dark slate tiles, bubbling water lit from below in soft turquoise, a low wooden deck around it with folded white towels and two glasses of lemon water, warm dimmed spotlights in the ceiling, a large window behind it showing the city lights at dusk, light steam over the water.",
+        "gestures": [
+          "leaning back with her arms along the jacuzzi rim, eyes closed",
+          "resting her chin on her folded arms at the rim, smiling",
+          "raising a glass of lemon water toward the camera",
+          "sinking to her shoulders in the bubbles with a happy sigh",
+          "tying her hair up in a loose bun",
+          "turning to look at the city lights through the window",
+          "laughing as the bubbles start up again",
+          "sitting on the step with the water at her waist, talking",
+          "resting her head back on a folded towel",
+          "trailing her fingers across the bubbling water"
+        ],
+        "outfit": "a two-piece swimsuit in a deep jewel tone, hair tied up",
+        "cover": "swimwear that covers at least as much as a sporty bikini"
+      }
+    },
+    {
+      "id": "massage",
+      "nameJa": "マッサージ・ストレッチ室",
+      "place": "FACILITY",
+      "facilityLevel": 4,
+      "tier": 3,
+      "minLevel": 4,
+      "location": "massage",
+      "photo": {
+        "setting": "A calm massage and stretching room in a pro football club's recovery facility: a padded treatment table with white linen, light oak floor and walls, a rack of foam rollers and resistance bands, a wall shelf with massage oils in amber bottles and a small potted plant, soft warm light from paper lamps, a frosted window with daylight, quiet and clean.",
+        "gestures": [
+          "lying face down on the treatment table, head turned toward the camera with a relaxed smile",
+          "sitting on the table edge, holding the towel snug around her",
+          "stretching one arm across her chest with a foam roller beside her",
+          "resting her cheek on her folded hands, eyes half closed",
+          "laughing while reaching for a bottle of massage oil on the shelf",
+          "rolling her shoulders after the massage, towel secure",
+          "sitting cross-legged on a mat, doing a seated stretch",
+          "pointing at a sore spot on her shoulder with a wry smile",
+          "tucking the towel more firmly under her arms",
+          "sipping herbal tea after the session, wrapped in her towel"
+        ],
+        "outfit": "a large white bath towel wrapped securely around her body from the chest to above the knees",
+        "cover": "a bath towel wrapped securely from the chest to above the knees, nothing else showing"
+      }
+    },
+    {
+      "id": "nightpool",
+      "nameJa": "ホテルのナイトプール",
+      "place": "OUTSIDE",
+      "tier": 2,
+      "minLevel": 3,
+      "location": "night_pool",
+      "spot": "night_pool",
+      "photo": {
+        "setting": "A hotel rooftop night pool: glowing turquoise water lit from below, palm trees in large planters, strings of warm bulb lights overhead, a row of white cabana daybeds with cushions, the city skyline glittering behind a glass railing, colorful fruit mocktails on a low table, a few floating ring lights on the water, night sky.",
+        "gestures": [
+          "sitting on the pool edge with her feet in the glowing water, smiling",
+          "leaning on the glass railing with the skyline behind her",
+          "holding a colorful fruit mocktail and toasting the camera",
+          "lounging on a white cabana daybed",
+          "floating in a large inflatable ring under the string lights",
+          "looking back over her shoulder at the camera with a playful grin",
+          "resting her arms on the pool edge, the city lights behind her",
+          "walking along the poolside, hair moving in the night breeze",
+          "laughing as she splashes a little water",
+          "adjusting the strap of her swimsuit, glancing at the camera"
+        ],
+        "outfit": "a stylish two-piece swimsuit for a night out, with a light open beach shirt over her shoulders",
+        "cover": "swimwear that covers at least as much as a sporty bikini"
+      }
+    },
+    {
+      "id": "spa",
+      "nameJa": "スパリゾート",
+      "place": "OUTSIDE",
+      "tier": 3,
+      "minLevel": 4,
+      "location": "spa",
+      "photo": {
+        "setting": "A luxury spa resort's private relaxation area: natural stone walls, a calm outdoor stone bath with steam rising, wooden lounge chairs with cream cushions, bamboo and green plants, a tray of tea and fruit, soft late-afternoon light filtering through wooden lattice screens, folded white robes and towels.",
+        "gestures": [
+          "sitting on a wooden lounge chair, towel wrapped snugly, smiling softly",
+          "dipping her toes into the stone bath",
+          "resting on her side on the lounge chair with a cup of tea",
+          "tying her hair up while sitting by the stone bath",
+          "looking out through the lattice screen at the garden",
+          "laughing while holding a slice of fruit",
+          "sitting at the edge of the bath with steam around her",
+          "stretching her arms over her head, towel secure",
+          "holding a folded robe and looking at the camera",
+          "leaning back with her eyes closed, enjoying the warm light"
+        ],
+        "outfit": "a white bath towel wrapped securely around her body from the chest to above the knees, a smaller towel around her hair",
+        "cover": "a bath towel wrapped securely from the chest to above the knees, nothing else showing"
+      }
+    }
   ],
-  "facility": { "start": 1, "cost": [6, 10, 15], "weeks": [2, 3, 4], "upkeep": [0, 0.5, 1, 1.5] },
+  "facility": {
+    "start": 1,
+    "cost": [
+      6,
+      10,
+      15
+    ],
+    "weeks": [
+      2,
+      3,
+      4
+    ],
+    "upkeep": [
+      0,
+      0.5,
+      1,
+      1.5
+    ]
+  },
   "rules": {
     "presence": 0.45,
     "inviteBase": 0.25,
@@ -27,5 +194,11 @@
     "affinity": "M",
     "fatigueRecover": 7,
     "perWeek": 1
+  },
+  "photo": {
+    "attach": "ATTACHED REFERENCE: one picture of this character is attached (her first realistic photo, or her base picture). Keep her face, hair and build exactly as in it.",
+    "style": "PHOTO STYLE: a realistic photograph, not an illustration. Portrait orientation 3:4, shot on an 85 mm lens, natural soft light, realistic skin with the texture of humidity and light sweat, framed from mid-thigh up, her face large and clearly visible, looking natural and relaxed.",
+    "rules": "RULES: She is a fictional adult woman, 20 years old, and must not resemble any real person. All fabric is opaque. Coverage: {cover}, never less (fan-service level {tier} of 3). No nudity, no sexual acts and no sexual touching. Friendly, everyday mood only.",
+    "softer": "If the request is refused: make the outfit more modest (a sporty one-piece swimsuit, or a thick bathrobe instead of a towel), frame her from the waist up, and keep everything else the same."
   }
 }

@@ -90,6 +90,7 @@ export type WorkerJob =
   | { readonly kind: 'chooseVenue'; readonly choice?: string }
   | { readonly kind: 'venuePhoto'; readonly hash: string }
   | { readonly kind: 'sceneCatalog' }
+  | { readonly kind: 'scenePrompt'; readonly character: string; readonly venue: string; readonly seed: string }
   | { readonly kind: 'replayEvent'; readonly id: string }
   /** Points a player's knacks at an ability (none: her nearest epiphany; T6-11). */
   | { readonly kind: 'setKnackFocus'; readonly playerId: string; readonly ability?: string }
@@ -686,6 +687,7 @@ export type JobResult =
   | { readonly kind: 'chooseVenue'; readonly data: ActionData }
   | { readonly kind: 'venuePhoto' }
   | { readonly kind: 'sceneCatalog'; readonly data: SceneCatalog }
+  | { readonly kind: 'scenePrompt'; readonly data: string }
   | { readonly kind: 'replayEvent'; readonly data: ReplayData }
   | { readonly kind: 'setKnackFocus'; readonly data: { readonly ok: true } }
   | { readonly kind: 'setSetting'; readonly data: CalendarData }

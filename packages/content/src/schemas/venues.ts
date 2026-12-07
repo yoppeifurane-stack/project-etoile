@@ -26,6 +26,17 @@ export const VenueSchema = z.strictObject({
   location: z.string().min(1),
   /** The date spot (content/dates.json) it takes over (ADR-018: the night pool). */
   spot: z.string().optional(),
+  /** The scene photo's prompt (docs/11 §12, T13-04), in English. */
+  photo: z.strictObject({
+    /** The place's look (materials, light, windows, props): the same paragraph in everyone's prompt. */
+    setting: z.string().min(40),
+    /** Gestures at the place; three are drawn for a prompt. */
+    gestures: z.array(z.string().min(5)).min(6),
+    /** The outfit of the place's fan-service level. */
+    outfit: z.string().min(5),
+    /** How much it covers (said in the rules). */
+    cover: z.string().min(5),
+  }),
 });
 export type Venue = z.infer<typeof VenueSchema>;
 
@@ -52,6 +63,17 @@ export const VenuesSchema = z.strictObject({
     fatigueRecover: z.number().nonnegative(),
     /** Visits with one main a calendar week (Monday–Sunday). */
     perWeek: z.number().int().min(1),
+  }),
+  /** The parts of the scene photo's prompt shared by every place (docs/11 §12, T13-04), in English. */
+  photo: z.strictObject({
+    /** Put before the prompt: attach a picture of her. */
+    attach: z.string().min(10),
+    /** The photo's style. */
+    style: z.string().min(10),
+    /** The rules; `{cover}` and `{tier}` are filled in. */
+    rules: z.string().includes('{cover}').includes('{tier}'),
+    /** The line to add when an image AI refuses. */
+    softer: z.string().min(10),
   }),
 });
 export type Venues = z.infer<typeof VenuesSchema>;

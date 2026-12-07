@@ -2216,5 +2216,17 @@
   "scenePhoto.open": "{label}を全画面で見る",
   "scenePhoto.alt": "{name}・{spot}の写真",
   "bulkAdd.scenes": "場面の写真 {n} 枚を入れました（アルバムの「場面の写真」）。",
-  "transfer.scenesImported": "場面の写真 {n} 枚。"
+  "transfer.scenesImported": "場面の写真 {n} 枚。",
+  "scenePhoto.promptHelp": "① 参考画像を書き出す → ② プロンプトをコピー → ③ 外の画像生成 AI に参考画像を添付してプロンプトを貼る → ④ できた写真を「写真を取り込む」。断られたら、プロンプトの最後の「IF REFUSED」の一言を足してください。",
+  "scenePhoto.exportRefs": "参考画像を書き出す",
+  "scenePhoto.copy": "プロンプトをコピー",
+  "scenePhoto.showPrompt": "プロンプトを見る",
+  "scenePhoto.reshuffle": "ほかのしぐさにする",
+  "scenePhoto.copied": "プロンプトをコピーしました。",
+  "scenePhoto.copyFailed": "コピーできませんでした。「プロンプトを見る」から選んでコピーしてください。",
+  "scenePhoto.noRefs": "参考にする絵がありません。先にこの子の基本絵を入れてください。",
+  "scenePhoto.noExport": "このプレビューでは書き出せません（デスクトップと iPhone のアプリで使えます）。",
+  "scenePhoto.exported": "参考画像を書き出しました：{dir}",
+  "scenePhoto.exportedPhone": "参考画像を書き出しました。「ファイル」アプリの ÉTOILE → scene_refs → {key} にあります。",
+  "scenePhoto.failed": "うまくいきませんでした：{error}"
 }

@@ -93,6 +93,16 @@ describe('intimate spots (ADR-018)', () => {
     const cat = ((await runJob({ kind: 'sceneCatalog' }, db)) as { data: SceneCatalog }).data;
     expect(cat.venues.map((v) => v.id)).toEqual(['sauna', 'pool', 'jacuzzi', 'massage', 'nightpool', 'spa']);
     expect(cat.characters.some((c) => c.key === 'eva' && c.firstName === 'Eva')).toBe(true);
+    // The scene photo's prompt (T13-04): the place's sheet, her looks and the save's FACE SHEET.
+    await db.execBatch([{ sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('faceSheet:eva', 'soft oval face, green eyes')" }]);
+    const prompt = ((await runJob({ kind: 'scenePrompt', character: 'eva', venue: 'sauna', seed: 'x' }, db)) as { data: string }).data;
+    const sauna = content().venues.venues.find((v) => v.id === 'sauna')!;
+    expect(prompt.startsWith(content().venues.photo.attach)).toBe(true);
+    expect(prompt).toContain(`PLACE: ${sauna.photo.setting}`);
+    expect(prompt).toContain('FACE SHEET (keep this exact face): soft oval face, green eyes');
+    expect(prompt).toContain('fan-service level 2 of 3');
+    const towel = ((await runJob({ kind: 'scenePrompt', character: 'eva', venue: 'spa', seed: 'x' }, db)) as { data: string }).data;
+    expect(towel).toContain('a bath towel wrapped securely');
     const f = ((await runJob({ kind: 'finance' }, db)) as { data: FinanceData }).data;
     expect(f.recovery).toMatchObject({ level: 1, max: 4, upkeep: 0, venues: ['サウナ'] });
     const g = ((await runJob({ kind: 'upgradeRecovery' }, db)) as { data: FinanceData }).data;

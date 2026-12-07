@@ -237,5 +237,8 @@ mod tests {
         remove(&lib, "mio", "spa", 2).unwrap();
         assert_eq!(list(&lib).unwrap().len(), 1);
         assert!(collab::find_in(&dir, "scenes", &b.hash).is_none());
+        // A scene photo can be written out as a reference picture (T13-04).
+        let out = collab::export_refs_to(&dir, &dir.join("scene_refs").join("mio"), &[("mio_spa_01".into(), a.hash.clone())]).unwrap();
+        assert!(out.join("mio_spa_01.png").exists());
     }
 }
