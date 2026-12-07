@@ -35,10 +35,23 @@
   "catchphraseJa": "見とれてた？",
   "storyJa": "見た目で判断されることへの反発と、実力での証明。",
   "looks": {
-    "hairJa": "黒のロングにハイライト",
-    "eyesJa": "琥珀色",
+    "hairJa": "長い鮮やかなマゼンタ（染め）の、つややかなウェーブ",
+    "eyesJa": "ローズピンクの、眠たげな流し目",
+    "skinJa": "色白。片目の下にほくろ",
+    "bodyJa": "とても豊かな曲線",
     "vibeJa": "華やかなメイクと自信に満ちた笑み",
-    "en": "long black hair with highlights, amber eyes, glamorous makeup, confident smile"
+    "en": "long, glossy vivid magenta waves (dyed), sleepy half-lidded rose-pink eyes, fair skin with a beauty mark under one eye, glamorous makeup, a very curvy figure, a confident, teasing smile"
+  },
+  "appearance": {
+    "hairColor": "PINK",
+    "hairStyle": "WAVY",
+    "hairLength": "LONG",
+    "eyeColor": "BROWN",
+    "skinTone": 2,
+    "build": "ATHLETIC",
+    "features": [
+      "BEAUTY_MARK"
+    ]
   },
   "dateLikes": [
     "shopping",

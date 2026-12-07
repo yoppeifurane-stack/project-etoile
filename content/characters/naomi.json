@@ -36,21 +36,23 @@
   "catchphraseJa": "規則は守るためにあるの",
   "storyJa": "エヴァのブラインドサイドを守る盾。チームのためなら規則を破ってもいいと知っていく。",
   "looks": {
-    "hairJa": "黒い巻き髪のポニーテール",
+    "hairJa": "長い黒の巻き髪（下ろすか、ポニーテール）",
     "eyesJa": "濃い茶色",
-    "skinJa": "褐色、オフでは眼鏡",
-    "bodyJa": "長身、くびれ、とても大きな胸と丸い腰",
+    "skinJa": "あたたかい小麦色の肌（ミックス）。オフでは眼鏡",
+    "bodyJa": "長身で細身。くびれ、大きな胸と丸い腰",
     "vibeJa": "きっちりした身なりと、まっすぐなまなざし",
-    "en": "black curly hair in a ponytail, dark brown eyes, deep brown skin, glasses when off the field, tall with a narrow waist, very large bust and round hips, neat and earnest"
+    "en": "long black curly hair worn down or in a ponytail, dark brown eyes, warm light-brown skin (mixed heritage), glasses when off the field, tall and slim with a narrow waist, large bust and round hips, neat and earnest"
   },
   "appearance": {
     "hairColor": "BLACK",
-    "hairStyle": "HIGH_PONYTAIL",
+    "hairStyle": "CURLY",
     "hairLength": "LONG",
     "eyeColor": "DARK_BROWN",
-    "skinTone": 8,
-    "build": "STRONG",
-    "features": []
+    "skinTone": 5,
+    "build": "SLIM",
+    "features": [
+      "GLASSES"
+    ]
   },
   "ability": "SIG_BLIND_SIDE",
   "dateLikes": [

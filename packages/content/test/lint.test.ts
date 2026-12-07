@@ -174,3 +174,14 @@ describe('lintContent on broken content', () => {
     assert.ok(issues.some((i) => i.severity === 'warning' && i.message.includes('skipped')));
   });
 });
+
+describe('main characters look like adults (T7-28)', () => {
+  it('finds the words that make a description look young, not ordinary ones', async () => {
+    const { youthfulWord } = await import('../src/lint.ts');
+    assert.equal(youthfulWord('curvy petite figure'), 'petite');
+    assert.equal(youthfulWord('a Teen idol look'), 'Teen');
+    assert.equal(youthfulWord('a young-looking face'), 'young-looking');
+    assert.equal(youthfulWord('long strawberry-blonde waves, a calm, warm big-sister smile'), undefined);
+    assert.equal(youthfulWord('a glamorous showgirl dress'), undefined);
+  });
+});

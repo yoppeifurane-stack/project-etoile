@@ -14,6 +14,8 @@ const chars = readdirSync(dir)
   .sort()
   .map((f) => JSON.parse(readFileSync(new URL(f, dir), 'utf8')) as { id: string; role: string; appearance?: Appearance });
 
+const RANK = { SHORT: 0, MEDIUM: 1, LONG: 2 } as const;
+
 describe("the main characters' faces", () => {
   it('values of the generator, the length of the style; a portrait draws', () => {
     const withFace = chars.filter((c) => c.appearance);
@@ -21,7 +23,8 @@ describe("the main characters' faces", () => {
     for (const { id, appearance: a } of withFace) {
       assert.ok(HAIR_COLORS.includes(a!.hairColor), `${id} hair color`);
       assert.ok(HAIR_STYLES.includes(a!.hairStyle), `${id} hair style`);
-      assert.equal(LENGTH_OF[a!.hairStyle], a!.hairLength, `${id} hair length`);
+      // The style's length, or longer (T7-28: naomi's long curls; docs/11 §5.1 keeps the length as its own item).
+      assert.ok(RANK[a!.hairLength] >= RANK[LENGTH_OF[a!.hairStyle]], `${id} hair length`);
       assert.ok(EYE_COLORS.includes(a!.eyeColor), `${id} eyes`);
       for (const f of a!.features) assert.ok(FEATURES.includes(f), `${id} ${f}`);
       assert.match(portraitSvg({ seed: 1, appearance: a!, colors: { primary: '#123456', secondary: '#ffffff' } }), /^<svg/);

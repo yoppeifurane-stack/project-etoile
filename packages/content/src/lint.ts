@@ -174,6 +174,16 @@ function checkSceneLines(venues: Venues, s: SceneLines): { file: string; where: 
  * character's position has a unit.
  * @see docs/02_gdd.md §10.11
  */
+/**
+ * A word in an English description that makes a character look young (T7-28): petite, girl,
+ * young-looking, teen, childlike and the like; undefined when there is none.
+ * @see docs/02 (the events' rules: every main character is a 20-year-old adult)
+ */
+export function youthfulWord(en: string): string | undefined {
+  const m = /\b(petite|girls?|girlish|young-looking|youthful|teens?|teenage|teenager|childlike|child|kid|loli|baby-faced|schoolgirl)\b/i.exec(en);
+  return m?.[1];
+}
+
 export function checkCollab(c: CollabContent, mains: readonly { id: string; position: string }[]): LintIssue[] {
   const out: LintIssue[] = [];
   const err = (file: string, where: string, message: string) => out.push({ severity: 'error', file: `collab/${file}`, where, message });
@@ -648,6 +658,10 @@ function analyze(files: readonly ContentFile[]): {
     ...loaded.characters
       .filter((ch) => ch.role === 'MAIN' && ch.looks.en === undefined)
       .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'looks.en', message: 'a MAIN character needs her looks in English (the memorial prompts)' })),
+    // T7-28: the prompts never make her look young (every main is a 20-year-old adult, docs/02).
+    ...loaded.characters
+      .filter((ch) => ch.role === 'MAIN' && youthfulWord(ch.looks.en ?? '') !== undefined)
+      .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'looks.en', message: `a word that makes her look young: ${youthfulWord(ch.looks.en ?? '')}` })),
     ...loaded.characters
       .filter((ch) => ch.jersey !== undefined && loaded.characters.some((o) => o.id !== ch.id && o.role === 'MAIN' && o.jersey === ch.jersey))
       .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'jersey', message: `number ${ch.jersey} is another main character's` })),

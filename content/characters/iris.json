@@ -35,12 +35,12 @@
   "catchphraseJa": "星の並びは悪くない",
   "storyJa": "サッカーからの転向。決勝キックの重圧。",
   "looks": {
-    "hairJa": "長い水色（染め）に銀のハイライト、紫のリボン",
+    "hairJa": "長い銀白の髪（ほのかに青みがかる、染め）、紫のリボン",
     "eyesJa": "光を宿す琥珀",
     "skinJa": "真珠のような光を帯びた白い肌、淡い銀のまつ毛",
     "bodyJa": "長身、細身。とても大きな胸",
     "vibeJa": "どこか遠くを見ているような、静かな雰囲気",
-    "en": "long dyed pale-blue hair with silver highlights and a purple ribbon, luminous amber eyes, pearly pale skin with faint silver eyelashes, tall and slender with a very large bust, quiet faraway air"
+    "en": "long dyed silver-white hair with a faint icy-blue sheen and a purple ribbon, luminous amber eyes, pearly pale skin with faint silver eyelashes, tall and slender with a very large bust, quiet faraway air"
   },
   "appearance": {
     "hairColor": "PLATINUM",
