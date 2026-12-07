@@ -143,4 +143,39 @@ describe('the staff: the assistant GM (T9-08)', () => {
     expect(prompt).toMatch(/adult woman aged 20.*short copper bob hair, green eyes.*small gold star stud earrings.*royal purple, white and gold.*narrow face, freckles, upper body, 3:4, clean background$/);
     expect(prompt).not.toMatch(/glasses/);
   });
+
+  it('her face frames: the editor opens on a new base picture and again from it; saved as her icon and card', async () => {
+    const lib = memoryArtLibrary();
+    render(
+      <ArtContext.Provider value={lib}>
+        <Characters data={data} album={{ characters: [] }} />
+      </ArtContext.Provider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /エレーヌ/ }));
+    fireEvent.change(screen.getByLabelText('画像を選ぶ（複数可）'), { target: { files: [file('helene_main.png', png(), 1)] } });
+    await screen.findByRole('list', { name: /割り当て/ });
+    fireEvent.click(screen.getByRole('button', { name: /反映/ }));
+    // Right after the base picture: the frames on it, with the previews.
+    let editor = await screen.findByRole('region', { name: '顔の枠を直す' });
+    expect(within(editor).getByText('案内とヘルプの顔')).toBeTruthy();
+    const before = JSON.parse((await lib.presets('assistant')).find((p) => p.slot === 'CARD')!.cropJson!) as { y: number; h: number };
+    fireEvent.click(within(editor).getByRole('radio', { name: 'カード（3:4）' }));
+    fireEvent.keyDown(within(editor).getByRole('application'), { key: 'ArrowDown' });
+    fireEvent.change(within(editor).getByRole('slider'), { target: { value: '50' } });
+    fireEvent.click(within(editor).getByRole('button', { name: '保存' }));
+    await waitFor(() => expect(screen.queryByRole('region', { name: '顔の枠を直す' })).toBeNull());
+    const after = await lib.presets('assistant');
+    expect(after.map((p) => `${p.slot}:${p.variant}`)).toEqual(['CARD:', 'ICON:', 'MAIN:']);
+    const card = JSON.parse(after.find((p) => p.slot === 'CARD')!.cropJson!) as { y: number; h: number };
+    expect(card.h).not.toBeCloseTo(before.h, 3);
+    expect(after.find((p) => p.slot === 'MAIN')!.cropJson).toBeNull();
+
+    // Again from her picture: it starts from the saved card; 「やめる」 keeps it.
+    fireEvent.click(screen.getByRole('button', { name: 'メインの顔の枠を直す' }));
+    editor = await screen.findByRole('region', { name: '顔の枠を直す' });
+    fireEvent.click(within(editor).getByRole('radio', { name: 'カード（3:4）' }));
+    expect((within(editor).getByRole('slider') as HTMLInputElement).value).toBe('50');
+    fireEvent.click(within(editor).getByRole('button', { name: 'やめる' }));
+    expect(screen.queryByRole('region', { name: '顔の枠を直す' })).toBeNull();
+  });
 });
