@@ -2115,8 +2115,8 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "休日の街。フードトラックの列に並んでいた{A}が、GMに気づいて大きく手を振った。",
-          "location": "city"
+          "textJa": "休日のサン・マルタン運河。フードトラックの列に並んでいた{A}が、GMに気づいて大きく手を振った。",
+          "location": "city_canal"
         },
         {
           "speaker": "A",
@@ -3581,12 +3581,12 @@
         },
         {
           "speaker": "A",
-          "textJa": "到着時刻と試合開始から逆算すると、機内で寝るのは後半の二時間が最適です。",
+          "textJa": "ニューヨークとの時差は六時間。到着時刻と試合開始から逆算すると、コンコルドの三時間半のうち、寝るのは後半の一時間半が最適です。",
           "expression": "SERIOUS"
         },
         {
           "speaker": "A",
-          "textJa": "カフェインは着陸の四時間前まで。……誰も頼んでないのは知ってます。",
+          "textJa": "カフェインは離陸の前まで。……誰も頼んでないのは知ってます。",
           "expression": "NORMAL"
         }
       ],
@@ -4161,7 +4161,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "遠征のバス。後ろの席から、ノリのいい曲が流れはじめた。",
+          "textJa": "遠征先の空港からホテルへ向かうバス。後ろの席から、ノリのいい曲が流れはじめた。",
           "location": "city"
         },
         {
@@ -4453,8 +4453,8 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "休日の街。{A}がファンに囲まれて、一緒に写真を撮っていた。",
-          "location": "city"
+          "textJa": "休日のシャンゼリゼ。{A}がファンに囲まれて、一緒に写真を撮っていた。",
+          "location": "city_champs"
         },
         {
           "speaker": "A",
@@ -4484,7 +4484,7 @@
           "reply": [
             {
               "speaker": "A",
-              "textJa": "はい、ラスベガスの〜……！ GM、ちゃんと笑って！",
+              "textJa": "はい、エトワルの〜……！ GM、ちゃんと笑って！",
               "expression": "SMILE"
             }
           ]

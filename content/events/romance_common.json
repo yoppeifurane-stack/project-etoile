@@ -34,7 +34,7 @@
         {
           "speaker": "NARRATION",
           "textJa": "仕事を終えて球団事務所を出ると、通りの向こうで{A}が手を振っていた。今日は、ふたりが付き合い始めた日だ。",
-          "location": "city"
+          "location": "city_champs"
         },
         {
           "speaker": "A",
