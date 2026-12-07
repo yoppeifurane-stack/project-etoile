@@ -44,6 +44,9 @@ async function outing(db: SqlExecutor, partner: string, spotId: string): Promise
     [Number(partner.slice(1))],
   );
   if (!p) throw new Error(`${partner} is not on the club`);
+  // Hurt, she cannot go out today (T12-17: her card is dark).
+  const [hurt] = await db.query('SELECT 1 AS x FROM injuries WHERE player_id = ? AND resolved = 0 LIMIT 1', [Number(partner.slice(1))]);
+  if (hurt) throw new Error(`${partner} is hurt`);
   const def = p['content_key'] === null ? undefined : content().characters.find((c) => c.id === String(p['content_key']));
   const seed = parseSeed((await turnState(db)).masterSeed);
   const r = dateResult(

@@ -1188,7 +1188,7 @@ export function App({
                 {t('stage.back')}
               </button>
               {notice && <p role="status">{notice}</p>}
-              <Dashboard data={data} busy={busy} onWatch={watch} onAdvance={advance} />
+              <Dashboard data={data} busy={busy} onWatch={watch} onAdvance={advance} ranks={stage?.team?.ranks} />
             </>
           ) : (
             <p>{t('app.loading')}</p>

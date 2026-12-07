@@ -1,6 +1,6 @@
 /** T6-05: the stage (docs/06 §4.0). */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { DashboardData, StageData } from '../ipc/protocol.ts';
 import { Stage } from './Stage.tsx';
 import { director } from '../scene/director.ts';
@@ -53,8 +53,9 @@ const base: StageData = {
   settings: { fanService: 1, romance: 1, display: 'FULL', difficulty: 'NORMAL', partners: 'MANY' },
   outing: {
     partners: [
-      { playerId: 'P12', name: 'ソフィー', position: 'WR', level: 2, unique: true },
-      { playerId: 'P40', name: 'Dana Kim', position: 'CB', level: 1, unique: false },
+      { playerId: 'P12', name: 'ソフィー', position: 'WR', level: 2, unique: true, dating: true, portrait: { seed: 12, appearance: {} as never } },
+      { playerId: 'P40', name: 'Dana Kim', position: 'CB', level: 1, unique: false, portrait: { seed: 40, appearance: {} as never } },
+      { playerId: 'P41', name: 'Eve Lin', position: 'S', level: 1, unique: false, away: 'INJURED', portrait: { seed: 41, appearance: {} as never } },
     ],
     spots: [
       { id: 'cafe', name: 'カフェ', location: 'cafe' },
@@ -97,14 +98,9 @@ describe('the stage (T6-05)', () => {
     // T12-03: the days to the game big, the team at the side (five ranks, the fatigue, the morale's face).
     expect(stage.querySelector('.home-countdown .big-num')!.textContent).toBe('5');
     expect(stage.querySelector('.home-countdown')!.getAttribute('aria-label')).toContain('vs DEN（アウェイ）あと5日');
-    const team = screen.getByRole('button', { name: 'チームの状況' });
-    expect([...team.querySelectorAll('.home-rank')].map((e) => e.getAttribute('aria-label'))).toEqual([
-      '攻撃 B（72）',
-      '守備 C（64）',
-      'キック D（55）',
-      '層の厚さ E（48）',
-      '戦術理解 A（81）',
-    ]);
+    // T12-17: no ranks and no contracts on the home (the team's state and the contracts screen tell them).
+    expect(stage.querySelector('.home-rank')).toBeNull();
+    expect(stage.textContent).not.toContain('契約：');
     // T12-13: the stamina (100 − the fatigue) and the morale in a band of their own; the week's plan.
     expect(stage.querySelector('.home-status [role=meter]')!.getAttribute('aria-valuenow')).toBe('65');
     expect(stage.querySelector('.home-status .ds-morale')).toBeTruthy();
@@ -118,8 +114,6 @@ describe('the stage (T6-05)', () => {
     expect(screen.getByRole('log').querySelector('.ds-bubble')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /負傷：Mio Sato（2週）/ }));
     expect(h.onOpen).toHaveBeenLastCalledWith('ROSTER');
-    fireEvent.click(screen.getByRole('button', { name: /契約/ }));
-    expect(h.onOpen).toHaveBeenLastCalledWith('CONTRACTS');
     fireEvent.click(screen.getByRole('button', { name: '会話' }));
     expect(h.onAction).toHaveBeenLastCalledWith('TALK');
     fireEvent.click(screen.getByRole('button', { name: '休む' }));
@@ -129,6 +123,7 @@ describe('the stage (T6-05)', () => {
     expect(h.onOpen).toHaveBeenLastCalledWith('VOCABULARY');
     fireEvent.click(screen.getByRole('button', { name: '経営' }));
     expect(h.onOpen).toHaveBeenLastCalledWith('CONTRACTS');
+    // The stamina and morale band opens the team's state (its ranks there).
     fireEvent.click(screen.getByRole('button', { name: 'チームの状況' }));
     expect(h.onOpen).toHaveBeenLastCalledWith('DASHBOARD_DETAIL');
     fireEvent.click(screen.getByRole('button', { name: /次の予定へ/ }));
@@ -174,16 +169,32 @@ describe('the stage (T6-05)', () => {
 });
 
 describe('an outing (T6-10)', () => {
-  it('whom, then where; romance 0 calls it 「お出かけ」', () => {
+  it('its own screen of picture cards (T12-17): whom (hearts, the lovers, dark when she cannot go), then where; 「戻る」; romance 0 calls it 「お出かけ」', () => {
     const h = show();
     fireEvent.click(screen.getByRole('button', { name: '外出・デート' }));
-    expect(screen.getByRole('dialog', { name: '誰を誘う？' })).toBeTruthy();
-    // while arranging it, the commands step aside (T11-01)
-    expect(screen.getByRole('region', { name: '舞台' }).classList.contains('talking')).toBe(true);
-    expect(screen.getByRole('button', { name: '休む' })).toHaveProperty('disabled', true);
+    const pick = screen.getByRole('region', { name: '誰を誘う？' });
+    // the home steps aside: its commands are gone
+    expect(screen.queryByRole('button', { name: '休む' })).toBeNull();
+    const cards = [...pick.querySelectorAll('.outing-card')] as HTMLButtonElement[];
+    expect(cards.map((c) => c.getAttribute('aria-label'))).toEqual(['ソフィー・WR・Lv2・恋人', 'Dana Kim・CB・Lv1', 'Eve Lin・S・Lv1・けが']);
+    expect(cards[0]!.classList.contains('main')).toBe(true);
+    expect(cards[0]!.querySelector('.outing-lover')).toBeTruthy();
+    expect(cards[0]!.querySelectorAll('.ds-hearts .on')).toHaveLength(2);
+    expect(cards[2]!.disabled).toBe(true);
+    expect(cards[2]!.classList.contains('away')).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: /Dana Kim/ }));
+    const where = screen.getByRole('region', { name: 'どこへ行く？' });
+    expect(where.querySelectorAll('.outing-spot')).toHaveLength(2);
+    fireEvent.click(within(where).getByRole('button', { name: /戻る/ }));
+    expect(screen.getByRole('region', { name: '誰を誘う？' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Dana Kim/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Dana Kimと水族館へ' }));
     expect(h.onOuting).toHaveBeenLastCalledWith('P40', 'aquarium');
+    // back on the home
+    expect(screen.getByRole('button', { name: '休む' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '外出・デート' }));
+    fireEvent.click(screen.getByRole('button', { name: /戻る/ }));
+    expect(screen.getByRole('button', { name: '休む' })).toBeTruthy();
     cleanup();
     show({ ...base, settings: { fanService: 0, romance: 0, display: 'FULL', difficulty: 'NORMAL', partners: 'MANY' } });
     expect(screen.getByRole('button', { name: 'お出かけ' })).toBeTruthy();

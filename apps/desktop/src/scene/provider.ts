@@ -5,7 +5,7 @@
  * @see docs/12_assets.md §6, §7
  */
 import {
-  newResolveState, markFailed, parseName, resolveBg, resolveBgm, resolveOne,
+  bgCandidates, newResolveState, markFailed, parseName, resolveBg, resolveBgm, resolveOne,
   type BgResult, type BgmResult, type Orientation, type Manifest, type ManifestEntry, type Prompts, type ResolveState, type Scenes, type Vocabulary,
 } from '@etoile/assets';
 import manifestJson from '../../../../content/assets/manifest.generated.json';
@@ -50,6 +50,18 @@ export class AssetProvider {
     const p = parseName('bg', `${name}.webp`, this.vocabulary);
     if (!p.ok) return { kind: 'gradient' };
     return resolveBg(this.manifest, this.vocabulary, this.state, p.parts.location!, p.parts.time!, p.parts.weather ?? '', screen);
+  }
+
+  /**
+   * A place's picture for a small card (T12-17, the outing's spots): the first usable file of the
+   * place's fallbacks, without moving any rotation; undefined for none (the card uses the gradient).
+   */
+  thumb(location: string, time: string): string | undefined {
+    for (const key of bgCandidates(location, time, '', this.vocabulary)) {
+      const e = (this.manifest.bg[key] ?? []).find((x) => !this.state.failed.has(x.file));
+      if (e) return this.url(e.file);
+    }
+    return undefined;
   }
 
   /** Music by its name (`scene[_mood]`), given the key playing now. */

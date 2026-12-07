@@ -632,7 +632,7 @@ async function main() {
           // On to the next week: the first growth of the season by week 1 → 2 at the latest (T10-08;
           // since T12-04 the preseason's week can already bring one).
           await page.locator('.tabbar button', { hasText: /^ホーム$/ }).click();
-          await page.evaluate(() => { const b = document.querySelector<HTMLElement>('.stage-team'); b?.click(); return Boolean(b); });
+          await page.evaluate(() => { const b = document.querySelector<HTMLElement>('.home-status'); b?.click(); return Boolean(b); });
           await page.getByRole('button', { name: /^次へ進む/ }).click({ timeout: 120_000 });
           if (!grew) await page.locator('.week-growth').waitFor({ timeout: 120_000 }).catch(() => {});
           await growth();

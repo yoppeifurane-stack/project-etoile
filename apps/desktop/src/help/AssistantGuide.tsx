@@ -5,6 +5,7 @@
  * @see docs/02_gdd.md §15
  */
 import { useEffect, useRef, useState } from 'react';
+import { useTapAnywhere } from '../ui/tapAnywhere.ts';
 import { KEY_LAYER, stepKeys, useKeyLayer } from '../a11y/keys.ts';
 import type { ClubRef } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
@@ -75,6 +76,8 @@ export function AssistantGuide({
   useEffect(() => onFace?.(face), [face, onFace]);
   // Enter/Space reads on (T9-07): on the stage as a dialogue box; over a screen as the screen's own.
   const ref = useRef<HTMLDivElement>(null);
+  // On the stage a tap anywhere reads on (T12-17); the last line waits for 「わかった」.
+  useTapAnywhere(variant === 'stage' && !last, () => setAt((n) => Math.min(n + 1, lines.length - 1)), at);
   useKeyLayer(variant === 'stage' ? KEY_LAYER.dialogue : KEY_LAYER.screen, (e) => stepKeys(e, ref.current, { next: go }));
   const box = (
     <div

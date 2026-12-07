@@ -1740,7 +1740,7 @@ export interface StageData {
   readonly settings: GameSettings;
   /** An action slot: whom the GM can take out, and where (docs/02 §11.9, T6-10). */
   readonly outing?: {
-    readonly partners: readonly { readonly playerId: string; readonly name: string; readonly position: string; readonly level: number; readonly unique: boolean }[];
+    readonly partners: readonly OutingPartner[];
     readonly spots: readonly { readonly id: string; readonly name: string; readonly location: string }[];
   };
   /** An action slot: the intimate spots, who is there and who invites the GM (ADR-018, docs/02 §11.13). */
@@ -1773,6 +1773,19 @@ export interface VenueView {
   readonly locked?: 'FACILITY' | 'FAN_SERVICE';
   /** The mains there today; `invites` = she asks the GM to come. */
   readonly present: readonly (EventView['cast'][string] & { readonly invites: boolean })[];
+}
+
+/** Someone the GM can take out (T6-10), on a picture card (T12-17). */
+export interface OutingPartner extends MatchFace {
+  readonly playerId: string;
+  readonly name: string;
+  readonly position: string;
+  readonly level: number;
+  readonly unique: boolean;
+  /** Going out with the GM (T7-17): the lovers' mark on her card. */
+  readonly dating?: boolean;
+  /** Why she cannot go today (her card dark): an injury. */
+  readonly away?: 'INJURED';
 }
 
 /** The album and the recollection (T6-07, docs/02 §11.12), by character. */

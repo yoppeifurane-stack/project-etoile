@@ -55,4 +55,10 @@ describe('the dashboard (T12-16)', () => {
     expect(advance).toHaveBeenCalledWith(true);
     expect(screen.getByRole('button', { name: '観戦する' }).classList.contains('ds-btn')).toBe(true);
   });
+
+  it("the team's five ranks are here (T12-17: off the home)", () => {
+    render(<Dashboard data={data} ranks={[{ key: 'OFF', value: 72, rank: 'B' }, { key: 'TACTICS', value: 81, rank: 'A' }]} />);
+    const list = screen.getByRole('list', { name: 'チームの力' });
+    expect([...list.querySelectorAll('li')].map((li) => li.getAttribute('aria-label'))).toEqual(['攻撃 B（72）', '戦術理解 A（81）']);
+  });
 });

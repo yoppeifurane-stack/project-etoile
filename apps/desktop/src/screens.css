@@ -59,6 +59,11 @@
 }
 .ds-home .home-status {
   display: flex;
+  width: auto;
+  min-height: 44px;
+  color: var(--ds-ink);
+  font: inherit;
+  text-align: left;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -76,9 +81,11 @@
 
 /* The middle: her picture big; the ranks top left, the record and the cash top right; her name and
    her words over its foot (the talk row overlaps it). */
+/* T12-17: the picture has the room between the week's strip and her name, words and commands —
+   however many rows the commands take, she is never under them. */
 .ds-home .stage-middle {
   position: relative;
-  grid-row: 4 / 6;
+  grid-row: 4;
   grid-column: 1;
   display: block;
   min-height: 0;
@@ -97,6 +104,13 @@
   max-width: 100%;
   object-fit: contain;
   object-position: bottom;
+}
+/* The imported base picture fills the room, cut around her face (the focal point, T12-17). */
+.ds-home .stage-picture .stage-art-main {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
 }
 .ds-home .stage-team {
   position: absolute;
@@ -138,7 +152,7 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 4px;
-  max-width: 52%;
+  max-width: 46%;
 }
 .ds-home .home-tag {
   padding: 2px 10px;
@@ -179,7 +193,7 @@
 .ds-home .stage-picture-only {
   position: absolute;
   right: 12px;
-  bottom: calc(var(--talk-h, 96px) + 8px);
+  bottom: 8px;
   z-index: 2;
   display: grid;
   place-items: center;
@@ -1298,6 +1312,10 @@
 .ds-home.in-event > .stage-main {
   display: none;
 }
+/* In an event the picture has the whole screen (the words over its foot; her face stays above them). */
+.ds-home.in-event .stage-middle {
+  grid-row: 1 / -1;
+}
 .ds-home .event-dialogue .event-tools .ds-picker-round {
   color: var(--ds-violet-2);
   border: 2px solid var(--ds-rim);
@@ -2364,4 +2382,144 @@
   align-items: center;
   gap: 4px;
   font-size: 0.85rem;
+}
+
+/* ===== The outing (T12-17, §4.0): its own screen of picture cards over the home ===== */
+.stage.ds-home.outing-stage {
+  grid-template-rows: minmax(0, 1fr);
+}
+.outing-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding-top: 4px;
+  /* Thirteen places do not fit a short phone (the SE): the list scrolls (T12-18 makes it the rule). */
+  overflow-y: auto;
+}
+.outing-screen .ds-pagenav .page-count {
+  padding: 2px 12px;
+  border-radius: var(--ds-r-pill);
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--ds-ink);
+}
+.outing-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.outing-top h2 {
+  flex: 1;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 2px solid var(--ds-rim-soft);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+.outing-top .outing-kind {
+  display: none;
+}
+.outing-back {
+  flex: none;
+  min-height: 44px;
+}
+.outing-who {
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  font-weight: 700;
+}
+.outing-card:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.outing-card.away .team-card-picture {
+  filter: grayscale(0.8) brightness(0.55);
+}
+.outing-card.away .team-card-band {
+  background: linear-gradient(180deg, rgba(30, 30, 40, 0), rgba(30, 30, 40, 0.9) 30%);
+}
+.outing-away {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 2px 10px;
+  border-radius: var(--ds-r-pill);
+  background: #ffffff;
+  color: var(--ds-ink);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.outing-lover {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 6px;
+  border-radius: var(--ds-r-pill);
+  background: var(--ds-bond-ink);
+  color: #ffffff;
+  font-size: 0.64rem;
+  font-weight: 800;
+}
+.outing-lover .icon {
+  fill: currentColor;
+}
+.outing-level {
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.outing-spots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.outing-spot {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 72px;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--ds-rim);
+  border-radius: 14px;
+  box-shadow: 0 3px 0 var(--ds-white-edge);
+}
+.outing-spot-thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.outing-spot-name {
+  position: relative;
+  width: 100%;
+  padding: 2px 6px 4px;
+  background: linear-gradient(180deg, rgba(46, 38, 69, 0), rgba(46, 38, 69, 0.85) 35%);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-align: left;
+}
+.outing-invites {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.outing-invites .outing-spot {
+  aspect-ratio: auto;
+  min-height: 56px;
+}
+@media (min-width: 701px) {
+  .outing-spots {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }

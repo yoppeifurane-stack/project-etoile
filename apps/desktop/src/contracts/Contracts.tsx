@@ -75,6 +75,7 @@ export function Contracts({
                 <span className="mg-row-name">{p.name}</span>
                 {p.practice && <span className="ds-chip-static">{t('contracts.practice')}</span>}
                 {p.yearsLeft === 0 && <span className="ds-chip-static mg-chip-warn">{t('contracts.expired')}</span>}
+                {p.yearsLeft === 1 && <span className="ds-chip-static">{t('contracts.lastSeason')}</span>}
               </span>
               <span className="mg-meta">
                 <span className="ds-num">{p.position}</span>
