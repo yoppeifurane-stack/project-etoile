@@ -47,6 +47,8 @@ export const VocabItemSchema = z
     notes: Text.optional(),
     freqRank: z.number().int().positive().optional(),
     tags: z.array(Text).optional(),
+    /** The Paris deck (T15-06): the outing spot (`dates.json`) whose district the word opens. */
+    district: z.string().regex(/^[a-z_]+$/).optional(),
   })
   .superRefine((x, ctx) => {
     if (x.gender !== undefined && x.pos !== 'n')

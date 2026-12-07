@@ -25,6 +25,7 @@ import {
   enabledItems,
   learnedItems,
   learnedWords,
+  learnedOfDeck,
   partnerKey,
   rankSeen,
   setPartnerKey,
@@ -66,6 +67,7 @@ import {
 } from '@etoile/persistence';
 import type { CollabProposal } from '@etoile/learning';
 import { learningNumbers, prepareLearning } from './setup.ts';
+import { PARIS_DECK, parisMapOf, wordsOfSpot, type DistrictView } from './paris.ts';
 
 /** The device's local date 'YYYY-MM-DD'. */
 export const localDateOf = (d: Date) =>
@@ -143,7 +145,9 @@ export interface LearningApi {
   /** Adds new cards for today (no card of today left, T15-02); false at the setting's bound. */
   addNewToday(count: number): Promise<boolean>;
   /** Practice cards of the words last answered right (a locked scene with no card left, T15-03; no points, no topic). */
-  practice(count: number): Promise<QueueCard[]>;
+  practice(count: number, spot?: string): Promise<QueueCard[]>;
+  /** The Paris map (T15-06): the districts, their words and which are open. */
+  parisMap(): Promise<DistrictView[]>;
 }
 
 /** Today's collab picture and the index of the line said with it (T12-10). */
@@ -224,7 +228,8 @@ export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date(
     useTopics: async (count, action, save, first) => (await ready(), useTopics(db, { count, action, save, now: now(), ...(first !== undefined ? { first } : {}) }, cfg.topics)),
     returnTopics: (ids) => returnTopics(db, ids),
     addNewToday: async (count) => (await ready(), addNewCardsToday(db, day(), count, cfg)),
-    practice: async (count) => (await ready(), practiceCards(db, count)),
+    practice: async (count, spot) => (await ready(), practiceCards(db, count, spot ? wordsOfSpot(spot) : [])),
+    parisMap: async () => (await ready(), parisMapOf(await learnedOfDeck(db, PARIS_DECK, cfg.rank))),
     todayArt: async () => {
       await ready();
       const got = await collabToday(db, day());

@@ -1,0 +1,2645 @@
+{
+  "version": "1.0.0",
+  "id": "paris",
+  "name": "パリの街",
+  "cefr": "A2",
+  "source": "Made for this project (T15-06): about ten words for each outing spot in Paris. Translations, IPA and examples written by the developer.",
+  "license": "CC BY 4.0",
+  "items": [
+    {
+      "id": "pa-0001",
+      "lemma": "horloge",
+      "pos": "n",
+      "gender": "f",
+      "plural": "horloges",
+      "ipa": "ɔʁlɔʒ",
+      "meanings": [
+        "大時計",
+        "（掛け・置き）時計"
+      ],
+      "exampleFr": "Derrière la grande horloge, on voit la Seine.",
+      "exampleForm": "horloge",
+      "exampleJa": "大時計の向こうにセーヌが見える。",
+      "notes": "腕時計は montre",
+      "freqRank": 10,
+      "district": "museum"
+    },
+    {
+      "id": "pa-0002",
+      "lemma": "audioguide",
+      "pos": "n",
+      "gender": "m",
+      "plural": "audioguides",
+      "ipa": "odjoɡid",
+      "meanings": [
+        "音声ガイド"
+      ],
+      "exampleFr": "Je loue un audioguide en français.",
+      "exampleForm": "audioguide",
+      "exampleJa": "フランス語の音声ガイドを借りる。",
+      "freqRank": 16,
+      "district": "museum"
+    },
+    {
+      "id": "pa-0003",
+      "lemma": "aquarelle",
+      "pos": "n",
+      "gender": "f",
+      "plural": "aquarelles",
+      "ipa": "akwaʁɛl",
+      "meanings": [
+        "水彩画",
+        "水彩絵の具"
+      ],
+      "exampleFr": "Cette petite aquarelle montre un jardin en été.",
+      "exampleForm": "aquarelle",
+      "exampleJa": "この小さな水彩画は夏の庭を描いている。",
+      "freqRank": 22,
+      "district": "museum"
+    },
+    {
+      "id": "pa-0004",
+      "lemma": "impressionniste",
+      "pos": "adj",
+      "feminine": "impressionniste",
+      "ipa": "ɛ̃pʁesjɔnist",
+      "meanings": [
+        "印象派の"
+      ],
+      "exampleFr": "J'adore les peintres impressionnistes.",
+      "exampleForm": "impressionnistes",
+      "exampleJa": "私は印象派の画家が大好きだ。",
+      "notes": "名詞で「印象派の画家」の意味にもなる",
+      "freqRank": 28,
+      "district": "museum"
+    },
+    {
+      "id": "pa-0005",
+      "lemma": "sculpteur",
+      "pos": "n",
+      "gender": "m",
+      "plural": "sculpteurs",
+      "feminine": "sculptrice",
+      "ipa": "skyltœʁ",
+      "meanings": [
+        "彫刻家"
+      ],
+      "exampleFr": "Rodin est un sculpteur très connu.",
+      "exampleForm": "sculpteur",
+      "exampleJa": "ロダンはとても有名な彫刻家だ。",
+      "notes": "p は発音しない",
+      "freqRank": 34,
+      "district": "museum"
+    },
+    {
+      "id": "pa-0006",
+      "lemma": "marbre",
+      "pos": "n",
+      "gender": "m",
+      "plural": "marbres",
+      "ipa": "maʁbʁ",
+      "meanings": [
+        "大理石"
+      ],
+      "exampleFr": "Cette statue est en marbre blanc.",
+      "exampleForm": "marbre",
+      "exampleJa": "この像は白い大理石でできている。",
+      "notes": "en marbre「大理石製の」",
+      "freqRank": 40,
+      "district": "museum"
+    },
+    {
+      "id": "pa-0007",
+      "lemma": "nocturne",
+      "pos": "n",
+      "gender": "f",
+      "plural": "nocturnes",
+      "ipa": "nɔktyʁn",
+      "meanings": [
+        "夜間開館",
+        "夜間営業"
+      ],
+      "exampleFr": "Le jeudi, le musée ouvre en nocturne.",
+      "exampleForm": "nocturne",
+      "exampleJa": "木曜日は美術館が夜まで開いている。",
+      "notes": "形容詞では「夜の」",
+      "freqRank": 46,
+      "district": "museum"
+    },
+    {
+      "id": "pa-0008",
+      "lemma": "sculpter",
+      "pos": "v",
+      "ipa": "skylte",
+      "meanings": [
+        "彫る",
+        "彫刻する"
+      ],
+      "exampleFr": "Elle a sculpté ce visage dans la pierre.",
+      "exampleForm": "sculpté",
+      "exampleJa": "彼女はこの顔を石に彫った。",
+      "notes": "p は発音しない",
+      "freqRank": 52,
+      "district": "museum"
+    },
+    {
+      "id": "pa-0009",
+      "lemma": "violoncelle",
+      "pos": "n",
+      "gender": "m",
+      "plural": "violoncelles",
+      "ipa": "vjɔlɔ̃sɛl",
+      "meanings": [
+        "チェロ"
+      ],
+      "exampleFr": "Ce soir, une femme joue du violoncelle à l'auditorium.",
+      "exampleForm": "violoncelle",
+      "exampleJa": "今夜は講堂で女性がチェロを弾く。",
+      "notes": "jouer du violoncelle「チェロを弾く」",
+      "freqRank": 58,
+      "district": "museum"
+    },
+    {
+      "id": "pa-0010",
+      "lemma": "épée",
+      "pos": "n",
+      "gender": "f",
+      "plural": "épées",
+      "ipa": "epe",
+      "meanings": [
+        "剣"
+      ],
+      "exampleFr": "Sur ce tableau, le chevalier lève son épée.",
+      "exampleForm": "épée",
+      "exampleJa": "この絵では、騎士が剣を掲げている。",
+      "freqRank": 64,
+      "district": "museum"
+    },
+    {
+      "id": "pa-0011",
+      "lemma": "bord",
+      "pos": "n",
+      "gender": "m",
+      "plural": "bords",
+      "ipa": "bɔʁ",
+      "meanings": [
+        "岸",
+        "ふち",
+        "へり"
+      ],
+      "exampleFr": "Nous dînons au bord de la Seine.",
+      "exampleForm": "bord",
+      "exampleJa": "私たちはセーヌ河のほとりで夕食をとる。",
+      "notes": "au bord de ～「～のほとりで」、à bord「船上で」",
+      "freqRank": 70,
+      "district": "cruise"
+    },
+    {
+      "id": "pa-0012",
+      "lemma": "rive",
+      "pos": "n",
+      "gender": "f",
+      "plural": "rives",
+      "ipa": "ʁiv",
+      "meanings": [
+        "（川の）岸"
+      ],
+      "exampleFr": "Le bateau longe la rive gauche.",
+      "exampleForm": "rive",
+      "exampleJa": "船は左岸に沿って進む。",
+      "notes": "rive gauche / rive droite「（セーヌの）左岸／右岸」",
+      "freqRank": 76,
+      "district": "cruise"
+    },
+    {
+      "id": "pa-0013",
+      "lemma": "coucher de soleil",
+      "pos": "n",
+      "gender": "m",
+      "plural": "couchers de soleil",
+      "ipa": "kuʃe də sɔlɛj",
+      "meanings": [
+        "夕日",
+        "日没"
+      ],
+      "exampleFr": "Le coucher de soleil sur la Seine est très beau.",
+      "exampleForm": "coucher de soleil",
+      "exampleJa": "セーヌに沈む夕日はとてもきれいだ。",
+      "freqRank": 82,
+      "district": "cruise"
+    },
+    {
+      "id": "pa-0014",
+      "lemma": "embarquer",
+      "pos": "v",
+      "ipa": "ɑ̃baʁke",
+      "meanings": [
+        "乗船する",
+        "乗り込む"
+      ],
+      "exampleFr": "Nous embarquons près du pont de l'Alma.",
+      "exampleForm": "embarquons",
+      "exampleJa": "私たちはアルマ橋の近くで乗船する。",
+      "notes": "反対は débarquer「下船する」",
+      "freqRank": 88,
+      "district": "cruise"
+    },
+    {
+      "id": "pa-0015",
+      "lemma": "capitaine",
+      "pos": "n",
+      "gender": "m",
+      "plural": "capitaines",
+      "feminine": "capitaine",
+      "ipa": "kapitɛn",
+      "meanings": [
+        "船長",
+        "キャプテン"
+      ],
+      "exampleFr": "Le capitaine nous souhaite une bonne soirée.",
+      "exampleForm": "capitaine",
+      "exampleJa": "船長が私たちに「よい夜を」と言う。",
+      "freqRank": 94,
+      "district": "cruise"
+    },
+    {
+      "id": "pa-0016",
+      "lemma": "péniche",
+      "pos": "n",
+      "gender": "f",
+      "plural": "péniches",
+      "ipa": "peniʃ",
+      "meanings": [
+        "（平底の）川船",
+        "はしけ"
+      ],
+      "exampleFr": "Une vieille péniche est amarrée près du quai.",
+      "exampleForm": "péniche",
+      "exampleJa": "古い川船が河岸の近くにつながれている。",
+      "freqRank": 100,
+      "district": "cruise"
+    },
+    {
+      "id": "pa-0017",
+      "lemma": "ponton",
+      "pos": "n",
+      "gender": "m",
+      "plural": "pontons",
+      "ipa": "pɔ̃tɔ̃",
+      "meanings": [
+        "浮き桟橋",
+        "船着き場"
+      ],
+      "exampleFr": "Le bateau part du ponton à dix-neuf heures.",
+      "exampleForm": "ponton",
+      "exampleJa": "船は19時に桟橋から出る。",
+      "freqRank": 106,
+      "district": "cruise"
+    },
+    {
+      "id": "pa-0018",
+      "lemma": "mouette",
+      "pos": "n",
+      "gender": "f",
+      "plural": "mouettes",
+      "ipa": "mwɛt",
+      "meanings": [
+        "カモメ"
+      ],
+      "exampleFr": "Une mouette vole au-dessus du bateau.",
+      "exampleForm": "mouette",
+      "exampleJa": "カモメが船の上を飛んでいる。",
+      "freqRank": 112,
+      "district": "cruise"
+    },
+    {
+      "id": "pa-0019",
+      "lemma": "flotter",
+      "pos": "v",
+      "ipa": "flɔte",
+      "meanings": [
+        "浮かぶ",
+        "漂う"
+      ],
+      "exampleFr": "Des feuilles flottent sur la Seine.",
+      "exampleForm": "flottent",
+      "exampleJa": "木の葉がセーヌに浮かんでいる。",
+      "freqRank": 118,
+      "district": "cruise"
+    },
+    {
+      "id": "pa-0020",
+      "lemma": "gilet de sauvetage",
+      "pos": "n",
+      "gender": "m",
+      "plural": "gilets de sauvetage",
+      "ipa": "ʒilɛ də sovtaʒ",
+      "meanings": [
+        "救命胴衣",
+        "ライフジャケット"
+      ],
+      "exampleFr": "Les gilets de sauvetage sont sous les sièges.",
+      "exampleForm": "gilets de sauvetage",
+      "exampleJa": "救命胴衣は座席の下にあります。",
+      "freqRank": 124,
+      "district": "cruise"
+    },
+    {
+      "id": "pa-0021",
+      "lemma": "vue",
+      "pos": "n",
+      "gender": "f",
+      "plural": "vues",
+      "ipa": "vy",
+      "meanings": [
+        "眺め",
+        "景色"
+      ],
+      "exampleFr": "D'ici, la vue sur Paris est superbe.",
+      "exampleForm": "vue",
+      "exampleJa": "ここからのパリの眺めは最高だ。",
+      "notes": "vue sur ～「～の眺め」。動詞 voir の過去分詞と同じ形",
+      "freqRank": 130,
+      "district": "night_view"
+    },
+    {
+      "id": "pa-0022",
+      "lemma": "lumière",
+      "pos": "n",
+      "gender": "f",
+      "plural": "lumières",
+      "ipa": "lymjɛʁ",
+      "meanings": [
+        "光",
+        "明かり"
+      ],
+      "exampleFr": "Les lumières de la ville brillent dans la nuit.",
+      "exampleForm": "lumières",
+      "exampleJa": "街の明かりが夜の中で輝いている。",
+      "freqRank": 136,
+      "district": "night_view"
+    },
+    {
+      "id": "pa-0023",
+      "lemma": "magnifique",
+      "pos": "adj",
+      "feminine": "magnifique",
+      "ipa": "maɲifik",
+      "meanings": [
+        "すばらしい",
+        "見事な"
+      ],
+      "exampleFr": "La tour Eiffel est magnifique ce soir.",
+      "exampleForm": "magnifique",
+      "exampleJa": "今夜のエッフェル塔はすばらしい。",
+      "freqRank": 142,
+      "district": "night_view"
+    },
+    {
+      "id": "pa-0024",
+      "lemma": "marche",
+      "pos": "n",
+      "gender": "f",
+      "plural": "marches",
+      "ipa": "maʁʃ",
+      "meanings": [
+        "（階段の）段"
+      ],
+      "exampleFr": "Il reste encore cent marches jusqu'en haut.",
+      "exampleForm": "marches",
+      "exampleJa": "上までまだ100段ある。",
+      "notes": "「歩くこと」の意味もある（動詞 marcher から）",
+      "freqRank": 148,
+      "district": "night_view"
+    },
+    {
+      "id": "pa-0025",
+      "lemma": "basilique",
+      "pos": "n",
+      "gender": "f",
+      "plural": "basiliques",
+      "ipa": "bazilik",
+      "meanings": [
+        "大聖堂",
+        "バシリカ聖堂"
+      ],
+      "exampleFr": "La basilique du Sacré-Cœur est toute blanche.",
+      "exampleForm": "basilique",
+      "exampleJa": "サクレ＝クール寺院は真っ白だ。",
+      "freqRank": 154,
+      "district": "night_view"
+    },
+    {
+      "id": "pa-0026",
+      "lemma": "funiculaire",
+      "pos": "n",
+      "gender": "m",
+      "plural": "funiculaires",
+      "ipa": "fynikylɛʁ",
+      "meanings": [
+        "ケーブルカー"
+      ],
+      "exampleFr": "On prend le funiculaire pour monter à Montmartre.",
+      "exampleForm": "funiculaire",
+      "exampleJa": "モンマルトルに上るのにケーブルカーに乗る。",
+      "freqRank": 160,
+      "district": "night_view"
+    },
+    {
+      "id": "pa-0027",
+      "lemma": "réverbère",
+      "pos": "n",
+      "gender": "m",
+      "plural": "réverbères",
+      "ipa": "ʁevɛʁbɛʁ",
+      "meanings": [
+        "街灯"
+      ],
+      "exampleFr": "Un vieux réverbère éclaire la petite rue.",
+      "exampleForm": "réverbère",
+      "exampleJa": "古い街灯が小さな通りを照らしている。",
+      "freqRank": 166,
+      "district": "night_view"
+    },
+    {
+      "id": "pa-0028",
+      "lemma": "clair de lune",
+      "pos": "n",
+      "gender": "m",
+      "plural": "clairs de lune",
+      "ipa": "klɛʁ də lyn",
+      "meanings": [
+        "月明かり",
+        "月光"
+      ],
+      "exampleFr": "Nous nous promenons au clair de lune.",
+      "exampleForm": "clair de lune",
+      "exampleJa": "私たちは月明かりの下を散歩する。",
+      "notes": "au clair de lune「月明かりの下で」",
+      "freqRank": 172,
+      "district": "night_view"
+    },
+    {
+      "id": "pa-0029",
+      "lemma": "scintiller",
+      "pos": "v",
+      "ipa": "sɛ̃tije",
+      "meanings": [
+        "きらめく",
+        "またたく"
+      ],
+      "exampleFr": "À minuit, la tour Eiffel scintille.",
+      "exampleForm": "scintille",
+      "exampleJa": "真夜中、エッフェル塔がきらめく。",
+      "notes": "エッフェル塔は日没後、毎正時に数分間きらめく",
+      "freqRank": 178,
+      "district": "night_view"
+    },
+    {
+      "id": "pa-0030",
+      "lemma": "silhouette",
+      "pos": "n",
+      "gender": "f",
+      "plural": "silhouettes",
+      "ipa": "silwɛt",
+      "meanings": [
+        "シルエット",
+        "輪郭"
+      ],
+      "exampleFr": "On voit la silhouette de la tour Eiffel au loin.",
+      "exampleForm": "silhouette",
+      "exampleJa": "遠くにエッフェル塔のシルエットが見える。",
+      "freqRank": 184,
+      "district": "night_view"
+    },
+    {
+      "id": "pa-0031",
+      "lemma": "séance",
+      "pos": "n",
+      "gender": "f",
+      "plural": "séances",
+      "ipa": "seɑ̃s",
+      "meanings": [
+        "（映画の）上映回",
+        "上映"
+      ],
+      "exampleFr": "On prend la séance de vingt heures ?",
+      "exampleForm": "séance",
+      "exampleJa": "20時の回にする？",
+      "freqRank": 190,
+      "district": "cinema"
+    },
+    {
+      "id": "pa-0032",
+      "lemma": "sous-titre",
+      "pos": "n",
+      "gender": "m",
+      "plural": "sous-titres",
+      "ipa": "sutitʁ",
+      "meanings": [
+        "字幕"
+      ],
+      "exampleFr": "Je lis les sous-titres en français.",
+      "exampleForm": "sous-titres",
+      "exampleJa": "私はフランス語の字幕を読む。",
+      "notes": "ふつう複数形 les sous-titres で使う",
+      "freqRank": 196,
+      "district": "cinema"
+    },
+    {
+      "id": "pa-0033",
+      "lemma": "vidéo",
+      "pos": "n",
+      "gender": "f",
+      "plural": "vidéos",
+      "ipa": "video",
+      "meanings": [
+        "ビデオ",
+        "動画"
+      ],
+      "exampleFr": "Ce soir, pas de vidéo à la maison : on va au cinéma !",
+      "exampleForm": "vidéo",
+      "exampleJa": "今夜は家でビデオを見るのはやめて、映画館に行こう！",
+      "freqRank": 202,
+      "district": "cinema"
+    },
+    {
+      "id": "pa-0034",
+      "lemma": "pop-corn",
+      "pos": "n",
+      "gender": "m",
+      "plural": "pop-corn",
+      "ipa": "pɔpkɔʁn",
+      "meanings": [
+        "ポップコーン"
+      ],
+      "exampleFr": "Tu veux du pop-corn salé ou sucré ?",
+      "exampleForm": "pop-corn",
+      "exampleJa": "ポップコーンは塩味と甘いの、どっちがいい？",
+      "notes": "複数形も pop-corn（不変）",
+      "freqRank": 208,
+      "district": "cinema"
+    },
+    {
+      "id": "pa-0035",
+      "lemma": "en version originale",
+      "pos": "expr",
+      "ipa": "ɑ̃ vɛʁsjɔ̃ ɔʁiʒinal",
+      "meanings": [
+        "原語版で",
+        "字幕版で"
+      ],
+      "exampleFr": "Le film passe en version originale avec des sous-titres.",
+      "exampleForm": "en version originale",
+      "exampleJa": "その映画は字幕つきの原語版で上映している。",
+      "notes": "略して en VO。吹き替え版は en VF（version française）",
+      "freqRank": 214,
+      "district": "cinema"
+    },
+    {
+      "id": "pa-0036",
+      "lemma": "rangée",
+      "pos": "n",
+      "gender": "f",
+      "plural": "rangées",
+      "ipa": "ʁɑ̃ʒe",
+      "meanings": [
+        "（座席の）列"
+      ],
+      "exampleFr": "On s'assoit au milieu de la troisième rangée.",
+      "exampleForm": "rangée",
+      "exampleJa": "3列目の真ん中に座ろう。",
+      "freqRank": 220,
+      "district": "cinema"
+    },
+    {
+      "id": "pa-0037",
+      "lemma": "projecteur",
+      "pos": "n",
+      "gender": "m",
+      "plural": "projecteurs",
+      "ipa": "pʁɔʒɛktœʁ",
+      "meanings": [
+        "映写機",
+        "スポットライト"
+      ],
+      "exampleFr": "Le vieux projecteur fait un petit bruit.",
+      "exampleForm": "projecteur",
+      "exampleJa": "古い映写機が小さな音を立てている。",
+      "freqRank": 226,
+      "district": "cinema"
+    },
+    {
+      "id": "pa-0038",
+      "lemma": "entracte",
+      "pos": "n",
+      "gender": "m",
+      "plural": "entractes",
+      "ipa": "ɑ̃tʁakt",
+      "meanings": [
+        "幕間",
+        "休憩時間"
+      ],
+      "exampleFr": "Pendant l'entracte, on admire le plafond du vieux théâtre.",
+      "exampleForm": "entracte",
+      "exampleJa": "休憩時間に、古い劇場の天井を眺める。",
+      "freqRank": 232,
+      "district": "cinema"
+    },
+    {
+      "id": "pa-0039",
+      "lemma": "projeter",
+      "pos": "v",
+      "ipa": "pʁɔʒte",
+      "meanings": [
+        "上映する",
+        "投影する"
+      ],
+      "exampleFr": "Ce soir, le cinéma projette un vieux film en noir et blanc.",
+      "exampleForm": "projette",
+      "exampleJa": "今夜、映画館は古い白黒映画を上映する。",
+      "notes": "je projette, nous projetons（t を重ねる形がある）",
+      "freqRank": 238,
+      "district": "cinema"
+    },
+    {
+      "id": "pa-0040",
+      "lemma": "sous-titrer",
+      "pos": "v",
+      "ipa": "sutitʁe",
+      "meanings": [
+        "字幕をつける"
+      ],
+      "exampleFr": "Ce vieux film japonais est sous-titré en français.",
+      "exampleForm": "sous-titré",
+      "exampleJa": "この古い日本映画にはフランス語の字幕がついている。",
+      "notes": "un film sous-titré 字幕つきの映画",
+      "freqRank": 244,
+      "district": "cinema"
+    },
+    {
+      "id": "pa-0041",
+      "lemma": "aquarium",
+      "pos": "n",
+      "gender": "m",
+      "plural": "aquariums",
+      "ipa": "akwaʁjɔm",
+      "meanings": [
+        "水族館",
+        "水槽"
+      ],
+      "exampleFr": "L'aquarium est juste en face de la tour Eiffel.",
+      "exampleForm": "aquarium",
+      "exampleJa": "水族館はエッフェル塔のちょうど向かいにある。",
+      "freqRank": 250,
+      "district": "aquarium"
+    },
+    {
+      "id": "pa-0042",
+      "lemma": "requin",
+      "pos": "n",
+      "gender": "m",
+      "plural": "requins",
+      "ipa": "ʁəkɛ̃",
+      "meanings": [
+        "サメ"
+      ],
+      "exampleFr": "Un énorme requin passe au-dessus de nos têtes.",
+      "exampleForm": "requin",
+      "exampleJa": "大きなサメが私たちの頭の上を通っていく。",
+      "freqRank": 256,
+      "district": "aquarium"
+    },
+    {
+      "id": "pa-0043",
+      "lemma": "méduse",
+      "pos": "n",
+      "gender": "f",
+      "plural": "méduses",
+      "ipa": "medyz",
+      "meanings": [
+        "クラゲ"
+      ],
+      "exampleFr": "Les méduses brillent dans le noir comme des lampes.",
+      "exampleForm": "méduses",
+      "exampleJa": "クラゲが暗闇でランプのように光っている。",
+      "freqRank": 262,
+      "district": "aquarium"
+    },
+    {
+      "id": "pa-0044",
+      "lemma": "bassin",
+      "pos": "n",
+      "gender": "m",
+      "plural": "bassins",
+      "ipa": "basɛ̃",
+      "meanings": [
+        "水槽",
+        "（人工の）池"
+      ],
+      "exampleFr": "Les enfants regardent les poissons dans le grand bassin.",
+      "exampleForm": "bassin",
+      "exampleJa": "子どもたちが大きな水槽の魚を見ている。",
+      "freqRank": 268,
+      "district": "aquarium"
+    },
+    {
+      "id": "pa-0045",
+      "lemma": "vitre",
+      "pos": "n",
+      "gender": "f",
+      "plural": "vitres",
+      "ipa": "vitʁ",
+      "meanings": [
+        "ガラス",
+        "窓ガラス"
+      ],
+      "exampleFr": "Ne tape pas sur la vitre, s'il te plaît !",
+      "exampleForm": "vitre",
+      "exampleJa": "ガラスをたたかないでね！",
+      "freqRank": 274,
+      "district": "aquarium"
+    },
+    {
+      "id": "pa-0046",
+      "lemma": "pieuvre",
+      "pos": "n",
+      "gender": "f",
+      "plural": "pieuvres",
+      "ipa": "pjœvʁ",
+      "meanings": [
+        "タコ"
+      ],
+      "exampleFr": "La pieuvre se cache derrière un rocher.",
+      "exampleForm": "pieuvre",
+      "exampleJa": "タコが岩の後ろに隠れている。",
+      "freqRank": 280,
+      "district": "aquarium"
+    },
+    {
+      "id": "pa-0047",
+      "lemma": "corail",
+      "pos": "n",
+      "gender": "m",
+      "plural": "coraux",
+      "ipa": "kɔʁaj",
+      "meanings": [
+        "サンゴ"
+      ],
+      "exampleFr": "Les petits poissons se cachent dans le corail.",
+      "exampleForm": "corail",
+      "exampleJa": "小さな魚たちがサンゴの中に隠れている。",
+      "notes": "複数形は coraux",
+      "freqRank": 286,
+      "district": "aquarium"
+    },
+    {
+      "id": "pa-0048",
+      "lemma": "hippocampe",
+      "pos": "n",
+      "gender": "m",
+      "plural": "hippocampes",
+      "ipa": "ipokɑ̃p",
+      "meanings": [
+        "タツノオトシゴ"
+      ],
+      "exampleFr": "Regarde, l'hippocampe nage debout !",
+      "exampleForm": "hippocampe",
+      "exampleJa": "見て、タツノオトシゴが立って泳いでる！",
+      "freqRank": 292,
+      "district": "aquarium"
+    },
+    {
+      "id": "pa-0049",
+      "lemma": "tentacule",
+      "pos": "n",
+      "gender": "m",
+      "plural": "tentacules",
+      "ipa": "tɑ̃takyl",
+      "meanings": [
+        "触手",
+        "（タコの）足"
+      ],
+      "exampleFr": "La méduse bouge doucement ses longs tentacules.",
+      "exampleForm": "tentacules",
+      "exampleJa": "クラゲが長い触手をゆっくり動かしている。",
+      "notes": "男性名詞（-e で終わるが le tentacule）",
+      "freqRank": 298,
+      "district": "aquarium"
+    },
+    {
+      "id": "pa-0050",
+      "lemma": "géant",
+      "pos": "adj",
+      "feminine": "géante",
+      "ipa": "ʒeɑ̃",
+      "meanings": [
+        "巨大な"
+      ],
+      "exampleFr": "Dans ce bassin, il y a un poisson géant !",
+      "exampleForm": "géant",
+      "exampleJa": "この水槽には巨大な魚がいる！",
+      "notes": "名詞 un géant「巨人」としても使う",
+      "freqRank": 304,
+      "district": "aquarium"
+    },
+    {
+      "id": "pa-0051",
+      "lemma": "manège",
+      "pos": "n",
+      "gender": "m",
+      "plural": "manèges",
+      "ipa": "manɛʒ",
+      "meanings": [
+        "メリーゴーランド",
+        "（遊園地の）乗り物"
+      ],
+      "exampleFr": "Les enfants font un tour de manège aux Tuileries.",
+      "exampleForm": "manège",
+      "exampleJa": "子どもたちがチュイルリーでメリーゴーランドに乗る。",
+      "notes": "faire un tour de manège 乗り物に1回乗る",
+      "freqRank": 310,
+      "district": "amusement_park"
+    },
+    {
+      "id": "pa-0052",
+      "lemma": "grande roue",
+      "pos": "n",
+      "gender": "f",
+      "plural": "grandes roues",
+      "ipa": "ɡʁɑ̃d ʁu",
+      "meanings": [
+        "観覧車"
+      ],
+      "exampleFr": "De la grande roue, on voit le Louvre et la Concorde.",
+      "exampleForm": "grande roue",
+      "exampleJa": "観覧車からルーヴルとコンコルド広場が見える。",
+      "freqRank": 316,
+      "district": "amusement_park"
+    },
+    {
+      "id": "pa-0053",
+      "lemma": "ticket",
+      "pos": "n",
+      "gender": "m",
+      "plural": "tickets",
+      "ipa": "tikɛ",
+      "meanings": [
+        "チケット",
+        "乗車券"
+      ],
+      "exampleFr": "Il faut deux tickets pour cette attraction.",
+      "exampleForm": "tickets",
+      "exampleJa": "このアトラクションにはチケットが2枚いる。",
+      "freqRank": 322,
+      "district": "amusement_park"
+    },
+    {
+      "id": "pa-0054",
+      "lemma": "file d'attente",
+      "pos": "n",
+      "gender": "f",
+      "plural": "files d'attente",
+      "ipa": "fil datɑ̃t",
+      "meanings": [
+        "待ち行列"
+      ],
+      "exampleFr": "La file d'attente est très longue ce soir.",
+      "exampleForm": "file d'attente",
+      "exampleJa": "今夜は待ち行列がとても長い。",
+      "freqRank": 328,
+      "district": "amusement_park"
+    },
+    {
+      "id": "pa-0055",
+      "lemma": "barbe à papa",
+      "pos": "n",
+      "gender": "f",
+      "plural": "barbes à papa",
+      "ipa": "baʁb a papa",
+      "meanings": [
+        "綿あめ"
+      ],
+      "exampleFr": "Je partage une barbe à papa rose avec mon amie.",
+      "exampleForm": "barbe à papa",
+      "exampleJa": "ピンクの綿あめを友だちと分け合う。",
+      "notes": "直訳は「パパのひげ」",
+      "freqRank": 334,
+      "district": "amusement_park"
+    },
+    {
+      "id": "pa-0056",
+      "lemma": "peluche",
+      "pos": "n",
+      "gender": "f",
+      "plural": "peluches",
+      "ipa": "pəlyʃ",
+      "meanings": [
+        "ぬいぐるみ"
+      ],
+      "exampleFr": "Elle a gagné un gros ours en peluche !",
+      "exampleForm": "peluche",
+      "exampleJa": "彼女は大きなクマのぬいぐるみを当てた！",
+      "notes": "un ours en peluche クマのぬいぐるみ",
+      "freqRank": 340,
+      "district": "amusement_park"
+    },
+    {
+      "id": "pa-0057",
+      "lemma": "auto tamponneuse",
+      "pos": "n",
+      "gender": "f",
+      "plural": "autos tamponneuses",
+      "ipa": "oto tɑ̃pɔnøz",
+      "meanings": [
+        "バンパーカー",
+        "ゴーカート"
+      ],
+      "exampleFr": "On fait encore un tour d'autos tamponneuses ?",
+      "exampleForm": "autos tamponneuses",
+      "exampleJa": "バンパーカーにもう1回乗る？",
+      "notes": "auto-tamponneuse とも書く",
+      "freqRank": 346,
+      "district": "amusement_park"
+    },
+    {
+      "id": "pa-0058",
+      "lemma": "forain",
+      "pos": "adj",
+      "feminine": "foraine",
+      "ipa": "fɔʁɛ̃",
+      "meanings": [
+        "縁日の",
+        "移動興行の"
+      ],
+      "exampleFr": "La fête foraine s'installe aux Tuileries en été.",
+      "exampleForm": "foraine",
+      "exampleJa": "夏になると移動遊園地がチュイルリーにやって来る。",
+      "notes": "la fête foraine 移動遊園地。名詞 un forain は「移動遊園地の興行師」",
+      "freqRank": 352,
+      "district": "amusement_park"
+    },
+    {
+      "id": "pa-0059",
+      "lemma": "pomme d'amour",
+      "pos": "n",
+      "gender": "f",
+      "plural": "pommes d'amour",
+      "ipa": "pɔm damuʁ",
+      "meanings": [
+        "りんご飴"
+      ],
+      "exampleFr": "Cette pomme d'amour colle aux dents !",
+      "exampleForm": "pomme d'amour",
+      "exampleJa": "このりんご飴、歯にくっつく！",
+      "freqRank": 358,
+      "district": "amusement_park"
+    },
+    {
+      "id": "pa-0060",
+      "lemma": "patiner",
+      "pos": "v",
+      "ipa": "patine",
+      "meanings": [
+        "スケートをする",
+        "滑る"
+      ],
+      "exampleFr": "En hiver, on peut patiner devant l'Hôtel de Ville.",
+      "exampleForm": "patiner",
+      "exampleJa": "冬にはパリ市庁舎の前でスケートができる。",
+      "freqRank": 364,
+      "district": "amusement_park"
+    },
+    {
+      "id": "pa-0061",
+      "lemma": "boule",
+      "pos": "n",
+      "gender": "f",
+      "plural": "boules",
+      "ipa": "bul",
+      "meanings": [
+        "（ボウリングの）ボール",
+        "球"
+      ],
+      "exampleFr": "Cette boule est trop lourde pour moi.",
+      "exampleForm": "boule",
+      "exampleJa": "このボールは私には重すぎる。",
+      "freqRank": 370,
+      "district": "bowling"
+    },
+    {
+      "id": "pa-0062",
+      "lemma": "quille",
+      "pos": "n",
+      "gender": "f",
+      "plural": "quilles",
+      "ipa": "kij",
+      "meanings": [
+        "ピン（ボウリングの）"
+      ],
+      "exampleFr": "Il reste une seule quille debout !",
+      "exampleForm": "quille",
+      "exampleJa": "ピンが1本だけ残っている！",
+      "freqRank": 376,
+      "district": "bowling"
+    },
+    {
+      "id": "pa-0063",
+      "lemma": "strike",
+      "pos": "n",
+      "gender": "m",
+      "plural": "strikes",
+      "ipa": "stʁajk",
+      "meanings": [
+        "ストライク"
+      ],
+      "exampleFr": "Bravo, c'est ton troisième strike ce soir !",
+      "exampleForm": "strike",
+      "exampleJa": "すごい、今夜3回目のストライクだね！",
+      "freqRank": 382,
+      "district": "bowling"
+    },
+    {
+      "id": "pa-0064",
+      "lemma": "manche",
+      "pos": "n",
+      "gender": "f",
+      "plural": "manches",
+      "ipa": "mɑ̃ʃ",
+      "meanings": [
+        "（試合の）1ゲーム",
+        "回"
+      ],
+      "exampleFr": "On joue encore une manche avant de partir ?",
+      "exampleForm": "manche",
+      "exampleJa": "帰る前にもう1ゲームやる？",
+      "notes": "la manche には「袖」の意味も。le manche（男性）は「柄」",
+      "freqRank": 388,
+      "district": "bowling"
+    },
+    {
+      "id": "pa-0065",
+      "lemma": "bien joué",
+      "pos": "expr",
+      "ipa": "bjɛ̃ ʒwe",
+      "meanings": [
+        "うまい！",
+        "ナイスプレー"
+      ],
+      "exampleFr": "Bien joué ! Tu as tout fait tomber.",
+      "exampleForm": "Bien joué",
+      "exampleJa": "ナイス！全部倒したね。",
+      "freqRank": 394,
+      "district": "bowling"
+    },
+    {
+      "id": "pa-0066",
+      "lemma": "gouttière",
+      "pos": "n",
+      "gender": "f",
+      "plural": "gouttières",
+      "ipa": "ɡutjɛʁ",
+      "meanings": [
+        "ガター",
+        "雨どい"
+      ],
+      "exampleFr": "Oh non, ma boule est encore dans la gouttière !",
+      "exampleForm": "gouttière",
+      "exampleJa": "ああ、また私のボールがガターに！",
+      "freqRank": 400,
+      "district": "bowling"
+    },
+    {
+      "id": "pa-0067",
+      "lemma": "gagnant",
+      "pos": "n",
+      "gender": "m",
+      "plural": "gagnants",
+      "feminine": "gagnante",
+      "ipa": "ɡaɲɑ̃",
+      "meanings": [
+        "勝者",
+        "勝った人"
+      ],
+      "exampleFr": "Le gagnant choisit le restaurant ce soir.",
+      "exampleForm": "gagnant",
+      "exampleJa": "今夜は勝った人がレストランを選ぶ。",
+      "freqRank": 406,
+      "district": "bowling"
+    },
+    {
+      "id": "pa-0068",
+      "lemma": "revanche",
+      "pos": "n",
+      "gender": "f",
+      "plural": "revanches",
+      "ipa": "ʁəvɑ̃ʃ",
+      "meanings": [
+        "雪辱戦",
+        "リベンジ"
+      ],
+      "exampleFr": "Tu as gagné, mais je veux ma revanche !",
+      "exampleForm": "revanche",
+      "exampleJa": "あなたの勝ちだけど、リベンジさせて！",
+      "freqRank": 412,
+      "district": "bowling"
+    },
+    {
+      "id": "pa-0069",
+      "lemma": "abattre",
+      "pos": "v",
+      "ipa": "abatʁ",
+      "meanings": [
+        "倒す"
+      ],
+      "exampleFr": "Elle abat toutes les quilles d'un coup.",
+      "exampleForm": "abat",
+      "exampleJa": "彼女は一度にピンを全部倒す。",
+      "notes": "不規則動詞：j'abats, il abat, nous abattons。過去分詞 abattu",
+      "freqRank": 418,
+      "district": "bowling"
+    },
+    {
+      "id": "pa-0070",
+      "lemma": "rigoler",
+      "pos": "v",
+      "ipa": "ʁiɡɔle",
+      "meanings": [
+        "笑う",
+        "ふざける"
+      ],
+      "exampleFr": "On a bien rigolé au bowling de Montparnasse.",
+      "exampleForm": "rigolé",
+      "exampleJa": "モンパルナスのボウリング場で大笑いした。",
+      "notes": "くだけた言い方（= rire, s'amuser）",
+      "freqRank": 424,
+      "district": "bowling"
+    },
+    {
+      "id": "pa-0071",
+      "lemma": "sieste",
+      "pos": "n",
+      "gender": "f",
+      "plural": "siestes",
+      "ipa": "sjɛst",
+      "meanings": [
+        "昼寝"
+      ],
+      "exampleFr": "Après le pique-nique, je fais la sieste au bord de la Seine.",
+      "exampleForm": "sieste",
+      "exampleJa": "ピクニックのあと、セーヌ河岸で昼寝をする。",
+      "notes": "faire la sieste「昼寝をする」",
+      "freqRank": 430,
+      "district": "beach"
+    },
+    {
+      "id": "pa-0072",
+      "lemma": "parasol",
+      "pos": "n",
+      "gender": "m",
+      "plural": "parasols",
+      "ipa": "paʁasɔl",
+      "meanings": [
+        "ビーチパラソル",
+        "日傘"
+      ],
+      "exampleFr": "Le grand parasol bleu nous protège du soleil.",
+      "exampleForm": "parasol",
+      "exampleJa": "大きな青いパラソルが日差しから守ってくれる。",
+      "freqRank": 436,
+      "district": "beach"
+    },
+    {
+      "id": "pa-0073",
+      "lemma": "crème solaire",
+      "pos": "n",
+      "gender": "f",
+      "plural": "crèmes solaires",
+      "ipa": "kʁɛm sɔlɛʁ",
+      "meanings": [
+        "日焼け止め"
+      ],
+      "exampleFr": "N'oublie pas la crème solaire, il fait très chaud !",
+      "exampleForm": "crème solaire",
+      "exampleJa": "日焼け止めを忘れないで、とても暑いから。",
+      "freqRank": 442,
+      "district": "beach"
+    },
+    {
+      "id": "pa-0074",
+      "lemma": "transat",
+      "pos": "n",
+      "gender": "m",
+      "plural": "transats",
+      "ipa": "tʁɑ̃zat",
+      "meanings": [
+        "デッキチェア"
+      ],
+      "exampleFr": "On loue deux transats sur la plage de Deauville.",
+      "exampleForm": "transats",
+      "exampleJa": "ドーヴィルの浜でデッキチェアを2つ借りる。",
+      "freqRank": 448,
+      "district": "beach"
+    },
+    {
+      "id": "pa-0075",
+      "lemma": "coquillage",
+      "pos": "n",
+      "gender": "m",
+      "plural": "coquillages",
+      "ipa": "kɔkijaʒ",
+      "meanings": [
+        "貝殻",
+        "貝"
+      ],
+      "exampleFr": "Elle ramasse un joli coquillage sur le sable.",
+      "exampleForm": "coquillage",
+      "exampleJa": "彼女は砂の上できれいな貝殻を拾う。",
+      "freqRank": 454,
+      "district": "beach"
+    },
+    {
+      "id": "pa-0076",
+      "lemma": "à l'ombre",
+      "pos": "expr",
+      "ipa": "a lɔ̃bʁ",
+      "meanings": [
+        "日陰で"
+      ],
+      "exampleFr": "On déjeune à l'ombre des arbres, près du quai.",
+      "exampleForm": "à l'ombre",
+      "exampleJa": "河岸の近くの木陰で昼食をとる。",
+      "notes": "à l'ombre de ～「～の陰で」",
+      "freqRank": 460,
+      "district": "beach"
+    },
+    {
+      "id": "pa-0077",
+      "lemma": "château de sable",
+      "pos": "n",
+      "gender": "m",
+      "plural": "châteaux de sable",
+      "ipa": "ʃato də sabl",
+      "meanings": [
+        "砂の城"
+      ],
+      "exampleFr": "On construit un grand château de sable à Deauville.",
+      "exampleForm": "château de sable",
+      "exampleJa": "ドーヴィルで大きな砂の城をつくる。",
+      "freqRank": 466,
+      "district": "beach"
+    },
+    {
+      "id": "pa-0078",
+      "lemma": "coup de soleil",
+      "pos": "n",
+      "gender": "m",
+      "plural": "coups de soleil",
+      "ipa": "ku də sɔlɛj",
+      "meanings": [
+        "日焼け（炎症）"
+      ],
+      "exampleFr": "J'ai un coup de soleil sur le nez.",
+      "exampleForm": "coup de soleil",
+      "exampleJa": "鼻が日焼けで赤くなった。",
+      "notes": "attraper un coup de soleil「ひどく日焼けする」",
+      "freqRank": 472,
+      "district": "beach"
+    },
+    {
+      "id": "pa-0079",
+      "lemma": "étaler",
+      "pos": "v",
+      "ipa": "etale",
+      "meanings": [
+        "広げる",
+        "塗り広げる"
+      ],
+      "exampleFr": "Elle étale sa serviette sur le sable chaud.",
+      "exampleForm": "étale",
+      "exampleJa": "彼女は熱い砂の上にタオルを広げる。",
+      "freqRank": 478,
+      "district": "beach"
+    },
+    {
+      "id": "pa-0080",
+      "lemma": "bronzé",
+      "pos": "adj",
+      "feminine": "bronzée",
+      "ipa": "bʁɔ̃ze",
+      "meanings": [
+        "日焼けした"
+      ],
+      "exampleFr": "Tu es toute bronzée après tes vacances !",
+      "exampleForm": "bronzée",
+      "exampleJa": "休暇のあとで、すっかり日焼けしたね！",
+      "freqRank": 484,
+      "district": "beach"
+    },
+    {
+      "id": "pa-0081",
+      "lemma": "virage",
+      "pos": "n",
+      "gender": "m",
+      "plural": "virages",
+      "ipa": "viʁaʒ",
+      "meanings": [
+        "カーブ"
+      ],
+      "exampleFr": "Attention, il y a un virage dangereux !",
+      "exampleForm": "virage",
+      "exampleJa": "気をつけて、危ないカーブがある！",
+      "freqRank": 490,
+      "district": "drive"
+    },
+    {
+      "id": "pa-0082",
+      "lemma": "phare",
+      "pos": "n",
+      "gender": "m",
+      "plural": "phares",
+      "ipa": "faʁ",
+      "meanings": [
+        "灯台",
+        "ヘッドライト"
+      ],
+      "exampleFr": "On s'arrête près du vieux phare en Normandie.",
+      "exampleForm": "phare",
+      "exampleJa": "ノルマンディーの古い灯台のそばで車を止める。",
+      "freqRank": 496,
+      "district": "drive"
+    },
+    {
+      "id": "pa-0083",
+      "lemma": "aire de repos",
+      "pos": "n",
+      "gender": "f",
+      "plural": "aires de repos",
+      "ipa": "ɛʁ də ʁəpo",
+      "meanings": [
+        "（高速道路の）休憩所",
+        "パーキングエリア"
+      ],
+      "exampleFr": "On fait une pause sur l'aire de repos.",
+      "exampleForm": "aire de repos",
+      "exampleJa": "パーキングエリアでひと休みする。",
+      "freqRank": 502,
+      "district": "drive"
+    },
+    {
+      "id": "pa-0084",
+      "lemma": "rétroviseur",
+      "pos": "n",
+      "gender": "m",
+      "plural": "rétroviseurs",
+      "ipa": "ʁetʁovizœʁ",
+      "meanings": [
+        "バックミラー"
+      ],
+      "exampleFr": "Regarde dans le rétroviseur avant de tourner.",
+      "exampleForm": "rétroviseur",
+      "exampleJa": "曲がる前にバックミラーを見て。",
+      "freqRank": 508,
+      "district": "drive"
+    },
+    {
+      "id": "pa-0085",
+      "lemma": "rond-point",
+      "pos": "n",
+      "gender": "m",
+      "plural": "ronds-points",
+      "ipa": "ʁɔ̃pwɛ̃",
+      "meanings": [
+        "ロータリー",
+        "環状交差点"
+      ],
+      "exampleFr": "Au rond-point, prends la deuxième sortie vers Versailles.",
+      "exampleForm": "rond-point",
+      "exampleJa": "ロータリーで、ヴェルサイユ方面の2番目の出口へ。",
+      "freqRank": 514,
+      "district": "drive"
+    },
+    {
+      "id": "pa-0086",
+      "lemma": "faire le plein",
+      "pos": "expr",
+      "ipa": "fɛʁ lə plɛ̃",
+      "meanings": [
+        "満タンにする",
+        "給油する"
+      ],
+      "exampleFr": "On fait le plein avant de partir.",
+      "exampleForm": "fait le plein",
+      "exampleJa": "出発前に満タンにする。",
+      "freqRank": 520,
+      "district": "drive"
+    },
+    {
+      "id": "pa-0087",
+      "lemma": "décapotable",
+      "pos": "n",
+      "gender": "f",
+      "plural": "décapotables",
+      "ipa": "dekapɔtabl",
+      "meanings": [
+        "オープンカー"
+      ],
+      "exampleFr": "Elle loue une décapotable pour aller en Normandie.",
+      "exampleForm": "décapotable",
+      "exampleJa": "彼女はノルマンディーへ行くためにオープンカーを借りる。",
+      "notes": "形容詞としても：une voiture décapotable",
+      "freqRank": 526,
+      "district": "drive"
+    },
+    {
+      "id": "pa-0088",
+      "lemma": "carte routière",
+      "pos": "n",
+      "gender": "f",
+      "plural": "cartes routières",
+      "ipa": "kaʁt ʁutjɛʁ",
+      "meanings": [
+        "道路地図"
+      ],
+      "exampleFr": "Sans téléphone, on lit la carte routière.",
+      "exampleForm": "carte routière",
+      "exampleJa": "スマホがないので、道路地図を読む。",
+      "freqRank": 532,
+      "district": "drive"
+    },
+    {
+      "id": "pa-0089",
+      "lemma": "doubler",
+      "pos": "v",
+      "ipa": "duble",
+      "meanings": [
+        "追い越す",
+        "2倍にする"
+      ],
+      "exampleFr": "Ne double pas ce camion dans le virage !",
+      "exampleForm": "double",
+      "exampleJa": "カーブであのトラックを追い越さないで！",
+      "freqRank": 538,
+      "district": "drive"
+    },
+    {
+      "id": "pa-0090",
+      "lemma": "sinueux",
+      "pos": "adj",
+      "feminine": "sinueuse",
+      "ipa": "sinɥø",
+      "meanings": [
+        "曲がりくねった"
+      ],
+      "exampleFr": "La route de la côte est très sinueuse.",
+      "exampleForm": "sinueuse",
+      "exampleJa": "海岸沿いの道はとても曲がりくねっている。",
+      "freqRank": 544,
+      "district": "drive"
+    },
+    {
+      "id": "pa-0091",
+      "lemma": "fontaine",
+      "pos": "n",
+      "gender": "f",
+      "plural": "fontaines",
+      "ipa": "fɔ̃tɛn",
+      "meanings": [
+        "噴水",
+        "泉"
+      ],
+      "exampleFr": "Les fontaines de la Concorde sont éclairées la nuit.",
+      "exampleForm": "fontaines",
+      "exampleJa": "コンコルド広場の噴水は夜にライトアップされる。",
+      "freqRank": 550,
+      "district": "night_drive"
+    },
+    {
+      "id": "pa-0092",
+      "lemma": "guirlande",
+      "pos": "n",
+      "gender": "f",
+      "plural": "guirlandes",
+      "ipa": "ɡiʁlɑ̃d",
+      "meanings": [
+        "イルミネーションの電飾",
+        "花飾り"
+      ],
+      "exampleFr": "En décembre, les arbres de l'avenue ont des guirlandes.",
+      "exampleForm": "guirlandes",
+      "exampleJa": "12月には大通りの木々に電飾が飾られる。",
+      "freqRank": 556,
+      "district": "night_drive"
+    },
+    {
+      "id": "pa-0093",
+      "lemma": "enseigne",
+      "pos": "n",
+      "gender": "f",
+      "plural": "enseignes",
+      "ipa": "ɑ̃sɛɲ",
+      "meanings": [
+        "看板"
+      ],
+      "exampleFr": "L'enseigne du cinéma brille en rouge.",
+      "exampleForm": "enseigne",
+      "exampleJa": "映画館の看板が赤く光っている。",
+      "freqRank": 562,
+      "district": "night_drive"
+    },
+    {
+      "id": "pa-0094",
+      "lemma": "heure de pointe",
+      "pos": "n",
+      "gender": "f",
+      "plural": "heures de pointe",
+      "ipa": "œʁ də pwɛ̃t",
+      "meanings": [
+        "ラッシュアワー"
+      ],
+      "exampleFr": "À l'heure de pointe, la place de la Concorde est pleine.",
+      "exampleForm": "heure de pointe",
+      "exampleJa": "ラッシュアワーにはコンコルド広場が車でいっぱいだ。",
+      "freqRank": 568,
+      "district": "night_drive"
+    },
+    {
+      "id": "pa-0095",
+      "lemma": "compteur",
+      "pos": "n",
+      "gender": "m",
+      "plural": "compteurs",
+      "ipa": "kɔ̃tœʁ",
+      "meanings": [
+        "（タクシーの）メーター",
+        "計器"
+      ],
+      "exampleFr": "Le chauffeur de taxi allume le compteur.",
+      "exampleForm": "compteur",
+      "exampleJa": "タクシーの運転手がメーターを入れる。",
+      "freqRank": 574,
+      "district": "night_drive"
+    },
+    {
+      "id": "pa-0096",
+      "lemma": "obélisque",
+      "pos": "n",
+      "gender": "m",
+      "plural": "obélisques",
+      "ipa": "ɔbelisk",
+      "meanings": [
+        "オベリスク"
+      ],
+      "exampleFr": "L'obélisque de la Concorde est très ancien.",
+      "exampleForm": "obélisque",
+      "exampleJa": "コンコルド広場のオベリスクはとても古い。",
+      "freqRank": 580,
+      "district": "night_drive"
+    },
+    {
+      "id": "pa-0097",
+      "lemma": "sens unique",
+      "pos": "n",
+      "gender": "m",
+      "plural": "sens uniques",
+      "ipa": "sɑ̃s ynik",
+      "meanings": [
+        "一方通行"
+      ],
+      "exampleFr": "Attention, cette petite rue est à sens unique.",
+      "exampleForm": "sens unique",
+      "exampleJa": "気をつけて、この小道は一方通行よ。",
+      "notes": "à sens unique＝一方通行の",
+      "freqRank": 586,
+      "district": "night_drive"
+    },
+    {
+      "id": "pa-0098",
+      "lemma": "klaxonner",
+      "pos": "v",
+      "ipa": "klaksɔne",
+      "meanings": [
+        "クラクションを鳴らす"
+      ],
+      "exampleFr": "Ne klaxonne pas, il est minuit !",
+      "exampleForm": "klaxonne",
+      "exampleJa": "クラクションを鳴らさないで、もう真夜中よ！",
+      "freqRank": 592,
+      "district": "night_drive"
+    },
+    {
+      "id": "pa-0099",
+      "lemma": "faire un tour",
+      "pos": "expr",
+      "ipa": "fɛʁ œ̃ tuʁ",
+      "meanings": [
+        "ひと回りする",
+        "ドライブする"
+      ],
+      "exampleFr": "On fait un tour en voiture le long de la Seine ?",
+      "exampleForm": "fait un tour",
+      "exampleJa": "セーヌ沿いをちょっとドライブしない？",
+      "notes": "faire un tour en voiture＝ドライブする",
+      "freqRank": 598,
+      "district": "night_drive"
+    },
+    {
+      "id": "pa-0100",
+      "lemma": "illuminé",
+      "pos": "adj",
+      "feminine": "illuminée",
+      "ipa": "ilymine",
+      "meanings": [
+        "ライトアップされた",
+        "照らされた"
+      ],
+      "exampleFr": "Le soir, l'Arc de Triomphe est illuminé.",
+      "exampleForm": "illuminé",
+      "exampleJa": "夜、凱旋門はライトアップされている。",
+      "freqRank": 604,
+      "district": "night_drive"
+    },
+    {
+      "id": "pa-0101",
+      "lemma": "bonnet de bain",
+      "pos": "n",
+      "gender": "m",
+      "plural": "bonnets de bain",
+      "ipa": "bɔnɛ də bɛ̃",
+      "meanings": [
+        "水泳帽"
+      ],
+      "exampleFr": "Elle met son bonnet de bain avant de nager.",
+      "exampleForm": "bonnet de bain",
+      "exampleJa": "彼女は泳ぐ前に水泳帽をかぶる。",
+      "freqRank": 610,
+      "district": "night_pool"
+    },
+    {
+      "id": "pa-0102",
+      "lemma": "tong",
+      "pos": "n",
+      "gender": "f",
+      "plural": "tongs",
+      "ipa": "tɔ̃ɡ",
+      "meanings": [
+        "ビーチサンダル"
+      ],
+      "exampleFr": "J'ai oublié mes tongs dans la chambre.",
+      "exampleForm": "tongs",
+      "exampleJa": "ビーチサンダルを部屋に忘れちゃった。",
+      "notes": "ふつう複数形 des tongs で使う",
+      "freqRank": 616,
+      "district": "night_pool"
+    },
+    {
+      "id": "pa-0103",
+      "lemma": "brasse",
+      "pos": "n",
+      "gender": "f",
+      "plural": "brasses",
+      "ipa": "bʁas",
+      "meanings": [
+        "平泳ぎ"
+      ],
+      "exampleFr": "Je nage la brasse, c'est plus calme.",
+      "exampleForm": "brasse",
+      "exampleJa": "私は平泳ぎで泳ぐ、そのほうが落ち着くから。",
+      "freqRank": 622,
+      "district": "night_pool"
+    },
+    {
+      "id": "pa-0104",
+      "lemma": "plongeoir",
+      "pos": "n",
+      "gender": "m",
+      "plural": "plongeoirs",
+      "ipa": "plɔ̃ʒwaʁ",
+      "meanings": [
+        "飛び込み台"
+      ],
+      "exampleFr": "Il n'y a pas de plongeoir sur cette piscine.",
+      "exampleForm": "plongeoir",
+      "exampleJa": "このプールには飛び込み台がない。",
+      "freqRank": 628,
+      "district": "night_pool"
+    },
+    {
+      "id": "pa-0105",
+      "lemma": "barman",
+      "pos": "n",
+      "gender": "m",
+      "plural": "barmans",
+      "feminine": "barmaid",
+      "ipa": "baʁman",
+      "meanings": [
+        "バーテンダー"
+      ],
+      "exampleFr": "Le barman prépare deux jus de fruits.",
+      "exampleForm": "barman",
+      "exampleJa": "バーテンダーがフルーツジュースを2つ作る。",
+      "freqRank": 634,
+      "district": "night_pool"
+    },
+    {
+      "id": "pa-0106",
+      "lemma": "ciel étoilé",
+      "pos": "n",
+      "gender": "m",
+      "plural": "ciels étoilés",
+      "ipa": "sjɛl etwale",
+      "meanings": [
+        "星空"
+      ],
+      "exampleFr": "On nage sous un ciel étoilé au-dessus de Paris.",
+      "exampleForm": "ciel étoilé",
+      "exampleJa": "パリの上の星空の下で泳ぐ。",
+      "freqRank": 640,
+      "district": "night_pool"
+    },
+    {
+      "id": "pa-0107",
+      "lemma": "palace",
+      "pos": "n",
+      "gender": "m",
+      "plural": "palaces",
+      "ipa": "palas",
+      "meanings": [
+        "最高級ホテル"
+      ],
+      "exampleFr": "Ce palace du 8e arrondissement a une piscine sur le toit.",
+      "exampleForm": "palace",
+      "exampleJa": "8区のこの最高級ホテルには屋上プールがある。",
+      "notes": "宮殿は palais。palace は最高級ホテルのこと",
+      "freqRank": 646,
+      "district": "night_pool"
+    },
+    {
+      "id": "pa-0108",
+      "lemma": "faire la planche",
+      "pos": "expr",
+      "ipa": "fɛʁ la plɑ̃ʃ",
+      "meanings": [
+        "あおむけに浮かぶ"
+      ],
+      "exampleFr": "Je fais la planche et je regarde la tour Eiffel.",
+      "exampleForm": "fais la planche",
+      "exampleJa": "あおむけに浮かんでエッフェル塔を眺める。",
+      "freqRank": 652,
+      "district": "night_pool"
+    },
+    {
+      "id": "pa-0109",
+      "lemma": "trinquer",
+      "pos": "v",
+      "ipa": "tʁɛ̃ke",
+      "meanings": [
+        "乾杯する"
+      ],
+      "exampleFr": "On trinque à la victoire de l'équipe !",
+      "exampleForm": "trinque",
+      "exampleJa": "チームの勝利に乾杯！",
+      "freqRank": 658,
+      "district": "night_pool"
+    },
+    {
+      "id": "pa-0110",
+      "lemma": "chauffé",
+      "pos": "adj",
+      "feminine": "chauffée",
+      "ipa": "ʃofe",
+      "meanings": [
+        "温められた",
+        "暖房された"
+      ],
+      "exampleFr": "La piscine est chauffée, même en octobre.",
+      "exampleForm": "chauffée",
+      "exampleJa": "プールは10月でも温水になっている。",
+      "freqRank": 664,
+      "district": "night_pool"
+    },
+    {
+      "id": "pa-0111",
+      "lemma": "bain",
+      "pos": "n",
+      "gender": "m",
+      "plural": "bains",
+      "ipa": "bɛ̃",
+      "meanings": [
+        "風呂",
+        "入浴"
+      ],
+      "exampleFr": "Ce bain chaud fait du bien après le match.",
+      "exampleForm": "bain",
+      "exampleJa": "試合のあとのこの温かい風呂は気持ちいい。",
+      "notes": "prendre un bain＝風呂に入る",
+      "freqRank": 670,
+      "district": "onsen"
+    },
+    {
+      "id": "pa-0112",
+      "lemma": "sauna",
+      "pos": "n",
+      "gender": "m",
+      "plural": "saunas",
+      "ipa": "sona",
+      "meanings": [
+        "サウナ"
+      ],
+      "exampleFr": "Dix minutes de sauna, c'est assez !",
+      "exampleForm": "sauna",
+      "exampleJa": "サウナは10分で十分！",
+      "freqRank": 676,
+      "district": "onsen"
+    },
+    {
+      "id": "pa-0113",
+      "lemma": "peignoir",
+      "pos": "n",
+      "gender": "m",
+      "plural": "peignoirs",
+      "ipa": "pɛɲwaʁ",
+      "meanings": [
+        "バスローブ"
+      ],
+      "exampleFr": "On met un peignoir blanc pour aller au spa.",
+      "exampleForm": "peignoir",
+      "exampleJa": "スパに行くのに白いバスローブを着る。",
+      "freqRank": 682,
+      "district": "onsen"
+    },
+    {
+      "id": "pa-0114",
+      "lemma": "thermes",
+      "pos": "n",
+      "gender": "m",
+      "plural": "thermes",
+      "ipa": "tɛʁm",
+      "meanings": [
+        "温泉施設",
+        "浴場"
+      ],
+      "exampleFr": "Les thermes d'Enghien sont au bord du lac.",
+      "exampleForm": "thermes",
+      "exampleJa": "アンギャンの温泉施設は湖のほとりにある。",
+      "notes": "常に複数形で使う",
+      "freqRank": 688,
+      "district": "onsen"
+    },
+    {
+      "id": "pa-0115",
+      "lemma": "jacuzzi",
+      "pos": "n",
+      "gender": "m",
+      "plural": "jacuzzis",
+      "ipa": "ʒakuzi",
+      "meanings": [
+        "ジャグジー"
+      ],
+      "exampleFr": "Elles discutent dans le jacuzzi face au lac.",
+      "exampleForm": "jacuzzi",
+      "exampleJa": "彼女たちは湖に面したジャグジーでおしゃべりする。",
+      "freqRank": 694,
+      "district": "onsen"
+    },
+    {
+      "id": "pa-0116",
+      "lemma": "vapeur",
+      "pos": "n",
+      "gender": "f",
+      "plural": "vapeurs",
+      "ipa": "vapœʁ",
+      "meanings": [
+        "湯気",
+        "蒸気"
+      ],
+      "exampleFr": "La vapeur monte au-dessus de l'eau chaude.",
+      "exampleForm": "vapeur",
+      "exampleJa": "お湯の上に湯気が立ちのぼる。",
+      "freqRank": 700,
+      "district": "onsen"
+    },
+    {
+      "id": "pa-0117",
+      "lemma": "massage",
+      "pos": "n",
+      "gender": "m",
+      "plural": "massages",
+      "ipa": "masaʒ",
+      "meanings": [
+        "マッサージ"
+      ],
+      "exampleFr": "Après le massage, j'ai les jambes légères.",
+      "exampleForm": "massage",
+      "exampleJa": "マッサージのあと、脚が軽い。",
+      "freqRank": 706,
+      "district": "onsen"
+    },
+    {
+      "id": "pa-0118",
+      "lemma": "transpirer",
+      "pos": "v",
+      "ipa": "tʁɑ̃spiʁe",
+      "meanings": [
+        "汗をかく"
+      ],
+      "exampleFr": "On transpire beaucoup dans le sauna.",
+      "exampleForm": "transpire",
+      "exampleJa": "サウナではたくさん汗をかく。",
+      "freqRank": 712,
+      "district": "onsen"
+    },
+    {
+      "id": "pa-0119",
+      "lemma": "tremper",
+      "pos": "v",
+      "ipa": "tʁɑ̃pe",
+      "meanings": [
+        "浸す",
+        "（水に）つける"
+      ],
+      "exampleFr": "Je trempe mes pieds dans l'eau chaude.",
+      "exampleForm": "trempe",
+      "exampleJa": "お湯に足をつける。",
+      "freqRank": 718,
+      "district": "onsen"
+    },
+    {
+      "id": "pa-0120",
+      "lemma": "relaxant",
+      "pos": "adj",
+      "feminine": "relaxante",
+      "ipa": "ʁəlaksɑ̃",
+      "meanings": [
+        "リラックスできる"
+      ],
+      "exampleFr": "Une soirée au bord du lac, c'est relaxant.",
+      "exampleForm": "relaxant",
+      "exampleJa": "湖のほとりで過ごす夜はリラックスできる。",
+      "freqRank": 724,
+      "district": "onsen"
+    },
+    {
+      "id": "pa-0121",
+      "lemma": "expresso",
+      "pos": "n",
+      "gender": "m",
+      "plural": "expressos",
+      "ipa": "ɛkspʁeso",
+      "meanings": [
+        "エスプレッソ"
+      ],
+      "exampleFr": "Un expresso et l'addition, s'il vous plaît.",
+      "exampleForm": "expresso",
+      "exampleJa": "エスプレッソとお会計をお願いします。",
+      "notes": "カフェで un café と頼むとふつうエスプレッソが出る",
+      "freqRank": 730,
+      "district": "cafe"
+    },
+    {
+      "id": "pa-0122",
+      "lemma": "chocolat chaud",
+      "pos": "n",
+      "gender": "m",
+      "plural": "chocolats chauds",
+      "ipa": "ʃɔkɔla ʃo",
+      "meanings": [
+        "ホットチョコレート",
+        "ココア"
+      ],
+      "exampleFr": "En hiver, je prends un chocolat chaud.",
+      "exampleForm": "chocolat chaud",
+      "exampleJa": "冬はホットチョコレートを頼む。",
+      "freqRank": 736,
+      "district": "cafe"
+    },
+    {
+      "id": "pa-0123",
+      "lemma": "comptoir",
+      "pos": "n",
+      "gender": "m",
+      "plural": "comptoirs",
+      "ipa": "kɔ̃twaʁ",
+      "meanings": [
+        "カウンター"
+      ],
+      "exampleFr": "Le café coûte moins cher au comptoir.",
+      "exampleForm": "comptoir",
+      "exampleJa": "コーヒーはカウンターで飲むほうが安い。",
+      "notes": "p は発音しない",
+      "freqRank": 742,
+      "district": "cafe"
+    },
+    {
+      "id": "pa-0124",
+      "lemma": "sur place",
+      "pos": "expr",
+      "ipa": "syʁ plas",
+      "meanings": [
+        "店内で",
+        "その場で"
+      ],
+      "exampleFr": "Vous mangez sur place ou à emporter ?",
+      "exampleForm": "sur place",
+      "exampleJa": "店内でお召し上がりですか、お持ち帰りですか。",
+      "notes": "à emporter「持ち帰りで」",
+      "freqRank": 748,
+      "district": "cafe"
+    },
+    {
+      "id": "pa-0125",
+      "lemma": "limonade",
+      "pos": "n",
+      "gender": "f",
+      "plural": "limonades",
+      "ipa": "limɔnad",
+      "meanings": [
+        "レモネード",
+        "サイダー"
+      ],
+      "exampleFr": "Elle commande une limonade bien fraîche.",
+      "exampleForm": "limonade",
+      "exampleJa": "彼女はよく冷えたレモネードを注文する。",
+      "notes": "フランスの limonade は炭酸入りの甘い飲み物",
+      "freqRank": 754,
+      "district": "cafe"
+    },
+    {
+      "id": "pa-0126",
+      "lemma": "carnet",
+      "pos": "n",
+      "gender": "m",
+      "plural": "carnets",
+      "ipa": "kaʁnɛ",
+      "meanings": [
+        "手帳",
+        "メモ帳"
+      ],
+      "exampleFr": "Il écrit dans son carnet en terrasse.",
+      "exampleForm": "carnet",
+      "exampleJa": "彼はテラス席で手帳に書きものをする。",
+      "notes": "carnet de tickets「回数券」",
+      "freqRank": 760,
+      "district": "cafe"
+    },
+    {
+      "id": "pa-0127",
+      "lemma": "échecs",
+      "pos": "n",
+      "gender": "m",
+      "ipa": "eʃɛk",
+      "meanings": [
+        "チェス"
+      ],
+      "exampleFr": "Deux amis jouent aux échecs près de la fenêtre.",
+      "exampleForm": "échecs",
+      "exampleJa": "二人の友人が窓のそばでチェスをしている。",
+      "notes": "つねに複数形。jouer aux échecs「チェスをする」",
+      "freqRank": 766,
+      "district": "cafe"
+    },
+    {
+      "id": "pa-0128",
+      "lemma": "paille",
+      "pos": "n",
+      "gender": "f",
+      "plural": "pailles",
+      "ipa": "pɑj",
+      "meanings": [
+        "ストロー",
+        "わら"
+      ],
+      "exampleFr": "Je bois mon jus avec une paille.",
+      "exampleForm": "paille",
+      "exampleJa": "私はストローでジュースを飲む。",
+      "freqRank": 772,
+      "district": "cafe"
+    },
+    {
+      "id": "pa-0129",
+      "lemma": "siroter",
+      "pos": "v",
+      "ipa": "siʁɔte",
+      "meanings": [
+        "ちびちび飲む",
+        "味わいながら飲む"
+      ],
+      "exampleFr": "Nous sirotons un café en regardant les passants.",
+      "exampleForm": "sirotons",
+      "exampleJa": "私たちは道行く人を眺めながらコーヒーをゆっくり飲む。",
+      "freqRank": 778,
+      "district": "cafe"
+    },
+    {
+      "id": "pa-0130",
+      "lemma": "carafe",
+      "pos": "n",
+      "gender": "f",
+      "plural": "carafes",
+      "ipa": "kaʁaf",
+      "meanings": [
+        "水差し",
+        "カラフ"
+      ],
+      "exampleFr": "Une carafe d'eau, s'il vous plaît.",
+      "exampleForm": "carafe",
+      "exampleJa": "お水を（カラフで）お願いします。",
+      "notes": "une carafe d'eau「（無料の）水道水」。カフェやレストランで頼める",
+      "freqRank": 784,
+      "district": "cafe"
+    },
+    {
+      "id": "pa-0131",
+      "lemma": "boutique",
+      "pos": "n",
+      "gender": "f",
+      "plural": "boutiques",
+      "ipa": "butik",
+      "meanings": [
+        "店",
+        "ブティック"
+      ],
+      "exampleFr": "Cette petite boutique vend des vêtements des années 70.",
+      "exampleForm": "boutique",
+      "exampleJa": "この小さな店は70年代の服を売っている。",
+      "freqRank": 790,
+      "district": "shopping"
+    },
+    {
+      "id": "pa-0132",
+      "lemma": "friperie",
+      "pos": "n",
+      "gender": "f",
+      "plural": "friperies",
+      "ipa": "fʁipʁi",
+      "meanings": [
+        "古着屋"
+      ],
+      "exampleFr": "On trouve une friperie dans chaque ruelle du Marais.",
+      "exampleForm": "friperie",
+      "exampleJa": "マレ地区では路地ごとに古着屋がある。",
+      "freqRank": 796,
+      "district": "shopping"
+    },
+    {
+      "id": "pa-0133",
+      "lemma": "d'occasion",
+      "pos": "expr",
+      "ipa": "dɔkazjɔ̃",
+      "meanings": [
+        "中古の",
+        "古着の"
+      ],
+      "exampleFr": "J'ai acheté cette veste d'occasion pour vingt euros.",
+      "exampleForm": "d'occasion",
+      "exampleJa": "この古着のジャケットを20ユーロで買った。",
+      "notes": "neuf「新品の」の反対",
+      "freqRank": 802,
+      "district": "shopping"
+    },
+    {
+      "id": "pa-0134",
+      "lemma": "cabine d'essayage",
+      "pos": "n",
+      "gender": "f",
+      "plural": "cabines d'essayage",
+      "ipa": "kabin desɛjaʒ",
+      "meanings": [
+        "試着室"
+      ],
+      "exampleFr": "La cabine d'essayage est au fond du magasin.",
+      "exampleForm": "cabine d'essayage",
+      "exampleJa": "試着室は店の奥にある。",
+      "freqRank": 808,
+      "district": "shopping"
+    },
+    {
+      "id": "pa-0135",
+      "lemma": "foulard",
+      "pos": "n",
+      "gender": "m",
+      "plural": "foulards",
+      "ipa": "fulaʁ",
+      "meanings": [
+        "スカーフ"
+      ],
+      "exampleFr": "Ce foulard en soie te va très bien.",
+      "exampleForm": "foulard",
+      "exampleJa": "このシルクのスカーフ、すごく似合ってる。",
+      "freqRank": 814,
+      "district": "shopping"
+    },
+    {
+      "id": "pa-0136",
+      "lemma": "vintage",
+      "pos": "adj",
+      "feminine": "vintage",
+      "ipa": "vintaʒ",
+      "meanings": [
+        "ヴィンテージの",
+        "古着の"
+      ],
+      "exampleFr": "J'adore ce sac vintage en cuir.",
+      "exampleForm": "vintage",
+      "exampleJa": "このヴィンテージの革のバッグが大好き。",
+      "notes": "性・数で変化しない",
+      "freqRank": 820,
+      "district": "shopping"
+    },
+    {
+      "id": "pa-0137",
+      "lemma": "pavé",
+      "pos": "n",
+      "gender": "m",
+      "plural": "pavés",
+      "ipa": "pave",
+      "meanings": [
+        "敷石",
+        "石畳"
+      ],
+      "exampleFr": "Attention, les pavés du Marais sont glissants !",
+      "exampleForm": "pavés",
+      "exampleJa": "気をつけて、マレの石畳は滑りやすいよ！",
+      "freqRank": 826,
+      "district": "shopping"
+    },
+    {
+      "id": "pa-0138",
+      "lemma": "cintre",
+      "pos": "n",
+      "gender": "m",
+      "plural": "cintres",
+      "ipa": "sɛ̃tʁ",
+      "meanings": [
+        "ハンガー"
+      ],
+      "exampleFr": "Remets la robe sur le cintre, s'il te plaît.",
+      "exampleForm": "cintre",
+      "exampleJa": "ワンピースをハンガーに戻してね。",
+      "freqRank": 832,
+      "district": "shopping"
+    },
+    {
+      "id": "pa-0139",
+      "lemma": "chiner",
+      "pos": "v",
+      "ipa": "ʃine",
+      "meanings": [
+        "（古物・掘り出し物を）探して回る"
+      ],
+      "exampleFr": "Le dimanche, j'aime chiner dans les petites rues du Marais.",
+      "exampleForm": "chiner",
+      "exampleJa": "日曜日はマレの小道で掘り出し物を探すのが好き。",
+      "freqRank": 838,
+      "district": "shopping"
+    },
+    {
+      "id": "pa-0140",
+      "lemma": "usé",
+      "pos": "adj",
+      "feminine": "usée",
+      "ipa": "yze",
+      "meanings": [
+        "使い古した",
+        "すり切れた"
+      ],
+      "exampleFr": "Ce jean est un peu usé, mais il est beau.",
+      "exampleForm": "usé",
+      "exampleJa": "このジーンズは少しすり切れているけど、きれいだ。",
+      "freqRank": 844,
+      "district": "shopping"
+    },
+    {
+      "id": "pa-0141",
+      "lemma": "stand",
+      "pos": "n",
+      "gender": "m",
+      "plural": "stands",
+      "ipa": "stɑ̃d",
+      "meanings": [
+        "屋台",
+        "売り場"
+      ],
+      "exampleFr": "Le stand de crêpes ouvre à neuf heures.",
+      "exampleForm": "stand",
+      "exampleJa": "クレープの屋台は9時に開く。",
+      "freqRank": 850,
+      "district": "food_stall"
+    },
+    {
+      "id": "pa-0142",
+      "lemma": "galette",
+      "pos": "n",
+      "gender": "f",
+      "plural": "galettes",
+      "ipa": "ɡalɛt",
+      "meanings": [
+        "ガレット（そば粉のクレープ）"
+      ],
+      "exampleFr": "Je prends une galette jambon-fromage, s'il vous plaît.",
+      "exampleForm": "galette",
+      "exampleJa": "ハムとチーズのガレットをください。",
+      "notes": "ブルターニュ風のそば粉のクレープ。甘いものは crêpe",
+      "freqRank": 856,
+      "district": "food_stall"
+    },
+    {
+      "id": "pa-0143",
+      "lemma": "cidre",
+      "pos": "n",
+      "gender": "m",
+      "plural": "cidres",
+      "ipa": "sidʁ",
+      "meanings": [
+        "シードル",
+        "りんご酒"
+      ],
+      "exampleFr": "Avec une crêpe, on boit souvent du cidre.",
+      "exampleForm": "cidre",
+      "exampleJa": "クレープと一緒に、よくシードルを飲む。",
+      "freqRank": 862,
+      "district": "food_stall"
+    },
+    {
+      "id": "pa-0144",
+      "lemma": "garniture",
+      "pos": "n",
+      "gender": "f",
+      "plural": "garnitures",
+      "ipa": "ɡaʁnityʁ",
+      "meanings": [
+        "具",
+        "トッピング"
+      ],
+      "exampleFr": "Quelle garniture voulez-vous dans votre crêpe ?",
+      "exampleForm": "garniture",
+      "exampleJa": "クレープの具は何にしますか？",
+      "freqRank": 868,
+      "district": "food_stall"
+    },
+    {
+      "id": "pa-0145",
+      "lemma": "à emporter",
+      "pos": "expr",
+      "ipa": "a ɑ̃pɔʁte",
+      "meanings": [
+        "持ち帰り用の",
+        "テイクアウトで"
+      ],
+      "exampleFr": "Deux crêpes au sucre à emporter, s'il vous plaît.",
+      "exampleForm": "à emporter",
+      "exampleJa": "砂糖のクレープを2つ、持ち帰りでお願いします。",
+      "notes": "対：sur place「店内で」",
+      "freqRank": 874,
+      "district": "food_stall"
+    },
+    {
+      "id": "pa-0146",
+      "lemma": "croustillant",
+      "pos": "adj",
+      "feminine": "croustillante",
+      "ipa": "kʁustijɑ̃",
+      "meanings": [
+        "パリッとした",
+        "カリカリの"
+      ],
+      "exampleFr": "Le bord de la crêpe est bien croustillant.",
+      "exampleForm": "croustillant",
+      "exampleJa": "クレープのふちがよくパリッとしている。",
+      "freqRank": 880,
+      "district": "food_stall"
+    },
+    {
+      "id": "pa-0147",
+      "lemma": "étal",
+      "pos": "n",
+      "gender": "m",
+      "plural": "étals",
+      "ipa": "etal",
+      "meanings": [
+        "（市場の）売り台",
+        "陳列台"
+      ],
+      "exampleFr": "Les fraises de cet étal sont très mûres.",
+      "exampleForm": "étal",
+      "exampleJa": "この売り台のイチゴはよく熟している。",
+      "freqRank": 886,
+      "district": "food_stall"
+    },
+    {
+      "id": "pa-0148",
+      "lemma": "maraîcher",
+      "pos": "n",
+      "gender": "m",
+      "plural": "maraîchers",
+      "feminine": "maraîchère",
+      "ipa": "maʁɛʃe",
+      "meanings": [
+        "野菜農家",
+        "八百屋（朝市の）"
+      ],
+      "exampleFr": "Le maraîcher vend ses légumes au marché du dimanche.",
+      "exampleForm": "maraîcher",
+      "exampleJa": "野菜農家が日曜の朝市で野菜を売っている。",
+      "freqRank": 892,
+      "district": "food_stall"
+    },
+    {
+      "id": "pa-0149",
+      "lemma": "radis",
+      "pos": "n",
+      "gender": "m",
+      "plural": "radis",
+      "ipa": "ʁadi",
+      "meanings": [
+        "ラディッシュ",
+        "二十日大根"
+      ],
+      "exampleFr": "J'achète une botte de radis au marché.",
+      "exampleForm": "radis",
+      "exampleJa": "朝市でラディッシュをひと束買う。",
+      "notes": "単複同形",
+      "freqRank": 898,
+      "district": "food_stall"
+    },
+    {
+      "id": "pa-0150",
+      "lemma": "tartiner",
+      "pos": "v",
+      "ipa": "taʁtine",
+      "meanings": [
+        "（パンなどに）塗る"
+      ],
+      "exampleFr": "Elle tartine la crêpe de confiture.",
+      "exampleForm": "tartine",
+      "exampleJa": "彼女はクレープにジャムを塗る。",
+      "notes": "tartiner A de B「AにBを塗る」",
+      "freqRank": 904,
+      "district": "food_stall"
+    },
+    {
+      "id": "pa-0151",
+      "lemma": "vestiaire",
+      "pos": "n",
+      "gender": "m",
+      "plural": "vestiaires",
+      "ipa": "vɛstjɛʁ",
+      "meanings": [
+        "ロッカールーム",
+        "更衣室"
+      ],
+      "exampleFr": "Les joueuses se changent dans le vestiaire.",
+      "exampleForm": "vestiaire",
+      "exampleJa": "選手たちはロッカールームで着替える。",
+      "freqRank": 910,
+      "district": "gym"
+    },
+    {
+      "id": "pa-0152",
+      "lemma": "haltère",
+      "pos": "n",
+      "gender": "m",
+      "plural": "haltères",
+      "ipa": "altɛʁ",
+      "meanings": [
+        "ダンベル"
+      ],
+      "exampleFr": "Elle soulève des haltères de dix kilos.",
+      "exampleForm": "haltères",
+      "exampleJa": "彼女は10キロのダンベルを持ち上げる。",
+      "notes": "男性名詞（un haltère）",
+      "freqRank": 916,
+      "district": "gym"
+    },
+    {
+      "id": "pa-0153",
+      "lemma": "tapis de course",
+      "pos": "n",
+      "gender": "m",
+      "plural": "tapis de course",
+      "ipa": "tapi də kuʁs",
+      "meanings": [
+        "ランニングマシン"
+      ],
+      "exampleFr": "Je cours vingt minutes sur le tapis de course.",
+      "exampleForm": "tapis de course",
+      "exampleJa": "ランニングマシンで20分走る。",
+      "freqRank": 922,
+      "district": "gym"
+    },
+    {
+      "id": "pa-0154",
+      "lemma": "casier",
+      "pos": "n",
+      "gender": "m",
+      "plural": "casiers",
+      "ipa": "kazje",
+      "meanings": [
+        "ロッカー"
+      ],
+      "exampleFr": "Range ton sac dans ton casier.",
+      "exampleForm": "casier",
+      "exampleJa": "バッグは自分のロッカーにしまって。",
+      "freqRank": 928,
+      "district": "gym"
+    },
+    {
+      "id": "pa-0155",
+      "lemma": "gourde",
+      "pos": "n",
+      "gender": "f",
+      "plural": "gourdes",
+      "ipa": "ɡuʁd",
+      "meanings": [
+        "水筒",
+        "ボトル"
+      ],
+      "exampleFr": "N'oublie pas ta gourde, il fait chaud !",
+      "exampleForm": "gourde",
+      "exampleJa": "水筒を忘れないで、暑いから！",
+      "freqRank": 934,
+      "district": "gym"
+    },
+    {
+      "id": "pa-0156",
+      "lemma": "corde à sauter",
+      "pos": "n",
+      "gender": "f",
+      "plural": "cordes à sauter",
+      "ipa": "kɔʁd a sote",
+      "meanings": [
+        "縄跳び（の縄）"
+      ],
+      "exampleFr": "Elle s'échauffe avec la corde à sauter.",
+      "exampleForm": "corde à sauter",
+      "exampleJa": "彼女は縄跳びでウォーミングアップする。",
+      "freqRank": 940,
+      "district": "gym"
+    },
+    {
+      "id": "pa-0157",
+      "lemma": "coach",
+      "pos": "n",
+      "gender": "m",
+      "plural": "coachs",
+      "ipa": "kotʃ",
+      "meanings": [
+        "コーチ",
+        "トレーナー"
+      ],
+      "exampleFr": "Le coach nous montre un nouvel exercice.",
+      "exampleForm": "coach",
+      "exampleJa": "コーチが新しいエクササイズを見せてくれる。",
+      "freqRank": 946,
+      "district": "gym"
+    },
+    {
+      "id": "pa-0158",
+      "lemma": "pompe",
+      "pos": "n",
+      "gender": "f",
+      "plural": "pompes",
+      "ipa": "pɔ̃p",
+      "meanings": [
+        "腕立て伏せ",
+        "ポンプ"
+      ],
+      "exampleFr": "Aujourd'hui, je fais trente pompes.",
+      "exampleForm": "pompes",
+      "exampleJa": "今日は腕立て伏せを30回やる。",
+      "notes": "faire des pompes＝腕立て伏せをする",
+      "freqRank": 952,
+      "district": "gym"
+    },
+    {
+      "id": "pa-0159",
+      "lemma": "s'étirer",
+      "pos": "v",
+      "ipa": "setiʁe",
+      "meanings": [
+        "ストレッチする",
+        "伸びをする"
+      ],
+      "exampleFr": "Après la course, on s'étire dix minutes.",
+      "exampleForm": "s'étire",
+      "exampleJa": "走ったあと、10分ストレッチする。",
+      "freqRank": 958,
+      "district": "gym"
+    },
+    {
+      "id": "pa-0160",
+      "lemma": "essoufflé",
+      "pos": "adj",
+      "feminine": "essoufflée",
+      "ipa": "esufle",
+      "meanings": [
+        "息切れした"
+      ],
+      "exampleFr": "Après le sprint, elle est essoufflée.",
+      "exampleForm": "essoufflée",
+      "exampleJa": "ダッシュのあと、彼女は息を切らしている。",
+      "freqRank": 964,
+      "district": "gym"
+    }
+  ]
+}

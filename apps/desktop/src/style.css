@@ -5561,3 +5561,27 @@ button.topic-count { cursor: pointer; min-height: 0; }
 .promise-card { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px; border: 2px solid #f3a6c6; border-radius: 14px; background: rgba(255, 255, 255, 0.92); }
 .promise-text { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 0.9rem; }
 .promise-card button { min-height: 44px; }
+
+/* The Paris map (T15-06, docs/06 §4.15). */
+.paris-map { display: grid; gap: 10px; max-width: 40rem; margin: 0 auto; }
+.paris-drawing { width: 100%; height: auto; max-height: 52vh; border-radius: 18px; background: linear-gradient(180deg, #1d1a3a, #2b2552); }
+.paris-ring { fill: rgba(255, 255, 255, 0.05); stroke: rgba(255, 255, 255, 0.35); stroke-width: 2; stroke-dasharray: 6 5; }
+.paris-seine { fill: none; stroke: #5d8fd6; stroke-width: 7; stroke-linecap: round; opacity: 0.85; }
+.paris-spot { cursor: pointer; }
+.paris-spot circle { fill: #4a4466; stroke: rgba(255, 255, 255, 0.5); stroke-width: 1.5; }
+.paris-spot.lit circle { fill: var(--gold, #e8b64c); stroke: #fff5d6; }
+.paris-spot .paris-glow { fill: none; stroke: var(--gold-hi, #ffd97a); stroke-width: 2; opacity: 0.55; }
+.paris-left { fill: #fff; font-size: 11px; font-weight: 700; text-anchor: middle; }
+.paris-label { fill: #fff; font-size: 10px; text-anchor: middle; paint-order: stroke; stroke: rgba(20, 16, 40, 0.8); stroke-width: 3px; }
+.paris-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.paris-row { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 10px; text-align: left; font: inherit; cursor: pointer; }
+.paris-row.lit { border-color: var(--gold, #e8b64c); }
+.paris-row .ds-rowcard-main { display: grid; flex: 1; min-width: 0; }
+.paris-words { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.paris-words li { display: flex; align-items: baseline; gap: 8px; min-height: 32px; overflow-wrap: anywhere; }
+.paris-words li.learned { font-weight: 700; }
+.paris-dot { display: inline-block; width: 16px; text-align: center; }
+.paris-dot::before { content: '・'; }
+.outing-spot.locked { filter: grayscale(0.8) brightness(0.75); }
+.outing-spot-lock { position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 12px; background: rgba(20, 16, 40, 0.75); color: #fff; font-size: 0.8rem; }
+.outing-map-button { justify-self: start; min-height: 44px; }

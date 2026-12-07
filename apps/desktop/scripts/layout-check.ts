@@ -422,6 +422,15 @@ async function main() {
       await page.locator('.learn-end').waitFor({ timeout: 60_000 });
       await check('learning-end', false, v.name, v.layout, true);
       await page.getByRole('button', { name: '学習の最初へ' }).click();
+      // The Paris map (T15-06): the tab, then a district's words in its sheet.
+      await page.getByRole('tab', { name: 'パリの地図' }).click();
+      await page.locator('.paris-row').first().waitFor({ timeout: 60_000 });
+      await check('paris-map', false, v.name, v.layout, true);
+      await page.locator('.paris-row.locked').first().click();
+      await page.locator('.paris-sheet').waitFor({ timeout: 60_000 });
+      await check('paris-district', false, v.name, v.layout, true);
+      await page.locator('.paris-sheet .sheet-close').click();
+      await page.getByRole('tab', { name: '学習' }).click();
       if (!doc) {
         // Collab (T12-08–T12-10, ADR-016): a ticket given by the dev server's hook (`src/dev/hooks.ts`),
         // its three cards turned, a request made (its sheet), a picture taken in, the list of requests,
@@ -506,6 +515,11 @@ async function main() {
         await page.locator('.locked-scene').waitFor({ timeout: 60_000 });
         if (promised) await page.locator('.promise-card').waitFor({ timeout: 60_000 });
         await check('stage-locked', true);
+        // Pressing it starts the short study (T15-03; wired to the home in T15-06); 「終える」 leaves it locked.
+        await page.locator('.locked-scene').click();
+        await page.locator('.quick-study').waitFor({ timeout: 60_000 });
+        await page.locator('.quick-study .learn-quit').click();
+        await page.locator('.quick-study').waitFor({ state: 'detached', timeout: 60_000 });
         await devCall('clearScenes');
         await devCall('clearPromises');
         await open('試合', /^MATCHES/, '日程と結果');

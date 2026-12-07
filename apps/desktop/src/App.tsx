@@ -567,7 +567,7 @@ export function App({
     });
 
   /** A locked scene or a letter being opened (T15-03): its answers first, then it plays on the stage. */
-  const [sceneFlow, setSceneFlow] = useState<{ readonly id: number } | null>(null);
+  const [sceneFlow, setSceneFlow] = useState<{ readonly id: number; readonly place?: string } | null>(null);
   const [letters, setLetters] = useState<readonly SceneLetterView[]>([]);
   const openScene = (id: number) =>
     run(async () => {
@@ -1236,7 +1236,7 @@ export function App({
                     }
                   : null
               }
-              letters={{ items: letters, onOpen: (id) => setSceneFlow({ id }) }}
+              letters={{ items: letters, onOpen: (id) => setSceneFlow({ id, ...(letters.find((l) => l.id === id)?.place ? { place: letters.find((l) => l.id === id)!.place! } : {}) }) }}
               messages={{
                 draw: async (n) => (await jobs.run({ kind: 'drawMessage', n })).data,
                 answer: async (id, reply) => (await jobs.run({ kind: 'answerMessage', id, reply })).data,
@@ -1292,6 +1292,13 @@ export function App({
                   onOuting={(partner, spot) => spend('OUTING', async () => (await jobs.run({ kind: 'stageAction', action: 'OUTING', partner, spot })).data)}
                   onVenue={(venue, partner) => spend('VENUE', async () => (await jobs.run({ kind: 'visitVenue', venue, partner })).data)}
                   topics={topicGate}
+                  paris={learning ? { load: learning.parisMap } : undefined}
+                  onUnlock={(id) => {
+                    // The answers first (the short study); without learning.db it opens at once.
+                    const place = stage.lockedScene?.id === id ? stage.lockedScene.place : undefined;
+                    if (learning) setSceneFlow({ id, ...(place ? { place } : {}) });
+                    else openScene(id);
+                  }}
                   onPromise={(p) =>
                     act(async () =>
                       p.kind === 'OUTING'
@@ -1376,6 +1383,7 @@ export function App({
                 api={learning}
                 voice={VOICE}
                 goal={{ kind: 'ANSWERS', count: LETTER_ANSWERS }}
+                {...(sceneFlow.place ? { spot: sceneFlow.place } : {})}
                 title={t('letters.studyTitle')}
                 onDone={(reached) => {
                   setSceneFlow(null);

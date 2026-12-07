@@ -2,8 +2,9 @@
  * Arranging an outing (docs/02 §11.9, T12-17): its own screen over the home. Whom first — the
  * team's picture cards (T12-14), with her bond's hearts and the lovers' mark, dark when she cannot go
  * today — then where, on cards with the place's picture (its gradient without one). 「戻る」 goes back
- * a step, then home.
- * @see docs/06_ui_ux.md §4.0
+ * a step, then home. A spot whose district is not open on the Paris map (T15-06) shows a lock and
+ * the words still to learn, and opens the map on its district.
+ * @see docs/06_ui_ux.md §4.0, §4.15
  */
 import { useRef, useState, type CSSProperties } from 'react';
 import type { SceneLocation, TimeOfDay } from '@etoile/core';
@@ -61,12 +62,32 @@ function PartnerCard({ p, club, onPick }: { p: OutingPartner; club: Pick<ClubRef
   );
 }
 
-function SpotCard({ spot, time, label, onGo, disabled }: { spot: NonNullable<StageData['outing']>['spots'][number]; time: TimeOfDay; label: string; onGo: () => void; disabled: boolean }) {
+function SpotCard({
+  spot,
+  time,
+  label,
+  onGo,
+  disabled,
+  left,
+}: {
+  spot: NonNullable<StageData['outing']>['spots'][number];
+  time: TimeOfDay;
+  label: string;
+  onGo: () => void;
+  disabled: boolean;
+  /** Locked on the Paris map: the words still to learn. */
+  left?: number | undefined;
+}) {
   const thumb = director.provider.thumb(spot.location, time);
   const style = { background: sceneBackground({ location: spot.location as SceneLocation, time, weather: 'clear' }) } as CSSProperties;
   return (
-    <button type="button" className="outing-spot" aria-label={label} title={spot.desc} disabled={disabled} onClick={onGo} style={style}>
+    <button type="button" className={`outing-spot${left !== undefined ? ' locked' : ''}`} aria-label={label} title={spot.desc} disabled={disabled} onClick={onGo} style={style}>
       {thumb && <img className="outing-spot-thumb" src={thumb} alt="" draggable={false} />}
+      {left !== undefined && (
+        <span className="outing-spot-lock" aria-hidden="true">
+          <Icon name="lock" size={12} /> {t('paris.left', { n: left })}
+        </span>
+      )}
       <span className="outing-spot-name">
         {spot.name}
         {spot.desc && <small className="outing-spot-desc">{spot.desc}</small>}
@@ -85,6 +106,8 @@ export function OutingScreen({
   onGo,
   onVenue,
   onClose,
+  locked,
+  onMap,
 }: {
   outing: NonNullable<StageData['outing']>;
   club: Pick<ClubRef, 'colors'>;
@@ -97,6 +120,10 @@ export function OutingScreen({
   onGo: (partner: string, spot: string) => void;
   onVenue?: (venue: string, partner: string) => void;
   onClose: () => void;
+  /** The spots not open on the Paris map (T15-06) and the words each still needs; none: all open. */
+  locked?: ReadonlyMap<string, number> | undefined;
+  /** Opens the Paris map (on a district). */
+  onMap?: ((spot?: string) => void) | undefined;
 }) {
   const [partner, setPartner] = useState<string | undefined>(undefined);
   const who = outing.partners.find((p) => p.playerId === partner);
@@ -127,10 +154,20 @@ export function OutingScreen({
       {who ? (
         <>
           <p className="outing-who">{t('outing.with', { name: who.name })}</p>
+          {onMap && (
+            <Button className="outing-map-button" onClick={() => onMap()}>
+              {t('paris.mapButton')}
+            </Button>
+          )}
           <div className="outing-grid outing-spots">
-            {outing.spots.map((x) => (
-              <SpotCard key={x.id} spot={x} time={time} label={t('outing.go', { name: who.name, spot: x.name })} disabled={busy} onGo={() => onGo(who.playerId, x.id)} />
-            ))}
+            {outing.spots.map((x) => {
+              const left = locked?.get(x.id);
+              return left !== undefined ? (
+                <SpotCard key={x.id} spot={x} time={time} left={left} label={t('paris.lockedLabel', { spot: x.name, n: left })} disabled={busy || !onMap} onGo={() => onMap?.(x.id)} />
+              ) : (
+                <SpotCard key={x.id} spot={x} time={time} label={t('outing.go', { name: who.name, spot: x.name })} disabled={busy} onGo={() => onGo(who.playerId, x.id)} />
+              );
+            })}
           </div>
         </>
       ) : (

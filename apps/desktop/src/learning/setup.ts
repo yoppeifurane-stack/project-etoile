@@ -17,6 +17,7 @@ import coreA2 from '../../../../content/vocab/core_a2.json';
 import coreB1 from '../../../../content/vocab/core_b1.json';
 import coreB2 from '../../../../content/vocab/core_b2.json';
 import coreC1 from '../../../../content/vocab/core_c1.json';
+import paris from '../../../../content/vocab/paris.json';
 
 /** The numbers of `content/learning.json`. */
 export const learningNumbers = learningJson as unknown as LearningNumbers;
@@ -34,8 +35,11 @@ const builtin = (d: DeckFile): DeckInput => ({
   items: d.items as unknown as DeckInput['items'],
 });
 
-/** Core A1 to C1 (docs/02 §10.1, T7-10): the new cards come in by the rank across them. */
-const BUILTIN_DECKS: readonly DeckInput[] = [coreA1, coreA2, coreB1, coreB2, coreC1].map((d) => builtin(d as DeckFile));
+/**
+ * Core A1 to C1 (docs/02 §10.1, T7-10): the new cards come in by the rank across them. The Paris deck
+ * (T15-06) has ranks among the core's: one of its words about every six new cards.
+ */
+const BUILTIN_DECKS: readonly DeckInput[] = [coreA1, coreA2, coreB1, coreB2, coreC1, paris as unknown as DeckFile].map((d) => builtin(d as DeckFile));
 
 const ready = new WeakMap<SqlExecutor, Promise<void>>();
 

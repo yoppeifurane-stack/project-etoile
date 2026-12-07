@@ -1644,6 +1644,8 @@ export interface SceneLetterView {
   readonly title: string;
   readonly date: string;
   readonly who?: EventView['cast'][string];
+  /** The outing spot of its place, if any (the practice prefers its Paris words, T15-06). */
+  readonly place?: string;
 }
 
 /** A message during a learning session (T15-04, docs/02 §10.12 の3): French, three replies. */

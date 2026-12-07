@@ -504,7 +504,8 @@
           "piscine",
           "ouvert:ouverte",
           "nuit",
-          "nager:nage"
+          "nager:nage",
+          "lumière:lumières"
         ],
         "invite": {
           "kind": "VENUE",
