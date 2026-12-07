@@ -11,6 +11,7 @@ import { parseSeed } from '@etoile/engine';
 import { turnState, type SqlExecutor } from '@etoile/persistence';
 import type { ActionData, EventLine, EventOutcome, EventView, SceneCatalog, SceneCharacterView, VenueSceneView, VenueView } from '../ipc/protocol.ts';
 import { content } from './content.ts';
+import { keepPromise } from './messages.ts';
 import { advanceDay, calendarData } from './day.ts';
 import { addAffinity, castView, drawEvent, eventSettings, eventView, fill } from './events.ts';
 
@@ -80,14 +81,16 @@ export async function venueViews(db: SqlExecutor, place: VenuePlace): Promise<Ve
  * fatigue (`fatigueRecover`), then the scene — or, at the night pool, a date event of hers.
  * @see docs/02 §11.13
  */
-export async function visitVenue(db: SqlExecutor, venueId: string, partner: string): Promise<ActionData> {
+export async function visitVenue(db: SqlExecutor, venueId: string, partner: string, promise?: number): Promise<ActionData> {
   const calendar = await calendarData(db);
   if (!calendar.actionSlot) throw new Error('not a slot for an action');
   const v = content().venues.venues.find((x) => x.id === venueId);
   if (!v) throw new Error(`unknown spot ${venueId}`);
   const view = (await venueViews(db, v.place)).find((x) => x.id === v.id);
   if (!view || view.locked) throw new Error(`${venueId} is not open`);
-  if (!view.present.some((p) => p.playerId === partner && p.invites)) throw new Error(`${partner} has not invited the GM to ${venueId}`);
+  // A promise (T15-04) is her invite, made in a message: it holds whoever is there now.
+  if (promise !== undefined) await db.execBatch([await keepPromise(db, promise, 'VENUE', v.id, partner)]);
+  else if (!view.present.some((p) => p.playerId === partner && p.invites)) throw new Error(`${partner} has not invited the GM to ${venueId}`);
   const rules = content().venues.rules;
   const log = (event?: string) => ({
     sql: 'INSERT INTO venue_visits (date, slot, player_id, venue, accepted, choice) VALUES (?, ?, ?, ?, 1, ?)',

@@ -5,12 +5,13 @@
  * list can be reached without hundreds of answers; today's picture recorded as if the goal were met;
  * the intimate spots opened (T13-05: fan service 3, every main at level 4, the recovery facility at
  * level 4) so their invitations, scene and photos can be shot; a scene locked on the stage and a
- * letter (T15-03).
+ * letter (T15-03); a message after every answer and a promise on the home (T15-04).
  * @see docs/06_ui_ux.md §9, docs/02_gdd.md §10.11
  */
 import { collabCredit, type SqlExecutor } from '@etoile/persistence';
 import { localDateOf } from '../learning/api.ts';
 import { learningNumbers } from '../learning/setup.ts';
+import { devMessagesNow } from '../learning/Messages.tsx';
 
 export interface DevHooks {
   /** Credits `n` tickets' worth of points to the learning partner; resolves to true when done. */
@@ -25,6 +26,12 @@ export interface DevHooks {
   lockScene(): Promise<boolean>;
   /** Takes the locked scenes and the letters away again. */
   clearScenes(): Promise<boolean>;
+  /** A message after every answer of a session (T15-04), until `messagesOff`. */
+  messagesNow(): Promise<boolean>;
+  messagesOff(): Promise<boolean>;
+  /** A promise on the home (T15-04): a main's outing to the cafe; `clearPromises` takes them away. */
+  addPromise(): Promise<boolean>;
+  clearPromises(): Promise<boolean>;
 }
 
 /** Puts the hooks on `globalThis.__etoileDev` (the development server only). */
@@ -68,6 +75,31 @@ export function installDevHooks(learning: SqlExecutor | null | undefined, game?:
     async clearScenes() {
       if (!game) return false;
       await game.execBatch([{ sql: 'DELETE FROM scene_letters' }]);
+      return true;
+    },
+    async messagesNow() {
+      devMessagesNow(true);
+      return true;
+    },
+    async messagesOff() {
+      devMessagesNow(false);
+      return true;
+    },
+    async addPromise() {
+      if (!game) return false;
+      const [m] = await game.query(
+        "SELECT c.player_id FROM characters c JOIN players p ON p.player_id = c.player_id JOIN teams t ON t.team_id = p.team_id AND t.is_user = 1 WHERE c.role = 'MAIN' AND p.status = 'ACTIVE' ORDER BY c.player_id LIMIT 1",
+      );
+      const [cal] = await game.query('SELECT date FROM calendar_state WHERE id = 1');
+      if (!m || !cal) return false;
+      await game.execBatch([
+        { sql: "INSERT INTO promises (player_id, kind, target, made_date, expires) VALUES (?, 'OUTING', 'cafe', ?, '2099-12-31')", params: [Number(m['player_id']), String(cal['date'])] },
+      ]);
+      return true;
+    },
+    async clearPromises() {
+      if (!game) return false;
+      await game.execBatch([{ sql: 'DELETE FROM promises' }]);
       return true;
     },
     async openIntimateSpots() {

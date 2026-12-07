@@ -735,7 +735,7 @@ function analyze(files: readonly ContentFile[]): {
   // A talk is with the one on the stage, a main character (T6-19): its role A is one.
   const mains = new Set(loaded.characters.filter((ch) => ch.role === 'MAIN').map((ch) => ch.id));
   const talkIssues = loaded.events
-    .filter((e) => e.trigger === 'TALK')
+    .filter((e) => e.trigger === 'TALK' || e.trigger === 'LEARNING')
     .filter((e) => {
       const a = e.cast.find((c) => c.role === 'A');
       return a !== undefined && ('char' in a ? !mains.has(a.char) : a.where.unique === false);
@@ -743,6 +743,16 @@ function analyze(files: readonly ContentFile[]): {
     .map((e) => ({ severity: 'error' as const, file: 'events', where: e.id, message: 'a talk is with a main character on the stage: role A can never be cast' }));
   // The outings (T6-10): unique spots; the characters' liked and disliked spots exist.
   const spotIds = loaded.dates.spots.map((x) => x.id);
+  // A message's invite (T15-04): the spot exists; an intimate spot's tier is within the event's fan service.
+  const inviteIssues = loaded.events.flatMap((e) => {
+    const inv = e.message?.invite;
+    if (!inv) return [];
+    if (inv.kind === 'OUTING')
+      return spotIds.includes(inv.spot) ? [] : [{ severity: 'error' as const, file: 'events', where: `${e.id}.message.invite`, message: `unknown spot ${inv.spot}` }];
+    const v = loaded.venues.venues.find((x) => x.id === inv.venue);
+    if (!v) return [{ severity: 'error' as const, file: 'events', where: `${e.id}.message.invite`, message: `unknown intimate spot ${inv.venue}` }];
+    return e.fanService < v.tier ? [{ severity: 'error' as const, file: 'events', where: `${e.id}.message.invite`, message: `an invite to ${v.id} needs fan service ${v.tier}` }] : [];
+  });
   const dateIssues = [
     ...spotIds.filter((id, i) => spotIds.indexOf(id) !== i).map((id) => ({ file: 'dates.json', where: `spots.${id}`, message: 'the spot id is used twice' })),
     ...loaded.characters.flatMap((ch) =>
@@ -798,5 +808,5 @@ function analyze(files: readonly ContentFile[]): {
     ...termNames.filter((n, i) => termNames.indexOf(n) !== i).map((n) => ({ where: n, message: 'the term (or alias) is used twice' })),
   ].map((x) => ({ severity: 'error' as const, file: 'glossary.ja.json', ...x }));
   const vocabIssues = checkVocabDecks(VOCAB_DECKS.map((f) => ({ file: f, deck: parsed.single[f] as VocabDeck | undefined })));
-  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues, ...talkIssues, ...assetIssues, ...dateIssues, ...costumeIssues, ...checkCollab(loaded.collab, loaded.characters.filter((ch) => ch.role === 'MAIN')), ...glossaryIssues, ...vocabIssues, ...findOldSetting(files)], loaded };
+  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues, ...talkIssues, ...inviteIssues, ...assetIssues, ...dateIssues, ...costumeIssues, ...checkCollab(loaded.collab, loaded.characters.filter((ch) => ch.role === 'MAIN')), ...glossaryIssues, ...vocabIssues, ...findOldSetting(files)], loaded };
 }

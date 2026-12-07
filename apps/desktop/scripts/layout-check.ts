@@ -187,7 +187,7 @@ const measure = () => {
     })
     .map((e) => `${e.textContent?.trim().slice(0, 20)} ${Math.round(e.getBoundingClientRect().width)}×${Math.round(e.getBoundingClientRect().height)}`);
   const commands = document.querySelector('.stage-commands');
-  const learnSmall = [...document.querySelectorAll('.learn-question button, .learn-end button, .learn-start button, .collab-draw button, .collab-today button, .album button')]
+  const learnSmall = [...document.querySelectorAll('.learn-question button, .message-card button, .learn-end button, .learn-start button, .collab-draw button, .collab-today button, .album button')]
     .filter(visible)
     .filter((e) => e.closest('.learn-accents') === null)
     .filter((e) => {
@@ -406,7 +406,18 @@ async function main() {
       await page.locator('.learn-choices button').first().click();
       await page.locator('.learn-feedback').waitFor({ timeout: 60_000 });
       await check('learning-answer', false, v.name, v.layout, true);
+      // A message (T15-04): after every answer while the dev hook says so (an open save only).
+      const messageHook = await page.evaluate(() => (globalThis as unknown as Record<string, Record<string, () => Promise<unknown>>>)['__etoileDev']?.['messagesNow']?.() ?? false);
       await page.locator('.learn-next').click();
+      if (messageHook && !doc && (await page.locator('.message-card').waitFor({ timeout: 15_000 }).then(() => true, () => false))) {
+        await check('learning-message', false, v.name, v.layout, true);
+        await page.locator('.message-replies button').first().click();
+        await page.locator('.message-result').waitFor({ timeout: 60_000 });
+        await check('learning-message-answer', false, v.name, v.layout, true);
+        await page.getByRole('button', { name: '学習にもどる' }).click();
+        await page.locator('.learn-question').waitFor({ timeout: 60_000 });
+      }
+      if (messageHook) await page.evaluate(() => (globalThis as unknown as Record<string, Record<string, () => Promise<unknown>>>)['__etoileDev']?.['messagesOff']?.());
       await page.getByRole('button', { name: 'やめる' }).click();
       await page.locator('.learn-end').waitFor({ timeout: 60_000 });
       await check('learning-end', false, v.name, v.layout, true);
@@ -488,11 +499,15 @@ async function main() {
         await page.waitForTimeout(250);
       }
       if (await devCall('lockScene')) {
+        // With a promise too (T15-04): the bubble and the promise's card under her line.
+        const promised = await devCall('addPromise');
         await open('試合', /^MATCHES/, '日程と結果');
         await open('ホーム', /^DASHBOARD/, '舞台');
         await page.locator('.locked-scene').waitFor({ timeout: 60_000 });
+        if (promised) await page.locator('.promise-card').waitFor({ timeout: 60_000 });
         await check('stage-locked', true);
         await devCall('clearScenes');
+        await devCall('clearPromises');
         await open('試合', /^MATCHES/, '日程と結果');
         await open('ホーム', /^DASHBOARD/, '舞台');
       }

@@ -19,9 +19,14 @@ export const EVENT_KINDS = [
   'SEASON',
   'GROUP',
   'RIVAL',
+  // A message that arrives while studying (T15-04, docs/02 §10.12 の3).
+  'MESSAGE',
 ] as const;
-/** How an event starts: an action of a night or a day off, or on its own when a slot begins. */
-export const EVENT_TRIGGERS = ['TALK', 'OUTING', 'COACHING', 'AUTO'] as const;
+/**
+ * How an event starts: an action of a night or a day off, on its own when a slot begins, or a
+ * message during a learning session (LEARNING, T15-04: `message`, no scenes).
+ */
+export const EVENT_TRIGGERS = ['TALK', 'OUTING', 'COACHING', 'AUTO', 'LEARNING'] as const;
 export const EVENT_LOCATIONS = [
   'office', 'locker', 'practice_field', 'stadium', 'gym', 'cafeteria', 'city', 'cafe', 'hotel', 'airport', 'beach', 'camp',
   // The outings' places (docs/02 §11.9, T6-10).
@@ -116,6 +121,30 @@ export const ChoiceSchema = z.strictObject({
   refusal: z.array(SceneSchema).optional(),
 });
 
+/** A reply to a message (T15-04): one of three; exactly one means what fits (scored objectively). */
+export const MessageReplySchema = z.strictObject({
+  textFr: z.string().min(1),
+  textJa: z.string().min(1),
+  right: z.literal(true).optional(),
+  /** What she sends back (a cute one for a reply that does not fit). */
+  reactionJa: z.string().min(1),
+});
+
+/**
+ * A message during a learning session (T15-04, docs/02 §10.12 の3): one or two French sentences
+ * from cast role A, the translation shown after the reply. An invite puts a promise in the save on
+ * a right reply: an outing to a date spot or a visit to an intimate spot.
+ */
+export const MessageSchema = z.strictObject({
+  textFr: z.string().min(1),
+  textJa: z.string().min(1),
+  replies: z.array(MessageReplySchema).length(3),
+  invite: z
+    .union([z.strictObject({ kind: z.literal('OUTING'), spot: z.string().min(1) }), z.strictObject({ kind: z.literal('VENUE'), venue: z.string().min(1) })])
+    .optional(),
+});
+export type EventMessage = z.infer<typeof MessageSchema>;
+
 export const EventSchema = z.strictObject({
   id: Id,
   kind: z.enum(EVENT_KINDS),
@@ -176,7 +205,10 @@ export const EventSchema = z.strictObject({
   /** Days before it can happen again (repeatable ones). */
   cooldownDays: z.number().int().min(0).default(0),
   weight: z.number().positive().default(1),
-  scenes: z.array(SceneSchema).min(1),
+  /** The lines (at least one, but none for a LEARNING message: checked by the lint). */
+  scenes: z.array(SceneSchema).default([]),
+  /** A LEARNING event's message (T15-04). */
+  message: MessageSchema.optional(),
   choices: z.array(ChoiceSchema).default([]),
   /** The effects when there is no choice (or before the choice's). */
   effects: z.array(EffectSchema).default([]),
@@ -216,6 +248,11 @@ export const RelationshipSchema = z.strictObject({
    * kept (the oldest goes), and a letter's morale factor (its affinity and knacks are a step smaller).
    */
   letters: z.strictObject({ answers: z.number().int().min(1), max: z.number().int().min(1), moraleFactor: z.number().min(0).max(1) }),
+  /**
+   * Messages while studying (T15-04, docs/02 §10.12 の3): the affinity of a reply that fits and of
+   * one that does not, the days a promise keeps, the learning partner's weight as a sender.
+   */
+  messages: z.strictObject({ right: Size, wrong: Size, promiseDays: z.number().int().min(1), partnerWeight: z.number().min(1) }),
   /** A talk or a session without an event still gives this much. */
   talkBase: z.number().int().min(0),
   coachingBase: z.number().int().min(0),

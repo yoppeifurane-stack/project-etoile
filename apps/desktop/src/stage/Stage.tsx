@@ -10,7 +10,8 @@ import { useEffect, useRef, useState } from 'react';
 import { KEY_LAYER, choiceButtons, stepKeys, useKeyLayer } from '../a11y/keys.ts';
 import { loadPrefs } from '../a11y/prefs.ts';
 import { addDays, artFor, dayKind, dayNumber, type DayAction, type SceneLocation } from '@etoile/core';
-import type { ClubRef, DashboardData, EventOutcome, EventView, StageData, StageNotice, VenueView } from '../ipc/protocol.ts';
+import type { ClubRef, DashboardData, EventOutcome, EventView, StageData, StageNotice, VenueView, PromiseView } from '../ipc/protocol.ts';
+import { PromiseCards } from '../learning/Messages.tsx';
 import { Button, CommandTile } from '../ui/controls.tsx';
 import { MoraleBadge, NameTag, SpeechBubble, StaminaGauge, WeekBadge, WeekStrip, type PlanDay } from '../ui/game.tsx';
 import { t, type MessageKey } from '../i18n/index.ts';
@@ -192,6 +193,7 @@ export function Stage({
   guide,
   topics,
   onUnlock,
+  onPromise,
 }: {
   data: StageData;
   dashboard: DashboardData;
@@ -221,6 +223,8 @@ export function Stage({
   topics?: TopicGate | undefined;
   /** Opens the locked scene (T15-03): the answers first (the App's short study), then it plays. */
   onUnlock?: (id: number) => void;
+  /** Keeps a promise (T15-04): the outing or the intimate spot with her, without topics. */
+  onPromise?: (promise: PromiseView) => void;
 }) {
   // The stage is one screen by itself (ADR-015): the section's flow does not page it.
   useOneScreen();
@@ -469,6 +473,7 @@ export function Stage({
               <span className="locked-scene-how">{t('letters.unlock', { n: LETTER_ANSWERS })}</span>
             </button>
           )}
+          {data.promises && onPromise && <PromiseCards promises={data.promises} canGo={data.calendar.actionSlot && !busy} onGo={(p) => press(() => onPromise(p))()} />}
           {watchable && (
             <div className="choices">
               <Button variant="primary" big className="stage-watch" disabled={busy} onClick={press(onWatch)}>

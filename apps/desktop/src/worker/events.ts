@@ -184,9 +184,9 @@ export async function eventContext(
   const seen = new Map(
     (
       await db.query(
-        // A locked scene or a letter (T15-03) counts as read: it is not drawn again meanwhile.
+        // A locked scene or a letter (T15-03) counts as read: it is not drawn again meanwhile; so does a message (T15-04).
         `SELECT event_id, COUNT(*) AS n, MAX(date) AS last FROM (
-           SELECT event_id, date FROM event_log UNION ALL SELECT event_id, date FROM scene_letters
+           SELECT event_id, date FROM event_log UNION ALL SELECT event_id, date FROM scene_letters UNION ALL SELECT event_id, date FROM learning_messages
          ) GROUP BY event_id`,
       )
     ).map((r) => [String(r['event_id']), { count: Number(r['n']), last: String(r['last']) }]),

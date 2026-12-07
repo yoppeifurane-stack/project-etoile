@@ -156,11 +156,25 @@ describe('migrations (docs/08 §15)', () => {
     const db = nodeSqliteExecutor();
     await migrate(db, MIGRATIONS.slice(0, 31));
     await db.execBatch([{ sql: "INSERT INTO pending_event (id, event_id, trigger, cast_json, date, slot) VALUES (1, 'e1', 'TALK', '{}', '2027-10-05', 'NIGHT')" }]);
-    assert.deepEqual(await migrate(db), [32]);
+    assert.deepEqual(await migrate(db, MIGRATIONS.slice(0, 32)), [32]);
     const [p] = await db.query('SELECT event_id, letter FROM pending_event');
     assert.deepEqual({ ...p }, { event_id: 'e1', letter: 0 });
     await db.execBatch([{ sql: "INSERT INTO scene_letters (event_id, cast_json, date, slot, state) VALUES ('e2', '{}', '2027-10-05', 'DAY', 'LOCKED')" }]);
     await assert.rejects(db.execBatch([{ sql: "INSERT INTO scene_letters (event_id, cast_json, date, slot, state) VALUES ('e3', '{}', '2027-10-05', 'DAY', 'OPEN')" }]));
+    db.close();
+  });
+
+  it('0033 (T15-04): messages and promises', async () => {
+    const db = nodeSqliteExecutor();
+    await migrate(db, MIGRATIONS.slice(0, 32));
+    assert.deepEqual(await migrate(db), [33]);
+    await db.execBatch([
+      { sql: "INSERT INTO learning_messages (event_id, player_id, date, slot) VALUES ('m1', 5, '2027-10-05', 'DAY')" },
+      { sql: "INSERT INTO promises (player_id, kind, target, made_date, expires) VALUES (5, 'VENUE', 'sauna', '2027-10-05', '2027-10-19')" },
+    ]);
+    const [m] = await db.query('SELECT reply, is_right FROM learning_messages');
+    assert.deepEqual({ ...m }, { reply: null, is_right: null });
+    await assert.rejects(db.execBatch([{ sql: "INSERT INTO promises (player_id, kind, target, made_date, expires) VALUES (5, 'TALK', 'x', '2027-10-05', '2027-10-19')" }]));
     db.close();
   });
 

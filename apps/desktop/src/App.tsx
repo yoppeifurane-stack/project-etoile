@@ -1237,6 +1237,10 @@ export function App({
                   : null
               }
               letters={{ items: letters, onOpen: (id) => setSceneFlow({ id }) }}
+              messages={{
+                draw: async (n) => (await jobs.run({ kind: 'drawMessage', n })).data,
+                answer: async (id, reply) => (await jobs.run({ kind: 'answerMessage', id, reply })).data,
+              }}
               collab={{
                 cards: async (partner, seed, recent) => (await jobs.run({ kind: 'collabCards', partner, seed, recent })).data,
                 sheet: async (r) => (await jobs.run({ kind: 'collabPrompt', ...collabKeys(r) })).data,
@@ -1288,6 +1292,13 @@ export function App({
                   onOuting={(partner, spot) => spend('OUTING', async () => (await jobs.run({ kind: 'stageAction', action: 'OUTING', partner, spot })).data)}
                   onVenue={(venue, partner) => spend('VENUE', async () => (await jobs.run({ kind: 'visitVenue', venue, partner })).data)}
                   topics={topicGate}
+                  onPromise={(p) =>
+                    act(async () =>
+                      p.kind === 'OUTING'
+                        ? (await jobs.run({ kind: 'stageAction', action: 'OUTING', partner: p.with.playerId, spot: p.target, promise: p.id })).data
+                        : (await jobs.run({ kind: 'visitVenue', venue: p.target, partner: p.with.playerId, promise: p.id })).data,
+                    )
+                  }
                   onVenueChoice={(choice) => act(async () => (await jobs.run({ kind: 'chooseVenue', ...(choice ? { choice } : {}) })).data)}
                   onVenuePhoto={(hash) => void jobs.run({ kind: 'venuePhoto', hash }).catch(() => {})}
                   onChoose={(choice) => act(async () => (await jobs.run({ kind: 'chooseEvent', ...(choice ? { choice } : {}) })).data)}

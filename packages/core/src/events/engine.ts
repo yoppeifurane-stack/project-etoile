@@ -40,8 +40,10 @@ export interface EventContext {
   readonly playoffRound?: 'WILD_CARD' | 'DIVISIONAL' | 'CONFERENCE' | 'BOWL';
   /** The result of the user's most recent match (none before the first). */
   readonly result?: 'W' | 'L' | 'T';
-  /** The one the GM talks with or takes out (TALK, OUTING): cast role A. */
+  /** The one the GM talks with or takes out (TALK, OUTING), or a message's sender (LEARNING): cast role A. */
   readonly partner?: string;
+  /** Tells apart several draws of one slot (LEARNING: the message's number, T15-04). */
+  readonly draw?: number;
   readonly settings: {
     readonly fanService: number;
     readonly romance: number;
@@ -119,7 +121,7 @@ export function eventCast(e: EventDef, ctx: EventContext): Record<string, string
     pool = pool.filter((p) => !used.has(p.playerId) && (e.fanService === 0 || p.age >= ADULT));
     const need = e.requires.level[c.role];
     if (need !== undefined) pool = pool.filter((p) => p.level >= need);
-    if (c.role === 'A' && (e.trigger === 'TALK' || e.trigger === 'OUTING')) pool = pool.filter((p) => p.playerId === ctx.partner);
+    if (c.role === 'A' && (e.trigger === 'TALK' || e.trigger === 'OUTING' || e.trigger === 'LEARNING')) pool = pool.filter((p) => p.playerId === ctx.partner);
     if (e.when.birthdayOf === c.role) pool = pool.filter((p) => p.birthday === ctx.date.slice(5));
     if (pool.length === 0) return undefined;
     if ('where' in c && c.where.closest) {
@@ -152,8 +154,11 @@ export function eventCast(e: EventDef, ctx: EventContext): Record<string, string
  * @see docs/02 §11.8
  */
 export function pickEvent(events: readonly EventDef[], ctx: EventContext, rel: Relationship): EventPick | undefined {
+  // A message (T15-04) is rolled by the learning session itself: one always comes when it may.
   const chance =
-    ctx.trigger !== 'AUTO'
+    ctx.trigger === 'LEARNING'
+      ? 1
+      : ctx.trigger !== 'AUTO'
       ? rel.actionEventChance
       : ctx.dayKind === 'GAME' && ctx.slot === 'NIGHT'
         ? rel.autoChance.gameNight
@@ -170,7 +175,7 @@ export function pickEvent(events: readonly EventDef[], ctx: EventContext, rel: R
   }
   const total = open.reduce((s, x) => s + x.event.weight, 0);
   if (total <= 0) return undefined;
-  let u = unit(ctx.seed, 'which', ctx.trigger, ctx.date, ctx.slot) * total;
+  let u = (ctx.draw === undefined ? unit(ctx.seed, 'which', ctx.trigger, ctx.date, ctx.slot) : unit(ctx.seed, 'which', ctx.trigger, ctx.date, ctx.slot, ctx.draw)) * total;
   for (const x of open) {
     if (u < x.event.weight) return x;
     u -= x.event.weight;

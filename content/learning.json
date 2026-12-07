@@ -119,5 +119,6 @@
   "collab": {
     "pointsPerTicket": 300
   },
-  "topics": { "perTopic": 10, "cap": 6, "words": 3 }
+  "topics": { "perTopic": 10, "cap": 6, "words": 3 },
+  "messages": { "every": 20, "chance": 0.4, "perSession": 2, "voiceShare": 0.3 }
 }
