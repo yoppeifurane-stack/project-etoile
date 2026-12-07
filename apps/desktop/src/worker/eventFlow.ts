@@ -9,17 +9,18 @@ import { parseSeed } from '@etoile/engine';
 import { turnState, type SqlExecutor } from '@etoile/persistence';
 import type { ActionData, EventOutcome } from '../ipc/protocol.ts';
 import { content } from './content.ts';
+import { keepPromise } from './messages.ts';
 import { advanceDay, calendarData } from './day.ts';
 import { addAffinity, castView, drawEvent, eventView, fill, plainAction, resolveEvent } from './events.ts';
 import { stageData } from './stage.ts';
 
 /** @see docs/02 §11.4, §11.9 */
-export async function stageAction(db: SqlExecutor, action: 'TALK' | 'COACHING' | 'OUTING', partner?: string, spot?: string): Promise<ActionData> {
+export async function stageAction(db: SqlExecutor, action: 'TALK' | 'COACHING' | 'OUTING', partner?: string, spot?: string, promise?: number): Promise<ActionData> {
   const calendar = await calendarData(db);
   if (!calendar.actionSlot) throw new Error('not a slot for an action');
   if (action === 'OUTING') {
     if (!partner || !spot) throw new Error('an outing needs a partner and a spot');
-    return outing(db, partner, spot);
+    return outing(db, partner, spot, promise);
   }
   const who = action === 'TALK' ? (partner ?? (await stageData(db)).character?.playerId) : partner;
   // The GM's first talk (ADR-011): from now on the stage is drawn, the lead no longer kept on it.
@@ -32,7 +33,7 @@ export async function stageAction(db: SqlExecutor, action: 'TALK' | 'COACHING' |
 }
 
 /** An outing: her answer; a yes plays a date event of the spot if one is drawn, else her reaction. §11.9 */
-async function outing(db: SqlExecutor, partner: string, spotId: string): Promise<ActionData> {
+async function outing(db: SqlExecutor, partner: string, spotId: string, promise?: number): Promise<ActionData> {
   const calendar = await calendarData(db);
   const dates = content().dates;
   const spot = dates.spots.find((x) => x.id === spotId);
@@ -49,6 +50,8 @@ async function outing(db: SqlExecutor, partner: string, spotId: string): Promise
   if (hurt) throw new Error(`${partner} is hurt`);
   const def = p['content_key'] === null ? undefined : content().characters.find((c) => c.id === String(p['content_key']));
   const seed = parseSeed((await turnState(db)).masterSeed);
+  // A promise (T15-04): she asked, so she says yes; it is kept with the outing.
+  const kept = promise !== undefined ? await keepPromise(db, promise, 'OUTING', spot.id, partner) : undefined;
   const r = dateResult(
     {
       seed,
@@ -62,9 +65,11 @@ async function outing(db: SqlExecutor, partner: string, spotId: string): Promise
         ...(def?.dateDislikes ? { dislikes: def.dateDislikes } : {}),
       },
       spot: spot.id,
+      ...(kept ? { invited: true } : {}),
     },
     dates,
   );
+  if (kept) await db.execBatch([kept]);
   const log = (event?: string) => ({
     sql: 'INSERT INTO outings (date, slot, player_id, spot, accepted, reaction, event_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
     params: [calendar.date, calendar.slot, Number(partner.slice(1)), spot.id, r.accepted ? 1 : 0, r.reaction ?? null, event ?? null],
@@ -105,6 +110,6 @@ export async function chooseEvent(db: SqlExecutor, choice?: string): Promise<Act
   const calendar = await calendarData(db);
   const r = await resolveEvent(db, choice, calendar);
   if (!r) return {};
-  if (r.trigger === 'AUTO') return { outcome: r.outcome };
+  if (r.trigger === 'AUTO' || r.trigger === 'LEARNING') return { outcome: r.outcome };
   return { outcome: r.outcome, day: await advanceDay(db, r.trigger) };
 }

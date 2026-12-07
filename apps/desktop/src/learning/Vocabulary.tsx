@@ -6,6 +6,8 @@
  */
 import type { SceneLetterView } from '../ipc/protocol.ts';
 import { LettersBar } from './Letters.tsx';
+import { MessageCard, messageDue, shareOf, voiced, type MessagesApi } from './Messages.tsx';
+import type { MessageView } from '../ipc/protocol.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BONUS_STRENGTHS,
@@ -86,6 +88,7 @@ export function Vocabulary({
   cue = directorCue,
   time,
   letters = null,
+  messages = null,
 }: {
   api: LearningApi;
   voice: Voice;
@@ -98,6 +101,8 @@ export function Vocabulary({
   time?: StudyTime | undefined;
   /** The letters of the open save (T15-03): read with the same answers as a locked scene. */
   letters?: { readonly items: readonly SceneLetterView[]; readonly onOpen: (id: number) => void } | null;
+  /** Messages from the open save's mains during a session (T15-04). */
+  messages?: MessagesApi | null;
 }) {
   const [tab, setTab] = useState<Tab>('STUDY');
   const [prefs, setPrefsState] = useState<LearnPrefs>(() => loadLearnPrefs());
@@ -120,7 +125,7 @@ export function Vocabulary({
           ))}
         </div>
       )}
-      {tab === 'STUDY' && <Study api={api} voice={voice} prefs={prefs} cue={cue} time={time} onSession={setInSession} {...(uses ? { onUse: () => setTab('USE') } : {})} {...(partner ? { partner } : {})} {...(collab ? { collab } : {})} />}
+      {tab === 'STUDY' && <Study api={api} voice={voice} prefs={prefs} cue={cue} time={time} onSession={setInSession} {...(uses ? { onUse: () => setTab('USE') } : {})} {...(partner ? { partner } : {})} {...(collab ? { collab } : {})} {...(messages ? { messages } : {})} />}
       {tab === 'USE' && uses && <Uses api={uses} wallet={async () => (await api.today(false)).wallet} />}
       {tab === 'STATS' && <Stats api={api} />}
       {tab === 'DECKS' && <Decks api={api} />}
@@ -191,6 +196,7 @@ function Study({
   onUse,
   partner,
   collab,
+  messages,
 }: {
   api: LearningApi;
   voice: Voice;
@@ -201,7 +207,11 @@ function Study({
   onUse?: () => void;
   partner?: PartnerApi;
   collab?: CollabCardsApi;
+  messages?: MessagesApi;
 }) {
+  // A message on the session (T15-04): shown in the card's place, the time it takes given back.
+  const [message, setMessage] = useState<{ view: MessageView; since: number } | null>(null);
+  const messagesShown = useRef(0);
   // A portrait screen (T10-06): the session is one screen (no pages); she stands small in a corner.
   const portrait = usePortrait();
   const size = partnerSizeFor(prefs, portrait);
@@ -330,6 +340,8 @@ function Study({
     if (queue.length === 0) return;
     setDone(null);
     sessionKey.current = new Date().toISOString();
+    messagesShown.current = 0;
+    setMessage(null);
     setTalk(TALK_START);
     setFace('NORMAL');
     setLine(null);
@@ -381,6 +393,14 @@ function Study({
           } else {
             setSession({ ...session, queue, index, earned, answered: session.answered + 1 });
             setFace('NORMAL');
+            const answered = session.answered + 1;
+            if (messages && messageDue(sessionKey.current, answered, messagesShown.current)) {
+              messagesShown.current++;
+              void messages
+                .draw(Math.floor(shareOf(`${sessionKey.current}:draw:${answered}`) * 1e6))
+                .then((v) => v && setMessage({ view: v, since: Date.now() }))
+                .catch(() => undefined);
+            }
           }
           if (outcome) setToday({ ...today, capped: today.capped + outcome.earned });
         }}
@@ -398,7 +418,23 @@ function Study({
       <div className={`learn-session size-${size}${standing ? '' : ' solo'}`}>
         {portrait && <OneScreen />}
         {portrait && <StudyBackdrop time={time} picture={todayUrl} />}
-        <div className="learn-main">{view}</div>
+        <div className="learn-main">
+          {message && messages ? (
+            <MessageCard
+              key={message.view.id}
+              message={message.view}
+              speak={audio && voiced(message.view.id) ? (text) => voice.speak(text) : null}
+              onAnswer={(reply) => messages.answer(message.view.id, reply)}
+              onDone={() => {
+                const ms = Date.now() - message.since;
+                setSession((x) => (x && x.until !== null ? { ...x, until: x.until + ms } : x));
+                setMessage(null);
+              }}
+            />
+          ) : (
+            view
+          )}
+        </div>
         {partner?.data.partner && <PartnerStage data={partner.data} club={partner.club} face={face} line={herLine} size={size} />}
       </div>
     );

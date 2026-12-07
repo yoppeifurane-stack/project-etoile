@@ -85,6 +85,11 @@ export const LearningSchema = z.strictObject({
    */
   topics: z.strictObject({ perTopic: z.number().int().positive(), cap: z.number().int().positive(), words: z.number().int().positive() }),
   /**
+   * Messages in a session (T15-04, docs/02 §10.12 の3): every `every` scored answers a chance of one,
+   * at most `perSession` a session; a share of them read aloud by the device's voice. 【仮決定】
+   */
+  messages: z.strictObject({ every: z.number().int().positive(), chance: z.number().min(0).max(1), perSession: z.number().int().min(0), voiceShare: z.number().min(0).max(1) }),
+  /**
    * Uses in the game (T5-08, docs/02 §10.6): each action's cost (in the one kind of points, no
    * weekly limit since T12-19, ADR-019) and size (`exp` a skill, `gain` points, `weeks` sooner or long, `prospects` at once,
    * `chance` of a roll).

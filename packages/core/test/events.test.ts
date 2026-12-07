@@ -19,6 +19,7 @@ const rel = RelationshipSchema.parse({
   partner: { points: 1, lines: { GREET: ['g'], DONE: ['d'], EXAMPLE: ['e'], EVENT: ['v'] } },
   topicCosts: { TALK: 1, COACHING: 1, OUTING: 2, VENUE: 3 },
   letters: { answers: 3, max: 3, moraleFactor: 0.5 },
+  messages: { right: 'M', wrong: 'S', promiseDays: 14, partnerWeight: 2 },
 });
 const ev = (o: Record<string, unknown>): EventDef => EventSchema.parse({ kind: 'DAILY', trigger: 'TALK', titleJa: 't', scenes: [{ speaker: 'A', textJa: 'x' }], ...o });
 const ctx = (o: Partial<EventContext> = {}): EventContext => ({
@@ -149,6 +150,13 @@ describe('an outing (T6-10, docs/02 §11.9)', async () => {
     const fits = run({ playerId: 'P1', personality: 'COOL', level: 2, likes: ['cinema'] }, 'cinema');
     const not = run({ playerId: 'P1', personality: 'COOL', level: 2, dislikes: ['bowling'] }, 'bowling');
     assert.ok(fits.GREAT > not.GREAT && not.BAD > fits.BAD, JSON.stringify({ fits, not }));
+  });
+  it('an invite she made herself (a promise, T15-04) is never refused', () => {
+    for (let i = 0; i < 200; i++) {
+      const r = dateResult({ seed: BigInt(i + 1), date: '2027-04-03', slot: 'NIGHT', partner: { playerId: 'P1', personality: 'COOL', level: 1, dislikes: ['amusement_park'] }, spot: 'amusement_park', invited: true }, dates);
+      assert.equal(r.accepted, true);
+      assert.ok(r.reaction);
+    }
   });
   it('is the same for the same day and the same seed', () => {
     const a = dateResult({ seed: 9n, date: '2027-04-03', slot: 'NIGHT', partner: { playerId: 'P2', personality: 'FIERY', level: 3 }, spot: 'gym' }, dates);
@@ -297,5 +305,33 @@ describe('a scene read from a letter (T15-03, docs/02 §10.12 の2)', () => {
     assert.deepEqual([...d.knacks], [['P2', 1]]);
     assert.deepEqual(d.flags, ['P1:met']);
     assert.deepEqual(d.dating, ['P1']);
+  });
+});
+
+describe('messages while studying (T15-04, docs/02 §10.12 の3)', () => {
+  const msg = (o: Record<string, unknown>) =>
+    ev({
+      kind: 'MESSAGE',
+      trigger: 'LEARNING',
+      scenes: [],
+      cast: [{ role: 'A', where: { unique: true } }],
+      message: { textFr: 'x', textJa: 'x', replies: [1, 2, 3].map((i) => ({ textFr: `r${i}`, textJa: 'r', reactionJa: 'r', ...(i === 1 ? { right: true } : {}) })) },
+      ...o,
+    });
+  it('always comes for the sender (cast A), the draw told apart by its number', () => {
+    const list = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => msg({ id }));
+    const c = ctx({ trigger: 'LEARNING', partner: 'P2', slot: 'DAY' });
+    const picks = new Set<string>();
+    for (let n = 0; n < 12; n++) {
+      const p = pickEvent(list, { ...c, draw: n }, rel);
+      assert.ok(p);
+      assert.deepEqual(p.cast, { A: 'P2' });
+      picks.add(p.event.id);
+    }
+    assert.ok(picks.size > 2, [...picks].join());
+    assert.deepEqual(pickEvent(list, { ...c, draw: 3 }, rel), pickEvent(list, { ...c, draw: 3 }, rel));
+    // Not for a talk, and a talk's event is not a message.
+    assert.equal(pickEvent(list, ctx(), rel), undefined);
+    assert.equal(pickEvent([ev({ id: 't', cast: [{ role: 'A', char: 'eva' }] })], c, rel), undefined);
   });
 });

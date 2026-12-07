@@ -5543,3 +5543,21 @@ button.topic-count { cursor: pointer; min-height: 0; }
 .letters-list li { display: grid; gap: 4px; }
 .letters-title { font-weight: 700; }
 .event-letter { display: block; font-size: 0.75rem; opacity: 0.8; }
+
+/* Messages while studying and promises (T15-04, docs/06 §4.15). */
+.message-card { display: grid; gap: 10px; max-width: 34rem; margin: 0 auto; padding: 14px; border-radius: 18px; background: rgba(255, 255, 255, 0.96); color: #2a2440; box-shadow: 0 4px 18px rgba(40, 30, 80, 0.18); }
+.message-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.message-tag { margin-left: auto; padding: 2px 10px; border-radius: 12px; background: #ffe3ef; color: #a0285f; font-size: 0.8rem; font-weight: 700; }
+.message-bubble { justify-self: start; max-width: 100%; padding: 10px 14px; border-radius: 4px 16px 16px 16px; background: #efeafd; font-size: 1.05rem; overflow-wrap: anywhere; }
+.message-bubble p { margin: 0; }
+.message-voice, .message-show { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 12px; border: 0; border-radius: 22px; background: #fff; font: inherit; cursor: pointer; }
+.message-replies { display: grid; gap: 8px; }
+.message-replies button { min-height: 44px; justify-content: flex-start; text-align: left; white-space: normal; }
+.message-result { display: grid; gap: 6px; }
+.message-result p { margin: 0; overflow-wrap: anywhere; }
+.message-result.right .message-reaction { color: #1f6b3a; }
+.message-affinity, .message-promise { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.promise-cards { list-style: none; display: grid; gap: 6px; margin: 8px 0 0; padding: 0; }
+.promise-card { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px; border: 2px solid #f3a6c6; border-radius: 14px; background: rgba(255, 255, 255, 0.92); }
+.promise-text { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 0.9rem; }
+.promise-card button { min-height: 44px; }

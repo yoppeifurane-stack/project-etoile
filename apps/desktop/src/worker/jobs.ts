@@ -5,6 +5,7 @@
  * @see docs/07_tech_architecture.md §3.3
  */
 import { openScene, sceneLetters } from './letters.ts';
+import { answerMessage, drawMessage } from './messages.ts';
 import { markSeen, resetTutorial, tutorialData } from './tutorial.ts';
 import {
   archetype,
@@ -852,11 +853,11 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
     case 'nextStop':
       return { kind: 'nextStop', data: await nextStop(db) };
     case 'stageAction':
-      return { kind: 'stageAction', data: await stageAction(db, job.action, job.partner, job.spot) };
+      return { kind: 'stageAction', data: await stageAction(db, job.action, job.partner, job.spot, job.promise) };
     case 'chooseEvent':
       return { kind: 'chooseEvent', data: await chooseEvent(db, job.choice) };
     case 'visitVenue':
-      return { kind: 'visitVenue', data: await visitVenue(db, job.venue, job.partner) };
+      return { kind: 'visitVenue', data: await visitVenue(db, job.venue, job.partner, job.promise) };
     case 'chooseVenue':
       return { kind: 'chooseVenue', data: await chooseVenue(db, job.choice) };
     case 'venuePhoto':
@@ -867,6 +868,10 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'openScene' };
     case 'letters':
       return { kind: 'letters', data: { letters: await sceneLetters(db), answers: content().relationship.letters.answers } };
+    case 'drawMessage':
+      return { kind: 'drawMessage', data: (await drawMessage(db, job.n)) ?? null };
+    case 'answerMessage':
+      return { kind: 'answerMessage', data: await answerMessage(db, job.id, job.reply) };
     case 'sceneCatalog':
       return { kind: 'sceneCatalog', data: await sceneCatalog(db) };
     case 'scenePrompt':

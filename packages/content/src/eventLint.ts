@@ -76,6 +76,17 @@ export function checkEvents(events: readonly { readonly pack: string; readonly e
       if (c.acceptLevel !== undefined && !c.refusal) fail(pack, e, `choices.${c.id}`, 'acceptLevel needs the refusal she says');
     }
     if (new Set(e.choices.map((c) => c.id)).size !== e.choices.length) fail(pack, e, 'choices', 'two choices share an id');
+    // T15-04: a LEARNING event is a message from role A (a main, no scenes or choices), with one reply that fits.
+    if ((e.trigger === 'LEARNING') !== (e.message !== undefined)) fail(pack, e, 'message', 'a message goes with trigger LEARNING, and LEARNING with a message');
+    if (e.trigger !== 'LEARNING' && e.scenes.length === 0) fail(pack, e, 'scenes', 'an event needs at least one line');
+    if (e.trigger === 'LEARNING') {
+      if (e.scenes.length > 0 || e.choices.length > 0) fail(pack, e, 'scenes', 'a message has no scenes or choices');
+      if (!roles.has('A')) fail(pack, e, 'cast', 'a message needs cast role A (the sender)');
+      if (e.kind !== 'MESSAGE') fail(pack, e, 'kind', 'a LEARNING event is a MESSAGE');
+      if (e.message && e.message.replies.filter((r) => r.right).length !== 1) fail(pack, e, 'message.replies', 'exactly one reply fits');
+      if (e.effects.some((x) => x.type !== 'FLAG')) fail(pack, e, 'effects', 'a message sets flags only (the reply gives the affinity)');
+    }
+    if (e.kind === 'MESSAGE' && e.trigger !== 'LEARNING') fail(pack, e, 'kind', 'a MESSAGE comes with trigger LEARNING');
     if (e.kind === 'FANSERVICE' && e.fanService === 0) fail(pack, e, 'fanService', 'a FANSERVICE event needs fan service 1 or more');
     if (e.repeatable && e.kind === 'STORY') fail(pack, e, 'repeatable', 'a story chapter happens once');
     // Reachability.

@@ -13,6 +13,7 @@
   },
   "topicCosts": { "TALK": 1, "COACHING": 1, "OUTING": 2, "VENUE": 3 },
   "letters": { "answers": 3, "max": 3, "moraleFactor": 0.5 },
+  "messages": { "right": "M", "wrong": "S", "promiseDays": 14, "partnerWeight": 2 },
   "talkBase": 2,
   "coachingBase": 1,
   "morale": {

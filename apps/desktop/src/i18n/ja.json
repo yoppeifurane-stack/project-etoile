@@ -2384,5 +2384,22 @@
   "letters.open": "読む",
   "letters.smaller": "手紙で読んだ場面は、効果が1段小さくなります",
   "letters.filed": "開かなかった場面は手紙になりました（学習の画面から読めます）。",
-  "letters.from": "{name}・{date}"
+  "letters.from": "{name}・{date}",
+  "messages.from": "{name}からメッセージ",
+  "messages.invite": "お誘い",
+  "messages.play": "もう一度聞く",
+  "messages.voice": "音声メッセージ",
+  "messages.showText": "文字で見る",
+  "messages.reply": "返事を選ぶ",
+  "messages.translation": "訳：{text}",
+  "messages.fits": "意味の合う返事：{text}",
+  "messages.affinity": "{name}の親密度 +{n}",
+  "messages.promised": "約束：{place}（あと{days}日）",
+  "messages.back": "学習にもどる",
+  "promises.heading": "約束",
+  "promises.with": "{name}と{place}へ行く約束",
+  "promises.daysLeft": "あと{n}日",
+  "promises.lastDay": "今日まで",
+  "promises.go": "行く",
+  "promises.free": "約束なので話題は使いません"
 }

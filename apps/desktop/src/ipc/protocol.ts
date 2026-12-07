@@ -81,11 +81,11 @@ export type WorkerJob =
   | { readonly kind: 'advanceDay'; readonly action?: DayAction }
   | { readonly kind: 'nextStop' }
   /** A talk or a session with a player (T6-09): an event, or the plain one and the slot on. */
-  | { readonly kind: 'stageAction'; readonly action: 'TALK' | 'COACHING' | 'OUTING'; readonly partner?: string; readonly spot?: string }
+  | { readonly kind: 'stageAction'; readonly action: 'TALK' | 'COACHING' | 'OUTING'; readonly partner?: string; readonly spot?: string; readonly promise?: number }
   /** The choice of the event on the stage (none: the event has no choice). */
   | { readonly kind: 'chooseEvent'; readonly choice?: string }
   /** Going to an intimate spot with the main who invited the GM (ADR-018, docs/02 §11.13). */
-  | { readonly kind: 'visitVenue'; readonly venue: string; readonly partner: string }
+  | { readonly kind: 'visitVenue'; readonly venue: string; readonly partner: string; readonly promise?: number }
   /** The choice of the intimate spot's scene (T13-02); none = the declining one. */
   | { readonly kind: 'chooseVenue'; readonly choice?: string }
   | { readonly kind: 'venuePhoto'; readonly hash: string }
@@ -93,6 +93,8 @@ export type WorkerJob =
   | { readonly kind: 'openScene'; readonly id: number }
   /** The letters kept (T15-03). */
   | { readonly kind: 'letters' }
+  | { readonly kind: 'drawMessage'; readonly n: number }
+  | { readonly kind: 'answerMessage'; readonly id: number; readonly reply: number }
   | { readonly kind: 'sceneCatalog' }
   | { readonly kind: 'scenePrompt'; readonly character: string; readonly venue: string; readonly seed: string }
   | { readonly kind: 'replayEvent'; readonly id: string }
@@ -697,6 +699,8 @@ export type JobResult =
   | { readonly kind: 'venuePhoto' }
   | { readonly kind: 'openScene' }
   | { readonly kind: 'letters'; readonly data: LettersData }
+  | { readonly kind: 'drawMessage'; readonly data: MessageView | null }
+  | { readonly kind: 'answerMessage'; readonly data: MessageAnswer }
   | { readonly kind: 'sceneCatalog'; readonly data: SceneCatalog }
   | { readonly kind: 'scenePrompt'; readonly data: string }
   | { readonly kind: 'replayEvent'; readonly data: ReplayData }
@@ -1642,6 +1646,41 @@ export interface SceneLetterView {
   readonly who?: EventView['cast'][string];
 }
 
+/** A message during a learning session (T15-04, docs/02 §10.12 の3): French, three replies. */
+export interface MessageView {
+  readonly id: number;
+  readonly from: EventView['cast'][string];
+  readonly text: string;
+  /** In a drawn order; `index` is what `answerMessage` takes. */
+  readonly replies: readonly { readonly index: number; readonly text: string }[];
+  /** An invite: a right reply makes a promise. */
+  readonly invite?: boolean;
+}
+
+/** What came of a reply (T15-04): the translation after it, her answer, the affinity, a promise made. */
+export interface MessageAnswer {
+  readonly right: boolean;
+  readonly translation: string;
+  readonly replyJa: string;
+  /** The reply that fit (French). */
+  readonly rightText: string;
+  readonly reaction: string;
+  readonly lines: EventOutcome['lines'];
+  readonly promise?: PromiseView;
+}
+
+/** A promise (T15-04): an outing or an intimate spot with her, without topics, for some days more. */
+export interface PromiseView {
+  readonly id: number;
+  readonly with: EventView['cast'][string];
+  readonly kind: 'OUTING' | 'VENUE';
+  /** The date spot's or the intimate spot's id, and its name. */
+  readonly target: string;
+  readonly targetName: string;
+  /** Days left (0: the last day). */
+  readonly daysLeft: number;
+}
+
 /** The letters kept, the newest first, and the answers one takes to open (T15-03). */
 export interface LettersData {
   readonly letters: readonly SceneLetterView[];
@@ -1800,6 +1839,8 @@ export interface StageData {
   readonly venueScene?: VenueSceneView;
   /** The scene waiting locked on the stage (T15-03): it opens with answers to today's cards. */
   readonly lockedScene?: SceneLetterView;
+  /** The promises kept now (T15-04): each goes without topics in an action slot. */
+  readonly promises?: readonly PromiseView[];
 }
 
 /** The scene of a visit to an intimate spot (docs/02 §11.13): the lines, then one choice. */

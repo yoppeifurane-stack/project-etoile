@@ -5,7 +5,7 @@
  * writes how many events happen a year (by kind and trigger, a day in season and off it), the share
  * of the events not seen yet, and how the characters are cast.
  * Run with vite-node (the worker's content is bundled by Vite):
- *   pnpm event-sim [--seasons 3] [--seed 20270301] [--fanService 1] [--romance 1] [--partners MANY] [--venues 1] [--open 1] [--workers N] [--out reports]
+ *   pnpm event-sim [--seasons 3] [--seed 20270301] [--fanService 1] [--romance 1] [--partners MANY] [--venues 1] [--open 1] [--answers 0] [--right 0.8] [--workers N] [--out reports]
  * @see docs/05_balance.md §13
  */
 import { createRequire } from 'node:module';
@@ -15,7 +15,8 @@ import { hash64, parseSeed, type MatchSetup } from '@etoile/engine';
 import { createMatchPool, defaultWorkers } from '../../../../tools/lib/match-pool.ts';
 import { arg, intArg } from '../../../../tools/lib/cli.ts';
 import { mdTable, writeReports } from '../../../../tools/lib/report.ts';
-import type { ActionData, DayData, EventView, StageData } from '../ipc/protocol.ts';
+import type { ActionData, DayData, EventView, MessageAnswer, MessageView, StageData } from '../ipc/protocol.ts';
+import learningJson from '../../../../content/learning.json';
 import { sqlJsExecutor } from '../save-slots/browser-store.ts';
 import { content } from '../worker/content.ts';
 import { setAutopilot } from '../worker/contracts.ts';
@@ -49,6 +50,12 @@ const venuesOn = arg('venues', '1') !== '0';
  */
 const openRate = Number(arg('open', '1'));
 if (!(openRate >= 0 && openRate <= 1)) throw new Error('--open must be 0–1');
+/**
+ * Messages while studying (T15-04): the answers the GM gives a day (every `every` a chance of a
+ * message, at most `perSession`: one session a day), the share replied right. 0: no study.
+ */
+const answersPerDay = Number(arg('answers', '0'));
+const rightRate = Number(arg('right', '0.8'));
 const out0 = arg('out', '');
 const root = resolve(dirname(new URL(import.meta.url).pathname), '../../../..');
 const out = out0 ? resolve(process.env['INIT_CWD'] ?? process.cwd(), out0) : join(root, 'reports');
@@ -106,6 +113,11 @@ interface Year {
   /** Locked scenes (T15-03): opened with answers, and left to become letters. */
   opened: number;
   left: number;
+  /** Messages (T15-04): received, replied right, promises made and kept. */
+  messages: number;
+  messagesRight: number;
+  promisesMade: number;
+  promisesKept: number;
   datingStarted: number;
   lovers: number;
   anniversaries: number;
@@ -178,7 +190,7 @@ for (;;) {
   if (cal.year - year0 >= seasons) break;
   if (!y || y.year !== cal.year) {
     if (y) y.levels = await levels();
-    y = { year: cal.year, events: 0, byKind: new Map(), byTrigger: new Map(), seasonDays: 0, seasonEvents: 0, offDays: 0, offEvents: 0, newSeen: 0, slotMs: [], knacks: 0, confessions: 0, venues: 0, opened: 0, left: 0, datingStarted: 0, lovers: 0, anniversaries: 0, friendship: 0, levels: new Map() };
+    y = { year: cal.year, events: 0, byKind: new Map(), byTrigger: new Map(), seasonDays: 0, seasonEvents: 0, offDays: 0, offEvents: 0, newSeen: 0, slotMs: [], knacks: 0, confessions: 0, venues: 0, opened: 0, left: 0, messages: 0, messagesRight: 0, promisesMade: 0, promisesKept: 0, datingStarted: 0, lovers: 0, anniversaries: 0, friendship: 0, levels: new Map() };
     years.push(y);
     console.log(`year ${cal.year} (${((performance.now() - t0) / 1000).toFixed(0)}s)`);
   }
@@ -197,6 +209,23 @@ for (;;) {
     ]);
     if (cal.phase === 'REGULAR' || cal.phase === 'PLAYOFF') y.seasonDays++;
     else y.offDays++;
+    // A day's study (T15-04): a message every `every` answers by the chance, at most `perSession`.
+    const m = learningJson.messages;
+    let shown = 0;
+    for (let a = m.every; a <= answersPerDay && shown < m.perSession; a += m.every) {
+      if (unit('message', cal.date, a) >= m.chance) continue;
+      shown++;
+      const v = await job<MessageView | null>({ kind: 'drawMessage', n: a });
+      if (!v) continue;
+      y.messages++;
+      const [row] = await db.query('SELECT event_id FROM learning_messages WHERE message_id = ?', [v.id]);
+      const e = c.events.find((x) => x.id === String(row?.['event_id']));
+      const right = e?.message?.replies.findIndex((r) => r.right) ?? 0;
+      const reply = unit('reply', cal.date, a) < rightRate ? right : (right + 1) % 3;
+      const r = await job<MessageAnswer>({ kind: 'answerMessage', id: v.id, reply });
+      if (r.right) y.messagesRight++;
+      if (r.promise) y.promisesMade++;
+    }
   }
   // The GM watches the club's games (the result is known that night: `when.result`, T6-19).
   if (cal.kind === 'GAME' && cal.slot === 'DAY' && !watched.has(cal.date)) {
@@ -234,6 +263,23 @@ for (;;) {
         await play(r.event, cal.date);
       }
     } else await job<DayData>({ kind: 'advanceDay', action: 'REST' });
+  } else if (cal.actionSlot && s.promises?.length) {
+    // A promise (T15-04) is kept at the first action slot: the outing or the intimate spot with her.
+    const p = s.promises[0]!;
+    const r =
+      p.kind === 'OUTING'
+        ? await job<ActionData>({ kind: 'stageAction', action: 'OUTING', partner: p.with.playerId, spot: p.target, promise: p.id })
+        : await job<ActionData>({ kind: 'visitVenue', venue: p.target, partner: p.with.playerId, promise: p.id });
+    y.promisesKept++;
+    if (p.kind === 'VENUE') y.venues++;
+    if (r.event) {
+      count(r.event, cal.phase, cal.date);
+      await play(r.event, cal.date);
+    } else if (p.kind === 'VENUE') {
+      const choices = (await job<StageData>({ kind: 'stage' })).venueScene?.choices ?? [];
+      const choice = choices[Math.floor(unit('venueChoice', cal.date, cal.slot) * choices.length)]?.id;
+      await job<ActionData>({ kind: 'chooseVenue', ...(choice ? { choice } : {}) });
+    }
   } else if (cal.actionSlot && s.character) {
     const u = unit('action', cal.date, cal.slot);
     // An invitation to an intimate spot (ADR-018) is taken in place of a session or a rest.
@@ -334,6 +380,7 @@ const storyRows = mains.map((id) => {
 const never = c.events.filter((e) => !seen.has(e.id)).map((e) => e.id);
 const romanceRows = years.map((x) => [String(x.year), String(x.confessions), String(x.datingStarted), String(x.lovers), String(x.anniversaries), String(x.friendship), String(x.venues)]);
 const lockedRows = years.map((x) => [String(x.year), String(x.opened), String(x.left)]);
+const messageRows = years.map((x) => [String(x.year), String(x.messages), String(x.messagesRight), String(x.promisesMade), String(x.promisesKept)]);
 const datingRows = [...romanceLog.dating].sort((a, b) => (a[1] < b[1] ? -1 : 1)).map(([n, d]) => [n, d]);
 const text = [
   '# Events (pnpm event-sim)',
@@ -350,6 +397,12 @@ const text = [
   `The scenes that begin on their own wait locked; the GM opens ${Math.round(openRate * 100)}% of them with the answers (\`--open\`), the others become letters he does not read.`,
   '',
   mdTable(['year', 'opened', 'left (letters)'], lockedRows),
+  '',
+  '## Messages and promises (T15-04)',
+  '',
+  `The GM answers ${answersPerDay} cards a day (\`--answers\`) and replies right to ${Math.round(rightRate * 100)}% of the messages (\`--right\`); a promise is kept at the next action slot.`,
+  '',
+  mdTable(['year', 'messages', 'replied right', 'promises made', 'promises kept'], messageRows),
   '',
   '## Knacks (docs/02 §11.10)',
   '',

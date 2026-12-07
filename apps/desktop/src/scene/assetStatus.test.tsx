@@ -30,8 +30,8 @@ describe('the asset status screen (AS-10)', () => {
     expect(only.getAttribute('aria-checked')).toBe('false');
     fireEvent.click(screen.getByRole('button', { name: '設定へ戻る' }));
     expect(onBack).toHaveBeenCalled();
-    // About 4 s alone (every scene's thumbnail); more on a busy machine.
-  }, 30_000);
+    // About 23 s alone now (every scene's thumbnail); the whole suite's load can push it past 30 s.
+  }, 60_000);
   it('every scene has a label; nothing stands in when there are no assets', () => {
     for (const k of Object.keys(scenes.scenes)) expect((ja as Record<string, string>)[`assets.scene.${k}`], k).toBeTruthy();
     expect(standIn({ kind: 'bg', key: 'cafe_day', optional: false })).toBeUndefined();

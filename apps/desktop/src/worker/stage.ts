@@ -13,6 +13,7 @@ import { venueSceneView, venueViews } from './venues.ts';
 import { content } from './content.ts';
 import { eventContext, eventSettings, eventView, pendingEvent } from './events.ts';
 import { lockedScene } from './letters.ts';
+import { promises } from './messages.ts';
 
 /** The slot before (the night before a day, the day before a night). */
 const previousSlot = (date: string, slot: DaySlot) => (slot === 'NIGHT' ? { date, slot: 'DAY' as const } : { date: addDays(date, -1), slot: 'NIGHT' as const });
@@ -197,6 +198,7 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
   if (Number(ending?.['n'] ?? 0) > 0) notices.push({ kind: 'CONTRACT', count: Number(ending!['n']) });
   const pending = await pendingEvent(db);
   const locked = await lockedScene(db);
+  const kept = minimal ? [] : await promises(db);
   const outing = calendar.actionSlot && !minimal ? await outingChoices(db, userId, abbr) : undefined;
   const venues = calendar.actionSlot && !minimal ? { facility: await venueViews(db, 'FACILITY'), outside: await venueViews(db, 'OUTSIDE') } : undefined;
   const venueScene = await venueSceneView(db);
@@ -218,5 +220,6 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
     notices,
     ...(pending ? { event: { ...(await eventView(db, pending.event, pending.cast, pending.place)), ...(pending.letter ? { letter: true } : {}) } } : {}),
     ...(locked ? { lockedScene: locked } : {}),
+    ...(kept.length ? { promises: kept } : {}),
   };
 }

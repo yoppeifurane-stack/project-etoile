@@ -23,6 +23,19 @@ describe('the events lint (T6-09, docs/02 §11.8)', () => {
     assert.deepEqual(issues(ev({ fanService: 1, choices: [{ id: 'a', textJa: 'x', intimate: true }, { id: 'b', textJa: 'y', decline: true }] })), ['warning:e.cast']);
     assert.ok(issues(ev({ choices: [{ id: 'a', textJa: 'x', acceptLevel: 3 }] })).length > 0);
   });
+  it('checks a message (T15-04): LEARNING with a message, no scenes, one reply that fits, flags only', () => {
+    const replies = (right: number[]) => [0, 1, 2].map((i) => ({ textFr: 'r', textJa: 'r', reactionJa: 'r', ...(right.includes(i) ? { right: true } : {}) }));
+    const m = (o: Record<string, unknown> = {}) => ev({ kind: 'MESSAGE', trigger: 'LEARNING', scenes: [], message: { textFr: 'x', textJa: 'x', replies: replies([0]) }, ...o });
+    assert.deepEqual(issues(m()), []);
+    assert.ok(issues(m({ message: { textFr: 'x', textJa: 'x', replies: replies([0, 1]) } })).includes('error:e.message.replies'));
+    assert.ok(issues(m({ message: { textFr: 'x', textJa: 'x', replies: replies([]) } })).includes('error:e.message.replies'));
+    assert.ok(issues(m({ scenes: [{ speaker: 'A', textJa: 'x' }] })).includes('error:e.scenes'));
+    assert.ok(issues(m({ effects: [{ type: 'AFFINITY', role: 'A', size: 'L' }] })).includes('error:e.effects'));
+    assert.ok(issues(m({ message: undefined })).includes('error:e.message'));
+    assert.ok(issues(ev({ scenes: [] })).includes('error:e.scenes'));
+    assert.ok(issues(ev({ kind: 'MESSAGE' })).includes('error:e.kind'));
+    assert.throws(() => m({ message: { textFr: 'x', textJa: 'x', replies: replies([0]).slice(0, 2) } }));
+  });
   it('finds flags no event sets, a missing after, and a repeatable story', () => {
     assert.ok(issues(ev({ requires: { flags: ['ghost'] } })).length > 0);
     assert.ok(issues(ev({ requires: { after: ['nope'] } })).length > 0);

@@ -1,0 +1,101 @@
+{
+  "id": "messages_generic",
+  "events": [
+    {
+      "id": "msg_generic_seine",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "セーヌの夕日",
+      "cast": [{ "role": "A", "where": { "unique": true } }],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Le soleil est très beau sur la Seine ce soir.",
+        "textJa": "今夜はセーヌに沈む夕日がすごくきれい。",
+        "replies": [
+          { "textFr": "Oui, prends une photo !", "textJa": "うん、写真を撮って！", "right": true, "reactionJa": "撮った！あとで見せるね。" },
+          { "textFr": "Il pleut beaucoup.", "textJa": "雨がたくさん降ってる。", "reactionJa": "え、こっちは晴れてるよ？　ふふ、寝ぼけてる？" },
+          { "textFr": "J'ai faim.", "textJa": "おなかすいた。", "reactionJa": "夕日の話だよ！……でも、わたしもおなかすいた。" }
+        ]
+      }
+    },
+    {
+      "id": "msg_generic_bakery",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "朝のパン屋",
+      "when": { "slots": ["DAY"] },
+      "cast": [{ "role": "A", "where": { "unique": true } }],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Je suis à la boulangerie. Tu veux un croissant ?",
+        "textJa": "いまパン屋にいるの。クロワッサン、いる？",
+        "replies": [
+          { "textFr": "Oui, merci beaucoup !", "textJa": "うん、ありがとう！", "right": true, "reactionJa": "了解、ふたつ買っていくね。" },
+          { "textFr": "Je suis au stade.", "textJa": "スタジアムにいるよ。", "reactionJa": "知ってる。いるかどうか聞いたの！　……まあ、持っていくね。" },
+          { "textFr": "Il est huit heures.", "textJa": "8時だよ。", "reactionJa": "時間じゃなくて、クロワッサン！" }
+        ]
+      }
+    },
+    {
+      "id": "msg_generic_tired",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "練習のあと",
+      "when": { "slots": ["NIGHT"] },
+      "cast": [{ "role": "A", "where": { "unique": true } }],
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Je suis fatiguée après l'entraînement. Et toi ?",
+        "textJa": "練習のあとで疲れちゃった。そっちは？",
+        "replies": [
+          { "textFr": "Moi aussi. Repose-toi bien.", "textJa": "こっちも。ゆっくり休んでね。", "right": true, "reactionJa": "うん、ありがとう。おやすみ。" },
+          { "textFr": "Le café est fermé.", "textJa": "カフェは閉まってる。", "reactionJa": "カフェの話はしてないよ〜。でも、なんか笑った。" },
+          { "textFr": "J'aime le rouge.", "textJa": "赤が好き。", "reactionJa": "急にどうしたの？　……わたしも赤、好き。" }
+        ]
+      }
+    },
+    {
+      "id": "msg_generic_invite_cafe",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "カフェの誘い",
+      "cast": [{ "role": "A", "where": { "unique": true } }],
+      "requires": { "level": { "A": 2 } },
+      "repeatable": true,
+      "cooldownDays": 45,
+      "message": {
+        "textFr": "On va au café ensemble, le prochain jour libre ?",
+        "textJa": "次のオフの日、いっしょにカフェに行かない？",
+        "replies": [
+          { "textFr": "Avec plaisir !", "textJa": "よろこんで！", "right": true, "reactionJa": "やった。約束だよ！" },
+          { "textFr": "Je n'ai pas de voiture.", "textJa": "車を持ってない。", "reactionJa": "歩いて行けるところだよ？　ふふ。" },
+          { "textFr": "C'est mon livre.", "textJa": "それは自分の本だ。", "reactionJa": "本の話じゃないよ。……返事、待ってるね。" }
+        ],
+        "invite": { "kind": "OUTING", "spot": "cafe" }
+      }
+    },
+    {
+      "id": "msg_generic_invite_sauna",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "サウナの誘い",
+      "cast": [{ "role": "A", "where": { "unique": true } }],
+      "fanService": 2,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Mes jambes sont lourdes. On va au sauna du club demain ?",
+        "textJa": "脚が重いの。明日、クラブのサウナに行かない？",
+        "replies": [
+          { "textFr": "Bonne idée, à demain.", "textJa": "いいね、また明日。", "right": true, "reactionJa": "じゃあ約束。タオルは自分で持ってきてね。" },
+          { "textFr": "J'ai deux frères.", "textJa": "兄弟がふたりいる。", "reactionJa": "それは初耳。……で、サウナは？" },
+          { "textFr": "La mer est bleue.", "textJa": "海は青い。", "reactionJa": "そうだね……？　サウナの話だよ。" }
+        ],
+        "invite": { "kind": "VENUE", "venue": "sauna" }
+      }
+    }
+  ]
+}

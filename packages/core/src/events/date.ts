@@ -27,7 +27,7 @@ export interface DateResult {
 const unit = (seed: bigint, ...parts: readonly (string | number)[]) => Number(hash64(seed, 'date', ...parts) % 1000000n) / 1000000;
 
 /** @see docs/02 §11.9 */
-export function dateResult(o: { readonly seed: bigint; readonly date: string; readonly slot: string; readonly partner: DatePartner; readonly spot: string }, dates: Dates): DateResult {
+export function dateResult(o: { readonly seed: bigint; readonly date: string; readonly slot: string; readonly partner: DatePartner; readonly spot: string; readonly invited?: boolean }, dates: Dates): DateResult {
   const spot = dates.spots.find((x) => x.id === o.spot);
   if (!spot) throw new Error(`unknown spot ${o.spot}`);
   const r = dates.rules;
@@ -36,7 +36,8 @@ export function dateResult(o: { readonly seed: bigint; readonly date: string; re
   const likes = p.likes?.includes(spot.id) ?? false;
   const key = [o.date, o.slot, p.playerId, spot.id] as const;
   const accept = Math.min(1, r.acceptBase + (p.level - 1) * r.acceptPerLevel - (dislikes ? r.acceptDislike : 0));
-  if (unit(o.seed, 'accept', ...key) >= accept)
+  // She asked herself (a promise, T15-04): no answer to wait for.
+  if (!o.invited && unit(o.seed, 'accept', ...key) >= accept)
     return { accepted: false, line: Math.floor(unit(o.seed, 'line', ...key) * dates.lines.REFUSE.length), score: 0 };
   const tastes = dates.tastes[p.personality as keyof Dates['tastes']] ?? {};
   const score =
