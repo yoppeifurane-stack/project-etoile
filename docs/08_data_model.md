@@ -1054,6 +1054,7 @@ CREATE TABLE collab_today (
 
 - **単語学習から起こすイベント（Phase 15、ADR-021、`02` §10.12、learning.db のマイグレーションは各タスクで番号を取る）**：
   - `topics`（マイグレーション 0006。topic_id・earned_at・local_date・genre（T15-08、なければ NULL）・words（JSON：直近10問の語から最大3つの item_id）・used_at・used_save（セーブの識別）・used_action（TALK／COACHING／OUTING／VENUE））。持っている話題＝`used_at` が NULL の行（最大6）。次までの進みは `learning_profile.topic_progress`（0〜9）。`recordReview` と同じバッチで、採点された正解（今日のカードの Good・Easy・Hard）を数える。上限のときは進みも止める。T15-01。
+  - `extra_new_cards`（マイグレーション 0007。local_date が主キー・cards）。「あと n 問」で今日のカードが無いとき、その日だけ新規を足した数。今日の新規は設定の数＋この数（`srs.newPerDay.max` まで）。T15-02。
   - 話題の使用は `learning_spends` の2段階を使わない（強さに直接効かないため、ADR-021 の判断）。先に `used_at` を書き、セーブ側の行動が断られたら同じ画面の中で NULL に戻す。
   - `pair_words`（character_key・item_id・line（台詞）・scene_title・seen_at、主キーは character_key と item_id。同じ語はより新しい場面で上書き）：ふたりの単語帳。T15-07。
   - `vocab_items` に `genre`（食・街・スポーツ・気持ち・季節・芸術・自然・暮らし・仕事・ファッションのキー）。デッキの JSON から入る。T15-08。

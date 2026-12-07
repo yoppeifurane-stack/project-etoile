@@ -341,3 +341,31 @@ describe('the keys on the stage (T9-07)', () => {
     expect(h.onOuting).toHaveBeenLastCalledWith('P12', 'cafe');
   });
 });
+
+describe('the actions need topics (T15-02, ADR-021)', () => {
+  const topic = { topicId: 1, earnedAt: '2027-01-05T09:00:00.000Z', genre: null, words: [] } as never;
+  const withTopics = (held: number) => {
+    const need = vi.fn((_: string, go: () => void) => (held >= ({ TALK: 1, COACHING: 1, OUTING: 2, VENUE: 3 } as Record<string, number>)[_]! ? go() : undefined));
+    const h = { onAdvance: vi.fn(), onNextStop: vi.fn(), onWatch: vi.fn(), onOpen: vi.fn(), onAction: vi.fn(), onOuting: vi.fn(), onChoose: vi.fn(), onDismiss: vi.fn() };
+    render(<Stage data={base} dashboard={dashboard} busy={false} outcome={null} {...h} topics={{ state: { held: Array(held).fill(topic), progress: 4, perTopic: 10, cap: 6 }, need }} />);
+    return { h, need };
+  };
+
+  it('the count on the home, each action with its cost', () => {
+    withTopics(1);
+    expect(screen.getByRole('img', { name: '話題 1（次の話題まであと 6 問）' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /会話.*話題 1/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /外出・デート.*話題 2|デート.*話題 2/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /施設へ.*話題 3/ })).toBeTruthy();
+  });
+
+  it('held: the talk goes on; short: the outing asks first and does not open', () => {
+    const { h, need } = withTopics(1);
+    fireEvent.click(screen.getByRole('button', { name: /会話/ }));
+    expect(need).toHaveBeenLastCalledWith('TALK', expect.any(Function));
+    expect(h.onAction).toHaveBeenCalledWith('TALK');
+    fireEvent.click(screen.getByRole('button', { name: /話題 2/ }));
+    expect(need).toHaveBeenLastCalledWith('OUTING', expect.any(Function));
+    expect(screen.queryByText('カフェ')).toBeNull();
+  });
+});

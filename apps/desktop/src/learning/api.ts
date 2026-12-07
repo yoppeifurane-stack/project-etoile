@@ -53,6 +53,13 @@ import {
   collabRequest,
   setCollabPrompt,
   useCollabTicket,
+  addNewCardsToday,
+  returnTopics,
+  topicState,
+  useTopics,
+  type Topic,
+  type TopicAction,
+  type TopicState,
   type CollabRequestRow,
   type CollabState,
 } from '@etoile/persistence';
@@ -126,6 +133,14 @@ export interface LearningApi {
   pickToday(partner: string, lines: number): Promise<CollabToday | null>;
   /** Today's picture if one was picked today. */
   todayArt(): Promise<CollabToday | null>;
+  /** Topics held and the count toward the next (ADR-021, T15-01). */
+  topics(): Promise<TopicState>;
+  /** Uses topics for an action in the game `save` (the chosen one first); null when short. */
+  useTopics(count: number, action: TopicAction, save: string, first?: number): Promise<Topic[] | null>;
+  /** Gives topics back (the game refused the action). */
+  returnTopics(ids: readonly number[]): Promise<void>;
+  /** Adds new cards for today (no card of today left, T15-02); false at the setting's bound. */
+  addNewToday(count: number): Promise<boolean>;
 }
 
 /** Today's collab picture and the index of the line said with it (T12-10). */
@@ -202,6 +217,10 @@ export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date(
       const request = got ? await collabRequest(db, got.pick.requestId) : undefined;
       return got && request ? { request, line: got.pick.line, fresh: got.fresh } : null;
     },
+    topics: async () => (await ready(), topicState(db, cfg.topics)),
+    useTopics: async (count, action, save, first) => (await ready(), useTopics(db, { count, action, save, now: now(), ...(first !== undefined ? { first } : {}) }, cfg.topics)),
+    returnTopics: (ids) => returnTopics(db, ids),
+    addNewToday: async (count) => (await ready(), addNewCardsToday(db, day(), count, cfg)),
     todayArt: async () => {
       await ready();
       const got = await collabToday(db, day());

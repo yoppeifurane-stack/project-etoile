@@ -214,7 +214,8 @@ async function dayState(db: SqlExecutor, date: string, cfg: LearningNumbers): Pr
  * @see docs/02 §10.3
  */
 export async function todaysCards(db: SqlExecutor, now: string, localDate: string, cfg: LearningNumbers): Promise<{ due: QueueCard[]; fresh: QueueCard[] }> {
-  const settings = await learningSettings(db, cfg);
+  const day = countingDay(localDate, await maxSeenDate(db), cfg.rewards) ?? localDate;
+  const settings = { ...(await learningSettings(db, cfg)), newPerDay: await newCardsToday(db, day, cfg) };
   // Only the cards the queue can take (T7-10: 6,000 words are ~39,000 cards): those already seen, the
   // new forms of words already met, and the first new words by rank — as many as a day can start.
   // The same queue as from every card (dailyQueue sorts and cuts the same way).
@@ -241,9 +242,31 @@ export async function todaysCards(db: SqlExecutor, now: string, localDate: strin
     memory: memoryOf(r),
     rank: r['freq_rank'] === null ? 1e9 : n(r['freq_rank']),
   }));
-  const day = countingDay(localDate, await maxSeenDate(db), cfg.rewards) ?? localDate;
   const { newCards } = await dayState(db, day, cfg);
   return dailyQueue(cards, now, settings.newPerDay, newCards);
+}
+
+/** Today's cap of new cards: the setting, plus the cards added for today (T15-02), within the setting's upper bound. */
+async function newCardsToday(db: SqlExecutor, day: string, cfg: LearningNumbers): Promise<number> {
+  const base = (await learningSettings(db, cfg)).newPerDay;
+  const [x] = await db.query('SELECT cards FROM extra_new_cards WHERE local_date = ?', [day]);
+  return Math.min(cfg.srs.newPerDay.max, base + n(x?.['cards']));
+}
+
+/**
+ * Adds `count` new cards for today (ADR-021, docs/02 §10.12 の1: a topic short and no card of
+ * today left), within the setting's upper bound. False when the bound is reached already.
+ * @see docs/02 §10.12
+ */
+export async function addNewCardsToday(db: SqlExecutor, localDate: string, count: number, cfg: LearningNumbers): Promise<boolean> {
+  const day = countingDay(localDate, await maxSeenDate(db), cfg.rewards) ?? localDate;
+  const cap = await newCardsToday(db, day, cfg);
+  if (cap >= cfg.srs.newPerDay.max) return false;
+  const add = Math.min(count, cfg.srs.newPerDay.max - cap);
+  await db.execBatch([
+    { sql: 'INSERT INTO extra_new_cards (local_date, cards) VALUES (?, ?) ON CONFLICT(local_date) DO UPDATE SET cards = cards + excluded.cards', params: [day, add] },
+  ]);
+  return true;
 }
 
 async function maxSeenDate(db: SqlExecutor): Promise<string | null> {

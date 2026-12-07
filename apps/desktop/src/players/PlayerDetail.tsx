@@ -19,6 +19,7 @@ import { Button, Picker, Segmented } from '../ui/controls.tsx';
 import { GoldMark, NameTag, StatRow } from '../ui/game.tsx';
 import { Icon } from '../ui/icons/Icon.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
+import { TOPIC_COSTS, TopicCount, type TopicGate } from '../learning/Topics.tsx';
 
 /** docs/04 §2 groups, by their first attribute code (the order of ATTR_CODES). */
 const GROUPS: readonly (readonly [string, number])[] = [
@@ -51,6 +52,7 @@ export function PlayerDetail({
   onNext,
   onTalk,
   onAlbum,
+  topics,
 }: {
   p: RosterPlayer;
   club: ClubRef;
@@ -73,6 +75,8 @@ export function PlayerDetail({
   onTalk?: () => void;
   /** The album (her pictures and events). */
   onAlbum?: () => void;
+  /** Topics (ADR-021, T15-02): shown in the heading; a talk needs its cost (else 「あと n 問」 first). */
+  topics?: TopicGate | undefined;
 }) {
   const [tab, setTab] = useState<Tab>('attrs');
   const [panel, setPanel] = useState<Panel>(initialTab === 'visual' && visual ? 'visual' : null);
@@ -138,6 +142,7 @@ export function PlayerDetail({
         <div className="cd-name">
           <NameTag name={p.name} position={p.position} {...(p.jersey !== undefined ? { jersey: p.jersey } : {})} />
           {main && <GoldMark>{p.potential ? t('team.mainPotential', { grade: p.potential }) : t('team.main')}</GoldMark>}
+          {topics && <TopicCount topics={topics.state} />}
         </div>
       </div>
       <div className="cd-sheet">
@@ -237,9 +242,10 @@ export function PlayerDetail({
             <Icon name="image" size={18} />
             {t('team.album')}
           </Button>
-          <Button variant="primary" disabled={!onTalk} onClick={onTalk}>
+          <Button variant="primary" disabled={!onTalk} onClick={onTalk && (() => (topics ? topics.need('TALK', onTalk) : onTalk()))}>
             <Icon name="bubble" size={18} />
             {t('team.talk')}
+            {topics && <span className="topic-cost">{t('topics.cost', { n: TOPIC_COSTS.TALK })}</span>}
           </Button>
         </div>
       </div>

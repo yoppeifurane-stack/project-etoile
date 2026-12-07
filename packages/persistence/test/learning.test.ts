@@ -403,3 +403,19 @@ describe('topics (T15-01, ADR-021, docs/02 §10.12)', () => {
     assert.deepEqual(await db.query(`SELECT used_action FROM topics WHERE topic_id = ?`, [chosen]), [{ used_action: null }]);
   });
 });
+
+describe('new cards added for today (T15-02)', () => {
+  it('five more new cards today only, within the setting\'s upper bound', async () => {
+    const { addNewCardsToday } = await import('../src/index.ts');
+    const db = await learningDb();
+    await installDeck(db, deck, NOW);
+    assert.equal((await todaysCards(db, NOW, '2027-01-05', cfg)).fresh.length, 15);
+    assert.equal(await addNewCardsToday(db, '2027-01-05', 5, cfg), true);
+    assert.equal((await todaysCards(db, NOW, '2027-01-05', cfg)).fresh.length, 20);
+    assert.equal((await todaysCards(db, NOW, '2027-01-06', cfg)).fresh.length, 15, 'the next day as set');
+    await saveLearningSettings(db, { ...(await learningSettings(db, cfg)), newPerDay: cfg.srs.newPerDay.max - 2 });
+    assert.equal(await addNewCardsToday(db, '2027-01-06', 5, cfg), true);
+    assert.equal((await todaysCards(db, NOW, '2027-01-06', cfg)).fresh.length, cfg.srs.newPerDay.max);
+    assert.equal(await addNewCardsToday(db, '2027-01-06', 5, cfg), false, 'the bound reached');
+  });
+});
