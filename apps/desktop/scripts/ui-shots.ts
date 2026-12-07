@@ -440,6 +440,64 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     }
   });
 
+  // The intimate spots (Phase 13, T13-05): opened by the dev hook (fan service 3, the mains at level 4,
+  // recovery Lv4); the invitations, the scene without a photo, making one (the prompt), a photo taken
+  // in, the scene's choices, then the album's scene photos.
+  await step('intimate', async () => {
+    await page.evaluate(() => (globalThis as unknown as Record<string, Record<string, () => Promise<unknown>>>)['__etoileDev']?.['openIntimateSpots']?.());
+    await go('MATCHES');
+    await home();
+    await settle();
+    let going = false;
+    for (let i = 0; i < 14 && !going; i++) {
+      if (await clickText('.stage-commands button', '施設へ')) {
+        await page.waitForTimeout(400);
+        const go = page.locator('.venue-picker button.primary[aria-label$="へ行く"]');
+        if ((await go.count()) > 0) {
+          await shot('venue-invites');
+          await go.first().click();
+          going = true;
+          break;
+        }
+        await clickText('.venue-picker button', 'やめる');
+      }
+      if (!(await clickText('.stage-commands button', '休む'))) await clickText('.stage-commands button', '次へ');
+      await page.waitForTimeout(600);
+      await settle();
+    }
+    if (!going) throw new Error('nobody invited the GM');
+    await page.locator('.scene-photo-make').waitFor({ timeout: 30_000 });
+    await shot('venue-scene');
+    await page.locator('.scene-photo-make').click();
+    await page.locator('.scene-photo-sheet').waitFor({ timeout: 30_000 });
+    await page.waitForTimeout(500);
+    await shot('venue-make-photo');
+    await page.getByRole('button', { name: 'プロンプトを見る' }).click();
+    await page.locator('.scene-prompt').waitFor({ timeout: 30_000 });
+    await shot('venue-prompt');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(200);
+    await page.locator('.scene-photo-sheet input[type=file]').setInputFiles({ name: 'IMG_0001.png', mimeType: 'image/png', buffer: testPng() });
+    await page.locator('.stage-scene-photo').waitFor({ timeout: 30_000 });
+    await shot('venue-scene-photo');
+    for (let i = 0; i < 10; i++) {
+      const choices = await page.locator('.event-dialogue .choices button').count();
+      if (choices > 1) {
+        await shot('venue-choices');
+        break;
+      }
+      if (choices === 0) break;
+      await page.locator('.event-dialogue .choices button').first().click();
+      await page.waitForTimeout(250);
+    }
+    await settle();
+    await go('CHARACTERS');
+    await clickText('.main [role=tab]', 'アルバム・回想');
+    await clickText('.album [role=tab]', '場面の写真');
+    await page.waitForTimeout(500);
+    await shot('album-scenes');
+  });
+
   // The match: on to week 1, the team's state before it, watched, the result, then the week's growth.
   await step('match', async () => {
     await home();
@@ -464,7 +522,7 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     for (let i = 0; i < 40 && (await page.getByRole('button', { name: '観戦する' }).count()) === 0; i++) {
       await closeGrowth();
       if ((await page.getByRole('button', { name: '観戦する' }).count()) > 0) break;
-      if (await page.getByRole('button', { name: /^次へ進む/ }).count()) await clickText('button', /^次へ進む/);
+      if (await page.getByRole('button', { name: /^(次へ進む|次の予定へ)/ }).count()) await clickText('button', /^(次へ進む|次の予定へ)/);
       await page.waitForTimeout(800);
       await settle();
     }
@@ -535,8 +593,8 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     }
     await home();
     await page.evaluate(() => { const b = document.querySelector<HTMLElement>('.stage-team'); b?.click(); return Boolean(b); });
-    await page.getByRole('button', { name: /^次へ進む/ }).waitFor({ timeout: 120_000 });
-    await clickText('button', /^次へ進む/);
+    await page.getByRole('button', { name: /^(次へ進む|次の予定へ)/ }).waitFor({ timeout: 120_000 });
+    await clickText('button', /^(次へ進む|次の予定へ)/);
     await page.locator('.week-growth').waitFor({ timeout: 120_000 });
     await page.waitForTimeout(800);
     await shot('growth-coming');
