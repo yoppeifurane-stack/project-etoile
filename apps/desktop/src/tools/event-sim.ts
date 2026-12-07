@@ -224,6 +224,11 @@ for (;;) {
       if (r.event) {
         count(r.event, cal.phase, cal.date);
         await play(r.event, cal.date);
+      } else {
+        // The scene's choice (T13-02) by the seed.
+        const choices = (await job<StageData>({ kind: 'stage' })).venueScene?.choices ?? [];
+        const choice = choices[Math.floor(unit('venueChoice', cal.date, cal.slot) * choices.length)]?.id;
+        await job<ActionData>({ kind: 'chooseVenue', ...(choice ? { choice } : {}) });
       }
     } else if (u < 0.7 && s.outing && u >= 0.55) {
       // An outing: one of the main characters (else the first five offered), a spot by the seed.

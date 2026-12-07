@@ -26,8 +26,6 @@ export const VenueSchema = z.strictObject({
   location: z.string().min(1),
   /** The date spot (content/dates.json) it takes over (ADR-018: the night pool). */
   spot: z.string().optional(),
-  /** The narration of a plain visit (`{A}` = her name). */
-  visitJa: z.string().min(1),
 });
 export type Venue = z.infer<typeof VenueSchema>;
 
@@ -57,3 +55,50 @@ export const VenuesSchema = z.strictObject({
   }),
 });
 export type Venues = z.infer<typeof VenuesSchema>;
+
+/** The stages of a scene (docs/02 §11.13): her affinity level, or dating (romance 2). */
+export const SCENE_STAGES = ['FRIEND', 'CLOSE', 'BOND', 'LOVER'] as const;
+export type SceneStage = (typeof SCENE_STAGES)[number];
+
+const SceneLine = z.strictObject({
+  textJa: z.string().min(1),
+  expression: z.enum(['NORMAL', 'SMILE', 'SERIOUS', 'FRUSTRATED', 'SHY', 'SURPRISED']).optional(),
+  /** The lowest romance setting it is said at (absent = 0, friendship). */
+  romance: z.number().int().min(0).max(2).optional(),
+});
+export type SceneLine = z.infer<typeof SceneLine>;
+const Lines = z.array(SceneLine).min(1);
+const ByStage = z.partialRecord(z.enum(SCENE_STAGES), Lines);
+const ByVenue = z.partialRecord(z.enum(VENUE_IDS), ByStage);
+
+export const SceneChoiceSchema = z.strictObject({
+  id: z.string().regex(/^[a-z][a-z0-9_]*$/),
+  textJa: z.string().min(1),
+  /** The affinity it adds on top of the visit's (absent = none). */
+  affinity: z.enum(['S', 'M', 'L']).optional(),
+  /** Only these personalities like it (the affinity and `reply`); the others say `otherReply`. */
+  likedBy: z.array(z.enum(PERSONALITIES)).min(1).optional(),
+  /** The declining choice: leaves it there (no penalty). */
+  decline: z.boolean().optional(),
+  reply: Lines,
+  otherReply: Lines.optional(),
+});
+export type SceneChoice = z.infer<typeof SceneChoiceSchema>;
+
+/** The scene templates (T13-02): venue × stage, personality × stage, the GM's line, the choice. */
+export const SceneLinesSchema = z.strictObject({
+  version: z.string(),
+  description: z.string(),
+  /** The affinity level each stage starts at (LOVER = dating). */
+  stages: z.strictObject({ FRIEND: z.number().int(), CLOSE: z.number().int(), BOND: z.number().int() }),
+  /** The narration that opens it. */
+  intro: ByVenue,
+  /** Her line about the place. */
+  place: ByVenue,
+  /** Her line of her personality. */
+  personality: z.strictObject(Object.fromEntries(PERSONALITIES.map((p) => [p, ByStage])) as Record<(typeof PERSONALITIES)[number], typeof ByStage>),
+  /** The GM's answer. */
+  gm: z.partialRecord(z.enum(SCENE_STAGES), z.array(z.string().min(1)).min(1)),
+  choices: z.partialRecord(z.enum(SCENE_STAGES), z.array(SceneChoiceSchema).min(2)),
+});
+export type SceneLines = z.infer<typeof SceneLinesSchema>;

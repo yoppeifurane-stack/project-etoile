@@ -86,6 +86,8 @@ export type WorkerJob =
   | { readonly kind: 'chooseEvent'; readonly choice?: string }
   /** Going to an intimate spot with the main who invited the GM (ADR-018, docs/02 §11.13). */
   | { readonly kind: 'visitVenue'; readonly venue: string; readonly partner: string }
+  /** The choice of the intimate spot's scene (T13-02); none = the declining one. */
+  | { readonly kind: 'chooseVenue'; readonly choice?: string }
   | { readonly kind: 'replayEvent'; readonly id: string }
   /** Points a player's knacks at an ability (none: her nearest epiphany; T6-11). */
   | { readonly kind: 'setKnackFocus'; readonly playerId: string; readonly ability?: string }
@@ -679,6 +681,7 @@ export type JobResult =
   | { readonly kind: 'stageAction'; readonly data: ActionData }
   | { readonly kind: 'chooseEvent'; readonly data: ActionData }
   | { readonly kind: 'visitVenue'; readonly data: ActionData }
+  | { readonly kind: 'chooseVenue'; readonly data: ActionData }
   | { readonly kind: 'replayEvent'; readonly data: ReplayData }
   | { readonly kind: 'setKnackFocus'; readonly data: { readonly ok: true } }
   | { readonly kind: 'setSetting'; readonly data: CalendarData }
@@ -1742,6 +1745,19 @@ export interface StageData {
   };
   /** An action slot: the intimate spots, who is there and who invites the GM (ADR-018, docs/02 §11.13). */
   readonly venues?: { readonly facility: readonly VenueView[]; readonly outside: readonly VenueView[] };
+  /** The intimate spot's scene waiting for its choice (T13-02). */
+  readonly venueScene?: VenueSceneView;
+}
+
+/** The scene of a visit to an intimate spot (docs/02 §11.13): the lines, then one choice. */
+export interface VenueSceneView {
+  readonly venue: string;
+  /** The spot's name (the scene's title). */
+  readonly title: string;
+  readonly location: string;
+  readonly cast: EventView['cast'];
+  readonly lines: readonly EventLine[];
+  readonly choices: readonly { readonly id: string; readonly text: string; readonly decline?: true }[];
 }
 
 /** An intimate spot in this slot (docs/02 §11.13). */

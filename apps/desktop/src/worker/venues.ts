@@ -5,11 +5,11 @@
  * plain scene (ADR-018: the old date spot moved here).
  * @see docs/02_gdd.md §11.13, docs/08_data_model.md §9
  */
-import { mondayOf, venueStates, type VenueCandidate } from '@etoile/core';
-import type { VenuePlace } from '@etoile/content';
+import { mondayOf, venueChoice, venueScene, venueStates, type VenueCandidate, type VenueSceneInput } from '@etoile/core';
+import type { VenueId, VenuePlace } from '@etoile/content';
 import { parseSeed } from '@etoile/engine';
 import { turnState, type SqlExecutor } from '@etoile/persistence';
-import type { ActionData, EventOutcome, VenueView } from '../ipc/protocol.ts';
+import type { ActionData, EventLine, EventOutcome, EventView, VenueSceneView, VenueView } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { advanceDay, calendarData } from './day.ts';
 import { addAffinity, castView, drawEvent, eventSettings, eventView, fill } from './events.ts';
@@ -102,14 +102,94 @@ export async function visitVenue(db: SqlExecutor, venueId: string, partner: stri
       return { event: await eventView(db, pick.event, pick.cast, v.location), place: v.location };
     }
   }
-  await db.execBatch([log(), fatigue]);
-  const cast = await castView(db, { A: partner });
-  const pts = content().relationship.affinity[rules.affinity];
-  const a = await addAffinity(db, partner, pts);
-  const outcome: EventOutcome = {
-    reply: [{ speaker: 'NARRATION', text: fill(v.visitJa, cast) }],
-    refused: false,
-    lines: [{ kind: 'AFFINITY', name: cast['A']?.name ?? '', points: pts, level: a.level, levelUp: a.levelUp }],
+  // The scene waits for its choice (the effects come with it, `chooseVenue`); a reload shows it again.
+  await db.execBatch([log()]);
+  return {};
+}
+
+/** The scene's input: the visit, her personality and level, dating, the save's romance setting. */
+async function sceneInput(db: SqlExecutor, visit: { date: string; slot: string; venue: VenueId; playerId: number }): Promise<VenueSceneInput> {
+  const [p] = await db.query(
+    `SELECT p.personality, COALESCE(r.level, 1) AS level,
+            EXISTS (SELECT 1 FROM story_flags f WHERE f.scope = 'P' || p.player_id AND f.flag = 'dating') AS dating
+       FROM players p LEFT JOIN relationships r ON r.player_id = p.player_id WHERE p.player_id = ?`,
+    [visit.playerId],
+  );
+  return {
+    seed: parseSeed((await turnState(db)).masterSeed),
+    date: visit.date,
+    slot: visit.slot,
+    venue: visit.venue,
+    partner: { playerId: `P${visit.playerId}`, personality: String(p?.['personality'] ?? 'LEADER'), level: Number(p?.['level'] ?? 1), dating: Number(p?.['dating'] ?? 0) === 1 },
+    romance: (await eventSettings(db)).romance,
   };
-  return { outcome, cast, place: v.location, day: await advanceDay(db, 'VENUE') };
+}
+
+/** The visit of this slot still waiting for its choice. */
+async function pendingVisit(db: SqlExecutor) {
+  const calendar = await calendarData(db);
+  const [r] = await db.query('SELECT visit_id, date, slot, venue, player_id FROM venue_visits WHERE date = ? AND slot = ? AND accepted = 1 AND choice IS NULL ORDER BY visit_id DESC LIMIT 1', [calendar.date, calendar.slot]);
+  return r ? { id: Number(r['visit_id']), date: String(r['date']), slot: String(r['slot']), venue: String(r['venue']) as VenueId, playerId: Number(r['player_id']) } : undefined;
+}
+
+/** The scene on the stage (docs/02 §11.13): the four lines and the choice, until chosen. */
+export async function venueSceneView(db: SqlExecutor): Promise<VenueSceneView | undefined> {
+  const visit = await pendingVisit(db);
+  if (!visit) return undefined;
+  const v = content().venues.venues.find((x) => x.id === visit.venue)!;
+  const cast = await castView(db, { A: `P${visit.playerId}` });
+  const s = venueScene(await sceneInput(db, visit), content().sceneLines);
+  return {
+    venue: v.id,
+    title: v.nameJa,
+    location: v.location,
+    cast,
+    lines: s.lines.map((l) => line(l, cast, v.nameJa)),
+    choices: s.choices.map((c) => ({ id: c.id, text: fill(c.textJa.replaceAll('{spot}', v.nameJa), cast), ...(c.decline ? { decline: true } : {}) })),
+  };
+}
+
+const line = (l: { speaker: string; textJa: string; expression?: string }, cast: EventView['cast'], spot: string): EventLine => ({
+  speaker: l.speaker,
+  ...(l.speaker === 'A' && cast['A'] ? { name: cast['A'].name } : {}),
+  text: fill(l.textJa.replaceAll('{spot}', spot), cast),
+  ...(l.expression ? { expression: l.expression } : {}),
+});
+
+/**
+ * Settles the waiting scene (none chosen: the declining choice): her affinity (the visit's `M` and
+ * the choice's), her fatigue, the log. The slot is the caller's to move on.
+ * @see docs/02 §11.13
+ */
+export async function settleVenue(db: SqlExecutor, choiceId?: string): Promise<{ outcome: EventOutcome; cast: EventView['cast']; place: string } | undefined> {
+  const visit = await pendingVisit(db);
+  if (!visit) return undefined;
+  const v = content().venues.venues.find((x) => x.id === visit.venue)!;
+  const rules = content().venues.rules;
+  const rel = content().relationship;
+  const r = venueChoice(await sceneInput(db, visit), choiceId, content().sceneLines);
+  const partner = `P${visit.playerId}`;
+  const pts = rel.affinity[rules.affinity] + (r.affinity ? rel.affinity[r.affinity] : 0);
+  await db.execBatch([
+    { sql: 'UPDATE venue_visits SET choice = ? WHERE visit_id = ?', params: [r.choice.id, visit.id] },
+    { sql: 'UPDATE players SET season_fatigue = MAX(0, season_fatigue - ?) WHERE player_id = ?', params: [rules.fatigueRecover, visit.playerId] },
+  ]);
+  const a = await addAffinity(db, partner, pts);
+  const cast = await castView(db, { A: partner });
+  return {
+    cast,
+    place: v.location,
+    outcome: {
+      reply: r.reply.map((l) => line(l, cast, v.nameJa)),
+      refused: false,
+      lines: [{ kind: 'AFFINITY', name: cast['A']?.name ?? '', points: pts, level: a.level, levelUp: a.levelUp }],
+    },
+  };
+}
+
+/** The choice of the waiting scene, then the slot goes on. @see docs/02 §11.13 */
+export async function chooseVenue(db: SqlExecutor, choiceId?: string): Promise<ActionData> {
+  const s = await settleVenue(db, choiceId);
+  if (!s) return {};
+  return { outcome: s.outcome, cast: s.cast, place: s.place, day: await advanceDay(db, 'VENUE') };
 }

@@ -33,6 +33,7 @@ import { applyPractice } from './development.ts';
 import { practiceNow } from './practice.ts';
 import { detectMemorials } from './memorials.ts';
 import { syncCostumes } from './costumes.ts';
+import { settleVenue } from './venues.ts';
 
 /** The user's game of the current turn, if any. */
 async function userGame(db: SqlExecutor, st: TurnState) {
@@ -164,6 +165,8 @@ async function playPreseason(db: SqlExecutor, st: TurnState, date: string): Prom
 export async function advanceDay(db: SqlExecutor, action?: DayAction): Promise<DayData> {
   // An event left on the stage is settled first (its declining choice, else its first; T6-09).
   if (await pendingEvent(db)) await resolveEvent(db, undefined, await calendarData(db));
+  // So is an intimate spot's scene (its declining choice, T13-02).
+  await settleVenue(db);
   const st = await turnState(db);
   const { date, slot } = await ensureCalendar(db, st);
   const game = await userGame(db, st);

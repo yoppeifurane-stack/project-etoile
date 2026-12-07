@@ -9,7 +9,7 @@ import { parseSeed } from '@etoile/engine';
 import { clubArt, loadTeam, playerBios, turnState, type SqlExecutor } from '@etoile/persistence';
 import type { StageData, StageNotice } from '../ipc/protocol.ts';
 import { calendarData } from './day.ts';
-import { venueViews } from './venues.ts';
+import { venueSceneView, venueViews } from './venues.ts';
 import { content } from './content.ts';
 import { eventContext, eventSettings, eventView, pendingEvent } from './events.ts';
 
@@ -181,6 +181,7 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
   const pending = await pendingEvent(db);
   const outing = calendar.actionSlot && !minimal ? await outingChoices(db, userId) : undefined;
   const venues = calendar.actionSlot && !minimal ? { facility: await venueViews(db, 'FACILITY'), outside: await venueViews(db, 'OUTSIDE') } : undefined;
+  const venueScene = await venueSceneView(db);
   // The memorial picture the user hung on the stage (T6-13): shown while nobody stands there.
   const [hung] = await db.query(
     "SELECT m.asset_hash FROM game_settings g JOIN memorial_art m ON m.memorial_id = CAST(g.value AS INTEGER) WHERE g.key = 'stageMemorial' AND m.asset_hash IS NOT NULL",
@@ -191,6 +192,7 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
     settings,
     ...(outing ? { outing } : {}),
     ...(venues ? { venues } : {}),
+    ...(venueScene ? { venueScene } : {}),
     calendar,
     scene: { location, time: calendar.time, weather: calendar.weather, key: sceneKey(location, calendar.time, calendar.weather) },
     ...(character ? { character } : {}),
