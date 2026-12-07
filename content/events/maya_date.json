@@ -24,7 +24,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夜の屋台通り。湯気と焼ける肉のにおいの中を、マヤが迷いなく進んでいく。",
+          "textJa": "ベルヴィルの夜の屋台通り。湯気と焼ける肉のにおいの中を、マヤが迷いなく進んでいく。",
           "location": "food_stall"
         },
         {
@@ -100,7 +100,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "休日の遊園地。マヤはいちばん高いコースターの列に、迷わず並んだ。",
+          "textJa": "休日、チュイルリー公園の移動遊園地。マヤはいちばん高いコースターの列に、迷わず並んだ。",
           "location": "amusement_park"
         },
         {
@@ -181,7 +181,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "美術館の展示室。しんとした空気の中、マヤが小声でささやく。",
+          "textJa": "オルセー美術館の展示室。しんとした空気の中、マヤが小声でささやく。",
           "location": "museum"
         },
         {
@@ -272,7 +272,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夕暮れの遊園地。はしゃぎ疲れたマヤが、最後に観覧車を指さした。",
+          "textJa": "夕暮れのチュイルリーの移動遊園地。はしゃぎ疲れたマヤが、最後に観覧車を指さした。",
           "location": "amusement_park"
         },
         {
@@ -363,7 +363,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "ボウリング場。マヤが派手なピンクのボールを手に、助走のステップを確かめている。",
+          "textJa": "モンパルナスのボウリング場。マヤが派手なピンクのボールを手に、助走のステップを確かめている。",
           "location": "bowling"
         },
         {
@@ -465,7 +465,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "いつもの屋台通り。いつもなら次の店へ走り出すマヤが、今夜は串を持ったまま立ち止まっていた。",
+          "textJa": "いつものベルヴィルの屋台通り。いつもなら次の店へ走り出すマヤが、今夜は串を持ったまま立ち止まっていた。",
           "location": "food_stall"
         },
         {
@@ -583,7 +583,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夏の夜。ホテルの屋上のナイトプールでは、DJの音楽に合わせて水面のライトが色を変えていた。",
+          "textJa": "夏の夜。パレス・ホテルの屋上プールでは、DJの音楽に合わせて水面のライトが色を変えていた。",
           "location": "night_pool"
         },
         {
@@ -659,7 +659,7 @@
       "id": "maya_date_08",
       "kind": "DATE",
       "trigger": "OUTING",
-      "titleJa": "湖上のスローダンス",
+      "titleJa": "セーヌのスローダンス",
       "when": {
         "locations": [
           "cruise"
@@ -688,7 +688,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "ミード湖のディナークルーズ。夕焼けが峡谷を赤く染めるなか、船はゆっくり桟橋を離れた。",
+          "textJa": "セーヌのディナークルーズ。夕焼けがノートルダムの塔を赤く染めるなか、船はゆっくり河岸を離れた。",
           "location": "cruise"
         },
         {
@@ -741,7 +741,7 @@
         },
         {
           "id": "stars",
-          "textJa": "デッキの手すりで、湖の上の星を一緒に見る",
+          "textJa": "デッキの手すりで、きらめくエッフェル塔を一緒に見る",
           "effects": [
             {
               "type": "AFFINITY",
@@ -752,7 +752,7 @@
           "reply": [
             {
               "speaker": "A",
-              "textJa": "わあ……街の灯りがないと、星ってこんなにあるんだ。",
+              "textJa": "わあ……塔って、近くで見るとこんなに光ってるんだ。",
               "expression": "NORMAL"
             },
             {
@@ -765,7 +765,7 @@
       ],
       "art": {
         "scene": "Maya in a green dress slow dancing on the deck, forehead resting near the chest of the club's general manager, seen from behind, eyes closed with a soft blush",
-        "place": "deck of a dinner cruise boat on a desert lake",
+        "place": "deck of a dinner cruise boat on the Seine in Paris at dusk",
         "time": "twilight turning to night, string lights"
       }
     }

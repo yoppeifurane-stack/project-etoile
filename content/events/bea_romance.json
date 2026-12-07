@@ -235,7 +235,7 @@
         {
           "speaker": "NARRATION",
           "textJa": "遅くまで残った日の帰り道。球団事務所の前の通りで、隣を歩いていたビーが急に立ち止まった。",
-          "location": "city"
+          "location": "city_champs"
         },
         {
           "speaker": "A",
@@ -352,7 +352,7 @@
         {
           "speaker": "NARRATION",
           "textJa": "遅くまで残った日の帰り道。球団事務所の前の通りで、ビーがポケットの中の何かを握ったまま歩いている。",
-          "location": "city"
+          "location": "city_champs"
         },
         {
           "speaker": "A",
@@ -457,7 +457,7 @@
         {
           "speaker": "NARRATION",
           "textJa": "夕暮れの帰り道。手をつなぐ代わりに、ビーの指先がGMの袖をそっとつまんでいる。",
-          "location": "city"
+          "location": "city_seine"
         },
         {
           "speaker": "A",
@@ -653,7 +653,7 @@
         {
           "speaker": "NARRATION",
           "textJa": "チャリティイベントの帰り道。いつもよりゆっくり歩くビーが、ぽつりと口を開いた。",
-          "location": "city"
+          "location": "city_seine"
         },
         {
           "speaker": "A",

@@ -491,8 +491,8 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "恋人として初めての夜の外出。旧市街のアーケード通りでは、ストリートミュージシャンの音楽に合わせて、人だかりができていた。",
-          "location": "city"
+          "textJa": "恋人として初めての夜の外出。グラン・ブールヴァールの古いパッサージュの前では、ストリートミュージシャンの音楽に合わせて、人だかりができていた。",
+          "location": "city_saint_germain"
         },
         {
           "speaker": "A",
@@ -502,12 +502,12 @@
         {
           "speaker": "NARRATION",
           "textJa": "サニーは輪の真ん中に飛び込み、即興で踊ってみせた。最後の決めポーズに、通りじゅうから拍手と口笛が降ってくる。",
-          "location": "city"
+          "location": "city_saint_germain"
         },
         {
           "speaker": "NARRATION",
-          "textJa": "拍手から逃げるように、手を引かれて角を曲がる。ネオンの届かない静かな路地で、サニーは急に黙り込んだ。",
-          "location": "city"
+          "textJa": "拍手から逃げるように、手を引かれて角を曲がる。街灯の届かない静かな石畳の路地で、サニーは急に黙り込んだ。",
+          "location": "city_saint_germain"
         },
         {
           "speaker": "A",
@@ -576,8 +576,8 @@
         }
       ],
       "art": {
-        "scene": "in a quiet neon-lit side alley, flushed and breathless after dancing for a street crowd, cherry-brown ponytail with a big ribbon, standing on tiptoe with a shy earnest smile",
-        "place": "side alley off a lively old-town arcade street with neon signs",
+        "scene": "in a quiet cobbled side lane lit by an old street lamp, flushed and breathless after dancing for a street crowd, cherry-brown ponytail with a big ribbon, standing on tiptoe with a shy earnest smile",
+        "place": "a cobbled side lane off the Grands Boulevards in Paris, near an old covered passage",
         "time": "night"
       }
     },
@@ -716,8 +716,8 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "オフの夜、街のアリーナでバスケットボールの試合を観戦した帰り道。サニーは帽子を目深にかぶったまま、まだ顔を上げられずにいた。",
-          "location": "city"
+          "textJa": "オフの夜、ベルシーのアリーナでバスケットボールの試合を観戦した帰り道。サニーは帽子を目深にかぶったまま、まだ顔を上げられずにいた。",
+          "location": "city_seine"
         },
         {
           "speaker": "A",

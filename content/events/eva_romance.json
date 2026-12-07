@@ -429,7 +429,7 @@
       "id": "eva_route_04",
       "kind": "DAILY",
       "trigger": "TALK",
-      "titleJa": "噴水の前のスナップ",
+      "titleJa": "きらめく塔の前のスナップ",
       "cast": [
         {
           "role": "A",
@@ -448,8 +448,8 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夜のストリップ。ネオンの洪水のなかを、エヴァが落ち着かない様子で歩いている。いつもまとめているハニーブロンドが、今夜はほどかれて肩に落ちていた。",
-          "location": "city"
+          "textJa": "夜のトロカデロ。エッフェル塔を見に来た人の波のなかを、エヴァが落ち着かない様子で歩いている。いつもまとめているハニーブロンドが、今夜はほどかれて肩に落ちていた。",
+          "location": "city_champs"
         },
         {
           "speaker": "A",
@@ -458,12 +458,12 @@
         },
         {
           "speaker": "A",
-          "textJa": "噴水ショー、結局まだ見てなかったんです。みんなで行く話も流れて。……最初はGMと、って、どこかで思ってたのかもしれません。",
+          "textJa": "塔のきらめき、結局まだ見てなかったんです。みんなで行く話も流れて。……最初はGMと、って、どこかで思ってたのかもしれません。",
           "expression": "NORMAL"
         },
         {
           "speaker": "NARRATION",
-          "textJa": "噴水ショーが始まり、光る水柱が夜空へ跳ね上がる。歓声のなかで、エヴァが足を止めた。"
+          "textJa": "正時になり、エッフェル塔が無数の光できらめきはじめる。歓声のなかで、エヴァが足を止めた。"
         },
         {
           "speaker": "A",
@@ -491,7 +491,7 @@
           "reply": [
             {
               "speaker": "NARRATION",
-              "textJa": "噴水の音にまぎれて、そっと唇が触れた。勢いあまって、おでこが軽くこつんとぶつかる。"
+              "textJa": "歓声と噴水の音にまぎれて、そっと唇が触れた。勢いあまって、おでこが軽くこつんとぶつかる。"
             },
             {
               "speaker": "A",
@@ -531,8 +531,8 @@
         }
       ],
       "art": {
-        "scene": "hair let down for once, leaning in with her eyes closed in front of a glowing fountain show, a nervous flush on her freckles, the general manager out of frame",
-        "place": "a fountain promenade on the Las Vegas Strip",
+        "scene": "hair let down for once, leaning in with her eyes closed in front of the sparkling Eiffel Tower at night, a nervous flush on her freckles, the general manager out of frame",
+        "place": "the Trocadero esplanade in Paris with its fountains, facing the Eiffel Tower at night",
         "time": "night"
       }
     },
@@ -888,7 +888,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夕食のあとの、エヴァの部屋。窓の外では、遠くのネオンが静かに瞬いている。",
+          "textJa": "夕食のあとの、エヴァの部屋。窓の外では、パリの屋根の向こうでエッフェル塔が静かに瞬いている。",
           "location": "apartment"
         },
         {

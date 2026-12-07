@@ -24,7 +24,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夕方の海辺。ビーは靴を脱いで手に提げ、波打ち際をゆっくり歩いている。",
+          "textJa": "夕方のドーヴィルの海辺。ビーは靴を脱いで手に提げ、波打ち際をゆっくり歩いている。",
           "location": "beach"
         },
         {
@@ -104,7 +104,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "水族館の大水槽。青い光の中を、大きなエイがゆったりと横切っていく。",
+          "textJa": "トロカデロの水族館の大水槽。青い光の中を、大きなエイがゆったりと横切っていく。",
           "location": "aquarium"
         },
         {
@@ -212,7 +212,7 @@
           "reply": [
             {
               "speaker": "NARRATION",
-              "textJa": "ゆっくりと上がるゴンドラ。窓の外に、砂漠の地平線までが広がった。"
+              "textJa": "ゆっくりと上がるゴンドラ。窓の外に、チュイルリーの緑とルーヴルの屋根が広がった。"
             },
             {
               "speaker": "A",
@@ -269,7 +269,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "水族館の売店。ビーが、手のひらに乗るペンギンのぬいぐるみを二つ見比べている。",
+          "textJa": "トロカデロの水族館の売店。ビーが、手のひらに乗るペンギンのぬいぐるみを二つ見比べている。",
           "location": "aquarium"
         },
         {
@@ -335,7 +335,7 @@
       "id": "bea_date_05",
       "kind": "DATE",
       "trigger": "OUTING",
-      "titleJa": "砂漠の手前の灯り",
+      "titleJa": "光の海の階段",
       "when": {
         "locations": [
           "night_view"
@@ -359,7 +359,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "街を見下ろす丘の上。眼下に、ラスベガスの灯りが海のように広がっている。",
+          "textJa": "モンマルトルの丘の上。眼下に、パリの灯りが海のように広がっている。",
           "location": "night_view"
         },
         {
@@ -456,7 +456,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夜明け前の海辺。ビーは編みかけのマフラーを肩にかけ、水平線を見つめている。",
+          "textJa": "夜明け前のノルマンディーの海辺。ビーは編みかけのマフラーを肩にかけ、水平線を見つめている。",
           "location": "beach"
         },
         {
@@ -560,7 +560,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "砂漠の外れの温泉。日が暮れたころ、二人は屋外の足湯に並んで腰かけた。",
+          "textJa": "湖のある温泉町アンギャン＝レ＝バン。日が暮れたころ、二人は湖の見える足湯に並んで腰かけた。",
           "location": "onsen"
         },
         {
@@ -661,12 +661,12 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夜。ビーの運転する古いピックアップトラックが、街の灯りを背にして砂漠の一本道を走っていく。",
+          "textJa": "夜。ビーが牧場仲間から借りた古い小型トラックが、パリの灯りを背にして、フォンテーヌブローの森の脇の一本道を走っていく。",
           "location": "night_drive"
         },
         {
           "speaker": "A",
-          "textJa": "ドライブって、こっちに来てからずっと苦手だったの。ストリップの渋滞で止まってると、息が詰まりそうで。",
+          "textJa": "ドライブって、こっちに来てからずっと苦手だったの。環状道路の渋滞で止まってると、息が詰まりそうで。",
           "expression": "NORMAL"
         },
         {
@@ -732,7 +732,7 @@
       ],
       "art": {
         "scene": "a tall woman with long flaxen hair in low twin tails sitting in the bed of an old pickup truck, wrapped in a big hand-knitted blanket, pointing up at a sky full of stars with a shy smile, the club's general manager beside her seen from behind",
-        "place": "an empty desert road",
+        "place": "an empty country road beside the Fontainebleau forest at night",
         "time": "night"
       }
     }
