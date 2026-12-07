@@ -1269,6 +1269,7 @@ value(OVR) = 0.75 + 34 × ((OVR - 50)/49)^2.6   [$M]   // OVR70→約4.0、80→
 - **プロローグ**（T14-08）：GM がコンコルドでシャルル・ド・ゴール空港に降りる。8区の本部はまだ家具もなく、ロワシーのクラブハウスは空っぽ（「がらんどうのクラブハウス」のパリ版）。そこで練習していたエヴァと出会う。
   - 実装：`eva_opening` の最初の場面を空港（シャルル・ド・ゴールからロワシーへ）、次の場面を練習場（ひとりで投げるエヴァ、頭上の三角翼）にした。ニューゲームの画面に一行の説明（`newGame.story`）、タイトルの副題を「パリの…」に。加盟のニュースは、球団がコンテンツのパリの球団のときだけ「ヨーロッパ初の球団」の文（`firstInEurope`。ラスベガスの古いセーブは今の文のまま）。優勝の記念絵（`BOWL`）はシャンゼリゼを凱旋門へ向かうパレード。
 - **content:lint**（T14-09）：イベント・場所・プロンプトの文に「ラスベガス・ベガス・Las Vegas・Vegas・砂漠・desert・ストリップ（地名）・カジノ・casino」が残っていたら失敗。許可の一覧（ブリーの出身、固有能力の ID と名前、撤退球団・歴史のデータ）は lint に置く。
+  - 実装の注（T14-09）：`packages/content/src/setting.ts`（`findOldSetting`）。読むのは `events/`・`characters/`・`scenes/`・`collab/`・`assets/` と `dates`・`memorial_prompts`・`costumes`・`expansion`・`partner_lines`・`tutorial`。能力（`abilities/`：ブリーの固有能力 Vegas Lights と、技の名前の「ストリップ職人」）・単語帳・リーグと歴史のデータ・`calendar.json`（古いセーブの LVE の気候 `DESERT`）は読まない。ID と大文字のコードは文ではないので見ない。英語は語の単位で（deserted は当たらない）。許可は `characters/bree.json` と、ブリーの出身にふれる6つのイベント（`bree_daily_10`・`bree_date_03`・`bree_date_07`・`bree_date_08`・`bree_story_02`・`group_mains_08`）。
 
 ## 12. 長期プレイと歴代記録
 

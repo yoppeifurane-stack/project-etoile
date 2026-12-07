@@ -519,10 +519,11 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
         await page.waitForTimeout(400);
       }
     };
-    for (let i = 0; i < 40 && (await page.getByRole('button', { name: '観戦する' }).count()) === 0; i++) {
+    // The stage's button is 「次へ」 (a day at a time) since T12-17; 「次の予定へ」 and 「次へ進む」 are kept for older screens.
+    for (let i = 0; i < 80 && (await page.getByRole('button', { name: '観戦する' }).count()) === 0; i++) {
       await closeGrowth();
       if ((await page.getByRole('button', { name: '観戦する' }).count()) > 0) break;
-      if (await page.getByRole('button', { name: /^(次へ進む|次の予定へ)/ }).count()) await clickText('button', /^(次へ進む|次の予定へ)/);
+      if (await page.getByRole('button', { name: /^(次へ進む|次の予定へ|次へ$)/ }).count()) await clickText('button', /^(次へ進む|次の予定へ|次へ$)/);
       await page.waitForTimeout(800);
       await settle();
     }
