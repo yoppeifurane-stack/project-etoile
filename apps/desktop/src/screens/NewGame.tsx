@@ -1,5 +1,5 @@
 /**
- * New game (docs/06 §2, docs/02 §4.2, §14): the user's club is the Las Vegas slot (ADR-004), so
+ * New game (docs/06 §2, docs/02 §4.2, §14): the user's club is the expansion slot (ADR-004; Paris since ADR-020), so
  * the player picks its nickname and the difficulty. The learning-level check comes with Phase 5.
  * @see docs/06_ui_ux.md §2, docs/02_gdd.md §14
  */

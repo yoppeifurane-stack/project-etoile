@@ -193,24 +193,24 @@ describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', a
     content: c,
     year: 2027,
     masterSeed: 7n,
-    userTeam: 'LVE',
+    userTeam: 'PCE',
     difficulty: 'NORMAL',
     rosters,
     now: '2026-12-03T00:00:00.000Z',
     schedule: [
-      { week: 1, home: 'LVE', away: 'LAH', seed: 11n },
-      { week: 2, home: 'NYR', away: 'LVE', seed: 12n },
+      { week: 1, home: 'PCE', away: 'LAH', seed: 11n },
+      { week: 2, home: 'NYR', away: 'PCE', seed: 12n },
     ],
   });
 
   it('32 clubs, 45 players each, the user club marked; the meta points at it', async () => {
     assert.deepEqual(await db.query('SELECT COUNT(*) AS n FROM teams'), [{ n: 32 }]);
     assert.deepEqual(await db.query('SELECT COUNT(*) AS n FROM players'), [{ n: 32 * 45 }]);
-    assert.deepEqual(await db.query('SELECT abbr FROM teams WHERE is_user = 1'), [{ abbr: 'LVE' }]);
+    assert.deepEqual(await db.query('SELECT abbr FROM teams WHERE is_user = 1'), [{ abbr: 'PCE' }]);
     const [meta] = await db.query(
       'SELECT m.turn_code, t.abbr, m.master_seed FROM save_meta m JOIN teams t ON t.team_id = m.user_team_id',
     );
-    assert.deepEqual({ ...meta }, { turn_code: 'O7', abbr: 'LVE', master_seed: '7' });
+    assert.deepEqual({ ...meta }, { turn_code: 'O7', abbr: 'PCE', master_seed: '7' });
   });
 
   it('a club comes back as the same TeamSnapshot (ids P<n>)', async () => {
@@ -254,7 +254,7 @@ describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', a
       content: c.pack,
       epTable: c.epTable,
       abilityDefs: c.abilities,
-      home: await loadTeam(db, 'LVE', c),
+      home: await loadTeam(db, 'PCE', c),
       away: await loadTeam(db, 'LAH', c),
       options: { playoff: false },
     });
@@ -264,8 +264,8 @@ describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', a
 
   it('the summary of the save (docs/06 §4.17); touch updates its time', async () => {
     assert.deepEqual(await saveSummary(db), {
-      team: 'Las Vegas Étoiles',
-      abbr: 'LVE',
+      team: 'Paris Charles-de-Gaulle Étoile',
+      abbr: 'PCE',
       year: 2027,
       turnCode: 'O7',
       difficulty: 'NORMAL',
@@ -284,22 +284,22 @@ describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', a
     assert.equal(clubs.length, 32);
     assert.deepEqual(
       clubs.filter((x) => x.user).map((x) => [x.abbr, x.division, x.conference]),
-      [['LVE', 'LUN_W', 'LUN']],
+      [['PCE', 'SOL_E', 'SOL']],
     );
     const games = await seasonMatches(db);
     assert.deepEqual(
       games.map((g) => [g.turnCode, g.home, g.away, g.status, g.seed]),
       [
-        ['W1', 'LVE', 'LAH', 'SCHEDULED', '11'],
-        ['W2', 'NYR', 'LVE', 'SCHEDULED', '12'],
+        ['W1', 'PCE', 'LAH', 'SCHEDULED', '11'],
+        ['W2', 'NYR', 'PCE', 'SCHEDULED', '12'],
       ],
     );
     assert.equal(games[0]!.homeScore, undefined);
   });
 
   it('player bios by engine id, with jersey numbers (T3-05)', async () => {
-    const team = await loadTeam(db, 'LVE', c);
-    const bios = await playerBios(db, 'LVE');
+    const team = await loadTeam(db, 'PCE', c);
+    const bios = await playerBios(db, 'PCE');
     assert.deepEqual(
       [...bios.keys()],
       team.players.map((p) => p.id),
@@ -314,7 +314,7 @@ describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', a
   });
 
   it('every player has an appearance; a missing row falls back to the seed (T3-11)', async () => {
-    const bios = await playerBios(db, 'LVE');
+    const bios = await playerBios(db, 'PCE');
     const [n] = await db.query('SELECT COUNT(*) AS n FROM player_appearance');
     const [m] = await db.query('SELECT COUNT(*) AS n FROM players');
     assert.equal(Number(n!['n']), Number(m!['n']));
@@ -333,26 +333,26 @@ describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', a
     await db.execBatch([
       { sql: "UPDATE player_appearance SET hair_color = 'PINK' WHERE player_id = ?", params: [id] },
     ]);
-    assert.equal((await playerBios(db, 'LVE')).get(first!.id)!.appearance.hairColor, 'PINK');
+    assert.equal((await playerBios(db, 'PCE')).get(first!.id)!.appearance.hairColor, 'PINK');
     await db.execBatch([
       { sql: 'DELETE FROM player_appearance WHERE player_id = ?', params: [id] },
     ]);
-    assert.deepEqual((await playerBios(db, 'LVE')).get(first!.id)!.appearance, derived);
+    assert.deepEqual((await playerBios(db, 'PCE')).get(first!.id)!.appearance, derived);
   });
 
   it('imported pictures: versions, the active one, restore and back to generated (T3-12)', async () => {
-    const [first, second] = [...(await playerBios(db, 'LVE')).keys()];
+    const [first, second] = [...(await playerBios(db, 'PCE')).keys()];
     const h1 = 'a'.repeat(64);
     const h2 = 'b'.repeat(64);
     assert.equal(await visualUnlocked(db, first!), false);
-    assert.equal((await clubArt(db, 'LVE')).size, 0);
+    assert.equal((await clubArt(db, 'PCE')).size, 0);
     const icon = { x: 0.3, y: 0.1, w: 0.4, h: 0.3 };
     await saveVisual(db, first!, [
       { slot: 'MAIN', hash: h1, crop: null, focal: [0.5, 0.25] },
       { slot: 'ICON', hash: h1, crop: icon },
     ]);
     assert.equal(await visualUnlocked(db, first!), true);
-    assert.deepEqual((await clubArt(db, 'LVE')).get(first!), {
+    assert.deepEqual((await clubArt(db, 'PCE')).get(first!), {
       ICON: { hash: h1, crop: icon },
       MAIN: { hash: h1, crop: null, focal: [0.5, 0.25] },
     });
@@ -367,18 +367,18 @@ describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', a
       ],
     );
     await restoreVisual(db, first!, 'ICON', 1);
-    assert.equal((await clubArt(db, 'LVE')).get(first!)!.ICON!.hash, h1);
+    assert.equal((await clubArt(db, 'PCE')).get(first!)!.ICON!.hash, h1);
     await assert.rejects(restoreVisual(db, first!, 'ICON', 9));
     await assert.rejects(saveVisual(db, second!, [{ slot: 'ICON', hash: 'x', crop: null }]));
     assert.deepEqual(await visualAssetsInUse(db), [h1, h2]);
     await clearVisual(db, first!);
-    assert.equal((await clubArt(db, 'LVE')).size, 0);
+    assert.equal((await clubArt(db, 'PCE')).size, 0);
     assert.equal((await visualHistory(db, first!)).length, 3);
     assert.equal(await visualUnlocked(db, first!), true);
   });
 
   it('appearance edits, visual settings and the status rows (T3-13)', async () => {
-    const [first] = [...(await playerBios(db, 'LVE')).keys()];
+    const [first] = [...(await playerBios(db, 'PCE')).keys()];
     const prof = await playerProfile(db, first!);
     assert.equal(prof.memo, '');
     assert.ok(prof.personality.length > 0);
@@ -391,7 +391,7 @@ describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', a
     const back = await playerProfile(db, first!);
     assert.deepEqual(back.appearance, { ...edited, hairLength: 'MEDIUM' });
     assert.equal(back.memo, '左目の下にほくろ');
-    assert.equal((await playerBios(db, 'LVE')).get(first!)!.appearance.hairStyle, 'BOB');
+    assert.equal((await playerBios(db, 'PCE')).get(first!)!.appearance.hairStyle, 'BOB');
     await assert.rejects(
       saveAppearance(db, first!, { ...edited, skinTone: 11 }, ''),
       /not an appearance/,
@@ -405,66 +405,66 @@ describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', a
       { slot: 'STAND', variant: 'SMILE', hash: h, crop: null },
     ]);
     assert.deepEqual(
-      (await clubVisualSlots(db, 'LVE')).get(first!)!.map((s) => `${s.slot}:${s.variant}`),
+      (await clubVisualSlots(db, 'PCE')).get(first!)!.map((s) => `${s.slot}:${s.variant}`),
       ['STAND:', 'STAND:SMILE'],
     );
   });
 
   it('a saved depth chart comes back in order (T3-06)', async () => {
-    const team = await loadTeam(db, 'LVE', c);
+    const team = await loadTeam(db, 'PCE', c);
     const qbs = team.depth.QB!;
     const swapped = { ...team.depth, QB: [...qbs].reverse() };
-    await saveDepth(db, 'LVE', swapped);
-    assert.deepEqual((await loadTeam(db, 'LVE', c)).depth, swapped);
-    await saveDepth(db, 'LVE', team.depth);
-    await assert.rejects(saveDepth(db, 'LVE', { QB: ['bad'] }), /not a player id/);
+    await saveDepth(db, 'PCE', swapped);
+    assert.deepEqual((await loadTeam(db, 'PCE', c)).depth, swapped);
+    await saveDepth(db, 'PCE', team.depth);
+    await assert.rejects(saveDepth(db, 'PCE', { QB: ['bad'] }), /not a player id/);
   });
 
   it('a saved playbook comes back on the team (T3-07)', async () => {
-    assert.equal((await loadTeam(db, 'LVE', c)).playbook, undefined);
-    await savePlaybook(db, 'LVE', 'offense', {
+    assert.equal((await loadTeam(db, 'PCE', c)).playbook, undefined);
+    await savePlaybook(db, 'PCE', 'offense', {
       SG_MESH: { enabled: false, weight: 3 },
       SG_IZ: { enabled: true, weight: 5 },
     });
-    await savePlaybook(db, 'LVE', 'defense', { NICKEL_C3: { enabled: true, weight: 1 } });
-    assert.deepEqual((await loadTeam(db, 'LVE', c)).playbook, {
+    await savePlaybook(db, 'PCE', 'defense', { NICKEL_C3: { enabled: true, weight: 1 } });
+    assert.deepEqual((await loadTeam(db, 'PCE', c)).playbook, {
       offense: { SG_IZ: { enabled: true, weight: 5 }, SG_MESH: { enabled: false, weight: 3 } },
       defense: { NICKEL_C3: { enabled: true, weight: 1 } },
     });
     await assert.rejects(
-      savePlaybook(db, 'LVE', 'offense', { X: { enabled: true, weight: 9 } }),
+      savePlaybook(db, 'PCE', 'offense', { X: { enabled: true, weight: 9 } }),
       /weight/,
     );
-    await savePlaybook(db, 'LVE', 'offense', {});
-    await savePlaybook(db, 'LVE', 'defense', {});
-    assert.equal((await loadTeam(db, 'LVE', c)).playbook, undefined);
+    await savePlaybook(db, 'PCE', 'offense', {});
+    await savePlaybook(db, 'PCE', 'defense', {});
+    assert.equal((await loadTeam(db, 'PCE', c)).playbook, undefined);
   });
 
   it('the standing plan and a plan for one opponent (T3-08b)', async () => {
-    const before = await loadTeam(db, 'LVE', c);
+    const before = await loadTeam(db, 'PCE', c);
     const plan = { ...before.plan!, passRatio: 62, featured: [] };
     const defensePlan = { ...before.defensePlan!, blitzRate: 0.35, qbSpy: before.players[0]!.id };
-    await savePlan(db, 'LVE', {
+    await savePlan(db, 'PCE', {
       plan,
       defensePlan,
       rotation: { offense: 'STARS', defense: 'ROTATE' },
     });
-    const after = await loadTeam(db, 'LVE', c);
+    const after = await loadTeam(db, 'PCE', c);
     assert.equal(after.plan!.passRatio, 62);
     assert.equal(after.defensePlan!.qbSpy, before.players[0]!.id);
     assert.deepEqual(after.rotation, { offense: 'STARS', defense: 'ROTATE' });
-    await savePlan(db, 'LVE', { plan: { ...plan, passRatio: 40 } }, 'NYR');
-    assert.equal((await loadTeam(db, 'LVE', c, { opponent: 'NYR' })).plan!.passRatio, 40);
-    assert.equal((await loadTeam(db, 'LVE', c, { opponent: 'LAH' })).plan!.passRatio, 62);
-    assert.equal((await loadTeam(db, 'LVE', c)).plan!.passRatio, 62);
-    assert.equal((await loadPlan(db, 'LVE', 'NYR')).forOpponent, true);
-    assert.equal((await loadPlan(db, 'LVE', 'LAH')).forOpponent, false);
-    await assert.rejects(savePlan(db, 'LVE', { plan: { ...plan, passRatio: 80 } }), /passRatio/);
+    await savePlan(db, 'PCE', { plan: { ...plan, passRatio: 40 } }, 'NYR');
+    assert.equal((await loadTeam(db, 'PCE', c, { opponent: 'NYR' })).plan!.passRatio, 40);
+    assert.equal((await loadTeam(db, 'PCE', c, { opponent: 'LAH' })).plan!.passRatio, 62);
+    assert.equal((await loadTeam(db, 'PCE', c)).plan!.passRatio, 62);
+    assert.equal((await loadPlan(db, 'PCE', 'NYR')).forOpponent, true);
+    assert.equal((await loadPlan(db, 'PCE', 'LAH')).forOpponent, false);
+    await assert.rejects(savePlan(db, 'PCE', { plan: { ...plan, passRatio: 80 } }), /passRatio/);
     await assert.rejects(
-      savePlan(db, 'LVE', { defensePlan: { ...defensePlan, blitzRate: 0.3 } }),
+      savePlan(db, 'PCE', { defensePlan: { ...defensePlan, blitzRate: 0.3 } }),
       /blitzRate/,
     );
-    await savePlan(db, 'LVE', { plan: before.plan!, defensePlan: before.defensePlan! });
+    await savePlan(db, 'PCE', { plan: before.plan!, defensePlan: before.defensePlan! });
   });
 
   it('a played game: score, FINAL, statistics, drives and plays (T3-09c, T3-10)', async () => {
@@ -528,12 +528,49 @@ describe('a new game, written and read back (docs/02 §4.2, docs/08 §3–4)', a
 
   it('a club from the rows of the whole league is the same club (T7-02)', async () => {
     const league = await loadLeagueRows(db);
-    for (const abbr of ['LVE', 'NYR']) {
+    for (const abbr of ['PCE', 'NYR']) {
       assert.deepEqual(await loadTeam(db, abbr, c, { league }), await loadTeam(db, abbr, c));
       assert.deepEqual(
         await loadTeam(db, abbr, c, { league, available: true, opponent: 'BOS' }),
         await loadTeam(db, abbr, c, { available: true, opponent: 'BOS' }),
       );
     }
+  });
+});
+
+describe('a save from before the Paris move (ADR-020) still opens with the new content', async () => {
+  // The old league: the user's club LVE in Lune West, Chicago in Soleil East, Oklahoma City in Lune East.
+  const OLD: Record<string, Partial<(typeof c.league.teams)[number]>> = {
+    PCE: { id: 'LVE', name: 'Las Vegas Étoiles', city: 'Las Vegas', nickname: 'Étoiles', division: 'LUN_W' },
+    CHI: { division: 'SOL_E' },
+    OKC: { division: 'LUN_E' },
+  };
+  const oldTeams = c.league.teams.map((t) => ({ ...t, ...OLD[t.id] }));
+  const old = { ...c, league: { ...c.league, teams: oldTeams } };
+  const rosters = new Map<string, GeneratedRoster>();
+  for (const t of oldTeams) {
+    const r = leagueRosterWithProfiles(t, hash64(9n, 'roster', t.id), c.positions, c);
+    rosters.set(t.id, { ...r, team: { ...r.team, chemistry: startingChemistry(r.team, c.balance) } });
+  }
+  const db = nodeSqliteExecutor();
+  await migrate(db);
+  await writeNewGame(db, {
+    content: old,
+    year: 2027,
+    masterSeed: 9n,
+    userTeam: 'LVE',
+    difficulty: 'NORMAL',
+    rosters,
+    now: '2026-12-03T00:00:00.000Z',
+    schedule: [{ week: 1, home: 'LVE', away: 'LAH', seed: 11n }],
+  });
+
+  it('the club stays in Las Vegas (Lune West) and its team loads with the current content', async () => {
+    const clubs = await leagueClubs(db);
+    const user = clubs.find((x) => x.user)!;
+    assert.deepEqual([user.abbr, user.city, user.division], ['LVE', 'Las Vegas', 'LUN_W']);
+    assert.equal(clubs.find((x) => x.abbr === 'CHI')!.division, 'SOL_E');
+    assert.equal((await loadTeam(db, 'LVE', c)).players.length, 45);
+    assert.ok((await saveSummary(db)) !== null);
   });
 });

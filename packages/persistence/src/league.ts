@@ -8,7 +8,7 @@ import type { SavedPlan } from './world.ts';
 import { appearanceOf, type Appearance } from '@etoile/core';
 
 export interface LeagueClub {
-  /** League id (e.g. LVE). */
+  /** League id (e.g. PCE; LVE in saves from before ADR-020). */
   readonly abbr: string;
   readonly name: string;
   readonly city: string;

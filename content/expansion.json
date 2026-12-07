@@ -1,9 +1,9 @@
 {
   "version": "2.0.0",
   "departed": {
-    "id": "SLS",
-    "city": "Salt Lake",
-    "nickname": "Prospectors",
+    "id": "BAL",
+    "city": "Baltimore",
+    "nickname": "Lamplighters",
     "colors": {
       "primary": "#2F4F6F",
       "secondary": "#C0C0C0",

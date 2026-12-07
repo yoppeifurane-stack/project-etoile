@@ -321,6 +321,12 @@
         ],
         "fog": 0.06
       },
+      "OCEANIC": {
+        "rain": [0.33, 0.31, 0.3, 0.3, 0.3, 0.27, 0.23, 0.23, 0.26, 0.3, 0.33, 0.35],
+        "snow": [0.06, 0.06, 0.02, 0, 0, 0, 0, 0, 0, 0, 0.01, 0.04],
+        "temp": [5, 6, 9, 12, 16, 19, 21, 21, 17, 13, 9, 6],
+        "fog": 0.08
+      },
       "NORTHEAST": {
         "rain": [
           0.2,
@@ -368,7 +374,9 @@
       }
     },
     "clubs": {
+      "PCE": "OCEANIC",
       "LVE": "DESERT",
+      "BAL": "NORTHEAST",
       "LAH": "MEDITERRANEAN",
       "SAC": "MEDITERRANEAN",
       "SEA": "PACIFIC_NW",

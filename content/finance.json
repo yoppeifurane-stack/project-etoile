@@ -8,7 +8,7 @@
   "markets": {
     "NYR": 5, "LAH": 5, "CHI": 5, "DAL": 4, "HOU": 4, "PHI": 4, "MIA": 4, "ATL": 4, "BOS": 4, "SEA": 3,
     "MIN": 3, "DEN": 3, "STL": 2, "CHA": 3, "ORL": 3, "PIT": 2, "POR": 3, "SAC": 2, "SAN": 3, "AUS": 3,
-    "LVE": 3, "NAS": 2, "KCY": 2, "IND": 2, "CLE": 2, "DET": 3, "MIL": 2, "SLC": 2, "OKC": 2, "MEM": 2,
+    "PCE": 3, "NAS": 2, "KCY": 2, "IND": 2, "CLE": 2, "DET": 3, "MIL": 2, "SLC": 2, "OKC": 2, "MEM": 2,
     "NOL": 2, "OMA": 1
   },
   "income": {

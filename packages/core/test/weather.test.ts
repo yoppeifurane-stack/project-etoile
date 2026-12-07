@@ -19,6 +19,15 @@ describe('time of day and weather (T6-04, display only)', () => {
     assert.ok(lv.filter((w) => w.weather === 'clear').length >= 25);
     assert.ok(lv.reduce((s, w) => s + w.temperature, 0) / lv.length > 30);
   });
+  it('Paris (ADR-020): mild and often wet, cool in January, rarely snowy, never hot in July', () => {
+    const jul = days('2027-07-01', 31).map((d) => weatherOf(3n, d, 'PCE', climate));
+    const jul_t = jul.reduce((s, w) => s + w.temperature, 0) / jul.length;
+    assert.ok(jul_t > 17 && jul_t < 25, String(jul_t));
+    const year = days('2027-01-01', 365).map((d) => weatherOf(3n, d, 'PCE', climate));
+    const wet = year.filter((w) => w.weather === 'rain').length;
+    assert.ok(wet > 70 && wet < 140, String(wet));
+    assert.ok(year.filter((w) => w.weather === 'snow').length < 15);
+  });
   it('the time of day', () => {
     assert.equal(timeOfDay('DAY', 'PRACTICE', false), 'day');
     assert.equal(timeOfDay('DAY', 'GAME', true), 'evening');
