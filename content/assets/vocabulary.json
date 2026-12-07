@@ -34,7 +34,13 @@
       "pool",
       "jacuzzi",
       "massage",
-      "spa"
+      "spa",
+      "city_montmartre",
+      "city_marais",
+      "city_seine",
+      "city_saint_germain",
+      "city_champs",
+      "city_canal"
     ],
     "times": [
       "day",
@@ -80,7 +86,13 @@
       "pool": "gym",
       "jacuzzi": "pool",
       "massage": "gym",
-      "spa": "onsen"
+      "spa": "onsen",
+      "city_montmartre": "city",
+      "city_marais": "city",
+      "city_seine": "city",
+      "city_saint_germain": "city",
+      "city_champs": "city",
+      "city_canal": "city"
     }
   },
   "bgm": {

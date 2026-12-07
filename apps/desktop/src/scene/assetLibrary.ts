@@ -9,6 +9,8 @@ import { allNeeds, has, parseName, type AssetKind, type Manifest, type Scenes, t
 /** The places' pages (docs/12 §2; the recovery facility of Phase 13 on its own page). */
 export const PLACE_GROUPS = [
   { id: 'daily', places: ['office', 'locker', 'practice_field', 'stadium', 'gym', 'cafeteria', 'city', 'cafe'] },
+  // The streets of Paris (ADR-020, T14-04): without their own art the game shows `city`.
+  { id: 'paris', places: ['city_montmartre', 'city_marais', 'city_seine', 'city_saint_germain', 'city_champs', 'city_canal'] },
   { id: 'study', places: ['library'] },
   { id: 'travel', places: ['hotel', 'airport', 'beach', 'camp'] },
   { id: 'outing', places: ['cinema', 'aquarium', 'night_view', 'shopping', 'amusement_park', 'museum', 'bowling', 'food_stall', 'drive'] },

@@ -171,3 +171,13 @@ test('needs: every scene name, the weather ones optional, first on top', () => {
   assert.match(promptFor('bg', 'stadium_night_rain', v, prompts), /stadium.*at night.*rainy/);
   assert.equal(promptFor('bg', 'nowhere_day', v, prompts), '');
 });
+
+test('the six Paris streets (ADR-020, T14-04): their own art first, else the city', () => {
+  for (const k of ['city_montmartre', 'city_marais', 'city_seine', 'city_saint_germain', 'city_champs', 'city_canal']) {
+    assert.ok(v.bg.locations.includes(k), k);
+    assert.deepEqual(bgCandidates(k, 'night', 'clear', v).slice(3, 4), ['city_night']);
+  }
+  const m: Manifest = { ...EMPTY_MANIFEST, bg: { city_evening: [e('bg/city_evening.webp')], city_seine_evening: [e('bg/city_seine_evening.webp')] } };
+  assert.equal((resolveBg(m, v, newResolveState(), 'city_seine', 'evening', 'clear') as { key: string }).key, 'city_seine_evening');
+  assert.equal((resolveBg(m, v, newResolveState(), 'city_canal', 'evening', 'clear') as { key: string }).key, 'city_evening');
+});
