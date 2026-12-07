@@ -2437,5 +2437,10 @@
   "promises.lastDay": "今日まで",
   "promises.hurt": "（けがが治るまで待つ）",
   "promises.go": "行く",
-  "promises.free": "約束なので話題は使いません"
+  "promises.free": "約束なので話題は使いません",
+  "pairWords.heading": "ふたりの単語帳",
+  "pairWords.said": "{name}がこう言った：",
+  "pairWords.empty": "まだありません。会話やデート、メッセージで出た単語がここに残ります。",
+  "pairWords.count": "{n}語",
+  "pairWords.scene": "「{title}」で"
 }

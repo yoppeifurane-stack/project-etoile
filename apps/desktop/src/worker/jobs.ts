@@ -442,12 +442,9 @@ async function roster(db: SqlExecutor): Promise<RosterData> {
     ]),
   );
   const roles = new Map(c.characters.map((d) => [d.id, d.role]));
-  const charOf = new Map(
-    (await db.query('SELECT content_key, player_id FROM characters WHERE player_id IS NOT NULL ORDER BY player_id')).map((r) => [
-      `P${Number(r['player_id'])}`,
-      roles.get(String(r['content_key'])) ?? 'RIVAL',
-    ]),
-  );
+  const charRows = await db.query('SELECT content_key, player_id FROM characters WHERE player_id IS NOT NULL ORDER BY player_id');
+  const charOf = new Map(charRows.map((r) => [`P${Number(r['player_id'])}`, roles.get(String(r['content_key'])) ?? 'RIVAL']));
+  const keyOf = new Map(charRows.map((r) => [`P${Number(r['player_id'])}`, String(r['content_key'])]));
   const bond = new Map((await db.query('SELECT player_id, level FROM relationships')).map((r) => [`P${Number(r['player_id'])}`, Number(r['level'])]));
   const knackFocus = new Map((await db.query('SELECT player_id, ability_id FROM knack_focus')).map((r) => [`P${Number(r['player_id'])}`, String(r['ability_id'])]));
   const growthOf = (p: (typeof team.players)[number], age: number): RosterPlayer['growth'] => {
@@ -501,7 +498,7 @@ async function roster(db: SqlExecutor): Promise<RosterData> {
       ovrRank: rankOf(o, c.ratings),
       // The potential stays hidden (docs/04 §1) but for the main characters, whose S is part of their story (docs/02 §11.7).
       ...(grades.has(p.id) && charOf.get(p.id) === 'MAIN' ? { potential: grades.get(p.id)! } : {}),
-      ...(charOf.has(p.id) ? { character: { main: charOf.get(p.id) === 'MAIN', level: bond.get(p.id) ?? 1 } } : {}),
+      ...(charOf.has(p.id) ? { character: { main: charOf.get(p.id) === 'MAIN', level: bond.get(p.id) ?? 1, key: keyOf.get(p.id)! } } : {}),
       archetype: archetype(p, c).ja,
       stats: displayStats(p, c.ratings),
       abilities: p.abilities.flatMap((id) => {

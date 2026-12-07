@@ -10,6 +10,7 @@ import type { TopicAction, TopicState } from '@etoile/persistence';
 import relationshipJson from '../../../../content/relationship.json';
 import type { LearningApi } from './api.ts';
 import { QuestionView, type Voice } from './Vocabulary.tsx';
+import type { Said } from './Card.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
 import { Button } from '../ui/controls.tsx';
 import { Icon } from '../ui/icons/index.ts';
@@ -112,7 +113,7 @@ export function QuickStudy({
   /** A locked scene's place: its Paris words first in a practice (T15-06). */
   spot?: string;
 }) {
-  const [cards, setCards] = useState<{ queue: QueueCard[]; items: Map<string, VocabItem>; audio: boolean; capped: number; cap: number } | null>(null);
+  const [cards, setCards] = useState<{ queue: QueueCard[]; items: Map<string, VocabItem>; audio: boolean; capped: number; cap: number; said: ReadonlyMap<string, Said> } | null>(null);
   const [index, setIndex] = useState(0);
   const [got, setGot] = useState(0);
   useEffect(() => {
@@ -127,7 +128,8 @@ export function QuickStudy({
         queue = await (spot ? api.practice(goal.count, spot) : api.practice(goal.count));
         if (!queue.length) return onDone(true);
       }
-      setCards({ queue, items, audio, capped: today.capped, cap: today.cap });
+      const said = await api.pairLines().catch(() => new Map<string, Said>());
+      setCards({ queue, items, audio, capped: today.capped, cap: today.cap, said });
     })().catch(() => onDone(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -155,6 +157,7 @@ export function QuickStudy({
         voice={cards.audio ? voice : null}
         time={undefined}
         autoNext={false}
+        said={cards.said.get(card.itemId)}
         onPaused={() => undefined}
         onAnswer={(verdict, ms, text) => {
           if (goal.kind === 'ANSWERS' || verdict !== 'WRONG') setGot((g) => g + 1);

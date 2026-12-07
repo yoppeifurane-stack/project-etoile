@@ -57,10 +57,10 @@ function noticeText(n: StageNotice): string {
 
 
 /** The character's picture: the imported MAIN (the base picture), else the generated portrait. */
-/** Her own scene with the learning partner: her line with a learned word, last before the choice (T6-14). */
+/** A's line with a learned word, last before the choice (T6-14; every event since T15-07). */
 function withPartner(event: EventView, line: string | undefined): EventView['scenes'] {
   const a = event.cast['A'];
-  if (!event.partnerWord || !line || !a) return event.scenes;
+  if (!event.wordLine || !line || !a) return event.scenes;
   return [...event.scenes, { speaker: 'A', name: a.name, text: line, expression: 'SMILE' }];
 }
 

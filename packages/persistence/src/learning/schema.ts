@@ -211,6 +211,25 @@ export const LEARNING_MIGRATION_0007: readonly string[] = [
   )`,
 ];
 
+/**
+ * 0008 (T15-07, ADR-021): the pair word book. A word met in a character's scene (a talk, a date, a
+ * locked scene, a letter, a message), with her line and the scene's title; one row a character and
+ * word (a newer scene writes over it). `speaker` keeps her name as shown then.
+ * @see docs/02_gdd.md §10.12 の5, docs/08_data_model.md §11
+ */
+export const LEARNING_MIGRATION_0008: readonly string[] = [
+  `CREATE TABLE pair_words (
+    character_key TEXT NOT NULL,
+    item_id       TEXT NOT NULL,
+    speaker       TEXT NOT NULL,
+    line          TEXT NOT NULL,
+    scene_title   TEXT NOT NULL,
+    seen_at       TEXT NOT NULL,
+    PRIMARY KEY (character_key, item_id)
+  )`,
+  `CREATE INDEX pair_words_item ON pair_words (item_id, seen_at)`,
+];
+
 export const LEARNING_MIGRATIONS: readonly (readonly string[])[] = [
   LEARNING_MIGRATION_0001,
   LEARNING_MIGRATION_0002,
@@ -219,4 +238,5 @@ export const LEARNING_MIGRATIONS: readonly (readonly string[])[] = [
   LEARNING_MIGRATION_0005,
   LEARNING_MIGRATION_0006,
   LEARNING_MIGRATION_0007,
+  LEARNING_MIGRATION_0008,
 ];

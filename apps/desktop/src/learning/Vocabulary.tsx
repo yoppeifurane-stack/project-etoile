@@ -54,7 +54,7 @@ import { director } from '../scene/director.ts';
 import { KEY_LAYER, typing, useKeyLayer, type KeyResult } from '../a11y/keys.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
 import type { LearningApi, TodayView } from './api.ts';
-import { Feedback, GenderBadge, fmt } from './Card.tsx';
+import { Feedback, GenderBadge, fmt, type Said } from './Card.tsx';
 import { POINT_ICON, Uses } from './Uses.tsx';
 import type { UsesApi } from './uses.ts';
 import { Loading } from '../ui/Loading.tsx';
@@ -283,6 +283,8 @@ function Study({
   const [today, setToday] = useState<TodayView | null>(null);
   const [audio, setAudio] = useState(false);
   const [items, setItems] = useState<ReadonlyMap<string, VocabItem>>(new Map());
+  /** Who said each word in a scene (the pair word book, T15-07), read again at each session. */
+  const [saidBy, setSaidBy] = useState<ReadonlyMap<string, Said>>(new Map());
   const [session, setSession] = useState<Session | null>(null);
   const [done, setDone] = useState<Done | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -350,6 +352,7 @@ function Study({
     say('START', 'start');
     learnedBefore.current = null;
     void api.stats().then((st) => (learnedBefore.current = st.learnedByCefr.reduce((a, r) => a + r.learned, 0)));
+    void api.pairLines().then(setSaidBy, () => undefined);
     setSession({ queue, index: 0, until: typeof minutes === 'number' ? Date.now() + minutes * 60_000 : null, earned: noPoints, answered: 0, started: Date.now(), log: [] });
   };
   if (session) {
@@ -370,6 +373,7 @@ function Study({
         time={time}
         autoNext={prefs.autoNext}
         cefr={rank?.cefr}
+        said={saidBy.get(card.itemId)}
         onPaused={(ms) => setSession((s) => (s && s.until !== null ? { ...s, until: s.until + ms } : s))}
         onAnswer={(verdict, ms, text) => {
           const next = afterAnswer(talk, verdict);
@@ -561,6 +565,7 @@ export function QuestionView({
   time,
   autoNext,
   cefr,
+  said,
   onPaused,
   onAnswer,
   onNext,
@@ -578,6 +583,8 @@ export function QuestionView({
   autoNext: boolean;
   /** The French rank's step (the gold badge on top, T12-15). */
   cefr?: string | undefined;
+  /** A character said this word in a scene (shown after the answer instead of the example, T15-07). */
+  said?: Said | undefined;
   /** A pause ended after this long (a timed session is lengthened by it). */
   onPaused: (ms: number) => void;
   onAnswer: (verdict: Verdict, ms: number, text?: string) => Promise<ReviewOutcome>;
@@ -752,7 +759,7 @@ export function QuestionView({
         )}
       </div>
       )}
-      {result && <Feedback item={item} verdict={result.verdict} outcome={result.outcome} say={voice ? say : null} />}
+      {result && <Feedback item={item} verdict={result.verdict} outcome={result.outcome} say={voice ? say : null} said={said} />}
       {q.answer.kind === 'CHOICE' && card.mode === 'SOUND' ? (
         <div className="learn-choices learn-sounds">
           {q.answer.choices.map((c, i) => (

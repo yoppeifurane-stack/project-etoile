@@ -139,6 +139,8 @@ export async function answerMessage(db: SqlExecutor, id: number, reply: number):
     reaction: fill(chosen.reactionJa, cast),
     lines: [{ kind: 'AFFINITY', name, points, level: a.level, levelUp: a.levelUp }],
     ...(promise ? { promise } : {}),
+    // Her words for the pair word book (T15-07, learning.db on the UI side).
+    ...(cast['A']?.key ? { pair: { key: cast['A'].key, speaker: name, line: fill(e.message.textFr, cast), title: e.titleJa, words: e.message.words } } : {}),
   };
 }
 

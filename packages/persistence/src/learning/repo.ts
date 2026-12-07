@@ -146,6 +146,24 @@ export async function learnedItems(db: SqlExecutor, limit: number): Promise<Voca
   return rows.map(itemOf);
 }
 
+/** The items of these ids, in the order given (unknown ids skipped; T15-07: a topic's words). */
+export async function itemsByIds(db: SqlExecutor, ids: readonly string[]): Promise<VocabItem[]> {
+  if (!ids.length) return [];
+  const rows = await db.query(`SELECT * FROM vocab_items WHERE item_id IN (${ids.map(() => '?').join(', ')})`, [...ids]);
+  const by = new Map(rows.map((r) => [String(r['item_id']), itemOf(r)]));
+  return ids.flatMap((id) => (by.has(id) ? [by.get(id)!] : []));
+}
+
+/** The items of these lemmas (a message's words, `lemma` or `lemma:form`), the first item a lemma has. */
+export async function itemsByLemmas(db: SqlExecutor, lemmas: readonly string[]): Promise<VocabItem[]> {
+  const keys = [...new Set(lemmas.map((l) => l.split(':')[0]!))];
+  if (!keys.length) return [];
+  const rows = await db.query(`SELECT * FROM vocab_items WHERE lemma IN (${keys.map(() => '?').join(', ')}) ORDER BY item_id`, keys);
+  const by = new Map<string, VocabItem>();
+  for (const r of rows) if (!by.has(String(r['lemma']))) by.set(String(r['lemma']), itemOf(r));
+  return keys.flatMap((k) => (by.has(k) ? [by.get(k)!] : []));
+}
+
 export async function enabledItems(db: SqlExecutor): Promise<VocabItem[]> {
   const rows = await db.query(
     `SELECT i.* FROM vocab_items i JOIN vocab_decks d ON d.deck_id = i.deck_id WHERE d.enabled = 1 ORDER BY i.item_id`,
