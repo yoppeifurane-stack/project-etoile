@@ -1,0 +1,517 @@
+{
+  "id": "iris_messages",
+  "events": [
+    {
+      "id": "msg_iris_01",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "冬の夜空",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ],
+        "months": [
+          11,
+          12,
+          1,
+          2
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Le ciel est clair ce soir. Je vois beaucoup d'étoiles.",
+        "textJa": "今夜は空が澄んでいます。星がたくさん見えます。",
+        "replies": [
+          {
+            "textFr": "J'ai perdu mes clés.",
+            "textJa": "鍵をなくした。",
+            "reactionJa": "……鍵は、たぶんGMのコートの左ポケットです。星の話をしていたんですけど。"
+          },
+          {
+            "textFr": "Super ! Regarde bien pour moi.",
+            "textJa": "いいね！　代わりによく見ておいて。",
+            "right": true,
+            "reactionJa": "はい。星の並びは悪くないです。"
+          },
+          {
+            "textFr": "Il y a beaucoup de nuages, non ?",
+            "textJa": "雲が多くない？",
+            "reactionJa": "いいえ、一つもありません。……GMの空は曇ってるんですか。"
+          }
+        ],
+        "words": [
+          "ciel",
+          "clair",
+          "voir:vois",
+          "étoile:étoiles"
+        ]
+      }
+    },
+    {
+      "id": "msg_iris_02",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "三分三十秒",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Je prépare du thé. Trois minutes et demie, pas plus.",
+        "textJa": "紅茶を淹れています。三分三十秒、それ以上はだめです。",
+        "replies": [
+          {
+            "textFr": "D'accord, j'attends.",
+            "textJa": "わかった、待ってる。",
+            "right": true,
+            "reactionJa": "……できました。GMの分もあります。砂糖はなしで。"
+          },
+          {
+            "textFr": "Je déteste le football.",
+            "textJa": "サッカーが大嫌い。",
+            "reactionJa": "……それは、少し悲しいです。今は紅茶の話ですけど。"
+          },
+          {
+            "textFr": "Le magasin est loin.",
+            "textJa": "店は遠い。",
+            "reactionJa": "お店には行きません。もう淹れてますから。"
+          }
+        ],
+        "words": [
+          "préparer:prépare",
+          "thé",
+          "minute:minutes",
+          "attendre:attends"
+        ]
+      }
+    },
+    {
+      "id": "msg_iris_03",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "風のノート",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Il y a du vent aujourd'hui. J'écris tout dans mon cahier, comme tous les jours.",
+        "textJa": "今日は風があります。毎日と同じように、全部ノートに書いています。",
+        "replies": [
+          {
+            "textFr": "Je n'ai pas faim.",
+            "textJa": "おなかすいてない。",
+            "reactionJa": "……食事には誘っていません。風の話です。"
+          },
+          {
+            "textFr": "Mon chat est noir.",
+            "textJa": "うちの猫は黒い。",
+            "reactionJa": "猫、いたんですか。……それは、ノートに書いておきます。"
+          },
+          {
+            "textFr": "Tu es très sérieuse !",
+            "textJa": "本当にまじめだね！",
+            "right": true,
+            "reactionJa": "まじめじゃなくて、怖がりなだけです。でも、そういうことにしておきます。"
+          }
+        ],
+        "words": [
+          "vent",
+          "écrire:écris",
+          "cahier",
+          "sérieux:sérieuse"
+        ]
+      }
+    },
+    {
+      "id": "msg_iris_04",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "予定の変更",
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Demain, l'entraînement est à huit heures, pas à neuf ? C'est vrai ?",
+        "textJa": "明日の練習、九時じゃなくて八時なんですか？　本当に？",
+        "replies": [
+          {
+            "textFr": "Le restaurant est complet.",
+            "textJa": "レストランは満席。",
+            "reactionJa": "レストランは予約していません。……練習の時間を聞いてるんです。"
+          },
+          {
+            "textFr": "J'habite à Lyon.",
+            "textJa": "リヨンに住んでる。",
+            "reactionJa": "……パリですよね？　GM、疲れてます？"
+          },
+          {
+            "textFr": "Oui, c'est vrai. Pardon !",
+            "textJa": "うん、本当。ごめん！",
+            "right": true,
+            "reactionJa": "……一時間。わかりました。散歩を十分短くすれば、あとは全部そのままです。"
+          }
+        ],
+        "words": [
+          "demain",
+          "entraînement",
+          "heure:heures",
+          "vrai"
+        ]
+      }
+    },
+    {
+      "id": "msg_iris_05",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "静かでない観客",
+      "when": {
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "On a gagné ! Le stade était trop bruyant, mais ça va.",
+        "textJa": "勝ちました！　スタジアムはうるさすぎましたけど、大丈夫です。",
+        "replies": [
+          {
+            "textFr": "Quel dommage pour le match.",
+            "textJa": "試合、残念だったね。",
+            "reactionJa": "……勝ったんですよ。スコア、見てください。"
+          },
+          {
+            "textFr": "Bravo, tu as été parfaite.",
+            "textJa": "おめでとう、完璧だった。",
+            "right": true,
+            "reactionJa": "いつもどおりに蹴っただけです。……でも、悪くない、ですね。"
+          },
+          {
+            "textFr": "Je vais à la poste.",
+            "textJa": "郵便局に行く。",
+            "reactionJa": "いってらっしゃい。……勝ったことは、伝わりましたか。"
+          }
+        ],
+        "words": [
+          "gagner:gagné",
+          "stade",
+          "bruyant",
+          "parfait:parfaite"
+        ]
+      }
+    },
+    {
+      "id": "msg_iris_06",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "ひとりの時間",
+      "when": {
+        "result": [
+          "L"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "On a perdu. Je veux être seule un peu, mais merci.",
+        "textJa": "負けました。少しひとりでいたいです。でも、ありがとうございます。",
+        "replies": [
+          {
+            "textFr": "Je comprends. Bonne nuit.",
+            "textJa": "わかった。おやすみ。",
+            "right": true,
+            "reactionJa": "……おやすみなさい。明日はいつもの時間に、来ます。"
+          },
+          {
+            "textFr": "Tu as gagné, bravo !",
+            "textJa": "勝ったね、おめでとう！",
+            "reactionJa": "……負けたんです。でも、少しだけ笑えました。"
+          },
+          {
+            "textFr": "Le pain est frais.",
+            "textJa": "パンが新鮮だ。",
+            "reactionJa": "パン……。クララが焼いたのなら、明日、もらいます。"
+          }
+        ],
+        "words": [
+          "perdre:perdu",
+          "seul:seule",
+          "comprendre:comprends",
+          "nuit"
+        ]
+      }
+    },
+    {
+      "id": "msg_iris_07",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "変わらないもの",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "J'aime les choses qui ne changent pas. Comme parler avec toi le soir.",
+        "textJa": "変わらないものが好きです。夜にGMと話すこと、みたいに。",
+        "replies": [
+          {
+            "textFr": "Mon frère habite en Suède.",
+            "textJa": "兄弟がスウェーデンに住んでる。",
+            "reactionJa": "……初耳です。でも、今のは、そういう話じゃないです。"
+          },
+          {
+            "textFr": "Il est midi.",
+            "textJa": "いまは正午だ。",
+            "reactionJa": "夜ですよ。……時計、見てください。"
+          },
+          {
+            "textFr": "Moi aussi, j'aime nos soirées.",
+            "textJa": "こっちも、この夜の時間が好き。",
+            "right": true,
+            "reactionJa": "……そうですか。じゃあ、これも、決まった手順にします。"
+          }
+        ],
+        "words": [
+          "aimer:aime",
+          "changer:changent",
+          "parler",
+          "soir"
+        ]
+      }
+    },
+    {
+      "id": "msg_iris_08",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "モンマルトルの星",
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "On regarde les étoiles à Montmartre, un soir libre ? Le ciel est clair en hiver.",
+        "textJa": "空いている夜に、モンマルトルで星を見ませんか？　冬は空が澄んでいますから。",
+        "replies": [
+          {
+            "textFr": "J'ai mal aux dents.",
+            "textJa": "歯が痛い。",
+            "reactionJa": "……歯医者さんが先ですね。でも、星の話です。"
+          },
+          {
+            "textFr": "Oui ! À quelle heure ?",
+            "textJa": "うん！　何時に？",
+            "right": true,
+            "reactionJa": "二十一時です。一分も遅れないでくださいね。"
+          },
+          {
+            "textFr": "Je n'ai pas de stylo.",
+            "textJa": "ペンを持ってない。",
+            "reactionJa": "ペンはいりません。目だけで十分です。"
+          }
+        ],
+        "words": [
+          "regarder:regarde",
+          "étoile:étoiles",
+          "soir",
+          "libre"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "night_view"
+        }
+      }
+    },
+    {
+      "id": "msg_iris_09",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "美術館の展示",
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Il y a une exposition sur le ciel au musée. On y va ensemble ?",
+        "textJa": "美術館で、空の展示をやっています。一緒に行きませんか？",
+        "replies": [
+          {
+            "textFr": "D'accord, j'adore les musées.",
+            "textJa": "いいよ、美術館は大好き。",
+            "right": true,
+            "reactionJa": "よかった。静かな時間帯を調べておきます。火曜の朝がいちばんです。"
+          },
+          {
+            "textFr": "Je bois du café sans sucre.",
+            "textJa": "コーヒーは砂糖なしで飲む。",
+            "reactionJa": "……紅茶のほうがいいですよ。それより、美術館です。"
+          },
+          {
+            "textFr": "La plage est loin d'ici.",
+            "textJa": "海はここから遠い。",
+            "reactionJa": "海じゃなくて美術館です。……地図、見ますか。"
+          }
+        ],
+        "words": [
+          "exposition",
+          "musée",
+          "ensemble",
+          "adorer:adore"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "museum"
+        }
+      }
+    },
+    {
+      "id": "msg_iris_10",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "星の下のプール",
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "La piscine du club est ouverte la nuit. On nage sous les étoiles ? C'est bon pour les jambes.",
+        "textJa": "クラブのプール、夜も開いてるんです。星の下で泳ぎませんか？　脚にもいいので。",
+        "replies": [
+          {
+            "textFr": "Je ne trouve pas mon livre.",
+            "textJa": "本が見つからない。",
+            "reactionJa": "本は明日探しましょう。今夜は、星とプールです。"
+          },
+          {
+            "textFr": "Oui, ça va nous faire du bien.",
+            "textJa": "うん、きっと体にいいね。",
+            "right": true,
+            "reactionJa": "では、二十二時に。いつもどおり、十五分だけです。"
+          },
+          {
+            "textFr": "Le marché ferme à midi.",
+            "textJa": "市場は正午に閉まる。",
+            "reactionJa": "市場には行きません。……プールの話です。"
+          }
+        ],
+        "words": [
+          "piscine",
+          "ouvert:ouverte",
+          "nuit",
+          "nager:nage",
+          "jambe:jambes"
+        ],
+        "invite": {
+          "kind": "VENUE",
+          "venue": "nightpool"
+        }
+      }
+    }
+  ]
+}

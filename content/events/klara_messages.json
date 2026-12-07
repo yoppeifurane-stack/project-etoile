@@ -1,0 +1,519 @@
+{
+  "id": "klara_messages",
+  "events": [
+    {
+      "id": "msg_klara_01",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "焼きたてのパン",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "J'ai fait du pain ce matin. Il est encore chaud !",
+        "textJa": "今朝、パンを焼いたんです。まだあったかいですよぉ！",
+        "replies": [
+          {
+            "textFr": "Super, j'arrive tout de suite !",
+            "textJa": "やった、すぐ行く！",
+            "right": true,
+            "reactionJa": "ふふ、いちばんいい焼き色のを、取っておきますねぇ。"
+          },
+          {
+            "textFr": "Je n'ai pas de frère.",
+            "textJa": "兄弟はいない。",
+            "reactionJa": "あら、そうなんですか。……でも、パンの話でしたよぉ。"
+          },
+          {
+            "textFr": "La banque est fermée.",
+            "textJa": "銀行は閉まってる。",
+            "reactionJa": "銀行には行きませんよぉ。パンはお金いりませんから。"
+          }
+        ],
+        "words": [
+          "pain",
+          "matin",
+          "encore",
+          "chaud"
+        ]
+      }
+    },
+    {
+      "id": "msg_klara_02",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "春の花壇",
+      "when": {
+        "slots": [
+          "DAY"
+        ],
+        "months": [
+          3,
+          4,
+          5
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Les fleurs du jardin sont ouvertes. Il fait beau ce matin !",
+        "textJa": "庭のお花が開きました。今朝はいいお天気ですよぉ！",
+        "replies": [
+          {
+            "textFr": "Oui, il neige beaucoup.",
+            "textJa": "うん、雪がたくさん降ってる。",
+            "reactionJa": "雪……？　こっちはぽかぽかですよぉ。ふふ、窓の外を見てくださいね。"
+          },
+          {
+            "textFr": "C'est joli ! Envoie une photo.",
+            "textJa": "きれいだね！　写真を送って。",
+            "right": true,
+            "reactionJa": "はぁい。いちばんきれいに咲いてる子を撮りますね。"
+          },
+          {
+            "textFr": "Je dois payer l'addition.",
+            "textJa": "会計を払わなきゃ。",
+            "reactionJa": "まあ、お食事中でしたか。……お花は逃げませんから、あとで見てくださいね。"
+          }
+        ],
+        "words": [
+          "fleur:fleurs",
+          "jardin",
+          "beau",
+          "photo"
+        ]
+      }
+    },
+    {
+      "id": "msg_klara_03",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "にんじんのスープ",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Je prépare une soupe pour l'équipe. Tu aimes les carottes ?",
+        "textJa": "チームのみんなにスープを作ってるんです。にんじん、好きですか？",
+        "replies": [
+          {
+            "textFr": "Je suis au cinéma.",
+            "textJa": "映画館にいる。",
+            "reactionJa": "あら、映画ですか。……帰ってきたら、温めなおしますねぇ。"
+          },
+          {
+            "textFr": "Il est dix heures.",
+            "textJa": "10時だ。",
+            "reactionJa": "時間じゃなくて、にんじんですよぉ。ふふ。"
+          },
+          {
+            "textFr": "Oui, j'adore les carottes !",
+            "textJa": "うん、にんじん大好き！",
+            "right": true,
+            "reactionJa": "よかった。GMのお皿には、ひとつ多めに入れておきますね。"
+          }
+        ],
+        "words": [
+          "préparer:prépare",
+          "soupe",
+          "carotte:carottes",
+          "adorer:adore"
+        ]
+      }
+    },
+    {
+      "id": "msg_klara_04",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "夜ふかしのGM",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Tu travailles encore ? Il est tard. N'oublie pas de manger.",
+        "textJa": "まだお仕事ですか？　もう遅いですよぉ。ごはん、忘れないでくださいね。",
+        "replies": [
+          {
+            "textFr": "Mon vélo est rouge.",
+            "textJa": "自転車は赤い。",
+            "reactionJa": "自転車……？　ふふ、お疲れなんですね。ちゃんと食べてください。"
+          },
+          {
+            "textFr": "Merci, je mange maintenant.",
+            "textJa": "ありがとう、今から食べる。",
+            "right": true,
+            "reactionJa": "はぁい。よく噛んで、ゆっくりですよ。"
+          },
+          {
+            "textFr": "J'aime la mer bleue.",
+            "textJa": "青い海が好き。",
+            "reactionJa": "わたしも好きです。……でも、ごはんの話ですよぉ。"
+          }
+        ],
+        "words": [
+          "travailler:travailles",
+          "tard",
+          "oublier:oublie",
+          "manger"
+        ]
+      }
+    },
+    {
+      "id": "msg_klara_05",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "お祝いのケーキ",
+      "when": {
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "On a gagné ! Je fais un gâteau pour fêter ça.",
+        "textJa": "勝ちました！　お祝いにケーキを焼きますねぇ。",
+        "replies": [
+          {
+            "textFr": "Dommage, on a perdu.",
+            "textJa": "残念、負けちゃったね。",
+            "reactionJa": "ふふ、勝ったんですよぉ。ちゃんと、ケーキ食べに来てくださいね。"
+          },
+          {
+            "textFr": "Je cherche la gare.",
+            "textJa": "駅を探してる。",
+            "reactionJa": "駅でしたら、クラブハウスを出て右です。……ケーキ、待ってますよ。"
+          },
+          {
+            "textFr": "Génial, merci Klara !",
+            "textJa": "最高、ありがとうクララ！",
+            "right": true,
+            "reactionJa": "どういたしまして。いちばん大きいひと切れは、GMの分です。"
+          }
+        ],
+        "words": [
+          "gagner:gagné",
+          "gâteau",
+          "fêter",
+          "génial"
+        ]
+      }
+    },
+    {
+      "id": "msg_klara_06",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "明日はいい日",
+      "when": {
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "On a perdu, mais tout le monde a bien joué. Demain sera un meilleur jour.",
+        "textJa": "負けちゃいましたけど、みんないいプレーでした。明日は、もっといい日になりますよ。",
+        "replies": [
+          {
+            "textFr": "Tu as raison. Merci.",
+            "textJa": "そうだね。ありがとう。",
+            "right": true,
+            "reactionJa": "ふふ、今日もいい日になりますように……は、明日に取っておきますね。"
+          },
+          {
+            "textFr": "Oui, on a gagné !",
+            "textJa": "うん、勝ったね！",
+            "reactionJa": "負けたんですよぉ。……でも、その前向きさ、好きです。"
+          },
+          {
+            "textFr": "Je n'aime pas le jus.",
+            "textJa": "ジュースは好きじゃない。",
+            "reactionJa": "あら。じゃあ明日は、ハーブティーを淹れますね。"
+          }
+        ],
+        "words": [
+          "perdre:perdu",
+          "jouer:joué",
+          "meilleur",
+          "raison"
+        ]
+      }
+    },
+    {
+      "id": "msg_klara_07",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "今夜だけは",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "D'habitude, je pense aux autres. Ce soir, je veux juste parler avec toi.",
+        "textJa": "いつもは、みんなのことを考えてるんです。でも今夜は、GMとお話ししたいだけです。",
+        "replies": [
+          {
+            "textFr": "Je vais au marché demain.",
+            "textJa": "明日、市場に行く。",
+            "reactionJa": "市場……。じゃあ、いっしょに……いえ、今のは、わがままでした。"
+          },
+          {
+            "textFr": "Moi aussi. Je t'écoute.",
+            "textJa": "こっちも。聞かせて。",
+            "right": true,
+            "reactionJa": "……ふふ。じゃあ、少しだけ、わたしの話をしますね。"
+          },
+          {
+            "textFr": "Le film commence à midi.",
+            "textJa": "映画は正午に始まる。",
+            "reactionJa": "お昼の映画ですか？　……もう、夜ですよぉ。"
+          }
+        ],
+        "words": [
+          "d'habitude",
+          "penser:pense",
+          "autre:autres",
+          "parler",
+          "écouter:écoute"
+        ]
+      }
+    },
+    {
+      "id": "msg_klara_08",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "サン・ジェルマンのカフェ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Il y a un petit café avec des fleurs à Saint-Germain. On y va ensemble un jour ?",
+        "textJa": "サン・ジェルマンに、お花のある小さなカフェがあるんです。いつか一緒に行きませんか？",
+        "replies": [
+          {
+            "textFr": "Oui, avec plaisir !",
+            "textJa": "うん、よろこんで！",
+            "right": true,
+            "reactionJa": "まあ、うれしい。……ふふ、わがまま、言ってよかったです。"
+          },
+          {
+            "textFr": "Je n'ai pas de chapeau.",
+            "textJa": "帽子を持ってない。",
+            "reactionJa": "帽子はいりませんよぉ。……お返事、待ってますね。"
+          },
+          {
+            "textFr": "J'ai deux chats.",
+            "textJa": "猫を二匹飼ってる。",
+            "reactionJa": "まあ、今度会わせてください。……カフェのお話もですよ？"
+          }
+        ],
+        "words": [
+          "café",
+          "fleur:fleurs",
+          "ensemble",
+          "jour"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "cafe"
+        }
+      }
+    },
+    {
+      "id": "msg_klara_09",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "チュイルリーの屋台",
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Il y a des stands aux Tuileries. On goûte les crêpes ensemble ?",
+        "textJa": "チュイルリーに屋台が出てるんです。一緒にクレープ、食べてみませんか？",
+        "replies": [
+          {
+            "textFr": "Mon pull est vert.",
+            "textJa": "セーターは緑だ。",
+            "reactionJa": "ふふ、似合いそうです。……でも、クレープのお話ですよぉ。"
+          },
+          {
+            "textFr": "Il fait chaud en août.",
+            "textJa": "8月は暑い。",
+            "reactionJa": "8月……？　今のお話ですよぉ。"
+          },
+          {
+            "textFr": "Oui, bonne idée !",
+            "textJa": "うん、いいね！",
+            "right": true,
+            "reactionJa": "わぁ。食べ比べして、作り方を当ててみましょうね。"
+          }
+        ],
+        "words": [
+          "goûter:goûte",
+          "crêpe:crêpes",
+          "ensemble",
+          "idée"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "food_stall"
+        }
+      }
+    },
+    {
+      "id": "msg_klara_10",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "ゆっくりプール",
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Mon dos est fatigué. On nage un peu à la piscine du club demain ? Doucement.",
+        "textJa": "背中が疲れちゃって。明日、クラブのプールで少し泳ぎませんか？　ゆっくり、です。",
+        "replies": [
+          {
+            "textFr": "J'ai un nouveau téléphone.",
+            "textJa": "新しい電話を買った。",
+            "reactionJa": "まあ、おめでとうございます。……プールのお話ですよぉ。"
+          },
+          {
+            "textFr": "D'accord, à demain !",
+            "textJa": "いいよ、また明日！",
+            "right": true,
+            "reactionJa": "はぁい。タオルは、わたしが二枚持っていきますね。"
+          },
+          {
+            "textFr": "La cuisine est sale.",
+            "textJa": "台所が汚い。",
+            "reactionJa": "あら……あとで一緒にお掃除しましょう。でも、まずはプールです。"
+          }
+        ],
+        "words": [
+          "dos",
+          "fatigué",
+          "nager:nage",
+          "piscine",
+          "doucement"
+        ],
+        "invite": {
+          "kind": "VENUE",
+          "venue": "pool"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,515 @@
+{
+  "id": "eva_messages",
+  "events": [
+    {
+      "id": "msg_eva_01",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "早朝のグラウンド",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "J'aime le stade tôt le matin. Il n'y a personne, c'est calme.",
+        "textJa": "朝早くのスタジアムが好きなんです。誰もいなくて、静かで。",
+        "replies": [
+          {
+            "textFr": "Moi aussi, j'aime ce moment calme.",
+            "textJa": "こっちも、その静かな時間が好き。",
+            "right": true,
+            "reactionJa": "……ですよね。じゃあ明日、ここで。わたしが先に来てますけど。"
+          },
+          {
+            "textFr": "Je n'aime pas le thé.",
+            "textJa": "紅茶は好きじゃない。",
+            "reactionJa": "紅茶の話はしてないです。……アイリスには内緒にしておきます。"
+          },
+          {
+            "textFr": "Mon train part à midi.",
+            "textJa": "電車は正午に出る。",
+            "reactionJa": "お昼の話じゃなくて、朝の話です。……ふふ、寝ぼけてます？"
+          }
+        ],
+        "words": [
+          "stade",
+          "tôt",
+          "matin",
+          "calme"
+        ]
+      }
+    },
+    {
+      "id": "msg_eva_02",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "古い試合映像",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Je regarde un vieux match ce soir. J'apprends beaucoup.",
+        "textJa": "今夜は古い試合を見てます。すごく勉強になるんです。",
+        "replies": [
+          {
+            "textFr": "Bon appétit !",
+            "textJa": "召し上がれ！",
+            "reactionJa": "食べてないです。見てるんです。……甘いものは、ちょっとだけ。"
+          },
+          {
+            "textFr": "Qu'est-ce que tu apprends ?",
+            "textJa": "何を学んでるの？",
+            "right": true,
+            "reactionJa": "3歩目で投げる先を決めること。明日、見せます。"
+          },
+          {
+            "textFr": "Il fait froid à la plage.",
+            "textJa": "海辺は寒い。",
+            "reactionJa": "……ビーチ？　フィルムルームから出てないですよ、わたし。"
+          }
+        ],
+        "words": [
+          "vieux",
+          "match",
+          "soir",
+          "apprendre:apprends"
+        ]
+      }
+    },
+    {
+      "id": "msg_eva_03",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "マレのタルト",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "J'ai trouvé une pâtisserie dans le Marais. La tarte aux cerises est délicieuse !",
+        "textJa": "マレ地区でパティスリーを見つけました。チェリーのタルトが、すごくおいしいんです！",
+        "replies": [
+          {
+            "textFr": "Je n'ai pas de vélo.",
+            "textJa": "自転車は持ってない。",
+            "reactionJa": "自転車はいりません。歩いて行けます。……それより、タルトです。"
+          },
+          {
+            "textFr": "Le musée est fermé le lundi.",
+            "textJa": "美術館は月曜休み。",
+            "reactionJa": "美術館じゃなくて、パティスリーです。……でも、覚えておきます。"
+          },
+          {
+            "textFr": "Garde-moi un morceau !",
+            "textJa": "ひと切れ取っておいて！",
+            "right": true,
+            "reactionJa": "……仕方ないですね。いちばん大きいのを残しておきます。リストの13軒目です。"
+          }
+        ],
+        "words": [
+          "pâtisserie",
+          "tarte",
+          "cerise:cerises",
+          "délicieux:délicieuse",
+          "morceau"
+        ]
+      }
+    },
+    {
+      "id": "msg_eva_04",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "勝った夜",
+      "when": {
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "On a gagné ! Mais demain, on pense déjà au prochain match.",
+        "textJa": "勝ちました！　でも明日からは、もう次の試合のことを考えます。",
+        "replies": [
+          {
+            "textFr": "Dommage, on a perdu.",
+            "textJa": "残念、負けちゃったね。",
+            "reactionJa": "勝ったんです！　……GM、ちゃんと見てました？"
+          },
+          {
+            "textFr": "Bravo ! Tu as très bien joué.",
+            "textJa": "おめでとう！　すごくいいプレーだった。",
+            "right": true,
+            "reactionJa": "……ありがとうございます。でも、次の1プレーです。浮かれません。……少しだけ、浮かれます。"
+          },
+          {
+            "textFr": "Je vais à la banque.",
+            "textJa": "銀行に行く。",
+            "reactionJa": "銀行……？　いえ、どうぞ。勝った報告だっただけです。"
+          }
+        ],
+        "words": [
+          "gagner:gagné",
+          "prochain",
+          "match",
+          "bravo"
+        ]
+      }
+    },
+    {
+      "id": "msg_eva_05",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "負けた夜",
+      "when": {
+        "result": [
+          "L"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "On a perdu. Pas d'excuse. Je travaille demain matin, très tôt.",
+        "textJa": "負けました。言い訳はしません。明日の朝、早くから練習します。",
+        "replies": [
+          {
+            "textFr": "Félicitations pour la victoire !",
+            "textJa": "勝利おめでとう！",
+            "reactionJa": "……負けたんです。でも、その明るさ、ちょっと助かりました。"
+          },
+          {
+            "textFr": "J'adore les chiens.",
+            "textJa": "犬が大好き。",
+            "reactionJa": "急に犬……？　ふふ。少し、肩の力が抜けました。"
+          },
+          {
+            "textFr": "D'accord. Mais dors bien ce soir.",
+            "textJa": "わかった。でも今夜はよく寝てね。",
+            "right": true,
+            "reactionJa": "……はい。寝るのも練習のうち、ですね。おやすみなさい、GM。"
+          }
+        ],
+        "words": [
+          "perdre:perdu",
+          "travailler:travaille",
+          "demain",
+          "dormir:dors"
+        ]
+      }
+    },
+    {
+      "id": "msg_eva_06",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "雨の日の古傷",
+      "when": {
+        "weather": [
+          "rain"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Il pleut. Quand il pleut, j'ai mal au genou.",
+        "textJa": "雨です。雨の日は、ひざが痛むんです。",
+        "replies": [
+          {
+            "textFr": "Repose-toi et reste au chaud.",
+            "textJa": "休んで、あったかくしてて。",
+            "right": true,
+            "reactionJa": "……はい。今日だけは、言われたとおりにします。"
+          },
+          {
+            "textFr": "Oui, il fait très beau !",
+            "textJa": "うん、すごくいい天気！",
+            "reactionJa": "……窓の外、見てください。土砂降りです。"
+          },
+          {
+            "textFr": "Je cherche mon stylo.",
+            "textJa": "ペンを探してる。",
+            "reactionJa": "ペンなら、机の右側です。……ひざの話、聞いてました？"
+          }
+        ],
+        "words": [
+          "pleuvoir:pleut",
+          "mal",
+          "genou",
+          "chaud"
+        ]
+      }
+    },
+    {
+      "id": "msg_eva_07",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "怖くない理由",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Merci pour aujourd'hui, GM. Avec toi, je n'ai pas peur.",
+        "textJa": "今日はありがとうございました、GM。GMがいると、怖くないんです。",
+        "replies": [
+          {
+            "textFr": "Le bus est en retard.",
+            "textJa": "バスが遅れてる。",
+            "reactionJa": "……そうですか。今のメッセージ、読まなかったことにしてもいいです。"
+          },
+          {
+            "textFr": "Je suis toujours là pour toi.",
+            "textJa": "いつでもここにいるよ。",
+            "right": true,
+            "reactionJa": "……今のは、聞かなかったことに。いえ、やっぱり覚えておきます。"
+          },
+          {
+            "textFr": "Il y a trois pommes.",
+            "textJa": "りんごが三つある。",
+            "reactionJa": "りんご……？　ふふ、GMらしいです。照れてるんですか？"
+          }
+        ],
+        "words": [
+          "merci",
+          "peur",
+          "toujours"
+        ]
+      }
+    },
+    {
+      "id": "msg_eva_08",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "運河の屋台",
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Samedi, il y a un marché avec des crêpes au canal Saint-Martin. Tu viens ?",
+        "textJa": "土曜、サン・マルタン運河でクレープの屋台が出るんです。来ます？",
+        "replies": [
+          {
+            "textFr": "Mon anniversaire est en mai.",
+            "textJa": "誕生日は5月。",
+            "reactionJa": "誕生日の話じゃないです。……でも、覚えておきます。で、来ます？"
+          },
+          {
+            "textFr": "Ma chambre est petite.",
+            "textJa": "部屋が狭い。",
+            "reactionJa": "部屋の話じゃなくて、クレープの話です！"
+          },
+          {
+            "textFr": "Oui, je viens !",
+            "textJa": "うん、行く！",
+            "right": true,
+            "reactionJa": "決まりです。トレーナーには内緒ですよ。2枚までにしますから。……たぶん。"
+          }
+        ],
+        "words": [
+          "samedi",
+          "marché",
+          "crêpe:crêpes",
+          "venir:viens"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "food_stall"
+        }
+      }
+    },
+    {
+      "id": "msg_eva_09",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "ジムの誘い",
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "On s'entraîne ensemble au gymnase dimanche ? Je te montre mon programme.",
+        "textJa": "日曜、ジムで一緒にトレーニングしません？　わたしのメニュー、見せます。",
+        "replies": [
+          {
+            "textFr": "Avec plaisir, à dimanche !",
+            "textJa": "よろこんで、日曜に！",
+            "right": true,
+            "reactionJa": "約束です。手加減はしませんよ。"
+          },
+          {
+            "textFr": "Le gâteau est au four.",
+            "textJa": "ケーキはオーブンの中。",
+            "reactionJa": "……ケーキ？　気になりますけど、今はジムの話です。"
+          },
+          {
+            "textFr": "Il neige à Tokyo.",
+            "textJa": "東京は雪だ。",
+            "reactionJa": "東京？　……パリのジムの話です、GM。"
+          }
+        ],
+        "words": [
+          "gymnase",
+          "ensemble",
+          "dimanche",
+          "montrer:montre"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "gym"
+        }
+      }
+    },
+    {
+      "id": "msg_eva_10",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "サウナで回復",
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Mes épaules sont lourdes après le match. On va au sauna du club ce soir ?",
+        "textJa": "試合のあとで肩が重くて。今夜、クラブのサウナに行きません？",
+        "replies": [
+          {
+            "textFr": "J'ai acheté une robe.",
+            "textJa": "ワンピースを買った。",
+            "reactionJa": "……似合うと思います。でも今は、サウナの話です。"
+          },
+          {
+            "textFr": "Bonne idée, ça fait du bien.",
+            "textJa": "いいね、体にいいし。",
+            "right": true,
+            "reactionJa": "じゃあ、二十時に。回復も練習のうち、です。"
+          },
+          {
+            "textFr": "Le train est à huit heures.",
+            "textJa": "電車は8時。",
+            "reactionJa": "電車は乗りません。クラブの中です。……返事、待ってます。"
+          }
+        ],
+        "words": [
+          "épaule:épaules",
+          "lourd:lourdes",
+          "soir",
+          "idée"
+        ],
+        "invite": {
+          "kind": "VENUE",
+          "venue": "sauna"
+        }
+      }
+    }
+  ]
+}

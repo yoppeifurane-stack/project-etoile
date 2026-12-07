@@ -1,0 +1,516 @@
+{
+  "id": "isabela_messages",
+  "events": [
+    {
+      "id": "msg_isabela_01",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "今夜のミロンガ",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Je danse le tango ce soir. Tu ne peux pas me quitter des yeux, hein ?",
+        "textJa": "今夜はタンゴを踊るの。ねえ、私から目を離せる？",
+        "replies": [
+          {
+            "textFr": "Amuse-toi bien ce soir !",
+            "textJa": "今夜、楽しんでね！",
+            "right": true,
+            "reactionJa": "ふふ、ありがと。GMの分まで踊ってくるわ。"
+          },
+          {
+            "textFr": "Je n'aime pas les pommes.",
+            "textJa": "りんごは好きじゃない。",
+            "reactionJa": "りんごの話なんてしてないわよ？　……かわいい逃げ方ね。"
+          },
+          {
+            "textFr": "Mon bureau est au troisième étage.",
+            "textJa": "オフィスは4階だ。",
+            "reactionJa": "知ってるわ。……で、私から目は離せるの？"
+          }
+        ],
+        "words": [
+          "danser:danse",
+          "soir",
+          "quitter",
+          "œil:yeux"
+        ]
+      }
+    },
+    {
+      "id": "msg_isabela_02",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "古い銀の指輪",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "J'ai trouvé une vieille bague en argent au marché. Elle a une histoire, je le sais.",
+        "textJa": "市場で古い銀の指輪を見つけたの。物語がある指輪よ、わかるの。",
+        "replies": [
+          {
+            "textFr": "Je préfère le thé vert.",
+            "textJa": "緑茶のほうが好き。",
+            "reactionJa": "お茶の話？　……マテ茶なら、いつでも淹れてあげるのに。"
+          },
+          {
+            "textFr": "Elle est belle ! Montre-moi demain.",
+            "textJa": "きれいだね！　明日見せて。",
+            "right": true,
+            "reactionJa": "いいわよ。物語も、ちょっとだけ聞かせてあげる。"
+          },
+          {
+            "textFr": "Il pleut à Lyon.",
+            "textJa": "リヨンは雨だ。",
+            "reactionJa": "リヨンの天気なんて聞いてないわ。ふふ、照れてる？"
+          }
+        ],
+        "words": [
+          "vieux:vieille",
+          "bague",
+          "argent",
+          "histoire"
+        ]
+      }
+    },
+    {
+      "id": "msg_isabela_03",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "エンパナーダ",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Je fais des empanadas pour l'équipe. Tu en veux une ?",
+        "textJa": "チームにエンパナーダを作ってるの。ひとつ、いる？",
+        "replies": [
+          {
+            "textFr": "Je suis à la gare.",
+            "textJa": "駅にいる。",
+            "reactionJa": "あら、じゃあ帰ってくるまで、ひとつ取っておいてあげる。……答えになってないけど。"
+          },
+          {
+            "textFr": "Ma sœur a vingt ans.",
+            "textJa": "妹は二十歳。",
+            "reactionJa": "妹さん？　今度紹介して。……で、エンパナーダは？"
+          },
+          {
+            "textFr": "Oui, avec plaisir !",
+            "textJa": "うん、よろこんで！",
+            "right": true,
+            "reactionJa": "いい返事。いちばん形のきれいなのをあげるわ。母には内緒ね。"
+          }
+        ],
+        "words": [
+          "faire:fais",
+          "équipe",
+          "vouloir:veux",
+          "plaisir"
+        ]
+      }
+    },
+    {
+      "id": "msg_isabela_04",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "見てた？",
+      "when": {
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "On a gagné ! Tu m'as regardée pendant le match ?",
+        "textJa": "勝ったわ！　試合中、私のこと見てた？",
+        "replies": [
+          {
+            "textFr": "Oui, tu as très bien joué !",
+            "textJa": "うん、すごくいいプレーだった！",
+            "right": true,
+            "reactionJa": "ふふ、知ってる。……でも、言ってもらえると嬉しいものね。"
+          },
+          {
+            "textFr": "Non, le match est demain.",
+            "textJa": "ううん、試合は明日だよ。",
+            "reactionJa": "今日だったのよ。勝ったの。……寝ぼけてるなら、起こしに行くわよ？"
+          },
+          {
+            "textFr": "J'ai acheté du pain.",
+            "textJa": "パンを買った。",
+            "reactionJa": "パン？　……祝勝会用ってことにしてあげる。"
+          }
+        ],
+        "words": [
+          "gagner:gagné",
+          "regarder:regardée",
+          "match",
+          "jouer:joué"
+        ]
+      }
+    },
+    {
+      "id": "msg_isabela_05",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "眠れない夜",
+      "when": {
+        "result": [
+          "L"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "On a perdu. Je regarde le film du match cette nuit.",
+        "textJa": "負けたわ。今夜は試合の映像を見る。",
+        "replies": [
+          {
+            "textFr": "Bravo pour la victoire !",
+            "textJa": "勝利おめでとう！",
+            "reactionJa": "……負けたの。でも、その声で少し笑えたわ。"
+          },
+          {
+            "textFr": "Le café est trop sucré.",
+            "textJa": "コーヒーが甘すぎる。",
+            "reactionJa": "今それ？　……ふふ、今夜はブラックにしておくわ。"
+          },
+          {
+            "textFr": "Ne travaille pas trop. Dors un peu.",
+            "textJa": "無理しないで。少しは寝て。",
+            "right": true,
+            "reactionJa": "……あと十本だけ。そしたら、ちゃんと寝る。約束はしないけど。"
+          }
+        ],
+        "words": [
+          "perdre:perdu",
+          "film",
+          "nuit",
+          "dormir:dors"
+        ]
+      }
+    },
+    {
+      "id": "msg_isabela_06",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "マレの骨董",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Je suis dans le Marais. Il y a beaucoup de vieux bijoux ici !",
+        "textJa": "マレにいるの。ここ、古いアクセサリーがたくさんあるのよ！",
+        "replies": [
+          {
+            "textFr": "Je suis malade aujourd'hui.",
+            "textJa": "今日は体調が悪い。",
+            "reactionJa": "あら、大丈夫？　……でも、骨董の話をしてたのよ。早く治して。"
+          },
+          {
+            "textFr": "Tu achètes quelque chose ?",
+            "textJa": "何か買うの？",
+            "right": true,
+            "reactionJa": "まだ見てるだけ。……GMに似合うものも、探してあげようかしら。"
+          },
+          {
+            "textFr": "Le bus arrive.",
+            "textJa": "バスが来る。",
+            "reactionJa": "乗って帰るの？　……私の話、聞いてた？"
+          }
+        ],
+        "words": [
+          "beaucoup",
+          "vieux",
+          "bijou:bijoux",
+          "acheter:achètes"
+        ]
+      }
+    },
+    {
+      "id": "msg_isabela_07",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "ふたりの秘密",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Avec les autres, je joue un rôle. Avec toi, non. C'est un secret, d'accord ?",
+        "textJa": "みんなの前では、役を演じてるの。GMの前では、違う。秘密よ、いい？",
+        "replies": [
+          {
+            "textFr": "D'accord, je garde le secret.",
+            "textJa": "わかった、秘密は守る。",
+            "right": true,
+            "reactionJa": "……ありがと。からかうのは、明日からまたにするわ。"
+          },
+          {
+            "textFr": "Il fait beau demain.",
+            "textJa": "明日は晴れる。",
+            "reactionJa": "天気の話でごまかさないの。……ふふ、でも、ありがと。"
+          },
+          {
+            "textFr": "Je cherche un taxi.",
+            "textJa": "タクシーを探してる。",
+            "reactionJa": "逃げるの？　……いいわ、今のは聞かなかったことにしてあげる。"
+          }
+        ],
+        "words": [
+          "autre:autres",
+          "secret",
+          "d'accord",
+          "garder:garde"
+        ]
+      }
+    },
+    {
+      "id": "msg_isabela_08",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "トロカデロの夜景",
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "On regarde Paris la nuit depuis le Trocadéro ? Je connais le meilleur endroit.",
+        "textJa": "夜のパリを、トロカデロから見ない？　いちばんいい場所、知ってるの。",
+        "replies": [
+          {
+            "textFr": "Mon stylo est bleu.",
+            "textJa": "ペンは青い。",
+            "reactionJa": "ペンの色なんて聞いてないわ。……誘ってるのよ、わかる？"
+          },
+          {
+            "textFr": "Oui, je viens avec toi !",
+            "textJa": "うん、一緒に行く！",
+            "right": true,
+            "reactionJa": "決まりね。GMは、夜景から目を離せるかしら。……私からも。"
+          },
+          {
+            "textFr": "Je mange une pomme.",
+            "textJa": "りんごを食べてる。",
+            "reactionJa": "おいしそう。……じゃなくて、夜景の話。"
+          }
+        ],
+        "words": [
+          "regarder:regarde",
+          "nuit",
+          "connaître:connais",
+          "meilleur",
+          "venir:viens"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "night_view"
+        }
+      }
+    },
+    {
+      "id": "msg_isabela_09",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "セーヌ沿いのドライブ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Ce week-end, on roule le long de la Seine avec de la musique ? Tu conduis.",
+        "textJa": "今週末、音楽をかけてセーヌ沿いを走らない？　運転はGMね。",
+        "replies": [
+          {
+            "textFr": "Ma mère s'appelle Anne.",
+            "textJa": "母の名前はアンヌ。",
+            "reactionJa": "素敵な名前。……でも、ドライブの返事は？"
+          },
+          {
+            "textFr": "Le musée est gratuit.",
+            "textJa": "美術館は無料だ。",
+            "reactionJa": "美術館じゃなくて、ドライブ。……タンゴのCD、持っていくわね。"
+          },
+          {
+            "textFr": "D'accord, je prends la voiture.",
+            "textJa": "いいよ、車を出す。",
+            "right": true,
+            "reactionJa": "いい子。音楽は私が選ぶわ。文句は受け付けない。"
+          }
+        ],
+        "words": [
+          "week-end",
+          "musique",
+          "conduire:conduis",
+          "voiture"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "drive"
+        }
+      }
+    },
+    {
+      "id": "msg_isabela_10",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "ジャグジーでひと休み",
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Mon dos est dur après le match. Le jacuzzi du club, ce soir ? Juste pour se détendre.",
+        "textJa": "試合のあとで背中がガチガチなの。今夜、クラブのジャグジー、どう？　ほぐすだけよ。",
+        "replies": [
+          {
+            "textFr": "Bonne idée. Repose-toi bien.",
+            "textJa": "いいね。しっかり休もう。",
+            "right": true,
+            "reactionJa": "ふふ、決まり。……「ほぐすだけ」って、ちゃんと書いたでしょ？"
+          },
+          {
+            "textFr": "Je n'ai pas de chien.",
+            "textJa": "犬は飼ってない。",
+            "reactionJa": "犬？　……もう、かわいい人。ジャグジーの話よ。"
+          },
+          {
+            "textFr": "Le train est en retard.",
+            "textJa": "電車が遅れてる。",
+            "reactionJa": "クラブまで電車はいらないわよ。……待ってるから。"
+          }
+        ],
+        "words": [
+          "dos",
+          "dur",
+          "soir",
+          "se détendre"
+        ],
+        "invite": {
+          "kind": "VENUE",
+          "venue": "jacuzzi"
+        }
+      }
+    }
+  ]
+}
