@@ -60,5 +60,9 @@
   "dateDislikes": [
     "shopping",
     "amusement_park"
+  ],
+  "topicLikes": [
+    "work",
+    "life"
   ]
 }

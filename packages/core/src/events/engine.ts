@@ -271,3 +271,20 @@ export function letterDeltas(effects: readonly EventEffect[], cast: Readonly<Rec
   }
   return { ...d, morale };
 }
+
+/** One size up (a topic of a genre she likes, T15-08): S→M→L, L stays. */
+const LARGER = { S: 'M', M: 'L', L: 'L' } as const;
+
+/**
+ * A talk or an outing on a topic of a genre she likes (T15-08, docs/02 §10.12 の6): the affinity
+ * effects of `role` one size larger (S→M→L, L stays); the rest as they are.
+ */
+export function likedEffects(effects: readonly EventEffect[], role: string): EventEffect[] {
+  return effects.map((x) => (x.type === 'AFFINITY' && x.role === role ? { ...x, size: LARGER[x.size] } : x));
+}
+
+/** Affinity points one size up (a plain talk on a liked topic): the next size's points; L's stay. */
+export function largerPoints(points: number, rel: Relationship): number {
+  const sizes = [rel.affinity.S, rel.affinity.M, rel.affinity.L];
+  return sizes.find((v) => v > points) ?? points;
+}

@@ -83,6 +83,13 @@ export async function installDeck(db: SqlExecutor, deck: DeckInput, now: string)
     (await db.query('SELECT item_id FROM vocab_items WHERE deck_id = ?', [deck.id])).map((r) => String(r['item_id'])),
   );
   const fresh = deck.items.filter((x) => !have.has(x.id));
+  // The genres (T15-08) of the words already there: written when the deck's JSON gives another.
+  const genreOf = new Map(
+    (await db.query('SELECT item_id, genre FROM vocab_items WHERE deck_id = ?', [deck.id])).map((r) => [String(r['item_id']), s(r['genre'])]),
+  );
+  const regenre = deck.items.filter((x) => have.has(x.id) && (x.genre ?? null) !== (genreOf.get(x.id) ?? null));
+  if (regenre.length)
+    await db.execBatch(regenre.map((x) => ({ sql: 'UPDATE vocab_items SET genre = ? WHERE item_id = ?', params: [x.genre ?? null, x.id] })));
   const known = n((await db.query('SELECT COUNT(*) AS c FROM vocab_decks WHERE deck_id = ?', [deck.id]))[0]?.['c']) > 0;
   if (known && fresh.length === 0) return 0;
   const st: SqlStatement[] = [
@@ -91,12 +98,12 @@ export async function installDeck(db: SqlExecutor, deck: DeckInput, now: string)
   for (const x of fresh) {
     st.push({
       sql: `INSERT OR IGNORE INTO vocab_items (item_id, deck_id, lemma, pos, gender, plural, plural_only, feminine, ipa,
-              meanings_ja_json, example_fr, example_ja, example_form, cefr, freq_rank, notes, tags_json, source, license)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+              meanings_ja_json, example_fr, example_ja, example_form, cefr, freq_rank, notes, tags_json, source, license, genre)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       params: [
         x.id, deck.id, x.lemma, x.pos, x.gender ?? null, x.plural ?? null, x.pluralOnly ? 1 : 0, x.feminine ?? null, x.ipa ?? null,
         JSON.stringify(x.meanings), x.exampleFr ?? null, x.exampleJa ?? null, x.exampleForm ?? null, x.cefr ?? deck.cefr ?? null,
-        x.freqRank ?? null, x.notes ?? null, x.tags ? JSON.stringify(x.tags) : null, deck.dataSource ?? null, deck.license ?? null,
+        x.freqRank ?? null, x.notes ?? null, x.tags ? JSON.stringify(x.tags) : null, deck.dataSource ?? null, deck.license ?? null, x.genre ?? null,
       ],
     });
     for (const mode of cardModes({ ...x, deckId: deck.id }))
@@ -128,6 +135,7 @@ const itemOf = (r: SqlRow): VocabItem => ({
   freqRank: r['freq_rank'] === null ? null : n(r['freq_rank']),
   notes: s(r['notes']),
   ...(r['tags_json'] ? { tags: JSON.parse(String(r['tags_json'])) as string[] } : {}),
+  genre: s(r['genre']),
 });
 
 /** The words of the enabled decks (the choices of the questions are drawn from them). */

@@ -218,7 +218,7 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
     ...(character ? { character } : {}),
     cash: Number(u?.['cash_m'] ?? 0),
     notices,
-    ...(pending ? { event: { ...(await eventView(db, pending.event, pending.cast, pending.place)), ...(pending.letter ? { letter: true } : {}) } } : {}),
+    ...(pending ? { event: { ...(await eventView(db, pending.event, pending.cast, pending.place, pending.liked)), ...(pending.letter ? { letter: true } : {}) } } : {}),
     ...(locked ? { lockedScene: locked } : {}),
     ...(kept.length ? { promises: kept } : {}),
   };

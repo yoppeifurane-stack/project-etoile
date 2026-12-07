@@ -4,6 +4,9 @@
  * @see docs/02_gdd.md §10.1, docs/08_data_model.md §11
  */
 import { z } from 'zod';
+
+/** The genres of words and topics (T15-08; the same as `TOPIC_GENRES` of @etoile/learning). */
+export const VOCAB_GENRES = ['food', 'city', 'sport', 'feeling', 'season', 'art', 'nature', 'life', 'work', 'fashion'] as const;
 import { VersionSchema } from './common.ts';
 
 /** The same list as `@etoile/learning` PARTS_OF_SPEECH. */
@@ -49,6 +52,8 @@ export const VocabItemSchema = z
     tags: z.array(Text).optional(),
     /** The Paris deck (T15-06): the outing spot (`dates.json`) whose district the word opens. */
     district: z.string().regex(/^[a-z_]+$/).optional(),
+    /** Its genre (T15-08, docs/02 §10.12 の6): what a topic of it is about; unsure words are `life`. */
+    genre: z.enum(VOCAB_GENRES),
   })
   .superRefine((x, ctx) => {
     if (x.gender !== undefined && x.pos !== 'n')

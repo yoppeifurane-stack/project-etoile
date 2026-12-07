@@ -12,6 +12,7 @@ const item = (id: string, lemma: string, freqRank?: number) => ({
   id,
   lemma,
   pos: 'v' as const,
+  genre: 'life' as const,
   meanings: ['する'],
   exampleFr: `Je ${lemma}.`,
   exampleForm: lemma,

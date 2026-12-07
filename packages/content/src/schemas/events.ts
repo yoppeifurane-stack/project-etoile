@@ -253,6 +253,8 @@ export const RelationshipSchema = z.strictObject({
    * kept (the oldest goes), and a letter's morale factor (its affinity and knacks are a step smaller).
    */
   letters: z.strictObject({ answers: z.number().int().min(1), max: z.number().int().min(1), moraleFactor: z.number().min(0).max(1) }),
+  /** Her first line on a topic of a genre she likes (T15-08, docs/02 §10.12 の6: 「話が合う」). */
+  liked: z.strictObject({ lines: z.array(z.string().min(1)).min(1) }),
   /**
    * Messages while studying (T15-04, docs/02 §10.12 の3): the affinity of a reply that fits and of
    * one that does not, the days a promise keeps, the learning partner's weight as a sender.

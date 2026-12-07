@@ -4,36 +4,56 @@
  * choice — else the plain one (an outing: her answer and how she enjoyed it), and the slot on.
  * @see docs/02_gdd.md §11.8
  */
-import { dateResult } from '@etoile/core';
+import { dateResult, largerPoints } from '@etoile/core';
 import { parseSeed } from '@etoile/engine';
 import { turnState, type SqlExecutor } from '@etoile/persistence';
 import type { ActionData, EventOutcome } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { keepPromise } from './messages.ts';
 import { advanceDay, calendarData } from './day.ts';
-import { addAffinity, castView, drawEvent, eventView, fill, plainAction, resolveEvent } from './events.ts';
+import { addAffinity, castView, drawEvent, eventView, fill, likedLine, plainAction, resolveEvent } from './events.ts';
 import { stageData } from './stage.ts';
 
 /** @see docs/02 §11.4, §11.9 */
-export async function stageAction(db: SqlExecutor, action: 'TALK' | 'COACHING' | 'OUTING', partner?: string, spot?: string, promise?: number): Promise<ActionData> {
+export async function stageAction(
+  db: SqlExecutor,
+  action: 'TALK' | 'COACHING' | 'OUTING',
+  partner?: string,
+  spot?: string,
+  promise?: number,
+  genre?: string,
+): Promise<ActionData> {
   const calendar = await calendarData(db);
   if (!calendar.actionSlot) throw new Error('not a slot for an action');
   if (action === 'OUTING') {
     if (!partner || !spot) throw new Error('an outing needs a partner and a spot');
-    return outing(db, partner, spot, promise);
+    return outing(db, partner, spot, promise, genre);
   }
   const who = action === 'TALK' ? (partner ?? (await stageData(db)).character?.playerId) : partner;
   // The GM's first talk (ADR-011): from now on the stage is drawn, the lead no longer kept on it.
   if (action === 'TALK') await db.execBatch([{ sql: "INSERT OR IGNORE INTO story_flags (scope, flag, value) VALUES ('GLOBAL', 'first_talk', 1)", params: [] }]);
-  const pick = await drawEvent(db, calendar, action, who);
-  if (pick) return { event: await eventView(db, pick.event, pick.cast) };
+  // A talk on a topic of a genre she likes (T15-08): 「話が合う」, her affinity a size larger.
+  const liked = action === 'TALK' && who ? await likesGenre(db, who, genre) : false;
+  const pick = await drawEvent(db, calendar, action, who, undefined, liked);
+  if (pick) return { event: await eventView(db, pick.event, pick.cast, undefined, liked) };
   const rel = content().relationship;
-  const outcome = who ? await plainAction(db, who, action === 'TALK' ? rel.talkBase : rel.coachingBase) : { reply: [], refused: false, lines: [] };
+  const base = action === 'TALK' ? rel.talkBase : rel.coachingBase;
+  const plain = who ? await plainAction(db, who, liked ? largerPoints(base, rel) : base) : { reply: [], refused: false, lines: [] };
+  const outcome = liked && who ? { ...plain, reply: [likedLine(await castView(db, { A: who }), calendar.date), ...plain.reply] } : plain;
   return { outcome, day: await advanceDay(db, action) };
 }
 
+/** Whether she (a main character) likes the topic's genre (`topicLikes`, T15-08). */
+export async function likesGenre(db: SqlExecutor, playerId: string, genre: string | undefined): Promise<boolean> {
+  if (!genre) return false;
+  const [c] = await db.query('SELECT content_key FROM characters WHERE player_id = ?', [Number(playerId.slice(1))]);
+  const def = c ? content().characters.find((x) => x.id === String(c['content_key'])) : undefined;
+  return (def?.topicLikes ?? []).includes(genre as never);
+}
+
+
 /** An outing: her answer; a yes plays a date event of the spot if one is drawn, else her reaction. §11.9 */
-async function outing(db: SqlExecutor, partner: string, spotId: string, promise?: number): Promise<ActionData> {
+async function outing(db: SqlExecutor, partner: string, spotId: string, promise?: number, genre?: string): Promise<ActionData> {
   const calendar = await calendarData(db);
   const dates = content().dates;
   const spot = dates.spots.find((x) => x.id === spotId);
@@ -88,21 +108,26 @@ async function outing(db: SqlExecutor, partner: string, spotId: string, promise?
     return { outcome: { reply: [say(line.textJa, line.expression)], refused: true, lines: [] }, cast, day: await advanceDay(db, 'REST') };
   }
   // A date event of the spot replaces the plain reaction (its own effects).
-  const pick = await drawEvent(db, calendar, 'OUTING', partner, spot.location);
+  // An outing on a topic of a genre she likes (T15-08): 「話が合う」, her affinity a size larger.
+  const liked = kept ? false : await likesGenre(db, partner, genre);
+  const pick = await drawEvent(db, calendar, 'OUTING', partner, spot.location, liked);
   if (pick) {
     await db.execBatch([log(pick.event.id)]);
-    return { event: await eventView(db, pick.event, pick.cast, spot.location), place: spot.location };
+    return { event: await eventView(db, pick.event, pick.cast, spot.location, liked), place: spot.location };
   }
   await db.execBatch([log()]);
   const reaction = r.reaction!;
   const line = dates.lines[reaction][r.line]!;
   const lines: EventOutcome['lines'][number][] = [];
   if (reaction !== 'BAD') {
-    const pts = content().relationship.affinity[dates.affinity[reaction]];
+    const base = content().relationship.affinity[dates.affinity[reaction]];
+    const pts = liked ? largerPoints(base, content().relationship) : base;
     const a = await addAffinity(db, partner, pts);
     lines.push({ kind: 'AFFINITY', name: cast['A']?.name ?? '', points: pts, level: a.level, levelUp: a.levelUp });
   }
-  return { outcome: { reply: [say(line.textJa, line.expression)], refused: false, lines }, cast, place: spot.location, day: await advanceDay(db, 'OUTING') };
+  const reply = [say(line.textJa, line.expression)];
+  if (liked) reply.unshift(likedLine(cast, calendar.date));
+  return { outcome: { reply, refused: false, lines }, cast, place: spot.location, day: await advanceDay(db, 'OUTING') };
 }
 
 /** The choice of the event on the stage; after a talk, a session or an outing, the slot goes on. §11.5 */

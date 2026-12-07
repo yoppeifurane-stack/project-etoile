@@ -6,7 +6,7 @@
  */
 import { AccessibilitySettings } from './a11y/AccessibilitySettings.tsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { gameKey, migrate, OldFormatError, saveSummary, touchSave, type TopicAction, type TopicState } from '@etoile/persistence';
+import { gameKey, migrate, OldFormatError, saveSummary, touchSave, type Topic, type TopicAction, type TopicState } from '@etoile/persistence';
 import { answersToGo } from '@etoile/learning';
 import league from '../../../content/league.json';
 import { TitleLead } from './title/TitleLead.tsx';
@@ -34,7 +34,7 @@ import { loadBrowserStore } from './save-slots/browser-store.ts';
 import { prepareLearning, settleSpends } from './learning/setup.ts';
 import { learningApi } from './learning/api.ts';
 import { learningNumbers } from './learning/setup.ts';
-import { LETTER_ANSWERS, QuickStudy, TOPIC_COSTS, TopicShortSheet, type ShortWay, type TopicGate } from './learning/Topics.tsx';
+import { LETTER_ANSWERS, QuickStudy, TOPIC_COSTS, TopicPicker, TopicShortSheet, type ShortWay, type TopicGate } from './learning/Topics.tsx';
 import { partnerLine, pickBy } from './learning/partnerLines.ts';
 import relationshipJson from '../../../content/relationship.json';
 import { buyWithEtoiles, usesApi } from './learning/uses.ts';
@@ -562,20 +562,40 @@ export function App({
    * An action that uses topics: they are used first in learning.db, and given back when the game
    * refuses the action (ADR-021: no two-phase spend). Without learning.db, none are used.
    */
-  const spend = (action: TopicAction, job: () => Promise<ActionData>) =>
-    act(async () => {
-      const used = learning ? await learning.useTopics(TOPIC_COSTS[action], action, await gameKey(store!.executor)) : null;
-      if (learning && !used) throw new Error(t('topics.shortTitle'));
-      topicWords.current = used ? used.flatMap((u) => u.words) : [];
-      try {
-        return await job();
-      } catch (e) {
-        if (used) await learning!.returnTopics(used.map((u) => u.topicId));
-        throw e;
-      } finally {
-        if (learning) await learning.topics().then(setTopics, () => {});
+  const spend = (action: TopicAction, job: (genre?: string) => Promise<ActionData>, partner?: string) => {
+    const go = (first?: number) =>
+      act(async () => {
+        const used = learning ? await learning.useTopics(TOPIC_COSTS[action], action, await gameKey(store!.executor), first) : null;
+        if (learning && !used) throw new Error(t('topics.shortTitle'));
+        topicWords.current = used ? used.flatMap((u) => u.words) : [];
+        try {
+          // The chosen topic's genre (T15-08): a liked one makes her affinity a size larger.
+          return await job(used?.[0]?.genre ?? undefined);
+        } catch (e) {
+          if (used) await learning!.returnTopics(used.map((u) => u.topicId));
+          throw e;
+        } finally {
+          if (learning) await learning.topics().then(setTopics, () => {});
+        }
+      });
+    // A talk or an outing chooses its topic (T15-08) when the held ones differ: her liked genres first.
+    if (!learning || (action !== 'TALK' && action !== 'OUTING')) {
+      go();
+      return;
+    }
+    void (async () => {
+      const s = await learning.topics();
+      if (s.held.length < 2 || new Set(s.held.map((x) => x.genre ?? '')).size < 2) {
+        go();
+        return;
       }
-    });
+      const who = partner ?? stage?.character?.playerId;
+      const likes = who ? ((await jobs!.run({ kind: 'topicLikes' })).data.likes[who] ?? []) : [];
+      const items = await learning.itemsOf(s.held.flatMap((x) => x.words));
+      setTopicPick({ held: s.held, likes, lemmas: new Map(items.map((x) => [x.id, x.lemma])), go });
+    })().catch(() => go());
+  };
+  const [topicPick, setTopicPick] = useState<{ readonly held: readonly Topic[]; readonly likes: readonly string[]; readonly lemmas: ReadonlyMap<string, string>; readonly go: (first?: number) => void } | null>(null);
 
   /** A locked scene or a letter being opened (T15-03): its answers first, then it plays on the stage. */
   const [sceneFlow, setSceneFlow] = useState<{ readonly id: number; readonly place?: string } | null>(null);
@@ -908,7 +928,7 @@ export function App({
                   ? {
                       onTalk: () => {
                         setScreen({ name: 'game', section: 'DASHBOARD' });
-                        spend('TALK', async () => (await jobs.run({ kind: 'stageAction', action: 'TALK', partner: p.id })).data);
+                        spend('TALK', async (genre) => (await jobs.run({ kind: 'stageAction', action: 'TALK', partner: p.id, ...(genre ? { genre } : {}) })).data, p.id);
                       },
                     }
                   : {})}
@@ -1310,8 +1330,8 @@ export function App({
                     target === 'DASHBOARD_DETAIL' ? setScreen({ name: 'game', section: 'DASHBOARD', sub: 'detail' }) : go(target)
                   }
                   outcome={outcome}
-                  onAction={(action) => spend(action, async () => (await jobs.run({ kind: 'stageAction', action })).data)}
-                  onOuting={(partner, spot) => spend('OUTING', async () => (await jobs.run({ kind: 'stageAction', action: 'OUTING', partner, spot })).data)}
+                  onAction={(action) => spend(action, async (genre) => (await jobs.run({ kind: 'stageAction', action, ...(genre && action === 'TALK' ? { genre } : {}) })).data)}
+                  onOuting={(partner, spot) => spend('OUTING', async (genre) => (await jobs.run({ kind: 'stageAction', action: 'OUTING', partner, spot, ...(genre ? { genre } : {}) })).data, partner)}
                   onVenue={(venue, partner) => spend('VENUE', async () => (await jobs.run({ kind: 'visitVenue', venue, partner })).data)}
                   topics={topicGate}
                   paris={learning ? { load: learning.parisMap } : undefined}
@@ -1373,6 +1393,18 @@ export function App({
           <Layout data={data} section={match ? 'MATCHES' : screen.section} compact={Boolean(match) || (screen.section === 'DASHBOARD' && screen.sub !== 'detail')} available={AVAILABLE} onNavigate={go} onHelp={() => setHelp('screen')}>
             {guide && guideKey && data && <AssistantGuide lines={guide} club={data.user} onDone={() => seen(guideKey)} />}
             {main}
+            {topicPick && (
+              <TopicPicker
+                held={topicPick.held}
+                likes={topicPick.likes}
+                lemmas={topicPick.lemmas}
+                onPick={(id) => {
+                  setTopicPick(null);
+                  topicPick.go(id);
+                }}
+                onClose={() => setTopicPick(null)}
+              />
+            )}
             {topicFlow?.step === 'SHEET' && (
               <TopicShortSheet
                 toGo={topicFlow.toGo}

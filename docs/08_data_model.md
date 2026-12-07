@@ -1057,7 +1057,8 @@ CREATE TABLE collab_today (
   - `extra_new_cards`（マイグレーション 0007。local_date が主キー・cards）。「あと n 問」で今日のカードが無いとき、その日だけ新規を足した数。今日の新規は設定の数＋この数（`srs.newPerDay.max` まで）。T15-02。
   - 話題の使用は `learning_spends` の2段階を使わない（強さに直接効かないため、ADR-021 の判断）。先に `used_at` を書き、セーブ側の行動が断られたら同じ画面の中で NULL に戻す。
   - `pair_words`（マイグレーション 0008。character_key・item_id・speaker（その時の呼び名）・line（台詞）・scene_title・seen_at、主キーは character_key と item_id。同じ語はより新しい場面で上書き。索引 item_id・seen_at）：ふたりの単語帳。カードの答えのあとに出す台詞は、その語の最も新しい行。T15-07。
-  - `vocab_items` に `genre`（食・街・スポーツ・気持ち・季節・芸術・自然・暮らし・仕事・ファッションのキー）。デッキの JSON から入る。T15-08。
+  - `vocab_items` に `genre`（マイグレーション 0009。`food`・`city`・`sport`・`feeling`・`season`・`art`・`nature`・`life`・`work`・`fashion`）。デッキの JSON から入り、値が変わったら起動時に書き直す。`topics.genre` は話題ができたときに、その10問の語から決める。T15-08。
+  - セーブ側：`pending_event` に `liked`（マイグレーション 0034。好きなジャンルの話題の会話・外出から来たイベント。選んだときに役 A の親密度を1段大きくする）。T15-08。
   - パリの街デッキ（`content/vocab/paris.json`）の各語に `district`（外出先の ID）。地図の開き方は「覚えた語」からその場で数える（表に持たない）。T15-06。`district` は learning.db の `vocab_items` に入れず、アプリがデッキの JSON から読む（`apps/desktop/src/learning/paris.ts`）。
 
 ### 11.1 2つのDBにまたがる使用処理

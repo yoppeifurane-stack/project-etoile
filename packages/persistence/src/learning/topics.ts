@@ -4,7 +4,7 @@
  * (and given back when the save refuses it). Shared by every save.
  * @see docs/02_gdd.md §10.12, docs/08_data_model.md §11
  */
-import { answersToGo, topicCredit, topicWords, type TopicConfig } from '@etoile/learning';
+import { answersToGo, topicCredit, topicGenre, topicWords, type TopicConfig } from '@etoile/learning';
 import type { SqlExecutor, SqlStatement } from '../index.ts';
 
 /** The actions that use topics (docs/02 §10.12 の1). */
@@ -52,8 +52,17 @@ export async function topicStatements(
         WHERE l.correct = 1 AND (l.was_due = 1 OR l.was_new = 1) ORDER BY l.log_id DESC LIMIT ?`,
       [cfg.perTopic - 1],
     );
-    const words = topicWords([a.itemId, ...recent.map((x) => String(x['item_id']))], cfg.words);
-    st.push({ sql: 'INSERT INTO topics (earned_at, local_date, words) VALUES (?, ?, ?)', params: [a.now, a.localDate, JSON.stringify(words)] });
+    const answered = [a.itemId, ...recent.map((x) => String(x['item_id']))];
+    const words = topicWords(answered, cfg.words);
+    // Its genre (T15-08): the one most of its answers' words have, a tie to the latest.
+    const genres = new Map(
+      (await db.query(`SELECT item_id, genre FROM vocab_items WHERE item_id IN (${answered.map(() => '?').join(', ')})`, answered)).map((r) => [
+        String(r['item_id']),
+        r['genre'] === null || r['genre'] === undefined ? null : String(r['genre']),
+      ]),
+    );
+    const genre = topicGenre(answered.map((id) => genres.get(id) ?? null));
+    st.push({ sql: 'INSERT INTO topics (earned_at, local_date, genre, words) VALUES (?, ?, ?, ?)', params: [a.now, a.localDate, genre, JSON.stringify(words)] });
   }
   return st;
 }

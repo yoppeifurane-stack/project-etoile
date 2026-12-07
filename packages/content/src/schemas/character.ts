@@ -5,6 +5,7 @@
  * @see docs/02_gdd.md §11
  */
 import { z } from 'zod';
+import { VOCAB_GENRES } from './vocab.ts';
 import { GROWTH_TYPES, PERSONALITIES, POTENTIAL_GRADES } from './generation.ts';
 import { PositionSchema } from './ratings.ts';
 
@@ -83,5 +84,7 @@ export const CharacterSchema = z.strictObject({
   /** The outings' spots (ids of `dates.json`) she likes and dislikes (docs/02 §11.9, T6-10; the main characters). */
   dateLikes: z.array(z.string()).optional(),
   dateDislikes: z.array(z.string()).optional(),
+  /** The topics' genres she likes (T15-08, docs/02 §10.12 の6; the main characters, 2–3). */
+  topicLikes: z.array(z.enum(VOCAB_GENRES)).min(2).max(3).optional(),
 });
 export type CharacterDef = z.infer<typeof CharacterSchema>;

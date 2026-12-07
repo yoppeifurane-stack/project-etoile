@@ -22,7 +22,8 @@
       "exampleJa": "大時計の向こうにセーヌが見える。",
       "notes": "腕時計は montre",
       "freqRank": 10,
-      "district": "museum"
+      "district": "museum",
+      "genre": "life"
     },
     {
       "id": "pa-0002",
@@ -38,7 +39,8 @@
       "exampleForm": "audioguide",
       "exampleJa": "フランス語の音声ガイドを借りる。",
       "freqRank": 16,
-      "district": "museum"
+      "district": "museum",
+      "genre": "art"
     },
     {
       "id": "pa-0003",
@@ -55,7 +57,8 @@
       "exampleForm": "aquarelle",
       "exampleJa": "この小さな水彩画は夏の庭を描いている。",
       "freqRank": 22,
-      "district": "museum"
+      "district": "museum",
+      "genre": "art"
     },
     {
       "id": "pa-0004",
@@ -71,7 +74,8 @@
       "exampleJa": "私は印象派の画家が大好きだ。",
       "notes": "名詞で「印象派の画家」の意味にもなる",
       "freqRank": 28,
-      "district": "museum"
+      "district": "museum",
+      "genre": "art"
     },
     {
       "id": "pa-0005",
@@ -89,7 +93,8 @@
       "exampleJa": "ロダンはとても有名な彫刻家だ。",
       "notes": "p は発音しない",
       "freqRank": 34,
-      "district": "museum"
+      "district": "museum",
+      "genre": "art"
     },
     {
       "id": "pa-0006",
@@ -106,7 +111,8 @@
       "exampleJa": "この像は白い大理石でできている。",
       "notes": "en marbre「大理石製の」",
       "freqRank": 40,
-      "district": "museum"
+      "district": "museum",
+      "genre": "art"
     },
     {
       "id": "pa-0007",
@@ -124,7 +130,8 @@
       "exampleJa": "木曜日は美術館が夜まで開いている。",
       "notes": "形容詞では「夜の」",
       "freqRank": 46,
-      "district": "museum"
+      "district": "museum",
+      "genre": "city"
     },
     {
       "id": "pa-0008",
@@ -140,7 +147,8 @@
       "exampleJa": "彼女はこの顔を石に彫った。",
       "notes": "p は発音しない",
       "freqRank": 52,
-      "district": "museum"
+      "district": "museum",
+      "genre": "art"
     },
     {
       "id": "pa-0009",
@@ -157,7 +165,8 @@
       "exampleJa": "今夜は講堂で女性がチェロを弾く。",
       "notes": "jouer du violoncelle「チェロを弾く」",
       "freqRank": 58,
-      "district": "museum"
+      "district": "museum",
+      "genre": "art"
     },
     {
       "id": "pa-0010",
@@ -173,7 +182,8 @@
       "exampleForm": "épée",
       "exampleJa": "この絵では、騎士が剣を掲げている。",
       "freqRank": 64,
-      "district": "museum"
+      "district": "museum",
+      "genre": "sport"
     },
     {
       "id": "pa-0011",
@@ -192,7 +202,8 @@
       "exampleJa": "私たちはセーヌ河のほとりで夕食をとる。",
       "notes": "au bord de ～「～のほとりで」、à bord「船上で」",
       "freqRank": 70,
-      "district": "cruise"
+      "district": "cruise",
+      "genre": "nature"
     },
     {
       "id": "pa-0012",
@@ -209,7 +220,8 @@
       "exampleJa": "船は左岸に沿って進む。",
       "notes": "rive gauche / rive droite「（セーヌの）左岸／右岸」",
       "freqRank": 76,
-      "district": "cruise"
+      "district": "cruise",
+      "genre": "nature"
     },
     {
       "id": "pa-0013",
@@ -226,7 +238,8 @@
       "exampleForm": "coucher de soleil",
       "exampleJa": "セーヌに沈む夕日はとてもきれいだ。",
       "freqRank": 82,
-      "district": "cruise"
+      "district": "cruise",
+      "genre": "season"
     },
     {
       "id": "pa-0014",
@@ -242,7 +255,8 @@
       "exampleJa": "私たちはアルマ橋の近くで乗船する。",
       "notes": "反対は débarquer「下船する」",
       "freqRank": 88,
-      "district": "cruise"
+      "district": "cruise",
+      "genre": "city"
     },
     {
       "id": "pa-0015",
@@ -260,7 +274,8 @@
       "exampleForm": "capitaine",
       "exampleJa": "船長が私たちに「よい夜を」と言う。",
       "freqRank": 94,
-      "district": "cruise"
+      "district": "cruise",
+      "genre": "city"
     },
     {
       "id": "pa-0016",
@@ -277,7 +292,8 @@
       "exampleForm": "péniche",
       "exampleJa": "古い川船が河岸の近くにつながれている。",
       "freqRank": 100,
-      "district": "cruise"
+      "district": "cruise",
+      "genre": "city"
     },
     {
       "id": "pa-0017",
@@ -294,7 +310,8 @@
       "exampleForm": "ponton",
       "exampleJa": "船は19時に桟橋から出る。",
       "freqRank": 106,
-      "district": "cruise"
+      "district": "cruise",
+      "genre": "city"
     },
     {
       "id": "pa-0018",
@@ -310,7 +327,8 @@
       "exampleForm": "mouette",
       "exampleJa": "カモメが船の上を飛んでいる。",
       "freqRank": 112,
-      "district": "cruise"
+      "district": "cruise",
+      "genre": "nature"
     },
     {
       "id": "pa-0019",
@@ -325,7 +343,8 @@
       "exampleForm": "flottent",
       "exampleJa": "木の葉がセーヌに浮かんでいる。",
       "freqRank": 118,
-      "district": "cruise"
+      "district": "cruise",
+      "genre": "nature"
     },
     {
       "id": "pa-0020",
@@ -342,7 +361,8 @@
       "exampleForm": "gilets de sauvetage",
       "exampleJa": "救命胴衣は座席の下にあります。",
       "freqRank": 124,
-      "district": "cruise"
+      "district": "cruise",
+      "genre": "sport"
     },
     {
       "id": "pa-0021",
@@ -360,7 +380,8 @@
       "exampleJa": "ここからのパリの眺めは最高だ。",
       "notes": "vue sur ～「～の眺め」。動詞 voir の過去分詞と同じ形",
       "freqRank": 130,
-      "district": "night_view"
+      "district": "night_view",
+      "genre": "city"
     },
     {
       "id": "pa-0022",
@@ -377,7 +398,8 @@
       "exampleForm": "lumières",
       "exampleJa": "街の明かりが夜の中で輝いている。",
       "freqRank": 136,
-      "district": "night_view"
+      "district": "night_view",
+      "genre": "life"
     },
     {
       "id": "pa-0023",
@@ -393,7 +415,8 @@
       "exampleForm": "magnifique",
       "exampleJa": "今夜のエッフェル塔はすばらしい。",
       "freqRank": 142,
-      "district": "night_view"
+      "district": "night_view",
+      "genre": "feeling"
     },
     {
       "id": "pa-0024",
@@ -410,7 +433,8 @@
       "exampleJa": "上までまだ100段ある。",
       "notes": "「歩くこと」の意味もある（動詞 marcher から）",
       "freqRank": 148,
-      "district": "night_view"
+      "district": "night_view",
+      "genre": "city"
     },
     {
       "id": "pa-0025",
@@ -427,7 +451,8 @@
       "exampleForm": "basilique",
       "exampleJa": "サクレ＝クール寺院は真っ白だ。",
       "freqRank": 154,
-      "district": "night_view"
+      "district": "night_view",
+      "genre": "city"
     },
     {
       "id": "pa-0026",
@@ -443,7 +468,8 @@
       "exampleForm": "funiculaire",
       "exampleJa": "モンマルトルに上るのにケーブルカーに乗る。",
       "freqRank": 160,
-      "district": "night_view"
+      "district": "night_view",
+      "genre": "city"
     },
     {
       "id": "pa-0027",
@@ -459,7 +485,8 @@
       "exampleForm": "réverbère",
       "exampleJa": "古い街灯が小さな通りを照らしている。",
       "freqRank": 166,
-      "district": "night_view"
+      "district": "night_view",
+      "genre": "city"
     },
     {
       "id": "pa-0028",
@@ -477,7 +504,8 @@
       "exampleJa": "私たちは月明かりの下を散歩する。",
       "notes": "au clair de lune「月明かりの下で」",
       "freqRank": 172,
-      "district": "night_view"
+      "district": "night_view",
+      "genre": "nature"
     },
     {
       "id": "pa-0029",
@@ -493,7 +521,8 @@
       "exampleJa": "真夜中、エッフェル塔がきらめく。",
       "notes": "エッフェル塔は日没後、毎正時に数分間きらめく",
       "freqRank": 178,
-      "district": "night_view"
+      "district": "night_view",
+      "genre": "nature"
     },
     {
       "id": "pa-0030",
@@ -510,7 +539,8 @@
       "exampleForm": "silhouette",
       "exampleJa": "遠くにエッフェル塔のシルエットが見える。",
       "freqRank": 184,
-      "district": "night_view"
+      "district": "night_view",
+      "genre": "art"
     },
     {
       "id": "pa-0031",
@@ -527,7 +557,8 @@
       "exampleForm": "séance",
       "exampleJa": "20時の回にする？",
       "freqRank": 190,
-      "district": "cinema"
+      "district": "cinema",
+      "genre": "art"
     },
     {
       "id": "pa-0032",
@@ -544,7 +575,8 @@
       "exampleJa": "私はフランス語の字幕を読む。",
       "notes": "ふつう複数形 les sous-titres で使う",
       "freqRank": 196,
-      "district": "cinema"
+      "district": "cinema",
+      "genre": "art"
     },
     {
       "id": "pa-0033",
@@ -561,7 +593,8 @@
       "exampleForm": "vidéo",
       "exampleJa": "今夜は家でビデオを見るのはやめて、映画館に行こう！",
       "freqRank": 202,
-      "district": "cinema"
+      "district": "cinema",
+      "genre": "art"
     },
     {
       "id": "pa-0034",
@@ -578,7 +611,8 @@
       "exampleJa": "ポップコーンは塩味と甘いの、どっちがいい？",
       "notes": "複数形も pop-corn（不変）",
       "freqRank": 208,
-      "district": "cinema"
+      "district": "cinema",
+      "genre": "food"
     },
     {
       "id": "pa-0035",
@@ -594,7 +628,8 @@
       "exampleJa": "その映画は字幕つきの原語版で上映している。",
       "notes": "略して en VO。吹き替え版は en VF（version française）",
       "freqRank": 214,
-      "district": "cinema"
+      "district": "cinema",
+      "genre": "art"
     },
     {
       "id": "pa-0036",
@@ -610,7 +645,8 @@
       "exampleForm": "rangée",
       "exampleJa": "3列目の真ん中に座ろう。",
       "freqRank": 220,
-      "district": "cinema"
+      "district": "cinema",
+      "genre": "art"
     },
     {
       "id": "pa-0037",
@@ -627,7 +663,8 @@
       "exampleForm": "projecteur",
       "exampleJa": "古い映写機が小さな音を立てている。",
       "freqRank": 226,
-      "district": "cinema"
+      "district": "cinema",
+      "genre": "art"
     },
     {
       "id": "pa-0038",
@@ -644,7 +681,8 @@
       "exampleForm": "entracte",
       "exampleJa": "休憩時間に、古い劇場の天井を眺める。",
       "freqRank": 232,
-      "district": "cinema"
+      "district": "cinema",
+      "genre": "art"
     },
     {
       "id": "pa-0039",
@@ -660,7 +698,8 @@
       "exampleJa": "今夜、映画館は古い白黒映画を上映する。",
       "notes": "je projette, nous projetons（t を重ねる形がある）",
       "freqRank": 238,
-      "district": "cinema"
+      "district": "cinema",
+      "genre": "art"
     },
     {
       "id": "pa-0040",
@@ -675,7 +714,8 @@
       "exampleJa": "この古い日本映画にはフランス語の字幕がついている。",
       "notes": "un film sous-titré 字幕つきの映画",
       "freqRank": 244,
-      "district": "cinema"
+      "district": "cinema",
+      "genre": "art"
     },
     {
       "id": "pa-0041",
@@ -692,7 +732,8 @@
       "exampleForm": "aquarium",
       "exampleJa": "水族館はエッフェル塔のちょうど向かいにある。",
       "freqRank": 250,
-      "district": "aquarium"
+      "district": "aquarium",
+      "genre": "nature"
     },
     {
       "id": "pa-0042",
@@ -708,7 +749,8 @@
       "exampleForm": "requin",
       "exampleJa": "大きなサメが私たちの頭の上を通っていく。",
       "freqRank": 256,
-      "district": "aquarium"
+      "district": "aquarium",
+      "genre": "nature"
     },
     {
       "id": "pa-0043",
@@ -724,7 +766,8 @@
       "exampleForm": "méduses",
       "exampleJa": "クラゲが暗闇でランプのように光っている。",
       "freqRank": 262,
-      "district": "aquarium"
+      "district": "aquarium",
+      "genre": "nature"
     },
     {
       "id": "pa-0044",
@@ -741,7 +784,8 @@
       "exampleForm": "bassin",
       "exampleJa": "子どもたちが大きな水槽の魚を見ている。",
       "freqRank": 268,
-      "district": "aquarium"
+      "district": "aquarium",
+      "genre": "nature"
     },
     {
       "id": "pa-0045",
@@ -758,7 +802,8 @@
       "exampleForm": "vitre",
       "exampleJa": "ガラスをたたかないでね！",
       "freqRank": 274,
-      "district": "aquarium"
+      "district": "aquarium",
+      "genre": "life"
     },
     {
       "id": "pa-0046",
@@ -774,7 +819,8 @@
       "exampleForm": "pieuvre",
       "exampleJa": "タコが岩の後ろに隠れている。",
       "freqRank": 280,
-      "district": "aquarium"
+      "district": "aquarium",
+      "genre": "nature"
     },
     {
       "id": "pa-0047",
@@ -791,7 +837,8 @@
       "exampleJa": "小さな魚たちがサンゴの中に隠れている。",
       "notes": "複数形は coraux",
       "freqRank": 286,
-      "district": "aquarium"
+      "district": "aquarium",
+      "genre": "nature"
     },
     {
       "id": "pa-0048",
@@ -807,7 +854,8 @@
       "exampleForm": "hippocampe",
       "exampleJa": "見て、タツノオトシゴが立って泳いでる！",
       "freqRank": 292,
-      "district": "aquarium"
+      "district": "aquarium",
+      "genre": "nature"
     },
     {
       "id": "pa-0049",
@@ -825,7 +873,8 @@
       "exampleJa": "クラゲが長い触手をゆっくり動かしている。",
       "notes": "男性名詞（-e で終わるが le tentacule）",
       "freqRank": 298,
-      "district": "aquarium"
+      "district": "aquarium",
+      "genre": "nature"
     },
     {
       "id": "pa-0050",
@@ -841,7 +890,8 @@
       "exampleJa": "この水槽には巨大な魚がいる！",
       "notes": "名詞 un géant「巨人」としても使う",
       "freqRank": 304,
-      "district": "aquarium"
+      "district": "aquarium",
+      "genre": "life"
     },
     {
       "id": "pa-0051",
@@ -859,7 +909,8 @@
       "exampleJa": "子どもたちがチュイルリーでメリーゴーランドに乗る。",
       "notes": "faire un tour de manège 乗り物に1回乗る",
       "freqRank": 310,
-      "district": "amusement_park"
+      "district": "amusement_park",
+      "genre": "city"
     },
     {
       "id": "pa-0052",
@@ -875,7 +926,8 @@
       "exampleForm": "grande roue",
       "exampleJa": "観覧車からルーヴルとコンコルド広場が見える。",
       "freqRank": 316,
-      "district": "amusement_park"
+      "district": "amusement_park",
+      "genre": "city"
     },
     {
       "id": "pa-0053",
@@ -892,7 +944,8 @@
       "exampleForm": "tickets",
       "exampleJa": "このアトラクションにはチケットが2枚いる。",
       "freqRank": 322,
-      "district": "amusement_park"
+      "district": "amusement_park",
+      "genre": "city"
     },
     {
       "id": "pa-0054",
@@ -908,7 +961,8 @@
       "exampleForm": "file d'attente",
       "exampleJa": "今夜は待ち行列がとても長い。",
       "freqRank": 328,
-      "district": "amusement_park"
+      "district": "amusement_park",
+      "genre": "city"
     },
     {
       "id": "pa-0055",
@@ -925,7 +979,8 @@
       "exampleJa": "ピンクの綿あめを友だちと分け合う。",
       "notes": "直訳は「パパのひげ」",
       "freqRank": 334,
-      "district": "amusement_park"
+      "district": "amusement_park",
+      "genre": "food"
     },
     {
       "id": "pa-0056",
@@ -942,7 +997,8 @@
       "exampleJa": "彼女は大きなクマのぬいぐるみを当てた！",
       "notes": "un ours en peluche クマのぬいぐるみ",
       "freqRank": 340,
-      "district": "amusement_park"
+      "district": "amusement_park",
+      "genre": "life"
     },
     {
       "id": "pa-0057",
@@ -960,7 +1016,8 @@
       "exampleJa": "バンパーカーにもう1回乗る？",
       "notes": "auto-tamponneuse とも書く",
       "freqRank": 346,
-      "district": "amusement_park"
+      "district": "amusement_park",
+      "genre": "city"
     },
     {
       "id": "pa-0058",
@@ -977,7 +1034,8 @@
       "exampleJa": "夏になると移動遊園地がチュイルリーにやって来る。",
       "notes": "la fête foraine 移動遊園地。名詞 un forain は「移動遊園地の興行師」",
       "freqRank": 352,
-      "district": "amusement_park"
+      "district": "amusement_park",
+      "genre": "city"
     },
     {
       "id": "pa-0059",
@@ -993,7 +1051,8 @@
       "exampleForm": "pomme d'amour",
       "exampleJa": "このりんご飴、歯にくっつく！",
       "freqRank": 358,
-      "district": "amusement_park"
+      "district": "amusement_park",
+      "genre": "food"
     },
     {
       "id": "pa-0060",
@@ -1008,7 +1067,8 @@
       "exampleForm": "patiner",
       "exampleJa": "冬にはパリ市庁舎の前でスケートができる。",
       "freqRank": 364,
-      "district": "amusement_park"
+      "district": "amusement_park",
+      "genre": "sport"
     },
     {
       "id": "pa-0061",
@@ -1025,7 +1085,8 @@
       "exampleForm": "boule",
       "exampleJa": "このボールは私には重すぎる。",
       "freqRank": 370,
-      "district": "bowling"
+      "district": "bowling",
+      "genre": "sport"
     },
     {
       "id": "pa-0062",
@@ -1041,7 +1102,8 @@
       "exampleForm": "quille",
       "exampleJa": "ピンが1本だけ残っている！",
       "freqRank": 376,
-      "district": "bowling"
+      "district": "bowling",
+      "genre": "sport"
     },
     {
       "id": "pa-0063",
@@ -1057,7 +1119,8 @@
       "exampleForm": "strike",
       "exampleJa": "すごい、今夜3回目のストライクだね！",
       "freqRank": 382,
-      "district": "bowling"
+      "district": "bowling",
+      "genre": "sport"
     },
     {
       "id": "pa-0064",
@@ -1075,7 +1138,8 @@
       "exampleJa": "帰る前にもう1ゲームやる？",
       "notes": "la manche には「袖」の意味も。le manche（男性）は「柄」",
       "freqRank": 388,
-      "district": "bowling"
+      "district": "bowling",
+      "genre": "sport"
     },
     {
       "id": "pa-0065",
@@ -1090,7 +1154,8 @@
       "exampleForm": "Bien joué",
       "exampleJa": "ナイス！全部倒したね。",
       "freqRank": 394,
-      "district": "bowling"
+      "district": "bowling",
+      "genre": "sport"
     },
     {
       "id": "pa-0066",
@@ -1107,7 +1172,8 @@
       "exampleForm": "gouttière",
       "exampleJa": "ああ、また私のボールがガターに！",
       "freqRank": 400,
-      "district": "bowling"
+      "district": "bowling",
+      "genre": "sport"
     },
     {
       "id": "pa-0067",
@@ -1125,7 +1191,8 @@
       "exampleForm": "gagnant",
       "exampleJa": "今夜は勝った人がレストランを選ぶ。",
       "freqRank": 406,
-      "district": "bowling"
+      "district": "bowling",
+      "genre": "sport"
     },
     {
       "id": "pa-0068",
@@ -1142,7 +1209,8 @@
       "exampleForm": "revanche",
       "exampleJa": "あなたの勝ちだけど、リベンジさせて！",
       "freqRank": 412,
-      "district": "bowling"
+      "district": "bowling",
+      "genre": "sport"
     },
     {
       "id": "pa-0069",
@@ -1157,7 +1225,8 @@
       "exampleJa": "彼女は一度にピンを全部倒す。",
       "notes": "不規則動詞：j'abats, il abat, nous abattons。過去分詞 abattu",
       "freqRank": 418,
-      "district": "bowling"
+      "district": "bowling",
+      "genre": "sport"
     },
     {
       "id": "pa-0070",
@@ -1173,7 +1242,8 @@
       "exampleJa": "モンパルナスのボウリング場で大笑いした。",
       "notes": "くだけた言い方（= rire, s'amuser）",
       "freqRank": 424,
-      "district": "bowling"
+      "district": "bowling",
+      "genre": "feeling"
     },
     {
       "id": "pa-0071",
@@ -1190,7 +1260,8 @@
       "exampleJa": "ピクニックのあと、セーヌ河岸で昼寝をする。",
       "notes": "faire la sieste「昼寝をする」",
       "freqRank": 430,
-      "district": "beach"
+      "district": "beach",
+      "genre": "life"
     },
     {
       "id": "pa-0072",
@@ -1207,7 +1278,8 @@
       "exampleForm": "parasol",
       "exampleJa": "大きな青いパラソルが日差しから守ってくれる。",
       "freqRank": 436,
-      "district": "beach"
+      "district": "beach",
+      "genre": "season"
     },
     {
       "id": "pa-0073",
@@ -1223,7 +1295,8 @@
       "exampleForm": "crème solaire",
       "exampleJa": "日焼け止めを忘れないで、とても暑いから。",
       "freqRank": 442,
-      "district": "beach"
+      "district": "beach",
+      "genre": "fashion"
     },
     {
       "id": "pa-0074",
@@ -1239,7 +1312,8 @@
       "exampleForm": "transats",
       "exampleJa": "ドーヴィルの浜でデッキチェアを2つ借りる。",
       "freqRank": 448,
-      "district": "beach"
+      "district": "beach",
+      "genre": "life"
     },
     {
       "id": "pa-0075",
@@ -1256,7 +1330,8 @@
       "exampleForm": "coquillage",
       "exampleJa": "彼女は砂の上できれいな貝殻を拾う。",
       "freqRank": 454,
-      "district": "beach"
+      "district": "beach",
+      "genre": "nature"
     },
     {
       "id": "pa-0076",
@@ -1271,7 +1346,8 @@
       "exampleJa": "河岸の近くの木陰で昼食をとる。",
       "notes": "à l'ombre de ～「～の陰で」",
       "freqRank": 460,
-      "district": "beach"
+      "district": "beach",
+      "genre": "season"
     },
     {
       "id": "pa-0077",
@@ -1287,7 +1363,8 @@
       "exampleForm": "château de sable",
       "exampleJa": "ドーヴィルで大きな砂の城をつくる。",
       "freqRank": 466,
-      "district": "beach"
+      "district": "beach",
+      "genre": "nature"
     },
     {
       "id": "pa-0078",
@@ -1304,7 +1381,8 @@
       "exampleJa": "鼻が日焼けで赤くなった。",
       "notes": "attraper un coup de soleil「ひどく日焼けする」",
       "freqRank": 472,
-      "district": "beach"
+      "district": "beach",
+      "genre": "season"
     },
     {
       "id": "pa-0079",
@@ -1319,7 +1397,8 @@
       "exampleForm": "étale",
       "exampleJa": "彼女は熱い砂の上にタオルを広げる。",
       "freqRank": 478,
-      "district": "beach"
+      "district": "beach",
+      "genre": "life"
     },
     {
       "id": "pa-0080",
@@ -1334,7 +1413,8 @@
       "exampleForm": "bronzée",
       "exampleJa": "休暇のあとで、すっかり日焼けしたね！",
       "freqRank": 484,
-      "district": "beach"
+      "district": "beach",
+      "genre": "fashion"
     },
     {
       "id": "pa-0081",
@@ -1350,7 +1430,8 @@
       "exampleForm": "virage",
       "exampleJa": "気をつけて、危ないカーブがある！",
       "freqRank": 490,
-      "district": "drive"
+      "district": "drive",
+      "genre": "city"
     },
     {
       "id": "pa-0082",
@@ -1367,7 +1448,8 @@
       "exampleForm": "phare",
       "exampleJa": "ノルマンディーの古い灯台のそばで車を止める。",
       "freqRank": 496,
-      "district": "drive"
+      "district": "drive",
+      "genre": "city"
     },
     {
       "id": "pa-0083",
@@ -1384,7 +1466,8 @@
       "exampleForm": "aire de repos",
       "exampleJa": "パーキングエリアでひと休みする。",
       "freqRank": 502,
-      "district": "drive"
+      "district": "drive",
+      "genre": "city"
     },
     {
       "id": "pa-0084",
@@ -1400,7 +1483,8 @@
       "exampleForm": "rétroviseur",
       "exampleJa": "曲がる前にバックミラーを見て。",
       "freqRank": 508,
-      "district": "drive"
+      "district": "drive",
+      "genre": "city"
     },
     {
       "id": "pa-0085",
@@ -1417,7 +1501,8 @@
       "exampleForm": "rond-point",
       "exampleJa": "ロータリーで、ヴェルサイユ方面の2番目の出口へ。",
       "freqRank": 514,
-      "district": "drive"
+      "district": "drive",
+      "genre": "city"
     },
     {
       "id": "pa-0086",
@@ -1432,7 +1517,8 @@
       "exampleForm": "fait le plein",
       "exampleJa": "出発前に満タンにする。",
       "freqRank": 520,
-      "district": "drive"
+      "district": "drive",
+      "genre": "city"
     },
     {
       "id": "pa-0087",
@@ -1449,7 +1535,8 @@
       "exampleJa": "彼女はノルマンディーへ行くためにオープンカーを借りる。",
       "notes": "形容詞としても：une voiture décapotable",
       "freqRank": 526,
-      "district": "drive"
+      "district": "drive",
+      "genre": "city"
     },
     {
       "id": "pa-0088",
@@ -1465,7 +1552,8 @@
       "exampleForm": "carte routière",
       "exampleJa": "スマホがないので、道路地図を読む。",
       "freqRank": 532,
-      "district": "drive"
+      "district": "drive",
+      "genre": "city"
     },
     {
       "id": "pa-0089",
@@ -1480,7 +1568,8 @@
       "exampleForm": "double",
       "exampleJa": "カーブであのトラックを追い越さないで！",
       "freqRank": 538,
-      "district": "drive"
+      "district": "drive",
+      "genre": "city"
     },
     {
       "id": "pa-0090",
@@ -1495,7 +1584,8 @@
       "exampleForm": "sinueuse",
       "exampleJa": "海岸沿いの道はとても曲がりくねっている。",
       "freqRank": 544,
-      "district": "drive"
+      "district": "drive",
+      "genre": "city"
     },
     {
       "id": "pa-0091",
@@ -1512,7 +1602,8 @@
       "exampleForm": "fontaines",
       "exampleJa": "コンコルド広場の噴水は夜にライトアップされる。",
       "freqRank": 550,
-      "district": "night_drive"
+      "district": "night_drive",
+      "genre": "city"
     },
     {
       "id": "pa-0092",
@@ -1529,7 +1620,8 @@
       "exampleForm": "guirlandes",
       "exampleJa": "12月には大通りの木々に電飾が飾られる。",
       "freqRank": 556,
-      "district": "night_drive"
+      "district": "night_drive",
+      "genre": "city"
     },
     {
       "id": "pa-0093",
@@ -1545,7 +1637,8 @@
       "exampleForm": "enseigne",
       "exampleJa": "映画館の看板が赤く光っている。",
       "freqRank": 562,
-      "district": "night_drive"
+      "district": "night_drive",
+      "genre": "city"
     },
     {
       "id": "pa-0094",
@@ -1561,7 +1654,8 @@
       "exampleForm": "heure de pointe",
       "exampleJa": "ラッシュアワーにはコンコルド広場が車でいっぱいだ。",
       "freqRank": 568,
-      "district": "night_drive"
+      "district": "night_drive",
+      "genre": "city"
     },
     {
       "id": "pa-0095",
@@ -1578,7 +1672,8 @@
       "exampleForm": "compteur",
       "exampleJa": "タクシーの運転手がメーターを入れる。",
       "freqRank": 574,
-      "district": "night_drive"
+      "district": "night_drive",
+      "genre": "city"
     },
     {
       "id": "pa-0096",
@@ -1594,7 +1689,8 @@
       "exampleForm": "obélisque",
       "exampleJa": "コンコルド広場のオベリスクはとても古い。",
       "freqRank": 580,
-      "district": "night_drive"
+      "district": "night_drive",
+      "genre": "art"
     },
     {
       "id": "pa-0097",
@@ -1611,7 +1707,8 @@
       "exampleJa": "気をつけて、この小道は一方通行よ。",
       "notes": "à sens unique＝一方通行の",
       "freqRank": 586,
-      "district": "night_drive"
+      "district": "night_drive",
+      "genre": "city"
     },
     {
       "id": "pa-0098",
@@ -1625,7 +1722,8 @@
       "exampleForm": "klaxonne",
       "exampleJa": "クラクションを鳴らさないで、もう真夜中よ！",
       "freqRank": 592,
-      "district": "night_drive"
+      "district": "night_drive",
+      "genre": "city"
     },
     {
       "id": "pa-0099",
@@ -1641,7 +1739,8 @@
       "exampleJa": "セーヌ沿いをちょっとドライブしない？",
       "notes": "faire un tour en voiture＝ドライブする",
       "freqRank": 598,
-      "district": "night_drive"
+      "district": "night_drive",
+      "genre": "city"
     },
     {
       "id": "pa-0100",
@@ -1657,7 +1756,8 @@
       "exampleForm": "illuminé",
       "exampleJa": "夜、凱旋門はライトアップされている。",
       "freqRank": 604,
-      "district": "night_drive"
+      "district": "night_drive",
+      "genre": "city"
     },
     {
       "id": "pa-0101",
@@ -1673,7 +1773,8 @@
       "exampleForm": "bonnet de bain",
       "exampleJa": "彼女は泳ぐ前に水泳帽をかぶる。",
       "freqRank": 610,
-      "district": "night_pool"
+      "district": "night_pool",
+      "genre": "sport"
     },
     {
       "id": "pa-0102",
@@ -1690,7 +1791,8 @@
       "exampleJa": "ビーチサンダルを部屋に忘れちゃった。",
       "notes": "ふつう複数形 des tongs で使う",
       "freqRank": 616,
-      "district": "night_pool"
+      "district": "night_pool",
+      "genre": "fashion"
     },
     {
       "id": "pa-0103",
@@ -1706,7 +1808,8 @@
       "exampleForm": "brasse",
       "exampleJa": "私は平泳ぎで泳ぐ、そのほうが落ち着くから。",
       "freqRank": 622,
-      "district": "night_pool"
+      "district": "night_pool",
+      "genre": "sport"
     },
     {
       "id": "pa-0104",
@@ -1722,7 +1825,8 @@
       "exampleForm": "plongeoir",
       "exampleJa": "このプールには飛び込み台がない。",
       "freqRank": 628,
-      "district": "night_pool"
+      "district": "night_pool",
+      "genre": "sport"
     },
     {
       "id": "pa-0105",
@@ -1739,7 +1843,8 @@
       "exampleForm": "barman",
       "exampleJa": "バーテンダーがフルーツジュースを2つ作る。",
       "freqRank": 634,
-      "district": "night_pool"
+      "district": "night_pool",
+      "genre": "work"
     },
     {
       "id": "pa-0106",
@@ -1755,7 +1860,8 @@
       "exampleForm": "ciel étoilé",
       "exampleJa": "パリの上の星空の下で泳ぐ。",
       "freqRank": 640,
-      "district": "night_pool"
+      "district": "night_pool",
+      "genre": "nature"
     },
     {
       "id": "pa-0107",
@@ -1772,7 +1878,8 @@
       "exampleJa": "8区のこの最高級ホテルには屋上プールがある。",
       "notes": "宮殿は palais。palace は最高級ホテルのこと",
       "freqRank": 646,
-      "district": "night_pool"
+      "district": "night_pool",
+      "genre": "city"
     },
     {
       "id": "pa-0108",
@@ -1786,7 +1893,8 @@
       "exampleForm": "fais la planche",
       "exampleJa": "あおむけに浮かんでエッフェル塔を眺める。",
       "freqRank": 652,
-      "district": "night_pool"
+      "district": "night_pool",
+      "genre": "sport"
     },
     {
       "id": "pa-0109",
@@ -1800,7 +1908,8 @@
       "exampleForm": "trinque",
       "exampleJa": "チームの勝利に乾杯！",
       "freqRank": 658,
-      "district": "night_pool"
+      "district": "night_pool",
+      "genre": "food"
     },
     {
       "id": "pa-0110",
@@ -1816,7 +1925,8 @@
       "exampleForm": "chauffée",
       "exampleJa": "プールは10月でも温水になっている。",
       "freqRank": 664,
-      "district": "night_pool"
+      "district": "night_pool",
+      "genre": "life"
     },
     {
       "id": "pa-0111",
@@ -1834,7 +1944,8 @@
       "exampleJa": "試合のあとのこの温かい風呂は気持ちいい。",
       "notes": "prendre un bain＝風呂に入る",
       "freqRank": 670,
-      "district": "onsen"
+      "district": "onsen",
+      "genre": "life"
     },
     {
       "id": "pa-0112",
@@ -1850,7 +1961,8 @@
       "exampleForm": "sauna",
       "exampleJa": "サウナは10分で十分！",
       "freqRank": 676,
-      "district": "onsen"
+      "district": "onsen",
+      "genre": "sport"
     },
     {
       "id": "pa-0113",
@@ -1866,7 +1978,8 @@
       "exampleForm": "peignoir",
       "exampleJa": "スパに行くのに白いバスローブを着る。",
       "freqRank": 682,
-      "district": "onsen"
+      "district": "onsen",
+      "genre": "fashion"
     },
     {
       "id": "pa-0114",
@@ -1884,7 +1997,8 @@
       "exampleJa": "アンギャンの温泉施設は湖のほとりにある。",
       "notes": "常に複数形で使う",
       "freqRank": 688,
-      "district": "onsen"
+      "district": "onsen",
+      "genre": "city"
     },
     {
       "id": "pa-0115",
@@ -1900,7 +2014,8 @@
       "exampleForm": "jacuzzi",
       "exampleJa": "彼女たちは湖に面したジャグジーでおしゃべりする。",
       "freqRank": 694,
-      "district": "onsen"
+      "district": "onsen",
+      "genre": "life"
     },
     {
       "id": "pa-0116",
@@ -1917,7 +2032,8 @@
       "exampleForm": "vapeur",
       "exampleJa": "お湯の上に湯気が立ちのぼる。",
       "freqRank": 700,
-      "district": "onsen"
+      "district": "onsen",
+      "genre": "life"
     },
     {
       "id": "pa-0117",
@@ -1933,7 +2049,8 @@
       "exampleForm": "massage",
       "exampleJa": "マッサージのあと、脚が軽い。",
       "freqRank": 706,
-      "district": "onsen"
+      "district": "onsen",
+      "genre": "sport"
     },
     {
       "id": "pa-0118",
@@ -1947,7 +2064,8 @@
       "exampleForm": "transpire",
       "exampleJa": "サウナではたくさん汗をかく。",
       "freqRank": 712,
-      "district": "onsen"
+      "district": "onsen",
+      "genre": "sport"
     },
     {
       "id": "pa-0119",
@@ -1962,7 +2080,8 @@
       "exampleForm": "trempe",
       "exampleJa": "お湯に足をつける。",
       "freqRank": 718,
-      "district": "onsen"
+      "district": "onsen",
+      "genre": "life"
     },
     {
       "id": "pa-0120",
@@ -1977,7 +2096,8 @@
       "exampleForm": "relaxant",
       "exampleJa": "湖のほとりで過ごす夜はリラックスできる。",
       "freqRank": 724,
-      "district": "onsen"
+      "district": "onsen",
+      "genre": "feeling"
     },
     {
       "id": "pa-0121",
@@ -1994,7 +2114,8 @@
       "exampleJa": "エスプレッソとお会計をお願いします。",
       "notes": "カフェで un café と頼むとふつうエスプレッソが出る",
       "freqRank": 730,
-      "district": "cafe"
+      "district": "cafe",
+      "genre": "food"
     },
     {
       "id": "pa-0122",
@@ -2011,7 +2132,8 @@
       "exampleForm": "chocolat chaud",
       "exampleJa": "冬はホットチョコレートを頼む。",
       "freqRank": 736,
-      "district": "cafe"
+      "district": "cafe",
+      "genre": "food"
     },
     {
       "id": "pa-0123",
@@ -2028,7 +2150,8 @@
       "exampleJa": "コーヒーはカウンターで飲むほうが安い。",
       "notes": "p は発音しない",
       "freqRank": 742,
-      "district": "cafe"
+      "district": "cafe",
+      "genre": "food"
     },
     {
       "id": "pa-0124",
@@ -2044,7 +2167,8 @@
       "exampleJa": "店内でお召し上がりですか、お持ち帰りですか。",
       "notes": "à emporter「持ち帰りで」",
       "freqRank": 748,
-      "district": "cafe"
+      "district": "cafe",
+      "genre": "food"
     },
     {
       "id": "pa-0125",
@@ -2062,7 +2186,8 @@
       "exampleJa": "彼女はよく冷えたレモネードを注文する。",
       "notes": "フランスの limonade は炭酸入りの甘い飲み物",
       "freqRank": 754,
-      "district": "cafe"
+      "district": "cafe",
+      "genre": "food"
     },
     {
       "id": "pa-0126",
@@ -2080,7 +2205,8 @@
       "exampleJa": "彼はテラス席で手帳に書きものをする。",
       "notes": "carnet de tickets「回数券」",
       "freqRank": 760,
-      "district": "cafe"
+      "district": "cafe",
+      "genre": "life"
     },
     {
       "id": "pa-0127",
@@ -2096,7 +2222,8 @@
       "exampleJa": "二人の友人が窓のそばでチェスをしている。",
       "notes": "つねに複数形。jouer aux échecs「チェスをする」",
       "freqRank": 766,
-      "district": "cafe"
+      "district": "cafe",
+      "genre": "sport"
     },
     {
       "id": "pa-0128",
@@ -2113,7 +2240,8 @@
       "exampleForm": "paille",
       "exampleJa": "私はストローでジュースを飲む。",
       "freqRank": 772,
-      "district": "cafe"
+      "district": "cafe",
+      "genre": "food"
     },
     {
       "id": "pa-0129",
@@ -2128,7 +2256,8 @@
       "exampleForm": "sirotons",
       "exampleJa": "私たちは道行く人を眺めながらコーヒーをゆっくり飲む。",
       "freqRank": 778,
-      "district": "cafe"
+      "district": "cafe",
+      "genre": "food"
     },
     {
       "id": "pa-0130",
@@ -2146,7 +2275,8 @@
       "exampleJa": "お水を（カラフで）お願いします。",
       "notes": "une carafe d'eau「（無料の）水道水」。カフェやレストランで頼める",
       "freqRank": 784,
-      "district": "cafe"
+      "district": "cafe",
+      "genre": "food"
     },
     {
       "id": "pa-0131",
@@ -2163,7 +2293,8 @@
       "exampleForm": "boutique",
       "exampleJa": "この小さな店は70年代の服を売っている。",
       "freqRank": 790,
-      "district": "shopping"
+      "district": "shopping",
+      "genre": "fashion"
     },
     {
       "id": "pa-0132",
@@ -2179,7 +2310,8 @@
       "exampleForm": "friperie",
       "exampleJa": "マレ地区では路地ごとに古着屋がある。",
       "freqRank": 796,
-      "district": "shopping"
+      "district": "shopping",
+      "genre": "fashion"
     },
     {
       "id": "pa-0133",
@@ -2195,7 +2327,8 @@
       "exampleJa": "この古着のジャケットを20ユーロで買った。",
       "notes": "neuf「新品の」の反対",
       "freqRank": 802,
-      "district": "shopping"
+      "district": "shopping",
+      "genre": "fashion"
     },
     {
       "id": "pa-0134",
@@ -2211,7 +2344,8 @@
       "exampleForm": "cabine d'essayage",
       "exampleJa": "試着室は店の奥にある。",
       "freqRank": 808,
-      "district": "shopping"
+      "district": "shopping",
+      "genre": "fashion"
     },
     {
       "id": "pa-0135",
@@ -2227,7 +2361,8 @@
       "exampleForm": "foulard",
       "exampleJa": "このシルクのスカーフ、すごく似合ってる。",
       "freqRank": 814,
-      "district": "shopping"
+      "district": "shopping",
+      "genre": "fashion"
     },
     {
       "id": "pa-0136",
@@ -2244,7 +2379,8 @@
       "exampleJa": "このヴィンテージの革のバッグが大好き。",
       "notes": "性・数で変化しない",
       "freqRank": 820,
-      "district": "shopping"
+      "district": "shopping",
+      "genre": "fashion"
     },
     {
       "id": "pa-0137",
@@ -2261,7 +2397,8 @@
       "exampleForm": "pavés",
       "exampleJa": "気をつけて、マレの石畳は滑りやすいよ！",
       "freqRank": 826,
-      "district": "shopping"
+      "district": "shopping",
+      "genre": "city"
     },
     {
       "id": "pa-0138",
@@ -2277,7 +2414,8 @@
       "exampleForm": "cintre",
       "exampleJa": "ワンピースをハンガーに戻してね。",
       "freqRank": 832,
-      "district": "shopping"
+      "district": "shopping",
+      "genre": "fashion"
     },
     {
       "id": "pa-0139",
@@ -2291,7 +2429,8 @@
       "exampleForm": "chiner",
       "exampleJa": "日曜日はマレの小道で掘り出し物を探すのが好き。",
       "freqRank": 838,
-      "district": "shopping"
+      "district": "shopping",
+      "genre": "fashion"
     },
     {
       "id": "pa-0140",
@@ -2307,7 +2446,8 @@
       "exampleForm": "usé",
       "exampleJa": "このジーンズは少しすり切れているけど、きれいだ。",
       "freqRank": 844,
-      "district": "shopping"
+      "district": "shopping",
+      "genre": "fashion"
     },
     {
       "id": "pa-0141",
@@ -2324,7 +2464,8 @@
       "exampleForm": "stand",
       "exampleJa": "クレープの屋台は9時に開く。",
       "freqRank": 850,
-      "district": "food_stall"
+      "district": "food_stall",
+      "genre": "food"
     },
     {
       "id": "pa-0142",
@@ -2341,7 +2482,8 @@
       "exampleJa": "ハムとチーズのガレットをください。",
       "notes": "ブルターニュ風のそば粉のクレープ。甘いものは crêpe",
       "freqRank": 856,
-      "district": "food_stall"
+      "district": "food_stall",
+      "genre": "food"
     },
     {
       "id": "pa-0143",
@@ -2358,7 +2500,8 @@
       "exampleForm": "cidre",
       "exampleJa": "クレープと一緒に、よくシードルを飲む。",
       "freqRank": 862,
-      "district": "food_stall"
+      "district": "food_stall",
+      "genre": "food"
     },
     {
       "id": "pa-0144",
@@ -2375,7 +2518,8 @@
       "exampleForm": "garniture",
       "exampleJa": "クレープの具は何にしますか？",
       "freqRank": 868,
-      "district": "food_stall"
+      "district": "food_stall",
+      "genre": "food"
     },
     {
       "id": "pa-0145",
@@ -2391,7 +2535,8 @@
       "exampleJa": "砂糖のクレープを2つ、持ち帰りでお願いします。",
       "notes": "対：sur place「店内で」",
       "freqRank": 874,
-      "district": "food_stall"
+      "district": "food_stall",
+      "genre": "food"
     },
     {
       "id": "pa-0146",
@@ -2407,7 +2552,8 @@
       "exampleForm": "croustillant",
       "exampleJa": "クレープのふちがよくパリッとしている。",
       "freqRank": 880,
-      "district": "food_stall"
+      "district": "food_stall",
+      "genre": "food"
     },
     {
       "id": "pa-0147",
@@ -2424,7 +2570,8 @@
       "exampleForm": "étal",
       "exampleJa": "この売り台のイチゴはよく熟している。",
       "freqRank": 886,
-      "district": "food_stall"
+      "district": "food_stall",
+      "genre": "food"
     },
     {
       "id": "pa-0148",
@@ -2442,7 +2589,8 @@
       "exampleForm": "maraîcher",
       "exampleJa": "野菜農家が日曜の朝市で野菜を売っている。",
       "freqRank": 892,
-      "district": "food_stall"
+      "district": "food_stall",
+      "genre": "food"
     },
     {
       "id": "pa-0149",
@@ -2460,7 +2608,8 @@
       "exampleJa": "朝市でラディッシュをひと束買う。",
       "notes": "単複同形",
       "freqRank": 898,
-      "district": "food_stall"
+      "district": "food_stall",
+      "genre": "food"
     },
     {
       "id": "pa-0150",
@@ -2475,7 +2624,8 @@
       "exampleJa": "彼女はクレープにジャムを塗る。",
       "notes": "tartiner A de B「AにBを塗る」",
       "freqRank": 904,
-      "district": "food_stall"
+      "district": "food_stall",
+      "genre": "food"
     },
     {
       "id": "pa-0151",
@@ -2492,7 +2642,8 @@
       "exampleForm": "vestiaire",
       "exampleJa": "選手たちはロッカールームで着替える。",
       "freqRank": 910,
-      "district": "gym"
+      "district": "gym",
+      "genre": "sport"
     },
     {
       "id": "pa-0152",
@@ -2509,7 +2660,8 @@
       "exampleJa": "彼女は10キロのダンベルを持ち上げる。",
       "notes": "男性名詞（un haltère）",
       "freqRank": 916,
-      "district": "gym"
+      "district": "gym",
+      "genre": "sport"
     },
     {
       "id": "pa-0153",
@@ -2525,7 +2677,8 @@
       "exampleForm": "tapis de course",
       "exampleJa": "ランニングマシンで20分走る。",
       "freqRank": 922,
-      "district": "gym"
+      "district": "gym",
+      "genre": "sport"
     },
     {
       "id": "pa-0154",
@@ -2541,7 +2694,8 @@
       "exampleForm": "casier",
       "exampleJa": "バッグは自分のロッカーにしまって。",
       "freqRank": 928,
-      "district": "gym"
+      "district": "gym",
+      "genre": "sport"
     },
     {
       "id": "pa-0155",
@@ -2558,7 +2712,8 @@
       "exampleForm": "gourde",
       "exampleJa": "水筒を忘れないで、暑いから！",
       "freqRank": 934,
-      "district": "gym"
+      "district": "gym",
+      "genre": "sport"
     },
     {
       "id": "pa-0156",
@@ -2574,7 +2729,8 @@
       "exampleForm": "corde à sauter",
       "exampleJa": "彼女は縄跳びでウォーミングアップする。",
       "freqRank": 940,
-      "district": "gym"
+      "district": "gym",
+      "genre": "sport"
     },
     {
       "id": "pa-0157",
@@ -2591,7 +2747,8 @@
       "exampleForm": "coach",
       "exampleJa": "コーチが新しいエクササイズを見せてくれる。",
       "freqRank": 946,
-      "district": "gym"
+      "district": "gym",
+      "genre": "sport"
     },
     {
       "id": "pa-0158",
@@ -2609,7 +2766,8 @@
       "exampleJa": "今日は腕立て伏せを30回やる。",
       "notes": "faire des pompes＝腕立て伏せをする",
       "freqRank": 952,
-      "district": "gym"
+      "district": "gym",
+      "genre": "sport"
     },
     {
       "id": "pa-0159",
@@ -2624,7 +2782,8 @@
       "exampleForm": "s'étire",
       "exampleJa": "走ったあと、10分ストレッチする。",
       "freqRank": 958,
-      "district": "gym"
+      "district": "gym",
+      "genre": "sport"
     },
     {
       "id": "pa-0160",
@@ -2639,7 +2798,8 @@
       "exampleForm": "essoufflée",
       "exampleJa": "ダッシュのあと、彼女は息を切らしている。",
       "freqRank": 964,
-      "district": "gym"
+      "district": "gym",
+      "genre": "sport"
     }
   ]
 }

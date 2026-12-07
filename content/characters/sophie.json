@@ -60,5 +60,10 @@
   ],
   "dateDislikes": [
     "amusement_park"
+  ],
+  "topicLikes": [
+    "food",
+    "art",
+    "city"
   ]
 }

@@ -797,6 +797,13 @@ function analyze(files: readonly ContentFile[]): {
         .filter((id) => !spotIds.includes(id))
         .map((id) => ({ file: `characters/${ch.id}.json`, where: 'dateLikes', message: `unknown spot ${id}` })),
     ),
+    // The topics' genres she likes (T15-08): every main character has 2–3, none twice.
+    ...loaded.characters
+      .filter((ch) => ch.role === 'MAIN' && !ch.topicLikes)
+      .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'topicLikes', message: 'a main character needs 2–3 topic genres she likes' })),
+    ...loaded.characters
+      .filter((ch) => (ch.topicLikes ?? []).some((g, i, a) => a.indexOf(g) !== i))
+      .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'topicLikes', message: 'a genre is liked twice' })),
     ...loaded.characters
       .filter((ch) => (ch.dateLikes ?? []).some((id) => (ch.dateDislikes ?? []).includes(id)))
       .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'dateDislikes', message: 'a spot both liked and disliked' })),

@@ -60,5 +60,9 @@
   "dateDislikes": [
     "amusement_park",
     "bowling"
+  ],
+  "topicLikes": [
+    "nature",
+    "art"
   ]
 }
