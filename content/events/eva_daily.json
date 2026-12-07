@@ -95,7 +95,7 @@
         },
         {
           "speaker": "A",
-          "textJa": "ラスベガスの甘いもの巡りリストです。チェック済みが12軒。",
+          "textJa": "パリの甘いもの巡りリストです。チェック済みが12軒。",
           "expression": "NORMAL"
         },
         {
@@ -107,7 +107,7 @@
       "choices": [
         {
           "id": "recommend",
-          "textJa": "オフィス近くのドーナツ屋を勧める",
+          "textJa": "オフィス近くのパティスリーを勧める",
           "effects": [
             {
               "type": "AFFINITY",
@@ -646,17 +646,17 @@
       "fanService": 0,
       "repeatable": true,
       "trigger": "TALK",
-      "titleJa": "ネオンを知らないQB",
+      "titleJa": "塔を見上げないQB",
       "cooldownDays": 60,
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "窓の外に、ストリップのネオンが瞬いている。エヴァがそれを不思議そうに眺めていた。",
+          "textJa": "窓の外に、ライトアップされた凱旋門が浮かんでいる。エヴァがそれを不思議そうに眺めていた。",
           "location": "office"
         },
         {
           "speaker": "A",
-          "textJa": "ラスベガスに来て何か月も経つのに、あの通り、まだ歩いたことないんです。",
+          "textJa": "パリに来て何か月も経つのに、エッフェル塔、まだ近くで見たことないんです。",
           "expression": "NORMAL"
         },
         {
@@ -668,7 +668,7 @@
       "choices": [
         {
           "id": "fountain",
-          "textJa": "噴水ショーくらいは見ておくべきだ",
+          "textJa": "塔のきらめきくらいは見ておくべきだ",
           "effects": [
             {
               "type": "AFFINITY",
@@ -679,7 +679,7 @@
           "reply": [
             {
               "speaker": "A",
-              "textJa": "噴水……。じゃあオフの日に。みんなを誘ってみます。マヤが張り切りそう。",
+              "textJa": "きらめき……毎正時に光るんでしたっけ。じゃあオフの日に。みんなを誘ってみます。マヤが張り切りそう。",
               "expression": "SMILE"
             }
           ]

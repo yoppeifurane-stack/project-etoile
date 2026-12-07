@@ -460,7 +460,7 @@
         {
           "speaker": "NARRATION",
           "textJa": "付き合い始めて最初の休日の夜。待ち合わせ場所に来たマヤは、走ってきた勢いのまま、ぎゅっと抱きついてきた。",
-          "location": "city"
+          "location": "city_canal"
         },
         {
           "speaker": "A",
@@ -469,7 +469,7 @@
         },
         {
           "speaker": "NARRATION",
-          "textJa": "夕食のあと、街を見下ろす展望台。にぎやかに話し続けていたマヤが、柵にもたれたまま、急に黙った。",
+          "textJa": "夕食のあと、パリを見下ろすモンマルトルの階段。にぎやかに話し続けていたマヤが、柵にもたれたまま、急に黙った。",
           "location": "night_view"
         },
         {
@@ -534,7 +534,7 @@
       ],
       "art": {
         "scene": "Maya leaning on the observation deck railing, face turned up and blushing, asking for a first kiss from the club's general manager, out of frame",
-        "place": "city observation deck overlooking Las Vegas lights",
+        "place": "the steps of Montmartre overlooking the lights of Paris at night",
         "time": "night"
       }
     },
@@ -561,7 +561,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "休日のスーパー。カートを押すマヤが、特大サイズのパスタの袋を三つ、迷わず放り込んだ。",
+          "textJa": "休日のバティニョールの市場。カゴを提げたマヤが、いちばん大きなパスタの袋を三つ、迷わず放り込んだ。",
           "location": "city"
         },
         {
@@ -666,7 +666,7 @@
         {
           "speaker": "NARRATION",
           "textJa": "チームのカラオケの夜。マイクを握って場を回すのは、いつもならマヤの役目だ。",
-          "location": "city"
+          "location": "city_marais"
         },
         {
           "speaker": "NARRATION",

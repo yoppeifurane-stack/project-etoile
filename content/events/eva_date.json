@@ -24,7 +24,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夜の屋台通り。甘い匂いのする方へ、エヴァの足がまっすぐ向かっていく。",
+          "textJa": "ベルヴィルの夜の屋台通り。甘い匂いのする方へ、エヴァの足がまっすぐ向かっていく。",
           "location": "food_stall"
         },
         {
@@ -185,7 +185,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "ショッピングモール。服の並んだ店の真ん中で、エヴァが途方に暮れている。",
+          "textJa": "マレ地区の石畳の路地。古着の並んだ店の真ん中で、エヴァが途方に暮れている。",
           "location": "shopping"
         },
         {
@@ -265,7 +265,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "屋台の灯りの下。クレープにかぶりついたエヴァの頬に、クリームがついている。",
+          "textJa": "クレープ屋台の灯りの下。クレープにかぶりついたエヴァの頬に、クリームがついている。",
           "location": "food_stall"
         },
         {
@@ -334,7 +334,7 @@
       "trigger": "OUTING",
       "repeatable": true,
       "fanService": 0,
-      "titleJa": "砂漠の夜明け",
+      "titleJa": "海沿いの夜明け",
       "when": {
         "locations": [
           "drive"
@@ -350,7 +350,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "まだ暗いうちに街を出た。砂漠の道の先で、地平線が少しずつ白んでいく。",
+          "textJa": "まだ暗いうちにパリを出た。ノルマンディーの海沿いの道の先で、水平線が少しずつ白んでいく。",
           "location": "drive"
         },
         {
@@ -442,7 +442,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "丘の上から見下ろすラスベガスの夜景。遠くに、ホームスタジアムの明かりが見える。",
+          "textJa": "モンマルトルの長い階段の上から見下ろすパリの夜景。遠くに、ホームスタジアムの明かりが見える。",
           "location": "night_view"
         },
         {
@@ -542,7 +542,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夜のドライブ。ネオンの大通りを抜けて、車は街の外周道路を流していた。助手席のエヴァは、窓の外ではなく、時計ばかり見ている。",
+          "textJa": "夜のドライブ。光の並木のシャンゼリゼを抜けて、車はセーヌ沿いの道を流していた。助手席のエヴァは、窓の外ではなく、時計ばかり見ている。",
           "location": "night_drive"
         },
         {
@@ -611,7 +611,7 @@
           "reply": [
             {
               "speaker": "NARRATION",
-              "textJa": "紙箱をひざにのせたまま、車はもう一度、夜の外周道路へ出た。"
+              "textJa": "紙箱をひざにのせたまま、車はもう一度、夜のセーヌ沿いの道へ出た。"
             },
             {
               "speaker": "A",
@@ -639,7 +639,7 @@
       "id": "eva_date_08",
       "kind": "DATE",
       "trigger": "OUTING",
-      "titleJa": "湖上の返球",
+      "titleJa": "セーヌの返球",
       "when": {
         "locations": [
           "cruise"
@@ -654,12 +654,12 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夕暮れのミード湖。峡谷に囲まれた湖面を、遊覧船がゆっくり進んでいく。デッキの手すりで、エヴァが小さな紙袋を両手で抱えていた。",
+          "textJa": "夕暮れのセーヌ。石の橋をいくつもくぐりながら、遊覧船がゆっくり進んでいく。デッキの手すりで、エヴァが小さな紙袋を両手で抱えていた。",
           "location": "cruise"
         },
         {
           "speaker": "A",
-          "textJa": "今日のチケットは、わたしが取りました。ここを選んだのは、陸から遠いからです。電話もメールも、少しだけ届きにくい。",
+          "textJa": "今日のチケットは、わたしが取りました。ここを選んだのは、水の上だからです。電話もメールも、少しだけ届きにくい。",
           "expression": "NORMAL"
         },
         {
@@ -673,7 +673,7 @@
         },
         {
           "speaker": "A",
-          "textJa": "エトワールで投げた、最初のタッチダウンのボールです。ずっとロッカーにしまってました。……GMに持っていてほしいんです。",
+          "textJa": "エトワルで投げた、最初のタッチダウンのボールです。ずっとロッカーにしまってました。……GMに持っていてほしいんです。",
           "expression": "SERIOUS"
         },
         {
@@ -728,7 +728,7 @@
             },
             {
               "speaker": "A",
-              "textJa": "湖に落としてたら、一生言われてましたよ。夕日がまぶしいのに、よく捕りましたね。",
+              "textJa": "セーヌに落としてたら、一生言われてましたよ。夕日がまぶしいのに、よく捕りましたね。",
               "expression": "SHY"
             }
           ]
@@ -746,8 +746,8 @@
       "fanService": 0,
       "repeatable": false,
       "art": {
-        "scene": "hair half down in the lake breeze, holding out a well-worn signed football with both hands to the general manager (seen from behind), a proud, shy smile",
-        "place": "the deck of a sightseeing boat on a desert lake near Las Vegas",
+        "scene": "hair half down in the river breeze, holding out a well-worn signed football with both hands to the general manager (seen from behind), a proud, shy smile",
+        "place": "the deck of a sightseeing boat on the Seine in Paris at sunset, passing under an old stone bridge",
         "time": "sunset"
       }
     }

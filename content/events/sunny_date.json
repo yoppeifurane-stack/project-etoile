@@ -24,7 +24,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "土曜の夜のボウリング場。隣のレーンでは、会社帰りらしい四人組がガターを連発して、すっかり静かになっていた。",
+          "textJa": "土曜の夜、モンパルナスのボウリング場。隣のレーンでは、会社帰りらしい四人組がガターを連発して、すっかり静かになっていた。",
           "location": "bowling"
         },
         {
@@ -110,7 +110,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夜の屋台通り。サニーは串に刺さった揚げ物の屋台の前で、腕を組んで仁王立ちしていた。",
+          "textJa": "ベルヴィルの夜の屋台通り。サニーは串に刺さった揚げ物の屋台の前で、腕を組んで仁王立ちしていた。",
           "location": "food_stall"
         },
         {
@@ -196,7 +196,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "映画館を出たところ。話題のロマンティック・コメディを観たあと、サニーはさっきから黙ってポップコーンの空き箱をつぶしていた。",
+          "textJa": "グラン・ブールヴァールの古い映画館を出たところ。話題のロマンティック・コメディを観たあと、サニーはさっきから黙ってポップコーンの空き箱をつぶしていた。",
           "location": "cinema"
         },
         {
@@ -287,7 +287,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "遊園地のフリーフォールの出口。モニターに、落下の瞬間の写真が映し出されている。",
+          "textJa": "チュイルリーの移動遊園地、フリーフォールの出口。モニターに、落下の瞬間の写真が映し出されている。",
           "location": "amusement_park"
         },
         {
@@ -378,7 +378,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "週末のショッピングモール。サニーはヘアアクセサリーの店で、大きなリボンを両手にひとつずつ持って鏡をにらんでいた。",
+          "textJa": "週末のマレ地区。サニーは路地のヘアアクセサリーの店で、大きなリボンを両手にひとつずつ持って鏡をにらんでいた。",
           "location": "shopping"
         },
         {
@@ -485,7 +485,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "いつものボウリング場。照明が落ちてブラックライトのナイトボウリングが始まると、サニーのリボンが青白く光った。",
+          "textJa": "いつものモンパルナスのボウリング場。照明が落ちてブラックライトのナイトボウリングが始まると、サニーのリボンが青白く光った。",
           "location": "bowling"
         },
         {
@@ -603,7 +603,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "ネオンが水面に揺れる、夏の夜のナイトプール。DJが「ペア対抗・フロートリレー、参加者募集！」と叫んだ瞬間、サニーの手がまっすぐ上がった。",
+          "textJa": "エッフェル塔の灯りが水面に揺れる、夏の夜の屋上プール。DJが「ペア対抗・フロートリレー、参加者募集！」と叫んだ瞬間、サニーの手がまっすぐ上がった。",
           "location": "night_pool"
         },
         {
@@ -706,7 +706,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夕暮れの湖をめぐる遊覧船。赤い峡谷に夕日が沈みかけたころ、サニーがバッグから金色のポンポンをひとつ取り出した。",
+          "textJa": "夕暮れのセーヌをめぐる遊覧船。ノートルダムの向こうに夕日が沈みかけたころ、サニーがバッグから金色のポンポンをひとつ取り出した。",
           "location": "cruise"
         },
         {
@@ -749,7 +749,7 @@
           "reply": [
             {
               "speaker": "NARRATION",
-              "textJa": "他の乗客まで手拍子を始め、湖の上に彼女の名前が響いた。",
+              "textJa": "他の乗客まで手拍子を始め、セーヌの上に彼女の名前が響いた。",
               "location": "cruise"
             },
             {
@@ -790,7 +790,7 @@
       ],
       "art": {
         "scene": "on the deck of a sightseeing boat, holding a single gold pom-pom high in a playful cheer pose, her high ponytail and big ribbon blowing in the wind, beaming at the club's general manager seen from behind",
-        "place": "sightseeing boat on a desert lake ringed by red canyons",
+        "place": "sightseeing boat on the Seine in Paris at sunset, old stone quays and bridges",
         "time": "sunset"
       }
     }
