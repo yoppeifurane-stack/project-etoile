@@ -5520,3 +5520,16 @@ th {
     font-size: 1.1rem;
   }
 }
+
+/* Topics (ADR-021, T15-02, docs/06 §4.21): the count on the home and the player's page, the cost on the actions, the short study. */
+.topic-count { display: inline-flex; align-items: center; gap: 4px; font: inherit; color: inherit; }
+button.topic-count { cursor: pointer; min-height: 0; }
+.topic-count .big-num { font-size: 1rem; }
+.topic-bar { display: inline-block; width: 36px; height: 5px; border-radius: 3px; background: rgba(90, 70, 160, 0.18); overflow: hidden; }
+.topic-bar > span { display: block; height: 100%; background: var(--ds-violet, #6a4bc4); }
+.cd-name .topic-count { margin-left: auto; padding: 2px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.94); font-size: 0.75rem; }
+.topic-cost { margin-left: 6px; font-size: 0.75em; opacity: 0.85; }
+.topic-short-need { font-size: 1.15rem; font-weight: 700; }
+.quick-study { position: fixed; inset: 0; z-index: 60; overflow-y: auto; padding: max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom)); background: var(--ds-bg, #f4f1fb); }
+.quick-study-head { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-weight: 700; }
+.quick-study-head b { margin-left: auto; }

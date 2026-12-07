@@ -6,7 +6,8 @@
  */
 import { AccessibilitySettings } from './a11y/AccessibilitySettings.tsx';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { migrate, OldFormatError, saveSummary, touchSave } from '@etoile/persistence';
+import { gameKey, migrate, OldFormatError, saveSummary, touchSave, type TopicAction, type TopicState } from '@etoile/persistence';
+import { answersToGo } from '@etoile/learning';
 import league from '../../../content/league.json';
 import { TitleLead } from './title/TitleLead.tsx';
 import { useScene } from './scene/useScene.ts';
@@ -32,6 +33,8 @@ import { tauriSaveStore, type SaveStore, type SlotName } from './save-slots/stor
 import { loadBrowserStore } from './save-slots/browser-store.ts';
 import { prepareLearning, settleSpends } from './learning/setup.ts';
 import { learningApi } from './learning/api.ts';
+import { learningNumbers } from './learning/setup.ts';
+import { QuickStudy, TOPIC_COSTS, TopicShortSheet, type ShortWay, type TopicGate } from './learning/Topics.tsx';
 import { partnerLine, pickBy } from './learning/partnerLines.ts';
 import { buyWithEtoiles, usesApi } from './learning/uses.ts';
 import { audioAvailable, speak } from './learning/speech.ts';
@@ -519,6 +522,48 @@ export function App({
       setStage((await jobs!.run({ kind: 'stage' })).data);
     });
 
+  /** Topics (ADR-021, T15-02): what learning.db holds (read again on each screen), and the 「あと n 問」 flow. */
+  const [topics, setTopics] = useState<TopicState | null>(null);
+  const [topicFlow, setTopicFlow] = useState<{ readonly step: 'SHEET' | 'STUDY'; readonly action: TopicAction; readonly toGo: number; readonly way: ShortWay; readonly go: () => void } | null>(null);
+  useEffect(() => {
+    if (learning) void learning.topics().then(setTopics, () => {});
+  }, [learning, screen]);
+  /**
+   * Runs `go` when the action's topics are held; else the sheet 「あと n 問」 (the short study of
+   * today's cards, five new cards for today, or 「明日また」), and `go` once they are.
+   * @see docs/02 §10.12 の1, docs/06 §4.21
+   */
+  const needTopics = (action: TopicAction, go: () => void) => {
+    if (!learning) return go();
+    void (async () => {
+      const s = await learning.topics();
+      setTopics(s);
+      const cost = TOPIC_COSTS[action];
+      if (s.held.length >= cost) return go();
+      const today = await learning.today(false);
+      const way: ShortWay = today.due.length + today.fresh.length > 0 ? 'STUDY' : 'ADD_NEW';
+      setTopicFlow({ step: 'SHEET', action, toGo: answersToGo({ progress: s.progress, held: s.held.length }, cost, learningNumbers.topics), way, go });
+    })().catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
+  };
+  const topicGate: TopicGate | undefined = learning && topics ? { state: topics, need: needTopics } : undefined;
+  /**
+   * An action that uses topics: they are used first in learning.db, and given back when the game
+   * refuses the action (ADR-021: no two-phase spend). Without learning.db, none are used.
+   */
+  const spend = (action: TopicAction, job: () => Promise<ActionData>) =>
+    act(async () => {
+      const used = learning ? await learning.useTopics(TOPIC_COSTS[action], action, await gameKey(store!.executor)) : null;
+      if (learning && !used) throw new Error(t('topics.shortTitle'));
+      try {
+        return await job();
+      } catch (e) {
+        if (used) await learning!.returnTopics(used.map((u) => u.topicId));
+        throw e;
+      } finally {
+        if (learning) await learning.topics().then(setTopics, () => {});
+      }
+    });
+
   const watch = () =>
     run(async () => {
       setNotice(null);
@@ -833,10 +878,11 @@ export function App({
                   ? {
                       onTalk: () => {
                         setScreen({ name: 'game', section: 'DASHBOARD' });
-                        act(async () => (await jobs.run({ kind: 'stageAction', action: 'TALK', partner: p.id })).data);
+                        spend('TALK', async () => (await jobs.run({ kind: 'stageAction', action: 'TALK', partner: p.id })).data);
                       },
                     }
                   : {})}
+                topics={topicGate}
                 onAlbum={() => {
                   setScreen({ name: 'game', section: 'CHARACTERS', sub: 'album' });
                   run(async () => {
@@ -1218,9 +1264,10 @@ export function App({
                     target === 'DASHBOARD_DETAIL' ? setScreen({ name: 'game', section: 'DASHBOARD', sub: 'detail' }) : go(target)
                   }
                   outcome={outcome}
-                  onAction={(action) => act(async () => (await jobs.run({ kind: 'stageAction', action })).data)}
-                  onOuting={(partner, spot) => act(async () => (await jobs.run({ kind: 'stageAction', action: 'OUTING', partner, spot })).data)}
-                  onVenue={(venue, partner) => act(async () => (await jobs.run({ kind: 'visitVenue', venue, partner })).data)}
+                  onAction={(action) => spend(action, async () => (await jobs.run({ kind: 'stageAction', action })).data)}
+                  onOuting={(partner, spot) => spend('OUTING', async () => (await jobs.run({ kind: 'stageAction', action: 'OUTING', partner, spot })).data)}
+                  onVenue={(venue, partner) => spend('VENUE', async () => (await jobs.run({ kind: 'visitVenue', venue, partner })).data)}
+                  topics={topicGate}
                   onVenueChoice={(choice) => act(async () => (await jobs.run({ kind: 'chooseVenue', ...(choice ? { choice } : {}) })).data)}
                   onVenuePhoto={(hash) => void jobs.run({ kind: 'venuePhoto', hash }).catch(() => {})}
                   onChoose={(choice) => act(async () => (await jobs.run({ kind: 'chooseEvent', ...(choice ? { choice } : {}) })).data)}
@@ -1266,6 +1313,33 @@ export function App({
           <Layout data={data} section={match ? 'MATCHES' : screen.section} compact={Boolean(match) || (screen.section === 'DASHBOARD' && screen.sub !== 'detail')} available={AVAILABLE} onNavigate={go} onHelp={() => setHelp('screen')}>
             {guide && guideKey && data && <AssistantGuide lines={guide} club={data.user} onDone={() => seen(guideKey)} />}
             {main}
+            {topicFlow?.step === 'SHEET' && (
+              <TopicShortSheet
+                toGo={topicFlow.toGo}
+                way={topicFlow.way}
+                onStudy={() => setTopicFlow({ ...topicFlow, step: 'STUDY' })}
+                onAddNew={() =>
+                  void learning
+                    ?.addNewToday(5)
+                    .then((added) => setTopicFlow({ ...topicFlow, ...(added ? { step: 'STUDY' as const } : { way: 'TOMORROW' as const }) }))
+                    .catch(() => setTopicFlow({ ...topicFlow, way: 'TOMORROW' }))
+                }
+                onClose={() => setTopicFlow(null)}
+              />
+            )}
+            {topicFlow?.step === 'STUDY' && learning && (
+              <QuickStudy
+                api={learning}
+                voice={VOICE}
+                goal={{ kind: 'RIGHT', count: topicFlow.toGo }}
+                title={t('topics.studyTitle')}
+                onDone={() => {
+                  setTopicFlow(null);
+                  // Back where the GM was: the action goes on, or the sheet says what is left.
+                  needTopics(topicFlow.action, topicFlow.go);
+                }}
+              />
+            )}
             {growth && data && <WeekGrowth ups={growth} club={data.user} onClose={() => setGrowth(null)} />}
             {!growth && dayGrowth && data && <PracticeResult ups={dayGrowth.ups} {...(dayGrowth.day ? { day: dayGrowth.day } : {})} club={data.user} onClose={() => setDayGrowth(null)} />}
             {help && (

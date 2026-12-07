@@ -11,6 +11,7 @@
     "M": 4,
     "L": 8
   },
+  "topicCosts": { "TALK": 1, "COACHING": 1, "OUTING": 2, "VENUE": 3 },
   "talkBase": 2,
   "coachingBase": 1,
   "morale": {

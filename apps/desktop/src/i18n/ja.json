@@ -2364,5 +2364,17 @@
   "scenePhoto.noExport": "このプレビューでは書き出せません（デスクトップと iPhone のアプリで使えます）。",
   "scenePhoto.exported": "参考画像を書き出しました：{dir}",
   "scenePhoto.exportedPhone": "参考画像を書き出しました。「ファイル」アプリの ÉTOILE → scene_refs → {key} にあります。",
-  "scenePhoto.failed": "うまくいきませんでした：{error}"
+  "scenePhoto.failed": "うまくいきませんでした：{error}",
+  "topics.count": "話題 {n}（次の話題まであと {rest} 問）",
+  "topics.countFull": "話題 {n}（上限）",
+  "topics.shortTitle": "話題が足りません",
+  "topics.toGo": "あと {n} 問で行けます",
+  "topics.studyNow": "今すぐ学習する（{n} 問）",
+  "topics.addNew": "今日の新しいカードを5枚足す",
+  "topics.noCards": "今日のカードはもう残っていません。",
+  "topics.tomorrow": "明日また話題が増えます。",
+  "topics.close": "閉じる",
+  "topics.left": "あと {n} 問",
+  "topics.cost": "話題 {n}",
+  "topics.studyTitle": "話題を集める"
 }

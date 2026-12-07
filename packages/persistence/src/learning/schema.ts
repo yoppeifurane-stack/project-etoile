@@ -199,6 +199,18 @@ export const LEARNING_MIGRATION_0006: readonly string[] = [
   `CREATE INDEX topics_held ON topics (used_at, topic_id)`,
 ];
 
+/**
+ * 0007 (T15-02, ADR-021): new cards added for one day (「今日の新しいカードを5枚足す」 when a topic
+ * is short and no card of today is left), within the setting's upper bound.
+ * @see docs/02_gdd.md §10.12 の1
+ */
+export const LEARNING_MIGRATION_0007: readonly string[] = [
+  `CREATE TABLE extra_new_cards (
+    local_date TEXT    PRIMARY KEY,
+    cards      INTEGER NOT NULL
+  )`,
+];
+
 export const LEARNING_MIGRATIONS: readonly (readonly string[])[] = [
   LEARNING_MIGRATION_0001,
   LEARNING_MIGRATION_0002,
@@ -206,4 +218,5 @@ export const LEARNING_MIGRATIONS: readonly (readonly string[])[] = [
   LEARNING_MIGRATION_0004,
   LEARNING_MIGRATION_0005,
   LEARNING_MIGRATION_0006,
+  LEARNING_MIGRATION_0007,
 ];

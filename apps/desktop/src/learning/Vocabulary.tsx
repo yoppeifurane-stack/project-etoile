@@ -506,7 +506,7 @@ function Study({
 const AUTO_NEXT_MS = 800;
 const SWIPE_PX = 60;
 
-function QuestionView({
+export function QuestionView({
   card,
   item,
   pool,

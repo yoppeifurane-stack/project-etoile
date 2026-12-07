@@ -206,6 +206,11 @@ export const RelationshipSchema = z.strictObject({
   levels: z.array(z.number().int().positive()).length(4),
   /** Affinity points by effect size. */
   affinity: z.strictObject({ S: z.number().int(), M: z.number().int(), L: z.number().int() }),
+  /**
+   * Topics an action uses (ADR-021, docs/02 §10.12 の1, T15-02, 【仮決定】): a talk, a session, an
+   * outing, an intimate spot's invitation accepted. A promise (T15-04) takes none.
+   */
+  topicCosts: z.strictObject({ TALK: z.number().int().min(0), COACHING: z.number().int().min(0), OUTING: z.number().int().min(0), VENUE: z.number().int().min(0) }),
   /** A talk or a session without an event still gives this much. */
   talkBase: z.number().int().min(0),
   coachingBase: z.number().int().min(0),

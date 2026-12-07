@@ -22,6 +22,7 @@ import { Portrait } from '../players/Portrait.tsx';
 import { Showcase } from './Showcase.tsx';
 import { OutingScreen } from './OutingScreen.tsx';
 import { formatTurn } from '../i18n/format.ts';
+import { TOPIC_COSTS, TopicCount, type TopicGate } from '../learning/Topics.tsx';
 import { playSe } from './audio.ts';
 import { useScene, useSceneSnapshot } from '../scene/useScene.ts';
 import { LAYER, director } from '../scene/director.ts';
@@ -189,6 +190,7 @@ export function Stage({
   onDismiss,
   partnerLine,
   guide,
+  topics,
 }: {
   data: StageData;
   dashboard: DashboardData;
@@ -214,6 +216,8 @@ export function Stage({
   partnerLine?: string | undefined;
   /** The assistant GM's guide to the stage on the first visit (T7-04, docs/02 §15): she stands on it. */
   guide?: { readonly lines: readonly string[]; readonly onDone: () => void };
+  /** Topics (ADR-021, T15-02): shown on the home, and each action needs its cost. Without them (no learning.db), actions need none. */
+  topics?: TopicGate | undefined;
 }) {
   // The stage is one screen by itself (ADR-015): the section's flow does not page it.
   useOneScreen();
@@ -223,6 +227,8 @@ export function Stage({
   const [line, setLine] = useState<string | undefined>(undefined);
   /** What is being arranged (T12-17): an outing on its own screen of cards, or the intimate spots' invitations (ADR-018). */
   const [inviting, setInviting] = useState<'outing' | 'venue' | null>(null);
+  /** Runs `go` when the action's topics are held, else 「あと n 問」 first (docs/02 §10.12 の1). */
+  const need = (a: 'TALK' | 'COACHING' | 'OUTING' | 'VENUE', go: () => void) => (topics ? topics.need(a, go) : go());
   const c = data.calendar;
   const event = data.event;
   const venueScene = event ? undefined : data.venueScene;
@@ -317,10 +323,12 @@ export function Stage({
             setInviting(null);
             onOuting(partner, spot);
           }}
-          onVenue={(venue, partner) => {
-            setInviting(null);
-            onVenue?.(venue, partner);
-          }}
+          onVenue={(venue, partner) =>
+            need('VENUE', () => {
+              setInviting(null);
+              onVenue?.(venue, partner);
+            })
+          }
           onClose={() => setInviting(null)}
         />
       </section>
@@ -380,6 +388,7 @@ export function Stage({
       <div className="stage-middle">
         {picture}
         <div className="home-tags">
+          {topics && <TopicCount topics={topics.state} />}
           {/* The record and the cash (T10-09); read out as one line. */}
           <span className="stage-record home-tag" aria-label={t('stage.record', { turn: formatTurn(c.turnCode), w: user.wins, l: user.losses, place: user.place })}>
             <span aria-hidden="true">
@@ -468,7 +477,8 @@ export function Stage({
               tone={a === 'OUTING' && data.settings.romance !== 0 ? 'heart' : a === 'VENUE' ? 'heart' : 'violet'}
               label={a === 'OUTING' ? outingLabel : t(`day.action.${a}`)}
               disabled={locked || (a === 'OUTING' && !data.outing?.partners.length) || (a === 'VENUE' && !data.venues)}
-              onClick={press(() => (a === 'OUTING' ? setInviting('outing') : a === 'VENUE' ? setInviting('venue') : onAction(a)))}
+              {...(topics ? { note: t('topics.cost', { n: TOPIC_COSTS[a] }) } : {})}
+              onClick={press(() => need(a, () => (a === 'OUTING' ? setInviting('outing') : a === 'VENUE' ? setInviting('venue') : onAction(a))))}
             />
           ))}
         <CommandTile icon="book" label={t('stage.french')} onClick={press(() => onOpen('VOCABULARY'))} />

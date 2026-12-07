@@ -215,6 +215,7 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 14 | T14-09 仕上げ（content:lint で古い舞台の語を検出・ブリーの出身だけ許可、event-sim、league-sim 10年で T14-01 の前と同等、layout-check、ui-shots） | ✅ |
 | Phase 15 | T15-00 イベントを単語学習から起こす ADR-021 と設計書（`02` §10.12） | ✅ |
 | Phase 15 | T15-01 話題：採点された正解10問で1つ・上限6・語を3つ記録（learning.db 0006） | ✅ |
+| Phase 15 | T15-02 行動に話題が要る（会話・指導1、外出2、施設3）・「あと n 問」の短い学習と元の画面への戻り・ホームと選手詳細の表示（learning.db 0007） | ✅ |
 | Phase 7 | ミオの母語 ja | ✅ |
 | Phase 7 | T7-06c 能力カタログ112種 | ✅ |
 | Phase 7 | T7-06a 攻撃コンテンツ（13隊形・25ルート・91プレー） | ✅ |
