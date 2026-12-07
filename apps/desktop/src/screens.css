@@ -2338,3 +2338,30 @@
   flex: none;
   min-width: 0;
 }
+
+/* The home's commands with the intimate spots (ADR-018): 4 × 2 tiles in an action slot. */
+.ds-home .stage-commands.ds-tiles.seven {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+/* An invitation to an intimate spot: her line, then go / say no. */
+.venue-picker .venue-invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.venue-picker .venue-answer {
+  display: flex;
+  gap: 6px;
+}
+.venue-picker .venue-answer button {
+  min-height: 44px;
+  min-width: 64px;
+}
+.venue-picker .venue-locked {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85rem;
+}

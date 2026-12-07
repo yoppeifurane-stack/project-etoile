@@ -131,7 +131,7 @@ describe('migrations (docs/08 §15)', () => {
               VALUES (1, 1, 5, 'HARD', 'OFFENSE', '["PASS_GAME"]', 0)`,
       },
     ]);
-    assert.deepEqual(await migrate(db), [30]);
+    assert.deepEqual(await migrate(db, MIGRATIONS.slice(0, 30)), [30]);
     assert.deepEqual([...(await loadPlans(db))], [[1, { intensity: 'HARD', unit: 'PASS_GAME', auto: true }]]);
     await db.execBatch([
       planStatement(1, 1, 6, { intensity: 'LIGHT', unit: 'KICKING', auto: false }),
@@ -139,6 +139,16 @@ describe('migrations (docs/08 §15)', () => {
     ]);
     assert.deepEqual([...(await loadPlans(db))], [[1, { intensity: 'LIGHT', unit: 'KICKING', auto: false }]]);
     assert.deepEqual([...(await loadPracticePoints(db)).get(1)!], [['KICKING', 4]]);
+    db.close();
+  });
+
+  it('0031 (ADR-018): the visits to the intimate spots', async () => {
+    const db = nodeSqliteExecutor();
+    await migrate(db, MIGRATIONS.slice(0, 30));
+    assert.deepEqual(await migrate(db), [31]);
+    await db.execBatch([{ sql: "INSERT INTO venue_visits (date, slot, player_id, venue, accepted) VALUES ('2027-10-05', 'NIGHT', 7, 'sauna', 1)" }]);
+    const [r] = await db.query('SELECT venue, choice, photo_hash FROM venue_visits');
+    assert.deepEqual({ ...r }, { venue: 'sauna', choice: null, photo_hash: null });
     db.close();
   });
 

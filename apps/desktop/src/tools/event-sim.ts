@@ -5,7 +5,7 @@
  * writes how many events happen a year (by kind and trigger, a day in season and off it), the share
  * of the events not seen yet, and how the characters are cast.
  * Run with vite-node (the worker's content is bundled by Vite):
- *   pnpm event-sim [--seasons 3] [--seed 20270301] [--fanService 1] [--romance 1] [--partners MANY] [--workers N] [--out reports]
+ *   pnpm event-sim [--seasons 3] [--seed 20270301] [--fanService 1] [--romance 1] [--partners MANY] [--venues 1] [--workers N] [--out reports]
  * @see docs/05_balance.md §13
  */
 import { createRequire } from 'node:module';
@@ -41,6 +41,8 @@ if (display !== 'FULL' && display !== 'MINIMAL') throw new Error('--display must
 const partners = arg('partners', '');
 if (partners !== '' && partners !== 'ONE' && partners !== 'MANY') throw new Error('--partners must be ONE or MANY');
 const workers = intArg('workers', defaultWorkers());
+/** The intimate spots' invitations taken (ADR-018); `--venues 0` leaves them, for a comparison. */
+const venuesOn = arg('venues', '1') !== '0';
 const out0 = arg('out', '');
 const root = resolve(dirname(new URL(import.meta.url).pathname), '../../../..');
 const out = out0 ? resolve(process.env['INIT_CWD'] ?? process.cwd(), out0) : join(root, 'reports');
@@ -63,6 +65,8 @@ const settings = [
   ...(partners ? [{ sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('partners', ?)", params: [partners] }] : []),
   ...(display === 'MINIMAL' ? [{ sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('display', 'MINIMAL')" }] : []),
 ];
+// The GM who takes the invitations builds the whole recovery facility at once (the most it can do, ADR-018).
+if (venuesOn) settings.push({ sql: "INSERT OR REPLACE INTO facilities (team_id, kind, level) SELECT team_id, 'RECOVERY', 4 FROM teams WHERE is_user = 1", params: [] });
 if (settings.length) await db.execBatch(settings);
 const s0 = parseSeed(seed);
 const unit = (...p: (string | number)[]) => Number(hash64(s0, 'event-sim', ...p) % 1000000n) / 1000000;
@@ -91,6 +95,8 @@ interface Year {
   knacks: number;
   /** Romance (T7-17): confessions heard, dating started, lovers' events, anniversaries, friendship versions. */
   confessions: number;
+  /** Visits to the intimate spots (ADR-018). */
+  venues: number;
   datingStarted: number;
   lovers: number;
   anniversaries: number;
@@ -162,7 +168,7 @@ for (;;) {
   if (cal.year - year0 >= seasons) break;
   if (!y || y.year !== cal.year) {
     if (y) y.levels = await levels();
-    y = { year: cal.year, events: 0, byKind: new Map(), byTrigger: new Map(), seasonDays: 0, seasonEvents: 0, offDays: 0, offEvents: 0, newSeen: 0, slotMs: [], knacks: 0, confessions: 0, datingStarted: 0, lovers: 0, anniversaries: 0, friendship: 0, levels: new Map() };
+    y = { year: cal.year, events: 0, byKind: new Map(), byTrigger: new Map(), seasonDays: 0, seasonEvents: 0, offDays: 0, offEvents: 0, newSeen: 0, slotMs: [], knacks: 0, confessions: 0, venues: 0, datingStarted: 0, lovers: 0, anniversaries: 0, friendship: 0, levels: new Map() };
     years.push(y);
     console.log(`year ${cal.year} (${((performance.now() - t0) / 1000).toFixed(0)}s)`);
   }
@@ -209,7 +215,17 @@ for (;;) {
     } else await job<DayData>({ kind: 'advanceDay', action: 'REST' });
   } else if (cal.actionSlot && s.character) {
     const u = unit('action', cal.date, cal.slot);
-    if (u < 0.7 && s.outing && u >= 0.55) {
+    // An invitation to an intimate spot (ADR-018) is taken in place of a session or a rest.
+    const invites = [...(s.venues?.facility ?? []), ...(s.venues?.outside ?? [])].flatMap((v) => (v.locked ? [] : v.present.filter((p) => p.invites).map((p) => ({ venue: v.id, partner: p.playerId }))));
+    if (venuesOn && u >= 0.7 && invites.length) {
+      const pick = invites[Math.floor(unit('venue', cal.date, cal.slot) * invites.length)]!;
+      const r = await job<ActionData>({ kind: 'visitVenue', ...pick });
+      y.venues++;
+      if (r.event) {
+        count(r.event, cal.phase, cal.date);
+        await play(r.event, cal.date);
+      }
+    } else if (u < 0.7 && s.outing && u >= 0.55) {
       // An outing: one of the main characters (else the first five offered), a spot by the seed.
       const mains = s.outing.partners.filter((p) => p.unique);
       const partners = mains.length ? mains : s.outing.partners.slice(0, 5);
@@ -288,7 +304,7 @@ const storyRows = mains.map((id) => {
   return [id, ...years.map((x) => `${all.filter((e) => (firstYear.get(e) ?? Infinity) <= x.year).length}/${all.length} ${x.levels.get(id) ?? ''}`)];
 });
 const never = c.events.filter((e) => !seen.has(e.id)).map((e) => e.id);
-const romanceRows = years.map((x) => [String(x.year), String(x.confessions), String(x.datingStarted), String(x.lovers), String(x.anniversaries), String(x.friendship)]);
+const romanceRows = years.map((x) => [String(x.year), String(x.confessions), String(x.datingStarted), String(x.lovers), String(x.anniversaries), String(x.friendship), String(x.venues)]);
 const datingRows = [...romanceLog.dating].sort((a, b) => (a[1] < b[1] ? -1 : 1)).map(([n, d]) => [n, d]);
 const text = [
   '# Events (pnpm event-sim)',
@@ -314,7 +330,7 @@ const text = [
   '',
   `Settings partners ${partners || 'default'}. First confession: ${romanceLog.firstConfession || '(none)'}; first day of dating: ${romanceLog.firstDating || '(none)'} (the choices by the seed: about half the confessions are accepted).`,
   '',
-  mdTable(['year', 'confessions', 'dating started', "lovers' events", 'anniversaries', 'friendship versions'], romanceRows),
+  mdTable(['year', 'confessions', 'dating started', "lovers' events", 'anniversaries', 'friendship versions', 'intimate spots'], romanceRows),
   '',
   datingRows.length ? mdTable(['dating', 'since'], datingRows) : '(nobody dating)',
   '',

@@ -9,6 +9,7 @@ import { parseSeed } from '@etoile/engine';
 import { clubArt, loadTeam, playerBios, turnState, type SqlExecutor } from '@etoile/persistence';
 import type { StageData, StageNotice } from '../ipc/protocol.ts';
 import { calendarData } from './day.ts';
+import { venueViews } from './venues.ts';
 import { content } from './content.ts';
 import { eventContext, eventSettings, eventView, pendingEvent } from './events.ts';
 
@@ -49,7 +50,9 @@ async function outingChoices(db: SqlExecutor, userId: number): Promise<NonNullab
     };
   });
   partners.sort((a, b) => Number(b.unique) - Number(a.unique) || b.level - a.level || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-  return { partners, spots: content().dates.spots.map((x) => ({ id: x.id, name: x.nameJa, location: x.location })) };
+  // A spot an intimate spot took over (ADR-018: the night pool) is no longer one the GM asks to.
+  const taken = new Set(content().venues.venues.flatMap((v) => (v.spot ? [v.spot] : [])));
+  return { partners, spots: content().dates.spots.filter((x) => !taken.has(x.id)).map((x) => ({ id: x.id, name: x.nameJa, location: x.location })) };
 }
 
 /** The home's team (ADR-016, T12-03): the five ranks, the fatigue, the morale, the days to the game. @see docs/06 §4.0 */
@@ -177,6 +180,7 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
   if (Number(ending?.['n'] ?? 0) > 0) notices.push({ kind: 'CONTRACT', count: Number(ending!['n']) });
   const pending = await pendingEvent(db);
   const outing = calendar.actionSlot && !minimal ? await outingChoices(db, userId) : undefined;
+  const venues = calendar.actionSlot && !minimal ? { facility: await venueViews(db, 'FACILITY'), outside: await venueViews(db, 'OUTSIDE') } : undefined;
   // The memorial picture the user hung on the stage (T6-13): shown while nobody stands there.
   const [hung] = await db.query(
     "SELECT m.asset_hash FROM game_settings g JOIN memorial_art m ON m.memorial_id = CAST(g.value AS INTEGER) WHERE g.key = 'stageMemorial' AND m.asset_hash IS NOT NULL",
@@ -186,6 +190,7 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
     ...(hung ? { memorial: String(hung['asset_hash']) } : {}),
     settings,
     ...(outing ? { outing } : {}),
+    ...(venues ? { venues } : {}),
     calendar,
     scene: { location, time: calendar.time, weather: calendar.weather, key: sceneKey(location, calendar.time, calendar.weather) },
     ...(character ? { character } : {}),

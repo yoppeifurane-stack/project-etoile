@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 import { KEY_LAYER, choiceButtons, stepKeys, useKeyLayer } from '../a11y/keys.ts';
 import { loadPrefs } from '../a11y/prefs.ts';
 import { addDays, artFor, dayKind, dayNumber, type DayAction, type SceneLocation } from '@etoile/core';
-import type { ClubRef, DashboardData, EventOutcome, EventView, StageData, StageNotice } from '../ipc/protocol.ts';
+import type { ClubRef, DashboardData, EventOutcome, EventView, StageData, StageNotice, VenueView } from '../ipc/protocol.ts';
 import { RankBadge } from '../ui/status.tsx';
 import { Button, CommandTile } from '../ui/controls.tsx';
 import { MoraleBadge, NameTag, SpeechBubble, StaminaGauge, WeekBadge, WeekStrip, type PlanDay } from '../ui/game.tsx';
@@ -95,6 +95,8 @@ export function StagePicture({ who, club }: { who: Pick<NonNullable<StageData['c
 /** Arranging an outing (docs/02 §11.9): whom (the main characters first), then where. */
 function OutingPicker({
   outing,
+  venues = [],
+  onVenue,
   partner,
   busy,
   onPartner,
@@ -102,6 +104,9 @@ function OutingPicker({
   onBack,
 }: {
   outing: NonNullable<StageData['outing']>;
+  /** The outside intimate spots (ADR-018): who invites the GM there, above whom he asks. */
+  venues?: readonly VenueView[];
+  onVenue: (venue: string, partner: string) => void;
   partner: string | undefined;
   busy: boolean;
   onPartner: (id: string) => void;
@@ -128,11 +133,24 @@ function OutingPicker({
                 {x.name}
               </button>
             ))
-          : outing.partners.map((p) => (
+          : [
+              ...venues.flatMap((v) =>
+                v.locked
+                  ? []
+                  : v.present
+                      .filter((p) => p.invites)
+                      .map((p) => (
+                        <button key={`${v.id}:${p.playerId}`} type="button" className="unique venue-invite" disabled={busy} onClick={() => onVenue(v.id, p.playerId)} aria-label={t('venue.goWith', { name: p.name, spot: v.name })}>
+                          <span>{t('venue.invites', { name: p.name, spot: v.name })}</span>
+                        </button>
+                      )),
+              ),
+              ...outing.partners.map((p) => (
               <button key={p.playerId} type="button" className={p.unique ? 'unique' : undefined} onClick={() => onPartner(p.playerId)}>
                 <span>{p.name}</span> <span className="muted">{p.position}・{t('outing.level', { level: p.level })}</span>
               </button>
-            ))}
+              )),
+            ]}
       </div>
       <div className="choices">
         <button type="button" onClick={onBack}>
@@ -143,8 +161,59 @@ function OutingPicker({
   );
 }
 
+/**
+ * The intimate spots' invitations (ADR-018, docs/02 §11.13): each spot, who is there and who asks
+ * the GM to come; he goes (`onGo`) or says no (no penalty: the invitation just goes away).
+ */
+export function VenuePicker({ venues, busy, onGo, onBack }: { venues: readonly VenueView[]; busy: boolean; onGo: (venue: string, partner: string) => void; onBack: () => void }) {
+  const [declined, setDeclined] = useState<readonly string[]>([]);
+  const box = useRef<HTMLDivElement>(null);
+  useKeyLayer(KEY_LAYER.dialogue, (e) => {
+    if (e.key === 'Escape') {
+      onBack();
+      return 'taken';
+    }
+    return stepKeys(e, box.current, { choices: choiceButtons(box.current?.querySelector('.outing-list') as HTMLElement | null) });
+  });
+  const allLocked = venues.length > 0 && venues.every((v) => v.locked === 'FAN_SERVICE');
+  const invites = venues.flatMap((v) => (v.locked ? [] : v.present.filter((p) => p.invites && !declined.includes(`${v.id}:${p.playerId}`)).map((p) => ({ v, p }))));
+  return (
+    <div ref={box} className="stage-dialogue outing-picker venue-picker" role="dialog" aria-label={t('venue.heading')}>
+      <p>{allLocked ? t('venue.fanService') : invites.length ? t('venue.heading') : t('venue.nobody')}</p>
+      <div className="outing-list">
+        {invites.map(({ v, p }) => (
+          <span key={`${v.id}:${p.playerId}`} className="venue-invite unique">
+            <span>{t('venue.invites', { name: p.name, spot: v.name })}</span>
+            <span className="venue-answer">
+              <button type="button" className="primary" disabled={busy} onClick={() => onGo(v.id, p.playerId)} aria-label={t('venue.goWith', { name: p.name, spot: v.name })}>
+                {t('venue.go')}
+              </button>
+              <button type="button" disabled={busy} onClick={() => setDeclined([...declined, `${v.id}:${p.playerId}`])} aria-label={t('venue.declineWith', { name: p.name })}>
+                {t('venue.decline')}
+              </button>
+            </span>
+          </span>
+        ))}
+        {!allLocked &&
+          venues
+            .filter((v) => v.locked === 'FACILITY')
+            .map((v) => (
+              <span key={v.id} className="venue-locked muted">
+                <Icon name="lock" size={16} /> {t('venue.needLevel', { spot: v.name, level: v.facilityLevel ?? 0 })}
+              </span>
+            ))}
+      </div>
+      <div className="choices">
+        <button type="button" onClick={onBack}>
+          {t('outing.cancel')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /** The day's actions' icons (T10-09). */
-const ACTION_ICON: Readonly<Record<'TALK' | 'OUTING' | 'COACHING', IconName>> = { TALK: 'bubble', OUTING: 'walk', COACHING: 'whistle' };
+const ACTION_ICON: Readonly<Record<'TALK' | 'OUTING' | 'VENUE' | 'COACHING', IconName>> = { TALK: 'bubble', OUTING: 'walk', VENUE: 'sparkle', COACHING: 'whistle' };
 
 /** The moments of an event's outcome: `level_up` for a bond level, `knack` for a knack. */
 export function milestones(o: EventOutcome): string[] {
@@ -165,6 +234,7 @@ export function Stage({
   outcome,
   onAction,
   onOuting,
+  onVenue,
   onChoose,
   onDismiss,
   partnerLine,
@@ -182,6 +252,8 @@ export function Stage({
   onAction: (action: 'TALK' | 'COACHING') => void;
   /** An outing (T6-10): whom, and where. */
   onOuting: (partner: string, spot: string) => void;
+  /** Going to an intimate spot with the main who invited the GM (ADR-018). */
+  onVenue?: (venue: string, partner: string) => void;
   onChoose: (choice?: string) => void;
   onDismiss: () => void;
   /** The learning partner's line with a learned word, added to her own scene (T6-14). */
@@ -196,7 +268,7 @@ export function Stage({
   const lib = useArt();
   const [line, setLine] = useState<string | undefined>(undefined);
   /** The outing being arranged: picking the partner (no partner yet), then the spot. */
-  const [inviting, setInviting] = useState<{ partner?: string } | null>(null);
+  const [inviting, setInviting] = useState<{ partner?: string; venue?: boolean } | null>(null);
   const c = data.calendar;
   const event = data.event;
   const shownOutcome = outcome && outcomeLines(outcome.outcome).length > 0 ? outcome : null;
@@ -345,9 +417,24 @@ export function Stage({
           <Icon name="image" size={20} />
         </button>
       </div>
-      {inviting && data.outing ? (
+      {inviting?.venue && data.venues ? (
+        <VenuePicker
+          venues={data.venues.facility}
+          busy={busy}
+          onGo={(venue, partner) => {
+            setInviting(null);
+            onVenue?.(venue, partner);
+          }}
+          onBack={() => setInviting(null)}
+        />
+      ) : inviting && data.outing ? (
         <OutingPicker
           outing={data.outing}
+          {...(data.venues ? { venues: data.venues.outside } : {})}
+          onVenue={(venue, partner) => {
+            setInviting(null);
+            onVenue?.(venue, partner);
+          }}
           partner={inviting.partner}
           busy={busy}
           onPartner={(partner) => setInviting({ partner })}
@@ -379,16 +466,16 @@ export function Stage({
           )}
         </div>
       )}
-      <nav ref={commands} className="stage-commands ds-tiles" aria-label={t('day.actions')}>
+      <nav ref={commands} className={`stage-commands ds-tiles${c.actionSlot && data.settings.display !== 'MINIMAL' ? ' seven' : ''}`} aria-label={t('day.actions')}>
         {c.actionSlot &&
-          (data.settings.display === 'MINIMAL' ? (['COACHING'] as const) : (['TALK', 'OUTING', 'COACHING'] as const)).map((a) => (
+          (data.settings.display === 'MINIMAL' ? (['COACHING'] as const) : (['TALK', 'OUTING', 'VENUE', 'COACHING'] as const)).map((a) => (
             <CommandTile
               key={a}
               icon={a === 'OUTING' ? (data.settings.romance === 0 ? 'walk' : 'heart') : ACTION_ICON[a]}
-              tone={a === 'OUTING' && data.settings.romance !== 0 ? 'heart' : 'violet'}
+              tone={a === 'OUTING' && data.settings.romance !== 0 ? 'heart' : a === 'VENUE' ? 'heart' : 'violet'}
               label={a === 'OUTING' ? outingLabel : t(`day.action.${a}`)}
-              disabled={locked || (a === 'OUTING' && !data.outing?.partners.length)}
-              onClick={press(() => (a === 'OUTING' ? setInviting({}) : onAction(a)))}
+              disabled={locked || (a === 'OUTING' && !data.outing?.partners.length) || (a === 'VENUE' && !data.venues)}
+              onClick={press(() => (a === 'OUTING' ? setInviting({}) : a === 'VENUE' ? setInviting({ venue: true }) : onAction(a)))}
             />
           ))}
         <CommandTile icon="book" label={t('stage.french')} onClick={press(() => onOpen('VOCABULARY'))} />
