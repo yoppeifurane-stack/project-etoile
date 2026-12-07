@@ -6,6 +6,7 @@
  * of the events not seen yet, and how the characters are cast.
  * Run with vite-node (the worker's content is bundled by Vite):
  *   pnpm event-sim [--seasons 3] [--seed 20270301] [--fanService 1] [--romance 1] [--partners MANY] [--venues 1] [--open 1] [--answers 0] [--right 0.8] [--workers N] [--out reports]
+ *   pnpm event-sim --learn standard|low|none   (the learning models of T15-10: 50 / 20 / 0 graded right answers an in-game week)
  * @see docs/05_balance.md §13
  */
 import { createRequire } from 'node:module';
@@ -56,6 +57,19 @@ if (!(openRate >= 0 && openRate <= 1)) throw new Error('--open must be 0–1');
  */
 const answersPerDay = Number(arg('answers', '0'));
 const rightRate = Number(arg('right', '0.8'));
+/**
+ * The learning models (ADR-021, T15-10, docs/05 §13): graded right answers an in-game week, spread
+ * over its days (one session a day); every `perTopic` a topic (at most `cap`), and an action costs
+ * its topics (`relationship.json` topicCosts) — without them the GM rests. A locked scene is opened
+ * on a day with study, else it becomes a letter (not read). Messages come every `every` answers.
+ * Absent: the earlier runs (topics not counted; `--open`, `--answers` as given).
+ */
+const LEARN_MODELS: Record<string, number> = { standard: 50, low: 20, none: 0 };
+const learnArg = arg('learn', '');
+if (learnArg !== '' && !(learnArg in LEARN_MODELS)) throw new Error('--learn must be standard, low or none');
+const rightPerWeek = learnArg ? LEARN_MODELS[learnArg]! : -1;
+/** The share of the day's cards answered right (graded: Hard, Good, Easy) in the model. */
+const CARD_RIGHT = 0.85;
 const out0 = arg('out', '');
 const root = resolve(dirname(new URL(import.meta.url).pathname), '../../../..');
 const out = out0 ? resolve(process.env['INIT_CWD'] ?? process.cwd(), out0) : join(root, 'reports');
@@ -118,10 +132,16 @@ interface Year {
   messagesRight: number;
   promisesMade: number;
   promisesKept: number;
+  /** The learning model (T15-10): topics got and used, and the actions given up for want of them. */
+  topicsGot: number;
+  topicsUsed: number;
+  short: number;
   datingStarted: number;
   lovers: number;
   anniversaries: number;
   friendship: number;
+  /** The club at the end of the year (T15-10): the regular season's record, and its top 24's OVR against the league's. */
+  club: { wins: number; losses: number; ovr: number; league: number };
   /** Each main character's affinity level at the end of the year (her club or status when she left). */
   levels: Map<string, string>;
 }
@@ -132,6 +152,30 @@ async function levels(): Promise<Map<string, string>> {
        LEFT JOIN teams t ON t.team_id = p.team_id LEFT JOIN relationships r ON r.player_id = c.player_id WHERE c.role = 'MAIN'`,
   );
   return new Map(rows.map((r) => [String(r['content_key']), Number(r['is_user']) === 1 ? `Lv${Number(r['level'])}` : String(r['abbr'] ?? r['status'])]));
+}
+/** The club's strength now (T15-10): the year's regular-season record, its top 24's mean OVR and the league's. */
+async function club(year: number): Promise<Year['club']> {
+  const [r] = await db.query(
+    `SELECT SUM(CASE WHEN (m.home_team_id = t.team_id AND m.home_score > m.away_score) OR (m.away_team_id = t.team_id AND m.away_score > m.home_score) THEN 1 ELSE 0 END) AS w,
+            SUM(CASE WHEN (m.home_team_id = t.team_id AND m.home_score < m.away_score) OR (m.away_team_id = t.team_id AND m.away_score < m.home_score) THEN 1 ELSE 0 END) AS l
+       FROM matches m JOIN seasons s ON s.season_id = m.season_id JOIN teams t ON t.is_user = 1 AND t.team_id IN (m.home_team_id, m.away_team_id)
+      WHERE m.status = 'FINAL' AND m.kind = 'REGULAR' AND s.year = ?`,
+    [year],
+  );
+  const tops = await db.query(
+    `SELECT t.team_id, t.is_user, a.ovr FROM players p JOIN teams t ON t.team_id = p.team_id JOIN player_attributes a ON a.player_id = p.player_id
+      WHERE p.status = 'ACTIVE' ORDER BY t.team_id, a.ovr DESC`,
+  );
+  const by = new Map<number, { user: boolean; ovr: number[] }>();
+  for (const x of tops) {
+    const k = Number(x['team_id']);
+    const e = by.get(k) ?? { user: Number(x['is_user']) === 1, ovr: [] };
+    if (e.ovr.length < 24) e.ovr.push(Number(x['ovr']));
+    by.set(k, e);
+  }
+  const mean = (a: readonly number[]) => a.reduce((x, v) => x + v, 0) / Math.max(1, a.length);
+  const teams = [...by.values()].map((e) => ({ user: e.user, m: mean(e.ovr) }));
+  return { wins: Number(r?.['w'] ?? 0), losses: Number(r?.['l'] ?? 0), ovr: teams.find((e) => e.user)?.m ?? 0, league: mean(teams.map((e) => e.m)) };
 }
 const seen = new Set<string>();
 /** The year each event was first seen (the story progress table, T7-16). */
@@ -182,6 +226,22 @@ function count(e: EventView, phase: string, date: string) {
   for (const who of Object.values(e.cast)) cast.set(who.name, (cast.get(who.name) ?? 0) + 1);
 }
 
+/** `--perTopic N` tries another number of right answers a topic (tuning, T15-10). */
+const topicRule = { ...learningJson.topics, perTopic: intArg('perTopic', learningJson.topics.perTopic) };
+const costs = c.relationship.topicCosts;
+/** The model's study so far: answers, the progress to the next topic, the topics held. */
+const learn = { answers: 0, progress: 0, topics: 0 };
+/** Pays an action's topics in the model (always yes without it); no: the GM rests. */
+const pay = (action: keyof typeof costs): boolean => {
+  if (rightPerWeek < 0) return true;
+  if (learn.topics < costs[action]) {
+    if (y) y.short++;
+    return false;
+  }
+  learn.topics -= costs[action];
+  if (y) y.topicsUsed += costs[action];
+  return true;
+};
 const watched = new Set<string>();
 const studied = new Set<string>();
 const decided = new Set<string>();
@@ -190,8 +250,11 @@ for (;;) {
   const cal = s.calendar;
   if (cal.year - year0 >= seasons) break;
   if (!y || y.year !== cal.year) {
-    if (y) y.levels = await levels();
-    y = { year: cal.year, events: 0, byKind: new Map(), byTrigger: new Map(), seasonDays: 0, seasonEvents: 0, offDays: 0, offEvents: 0, newSeen: 0, slotMs: [], knacks: 0, confessions: 0, venues: 0, opened: 0, left: 0, messages: 0, messagesRight: 0, promisesMade: 0, promisesKept: 0, datingStarted: 0, lovers: 0, anniversaries: 0, friendship: 0, levels: new Map() };
+    if (y) {
+      y.levels = await levels();
+      y.club = await club(y.year);
+    }
+    y = { year: cal.year, events: 0, byKind: new Map(), byTrigger: new Map(), seasonDays: 0, seasonEvents: 0, offDays: 0, offEvents: 0, newSeen: 0, slotMs: [], knacks: 0, confessions: 0, venues: 0, opened: 0, left: 0, messages: 0, messagesRight: 0, promisesMade: 0, promisesKept: 0, topicsGot: 0, topicsUsed: 0, short: 0, club: { wins: 0, losses: 0, ovr: 0, league: 0 }, datingStarted: 0, lovers: 0, anniversaries: 0, friendship: 0, levels: new Map() };
     years.push(y);
     console.log(`year ${cal.year} (${((performance.now() - t0) / 1000).toFixed(0)}s)`);
   }
@@ -219,7 +282,30 @@ for (;;) {
     const studySlot = unit('studySlot', cal.date) < 0.5 ? 'DAY' : 'NIGHT';
     const studies = cal.slot === studySlot && !studied.has(cal.date);
     if (studies) studied.add(cal.date);
-    for (let a = m.every; studies && a <= answersPerDay && shown < m.perSession; a += m.every) {
+    // The message chances of the session: every `every` answers of the day (no model), or of the
+    // answers so far (the model: a week's few cards a day still reach a message now and then).
+    const chances: number[] = [];
+    if (studies && rightPerWeek < 0) for (let a = m.every; a <= answersPerDay; a += m.every) chances.push(a);
+    if (studies && rightPerWeek > 0) {
+      const right = rightPerWeek / 7;
+      const answers = right / CARD_RIGHT;
+      const before = learn.answers;
+      learn.answers += answers;
+      for (let a = Math.floor(before / m.every) + 1; a * m.every <= learn.answers; a++) chances.push(a * m.every);
+      // Topics: every `perTopic` graded right answers, at most `cap` (the progress stops at the cap).
+      learn.progress += right;
+      while (learn.progress >= topicRule.perTopic) {
+        if (learn.topics >= topicRule.cap) {
+          learn.progress = Math.min(learn.progress, topicRule.perTopic - 1e-9);
+          break;
+        }
+        learn.topics++;
+        learn.progress -= topicRule.perTopic;
+        y.topicsGot++;
+      }
+    }
+    for (const a of chances) {
+      if (shown >= m.perSession) break;
       if (unit('message', cal.date, a) >= m.chance) continue;
       shown++;
       const v = await job<MessageView | null>({ kind: 'drawMessage', n: a });
@@ -254,7 +340,8 @@ for (;;) {
   const lockKey = s.lockedScene ? `${s.lockedScene.id}@${cal.date}/${cal.slot}` : '';
   if (!s.event && s.lockedScene && !decided.has(lockKey)) {
     decided.add(lockKey);
-    if (unit('open', cal.date, cal.slot) < openRate) {
+    // The model: opened on a day with study (three cards), else a letter.
+    if (rightPerWeek >= 0 ? rightPerWeek > 0 : unit('open', cal.date, cal.slot) < openRate) {
       await job({ kind: 'openScene', id: s.lockedScene.id });
       y.opened++;
       continue;
@@ -269,7 +356,7 @@ for (;;) {
   const t = performance.now();
   if (cal.actionSlot && display === 'MINIMAL') {
     // Nobody on the stage: a session (15%, as in FULL) or a rest.
-    if (unit('action', cal.date, cal.slot) < 0.15) {
+    if (unit('action', cal.date, cal.slot) < 0.15 && pay('COACHING')) {
       const r = await job<ActionData>({ kind: 'stageAction', action: 'COACHING' });
       if (r.event) {
         count(r.event, cal.phase, cal.date);
@@ -297,7 +384,10 @@ for (;;) {
     const u = unit('action', cal.date, cal.slot);
     // An invitation to an intimate spot (ADR-018) is taken in place of a session or a rest.
     const invites = [...(s.venues?.facility ?? []), ...(s.venues?.outside ?? [])].flatMap((v) => (v.locked ? [] : v.present.filter((p) => p.invites).map((p) => ({ venue: v.id, partner: p.playerId }))));
-    if (venuesOn && u >= 0.7 && invites.length) {
+    // What the GM would do; without its topics (the model), a rest.
+    const want = venuesOn && u >= 0.7 && invites.length ? 'VENUE' : u < 0.7 && s.outing?.partners.some((p) => !p.away) && u >= 0.55 ? 'OUTING' : u < 0.85 ? (u < 0.55 ? 'TALK' : 'COACHING') : 'REST';
+    if (want !== 'REST' && !pay(want)) await job<DayData>({ kind: 'advanceDay', action: 'REST' });
+    else if (want === 'VENUE') {
       const pick = invites[Math.floor(unit('venue', cal.date, cal.slot) * invites.length)]!;
       const r = await job<ActionData>({ kind: 'visitVenue', ...pick });
       y.venues++;
@@ -310,7 +400,7 @@ for (;;) {
         const choice = choices[Math.floor(unit('venueChoice', cal.date, cal.slot) * choices.length)]?.id;
         await job<ActionData>({ kind: 'chooseVenue', ...(choice ? { choice } : {}) });
       }
-    } else if (u < 0.7 && s.outing?.partners.some((p) => !p.away) && u >= 0.55) {
+    } else if (want === 'OUTING') {
       // An outing: one of the main characters (else the first five offered), a spot by the seed.
       // A hurt player cannot go out (T12-17: her card is dark), so she is not asked.
       const able = s.outing!.partners.filter((p) => !p.away);
@@ -330,8 +420,8 @@ for (;;) {
         count(r.event, cal.phase, cal.date);
         await play(r.event, cal.date);
       }
-    } else if (u < 0.85) {
-      const r = await job<ActionData>({ kind: 'stageAction', action: u < 0.55 ? 'TALK' : 'COACHING' });
+    } else if (want === 'TALK' || want === 'COACHING') {
+      const r = await job<ActionData>({ kind: 'stageAction', action: want });
       if (r.event) {
         count(r.event, cal.phase, cal.date);
         await play(r.event, cal.date);
@@ -342,7 +432,10 @@ for (;;) {
     if (!d.turn) y.slotMs.push(performance.now() - t);
   }
 }
-if (y) y.levels = await levels();
+if (y) {
+  y.levels = await levels();
+  y.club = await club(y.year);
+}
 await pool.close();
 
 const total = c.events.length;
@@ -392,6 +485,8 @@ const storyRows = mains.map((id) => {
 });
 const never = c.events.filter((e) => !seen.has(e.id)).map((e) => e.id);
 const romanceRows = years.map((x) => [String(x.year), String(x.confessions), String(x.datingStarted), String(x.lovers), String(x.anniversaries), String(x.friendship), String(x.venues)]);
+const topicRows = years.map((x) => [String(x.year), String(x.topicsGot), String(x.topicsUsed), String(x.short)]);
+const clubRows = years.map((x) => [String(x.year), `${x.club.wins}-${x.club.losses}`, x.club.ovr.toFixed(1), x.club.league.toFixed(1), (x.club.ovr - x.club.league).toFixed(1), String(x.knacks)]);
 const lockedRows = years.map((x) => [String(x.year), String(x.opened), String(x.left)]);
 const messageRows = years.map((x) => [String(x.year), String(x.messages), String(x.messagesRight), String(x.promisesMade), String(x.promisesKept)]);
 const datingRows = [...romanceLog.dating].sort((a, b) => (a[1] < b[1] ? -1 : 1)).map(([n, d]) => [n, d]);
@@ -404,6 +499,20 @@ const text = [
   '## By year',
   '',
   mdTable(['year', 'events', '/day in season', '/day off-season', 'seen (cumulative)', 'not seen', ...kinds, 'p95 ms a slot'], rows),
+  '',
+  '## Learning model (T15-10)',
+  '',
+  rightPerWeek < 0
+    ? 'No model (`--learn`): actions need no topics.'
+    : `\`--learn ${learnArg}\`: ${rightPerWeek} graded right answers an in-game week (one session a day, ${Math.round(CARD_RIGHT * 100)}% of the cards right); a topic every ${topicRule.perTopic}, at most ${topicRule.cap}; costs talk ${costs.TALK} / session ${costs.COACHING} / outing ${costs.OUTING} / intimate spot ${costs.VENUE}. Short: actions the GM wanted and gave up (a rest).`,
+  '',
+  rightPerWeek < 0 ? '' : mdTable(['year', 'topics got', 'topics used', 'short (rests)'], topicRows),
+  '',
+  '## The club (T15-10)',
+  '',
+  "The regular season's record, the top 24's mean OVR at the end of the year against the league's, and the knack levels from the events (the autopilot runs the club; learning points are not spent).",
+  '',
+  mdTable(['year', 'record', 'top 24 OVR', 'league', 'gap', 'knack levels'], clubRows),
   '',
   '## Locked scenes (T15-03)',
   '',
@@ -447,6 +556,7 @@ const text = [
 const json = {
   years: years.map(({ slotMs: _ms, levels: _lv, ...x }) => ({ ...x, byKind: Object.fromEntries(x.byKind), byTrigger: Object.fromEntries(x.byTrigger) })),
   stories: Object.fromEntries(storyRows.map(([id, ...r]) => [id, r])),
+  learn: learnArg || null,
   romance: { firstConfession: romanceLog.firstConfession, firstDating: romanceLog.firstDating, dating: Object.fromEntries(romanceLog.dating) },
   never,
 };

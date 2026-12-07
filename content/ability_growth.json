@@ -56,5 +56,5 @@
     "ELITE": 76,
     "LEGENDARY": 78
   },
-  "knack": { "perLevel": 0.25, "maxLevel": 5, "pointsPerLevel": 2, "aiPerWeek": 0.3 }
+  "knack": { "perLevel": 0.25, "maxLevel": 5, "pointsPerLevel": 2, "aiPerWeek": 0.1 }
 }
