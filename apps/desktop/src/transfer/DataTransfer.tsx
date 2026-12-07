@@ -139,7 +139,7 @@ export function DataTransfer({
           const r = await api.importArt(f.name, now().toISOString());
           // The assistant GM's pictures may have come with it (T9-08).
           void reloadAssistantArt(lib);
-          const head = t('transfer.artImported', { added: r.added, known: r.known, presets: r.presets, templates: r.templates }) + (r.collab ? ` ${t('transfer.collabImported', { n: r.collab })}` : '');
+          const head = t('transfer.artImported', { added: r.added, known: r.known, presets: r.presets, templates: r.templates }) + (r.collab ? ` ${t('transfer.collabImported', { n: r.collab })}` : '') + (r.scenes ? ` ${t('transfer.scenesImported', { n: r.scenes })}` : '');
           return r.skipped.length ? `${head} ${t('transfer.artSkipped', { n: r.skipped.length, list: r.skipped.slice(0, 5).join(' / ') })}` : head;
         });
       case 'save': {

@@ -9,7 +9,7 @@ import { mondayOf, venueChoice, venueScene, venueStates, type VenueCandidate, ty
 import type { VenueId, VenuePlace } from '@etoile/content';
 import { parseSeed } from '@etoile/engine';
 import { turnState, type SqlExecutor } from '@etoile/persistence';
-import type { ActionData, EventLine, EventOutcome, EventView, VenueSceneView, VenueView } from '../ipc/protocol.ts';
+import type { ActionData, EventLine, EventOutcome, EventView, SceneCatalog, SceneCharacterView, VenueSceneView, VenueView } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { advanceDay, calendarData } from './day.ts';
 import { addAffinity, castView, drawEvent, eventSettings, eventView, fill } from './events.ts';
@@ -128,8 +128,31 @@ async function sceneInput(db: SqlExecutor, visit: { date: string; slot: string; 
 /** The visit of this slot still waiting for its choice. */
 async function pendingVisit(db: SqlExecutor) {
   const calendar = await calendarData(db);
-  const [r] = await db.query('SELECT visit_id, date, slot, venue, player_id FROM venue_visits WHERE date = ? AND slot = ? AND accepted = 1 AND choice IS NULL ORDER BY visit_id DESC LIMIT 1', [calendar.date, calendar.slot]);
-  return r ? { id: Number(r['visit_id']), date: String(r['date']), slot: String(r['slot']), venue: String(r['venue']) as VenueId, playerId: Number(r['player_id']) } : undefined;
+  const [r] = await db.query('SELECT visit_id, date, slot, venue, player_id, photo_hash FROM venue_visits WHERE date = ? AND slot = ? AND accepted = 1 AND choice IS NULL ORDER BY visit_id DESC LIMIT 1', [calendar.date, calendar.slot]);
+  return r
+    ? { id: Number(r['visit_id']), date: String(r['date']), slot: String(r['slot']), venue: String(r['venue']) as VenueId, playerId: Number(r['player_id']), ...(r['photo_hash'] !== null ? { photo: String(r['photo_hash']) } : {}) }
+    : undefined;
+}
+
+/** A main character as the scene photos know her (T13-03). */
+function sceneCharacter(key: string): SceneCharacterView | undefined {
+  const c = content().characters.find((x) => x.id === key);
+  return c ? { key: c.id, name: c.nicknameJa, firstName: c.firstName, lastName: c.lastName } : undefined;
+}
+
+/**
+ * The scene photos' mains and the spots the save's fan-service setting shows (ADR-018, docs/11 §12).
+ * @see docs/11 §12
+ */
+export async function sceneCatalog(db: SqlExecutor): Promise<SceneCatalog> {
+  const settings = await eventSettings(db);
+  const mains = content().characters.filter((c) => c.role === 'MAIN');
+  return {
+    characters: mains.flatMap((c) => sceneCharacter(c.id) ?? []),
+    venues: settings.display === 'MINIMAL'
+      ? []
+      : content().venues.venues.filter((v) => v.tier <= settings.fanService).map((v) => ({ id: v.id, name: v.nameJa, tier: v.tier, location: v.location })),
+  };
 }
 
 /** The scene on the stage (docs/02 §11.13): the four lines and the choice, until chosen. */
@@ -139,6 +162,13 @@ export async function venueSceneView(db: SqlExecutor): Promise<VenueSceneView | 
   const v = content().venues.venues.find((x) => x.id === visit.venue)!;
   const cast = await castView(db, { A: `P${visit.playerId}` });
   const s = venueScene(await sceneInput(db, visit), content().sceneLines);
+  const [c] = await db.query('SELECT content_key FROM characters WHERE player_id = ?', [visit.playerId]);
+  const character = c ? sceneCharacter(String(c['content_key'])) : undefined;
+  // The photo of her last visit there: not shown twice in a row when they start over (docs/11 §12).
+  const [last] = await db.query(
+    'SELECT photo_hash FROM venue_visits WHERE player_id = ? AND venue = ? AND visit_id < ? AND photo_hash IS NOT NULL ORDER BY visit_id DESC LIMIT 1',
+    [visit.playerId, visit.venue, visit.id],
+  );
   return {
     venue: v.id,
     title: v.nameJa,
@@ -146,7 +176,19 @@ export async function venueSceneView(db: SqlExecutor): Promise<VenueSceneView | 
     cast,
     lines: s.lines.map((l) => line(l, cast, v.nameJa)),
     choices: s.choices.map((c) => ({ id: c.id, text: fill(c.textJa.replaceAll('{spot}', v.nameJa), cast), ...(c.decline ? { decline: true } : {}) })),
+    ...(character ? { character } : {}),
+    ...(visit.photo ? { photo: visit.photo } : {}),
+    ...(last ? { lastPhoto: String(last['photo_hash']) } : {}),
+    visit: `${(await turnState(db)).masterSeed}|${visit.date}|${visit.slot}|${visit.id}`,
   };
+}
+
+/** Records the photo the waiting scene shows (docs/08 §9 `photo_hash`; chosen on screen from art.db). */
+export async function setVenuePhoto(db: SqlExecutor, hash: string): Promise<void> {
+  if (!/^[0-9a-f]{64}$/.test(hash)) throw new Error('not a picture hash');
+  const visit = await pendingVisit(db);
+  if (!visit) return;
+  await db.execBatch([{ sql: 'UPDATE venue_visits SET photo_hash = ? WHERE visit_id = ?', params: [hash, visit.id] }]);
 }
 
 const line = (l: { speaker: string; textJa: string; expression?: string }, cast: EventView['cast'], spot: string): EventLine => ({

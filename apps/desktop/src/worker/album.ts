@@ -6,6 +6,7 @@
 import type { SqlExecutor } from '@etoile/persistence';
 import type { AlbumData } from '../ipc/protocol.ts';
 import { content } from './content.ts';
+import { sceneCatalog } from './venues.ts';
 
 /** @see docs/02 §11.12 */
 export async function albumData(db: SqlExecutor): Promise<AlbumData> {
@@ -38,5 +39,6 @@ export async function albumData(db: SqlExecutor): Promise<AlbumData> {
             return { id: String(r['event_id']), date: String(r['first_date']), times: Number(r['times']), ...(title ? { title } : {}) };
           }),
       })),
+    scenes: await sceneCatalog(db),
   };
 }

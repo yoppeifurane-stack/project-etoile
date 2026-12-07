@@ -2523,3 +2523,65 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* ===== The scene photos (ADR-018, docs/11 §12, T13-03): the photo fills the picture's room; without
+   one, the way to make one sits at the picture's top right; the album's tab marks the unseen NEW. ===== */
+.ds-home .stage-picture .stage-scene-photo {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center 20%;
+}
+.ds-home .scene-photo-make {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 2px solid var(--ds-rim);
+  border-radius: 999px;
+  color: var(--ds-violet-2);
+  background: rgba(255, 255, 255, 0.92);
+  font-weight: 800;
+}
+.scene-photo-actions,
+.scene-album-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+.scene-photo-pair {
+  font-weight: 800;
+}
+.scene-album li > button {
+  position: relative;
+}
+.scene-album img {
+  object-fit: cover;
+}
+.scene-new {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 0 8px;
+  border-radius: 999px;
+  color: #3a2a00;
+  background: var(--gold);
+  font-size: 0.8rem;
+  font-weight: 900;
+}
+.scene-new-count {
+  margin-left: 8px;
+  padding: 0 8px;
+  border-radius: 999px;
+  color: #3a2a00;
+  background: var(--gold);
+  font-size: 0.85rem;
+  font-weight: 900;
+}

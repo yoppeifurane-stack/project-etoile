@@ -88,6 +88,7 @@ import type {
   ScheduleData,
   PlaybookData,
   RosterData,
+  SceneCharacterView,
 } from './ipc/protocol.ts';
 import { Gameplan } from './tactics/Gameplan.tsx';
 import { MatchViewer } from './match/MatchViewer.tsx';
@@ -106,6 +107,7 @@ import { saveMainFromFile } from './players/BulkAdd.tsx';
 import { useArt } from './art/library.ts';
 import { refreshHomeCollab } from './home/background.ts';
 import { AlbumCollabContext, type AlbumCollabApi } from './album/AlbumCollab.tsx';
+import { SceneCharactersContext } from './album/ScenePhotos.tsx';
 import { Practice } from './training/Practice.tsx';
 import { Contracts } from './contracts/Contracts.tsx';
 import { FreeAgents } from './contracts/FreeAgents.tsx';
@@ -1215,6 +1217,7 @@ export function App({
                   onOuting={(partner, spot) => act(async () => (await jobs.run({ kind: 'stageAction', action: 'OUTING', partner, spot })).data)}
                   onVenue={(venue, partner) => act(async () => (await jobs.run({ kind: 'visitVenue', venue, partner })).data)}
                   onVenueChoice={(choice) => act(async () => (await jobs.run({ kind: 'chooseVenue', ...(choice ? { choice } : {}) })).data)}
+                  onVenuePhoto={(hash) => void jobs.run({ kind: 'venuePhoto', hash }).catch(() => {})}
                   onChoose={(choice) => act(async () => (await jobs.run({ kind: 'chooseEvent', ...(choice ? { choice } : {}) })).data)}
                   onDismiss={() => setOutcome(null)}
                 />
@@ -1300,6 +1303,22 @@ export function App({
         : null,
     [learning, jobs, art],
   );
+  // The mains as the bulk add reads scene photos' names by (T13-03), once a game is open.
+  const [sceneCharacters, setSceneCharacters] = useState<readonly SceneCharacterView[] | null>(null);
+  useEffect(() => {
+    if (screen.name !== 'game' || !jobs) {
+      setSceneCharacters(null);
+      return;
+    }
+    let live = true;
+    void jobs
+      .run({ kind: 'sceneCatalog' })
+      .then((r) => live && setSceneCharacters(r.data.characters))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [screen.name, jobs]);
   const alert = error && <p role="alert">{t('error.generic', { message: error })}</p>;
   // The worker could not load (T10-01): say so over everything, with the one way out.
   if (broken)
@@ -1321,11 +1340,13 @@ export function App({
     return (
       <CollabArtContext.Provider value={collabArt}>
         <AlbumCollabContext.Provider value={albumCollab}>
-          <div className="app-game">
-            {body}
-            {alert}
-            <FxPlayer />
-          </div>
+          <SceneCharactersContext.Provider value={sceneCharacters}>
+            <div className="app-game">
+              {body}
+              {alert}
+              <FxPlayer />
+            </div>
+          </SceneCharactersContext.Provider>
         </AlbumCollabContext.Provider>
       </CollabArtContext.Provider>
     );

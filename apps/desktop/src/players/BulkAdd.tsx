@@ -13,6 +13,7 @@ import {
   initialCrops,
   inspectImage,
   isEventOutfit,
+  parseSceneFilename,
   parseTargetKey,
   targetKey,
   unnamedChoices,
@@ -28,6 +29,7 @@ import { ArtImage } from '../art/ArtImage.tsx';
 import { defaultMainSlots, prepareSlots } from '../art/slots.ts';
 import { readBytes } from './VisualTab.tsx';
 import { CollabArtContext, collabIdOf } from '../learning/CollabSheet.tsx';
+import { SceneCharactersContext } from '../album/ScenePhotos.tsx';
 import { Button, Picker } from '../ui/controls.tsx';
 
 const ACCEPT = 'image/png,image/jpeg,image/webp';
@@ -126,6 +128,7 @@ export function BulkAdd({
 }) {
   const lib = useArt();
   const collabArt = useContext(CollabArtContext);
+  const sceneCharacters = useContext(SceneCharactersContext);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [over, setOver] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -136,8 +139,20 @@ export function BulkAdd({
       const read: { name: string; time: number; asset?: ArtAsset; error?: string }[] = [];
       // A collab picture (`collab_<id>.png`, T12-09) goes into its request, not into a slot.
       let collabs = 0;
+      // A scene photo (`名_姓_場所_番号.png`, T13-03) goes to the scene photos, not into a slot.
+      let scenes = 0;
       const missing: string[] = [];
       for (const f of files) {
+        const scene = sceneCharacters ? parseSceneFilename(f.name, sceneCharacters) : undefined;
+        if (scene) {
+          try {
+            await lib.sceneImport(await readBytes(f), scene.key, scene.venue, scene.number, now());
+            scenes++;
+          } catch (e) {
+            read.push({ name: f.name, time: f.lastModified, error: String(e) });
+          }
+          continue;
+        }
         const id = collabArt ? collabIdOf(f.name) : null;
         if (collabArt && id !== null) {
           try {
@@ -169,7 +184,8 @@ export function BulkAdd({
         })),
       );
       let k = 0;
-      if (collabs > 0 || missing.length > 0) setMessage([...(collabs > 0 ? [t('bulkAdd.collab', { n: collabs })] : []), ...missing.map((n) => t('bulkAdd.collabMissing', { name: n }))].join(' '));
+      if (collabs > 0 || scenes > 0 || missing.length > 0)
+        setMessage([...(collabs > 0 ? [t('bulkAdd.collab', { n: collabs })] : []), ...(scenes > 0 ? [t('bulkAdd.scenes', { n: scenes })] : []), ...missing.map((n) => t('bulkAdd.collabMissing', { name: n }))].join(' '));
       if (read.length === 0) {
         setRows(null);
         return;

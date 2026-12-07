@@ -7,7 +7,7 @@ import { mondayOf } from '@etoile/core';
 import { browserSaveStore } from '../save-slots/browser-store.ts';
 import { runJob } from './jobs.ts';
 import { content } from './content.ts';
-import type { ActionData, DayData, FinanceData, StageData } from '../ipc/protocol.ts';
+import type { ActionData, DayData, FinanceData, SceneCatalog, StageData } from '../ipc/protocol.ts';
 
 const require = createRequire(import.meta.url);
 const dist = dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
@@ -51,6 +51,13 @@ describe('intimate spots (ADR-018)', () => {
       expect(scene.lines.map((l) => l.speaker)).toEqual(['NARRATION', 'A', 'A', 'GM']);
       expect(scene.choices.filter((c) => c.decline)).toHaveLength(1);
       expect((await stage()).venueScene).toEqual(scene);
+      // The scene photo (T13-03): filed by her content key; the one shown is kept for the visit.
+      expect(scene.character?.key).toMatch(/^[a-z]+$/);
+      expect(scene.photo).toBeUndefined();
+      const photo = 'a'.repeat(64);
+      await runJob({ kind: 'venuePhoto', hash: photo }, db);
+      expect((await stage()).venueScene?.photo).toBe(photo);
+      await expect(runJob({ kind: 'venuePhoto', hash: '../x' }, db)).rejects.toThrow();
       const r = ((await runJob({ kind: 'chooseVenue', choice: 'warm' }, db)) as { data: ActionData }).data;
       const A = content().relationship.affinity;
       expect(r.outcome?.lines[0]).toMatchObject({ kind: 'AFFINITY', points: A.M + A.S });
@@ -82,6 +89,10 @@ describe('intimate spots (ADR-018)', () => {
       ((await runJob({ kind: 'advanceDay' }, db)) as { data: DayData }).data;
     }
     // The recovery facility: ordering the next level books its cost; at level 2 the pool opens.
+    // The scene photos' catalog: the mains, and every spot at fan service 3.
+    const cat = ((await runJob({ kind: 'sceneCatalog' }, db)) as { data: SceneCatalog }).data;
+    expect(cat.venues.map((v) => v.id)).toEqual(['sauna', 'pool', 'jacuzzi', 'massage', 'nightpool', 'spa']);
+    expect(cat.characters.some((c) => c.key === 'eva' && c.firstName === 'Eva')).toBe(true);
     const f = ((await runJob({ kind: 'finance' }, db)) as { data: FinanceData }).data;
     expect(f.recovery).toMatchObject({ level: 1, max: 4, upkeep: 0, venues: ['サウナ'] });
     const g = ((await runJob({ kind: 'upgradeRecovery' }, db)) as { data: FinanceData }).data;
@@ -101,5 +112,7 @@ describe('intimate spots (ADR-018)', () => {
       s = ((await runJob({ kind: 'stage' }, db)) as { data: StageData }).data;
     }
     expect([...s.venues!.facility, ...s.venues!.outside].every((v) => v.locked === 'FAN_SERVICE' && v.present.length === 0)).toBe(true);
+    // No place's photos are shown either (docs/11 §12).
+    expect(((await runJob({ kind: 'sceneCatalog' }, db)) as { data: SceneCatalog }).data.venues).toEqual([]);
   });
 });
