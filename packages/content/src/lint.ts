@@ -59,6 +59,7 @@ import { PERSONALITIES } from './schemas/generation.ts';
 import { CalendarSchema, type Calendar } from './schemas/calendar.ts';
 import { CharacterSchema, type CharacterDef } from './schemas/character.ts';
 import { checkEvents } from './eventLint.ts';
+import { findOldSetting } from './setting.ts';
 import { GlossarySchema, TutorialSchema, type Glossary } from './schemas/help.ts';
 import { EVENT_LOCATIONS, CostumesSchema, DatesSchema, EventPackSchema, MemorialPromptsSchema, type Costumes, RelationshipSchema, type Dates, type EventDef, type EventPack, type MemorialPrompts, type Relationship } from './schemas/events.ts';
 import { AssetManifestSchema, AssetPromptsSchema, AssetScenesSchema, AssetVocabularySchema, type AssetVocabulary } from './schemas/assets.ts';
@@ -797,5 +798,5 @@ function analyze(files: readonly ContentFile[]): {
     ...termNames.filter((n, i) => termNames.indexOf(n) !== i).map((n) => ({ where: n, message: 'the term (or alias) is used twice' })),
   ].map((x) => ({ severity: 'error' as const, file: 'glossary.ja.json', ...x }));
   const vocabIssues = checkVocabDecks(VOCAB_DECKS.map((f) => ({ file: f, deck: parsed.single[f] as VocabDeck | undefined })));
-  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues, ...talkIssues, ...assetIssues, ...dateIssues, ...costumeIssues, ...checkCollab(loaded.collab, loaded.characters.filter((ch) => ch.role === 'MAIN')), ...glossaryIssues, ...vocabIssues], loaded };
+  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues, ...talkIssues, ...assetIssues, ...dateIssues, ...costumeIssues, ...checkCollab(loaded.collab, loaded.characters.filter((ch) => ch.role === 'MAIN')), ...glossaryIssues, ...vocabIssues, ...findOldSetting(files)], loaded };
 }

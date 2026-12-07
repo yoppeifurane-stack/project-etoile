@@ -43,3 +43,4 @@ export * from './schemas/calendar.ts';
 export * from './schemas/events.ts';
 export * from './schemas/help.ts';
 export { checkEvents, type EventIssue } from './eventLint.ts';
+export * from './setting.ts';
