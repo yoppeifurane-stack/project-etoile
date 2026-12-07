@@ -1,6 +1,6 @@
 /**
  * T5-08: learning points used in the game — the two phases across learning.db and the save, the
- * effects, the weekly limits, and the refund of a refused use.
+ * effects, the limits on targets (no weekly limit since T12-19), and the refund of a refused use.
  * @see docs/02 §10.6, docs/08 §11.1
  */
 import { createRequire } from 'node:module';
@@ -18,13 +18,13 @@ const require = createRequire(import.meta.url);
 const dist = dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
 const sqlJs = initSqlJs({ locateFile: (f: string) => join(dist, f) });
 
-async function setup(points: { IT?: number; TD?: number; MP?: number }) {
+async function setup(points: number) {
   const store = browserSaveStore(await sqlJs);
   const db = store.executor;
   const learn = store.learning!;
   await runJob({ kind: 'newGame', masterSeed: '20270301', difficulty: 'VETERAN', now: '2027-03-01T10:00:00Z' }, db);
   await migrateLearning(learn);
-  await learn.execBatch(Object.entries(points).map(([k, v]) => ({ sql: 'UPDATE wallet SET balance = ? WHERE point_type = ?', params: [v, k] })));
+  await learn.execBatch([{ sql: `UPDATE wallet SET balance = ? WHERE point_type = 'PT'`, params: [points] }]);
   const api = usesApi(learn, db, {
     uses: async () => ((await runJob({ kind: 'learningUses' }, db)) as { data: LearningUsesData }).data,
     spend: async (job: LearningSpendJob) => (await runJob(job, db)) as unknown as { ok: boolean; reason?: string; growth?: GrowthUp },
@@ -34,11 +34,17 @@ async function setup(points: { IT?: number; TD?: number; MP?: number }) {
 
 describe('learning point uses (T5-08)', () => {
   it('special training: +150 exp to each skill of the group; the wallet and both records', async () => {
-    const { db, learn, api } = await setup({ IT: 100 });
+    const { db, learn, api } = await setup(100);
     const data = await api.load();
-    expect(data.weekly).toEqual({ IT: 5, TD: 2, MP: 2 });
     expect(data.menus).toContain('ACCURACY');
     const qb = data.players.find((p) => p.position === 'QB')!;
+    // her card (T12-19): the OVR and its rank, the face; each skill's room to the cap
+    expect(qb.ovr).toBeGreaterThan(0);
+    expect(qb.ovrRank).toMatch(/^[SABCDEFG]$/);
+    expect(qb.portrait.seed).toBeGreaterThan(0);
+    expect(data.club.colors.primary).toMatch(/^#/);
+    expect(Object.values(data.training.players[qb.id]!).every((x) => x.room >= 0)).toBe(true);
+    expect(Object.values(data.training.players[qb.id]!).some((x) => x.room > 0)).toBe(true);
     const before = await db.query('SELECT exp_json FROM player_attribute_exp WHERE player_id = ?', [qb.id]);
     const exp0 = before[0] ? (JSON.parse(String(before[0]['exp_json'])) as Record<string, number>) : {};
     const [a0] = await db.query('SELECT SAC, MAC, DAC FROM player_attributes WHERE player_id = ?', [qb.id]);
@@ -54,11 +60,11 @@ describe('learning point uses (T5-08)', () => {
       expect(grown.flatMap((g) => g.ups.map((u) => u.key)).includes(a)).toBe(rose);
     }
     for (const u of grown.flatMap((g) => g.ups).filter((x) => ['SAC', 'MAC', 'DAC'].includes(x.key))) expect(u).toMatchObject({ trained: true, to: Number(a1![u.key]), from: Number(a0![u.key]) });
-    expect((await walletBalances(learn)).IT).toBe(70);
+    expect((await walletBalances(learn)).PT).toBe(70);
     expect(await learn.query(`SELECT status FROM wallet_ledger WHERE reason = 'SPEND'`)).toEqual([{ status: 'CONFIRMED' }]);
     expect(await db.query('SELECT action, status, amount FROM learning_spends')).toEqual([{ action: 'SPECIAL_TRAINING', status: 'APPLIED', amount: 30 }]);
     const again = await api.load();
-    expect(again.used.IT).toBe(1);
+    expect(await db.query('SELECT point_type FROM learning_spends')).toEqual([{ point_type: 'PT' }]);
     // the preview (T10-07): the skills' experience after the use, their values and the next costs
     expect(again.training.exp).toBe(150);
     expect(again.training.menus['ACCURACY']).toEqual(content().development.practice.menus.ACCURACY);
@@ -67,7 +73,7 @@ describe('learning point uses (T5-08)', () => {
   }, 60_000);
 
   it('special training with the experience nearly full: it rises on the spot (T12-05)', async () => {
-    const { db, api } = await setup({ IT: 100 });
+    const { db, api } = await setup(100);
     const data = await api.load();
     const qb = data.players.find((p) => p.position === 'QB')!;
     const [r] = await db.query('SELECT exp_json FROM player_attribute_exp WHERE player_id = ?', [qb.id]);
@@ -86,26 +92,31 @@ describe('learning point uses (T5-08)', () => {
     expect(sac.rank).toMatch(/^[SABCDEFG]$/);
   }, 60_000);
 
-  it('TD twice a week: chemistry +5 and familiarity +4; the third is refused and refunded', async () => {
-    const { db, learn, api } = await setup({ TD: 200 });
+  it('no weekly limit (T12-19): chemistry +5 and familiarity +4, again and again, to 100', async () => {
+    const { db, learn, api } = await setup(200);
     const data = await api.load();
     const unit = data.chemistry.find((c) => c.kind === 'OL')!;
     expect(await api.spend('CHEMISTRY', { kind: 'OL' })).toBe('OK');
     expect((await api.load()).chemistry.find((c) => c.kind === 'OL')!.value).toBeGreaterThan(unit.value + 4);
     expect(await api.spend('FAMILIARITY', { side: 'DEF' })).toBe('OK');
     expect((await api.load()).familiarity.DEF).toBe(Math.min(100, data.familiarity.DEF + 4));
-    expect(await api.spend('FAMILIARITY', { side: 'OFF' })).toBe('WEEKLY_LIMIT');
-    expect((await walletBalances(learn)).TD).toBe(200 - 40 - 50);
+    expect(await api.spend('FAMILIARITY', { side: 'DEF' })).toBe('OK');
+    expect((await api.load()).familiarity.DEF).toBe(Math.min(100, data.familiarity.DEF + 8));
+    expect((await walletBalances(learn)).PT).toBe(200 - 40 - 50 - 50);
     expect(await learn.query(`SELECT status FROM wallet_ledger WHERE reason = 'SPEND' ORDER BY entry_id`)).toEqual([
       { status: 'CONFIRMED' },
       { status: 'CONFIRMED' },
-      { status: 'CANCELLED' },
+      { status: 'CONFIRMED' },
     ]);
-    expect((await db.query('SELECT COUNT(*) AS n FROM learning_spends'))[0]).toEqual({ n: 2 });
+    expect((await db.query('SELECT COUNT(*) AS n FROM learning_spends'))[0]).toEqual({ n: 3 });
+    // the cap of 100 stays: familiarity at 100 is not a target (refused and refunded)
+    await db.execBatch([{ sql: 'UPDATE teams SET scheme_fam_off = 100 WHERE is_user = 1' }]);
+    expect(await api.spend('FAMILIARITY', { side: 'OFF' })).toBe('BAD_TARGET');
+    expect((await walletBalances(learn)).PT).toBe(200 - 40 - 50 - 50);
   }, 60_000);
 
-  it('MP: a fan event; staff training once a season; a bad target and a short wallet cost nothing', async () => {
-    const { learn, api } = await setup({ MP: 300 });
+  it('a fan event; staff training once a season; a bad target and a short wallet cost nothing', async () => {
+    const { learn, api } = await setup(300);
     const data = await api.load();
     expect(await api.spend('FAN_EVENT', {})).toBe('OK');
     expect((await api.load()).popularity).toBe(Math.min(100, data.popularity + 3));
@@ -114,14 +125,16 @@ describe('learning point uses (T5-08)', () => {
     const rating = Object.keys(coach.ratings).find((r) => coach.ratings[r]! < 100)!;
     expect(await api.spend('STAFF_TRAINING', { staffId: coach.id, rating })).toBe('OK');
     expect((await api.load()).staff.find((s) => s.id === coach.id)!.trained).toBe(true);
-    expect((await walletBalances(learn)).MP).toBe(300 - 60 - 120);
-    expect(await api.spend('FAN_EVENT', {})).toBe('WEEKLY_LIMIT');
-    await learn.execBatch([{ sql: `UPDATE wallet SET balance = 10 WHERE point_type = 'IT'` }]);
+    expect((await walletBalances(learn)).PT).toBe(300 - 60 - 120);
+    expect(await api.spend('STAFF_TRAINING', { staffId: coach.id, rating })).toBe('ALREADY_TRAINED');
+    expect((await walletBalances(learn)).PT).toBe(300 - 60 - 120);
+    expect(await api.spend('FAN_EVENT', {})).toBe('OK');
+    await learn.execBatch([{ sql: `UPDATE wallet SET balance = 10 WHERE point_type = 'PT'` }]);
     expect(await api.spend('SPECIAL_TRAINING', { playerId: data.players[0]!.id, menu: 'SPEED' })).toBe('SHORT');
   }, 60_000);
 
   it('coach teaching (T5-09): a programme, then the taught ability held as inherited (ID~ for the engine)', async () => {
-    const { db, api } = await setup({ IT: 500 });
+    const { db, api } = await setup(500);
     await api.load(); // makes the staff
     const [club] = await db.query('SELECT team_id, abbr FROM teams WHERE is_user = 1');
     const tid = Number(club!['team_id']);
@@ -161,7 +174,7 @@ describe('learning point uses (T5-08)', () => {
   }, 120_000);
 
   it('overcoming (T5-09): only a red ability of the club; the week rolls it once more', async () => {
-    const { db, api } = await setup({ IT: 500 });
+    const { db, api } = await setup(500);
     const [club] = await db.query('SELECT team_id FROM teams WHERE is_user = 1');
     const [qb] = await db.query(`SELECT player_id FROM players WHERE team_id = ? AND position = 'QB' AND status = 'ACTIVE' ORDER BY player_id LIMIT 1`, [Number(club!['team_id'])]);
     const qbId = Number(qb!['player_id']);
@@ -182,7 +195,7 @@ describe('learning point uses (T5-08)', () => {
 
 describe('knacks (T6-11)', () => {
   it("an event's knack goes to the chosen ability; at Lv5 the special training teaches it", async () => {
-    const { db, api } = await setup({ IT: 100 });
+    const { db, api } = await setup(100);
     const { addKnack, knackCandidates } = await import('./knacks.ts');
     const roster = async () => ((await runJob({ kind: 'roster' }, db)) as { data: import('../ipc/protocol.ts').RosterData }).data;
     const p = (await roster()).players.find((x) => x.growth.knackChoices.length >= 2)!;
@@ -211,7 +224,7 @@ describe('knacks (T6-11)', () => {
 
 describe('the week\'s growth (T10-08)', () => {
   it('a played week lists the user\'s rises, the biggest first, marked where the special training went', async () => {
-    const { db, api } = await setup({ IT: 200 });
+    const { db, api } = await setup(200);
     // on to a week with practice (the off-season has none)
     let phase = '';
     for (let i = 0; i < 12 && (phase === '' || phase === 'OFFSEASON'); i++) phase = ((await runJob({ kind: 'advanceTurn', auto: true }, db)) as { data: AdvanceData }).data.phase;

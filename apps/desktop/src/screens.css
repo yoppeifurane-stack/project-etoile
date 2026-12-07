@@ -2469,3 +2469,85 @@
   line-height: 1.5;
   user-select: text;
 }
+/* ===== Picking the player of a use of points (T12-19, §4.15): the team's row cards ===== */
+.use-pick {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.use-pick-heading {
+  margin: 0;
+  font-size: 1rem;
+}
+.use-pick-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.use-pick-row .team-row-open {
+  min-height: 64px;
+}
+.use-pick-row.picked .team-row-open {
+  border-color: var(--ds-violet-2);
+  background: var(--ds-violet-soft);
+  box-shadow: 0 0 0 2px var(--ds-violet-2) inset;
+}
+.use-pick-skills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 8px;
+  margin-top: 2px;
+  font-size: 0.8rem;
+}
+.use-pick-reds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin-top: 2px;
+  font-size: 0.8rem;
+}
+.use-pick-skill {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.use-pick-skill-name {
+  margin-right: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.use-pick-skill-name {
+  color: var(--ds-ink-2);
+}
+.use-pick-room,
+.use-pick-chance {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  color: var(--ds-ink-2);
+  font-size: 0.8rem;
+}
+.use-pick-room b,
+.use-pick-chance {
+  color: var(--ds-ink);
+  font-weight: 800;
+}
+.use-pick-meter {
+  display: inline-flex;
+  gap: 2px;
+}
+.use-pick-meter span {
+  width: 14px;
+  height: 8px;
+  border-radius: 4px;
+  background: #d6cbe6;
+}
+.use-pick-meter .on {
+  background: var(--ds-violet-2);
+}
+.use-pick-room.room-NONE b {
+  color: var(--ds-danger);
+}

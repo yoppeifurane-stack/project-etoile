@@ -6,7 +6,7 @@
  */
 import { CARD_STATES } from './schedule.ts';
 import { answerPoints, type BonusStrength, type RewardConfig } from './rewards.ts';
-import { MODE_POINTS, type Mode, type PointType } from './types.ts';
+import type { Mode } from './types.ts';
 
 export type Cefr = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
 
@@ -72,11 +72,10 @@ export function dayGoal(answeredToday: number, waiting: number, cfg: { readonly 
   return { done: answeredToday, target: answeredToday + waiting, met: false };
 }
 
-/** A form's button (T12-07): its cards today, the points' type, and what they would bring. */
+/** A form's button (T12-07): its cards today and the points they would bring (one kind since T12-19). */
 export interface ModeOffer {
   readonly mode: Mode;
   readonly cards: number;
-  readonly type: PointType;
   /** The points if every card were answered right (Good), within what is left of the day's cap. */
   readonly points: number;
 }
@@ -96,7 +95,7 @@ export function modeOffers(
 ): ModeOffer[] {
   return modes.map((mode) => {
     const mine = cards.filter((c) => c.mode === mode);
-    const raw = mine.reduce((s, c) => s + answerPoints({ mode, rating: 'GOOD', wasDue: !c.isNew, wasNew: c.isNew }, cfg).points, 0);
-    return { mode, cards: mine.length, type: MODE_POINTS[mode], points: Math.round(Math.min(raw, Math.max(0, capLeft)) * cfg.strength[strength]) };
+    const raw = mine.reduce((s, c) => s + answerPoints({ mode, rating: 'GOOD', wasDue: !c.isNew, wasNew: c.isNew }, cfg), 0);
+    return { mode, cards: mine.length, points: Math.round(Math.min(raw, Math.max(0, capLeft)) * cfg.strength[strength]) };
   });
 }

@@ -3,11 +3,10 @@
  * of the session, and one or two uses of the points the user can afford now.
  * @see docs/06_ui_ux.md §4.15, docs/02_gdd.md §10
  */
-import type { PointType } from '@etoile/learning';
 import learningJson from '../../../../content/learning.json';
 
-/** `content/learning.json` `uses.actions`: each use's kind of points and its cost. */
-const ACTIONS = learningJson.uses.actions as Readonly<Record<string, { readonly type: string; readonly cost: number }>>;
+/** `content/learning.json` `uses.actions`: each use's cost. */
+const ACTIONS = learningJson.uses.actions as Readonly<Record<string, { readonly cost: number }>>;
 
 /** One answer of a session (an accent slip counts as right, as in learning.db). */
 export interface Answered {
@@ -41,30 +40,23 @@ export function summarize(log: readonly Answered[], ms: number): SessionSummary 
 
 export interface UseSuggestion {
   readonly action: string;
-  readonly type: PointType;
   readonly cost: number;
 }
 
-const ORDER: readonly PointType[] = ['IT', 'TD', 'MP'];
-
 /**
- * Up to `max` uses to suggest: the kinds earned most in the session first, in each the cheapest
- * use the wallet can pay for (one a kind).
+ * Up to `max` uses to suggest after a session that earned points (one kind since T12-19): the
+ * cheapest uses the wallet can pay for, in cost order.
  */
 export function suggestUses(
-  wallet: Readonly<Record<PointType, number>>,
-  earned: Readonly<Record<PointType, number>>,
-  actions: Readonly<Record<string, { readonly type: string; readonly cost: number }>> = ACTIONS,
+  wallet: { readonly PT: number },
+  earned: number,
+  actions: Readonly<Record<string, { readonly cost: number }>> = ACTIONS,
   max = 2,
 ): UseSuggestion[] {
-  const kinds = [...ORDER].filter((k) => earned[k] > 0).sort((a, b) => earned[b] - earned[a] || ORDER.indexOf(a) - ORDER.indexOf(b));
-  const out: UseSuggestion[] = [];
-  for (const type of kinds) {
-    const cheapest = Object.entries(actions)
-      .filter(([, a]) => a.type === type && a.cost <= wallet[type])
-      .sort(([ia, a], [ib, b]) => a.cost - b.cost || (ia < ib ? -1 : 1))[0];
-    if (cheapest) out.push({ action: cheapest[0], type, cost: cheapest[1].cost });
-    if (out.length >= max) break;
-  }
-  return out;
+  if (earned <= 0) return [];
+  return Object.entries(actions)
+    .filter(([, a]) => a.cost <= wallet.PT)
+    .sort(([ia, a], [ib, b]) => a.cost - b.cost || (ia < ib ? -1 : 1))
+    .slice(0, max)
+    .map(([action, a]) => ({ action, cost: a.cost }));
 }

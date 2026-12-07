@@ -51,11 +51,9 @@ export const LearningSchema = z.strictObject({
       max: z.number().min(0),
       first: z.number().min(0),
     }),
-    /** A type's wallet cap; above it, points go into étoiles at overflowRate:1. */
+    /** The wallet's cap (one kind of points since T12-19); above it, points go into étoiles at overflowRate:1. */
     walletCap: z.number().positive(),
     overflowRate: z.number().positive(),
-    /** Exchange between types at exchangeRate:1. */
-    exchangeRate: z.number().positive(),
     /** The setting "learning bonus": × on what is earned (DISPLAY_ONLY 0). */
     strength: z.strictObject({
       STANDARD: z.number().min(0),
@@ -82,20 +80,14 @@ export const LearningSchema = z.strictObject({
   /** Collab tickets (ADR-016, docs/02 §10.11, T12-08): one per this many learning points earned. */
   collab: z.strictObject({ pointsPerTicket: z.number().int().positive() }),
   /**
-   * Uses in the game (T5-08, docs/02 §10.6): uses a game week by type, and each action's type,
-   * cost and size (`exp` a skill, `gain` points, `weeks` sooner or long, `prospects` at once,
+   * Uses in the game (T5-08, docs/02 §10.6): each action's cost (in the one kind of points, no
+   * weekly limit since T12-19, ADR-019) and size (`exp` a skill, `gain` points, `weeks` sooner or long, `prospects` at once,
    * `chance` of a roll).
    */
   uses: z.strictObject({
-    weekly: z.strictObject({
-      IT: z.number().int().min(0),
-      TD: z.number().int().min(0),
-      MP: z.number().int().min(0),
-    }),
     actions: z.record(
       z.string(),
       z.strictObject({
-        type: z.enum(['IT', 'TD', 'MP']),
         cost: z.number().positive(),
         exp: z.number().positive().optional(),
         gain: z.number().positive().optional(),

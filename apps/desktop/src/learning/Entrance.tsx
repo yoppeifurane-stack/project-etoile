@@ -10,7 +10,7 @@ import type { DayGoal, FrenchRank, Mode, ModeOffer } from '@etoile/learning';
 import { Icon } from '../ui/icons/index.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { playSe } from '../stage/audio.ts';
-import { TYPE_ICON } from './Uses.tsx';
+import { POINT_ICON } from './Uses.tsx';
 
 const tk = (k: string) => t(k as MessageKey);
 
@@ -49,7 +49,7 @@ export function GoalBar({ goal }: { goal: DayGoal }) {
   );
 }
 
-/** A big button per form asked: its cards today, the points' type and what they would bring. */
+/** A big button per form asked: its cards today and the points they would bring (one kind, T12-19). */
 export function ModeButtons({ offers, onStart }: { offers: readonly ModeOffer[]; onStart: (mode: Mode) => void }) {
   return (
     <div className="learn-modes-big">
@@ -57,8 +57,8 @@ export function ModeButtons({ offers, onStart }: { offers: readonly ModeOffer[];
         <button key={o.mode} type="button" className="learn-mode-button" disabled={o.cards === 0} onClick={() => onStart(o.mode)}>
           <span className="learn-mode-name">{tk(`learn.mode.${o.mode}`)}</span>
           <span className="learn-mode-cards">{t('learn.offer.cards', { n: o.cards })}</span>
-          <span className={`learn-mode-points type-${o.type}`}>
-            <Icon name={TYPE_ICON[o.type]} size={16} /> {t('learn.offer.points', { type: o.type, n: o.points })}
+          <span className="learn-mode-points">
+            <Icon name={POINT_ICON} size={16} /> {t('learn.offer.points', { n: o.points })}
           </span>
         </button>
       ))}

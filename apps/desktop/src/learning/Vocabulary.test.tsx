@@ -21,7 +21,7 @@ async function setup() {
 }
 
 describe('learning screen (T5-07)', () => {
-  it('a session: the first word, a right answer earns 3 IT and shows the word', async () => {
+  it('a session: the first word, a right answer earns 3 points and shows the word', async () => {
     const api = await setup();
     render(<Vocabulary api={api} voice={silent} />);
     await screen.findByText('今日：復習 0枚・新しいカード 15枚');
@@ -33,7 +33,7 @@ describe('learning screen (T5-07)', () => {
     expect(right).toBeTruthy();
     fireEvent.click(right!);
     await screen.findByText('✔ 正解');
-    await screen.findByText('+3 IT');
+    await screen.findByText('+3ポイント');
     fireEvent.click(screen.getByRole('button', { name: '次へ' }));
     await waitFor(() => expect(screen.queryByText('✔ 正解')).toBeNull());
   });
@@ -122,8 +122,9 @@ describe('the entrance (T12-07)', () => {
     // Without a voice the listening form is not offered.
     expect(screen.queryByRole('button', { name: /^聞いて意味を選ぶ/ })).toBeNull();
     expect(recog.textContent).toMatch(/今日 \d+枚/);
-    expect(recog.textContent).toMatch(/IT \+\d+/);
-    expect(screen.getByRole('button', { name: /空所に入る語を選ぶ/ }).textContent).toMatch(/MP/);
+    expect(recog.textContent).toMatch(/\+\d+ポイント/);
+    // One kind of points (T12-19): no kind on the button, only the points.
+    expect(screen.getByRole('button', { name: /空所に入る語を選ぶ/ }).textContent).not.toMatch(/IT|TD|MP/);
     // The first rank is recorded silently: no rank-up on the first visit.
     expect(screen.queryByRole('dialog')).toBeNull();
     expect((await api.rank()).seen).toBe('A1');

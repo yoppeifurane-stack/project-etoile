@@ -18,6 +18,8 @@ export interface DevHooks {
   pickCollabToday(): Promise<boolean>;
   /** The intimate spots open on the game (ADR-018): fan service 3, the mains at level 4, recovery Lv4. */
   openIntimateSpots(): Promise<boolean>;
+  /** Puts `n` learning points in the wallet (T12-19), for the uses' player cards. */
+  grantPoints(n: number): Promise<boolean>;
 }
 
 /** Puts the hooks on `globalThis.__etoileDev` (the development server only). */
@@ -28,6 +30,12 @@ export function installDevHooks(learning: SqlExecutor | null | undefined, game?:
       const per = learningNumbers.collab.pointsPerTicket;
       const now = new Date();
       await learning.execBatch(await collabCredit(learning, per * n, { now: now.toISOString(), localDate: localDateOf(now) }, per));
+      return true;
+    },
+    async grantPoints(n) {
+      await learning.execBatch([
+        { sql: "INSERT INTO wallet (point_type, balance, lifetime_earned) VALUES ('PT', ?, ?) ON CONFLICT(point_type) DO UPDATE SET balance = balance + excluded.balance, lifetime_earned = lifetime_earned + excluded.lifetime_earned", params: [n, n] },
+      ]);
       return true;
     },
     async pickCollabToday() {

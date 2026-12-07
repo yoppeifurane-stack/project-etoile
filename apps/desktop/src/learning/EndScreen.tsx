@@ -7,7 +7,7 @@
 import { useRef } from 'react';
 import type { PartnerLine } from '@etoile/content';
 import { KeyNext } from '../a11y/KeyNext.tsx';
-import { withArticle, type PointType, type VocabItem } from '@etoile/learning';
+import { withArticle, type VocabItem } from '@etoile/learning';
 import type { EventOutcome } from '../ipc/protocol.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { fmt } from './Card.tsx';
@@ -18,6 +18,7 @@ import type { PartnerApi } from './Partner.tsx';
 import { PartnerStage } from './PartnerStage.tsx';
 import type { PartnerSize } from './partnerTalk.ts';
 import type { SessionSummary, UseSuggestion } from './endSummary.ts';
+import { POINT_ICON } from './Uses.tsx';
 
 const tk = (k: string) => t(k as MessageKey);
 
@@ -39,7 +40,8 @@ export function EndScreen({
   size = 'large',
 }: {
   summary: SessionSummary;
-  earned: Readonly<Record<PointType, number>>;
+  /** The points the session earned (one kind since T12-19). */
+  earned: number;
   items: ReadonlyMap<string, VocabItem>;
   suggestions: readonly UseSuggestion[];
   /** Tomorrow's reviews (undefined while it is counted). */
@@ -72,16 +74,14 @@ export function EndScreen({
           </p>
           {/* The points earned, big, counting up (T11-05): what the session brought, felt. */}
           <ul className="learn-end-points">
-            {(['IT', 'TD', 'MP'] as const).map((k) => (
-              <li key={k} className={`point-tile ${earned[k] > 0 ? 'gain' : 'none'}`} aria-label={`${k} +${fmt(earned[k])}`}>
-                <span className="point-kind" aria-hidden="true">
-                  {k}
-                </span>
-                <b className="big-num" aria-hidden="true">
-                  +<CountUp to={earned[k]} format={fmt} />
-                </b>
-              </li>
-            ))}
+            <li className={`point-tile ${earned > 0 ? 'gain' : 'none'}`} aria-label={t('learn.end.points', { n: fmt(earned) })}>
+              <span className="point-kind" aria-hidden="true">
+                <Icon name={POINT_ICON} size={18} /> {t('learn.points')}
+              </span>
+              <b className="big-num" aria-hidden="true">
+                +<CountUp to={earned} format={fmt} />
+              </b>
+            </li>
           </ul>
           {example && (
             <p className="learn-end-example">
@@ -126,7 +126,7 @@ export function EndScreen({
               <h4>{t('learn.end.suggest')}</h4>
               <ul className="learn-end-suggest">
                 {suggestions.map((s) => (
-                  <li key={s.action}>{t('learn.end.suggestUse', { name: tk(`uses.${s.action}.name`), type: s.type, cost: s.cost })}</li>
+                  <li key={s.action}>{t('learn.end.suggestUse', { name: tk(`uses.${s.action}.name`), cost: s.cost })}</li>
                 ))}
               </ul>
             </>

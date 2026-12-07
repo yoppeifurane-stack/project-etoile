@@ -9,9 +9,9 @@ import type { SqlExecutor } from '../index.ts';
 const n = (v: unknown) => Number(v ?? 0);
 
 /** Points of a day (after the cap), by type, and what counts against the cap. */
-export async function dayPoints(db: SqlExecutor, localDate: string): Promise<{ IT: number; TD: number; MP: number; capped: number; reviews: number }> {
+export async function dayPoints(db: SqlExecutor, localDate: string): Promise<{ points: number; capped: number; reviews: number }> {
   const [r] = await db.query('SELECT * FROM daily_learning WHERE local_date = ?', [localDate]);
-  return { IT: n(r?.['points_it']), TD: n(r?.['points_td']), MP: n(r?.['points_mp']), capped: n(r?.['capped']), reviews: n(r?.['reviews']) };
+  return { points: n(r?.['points']), capped: n(r?.['capped']), reviews: n(r?.['reviews']) };
 }
 
 export interface DeckRow {

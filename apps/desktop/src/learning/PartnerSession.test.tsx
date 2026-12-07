@@ -129,7 +129,7 @@ describe('the end of a session (T9-05)', () => {
     fireEvent.click(screen.getByRole('button', { name: '5分' }));
     await screen.findByText('être');
     fireEvent.click(screen.getAllByRole('button').find((b) => /^\d～である$/.test(b.textContent ?? ''))!);
-    await screen.findByText('+3 IT');
+    await screen.findByText('+3ポイント');
     fireEvent.click(screen.getByRole('button', { name: '次へ' }));
     await waitFor(() => expect(screen.queryByText('✔ 正解')).toBeNull());
     fireEvent.click(screen.getByRole('button', { name: 'やめる' }));
@@ -137,7 +137,7 @@ describe('the end of a session (T9-05)', () => {
     await screen.findByRole('region', { name: '今日の学習の終わり' });
     expect(screen.getByText('正答率 100%（1 / 1）')).toBeTruthy();
     expect(screen.getByText(/^学習時間 \d+分\d+秒$/)).toBeTruthy();
-    expect(screen.getByLabelText('IT +3')).toBeTruthy();
+    expect(screen.getByLabelText('ポイント +3')).toBeTruthy();
     expect(shown()).toBe('art://smile');
     await screen.findByText(/^END fr/);
     await screen.findByText(/明日の復習：\d+枚/);

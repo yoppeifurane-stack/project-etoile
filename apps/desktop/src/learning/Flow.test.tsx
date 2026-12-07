@@ -42,7 +42,7 @@ describe('the flow of a session (T9-04)', () => {
     expect(screen.getByText('1 / 15')).toBeTruthy();
     expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('0');
     expect(screen.getByText('今日の学習')).toBeTruthy();
-    expect(screen.getByText('+3 IT')).toBeTruthy();
+    expect(screen.getByText('+3ポイント')).toBeTruthy();
   });
 
   it('the keys: a number answers, Enter goes on, Space hears the word again', async () => {
@@ -52,7 +52,7 @@ describe('the flow of a session (T9-04)', () => {
     await screen.findByText('être');
     key(String(rightIndex() + 1));
     await screen.findByText('✔ 正解');
-    await screen.findByText('+3 IT');
+    await screen.findByText('+3ポイント');
     said.length = 0;
     key(' ');
     expect(said).toEqual(['être']);
@@ -85,7 +85,7 @@ describe('the flow of a session (T9-04)', () => {
     swipe();
     expect(screen.getByText('1 / 15')).toBeTruthy();
     fireEvent.click(choices()[rightIndex()]!);
-    await screen.findByText('+3 IT');
+    await screen.findByText('+3ポイント');
     swipe();
     await waitFor(() => expect(screen.getByText('2 / 15')).toBeTruthy());
   });
@@ -99,7 +99,7 @@ describe('the flow of a session (T9-04)', () => {
     fireEvent.click(await screen.findByRole('button', { name: '5分' }));
     await screen.findByText('être');
     fireEvent.click(choices()[rightIndex()]!);
-    await screen.findByText('+3 IT');
+    await screen.findByText('+3ポイント');
     expect(screen.getByText('1 / 15')).toBeTruthy();
     await waitFor(() => expect(screen.getByText('2 / 15')).toBeTruthy(), { timeout: 2000 });
   });
@@ -123,7 +123,7 @@ describe('the flow of a session (T9-04)', () => {
     fireEvent.click(screen.getByRole('button', { name: '5分' }));
     await screen.findByText('être');
     fireEvent.click(choices()[rightIndex()]!);
-    await screen.findByText('+3 IT');
+    await screen.findByText('+3ポイント');
     key('Escape');
     fireEvent.click(screen.getByRole('button', { name: '終える' }));
     await screen.findByRole('region', { name: '今日の学習の終わり' });
