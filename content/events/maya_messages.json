@@ -1,0 +1,515 @@
+{
+  "id": "maya_messages",
+  "events": [
+    {
+      "id": "msg_maya_01",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "七時のスタジアム",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Il est sept heures et je suis déjà au stade ! Incroyable, non ?",
+        "textJa": "まだ7時なのに、もうスタジアムにいるよ！ すごくない？",
+        "replies": [
+          {
+            "textFr": "Bravo, Maya ! Très bien !",
+            "textJa": "すごい、マヤ！ えらい！",
+            "right": true,
+            "reactionJa": "えへへ、でしょ！ 明日も……たぶん来る！"
+          },
+          {
+            "textFr": "Bonne nuit, dors bien.",
+            "textJa": "おやすみ、ぐっすり寝てね。",
+            "reactionJa": "まだ朝だよ！ せっかく起きたのに、寝かせないで！"
+          },
+          {
+            "textFr": "Le train est en retard.",
+            "textJa": "電車が遅れてる。",
+            "reactionJa": "電車？ わたしは走ってきたよ。RBだもん！"
+          }
+        ],
+        "words": [
+          "heure:heures",
+          "déjà",
+          "stade",
+          "incroyable",
+          "bravo"
+        ]
+      }
+    },
+    {
+      "id": "msg_maya_02",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "モンマルトルのクレープ",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Je mange une crêpe au chocolat à Montmartre. C'est délicieux !",
+        "textJa": "モンマルトルでチョコのクレープ食べてる。デリシュー！",
+        "replies": [
+          {
+            "textFr": "Je n'aime pas le sport.",
+            "textJa": "スポーツは好きじゃない。",
+            "reactionJa": "え、急に？ ……クレープの話だよ、GM！"
+          },
+          {
+            "textFr": "Miam ! Garde-moi un morceau !",
+            "textJa": "おいしそう！ ひとくち残しておいて！",
+            "right": true,
+            "reactionJa": "えー、もう半分食べちゃった。……でも残りはGMの分ね。まかせて！"
+          },
+          {
+            "textFr": "Le musée est fermé.",
+            "textJa": "美術館は閉まってる。",
+            "reactionJa": "美術館には行かないってば！ 今日はクレープの日！"
+          }
+        ],
+        "words": [
+          "crêpe",
+          "chocolat",
+          "délicieux",
+          "garder:garde",
+          "morceau"
+        ]
+      }
+    },
+    {
+      "id": "msg_maya_03",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "勝った夜はパーティー",
+      "when": {
+        "result": [
+          "W"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "On a gagné ! Ce soir, on fait la fête avec toute l'équipe !",
+        "textJa": "勝ったー！ 今夜はチームのみんなでパーティーだよ！",
+        "replies": [
+          {
+            "textFr": "Dommage, la prochaine fois.",
+            "textJa": "残念、次こそだね。",
+            "reactionJa": "負けてないよ!? 勝ったの！ さては寝ぼけてるでしょ。"
+          },
+          {
+            "textFr": "Je cherche mon parapluie.",
+            "textJa": "傘を探してる。",
+            "reactionJa": "傘？ 今夜はパーティーだよ、GM！"
+          },
+          {
+            "textFr": "Super ! J'arrive tout de suite !",
+            "textJa": "やった！ すぐ行く！",
+            "right": true,
+            "reactionJa": "そうこなくっちゃ！ にぎやかなテーブル、GMの席もとっとくね！"
+          }
+        ],
+        "words": [
+          "gagner:gagné",
+          "soir",
+          "fête",
+          "équipe",
+          "tout de suite"
+        ]
+      }
+    },
+    {
+      "id": "msg_maya_04",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "負けた日の約束",
+      "when": {
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "On a perdu… Mais demain, je cours encore plus vite. Promis !",
+        "textJa": "負けちゃった……。でも明日は、もっと速く走る。約束！",
+        "replies": [
+          {
+            "textFr": "Je crois en toi, Maya.",
+            "textJa": "マヤならできるって信じてる。",
+            "right": true,
+            "reactionJa": "……うん。ありがと、GM。元気出た！"
+          },
+          {
+            "textFr": "Félicitations pour la victoire !",
+            "textJa": "勝利おめでとう！",
+            "reactionJa": "勝ってないってば……。でもGMらしいや。ふふ、ちょっと元気出た。"
+          },
+          {
+            "textFr": "J'ai acheté du pain.",
+            "textJa": "パンを買った。",
+            "reactionJa": "パン？ ……あとでひとくちちょうだい。それで立ち直る！"
+          }
+        ],
+        "words": [
+          "perdre:perdu",
+          "demain",
+          "courir:cours",
+          "vite",
+          "croire:crois"
+        ]
+      }
+    },
+    {
+      "id": "msg_maya_05",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "新しいステップ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "J'ai une nouvelle danse pour le prochain touchdown ! Tu veux voir la vidéo ?",
+        "textJa": "次のタッチダウン用の新しいダンス、できたよ！ 動画、見たい？",
+        "replies": [
+          {
+            "textFr": "Non, je n'ai pas faim.",
+            "textJa": "ううん、おなかすいてない。",
+            "reactionJa": "おなかの話じゃないよ！ ……あとで何か食べよっか。"
+          },
+          {
+            "textFr": "Il fait froid dehors.",
+            "textJa": "外は寒いね。",
+            "reactionJa": "寒いならいっしょに踊ろ！ あったまるよ！"
+          },
+          {
+            "textFr": "Oui, montre-moi !",
+            "textJa": "うん、見せて！",
+            "right": true,
+            "reactionJa": "まかせて！ 右、右、左、くるっ。……今度はGMも踊るんだよ？"
+          }
+        ],
+        "words": [
+          "nouveau:nouvelle",
+          "danse",
+          "prochain",
+          "voir",
+          "montrer:montre"
+        ]
+      }
+    },
+    {
+      "id": "msg_maya_06",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "今夜、考えてたこと",
+      "when": {
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 3
+        }
+      },
+      "fanService": 0,
+      "romance": 1,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Ce soir, je pense à toi. Merci d'être là pour l'équipe… et pour moi.",
+        "textJa": "今夜はなんだか、GMのこと考えてた。チームのために……それと、わたしのためにいてくれて、ありがと。",
+        "replies": [
+          {
+            "textFr": "Le bus part à huit heures.",
+            "textJa": "バスは8時に出るよ。",
+            "reactionJa": "バスの時間じゃなくて！ ……もう、照れ隠し？"
+          },
+          {
+            "textFr": "Ça me touche. Merci, Maya.",
+            "textJa": "うれしいな。ありがとう、マヤ。",
+            "right": true,
+            "reactionJa": "……えへへ。言っちゃった。おやすみ、GM！"
+          },
+          {
+            "textFr": "Je préfère le thé.",
+            "textJa": "紅茶のほうが好き。",
+            "reactionJa": "飲み物の話してないよ！ ……でも今度、いっしょに飲も。"
+          }
+        ],
+        "words": [
+          "soir",
+          "penser:pense",
+          "merci",
+          "équipe"
+        ]
+      }
+    },
+    {
+      "id": "msg_maya_07",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "マレ地区で迷子",
+      "when": {
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 90,
+      "message": {
+        "textFr": "Je suis perdue dans le Marais ! Mais j'ai trouvé une super boulangerie.",
+        "textJa": "マレ地区で迷子！ でもね、すっごいパン屋さん見つけた。",
+        "replies": [
+          {
+            "textFr": "Je suis à la gare.",
+            "textJa": "駅にいるよ。",
+            "reactionJa": "GMも迷子？ ……あ、違うか。ふふ。"
+          },
+          {
+            "textFr": "Envoie-moi une photo !",
+            "textJa": "写真送って！",
+            "right": true,
+            "reactionJa": "はい、送った！ 見て、このパンの山！"
+          },
+          {
+            "textFr": "Bonne chance pour l'examen.",
+            "textJa": "試験がんばってね。",
+            "reactionJa": "試験はないよ！ あるのはパンだけ！"
+          }
+        ],
+        "words": [
+          "se perdre:perdue",
+          "trouver:trouvé",
+          "boulangerie",
+          "envoyer:envoie",
+          "photo"
+        ]
+      }
+    },
+    {
+      "id": "msg_maya_08",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "運河の屋台",
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Il y a des stands de nourriture au Canal Saint-Martin. On y va ensemble, le prochain jour libre ?",
+        "textJa": "サン・マルタン運河に屋台が出てるんだって。次のオフの日、いっしょに行こうよ！",
+        "replies": [
+          {
+            "textFr": "Je n'aime pas les chats.",
+            "textJa": "猫は苦手。",
+            "reactionJa": "ねこ？ 屋台の話だよ、GM！"
+          },
+          {
+            "textFr": "J'ai déjà fini mon livre.",
+            "textJa": "もう本を読み終えた。",
+            "reactionJa": "読書もいいけど……食べ歩きもいいよ？ 返事、待ってる！"
+          },
+          {
+            "textFr": "D'accord, j'ai faim !",
+            "textJa": "いいよ、おなかすいた！",
+            "right": true,
+            "reactionJa": "そうこなくっちゃ！ 約束ね。おなか空かせてきてよ！"
+          }
+        ],
+        "words": [
+          "ensemble",
+          "jour",
+          "libre",
+          "faim"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "food_stall"
+        }
+      }
+    },
+    {
+      "id": "msg_maya_09",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "観覧車に乗りたい",
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Je veux monter dans la grande roue ! Tu viens au parc d'attractions avec moi ?",
+        "textJa": "観覧車に乗りたい！ 遊園地、いっしょに来てくれる？",
+        "replies": [
+          {
+            "textFr": "Oui, avec plaisir !",
+            "textJa": "うん、よろこんで！",
+            "right": true,
+            "reactionJa": "やったー！ 約束！ ジェットコースターもね！"
+          },
+          {
+            "textFr": "Non, je ne suis pas malade.",
+            "textJa": "ううん、具合は悪くないよ。",
+            "reactionJa": "体調の話じゃないよ！ ……で、来てくれる？"
+          },
+          {
+            "textFr": "Il est dans la cuisine.",
+            "textJa": "台所にいるよ。",
+            "reactionJa": "誰が？ ……ふふ、遊園地の話だってば！"
+          }
+        ],
+        "words": [
+          "monter",
+          "grand:grande",
+          "parc",
+          "venir:viens",
+          "plaisir"
+        ],
+        "invite": {
+          "kind": "OUTING",
+          "spot": "amusement_park"
+        }
+      }
+    },
+    {
+      "id": "msg_maya_10",
+      "kind": "MESSAGE",
+      "trigger": "LEARNING",
+      "titleJa": "プールでひと泳ぎ",
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        }
+      ],
+      "requires": {
+        "level": {
+          "A": 2
+        }
+      },
+      "fanService": 2,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "message": {
+        "textFr": "Mes jambes sont fatiguées après la course. On nage un peu à la piscine du club demain ?",
+        "textJa": "走ったあとで脚がくたくた。明日、クラブのプールでちょっと泳がない？",
+        "replies": [
+          {
+            "textFr": "Je n'ai pas de stylo.",
+            "textJa": "ペンを持ってない。",
+            "reactionJa": "ペンはいらないよ！ 水着だけ持ってきて。"
+          },
+          {
+            "textFr": "Oui, ça va te faire du bien.",
+            "textJa": "うん、体にいいと思う。",
+            "right": true,
+            "reactionJa": "でしょ？ ぷかぷか浮かぶだけでもいいの。約束だよ！"
+          },
+          {
+            "textFr": "Le restaurant est complet.",
+            "textJa": "レストランは満席だよ。",
+            "reactionJa": "ごはんはそのあと！ まずはプールね。"
+          }
+        ],
+        "words": [
+          "jambe:jambes",
+          "fatigué:fatiguées",
+          "nager:nage",
+          "piscine",
+          "demain"
+        ],
+        "invite": {
+          "kind": "VENUE",
+          "venue": "pool"
+        }
+      }
+    }
+  ]
+}
