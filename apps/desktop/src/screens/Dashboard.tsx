@@ -8,7 +8,8 @@
  */
 import { useState, type ReactNode } from 'react';
 import { Button, Toggle } from '../ui/controls.tsx';
-import type { DashboardData } from '../ipc/protocol.ts';
+import type { DashboardData, HomeTeam } from '../ipc/protocol.ts';
+import { RankBadge } from '../ui/status.tsx';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { formatRecord, formatTurn } from '../i18n/format.ts';
 import { nextTurn } from '@etoile/core';
@@ -32,6 +33,7 @@ export function Dashboard({
   onWatch,
   onAdvance,
   busy = false,
+  ranks,
 }: {
   data: DashboardData;
   /** Watches the next game (T3-09c). */
@@ -39,6 +41,8 @@ export function Dashboard({
   /** 「次の週へ」, or with `auto` the user's game simulated too (T4-01). */
   onAdvance?: (auto: boolean) => void;
   busy?: boolean;
+  /** The team's five ranks (T12-17: off the home, shown here). */
+  ranks?: HomeTeam['ranks'] | undefined;
 }) {
   const [done, setDone] = useState<ReadonlySet<MessageKey>>(new Set());
   const n = data.nextMatch;
@@ -131,6 +135,20 @@ export function Dashboard({
         <h3>{t('dash.team')}</h3>
         <p>{t('dash.teamTsi', { tsi: data.user.tsi.toFixed(1) })}</p>
         <p>{t('dash.teamPlayers', { n: data.user.players })}</p>
+        {ranks && ranks.length > 0 && (
+          <ul className="ds-rowcards dash-ranks" aria-label={t('dash.ranks')}>
+            {ranks.map((r) => (
+              <li key={r.key} className="ds-rowcard lg-row" aria-label={t('home.rankOf', { name: tk(`home.rank.${r.key}`), rank: r.rank, value: r.value })}>
+                <span className="ds-rowcard-main" aria-hidden="true">
+                  <span className="lg-name">{tk(`home.rank.${r.key}`)}</span>
+                </span>
+                <span aria-hidden="true">
+                  <RankBadge rank={r.rank} /> <b className="ds-num">{r.value}</b>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
         <p className="help">{t('dash.teamLater')}</p>
       </section>
       <section className="card" aria-label={t('dash.news')}>

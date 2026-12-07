@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { VenueView } from '../ipc/protocol.ts';
 import { VenuePicker } from './Stage.tsx';
+import { OutingScreen } from './OutingScreen.tsx';
 
 afterEach(cleanup);
 
@@ -29,5 +30,26 @@ describe('the invitations to the intimate spots (ADR-018)', () => {
   it('below the fan-service setting: one line says why', () => {
     render(<VenuePicker venues={venues.map((v) => ({ ...v, locked: 'FAN_SERVICE' as const, present: [] }))} busy={false} onGo={() => {}} onBack={() => {}} />);
     expect(screen.getByText('設定のファンサービスを2以上にすると使えます。')).toBeTruthy();
+  });
+
+  it('the outside spots (night pool, spa) on the outing screen of cards (T12-17): who invites, above the team', () => {
+    const onVenue = vi.fn();
+    const outside: VenueView[] = [{ id: 'nightpool', name: 'ナイトプール', tier: 2, location: 'night_pool', present: [face('P1', 'サニー', true)] }];
+    render(
+      <OutingScreen
+        outing={{ partners: [], spots: [] }}
+        club={{ colors: { primary: '#123456', secondary: '#ffffff' } }}
+        time="night"
+        busy={false}
+        romance={2}
+        invites={outside}
+        onGo={() => {}}
+        onVenue={onVenue}
+        onClose={() => {}}
+      />,
+    );
+    expect(screen.getByRole('group', { name: '誘われています' }).textContent).toContain('サニーがナイトプールに誘っています');
+    fireEvent.click(screen.getByRole('button', { name: 'サニーとナイトプールへ行く' }));
+    expect(onVenue).toHaveBeenCalledWith('nightpool', 'P1');
   });
 });

@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { KEY_LAYER, choiceButtons, stepKeys, useKeyLayer } from '../a11y/keys.ts';
+import { useTapAnywhere } from '../ui/tapAnywhere.ts';
 import type { ChoiceEffect, EventLine, EventOutcome, EventView } from '../ipc/protocol.ts';
 import { Icon } from '../ui/icons/index.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
@@ -111,6 +112,8 @@ export function EventPlayer({
   const box = useRef<HTMLDivElement>(null);
   const asking = done && !!choices && !!onChoose && choices.length > 0;
   const next = !done ? () => setI(i + 1) : choices && onChoose ? (choices.length > 0 ? undefined : () => onChoose()) : onClose;
+  // A tap anywhere but on a pressable part reads on (T12-17); the ▼ stays as the mark.
+  useTapAnywhere(!done && !log, () => setI((n) => Math.min(n + 1, lines.length - 1)), i);
   useKeyLayer(KEY_LAYER.dialogue, (e) => {
     if (log) return 'pass';
     if (busy && done) return e.key === 'Enter' || e.key === ' ' || /^[1-9]$/.test(e.key) ? 'taken' : 'pass';

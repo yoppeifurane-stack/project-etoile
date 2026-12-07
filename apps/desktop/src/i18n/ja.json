@@ -2191,5 +2191,10 @@
   "league.tradeGave": "{team} が出した：{players}",
   "league.tradeYear": "{year}年",
   "report.driveSpot": "自陣ゴールから {from}yd → {to}yd",
-  "bulk.list": "対応付けの確認"
+  "bulk.list": "対応付けの確認",
+  "dash.ranks": "チームの力",
+  "contracts.lastSeason": "今季まで",
+  "outing.lover": "恋人",
+  "outing.away.INJURED": "けが",
+  "outing.with": "{name}と行く場所を選ぶ"
 }

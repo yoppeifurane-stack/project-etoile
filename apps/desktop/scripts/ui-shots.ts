@@ -212,8 +212,8 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await step(sec, async () => {
       if (!(await go(sec))) return;
       await readGuide();
-      // The dashboard opens on the stage (shot as stage-day): its team's state behind 「チームの状況」 (T11-12).
-      if (sec === 'DASHBOARD' && (await page.evaluate(() => { const b = document.querySelector<HTMLElement>('.stage-team'); b?.click(); return Boolean(b); }))) await page.waitForTimeout(500);
+      // The dashboard opens on the stage (shot as stage-day): its team's state behind 「チームの状況」 (T11-12; T12-17: the stamina band).
+      if (sec === 'DASHBOARD' && (await page.evaluate(() => { const b = document.querySelector<HTMLElement>('.home-status'); b?.click(); return Boolean(b); }))) await page.waitForTimeout(500);
       await shot(sec);
       const ts = await tabs();
       const opened = new Set(await selectedTabs());
@@ -397,6 +397,47 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
       await settle();
     }
     await shot('stage-night');
+    // T12-17: the picture fits the room the commands leave — 6, 7 (with Phase 13's 「施設へ」) and 9.
+    // The real tiles are shot as they are; the other counts hide or copy tiles, only for the layout.
+    const tiles = await page.locator('.stage-commands .ds-tile').count();
+    if (tiles >= 6) {
+      for (const want of [6, 7, 9]) {
+        await page.evaluate((want) => {
+          const nav = document.querySelector('.stage-commands');
+          if (!nav) return;
+          nav.querySelectorAll('.shot-copy').forEach((e) => e.remove());
+          const real = [...nav.querySelectorAll<HTMLElement>('.ds-tile')];
+          real.forEach((e, i) => (e.style.display = i < want ? '' : 'none'));
+          for (let i = real.length; i < want; i++) {
+            const c = real.at(-1)!.cloneNode(true) as HTMLElement;
+            c.classList.add('shot-copy');
+            c.style.display = '';
+            nav.appendChild(c);
+          }
+        }, want);
+        await page.waitForTimeout(200);
+        await shot(`home-commands-${want}`);
+      }
+      await page.evaluate(() => {
+        document.querySelectorAll('.shot-copy').forEach((e) => e.remove());
+        document.querySelectorAll<HTMLElement>('.stage-commands .ds-tile').forEach((e) => (e.style.display = ''));
+      });
+    }
+    // T12-17: the outing on its own screen — whom on picture cards, then where.
+    if (await clickText('.stage-commands button', /外出|お出かけ/)) {
+      await page.waitForTimeout(400);
+      await shot('outing-partners');
+      const card = page.locator('.outing-card:not([disabled])').first();
+      if ((await card.count()) > 0) {
+        await card.click();
+        await page.waitForTimeout(400);
+        await shot('outing-spots');
+        await clickText('.outing-screen button', '戻る');
+        await page.waitForTimeout(200);
+      }
+      await clickText('.outing-screen button', '戻る');
+      await page.waitForTimeout(300);
+    }
   });
 
   // The match: on to week 1, the team's state before it, watched, the result, then the week's growth.

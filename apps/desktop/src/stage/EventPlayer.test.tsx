@@ -6,6 +6,7 @@ import { AUTO_MS, EventPlayer, effectMarks } from './EventPlayer.tsx';
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 const lines = [
@@ -70,6 +71,36 @@ describe('the event player (T12-15)', () => {
     expect(screen.getByText('GM、少しいい？')).toBeTruthy();
     act(() => vi.advanceTimersByTime(AUTO_MS * 3));
     expect(screen.getByText('どっちがいいと思う？')).toBeTruthy();
+    expect(screen.getByRole('button', { name: '閉じる' })).toBeTruthy();
+  });
+
+  it('a tap anywhere reads on (T12-17), not on a pressable part, and not twice right after a line comes', () => {
+    let now = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    render(
+      <div>
+        <p data-testid="plain">舞台</p>
+        <EventPlayer title="t" lines={lines} busy={false} onClose={() => {}} />
+      </div>,
+    );
+    expect(screen.getByText('夜の練習場。')).toBeTruthy();
+    now += 300;
+    fireEvent.click(screen.getByTestId('plain'));
+    expect(screen.getByText('GM、少しいい？')).toBeTruthy();
+    // Right after the line: the tap waits.
+    now += 100;
+    fireEvent.click(screen.getByTestId('plain'));
+    expect(screen.getByText('GM、少しいい？')).toBeTruthy();
+    // On a button (the log): not a reading tap.
+    now += 300;
+    fireEvent.click(screen.getByRole('button', { name: 'オート' }));
+    fireEvent.click(screen.getByRole('button', { name: 'オート' }));
+    expect(screen.getByText('GM、少しいい？')).toBeTruthy();
+    fireEvent.click(document.querySelector('.event-bubble p')!);
+    expect(screen.getByText('どっちがいいと思う？')).toBeTruthy();
+    // At the last line a tap does not close it.
+    now += 300;
+    fireEvent.click(screen.getByTestId('plain'));
     expect(screen.getByRole('button', { name: '閉じる' })).toBeTruthy();
   });
 });

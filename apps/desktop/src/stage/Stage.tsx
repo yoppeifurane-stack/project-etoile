@@ -11,7 +11,6 @@ import { KEY_LAYER, choiceButtons, stepKeys, useKeyLayer } from '../a11y/keys.ts
 import { loadPrefs } from '../a11y/prefs.ts';
 import { addDays, artFor, dayKind, dayNumber, type DayAction, type SceneLocation } from '@etoile/core';
 import type { ClubRef, DashboardData, EventOutcome, EventView, StageData, StageNotice, VenueView } from '../ipc/protocol.ts';
-import { RankBadge } from '../ui/status.tsx';
 import { Button, CommandTile } from '../ui/controls.tsx';
 import { MoraleBadge, NameTag, SpeechBubble, StaminaGauge, WeekBadge, WeekStrip, type PlanDay } from '../ui/game.tsx';
 import { t, type MessageKey } from '../i18n/index.ts';
@@ -20,6 +19,7 @@ import { useOneScreen } from '../ui/PagedFlow.tsx';
 import { Icon, type IconName } from '../ui/icons/index.ts';
 import { Portrait } from '../players/Portrait.tsx';
 import { Showcase } from './Showcase.tsx';
+import { OutingScreen } from './OutingScreen.tsx';
 import { formatTurn } from '../i18n/format.ts';
 import { playSe } from './audio.ts';
 import { useScene, useSceneSnapshot } from '../scene/useScene.ts';
@@ -78,86 +78,34 @@ export function weekPlan(c: StageData['calendar']): PlanDay[] {
   });
 }
 
+/** Where the picture is anchored when it is cut to the room (T12-17): the face centre, else the upper middle. */
+export function focalPosition(focal: readonly [number, number] | undefined): { objectPosition: string } {
+  const [x, y] = focal ?? [0.5, 0.22];
+  const pct = (v: number) => `${Math.round(Math.min(1, Math.max(0, v)) * 1000) / 10}%`;
+  return { objectPosition: `${pct(x)} ${pct(y)}` };
+}
+
 export function StagePicture({ who, club }: { who: Pick<NonNullable<StageData['character']>, 'name' | 'portrait' | 'art' | 'jersey'>; club: Pick<ClubRef, 'colors'> }) {
   const lib = useArt();
   const art = artFor(who.art, 'MAIN');
   const [failed, setFailed] = useState<string | null>(null);
   if (art && failed !== art.hash)
-    return <img className="stage-art" src={wholeUrl(lib, art.hash)} alt={who.name} draggable={false} onError={() => setFailed(art.hash)} />;
+    return (
+      <img
+        className="stage-art stage-art-main"
+        src={wholeUrl(lib, art.hash)}
+        alt={who.name}
+        draggable={false}
+        // The face kept in sight however small the room (T12-17): the face centre set with the base picture.
+        style={focalPosition(art.focal)}
+        onError={() => setFailed(art.hash)}
+      />
+    );
   // Without her picture, the generated one in her own light (T11-03).
   return (
     <Showcase seed={who.portrait.seed} name={who.name}>
       <Portrait seed={who.portrait.seed} appearance={who.portrait.appearance} club={club} {...(who.jersey !== undefined ? { jersey: who.jersey } : {})} size={360} label={who.name} backdrop={false} />
     </Showcase>
-  );
-}
-
-/** Arranging an outing (docs/02 §11.9): whom (the main characters first), then where. */
-function OutingPicker({
-  outing,
-  venues = [],
-  onVenue,
-  partner,
-  busy,
-  onPartner,
-  onSpot,
-  onBack,
-}: {
-  outing: NonNullable<StageData['outing']>;
-  /** The outside intimate spots (ADR-018): who invites the GM there, above whom he asks. */
-  venues?: readonly VenueView[];
-  onVenue: (venue: string, partner: string) => void;
-  partner: string | undefined;
-  busy: boolean;
-  onPartner: (id: string) => void;
-  onSpot: (id: string) => void;
-  onBack: () => void;
-}) {
-  const who = outing.partners.find((p) => p.playerId === partner);
-  // The numbers or ↑↓ pick whom and where; Esc goes back (T9-07).
-  const box = useRef<HTMLDivElement>(null);
-  useKeyLayer(KEY_LAYER.dialogue, (e) => {
-    if (e.key === 'Escape') {
-      onBack();
-      return 'taken';
-    }
-    return stepKeys(e, box.current, { choices: choiceButtons(box.current?.querySelector('.outing-list') as HTMLElement | null) });
-  });
-  return (
-    <div ref={box} className="stage-dialogue outing-picker" role="dialog" aria-label={t(who ? 'outing.where' : 'outing.heading')}>
-      <p>{t(who ? 'outing.where' : 'outing.heading')}</p>
-      <div className="outing-list">
-        {who
-          ? outing.spots.map((x) => (
-              <button key={x.id} type="button" disabled={busy} onClick={() => onSpot(x.id)} aria-label={t('outing.go', { name: who.name, spot: x.name })}>
-                {x.name}
-              </button>
-            ))
-          : [
-              ...venues.flatMap((v) =>
-                v.locked
-                  ? []
-                  : v.present
-                      .filter((p) => p.invites)
-                      .map((p) => (
-                        <button key={`${v.id}:${p.playerId}`} type="button" className="unique venue-invite" disabled={busy} onClick={() => onVenue(v.id, p.playerId)} aria-label={t('venue.goWith', { name: p.name, spot: v.name })}>
-                          <span>{t('venue.invites', { name: p.name, spot: v.name })}</span>
-                        </button>
-                      )),
-              ),
-              ...outing.partners.map((p) => (
-              <button key={p.playerId} type="button" className={p.unique ? 'unique' : undefined} onClick={() => onPartner(p.playerId)}>
-                <span>{p.name}</span> <span className="muted">{p.position}・{t('outing.level', { level: p.level })}</span>
-              </button>
-              )),
-            ]}
-      </div>
-      <div className="choices">
-        <button type="button" onClick={onBack}>
-          {t(who ? 'outing.back' : 'outing.cancel')}
-        </button>
-      </div>
-    </div>
   );
 }
 
@@ -211,7 +159,6 @@ export function VenuePicker({ venues, busy, onGo, onBack }: { venues: readonly V
     </div>
   );
 }
-
 /** The day's actions' icons (T10-09). */
 const ACTION_ICON: Readonly<Record<'TALK' | 'OUTING' | 'VENUE' | 'COACHING', IconName>> = { TALK: 'bubble', OUTING: 'walk', VENUE: 'sparkle', COACHING: 'whistle' };
 
@@ -270,16 +217,18 @@ export function Stage({
   const [guideFace, setGuideFace] = useState<string | undefined>(undefined);
   const lib = useArt();
   const [line, setLine] = useState<string | undefined>(undefined);
-  /** The outing being arranged: picking the partner (no partner yet), then the spot. */
-  const [inviting, setInviting] = useState<{ partner?: string; venue?: boolean } | null>(null);
+  /** What is being arranged (T12-17): an outing on its own screen of cards, or the intimate spots' invitations (ADR-018). */
+  const [inviting, setInviting] = useState<'outing' | 'venue' | null>(null);
   const c = data.calendar;
   const event = data.event;
   const venueScene = event ? undefined : data.venueScene;
+  // The contracts ending are told on the contracts screen, not on the home (T12-17).
+  const notices = data.notices.filter((n) => n.kind !== 'CONTRACT');
   const shownOutcome = outcome && outcomeLines(outcome.outcome).length > 0 ? outcome : null;
   const playing = event ?? venueScene ?? (shownOutcome ? { cast: shownOutcome.cast } : undefined);
   const who = playing ? (eventFigure(playing, line) ?? data.character) : data.character;
-  const guiding = guide && !event && !shownOutcome && inviting === null ? guide : undefined;
-  const locked = busy || Boolean(event) || Boolean(venueScene) || Boolean(shownOutcome) || inviting !== null || Boolean(guiding);
+  const guiding = guide && !event && !shownOutcome && !inviting ? guide : undefined;
+  const locked = busy || Boolean(event) || Boolean(venueScene) || Boolean(shownOutcome) || Boolean(inviting) || Boolean(guiding);
   // An outing's event or outcome is shown at its spot.
   const place = event?.location ?? venueScene?.location ?? shownOutcome?.place;
   const scene = place ? { ...data.scene, location: place as SceneLocation, key: `${place}.${data.scene.time}.${data.scene.weather}` } : data.scene;
@@ -336,6 +285,29 @@ export function Stage({
       ) : null}
     </div>
   );
+  if (inviting === 'outing' && data.outing)
+    return (
+      <section className="stage ds-home outing-stage" data-scene={scene.key} aria-label={t('stage.heading')}>
+        {backdrop}
+        <OutingScreen
+          outing={data.outing}
+          club={user}
+          time={data.scene.time}
+          busy={busy}
+          romance={data.settings.romance}
+          {...(data.venues ? { invites: data.venues.outside } : {})}
+          onGo={(partner, spot) => {
+            setInviting(null);
+            onOuting(partner, spot);
+          }}
+          onVenue={(venue, partner) => {
+            setInviting(null);
+            onVenue?.(venue, partner);
+          }}
+          onClose={() => setInviting(null)}
+        />
+      </section>
+    );
   if (pictureOnly)
     return (
       <section className="stage picture-only" data-scene={scene.key}>
@@ -380,16 +352,16 @@ export function Stage({
           ) : null}
         </p>
       </header>
+      {/* The squad's stamina and morale; pressed, the team's state with its five ranks (T12-17). */}
       {data.team && (
-        <div className="home-status">
+        <button type="button" className="home-status" aria-label={t('stage.detail')} onClick={press(() => onOpen('DASHBOARD_DETAIL'))}>
           <StaminaGauge value={100 - data.team.fatigue} />
           <MoraleBadge level={data.team.face} />
-        </div>
+        </button>
       )}
       <WeekStrip days={weekPlan(c)} />
       <div className="stage-middle">
         {picture}
-        {data.team && <HomeTeamPanel team={data.team} onOpen={press(() => onOpen('DASHBOARD_DETAIL'))} />}
         <div className="home-tags">
           {/* The record and the cash (T10-09); read out as one line. */}
           <span className="stage-record home-tag" aria-label={t('stage.record', { turn: formatTurn(c.turnCode), w: user.wins, l: user.losses, place: user.place })}>
@@ -402,11 +374,11 @@ export function Stage({
             <span aria-hidden="true">{t('stage.standing', { place: user.place })}</span>
           </span>
           <span className="home-cash home-tag">{t('stage.cash', { cash: data.cash.toFixed(1) })}</span>
-          {data.notices.length === 0 ? (
+          {notices.length === 0 ? (
             <span className="muted home-nonotice">{t('stage.noNotices')}</span>
           ) : (
             <ul className="stage-notices" aria-label={t('stage.notices')}>
-              {data.notices.map((n, i) => (
+              {notices.map((n, i) => (
                 <li key={i}>
                   <button type="button" onClick={press(() => onOpen(n.kind === 'INJURY' ? 'ROSTER' : 'CONTRACTS'))}>
                     {NOTICE_MARK[n.kind]} {noticeText(n)}
@@ -421,7 +393,7 @@ export function Stage({
           <Icon name="image" size={20} />
         </button>
       </div>
-      {inviting?.venue && data.venues ? (
+      {inviting === 'venue' && data.venues ? (
         <VenuePicker
           venues={data.venues.facility}
           busy={busy}
@@ -430,24 +402,6 @@ export function Stage({
             onVenue?.(venue, partner);
           }}
           onBack={() => setInviting(null)}
-        />
-      ) : inviting && data.outing ? (
-        <OutingPicker
-          outing={data.outing}
-          {...(data.venues ? { venues: data.venues.outside } : {})}
-          onVenue={(venue, partner) => {
-            setInviting(null);
-            onVenue?.(venue, partner);
-          }}
-          partner={inviting.partner}
-          busy={busy}
-          onPartner={(partner) => setInviting({ partner })}
-          onSpot={(spot) => {
-            const partner = inviting.partner!;
-            setInviting(null);
-            onOuting(partner, spot);
-          }}
-          onBack={() => setInviting(inviting.partner ? {} : null)}
         />
       ) : event ? (
         <EventPlayer title={event.title} {...(event.episode !== undefined ? { episode: event.episode } : {})} lines={withPartner(event, partnerLine)} choices={event.choices} busy={busy} onSpeaker={setLine} onChoose={onChoose} />
@@ -481,7 +435,7 @@ export function Stage({
               tone={a === 'OUTING' && data.settings.romance !== 0 ? 'heart' : a === 'VENUE' ? 'heart' : 'violet'}
               label={a === 'OUTING' ? outingLabel : t(`day.action.${a}`)}
               disabled={locked || (a === 'OUTING' && !data.outing?.partners.length) || (a === 'VENUE' && !data.venues)}
-              onClick={press(() => (a === 'OUTING' ? setInviting({}) : a === 'VENUE' ? setInviting({ venue: true }) : onAction(a)))}
+              onClick={press(() => (a === 'OUTING' ? setInviting('outing') : a === 'VENUE' ? setInviting('venue') : onAction(a)))}
             />
           ))}
         <CommandTile icon="book" label={t('stage.french')} onClick={press(() => onOpen('VOCABULARY'))} />
@@ -497,27 +451,5 @@ export function Stage({
         {t('day.nextStop')}
       </Button>
     </section>
-  );
-}
-
-/**
- * The team at the home's side (ADR-016, T12-03): the five ranks, the squad's fatigue and its
- * morale's face. Pressed, the team's state (the dashboard's detail).
- * @see docs/06_ui_ux.md §4.0
- */
-function HomeTeamPanel({ team, onOpen }: { team: NonNullable<StageData['team']>; onOpen: () => void }) {
-  return (
-    <button type="button" className="stage-team" aria-label={t('stage.detail')} onClick={onOpen}>
-      <span className="home-ranks">
-        {team.ranks.map((r) => (
-          <span key={r.key} className="home-rank" aria-label={t('home.rankOf', { name: t(`home.rank.${r.key}` as MessageKey), rank: r.rank, value: r.value })}>
-            <span className="home-rank-name" aria-hidden="true">
-              {t(`home.rank.${r.key}` as MessageKey)}
-            </span>
-            <RankBadge rank={r.rank} />
-          </span>
-        ))}
-      </span>
-    </button>
   );
 }

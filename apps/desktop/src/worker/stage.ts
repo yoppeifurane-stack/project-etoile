@@ -7,7 +7,7 @@ import { addDays, dayNumber, homeTeamRatings, moraleFace, ovr, sceneKey, stageCh
 import { chosenOutfit, unlockedOutfits } from './costumes.ts';
 import { parseSeed } from '@etoile/engine';
 import { clubArt, loadTeam, playerBios, turnState, type SqlExecutor } from '@etoile/persistence';
-import type { StageData, StageNotice } from '../ipc/protocol.ts';
+import type { OutingPartner, StageData, StageNotice } from '../ipc/protocol.ts';
 import { calendarData } from './day.ts';
 import { venueSceneView, venueViews } from './venues.ts';
 import { content } from './content.ts';
@@ -31,25 +31,41 @@ export async function mainVariants(db: SqlExecutor, playerId: number): Promise<M
 }
 
 /** Whom the GM can take out (the main characters first, then by level and name) and where. §11.9 */
-async function outingChoices(db: SqlExecutor, userId: number): Promise<NonNullable<StageData['outing']>> {
+async function outingChoices(db: SqlExecutor, userId: number, abbr: string): Promise<NonNullable<StageData['outing']>> {
   const defs = new Map(content().characters.map((c) => [c.id, c]));
   const rows = await db.query(
-    `SELECT p.player_id, p.first_name, p.last_name, p.position, c.content_key, COALESCE(r.level, 1) AS level
+    `SELECT p.player_id, p.first_name, p.last_name, p.position, c.content_key, COALESCE(r.level, 1) AS level, f.value AS dating,
+            (SELECT COUNT(*) FROM injuries i WHERE i.player_id = p.player_id AND i.resolved = 0) AS hurt
        FROM players p LEFT JOIN characters c ON c.player_id = p.player_id LEFT JOIN relationships r ON r.player_id = p.player_id
+       LEFT JOIN story_flags f ON f.scope = 'P' || p.player_id AND f.flag = 'dating'
       WHERE p.team_id = ? AND p.status = 'ACTIVE'`,
     [userId],
   );
-  const partners = rows.map((r) => {
+  // Her picture on the card (T12-17): the imported one, else the generated portrait; the number.
+  const bios = await playerBios(db, abbr);
+  const arts = await clubArt(db, abbr);
+  const partners = rows.map((r): OutingPartner => {
     const def = r['content_key'] === null ? undefined : defs.get(String(r['content_key']));
+    const playerId = `P${Number(r['player_id'])}`;
+    const bio = bios.get(playerId);
+    const art = arts.get(playerId);
     return {
-      playerId: `P${Number(r['player_id'])}`,
+      playerId,
       name: def?.nicknameJa ?? `${String(r['first_name'])} ${String(r['last_name'])}`,
       position: String(r['position']),
       level: Number(r['level']),
       unique: def !== undefined,
+      portrait: { seed: bio?.portraitSeed ?? Number(r['player_id']), appearance: bio?.appearance ?? ({} as OutingPartner['portrait']['appearance']) },
+      ...(art ? { art } : {}),
+      ...(bio?.jersey !== undefined ? { jersey: bio.jersey } : {}),
+      ...(r['dating'] !== null && r['dating'] !== undefined ? { dating: true } : {}),
+      ...(Number(r['hurt']) > 0 ? { away: 'INJURED' as const } : {}),
     };
   });
-  partners.sort((a, b) => Number(b.unique) - Number(a.unique) || b.level - a.level || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  // The ones who can go first; then the main characters, the closer, the name (T6-10).
+  partners.sort(
+    (a, b) => Number(Boolean(a.away)) - Number(Boolean(b.away)) || Number(b.unique) - Number(a.unique) || b.level - a.level || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0),
+  );
   // A spot an intimate spot took over (ADR-018: the night pool) is no longer one the GM asks to.
   const taken = new Set(content().venues.venues.flatMap((v) => (v.spot ? [v.spot] : [])));
   return { partners, spots: content().dates.spots.filter((x) => !taken.has(x.id)).map((x) => ({ id: x.id, name: x.nameJa, location: x.location })) };
@@ -179,7 +195,7 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
   );
   if (Number(ending?.['n'] ?? 0) > 0) notices.push({ kind: 'CONTRACT', count: Number(ending!['n']) });
   const pending = await pendingEvent(db);
-  const outing = calendar.actionSlot && !minimal ? await outingChoices(db, userId) : undefined;
+  const outing = calendar.actionSlot && !minimal ? await outingChoices(db, userId, abbr) : undefined;
   const venues = calendar.actionSlot && !minimal ? { facility: await venueViews(db, 'FACILITY'), outside: await venueViews(db, 'OUTSIDE') } : undefined;
   const venueScene = await venueSceneView(db);
   // The memorial picture the user hung on the stage (T6-13): shown while nobody stands there.
