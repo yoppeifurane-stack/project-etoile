@@ -239,7 +239,8 @@
           "jambe:jambes",
           "lourd:lourdes",
           "demain",
-          "idée"
+          "idée",
+          "sauna"
         ]
       }
     },
@@ -288,7 +289,8 @@
           "monter:monte",
           "escalier",
           "beaucoup",
-          "haut"
+          "haut",
+          "vue"
         ]
       }
     },
@@ -388,7 +390,8 @@
         ],
         "words": [
           "calme",
-          "soir"
+          "soir",
+          "bord"
         ]
       }
     },

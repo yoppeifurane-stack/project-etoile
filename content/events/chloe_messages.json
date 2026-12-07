@@ -445,7 +445,8 @@
         "words": [
           "regarder",
           "poisson:poissons",
-          "ensemble"
+          "ensemble",
+          "aquarium"
         ],
         "invite": {
           "kind": "OUTING",
@@ -498,7 +499,8 @@
           "dos",
           "fatigué",
           "demain",
-          "matin"
+          "matin",
+          "sauna"
         ],
         "invite": {
           "kind": "VENUE",

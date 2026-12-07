@@ -102,6 +102,7 @@ const SINGLE_FILES = {
   'vocab/core_b1.json': VocabDeckSchema,
   'vocab/core_b2.json': VocabDeckSchema,
   'vocab/core_c1.json': VocabDeckSchema,
+  'vocab/paris.json': VocabDeckSchema,
   'learning.json': LearningSchema,
   'expansion.json': ExpansionSchema,
   'calendar.json': CalendarSchema,
@@ -128,7 +129,32 @@ const SINGLE_FILES = {
 type SingleName = keyof typeof SINGLE_FILES;
 
 /** The built-in decks, A1 to C1 (docs/02 §10.1, T7-10). */
-const VOCAB_DECKS = ['vocab/core_a1.json', 'vocab/core_a2.json', 'vocab/core_b1.json', 'vocab/core_b2.json', 'vocab/core_c1.json'] as const;
+const VOCAB_DECKS = ['vocab/core_a1.json', 'vocab/core_a2.json', 'vocab/core_b1.json', 'vocab/core_b2.json', 'vocab/core_c1.json', 'vocab/paris.json'] as const;
+
+/**
+ * The Paris deck (T15-06, docs/02 §10.12 の4): every word in a district that is an outing spot,
+ * every spot with its words (at least `MIN_DISTRICT`), the spots open at first are spots.
+ * @see docs/02_gdd.md §10.12 の4
+ */
+export function checkParisDeck(deck: VocabDeck | undefined, spots: readonly string[], initialOpen: readonly string[]): LintIssue[] {
+  if (!deck) return [];
+  const file = 'vocab/paris.json';
+  const known = new Set(spots);
+  const out: LintIssue[] = [];
+  const count = new Map<string, number>();
+  for (const x of deck.items) {
+    if (!x.district) out.push({ severity: 'error', file, where: `items.${x.id}`, message: 'a Paris word needs its district' });
+    else if (!known.has(x.district)) out.push({ severity: 'error', file, where: `items.${x.id}`, message: `no outing spot ${x.district}` });
+    else count.set(x.district, (count.get(x.district) ?? 0) + 1);
+  }
+  for (const s of spots)
+    if ((count.get(s) ?? 0) < MIN_DISTRICT) out.push({ severity: 'error', file, where: s, message: `the district has ${count.get(s) ?? 0} words, fewer than ${MIN_DISTRICT}` });
+  for (const s of initialOpen)
+    if (!known.has(s)) out.push({ severity: 'error', file: 'learning.json', where: 'paris.initialOpen', message: `no outing spot ${s}` });
+  return out;
+}
+/** The fewest words a district has (about 10 each, docs/02 §10.12 の4). */
+export const MIN_DISTRICT = 8;
 
 /**
  * The intimate spots' scenes (T13-02, docs/02 §11.13): every spot has its opening and her line at
@@ -243,6 +269,10 @@ export function checkVocabDecks(decks: readonly { file: string; deck: VocabDeck 
   for (const { file, deck } of decks) {
     if (!deck) continue;
     const level = file.match(/core_([a-c][12])\.json$/)?.[1];
+    // A side deck (the Paris deck, T15-06): its ranks fall among the core's (its words come in
+    // between them), so they are unique in it but not after the previous deck.
+    const side = !level;
+    const own = new Set<number>();
     if (level && deck.cefr.toLowerCase() !== level) out.push({ severity: 'error', file, where: 'cefr', message: `the deck of ${level.toUpperCase()} says ${deck.cefr}` });
     let min = Infinity;
     let max = 0;
@@ -259,12 +289,18 @@ export function checkVocabDecks(decks: readonly { file: string; deck: VocabDeck 
         out.push({ severity: 'error', file, where, message: 'a built-in word needs a frequency rank' });
         continue;
       }
+      if (side) {
+        if (own.has(x.freqRank)) out.push({ severity: 'error', file, where, message: `the rank ${x.freqRank} is used twice` });
+        own.add(x.freqRank);
+        continue;
+      }
       const r = ranks.get(x.freqRank);
       if (r) out.push({ severity: 'error', file, where, message: `the rank ${x.freqRank} is also used in ${r}` });
       ranks.set(x.freqRank, `${file} ${x.id}`);
       min = Math.min(min, x.freqRank);
       max = Math.max(max, x.freqRank);
     }
+    if (side) continue;
     if (min <= lastMax) out.push({ severity: 'error', file, where: 'items', message: `the ranks start at ${min}, not after the previous deck's ${lastMax}` });
     lastMax = Math.max(lastMax, max);
   }
@@ -813,6 +849,13 @@ function analyze(files: readonly ContentFile[]): {
     parsed.items.events.flatMap((p) => (p.data as unknown as EventPack).events.map((event) => ({ pack: p.data.id, event }))),
     VOCAB_DECKS.map((f) => parsed.single[f] as VocabDeck | undefined),
   );
-  const vocabIssues = checkVocabDecks(VOCAB_DECKS.map((f) => ({ file: f, deck: parsed.single[f] as VocabDeck | undefined })));
+  const vocabIssues = [
+    ...checkVocabDecks(VOCAB_DECKS.map((f) => ({ file: f, deck: parsed.single[f] as VocabDeck | undefined }))),
+    ...checkParisDeck(
+      parsed.single['vocab/paris.json'] as VocabDeck | undefined,
+      (parsed.single['dates.json'] as Dates | undefined)?.spots.map((x) => x.id) ?? [],
+      (parsed.single['learning.json'] as { paris?: { initialOpen: string[] } } | undefined)?.paris?.initialOpen ?? [],
+    ),
+  ];
   return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues, ...talkIssues, ...inviteIssues, ...assetIssues, ...dateIssues, ...costumeIssues, ...checkCollab(loaded.collab, loaded.characters.filter((ch) => ch.role === 'MAIN')), ...glossaryIssues, ...vocabIssues, ...messageWordIssues, ...findOldSetting(files)], loaded };
 }

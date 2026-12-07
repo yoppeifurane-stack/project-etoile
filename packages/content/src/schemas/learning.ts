@@ -90,6 +90,11 @@ export const LearningSchema = z.strictObject({
    */
   messages: z.strictObject({ every: z.number().int().positive(), chance: z.number().min(0).max(1), perSession: z.number().int().min(0), voiceShare: z.number().min(0).max(1) }),
   /**
+   * The Paris map (ADR-021, docs/02 §10.12 の4, T15-06): an outing spot opens when `share` of its
+   * district's words are learned (§10.10); the `initialOpen` ones are open from the start. 【仮決定】
+   */
+  paris: z.strictObject({ share: z.number().gt(0).max(1), initialOpen: z.array(z.string().min(1)).min(1) }),
+  /**
    * Uses in the game (T5-08, docs/02 §10.6): each action's cost (in the one kind of points, no
    * weekly limit since T12-19, ADR-019) and size (`exp` a skill, `gain` points, `weeks` sooner or long, `prospects` at once,
    * `chance` of a roll).

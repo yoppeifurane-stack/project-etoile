@@ -216,11 +216,20 @@ async function dayState(db: SqlExecutor, date: string, cfg: LearningNumbers): Pr
 /**
  * Practice cards (a locked scene on a day with no card left, T15-03): the recognition cards of the
  * words last answered right, the latest first. Answered, they count as an early practice: no
- * points, no topic (rule 9).
+ * points, no topic (rule 9). The words of `prefer` (the scene's place in the Paris deck, T15-06)
+ * come first when already met (a new word is not started by a practice).
  * @see docs/02_gdd.md §10.12 の2
  */
-export async function practiceCards(db: SqlExecutor, limit: number): Promise<QueueCard[]> {
-  const rows = await db.query(
+export async function practiceCards(db: SqlExecutor, limit: number, prefer: readonly string[] = []): Promise<QueueCard[]> {
+  const place = prefer.length
+    ? await db.query(
+        `SELECT c.*, i.freq_rank FROM vocab_cards c JOIN vocab_items i ON i.item_id = c.item_id
+          WHERE c.mode = 'RECOG' AND c.suspended = 0 AND c.state <> 0 AND c.item_id IN (${prefer.map(() => '?').join(', ')})
+          ORDER BY c.last_review DESC, c.card_id LIMIT ?`,
+        [...prefer, limit],
+      )
+    : [];
+  const recent = await db.query(
     `SELECT c.*, i.freq_rank FROM vocab_cards c JOIN vocab_items i ON i.item_id = c.item_id JOIN (
        SELECT c2.item_id, MAX(l.reviewed_at) AS at FROM review_logs l JOIN vocab_cards c2 ON c2.card_id = l.card_id
         WHERE l.correct = 1 GROUP BY c2.item_id
@@ -228,6 +237,8 @@ export async function practiceCards(db: SqlExecutor, limit: number): Promise<Que
       WHERE c.mode = 'RECOG' AND c.suspended = 0 ORDER BY r.at DESC, c.card_id LIMIT ?`,
     [limit],
   );
+  const taken = new Set(place.map((r) => n(r['card_id'])));
+  const rows = [...place, ...recent.filter((r) => !taken.has(n(r['card_id'])))].slice(0, limit);
   return rows.map((r) => ({
     cardId: n(r['card_id']),
     itemId: String(r['item_id']),

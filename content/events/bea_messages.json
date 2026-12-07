@@ -95,7 +95,8 @@
           "mère",
           "photo",
           "cheval",
-          "beau"
+          "beau",
+          "magnifique"
         ]
       }
     },
@@ -448,7 +449,8 @@
           "aimer:aime",
           "regarder",
           "poisson:poissons",
-          "ensemble"
+          "ensemble",
+          "aquarium"
         ],
         "invite": {
           "kind": "OUTING",

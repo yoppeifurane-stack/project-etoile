@@ -31,6 +31,19 @@ export async function learnedWords(db: SqlExecutor, cfg: RankConfig): Promise<nu
   return Number(r?.['n'] ?? 0);
 }
 
+/**
+ * The words of a deck learned (as `learnedWords` counts them): their item ids. The Paris map (T15-06).
+ * @see docs/02 §10.12 の4
+ */
+export async function learnedOfDeck(db: SqlExecutor, deckId: string, cfg: RankConfig): Promise<Set<string>> {
+  const rows = await db.query(
+    `SELECT c.item_id FROM vocab_cards c JOIN vocab_items i ON i.item_id = c.item_id
+      WHERE i.deck_id = ? AND c.mode = 'RECOG' AND c.suspended = 0 AND c.state = ? AND c.stability >= ?`,
+    [deckId, CARD_STATES.REVIEW, cfg.learned.minStabilityDays],
+  );
+  return new Set(rows.map((r) => String(r['item_id'])));
+}
+
 /** The rank last shown (null: never). */
 export async function rankSeen(db: SqlExecutor): Promise<Cefr | null> {
   const [r] = await db.query('SELECT french_rank_seen FROM learning_profile WHERE id = 1');

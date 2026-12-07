@@ -46,7 +46,8 @@
           "lit",
           "bonne nuit",
           "dormir:dors",
-          "commencer:commence"
+          "commencer:commence",
+          "peluche:peluches"
         ]
       }
     },
@@ -95,7 +96,8 @@
           "trouver:trouvé",
           "bon",
           "soleil",
-          "agréable"
+          "agréable",
+          "sieste"
         ]
       }
     },
@@ -392,7 +394,8 @@
           "poisson:poissons",
           "nager:nagent",
           "lentement",
-          "ensemble"
+          "ensemble",
+          "aquarium"
         ],
         "invite": {
           "kind": "OUTING",
@@ -509,7 +512,8 @@
           "dos",
           "fatigué",
           "se détendre:détend",
-          "soir"
+          "soir",
+          "jacuzzi"
         ],
         "invite": {
           "kind": "VENUE",
