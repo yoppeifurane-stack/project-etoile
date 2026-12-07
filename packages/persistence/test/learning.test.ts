@@ -43,6 +43,7 @@ import { dailyQueue, MODES, type CardMemory, type Mode } from '@etoile/learning'
 
 const root = new URL('../../../content/', import.meta.url);
 const cfg = JSON.parse(readFileSync(new URL('learning.json', root), 'utf8')) as LearningNumbers;
+const cfg0 = cfg;
 const raw = JSON.parse(readFileSync(new URL('vocab/core_a1.json', root), 'utf8')) as { id: string; name: string; cefr: string; source: string; license: string; items: DeckInput['items'] };
 const deck: DeckInput = { id: raw.id, name: raw.name, source: 'BUILTIN', cefr: raw.cefr, dataSource: raw.source, license: raw.license, items: raw.items };
 const NOW = '2027-01-05T09:00:00.000Z';
@@ -347,6 +348,8 @@ describe('collab tickets (T12-08)', () => {
 });
 
 describe('topics (T15-01, ADR-021, docs/02 §10.12)', () => {
+  // The mechanism with ten answers a topic (the tuned number lives in learning.json, T15-10).
+  const cfg = { ...cfg0, topics: { ...cfg0.topics, perTopic: 10 } };
   it('ten graded right answers make a topic with its latest three words; wrong and early answers do not count', async () => {
     const { topicState } = await import('../src/index.ts');
     const db = await learningDb();

@@ -5,7 +5,8 @@
  * list can be reached without hundreds of answers; today's picture recorded as if the goal were met;
  * the intimate spots opened (T13-05: fan service 3, every main at level 4, the recovery facility at
  * level 4) so their invitations, scene and photos can be shot; a scene locked on the stage and a
- * letter (T15-03); a message after every answer and a promise on the home (T15-04).
+ * letter (T15-03); a message after every answer and a promise on the home (T15-04); topics held
+ * (T15-02: the talks and the spots cost them, T15-10).
  * @see docs/06_ui_ux.md §9, docs/02_gdd.md §10.11
  */
 import { collabCredit, type SqlExecutor } from '@etoile/persistence';
@@ -32,6 +33,8 @@ export interface DevHooks {
   /** A promise on the home (T15-04): a main's outing to the cafe; `clearPromises` takes them away. */
   addPromise(): Promise<boolean>;
   clearPromises(): Promise<boolean>;
+  /** Tops the held topics up to the cap (T15-02), so the talks and the intimate spots can be shot. */
+  grantTopics(): Promise<boolean>;
 }
 
 /** Puts the hooks on `globalThis.__etoileDev` (the development server only). */
@@ -95,6 +98,15 @@ export function installDevHooks(learning: SqlExecutor | null | undefined, game?:
       await game.execBatch([
         { sql: "INSERT INTO promises (player_id, kind, target, made_date, expires) VALUES (?, 'OUTING', 'cafe', ?, '2099-12-31')", params: [Number(m['player_id']), String(cal['date'])] },
       ]);
+      return true;
+    },
+    async grantTopics() {
+      const [r] = await learning.query('SELECT COUNT(*) AS n FROM topics WHERE used_at IS NULL');
+      const n = Math.max(0, learningNumbers.topics.cap - Number(r?.['n'] ?? 0));
+      const now = new Date();
+      await learning.execBatch(
+        Array.from({ length: n }, () => ({ sql: "INSERT INTO topics (earned_at, local_date, words) VALUES (?, ?, '[]')", params: [now.toISOString(), localDateOf(now)] })),
+      );
       return true;
     },
     async clearPromises() {

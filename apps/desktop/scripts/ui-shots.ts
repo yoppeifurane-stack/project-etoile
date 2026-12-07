@@ -366,9 +366,11 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
 
   // An event: its lines, then its choices.
   await step('event', async () => {
+    // A talk costs a topic (T15-02): the cap held first.
+    await page.evaluate(() => (globalThis as unknown as Record<string, Record<string, () => Promise<unknown>>>)['__etoileDev']?.['grantTopics']?.());
     await home();
     for (let i = 0; i < 4 && (await page.locator('.event-dialogue').count()) === 0; i++) {
-      if (!(await clickText('.stage-commands button', '会話'))) await clickText('.stage-commands button', '次へ');
+      if (!(await clickText('.stage-commands button', /^会話/))) await clickText('.stage-commands button', '次へ');
       await page.waitForTimeout(500);
     }
     await page.locator('.event-dialogue').waitFor({ timeout: 30_000 });
@@ -445,12 +447,13 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
   // in, the scene's choices, then the album's scene photos.
   await step('intimate', async () => {
     await page.evaluate(() => (globalThis as unknown as Record<string, Record<string, () => Promise<unknown>>>)['__etoileDev']?.['openIntimateSpots']?.());
+    await page.evaluate(() => (globalThis as unknown as Record<string, Record<string, () => Promise<unknown>>>)['__etoileDev']?.['grantTopics']?.());
     await go('MATCHES');
     await home();
     await settle();
     let going = false;
     for (let i = 0; i < 14 && !going; i++) {
-      if (await clickText('.stage-commands button', '施設へ')) {
+      if (await clickText('.stage-commands button', /^施設へ/)) {
         await page.waitForTimeout(400);
         const go = page.locator('.venue-picker button.primary[aria-label$="へ行く"]');
         if ((await go.count()) > 0) {
