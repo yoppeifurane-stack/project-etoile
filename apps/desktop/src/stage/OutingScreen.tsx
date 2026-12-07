@@ -10,15 +10,12 @@ import type { SceneLocation, TimeOfDay } from '@etoile/core';
 import type { ClubRef, OutingPartner, StageData, VenueView } from '../ipc/protocol.ts';
 import { KEY_LAYER, choiceButtons, stepKeys, useKeyLayer } from '../a11y/keys.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
-import { Button, PageNav } from '../ui/controls.tsx';
+import { Button } from '../ui/controls.tsx';
 import { Icon } from '../ui/icons/index.ts';
 import { PlayerPicture } from '../players/Portrait.tsx';
 import { Hearts } from '../players/Roster.tsx';
 import { director } from '../scene/director.ts';
 import { sceneBackground } from './background.ts';
-
-/** Cards a page (3 × 3, as the team's cards). */
-export const OUTING_PAGE = 9;
 
 /** The card's words read out: her name, position, bond, the lovers' mark, why she cannot go. */
 export function partnerLabel(p: OutingPartner): string {
@@ -99,7 +96,6 @@ export function OutingScreen({
   onClose: () => void;
 }) {
   const [partner, setPartner] = useState<string | undefined>(undefined);
-  const [page, setPage] = useState(0);
   const who = outing.partners.find((p) => p.playerId === partner);
   const back = () => (who ? setPartner(undefined) : onClose());
   // The numbers or ↑↓ pick; Esc goes back (T9-07).
@@ -111,8 +107,8 @@ export function OutingScreen({
     }
     return stepKeys(e, box.current, { choices: choiceButtons(box.current?.querySelector('.outing-grid') as HTMLElement | null) });
   });
-  const pages = Math.max(1, Math.ceil(outing.partners.length / OUTING_PAGE));
-  const shown = outing.partners.slice(page * OUTING_PAGE, (page + 1) * OUTING_PAGE);
+  // T12-18: every card; the screen scrolls (no pages).
+  const shown = outing.partners;
   const title = t(who ? 'outing.where' : 'outing.heading');
   // Phase 13: the ones who ask the GM to an outside spot today, as cards above the team's.
   const asked = invites.flatMap((v) => (v.locked ? [] : v.present.filter((p) => p.invites).map((p) => ({ v, p }))));
@@ -155,7 +151,6 @@ export function OutingScreen({
               <PartnerCard key={p.playerId} p={p} club={club} onPick={() => setPartner(p.playerId)} />
             ))}
           </div>
-          <PageNav page={page} pages={pages} onPage={setPage} />
         </>
       )}
     </section>

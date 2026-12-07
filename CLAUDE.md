@@ -77,7 +77,7 @@ pnpm season [--seed 1]  # ヘッドレスで1シーズン（--seasons N で集�
 pnpm league-gen         # 生成24球団を content/league.json に（--check で一致の確認）
 pnpm bench              # 性能：1試合・1週・1シーズン（--workers N）
 pnpm test:ui            # デスクトップ UI の Vitest（pnpm check に含む）
-pnpm layout-check       # 縦（390×844）と横（1280×800）、iPhone の縦3機種で主要画面が崩れないか。iPhone はスクロールなし・44px を判定（Playwright、T6-06・T8-03・T10-10）
+pnpm layout-check       # 縦（390×844）と横（1280×800）、iPhone の縦3機種で主要画面が崩れないか。iPhone は横のはみ出しなし・44px・ホーム／イベント・会話／試合の観戦／単語の出題中が1画面を判定、ほかの画面の縦スクロールは可（Playwright、T6-06・T8-03・T10-10・T12-18）
 pnpm ui-shots --round N # UI の自己点検のスクリーンショット（3機種・全画面、docs/reports/ui-review/、T11-00）
 pnpm test:rust          # Rust（src-tauri）の単体テスト（Rust が要る）
 pnpm league-sim --seasons 30

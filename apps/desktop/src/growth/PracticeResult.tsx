@@ -13,14 +13,12 @@ import { KEY_LAYER, useKeyLayer } from '../a11y/keys.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { weekday } from '@etoile/core';
 import { PlayerPicture } from '../players/Portrait.tsx';
-import { Button, PageNav } from '../ui/controls.tsx';
+import { Button } from '../ui/controls.tsx';
 import { CountUp } from '../ui/CountUp.tsx';
 import { FaceRing, GoldMark, UpStamp } from '../ui/game.tsx';
 import { RankBadge } from '../ui/status.tsx';
 import { WeekGrowth } from './WeekGrowth.tsx';
 
-/** The players on one page (four fit the iPhone SE without scrolling, ADR-015). */
-export const PER_PAGE = 4;
 
 /** The three numbers: attributes that rose, rank changes among them. */
 export function resultCounts(ups: readonly GrowthUp[]): { abilities: number; ranks: number } {
@@ -87,13 +85,11 @@ export function PracticeResult({
   club: Pick<ClubRef, 'colors'>;
   onClose: () => void;
 }) {
-  const [page, setPage] = useState(0);
   const [all, setAll] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const title = useId();
-  const pages = Math.max(1, Math.ceil(ups.length / PER_PAGE));
-  const shown = ups.slice(page * PER_PAGE, (page + 1) * PER_PAGE);
-  const rest = ups.length - shown.length;
+  // T12-18: every player; the panel scrolls (no pages).
+  const shown = ups;
   const { abilities, ranks } = resultCounts(ups);
   useKeyLayer(KEY_LAYER.modal, (e) => {
     if (all) return 'pass';
@@ -159,12 +155,6 @@ export function PracticeResult({
             <Row key={u.playerId} u={u} club={club} />
           ))}
         </ol>
-        {pages > 1 && (
-          <div className="result-pager">
-            <span className="result-rest">{t('result.rest', { n: rest })}</span>
-            <PageNav page={page} pages={pages} onPage={setPage} />
-          </div>
-        )}
         <footer className="result-foot">
           <Button variant="secondary" onClick={() => setAll(true)}>
             {t('result.all')}

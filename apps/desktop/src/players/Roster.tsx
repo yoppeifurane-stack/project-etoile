@@ -13,7 +13,7 @@ import { t } from '../i18n/index.ts';
 import { AbilityChip, RankBadge, tk } from './parts.tsx';
 import { ConditionIcon, Gauge } from '../ui/status.tsx';
 import { PlayerPicture } from './Portrait.tsx';
-import { Button, FilterChip, PageNav, Picker } from '../ui/controls.tsx';
+import { Button, FilterChip, Picker } from '../ui/controls.tsx';
 import { FaceRing } from '../ui/game.tsx';
 import { Icon } from '../ui/icons/Icon.tsx';
 
@@ -25,10 +25,6 @@ const UNITS = {
 const POSITION_ORDER: readonly string[] = [...UNITS.OFFENSE, ...UNITS.DEFENSE, ...UNITS.SPECIAL];
 const CONDITION_ORDER = ['AWFUL', 'POOR', 'NORMAL', 'GOOD', 'GREAT'];
 
-/** The cards on one page. */
-export const CARDS_PER_PAGE = 9;
-/** The rows on one page of the list (five fit the iPhone SE without scrolling, ADR-015). */
-export const ROWS_PER_PAGE = 5;
 
 export type RosterFilter = 'ALL' | 'MAIN' | 'OFFENSE' | 'DEFENSE';
 const FILTERS: readonly RosterFilter[] = ['ALL', 'MAIN', 'OFFENSE', 'DEFENSE'];
@@ -196,17 +192,14 @@ export function Roster({
 }) {
   const [filter, setFilter] = useState<RosterFilter>('ALL');
   const [sort, setSort] = useState<SortKey>('pos');
-  const [page, setPage] = useState(0);
   const [drop, setDrop] = useState<{ p: RosterPlayer; file: File } | null>(null);
   const [overRow, setOverRow] = useState<string | null>(null);
   const [dropBusy, setDropBusy] = useState(false);
   const [dropNote, setDropNote] = useState<{ text: string; error: boolean } | null>(null);
 
   const rows = useMemo(() => rosterOrder(data.players, filter, view === 'list' ? sort : 'pos'), [data.players, filter, sort, view]);
-  const per = view === 'card' ? CARDS_PER_PAGE : ROWS_PER_PAGE;
-  const pages = Math.max(1, Math.ceil(rows.length / per));
-  const at = Math.min(page, pages - 1);
-  const shown = rows.slice(at * per, (at + 1) * per);
+  // T12-18: every player, the screen scrolls (no pages).
+  const shown = rows;
   const order = rows.map((p) => p.id);
   const open = (id: string) => onOpen(id, order);
 
@@ -259,7 +252,6 @@ export function Roster({
               pressed={filter === f}
               onClick={() => {
                 setFilter(f);
-                setPage(0);
               }}
             >
               {tk(`team.filter.${f}`)}
@@ -274,7 +266,6 @@ export function Roster({
             options={SORTS.map((k) => ({ id: k, label: tk(`team.sort.${k}`) }))}
             onChange={(k) => {
               setSort(k);
-              setPage(0);
             }}
           />
         )}
@@ -311,7 +302,6 @@ export function Roster({
           ))}
         </ul>
       )}
-      <PageNav page={at} pages={pages} onPage={setPage} />
     </section>
   );
 }

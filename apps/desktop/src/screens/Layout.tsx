@@ -41,10 +41,11 @@ export function useFitWidth(ref: RefObject<HTMLElement | null>, on: boolean, aga
     const fit = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        // The width of a page (the flow's view), else the element's own.
-        const view = root.querySelector<HTMLElement>('.paged-flow-view') ?? root;
+        // The section's own width inside its padding (T12-18: no pages; the flow's view has no box).
+        const cs = getComputedStyle(root);
+        const width = root.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
         fitting = true;
-        fitAll(root, view.clientWidth);
+        fitAll(root, width);
         fitting = false;
       });
     };
@@ -86,7 +87,7 @@ export function Layout({
 }) {
   const u = data?.user;
   const [menu, setMenu] = useState(false);
-  // On a portrait screen the section is one screen (ADR-015): paged, unless it is one by itself.
+  // The section scrolls (T12-18); a screen that is one by itself (the stage, the match, a session) is held to the height left.
   const portrait = usePortrait();
   const [fixed, setFixed] = useState(0);
   const control = useCallback((on: boolean) => setFixed((n) => n + (on ? 1 : -1)), []);
@@ -162,9 +163,9 @@ export function Layout({
           })}
         </nav>
         {/* The section's screen comes in softly (T7-03). */}
-        <div className="main screen-in" id="main" tabIndex={-1} key={section} ref={mainRef} onClick={openRow}>
+        <div className={`main screen-in${fixed > 0 ? '' : ' scrolls'}`} id="main" tabIndex={-1} key={section} ref={mainRef} onClick={openRow}>
           <FlowControl.Provider value={control}>
-            <PagedFlow enabled={portrait && fixed === 0} className={fixed > 0 ? 'fixed-screen' : ''}>
+            <PagedFlow enabled={false} className={fixed > 0 ? 'fixed-screen' : ''}>
               {children}
             </PagedFlow>
           </FlowControl.Provider>

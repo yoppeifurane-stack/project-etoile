@@ -5,7 +5,6 @@
  */
 import { createPortal } from 'react-dom';
 import { InFlow, PagedFlow } from '../ui/PagedFlow.tsx';
-import { usePortrait } from '../ui/media.ts';
 import { useEffect, useRef, useState } from 'react';
 import type { ClubRef } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
@@ -27,7 +26,6 @@ export function HelpPanel({
   onClose: () => void;
 }) {
   const [tab, setTab] = useState<'screen' | 'glossary'>(firstTab);
-  const portrait = usePortrait();
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
   const terms = searchTerms(q, cat || undefined);
@@ -42,7 +40,7 @@ export function HelpPanel({
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
   }, [onClose]);
-  // Put on the body (not under the section's pages) and, on a portrait screen, paged itself (ADR-015).
+  // Put on the body (not under the section's pages) its body scrolling under the search (T12-18).
   return createPortal(
     <InFlow.Provider value={false}>
     <div className="help-backdrop" onClick={onClose}>
@@ -90,8 +88,8 @@ export function HelpPanel({
             <span className="help">{t('help.count', { n: terms.length })}</span>
           </div>
         )}
-        {/* The guide or the terms, a page at a time on a portrait screen (the search stays above). */}
-        <PagedFlow enabled={portrait} key={`${tab}:${q}:${cat}`} className="help-body">
+        {/* The guide or the terms; they scroll under the search (T12-18). */}
+        <PagedFlow enabled={false} key={`${tab}:${q}:${cat}`} className="help-body">
           {tab === 'screen' ? (
             <div className="guide-card">
               <AssistantPortrait club={club} size={72} />
