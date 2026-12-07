@@ -95,6 +95,9 @@ export type WorkerJob =
   | { readonly kind: 'letters' }
   /** The topics' genres each of the club's characters likes (T15-08): player id → genres. */
   | { readonly kind: 'topicLikes' }
+  /** The press conference (T15-09): the chosen answers (content index per question), or skipped. */
+  | { readonly kind: 'answerPress'; readonly matchId: number; readonly answers: readonly number[] }
+  | { readonly kind: 'skipPress'; readonly matchId: number }
   | { readonly kind: 'drawMessage'; readonly n: number }
   | { readonly kind: 'answerMessage'; readonly id: number; readonly reply: number }
   | { readonly kind: 'sceneCatalog' }
@@ -701,6 +704,8 @@ export type JobResult =
   | { readonly kind: 'venuePhoto' }
   | { readonly kind: 'openScene' }
   | { readonly kind: 'letters'; readonly data: LettersData }
+  | { readonly kind: 'answerPress'; readonly data: PressResult }
+  | { readonly kind: 'skipPress' }
   | { readonly kind: 'topicLikes'; readonly data: { readonly likes: Readonly<Record<string, readonly string[]>> } }
   | { readonly kind: 'drawMessage'; readonly data: MessageView | null }
   | { readonly kind: 'answerMessage'; readonly data: MessageAnswer }
@@ -1648,6 +1653,30 @@ export interface EventView {
   readonly liked?: boolean;
 }
 
+/** The press conference after a game (T15-09, docs/02 §10.12 の7): three questions, three answers each. */
+export interface PressView {
+  readonly matchId: number;
+  readonly result: 'WIN' | 'LOSS' | 'TIE';
+  readonly opponent: string;
+  /** The club's score first, 「24-17」. */
+  readonly score: string;
+  readonly questions: readonly {
+    readonly id: string;
+    readonly textFr: string;
+    readonly textJa: string;
+    /** In a drawn order; `index` is the content's (what `answerPress` takes). */
+    readonly answers: readonly { readonly index: number; readonly textFr: string; readonly textJa: string; readonly right: boolean }[];
+  }[];
+  /** Popularity by the right answers 0–3 (`press.json`). */
+  readonly popularity: readonly number[];
+}
+
+/** What a press conference gave (T15-09): the right answers and the popularity added. */
+export interface PressResult {
+  readonly correct: number;
+  readonly popularity: number;
+}
+
 /** A locked scene or a letter (T15-03, docs/02 §10.12 の2): its title, the day it began, who it is with. */
 export interface SceneLetterView {
   readonly id: number;
@@ -1855,6 +1884,8 @@ export interface StageData {
   readonly venueScene?: VenueSceneView;
   /** The scene waiting locked on the stage (T15-03): it opens with answers to today's cards. */
   readonly lockedScene?: SceneLetterView;
+  /** The press conference after the club's last game (T15-09), until it is held or skipped. */
+  readonly press?: PressView;
   /** The promises kept now (T15-04): each goes without topics in an action slot. */
   readonly promises?: readonly PromiseView[];
 }

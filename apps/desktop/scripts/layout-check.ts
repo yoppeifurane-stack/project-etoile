@@ -722,6 +722,28 @@ async function main() {
           // On to the next week: the first growth of the season by week 1 → 2 at the latest (T10-08;
           // since T12-04 the preseason's week can already bring one).
           await page.locator('.tabbar button', { hasText: /^ホーム$/ }).click();
+          {
+            // The press conference after the game (T15-09): its card on the home (after the game night's
+            // scene, if one plays), the sheet, and a question answered.
+            for (let i = 0; i < 40 && !(await page.locator('.press-card').count()); i++) {
+              await page.evaluate(() => {
+                const box = document.querySelector('.stage-dialogue:not(.home-talk)');
+                const b = box?.querySelector<HTMLButtonElement>('.event-more') ?? [...(box?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find((x) => /^(閉じる|続ける|次へ|はじめる|わかった)/.test(x.textContent?.trim() ?? '')) ?? box?.querySelector<HTMLButtonElement>('.choices button');
+                b?.click();
+              });
+              await page.waitForTimeout(300);
+            }
+            if (await page.locator('.press-card').count()) {
+              await check('stage-press', true);
+              await page.locator('.press-card').click();
+              await page.locator('.press-sheet').waitFor({ timeout: 30_000 });
+              await check('press', false);
+              await page.locator('.press-answer').first().click();
+              await check('press-answered', false);
+              await page.locator('.press-sheet .sheet-close').click();
+              await page.locator('.press-sheet').waitFor({ state: 'detached', timeout: 30_000 });
+            } else failures.push(`${v.name}: no press conference card after week 1`);
+          }
           await page.evaluate(() => { const b = document.querySelector<HTMLElement>('.home-status'); b?.click(); return Boolean(b); });
           await page.getByRole('button', { name: /^次へ進む/ }).click({ timeout: 120_000 });
           if (!grew) await page.locator('.week-growth').waitFor({ timeout: 120_000 }).catch(() => {});

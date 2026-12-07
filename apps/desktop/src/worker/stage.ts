@@ -3,6 +3,7 @@
  * the background and the sound are asked by), who stands on it, and the notices beside it.
  * @see docs/06_ui_ux.md §4.0
  */
+import { pressView } from './press.ts';
 import { addDays, dayNumber, homeTeamRatings, moraleFace, ovr, sceneKey, stageCharacter, storyReady, stageDress, stageLocation, stageVariant, variantOutfit, type DaySlot, type PlayerArt } from '@etoile/core';
 import { chosenOutfit, unlockedOutfits } from './costumes.ts';
 import { parseSeed } from '@etoile/engine';
@@ -202,6 +203,8 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
   const outing = calendar.actionSlot && !minimal ? await outingChoices(db, userId, abbr) : undefined;
   const venues = calendar.actionSlot && !minimal ? { facility: await venueViews(db, 'FACILITY'), outside: await venueViews(db, 'OUTSIDE') } : undefined;
   const venueScene = await venueSceneView(db);
+  // The press conference after the club's last game (T15-09).
+  const press = await pressView(db);
   // The memorial picture the user hung on the stage (T6-13): shown while nobody stands there.
   const [hung] = await db.query(
     "SELECT m.asset_hash FROM game_settings g JOIN memorial_art m ON m.memorial_id = CAST(g.value AS INTEGER) WHERE g.key = 'stageMemorial' AND m.asset_hash IS NOT NULL",
@@ -221,5 +224,6 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
     ...(pending ? { event: { ...(await eventView(db, pending.event, pending.cast, pending.place, pending.liked)), ...(pending.letter ? { letter: true } : {}) } } : {}),
     ...(locked ? { lockedScene: locked } : {}),
     ...(kept.length ? { promises: kept } : {}),
+    ...(press ? { press } : {}),
   };
 }

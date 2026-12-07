@@ -181,9 +181,18 @@ describe('migrations (docs/08 §15)', () => {
   it('0034 (T15-08): the waiting event remembers a liked topic', async () => {
     const db = nodeSqliteExecutor();
     await migrate(db, MIGRATIONS.slice(0, 33));
-    assert.deepEqual(await migrate(db), [34]);
+    assert.deepEqual(await migrate(db, MIGRATIONS.slice(0, 34)), [34]);
     const cols = (await db.query('PRAGMA table_info(pending_event)')).map((r) => String(r['name']));
     assert.ok(cols.includes('liked'));
+    db.close();
+  });
+
+  it('0035 (T15-09): a press conference once a game', async () => {
+    const db = nodeSqliteExecutor();
+    await migrate(db, MIGRATIONS.slice(0, 34));
+    assert.deepEqual(await migrate(db), [35]);
+    const cols = (await db.query('PRAGMA table_info(press_conferences)')).map((r) => String(r['name']));
+    assert.deepEqual(cols, ['match_id', 'date', 'correct', 'popularity', 'skipped']);
     db.close();
   });
 

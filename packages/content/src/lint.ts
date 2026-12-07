@@ -39,6 +39,7 @@ import { RunConceptsFileSchema, type RunConceptsFile } from './schemas/run-conce
 import { VocabDeckSchema, type VocabDeck } from './schemas/vocab.ts';
 import { LearningSchema } from './schemas/learning.ts';
 import { PartnerLinesSchema, type PartnerLines } from './schemas/partnerLines.ts';
+import { PRESS_SLOTS, PressSchema, type Press } from './schemas/press.ts';
 import {
   CollabCostumesSchema,
   CollabFramingsSchema,
@@ -108,6 +109,7 @@ const SINGLE_FILES = {
   'calendar.json': CalendarSchema,
   'relationship.json': RelationshipSchema,
   'partner_lines.json': PartnerLinesSchema,
+  'press.json': PressSchema,
   'dates.json': DatesSchema,
   'memorial_prompts.json': MemorialPromptsSchema,
   'costumes.json': CostumesSchema,
@@ -496,6 +498,7 @@ export interface LoadedContent {
   readonly relationship: Relationship;
   /** The learning partner's lines (T9-01). */
   readonly partnerLines: PartnerLines;
+  readonly press: Press;
   readonly dates: Dates;
   /** Memorial prompts (docs/11 §5.3, T6-13). */
   readonly memorials: MemorialPrompts;
@@ -648,6 +651,7 @@ function analyze(files: readonly ContentFile[]): {
     events: items<EventPack>('events').flatMap((p) => p.events),
     relationship: parsed.single['relationship.json'] as Relationship,
     partnerLines: parsed.single['partner_lines.json'] as PartnerLines,
+    press: parsed.single['press.json'] as Press,
     dates: parsed.single['dates.json'] as Dates,
     memorials: parsed.single['memorial_prompts.json'] as MemorialPrompts,
     costumes: parsed.single['costumes.json'] as Costumes,
@@ -864,5 +868,36 @@ function analyze(files: readonly ContentFile[]): {
       (parsed.single['learning.json'] as { paris?: { initialOpen: string[] } } | undefined)?.paris?.initialOpen ?? [],
     ),
   ];
-  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues, ...talkIssues, ...inviteIssues, ...assetIssues, ...dateIssues, ...costumeIssues, ...checkCollab(loaded.collab, loaded.characters.filter((ch) => ch.role === 'MAIN')), ...glossaryIssues, ...vocabIssues, ...messageWordIssues, ...findOldSetting(files)], loaded };
+  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues, ...talkIssues, ...inviteIssues, ...assetIssues, ...dateIssues, ...costumeIssues, ...checkCollab(loaded.collab, loaded.characters.filter((ch) => ch.role === 'MAIN')), ...glossaryIssues, ...vocabIssues, ...messageWordIssues, ...(loaded.press ? checkPress(loaded.press).map((x) => ({ severity: 'error' as const, ...x })) : []), ...findOldSetting(files)], loaded };
+}
+
+/**
+ * The press conference's questions (T15-09): ids once; exactly one answer fits; only `{opp}`,
+ * `{player}`, `{score}`, and `{player}` only in a player question (which names her); French
+ * typography (a space before ? ! : ;); enough for three different questions after every result.
+ * @see docs/02 §10.12 の7
+ */
+export function checkPress(press: Press): { file: string; where: string; message: string }[] {
+  const out: { file: string; where: string; message: string }[] = [];
+  const add = (where: string, message: string) => out.push({ file: 'press.json', where, message });
+  const ids = press.questions.map((q) => q.id);
+  ids.filter((id, i) => ids.indexOf(id) !== i).forEach((id) => add(id, 'the id is used twice'));
+  for (const q of press.questions) {
+    const right = q.answers.filter((a) => a.right).length;
+    if (right !== 1) add(q.id, `${right} answers fit (one must)`);
+    const texts = [q.textFr, q.textJa, ...q.answers.flatMap((a) => [a.textFr, a.textJa])];
+    for (const t of texts) {
+      for (const m of t.matchAll(/\{([a-z]+)\}/g)) if (!(PRESS_SLOTS as readonly string[]).includes(m[1]!)) add(q.id, `unknown slot {${m[1]}}`);
+      if (!q.player && t.includes('{player}')) add(q.id, '{player} in a question that is not about a player');
+    }
+    if (q.player && !q.textFr.includes('{player}')) add(q.id, 'a player question names {player}');
+    for (const t of [q.textFr, ...q.answers.map((a) => a.textFr)]) if (/[^\s][?!;:](\s|$)/.test(t.replace(/\{[a-z]+\}/g, 'x'))) add(q.id, `French typography: a space before ? ! : ; in "${t}"`);
+  }
+  for (const r of ['WIN', 'LOSS', 'TIE'] as const) {
+    const general = press.questions.filter((q) => !q.player && (q.when === r || q.when === 'ANY')).length;
+    const player = press.questions.filter((q) => q.player && (q.when === r || q.when === 'ANY')).length;
+    if (general < 3) add(r, `only ${general} questions without a player after ${r}`);
+    if (player < 1) add(r, `no player question after ${r}`);
+  }
+  return out;
 }
