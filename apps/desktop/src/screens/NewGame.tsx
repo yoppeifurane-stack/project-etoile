@@ -46,6 +46,7 @@ export function NewGame({
       <fieldset>
         <legend>{t('newGame.team')}</legend>
         <p>{t('newGame.city', { city })}</p>
+        <p className="help">{t('newGame.story')}</p>
         <label>
           {t('newGame.nickname')}{' '}
           <input

@@ -887,6 +887,8 @@ describe('the expansion start (T6-01)', () => {
     );
     const d = (await run({ kind: 'dashboard' })).data;
     expect(d.news.some((n) => n.kind === 'EXPANSION')).toBe(true);
+    // The Paris club joins as the league's first in Europe (ADR-020, T14-08); an old Las Vegas save would not.
+    expect(d.news.find((n) => n.kind === 'EXPANSION')).toMatchObject({ firstInEurope: true, departed: 'Baltimore Lamplighters' });
     const renamed = (await run({ kind: 'renameClub', nickname: 'Lumières' })).data;
     expect(renamed.user.name).toMatch(/Lumières$/);
     await expect(run({ kind: 'renameClub', nickname: '!!' })).rejects.toThrow('INVALID_NICKNAME');
