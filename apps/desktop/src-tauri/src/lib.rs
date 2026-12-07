@@ -6,6 +6,7 @@
 mod art;
 mod collab;
 mod scenes;
+mod user_assets;
 mod db;
 mod paths;
 mod saves;
@@ -257,6 +258,51 @@ fn scene_remove(app: tauri::AppHandle, state: State<'_, Art>, key: String, venue
     with_art(&app, &state, |lib| scenes::remove(lib, &key, &venue, number))
 }
 
+/// Imports an asset (AS-13, docs/12 §10): the file's bytes as the raw body; the headers
+/// `x-asset-kind`, `x-asset-key`, `x-asset-number` (optional), `x-asset-seconds` (optional) and
+/// `x-asset-now`. A background is converted (WebP 2560 px and a 480 px thumbnail).
+#[tauri::command]
+async fn asset_import(app: tauri::AppHandle, state: State<'_, Art>, request: tauri::ipc::Request<'_>) -> Result<user_assets::UserAsset, String> {
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("the file must be sent as raw bytes".into());
+    };
+    let header = |k: &str| request.headers().get(k).and_then(|v| v.to_str().ok()).map(str::to_string);
+    let kind = header("x-asset-kind").unwrap_or_default();
+    let key = header("x-asset-key").unwrap_or_default();
+    let number = header("x-asset-number").and_then(|n| n.parse::<u32>().ok());
+    let seconds = header("x-asset-seconds").and_then(|n| n.parse::<f64>().ok());
+    let now = header("x-asset-now").unwrap_or_default();
+    with_art(&app, &state, |lib| user_assets::import(lib, bytes, &kind, &key, number, seconds, &now))
+}
+
+/// Stores an effect video's first frame (raw body; header `x-asset-hash`).
+#[tauri::command]
+fn asset_poster(app: tauri::AppHandle, state: State<'_, Art>, request: tauri::ipc::Request<'_>) -> Result<(), String> {
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("the picture must be sent as raw bytes".into());
+    };
+    let hash = request.headers().get("x-asset-hash").and_then(|v| v.to_str().ok()).unwrap_or("").to_string();
+    with_art(&app, &state, |lib| user_assets::set_poster(lib, &hash, bytes))
+}
+
+/// Every imported asset (AS-13).
+#[tauri::command]
+fn asset_list(app: tauri::AppHandle, state: State<'_, Art>) -> Result<Vec<user_assets::UserAsset>, String> {
+    with_art(&app, &state, user_assets::list)
+}
+
+/// Takes one imported asset off.
+#[tauri::command]
+fn asset_remove(app: tauri::AppHandle, state: State<'_, Art>, kind: String, key: String, number: u32) -> Result<(), String> {
+    with_art(&app, &state, |lib| user_assets::remove(lib, &kind, &key, number))
+}
+
+/// Back to the app's standard for a key (every imported asset under it taken off).
+#[tauri::command]
+fn asset_clear(app: tauri::AppHandle, state: State<'_, Art>, kind: String, key: String) -> Result<(), String> {
+    with_art(&app, &state, |lib| user_assets::clear(lib, &kind, &key))
+}
+
 /// One reference picture to write out: its file name (no extension) and the library hash.
 #[derive(serde::Deserialize)]
 struct CollabRef {
@@ -286,6 +332,10 @@ fn art_response(
         // Scene photos (T13-03) live under art/scenes/, served whole.
         if variant == "scenes" {
             return collab::serve_in(&dir, "scenes", hash);
+        }
+        // Imported assets (AS-13) live under art/assets/.
+        if variant.starts_with("asset") {
+            return user_assets::serve(&dir, hash, variant);
         }
         art::serve(&dir, hash, variant)
     });
@@ -557,7 +607,12 @@ pub fn run() {
             scene_list,
             scene_seen,
             scene_remove,
-            scene_export_refs
+            scene_export_refs,
+            asset_import,
+            asset_poster,
+            asset_list,
+            asset_remove,
+            asset_clear
         ])
         .run(tauri::generate_context!())
         .expect("error while running the PROJECT ÉTOILE app");

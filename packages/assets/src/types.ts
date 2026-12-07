@@ -33,6 +33,11 @@ export interface ManifestEntry {
   readonly seconds?: number;
   /** A background's shape (AS-12); an entry without one is told by its size (none: landscape). */
   readonly orientation?: Orientation;
+  /**
+   * `user`: imported in the app (AS-13; `file` is then a full URL). Used before the app's own
+   * files of the same key (docs/12 §10).
+   */
+  readonly source?: 'user';
 }
 
 /** A background's shape, and a screen's (AS-12): portrait is the base (iPhone). */

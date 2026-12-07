@@ -173,6 +173,8 @@ function canEditVisual(p: Player, s: Settings): boolean {
 
 **実装メモ（T8-02、ADR-012）**：Mac・Windows・iPhone の間の移動には、まず**ライブラリ全体の zip**（タイトル →「データの受け渡し」→「キャラ画像をまとめて zip に」）を作った。`manifest.json`（`format: "etoile-art"`、版1。台帳の行・固有キャラのプリセット・テンプレート）と `originals/<ハッシュ>.<拡張子>`（**スロットに使っていない画像も含めて全部**。FACE SHEET などの参照用の画像も入る）。縮小版は入れない（相手で作り直す）。読み込みは足すだけ（いまある画像は消さない・置き換えない。プリセットは新しいほうを残す。同じ名前・言語・本文のテンプレートは2つにしない）。manifest の無い zip（Finder・エクスプローラーで画像のフォルダを圧縮したもの）も読め、1枚ずつ取り込んだときと同じく縮小して入れる。選手とスロットの対応はセーブの中にあり、ハッシュで画像を指すので、**セーブと画像の zip を一緒に移せば絵がそのまま出る**。選んだ選手だけのアートパック（上の3つ目の点の自動生成選手の対応付け）は、まだ作っていない。
 
+**AS-13**：アプリの中で取り込んだ素材（背景・BGM・ジングル・演出動画、`12` §10）も、ライブラリ全体の zip に入る（`assets/<ファイル>` は変換済みのまま、台帳は `assets.json`）。読み込むとファイルを戻し、ファイルのある行だけ台帳に戻す（番号が埋まっていれば最後の次）。結果の報告に `assets`（増えた件数）。
+
 ### 4.6 スタッフ（アシスタントGM・エレーヌ）の画像（T9-08）
 
 - キャラクター画面の「一覧」に「スタッフ」の枠。エレーヌを押すとプロフィール（役職・年齢・紹介）、取り込んだ画像の一覧（差分の名前と「外す」）、「まとめて追加」、FACE SHEET。
@@ -399,6 +401,24 @@ CREATE TABLE prompt_templates (
   lang        TEXT NOT NULL,                -- ja / en
   body        TEXT NOT NULL,
   is_default  INTEGER NOT NULL DEFAULT 0
+);
+
+-- 場面の写真（T13-03、user_version 2）は §12。
+CREATE TABLE user_assets (                  -- アプリの中で取り込んだ素材（AS-13、user_version 3、docs/12 §10）
+  kind        TEXT NOT NULL,                -- bg / bgm / jingle / fx
+  key         TEXT NOT NULL,                -- 名前のキー（docs/12 §2、番号と _wide を除く）例 'stadium_night_rain'
+  number      INTEGER NOT NULL,             -- キーごとに1から
+  asset_hash  TEXT NOT NULL,                -- 取り込んだファイルの SHA-256
+  ext         TEXT NOT NULL,                -- 背景は webp（変換後）、ほかはファイルのまま
+  width       INTEGER,                      -- 背景（変換後）
+  height      INTEGER,
+  orientation TEXT,                         -- 背景：portrait / landscape（絵の形）
+  bytes       INTEGER NOT NULL,
+  seconds     REAL,                         -- 音・動画の長さ（WebView が読む、無くてよい）
+  poster      INTEGER NOT NULL DEFAULT 0,   -- 演出動画の静止画があるか
+  added_at    TEXT NOT NULL,
+  PRIMARY KEY (kind, key, number),
+  UNIQUE (kind, key, asset_hash)
 );
 ```
 

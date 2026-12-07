@@ -6,7 +6,7 @@
  * it back when it closes.
  * @see docs/12_assets.md §5, §7
  */
-import { sceneAssets, type BgFit, type Orientation, type SceneContext } from '@etoile/assets';
+import { sceneAssets, type BgFit, type Orientation, type SceneContext, type UserAssetRow, type UserAssetUrl } from '@etoile/assets';
 import { AssetProvider } from './provider.ts';
 import { JINGLE_SE, SE_JINGLE, type SeName } from '../audio/synth.ts';
 
@@ -135,6 +135,23 @@ export class SceneDirector {
   setScreen(screen: Orientation): void {
     if (screen === this.screen) return;
     this.screen = screen;
+    this.bgName = undefined;
+    this.apply();
+  }
+
+  /**
+   * The imported assets changed (AS-13): the background is chosen again, and the music when its
+   * key's files changed.
+   */
+  setUserAssets(rows: readonly UserAssetRow[], url: UserAssetUrl): void {
+    const music = this.snapshot.music;
+    const before = music !== undefined ? this.provider.manifest.bgm[music]?.map((e) => e.file).join('|') : undefined;
+    this.provider.setUserAssets(rows, url);
+    const after = music !== undefined ? this.provider.manifest.bgm[music]?.map((e) => e.file).join('|') : undefined;
+    if (before !== after) {
+      const { music: _gone, ...rest } = this.snapshot;
+      this.snapshot = rest;
+    }
     this.bgName = undefined;
     this.apply();
   }

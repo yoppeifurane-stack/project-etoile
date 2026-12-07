@@ -6,6 +6,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { director, type FxSink } from './director.ts';
+import { isLibraryUrl } from './userAssets.ts';
 
 type Fx = Parameters<FxSink['play']>[0] & { readonly id: number };
 
@@ -55,10 +56,39 @@ function reducedMotion(): boolean {
   }
 }
 
+/**
+ * An imported video (AS-13) is read whole into a blob first: the library's protocol answers
+ * without byte ranges, which a WebView's video player may ask for. The app's files play directly.
+ */
+function usePlayableUrl(url: string | undefined): string | undefined {
+  const library = url !== undefined && isLibraryUrl(url);
+  const [blob, setBlob] = useState<{ from: string; url: string } | null>(null);
+  useEffect(() => {
+    if (!library || !url) return;
+    let alive = true;
+    let made: string | undefined;
+    void fetch(url)
+      .then((r) => r.blob())
+      .then((b) => {
+        if (!alive) return;
+        made = URL.createObjectURL(b);
+        setBlob({ from: url, url: made });
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+      if (made) URL.revokeObjectURL(made);
+    };
+  }, [library, url]);
+  if (!library) return url;
+  return blob?.from === url ? blob.url : undefined;
+}
+
 export function FxPlayer() {
   const items = useSyncExternalStore(fxQueue.subscribe, fxQueue.get, fxQueue.get);
   const fx = items[0];
   const [failed, setFailed] = useState<number | null>(null);
+  const src = usePlayableUrl(fx?.url);
   const video = fx?.url && !reducedMotion() && failed !== fx.id;
   useEffect(() => {
     if (!fx) return;
@@ -71,7 +101,7 @@ export function FxPlayer() {
       {video ? (
         <video
           className="fx-video"
-          src={fx.url}
+          src={src}
           poster={fx.poster}
           autoPlay
           muted

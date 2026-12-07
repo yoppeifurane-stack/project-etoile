@@ -2217,6 +2217,7 @@
   "scenePhoto.alt": "{name}・{spot}の写真",
   "bulkAdd.scenes": "場面の写真 {n} 枚を入れました（アルバムの「場面の写真」）。",
   "transfer.scenesImported": "場面の写真 {n} 枚。",
+  "transfer.assetsImported": "取り込んだ素材 {n} 件。",
   "scenePhoto.promptHelp": "① 参考画像を書き出す → ② プロンプトをコピー → ③ 外の画像生成 AI に参考画像を添付してプロンプトを貼る → ④ できた写真を「写真を取り込む」。断られたら、プロンプトの最後の「IF REFUSED」の一言を足してください。",
   "scenePhoto.exportRefs": "参考画像を書き出す",
   "scenePhoto.copy": "プロンプトをコピー",

@@ -14,6 +14,7 @@ import { AudioSettings } from './audio/AudioSettings.tsx';
 import { FxPlayer } from './scene/FxPlayer.tsx';
 import { AssetStatus } from './scene/AssetStatus.tsx';
 import { director, LAYER } from './scene/director.ts';
+import { useUserAssets } from './scene/userAssets.ts';
 import { turnMoments } from './scene/moments.ts';
 import { AssistantGuide } from './help/AssistantGuide.tsx';
 import { HelpPanel } from './help/HelpPanel.tsx';
@@ -305,6 +306,8 @@ export function App({
     [jobs],
   );
   const art = useArt();
+  // The assets the user imported (AS-13): first for their key in every scene.
+  useUserAssets(art);
   // The home's collaboration art (T12-10): today's picture and the fixed one, from learning.db.
   useEffect(() => {
     if (learning) void refreshHomeCollab(learning, (h) => art.collabUrl(h)).catch(() => undefined);
