@@ -235,6 +235,7 @@ export function Stage({
   onAction,
   onOuting,
   onVenue,
+  onVenueChoice,
   onChoose,
   onDismiss,
   partnerLine,
@@ -254,6 +255,8 @@ export function Stage({
   onOuting: (partner: string, spot: string) => void;
   /** Going to an intimate spot with the main who invited the GM (ADR-018). */
   onVenue?: (venue: string, partner: string) => void;
+  /** The choice of the intimate spot's scene (T13-02). */
+  onVenueChoice?: (choice?: string) => void;
   onChoose: (choice?: string) => void;
   onDismiss: () => void;
   /** The learning partner's line with a learned word, added to her own scene (T6-14). */
@@ -271,13 +274,14 @@ export function Stage({
   const [inviting, setInviting] = useState<{ partner?: string; venue?: boolean } | null>(null);
   const c = data.calendar;
   const event = data.event;
+  const venueScene = event ? undefined : data.venueScene;
   const shownOutcome = outcome && outcomeLines(outcome.outcome).length > 0 ? outcome : null;
-  const playing = event ?? (shownOutcome ? { cast: shownOutcome.cast } : undefined);
+  const playing = event ?? venueScene ?? (shownOutcome ? { cast: shownOutcome.cast } : undefined);
   const who = playing ? (eventFigure(playing, line) ?? data.character) : data.character;
   const guiding = guide && !event && !shownOutcome && inviting === null ? guide : undefined;
-  const locked = busy || Boolean(event) || Boolean(shownOutcome) || inviting !== null || Boolean(guiding);
+  const locked = busy || Boolean(event) || Boolean(venueScene) || Boolean(shownOutcome) || inviting !== null || Boolean(guiding);
   // An outing's event or outcome is shown at its spot.
-  const place = event?.location ?? shownOutcome?.place;
+  const place = event?.location ?? venueScene?.location ?? shownOutcome?.place;
   const scene = place ? { ...data.scene, location: place as SceneLocation, key: `${place}.${data.scene.time}.${data.scene.weather}` } : data.scene;
   // The scene (docs/12 §5): the stage, or the event (a date) played on it.
   const sceneKey = event ? (event.kind === 'DATE' ? 'date' : 'event') : 'stage';
@@ -303,7 +307,7 @@ export function Stage({
   const [stageEnter] = useState(() => loadPrefs().stageEnter);
   const plain = useRef<HTMLDivElement>(null);
   const commands = useRef<HTMLElement>(null);
-  const idle = !inviting && !event && !shownOutcome && !guiding;
+  const idle = !inviting && !event && !venueScene && !shownOutcome && !guiding;
   useKeyLayer(KEY_LAYER.screen, (e) => stepKeys(e, plain.current, { choices: watchable ? choiceButtons(plain.current?.querySelector('.choices') as HTMLElement | null) : [] }), idle && watchable);
   useKeyLayer(
     KEY_LAYER.stageCommands,
@@ -344,7 +348,7 @@ export function Stage({
   return (
     // While someone talks (an event, what came of it, the guide, an outing being arranged) the
     // commands step aside (T11-01): nothing looks pressable but greyed, the picture gets the room.
-    <section className={`stage ds-home${idle ? '' : ' talking'}${event || shownOutcome ? ' in-event' : ''}`} data-scene={scene.key} aria-label={t('stage.heading')}>
+    <section className={`stage ds-home${idle ? '' : ' talking'}${event || venueScene || shownOutcome ? ' in-event' : ''}`} data-scene={scene.key} aria-label={t('stage.heading')}>
       {backdrop}
       {/* The day (T12-13, docs/06 §3.2・§4.0): the week's badge, the date and the days to the game. */}
       <header className="stage-header home-top">
@@ -447,6 +451,8 @@ export function Stage({
         />
       ) : event ? (
         <EventPlayer title={event.title} {...(event.episode !== undefined ? { episode: event.episode } : {})} lines={withPartner(event, partnerLine)} choices={event.choices} busy={busy} onSpeaker={setLine} onChoose={onChoose} />
+      ) : venueScene && !shownOutcome ? (
+        <EventPlayer title={venueScene.title} lines={venueScene.lines} choices={venueScene.choices} busy={busy} onSpeaker={setLine} onChoose={(c) => onVenueChoice?.(c)} />
       ) : shownOutcome ? (
         <EventPlayer lines={outcomeLines(shownOutcome.outcome)} busy={busy} onSpeaker={setLine} onClose={onDismiss} />
       ) : guiding && dashboard.user ? (

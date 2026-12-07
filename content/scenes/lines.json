@@ -1,0 +1,819 @@
+{
+  "version": "0.1.0",
+  "description": "親密スポットの場面の文（ADR-018、docs/02 §11.13、T13-02）。段階は親密度 Lv2＝FRIEND、Lv3＝CLOSE、Lv4〜＝BOND、交際中（恋愛2）＝LOVER。{A} は彼女の名前、{spot} は場所。表現の上限はファンサービス3（性行為・裸体なし、示唆は暗転まで）。",
+  "stages": {
+    "FRIEND": 2,
+    "CLOSE": 3,
+    "BOND": 4
+  },
+  "intro": {
+    "sauna": {
+      "FRIEND": [
+        {
+          "textJa": "リカバリー施設のサウナ。杉の香りと熱い空気。水着姿の{A}が、上の段で膝を抱えていた。"
+        },
+        {
+          "textJa": "サウナの扉を開けると、熱気がふわりと顔に当たった。{A}がタオルを敷いて座っている。"
+        }
+      ],
+      "CLOSE": [
+        {
+          "textJa": "サウナのいちばん奥。{A}が自分の隣の段をぽんぽんとたたいた。"
+        },
+        {
+          "textJa": "砂時計が半分ほど落ちたころ、{A}が少しだけこちらに寄ってきた。"
+        }
+      ],
+      "BOND": [
+        {
+          "textJa": "二人きりのサウナ。ストーブの石がじゅっと鳴り、{A}の肩に汗の玉が光る。"
+        },
+        {
+          "textJa": "熱気の中、{A}は水着の肩ひもを直しながら、こちらを見て小さく笑った。"
+        }
+      ],
+      "LOVER": [
+        {
+          "textJa": "貸し切りの時間のサウナ。{A}は迷わず、肩が触れる距離に座った。"
+        },
+        {
+          "textJa": "扉が閉まると、{A}はすぐに隣に来て、頭をこちらの肩に預けた。"
+        }
+      ]
+    },
+    "pool": {
+      "FRIEND": [
+        {
+          "textJa": "施設のプール。ガラス越しの光が水面で揺れている。{A}がプールサイドから手を振った。"
+        },
+        {
+          "textJa": "水風呂の横で、{A}が両手で水をすくって顔を冷やしていた。"
+        }
+      ],
+      "CLOSE": [
+        {
+          "textJa": "プールの端で、{A}が水に足をひたしたまま、隣に座るよう手招きした。"
+        },
+        {
+          "textJa": "ひと泳ぎしたあと、{A}がプールサイドに腰かけ、濡れた髪をしぼっていた。"
+        }
+      ],
+      "BOND": [
+        {
+          "textJa": "夕方のプールに、ほかの選手はもういない。{A}が水の中から顔を出した。"
+        },
+        {
+          "textJa": "水風呂から上がった{A}が、タオルを肩にかけて隣に座った。"
+        }
+      ],
+      "LOVER": [
+        {
+          "textJa": "閉館まぎわのプール。{A}は水の中で、こちらの手を取って離さなかった。"
+        },
+        {
+          "textJa": "誰もいないプールで、{A}が後ろからそっと腕を回してきた。"
+        }
+      ]
+    },
+    "jacuzzi": {
+      "CLOSE": [
+        {
+          "textJa": "ジャグジーの泡が静かにはじける。{A}が湯の中で肩まで沈んでいた。"
+        },
+        {
+          "textJa": "低い照明のジャグジー。{A}が「どうぞ」と、自分の向かいを指さした。"
+        }
+      ],
+      "BOND": [
+        {
+          "textJa": "湯気の向こうで、{A}が泡に揺られながら目を細めている。"
+        },
+        {
+          "textJa": "ジャグジーのふちに腕をかけて、{A}がこちらを待っていた。"
+        }
+      ],
+      "LOVER": [
+        {
+          "textJa": "湯の中で、{A}の膝がこちらの膝にそっと触れた。"
+        },
+        {
+          "textJa": "泡の音だけが響くジャグジー。{A}が肩を寄せてきた。"
+        }
+      ]
+    },
+    "massage": {
+      "BOND": [
+        {
+          "textJa": "マッサージ・ストレッチ室。タオルを体に巻いた{A}が、施術台の上でうつ伏せになっていた。"
+        },
+        {
+          "textJa": "白いタオルを肩までしっかり巻いた{A}が、ストレッチマットの上で待っていた。"
+        }
+      ],
+      "LOVER": [
+        {
+          "textJa": "やわらかい明かりのマッサージ室。タオル姿の{A}が、こちらを見上げて笑った。"
+        },
+        {
+          "textJa": "施術台の上で、タオルを巻いた{A}が「今日はGMの番ね」とささやいた。"
+        }
+      ]
+    },
+    "nightpool": {
+      "CLOSE": [
+        {
+          "textJa": "ホテルの屋上のナイトプール。色の変わるライトの下、水着の{A}が浮き輪に腰かけていた。"
+        },
+        {
+          "textJa": "夜景を背にしたナイトプール。{A}がグラスを二つ持ってプールサイドに現れた。"
+        }
+      ],
+      "BOND": [
+        {
+          "textJa": "ナイトプールのライトが紫から金へ変わる。{A}が水の中から手招きした。"
+        },
+        {
+          "textJa": "街の灯りが水面に映るナイトプール。{A}が隣のデッキチェアに寝そべった。"
+        }
+      ],
+      "LOVER": [
+        {
+          "textJa": "夜のプールの端で、{A}はこちらの腕にしがみついて夜景を見ていた。"
+        },
+        {
+          "textJa": "ライトが落ちた一瞬、{A}がそっと手を重ねてきた。"
+        }
+      ]
+    },
+    "spa": {
+      "BOND": [
+        {
+          "textJa": "スパリゾートの石の湯殿。タオルを巻いた{A}が、湯気の向こうで手を振った。"
+        },
+        {
+          "textJa": "木のデッキに、白いタオルを巻いた{A}が座って足湯をしていた。"
+        }
+      ],
+      "LOVER": [
+        {
+          "textJa": "貸し切りのスパの湯殿。タオル姿の{A}が、こちらの手を引いて湯のほうへ歩いた。"
+        },
+        {
+          "textJa": "湯上がりのラウンジで、{A}は浴衣のような部屋着でこちらに寄りかかった。"
+        }
+      ]
+    }
+  },
+  "place": {
+    "sauna": {
+      "FRIEND": [
+        {
+          "textJa": "サウナ、試合のあとは絶対これなんです。……GMも汗、かきに来たんですか？",
+          "expression": "SMILE"
+        },
+        {
+          "textJa": "あと三分で水風呂です。それまでは、がまん、がまん。",
+          "expression": "NORMAL"
+        }
+      ],
+      "CLOSE": [
+        {
+          "textJa": "ここ、いちばん熱い段なんですよ。いっしょに耐えてみます？",
+          "expression": "SMILE"
+        },
+        {
+          "textJa": "汗といっしょに、今日の失敗も流れていく気がするんです。",
+          "expression": "NORMAL"
+        }
+      ],
+      "BOND": [
+        {
+          "textJa": "……熱いね。でも、GMとならもう少しいられる。",
+          "expression": "SHY"
+        },
+        {
+          "textJa": "この時間がいちばん好き。何も考えなくていいから。",
+          "expression": "SMILE"
+        }
+      ],
+      "LOVER": [
+        {
+          "textJa": "汗だくなの、見ないで。……うそ、ちょっとなら見てもいい。",
+          "expression": "SHY"
+        },
+        {
+          "textJa": "二人だけのサウナって、なんだかずるいね。",
+          "expression": "SMILE"
+        }
+      ]
+    },
+    "pool": {
+      "FRIEND": [
+        {
+          "textJa": "水風呂、冷たっ！ でもこれで足が軽くなるんですよ。",
+          "expression": "SURPRISED"
+        },
+        {
+          "textJa": "フォームの確認がてら、ひと泳ぎしてました。",
+          "expression": "NORMAL"
+        }
+      ],
+      "CLOSE": [
+        {
+          "textJa": "競争しません？ 負けたほうがスポーツドリンクおごりで。",
+          "expression": "SMILE"
+        },
+        {
+          "textJa": "水の中だと、体がふわっと軽くなって好きなんです。",
+          "expression": "NORMAL"
+        }
+      ],
+      "BOND": [
+        {
+          "textJa": "ねえ、水の中でなら、少しくらい甘えてもいい？",
+          "expression": "SHY"
+        },
+        {
+          "textJa": "GMって、泳ぐと案外かっこいいんだね。",
+          "expression": "SMILE"
+        }
+      ],
+      "LOVER": [
+        {
+          "textJa": "つかまえた。今日はもう逃がさないから。",
+          "expression": "SMILE"
+        },
+        {
+          "textJa": "濡れた髪、ちょっとだけ拭いてくれる？",
+          "expression": "SHY"
+        }
+      ]
+    },
+    "jacuzzi": {
+      "CLOSE": [
+        {
+          "textJa": "泡が背中に当たって、気持ちいいんです。GMも肩まで入って。",
+          "expression": "SMILE"
+        },
+        {
+          "textJa": "ここに来ると、張ってた太ももがゆるむんですよね。",
+          "expression": "NORMAL"
+        }
+      ],
+      "BOND": [
+        {
+          "textJa": "……湯気でよく見えないから、いつもより正直になれそう。",
+          "expression": "SHY"
+        },
+        {
+          "textJa": "こうやって並んでると、練習の疲れが全部とける。",
+          "expression": "SMILE"
+        }
+      ],
+      "LOVER": [
+        {
+          "textJa": "のぼせそう。……お湯のせいだけじゃないかも。",
+          "expression": "SHY"
+        },
+        {
+          "textJa": "ずっとこうしてたいな。明日の練習、休みにならない？",
+          "expression": "SMILE"
+        }
+      ]
+    },
+    "massage": {
+      "BOND": [
+        {
+          "textJa": "ふくらはぎ、張ってるの。……少しだけ、押してくれる？",
+          "expression": "SHY"
+        },
+        {
+          "textJa": "ストレッチ、手伝ってもらえると助かるな。背中、届かなくて。",
+          "expression": "NORMAL"
+        }
+      ],
+      "LOVER": [
+        {
+          "textJa": "タオル、ちゃんと押さえてるから。……肩、お願い。",
+          "expression": "SHY"
+        },
+        {
+          "textJa": "GMの手、あったかい。眠っちゃいそう。",
+          "expression": "SMILE"
+        }
+      ]
+    },
+    "nightpool": {
+      "CLOSE": [
+        {
+          "textJa": "夜のプールって、昼とぜんぜん違いますね。ライトがきれい。",
+          "expression": "SMILE"
+        },
+        {
+          "textJa": "この水着、初めて着たんです。……変じゃないですか？",
+          "expression": "SHY"
+        }
+      ],
+      "BOND": [
+        {
+          "textJa": "街の灯りが水に映ってる。GMと見られてよかった。",
+          "expression": "SMILE"
+        },
+        {
+          "textJa": "ライトの色が変わるたびに、GMの顔も変わって見える。",
+          "expression": "SHY"
+        }
+      ],
+      "LOVER": [
+        {
+          "textJa": "今夜は、チームのことは忘れて。わたしだけ見てて。",
+          "expression": "SHY"
+        },
+        {
+          "textJa": "夜景より、こっち見てほしいな。",
+          "expression": "SMILE"
+        }
+      ]
+    },
+    "spa": {
+      "BOND": [
+        {
+          "textJa": "このお湯、肌がすべすべになるんだって。ほら、触ってみる？……腕だけね。",
+          "expression": "SHY"
+        },
+        {
+          "textJa": "たまには遠くまで来るのもいいね。誰にも見つからないし。",
+          "expression": "SMILE"
+        }
+      ],
+      "LOVER": [
+        {
+          "textJa": "タオル一枚って落ち着かない。……GMがそばにいると、もっと落ち着かない。",
+          "expression": "SHY"
+        },
+        {
+          "textJa": "今日はずっと、となりにいて。",
+          "expression": "SMILE"
+        }
+      ]
+    }
+  },
+  "personality": {
+    "LEADER": {
+      "FRIEND": [
+        {
+          "textJa": "回復もチームの仕事ですから。GMも休めるときに休んでください。",
+          "expression": "NORMAL"
+        }
+      ],
+      "CLOSE": [
+        {
+          "textJa": "みんなの前じゃ言えないけど、ここだと肩の力が抜けます。",
+          "expression": "SMILE"
+        }
+      ],
+      "BOND": [
+        {
+          "textJa": "キャプテンでいるのも、GMの前だと少し休めるんだ。",
+          "expression": "SMILE"
+        },
+        {
+          "textJa": "……たまには、わたしが頼ってもいいよね。",
+          "expression": "SHY",
+          "romance": 1
+        }
+      ],
+      "LOVER": [
+        {
+          "textJa": "チームを引っぱるのは昼間だけ。今は、わたしを引っぱって。",
+          "expression": "SHY"
+        }
+      ]
+    },
+    "FIERY": {
+      "FRIEND": [
+        {
+          "textJa": "のんびりしてたら負けた気がするんですよね。もう一セット！",
+          "expression": "SMILE"
+        }
+      ],
+      "CLOSE": [
+        {
+          "textJa": "GM、我慢比べしましょう。先に出たほうが負けです！",
+          "expression": "SMILE"
+        }
+      ],
+      "BOND": [
+        {
+          "textJa": "負けず嫌いなの、GMの前だと隠せないや。",
+          "expression": "SMILE"
+        },
+        {
+          "textJa": "……勝っても負けても、GMと一緒なら楽しい。",
+          "expression": "SHY",
+          "romance": 1
+        }
+      ],
+      "LOVER": [
+        {
+          "textJa": "勝負は引き分け。……そのかわり、ぎゅってして。",
+          "expression": "SHY"
+        }
+      ]
+    },
+    "COOL": {
+      "FRIEND": [
+        {
+          "textJa": "……静かでいいですね。余計な音がない。",
+          "expression": "NORMAL"
+        }
+      ],
+      "CLOSE": [
+        {
+          "textJa": "GMとなら、黙っていても気まずくないです。",
+          "expression": "NORMAL"
+        }
+      ],
+      "BOND": [
+        {
+          "textJa": "……べつに、待ってたわけじゃない。ちょうど来ただけ。",
+          "expression": "SHY"
+        },
+        {
+          "textJa": "こういう時間、悪くないと思う。……GMとなら。",
+          "expression": "SMILE",
+          "romance": 1
+        }
+      ],
+      "LOVER": [
+        {
+          "textJa": "……顔、近い。でも、離れなくていい。",
+          "expression": "SHY"
+        }
+      ]
+    },
+    "EASYGOING": {
+      "FRIEND": [
+        {
+          "textJa": "あ〜、溶けちゃう〜。GMもいっしょに溶けましょ〜。",
+          "expression": "SMILE"
+        }
+      ],
+      "CLOSE": [
+        {
+          "textJa": "このあと、なに食べに行きます？ 汗かいたらお腹すいちゃって。",
+          "expression": "SMILE"
+        }
+      ],
+      "BOND": [
+        {
+          "textJa": "GMといると、時間がゆっくり流れる気がするの。",
+          "expression": "SMILE"
+        },
+        {
+          "textJa": "ね、もうちょっとだけ、このままでいよ？",
+          "expression": "SHY",
+          "romance": 1
+        }
+      ],
+      "LOVER": [
+        {
+          "textJa": "ずーっとこうしてたい。明日なんて来なくていいのに。",
+          "expression": "SMILE"
+        }
+      ]
+    },
+    "HARDWORKER": {
+      "FRIEND": [
+        {
+          "textJa": "回復の時間も練習のうちです。メモ取ってます。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "CLOSE": [
+        {
+          "textJa": "GMに見られてると、ストレッチもさぼれませんね。",
+          "expression": "SMILE"
+        }
+      ],
+      "BOND": [
+        {
+          "textJa": "がんばりすぎって、GMにだけは言われてもいい。",
+          "expression": "SHY"
+        },
+        {
+          "textJa": "……ほめてもらえると、もっとがんばれちゃう。",
+          "expression": "SMILE",
+          "romance": 1
+        }
+      ],
+      "LOVER": [
+        {
+          "textJa": "今日はがんばるのお休み。GMに甘える練習をします。",
+          "expression": "SHY"
+        }
+      ]
+    },
+    "GENIUS": {
+      "FRIEND": [
+        {
+          "textJa": "体温が上がると集中が続かないので、データを取りながら入ってます。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "CLOSE": [
+        {
+          "textJa": "GMの心拍、たぶん今わたしより速いですよ。",
+          "expression": "SMILE"
+        }
+      ],
+      "BOND": [
+        {
+          "textJa": "計算できないことって、GMといるときくらいかな。",
+          "expression": "SHY"
+        },
+        {
+          "textJa": "理由は説明できないけど、ここにいると落ち着く。",
+          "expression": "SMILE",
+          "romance": 1
+        }
+      ],
+      "LOVER": [
+        {
+          "textJa": "GMとの距離、ゼロにしてみたかったの。実験、成功。",
+          "expression": "SHY"
+        }
+      ]
+    },
+    "MOODMAKER": {
+      "FRIEND": [
+        {
+          "textJa": "GMも来たんだ！ やった、ひとりじゃ退屈だったの！",
+          "expression": "SMILE"
+        }
+      ],
+      "CLOSE": [
+        {
+          "textJa": "ねえねえ、写真撮っていい？ みんなに自慢しよっと。",
+          "expression": "SMILE"
+        }
+      ],
+      "BOND": [
+        {
+          "textJa": "いつもはしゃいでるけど、GMの前だと静かになっちゃう。なんでだろ。",
+          "expression": "SHY"
+        },
+        {
+          "textJa": "今日の主役はGMね！ ……なんて、ちょっと照れる。",
+          "expression": "SHY",
+          "romance": 1
+        }
+      ],
+      "LOVER": [
+        {
+          "textJa": "ふふ、今日は誰にも見せない顔、GMにだけ見せてあげる。",
+          "expression": "SHY"
+        }
+      ]
+    },
+    "SENSITIVE": {
+      "FRIEND": [
+        {
+          "textJa": "……あ、GM。人が少ない時間に来たんです。",
+          "expression": "NORMAL"
+        }
+      ],
+      "CLOSE": [
+        {
+          "textJa": "GMがいると、なんだか安心します。",
+          "expression": "SHY"
+        }
+      ],
+      "BOND": [
+        {
+          "textJa": "こういう場所、少し恥ずかしいけど……GMなら平気。",
+          "expression": "SHY"
+        },
+        {
+          "textJa": "……来てくれて、うれしい。",
+          "expression": "SHY",
+          "romance": 1
+        }
+      ],
+      "LOVER": [
+        {
+          "textJa": "もう少しだけ、そばにいてもいい？ 離れると寂しくなるから。",
+          "expression": "SHY"
+        }
+      ]
+    }
+  },
+  "gm": {
+    "FRIEND": [
+      "ほどほどにな。水分はとっておけよ。",
+      "いい心がけだ。体を休めるのも仕事のうちだ。"
+    ],
+    "CLOSE": [
+      "付き合うよ。今日はよく走ってたからな。",
+      "無理はするなよ。でも、こういう時間は大事だ。"
+    ],
+    "BOND": [
+      "そばにいるよ。ゆっくりしよう。",
+      "君がそう言うなら、もう少しここにいよう。"
+    ],
+    "LOVER": [
+      "今日はどこにも行かないよ。",
+      "ずっと隣にいる。"
+    ]
+  },
+  "choices": {
+    "FRIEND": [
+      {
+        "id": "warm",
+        "textJa": "隣に座って、今日の練習をねぎらう",
+        "affinity": "S",
+        "reply": [
+          {
+            "textJa": "……ありがとうございます。ちゃんと見てくれてたんですね。",
+            "expression": "SMILE"
+          }
+        ]
+      },
+      {
+        "id": "playful",
+        "textJa": "「先に音を上げるのはどっちかな」と笑う",
+        "affinity": "S",
+        "likedBy": [
+          "FIERY",
+          "MOODMAKER",
+          "LEADER",
+          "EASYGOING"
+        ],
+        "reply": [
+          {
+            "textJa": "言いましたね？ 負けませんから！",
+            "expression": "SMILE"
+          }
+        ],
+        "otherReply": [
+          {
+            "textJa": "……え、そういうノリでしたっけ？",
+            "expression": "FRUSTRATED"
+          }
+        ]
+      },
+      {
+        "id": "leave",
+        "textJa": "「そろそろ上がろう」と声をかける",
+        "decline": true,
+        "reply": [
+          {
+            "textJa": "はい。また今度、ゆっくりしましょう。",
+            "expression": "NORMAL"
+          }
+        ]
+      }
+    ],
+    "CLOSE": [
+      {
+        "id": "warm",
+        "textJa": "「いつも頑張ってるな」と伝える",
+        "affinity": "S",
+        "reply": [
+          {
+            "textJa": "……GMにそう言われると、明日もがんばれます。",
+            "expression": "SHY"
+          }
+        ]
+      },
+      {
+        "id": "playful",
+        "textJa": "冷たい水を少しだけかけてみる",
+        "affinity": "S",
+        "likedBy": [
+          "FIERY",
+          "MOODMAKER",
+          "EASYGOING",
+          "GENIUS"
+        ],
+        "reply": [
+          {
+            "textJa": "ひゃっ！ ……もう、仕返ししますからね！",
+            "expression": "SURPRISED"
+          }
+        ],
+        "otherReply": [
+          {
+            "textJa": "……もう。GMって、たまに子どもみたい。",
+            "expression": "FRUSTRATED"
+          }
+        ]
+      },
+      {
+        "id": "leave",
+        "textJa": "「のぼせる前に出よう」と立ち上がる",
+        "decline": true,
+        "reply": [
+          {
+            "textJa": "そうですね。……また誘ってもいいですか？",
+            "expression": "SMILE"
+          }
+        ]
+      }
+    ],
+    "BOND": [
+      {
+        "id": "warm",
+        "textJa": "黙って、もう少しそばにいる",
+        "affinity": "S",
+        "reply": [
+          {
+            "textJa": "……うん。こういうの、いいね。",
+            "expression": "SHY"
+          }
+        ]
+      },
+      {
+        "id": "playful",
+        "textJa": "「顔が赤いぞ」とからかう",
+        "affinity": "S",
+        "likedBy": [
+          "FIERY",
+          "MOODMAKER",
+          "COOL",
+          "GENIUS"
+        ],
+        "reply": [
+          {
+            "textJa": "お、お湯のせい！ ……たぶん。",
+            "expression": "SHY"
+          }
+        ],
+        "otherReply": [
+          {
+            "textJa": "……からかわないで。",
+            "expression": "SHY"
+          }
+        ]
+      },
+      {
+        "id": "leave",
+        "textJa": "「今日はここまでにしよう」と、やさしく言う",
+        "decline": true,
+        "reply": [
+          {
+            "textJa": "うん。続きは、また今度ね。",
+            "expression": "SMILE"
+          }
+        ]
+      }
+    ],
+    "LOVER": [
+      {
+        "id": "warm",
+        "textJa": "肩を抱き寄せる",
+        "affinity": "S",
+        "reply": [
+          {
+            "textJa": "……ずるい。そんなことされたら、もう帰れない。",
+            "expression": "SHY"
+          }
+        ]
+      },
+      {
+        "id": "playful",
+        "textJa": "耳もとで「かわいい」とささやく",
+        "affinity": "S",
+        "likedBy": [
+          "MOODMAKER",
+          "EASYGOING",
+          "SENSITIVE",
+          "LEADER"
+        ],
+        "reply": [
+          {
+            "textJa": "～～っ！ ……もう一回、言って。",
+            "expression": "SHY"
+          }
+        ],
+        "otherReply": [
+          {
+            "textJa": "ばか。……でも、きらいじゃない。",
+            "expression": "SHY"
+          }
+        ]
+      },
+      {
+        "id": "leave",
+        "textJa": "「部屋まで送るよ」と手を差しのべる",
+        "decline": true,
+        "reply": [
+          {
+            "textJa": "うん。……おやすみのあいさつ、ちゃんとしてね。",
+            "expression": "SMILE"
+          }
+        ]
+      }
+    ]
+  }
+}

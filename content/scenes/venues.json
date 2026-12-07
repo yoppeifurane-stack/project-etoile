@@ -2,12 +2,12 @@
   "version": "0.1.0",
   "description": "親密スポット（ADR-018、docs/02 §11.13）。場所・リカバリー施設・誘いと効果の係数。強さ（KPI）には関係しない。",
   "venues": [
-    { "id": "sauna", "nameJa": "サウナ", "place": "FACILITY", "facilityLevel": 1, "tier": 2, "minLevel": 2, "location": "sauna" , "visitJa": "{A}とサウナで汗を流した。" },
-    { "id": "pool", "nameJa": "プール・水風呂", "place": "FACILITY", "facilityLevel": 2, "tier": 2, "minLevel": 2, "location": "pool" , "visitJa": "{A}とプールで泳ぎ、水風呂で体を冷やした。" },
-    { "id": "jacuzzi", "nameJa": "ジャグジー", "place": "FACILITY", "facilityLevel": 3, "tier": 2, "minLevel": 3, "location": "jacuzzi" , "visitJa": "{A}とジャグジーで温まった。" },
-    { "id": "massage", "nameJa": "マッサージ・ストレッチ室", "place": "FACILITY", "facilityLevel": 4, "tier": 3, "minLevel": 4, "location": "massage" , "visitJa": "{A}とマッサージ室で体をほぐし合った。" },
-    { "id": "nightpool", "nameJa": "ホテルのナイトプール", "place": "OUTSIDE", "tier": 2, "minLevel": 3, "location": "night_pool", "spot": "night_pool" , "visitJa": "{A}とホテルのナイトプールで過ごした。" },
-    { "id": "spa", "nameJa": "スパリゾート", "place": "OUTSIDE", "tier": 3, "minLevel": 4, "location": "spa" , "visitJa": "{A}とスパリゾートでゆっくり過ごした。" }
+    { "id": "sauna", "nameJa": "サウナ", "place": "FACILITY", "facilityLevel": 1, "tier": 2, "minLevel": 2, "location": "sauna" },
+    { "id": "pool", "nameJa": "プール・水風呂", "place": "FACILITY", "facilityLevel": 2, "tier": 2, "minLevel": 2, "location": "pool" },
+    { "id": "jacuzzi", "nameJa": "ジャグジー", "place": "FACILITY", "facilityLevel": 3, "tier": 2, "minLevel": 3, "location": "jacuzzi" },
+    { "id": "massage", "nameJa": "マッサージ・ストレッチ室", "place": "FACILITY", "facilityLevel": 4, "tier": 3, "minLevel": 4, "location": "massage" },
+    { "id": "nightpool", "nameJa": "ホテルのナイトプール", "place": "OUTSIDE", "tier": 2, "minLevel": 3, "location": "night_pool", "spot": "night_pool" },
+    { "id": "spa", "nameJa": "スパリゾート", "place": "OUTSIDE", "tier": 3, "minLevel": 4, "location": "spa" }
   ],
   "facility": { "start": 1, "cost": [6, 10, 15], "weeks": [2, 3, 4], "upkeep": [0, 0.5, 1, 1.5] },
   "rules": {

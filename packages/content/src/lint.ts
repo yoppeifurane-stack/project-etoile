@@ -54,7 +54,8 @@ import {
   type CollabScenes,
 } from './schemas/collab.ts';
 import { ExpansionSchema, type Expansion } from './schemas/expansion.ts';
-import { VenuesSchema, type Venues } from './schemas/venues.ts';
+import { SCENE_STAGES, SceneLinesSchema, VenuesSchema, type SceneLines, type Venues } from './schemas/venues.ts';
+import { PERSONALITIES } from './schemas/generation.ts';
 import { CalendarSchema, type Calendar } from './schemas/calendar.ts';
 import { CharacterSchema, type CharacterDef } from './schemas/character.ts';
 import { checkEvents } from './eventLint.ts';
@@ -114,6 +115,7 @@ const SINGLE_FILES = {
   'collab/framings.json': CollabFramingsSchema,
   'collab/pairing.json': CollabPairingSchema,
   'scenes/venues.json': VenuesSchema,
+  'scenes/lines.json': SceneLinesSchema,
   'glossary.ja.json': GlossarySchema,
   'tutorial.json': TutorialSchema,
   'assets/vocabulary.json': AssetVocabularySchema,
@@ -125,6 +127,45 @@ type SingleName = keyof typeof SINGLE_FILES;
 
 /** The built-in decks, A1 to C1 (docs/02 §10.1, T7-10). */
 const VOCAB_DECKS = ['vocab/core_a1.json', 'vocab/core_a2.json', 'vocab/core_b1.json', 'vocab/core_b2.json', 'vocab/core_c1.json'] as const;
+
+/**
+ * The intimate spots' scenes (T13-02, docs/02 §11.13): every spot has its opening and her line at
+ * every stage it can be reached at (from its lowest level up, and dating); every personality speaks
+ * at every stage, with a friendship line below LOVER (romance 0); the GM answers at every stage;
+ * every choice has exactly one declining option with no affinity; a choice only some like says
+ * something to the others; only `{A}` and `{spot}` are filled.
+ */
+function checkSceneLines(venues: Venues, s: SceneLines): { file: string; where: string; message: string }[] {
+  const out: { file: string; where: string; message: string }[] = [];
+  const err = (where: string, message: string) => out.push({ file: 'scenes/lines.json', where, message });
+  const stageOf = (level: number) => (level >= s.stages.BOND ? 2 : level >= s.stages.CLOSE ? 1 : 0);
+  for (const v of venues.venues)
+    for (const st of SCENE_STAGES.slice(stageOf(v.minLevel))) {
+      if (!s.intro[v.id]?.[st]?.length) err(`intro.${v.id}.${st}`, 'missing');
+      if (!s.place[v.id]?.[st]?.length) err(`place.${v.id}.${st}`, 'missing');
+    }
+  for (const p of PERSONALITIES)
+    for (const st of SCENE_STAGES) {
+      const ls = s.personality[p][st];
+      if (!ls?.length) err(`personality.${p}.${st}`, 'missing');
+      else if (st !== 'LOVER' && !ls.some((l) => (l.romance ?? 0) === 0)) err(`personality.${p}.${st}`, 'no friendship line (romance 0)');
+    }
+  for (const st of SCENE_STAGES) {
+    if (!s.gm[st]?.length) err(`gm.${st}`, 'missing');
+    const cs = s.choices[st];
+    if (!cs) {
+      err(`choices.${st}`, 'missing');
+      continue;
+    }
+    const declines = cs.filter((c) => c.decline);
+    if (declines.length !== 1) err(`choices.${st}`, 'needs exactly one declining choice');
+    for (const c of declines) if (c.affinity) err(`choices.${st}.${c.id}`, 'a declining choice adds no affinity');
+    for (const c of cs) if (c.likedBy && !c.otherReply) err(`choices.${st}.${c.id}`, 'likedBy needs otherReply');
+  }
+  const strings = (x: unknown): string[] => (typeof x === 'string' ? [x] : Array.isArray(x) ? x.flatMap(strings) : x && typeof x === 'object' ? Object.values(x).flatMap(strings) : []);
+  for (const m of strings([s.intro, s.place, s.personality, s.gm, s.choices]).join('\n').matchAll(/\{([^}]*)\}/g)) if (m[1] !== 'A' && m[1] !== 'spot') err('text', `unknown placeholder {${m[1]}}`);
+  return out;
+}
 
 /**
  * The collab materials (T12-08): keys once each; a scene's place and season exist; every setting a
@@ -416,6 +457,8 @@ export interface LoadedContent {
   readonly collab: CollabContent;
   /** The intimate spots (docs/02 §11.13, ADR-018). */
   readonly venues: Venues;
+  /** The intimate spots' scene templates (T13-02). */
+  readonly sceneLines: SceneLines;
 }
 
 /** The collab materials (content/collab/, T12-08). */
@@ -569,6 +612,7 @@ function analyze(files: readonly ContentFile[]): {
       pairing: parsed.single['collab/pairing.json'] as CollabPairing,
     },
     venues: parsed.single['scenes/venues.json'] as Venues,
+    sceneLines: parsed.single['scenes/lines.json'] as SceneLines,
   };
   // finance.json (T4-10): a market for every club, and only for clubs.
   const clubs = new Set(loaded.league.teams.map((t) => t.id));
@@ -704,6 +748,7 @@ function analyze(files: readonly ContentFile[]): {
     ...[1, 2, 3, 4]
       .filter((l) => loaded.venues.venues.filter((v) => v.facilityLevel === l).length !== 1)
       .map((l) => ({ file: 'scenes/venues.json', where: 'venues', message: `the recovery facility needs exactly one room at level ${l}` })),
+    ...checkSceneLines(loaded.venues, loaded.sceneLines),
     ...loaded.venues.venues.map((v) => v.id).filter((id, i, a) => a.indexOf(id) !== i).map((id) => ({ file: 'scenes/venues.json', where: `venues.${id}`, message: 'the spot is listed twice' })),
   ].map((x) => ({ severity: 'error' as const, ...x }));
   // The asset vocabulary (docs/12 §2): its places are the game's, its near places and moods its own.

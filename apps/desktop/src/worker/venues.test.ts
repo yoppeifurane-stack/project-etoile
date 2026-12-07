@@ -44,12 +44,22 @@ describe('intimate spots (ADR-018)', () => {
         continue;
       }
       const [before] = await db.query('SELECT points FROM relationships WHERE player_id = ?', [Number(her.playerId.slice(1))]);
-      const r = ((await runJob({ kind: 'visitVenue', venue: 'sauna', partner: her.playerId }, db)) as { data: ActionData }).data;
-      expect(r.outcome?.lines[0]).toMatchObject({ kind: 'AFFINITY', points: content().relationship.affinity.M });
+      await runJob({ kind: 'visitVenue', venue: 'sauna', partner: her.playerId }, db);
+      // The scene waits on the stage (T13-02): four lines, one declining choice; the same after a reload.
+      const scene = (await stage()).venueScene!;
+      expect(scene.title).toBe('サウナ');
+      expect(scene.lines.map((l) => l.speaker)).toEqual(['NARRATION', 'A', 'A', 'GM']);
+      expect(scene.choices.filter((c) => c.decline)).toHaveLength(1);
+      expect((await stage()).venueScene).toEqual(scene);
+      const r = ((await runJob({ kind: 'chooseVenue', choice: 'warm' }, db)) as { data: ActionData }).data;
+      const A = content().relationship.affinity;
+      expect(r.outcome?.lines[0]).toMatchObject({ kind: 'AFFINITY', points: A.M + A.S });
+      expect(r.outcome?.reply[0]?.speaker).toBe('A');
       expect(r.place).toBe('sauna');
       expect(r.day).toBeDefined();
+      expect((await stage()).venueScene).toBeUndefined();
       const [after] = await db.query('SELECT points FROM relationships WHERE player_id = ?', [Number(her.playerId.slice(1))]);
-      expect(Number(after!['points']) - Number(before!['points'])).toBe(content().relationship.affinity.M);
+      expect(Number(after!['points']) - Number(before!['points'])).toBe(A.M + A.S);
       const [p] = await db.query('SELECT season_fatigue FROM players WHERE player_id = ?', [Number(her.playerId.slice(1))]);
       expect(Number(p!['season_fatigue'])).toBe(30 - content().venues.rules.fatigueRecover);
       const [log] = await db.query("SELECT action FROM day_log ORDER BY date DESC, slot DESC LIMIT 1");

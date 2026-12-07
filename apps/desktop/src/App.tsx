@@ -1214,6 +1214,7 @@ export function App({
                   onAction={(action) => act(async () => (await jobs.run({ kind: 'stageAction', action })).data)}
                   onOuting={(partner, spot) => act(async () => (await jobs.run({ kind: 'stageAction', action: 'OUTING', partner, spot })).data)}
                   onVenue={(venue, partner) => act(async () => (await jobs.run({ kind: 'visitVenue', venue, partner })).data)}
+                  onVenueChoice={(choice) => act(async () => (await jobs.run({ kind: 'chooseVenue', ...(choice ? { choice } : {}) })).data)}
                   onChoose={(choice) => act(async () => (await jobs.run({ kind: 'chooseEvent', ...(choice ? { choice } : {}) })).data)}
                   onDismiss={() => setOutcome(null)}
                 />
