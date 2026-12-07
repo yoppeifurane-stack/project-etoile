@@ -1,0 +1,1191 @@
+{
+  "id": "paris",
+  "events": [
+    {
+      "id": "paris_concorde_first",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "はじめてのコンコルド",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ],
+        "slots": [
+          "DAY"
+        ],
+        "locations": [
+          "airport"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        },
+        {
+          "role": "B",
+          "where": {}
+        },
+        {
+          "role": "C",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": false,
+      "cooldownDays": 0,
+      "weight": 10,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "土曜の朝、シャルル・ド・ゴール空港。搭乗口の窓の向こうで、細い三角翼の機体が朝日を受けて光っていた。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あれに乗るんですよね……。翼、細すぎません？ 紙飛行機みたい。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "音速の二倍で、ニューヨークまで三時間半。……アウェーの移動って、もっとつらいものだと思ってた。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "C",
+          "textJa": "窓、小さいね。でも、空が暗く見えるくらい高く飛ぶんだって。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "window",
+          "textJa": "窓側の席を譲る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "C",
+              "textJa": "いいの？ ……上の空、ほんとに紺色だったら、いちばんに教えるね。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "brief",
+          "textJa": "着いてからの時間割を確認する",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "着くのは現地の朝七時半。……出発より早い時刻に着くの、頭がこんがらがりますね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paris_concorde_earlier",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "出発より早く着く",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "locations": [
+          "hotel"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "weight": 2,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先のホテル。パリを朝十時に発って、着いたのは現地の朝七時半だった。一日が、まるごと二回あったような気がする。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、変じゃないですか。今日、朝ごはんを二回食べました。パリで一回、こっちで一回。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "体はもう夜だって言ってるのに、窓の外はまだ夕方。……時差って、こういうことなんだね。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sleep",
+          "textJa": "今夜は早めに寝よう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "はい。……目覚ましは、こっちの時間で。パリの時間で起きたら、夜中の二時ですから。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "walk",
+          "textJa": "少しだけ外を歩いて、体を慣らそう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "賛成です。……知らない街の夕方って、ちょっとだけ旅行みたいですね。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paris_concorde_dawn",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "明け方の帰国",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "locations": [
+          "hotel"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 120,
+      "weight": 2,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "日曜の夜の便。消灯した機内で、窓の外がいつのまにか白みはじめていた。パリに着くのは、月曜の朝だ。",
+          "location": "airport"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……GM、起きてます？ 見て。夜が、半分しかなかった。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "B",
+          "textJa": "試合のあとに、もう朝。……ロワシーの上を回るとき、練習場が見えるかな。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "look",
+          "textJa": "一緒に窓の外を見る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あ、セーヌ。帰ってきたって感じがします。不思議ですね、ここがもう帰る場所なんて。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "textJa": "着くまで少しでも眠ろう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "はい。……回復日の朝ごはんは、クロワッサンがいいな。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paris_concorde_overhead",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "頭上の三角翼",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ],
+        "locations": [
+          "practice_field"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 60,
+      "weight": 1,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習の途中、低い唸りが近づいてきた。空港へ降りていく三角翼の機体が、フィールドの真上をゆっくり横切っていく。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……はい、みんな見上げない！ スナップカウント、聞こえなくなるでしょ！",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "でも、きれいなんだもん。……来週は、あれでアメリカだよね。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "drill",
+          "textJa": "あの音の中でもコールが通る練習にしよう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいですね。……ホームの歓声だと思えば、あれくらい平気です。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "watch",
+          "textJa": "一機ぶんだけ、みんなで見上げよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "やった！ ……ほら、翼の先が光ってる。これ見たら、もう一本走れそう。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paris_poisson_avril",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "4月の魚",
+      "when": {
+        "months": [
+          4
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "4月1日。ロッカールームの前で、{A}の背中に紙の魚が貼られているのに気づいた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "B",
+          "textJa": "しーっ、GM。「ポワソン・ダヴリル」、4月の魚。フランスのエイプリルフールです。気づかれずに貼れたら勝ち！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……なんでみんな、わたしの後ろを歩きたがるの？",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell",
+          "textJa": "こっそり教えてあげる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えっ、魚!? ……ありがとう、GM。じゃあ、これは犯人の背中に返しておきます。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "join",
+          "textJa": "自分も一匹、紙の魚を作る",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "GMも参戦！ ……あ、GMの背中にも、もう一匹いますけど。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paris_nuit_blanche",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "眠らない夜",
+      "when": {
+        "months": [
+          6
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "6月の土曜の夜、白夜祭。美術館も教会も夜通し開き、街のあちこちに光の作品が置かれている。",
+          "location": "city_seine"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、朝まで開いてるんですって。美術館で夜明けを見るなんて、一生に一回くらいですよね。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……わたしは、二時くらいで限界かも。でも、光る噴水だけは見たい。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "dawn",
+          "textJa": "夜明けまで付き合う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ほんとですか！ ……じゃあ、最後はセーヌの橋の上で朝を待ちましょう。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "two",
+          "textJa": "二時で解散にしよう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "助かる……。そのかわり、二時までは全部見る。走るよ。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paris_fete_musique",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "音楽の日",
+      "when": {
+        "months": [
+          6
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "6月21日、夏至の夜。音楽の日のパリは、角ごとに誰かが演奏している。ジャズ、ロック、アコーディオン。",
+          "location": "city_marais"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、あそこのバンド、ボーカル募集中だって。……誰か歌えます？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "チームの応援歌なら、全員歌えるけど……ここでやったら、さすがに目立つよね。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "sing",
+          "textJa": "チームの応援歌をリクエストする",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "ほんとにやるの!? ……でも、通りの人まで手拍子してくれてる。パリ、ノリいいね。",
+              "expression": "SURPRISED"
+            }
+          ]
+        },
+        {
+          "id": "listen",
+          "textJa": "石畳に座って、聴いていよう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……いいですね。夏のいちばん長い夜を、音楽で埋めるなんて。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paris_bastille_parade",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "シャンゼリゼの行進",
+      "when": {
+        "months": [
+          7
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "7月14日の朝。シャンゼリゼの沿道は人で埋まり、凱旋門のほうから行進の太鼓が近づいてくる。",
+          "location": "city_champs"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、上！ 飛行機が三色の煙を引いてる！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "青、白、赤。……いつか優勝したら、わたしたちもここをパレードできるかな。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "promise",
+          "textJa": "優勝したら、ここを走ろう",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "言いましたね。……凱旋門まで、全員で。",
+              "expression": "SERIOUS"
+            }
+          ]
+        },
+        {
+          "id": "shoulder",
+          "textJa": "{A}に、前の場所を譲る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ありがとうございます！ ……あ、騎兵隊の馬、すっごく大きい。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paris_fashion_week",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "ショーの最前列",
+      "when": {
+        "months": [
+          9,
+          10
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "パリ・ファッションウィーク。ショーの招待状を手に、{A}がクラブハウスの廊下でくるりと回ってみせた。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ねえGM、見て。最前列の招待状。……DEがランウェイの真ん前に座るの、たぶん世界初だよ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "明日の練習は休まない。ショーは夜だから。……でもさ、何を着ていくかだけ、一緒に考えてくれない？",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "purple",
+          "textJa": "チームカラーの紫で行こう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "紫……。いいじゃん、エトワルの色で最前列。カメラに映ったら、チームの宣伝にもなるし。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "textJa": "まずは今夜、ちゃんと寝ること",
+          "effects": [
+            {
+              "type": "MORALE",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はーい。肌も体も、休ませるのが仕事だもんね。",
+              "expression": "NORMAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paris_beaujolais",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "ボジョレーの解禁",
+      "when": {
+        "months": [
+          11
+        ],
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "11月の第3木曜。街のビストロの黒板に「Le Beaujolais nouveau est arrivé」の文字が並んだ。",
+          "location": "cafe"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、今年の新酒、解禁ですって。……選手は、ぶどうジュースで乾杯ですけど。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "「ヌーヴォー」は「新しい」。……コンコルドの名前にも入ってるね。覚えた。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "toast",
+          "textJa": "ぶどうジュースで乾杯する",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "では、今季の残りの試合に。……サンテ！",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "word",
+          "textJa": "「nouveau」をカードに足しておく",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "GM、フランス語の勉強、どこでもしてるね。……そういうところ、好き。チームとして。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paris_thanksgiving_france",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "パイの国境",
+      "when": {
+        "months": [
+          11
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "アメリカ組が開いた感謝祭のディナーのあと。デザートのパンプキンパイを前に、{A}が真剣な顔でフォークを構えていた。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "カボチャを、甘くして、パイにするの……？ フランスでは、カボチャはスープよ。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "食べてみてよ、ソフィー。アメリカ組の自信作。……感謝祭は、知らない人も一緒のテーブルに座る日なんだから。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "taste",
+          "textJa": "一緒にひと口食べる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……悔しいけど、おいしい。来年は、わたしがタルト・タタンを焼いてくるわ。国境なしの、デザート対決。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "thanks",
+          "textJa": "「感謝してること」をソフィーにも聞く",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "わたしは……この街で、英語とフランス語の両方で笑えること。それと、このパイ。",
+              "expression": "SHY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paris_marche_noel",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "クリスマス市",
+      "when": {
+        "months": [
+          12
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "12月の夜、チュイルリー公園のクリスマス市。木の小屋が並び、ホットワインとシナモンの香りが漂っている。",
+          "location": "food_stall"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、観覧車まである！ ……でも先に、あの焼き栗。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "みんなへの小さいプレゼント、ここで選ぼうよ。プレゼント交換、今年はパリっぽくしたいし。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "chestnut",
+          "textJa": "焼き栗をひと袋買って、みんなで分ける",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あったかい……。指先から、冬がほどけていく感じ。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "gift",
+          "textJa": "{B}のプレゼント選びを手伝う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "助かる！ ……このガラスのオーナメント、エトワルの星の形。全員分あるかな。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paris_galette",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "ガレット・デ・ロワ",
+      "when": {
+        "months": [
+          1
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "1月の公現祭。カフェテリアに、紙の王冠がのった大きなガレット・デ・ロワが運ばれてきた。中に小さな陶器の人形がひとつ隠れている。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "人形を当てた人が、今日の王様です。王冠をかぶって、ひとつだけ命令できるんですよ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……当たった。歯にカチッて。え、わたしが王様？",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "order",
+          "textJa": "王様の命令を聞く",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "じゃあ……今日の練習のあと、全員でストレッチ十分。王様の命令です。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "crown",
+          "textJa": "王冠を記念写真に残す",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "はい、王様、こっち向いて！ ……来年は、わたしが当てます。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paris_salon_agriculture",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "農業見本市の牛",
+      "when": {
+        "months": [
+          2,
+          3
+        ],
+        "phases": [
+          "OFFSEASON"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "where": {}
+        },
+        {
+          "role": "B",
+          "where": {}
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "repeatable": true,
+      "cooldownDays": 300,
+      "weight": 30,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "オフの日、ポルト・ド・ヴェルサイユの農業見本市。会場の真ん中に、一トン近い牛が堂々と寝そべっていた。",
+          "location": "city"
+        },
+        {
+          "speaker": "A",
+          "textJa": "GM、この牛、オフェンスラインより重いですよ。……名前、「ベル」だって。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "チーズの試食、もう六種類目。……体重計、明日は見ないことにする。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "cheese",
+          "textJa": "チーズの試食に付き合う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "七種類目は、GMのおすすめで。……共犯者ができた。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "photo",
+          "textJa": "牛と一緒にチームの写真を撮る",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "「エトワル、パリの農業を応援します」。……これ、ファンにすごく受けそう。",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
