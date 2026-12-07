@@ -570,7 +570,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夜のドライブ。街の光を背に、車は砂漠へのびる長い道を走っていた。助手席のミラが、窓を少しだけ開ける。",
+          "textJa": "夜のドライブ。街の光を背に、車は郊外へのびる長い道を走っていた。助手席のミラが、窓を少しだけ開ける。",
           "location": "night_drive"
         },
         {
@@ -580,7 +580,7 @@
         },
         {
           "speaker": "A",
-          "textJa": "……でも今日は、外、見てたい。ネオンが後ろに流れてくの、ローファイのミュージックビデオみたい。",
+          "textJa": "……でも今日は、外、見てたい。街の灯りが後ろに流れてくの、ローファイのミュージックビデオみたい。",
           "expression": "SMILE"
         },
         {
@@ -673,7 +673,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "夏の夜のナイトプール。音楽と色とりどりの光があふれるなか、ミラは大きな浮き輪の上に、ぷかりと寝そべっていた。",
+          "textJa": "夏の夜、パレス・ホテルの屋上プール。音楽と色とりどりの光があふれるなか、ミラは大きな浮き輪の上に、ぷかりと寝そべっていた。",
           "location": "night_pool"
         },
         {
@@ -752,7 +752,7 @@
       ],
       "art": {
         "scene": "lying back on a large pool float in a navy swimsuit under colorful pool lights, reaching a hand out with a sleepy smile, the club's general manager seen from behind",
-        "place": "a lively Las Vegas night pool",
+        "place": "a lively rooftop pool of a Paris palace hotel at night",
         "time": "summer night"
       }
     }

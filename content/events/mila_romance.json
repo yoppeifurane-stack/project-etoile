@@ -456,8 +456,8 @@
         },
         {
           "speaker": "NARRATION",
-          "textJa": "ネオンがともり始めた通り。店先のひさしから細かいミストが降ってきて、ミラが足を止めた。",
-          "location": "city"
+          "textJa": "灯りがともり始めたマレ地区の通り。カフェのひさしから暑さよけの細かいミストが降ってきて、ミラが足を止めた。",
+          "location": "city_marais"
         },
         {
           "speaker": "A",
@@ -521,7 +521,7 @@
       ],
       "art": {
         "scene": "bending slightly down with eyes closed under a fine mist from a shop awning, mint hair dotted with droplets, the club's general manager seen from behind",
-        "place": "a neon-lit Las Vegas side street",
+        "place": "a lamp-lit side street in the Marais in Paris",
         "time": "early evening"
       }
     },

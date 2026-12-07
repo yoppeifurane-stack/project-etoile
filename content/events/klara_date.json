@@ -267,7 +267,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "街を見下ろす丘の上。光の海の向こうに、エトワールのスタジアムの屋根が小さく見える。",
+          "textJa": "パリを見下ろすモンマルトルの丘の上。光の海の向こうに、エトワルのスタジアムの屋根が小さく見える。",
           "location": "night_view"
         },
         {
@@ -551,7 +551,7 @@
       "id": "klara_date_07",
       "kind": "DATE",
       "trigger": "OUTING",
-      "titleJa": "湖の遊覧船と一枚の写真",
+      "titleJa": "セーヌの遊覧船と一枚の写真",
       "when": {
         "locations": [
           "cruise"
@@ -574,12 +574,12 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "砂漠の湖を巡る遊覧船。夕方の風が水面を渡り、遠くの岩山が赤く染まっていく。",
+          "textJa": "セーヌを巡る遊覧船。夕方の風が水面を渡り、遠くの塔が赤く染まっていく。",
           "location": "cruise"
         },
         {
           "speaker": "A",
-          "textJa": "気持ちいいですねぇ……。故郷の湖とは、色がぜんぜん違います。こっちは、お日さまの色。",
+          "textJa": "気持ちいいですねぇ……。故郷の川とは、色がぜんぜん違います。こっちは、石の街の色。",
           "expression": "SMILE"
         },
         {
