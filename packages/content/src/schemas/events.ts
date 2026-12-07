@@ -32,6 +32,8 @@ export const EVENT_LOCATIONS = [
   'library',
   // The intimate spots (ADR-018, Phase 13): the recovery facility's rooms and the spa resort.
   'sauna', 'pool', 'jacuzzi', 'massage', 'spa',
+  // The streets of Paris (ADR-020, T14-04): without their own art they show `city`.
+  'city_montmartre', 'city_marais', 'city_seine', 'city_saint_germain', 'city_champs', 'city_canal',
 ] as const; // prettier-ignore
 export const EVENT_EXPRESSIONS = [
   'NORMAL',
