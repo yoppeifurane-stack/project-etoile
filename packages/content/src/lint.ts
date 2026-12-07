@@ -54,6 +54,7 @@ import {
   type CollabScenes,
 } from './schemas/collab.ts';
 import { ExpansionSchema, type Expansion } from './schemas/expansion.ts';
+import { VenuesSchema, type Venues } from './schemas/venues.ts';
 import { CalendarSchema, type Calendar } from './schemas/calendar.ts';
 import { CharacterSchema, type CharacterDef } from './schemas/character.ts';
 import { checkEvents } from './eventLint.ts';
@@ -112,6 +113,7 @@ const SINGLE_FILES = {
   'collab/poses.json': CollabPosesSchema,
   'collab/framings.json': CollabFramingsSchema,
   'collab/pairing.json': CollabPairingSchema,
+  'scenes/venues.json': VenuesSchema,
   'glossary.ja.json': GlossarySchema,
   'tutorial.json': TutorialSchema,
   'assets/vocabulary.json': AssetVocabularySchema,
@@ -412,6 +414,8 @@ export interface LoadedContent {
   readonly costumes: Costumes;
   /** Collab art materials (docs/02 §10.11, T12-08). */
   readonly collab: CollabContent;
+  /** The intimate spots (docs/02 §11.13, ADR-018). */
+  readonly venues: Venues;
 }
 
 /** The collab materials (content/collab/, T12-08). */
@@ -564,6 +568,7 @@ function analyze(files: readonly ContentFile[]): {
       framings: parsed.single['collab/framings.json'] as CollabFramings,
       pairing: parsed.single['collab/pairing.json'] as CollabPairing,
     },
+    venues: parsed.single['scenes/venues.json'] as Venues,
   };
   // finance.json (T4-10): a market for every club, and only for clubs.
   const clubs = new Set(loaded.league.teams.map((t) => t.id));
@@ -689,6 +694,17 @@ function analyze(files: readonly ContentFile[]): {
     ...loaded.characters
       .filter((ch) => (ch.dateLikes ?? []).some((id) => (ch.dateDislikes ?? []).includes(id)))
       .map((ch) => ({ file: `characters/${ch.id}.json`, where: 'dateDislikes', message: 'a spot both liked and disliked' })),
+    // The intimate spots (ADR-018): one facility room a level 1–4; the outside ones take no level; a taken-over spot exists; a place of the stage.
+    ...loaded.venues.venues.flatMap((v) => [
+      ...(v.place === 'FACILITY' && v.facilityLevel === undefined ? [{ file: 'scenes/venues.json', where: `venues.${v.id}`, message: 'a facility room needs its facilityLevel' }] : []),
+      ...(v.place === 'OUTSIDE' && v.facilityLevel !== undefined ? [{ file: 'scenes/venues.json', where: `venues.${v.id}`, message: 'an outside spot takes no facilityLevel' }] : []),
+      ...(v.spot !== undefined && !spotIds.includes(v.spot) ? [{ file: 'scenes/venues.json', where: `venues.${v.id}`, message: `unknown spot ${v.spot}` }] : []),
+      ...(!(EVENT_LOCATIONS as readonly string[]).includes(v.location) ? [{ file: 'scenes/venues.json', where: `venues.${v.id}`, message: `unknown place ${v.location}` }] : []),
+    ]),
+    ...[1, 2, 3, 4]
+      .filter((l) => loaded.venues.venues.filter((v) => v.facilityLevel === l).length !== 1)
+      .map((l) => ({ file: 'scenes/venues.json', where: 'venues', message: `the recovery facility needs exactly one room at level ${l}` })),
+    ...loaded.venues.venues.map((v) => v.id).filter((id, i, a) => a.indexOf(id) !== i).map((id) => ({ file: 'scenes/venues.json', where: `venues.${id}`, message: 'the spot is listed twice' })),
   ].map((x) => ({ severity: 'error' as const, ...x }));
   // The asset vocabulary (docs/12 §2): its places are the game's, its near places and moods its own.
   const av = parsed.single['assets/vocabulary.json'] as AssetVocabulary;

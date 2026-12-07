@@ -35,6 +35,7 @@ import { MIGRATION_0027 } from './migrations/0027_costumes.ts';
 import { MIGRATION_0028 } from './migrations/0028_knack_points.ts';
 import { MIGRATION_0029 } from './migrations/0029_dead_cap_next.ts';
 import { MIGRATION_0030 } from './migrations/0030_practice_levels.ts';
+import { MIGRATION_0031 } from './migrations/0031_venue_visits.ts';
 
 /** Migrations in order; index + 1 is the version each one brings. */
 export const MIGRATIONS: readonly (readonly string[])[] = [
@@ -68,6 +69,7 @@ export const MIGRATIONS: readonly (readonly string[])[] = [
   MIGRATION_0028,
   MIGRATION_0029,
   MIGRATION_0030,
+  MIGRATION_0031,
 ];
 
 /**

@@ -37,14 +37,18 @@ function Line({ label, amount, strong = false }: { label: string; amount: number
 export function Finance({
   data,
   onUpgrade,
+  onUpgradeRecovery,
   onBudget,
 }: {
   data: FinanceData;
   onUpgrade: (kind: FacilityKind) => Promise<void>;
+  /** The recovery facility's next level (ADR-018). */
+  onUpgradeRecovery?: () => Promise<void>;
   onBudget: (budget: number) => Promise<void>;
 }) {
   const [error, setError] = useState<string | null>(null);
-  const [confirm, setConfirm] = useState<FacilityKind | null>(null);
+  const [confirm, setConfirm] = useState<FacilityKind | 'RECOVERY' | null>(null);
+  const rec = data.recovery;
   const top = Math.max(1, ...data.turns.map((x) => Math.abs(x.net)));
   const budgets = Array.from({ length: Math.round((data.budget.max - data.budget.min) * 2) + 1 }, (_, i) => data.budget.min + i / 2);
   const row = (f: FacilityView) => (
@@ -178,6 +182,55 @@ export function Finance({
       </Explain>
       <ul className="ds-rowcards mg-list facilities" aria-label={t('finance.facilities')}>
         {data.facilities.map(row)}
+      </ul>
+      {/* The recovery facility (ADR-018): the intimate spots it opens; no effect on the game. */}
+      <ul className="ds-rowcards mg-list facilities" aria-label={t('finance.recovery')}>
+        <li className="ds-rowcard mg-row">
+          <span className="ds-rowcard-main">
+            <span className="mg-row-head">
+              <span className="mg-row-name">{t('finance.recovery')}</span>
+              <span className="ds-chip-static ds-num">{t('finance.level', { n: rec.level })}</span>
+            </span>
+            <span className="mg-meta">
+              <span className="mg-item">
+                {t('finance.recoveryOpen')} <b>{rec.venues.join('・')}</b>
+              </span>
+              <span className="mg-item">
+                {t('finance.col.upkeep')} <b className="ds-num">{m(rec.upkeep)}</b>
+              </span>
+            </span>
+          </span>
+          {rec.upgrading ? (
+            <span className="ds-chip-static mg-chip-work">{t('finance.building', { to: rec.upgrading.to, n: rec.upgrading.turnsLeft })}</span>
+          ) : rec.next && onUpgradeRecovery ? (
+            confirm === 'RECOVERY' ? (
+              <span className="mg-confirm">
+                <span>{t('finance.confirm', { to: rec.next.to, cost: rec.next.cost.toFixed(1), n: rec.next.weeks })}</span>
+                <Button
+                  variant="primary"
+                  onClick={async () => {
+                    setConfirm(null);
+                    try {
+                      setError(null);
+                      await onUpgradeRecovery();
+                    } catch {
+                      setError(t('finance.cannot'));
+                    }
+                  }}
+                >
+                  {t('finance.order')}
+                </Button>
+                <Button onClick={() => setConfirm(null)}>{t('finance.cancel')}</Button>
+              </span>
+            ) : (
+              <Button variant="secondary" className="wrap mg-wide" disabled={data.crisis} onClick={() => setConfirm('RECOVERY')}>
+                {t('finance.upgrade', { to: rec.next.to, cost: rec.next.cost.toFixed(1), n: rec.next.weeks, effect: rec.next.venue })}
+              </Button>
+            )
+          ) : !rec.next ? (
+            <span className="ds-chip-static">{t('finance.max')}</span>
+          ) : null}
+        </li>
       </ul>
     </section>
   );

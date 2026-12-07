@@ -33,7 +33,12 @@
       "cruise": "the deck of a small sightseeing boat on a wide lake between desert canyons",
       "festival": "a summer night festival street with paper lanterns, game stalls and fireworks in the sky",
       "apartment": "a cozy, tidy one-bedroom apartment living room with a sofa, warm lamps and a window over the city lights",
-      "library": "a quiet library reading room with tall wooden bookshelves, long reading tables with green desk lamps and large arched windows"
+      "library": "a quiet library reading room with tall wooden bookshelves, long reading tables with green desk lamps and large arched windows",
+      "sauna": "a modern team recovery sauna: warm cedar benches in tiers, a glowing stove with stones, soft amber light and light steam, a small frosted window",
+      "pool": "a bright indoor team recovery pool: pale tiles, clear blue water, a cold plunge tub at the side, large windows with daylight and white towels on a bench",
+      "jacuzzi": "a calm team recovery jacuzzi room: a round bubbling hot tub set in dark stone, low warm lights, steam over the water and plants along the wall",
+      "massage": "a clean team massage and stretch room: a padded treatment table with white towels, wooden walls, soft indirect light, rolled mats and a small potted plant",
+      "spa": "a quiet luxury spa resort: a warm stone bath, wooden decks, paper lanterns, folded white towels and gardens with soft evening light"
     },
     "times": {
       "day": "in the daytime with natural light",

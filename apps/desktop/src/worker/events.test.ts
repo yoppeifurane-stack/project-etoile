@@ -83,7 +83,7 @@ describe('the outings (T6-10)', () => {
         await runJob({ kind: 'advanceDay' }, db);
         continue;
       }
-      expect(s.outing?.spots.length).toBe(16);
+      expect(s.outing?.spots.length).toBe(15); // 16 spots, the night pool moved to the intimate spots (ADR-018)
       expect(s.outing?.partners[0]?.unique).toBe(true);
       const partner = s.outing!.partners[tries % 3]!.playerId;
       const spot = ['aquarium', 'cafe', 'amusement_park'][tries % 3]!;

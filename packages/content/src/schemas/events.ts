@@ -30,6 +30,8 @@ export const EVENT_LOCATIONS = [
   'night_drive', 'onsen', 'night_pool', 'cruise', 'festival', 'apartment',
   // The learning screen's daytime place (T9-02).
   'library',
+  // The intimate spots (ADR-018, Phase 13): the recovery facility's rooms and the spa resort.
+  'sauna', 'pool', 'jacuzzi', 'massage', 'spa',
 ] as const; // prettier-ignore
 export const EVENT_EXPRESSIONS = [
   'NORMAL',

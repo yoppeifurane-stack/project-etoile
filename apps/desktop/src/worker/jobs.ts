@@ -46,6 +46,7 @@ import {
 } from '@etoile/engine';
 import { advanceDay, calendarData, nextStop, syncCalendar } from './day.ts';
 import { stageAction, chooseEvent } from './eventFlow.ts';
+import { visitVenue } from './venues.ts';
 import { replayEvent } from './events.ts';
 import { setKnackFocus } from './knacks.ts';
 import { stageData } from './stage.ts';
@@ -101,7 +102,7 @@ import { applyLearningSpend, learningUsesData } from './learningUses.ts';
 import { faOffer, faWithdraw, freeAgentsData } from './fa.ts';
 import { tradeData, tradeEvaluate, tradePropose, tradeRespond } from './trade.ts';
 import { setPracticeSquad } from './gm.ts';
-import { financeData, setScoutingBudget, upgradeFacility } from './finance.ts';
+import { financeData, setScoutingBudget, upgradeFacility, upgradeRecovery } from './finance.ts';
 import { extendStaff, fireStaff, hireStaff, staffData } from './staff.ts';
 import { clubPlayers, historyData, latestNews, leagueData } from './leagueData.ts';
 import { draftAdvance, draftData, draftPick, saveBoard, saveScouts, scoutingData } from './draft.ts';
@@ -853,6 +854,8 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'stageAction', data: await stageAction(db, job.action, job.partner, job.spot) };
     case 'chooseEvent':
       return { kind: 'chooseEvent', data: await chooseEvent(db, job.choice) };
+    case 'visitVenue':
+      return { kind: 'visitVenue', data: await visitVenue(db, job.venue, job.partner) };
     case 'setKnackFocus':
       await setKnackFocus(db, job.playerId, job.ability);
       return { kind: 'setKnackFocus', data: { ok: true } };
@@ -949,6 +952,8 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'history', data: await historyData(db, job.team) };
     case 'upgradeFacility':
       return { kind: 'upgradeFacility', data: await upgradeFacility(db, job.facility) };
+    case 'upgradeRecovery':
+      return { kind: 'upgradeRecovery', data: await upgradeRecovery(db) };
     case 'setScoutingBudget':
       return { kind: 'setScoutingBudget', data: await setScoutingBudget(db, job.budget) };
     case 'practice':

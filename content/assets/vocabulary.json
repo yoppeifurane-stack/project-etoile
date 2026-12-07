@@ -29,7 +29,12 @@
       "cruise",
       "festival",
       "apartment",
-      "library"
+      "library",
+      "sauna",
+      "pool",
+      "jacuzzi",
+      "massage",
+      "spa"
     ],
     "times": [
       "day",
@@ -70,7 +75,12 @@
       "cruise": "beach",
       "festival": "food_stall",
       "apartment": "hotel",
-      "library": "locker"
+      "library": "locker",
+      "sauna": "gym",
+      "pool": "gym",
+      "jacuzzi": "pool",
+      "massage": "gym",
+      "spa": "onsen"
     }
   },
   "bgm": {

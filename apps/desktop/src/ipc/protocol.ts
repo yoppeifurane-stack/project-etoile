@@ -84,6 +84,8 @@ export type WorkerJob =
   | { readonly kind: 'stageAction'; readonly action: 'TALK' | 'COACHING' | 'OUTING'; readonly partner?: string; readonly spot?: string }
   /** The choice of the event on the stage (none: the event has no choice). */
   | { readonly kind: 'chooseEvent'; readonly choice?: string }
+  /** Going to an intimate spot with the main who invited the GM (ADR-018, docs/02 §11.13). */
+  | { readonly kind: 'visitVenue'; readonly venue: string; readonly partner: string }
   | { readonly kind: 'replayEvent'; readonly id: string }
   /** Points a player's knacks at an ability (none: her nearest epiphany; T6-11). */
   | { readonly kind: 'setKnackFocus'; readonly playerId: string; readonly ability?: string }
@@ -128,6 +130,8 @@ export type WorkerJob =
   | { readonly kind: 'fireStaff'; readonly staff: number }
   | { readonly kind: 'extendStaff'; readonly staff: number }
   | { readonly kind: 'upgradeFacility'; readonly facility: FacilityKind }
+  /** The next level of the recovery facility (ADR-018). */
+  | { readonly kind: 'upgradeRecovery' }
   | { readonly kind: 'setScoutingBudget'; readonly budget: number }
   | {
       readonly kind: 'savePractice';
@@ -674,6 +678,7 @@ export type JobResult =
   | { readonly kind: 'nextStop'; readonly data: DayData }
   | { readonly kind: 'stageAction'; readonly data: ActionData }
   | { readonly kind: 'chooseEvent'; readonly data: ActionData }
+  | { readonly kind: 'visitVenue'; readonly data: ActionData }
   | { readonly kind: 'replayEvent'; readonly data: ReplayData }
   | { readonly kind: 'setKnackFocus'; readonly data: { readonly ok: true } }
   | { readonly kind: 'setSetting'; readonly data: CalendarData }
@@ -716,6 +721,7 @@ export type JobResult =
   | { readonly kind: 'fireStaff'; readonly data: StaffData }
   | { readonly kind: 'extendStaff'; readonly data: StaffData }
   | { readonly kind: 'upgradeFacility'; readonly data: FinanceData }
+  | { readonly kind: 'upgradeRecovery'; readonly data: FinanceData }
   | { readonly kind: 'setScoutingBudget'; readonly data: FinanceData }
   | { readonly kind: 'savePractice'; readonly data: PracticeData }
   | {
@@ -1239,6 +1245,15 @@ export interface FinanceData {
   readonly turns: readonly { readonly turn: number; readonly net: number }[];
   readonly upkeep: number;
   readonly facilities: readonly FacilityView[];
+  /** The recovery facility (ADR-018): the user's club only, no effect on the game, the spots it opens. */
+  readonly recovery: {
+    readonly level: number;
+    readonly max: number;
+    readonly upkeep: number;
+    readonly venues: readonly string[];
+    readonly next?: { readonly to: number; readonly cost: number; readonly weeks: number; readonly venue: string };
+    readonly upgrading?: { readonly to: number; readonly turnsLeft: number };
+  };
 }
 
 /** The contracts screen (T4-05, docs/02 §8.4). Money in $M. */
@@ -1725,6 +1740,23 @@ export interface StageData {
     readonly partners: readonly { readonly playerId: string; readonly name: string; readonly position: string; readonly level: number; readonly unique: boolean }[];
     readonly spots: readonly { readonly id: string; readonly name: string; readonly location: string }[];
   };
+  /** An action slot: the intimate spots, who is there and who invites the GM (ADR-018, docs/02 §11.13). */
+  readonly venues?: { readonly facility: readonly VenueView[]; readonly outside: readonly VenueView[] };
+}
+
+/** An intimate spot in this slot (docs/02 §11.13). */
+export interface VenueView {
+  readonly id: string;
+  readonly name: string;
+  /** Its fan-service level (2 swimwear, 3 towels). */
+  readonly tier: number;
+  readonly location: string;
+  /** The recovery facility's level that opens it. */
+  readonly facilityLevel?: number;
+  /** Closed: the facility's level, or the save's fan-service setting. */
+  readonly locked?: 'FACILITY' | 'FAN_SERVICE';
+  /** The mains there today; `invites` = she asks the GM to come. */
+  readonly present: readonly (EventView['cast'][string] & { readonly invites: boolean })[];
 }
 
 /** The album and the recollection (T6-07, docs/02 §11.12), by character. */

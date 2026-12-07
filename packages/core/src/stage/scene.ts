@@ -25,7 +25,7 @@ export const LOCATIONS = [
 ] as const;
 export type Location = (typeof LOCATIONS)[number];
 /** The places only an outing goes to (docs/02 §11.9, T6-10): a scene, never a day's draw. */
-export const DATE_LOCATIONS = ['cinema', 'aquarium', 'night_view', 'shopping', 'amusement_park', 'museum', 'bowling', 'food_stall', 'drive', 'night_drive', 'onsen', 'night_pool', 'cruise', 'festival', 'apartment'] as const;
+export const DATE_LOCATIONS = ['cinema', 'aquarium', 'night_view', 'shopping', 'amusement_park', 'museum', 'bowling', 'food_stall', 'drive', 'night_drive', 'onsen', 'night_pool', 'cruise', 'festival', 'apartment', 'sauna', 'pool', 'jacuzzi', 'massage', 'spa'] as const;
 /** Every place a scene can be in. */
 export const SCENE_LOCATIONS = [...LOCATIONS, ...DATE_LOCATIONS] as const;
 export type SceneLocation = (typeof SCENE_LOCATIONS)[number];

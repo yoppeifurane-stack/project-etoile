@@ -152,5 +152,5 @@ export function actionSlot(kind: DayKind, slot: DaySlot): boolean {
 }
 
 /** The actions of a night or a day off (docs/02 §16.3). */
-export const DAY_ACTIONS = ['TALK', 'OUTING', 'COACHING', 'FRENCH', 'OFFICE', 'REST'] as const;
+export const DAY_ACTIONS = ['TALK', 'OUTING', 'VENUE', 'COACHING', 'FRENCH', 'OFFICE', 'REST'] as const;
 export type DayAction = (typeof DAY_ACTIONS)[number];

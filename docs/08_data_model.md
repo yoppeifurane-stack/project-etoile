@@ -809,7 +809,7 @@ CREATE TABLE album_seen (
 
 ---
 
-- **親密スポット（Phase 13、ADR-018、マイグレーション 0031）**：`venue_visits`（visit_id・date・slot・player_id・venue・invited_by（誘った子の player_id）・accepted（受けたか）・choice（場面の選択肢の id、NULL＝選ぶ前）・photo_hash（出した写真、NULL＝写真なし））。週1回の判定は、同じ選手の `accepted = 1` の行が同じ暦の週（月〜日）にあるか。リカバリー施設は `facilities` に自チームの `kind = 'RECOVERY'` の行（表は変えない。§8）。
+- **親密スポット（Phase 13、ADR-018、マイグレーション 0031）**：`venue_visits`（visit_id・date・slot・player_id（誘ってくれた子＝一緒に行った子）・venue・accepted（行ったとき1。断った誘いは残さない）・choice（場面の選択肢の id、ナイトプールのデートイベントは `EVENT:<id>`、NULL＝選ぶ前）・photo_hash（出した写真、NULL＝写真なし））。週1回の判定は、同じ選手の `accepted = 1` の行が同じ暦の週（月〜日）にあるか。リカバリー施設は `facilities` に自チームの `kind = 'RECOVERY'` の行（表は変えない。§8）。
 
 ## 10. 表彰・記録・ニュース
 

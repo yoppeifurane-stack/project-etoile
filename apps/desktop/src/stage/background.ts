@@ -37,6 +37,12 @@ const PLACE: Record<SceneLocation, readonly [string, string]> = {
   cruise: ['#9fd0f0', '#c89a6a'],
   festival: ['#ffb86a', '#5a2a4a'],
   apartment: ['#f0e2d0', '#8a7058'],
+  // The intimate spots (ADR-018).
+  sauna: ['#e0b88a', '#6a4a30'],
+  pool: ['#9fe0f0', '#2a7aa0'],
+  jacuzzi: ['#a0d8e8', '#3a5a7a'],
+  massage: ['#f0dccc', '#8a6a5a'],
+  spa: ['#e8e0d0', '#6a8a7a'],
 };
 
 /** How the time of day changes the light: an overlay. */

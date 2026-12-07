@@ -17,6 +17,7 @@ const data: FinanceData = {
     { kind: 'STADIUM', level: 3, effect: 61000, upkeep: 2, next: { to: 4, cost: 90, weeks: 33, effect: 66500 } },
     { kind: 'ACADEMY', level: 2, effect: 5, upkeep: 1.5, next: { to: 3, cost: 20, weeks: 7, effect: 10 } },
   ],
+  recovery: { level: 1, max: 4, upkeep: 0, venues: ['サウナ'], next: { to: 2, cost: 10, weeks: 2, venue: 'プール・水風呂' } },
 }; // prettier-ignore
 
 afterEach(cleanup);
@@ -41,6 +42,16 @@ describe('finance screen (T4-10)', () => {
     expect(pickerValue('スカウト予算（年）')).toBe('$4.00M');
     choose('スカウト予算（年）', '$6.50M');
     await waitFor(() => expect(onBudget).toHaveBeenCalledWith(6.5));
+  });
+
+  it('the recovery facility (ADR-018): the spots it opens, the next level after a confirmation', async () => {
+    const onUpgradeRecovery = vi.fn(async () => {});
+    render(<Finance data={data} onUpgrade={vi.fn(async () => {})} onUpgradeRecovery={onUpgradeRecovery} onBudget={vi.fn(async () => {})} />);
+    const list = screen.getByRole('list', { name: 'リカバリー施設' });
+    expect(list.textContent).toContain('サウナ');
+    fireEvent.click(screen.getByRole('button', { name: 'Lv2へ（$10.0M・2ターン → プール・水風呂）' }));
+    fireEvent.click(screen.getByRole('button', { name: '発注する' }));
+    await waitFor(() => expect(onUpgradeRecovery).toHaveBeenCalled());
   });
 
   it('in the crisis: the warning, no orders; a refused order says so', async () => {

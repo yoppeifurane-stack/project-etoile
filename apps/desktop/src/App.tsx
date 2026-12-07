@@ -1087,6 +1087,7 @@ export function App({
                 <Finance
                   data={finance}
                   onUpgrade={async (facility) => setFinance((await jobs.run({ kind: 'upgradeFacility', facility })).data)}
+                  onUpgradeRecovery={async () => setFinance((await jobs.run({ kind: 'upgradeRecovery' })).data)}
                   onBudget={async (budget) => setFinance((await jobs.run({ kind: 'setScoutingBudget', budget })).data)}
                 />
               ) : (
@@ -1212,6 +1213,7 @@ export function App({
                   outcome={outcome}
                   onAction={(action) => act(async () => (await jobs.run({ kind: 'stageAction', action })).data)}
                   onOuting={(partner, spot) => act(async () => (await jobs.run({ kind: 'stageAction', action: 'OUTING', partner, spot })).data)}
+                  onVenue={(venue, partner) => act(async () => (await jobs.run({ kind: 'visitVenue', venue, partner })).data)}
                   onChoose={(choice) => act(async () => (await jobs.run({ kind: 'chooseEvent', ...(choice ? { choice } : {}) })).data)}
                   onDismiss={() => setOutcome(null)}
                 />

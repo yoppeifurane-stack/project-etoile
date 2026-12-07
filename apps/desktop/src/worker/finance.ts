@@ -38,6 +38,7 @@ import {
   type TurnState,
 } from '@etoile/persistence';
 import type { FinanceData } from '../ipc/protocol.ts';
+import { recoveryFacility } from './venues.ts';
 import { content } from './content.ts';
 import { teamIds, userAbbr } from './contracts.ts';
 import { gmModes } from './gm.ts';
@@ -204,6 +205,7 @@ export async function financeStatements(
       (r) => String(r['abbr']),
     ),
   );
+  const recoveryUpkeep = content().venues.facility.upkeep[(await recoveryFacility(db)).level - 1] ?? 0;
   const out: SqlStatement[] = [];
   const ledgers = new Map<string, LedgerEntry[]>();
   for (const [abbr, b] of books) {
@@ -241,6 +243,8 @@ export async function financeStatements(
   for (const [abbr, b] of books) {
     const lv = levels.get(abbr) ?? f.start.levels;
     const entries = [...ledgers.get(abbr)!];
+    // The recovery facility's upkeep (ADR-018): the user's club only, nothing at level 1.
+    if (abbr === user && recoveryUpkeep > 0) entries.push({ category: 'FACILITY_UPKEEP', amount: -(recoveryUpkeep * scale) / TURNS_PER_YEAR });
     const net = sharing.get(abbr) ?? 0;
     if (Math.abs(net) > 1e-9) entries.push({ category: 'SHARING', amount: net });
     // The owner's injection at O1 for a club still in the crisis (T4-17).
@@ -394,7 +398,61 @@ export async function financeData(db: SqlExecutor): Promise<FinanceData> {
         ...(w ? { upgrading: { to: w.to, turnsLeft: Math.max(0, w.at - st.turnIndex) } } : {}),
       };
     }),
+    recovery: await recoveryView(db, st, scale),
   };
+}
+
+/** The recovery facility on the finance screen (ADR-018): its level, the spots open, the next level. */
+async function recoveryView(db: SqlExecutor, st: TurnState, scale: number): Promise<FinanceData['recovery']> {
+  const F = content().venues.facility;
+  const rooms = content().venues.venues.filter((v) => v.facilityLevel !== undefined);
+  const r = await recoveryFacility(db);
+  const max = F.upkeep.length;
+  const room = (l: number) => rooms.find((v) => v.facilityLevel === l)?.nameJa ?? '';
+  return {
+    level: r.level,
+    max,
+    upkeep: r2(F.upkeep[r.level - 1]! * scale),
+    venues: rooms.filter((v) => v.facilityLevel! <= r.level).map((v) => v.nameJa),
+    ...(r.upgradingTo === undefined && r.level < max ? { next: { to: r.level + 1, cost: r2(F.cost[r.level - 1]! * scale), weeks: F.weeks[r.level - 1]!, venue: room(r.level + 1) } } : {}),
+    ...(r.upgradingTo !== undefined ? { upgrading: { to: r.upgradingTo, turnsLeft: Math.max(0, r.completeTurn! - st.turnIndex) } } : {}),
+  };
+}
+
+/** Orders the recovery facility's next level (ADR-018): like any facility, the user's club only. */
+export async function upgradeRecovery(db: SqlExecutor): Promise<FinanceData> {
+  await ensureFinance(db);
+  const st = await turnState(db);
+  const f = content().finance;
+  const F = content().venues.facility;
+  const user = await userAbbr(db);
+  const b = (await clubBooks(db)).get(user)!;
+  const r = await recoveryFacility(db);
+  if (r.upgradingTo !== undefined) throw new Error('already under way');
+  if (r.level >= F.upkeep.length) throw new Error('at the top level');
+  if (isCrisis(b.cash, b.loan, f)) throw new Error('crisis');
+  const cost = F.cost[r.level - 1]! * (await scaleOf(db, st.seasonId));
+  if (b.cash - cost < -(f.loan.max - b.loan)) throw new Error('not enough cash');
+  const s = settleCash(b.cash - cost, b.loan, f);
+  await db.execBatch([
+    { sql: "INSERT OR IGNORE INTO facilities (team_id, kind, level) VALUES (?, 'RECOVERY', ?)", params: [b.id, r.level] },
+    {
+      sql: "UPDATE facilities SET upgrading_to = ?, complete_turn_index = ? WHERE team_id = ? AND kind = 'RECOVERY'",
+      params: [r.level + 1, st.turnIndex + F.weeks[r.level - 1]!, b.id],
+    },
+    {
+      sql: `INSERT INTO finance_ledger (team_id, season_id, turn_index, category, amount_m, memo)
+              VALUES (?, ?, ?, 'CONSTRUCTION', ?, ?)`,
+      params: [b.id, st.seasonId, st.turnIndex, -r2(cost), `RECOVERY:${r.level + 1}`],
+    },
+    { sql: 'UPDATE teams SET cash_m = ? WHERE team_id = ?', params: [s.cash, b.id] },
+    {
+      sql: `INSERT INTO loans (team_id, balance_m, rate) VALUES (?, ?, ?)
+              ON CONFLICT(team_id) DO UPDATE SET balance_m = excluded.balance_m`,
+      params: [b.id, s.loan, f.loan.rate],
+    },
+  ]);
+  return financeData(db);
 }
 
 /** Orders the next level of a facility; refused in the crisis or without the cash and loan room. */
