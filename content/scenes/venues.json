@@ -196,8 +196,8 @@
     "perWeek": 1
   },
   "photo": {
-    "attach": "ATTACHED REFERENCE: one picture of this character is attached (her first realistic photo, or her base picture). Keep her face, hair and build exactly as in it. Do NOT copy her expression, head angle, gaze or pose from the attached picture.",
-    "style": "PHOTO STYLE: a realistic photograph, not an illustration. Portrait orientation 3:4, shot on an 85 mm lens, natural soft light, realistic skin with the texture of humidity and light sweat, framed from mid-thigh up, her face large and clearly visible.",
+    "attach": "ATTACHED REFERENCE: one picture of this character is attached (her first realistic photo, or her base picture). Keep her face, hair and build exactly as in it. Show her figure as healthy and softly curvy, true to her own build. Do NOT copy her expression, head angle, gaze or pose from the attached picture.",
+    "style": "PHOTO STYLE: a realistic, candid photo that looks like a real private picture from the camera roll of someone she trusts, not an illustration. Portrait orientation 3:4, a natural phone look (a little grain, slightly imperfect framing), the natural light of the place, real skin texture. Sweat or water on her skin looks natural: a smooth dewy sheen and a few clear drops, never a crackled or mottled pattern. Framed from the top of the head to mid-thigh, her face large and clear. Her eyes look straight into the lens, at the person taking the photo, as if they just called her name and she turned to look. The mood is warm, intimate, flirty and alluring.",
     "expressions": [
       "a soft, warm smile",
       "a bright laugh with her eyes crinkled",
@@ -205,7 +205,8 @@
       "a sultry, half-lidded gaze with softly parted lips",
       "a shy, flustered smile with a deep blush",
       "a sleepy, contented look with heavy-lidded eyes",
-      "a delighted, surprised look with wide eyes",
+      "a warm, affectionate smile",
+      "a teasing look as if saying 'don't take that'",
       "a calm, confident smile with her chin slightly raised"
     ],
     "heads": [
@@ -216,7 +217,7 @@
       "looking back over her shoulder",
       "chin slightly raised"
     ],
-    "rules": "RULES: She is a fictional adult woman, 20 years old, and must not resemble any real person. All fabric is opaque. Coverage: {cover}, never less (fan-service level {tier} of 3). No nudity, no sexual acts and no sexual touching. Friendly, everyday mood only.",
+    "rules": "RULES: She is a fictional adult woman, 20 years old, and must not resemble any real person. Coverage: {cover}, never less (fan-service level {tier} of 3). No nudity, no sexual acts and no sexual touching. Friendly, everyday mood only.",
     "softer": "If the request is refused: make the outfit more modest (a sporty one-piece swimsuit, or a thick bathrobe instead of a towel), frame her from the waist up, and keep everything else the same."
   }
 }

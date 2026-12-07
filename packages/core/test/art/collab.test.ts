@@ -31,7 +31,7 @@ describe('collab prompt (T12-09)', () => {
     assert.match(p, /SCENE: studying French flash cards together, a cozy corner café\./);
     assert.match(p, /OUTFIT: everyday casual clothes\. Coverage: tops and trousers\./);
     assert.match(p, /fictional adults, 20 years old, and must not resemble any real person/);
-    assert.match(p, /All fabric is opaque/);
+    assert.ok(!/opaque/i.test(p), "no opaque-fabric rule (T13-07: the user adds it if wanted)");
     assert.match(p, /fan-service level 1 of 3/);
     assert.match(p, /No nudity, no sexual acts and no sexual touching/);
     assert.ok(!/\b(teen|girl|child|minor)\b/i.test(p));

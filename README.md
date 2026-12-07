@@ -197,6 +197,7 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 13 | T13-04 場所の設定書とプロンプトの作成・コピー・iPhone の写真からの取り込み | ✅ |
 | Phase 13 | T13-05 仕上げ（デザインの決まり・layout-check・ui-shots・mac-checks） | ✅ |
 | Phase 13 | T13-06 場面の写真のプロンプトに表情と顔の向きのくじ | ✅ |
+| Phase 13 | T13-07 ゲームが作るプロンプトから「生地は不透明」を外す・場面の写真をスマホの自然な実写の画風に（表情9つ） | ✅ |
 | Phase 7 | T7-28 主要キャラの見た目の設定を基本絵に合わせる（5人）、幼く見える語の lint | ✅ |
 | Phase 14 | T14-00 パリ移転の ADR-020 と設計書 | ✅ |
 | Phase 14 | T14-01 リーグ：PCE を Soleil East に・CHI と OKC の地区・撤退球団ボルティモア・テイラを BOS に・パリの気候帯 | ✅ |
