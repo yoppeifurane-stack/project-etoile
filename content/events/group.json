@@ -350,7 +350,7 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "遠征の朝。空港の出発案内に「遅延」の文字が並んだ。",
+          "textJa": "遠征の朝。シャルル・ド・ゴール空港の出発案内に、コンコルドの「遅延」の文字が並んだ。",
           "location": "airport"
         },
         {
@@ -1487,8 +1487,8 @@
       "scenes": [
         {
           "speaker": "NARRATION",
-          "textJa": "オフの日の早朝。{A}の呼びかけで、何人かが街はずれの砂漠沿いの道を走っていた。",
-          "location": "city"
+          "textJa": "オフの日の早朝。{A}の呼びかけで、何人かが朝もやのセーヌ沿いの道を走っていた。",
+          "location": "city_seine"
         },
         {
           "speaker": "A",
