@@ -20,13 +20,26 @@ export function markFailed(state: ResolveState, file: string): void {
   state.failed.add(file);
 }
 
-/** The next usable alternate of a key (rotating), or undefined when none is usable. */
-export function pick(entries: readonly ManifestEntry[] | undefined, key: string, state: ResolveState): ManifestEntry | undefined {
+/**
+ * The entries of a key to choose from (AS-13): the usable imported ones when there are any, else
+ * the usable app ones; and the rotation key for that set.
+ */
+function layer(entries: readonly ManifestEntry[] | undefined, key: string, state: ResolveState): { usable: ManifestEntry[]; key: string } {
   const usable = (entries ?? []).filter((e) => !state.failed.has(e.file));
-  if (usable.length === 0) return undefined;
-  const n = state.calls.get(key) ?? 0;
-  state.calls.set(key, n + 1);
-  return usable[n % usable.length];
+  const mine = usable.filter((e) => e.source === 'user');
+  return mine.length > 0 ? { usable: mine, key: `${key}#user` } : { usable, key };
+}
+
+/**
+ * The next usable alternate of a key (rotating), or undefined when none is usable. Imported
+ * entries (AS-13) come first: the app's own are used only when none of them is usable.
+ */
+export function pick(entries: readonly ManifestEntry[] | undefined, key: string, state: ResolveState): ManifestEntry | undefined {
+  const l = layer(entries, key, state);
+  if (l.usable.length === 0) return undefined;
+  const n = state.calls.get(l.key) ?? 0;
+  state.calls.set(l.key, n + 1);
+  return l.usable[n % l.usable.length];
 }
 
 /**
@@ -67,8 +80,9 @@ export function bgCandidates(location: string, time: string, weather: string, v:
  * Resolves a background for a screen's shape (AS-12): for each key of the fallbacks (exact → no
  * weather → other times → the near place, docs/12 §6), on a portrait screen the portrait picture
  * (cover), else the landscape one (cover); on a landscape screen the landscape one (cover), else
- * the portrait one at full height (pillar). The gradient when no key has any.
- * @see docs/12 §6
+ * the portrait one at full height (pillar). The gradient when no key has any. Within a key the
+ * imported pictures (AS-13) come first, in either shape, before the app's own (docs/12 §10).
+ * @see docs/12 §6, §10
  */
 export function resolveBg(
   m: Manifest,
@@ -80,7 +94,9 @@ export function resolveBg(
   screen: Orientation = 'landscape',
 ): BgResult {
   for (const key of bgCandidates(location, time, weather, v)) {
-    const all = m.bg[key] ?? [];
+    const every = (m.bg[key] ?? []).filter((e) => !state.failed.has(e.file));
+    const mine = every.filter((e) => e.source === 'user');
+    const all = mine.length > 0 ? mine : every;
     const tall = all.filter((e) => orientationOf(e) === 'portrait');
     const wide = all.filter((e) => orientationOf(e) === 'landscape');
     const fromTall = (): ManifestEntry | undefined => pick(tall, `${key}#portrait`, state);

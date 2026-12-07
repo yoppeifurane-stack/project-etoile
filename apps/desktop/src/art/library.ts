@@ -15,6 +15,7 @@ import {
   type ArtFormat,
   type PromptTemplate,
 } from '@etoile/core';
+import { sniffMedia, USER_FORMATS, USER_MAX_MB, type AssetKind, type UserAssetRow } from '@etoile/assets';
 import { isMobile } from '../platform.ts';
 
 /** A picture in the library (art.db `art_assets`). */
@@ -88,6 +89,22 @@ export interface ArtLibrary {
    * `scene_refs/<key>/` (T13-04; the Files app on iPhone); the folder, or null without one.
    */
   exportSceneRefs(key: string, files: readonly { readonly name: string; readonly hash: string }[]): Promise<string | null>;
+  /**
+   * Imports an asset under a key (AS-13, docs/12 §10): a background converted to WebP 2560 px with
+   * a 480 px thumbnail, a sound or video kept as it is; numbered after the key's last one unless
+   * `number` is free.
+   */
+  assetImport(kind: AssetKind, key: string, bytes: Uint8Array, opts: { readonly now: string; readonly number?: number; readonly seconds?: number }): Promise<UserAssetRow>;
+  /** Stores an effect video's first frame (a picture) as its still. */
+  assetPoster(hash: string, bytes: Uint8Array): Promise<void>;
+  /** Every imported asset, by kind, key and number. */
+  assets(): Promise<UserAssetRow[]>;
+  /** Takes one imported asset off. */
+  assetRemove(kind: AssetKind, key: string, number: number): Promise<void>;
+  /** Back to the app's standard for a key (every import under it taken off). */
+  assetClear(kind: AssetKind, key: string): Promise<void>;
+  /** An imported file's address: the file, its thumbnail, or a video's still. */
+  assetUrl(hash: string, variant: 'asset' | 'asset-thumb' | 'asset-poster'): string;
 }
 
 /** A scene photo (art.db `scene_photos`, T13-03), shared by every save. */
@@ -148,6 +165,21 @@ export function tauriArtLibrary(): ArtLibrary {
     sceneRemove: (key, venue, number) => invoke('scene_remove', { key, venue, number }),
     sceneUrl: (hash) => protocolUrl(hash, 'scenes'),
     exportSceneRefs: (key, files) => invoke<string>('scene_export_refs', { key, files: files.map((f) => ({ name: f.name, hash: f.hash })) }),
+    assetImport: (kind, key, bytes, opts) =>
+      invoke<UserAssetRow>('asset_import', bytes, {
+        headers: {
+          'x-asset-kind': kind,
+          'x-asset-key': key,
+          'x-asset-now': opts.now,
+          ...(opts.number !== undefined ? { 'x-asset-number': String(opts.number) } : {}),
+          ...(opts.seconds !== undefined && Number.isFinite(opts.seconds) ? { 'x-asset-seconds': String(opts.seconds) } : {}),
+        },
+      }),
+    assetPoster: (hash, bytes) => invoke('asset_poster', bytes, { headers: { 'x-asset-hash': hash } }),
+    assets: () => invoke<UserAssetRow[]>('asset_list'),
+    assetRemove: (kind, key, number) => invoke('asset_remove', { kind, key, number }),
+    assetClear: (kind, key) => invoke('asset_clear', { kind, key }),
+    assetUrl: protocolUrl,
   };
 }
 
@@ -178,6 +210,8 @@ export function memoryArtLibrary(): ArtLibrary {
   const collab = new Map<string, string>();
   const scenes: ScenePhoto[] = [];
   const sceneUrls = new Map<string, string>();
+  const userAssets: UserAssetRow[] = [];
+  const assetUrls = new Map<string, string>();
   const presetKey = (key: string, slot: string, variant: string) => `${key}\u0000${slot}\u0000${variant}`;
   let nextTemplate = 1;
   return {
@@ -271,6 +305,56 @@ export function memoryArtLibrary(): ArtLibrary {
     },
     sceneUrl: (hash) => sceneUrls.get(hash) ?? '',
     exportSceneRefs: async () => null,
+    // The preview keeps the file as given (no conversion); a background's shape from its header.
+    assetImport: async (kind, key, bytes, opts) => {
+      if (bytes.length > USER_MAX_MB[kind] * 1024 * 1024) throw new Error(`asset refused: larger than ${USER_MAX_MB[kind]} MB`);
+      let ext: string;
+      let size: { width?: number; height?: number; orientation?: 'portrait' | 'landscape' } = {};
+      let type: string;
+      if (kind === 'bg') {
+        const { info, issues } = checkImage(bytes.length, inspectImage(bytes));
+        if (!info || issues.some((i) => i.level === 'error' && i.code === 'FORMAT')) throw new Error('asset refused: FORMAT');
+        ext = info.format;
+        type = MIME[info.format];
+        size = { width: info.width, height: info.height, orientation: info.height > info.width ? 'portrait' : 'landscape' };
+      } else {
+        const m = sniffMedia(bytes);
+        if (!m || !USER_FORMATS[kind].includes(m)) throw new Error('asset refused: FORMAT');
+        ext = m;
+        type = { mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', mp4: 'video/mp4', mov: 'video/quicktime' }[m];
+      }
+      const hash = await sha256(bytes);
+      const same = userAssets.filter((a) => a.kind === kind && a.key === key);
+      const known = same.find((a) => a.hash === hash);
+      if (known) return known;
+      if (!assetUrls.has(hash)) assetUrls.set(hash, dataUrl(bytes, type));
+      const free = opts.number !== undefined && opts.number > 0 && !same.some((a) => a.number === opts.number);
+      const number = free ? opts.number! : Math.max(0, ...same.map((a) => a.number)) + 1;
+      const row: UserAssetRow = {
+        kind, key, number, hash, ext, bytes: bytes.length, poster: false, addedAt: opts.now, ...size,
+        ...(opts.seconds !== undefined ? { seconds: opts.seconds } : {}),
+      };
+      userAssets.push(row);
+      return row;
+    },
+    assetPoster: async (hash, bytes) => {
+      const { info } = checkImage(bytes.length, inspectImage(bytes));
+      if (!info) throw new Error('asset refused: FORMAT');
+      assetUrls.set(`${hash}_poster`, dataUrl(bytes, MIME[info.format]));
+      userAssets.forEach((a, i) => {
+        if (a.kind === 'fx' && a.hash === hash) userAssets[i] = { ...a, poster: true };
+      });
+    },
+    assets: async () =>
+      [...userAssets].sort((a, b) => (a.kind !== b.kind ? (a.kind < b.kind ? -1 : 1) : a.key !== b.key ? (a.key < b.key ? -1 : 1) : a.number - b.number)),
+    assetRemove: async (kind, key, number) => {
+      const i = userAssets.findIndex((a) => a.kind === kind && a.key === key && a.number === number);
+      if (i >= 0) userAssets.splice(i, 1);
+    },
+    assetClear: async (kind, key) => {
+      for (let i = userAssets.length - 1; i >= 0; i--) if (userAssets[i]!.kind === kind && userAssets[i]!.key === key) userAssets.splice(i, 1);
+    },
+    assetUrl: (hash, variant) => assetUrls.get(variant === 'asset-poster' ? `${hash}_poster` : hash) ?? '',
   };
 }
 

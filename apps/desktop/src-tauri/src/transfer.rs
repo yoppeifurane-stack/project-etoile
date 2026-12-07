@@ -511,6 +511,20 @@ pub fn export_art(
             zip.write_all(serde_json::to_string_pretty(&ledger).map_err(|e| e.to_string())?.as_bytes())
                 .map_err(|e| e.to_string())?;
         }
+        // The imported assets (AS-13, `art/assets/`): the converted files as they are, and their ledger.
+        for (name, file) in crate::user_assets::list_files(&lib.dir) {
+            zip.start_file(format!("assets/{name}"), stored)
+                .map_err(|e| e.to_string())?;
+            let mut f = File::open(&file).map_err(|e| e.to_string())?;
+            std::io::copy(&mut f, &mut zip).map_err(|e| e.to_string())?;
+        }
+        let assets = crate::user_assets::list(lib)?;
+        if !assets.is_empty() {
+            zip.start_file("assets.json", SimpleFileOptions::default().compression_method(CompressionMethod::Deflated))
+                .map_err(|e| e.to_string())?;
+            zip.write_all(serde_json::to_string_pretty(&assets).map_err(|e| e.to_string())?.as_bytes())
+                .map_err(|e| e.to_string())?;
+        }
         let manifest = Manifest {
             format: ART_FORMAT.into(),
             version: ART_VERSION,
@@ -555,6 +569,8 @@ pub struct ArtImportReport {
     pub collab: u32,
     /// Scene photos new to this library's ledger (T13-03).
     pub scenes: u32,
+    /// Imported assets new to this library's ledger (AS-13).
+    pub assets: u32,
     /// Files left out, with the reason.
     pub skipped: Vec<String>,
 }
@@ -747,6 +763,46 @@ pub fn import_art(lib: &Library, src: &Path, now: &str) -> Result<ArtImportRepor
             }
         }
         report.scenes = (crate::scenes::list(lib)?.len() - before) as u32;
+    }
+
+    // The imported assets (AS-13): the files back into `art/assets/` as they are (already
+    // converted), then the ledger's rows whose file is here (a number taken goes after the last).
+    let mut asset_files = std::collections::BTreeSet::new();
+    for i in 0..zip.len() {
+        let name = match zip.by_index(i) {
+            Ok(e) if e.is_file() && e.name().starts_with("assets/") => e.name().to_string(),
+            _ => continue,
+        };
+        claimed.insert(name.clone());
+        let base = name.trim_start_matches("assets/").to_string();
+        match read_entry(&mut zip, i, crate::user_assets::MAX_VIDEO_BYTES as u64)
+            .and_then(|bytes| crate::user_assets::restore_file(&lib.dir, &base, &bytes))
+        {
+            Ok(()) => {
+                asset_files.insert(base);
+            }
+            Err(e) => report.skipped.push(format!("{name}: {e}")),
+        }
+    }
+    if let Some(i) = zip.index_for_name("assets.json") {
+        let rows: Vec<crate::user_assets::UserAsset> = read_entry(&mut zip, i, 16 * 1024 * 1024)
+            .and_then(|b| serde_json::from_slice(&b).map_err(|e| e.to_string()))
+            .unwrap_or_else(|e| {
+                report.skipped.push(format!("assets.json: {e}"));
+                Vec::new()
+            });
+        let before = crate::user_assets::list(lib)?.len();
+        for r in rows {
+            let file = format!("{}.{}", r.hash, r.ext);
+            if !asset_files.contains(&file) && crate::user_assets::files_of(&lib.dir, &r.hash).is_empty() {
+                report.skipped.push(format!("assets/{file}: missing from the zip"));
+                continue;
+            }
+            if let Err(e) = crate::user_assets::add_row(lib, &r) {
+                report.skipped.push(format!("assets.json {}: {e}", r.hash));
+            }
+        }
+        report.assets = (crate::user_assets::list(lib)?.len() - before) as u32;
     }
 
     // Every other picture (a zipped folder of pictures, or pictures added by hand).
@@ -1051,6 +1107,11 @@ mod tests {
         // A scene photo (T13-03): in art/scenes and its ledger, seen.
         let scene = crate::scenes::import(&mine, &picture(600, 800, 70), "eva", "sauna", Some(3), "2026-12-01").unwrap();
         crate::scenes::mark_seen(&mine, "eva", "sauna", &scene.hash, false).unwrap();
+        // Imported assets (AS-13): a background (converted, with its thumbnail) and a sound.
+        let bg = crate::user_assets::import(&mine, &picture(600, 900, 40), "bg", "cafe_day", Some(2), None, "2026-12-07").unwrap();
+        let mut sound = b"ID3\x03\0\0\0\0\0\0".to_vec();
+        sound.extend([5u8; 64]);
+        let bgm = crate::user_assets::import(&mine, &sound, "bgm", "home_calm", None, Some(90.0), "2026-12-07").unwrap();
         let out = root.join("transfer");
         let (f, missing) =
             export_art(&mine, &out, "20261205-120000", "2026-12-05T12:00:00Z").unwrap();
@@ -1074,6 +1135,10 @@ mod tests {
         assert_eq!(r.scenes, 1);
         assert_eq!(crate::scenes::list(&theirs).unwrap(), vec![crate::scenes::ScenePhoto { seen: true, ..scene.clone() }]);
         assert!(crate::collab::serve_in(&theirs.dir, "scenes", &scene.hash).is_ok());
+        assert_eq!(r.assets, 2);
+        assert_eq!(crate::user_assets::list(&theirs).unwrap(), vec![bg.clone(), bgm.clone()]);
+        assert!(crate::user_assets::serve(&theirs.dir, &bg.hash, "asset-thumb").is_ok());
+        assert_eq!(crate::user_assets::serve(&theirs.dir, &bgm.hash, "asset").unwrap().0, sound);
         let got = theirs.get(&sheet.hash).unwrap().unwrap();
         assert_eq!(
             (got.original_name.as_deref(), got.width, got.height),

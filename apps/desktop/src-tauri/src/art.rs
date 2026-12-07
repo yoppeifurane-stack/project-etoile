@@ -96,7 +96,23 @@ CREATE TABLE IF NOT EXISTS scene_photos (
   PRIMARY KEY (content_key, venue, number),
   UNIQUE (content_key, venue, asset_hash)
 );
-PRAGMA user_version = 2;
+CREATE TABLE IF NOT EXISTS user_assets (
+  kind        TEXT NOT NULL,
+  key         TEXT NOT NULL,
+  number      INTEGER NOT NULL,
+  asset_hash  TEXT NOT NULL,
+  ext         TEXT NOT NULL,
+  width       INTEGER,
+  height      INTEGER,
+  orientation TEXT,
+  bytes       INTEGER NOT NULL,
+  seconds     REAL,
+  poster      INTEGER NOT NULL DEFAULT 0,
+  added_at    TEXT NOT NULL,
+  PRIMARY KEY (kind, key, number),
+  UNIQUE (kind, key, asset_hash)
+);
+PRAGMA user_version = 3;
 ";
 
 /// A picture in the library, as the TypeScript `ArtAsset`.
@@ -785,6 +801,30 @@ mod tests {
         assert_eq!(max_pixels_for("macos"), 8192 * 8192);
         assert_eq!(max_pixels_for("windows"), 8192 * 8192);
         assert!(check_pixels(2048, 2048).is_ok());
+    }
+
+    #[test]
+    fn a_version_2_library_gains_the_assets_table_and_keeps_its_rows() {
+        let dir = temp_dir("migrate");
+        fs::create_dir_all(&dir).unwrap();
+        {
+            // A library as T13 left it (user_version 2, no user_assets).
+            let conn = Connection::open(dir.join("art.db")).unwrap();
+            conn.execute_batch(
+                "CREATE TABLE art_assets (asset_hash TEXT PRIMARY KEY, original_name TEXT, format TEXT NOT NULL,
+                   width INTEGER NOT NULL, height INTEGER NOT NULL, has_alpha INTEGER NOT NULL, bytes INTEGER NOT NULL,
+                   imported_at TEXT NOT NULL, note TEXT);
+                 INSERT INTO art_assets VALUES ('aa', 'x.png', 'png', 300, 400, 0, 10, '2026-01-01', NULL);
+                 PRAGMA user_version = 2;",
+            )
+            .unwrap();
+        }
+        let lib = Library::open(&dir).unwrap();
+        let v: i64 = lib.conn.query_row("PRAGMA user_version", [], |r| r.get(0)).unwrap();
+        assert_eq!(v, 3);
+        let n: i64 = lib.conn.query_row("SELECT COUNT(*) FROM art_assets", [], |r| r.get(0)).unwrap();
+        assert_eq!(n, 1);
+        assert!(crate::user_assets::list(&lib).unwrap().is_empty());
     }
 
     #[test]
