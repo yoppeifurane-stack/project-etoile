@@ -2525,7 +2525,7 @@
 }
 
 /* ===== The scene photos (ADR-018, docs/11 §12, T13-03): the photo fills the picture's room; without
-   one, the way to make one sits at the picture's top right; the album's tab marks the unseen NEW. ===== */
+   one, the way to make one sits below the place's tag at the top left; the album's tab marks the unseen NEW. ===== */
 .ds-home .stage-picture .stage-scene-photo {
   width: 100%;
   height: 100%;
@@ -2534,9 +2534,10 @@
   object-position: center 20%;
 }
 .ds-home .scene-photo-make {
+  /* Below the place's tag, clear of the event player's round buttons at the top right. */
   position: absolute;
-  top: 8px;
-  right: 12px;
+  top: 60px;
+  left: 12px;
   z-index: 3;
   display: inline-flex;
   align-items: center;
