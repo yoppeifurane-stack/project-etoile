@@ -89,6 +89,10 @@ export type WorkerJob =
   /** The choice of the intimate spot's scene (T13-02); none = the declining one. */
   | { readonly kind: 'chooseVenue'; readonly choice?: string }
   | { readonly kind: 'venuePhoto'; readonly hash: string }
+  /** Opens a locked scene or a letter once its answers are given (T15-03). */
+  | { readonly kind: 'openScene'; readonly id: number }
+  /** The letters kept (T15-03). */
+  | { readonly kind: 'letters' }
   | { readonly kind: 'sceneCatalog' }
   | { readonly kind: 'scenePrompt'; readonly character: string; readonly venue: string; readonly seed: string }
   | { readonly kind: 'replayEvent'; readonly id: string }
@@ -691,6 +695,8 @@ export type JobResult =
   | { readonly kind: 'visitVenue'; readonly data: ActionData }
   | { readonly kind: 'chooseVenue'; readonly data: ActionData }
   | { readonly kind: 'venuePhoto' }
+  | { readonly kind: 'openScene' }
+  | { readonly kind: 'letters'; readonly data: LettersData }
   | { readonly kind: 'sceneCatalog'; readonly data: SceneCatalog }
   | { readonly kind: 'scenePrompt'; readonly data: string }
   | { readonly kind: 'replayEvent'; readonly data: ReplayData }
@@ -1527,8 +1533,12 @@ export interface DayData {
   readonly turn?: AdvanceData;
   /** How many turns 「次の予定へ」 went through. */
   readonly turns?: number;
-  /** An event that started on its own as the slot began (T6-09). */
+  /** An event that started on its own as the slot began (T6-09; since T15-03 it waits locked on the stage instead). */
   readonly event?: EventView;
+  /** A scene began on its own and waits locked on the stage (T15-03): 「次の予定へ」 stops there. */
+  readonly locked?: boolean;
+  /** Locked scenes left unopened that became letters (T15-03). */
+  readonly filed?: number;
   /** Milestones reached: their memorial prompts are ready in the album (T6-13). */
   readonly memorials?: readonly MemorialNotice[];
   /** The user's players who rose on the practice day(s) just ended (T12-05), the biggest rise first. */
@@ -1620,6 +1630,22 @@ export interface EventView {
   readonly episode?: number;
   /** A: the learning partner, in her own scene: a learned word comes back in a line (T6-14). */
   readonly partnerWord?: boolean;
+  /** Read from a letter (T15-03): its effects are a step smaller. */
+  readonly letter?: boolean;
+}
+
+/** A locked scene or a letter (T15-03, docs/02 §10.12 の2): its title, the day it began, who it is with. */
+export interface SceneLetterView {
+  readonly id: number;
+  readonly title: string;
+  readonly date: string;
+  readonly who?: EventView['cast'][string];
+}
+
+/** The letters kept, the newest first, and the answers one takes to open (T15-03). */
+export interface LettersData {
+  readonly letters: readonly SceneLetterView[];
+  readonly answers: number;
 }
 
 /** A player's outfits (T6-15, docs/02 §11.3). */
@@ -1772,6 +1798,8 @@ export interface StageData {
   readonly venues?: { readonly facility: readonly VenueView[]; readonly outside: readonly VenueView[] };
   /** The intimate spot's scene waiting for its choice (T13-02). */
   readonly venueScene?: VenueSceneView;
+  /** The scene waiting locked on the stage (T15-03): it opens with answers to today's cards. */
+  readonly lockedScene?: SceneLetterView;
 }
 
 /** The scene of a visit to an intimate spot (docs/02 §11.13): the lines, then one choice. */

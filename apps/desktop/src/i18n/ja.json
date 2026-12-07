@@ -2376,5 +2376,13 @@
   "topics.close": "閉じる",
   "topics.left": "あと {n} 問",
   "topics.cost": "話題 {n}",
-  "topics.studyTitle": "話題を集める"
+  "topics.studyTitle": "話題を集める",
+  "letters.unlock": "カード{n}枚に答えて開く",
+  "letters.studyTitle": "場面を開く",
+  "letters.count": "手紙 {n} 通",
+  "letters.heading": "手紙",
+  "letters.open": "読む",
+  "letters.smaller": "手紙で読んだ場面は、効果が1段小さくなります",
+  "letters.filed": "開かなかった場面は手紙になりました（学習の画面から読めます）。",
+  "letters.from": "{name}・{date}"
 }

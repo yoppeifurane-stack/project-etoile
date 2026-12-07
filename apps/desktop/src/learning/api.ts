@@ -54,6 +54,7 @@ import {
   setCollabPrompt,
   useCollabTicket,
   addNewCardsToday,
+  practiceCards,
   returnTopics,
   topicState,
   useTopics,
@@ -141,6 +142,8 @@ export interface LearningApi {
   returnTopics(ids: readonly number[]): Promise<void>;
   /** Adds new cards for today (no card of today left, T15-02); false at the setting's bound. */
   addNewToday(count: number): Promise<boolean>;
+  /** Practice cards of the words last answered right (a locked scene with no card left, T15-03; no points, no topic). */
+  practice(count: number): Promise<QueueCard[]>;
 }
 
 /** Today's collab picture and the index of the line said with it (T12-10). */
@@ -221,6 +224,7 @@ export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date(
     useTopics: async (count, action, save, first) => (await ready(), useTopics(db, { count, action, save, now: now(), ...(first !== undefined ? { first } : {}) }, cfg.topics)),
     returnTopics: (ids) => returnTopics(db, ids),
     addNewToday: async (count) => (await ready(), addNewCardsToday(db, day(), count, cfg)),
+    practice: async (count) => (await ready(), practiceCards(db, count)),
     todayArt: async () => {
       await ready();
       const got = await collabToday(db, day());

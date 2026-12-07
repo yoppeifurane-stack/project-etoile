@@ -5,7 +5,7 @@
  * writes how many events happen a year (by kind and trigger, a day in season and off it), the share
  * of the events not seen yet, and how the characters are cast.
  * Run with vite-node (the worker's content is bundled by Vite):
- *   pnpm event-sim [--seasons 3] [--seed 20270301] [--fanService 1] [--romance 1] [--partners MANY] [--venues 1] [--workers N] [--out reports]
+ *   pnpm event-sim [--seasons 3] [--seed 20270301] [--fanService 1] [--romance 1] [--partners MANY] [--venues 1] [--open 1] [--workers N] [--out reports]
  * @see docs/05_balance.md §13
  */
 import { createRequire } from 'node:module';
@@ -43,6 +43,12 @@ if (partners !== '' && partners !== 'ONE' && partners !== 'MANY') throw new Erro
 const workers = intArg('workers', defaultWorkers());
 /** The intimate spots' invitations taken (ADR-018); `--venues 0` leaves them, for a comparison. */
 const venuesOn = arg('venues', '1') !== '0';
+/**
+ * The share of the locked scenes the GM opens with answers (T15-03); the others become letters,
+ * which this GM does not read (a player who does not study). 1: every one opened.
+ */
+const openRate = Number(arg('open', '1'));
+if (!(openRate >= 0 && openRate <= 1)) throw new Error('--open must be 0–1');
 const out0 = arg('out', '');
 const root = resolve(dirname(new URL(import.meta.url).pathname), '../../../..');
 const out = out0 ? resolve(process.env['INIT_CWD'] ?? process.cwd(), out0) : join(root, 'reports');
@@ -97,6 +103,9 @@ interface Year {
   confessions: number;
   /** Visits to the intimate spots (ADR-018). */
   venues: number;
+  /** Locked scenes (T15-03): opened with answers, and left to become letters. */
+  opened: number;
+  left: number;
   datingStarted: number;
   lovers: number;
   anniversaries: number;
@@ -162,13 +171,14 @@ function count(e: EventView, phase: string, date: string) {
 }
 
 const watched = new Set<string>();
+const decided = new Set<string>();
 for (;;) {
   const s = await job<StageData>({ kind: 'stage' });
   const cal = s.calendar;
   if (cal.year - year0 >= seasons) break;
   if (!y || y.year !== cal.year) {
     if (y) y.levels = await levels();
-    y = { year: cal.year, events: 0, byKind: new Map(), byTrigger: new Map(), seasonDays: 0, seasonEvents: 0, offDays: 0, offEvents: 0, newSeen: 0, slotMs: [], knacks: 0, confessions: 0, venues: 0, datingStarted: 0, lovers: 0, anniversaries: 0, friendship: 0, levels: new Map() };
+    y = { year: cal.year, events: 0, byKind: new Map(), byTrigger: new Map(), seasonDays: 0, seasonEvents: 0, offDays: 0, offEvents: 0, newSeen: 0, slotMs: [], knacks: 0, confessions: 0, venues: 0, opened: 0, left: 0, datingStarted: 0, lovers: 0, anniversaries: 0, friendship: 0, levels: new Map() };
     years.push(y);
     console.log(`year ${cal.year} (${((performance.now() - t0) / 1000).toFixed(0)}s)`);
   }
@@ -197,6 +207,17 @@ for (;;) {
     } catch {
       // No game of the user's club to watch that day.
     }
+  }
+  // A scene of its own waits locked (T15-03): opened with the answers (the share `--open`), else left.
+  const lockKey = s.lockedScene ? `${s.lockedScene.id}@${cal.date}/${cal.slot}` : '';
+  if (!s.event && s.lockedScene && !decided.has(lockKey)) {
+    decided.add(lockKey);
+    if (unit('open', cal.date, cal.slot) < openRate) {
+      await job({ kind: 'openScene', id: s.lockedScene.id });
+      y.opened++;
+      continue;
+    }
+    y.left++;
   }
   if (s.event) {
     count(s.event, cal.phase, cal.date);
@@ -312,6 +333,7 @@ const storyRows = mains.map((id) => {
 });
 const never = c.events.filter((e) => !seen.has(e.id)).map((e) => e.id);
 const romanceRows = years.map((x) => [String(x.year), String(x.confessions), String(x.datingStarted), String(x.lovers), String(x.anniversaries), String(x.friendship), String(x.venues)]);
+const lockedRows = years.map((x) => [String(x.year), String(x.opened), String(x.left)]);
 const datingRows = [...romanceLog.dating].sort((a, b) => (a[1] < b[1] ? -1 : 1)).map(([n, d]) => [n, d]);
 const text = [
   '# Events (pnpm event-sim)',
@@ -322,6 +344,12 @@ const text = [
   '## By year',
   '',
   mdTable(['year', 'events', '/day in season', '/day off-season', 'seen (cumulative)', 'not seen', ...kinds, 'p95 ms a slot'], rows),
+  '',
+  '## Locked scenes (T15-03)',
+  '',
+  `The scenes that begin on their own wait locked; the GM opens ${Math.round(openRate * 100)}% of them with the answers (\`--open\`), the others become letters he does not read.`,
+  '',
+  mdTable(['year', 'opened', 'left (letters)'], lockedRows),
   '',
   '## Knacks (docs/02 §11.10)',
   '',

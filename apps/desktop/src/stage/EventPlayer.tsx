@@ -69,6 +69,7 @@ export const AUTO_MS = 2400;
 export function EventPlayer({
   title,
   episode,
+  letter,
   lines,
   choices,
   busy,
@@ -79,6 +80,8 @@ export function EventPlayer({
   title?: string;
   /** A character's story: 「第3話」 in gold before the title. */
   episode?: number;
+  /** Read from a letter (T15-03): one line says its effects are a step smaller. */
+  letter?: boolean;
   lines: readonly EventLine[];
   /** With choices (or an empty list: 「続ける」), the last line asks; without, it closes. */
   choices?: EventView['choices'];
@@ -129,6 +132,7 @@ export function EventPlayer({
           <p className="event-titletag">
             {episode !== undefined && <GoldMark className="event-episode">{t('event.episode', { n: episode })}</GoldMark>}
             <span className="event-title">{title}</span>
+            {letter && <span className="event-letter">{t('letters.smaller')}</span>}
           </p>
         ) : (
           <span />

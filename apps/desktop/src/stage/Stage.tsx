@@ -22,7 +22,7 @@ import { Portrait } from '../players/Portrait.tsx';
 import { Showcase } from './Showcase.tsx';
 import { OutingScreen } from './OutingScreen.tsx';
 import { formatTurn } from '../i18n/format.ts';
-import { TOPIC_COSTS, TopicCount, type TopicGate } from '../learning/Topics.tsx';
+import { LETTER_ANSWERS, TOPIC_COSTS, TopicCount, type TopicGate } from '../learning/Topics.tsx';
 import { playSe } from './audio.ts';
 import { useScene, useSceneSnapshot } from '../scene/useScene.ts';
 import { LAYER, director } from '../scene/director.ts';
@@ -191,6 +191,7 @@ export function Stage({
   partnerLine,
   guide,
   topics,
+  onUnlock,
 }: {
   data: StageData;
   dashboard: DashboardData;
@@ -218,6 +219,8 @@ export function Stage({
   guide?: { readonly lines: readonly string[]; readonly onDone: () => void };
   /** Topics (ADR-021, T15-02): shown on the home, and each action needs its cost. Without them (no learning.db), actions need none. */
   topics?: TopicGate | undefined;
+  /** Opens the locked scene (T15-03): the answers first (the App's short study), then it plays. */
+  onUnlock?: (id: number) => void;
 }) {
   // The stage is one screen by itself (ADR-015): the section's flow does not page it.
   useOneScreen();
@@ -446,7 +449,7 @@ export function Stage({
           onBack={() => setInviting(null)}
         />
       ) : event ? (
-        <EventPlayer title={event.title} {...(event.episode !== undefined ? { episode: event.episode } : {})} lines={withPartner(event, partnerLine)} choices={event.choices} busy={busy} onSpeaker={setLine} onChoose={onChoose} />
+        <EventPlayer title={event.title} {...(event.episode !== undefined ? { episode: event.episode } : {})} {...(event.letter ? { letter: true } : {})} lines={withPartner(event, partnerLine)} choices={event.choices} busy={busy} onSpeaker={setLine} onChoose={onChoose} />
       ) : venueScene && !shownOutcome ? (
         <EventPlayer title={venueScene.title} lines={venueScene.lines} choices={venueScene.choices} busy={busy} onSpeaker={setLine} onChoose={(c) => onVenueChoice?.(c)} />
       ) : shownOutcome ? (
@@ -459,6 +462,13 @@ export function Stage({
           <SpeechBubble more={false}>
             <p>{greeting}</p>
           </SpeechBubble>
+          {data.lockedScene && (
+            <button type="button" className="locked-scene" disabled={busy} onClick={press(() => onUnlock?.(data.lockedScene!.id))}>
+              <Icon name="lock" size={20} />
+              <span className="locked-scene-title">{data.lockedScene.title}</span>
+              <span className="locked-scene-how">{t('letters.unlock', { n: LETTER_ANSWERS })}</span>
+            </button>
+          )}
           {watchable && (
             <div className="choices">
               <Button variant="primary" big className="stage-watch" disabled={busy} onClick={press(onWatch)}>

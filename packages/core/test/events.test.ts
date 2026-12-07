@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { EventSchema, RelationshipSchema, type EventDef } from '@etoile/content';
-import { affinityLevel, eventCast, eventDeltas, eventOpen, pickEvent, refuses, storyReady, type EventContext } from '../src/index.ts';
+import { affinityLevel, eventCast, eventDeltas, eventOpen, letterDeltas, pickEvent, refuses, storyReady, type EventContext } from '../src/index.ts';
 
 const rel = RelationshipSchema.parse({
   version: 't',
@@ -18,6 +18,7 @@ const rel = RelationshipSchema.parse({
   defaults: { fanService: 1, romance: 1 },
   partner: { points: 1, lines: { GREET: ['g'], DONE: ['d'], EXAMPLE: ['e'], EVENT: ['v'] } },
   topicCosts: { TALK: 1, COACHING: 1, OUTING: 2, VENUE: 3 },
+  letters: { answers: 3, max: 3, moraleFactor: 0.5 },
 });
 const ev = (o: Record<string, unknown>): EventDef => EventSchema.parse({ kind: 'DAILY', trigger: 'TALK', titleJa: 't', scenes: [{ speaker: 'A', textJa: 'x' }], ...o });
 const ctx = (o: Partial<EventContext> = {}): EventContext => ({
@@ -272,5 +273,29 @@ describe('seasonal and playoff events (T7-23)', () => {
     assert.equal(eventOpen(eve, ctx({ trigger: 'AUTO' })), false);
     assert.equal(eventOpen(eve, ctx({ trigger: 'AUTO', playoffRound: 'CONFERENCE' })), false);
     assert.equal(eventOpen(eve, ctx({ trigger: 'AUTO', playoffRound: 'BOWL' })), true);
+  });
+});
+
+describe('a scene read from a letter (T15-03, docs/02 §10.12 の2)', () => {
+  it('a step smaller: affinity L→M→S→none, morale halved, knack levels halved down; flags and dating stay', () => {
+    const cast = { A: 'P1', B: 'P2' };
+    const effects = [
+      { type: 'AFFINITY', role: 'A', size: 'L' },
+      { type: 'AFFINITY', role: 'B', size: 'S' },
+      { type: 'MORALE', size: 'M' },
+      { type: 'MORALE', role: 'A', size: 'S' },
+      { type: 'KNACK', role: 'A', levels: 1 },
+      { type: 'KNACK', role: 'B', levels: 2 },
+      { type: 'FLAG', flag: 'met', role: 'A' },
+      { type: 'DATING', role: 'A' },
+    ] as const;
+    const full = eventDeltas(effects, cast, rel);
+    const d = letterDeltas(effects, cast, rel);
+    assert.deepEqual([...full.affinity], [['P1', 8], ['P2', 2]]);
+    assert.deepEqual([...d.affinity], [['P1', 4]]);
+    assert.deepEqual([...d.morale], [['TEAM', 2], ['P1', 1]]);
+    assert.deepEqual([...d.knacks], [['P2', 1]]);
+    assert.deepEqual(d.flags, ['P1:met']);
+    assert.deepEqual(d.dating, ['P1']);
   });
 });

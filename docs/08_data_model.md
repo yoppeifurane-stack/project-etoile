@@ -812,7 +812,7 @@ CREATE TABLE album_seen (
 - **親密スポット（Phase 13、ADR-018、マイグレーション 0031）**：`venue_visits`（visit_id・date・slot・player_id（誘ってくれた子＝一緒に行った子）・venue・accepted（行ったとき1。断った誘いは残さない）・choice（場面の選択肢の id、ナイトプールのデートイベントは `EVENT:<id>`、NULL＝選ぶ前）・photo_hash（出した写真、NULL＝写真なし））。週1回の判定は、同じ選手の `accepted = 1` の行が同じ暦の週（月〜日）にあるか。リカバリー施設は `facilities` に自チームの `kind = 'RECOVERY'` の行（表は変えない。§8）。
 
 - **単語学習から起こすイベント（Phase 15、ADR-021、`02` §10.12。マイグレーションは各タスクで番号を取る）**：
-  - `scene_letters`（letter_id・event_id・cast（JSON）・date・slot・created_at・opened_at（NULL＝未読）・dropped（4つ目で古いものを消すとき1））：鍵つきの場面を開かずに日を進めたもの。開いている手紙は最大3。今日の鍵つきの場面は `day_log` の枠の状態に持つ（舞台の吹き出し）。T15-03。
+  - `scene_letters`（マイグレーション 0032。letter_id・event_id・cast_json・place・date・slot・state（`LOCKED`＝今の枠の鍵つきの場面／`LETTER`＝手紙））：時間帯の始まりに自然に起きた場面は `LOCKED` で入り、舞台の吹き出しになる。開くと `pending_event` に移って（`pending_event.letter`＝手紙から読んだら1）行が消える。開かずに日を進めると `LETTER` になり、手紙は新しい3つ（`relationship.json` の `letters.max`）だけ残す。鍵つきの場面と手紙は、イベントの選び方では「既読」と同じに数える（同じ場面が重ならない）。T15-03。**判断**：設計の時点の `opened_at`・`dropped` の列は持たない（開いた手紙・消えた手紙は行ごと消す。読んだ記録は `event_log` に残る）。今日の鍵つきの場面も同じ表に置く（`day_log` には持たない）。
   - `promises`（promise_id・player_id・kind（OUTING／VENUE）・spot（外出先か親密スポットの ID）・made_on・expires_on（ゲーム内14日）・used_on）：学習中のメッセージの誘いに正しく返したときの約束。T15-04。
   - `learning_messages`（message_id・content_id・player_id・date（ゲーム内）・answered_correct・affinity）：届いたメッセージの記録（同じメッセージを続けて出さない、回想）。T15-04。
   - `press_conferences`（game_id を主キーに・date・correct（0〜3）・popularity・skipped）：1試合1回。T15-09。

@@ -369,3 +369,17 @@ describe('the actions need topics (T15-02, ADR-021)', () => {
     expect(screen.queryByText('カフェ')).toBeNull();
   });
 });
+
+describe('the locked scene (T15-03, ADR-021)', () => {
+  it('a bubble with its title and the answers it takes; pressed, the stage asks to open it; nothing plays yet', () => {
+    const onUnlock = vi.fn();
+    const h = { onAdvance: vi.fn(), onNextStop: vi.fn(), onWatch: vi.fn(), onOpen: vi.fn(), onAction: vi.fn(), onOuting: vi.fn(), onChoose: vi.fn(), onDismiss: vi.fn() };
+    render(<Stage data={{ ...base, lockedScene: { id: 7, title: 'チームの夕食', date: '2027-09-14' } }} dashboard={dashboard} busy={false} outcome={null} {...h} onUnlock={onUnlock} />);
+    const bubble = screen.getByRole('button', { name: /チームの夕食.*カード3枚に答えて開く/ });
+    fireEvent.click(bubble);
+    expect(onUnlock).toHaveBeenCalledWith(7);
+    expect(h.onChoose).not.toHaveBeenCalled();
+    // The commands stay open: the GM can do something else (the scene becomes a letter).
+    expect((screen.getByRole('button', { name: /会話/ }) as HTMLButtonElement).disabled).toBe(false);
+  });
+});

@@ -211,6 +211,11 @@ export const RelationshipSchema = z.strictObject({
    * outing, an intimate spot's invitation accepted. A promise (T15-04) takes none.
    */
   topicCosts: z.strictObject({ TALK: z.number().int().min(0), COACHING: z.number().int().min(0), OUTING: z.number().int().min(0), VENUE: z.number().int().min(0) }),
+  /**
+   * Locked scenes and letters (T15-03, docs/02 §10.12 の2): the answers that open one, the letters
+   * kept (the oldest goes), and a letter's morale factor (its affinity and knacks are a step smaller).
+   */
+  letters: z.strictObject({ answers: z.number().int().min(1), max: z.number().int().min(1), moraleFactor: z.number().min(0).max(1) }),
   /** A talk or a session without an event still gives this much. */
   talkBase: z.number().int().min(0),
   coachingBase: z.number().int().min(0),
