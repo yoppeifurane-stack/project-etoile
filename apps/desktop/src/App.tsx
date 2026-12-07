@@ -13,6 +13,7 @@ import { useScene } from './scene/useScene.ts';
 import { AudioSettings } from './audio/AudioSettings.tsx';
 import { FxPlayer } from './scene/FxPlayer.tsx';
 import { AssetStatus } from './scene/AssetStatus.tsx';
+import { AssetsScreen } from './scene/AssetsScreen.tsx';
 import { director, LAYER } from './scene/director.ts';
 import { useUserAssets } from './scene/userAssets.ts';
 import { turnMoments } from './scene/moments.ts';
@@ -165,7 +166,7 @@ type Screen =
       /** The player open in the detail (roster). */
       readonly player?: string;
       /** The section's sub-screen (roster: list / depth; tactics: gameplan / playbook / scouting). */
-      readonly sub?: 'card' | 'list' | 'album' | 'depth' | 'visual' | 'contracts' | 'fa' | 'trade' | 'money' | 'staff' | 'detail' | 'assets' | ScoutingTab | TacticsSub;
+      readonly sub?: 'card' | 'list' | 'album' | 'depth' | 'visual' | 'contracts' | 'fa' | 'trade' | 'money' | 'staff' | 'detail' | 'assets' | 'assetStatus' | ScoutingTab | TacticsSub;
     };
 
 /** The recollection (docs/02 §11.12): the event as it was read, with no effect. */
@@ -645,7 +646,10 @@ export function App({
               onBack={() => go('SETTINGS')}
             />
           );
-        else if (screen.section === 'SETTINGS' && screen.sub === 'assets') main = <AssetStatus onBack={() => go('SETTINGS')} />;
+        else if (screen.section === 'SETTINGS' && screen.sub === 'assets')
+          main = <AssetsScreen onBack={() => go('SETTINGS')} onStatus={() => setScreen({ name: 'game', section: 'SETTINGS', sub: 'assetStatus' })} />;
+        else if (screen.section === 'SETTINGS' && screen.sub === 'assetStatus')
+          main = <AssetStatus onBack={() => go('SETTINGS')} />;
         else if (screen.section === 'SETTINGS')
           main = (
             <section className="settings ds-settings">
@@ -653,7 +657,7 @@ export function App({
               <AudioSettings />
               <AccessibilitySettings />
               <Button className="settings-assets" onClick={() => setScreen({ name: 'game', section: 'SETTINGS', sub: 'assets' })}>
-                {t('assets.open')}
+                {t('assetLib.open')}
               </Button>
               {/* The tutorial again, the glossary (T7-04, docs/02 §15). */}
               <div className="actions">
