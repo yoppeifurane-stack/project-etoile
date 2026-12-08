@@ -94,6 +94,33 @@ describe('bulk add (T3-14)', () => {
     cleanup();
   });
 
+  it('a study photo named 名_姓_study<段階>_番号 goes to the study photos, not into a slot (T17-02)', async () => {
+    const { run } = await newGame();
+    const roster = (await run({ kind: 'roster' })).data;
+    const p = roster.players[0]!;
+    const { actions, saved } = actionsFor(run, p.id);
+    const lib = memoryArtLibrary();
+    render(
+      <ArtContext.Provider value={lib}>
+        <SceneCharactersContext.Provider value={[{ key: 'eva', name: 'エヴァ', firstName: 'Eva', lastName: 'Carlisle' }]}>
+          <VisualTab p={p} club={roster.club} actions={actions} now={() => '2027-03-01T10:00:00Z'} />
+        </SceneCharactersContext.Provider>
+      </ArtContext.Provider>,
+    );
+    await screen.findByRole('heading', { name: 'まとめて追加' });
+    const input = screen.getByLabelText('画像を選ぶ（複数可）') as HTMLInputElement;
+    await act(async () => {
+      fireEvent.change(input, { target: { files: [file('eva_carlisle_study3_02.png', png(900, 1200, 3), 1), file('Eva_STUDY_1.jpg', png(901, 1200, 3), 2)] } });
+    });
+    await screen.findByText('勉強会の写真 2 枚を入れました（アルバムの「勉強会の写真」）。');
+    expect((await lib.studyPhotos()).map((x) => [x.contentKey, x.tier, x.number])).toEqual([
+      ['eva', 1, 1],
+      ['eva', 3, 2],
+    ]);
+    expect(saved).toHaveLength(0);
+    cleanup();
+  });
+
   it('sorts pictures into families by shape, orders them by file time, and can be corrected', async () => {
     const { run } = await newGame();
     const roster = (await run({ kind: 'roster' })).data;

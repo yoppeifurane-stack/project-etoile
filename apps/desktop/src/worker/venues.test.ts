@@ -93,6 +93,8 @@ describe('intimate spots (ADR-018)', () => {
     const cat = ((await runJob({ kind: 'sceneCatalog' }, db)) as { data: SceneCatalog }).data;
     expect(cat.venues.map((v) => v.id)).toEqual(['sauna', 'pool', 'jacuzzi', 'massage', 'nightpool', 'spa']);
     expect(cat.characters.some((c) => c.key === 'eva' && c.firstName === 'Eva')).toBe(true);
+    // The study photos (T17-02): every tier, the last one too, at fan service 3.
+    expect(cat.studyCap).toBe(4);
     // The scene photo's prompt (T13-04): the place's sheet, her looks and the save's FACE SHEET.
     await db.execBatch([{ sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('faceSheet:eva', 'soft oval face, green eyes')" }]);
     const prompt = ((await runJob({ kind: 'scenePrompt', character: 'eva', venue: 'sauna', seed: 'x' }, db)) as { data: string }).data;
@@ -123,6 +125,11 @@ describe('intimate spots (ADR-018)', () => {
     }
     expect([...s.venues!.facility, ...s.venues!.outside].every((v) => v.locked === 'FAN_SERVICE' && v.present.length === 0)).toBe(true);
     // No place's photos are shown either (docs/11 §12).
-    expect(((await runJob({ kind: 'sceneCatalog' }, db)) as { data: SceneCatalog }).data.venues).toEqual([]);
+    const cat = ((await runJob({ kind: 'sceneCatalog' }, db)) as { data: SceneCatalog }).data;
+    expect(cat.venues).toEqual([]);
+    // The study photos of tier 1 only (T17-02); none at the minimal display.
+    expect(cat.studyCap).toBe(1);
+    await db.execBatch([{ sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('display', 'MINIMAL')" }]);
+    expect(((await runJob({ kind: 'sceneCatalog' }, db)) as { data: SceneCatalog }).data.studyCap).toBe(0);
   });
 });

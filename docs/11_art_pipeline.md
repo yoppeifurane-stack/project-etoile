@@ -631,4 +631,6 @@ CREATE INDEX idx_visual_active ON player_visual_slots(player_id, active);
   - Rust `study.rs`：`study_import`（生のバイト。ヘッダ `x-study-key`・`x-study-tier`・`x-study-number`（なくてよい）・`x-study-now`）・`study_list`・`study_seen`（`reset` つき）・`study_remove`。形式はバイトから（png・jpeg・webp）、縮めずにそのまま置く。番号はあいていればその番号、なければ最後の次。同じ絵を同じキャラ×段階に二度は入れない。外した写真のファイルは、ほかの行が使っていなければ消す。独自プロトコルは `etoile-art://<hash>/study`。
   - 受け渡しの zip の取り込み結果に `study`（入った枚数）。
   - core `packages/core/src/art/studyPhoto.ts`：`parseStudyFilename`（`study3` と `study_3` のどちらも、大文字小文字は問わない）・`studyFilename`・`studyTierCap`（設定 → 段階の上限）・`studyCandidates`（勉強会の写真と場面の写真を合わせる。場面の写真は場所の段階で数え、`group` に場所を持つ）・`pickStudyPhoto`。
+  - **実装（T17-02）**：アルバムの「勉強会の写真」タブ（`06` §4.15）。まとめて追加（選手の画像タブ）は `parseStudyFilename` に合う名前を選手の割り当てから外して勉強会の写真に入れる（場面の写真の名前より先に見る）。worker の `sceneCatalog` に `studyCap`（表示「最小」では0、ほかは `studyTierCap(ファンサービス)`）。
+  - **判断（T17-02）**：アルバムで写真を開くと「見た」にする（場面の写真と同じ）。勉強会で「まだ見ていない写真から」出す順も、これに合わせて進む。上限より上の段階の写真も取り込めて台帳に残る（設定を上げれば出る）。
   - **判断**：「全部見たら最初から」は段階ごとに判定する（勉強会の写真と場面の写真を合わせた、その段階の全部）。最初からにするときは、呼ぶ側がその段階に入る台帳それぞれ（勉強会の写真は段階、場面の写真は場所）の「見た」を消す。写真が1枚しかないときは、直前の1枚でもそれを出す。
