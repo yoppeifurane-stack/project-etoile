@@ -14,7 +14,7 @@ import { t, type MessageKey } from '../i18n/index.ts';
 import { Button } from '../ui/controls.tsx';
 import { Icon } from '../ui/icons/index.ts';
 import { PlayerPicture } from '../players/Portrait.tsx';
-import { Hearts } from '../players/Roster.tsx';
+import { BondBadge } from '../players/Roster.tsx';
 import { director } from '../scene/director.ts';
 import { sceneBackground } from './background.ts';
 
@@ -39,7 +39,7 @@ function PartnerCard({ p, club, onPick }: { p: OutingPartner; club: Pick<ClubRef
         <PlayerPicture p={{ portrait: p.portrait, ...(p.art ? { art: p.art } : {}), ...(p.jersey !== undefined ? { jersey: p.jersey } : {}) }} slot="CARD" club={club} size={150} />
       </span>
       <span className="team-card-hearts" aria-hidden="true">
-        <Hearts level={p.level} />
+        <BondBadge level={p.level} />
       </span>
       {p.dating && (
         <span className="outing-lover" aria-hidden="true">
@@ -55,7 +55,6 @@ function PartnerCard({ p, club, onPick }: { p: OutingPartner; club: Pick<ClubRef
         <span className="team-card-name">{p.name}</span>
         <span className="team-card-meta">
           <span className="team-card-pos ds-num">{p.position}</span>
-          <span className="outing-level ds-num">{t('outing.level', { level: p.level })}</span>
         </span>
       </span>
     </button>
@@ -85,7 +84,7 @@ function SpotCard({
       {thumb && <img className="outing-spot-thumb" src={thumb} alt="" draggable={false} />}
       {left !== undefined && (
         <span className="outing-spot-lock" aria-hidden="true">
-          <Icon name="lock" size={12} /> {t('paris.left', { n: left })}
+          <Icon name="lock" size={11} /> {t('paris.leftShort', { n: left })}
         </span>
       )}
       <span className="outing-spot-name">

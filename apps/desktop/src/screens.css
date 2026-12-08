@@ -2584,3 +2584,133 @@
 .use-pick-room.room-NONE b {
   color: var(--ds-danger);
 }
+
+/* ===== T16-03: iPhone fit (ADR-015 §3) — no word broken over lines, pictures as big as the width ===== */
+/* The home's commands: the icon over a one-line word, the topic cost a small tag in the corner
+   (it used to sit beside the word and squeeze it to one character per line). */
+.ds-home .stage-commands .ds-tile {
+  position: relative;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 2px;
+}
+.ds-home .stage-commands .ds-tile-label {
+  max-width: 100%;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+.ds-home .stage-commands .ds-tile-note {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--ds-violet-soft);
+  color: var(--ds-violet-2);
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+@media (max-height: 700px) {
+  .ds-home .stage-commands .ds-tile {
+    flex-direction: column;
+    min-height: 50px;
+    gap: 1px;
+  }
+  .ds-home .stage-commands .ds-tile .icon {
+    width: 20px;
+    height: 20px;
+  }
+}
+@media (max-width: 380px) {
+  .ds-home .stage-commands .ds-tile-label {
+    font-size: 0.72rem;
+  }
+}
+
+/* The tabs on a phone: one row (they used to wrap to a second row, e.g. the learning's six tabs);
+   the words never break, the padding narrows, and a row too long scrolls sideways inside itself. */
+@media (max-width: 700px) {
+  .tabs,
+  .ui-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar,
+  .ui-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .tabs button,
+  .ui-tabs button {
+    flex: 1 0 auto;
+    padding: 4px 8px;
+    white-space: nowrap;
+  }
+}
+
+/* The outing's places on a phone: two big cards a row (the thumbnails were small), the lock a short
+   one-line tag at the top left, the name on one line. */
+@media (max-width: 700px) {
+  .outing-spots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .outing-spot-name {
+    font-size: 0.85rem;
+  }
+  .outing-spot-name,
+  .outing-spot-desc {
+    overflow-wrap: anywhere;
+  }
+}
+.outing-spot .outing-spot-lock {
+  top: 6px;
+  right: auto;
+  left: 6px;
+  gap: 2px;
+  padding: 1px 6px;
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+/* The player's detail on a phone: the picture taller (it was a small card over empty space). The
+   detail may scroll (T12-18), so a short phone keeps the same share. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .cd-picture {
+    height: clamp(160px, 38vh, 460px);
+  }
+}
+/* A character's profile on a phone: her picture across the width, centred, above her facts. */
+@media (max-width: 700px) {
+  .character-profile-top {
+    justify-content: center;
+  }
+  .character-profile-top > .card-showcase,
+  .character-profile-top > .player-picture,
+  .character-profile-top > .portrait-img {
+    width: min(100%, 360px);
+    margin: 0 auto;
+  }
+  .character-profile-top > .card-showcase img,
+  .character-profile-top > .player-picture img,
+  .character-profile-top > img.portrait-img {
+    width: 100% !important;
+    height: auto !important;
+  }
+  .character-profile-top > div {
+    width: 100%;
+  }
+}
+
+/* A practice unit's chips stay inside the card (the rest card's long chip ran past its edge). */
+.unit-attrs .ds-chip-static {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

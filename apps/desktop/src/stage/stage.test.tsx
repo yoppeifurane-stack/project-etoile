@@ -179,7 +179,7 @@ describe('an outing (T6-10)', () => {
     expect(cards.map((c) => c.getAttribute('aria-label'))).toEqual(['ソフィー・WR・Lv2・恋人', 'Dana Kim・CB・Lv1', 'Eve Lin・S・Lv1・けが']);
     expect(cards[0]!.classList.contains('main')).toBe(true);
     expect(cards[0]!.querySelector('.outing-lover')).toBeTruthy();
-    expect(cards[0]!.querySelectorAll('.ds-hearts .on')).toHaveLength(2);
+    expect(cards[0]!.querySelector('.ds-bond-badge')!.textContent).toBe('2'); // one heart and the level (T16-03)
     expect(cards[2]!.disabled).toBe(true);
     expect(cards[2]!.classList.contains('away')).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: /Dana Kim/ }));

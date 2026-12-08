@@ -134,7 +134,7 @@ export function PlayerDetail({
           </span>
         </div>
         <div className="cd-picture">
-          <PlayerPicture p={{ portrait: p.portrait, art: p.art, jersey: p.jersey }} slot="CARD" club={club} size={240} label={p.name} />
+          <PlayerPicture p={{ portrait: p.portrait, art: p.art, jersey: p.jersey }} slot="CARD" club={club} size={360} label={p.name} />
         </div>
         {onPrev && (
           <button type="button" className="cd-arrow prev" aria-label={t('team.prev')} onClick={onPrev}>

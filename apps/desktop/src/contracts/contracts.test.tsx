@@ -46,7 +46,7 @@ describe('practice squad and the fifth-year option (T4-09)', () => {
     const onPractice = vi.fn(async () => {});
     const onOption = vi.fn(async () => {});
     render(<Contracts data={data} onOffer={vi.fn()} onRelease={vi.fn()} onPractice={onPractice} onOption={onOption} />);
-    expect(screen.getByText('47 / 60人（育成枠 1 / 6人）')).toBeTruthy();
+    expect(screen.getByText('47/60人・育成1/6')).toBeTruthy(); // one line on a phone (T16-03)
     fireEvent.click(screen.getByRole('button', { name: 'ロースターへ' }));
     await waitFor(() => expect(onPractice).toHaveBeenCalledWith(4, false));
     fireEvent.click(screen.getAllByRole('button', { name: '育成枠へ' })[1]!);

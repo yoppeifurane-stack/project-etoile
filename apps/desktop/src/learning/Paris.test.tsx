@@ -95,7 +95,7 @@ describe('the Paris deck and map (T15-06)', () => {
     render(<OutingScreen outing={outing} club={{ colors: { primary: '#123456', secondary: '#abcdef' } }} time="day" busy={false} romance={1} onGo={onGo} onClose={() => {}} locked={new Map([['museum', 3]])} onMap={onMap} />);
     fireEvent.click(screen.getByRole('button', { name: /Dana Kim/ }));
     const locked = screen.getByRole('button', { name: 'オルセー美術館は、まだ開いていません。パリの街デッキの語をあと 3 語覚えると開きます' });
-    expect(locked.textContent).toContain('あと 3 語で開く');
+    expect(locked.textContent).toContain('あと3語'); // the short tag on the card (T16-03)
     fireEvent.click(locked);
     expect(onMap).toHaveBeenLastCalledWith('museum');
     expect(onGo).not.toHaveBeenCalled();
