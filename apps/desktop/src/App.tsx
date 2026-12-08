@@ -633,6 +633,30 @@ export function App({
   }, []);
   const reloadStage = () => run(async () => setStage((await jobs!.run({ kind: 'stage' })).data));
 
+  /**
+   * The week's learning tailwind (T19-05, docs/02 §17.2): when the save's week has none yet, its
+   * share is drawn from learning.db and kept in the save (given back when the save refuses).
+   */
+  const [twStock, setTwStock] = useState<{ readonly stock: number; readonly pct: number } | null>(null);
+  const charging = useRef(false);
+  const twOpen = stage?.tailwind?.charged === false;
+  useEffect(() => {
+    if (!twOpen || !learning || !jobs || charging.current) return;
+    charging.current = true;
+    void (async () => {
+      const d = await learning.drawTailwind();
+      if (d.use <= 0) return;
+      const r = (await jobs.run({ kind: 'setTailwind', answers: d.use, pct: d.pct })).data;
+      if (!r.accepted) await learning.returnTailwind(d.use);
+      const tw = r.tailwind;
+      if (tw) setStage((s) => (s ? { ...s, tailwind: tw } : s));
+    })()
+      .catch(() => {})
+      .finally(() => {
+        charging.current = false;
+      });
+  }, [twOpen, stage?.calendar.date, learning, jobs]);
+
   /** A locked scene or a letter being opened (T15-03): its answers first, then it plays on the stage. */
   const [sceneFlow, setSceneFlow] = useState<{ readonly id: number; readonly place?: string } | null>(null);
   const [letters, setLetters] = useState<readonly SceneLetterView[]>([]);
@@ -747,7 +771,11 @@ export function App({
               setLetters((await jobs.run({ kind: 'letters' })).data.letters);
             });
           if (section === 'TRAINING')
-            run(async () => setPractice((await jobs.run({ kind: 'practice' })).data));
+            run(async () => {
+              setPractice((await jobs.run({ kind: 'practice' })).data);
+              // The tailwind's stock (T19-05): the learning.db side of the practice screen's line.
+              if (learning) setTwStock(await learning.tailwind());
+            });
           if (section === 'SCOUTING')
             run(async () => setScouting((await jobs.run({ kind: 'scouting' })).data));
           if (section === 'FINANCE')
@@ -1251,6 +1279,7 @@ export function App({
           main = practice ? (
             <Practice
               data={practice}
+              {...(twStock ? { stock: twStock } : {})}
               onSave={async (plan, menus) => {
                 const d = (await jobs.run({ kind: 'savePractice', plan, menus })).data;
                 setPractice(d);

@@ -55,6 +55,7 @@ function UnitCard({
         unit: tk(`practice.unit.${u.unit}`),
         level: u.level,
         exp: x.unit,
+        others: x.others,
         fatigue: signed(x.fatigue),
         risk: tk(`practice.risk.${risk}`),
       })}
@@ -72,34 +73,36 @@ function UnitCard({
           </span>
         )}
       </span>
-      <span className="unit-pos ds-num">
-        {rest ? t('practice.restAll') : u.positions.join('・')}
-      </span>
       <span className="unit-attrs">
         {rest ? (
           <span className="ds-chip-static">{t('practice.restWhat')}</span>
         ) : (
-          u.attrs.slice(0, 3).map((a) => (
+          u.attrs.slice(0, 2).map((a) => (
             <span key={a} className="ds-chip-static">
               {tk(`attr.${a}`)}
             </span>
           ))
         )}
       </span>
+      {/* The week's experience as an integer (T19-05, docs/06 §3.3 きまり5); the others' in the label. */}
       <span className="unit-exp">
         {rest ? (
           t('practice.noExp')
         ) : (
           <>
-            {t('practice.expMain', { n: x.unit })}
-            <span className="unit-exp-others">{t('practice.expOthers', { others: x.others })}</span>
+            <Icon name="up" size={16} />
+            <b className="ds-num">{t('practice.expMain', { n: x.unit })}</b>
           </>
         )}
       </span>
       <span className="unit-meta">
-        <span className="unit-fatigue">{t('practice.fatigueShort', { n: signed(x.fatigue) })}</span>
+        <span className="unit-fatigue">
+          <Icon name="bolt" size={14} />
+          <span className="ds-num">{signed(x.fatigue)}</span>
+        </span>
         <span className={`unit-risk risk-${risk}`}>
-          {t('practice.riskShort', { risk: tk(`practice.risk.${risk}`) })}
+          <Icon name="shield" size={14} />
+          {tk(`practice.risk.${risk}`)}
         </span>
       </span>
       <span className="unit-faces" aria-hidden="true">
@@ -187,12 +190,31 @@ function MenuRow({
   );
 }
 
+/**
+ * The learning's tailwind on the practice screen (T19-05, docs/02 §17.2): this week's percent (kept
+ * in the save, else the one the stock would give now) and the stock of answers.
+ * @see docs/02_gdd.md §17.2, docs/06 §4.8
+ */
+export function TailwindLine({ tw, stock }: { tw: NonNullable<PracticeData['tailwind']>; stock?: { readonly stock: number; readonly pct: number } }) {
+  const pct = Math.round(tw.charged ? tw.pct : (stock?.pct ?? 0));
+  return (
+    <p className="practice-tailwind" data-pct={pct}>
+      <Icon name="sparkle" size={18} />
+      <b>{t('practice.tailwind', { n: pct })}</b>
+      {stock && <span className="practice-tailwind-stock ds-num">{t('practice.tailwindStock', { n: stock.stock })}</span>}
+    </p>
+  );
+}
+
 export function Practice({
   data,
+  stock,
   onSave,
   onDone,
 }: {
   data: PracticeData;
+  /** The tailwind's stock in learning.db and the week's percent it would give (T19-05); absent without learning.db. */
+  stock?: { readonly stock: number; readonly pct: number };
   onSave: (
     plan: PracticePlan,
     menus: { id: number; menu: Menu | null; target?: string }[],
@@ -239,6 +261,7 @@ export function Practice({
           <Icon name="gear" size={20} />
         </Button>
       </div>
+      {data.tailwind && <TailwindLine tw={data.tailwind} {...(stock ? { stock } : {})} />}
       <div className="unit-grid" role="radiogroup" aria-label={t('practice.units')}>
         {data.units.map((u) => (
           <UnitCard

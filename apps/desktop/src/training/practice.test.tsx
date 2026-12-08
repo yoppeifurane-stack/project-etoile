@@ -47,10 +47,13 @@ describe('practice screen (T4-04, T12-04)', () => {
     expect(buttons[3]!.getAttribute('aria-checked')).toBe('true');
     expect(buttons[0]!.textContent).toContain('Lv3');
     expect(buttons[0]!.textContent).toContain('短距離精度');
-    expect(buttons[0]!.textContent).toContain('経験値 +21（ほか +13）');
+    // Integers only, the others' in the label (T19-05, docs/06 §3.3 きまり2・3).
+    expect(buttons[0]!.textContent).toContain('経験値 +21');
+    expect(buttons[0]!.textContent).not.toMatch(/ほか|\d\.\d/);
+    expect(buttons[0]!.getAttribute('aria-label')).toContain('ほかの選手 +13');
     expect(buttons[0]!.querySelectorAll('.unit-faces img').length).toBe(1);
     expect(buttons[5]!.textContent).toContain('経験値なし');
-    expect(buttons[5]!.textContent).toContain('疲労 −15');
+    expect(buttons[5]!.textContent).toContain('−15');
   });
 
   it('a tap on a unit or an intensity keeps the plan at once; the menus save under 細かい設定', async () => {
@@ -97,5 +100,17 @@ describe('practice screen (T4-04, T12-04)', () => {
     expect(riskOf(1)).toBe('LOW');
     expect(riskOf(1.15)).toBe('MID');
     expect(riskOf(1.5)).toBe('HIGH');
+  });
+
+  it('the learning tailwind (T19-05): the week’s percent, else the stock’s now; the stock of answers', () => {
+    render(<Practice data={{ ...data, tailwind: { charged: true, pct: 10, answers: 50, ups: 3 } }} stock={{ stock: 80, pct: 10 }} onSave={vi.fn(async () => data)} />);
+    expect(document.querySelector('.practice-tailwind')!.textContent).toContain('学習の追い風 +10%');
+    expect(document.querySelector('.practice-tailwind')!.textContent).toContain('たくわえ 80問');
+    cleanup();
+    render(<Practice data={{ ...data, tailwind: { charged: false, pct: 0, answers: 0, ups: 0 } }} stock={{ stock: 20, pct: 4 }} onSave={vi.fn(async () => data)} />);
+    expect(document.querySelector('.practice-tailwind')!.textContent).toContain('+4%');
+    cleanup();
+    render(<Practice data={data} onSave={vi.fn(async () => data)} />);
+    expect(document.querySelector('.practice-tailwind')).toBeNull();
   });
 });

@@ -85,6 +85,17 @@ export const LearningSchema = z.strictObject({
    */
   topics: z.strictObject({ perTopic: z.number().int().positive(), cap: z.number().int().positive(), words: z.number().int().positive() }),
   /**
+   * The learning's tailwind (T19-05, ADR-025 B, docs/02 §17.2, 【仮決定】): graded right answers kept
+   * up to `cap`; a week's practice draws up to `perWeek` and rises by up to `maxPct` %, times the
+   * bonus strength's factor (D-09).
+   */
+  tailwind: z.strictObject({
+    perWeek: z.number().int().positive(),
+    cap: z.number().int().positive(),
+    maxPct: z.number().min(0).max(20),
+    strength: z.strictObject({ STANDARD: z.number().min(0).max(1), MODEST: z.number().min(0).max(1), DISPLAY_ONLY: z.number().min(0).max(1) }),
+  }),
+  /**
    * The courses of the start (T18-02, docs/06 §4.15): minutes and cards each; the longer one is
    * recommended from `recommendLongAt` cards of today left.
    */

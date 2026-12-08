@@ -32,6 +32,7 @@ import { drawEvent, pendingEvent, resolveEvent } from './events.ts';
 import { fileLetters } from './letters.ts';
 import { advanceTurn, growthUps } from './week.ts';
 import { applyPractice } from './development.ts';
+import { tailwindWeek } from './tailwind.ts';
 import { practiceNow } from './practice.ts';
 import { detectMemorials } from './memorials.ts';
 import { syncCostumes } from './costumes.ts';
@@ -185,11 +186,20 @@ export async function advanceDay(db: SqlExecutor, action?: DayAction): Promise<D
   if (kind === 'PRACTICE' && slot === 'DAY' && turnPhase(st.turnCode) !== 'OFFSEASON') {
     const days = practiceDays(st, game?.date);
     const before = await practiceNow(db);
+    const twBefore = await tailwindWeek(db, st);
     const lines = await applyPractice(db, st, parseSeed(st.masterSeed), days > 0 ? 1 / days : 1);
+    const twAfter = await tailwindWeek(db, st);
     const [u] = await db.query('SELECT abbr FROM teams WHERE is_user = 1');
     practice = lines.length && u ? await growthUps(db, String(u['abbr']), lines) : [];
     const after = await practiceNow(db);
-    practiceDay = { dates: [date], unit: before.unit, levelFrom: before.level, levelTo: after.unit === before.unit ? after.level : before.level, stamina: after.stamina };
+    practiceDay = {
+      dates: [date],
+      unit: before.unit,
+      levelFrom: before.level,
+      levelTo: after.unit === before.unit ? after.level : before.level,
+      stamina: after.stamina,
+      ...(twAfter && twAfter.pct > 0 ? { tailwind: { pct: twAfter.pct, ups: twAfter.ups - (twBefore?.ups ?? 0) } } : {}),
+    };
   }
   let turn: AdvanceData | undefined;
   let next = { date, slot: 'NIGHT' as DaySlot };
@@ -257,7 +267,8 @@ export function mergeGrowth(a: readonly GrowthUp[], b: readonly GrowthUp[]): Gro
 /** Several practice days' summary: every date, the first day's unit and level, the last day's level (of that unit) and stamina. */
 export function mergeDays(a: PracticeDay | undefined, b: PracticeDay): PracticeDay {
   if (!a) return b;
-  return { dates: [...a.dates, ...b.dates], unit: a.unit, levelFrom: a.levelFrom, levelTo: b.unit === a.unit ? b.levelTo : a.levelTo, stamina: b.stamina };
+  const tw = a.tailwind || b.tailwind ? { pct: b.tailwind?.pct ?? a.tailwind!.pct, ups: (a.tailwind?.ups ?? 0) + (b.tailwind?.ups ?? 0) } : undefined;
+  return { dates: [...a.dates, ...b.dates], unit: a.unit, levelFrom: a.levelFrom, levelTo: b.unit === a.unit ? b.levelTo : a.levelTo, stamina: b.stamina, ...(tw ? { tailwind: tw } : {}) };
 }
 
 /** Turns whose start the player should see (decisions and phases; docs/02 §16.3). */

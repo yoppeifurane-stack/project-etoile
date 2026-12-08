@@ -82,6 +82,7 @@ export type WorkerJob =
   | { readonly kind: 'advanceDay'; readonly action?: DayAction }
   | { readonly kind: 'nextStop' }
   /** A talk or a session with a player (T6-09): an event, or the plain one and the slot on. */
+  | { readonly kind: 'setTailwind'; /** Graded right answers drawn from learning.db for the week. */ readonly answers: number; readonly pct: number }
   | { readonly kind: 'stageAction'; readonly action: 'TALK' | 'COACHING' | 'OUTING'; readonly partner?: string; readonly spot?: string; readonly promise?: number; /** The genre of the topic used (T15-08). */ readonly genre?: string; /** A short talk without topics (T19-04). */ readonly short?: boolean }
   /** The choice of the event on the stage (none: the event has no choice). */
   | { readonly kind: 'chooseEvent'; readonly choice?: string }
@@ -706,6 +707,7 @@ export type JobResult =
   | { readonly kind: 'advanceDay'; readonly data: DayData }
   | { readonly kind: 'nextStop'; readonly data: DayData }
   | { readonly kind: 'stageAction'; readonly data: ActionData }
+  | { readonly kind: 'setTailwind'; readonly data: { readonly accepted: boolean; readonly tailwind?: TailwindView } }
   | { readonly kind: 'chooseEvent'; readonly data: ActionData }
   | { readonly kind: 'visitVenue'; readonly data: ActionData }
   | { readonly kind: 'chooseVenue'; readonly data: ActionData }
@@ -1138,6 +1140,8 @@ export interface PracticeData {
   readonly teamFatigue: number;
   readonly units: readonly PracticeUnitView[];
   readonly players: readonly PracticeRow[];
+  /** The week's learning tailwind (T19-05); absent in the offseason. */
+  readonly tailwind?: TailwindView;
 }
 
 /** A coach or scout (T4-11, docs/06 §4.13). Ratings 0–100. */
@@ -1594,6 +1598,20 @@ export interface PracticeDay {
   readonly levelFrom: number;
   readonly levelTo: number;
   readonly stamina: number;
+  /** The learning's tailwind (T19-05): the week's percent and the attribute points it added these days. */
+  readonly tailwind?: { readonly pct: number; readonly ups: number };
+}
+
+/** The week's learning tailwind in the save (T19-05, docs/02 §17.2); absent in the offseason. */
+export interface TailwindView {
+  /** This week's was kept (drawn from learning.db). */
+  readonly charged: boolean;
+  /** The week's practice experience rise, in %. */
+  readonly pct: number;
+  /** Graded right answers drawn. */
+  readonly answers: number;
+  /** Attribute points it added this week so far. */
+  readonly ups: number;
 }
 
 /** The milestones of a memorial picture (docs/02 §11.11). */
@@ -1928,6 +1946,8 @@ export interface StageData {
   readonly calendar: CalendarData;
   /** The goals (T19-01): the band on the home and the goals' screen. */
   readonly goals?: GoalsView;
+  /** The week's learning tailwind (T19-05); absent in the offseason. */
+  readonly tailwind?: TailwindView;
   /** Today's short talks without topics (T19-04, docs/02 §17.2): left and the day's number. */
   readonly shortTalk?: { readonly left: number; readonly perDay: number };
   /** A chapter of the club's story reached and its ceremony not yet seen (T19-02). */

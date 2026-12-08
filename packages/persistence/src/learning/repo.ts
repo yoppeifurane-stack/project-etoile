@@ -33,10 +33,12 @@ import {
   type Wallet,
   type RankConfig,
   type TopicConfig,
+  type TailwindConfig,
   type CourseConfig,
 } from '@etoile/learning';
 import { collabCredit } from './collab.ts';
 import { topicStatements } from './topics.ts';
+import { tailwindStatements } from './tailwind.ts';
 import type { SqlExecutor, SqlRow, SqlStatement, SqlValue } from '../index.ts';
 import { migrate } from '../migrate.ts';
 import { LEARNING_MIGRATIONS } from './schema.ts';
@@ -52,6 +54,8 @@ export interface LearningNumbers {
   readonly collab: { readonly pointsPerTicket: number };
   /** Topics (T15-01, ADR-021). */
   readonly topics: TopicConfig;
+  /** The learning's tailwind (T19-05). */
+  readonly tailwind: TailwindConfig;
   /** The courses of the start (T18-02). */
   readonly courses: CourseConfig;
 }
@@ -426,6 +430,8 @@ export async function recordReview(
     // counted even when the bonus strength earns no points.
     st.push(
       ...(await topicStatements(db, { counts: (wasDue || wasNew) && a.verdict !== 'WRONG', itemId: String(row['item_id']), now: a.now, localDate: date }, cfg.topics)),
+      // The tailwind's stock (T19-05): the same graded right answers.
+      ...(await tailwindStatements(db, (wasDue || wasNew) && a.verdict !== 'WRONG', cfg.tailwind)),
     );
   }
   st.push({

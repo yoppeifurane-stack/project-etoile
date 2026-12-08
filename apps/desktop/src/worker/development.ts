@@ -65,6 +65,7 @@ import { growthFactors } from './staff.ts';
 import { practiceOf, type PlayerPractice } from './practice.ts';
 import { USES } from './learningUses.ts';
 import { overcomeThisTurn, resolveTeaching } from './teaching.ts';
+import { tailwindStatement, tailwindWeek } from './tailwind.ts';
 
 /** A change of a player's abilities (T4-12, docs/04 §12). */
 export interface AbilityEvent {
@@ -581,6 +582,13 @@ export async function applyPractice(db: SqlExecutor, st: TurnState, master: bigi
   const hurt = await activeInjuries(db);
   const factor = await trainingFactor(db, st);
   const user = await userAbbr(db);
+  // The learning's tailwind (T19-05): the user's club only, the week's percent on its practice experience.
+  // The save's own club even under the autopilot (event-sim), which runs it like an AI club.
+  const tw = await tailwindWeek(db, st);
+  const lift = tw && tw.pct > 0 ? 1 + tw.pct / 100 : 1;
+  const [own] = lift !== 1 ? await db.query('SELECT t.abbr FROM save_meta m JOIN teams t ON t.team_id = m.user_team_id') : [];
+  const owner = own ? String(own['abbr']) : user;
+  let tailUps = 0;
   const statements: SqlStatement[] = [];
   const lines: GrowthLine[] = [];
   let peakShift: number | undefined;
@@ -588,12 +596,15 @@ export async function applyPractice(db: SqlExecutor, st: TurnState, master: bigi
     if (hurt.has(`P${p.playerId}`)) continue;
     peakShift ??= p.caps ? undefined : potentialShift(await startersMean(db), c.draft);
     const caps = p.caps ?? initialCaps(p.attrs, p.ovr, p.potential, dev, createRng(master, `caps-${p.playerId}`), peakShift ?? 0);
-    const g = weeklyGrowth(
-      { age: ageIn(p.birthYear, st.year), growthType: p.growthType, potential: p.potential, attrs: p.attrs, caps, exp: p.exp },
-      0,
-      dev,
-      trained(practice.get(p.playerId)?.effect.exp ?? 1, factor(p.team, p.position) * s),
-    );
+    const input = { age: ageIn(p.birthYear, st.year), growthType: p.growthType, potential: p.potential, attrs: p.attrs, caps, exp: p.exp };
+    const exp = practice.get(p.playerId)?.effect.exp ?? 1;
+    const mine = p.team === owner && lift !== 1;
+    const g = weeklyGrowth(input, 0, dev, trained(exp, factor(p.team, p.position) * s * (mine ? lift : 1)));
+    if (mine) {
+      // What the tailwind added: the same growth without it, attribute by attribute.
+      const plain = weeklyGrowth(input, 0, dev, trained(exp, factor(p.team, p.position) * s));
+      for (const a of ATTR_CODES) tailUps += Math.max(0, g.attrs[a] - plain.attrs[a]);
+    }
     const snap: PlayerSnapshot = { id: `P${p.playerId}`, position: p.position, attrs: g.attrs, condition: p.condition, fit: { [p.position]: 100 }, abilities: [] };
     statements.push(...growthStatements(p.playerId, g.attrs, ovr(snap, c.ratings), g.exp, st.turnIndex, p.caps ? undefined : caps));
     if (p.team === user) {
@@ -602,6 +613,7 @@ export async function applyPractice(db: SqlExecutor, st: TurnState, master: bigi
     }
   }
   statements.push(weekStatement({ ...w, done: w.done + s }));
+  if (tw && tailUps > 0) statements.push(tailwindStatement({ ...tw, ups: tw.ups + tailUps }));
   await db.execBatch(statements);
   return lines;
 }

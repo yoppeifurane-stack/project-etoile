@@ -18,6 +18,7 @@ import { arg, intArg } from '../../../../tools/lib/cli.ts';
 import { mdTable, writeReports } from '../../../../tools/lib/report.ts';
 import type { ActionData, DayData, EventView, MessageAnswer, MessageView, StageData } from '../ipc/protocol.ts';
 import learningJson from '../../../../content/learning.json';
+import { tailwindDraw } from '@etoile/learning';
 import { sqlJsExecutor } from '../save-slots/browser-store.ts';
 import { content } from '../worker/content.ts';
 import { setAutopilot } from '../worker/contracts.ts';
@@ -137,6 +138,9 @@ interface Year {
   topicsUsed: number;
   /** Short talks without topics in place of a rest (T19-04). */
   shortTalks: number;
+  /** Weeks with a tailwind and the sum of their percents (T19-05). */
+  tailwindWeeks: number;
+  tailwindPct: number;
   short: number;
   datingStarted: number;
   lovers: number;
@@ -232,7 +236,12 @@ function count(e: EventView, phase: string, date: string) {
 const topicRule = { ...learningJson.topics, perTopic: intArg('perTopic', learningJson.topics.perTopic) };
 const costs = c.relationship.topicCosts;
 /** The model's study so far: answers, the progress to the next topic, the topics held. */
-const learn = { answers: 0, progress: 0, topics: 0 };
+const learn = { answers: 0, progress: 0, topics: 0, tailwind: 0 };
+/**
+ * The tailwind (T19-05, docs/02 §17.2): `--tailwind PCT` tries another largest percent (tuning).
+ * With the learning model, each week's practice draws from the model's stock (the standard fills it).
+ */
+const twRule = { ...learningJson.tailwind, maxPct: Number(arg('tailwind', String(learningJson.tailwind.maxPct))) };
 /** Pays an action's topics in the model (always yes without it); no: the GM rests. */
 const pay = (action: keyof typeof costs): boolean => {
   if (rightPerWeek < 0) return true;
@@ -247,13 +256,24 @@ const decided = new Set<string>();
 for (;;) {
   const s = await job<StageData>({ kind: 'stage' });
   const cal = s.calendar;
+  // The week's tailwind (T19-05): drawn from the model's stock as the app does (none without the model).
+  if (rightPerWeek > 0 && s.tailwind && !s.tailwind.charged) {
+    const d = tailwindDraw(Math.floor(learn.tailwind), 'STANDARD', twRule);
+    if (d.use > 0 && (await job<{ accepted: boolean }>({ kind: 'setTailwind', answers: d.use, pct: d.pct })).accepted) {
+      learn.tailwind -= d.use;
+      if (y) {
+        y.tailwindWeeks++;
+        y.tailwindPct += d.pct;
+      }
+    }
+  }
   if (cal.year - year0 >= seasons) break;
   if (!y || y.year !== cal.year) {
     if (y) {
       y.levels = await levels();
       y.club = await club(y.year);
     }
-    y = { year: cal.year, events: 0, byKind: new Map(), byTrigger: new Map(), seasonDays: 0, seasonEvents: 0, offDays: 0, offEvents: 0, newSeen: 0, slotMs: [], knacks: 0, confessions: 0, venues: 0, opened: 0, left: 0, messages: 0, messagesRight: 0, promisesMade: 0, promisesKept: 0, topicsGot: 0, topicsUsed: 0, short: 0, shortTalks: 0, club: { wins: 0, losses: 0, ovr: 0, league: 0 }, datingStarted: 0, lovers: 0, anniversaries: 0, friendship: 0, levels: new Map() };
+    y = { year: cal.year, events: 0, byKind: new Map(), byTrigger: new Map(), seasonDays: 0, seasonEvents: 0, offDays: 0, offEvents: 0, newSeen: 0, slotMs: [], knacks: 0, confessions: 0, venues: 0, opened: 0, left: 0, messages: 0, messagesRight: 0, promisesMade: 0, promisesKept: 0, topicsGot: 0, topicsUsed: 0, short: 0, shortTalks: 0, tailwindWeeks: 0, tailwindPct: 0, club: { wins: 0, losses: 0, ovr: 0, league: 0 }, datingStarted: 0, lovers: 0, anniversaries: 0, friendship: 0, levels: new Map() };
     years.push(y);
     console.log(`year ${cal.year} (${((performance.now() - t0) / 1000).toFixed(0)}s)`);
   }
@@ -291,6 +311,8 @@ for (;;) {
       const before = learn.answers;
       learn.answers += answers;
       for (let a = Math.floor(before / m.every) + 1; a * m.every <= learn.answers; a++) chances.push(a * m.every);
+      // The tailwind's stock (T19-05): the same graded right answers, up to its cap.
+      learn.tailwind = Math.min(twRule.cap, learn.tailwind + right);
       // Topics: every `perTopic` graded right answers, at most `cap` (the progress stops at the cap).
       learn.progress += right;
       while (learn.progress >= topicRule.perTopic) {
@@ -496,7 +518,7 @@ const storyRows = mains.map((id) => {
 });
 const never = c.events.filter((e) => !seen.has(e.id)).map((e) => e.id);
 const romanceRows = years.map((x) => [String(x.year), String(x.confessions), String(x.datingStarted), String(x.lovers), String(x.anniversaries), String(x.friendship), String(x.venues)]);
-const topicRows = years.map((x) => [String(x.year), String(x.topicsGot), String(x.topicsUsed), String(x.shortTalks), String(x.short)]);
+const topicRows = years.map((x) => [String(x.year), String(x.topicsGot), String(x.topicsUsed), String(x.shortTalks), String(x.short), String(x.tailwindWeeks), x.tailwindWeeks ? (x.tailwindPct / x.tailwindWeeks).toFixed(1) : '0']);
 const clubRows = years.map((x) => [String(x.year), `${x.club.wins}-${x.club.losses}`, x.club.ovr.toFixed(1), x.club.league.toFixed(1), (x.club.ovr - x.club.league).toFixed(1), String(x.knacks)]);
 const lockedRows = years.map((x) => [String(x.year), String(x.opened), String(x.left)]);
 const messageRows = years.map((x) => [String(x.year), String(x.messages), String(x.messagesRight), String(x.promisesMade), String(x.promisesKept)]);
@@ -517,7 +539,7 @@ const text = [
     ? 'No model (`--learn`): actions need no topics.'
     : `\`--learn ${learnArg}\`: ${rightPerWeek} graded right answers an in-game week (one session a day, ${Math.round(CARD_RIGHT * 100)}% of the cards right); a topic every ${topicRule.perTopic}, at most ${topicRule.cap}; costs talk ${costs.TALK} / session ${costs.COACHING} / outing ${costs.OUTING} / intimate spot ${costs.VENUE}. Short talks: actions the GM wanted without their topics, taken as today's short talk (T19-04); rests: the rest given up for want of topics.`,
   '',
-  rightPerWeek < 0 ? '' : mdTable(['year', 'topics got', 'topics used', 'short talks', 'short (rests)'], topicRows),
+  rightPerWeek < 0 ? '' : mdTable(['year', 'topics got', 'topics used', 'short talks', 'short (rests)', 'tailwind weeks', 'tailwind % (mean)'], topicRows),
   '',
   '## The club (T15-10)',
   '',
