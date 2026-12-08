@@ -5,7 +5,7 @@
  * @see docs/07_tech_architecture.md §3.3
  */
 import type { CollabCard, CollabCards, CollabPromptJob, CollabSheetData } from '../worker/collab.ts';
-import type { FacilityKind, FocusUnit, Intensity, Menu, PartnerLineSet, StaffRole } from '@etoile/content';
+import type { FacilityKind, FeelEvent, FocusUnit, Intensity, Menu, PartnerLineSet, StaffRole } from '@etoile/content';
 import type { Answer, DayAction, DayKind, DaySlot, Difficulty, Location, Offer, PracticePlan, TimeOfDay, TradeVerdict, Weather } from '@etoile/core';
 import type {
   DefensePlan,
@@ -1654,6 +1654,8 @@ export interface EventLine {
   readonly expression?: string;
   /** What came of it, shown as a reward with its mark (the screen's, T11-11; not from the content). */
   readonly reward?: 'heart' | 'star' | 'up' | 'sparkle';
+  /** Its moment in `content/ui/feel.json` (T19-06): a gain is small, a level is medium. */
+  readonly feel?: FeelEvent;
 }
 
 /** What a choice does, as a mark beside it (T12-15): the kind, and the size of an affinity or morale change. */

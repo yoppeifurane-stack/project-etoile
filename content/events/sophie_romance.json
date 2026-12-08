@@ -23,7 +23,7 @@
       "fanService": 0,
       "romance": 1,
       "repeatable": false,
-      "weight": 4,
+      "weight": 10,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -126,7 +126,7 @@
       "fanService": 0,
       "romance": 1,
       "repeatable": false,
-      "weight": 4,
+      "weight": 10,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -229,7 +229,7 @@
       "fanService": 0,
       "romance": 2,
       "repeatable": false,
-      "weight": 6,
+      "weight": 15,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -348,7 +348,7 @@
       "fanService": 0,
       "romance": 2,
       "repeatable": false,
-      "weight": 6,
+      "weight": 15,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -444,7 +444,7 @@
       "fanService": 0,
       "romance": 2,
       "repeatable": false,
-      "weight": 6,
+      "weight": 15,
       "scenes": [
         {
           "speaker": "NARRATION",

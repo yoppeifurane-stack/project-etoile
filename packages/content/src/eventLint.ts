@@ -50,6 +50,9 @@ export function checkEvents(events: readonly { readonly pack: string; readonly e
       } else if (e.fanService >= 1 && c.where.unique !== true)
         // Generated players are adults too (drafted at 21 and over); the engine also keeps them out under 20.
         fail(pack, e, 'cast', 'fan service with a generated player: say unique: true or check the ages', 'warning');
+    // T19-06 (T15-11, docs/02 §17.3): a talk's chapter open in the preseason alone waits a whole year when missed.
+    if (e.kind === 'STORY' && e.trigger === 'TALK' && e.when.phases?.length === 1 && e.when.phases[0] === 'PRESEASON')
+      fail(pack, e, 'when.phases', 'a story chapter in the preseason alone waits a year when missed: open it in the regular season too');
     if ((e.trigger === 'TALK' || e.trigger === 'OUTING') && !roles.has('A')) fail(pack, e, 'cast', 'a talk or an outing needs cast role A (the one the GM is with)');
     for (const s of [...e.scenes, ...e.choices.flatMap((c) => [...c.reply, ...(c.refusal ?? [])])])
       if (s.speaker !== 'GM' && s.speaker !== 'NARRATION') role(s.speaker, 'scenes.speaker');

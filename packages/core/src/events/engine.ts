@@ -197,6 +197,33 @@ export function storyReady(events: readonly EventDef[], ctx: EventContext, partn
   return events.some((e) => e.kind === 'STORY' && e.trigger === 'TALK' && eventOpen(e, c) && eventCast(e, c) !== undefined);
 }
 
+/**
+ * The story chapters each main character has seen (T19-06): her STORY events in `seen`, by the
+ * character of the chapter's cast A.
+ * @see docs/02 §17.3
+ */
+export function storyChaptersSeen(events: readonly EventDef[], seen: { has(id: string): boolean }): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const e of events) {
+    if (e.kind !== 'STORY') continue;
+    const a = e.cast.find((c) => c.role === 'A');
+    const who = a && 'char' in a ? a.char : undefined;
+    if (who && seen.has(e.id)) out.set(who, (out.get(who) ?? 0) + 1);
+  }
+  return out;
+}
+
+/**
+ * A main's stage weight for being behind in her story (T19-06, T15-11): 1 + `perChapter` × the
+ * chapters she has seen fewer than the cast's mean (none when she is at or over it).
+ * @see docs/02 §17.3
+ */
+export function storyBehindWeight(seen: ReadonlyMap<string, number>, cast: readonly string[], who: string, perChapter: number): number {
+  if (cast.length === 0 || perChapter <= 0) return 1;
+  const mean = cast.reduce((s, c) => s + (seen.get(c) ?? 0), 0) / cast.length;
+  return 1 + perChapter * Math.max(0, mean - (seen.get(who) ?? 0));
+}
+
 /** The affinity level of some points (Lv1 from 0, then `levels`). @see docs/02 §11.4 */
 export function affinityLevel(points: number, rel: Relationship): number {
   return 1 + rel.levels.filter((x) => points >= x).length;

@@ -23,7 +23,7 @@
       "romance": 1,
       "fanService": 0,
       "repeatable": false,
-      "weight": 4,
+      "weight": 10,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -121,7 +121,7 @@
       "romance": 1,
       "fanService": 0,
       "repeatable": false,
-      "weight": 4,
+      "weight": 10,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -225,7 +225,7 @@
       "romance": 2,
       "fanService": 0,
       "repeatable": false,
-      "weight": 6,
+      "weight": 15,
       "art": {
         "scene": "holding out a stick of maple taffy with flushed cheeks, having just blurted out a confession, the club's general manager out of frame",
         "place": "the clubhouse cafeteria, a tray of shaved ice on the table",
@@ -343,7 +343,7 @@
       "romance": 2,
       "fanService": 0,
       "repeatable": false,
-      "weight": 6,
+      "weight": 15,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -429,7 +429,7 @@
       "romance": 2,
       "fanService": 0,
       "repeatable": false,
-      "weight": 6,
+      "weight": 15,
       "art": {
         "scene": "turning toward the general manager inside a photo booth as the countdown runs, cheeks flushed, eyes squeezed shut, the general manager seen from behind",
         "place": "a photo booth in a bright city arcade",

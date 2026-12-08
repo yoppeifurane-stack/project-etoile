@@ -6,7 +6,7 @@
 import { shortTalksLeft } from './shortTalk.ts';
 import { tailwindView } from './tailwind.ts';
 import { pressView } from './press.ts';
-import { addDays, dayNumber, homeLine, homeTeamRatings, moraleFace, ovr, sceneKey, stageCharacter, storyReady, stageDress, stageLocation, stageVariant, variantOutfit, weekGoal, type DaySlot, type PlayerArt } from '@etoile/core';
+import { addDays, dayNumber, homeLine, homeTeamRatings, moraleFace, ovr, sceneKey, stageCharacter, storyBehindWeight, storyChaptersSeen, storyReady, stageDress, stageLocation, stageVariant, variantOutfit, weekGoal, type DaySlot, type PlayerArt } from '@etoile/core';
 import { chosenOutfit, unlockedOutfits } from './costumes.ts';
 import { parseSeed } from '@etoile/engine';
 import { clubArt, loadPlans, loadTeam, playerBios, turnState, type SqlExecutor } from '@etoile/persistence';
@@ -142,6 +142,8 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
   // A main whose story could move on in a talk now weighs more (T7-16), read as of the slot's
   // start so that the stage does not change under an event that just closed in it.
   const ready = new Set<string>();
+  // T19-06 (T15-11): a main behind the cast's mean in her story weighs more (`storyBehindWeight`).
+  const behind = new Map<string, number>();
   if (cast.length > 1 && calendar.actionSlot) {
     const ctx = await eventContext(db, calendar, 'TALK');
     const today = await db.query('SELECT DISTINCT event_id FROM event_log WHERE date = ? AND slot = ?', [calendar.date, calendar.slot]);
@@ -149,8 +151,11 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
     for (const r of today) seen.delete(String(r['event_id']));
     const stories = content().events.filter((e) => e.kind === 'STORY' && e.trigger === 'TALK');
     for (const r of cast) if (storyReady(stories, { ...ctx, seen }, `P${Number(r['player_id'])}`)) ready.add(String(r['content_key']));
+    const chapters = storyChaptersSeen(content().events, seen);
+    const ids = cast.map((r) => String(r['content_key']));
+    for (const id of ids) behind.set(id, storyBehindWeight(chapters, ids, id, content().relationship.storyBehindWeight));
   }
-  const weightOf = (id: string) => (id === lead.character ? lead.stageWeight : (content().relationship.stageWeights[id] ?? 1)) * (ready.has(id) ? content().relationship.storyStageWeight : 1);
+  const weightOf = (id: string) => (id === lead.character ? lead.stageWeight : (content().relationship.stageWeights[id] ?? 1)) * (ready.has(id) ? content().relationship.storyStageWeight : 1) * (behind.get(id) ?? 1);
   const who = stageCharacter({
     seed,
     date: calendar.date,

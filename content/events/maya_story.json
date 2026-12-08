@@ -14,7 +14,7 @@
       ],
       "requires": {},
       "romance": 0,
-      "weight": 8,
+      "weight": 20,
       "fanService": 0,
       "scenes": [
         {
@@ -97,9 +97,7 @@
       "trigger": "TALK",
       "titleJa": "合宿の夜の電話",
       "when": {
-        "phases": [
-          "PRESEASON"
-        ]
+        "phases": ["PRESEASON", "REGULAR"]
       },
       "cast": [
         {
@@ -113,7 +111,7 @@
         ]
       },
       "romance": 0,
-      "weight": 8,
+      "weight": 20,
       "fanService": 0,
       "scenes": [
         {
@@ -217,7 +215,7 @@
         }
       },
       "romance": 0,
-      "weight": 8,
+      "weight": 20,
       "fanService": 0,
       "scenes": [
         {
@@ -320,7 +318,7 @@
         }
       },
       "romance": 0,
-      "weight": 8,
+      "weight": 20,
       "fanService": 0,
       "scenes": [
         {
@@ -428,7 +426,7 @@
         }
       },
       "romance": 0,
-      "weight": 8,
+      "weight": 20,
       "fanService": 0,
       "scenes": [
         {
@@ -537,7 +535,7 @@
         }
       },
       "romance": 0,
-      "weight": 8,
+      "weight": 20,
       "fanService": 0,
       "scenes": [
         {
@@ -651,7 +649,7 @@
         }
       },
       "romance": 0,
-      "weight": 8,
+      "weight": 20,
       "fanService": 0,
       "scenes": [
         {
@@ -753,7 +751,7 @@
         }
       },
       "romance": 0,
-      "weight": 8,
+      "weight": 20,
       "fanService": 0,
       "scenes": [
         {

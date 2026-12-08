@@ -23,7 +23,7 @@
       "romance": 1,
       "fanService": 0,
       "repeatable": false,
-      "weight": 4,
+      "weight": 10,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -128,7 +128,7 @@
       "romance": 1,
       "fanService": 0,
       "repeatable": false,
-      "weight": 4,
+      "weight": 10,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -237,7 +237,7 @@
       "romance": 2,
       "fanService": 0,
       "repeatable": false,
-      "weight": 6,
+      "weight": 15,
       "art": {
         "scene": "standing on a wet practice field with her glasses misted by sprinklers, holding a folded note, confessing with an earnest, flustered face; the club's general manager seen from behind",
         "place": "empty practice field with sprinklers running",
@@ -356,7 +356,7 @@
       "romance": 2,
       "fanService": 0,
       "repeatable": false,
-      "weight": 6,
+      "weight": 15,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -452,7 +452,7 @@
       "romance": 2,
       "fanService": 0,
       "repeatable": false,
-      "weight": 6,
+      "weight": 15,
       "art": {
         "scene": "holding an open planner on a city overlook, glasses on, cheeks flushed, earnestly asking for a first kiss; the club's general manager out of frame",
         "place": "hilltop overlook above the city lights",

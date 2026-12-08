@@ -13,42 +13,49 @@ import { Button } from '../ui/controls.tsx';
 import { ChoiceButton, GoldMark, NameTag, type Effect } from '../ui/game.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
 import { playSe } from './audio.ts';
+import { feel, feelTier } from '../ui/feel.ts';
 
 /** Who stands on the stage for a line: the speaker, else cast role A. */
 export function eventFigure(event: Pick<EventView, 'cast'>, speaker: string | undefined): EventView['cast'][string] | undefined {
   return (speaker !== undefined ? event.cast[speaker] : undefined) ?? event.cast['A'] ?? Object.values(event.cast)[0];
 }
 
-/** What came of a choice, as lines of narration. */
+/**
+ * What came of a choice, as lines of narration (T19-06, docs/06 §3.3): the numbers as integers, and
+ * each rise its moment in `content/ui/feel.json` — a gain is small (affinity, morale, a knack's
+ * progress), a level is medium (her affinity level, a knack's level).
+ * @see docs/06_ui_ux.md §3.3, docs/02_gdd.md §11.8
+ */
 export function outcomeLines(o: EventOutcome): EventLine[] {
+  const n = (x: number | undefined) => Math.round(x ?? 0);
   return [
     ...o.reply,
     ...o.lines.flatMap((x): EventLine[] =>
       x.kind === 'AFFINITY'
         ? [
-            { speaker: 'NARRATION', text: t('event.affinity', { name: x.name, points: x.points }), ...(x.points > 0 ? { reward: 'heart' as const } : {}) },
-            ...(x.levelUp ? [{ speaker: 'NARRATION', text: t('event.levelUp', { name: x.name, level: x.level }), reward: 'star' as const }] : []),
+            { speaker: 'NARRATION', text: t('event.affinity', { name: x.name, points: n(x.points) }), ...(n(x.points) > 0 ? { reward: 'heart' as const, feel: 'bond_gain' as const } : {}) },
+            ...(x.levelUp ? [{ speaker: 'NARRATION', text: t('event.levelUp', { name: x.name, level: x.level }), reward: 'star' as const, feel: 'bond_level' as const }] : []),
           ]
         : x.kind === 'KNACK'
           ? [
-              {
-                speaker: 'NARRATION',
-                reward: x.levelUp ? ('star' as const) : ('up' as const),
-                text:
-                  x.levelUp || x.toNext === undefined
-                    ? t('event.knack', { name: x.name, ability: x.ability ?? '', level: x.level })
-                    : t('event.knackProgress', { name: x.name, ability: x.ability ?? '', level: x.level, rest: x.toNext }),
-              },
+              x.levelUp || x.toNext === undefined
+                ? { speaker: 'NARRATION', reward: 'star' as const, feel: 'knack_level' as const, text: t('event.knack', { name: x.name, ability: x.ability ?? '', level: x.level }) }
+                : {
+                    speaker: 'NARRATION',
+                    reward: 'up' as const,
+                    feel: 'knack_gain' as const,
+                    text: t('event.knackProgress', { name: x.name, ability: x.ability ?? '', next: (x.level ?? 0) + 1, rest: Math.max(1, n(x.toNext)) }),
+                  },
             ]
           : x.kind === 'COSTUME'
-            ? [{ speaker: 'NARRATION', text: t('event.costume', { name: x.name, outfit: x.ability ?? '' }), reward: 'sparkle' as const }]
+            ? [{ speaker: 'NARRATION', text: t('event.costume', { name: x.name, outfit: x.ability ?? '' }), reward: 'sparkle' as const, feel: 'bond_level' as const }]
           : x.kind === 'DATING'
-            ? [{ speaker: 'NARRATION', text: t('event.dating', { name: x.name }), reward: 'heart' as const }]
+            ? [{ speaker: 'NARRATION', text: t('event.dating', { name: x.name }), reward: 'heart' as const, feel: 'bond_level' as const }]
           : [
               {
                 speaker: 'NARRATION',
-                text: x.name ? t('event.morale', { name: x.name, points: x.points }) : t('event.moraleTeam', { points: x.points }),
-                ...(x.points > 0 ? { reward: 'up' as const } : {}),
+                text: x.name ? t('event.morale', { name: x.name, points: n(x.points) }) : t('event.moraleTeam', { points: n(x.points) }),
+                ...(n(x.points) > 0 ? { reward: 'up' as const, feel: 'morale_gain' as const } : {}),
               },
             ],
     ),
@@ -98,6 +105,11 @@ export function EventPlayer({
   useEffect(() => setI(0), [key]);
   const line = lines[Math.min(i, lines.length - 1)];
   useEffect(() => onSpeaker?.(line?.speaker), [line?.speaker, onSpeaker]);
+  // A rise's moment when its line comes up (T19-06): its sound and haptic by feel.json.
+  const shownFeel = line?.feel;
+  useEffect(() => {
+    if (shownFeel) feel(shownFeel);
+  }, [i, key, shownFeel]);
   const done = i >= lines.length - 1;
   // 「オート」: the lines go on by themselves up to the choices.
   useEffect(() => {
@@ -160,7 +172,7 @@ export function EventPlayer({
         <div className={`ds-bubble event-bubble${speaker ? ' named' : ''}`}>
           {/* What came of it as a reward (T11-11): its mark, a little pop, gold. */}
           {line?.reward ? (
-            <p key={i} className="event-reward" role="status">
+            <p key={i} className={`event-reward${line.feel ? ` tier-${feelTier(line.feel).toLowerCase()}` : ''}`} role="status">
               <span className={`event-reward-mark ${line.reward}`} aria-hidden="true">
                 <Icon name={line.reward} size={22} />
               </span>
