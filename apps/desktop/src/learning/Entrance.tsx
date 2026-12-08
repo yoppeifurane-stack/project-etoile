@@ -24,7 +24,7 @@ export function RankBadge({ rank }: { rank: FrenchRank }) {
       </span>
       <div className="learn-rank-body">
         <p className="learn-rank-title">
-          {t('learn.rank.title', { cefr: rank.cefr })} <small>{t('learn.rank.learned', { n: rank.learned })}</small>
+          {t('learn.rank.learned', { n: rank.learned })}
         </p>
         <span className="learn-meter" role="progressbar" aria-label={t('learn.rank.bar')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(rank.progress * 100)}>
           <span style={{ width: `${rank.progress * 100}%` }} />

@@ -3473,8 +3473,11 @@
   flex-wrap: wrap;
   gap: 6px;
 }
+.learn-course.recommended .ds-chip-static,
+.learn-course.recommended .ds-chip-static * {
+  color: var(--ds-violet-2);
+}
 .learn-course.recommended .ds-chip-static {
-  color: var(--ds-violet);
   background: #fff;
 }
 .learn-other {

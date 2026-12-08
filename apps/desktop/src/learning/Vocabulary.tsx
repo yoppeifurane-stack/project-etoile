@@ -47,7 +47,7 @@ import { PARTNER_SIZES, TALK_START, afterAnswer, crossedMilestone, lineFor, load
 import { usePortrait } from '../ui/media.ts';
 import { useOneScreen } from '../ui/PagedFlow.tsx';
 import { Icon, posIcon } from '../ui/icons/index.ts';
-import { feel } from '../ui/feel.ts';
+import { feel, tapProps } from '../ui/feel.ts';
 import { Ceremony } from '../ui/Ceremony.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
 import { useSceneSnapshot } from '../scene/useScene.ts';
@@ -130,7 +130,7 @@ export function Vocabulary({
       {!inSession && !inStudy && (
         <div role="tablist" className="tabs">
           {TABS.filter((x) => x !== 'USE' || uses).map((x) => (
-            <button key={x} type="button" role="tab" aria-selected={x === tab} onClick={() => setTab(x)}>
+            <button key={x} type="button" role="tab" aria-selected={x === tab} {...tapProps({ onClick: () => setTab(x) })}>
               {tk(`learn.tab.${x}`)}
             </button>
           ))}
@@ -602,6 +602,7 @@ function Study({
       {partner && <PartnerBox api={partner} moment="GREET" {...(audio ? { onSpeak: (s: string) => void voice.speak(s) } : {})} />}
       {other && (
         <Sheet title={t('learn.otherTitle')} onClose={() => setOther(false)} className="learn-other-sheet">
+          <p>{t('learn.todayCards', { due: today.due.length, fresh: today.fresh.length })}</p>
           <button type="button" className="learn-today" onClick={() => start('TODAY')} disabled={today.due.length + today.fresh.length === 0}>
             <span className="learn-today-title">{t('learn.allToday')}</span>
             <span className="learn-today-est">
@@ -623,9 +624,7 @@ function Study({
           <ModeButtons offers={today.offers} onStart={(m) => start('TODAY', m)} />
         </Sheet>
       )}
-      <p>{t('learn.todayCards', { due: today.due.length, fresh: today.fresh.length })}</p>
-      <p>{t('learn.dayPoints', { n: fmt(today.capped), cap: today.cap })}</p>
-      <p>{t('learn.wallet', { n: fmt(w.PT), etoile: fmt(w.ETOILE) })}</p>
+      <p>{t('learn.dayWallet', { n: fmt(today.capped), cap: today.cap, pt: fmt(w.PT) })}{w.ETOILE > 0 ? `・${t('learn.etoile', { n: fmt(w.ETOILE) })}` : ''}</p>
       {!audio && <p className="note">{t('learn.noVoice')}</p>}
     </div>
   );

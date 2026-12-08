@@ -54,12 +54,12 @@ export function Feedback({ item, verdict, outcome, say, said }: { item: VocabIte
       <p className="learn-meaning">{item.meanings.join('、')}</p>
       {item.feminine && <p className="learn-feminine">{t('learn.feminine', { w: item.feminine })}</p>}
       {said ? (
-        <div className="learn-example learn-said">
+        <div className="learn-example learn-said" data-dialogue>
           <p className="learn-said-who">{t('pairWords.said', { name: said.speaker })}</p>
           <p>{said.line}</p>
         </div>
       ) : item.exampleFr && (
-        <div className="learn-example">
+        <div className="learn-example" data-content>
           <p>
             <span lang="fr">{item.exampleFr}</span>{' '}
             {say && (
@@ -71,7 +71,7 @@ export function Feedback({ item, verdict, outcome, say, said }: { item: VocabIte
           <p className="learn-example-ja">{item.exampleJa}</p>
         </div>
       )}
-      {item.notes && <p className="note">{item.notes}</p>}
+      {item.notes && <p className="note" data-content>{item.notes}</p>}
     </div>
   );
 }

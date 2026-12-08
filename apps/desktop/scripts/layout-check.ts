@@ -14,6 +14,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { testPng } from './test-png.ts';
+import { judgeRules, screenRules, type RulesConfig, type ScreenFindings } from './screen-rules.ts';
 import { createServer } from 'vite';
 
 type Loc = {
@@ -298,6 +299,10 @@ async function main() {
   const browser = await chromium.launch();
   const failures: string[] = [];
   const scrollFound: { view: string; where: string; found: string[] }[] = [];
+  // The screen rules (T18-04, docs/06 §3.3): every screen checked, on the portrait views.
+  const { readFileSync: read } = await import('node:fs');
+  const rulesCfg = JSON.parse(read(join(root, 'scripts', 'screen-rules.allow.json'), 'utf8')) as RulesConfig;
+  const rulesFound: ScreenFindings[] = [];
   try {
     for (const v of VIEWS.filter((x) => !only || only.includes(x.name))) {
       const page = await browser.newPage({
@@ -311,6 +316,7 @@ async function main() {
         await page.waitForTimeout(400);
         const found: string[] = await page.evaluate(scrollViolations);
         scrollFound.push({ view: v.name, where, found });
+        rulesFound.push({ view: v.name, screen: where, found: await page.evaluate(screenRules, rulesCfg.limits) });
         if (out) await page.screenshot({ path: join(out, `${v.name}-tour-${where.replace(/[\/:*?"<>|\s]+/g, '_')}.png`) });
       };
       const clickText = (sel: string, text: string) =>
@@ -334,6 +340,7 @@ async function main() {
         const m: Measure = await page.evaluate(measure);
         if (out) await page.screenshot({ path: join(out, `${view}-${screen}.png`) });
         if (v.phone && layout === 'portrait') scrollFound.push({ view: v.name, where: screen, found: await page.evaluate(scrollViolations) });
+        if (layout === 'portrait') rulesFound.push({ view, screen, found: await page.evaluate(screenRules, rulesCfg.limits) });
         const fail = (msg: string) => failures.push(`${view} ${screen}: ${msg}`);
         if (m.scrollWidth > m.innerWidth + 1) fail(`scrolls sideways (${m.scrollWidth} > ${m.innerWidth})`);
         if (layout === 'portrait' && !m.tabbar) fail('no tabs');
@@ -819,6 +826,15 @@ async function main() {
   }
   if (scrollFound.length) console.log(`${bad.length ? '•' : '✓'} no sideways, 44 px, one screen where it must be: ${bad.length} of ${scrollFound.length} phone screens go sideways, have a small target or overflow a one-screen screen`);
   if (strictScroll) for (const x of bad) failures.push(`${x.view} ${x.where}: ${x.found.join(' / ')}`);
+  // The screen rules (T18-04): the reworked screens fail; the report lists every screen's.
+  if (rulesFound.length) {
+    const { writeFileSync: write } = await import('node:fs');
+    const verdict = judgeRules(rulesFound, rulesCfg);
+    write(join(root, '..', '..', 'reports', 'screen-rules.md'), verdict.report.join('\n'));
+    const left = rulesFound.reduce((n, x) => n + x.found.length, 0) - verdict.failures.length;
+    console.log(`${verdict.failures.length ? '✗' : '✓'} the screen rules: ${verdict.failures.length} on the reworked screens, ${left} on the others (reports/screen-rules.md)`);
+    failures.push(...verdict.failures);
+  }
   for (const f of failures) console.log(`✗ ${f}`);
   console.log(failures.length ? `✗ ${failures.length} problem(s)` : '✓ the stage, an event, the match viewer and the word session fit one screen; the other screens scroll up and down only');
   process.exit(failures.length ? 1 : 0);
