@@ -2120,6 +2120,22 @@ export interface AlbumData {
   }[];
   /** The scene photos' characters and spots (T13-03; the photos themselves are in art.db). */
   readonly scenes?: SceneCatalog;
+  /** The character book's part from the save (T21-01): the mains' base art, outfits and memorials. */
+  readonly book?: readonly BookSaveEntry[];
+}
+
+/**
+ * A main's pictures in the save for the character book (T21-01, docs/02 §17.5): the base art's
+ * slots that have a picture, every outfit with or without one, and her memorials with or without.
+ */
+export interface BookSaveEntry {
+  readonly key: string;
+  readonly name: string;
+  /** The base art's slots (variant '') that have a picture. */
+  readonly base: readonly ('MAIN' | 'ICON' | 'CARD' | 'STAND')[];
+  readonly outfits: readonly { readonly id: string; readonly name: string; readonly picture: boolean }[];
+  /** Her memorials: with a picture, and the ones still without. */
+  readonly memorials: { readonly filled: number; readonly empty: readonly string[] };
 }
 
 /** A character's picture as the picture components need it. */

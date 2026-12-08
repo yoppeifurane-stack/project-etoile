@@ -16,10 +16,11 @@ import { weekday } from '@etoile/core';
 import { AlbumCollab, useAlbumCollab } from './AlbumCollab.tsx';
 import { AlbumScenes } from './ScenePhotos.tsx';
 import { AlbumStudy } from './StudyPhotos.tsx';
+import { CharacterBook } from './CharacterBook.tsx';
 import { Button, Picker } from '../ui/controls.tsx';
 import { Tabs } from '../ui/Tabs.tsx';
 
-type Tab = 'pictures' | 'memorials' | 'collab' | 'scenes' | 'study' | 'events';
+type Tab = 'book' | 'pictures' | 'memorials' | 'collab' | 'scenes' | 'study' | 'events';
 
 const dateText = (d: string) => `${d.slice(0, 4)}・${dayLabel(d, weekday(d))}`;
 
@@ -35,10 +36,11 @@ export function Album({
   memorials?: MemorialData | null;
   memorialActions?: MemorialActions;
 }) {
-  const [tab, setTab] = useState<Tab>('pictures');
+  // The character book first when the save gives it (T21-01).
+  const [tab, setTab] = useState<Tab>(data.book ? 'book' : 'pictures');
   // The collab pictures (T12-10), from learning.db when the app gives it.
   const collab = useAlbumCollab();
-  const tabs: readonly Tab[] = ['pictures', ...(memorials && memorialActions ? (['memorials'] as const) : []), ...(collab ? (['collab'] as const) : []), ...(data.scenes ? (['scenes'] as const) : []), ...(data.scenes && (data.scenes.studyCap ?? 0) > 0 ? (['study'] as const) : []), 'events'];
+  const tabs: readonly Tab[] = [...(data.book ? (['book'] as const) : []), 'pictures', ...(memorials && memorialActions ? (['memorials'] as const) : []), ...(collab ? (['collab'] as const) : []), ...(data.scenes ? (['scenes'] as const) : []), ...(data.scenes && (data.scenes.studyCap ?? 0) > 0 ? (['study'] as const) : []), 'events'];
   const [who, setWho] = useState<string | null>(null);
   const [open, setOpen] = useState<{ items: readonly ViewerItem[]; start: number } | null>(null);
   const shown = data.characters.filter((c) => who === null || c.id === who);
@@ -57,7 +59,9 @@ export function Album({
     <section className="album" aria-label={t('album.heading')}>
       {viewer}
       <Tabs tabs={tabs.map((x) => ({ id: x, label: x === 'collab' ? t('collab.album.tab') : t(`album.tab.${x}`) }))} value={tab} onChange={setTab} label={t('album.heading')} />
-      {tab === 'collab' && collab ? (
+      {tab === 'book' && data.book ? (
+        <CharacterBook save={data.book} catalog={data.scenes} />
+      ) : tab === 'collab' && collab ? (
         <AlbumCollab api={collab} />
       ) : tab === 'scenes' && data.scenes ? (
         <AlbumScenes catalog={data.scenes} />

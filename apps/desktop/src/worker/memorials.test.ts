@@ -49,6 +49,18 @@ describe('memorials (T6-13)', () => {
     const album = ((await runJob({ kind: 'album' }, db)) as { data: AlbumData }).data;
     const pics = album.characters.find((c) => c.id === String(ch!['content_key']))?.pictures ?? [];
     expect(pics.some((p) => p.kind === 'MEMORIAL')).toBe(true);
+    // The character book (T21-01): her memorials with and without a picture, her base art and outfits.
+    await db.execBatch([
+      { sql: "INSERT INTO player_visual_slots (player_id, slot, variant, version, asset_hash, crop_json, active, created_turn_index) VALUES (?, 'MAIN', '', 1, ?, NULL, 1, 0), (?, 'MAIN', 'CASUAL.SMILE', 1, ?, NULL, 1, 0)", params: [id, 'a'.repeat(64), id, 'b'.repeat(64)] },
+    ]);
+    const book = ((await runJob({ kind: 'album' }, db)) as { data: AlbumData }).data.book!;
+    expect(book).toHaveLength(content().characters.filter((c) => c.role === 'MAIN').length);
+    const mine = book.find((b) => b.key === String(ch!['content_key']))!;
+    expect(mine.memorials.filled).toBe(1);
+    expect(mine.memorials.empty).toContain('FINALE');
+    expect(mine.base).toEqual(['MAIN']);
+    expect(mine.outfits.filter((o) => o.picture).map((o) => o.id)).toEqual(['CASUAL']);
+    expect(mine.outfits).toHaveLength(content().costumes.outfits.length);
     m = ((await runJob({ kind: 'setStageMemorial', id: bond.id }, db)) as { data: MemorialData }).data;
     expect(m.onStage).toBe(bond.id);
     expect(((await runJob({ kind: 'stage' }, db)) as { data: StageData }).data.memorial).toBe('f'.repeat(64));

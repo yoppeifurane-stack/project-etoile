@@ -3948,3 +3948,67 @@
 :root[data-motion='reduce'] .match .star-cutin {
   display: none;
 }
+
+/* The character book (T21-01, docs/02 §17.5): a card a main, her sheet a row a kind. */
+.book-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+.book-card {
+  width: 100%;
+  min-height: 64px;
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--ds-rim);
+  border-radius: 12px;
+  background: var(--ds-surface);
+  box-shadow: var(--ds-shadow);
+  color: var(--ds-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.book-card:active {
+  transform: translateY(2px) scale(0.96);
+}
+.book-name {
+  font-weight: 700;
+}
+.book-total,
+.book-num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.book-bar {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--ds-gold-2, #d4a72c) var(--fill, 0%), var(--ds-groove) var(--fill, 0%));
+}
+.book-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.book-row {
+  display: grid;
+  gap: 4px;
+}
+.book-row-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.book-wish {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(91, 45, 142, 0.08);
+  font-size: 0.9em;
+}
