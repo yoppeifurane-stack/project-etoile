@@ -13,6 +13,7 @@ export * from './schemas/studyLines.ts';
 export * from './schemas/homeLines.ts';
 export * from './schemas/feel.ts';
 export * from './schemas/press.ts';
+export * from './schemas/goals.ts';
 export * from './schemas/rules.ts';
 export * from './schemas/balance.ts';
 export * from './schemas/formation.ts';

@@ -1,0 +1,14 @@
+{
+  "version": "1",
+  "description": "The owner's goal of the season by tiers (T19-01, ADR-025 A, docs/02 §17.1): 1st season 3 wins, then a winning record, the playoffs, the division; two playoffs in a row from the division's tier make it the Étoile Bowl. A tier met moves on; one missed stays (no penalty). The reward comes at the season's change: the owner's money ($M) and the club's popularity, and a memorial-art slot. Numbers 【仮決定】.",
+  "first": "WINS3",
+  "wins": 3,
+  "bowlStreak": 2,
+  "rewards": {
+    "WINS3": { "cashM": 3, "popularity": 2 },
+    "WINNING": { "cashM": 4, "popularity": 3 },
+    "PLAYOFF": { "cashM": 6, "popularity": 4 },
+    "DIVISION": { "cashM": 8, "popularity": 5 },
+    "BOWL": { "cashM": 12, "popularity": 8 }
+  }
+}

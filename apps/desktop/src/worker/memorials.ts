@@ -31,7 +31,7 @@ interface Found {
  * table's `kind` column has a CHECK of the first nine, and the save format stays as it is (ADR-013),
  * so the column keeps a stand-in of the old kinds.
  */
-const KEYED_KINDS: readonly MemorialKind[] = ['CONFESSION', 'DATING_1Y', 'EVENT'];
+const KEYED_KINDS: readonly MemorialKind[] = ['CONFESSION', 'DATING_1Y', 'EVENT', 'GOAL'];
 const columnKind = (k: MemorialKind) => (KEYED_KINDS.includes(k) ? 'BOND5' : k);
 const rowKind = (r: Record<string, unknown>): MemorialKind => {
   const k = String(r['memorial_key']).split(':')[0] as MemorialKind;
@@ -146,6 +146,9 @@ async function milestones(db: SqlExecutor, records: boolean, date: string): Prom
     `SELECT m.season_id FROM matches m WHERE m.turn_code = 'PO4' AND ${won} ORDER BY m.season_id`,
   ))
     out.push({ key: `BOWL:${String(r['season_id'])}`, kind: 'BOWL', cast: await teamCast(db) });
+  // The season's goal met (T19-01): its memorial slot, the tier as the scene's detail.
+  for (const r of await db.query("SELECT year, tier FROM season_goals WHERE result = 'MET' ORDER BY year"))
+    out.push({ key: `GOAL:${String(r['year'])}`, kind: 'GOAL', cast: await teamCast(db), detail: `GOAL_${String(r['tier'])}` });
   for (const r of await db.query(
     `SELECT year, type, player_id FROM history_awards WHERE team_id = ${user} AND player_id IS NOT NULL ORDER BY year, type, player_id`,
   ))

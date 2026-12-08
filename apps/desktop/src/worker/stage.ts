@@ -4,11 +4,12 @@
  * @see docs/06_ui_ux.md §4.0
  */
 import { pressView } from './press.ts';
-import { addDays, dayNumber, homeLine, homeTeamRatings, moraleFace, ovr, sceneKey, stageCharacter, storyReady, stageDress, stageLocation, stageVariant, variantOutfit, type DaySlot, type PlayerArt } from '@etoile/core';
+import { addDays, dayNumber, homeLine, homeTeamRatings, moraleFace, ovr, sceneKey, stageCharacter, storyReady, stageDress, stageLocation, stageVariant, variantOutfit, weekGoal, type DaySlot, type PlayerArt } from '@etoile/core';
 import { chosenOutfit, unlockedOutfits } from './costumes.ts';
 import { parseSeed } from '@etoile/engine';
-import { clubArt, loadTeam, playerBios, turnState, type SqlExecutor } from '@etoile/persistence';
-import type { OutingPartner, StageData, StageNotice } from '../ipc/protocol.ts';
+import { clubArt, loadPlans, loadTeam, playerBios, turnState, type SqlExecutor } from '@etoile/persistence';
+import { goalNow } from './goals.ts';
+import type { GoalsView, OutingPartner, StageData, StageNotice } from '../ipc/protocol.ts';
 import { calendarData } from './day.ts';
 import { venueSceneView, venueViews } from './venues.ts';
 import { content } from './content.ts';
@@ -90,6 +91,17 @@ async function homeTeam(db: SqlExecutor, userId: number, abbr: string, calendar:
     morale,
     face: moraleFace(morale),
     ...(game !== undefined && game >= 0 ? { daysToGame: game } : {}),
+  };
+}
+
+/** The goals on the home (T19-01): the season's from `goalNow`, the week's from the schedule and the practice plan. @see docs/02 §17.1 */
+async function goalsView(db: SqlExecutor, userId: number, calendar: StageData['calendar']): Promise<GoalsView> {
+  const g = await goalNow(db);
+  const plan = (await loadPlans(db)).get(userId);
+  const game = calendar.game ? { ...calendar.game, days: dayNumber(calendar.game.date) - dayNumber(calendar.date) } : undefined;
+  return {
+    season: { year: g.year, tier: g.progress.tier, current: g.progress.current, target: g.progress.target, met: g.progress.met, out: g.progress.out, reward: g.reward, celebrate: g.celebrate },
+    week: weekGoal(game, plan ? (plan.auto ? 'AUTO' : plan.unit) : undefined),
   };
 }
 
@@ -230,6 +242,7 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
     "SELECT m.asset_hash FROM game_settings g JOIN memorial_art m ON m.memorial_id = CAST(g.value AS INTEGER) WHERE g.key = 'stageMemorial' AND m.asset_hash IS NOT NULL",
   );
   return {
+    goals: await goalsView(db, userId, calendar),
     team: await homeTeam(db, userId, abbr, calendar),
     ...(hung ? { memorial: String(hung['asset_hash']) } : {}),
     settings,

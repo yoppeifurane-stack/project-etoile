@@ -99,6 +99,8 @@ export type WorkerJob =
   /** The press conference (T15-09): the chosen answers (content index per question), or skipped. */
   | { readonly kind: 'answerPress'; readonly matchId: number; readonly answers: readonly number[] }
   | { readonly kind: 'skipPress'; readonly matchId: number }
+  /** The season goal's ceremony seen (T19-01). */
+  | { readonly kind: 'goalSeen'; readonly year: number }
   | { readonly kind: 'drawMessage'; readonly n: number }
   | { readonly kind: 'answerMessage'; readonly id: number; readonly reply: number }
   | { readonly kind: 'sceneCatalog' }
@@ -624,6 +626,8 @@ export interface AdvanceData {
   readonly phase: 'OFFSEASON' | 'PRESEASON' | 'REGULAR' | 'PLAYOFF';
   /** Games played in the turn left. */
   readonly played: number;
+  /** The season's goal met in this turn (T19-01). */
+  readonly goalMet?: 'WINS3' | 'WINNING' | 'PLAYOFF' | 'DIVISION' | 'BOWL';
   readonly userGame?: {
     readonly home: string;
     readonly away: string;
@@ -708,6 +712,7 @@ export type JobResult =
   | { readonly kind: 'letters'; readonly data: LettersData }
   | { readonly kind: 'answerPress'; readonly data: PressResult }
   | { readonly kind: 'skipPress' }
+  | { readonly kind: 'goalSeen' }
   | { readonly kind: 'topicLikes'; readonly data: { readonly likes: Readonly<Record<string, readonly string[]>> } }
   | { readonly kind: 'drawMessage'; readonly data: MessageView | null }
   | { readonly kind: 'answerMessage'; readonly data: MessageAnswer }
@@ -1571,7 +1576,7 @@ export interface PracticeDay {
 }
 
 /** The milestones of a memorial picture (docs/02 §11.11). */
-export type MemorialKind = 'FIRST_WIN' | 'FIRST_PLAYOFF' | 'BOWL' | 'AWARD' | 'RECORD' | 'BOND5' | 'FINALE' | 'RETIRE' | 'HOF' | 'CONFESSION' | 'DATING_1Y' | 'EVENT';
+export type MemorialKind = 'FIRST_WIN' | 'FIRST_PLAYOFF' | 'BOWL' | 'AWARD' | 'RECORD' | 'BOND5' | 'FINALE' | 'RETIRE' | 'HOF' | 'CONFESSION' | 'DATING_1Y' | 'EVENT' | 'GOAL';
 
 /** A milestone just reached (T6-13). */
 export interface MemorialNotice {
@@ -1878,8 +1883,30 @@ export interface HomeTeam {
 }
 
 /** The stage (T6-05, docs/06 §4.0): the day, the scene, who stands on it, the cash and the notices. */
+/** The goals' three tiers on the home (T19-01, docs/02 §17.1): this season's and this week's. */
+export interface GoalsView {
+  readonly season: {
+    readonly year: number;
+    readonly tier: 'WINS3' | 'WINNING' | 'PLAYOFF' | 'DIVISION' | 'BOWL';
+    readonly current: number;
+    readonly target: number;
+    readonly met: boolean;
+    readonly out: boolean;
+    readonly reward: { readonly cashM: number; readonly popularity: number };
+    /** Met and its ceremony not yet seen. */
+    readonly celebrate: boolean;
+  };
+  readonly week: {
+    readonly game?: { readonly opponent: string; readonly home: boolean; readonly days: number };
+    /** The practice's focus unit, `AUTO` when the coach picks it. */
+    readonly focus?: string;
+  };
+}
+
 export interface StageData {
   readonly calendar: CalendarData;
+  /** The goals (T19-01): the band on the home and the goals' screen. */
+  readonly goals?: GoalsView;
   /** The home's team (ADR-016, T12-03): five ranks, the squad's fatigue and morale, the days to the game. */
   readonly team?: HomeTeam;
   /** The memorial picture hung on the stage (T6-13; art library hash). */

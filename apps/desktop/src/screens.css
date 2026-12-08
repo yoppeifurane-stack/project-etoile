@@ -3591,3 +3591,72 @@
   text-overflow: ellipsis;
   max-width: 100%;
 }
+
+/* ===== The goals' band and screen (T19-01, docs/02 §17.1) ===== */
+.ds-home .home-top {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.ds-home .home-goal {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--ds-rim-soft);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ds-ink);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.ds-home .home-goal.met {
+  border-color: var(--ds-gold, #c9a227);
+}
+.ds-home .home-goal-week {
+  color: var(--ds-ink-2);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.goals-sheet .goal-row {
+  display: grid;
+  gap: 4px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--ds-rim-soft);
+}
+.goals-sheet .goal-row h3 {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ds-violet-2);
+}
+.goals-sheet .goal-main {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+.goals-sheet .goal-sub,
+.goals-sheet .goal-reward {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ds-ink-2);
+}
+.goals-sheet .goal-season.met .goal-main::before {
+  content: '✓ ';
+  color: var(--ds-violet-2);
+}
+.goals-sheet .goal-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--ds-rim-soft);
+  overflow: hidden;
+}
+.goals-sheet .goal-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--ds-violet-2), #b07be8);
+}

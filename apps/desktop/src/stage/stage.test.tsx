@@ -423,3 +423,38 @@ describe('the home as a model screen (T18-03)', () => {
     expect(screen.getAllByRole('button', { name: /次の予定へ/ })).toHaveLength(1);
   });
 });
+
+describe('the goals (T19-01)', () => {
+  const goals: NonNullable<StageData['goals']> = {
+    season: { year: 2027, tier: 'WINS3', current: 2, target: 3, met: false, out: false, reward: { cashM: 3, popularity: 2 }, celebrate: false },
+    week: { game: { opponent: 'DEN', home: false, days: 5 }, focus: 'RUN_GAME' },
+  };
+  it('the band 「今季 2/3勝」「今週 vs DEN」; pressed, today, this week and this season with one main button', () => {
+    show({ ...base, goals });
+    const rec = document.querySelector('.stage-main')!.getAttribute('aria-label')!;
+    const band = screen.getByRole('button', { name: '目標を見る' });
+    expect(band.textContent).toBe('今季 2/3勝今週 vs DEN');
+    expect(band.getAttribute('data-feel')).toBe('tap');
+    fireEvent.click(band);
+    const sheet = screen.getByRole('dialog', { name: '目標' });
+    expect(within(sheet).getByRole('region', { name: '今日' }).textContent).toContain(rec);
+    expect(within(sheet).getByRole('region', { name: '今週' }).textContent).toContain('DEN戦・アウェイ あと5日');
+    expect(within(sheet).getByRole('region', { name: '今週' }).textContent).toContain('練習の焦点 ランゲーム');
+    const season = within(sheet).getByRole('region', { name: '今季' });
+    expect(season.textContent).toContain('3勝');
+    expect(season.querySelector('[role=progressbar]')!.getAttribute('aria-valuenow')).toBe('2');
+    expect(season.textContent).toContain('ご褒美 資金 $3M・人気 +2・記念絵');
+    expect(sheet.querySelectorAll('[data-primary]')).toHaveLength(1);
+  });
+  it('a berth goal in words; met with its ceremony once (BIG), seen told to the save', () => {
+    const seen = vi.fn();
+    const h = { onAdvance: vi.fn(), onNextStop: vi.fn(), onWatch: vi.fn(), onOpen: vi.fn(), onAction: vi.fn(), onOuting: vi.fn(), onChoose: vi.fn(), onDismiss: vi.fn() };
+    render(<Stage data={{ ...base, goals: { ...goals, season: { ...goals.season, tier: 'PLAYOFF', current: 1, target: 1, met: true, celebrate: true } } }} dashboard={dashboard} busy={false} outcome={null} onGoalSeen={seen} {...h} />);
+    expect(screen.getByRole('button', { name: '目標を見る' }).textContent).toContain('今季の目標 達成');
+    const big = document.querySelector('.ceremony-big')!;
+    expect(big.textContent).toContain('今季の目標 達成「プレーオフ進出」');
+    fireEvent.click(big);
+    expect(seen).toHaveBeenCalledWith(2027);
+    expect(document.querySelector('.ceremony-big')).toBeNull();
+  });
+});
