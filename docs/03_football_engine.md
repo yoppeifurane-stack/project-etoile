@@ -1712,7 +1712,7 @@ interface PlayRecord {
   "air":      { "maxAirBase": 35, "maxAirK": 0.33, "speedBase": 17, "speedK": 0.12, "base": 0.25, "noise": 1, "goSepFull": 3,
                 "longThrowStart": 10, "longThrowPen": 8.0, "longThrowThpScale": 120, "armK": 0.01,
                 "closeBase": 0.9, "closeK": 0.006, "closeCenter": 50 },
-  "throw":    { "qMeanBase": 0.28, "qMeanK": 0.012, "qSigma": 0.30, "hurryPen": 14, "movePen": 10, "attrScale": 120, "chemistryK": 0.06 },
+  "throw":    { "qMeanBase": 0.29, "qMeanK": 0.012, "qSigma": 0.30, "hurryPen": 14, "movePen": 10, "attrScale": 120, "chemistryK": 0.06 },
   "catch":    { "base": 1.7, "k_cth": 0.035, "k_q": 2.0, "contestPen": 0.5, "k_cit": 0.03, "qCenter": 0.35, "wildQ": -0.25,
                 "dropQ": 0.15, "perfectQ": 0.55, "contestSep": 1.0, "wildIntBase": 0.06, "wildIntK": 0.10, "wildSepRef": 1.5 },
   "pd":       { "base": -0.6, "k_sep": 1.1, "k_bsk": 0.03, "k_q": 1.2, "intBase": 0.09, "sepRef": 1.5, "intK": 0.004,
@@ -1802,7 +1802,7 @@ interface PlayRecord {
 - **T1-13 で追加・変更した係数**（意味は §6.7・§7.4〜7.8 の実装メモ、経緯は `docs/calibration/T1-13.md`）：`run.*` の追加分（`accK`・`ybcSd`・`level2Gain`・`level3Gain`・`minYbc`・`penMinYbc`・`blockWin`・`blockLoss`・`laneRadius`・`fitRadius`・`fitCenter`・`fitScale`・`cutbackBonus`・`overflowGap`・`penBase`・`penK`・`rallyRadius`・`rallyBase`・`rallyK`・`outsideLane`・`oobOutside`・`oobInside`）、`run.ybcBase` 1.2 → −0.4、`sneak.*`、`scramble.*`、`fumble.gang`・`defenseRecovery`・`returnMean`・`returnTd`、`fumble.base` −4.8 → −5.0、`playTime.run`・`runK`。
 - **T1-14 で追加・変更した係数**（意味は §8 の実装メモ、経緯は `docs/calibration/T1-14.md`）：`fg` の `slopeKpwK`・`center`（70）・`kacK`・`outOfRangeK`・`clutchPen`・`block`、`punt` の追加分（`grossBase` 45 → 47、`noReturn` を含む）、`kickoff` の追加分、`onside`、`playTime.punt`・`kickReturn`・`fieldGoal`・`onside`。
 - **T1-15 で追加・変更した係数**（意味は §9 の実装メモ、経緯は `docs/calibration/T1-15.md`）：`penalty` の追加分（種類ごとの基準・`lostBadlyTime`・`disciplineK`・`crowd`・`hardCountK`・`holdSep`・`dpiSepMax`）、`holdingLostBadly` 0.18 → 0.04、`holdingBase` 0.004 → 0.0025。`ep`（§11.6 の近似式の係数）。罰則のヤードは `rules.json` の `penalties`。
-- **T20-05 で追加・変更した係数**（ENGINE_VERSION 0.19.0、経緯は `docs/calibration/T20-05.md`）：`qb.scanNoise`（1.5）・`qb.scanSlack`（−0.9）を追加（§6.7 の見回し）。見回しでサックが減った分を、`rush.base` 2.9 → 2.65（ラッシュがブロックに勝つ平均の秒数）で戻し、深いパスが通るようになって上がった 1試投を `throw.qMeanBase` 0.31 → 0.28 で戻した。`routes.json` に `sightAdjust`（§5.5）。
+- **T20-05 で追加・変更した係数**（ENGINE_VERSION 0.19.0、経緯は `docs/calibration/T20-05.md`）：`qb.scanNoise`（1.5）・`qb.scanSlack`（−0.9）を追加（§6.7 の見回し）。見回しでサックが減った分を、`rush.base` 2.9 → 2.65（ラッシュがブロックに勝つ平均の秒数）で戻し、深いパスが通るようになって上がった 1試投を `throw.qMeanBase` 0.31 → 0.29 で戻した。`routes.json` に `sightAdjust`（§5.5）。
 - **T1-16 で追加した係数**：`presnap`（§5.5 の式の数字と、`hotPickupBonus`・`audibleMinAwr`・`audibleBoxMargin`）。カバレッジの `disguiseAs` は `coverages.json`（コンテンツ）。
 - **T1-20 で追加・変更した係数**：`fatigue` の追加分（§12.1・§11.8 の実装メモ）、`injury` の追加分、`injury.base` 0.006 → 0.008。
 - **T1-19 で追加した係数**：`ai` の試合運びの項目（§11.5 の実装メモ）。

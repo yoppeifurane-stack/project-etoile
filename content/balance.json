@@ -151,7 +151,7 @@
     "closeCenter": 50
   },
   "throw": {
-    "qMeanBase": 0.28,
+    "qMeanBase": 0.29,
     "qMeanK": 0.012,
     "qSigma": 0.3,
     "hurryPen": 14,
