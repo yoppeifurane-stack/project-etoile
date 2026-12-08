@@ -8,7 +8,7 @@
  * affinity of its own (rule 9); the session's messages are not drawn here.
  * @see docs/02_gdd.md §10.13, docs/06_ui_ux.md §4.15, docs/11_art_pipeline.md §13
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { pickStudyPhoto, studyCandidates, studyLine, type StudyCandidate } from '@etoile/core';
 import type { StudyScene } from '@etoile/content';
 import { withArticle, type QueueCard, type VocabItem } from '@etoile/learning';
@@ -25,6 +25,9 @@ import { QuestionView, type Voice } from './Vocabulary.tsx';
 import type { LearningApi } from './api.ts';
 import type { Said } from './Card.tsx';
 import { FLOW_START, afterStudyAnswer, type StudyFlow } from './studyFlow.ts';
+import { playSe } from '../stage/audio.ts';
+import { reducedMotion } from '../match/RaceFx.tsx';
+import { haptic } from '../haptics.ts';
 
 /** What the learning screen asks of the open save for studying together. */
 export interface StudyApi {
@@ -138,6 +141,64 @@ export function StudyNoCards({ canAdd, onAdd, onPractice, onClose }: { canAdd: b
 
 type Phase = 'QUIZ' | 'TOAST' | 'FINAL' | 'CLOSING' | 'FADE';
 
+/**
+ * The photo layer's shakes (T17-05, docs/06 §4.15): a right answer small (2px, 0.15s); a run of 5 or
+ * 10 and a photo switch big (6px, 0.3s, with the flash); a wrong answer a soft sway sideways (0.4s).
+ * Only the photo moves (never the words); 「動きを減らす」 has none. Web Animations: never blocks a tap.
+ */
+export type StudyShake = 'RIGHT' | 'BIG' | 'WRONG';
+export const STUDY_SHAKES: Readonly<Record<StudyShake, { readonly frames: readonly string[]; readonly ms: number }>> = {
+  RIGHT: { frames: ['0,0', '0,-2px', '0,2px', '0,0'], ms: 150 },
+  BIG: { frames: ['0,0', '-6px,3px', '6px,-3px', '-4px,2px', '3px,-1px', '0,0'], ms: 300 },
+  WRONG: { frames: ['0,0', '-8px,0', '6px,0', '-3px,0', '0,0'], ms: 400 },
+};
+
+/** The toast's confetti: gold pieces falling and bubbles rising (fixed places; the screen's own look). */
+const CONFETTI = Array.from({ length: 36 }, (_, i) => ({
+  bubble: i % 3 === 0,
+  x: (i * 37 + 11) % 100,
+  delay: (i % 6) * 0.08,
+  turn: (i * 53) % 360,
+  size: 6 + ((i * 7) % 7),
+}));
+
+/**
+ * The thin champagne glass (T17-05): it fills with the right answers (full at the toast), bubbles
+ * rising in it. An SVG; the bubbles stop with 「動きを減らす」.
+ * @see docs/06 §4.15
+ */
+function StudyGlass({ fill, label, now, max }: { fill: number; label: string; now: number; max: number }) {
+  const clip = `study-glass-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const top = 3;
+  const bottom = 60;
+  const y = bottom - (bottom - top) * Math.max(0, Math.min(1, fill));
+  return (
+    <div className="study-gauge" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={now}>
+      <svg viewBox="0 0 24 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <clipPath id={clip}>
+            <path d="M4.5 3 H19.5 L18 50 Q17 60 12 62 Q7 60 6 50 Z" />
+          </clipPath>
+        </defs>
+        <path className="study-glass-bowl" d="M4.5 3 H19.5 L18 50 Q17 60 12 62 Q7 60 6 50 Z" />
+        <g clipPath={`url(#${clip})`}>
+          <rect className="study-glass-wine" x="0" y={y} width="24" height={100 - y} />
+          {fill > 0 && (
+            <g className="study-bubbles">
+              {[6, 9, 12, 15, 18].map((x, i) => (
+                <circle key={x} cx={x} cy={bottom - 2} r={0.9 + (i % 2) * 0.4} style={{ animationDelay: `${i * 0.35}s` }} />
+              ))}
+            </g>
+          )}
+        </g>
+        <path className="study-glass-edge" d="M4.5 3 H19.5 L18 50 Q17 60 12 62 Q7 60 6 50 Z" />
+        <line className="study-glass-edge" x1="12" y1="62" x2="12" y2="92" />
+        <ellipse className="study-glass-edge" cx="12" cy="94" rx="7" ry="2.2" />
+      </svg>
+    </div>
+  );
+}
+
 /** How long the toast stays before the last photo (ms); a tap goes on at once. */
 export const TOAST_MS = 1500;
 /** The fade to black at the end (ms). */
@@ -186,6 +247,17 @@ export function StudySession({
   const [current, setShown] = useState<Shown | null>(null);
   const [last, setLast] = useState<Shown | null>(null);
   const [flash, setFlash] = useState(0);
+  const [rights, setRights] = useState(0);
+  const shot = useRef<HTMLDivElement>(null);
+  const [shake, setShake] = useState<{ kind: StudyShake; n: number } | null>(null);
+  /** Shakes the photo layer (not under 「動きを減らす」). */
+  const shakeIt = (kind: StudyShake) => {
+    setShake((x) => ({ kind, n: (x?.n ?? 0) + 1 }));
+    if (reducedMotion()) return;
+    const el = shot.current;
+    const k = STUDY_SHAKES[kind];
+    if (el && typeof el.animate === 'function') el.animate(k.frames.map((f) => ({ transform: `translate(${f})` })), { duration: k.ms, easing: 'ease-in-out' });
+  };
   const [endLine, setEndLine] = useState<string | null>(null);
   // Her line near her face (T17-04): the scene's line by the session's own key.
   const [bubble, setBubble] = useState<{ text: string; n: number } | null>(null);
@@ -243,6 +315,10 @@ export function StudySession({
   /** The ending (docs/02 §10.13): the toast, then the last photo, her line, the fade. */
   const toEnd = () => {
     setPhase('TOAST');
+    // The glass sound, the phone's buzz, the flash; the confetti come with the phase.
+    playSe('toast');
+    haptic('TOAST');
+    setFlash((n) => n + 1);
     void (async () => {
       say('toast', answered.current + 1);
       setLast(await show(4, 'end', seenThisTime.current));
@@ -266,7 +342,9 @@ export function StudySession({
   const card = queue[index];
   const item = card ? items.get(card.itemId) : undefined;
   const left = Math.max(0, queue.length - index);
-  const fill = Math.min(1, flow.answered / Math.max(1, total));
+  // The glass fills with the right answers; full at the toast (docs/06 §4.15).
+  const fill = phase === 'QUIZ' ? Math.min(1, rights / Math.max(1, total)) : 1;
+  const confetti = phase === 'TOAST' && !reducedMotion();
   // The last photo once the toast has gone; until then the session's.
   const shown = phase === 'QUIZ' || phase === 'TOAST' ? current : (last ?? current);
   const photo =
@@ -282,7 +360,9 @@ export function StudySession({
     <div className={`study-session${ending ? ' ending' : ''}`} data-phase={phase} data-tier={flow.act}>
       {portrait && <OneScreen />}
       <div className="study-stage" aria-hidden={phase === 'QUIZ' ? undefined : 'true'}>
-        {photo}
+        <div ref={shot} className="study-shot" data-shake={shake ? `${shake.kind}:${shake.n}` : undefined}>
+          {photo}
+        </div>
         {flash > 0 && <div key={flash} className="study-flash" aria-hidden="true" />}
         {phase === 'QUIZ' || phase === 'TOAST' ? (
           bubble && (
@@ -292,9 +372,7 @@ export function StudySession({
             </p>
           )
         ) : null}
-        <div className="study-gauge" role="progressbar" aria-label={t('study.gauge')} aria-valuemin={0} aria-valuemax={total} aria-valuenow={flow.answered}>
-          <span style={{ height: `${fill * 100}%` }} />
-        </div>
+        <StudyGlass fill={fill} label={t('study.gauge')} now={phase === 'QUIZ' ? rights : total} max={total} />
       </div>
       {!ending && (
         <div className="study-side">
@@ -330,10 +408,16 @@ export function StudySession({
                   else if (step.actLine) say(step.actLine === 2 ? 'act2' : 'act3', n);
                   else if (step.streak) say(step.streak === 5 ? 'streak5' : 'streak10', n);
                   else say('right', n);
-                  if (step.change !== 'NONE') {
-                    setFlash((n) => n + 1);
-                    void show(step.flow.act, step.flow.switchNo).then(setShown);
+                  // The effects (T17-05): the photo shakes; a run or a switch shakes big with the flash.
+                  if (verdict === 'WRONG') shakeIt('WRONG');
+                  else {
+                    setRights((r) => r + 1);
+                    const big = step.streak > 0 || step.change !== 'NONE';
+                    shakeIt(big ? 'BIG' : 'RIGHT');
+                    haptic(step.streak > 0 ? 'STRONG' : 'RIGHT');
+                    if (big) setFlash((x) => x + 1);
                   }
+                  if (step.change !== 'NONE') void show(step.flow.act, step.flow.switchNo).then(setShown);
                   return api.answer(card.cardId, verdict, ms, text);
                 }}
                 onNext={(outcome) => {
@@ -359,6 +443,17 @@ export function StudySession({
         <button type="button" className="study-toast" onClick={() => setPhase('FINAL')}>
           <span className="study-toast-word">{t('study.toast')}</span>
         </button>
+      )}
+      {confetti && (
+        <div className="study-confetti" aria-hidden="true">
+          {CONFETTI.map((c, i) => (
+            <i
+              key={i}
+              className={c.bubble ? 'bubble' : 'gold'}
+              style={{ left: `${c.x}%`, width: c.size, height: c.bubble ? c.size : c.size * 0.45, animationDelay: `${c.delay}s`, ['--turn' as string]: `${c.turn}deg` }}
+            />
+          ))}
+        </div>
       )}
       {(phase === 'FINAL' || phase === 'CLOSING') && (
         <button type="button" className="study-final" onClick={() => setPhase(phase === 'FINAL' ? 'CLOSING' : 'FADE')} aria-label={t(phase === 'FINAL' ? 'study.next' : 'study.finish')}>

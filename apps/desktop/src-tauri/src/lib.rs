@@ -604,7 +604,11 @@ fn transfer_delete(app: tauri::AppHandle, name: String) -> Result<(), String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    // The phone's haptics (T17-05, docs/06 §4.15): iOS and Android only; no network.
+    #[cfg(mobile)]
+    let builder = builder.plugin(tauri_plugin_haptics::init());
+    builder
         .manage(Db::default())
         .manage(Art::default())
         .manage(Learning::default())
