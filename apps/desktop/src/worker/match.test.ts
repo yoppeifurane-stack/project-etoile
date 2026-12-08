@@ -10,6 +10,8 @@ import { seasonMatches } from '@etoile/persistence';
 import { browserSaveStore } from '../save-slots/browser-store.ts';
 import { runJob } from './jobs.ts';
 import type { JobResult, WorkerJob } from '../ipc/protocol.ts';
+import { content } from './content.ts';
+import { mainIdsOf } from './match.ts';
 
 const require = createRequire(import.meta.url);
 const dist = dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
@@ -135,5 +137,24 @@ describe('見どころ (T20-02)', () => {
     expect(n).toBeLessThan(plays.length / 3);
     const again = await newGame();
     expect((await again.run({ kind: 'matchStart' })).data.plays.map((p) => p.highlight)).toEqual(a.plays.map((p) => p.highlight));
+  });
+});
+
+describe('the cut-in and the MVP (T20-04)', () => {
+  it("a star is a main character of the user club who made a big play; a main MVP has her own line", { timeout: 120_000 }, async () => {
+    const { run, db } = await newGame();
+    const mains = await mainIdsOf(db);
+    const a = (await run({ kind: 'matchStart' })).data;
+    const b = (await run({ kind: 'matchFinish' })).data;
+    const plays = [...a.plays, ...b.plays];
+    for (const p of plays.filter((x) => x.star)) {
+      expect(mains.has(p.star!.playerId)).toBe(true);
+      expect(p.highlight).toBeDefined();
+      expect(p.scoreType === 'TOUCHDOWN' || p.result === 'SACK' || p.result === 'INTERCEPTION' || p.yards >= content().matchHighlights.bigYards).toBe(true);
+    }
+    // A MAIN highlight is always a star's play.
+    for (const p of plays.filter((x) => x.highlight === 'MAIN')) expect(p.star).toBeDefined();
+    if (b.mvp?.main) expect(Object.values(content().matchdayLines.mvp).flat()).toContain(b.mvp.say);
+    else expect(b.mvp?.say).toBeUndefined();
   });
 });

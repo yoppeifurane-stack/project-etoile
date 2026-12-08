@@ -6,7 +6,7 @@
 import { shortTalksLeft } from './shortTalk.ts';
 import { tailwindView } from './tailwind.ts';
 import { pressView } from './press.ts';
-import { addDays, dayNumber, eveLine, homeLine, isGameEve, homeTeamRatings, moraleFace, ovr, sceneKey, stageCharacter, storyBehindWeight, storyChaptersSeen, storyReady, stageDress, stageLocation, stageVariant, variantOutfit, weekGoal, type DaySlot, type PlayerArt } from '@etoile/core';
+import { addDays, afterGameLine, afterGameLocation, dayNumber, eveLine, type AfterGameResult, homeLine, isGameEve, homeTeamRatings, moraleFace, ovr, sceneKey, stageCharacter, storyBehindWeight, storyChaptersSeen, storyReady, stageDress, stageLocation, stageVariant, variantOutfit, weekGoal, type DaySlot, type PlayerArt } from '@etoile/core';
 import { chosenOutfit, unlockedOutfits } from './costumes.ts';
 import { parseSeed } from '@etoile/engine';
 import { clubArt, loadPlans, loadTeam, playerBios, turnState, type SqlExecutor } from '@etoile/persistence';
@@ -110,19 +110,66 @@ async function goalsView(db: SqlExecutor, userId: number, calendar: StageData['c
 
 const rankLetter = (v: number) => (content().ratings.ranks.find((r) => v >= r.min) ?? content().ratings.ranks.at(-1)!).rank;
 
+/**
+ * Her picture dressed for the day (docs/11 §3.2): the MAIN variant for the dress (her outfits only,
+ * T6-15; the season's on a casual day; the GM's choice first), else the base picture. Also the
+ * MVP's picture after a game (T20-04).
+ * @see docs/11 §3.2
+ */
+export async function dressedArt(db: SqlExecutor, abbr: string, id: number, kind: Parameters<typeof stageDress>[0], slot: DaySlot, home: boolean, date: string) {
+  const base = (await clubArt(db, abbr)).get(`P${id}`);
+  const all = await mainVariants(db, id);
+  // Only the outfits she has (T6-15); the expressions of the base picture always.
+  const have = await unlockedOutfits(db, id);
+  const mains = new Map([...all].filter(([v]) => !variantOutfit(v) || have.has(variantOutfit(v))));
+  const day = stageDress(kind, slot, home);
+  const month = Number(date.slice(5, 7));
+  const season = content().costumes.outfits.find((o) => o.id.startsWith('SEASON_') && o.months?.includes(month) && have.has(o.id) && mains.has(o.id));
+  const dress = day === 'CASUAL' && season ? { season: season.id.slice('SEASON_'.length) } : day;
+  const variant = stageVariant(new Set(mains.keys()), dress, undefined, await chosenOutfit(db, id));
+  const shown = mains.get(variant);
+  const art: PlayerArt | undefined = shown ? { ...base, MAIN: shown } : base;
+  return { art, variant, shown };
+}
+
+/**
+ * The night after the user's game today (T20-04): its result and the opponent's nickname; none on
+ * another slot or day, or before the game is played.
+ * @see docs/02 §17.4
+ */
+export async function afterGameOf(db: SqlExecutor, calendar: StageData['calendar']): Promise<{ result: AfterGameResult; opponent: string } | undefined> {
+  if (!calendar.game?.played || !calendar.game.today || calendar.slot !== 'NIGHT') return undefined;
+  const [m] = await db.query(
+    `SELECT m.home_score, m.away_score, h.is_user AS home_user, h.nickname AS home_name, a.nickname AS away_name
+       FROM matches m JOIN teams h ON h.team_id = m.home_team_id JOIN teams a ON a.team_id = m.away_team_id
+      WHERE m.turn_code = ? AND m.status = 'FINAL' AND (h.is_user = 1 OR a.is_user = 1)
+      ORDER BY m.match_id DESC LIMIT 1`,
+    [calendar.turnCode],
+  );
+  if (!m) return undefined;
+  const home = Number(m['home_user']) === 1;
+  const mine = Number(home ? m['home_score'] : m['away_score']);
+  const theirs = Number(home ? m['away_score'] : m['home_score']);
+  return { result: mine > theirs ? 'WIN' : mine < theirs ? 'LOSS' : 'TIE', opponent: String(home ? m['away_name'] : m['home_name']) };
+}
+
 /** @see docs/06 §4.0 */
 export async function stageData(db: SqlExecutor): Promise<StageData> {
   const st = await turnState(db);
   const calendar = await calendarData(db);
   const seed = parseSeed(st.masterSeed);
-  const location = stageLocation({
-    seed,
-    date: calendar.date,
-    slot: calendar.slot,
-    kind: calendar.kind,
-    turnCode: calendar.turnCode,
-    away: calendar.away,
-  });
+  // The night after the user's game (T20-04): a win celebrates, a loss is quiet.
+  const after = await afterGameOf(db, calendar);
+  const location = after
+    ? afterGameLocation(after.result, calendar.away, calendar.date)
+    : stageLocation({
+        seed,
+        date: calendar.date,
+        slot: calendar.slot,
+        kind: calendar.kind,
+        turnCode: calendar.turnCode,
+        away: calendar.away,
+      });
   const [u] = await db.query('SELECT team_id, abbr, cash_m FROM teams WHERE is_user = 1');
   const userId = Number(u?.['team_id'] ?? 0);
   const abbr = String(u?.['abbr'] ?? '');
@@ -171,19 +218,7 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
     const bio = (await playerBios(db, abbr)).get(playerId);
     const def = content().characters.find((x) => x.id === who);
     // The picture of the day (docs/11 §3.2): the MAIN variant for the dress, else the base picture.
-    const base = (await clubArt(db, abbr)).get(playerId);
-    const all = await mainVariants(db, Number(row['player_id']));
-    // Only the outfits she has (T6-15); the expressions of the base picture always.
-    const have = await unlockedOutfits(db, Number(row['player_id']));
-    const mains = new Map([...all].filter(([v]) => !variantOutfit(v) || have.has(variantOutfit(v))));
-    const home = !calendar.away;
-    const day = stageDress(calendar.kind, calendar.slot, home);
-    const month = Number(calendar.date.slice(5, 7));
-    const season = content().costumes.outfits.find((o) => o.id.startsWith('SEASON_') && o.months?.includes(month) && have.has(o.id) && mains.has(o.id));
-    const dress = day === 'CASUAL' && season ? { season: season.id.slice('SEASON_'.length) } : day;
-    const variant = stageVariant(new Set(mains.keys()), dress, undefined, await chosenOutfit(db, Number(row['player_id'])));
-    const shown = mains.get(variant);
-    const art: PlayerArt | undefined = shown ? { ...base, MAIN: shown } : base;
+    const { art, variant, shown } = await dressedArt(db, abbr, Number(row['player_id']), calendar.kind, calendar.slot, !calendar.away, calendar.date);
     if (art?.MAIN)
       await db.execBatch([
         {
@@ -204,7 +239,9 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
     const speaker = { key: who, personality: def?.personality ?? String(rel?.['personality'] ?? 'LEADER'), level, dating: rel?.['dating'] !== null && rel?.['dating'] !== undefined, romance: settings.romance, fanService: settings.fanService };
     // The night before a game she speaks of it (T20-01, matchday_lines.json), else her home line.
     const [opp] = calendar.game && !calendar.game.played && isGameEve(calendar.kind, calendar.slot) ? await db.query('SELECT nickname FROM teams WHERE abbr = ?', [calendar.game.opponent]) : [];
-    const line = opp
+    const line = after
+      ? afterGameLine(content().matchdayLines, who, speaker.personality, after.result, after.opponent, calendar.date)
+      : opp
       ? eveLine(content().matchdayLines, speaker, String(opp['nickname']), calendar.date)
       : homeLine(content().homeLines, speaker, calendar.time, calendar.date, calendar.slot);
     if (bio)
@@ -262,6 +299,7 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
     ...(venueScene ? { venueScene } : {}),
     calendar,
     scene: { location, time: calendar.time, weather: calendar.weather, key: sceneKey(location, calendar.time, calendar.weather) },
+    ...(after ? { afterGame: after.result } : {}),
     ...(character ? { character } : {}),
     cash: Number(u?.['cash_m'] ?? 0),
     notices,

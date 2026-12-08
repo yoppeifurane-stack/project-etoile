@@ -37,6 +37,7 @@ export const FEEL_EVENTS = [
   'playoff_berth',
   'champion',
   'art_unlock',
+  'star_cutin',
 ] as const;
 export type FeelEvent = (typeof FEEL_EVENTS)[number];
 
@@ -53,6 +54,8 @@ export const FeelSchema = z.strictObject({
   description: z.string(),
   /** How long each tier's count-up runs (ms; SMALL's float, MEDIUM's band, BIG's screen). */
   countUpMs: z.strictObject({ SMALL: z.number().int().positive(), MEDIUM: z.number().int().positive(), BIG: z.number().int().positive(), UNLOCK: z.number().int().positive() }),
+  /** A main character's big play: her picture across the field this long (ms, T20-04; none with reduced motion). */
+  cutInMs: z.number().int().positive(),
   events: z.strictObject(Object.fromEntries(FEEL_EVENTS.map((e) => [e, FeelEntrySchema])) as Record<FeelEvent, typeof FeelEntrySchema>),
 });
 export type Feel = z.infer<typeof FeelSchema>;

@@ -15,6 +15,8 @@ import {
   successful,
   completeDepth,
   highlightsOf,
+  isBigPlay,
+  mvpLine,
   type HighlightReason,
 } from '@etoile/core';
 import {
@@ -65,6 +67,8 @@ import type {
 import { content } from './content.ts';
 import { facilityLevels } from './finance.ts';
 import { withClub } from './staff.ts';
+import { calendarData } from './day.ts';
+import { dressedArt } from './stage.ts';
 
 /** Slots with nobody available get the automatic chart or an emergency fill-in (docs/02 §9.1). */
 const playable = (t: TeamSnapshot, c: ReturnType<typeof content>): TeamSnapshot => ({ ...t, depth: completeDepth(t, c) });
@@ -153,8 +157,22 @@ export function gameHighlights(records: readonly PlayRecord[], mains: ReadonlySe
   );
 }
 
+/**
+ * The main character who made each big play (T20-04, core `isBigPlay`): her cut-in; none on the
+ * other plays.
+ * @see docs/02_gdd.md §17.4
+ */
+export function gameStars(records: readonly PlayRecord[], mains: ReadonlySet<string>): (string | undefined)[] {
+  const h = content().matchHighlights;
+  return records.map((p) =>
+    isBigPlay({ kind: p.kind, result: p.result.type, yards: p.result.yards, ...(p.result.score ? { scoreType: p.result.score } : {}) }, h)
+      ? makers(p).find((id) => mains.has(id))
+      : undefined,
+  );
+}
+
 /** Turns an engine play into what the viewer shows. */
-export function playView(p: PlayRecord, names: ReadonlyMap<string, string>, highlight?: HighlightReason): PlayView {
+export function playView(p: PlayRecord, names: ReadonlyMap<string, string>, highlight?: HighlightReason, star?: string): PlayView {
   const c = content();
   const abilityDefs = new Map(c.abilities.map((a) => [a.id, a]));
   const playName = new Map(c.pack.offPlays.map((x) => [x.id, x.nameJa]));
@@ -208,6 +226,7 @@ export function playView(p: PlayRecord, names: ReadonlyMap<string, string>, high
         }
       : {}),
     ...(highlight ? { highlight } : {}),
+    ...(star ? { star: { playerId: star, name: names.get(star) ?? star } } : {}),
     abilities: told.flatMap((a) => {
       const d = abilityDefs.get(a.abilityId);
       return d
@@ -368,7 +387,7 @@ export async function matchStart(db: SqlExecutor): Promise<MatchStartData> {
     home: club(match.home),
     away: club(match.away),
     userSide,
-    plays: ((hl) => half.map((p, i) => playView(p, names, hl[i])))(gameHighlights(half, mains)),
+    plays: ((hl, st) => half.map((p, i) => playView(p, names, hl[i], st[i])))(gameHighlights(half, mains), gameStars(half, mains)),
     faces: await facesOf(db, [match.home, match.away]),
     halftime: {
       oppOffense: report.oppOffense,
@@ -512,7 +531,7 @@ export async function matchFinish(
   const mains = await mainIdsOf(db);
   const mvp = await matchMvp(db, match.id, match.home, match.away, r.finalScore, userSide);
   return {
-    plays: ((hl) => second.map((p, i) => playView(p, names, hl[first.length + i])))(gameHighlights([...first, ...second], mains)),
+    plays: ((hl, st) => second.map((p, i) => playView(p, names, hl[first.length + i], st[i])))(gameHighlights([...first, ...second], mains), gameStars(second, mains)),
     final: r.finalScore,
     overtime: r.overtime,
     others,
@@ -586,6 +605,25 @@ export async function matchMvp(
   const kind = (Object.keys(score) as MatchMvp['kind'][]).reduce((a, b) => (score[b] > score[a] ? b : a));
   const id = Number(r['player_id']);
   const face = (await facesOf(db, [abbr]))[`P${id}`];
+  // A main character of the user club (T20-04): her picture dressed for the game and her own line.
+  const [main] = await db.query(
+    `SELECT c.content_key, p.personality FROM characters c JOIN players p ON p.player_id = c.player_id JOIN teams t ON t.team_id = p.team_id
+      WHERE c.player_id = ? AND c.role = 'MAIN' AND t.is_user = 1`,
+    [id],
+  );
+  const star = main
+    ? {
+        main: true,
+        ...(await (async () => {
+          const key = String(main['content_key']);
+          const def = content().characters.find((x) => x.id === key);
+          const say = mvpLine(content().matchdayLines, key, def?.personality ?? String(main['personality'] ?? 'LEADER'), matchId);
+          // The month of today's date picks a season's outfit on a casual day only: a game's dress is the uniform.
+          const { art } = await dressedArt(db, abbr, id, 'GAME', 'NIGHT', side === 'HOME', (await calendarData(db)).date);
+          return { ...(say ? { say } : {}), ...(art ? { art } : {}) };
+        })()),
+      }
+    : {};
   return {
     playerId: id,
     name: `${String(r['first_name'])} ${String(r['last_name'])}`,
@@ -594,6 +632,7 @@ export async function matchMvp(
     kind,
     line: Object.fromEntries(MVP_LINES[kind].map((k) => [k, n(k)])),
     ...(face ?? { portrait: { seed: id, appearance: {} as MatchFace['portrait']['appearance'] } }),
+    ...star,
   };
 }
 

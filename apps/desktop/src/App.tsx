@@ -847,6 +847,18 @@ export function App({
                   }}
                 />
               )}
+              {calendar && (
+                // The press conference's questions (T20-04): 1 by default, 3 here; the scoring is the same.
+                <Toggle
+                  label={t('settings.pressQuestions')}
+                  checked={calendar.pressQuestions === 3}
+                  disabled={busy}
+                  onChange={(on) => {
+                    const value = on ? '3' : '1';
+                    void run(async () => setCalendar((await jobs.run({ kind: 'setSetting', key: 'pressQuestions', value })).data));
+                  }}
+                />
+              )}
               {stage && (
                 <>
                   <h3>{t('settings.character')}</h3>

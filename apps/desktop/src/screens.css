@@ -3901,3 +3901,50 @@
     font-size: 1.35rem;
   }
 }
+
+/* ===== A main character's big play (T20-04, docs/02 §17.4): her picture slides across the field for
+   `feel.json` cutInMs; never with reduced motion (the element is not rendered then). */
+.match .star-cutin {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 0%, rgb(42 35 64 / 0.75) 20%, var(--club, #23407a) 50%, rgb(42 35 64 / 0.75) 80%, transparent 100%);
+  animation: star-cutin var(--cutin-ms, 800ms) ease-out both;
+  z-index: 3;
+}
+.match .star-cutin .player-picture {
+  border: 3px solid var(--ds-gold-1);
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.4);
+}
+.match .star-cutin-name {
+  color: #ffffff;
+  font-size: 1.4rem;
+  font-weight: 900;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 0.6);
+}
+@keyframes star-cutin {
+  0% {
+    transform: translateX(-60%);
+    opacity: 0;
+  }
+  20% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  80% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(60%);
+    opacity: 0;
+  }
+}
+:root[data-motion='reduce'] .match .star-cutin {
+  display: none;
+}

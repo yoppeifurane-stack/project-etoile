@@ -1,6 +1,6 @@
 /**
  * The press conference after a game (T15-09, ADR-021, docs/06 §4.21): the reporter's French
- * question (🔊 when a voice is there) and three answers, three times; after each, whether it fit,
+ * question (🔊 when a voice is there) and three answers, once by default (three in the settings, T20-04); after each, whether it fit,
  * the translation and the answer that fit; at the end the right answers and the popularity. 「今回は
  * 出ない」 skips it (nothing lost).
  * @see docs/02_gdd.md §10.12 の7, docs/06_ui_ux.md §4.21

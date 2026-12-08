@@ -111,7 +111,7 @@ export type WorkerJob =
   | { readonly kind: 'replayEvent'; readonly id: string }
   /** Points a player's knacks at an ability (none: her nearest epiphany; T6-11). */
   | { readonly kind: 'setKnackFocus'; readonly playerId: string; readonly ability?: string }
-  | { readonly kind: 'setSetting'; readonly key: 'passGameDays' | 'fanService' | 'romance' | 'display' | 'partners' | 'difficulty'; readonly value: string }
+  | { readonly kind: 'setSetting'; readonly key: 'passGameDays' | 'pressQuestions' | 'fanService' | 'romance' | 'display' | 'partners' | 'difficulty'; readonly value: string }
   /** The tutorial (T7-04, docs/02 §15): the state, a guide read, the guides again. */
   | { readonly kind: 'tutorial' }
   | { readonly kind: 'tutorialSeen'; readonly screen: string }
@@ -389,6 +389,10 @@ export interface MatchMvp extends MatchFace {
   readonly kind: 'PASS' | 'RUSH' | 'REC' | 'DEF' | 'KICK';
   /** The numbers of her line (pass: cmp, att, yds, td, int; …). */
   readonly line: Readonly<Record<string, number>>;
+  /** A main character's line as the MVP (T20-04, `matchday_lines.json` mvp); else the generic line. */
+  readonly say?: string;
+  /** A main character of the user club (her picture dressed for the game, T20-04). */
+  readonly main?: boolean;
 }
 
 /** Slot → player ids, starter first (docs/08 depth_charts). */
@@ -930,6 +934,8 @@ export interface PlayView {
   readonly key: boolean;
   /** Why the play is a highlight (T20-02, core `highlightOf`); none when it is not one. */
   readonly highlight?: 'SCORE' | 'TURNOVER' | 'MAIN' | 'ABILITY' | 'LATE';
+  /** A main character of the user club made this big play (T20-04): her cut-in (engine id, name). */
+  readonly star?: { readonly playerId: string; readonly name: string };
   /** The offensive play (name) and the defensive call (coverage name, blitz). */
   readonly offCall?: string;
   readonly defCall?: string;
@@ -1598,6 +1604,8 @@ export interface CalendarData {
   readonly nextTurn: string;
   /** The setting: 「次の予定へ」 does not stop on game days. */
   readonly passGameDays: boolean;
+  /** The press conference's questions (T20-04): 1 by default, 3 in the settings. */
+  readonly pressQuestions: 1 | 3;
 }
 
 /** A day on (and the turn processed on the way, if one was). */
@@ -1975,6 +1983,8 @@ export interface GoalsView {
 
 export interface StageData {
   readonly calendar: CalendarData;
+  /** The night after the user's game today (T20-04): its result sets the stage's place and her line. */
+  readonly afterGame?: 'WIN' | 'LOSS' | 'TIE';
   /** The goals (T19-01): the band on the home and the goals' screen. */
   readonly goals?: GoalsView;
   /** The week's learning tailwind (T19-05); absent in the offseason. */

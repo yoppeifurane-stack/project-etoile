@@ -63,6 +63,8 @@ import { HOME_LINE_MAX, HOME_LINES_MIN, HOME_TIMES, HomeLinesSchema, type HomeLi
 import {
   MATCHDAY_LINE_MAX,
   MATCHDAY_LINES_MIN,
+  AFTER_RESULTS,
+  AFTER_NAMED,
   MATCHDAY_OPPONENT_LENGTH,
   MATCHDAY_OPPONENT_MIN,
   MATCHDAY_PLACEHOLDERS,
@@ -348,9 +350,9 @@ export function checkMatchdayLines(m: MatchdayLines): { file: string; where: str
   const out: { file: string; where: string; message: string }[] = [];
   const err = (where: string, message: string) => out.push({ file: 'stage/matchday_lines.json', where, message });
   const seen = new Map<string, string>();
-  const lines = (where: string, ls: readonly string[]) => {
+  const lines = (where: string, ls: readonly string[], named: number = MATCHDAY_OPPONENT_MIN) => {
     if (ls.length < MATCHDAY_LINES_MIN) err(where, `needs ${MATCHDAY_LINES_MIN} lines or more`);
-    if (ls.filter((x) => x.includes('{opponent}')).length < MATCHDAY_OPPONENT_MIN) err(where, `needs ${MATCHDAY_OPPONENT_MIN} lines or more naming {opponent}`);
+    if (ls.filter((x) => x.includes('{opponent}')).length < named) err(where, `needs ${named} lines or more naming {opponent}`);
     ls.forEach((text, i) => {
       const at = `${where}[${i}]`;
       for (const [, name] of text.matchAll(/\{([^}]*)\}/g)) if (!(MATCHDAY_PLACEHOLDERS as readonly string[]).includes(name!)) err(at, `unknown placeholder {${name}}`);
@@ -374,6 +376,11 @@ export function checkMatchdayLines(m: MatchdayLines): { file: string; where: str
       if (cell.romance0 === undefined) err(`eve.${p}.${st}`, 'no romance-0 version');
       else if (cell.romance0 !== 'SAME') lines(`eve.${p}.${st}.romance0`, cell.romance0);
     }
+  // T20-04: the MVP's line and the night after the game (only WIN and LOSS must name the opponent).
+  for (const p of PERSONALITIES) {
+    lines(`mvp.${p}`, m.mvp[p], 0);
+    for (const r of AFTER_RESULTS) lines(`after.${r}.${p}`, m.after[r][p], AFTER_NAMED.includes(r) ? MATCHDAY_OPPONENT_MIN : 0);
+  }
   return out;
 }
 
