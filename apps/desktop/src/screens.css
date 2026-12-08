@@ -2489,10 +2489,17 @@
   font-size: 0.85rem;
   font-weight: 900;
 }
-.scene-prompt-text {
-  white-space: pre-wrap;
-  font-size: 0.85rem;
+/* The short line of a picture wanted (T16-02): scene photos, memorials, collab requests. */
+.scene-wish-text,
+.memorial-wish,
+.collab-wish {
+  margin: 4px 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(91, 45, 142, 0.08);
+  font-size: 0.9rem;
   line-height: 1.5;
+  overflow-wrap: anywhere;
   user-select: text;
 }
 /* ===== Picking the player of a use of points (T12-19, §4.15): the team's row cards ===== */

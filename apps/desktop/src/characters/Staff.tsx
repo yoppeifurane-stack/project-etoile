@@ -8,7 +8,7 @@
  * after a new base picture is added.
  * @see docs/11_art_pipeline.md §4.6, docs/06_ui_ux.md §3.2
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { DEFAULT_FOCAL, initialCrops, parseArtFilename, targetKey, variantAllowed, type ArtTarget, type Crop } from '@etoile/core';
 import type { VisualSlotInput } from '@etoile/persistence';
 import { ASSISTANT_KEY, type ClubRef } from '../ipc/protocol.ts';
@@ -36,27 +36,6 @@ export function staffTarget(file: string): ArtTarget | undefined {
   if (!p || !('name' in p.key) || !NAMES.has(p.key.name)) return undefined;
   const variant = p.slot === 'STAND' && p.variant === 'NORMAL' ? '' : p.variant;
   return variantAllowed(p.slot, variant) ? { slot: p.slot, variant } : undefined;
-}
-
-/**
- * A prompt for her picture, to copy to an image tool of the user's choice (nothing is sent from the
- * game): her looks from the generated portrait's settings, then the FACE SHEET when written.
- */
-export function staffPrompt(faceSheet: string): string {
-  const look = a.portrait.appearance;
-  // The portrait generator ties a bob to MEDIUM (LENGTH_OF); hers is a short bob (T7-27).
-  const length = look.hairStyle === 'BOB' ? 'SHORT' : look.hairLength;
-  const hair = `${length} ${look.hairColor} ${look.hairStyle} hair`.toLowerCase().replace(/_/g, ' ');
-  const parts = [
-    `portrait of an adult woman aged ${a.age}, assistant general manager of a women's American football team`,
-    `${hair}, ${look.eyeColor.toLowerCase()} eyes, ${look.build.toLowerCase()} build`,
-    ...(look.features.includes('GLASSES') ? ['glasses'] : []),
-    ...(look.features.includes('EARRINGS') ? ['small gold star stud earrings'] : []),
-    'a boldly styled, sexy office look in royal purple, white and gold, a slim gold pen, a tablet, composed and warm expression',
-    ...(faceSheet.trim() ? [faceSheet.trim()] : []),
-    'upper body, 3:4, clean background',
-  ];
-  return parts.join(', ');
 }
 
 /** Saves the slot rows as her pictures; the crops are made as for a player's. */
@@ -114,29 +93,22 @@ export function StaffCard({ club, onOpen }: { club: Pick<ClubRef, 'colors'>; onO
   );
 }
 
-/** Her profile: the facts, her pictures, the bulk add and the FACE SHEET. @see docs/11 §4.6 */
+/** Her profile: the facts, her pictures and the bulk add (the FACE SHEET went in T16-02). @see docs/11 §4.6 */
 export function StaffProfile({
   club,
-  faceSheet,
   onBack,
-  onFaceSheet,
   now = () => new Date().toISOString(),
 }: {
   club: ClubRef;
-  faceSheet: string;
   onBack: () => void;
-  onFaceSheet?: (id: string, text: string) => void;
   now?: () => string;
 }) {
   const lib = useArt();
   const presets = useAssistantPresets();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [text, setText] = useState(faceSheet);
-  const [copied, setCopied] = useState<boolean | null>(null);
   const [viewing, setViewing] = useState<number | null>(null);
   const [frames, setFrames] = useState<{ asset: ArtAsset; value: CropDraft } | null>(null);
-  useEffect(() => setText(faceSheet), [faceSheet]);
   const run = async (f: () => Promise<void>) => {
     setBusy(true);
     setError(null);
@@ -262,30 +234,6 @@ export function StaffProfile({
           if (base) setFrames(await staffFrames(lib, base.hash));
         }}
       />
-      {onFaceSheet && (
-        <>
-          <h3>{t('chars.faceSheet')}</h3>
-          <p className="help">{t('chars.staff.faceSheetHelp')}</p>
-          <textarea aria-label={t('chars.faceSheet')} rows={4} value={text} lang="en" onChange={(e) => setText(e.target.value)} />
-          <div className="toolbar">
-            <Button variant="primary" disabled={text.trim() === faceSheet} onClick={() => onFaceSheet(ASSISTANT_KEY, text)}>
-              {t('chars.faceSheet.save')}
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={() =>
-                void navigator.clipboard?.writeText(staffPrompt(text)).then(
-                  () => setCopied(true),
-                  () => setCopied(false),
-                )
-              }
-            >
-              {t('chars.staff.copyPrompt')}
-            </Button>
-            {copied !== null && <span role="status">{copied ? t('chars.staff.copied') : t('chars.staff.copyFailed')}</span>}
-          </div>
-        </>
-      )}
     </section>
   );
 }

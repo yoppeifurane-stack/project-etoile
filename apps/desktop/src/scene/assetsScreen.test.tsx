@@ -58,7 +58,7 @@ describe('the assets screen (AS-13b)', () => {
     const cell = screen.getByRole('button', { name: 'GMオフィス・昼：なし' });
     fireEvent.click(cell);
     const sheet = await screen.findByRole('dialog');
-    expect(within(sheet).getByRole('button', { name: 'プロンプトをコピー' })).toBeTruthy();
+    expect(within(sheet).queryByRole('button', { name: 'プロンプトをコピー' })).toBeNull(); // T16-02
     const input = within(sheet).getByLabelText('写真から追加') as HTMLInputElement;
     expect(input.accept).toBe('image/*');
     fireEvent.change(input, { target: { files: [file('IMG_1.PNG', png(1024, 1536)), file('IMG_2.PNG', png(1536, 1024))] } });

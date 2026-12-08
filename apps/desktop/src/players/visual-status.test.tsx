@@ -1,11 +1,11 @@
 /**
- * T3-13: the appearance profile and the prompt helper in the visual tab, and the roster's visual
- * status (bulk import with the confirmation table, team style, missing pictures).
+ * T3-13: the appearance profile in the visual tab (the prompt helper went in T16-02), and the roster's visual
+ * status (bulk import with the confirmation table, missing pictures).
  */
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import initSqlJs from 'sql.js';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { browserSaveStore } from '../save-slots/browser-store.ts';
 import { runJob } from '../worker/jobs.ts';
@@ -13,7 +13,7 @@ import type { JobResult, WorkerJob } from '../ipc/protocol.ts';
 import { ArtContext, memoryArtLibrary } from '../art/library.ts';
 import { VisualTab, type VisualActions } from './VisualTab.tsx';
 import { VisualStatus, type VisualStatusActions } from './VisualStatus.tsx';
-import { choose, isOn, pickerValue, toggleSwitch } from '../ui/testControls.ts';
+import { choose, pickerValue } from '../ui/testControls.ts';
 
 const require = createRequire(import.meta.url);
 const dist = dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
@@ -46,15 +46,11 @@ function png(w = 1200, h = 1600, seed = 0): Uint8Array {
 const file = (name: string, seed = 0) =>
   new File([png(1200, 1600, seed) as Uint8Array<ArrayBuffer>], name);
 
-describe('appearance and prompt (T3-13)', () => {
-  it('edits the profile and copies a prompt that follows it', async () => {
+describe('appearance (T3-13)', () => {
+  it('edits the profile; no prompt helper (T16-02)', async () => {
     const { run } = await newGame();
     const roster = (await run({ kind: 'roster' })).data;
     const p = roster.players[0]!;
-    await run({
-      kind: 'saveVisualSettings',
-      settings: { teamStyle: 'soft watercolor style', uniformNote: '' },
-    });
     const actions: VisualActions = {
       load: async () => (await run({ kind: 'visual', player: p.id })).data,
       save: async (slots) => (await run({ kind: 'saveVisual', player: p.id, slots })).data,
@@ -64,8 +60,6 @@ describe('appearance and prompt (T3-13)', () => {
       saveAppearance: async (appearance, memo) =>
         (await run({ kind: 'saveAppearance', player: p.id, appearance, memo })).data,
     };
-    const writeText = vi.fn(async () => {});
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     render(
       <ArtContext.Provider value={memoryArtLibrary()}>
         <VisualTab p={p} club={roster.club} actions={actions} now={() => ''} />
@@ -89,46 +83,13 @@ describe('appearance and prompt (T3-13)', () => {
     });
     await within(look).findByText(/赤毛／ボブ／ミディアム／.*筋肉質.*scar on chin/);
 
-    const helper = screen.getByRole('region', { name: 'プロンプト補助' });
-    const text = within(helper).getByRole('textbox', { name: 'プロンプト' }) as HTMLTextAreaElement;
-    expect(text.value).toMatch(/^soft watercolor style\nadult woman, \d+ years old/);
-    expect(text.value).toMatch(/medium-length bob red hair/);
-    expect(text.value).toMatch(/scar on chin/);
-    fireEvent.click(within(within(helper).getByRole('radiogroup', { name: 'スロット' })).getByRole('radio', { name: '立ち絵' }));
-    choose('表情', '笑顔', helper);
-    expect(text.value).toMatch(/warm smile/);
-    expect(text.value).toMatch(/knee-up standing pose/);
-    // The helmet is a switch (T12-16): on, the text changes; off again for the rest.
-    const before = text.value;
-    fireEvent.click(toggleSwitch('ヘルメットを持つ', helper));
-    expect(isOn('ヘルメットを持つ', helper)).toBe(true);
-    expect(text.value).not.toBe(before);
-    fireEvent.click(toggleSwitch('ヘルメットを持つ', helper));
-    expect(text.value).toBe(before);
-    await act(async () => {
-      fireEvent.click(within(helper).getByRole('button', { name: 'コピー' }));
-    });
-    expect(writeText).toHaveBeenCalledWith(text.value);
-    await within(helper).findByRole('status');
-
-    // A Japanese copy of the template, saved as the user's own.
-    choose(/^テンプレート(?!を)/, '標準（日本語）', helper);
-    expect(pickerValue(/^テンプレート(?!を)/, helper)).toBe('標準（日本語）');
-    expect(text.value).toMatch(/^soft watercolor style\n成人女性、\d+歳、/);
-    fireEvent.click(within(helper).getByRole('button', { name: 'テンプレートを編集' }));
-    fireEvent.change(within(helper).getByLabelText('名前'), { target: { value: '短い版' } });
-    fireEvent.change(within(helper).getByLabelText('テンプレートの本文'), {
-      target: { value: '{hair_color}の髪、{framing}' },
-    });
-    await act(async () => {
-      fireEvent.click(within(helper).getByRole('button', { name: '新しいテンプレートとして保存' }));
-    });
-    await waitFor(() => expect(text.value).toMatch(/^成人女性、\d+歳、\n赤の髪、膝上の立ちポーズ/));
+    // No prompt helper any more (T16-02).
+    expect(screen.queryByRole('region', { name: 'プロンプト補助' })).toBeNull();
   }, 30_000);
 });
 
 describe('visual status (T3-13)', () => {
-  it('bulk import: the table, a hand correction, apply; team style; missing pictures', async () => {
+  it('bulk import: the table, a hand correction, apply; missing pictures', async () => {
     const { run } = await newGame();
     let data = (await run({ kind: 'visualStatus' })).data;
     expect(data.players.every((p) => !p.has.MAIN)).toBe(true);
@@ -195,15 +156,8 @@ describe('visual status (T3-13)', () => {
     // The least done first.
     expect(data.players.at(-1)!.has.CARD).toBe(true);
 
-    // Team style.
-    const team = screen.getByRole('region', { name: 'チームの画風（プロンプトの共通部分）' });
-    fireEvent.change(within(team).getByLabelText(/チーム共通スタイル/), {
-      target: { value: 'flat illustration' },
-    });
-    await act(async () => {
-      fireEvent.click(within(team).getByRole('button', { name: '保存' }));
-    });
-    expect(data.settings.teamStyle).toBe('flat illustration');
+    // No team style or team sheet for prompts any more (T16-02).
+    expect(screen.queryByRole('region', { name: /チームの画風/ })).toBeNull();
 
     // A picture the library no longer has (another computer): given again.
     const lost = 'e'.repeat(64);

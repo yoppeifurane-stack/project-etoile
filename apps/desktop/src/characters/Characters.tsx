@@ -4,7 +4,7 @@
  * a profile; the album and the recollection. Affinity and knacks join the profile with T6-09 / T6-11.
  * @see docs/06_ui_ux.md §4.14
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { AlbumData, CharactersData, ClubRef, MemorialData } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
 import { tk } from '../players/parts.tsx';
@@ -35,23 +35,7 @@ function Card({ name, sub, club, who, onOpen, showcase = false }: { name: string
   return <li>{onOpen ? <button type="button" className={cls} onClick={onOpen}>{body}</button> : <div className={cls}>{body}</div>}</li>;
 }
 
-/** The FACE SHEET (T7-17): her face in English, for the memorial and event prompts. */
-function FaceSheet({ c, onSave }: { c: Unique; onSave: (id: string, text: string) => void }) {
-  const [text, setText] = useState(c.profile.faceSheet);
-  useEffect(() => setText(c.profile.faceSheet), [c.profile.faceSheet]);
-  return (
-    <>
-      <h3>{t('chars.faceSheet')}</h3>
-      <p className="help">{t('chars.faceSheet.help')}</p>
-      <textarea aria-label={t('chars.faceSheet')} rows={4} value={text} lang="en" onChange={(e) => setText(e.target.value)} />
-      <Button variant="secondary" disabled={text.trim() === c.profile.faceSheet} onClick={() => onSave(c.id, text)}>
-        {t('chars.faceSheet.save')}
-      </Button>
-    </>
-  );
-}
-
-function Profile({ c, club, album, onBack, onFaceSheet }: { c: Unique; club: ClubRef; album: AlbumData | null; onBack: () => void; onFaceSheet?: (id: string, text: string) => void }) {
+function Profile({ c, club, album, onBack }: { c: Unique; club: ClubRef; album: AlbumData | null; onBack: () => void }) {
   const p = c.profile;
   const [m, d] = p.birthday.split('-');
   const pictures = album?.characters.find((x) => x.id === c.id)?.pictures ?? [];
@@ -102,7 +86,6 @@ function Profile({ c, club, album, onBack, onFaceSheet }: { c: Unique; club: Clu
       <p>{p.goalJa}</p>
       <h3>{t('chars.story')}</h3>
       <p>{p.storyJa}</p>
-      {c.role === 'MAIN' && onFaceSheet ? <FaceSheet c={c} onSave={onFaceSheet} /> : null}
       <h3>{t('chars.album', { n: pictures.length })}</h3>
       {viewing !== null && <ImageViewer items={items} start={viewing} onClose={() => setViewing(null)} />}
       {pictures.length === 0 ? (
@@ -127,7 +110,6 @@ export function Characters({
   data,
   album,
   onReplay,
-  onFaceSheet,
   memorials,
   memorialActions,
   initialTab = 'list',
@@ -137,16 +119,15 @@ export function Characters({
   data: CharactersData;
   album: AlbumData | null;
   onReplay?: (eventId: string) => void;
-  onFaceSheet?: (id: string, text: string) => void;
   memorials?: MemorialData | null;
   memorialActions?: MemorialActions;
 }) {
   const [tab, setTab] = useState<Tab>(initialTab);
   const [open, setOpen] = useState<string | null>(null);
   if (open === STAFF)
-    return <StaffProfile club={data.userClub} faceSheet={data.staff.faceSheet} onBack={() => setOpen(null)} {...(onFaceSheet ? { onFaceSheet } : {})} />;
+    return <StaffProfile club={data.userClub} onBack={() => setOpen(null)} />;
   const shown = open ? data.unique.find((c) => c.id === open) : undefined;
-  if (shown) return <Profile c={shown} club={data.userClub} album={album} onBack={() => setOpen(null)} {...(onFaceSheet ? { onFaceSheet } : {})} />;
+  if (shown) return <Profile c={shown} club={data.userClub} album={album} onBack={() => setOpen(null)} />;
   const mains = data.unique.filter((c) => c.role === 'MAIN');
   const rivals = data.unique.filter((c) => c.role === 'RIVAL');
   return (

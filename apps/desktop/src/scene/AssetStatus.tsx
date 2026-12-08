@@ -1,10 +1,10 @@
 /**
  * The asset status (docs/12 §7): by scene, the assets in use, the missing ones with what is shown
- * instead, and the generator prompt to copy (the game never calls a generator, rule 8).
+ * instead, and where to upload it (the generator prompt went in T16-02).
  * @see docs/12_assets.md §7, §9
  */
 import { useMemo, useState } from 'react';
-import { allNeeds, bgCandidates, bgmCandidates, has, parseName, promptFor, sceneNeeds, type Need } from '@etoile/assets';
+import { allNeeds, bgCandidates, bgmCandidates, has, parseName, sceneNeeds, type Need } from '@etoile/assets';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { director } from './director.ts';
 import { Button, Toggle } from '../ui/controls.tsx';
@@ -25,8 +25,8 @@ export function standIn(n: Need): string | undefined {
   return keys.find((k) => k !== n.key && (m[n.kind][k]?.length ?? 0) > 0);
 }
 
-function Row({ n, onCopy, copied }: { n: Need; onCopy: (n: Need) => void; copied: boolean }) {
-  const { manifest: m, vocabulary: v, prompts } = director.provider;
+function Row({ n }: { n: Need }) {
+  const { manifest: m } = director.provider;
   const entries = m[n.kind][n.key] ?? [];
   const thumb = n.kind === 'bg' ? entries[0]?.thumb : undefined;
   const instead = entries.length ? undefined : standIn(n);
@@ -42,14 +42,7 @@ function Row({ n, onCopy, copied }: { n: Need; onCopy: (n: Need) => void; copied
           <span className="asset-state">
             {instead ? t('assets.instead', { name: instead }) : t(n.kind === 'bg' ? 'assets.gradient' : n.kind === 'fx' ? 'assets.banner' : 'assets.silent')}
           </span>
-          <details className="asset-prompt">
-            <summary>{t('assets.prompt')}</summary>
-            <p>{t('assets.upload', { folder: `raw_assets/${n.kind}/`, name: `${n.key}.${EXT[n.kind]}` })}</p>
-            <p className="prompt-text">{promptFor(n.kind, n.key, v, prompts)}</p>
-          </details>
-          <Button variant="secondary" className="asset-copy" onClick={() => onCopy(n)}>
-            {copied ? t('assets.copied') : t('assets.copy')}
-          </Button>
+          <span className="asset-upload">{t('assets.upload', { folder: `raw_assets/${n.kind}/`, name: `${n.key}.${EXT[n.kind]}` })}</span>
         </>
       )}
     </li>
@@ -58,19 +51,11 @@ function Row({ n, onCopy, copied }: { n: Need; onCopy: (n: Need) => void; copied
 
 /** The asset status screen of the settings. @see docs/12_assets.md §7 */
 export function AssetStatus({ onBack }: { onBack: () => void }) {
-  const { manifest: m, vocabulary: v, scenes, prompts } = director.provider;
+  const { manifest: m, vocabulary: v, scenes } = director.provider;
   const [onlyMissing, setOnlyMissing] = useState(true);
-  const [copied, setCopied] = useState<string | null>(null);
   const byScene = useMemo(() => sceneNeeds(v, scenes), [v, scenes]);
   const all = useMemo(() => allNeeds(v, scenes), [v, scenes]);
   const required = all.filter((n) => !n.optional);
-  const copy = (n: Need) => {
-    const text = promptFor(n.kind, n.key, v, prompts);
-    void navigator.clipboard?.writeText(text).then(
-      () => setCopied(`${n.kind}:${n.key}`),
-      () => setCopied(null),
-    );
-  };
   return (
     <section className="asset-status ds-asset-status" aria-label={t('assets.heading')}>
       <h2>{t('assets.heading')}</h2>
@@ -97,7 +82,7 @@ export function AssetStatus({ onBack }: { onBack: () => void }) {
             </summary>
             <ul className="ds-rowcards">
               {req.map((n) => (
-                <Row key={`${n.kind}:${n.key}`} n={n} onCopy={copy} copied={copied === `${n.kind}:${n.key}`} />
+                <Row key={`${n.kind}:${n.key}`} n={n} />
               ))}
             </ul>
             {opt.length > 0 && (
@@ -105,7 +90,7 @@ export function AssetStatus({ onBack }: { onBack: () => void }) {
                 <summary>{t('assets.optional', { n: opt.length })}</summary>
                 <ul className="ds-rowcards">
                   {opt.map((n) => (
-                    <Row key={`${n.kind}:${n.key}`} n={n} onCopy={copy} copied={copied === `${n.kind}:${n.key}`} />
+                    <Row key={`${n.kind}:${n.key}`} n={n} />
                   ))}
                 </ul>
               </details>

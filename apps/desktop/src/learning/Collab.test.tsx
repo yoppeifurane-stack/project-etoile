@@ -92,25 +92,20 @@ describe('collab tickets (T12-08)', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'この案で依頼書を作る' }));
     await screen.findByText('依頼書を作りました');
     await waitFor(() => expect(screen.queryByText('コラボ依頼券 1枚')).toBeNull());
-    // The new request's sheet opens (T12-09): no base pictures yet, the prompt can still be copied.
+    // The new request's sheet opens (T12-09): no base pictures yet; a short line of the picture wanted (T16-02).
     const sheet = await screen.findByRole('dialog', { name: 'コラボ依頼書' });
     expect(within(sheet).getByText('クロエ × ミオ「優勝の紙吹雪」')).toBeTruthy();
     expect(within(sheet).getAllByText('基本絵がまだありません')).toHaveLength(2);
-    expect((within(sheet).getByRole('button', { name: '参考画像を書き出す' }) as HTMLButtonElement).disabled).toBe(true);
-    await waitFor(() => expect((within(sheet).getByRole('button', { name: 'プロンプトをコピー' }) as HTMLButtonElement).disabled).toBe(false));
-    // The full prompt in a sheet of its own (T12-11: paged, nothing scrolls on a phone).
-    fireEvent.click(within(sheet).getByRole('button', { name: 'プロンプト（英語）' }));
-    const prompt = await screen.findByRole('dialog', { name: 'プロンプト（英語）' });
-    expect(within(prompt).getByText('PROMPT chloe mio')).toBeTruthy();
-    fireEvent.click(within(prompt).getByRole('button', { name: '閉じる' }));
-    expect(screen.queryByRole('dialog', { name: 'プロンプト（英語）' })).toBeNull();
+    expect(await within(sheet).findByText('こんな絵：クロエとミオの「優勝の紙吹雪」（カフェ）。私服、自撮り、腰から上')).toBeTruthy();
+    expect(within(sheet).queryByRole('button', { name: '参考画像を書き出す' })).toBeNull();
+    expect(within(sheet).queryByRole('button', { name: 'プロンプト（英語）' })).toBeNull();
+    expect(within(sheet).getByRole('button', { name: '説明をコピー' })).toBeTruthy();
     expect(within(sheet).getByText(/collab_1\.png/)).toBeTruthy();
     const input = within(sheet).getByLabelText('画像を取り込む') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File([png(768, 1024) as Uint8Array<ArrayBuffer>], 'IMG_0001.PNG')] } });
     await within(sheet).findByText('絵を取り込みました');
     expect(within(sheet).getByRole('img', { name: '完成したコラボの絵' })).toBeTruthy();
     expect((await api.collab()).requests[0]!.artHash).toMatch(/^[0-9a-f]{64}$/);
-    expect((await api.collab()).requests[0]!.prompt).toBe('PROMPT chloe mio');
     fireEvent.click(within(sheet).getByRole('button', { name: '閉じる' }));
     const v = await api.collab();
     expect(v.tickets).toHaveLength(0);

@@ -1,8 +1,8 @@
 /**
  * The visual status (docs/11 §4.2, §5.2, §7.2, §9.2; T3-13), a sub-screen of the roster: every
  * player's face with badges, the least done first; bulk import with the confirmation list; the
- * team style and uniform description for the prompts (with the team sheet); the missing pictures
- * (given again) and the pictures this save does not use.
+ * missing pictures (given again) and the pictures this save does not use. (The team style for the
+ * prompts and the team sheet went in T16-02.)
  * @see docs/11_art_pipeline.md §4.2, §5.2, §7.2, §9.2
  */
 import { useEffect, useState, type DragEvent } from 'react';
@@ -11,15 +11,12 @@ import {
   DEFAULT_FOCAL,
   checkDuplicates,
   checkImage,
-  defaultUniformNote,
   initialCrops,
   inspectImage,
   matchArtFiles,
-  teamSheet,
   variantAllowed,
   type ArtMatch,
   type ArtSlot,
-  type PromptLang,
 } from '@etoile/core';
 import type { VisualSettings, VisualSlotInput } from '@etoile/persistence';
 import type { VisualStatusData, VisualStatusRow } from '../ipc/protocol.ts';
@@ -28,7 +25,6 @@ import { useAssistantPresets } from '../help/assistantArt.ts';
 import { tk } from './parts.tsx';
 import { useArt, type ArtAsset } from '../art/library.ts';
 import { ArtImage } from '../art/ArtImage.tsx';
-import { copyText } from '../art/PromptHelper.tsx';
 import { PlayerPicture } from './Portrait.tsx';
 import { readBytes } from './VisualTab.tsx';
 import { variantText } from './BulkAdd.tsx';
@@ -82,13 +78,10 @@ export function VisualStatus({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [settings, setSettings] = useState<VisualSettings>(data.settings);
-  const [sheetLang, setSheetLang] = useState<PromptLang>('ja');
   const [library, setLibrary] = useState<ArtAsset[] | null>(null);
   const [missing, setMissing] = useState<string[]>([]);
   const [over, setOver] = useState(false);
 
-  useEffect(() => setSettings(data.settings), [data.settings]);
   // Which pictures of this save are missing from the library, and which the save does not use.
   useEffect(() => {
     let live = true;
@@ -307,63 +300,6 @@ export function VisualStatus({
           </li>
         ))}
       </ul>
-
-      <section className="card" aria-label={t('team.heading')}>
-        <h3>{t('team.heading')}</h3>
-        <label className="block">
-          {t('team.style')}
-          <textarea
-            rows={3}
-            value={settings.teamStyle}
-            placeholder={t('team.stylePlaceholder')}
-            onChange={(e) => setSettings({ ...settings, teamStyle: e.target.value })}
-          />
-        </label>
-        <label className="block">
-          {t('team.uniform')}
-          <input
-            value={settings.uniformNote}
-            placeholder={defaultUniformNote(data.club.colors, 'en')}
-            onChange={(e) => setSettings({ ...settings, uniformNote: e.target.value })}
-          />
-        </label>
-        <div className="toolbar">
-          <Button
-            variant="primary"
-            disabled={busy}
-            onClick={() =>
-              void run(async () => {
-                await actions.saveSettings(settings);
-                setMessage(t('team.saved'));
-              })
-            }
-          >
-            {t('team.save')}
-          </Button>
-          <Segmented<PromptLang>
-            label={t('prompt.template.lang')}
-            value={sheetLang}
-            options={[
-              { id: 'ja', label: t('prompt.lang.ja') },
-              { id: 'en', label: t('prompt.lang.en') },
-            ]}
-            onChange={setSheetLang}
-          />
-          <Button
-            onClick={async () => {
-              const ok = await copyText(
-                teamSheet(
-                  { teamName: data.club.name, colors: data.club.colors, ...settings },
-                  sheetLang,
-                ),
-              );
-              setMessage(t(ok ? 'team.sheetCopied' : 'prompt.copyFailed'));
-            }}
-          >
-            {t('team.sheet')}
-          </Button>
-        </div>
-      </section>
 
       <section className="card" aria-label={t('status.missing')}>
         <h3>{t('status.missing')}</h3>
