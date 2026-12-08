@@ -116,7 +116,8 @@ import { PlayerDetail } from './players/PlayerDetail.tsx';
 import type { VisualActions } from './players/VisualTab.tsx';
 import { VisualStatus } from './players/VisualStatus.tsx';
 import { saveMainFromFile } from './players/BulkAdd.tsx';
-import { useArt } from './art/library.ts';
+import { freshHashes, unlockOf, useUnlock } from './ui/unlock.tsx';
+import { useArt, wholeUrl } from './art/library.ts';
 import { refreshHomeCollab } from './home/background.ts';
 import { AlbumCollabContext, type AlbumCollabApi } from './album/AlbumCollab.tsx';
 import { SceneCharactersContext } from './album/ScenePhotos.tsx';
@@ -336,6 +337,7 @@ export function App({
     [jobs],
   );
   const art = useArt();
+  const unlock = useUnlock();
   // The assets the user imported (AS-13): first for their key in every scene.
   useUserAssets(art);
   // The home's collaboration art (T12-10): today's picture and the fixed one, from learning.db.
@@ -355,8 +357,13 @@ export function App({
         };
         a = {
           load: async () => (await jobs.run({ kind: 'visual', player })).data,
-          save: async (slots) =>
-            after((await jobs.run({ kind: 'saveVisual', player, slots })).data),
+          save: async (slots) => {
+            // T21-02: a picture the character never had opens at the UNLOCK tier.
+            const before = (await jobs.run({ kind: 'visual', player })).data.history;
+            const d = await after((await jobs.run({ kind: 'saveVisual', player, slots })).data);
+            unlock(unlockOf(freshHashes(before, slots).map((h) => wholeUrl(art, h))));
+            return d;
+          },
           restore: async (slot, version) =>
             after((await jobs.run({ kind: 'restoreVisual', player, slot, version })).data),
           clear: async () => after((await jobs.run({ kind: 'clearVisual', player })).data),
@@ -367,7 +374,7 @@ export function App({
       }
       return a;
     };
-  }, [jobs]);
+  }, [jobs, art, unlock]);
   /** The working file holds a game (title 「つづきから」). */
   const [resumable, setResumable] = useState<string | null>(null);
 
@@ -1321,6 +1328,7 @@ export function App({
                 memorialActions={{
                   onImage: async (id, hash) => {
                     setMemorials((await jobs.run({ kind: 'setMemorialImage', id, hash })).data);
+                    unlock(unlockOf([wholeUrl(art, hash)]));
                     setAlbum((await jobs.run({ kind: 'album' })).data);
                   },
                   onStage: async (id) => setMemorials((await jobs.run({ kind: 'setStageMemorial', id })).data),

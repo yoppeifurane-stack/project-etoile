@@ -283,6 +283,7 @@
   - `ui/feel.ts` の `feel(event)`：音（合成音は `playSe`、ジングルの出来事は `director.soundEvent`＝取り込んだ素材か合成音）と振動（`haptics.ts`。強さ LIGHT・MEDIUM・STRONG・SUCCESS を足し、勉強会の RIGHT・TOAST はそのまま）。消音なら音なし（振動は「振動」の設定だけに従う）、「タップの音」オフならタップ（tap・decide）だけ音なし。設定「タップの音」は音量の設定に（既定オン）。
   - 共通部品（`Button`・`CommandTile`・`ChoiceButton`・`Tabs`・`Segmented`）は `tapProps` で pointerdown に1回、キーボードの click（detail 0）に1回。使えない部品は鳴らない。`data-feel` を付け、画面全体のタップの音（T12-02、`audio/index.ts`）はそれを避ける（共通部品でないボタンは今までどおり）。主ボタンには `data-primary`（T18-04 の数え方）。
   - `ui/CountUp.tsx`（T11-05 の数え上げに from と格を足した）、`ui/Ceremony.tsx`（小・中・大・開放。小と中は自分で閉じ、大と開放はタップで閉じる）、`ui/motion/`（`reducedMotion`・揺れ `shake`・紙吹雪 `Confetti`・光 `Flash`・ゆっくり寄る `fx-zoom`・呼吸 `fx-breathe`・光が走る `fx-shine`）。勉強会の揺れ・光・紙吹雪はここから使う（見た目は同じ）。
+  - `ui/unlock.tsx`（T21-02）：絵の取り込みの開放の儀式。アプリ全体に1つの `UnlockHost` が出し、取り込み口（選手・スタッフの絵の保存、記念絵、場面の写真、勉強会の写真、コラボの絵）は `useUnlock()` に最初の絵の URL と枚数を渡す。2枚以上は「n 枚の絵も、いっしょに」を数え上げる。新しい絵は `freshHashes`（保存前の履歴にない絵だけ）。
   - **判断**：タップの振動は共通部品の全部に入るので、勉強会でも「次へ」を押すと軽く振動する（T17 の UI テストは勉強会の演出の振動だけを比べるようにした）。主・金のボタンの音は今までどおり「決定」（decide）。
 
 **見本の2画面（Phase 18）**

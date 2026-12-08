@@ -29,13 +29,15 @@ export interface CeremonyProps {
   /** The picture of an UNLOCK (a url). */
   readonly art?: string;
   readonly artAlt?: string;
+  /** The words after the count of an UNLOCK (「ほか n 枚」: the rest of the pictures taken in at once). */
+  readonly unit?: ReactNode;
   /** Felt already by the screen (no second sound). */
   readonly silent?: boolean;
   readonly onClose: () => void;
 }
 
 /** A moment's ceremony, shown by its tier. @see docs/06 §3.3 */
-export function Ceremony({ event, title, from = 0, to, art, artAlt = '', silent = false, onClose }: CeremonyProps) {
+export function Ceremony({ event, title, from = 0, to, art, artAlt = '', unit, silent = false, onClose }: CeremonyProps) {
   const tier = feelTier(event);
   const still = reducedMotion();
   const felt = useRef(false);
@@ -82,6 +84,12 @@ export function Ceremony({ event, title, from = 0, to, art, artAlt = '', silent 
       {art && <img className={`ceremony-art${still ? '' : ` ${MOTION_CLASS.zoom}`}`} src={art} alt={artAlt} draggable={false} />}
       {!still && <div className={`ceremony-light ${MOTION_CLASS.shine}`} aria-hidden="true" />}
       {title && <p className="ceremony-title">{title}</p>}
+      {count && (
+        <p className="ceremony-more">
+          <span className="big-num">{count}</span>
+          {unit}
+        </p>
+      )}
       <p className="ceremony-tap">{t('ceremony.tap')}</p>
     </div>
   );

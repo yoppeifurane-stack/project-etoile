@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { SceneCatalog } from '../ipc/protocol.ts';
 import { useArt, type StudyPhoto } from '../art/library.ts';
+import { unlockOf, useUnlock } from '../ui/unlock.tsx';
 import { ImageViewer, type ViewerItem } from '../art/ImageViewer.tsx';
 import { readBytes } from '../players/VisualTab.tsx';
 import { t } from '../i18n/index.ts';
@@ -27,18 +28,20 @@ export function studyTiersShown(cap: number): number[] {
 }
 
 /** Takes in photos for one character and tier (numbered on from the last); how many came in. */
-async function addStudyPhotos(lib: ReturnType<typeof useArt>, files: readonly File[], key: string, tier: number): Promise<{ added: number; failed: string[] }> {
+async function addStudyPhotos(lib: ReturnType<typeof useArt>, files: readonly File[], key: string, tier: number): Promise<{ added: number; failed: string[]; urls: string[] }> {
   let added = 0;
   const failed: string[] = [];
+  const urls: string[] = [];
   for (const f of files) {
     try {
-      await lib.studyImport(await readBytes(f), key, tier, undefined, new Date().toISOString());
+      const photo = await lib.studyImport(await readBytes(f), key, tier, undefined, new Date().toISOString());
+      urls.push(lib.studyUrl(photo.hash));
       added++;
     } catch (e) {
       failed.push(`${f.name}: ${String(e)}`);
     }
   }
-  return { added, failed };
+  return { added, failed, urls };
 }
 
 /** The album's 「勉強会の写真」 tab (docs/11 §13). */
@@ -178,12 +181,14 @@ function StudyAddSheet({
   onAdded: (n: number) => void;
 }) {
   const lib = useArt();
+  const unlock = useUnlock();
   const [key, setKey] = useState(initial.key);
   const [tier, setTier] = useState(String(initial.tier));
   const [note, setNote] = useState<string | null>(null);
   const take = async (files: File[]) => {
     const r = await addStudyPhotos(lib, files, key, Number(tier));
     setNote([t('scenePhoto.added', { n: r.added }), ...r.failed].join(' '));
+    unlock(unlockOf(r.urls));
     if (r.added > 0) onAdded(r.added);
   };
   return (

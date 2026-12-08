@@ -2641,5 +2641,7 @@
   "book.wish": "こんな絵：{name}の{what}",
   "book.more": "ほか {n}か所",
   "book.title": "{name}の図鑑",
-  "book.open": "{name}の図鑑 {filled}/{places}"
+  "book.open": "{name}の図鑑 {filled}/{places}",
+  "unlock.title": "新しい絵",
+  "unlock.more": "枚の絵も、いっしょに"
 }
