@@ -447,10 +447,6 @@ async function main() {
         await page.getByRole('button', { name: 'この案で依頼書を作る' }).click();
         await page.getByRole('dialog', { name: 'コラボ依頼書' }).waitFor({ timeout: 60_000 });
         await check('collab-sheet', false, v.name, v.layout, true);
-        await page.getByRole('button', { name: 'プロンプト（英語）' }).click();
-        await page.getByRole('dialog', { name: 'プロンプト（英語）' }).waitFor({ timeout: 60_000 });
-        await check('collab-prompt', false, v.name, v.layout, true);
-        await page.locator('.collab-prompt .sheet-close').click();
         await page.locator('.collab-sheet input[type=file]').setInputFiles({ name: 'collab_1.png', mimeType: 'image/png', buffer: testPng() });
         await page.locator('.collab-sheet-art').waitFor({ timeout: 60_000 });
         await check('collab-sheet-art', false, v.name, v.layout, true);

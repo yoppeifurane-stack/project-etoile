@@ -3,15 +3,14 @@
  * jingles and effect videos, taken in without file names (on iPhone from Photos or Files) and used
  * before the app's own for their key. Backgrounds as a grid of places by time of day (a page per
  * kind of place, the weather switched above), each cell opening its pictures; sounds and videos by
- * row. The prompts are copied, never sent (rule 8).
+ * row. (The copy-a-prompt button went in T16-02.)
  * @see docs/12_assets.md §10.3
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { promptFor, type AssetKind, type UserAssetRow } from '@etoile/assets';
+import type { AssetKind, UserAssetRow } from '@etoile/assets';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { useArt, type ArtLibrary } from '../art/library.ts';
 import { ImageViewer, type ViewerItem } from '../art/ImageViewer.tsx';
-import { copyText } from '../art/PromptHelper.tsx';
 import { readBytes } from '../players/VisualTab.tsx';
 import { Button, Picker, Segmented } from '../ui/controls.tsx';
 import { Tabs } from '../ui/Tabs.tsx';
@@ -195,15 +194,6 @@ function KeySheet({ kind, assetKey, rows, onClose, onChanged }: { kind: AssetKin
         {mine.length > 0 && (
           <Button variant="secondary" className="asset-reset" onClick={() => void reset()}>
             {t('assetLib.reset')}
-          </Button>
-        )}
-        {mine.length === 0 && app.length === 0 && (
-          <Button
-            variant="secondary"
-            className="asset-prompt-copy"
-            onClick={() => void copyText(promptFor(kind, assetKey, p.vocabulary, p.prompts)).then((ok) => setNote(t(ok ? 'assetLib.copied' : 'assetLib.copyFailed')))}
-          >
-            {t('assetLib.copyPrompt')}
           </Button>
         )}
       </div>

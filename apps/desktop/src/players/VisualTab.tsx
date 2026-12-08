@@ -2,7 +2,7 @@
  * The player detail's visual tab (docs/11 §4.1, §9.1; T3-12): the slots and their pictures, one
  * picture imported at a time (file or drag and drop) with the automatic check, the crop editor,
  * previews as the screens show them, the history and the way back to the generated portrait.
- * The appearance profile and the prompt helper (T3-13) follow; bulk import is in the roster's
+ * The appearance profile (T3-13) follows (the prompt helper went in T16-02); bulk import is in the roster's
  * visual status (docs/11 §9.2).
  * @see docs/11_art_pipeline.md §2, §4.1, §8, §9.1
  */
@@ -27,7 +27,6 @@ import { CropEditor, type CropDraft } from '../art/CropEditor.tsx';
 import { PlayerCard } from './PlayerCard.tsx';
 import { PlayerPicture } from './Portrait.tsx';
 import { AppearanceEditor } from './AppearanceEditor.tsx';
-import { PromptHelper } from '../art/PromptHelper.tsx';
 import { CARD_PX, FEED_ICON, ROSTER_ICON, mainSlots, prepareMain } from '../art/slots.ts';
 import { BulkAdd, targetText } from './BulkAdd.tsx';
 import { ImageViewer, type ViewerItem } from '../art/ImageViewer.tsx';
@@ -407,20 +406,6 @@ export function VisualTab({
         memo={data.profile.memo}
         editable={data.editable}
         onSave={(a, memo) => run(async () => setData(await actions.saveAppearance(a, memo)))}
-      />
-      <PromptHelper
-        input={{
-          teamStyle: data.settings.teamStyle,
-          uniformNote: data.settings.uniformNote,
-          teamName: club.name,
-          colors: club.colors,
-          age: p.age,
-          position: p.position,
-          jersey: p.jersey,
-          appearance: data.profile.appearance,
-          memo: data.profile.memo,
-          personality: data.profile.personality,
-        }}
       />
 
       <section className="card visual-notes" aria-label={t('visual.notes')}>

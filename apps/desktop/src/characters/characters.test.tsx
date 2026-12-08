@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import type { CharactersData } from '../ipc/protocol.ts';
 import { ArtContext, memoryArtLibrary } from '../art/library.ts';
 import { Characters } from './Characters.tsx';
-import { staffPrompt, staffTarget } from './Staff.tsx';
+import { staffTarget } from './Staff.tsx';
 import { pickerValue } from '../ui/testControls.ts';
 
 afterEach(cleanup);
@@ -64,19 +64,10 @@ describe('Characters (T6-08)', () => {
   });
 });
 
-describe('the FACE SHEET (T7-17)', () => {
-  it('a main character has one on her profile; saved with its id', () => {
-    const saved: [string, string][] = [];
-    render(<Characters data={data} album={{ characters: [] }} onFaceSheet={(id, text) => saved.push([id, text])} />);
+describe('no FACE SHEET (T16-02)', () => {
+  it('a main character\'s profile has no FACE SHEET box', () => {
+    render(<Characters data={data} album={{ characters: [] }} />);
     fireEvent.click(screen.getByRole('button', { name: /ソフィー/ }));
-    const box = screen.getByRole('textbox', { name: 'FACE SHEET（顔の設定）' });
-    const save = screen.getByRole('button', { name: '保存' }) as HTMLButtonElement;
-    expect(save.disabled).toBe(true);
-    fireEvent.change(box, { target: { value: 'soft oval face' } });
-    fireEvent.click(save);
-    expect(saved).toEqual([['sophie', 'soft oval face']]);
-    fireEvent.click(screen.getByRole('button', { name: '一覧に戻る' }));
-    fireEvent.click(screen.getByRole('button', { name: /ルアナ/ }));
     expect(screen.queryByRole('textbox', { name: 'FACE SHEET（顔の設定）' })).toBeNull();
   });
 });
@@ -100,12 +91,11 @@ describe('the staff: the assistant GM (T9-08)', () => {
     expect(staffTarget('IMG_0001.png')).toBeUndefined();
   });
 
-  it('her pictures: added by name and by shape, listed with their names, used for her face, taken off; the FACE SHEET saved as hers', async () => {
+  it('her pictures: added by name and by shape, listed with their names, used for her face, taken off', async () => {
     const lib = memoryArtLibrary();
-    const saved: [string, string][] = [];
     render(
       <ArtContext.Provider value={lib}>
-        <Characters data={data} album={{ characters: [] }} onFaceSheet={(id, text) => saved.push([id, text])} />
+        <Characters data={data} album={{ characters: [] }} />
       </ArtContext.Provider>,
     );
     expect(screen.getByRole('heading', { name: 'スタッフ' })).toBeTruthy();
@@ -135,13 +125,8 @@ describe('the staff: the assistant GM (T9-08)', () => {
     await screen.findByText('取り込んだ画像（0枚）');
     expect(await lib.presets('assistant')).toEqual([]);
 
-    fireEvent.change(screen.getByRole('textbox', { name: 'FACE SHEET（顔の設定）' }), { target: { value: 'narrow face, freckles' } });
-    fireEvent.click(screen.getByRole('button', { name: '保存' }));
-    expect(saved).toEqual([['assistant', 'narrow face, freckles']]);
-    // T7-27: 20, a short copper bob, green eyes, gold star earrings, no glasses; the FACE SHEET after.
-    const prompt = staffPrompt('narrow face, freckles');
-    expect(prompt).toMatch(/adult woman aged 20.*short copper bob hair, green eyes.*small gold star stud earrings.*royal purple, white and gold.*narrow face, freckles, upper body, 3:4, clean background$/);
-    expect(prompt).not.toMatch(/glasses/);
+    // No FACE SHEET and no prompt for her any more (T16-02).
+    expect(screen.queryByRole('textbox', { name: 'FACE SHEET（顔の設定）' })).toBeNull();
   });
 
   it('her face frames: the editor opens on a new base picture and again from it; saved as her icon and card', async () => {

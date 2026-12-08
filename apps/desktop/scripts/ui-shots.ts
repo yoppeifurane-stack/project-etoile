@@ -301,8 +301,8 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await page.getByRole('button', { name: '学習の最初へ' }).click();
   });
 
-  // Collab (T12-08–T12-10): a ticket from the dev server's hook, its cards, a request's sheet and its
-  // prompt, a picture taken in, the list, today's picture big, the album's collab tab.
+  // Collab (T12-08–T12-10): a ticket from the dev server's hook, its cards, a request's sheet (the
+  // short line, T16-02), a picture taken in, the list, today's picture big, the album's collab tab.
   await step('collab', async () => {
     const dev = (f: string) => page.evaluate((name) => (globalThis as unknown as Record<string, Record<string, (n?: number) => Promise<unknown>>>)['__etoileDev']?.[name]?.(1), f);
     await dev('grantCollabTickets');
@@ -330,9 +330,6 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await page.getByRole('button', { name: 'この案で依頼書を作る' }).click();
     await page.getByRole('dialog', { name: 'コラボ依頼書' }).waitFor({ timeout: 60_000 });
     await shot('collab-sheet');
-    await page.getByRole('button', { name: 'プロンプト（英語）' }).click();
-    await shot('collab-prompt');
-    await page.locator('.collab-prompt .sheet-close').click();
     await page.locator('.collab-sheet input[type=file]').setInputFiles({ name: 'collab_1.png', mimeType: 'image/png', buffer: testPng() });
     await page.locator('.collab-sheet-art').waitFor({ timeout: 60_000 });
     await shot('collab-sheet-art');
@@ -443,7 +440,7 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
   });
 
   // The intimate spots (Phase 13, T13-05): opened by the dev hook (fan service 3, the mains at level 4,
-  // recovery Lv4); the invitations, the scene without a photo, making one (the prompt), a photo taken
+  // recovery Lv4); the invitations, the scene without a photo, making one (the short line, T16-02), a photo taken
   // in, the scene's choices, then the album's scene photos.
   await step('intimate', async () => {
     await page.evaluate(() => (globalThis as unknown as Record<string, Record<string, () => Promise<unknown>>>)['__etoileDev']?.['openIntimateSpots']?.());
@@ -475,11 +472,6 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await page.locator('.scene-photo-sheet').waitFor({ timeout: 30_000 });
     await page.waitForTimeout(500);
     await shot('venue-make-photo');
-    await page.getByRole('button', { name: 'プロンプトを見る' }).click();
-    await page.locator('.scene-prompt').waitFor({ timeout: 30_000 });
-    await shot('venue-prompt');
-    await page.keyboard.press('Escape');
-    await page.waitForTimeout(200);
     await page.locator('.scene-photo-sheet input[type=file]').setInputFiles({ name: 'IMG_0001.png', mimeType: 'image/png', buffer: testPng() });
     await page.locator('.stage-scene-photo').waitFor({ timeout: 30_000 });
     await shot('venue-scene-photo');

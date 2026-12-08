@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AssetStatus, standIn } from './AssetStatus.tsx';
 import ja from '../i18n/ja.json';
@@ -7,20 +7,17 @@ import scenes from '../../../../content/assets/scenes.json';
 afterEach(cleanup);
 
 describe('the asset status screen (AS-10)', () => {
-  it('lists the scenes with the missing names, what is shown instead, and copies a prompt', async () => {
-    const writeText = vi.fn(async () => {});
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+  it('lists the scenes with the missing names, what is shown instead, and where to upload them', () => {
     const onBack = vi.fn();
     render(<AssetStatus onBack={onBack} />);
     expect(screen.getByRole('region', { name: '素材の状況' })).toBeTruthy();
-    // the stage is open: its missing backgrounds with a prompt and a copy button
+    // the stage is open: its missing backgrounds with the upload place, no prompt (T16-02)
     const stage = screen.getByText('舞台').closest('details')!;
     expect(stage.textContent).toContain('office_day');
     expect(stage.textContent).toContain('グラデーション');
-    const copy = stage.querySelectorAll('button')[0]!;
-    fireEvent.click(copy);
-    await waitFor(() => expect(writeText).toHaveBeenCalled());
-    expect(String((writeText.mock.calls[0] as unknown[])[0])).toContain('No people, no text, no logos');
+    expect(stage.textContent).toContain('raw_assets/bg/');
+    expect(stage.querySelector('button')).toBeNull();
+    expect(stage.textContent).not.toContain('No people, no text, no logos');
     // T12-16: 「only the missing」 is a toggle (no checkbox); the rows are row cards.
     expect(document.querySelector('.asset-status input[type="checkbox"]')).toBeNull();
     expect(stage.querySelector('li.ds-rowcard')).toBeTruthy();
