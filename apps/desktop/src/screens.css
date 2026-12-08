@@ -3630,8 +3630,26 @@
   align-items: center;
   gap: 4px 6px;
 }
+.home-rec .ds-btn-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+.home-rec-body {
+  flex: 1 1 auto;
+  max-width: 100%;
+  overflow: hidden;
+}
+.home-rec-main {
+  max-width: 100%;
+}
+/* T19-07: the label never runs out of the button (ellipsis on a narrow phone). */
 .home-rec-main b {
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  max-width: 100%;
 }
 .home-rec-chip {
   padding: 0 6px;

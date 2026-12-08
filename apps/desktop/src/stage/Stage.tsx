@@ -580,9 +580,9 @@ export function Stage({
               key={a}
               icon={a === 'OUTING' ? (data.settings.romance === 0 ? 'walk' : 'heart') : ACTION_ICON[a]}
               tone={a === 'OUTING' && data.settings.romance !== 0 ? 'heart' : a === 'VENUE' ? 'heart' : 'violet'}
-              label={a === 'OUTING' ? outingLabel : t(`day.action.${a}`)}
+              label={a === 'OUTING' ? outingLabel : a === 'TALK' && tilePreview(a, topics?.state.held.length, data.shortTalk).short ? t('day.action.TALK_SHORT') : t(`day.action.${a}`)}
               disabled={locked || (a === 'OUTING' && !data.outing?.partners.length) || (a === 'VENUE' && !data.venues)}
-              {...(previewWords(tilePreview(a, topics?.state.held.length, data.shortTalk)).length ? { note: previewWords(tilePreview(a, topics?.state.held.length, data.shortTalk)).join(' ') } : {})}
+              {...(previewWords(tilePreview(a, topics?.state.held.length, data.shortTalk), true).length ? { note: previewWords(tilePreview(a, topics?.state.held.length, data.shortTalk), true).join(' ') } : {})}
               onClick={press(() => need(a, () => (a === 'OUTING' ? setInviting('outing') : a === 'VENUE' ? setInviting('venue') : onAction(a))))}
             />
           ))}

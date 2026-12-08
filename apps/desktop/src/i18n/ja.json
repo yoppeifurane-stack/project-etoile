@@ -1544,6 +1544,7 @@
   "day.kind.PRESEASON_GAME": "プレシーズンの試合",
   "day.actions": "何をする？",
   "day.action.TALK": "会話",
+  "day.action.TALK_SHORT": "短い会話",
   "day.action.OUTING": "外出・デート",
   "day.action.COACHING": "自主トレ指導",
   "day.action.FRENCH": "フランス語",
@@ -2567,7 +2568,7 @@
   "home.rec.GAME_PREP": "作戦を確認する",
   "home.rec.TALK": "{name}と話す",
   "home.rec.OUTING": "{name}を誘う",
-  "home.rec.STUDY": "フランス語で話題を増やす",
+  "home.rec.STUDY": "話題を増やす",
   "home.rec.REST": "休む",
   "home.rec.NEXT": "次の予定へ",
   "home.rec.why.EVENT": "今日の出来事です。",
@@ -2578,7 +2579,7 @@
   "home.rec.why.GAME_PREP": "明日は試合。作戦を確かめましょう。",
   "home.rec.why.TALK": "{name}と、もう少しで仲が深まりそうです。",
   "home.rec.why.OUTING": "{name}と、もう少しで仲が深まりそうです。",
-  "home.rec.why.STUDY": "話題が足りません。単語で増やしましょう。",
+  "home.rec.why.STUDY": "単語で話題を増やしましょう。",
   "home.rec.why.REST": "チームが疲れています。",
   "home.rec.why.NEXT_SLOT": "急ぎの用はありません。",
   "home.rec.why.NEXT": "次の予定へ進みましょう。",
@@ -2587,6 +2588,7 @@
   "home.pv.affinity.L": "♡大",
   "home.pv.knack": "コツ",
   "home.pv.short": "今日の短い会話 {left}/{perDay}",
+  "home.pv.shortTile": "今日 {left}/{perDay}",
   "learn.dayWallet": "今日 +{n}/{cap}・財布 {pt}ポイント",
   "learn.etoile": "エトワール {n}"
 }

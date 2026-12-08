@@ -67,10 +67,13 @@ export function tilePreview(a: PreviewAction, held: number | undefined, shortTal
   return a === 'TALK' ? talkPreview(RECOMMEND_CONFIG, held, shortTalk) : actionPreview(a, RECOMMEND_CONFIG, held !== undefined);
 }
 
-/** The preview's words, short: 「話題 1」「親密 小」「コツ」「今日の短い会話 1/1」. */
-export function previewWords(p: ActionPreview): string[] {
+/**
+ * The preview's words, short: 「話題 1」「親密 小」「コツ」「今日の短い会話 1/1」. On a tile (`tile`), whose
+ * own word says 「短い会話」 (T19-07), the short talk's is 「今日 1/1」 so that it fits a phone's tile.
+ */
+export function previewWords(p: ActionPreview, tile = false): string[] {
   return [
-    ...(p.short ? [t('home.pv.short', { left: p.short.left, perDay: p.short.perDay })] : []),
+    ...(p.short ? [t(tile ? 'home.pv.shortTile' : 'home.pv.short', { left: p.short.left, perDay: p.short.perDay })] : []),
     ...(p.topics > 0 ? [t('topics.cost', { n: p.topics })] : []),
     ...(p.affinity ? [t(`home.pv.affinity.${p.affinity}` as MessageKey)] : []),
     ...(p.knack ? [t('home.pv.knack')] : []),

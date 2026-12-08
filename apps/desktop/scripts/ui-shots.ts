@@ -210,7 +210,22 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
   await settle();
   await readGuide();
   await settle();
+  // T19-07: the club's first chapter (its BIG ceremony, T19-02) when it plays now; closed by a tap.
+  if ((await page.locator('.ceremony-big').count()) > 0) {
+    await shot('chapter-ceremony');
+    await page.locator('.ceremony-big').first().click().catch(() => {});
+    await page.waitForTimeout(400);
+  }
   await shot('stage-day');
+  // T19-07: the goals' band opens the goals (today, this week, this season, T19-01).
+  await step('goals', async () => {
+    if ((await page.locator('.home-goal').count()) === 0) return;
+    await page.locator('.home-goal').first().click();
+    await page.locator('.goals-sheet').waitFor({ timeout: 5_000 });
+    await shot('goals');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+  });
 
   // Every section, its tabs, and the panels in them.
   for (const sec of SECTIONS) {
