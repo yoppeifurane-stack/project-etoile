@@ -380,7 +380,7 @@ describe('the short talk (T19-04, docs/02 §17.2)', () => {
   };
   it('no topic: the talk tile tells of today’s short talk, its affinity smaller; it goes on', () => {
     const h = show(0, 1);
-    const tile = screen.getByRole('button', { name: /会話.*今日の短い会話 1\/1/ });
+    const tile = screen.getByRole('button', { name: /短い会話 今日 1\/1/ });
     expect(tile.textContent).not.toMatch(/話題 1/);
     fireEvent.click(tile);
     expect(h.onAction).toHaveBeenCalledWith('TALK');
