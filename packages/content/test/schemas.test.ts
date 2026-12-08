@@ -194,6 +194,23 @@ describe('RoutesFileSchema (docs/03 §6.1)', () => {
     ]);
   });
 
+  it('a sight adjust is a quicker route that has none itself (T20-05)', () => {
+    const r = routesExample();
+    const [slant, go, bubble] = r.routes;
+    valid(RoutesFileSchema, { ...r, routes: [slant, { ...go, sightAdjust: slant!.id }, bubble] });
+    for (const to of ['NOPE', bubble!.id, go!.id])
+      invalid(RoutesFileSchema, { ...r, routes: [slant, { ...go, sightAdjust: to }, bubble] }, [
+        'routes',
+        1,
+        'sightAdjust',
+      ]);
+    invalid(
+      RoutesFileSchema,
+      { ...r, routes: [{ ...slant, sightAdjust: go!.id }, go, bubble] },
+      ['routes', 0, 'sightAdjust'],
+    );
+  });
+
   it('screens say how many linemen block; other routes do not (T1-11)', () => {
     const r = routesExample();
     const [slant, go, bubble] = r.routes;

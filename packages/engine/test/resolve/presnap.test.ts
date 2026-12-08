@@ -8,9 +8,11 @@ import {
   createRng,
   dmath,
   hotRouteFor,
+  hotRouteOf,
   initialState,
   readDefense,
   resolvePass,
+  sightAdjusted,
   standardTeam,
   type ActiveModifier,
   type GameState,
@@ -109,8 +111,10 @@ describe('blitz read and hot routes (docs/03 §5.5)', () => {
   it('the hot route is the quickest route that is not a screen or a stay-in check', () => {
     const p = play('SG_DBL_SMASH');
     const slot = hotRouteFor(p, call('NICKEL_C0_BLITZ'), pack.routes)!;
+    // Ranked after the sight adjust (T20-05).
     const ready = (s: string) =>
-      pack.routes.find((r) => r.id === p.routes![s as 'X']!.route)!.readyTime;
+      hotRouteOf(pack.routes.find((r) => r.id === p.routes![s as 'X']!.route)!, pack.routes)
+        .readyTime;
     for (const s of Object.keys(p.routes!)) {
       const a = p.routes![s as 'X']!;
       const route = pack.routes.find((r) => r.id === a.route)!;
@@ -121,6 +125,23 @@ describe('blitz read and hot routes (docs/03 §5.5)', () => {
       read('SG_DBL_SMASH', 'NICKEL_C0_BLITZ', BigInt(i)),
     );
     for (const x of r) assert.equal(x.hotRoute, x.blitzRead ? slot : null);
+  });
+
+  it('the hot receiver sight-adjusts to a quicker route; the rest of the play stays (T20-05)', () => {
+    const p = play('EMPTY_FOUR_VERTS');
+    const slot = hotRouteFor(p, call('NICKEL_C0_BLITZ'), pack.routes)!;
+    const before = pack.routes.find((r) => r.id === p.routes![slot]!.route)!;
+    assert.ok(before.sightAdjust, `${before.id} has a sight adjust`);
+    const adjusted = sightAdjusted(p, slot, pack.routes);
+    assert.equal(adjusted.routes![slot]!.route, before.sightAdjust);
+    const after = pack.routes.find((r) => r.id === before.sightAdjust)!;
+    assert.ok(after.readyTime < before.readyTime);
+    for (const s of Object.keys(p.routes!) as 'X'[])
+      if (s !== slot) assert.deepEqual(adjusted.routes![s], p.routes![s]);
+    // A route without one stays as it is.
+    const quick = play('SG_QUICK_SLANT');
+    const q = hotRouteFor(quick, call('NICKEL_C0_BLITZ'), pack.routes)!;
+    assert.equal(sightAdjusted(quick, q, pack.routes), quick);
   });
 
   it('a read blitz slides the protection: +hotPickupBonus on the pickup', () => {

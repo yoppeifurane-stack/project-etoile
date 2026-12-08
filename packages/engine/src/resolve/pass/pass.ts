@@ -36,6 +36,7 @@ import { screenBlocks, type ScreenSetup } from './screen.ts';
 import { disciplineOf, passFouls, type Foul } from '../penalty/penalty.ts';
 import type { RuleSet } from '@etoile/content';
 import { stickToGo, zoneDefenders } from './zone.ts';
+import { sightAdjusted } from '../presnap/presnap.ts';
 
 /** Edge rushers come from outside the tackles (as in the pocket move, §6.7). */
 const isEdgeRusher = (slot: string) => /^(DE_|OLB_|CB)/.test(slot);
@@ -211,7 +212,11 @@ function resolvePassPlay(
   input: PassInput,
   scene: { offense?: Lineup; defense?: Lineup },
 ): PassResult {
-  const { play, call, content, state, balance, rng, situation } = input;
+  const { call, content, state, balance, rng, situation } = input;
+  // Against a read blitz the hot receiver sight-adjusts to a quick route (T20-05).
+  const play = input.hotRoute
+    ? sightAdjusted(input.play, input.hotRoute, content.routes)
+    : input.play;
   const formation = content.formations.find((f) => f.id === play.formation);
   const front = content.fronts.find((f) => f.id === call.front);
   if (!formation || !front) throw new Error(`${play.id} / ${call.id}: unknown formation or front`);

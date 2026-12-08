@@ -92,6 +92,8 @@ export function balanceExample() {
       thirdDownPenalty: 0.6,
       checkdownBonus: 0.3,
       pressureThrowSlack: 0.8,
+      scanNoise: 1.5,
+      scanSlack: -0.9,
       anticipationBase: 0.1,
       anticipationK: 0.004,
       anticipationMax: 0.35,

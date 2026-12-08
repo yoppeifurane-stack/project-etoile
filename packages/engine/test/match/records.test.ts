@@ -84,7 +84,9 @@ describe('play records (docs/03 §13.1)', () => {
   it('a blitz pickup names the back (offense), the rusher (defense) and whether she held (T2-10d)', () => {
     let held = 0;
     let lost = 0;
-    for (const p of snaps) {
+    // Pickups are rare: more games than the other checks (T20-05).
+    const extra = [9n, 10n, 11n, 12n, 13n, 14n, 15n, 16n].flatMap((s) => run(s).plays);
+    for (const p of [...snaps, ...extra.filter((x) => x.kind === 'PASS' && x.offCall)]) {
       const pk = p.players.pickups;
       if (!pk) continue;
       assert.equal(p.kind, 'PASS');
