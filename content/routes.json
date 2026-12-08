@@ -122,7 +122,8 @@
       "zoneBonus": 0,
       "yacBase": 4.5,
       "sideline": false,
-      "isRub": true
+      "isRub": true,
+      "sightAdjust": "SLANT"
     },
     {
       "id": "CHECK",
@@ -152,7 +153,8 @@
       "baseMan": 1.1,
       "zoneBonus": 0.3,
       "yacBase": 2.0,
-      "sideline": false
+      "sideline": false,
+      "sightAdjust": "HITCH"
     },
     {
       "id": "OUT",
@@ -171,7 +173,8 @@
       "baseMan": 1.0,
       "zoneBonus": 0,
       "yacBase": 1.5,
-      "sideline": true
+      "sideline": true,
+      "sightAdjust": "QUICK_OUT"
     },
     {
       "id": "DIG",
@@ -190,7 +193,8 @@
       "baseMan": 1.1,
       "zoneBonus": 0.1,
       "yacBase": 3.0,
-      "sideline": false
+      "sideline": false,
+      "sightAdjust": "SLANT"
     },
     {
       "id": "CROSS",
@@ -205,7 +209,8 @@
       "baseMan": 1.3,
       "zoneBonus": 0,
       "yacBase": 4.0,
-      "sideline": false
+      "sideline": false,
+      "sightAdjust": "SLANT"
     },
     {
       "id": "COMEBACK",
@@ -220,7 +225,8 @@
       "baseMan": 1.3,
       "zoneBonus": 0,
       "yacBase": 1.0,
-      "sideline": true
+      "sideline": true,
+      "sightAdjust": "HITCH"
     },
     {
       "id": "SEAM",
@@ -235,7 +241,8 @@
       "baseMan": 0.8,
       "zoneBonus": 0,
       "yacBase": 4.0,
-      "sideline": false
+      "sideline": false,
+      "sightAdjust": "HITCH"
     },
     {
       "id": "CORNER",
@@ -254,7 +261,8 @@
       "baseMan": 1.1,
       "zoneBonus": 0,
       "yacBase": 2.5,
-      "sideline": true
+      "sideline": true,
+      "sightAdjust": "QUICK_OUT"
     },
     {
       "id": "POST",
@@ -273,7 +281,8 @@
       "baseMan": 1.0,
       "zoneBonus": 0,
       "yacBase": 4.0,
-      "sideline": false
+      "sideline": false,
+      "sightAdjust": "SLANT"
     },
     {
       "id": "WHEEL",
@@ -307,7 +316,8 @@
       "catchDepth": {
         "min": 25,
         "max": 40
-      }
+      },
+      "sightAdjust": "HITCH"
     },
     {
       "id": "SCREEN",
@@ -376,7 +386,8 @@
       "baseMan": 1.2,
       "zoneBonus": 0,
       "yacBase": 3.5,
-      "sideline": false
+      "sideline": false,
+      "sightAdjust": "SLANT"
     },
     {
       "id": "SAIL",
@@ -395,7 +406,8 @@
       "baseMan": 1.0,
       "zoneBonus": 0,
       "yacBase": 1.5,
-      "sideline": true
+      "sideline": true,
+      "sightAdjust": "QUICK_OUT"
     },
     {
       "id": "POST_CORNER",
@@ -414,7 +426,8 @@
       "baseMan": 1.0,
       "zoneBonus": 0,
       "yacBase": 2.0,
-      "sideline": true
+      "sideline": true,
+      "sightAdjust": "QUICK_OUT"
     },
     {
       "id": "TUNNEL",

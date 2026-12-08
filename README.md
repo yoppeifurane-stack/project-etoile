@@ -241,6 +241,7 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 18 | T18-03 ホームを見本に（主ボタンは「今日のおすすめ」1つ＝core の `todayRecommendation`、行動のタイルに予告＝同じ `actionPreview`、「次の予定へ」は副ボタン、彼女の一言を `home_lines.json`＝性格×時間帯×段階・恋愛0の版・6人の専用） | ✅ |
 | Phase 18 | T18-04 画面のきまりの確認（layout-check に5つの確認＝主ボタン1つ・小数・括弧書き・タップの手触り・約200字、`reports/screen-rules.md`、作り直した画面は失敗・ほかは直し残し、例外は `screen-rules.allow.json`） | ✅ |
 | Phase 18 | T18-05 仕上げ（ui-shots に正解の瞬間・連続の帯・終わりの残高へ飛ぶ・ほかの学び方、mac-checks に iPhone の手触り・コース・おすすめ・一言、終わりの残高が前の値のままだった不具合と帯の背景の直し） | ✅ |
+| Phase 20 | T20-05 EPA の偏り（T1-25b）を仕組みで直す：プレッシャーの中で準備のできた受け手を見回してダンプオフ（`qb.scanSlack`・`scanNoise`）、ブリッツを読んだらホットの受け手がサイトアジャスト（`routes.json` の `sightAdjust`）。1st&10 の深いパスの EPA −0.36 → −0.19、Cover 0 で ±0.35 を超えるセル 1st&10 で 6 → 1。ENGINE_VERSION 0.19.0、`docs/calibration/T20-05.md` | ✅ |
 | Phase 20 | T20-04 主要キャラのビッグプレーのカットイン（`feel.json` の `cutInMs` 0.8秒・`star_cutin`、動きを減らすでは出さない）、MVP の衣装の絵と一言（`matchday_lines.json` の `mvp`）、勝敗で変わる試合の夜の舞台と一言（`after`）、記者会見は既定で質問1つ（設定で3つ） | ✅ |
 | Phase 20 | T20-03 観戦画面の作り直し（大きな得点板・最後のプレーの結果を大きな字と色で・縦画面の既定のタブ「ドライブ」＝勢いのバーと今のドライブのカード・「なぜ？」は折りたたみ・開発用の言葉を外す・観戦の4画面を §3.3 のきまりの失敗の対象に） | ✅ |
 | Phase 20 | T20-02 見どころ観戦（core の `highlightOf`・`highlightsOf`＝得点・ターンオーバー・主要キャラのビッグプレー・伝説の能力・終盤の勝負所、`content/match_highlights.json`、観戦の既定を「見どころだけ」に・見方は端末に残る、`pnpm highlights`＝1試合 平均 12.5） | ✅ |

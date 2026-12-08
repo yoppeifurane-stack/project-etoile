@@ -500,6 +500,7 @@ function resolvePreSnap(gs, offCall, defCall, off, def, rng, flog): PreSnapResul
 - **ブリッツの識別**：`blitz` ラベルのある守備コールのときだけ判定 `blitzRead`（`presnap.blitzIdBase` ＋ `blitzIdK` ×（AWR − 70））。読めたら、**ホットルート**（ルートを走る選手のうち、スクリーンとブロックに残るチェックを除いて準備時間が最も短い人。同じならスロット順）を進行順の先頭に入れ、ピックアップの判定に `presnap.hotPickupBonus`（+0.5）。プロテクションの実際のスライド（担当の付け替え）はしない。
 - **オーディブル**：QB の AWR が `presnap.audibleMinAwr`（65）以上か、能力の `GRANT_OPTION('AUDIBLE')` があるとき。悪いプレー＝「`badVs<カバレッジ>` のタグが、認識したカバレッジに当たる」か「ランで、見えているボックス（フロントの人数＋シングルハイ・Cover 0 の見た目なら1。SS がもともとフロントのボックスにいる Bear では足さない。T7-06 で §7.2 の `runBox` と数え方をそろえた）がブロッカーより `presnap.audibleBoxMargin`（2）人以上多い」。変更先は同じフォーメーション・人員のプレーで、`vs<カバレッジ>`（ボックスなら `vsLoadedBox`）のタグがあるもの、なければ系統 `QUICK` のパス。なければ変えない。ランからパスに変わったら、記録のプレーの種類も変わる。
 - 能力：`PRE_SNAP_READ` フック（`ADD_LOGIT` の `coverageRead`・`blitzRead`、`GRANT_OPTION('AUDIBLE')`）。
+- **サイトアジャスト（T20-05）**：ルートに `sightAdjust`（`routes.json`：そのルートより準備の早い、短いルートの ID）があれば、ブリッツを読んだときのホットの受け手はそのルートに変えて走る（例：GO → HITCH、DIG → SLANT、CORNER → QUICK_OUT）。ホットルートを選ぶ準備時間も、変えた後のルートで比べる。変えるのはホットの1人だけで、ほかの受け手と進行順はそのまま。Cover 0 で、遅いルートしかないプレー（4バーティカル・セイル・フラッドなど）がドロップの前後でほぼ必ずサックになる偏り（`pnpm matchup` の C0B の列で −0.4〜−1.2）を、相性の表ではなく「ブリッツにはホットで早く投げる」仕組みで減らす。スキーマの検査：変え先は存在し、スクリーンでなく、自分は `sightAdjust` を持たず、準備が元のルートより早いこと。
 - 記録：`PlayRecord.result.presnap`（偽装したか、正しく読んだか、ブリッツを読んだか、ホットルート、オーディブルの元と先）。
 
 ### 5.6 状態更新のルール（advanceState）
@@ -860,6 +861,7 @@ function onPressure(qb, read, pressurer, ctx, rng) {
 - 係数は `balance.json` の `escape`（`base`・`k_mob`・`k_pkt`・`extraMin`・`extraMax`）、`throwAway`（`center`・`k`・`min`・`max`）、`sack`（`mean`・`sd`・`min`・`max`）、`strip`（`base`・`k_hit`・`k_car`・`defenseRecovery`）。`mobility`・`pursuit` の重みは式の定義としてコードに書く。
 - 判定は `Prob` で記録（`escape`・`throwAway`・`strip`）。能力 `PRESSURE` の `ADD_LOGIT(escape)`・`ADD_LOGIT(strip)` が効く。
 - 乱数の順番：読みごとの知覚ノイズ → 脱出 → 延長時間 → 投げ捨て → サックのヤード → ストリップ → リカバー。
+- **待っている間に見回す（T20-05、ENGINE_VERSION 0.19.0）**：読みの順番で次の受け手の準備（`readyTime` − 先読み）を待っている間にプレッシャー（急ぐ点）が来たら、QB はその受け手と、進行順でまだ先の受け手のうち**準備ができている人**（その時点で `readyTime` − 先読み ≤ 急ぐ点）を見回す。見えた分離（知覚ノイズ × `qb.scanNoise` 1.5）から投げる基準を引いた余りがいちばん大きい人が、基準 − `qb.scanSlack`（−0.9：基準より 0.9yd 以上空いて見えること）を超えていれば、急ぐ点で**急いで投げる**（ダンプオフ。精度は TUP の急ぎの減点）。いなければ従来どおり a)〜d)。これまでは、最初の受け手が深いルート（準備2.4〜2.5秒）だと、4人ラッシュの急ぐ点（約2.5秒）までに誰も読めず、準備のできているチェックダウンを見ずにサック・投げ捨てになっていた（深いパスの EPA が −0.3〜−0.5 になる偏りの主な原因。`docs/calibration/T20-05.md`）。乱数：準備のできている受け手ごとに知覚ノイズを1回。
 - **キャリブレーション（T1-24）への申し送り**：標準ロースター同士で、スマッシュ vs Cover 3 のサック率が約32%、Four Verticals vs Cover 4 が約25%（NFLの平均は約6.5%）。進行順の最初が深いルート（準備2.5秒）だと、4人ラッシュの到達（約3.0秒）の0.4秒前までに1人しか読めないため。進行順・読み時間・猶予・プレッシャー時の分岐の見直しが必要。
 - **スクランブル走**：前方レーン（ラッシュの封じ込め＝`contain`の守備者数とSPYの有無）でヤードを決め、§7.6のコンタクト連鎖へ。QBは自動でスライディングする（追加ヤード0、負傷率低）。
   - **実装（T1-13）**：ヤード ~ N(`scramble.base` − SPYがいれば `spyPen` − `containK` ×（エッジのラッシャー数 − `edgeCount`、0以上）＋ `spdK` ×（QBのSPD − 70）, `scramble.sd`)、0未満は0。QBは最初のコンタクトでスライディングするので、タックル連鎖とファンブルはない。`scramble.oob` でアウトオブバウンズ。所要時間はランと同じ（§10.1）。
@@ -1687,7 +1689,7 @@ interface PlayRecord {
 ```jsonc
 {
   "version": "0.1.0",
-  "rush":     { "base": 2.9, "k": 0.045, "sigma": 0.55, "minWin": 0.9, "maxWin": 7.0, "doubleTeamBonus": 1.0,
+  "rush":     { "base": 2.65, "k": 0.045, "sigma": 0.55, "minWin": 0.9, "maxWin": 7.0, "doubleTeamBonus": 1.0,
                 "travelBase": 0.55, "travelK": 0.003, "travelMin": 0.4, "travelMax": 0.7,
                 "freeRusherBase": 1.6, "freeRusherSpread": 0.4, "freeRusherSpdK": 0.005, "pocketK": 0.008, "bootBacksideDelay": 0.6 },
   "pickup":   { "base": 0.8, "k_awr": 0.05, "k_block": 0.04 },
@@ -1701,7 +1703,7 @@ interface PlayRecord {
                 "catchOffset": 1.7, "catchSpread": 1.4 },
   "qb":       { "thrBase": 1.2, "hurryWindow": 0.4, "readTimeBase": 0.62, "readTimeK": 0.004, "readTimeCenter": 50,
                 "noiseBase": 0.2, "noiseK": 0.012, "aggressionK": 0.4, "gunslingerBonus": 0.2, "thirdDownPenalty": 0.6,
-                "checkdownBonus": 0.3, "pressureThrowSlack": 0.8, "anticipationBase": 0.10, "anticipationK": 0.004, "anticipationMax": 0.35 },
+                "checkdownBonus": 0.3, "pressureThrowSlack": 0.8, "scanNoise": 1.5, "scanSlack": -0.9, "anticipationBase": 0.10, "anticipationK": 0.004, "anticipationMax": 0.35 },
   "pocket":   { "edgeBase": 0.0, "insideBase": -1.0, "k_pkt": 0.04, "edgeGain": 0.4, "insideGain": 0.25 },
   "escape":   { "base": -0.9, "k_mob": 0.05, "k_pkt": 0.02, "extraMin": 0.8, "extraMax": 1.5 },
   "throwAway": { "center": 40, "k": 0.6, "min": 0.001, "max": 0.45 },
@@ -1710,7 +1712,7 @@ interface PlayRecord {
   "air":      { "maxAirBase": 35, "maxAirK": 0.33, "speedBase": 17, "speedK": 0.12, "base": 0.25, "noise": 1, "goSepFull": 3,
                 "longThrowStart": 10, "longThrowPen": 8.0, "longThrowThpScale": 120, "armK": 0.01,
                 "closeBase": 0.9, "closeK": 0.006, "closeCenter": 50 },
-  "throw":    { "qMeanBase": 0.35, "qMeanK": 0.012, "qSigma": 0.30, "hurryPen": 14, "movePen": 10, "attrScale": 120, "chemistryK": 0.06 },
+  "throw":    { "qMeanBase": 0.29, "qMeanK": 0.012, "qSigma": 0.30, "hurryPen": 14, "movePen": 10, "attrScale": 120, "chemistryK": 0.06 },
   "catch":    { "base": 1.7, "k_cth": 0.035, "k_q": 2.0, "contestPen": 0.5, "k_cit": 0.03, "qCenter": 0.35, "wildQ": -0.25,
                 "dropQ": 0.15, "perfectQ": 0.55, "contestSep": 1.0, "wildIntBase": 0.06, "wildIntK": 0.10, "wildSepRef": 1.5 },
   "pd":       { "base": -0.6, "k_sep": 1.1, "k_bsk": 0.03, "k_q": 1.2, "intBase": 0.09, "sepRef": 1.5, "intK": 0.004,
@@ -1800,6 +1802,7 @@ interface PlayRecord {
 - **T1-13 で追加・変更した係数**（意味は §6.7・§7.4〜7.8 の実装メモ、経緯は `docs/calibration/T1-13.md`）：`run.*` の追加分（`accK`・`ybcSd`・`level2Gain`・`level3Gain`・`minYbc`・`penMinYbc`・`blockWin`・`blockLoss`・`laneRadius`・`fitRadius`・`fitCenter`・`fitScale`・`cutbackBonus`・`overflowGap`・`penBase`・`penK`・`rallyRadius`・`rallyBase`・`rallyK`・`outsideLane`・`oobOutside`・`oobInside`）、`run.ybcBase` 1.2 → −0.4、`sneak.*`、`scramble.*`、`fumble.gang`・`defenseRecovery`・`returnMean`・`returnTd`、`fumble.base` −4.8 → −5.0、`playTime.run`・`runK`。
 - **T1-14 で追加・変更した係数**（意味は §8 の実装メモ、経緯は `docs/calibration/T1-14.md`）：`fg` の `slopeKpwK`・`center`（70）・`kacK`・`outOfRangeK`・`clutchPen`・`block`、`punt` の追加分（`grossBase` 45 → 47、`noReturn` を含む）、`kickoff` の追加分、`onside`、`playTime.punt`・`kickReturn`・`fieldGoal`・`onside`。
 - **T1-15 で追加・変更した係数**（意味は §9 の実装メモ、経緯は `docs/calibration/T1-15.md`）：`penalty` の追加分（種類ごとの基準・`lostBadlyTime`・`disciplineK`・`crowd`・`hardCountK`・`holdSep`・`dpiSepMax`）、`holdingLostBadly` 0.18 → 0.04、`holdingBase` 0.004 → 0.0025。`ep`（§11.6 の近似式の係数）。罰則のヤードは `rules.json` の `penalties`。
+- **T20-05 で追加・変更した係数**（ENGINE_VERSION 0.19.0、経緯は `docs/calibration/T20-05.md`）：`qb.scanNoise`（1.5）・`qb.scanSlack`（−0.9）を追加（§6.7 の見回し）。見回しでサックが減った分を、`rush.base` 2.9 → 2.65（ラッシュがブロックに勝つ平均の秒数）で戻し、深いパスが通るようになって上がった 1試投を `throw.qMeanBase` 0.31 → 0.29 で戻した。`routes.json` に `sightAdjust`（§5.5）。
 - **T1-16 で追加した係数**：`presnap`（§5.5 の式の数字と、`hotPickupBonus`・`audibleMinAwr`・`audibleBoxMargin`）。カバレッジの `disguiseAs` は `coverages.json`（コンテンツ）。
 - **T1-20 で追加・変更した係数**：`fatigue` の追加分（§12.1・§11.8 の実装メモ）、`injury` の追加分、`injury.base` 0.006 → 0.008。
 - **T1-19 で追加した係数**：`ai` の試合運びの項目（§11.5 の実装メモ）。

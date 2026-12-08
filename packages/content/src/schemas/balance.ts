@@ -137,6 +137,8 @@ export const BalanceSchema = z.strictObject({
     thirdDownPenalty: C,
     checkdownBonus: C,
     pressureThrowSlack: C,
+    scanNoise: C,
+    scanSlack: C,
     anticipationBase: C,
     anticipationK: C,
     anticipationMax: C,

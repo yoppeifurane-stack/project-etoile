@@ -56,9 +56,25 @@ export interface PreSnapRead {
 
 const SLOT_ORDER = Object.keys(SLOT_POSITION) as Slot[];
 
+/** A route as the hot route: its sight adjust (the quick route it turns into) if it has one (T20-05). */
+export function hotRouteOf(route: Route, routes: readonly Route[]): Route {
+  return (route.sightAdjust && routes.find((x) => x.id === route.sightAdjust)) || route;
+}
+
 /**
- * The hot route against a blitz: the route runner with the earliest ready time, skipping screens
- * and stay-in checks (slot order on ties). @see docs/03 §5.5 step 4
+ * The play with the hot route turned into its sight adjust (T20-05); the play itself when the
+ * route has none. @see docs/03 §5.5 step 4
+ */
+export function sightAdjusted(play: OffPlay, hot: OffSlot, routes: readonly Route[]): OffPlay {
+  const a = play.routes?.[hot];
+  const route = a && routes.find((x) => x.id === a.route);
+  if (!a || !route?.sightAdjust) return play;
+  return { ...play, routes: { ...play.routes, [hot]: { ...a, route: route.sightAdjust } } };
+}
+
+/**
+ * The hot route against a blitz: the route runner with the earliest ready time (after the sight
+ * adjust, T20-05), skipping screens and stay-in checks (slot order on ties). @see docs/03 §5.5 step 4
  */
 export function hotRouteFor(
   play: OffPlay,
@@ -73,7 +89,8 @@ export function hotRouteFor(
     if (!a || (a.blitzCheck && blitz)) continue;
     const r = routes.find((x) => x.id === a.route);
     if (!r || r.class === 'SCREEN') continue;
-    if (!best || r.readyTime < best.ready) best = { slot, ready: r.readyTime };
+    const ready = hotRouteOf(r, routes).readyTime;
+    if (!best || ready < best.ready) best = { slot, ready };
   }
   return best?.slot ?? null;
 }

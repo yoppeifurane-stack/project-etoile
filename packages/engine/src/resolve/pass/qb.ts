@@ -14,6 +14,7 @@ import {
 } from '../../abilities/apply.ts';
 import { FactorLog, Prob } from '../../prob/prob.ts';
 import { clamp, logit } from '../../rng/dmath.ts';
+import type { Rng } from '../../rng/index.ts';
 import type { Down } from '../../state/game-state.ts';
 import type { Lineup } from '../../team/lineup.ts';
 import type { PlayerId, PlayerSnapshot, Slot } from '../../team/types.ts';
@@ -303,6 +304,27 @@ function onPressure(
 }
 
 /**
+ * The reads still ahead that are past their break at `t` (minus anticipation): the most open one
+ * as the quarterback sees it (perception noise `sigma`, one draw per ready read), or none.
+ * @see docs/03 §6.7
+ */
+function scanAhead(
+  ahead: readonly Read[],
+  t: number,
+  earlyOf: (read: Read) => number,
+  sigma: number,
+  rng: Rng,
+): { read: Read; seen: number } | null {
+  let out: { read: Read; seen: number } | null = null;
+  for (const read of ahead) {
+    if (read.run.readyTime - earlyOf(read) > t) continue;
+    const seen = separationAt(read.run, Math.max(t, read.run.readyTime)) + rng.normal(0, sigma);
+    if (!out || seen - read.thr > out.seen - out.read.thr) out = { read, seen };
+  }
+  return out;
+}
+
+/**
  * One dropback. Random draws: perception noise per read, then (under pressure) escape, extra
  * time, throw-away, sack yards, strip, recovery. With nobody open the quarterback holds the ball
  * until the pressure comes. @see docs/03 §6.6, §6.7
@@ -366,21 +388,43 @@ export function resolveDropback(input: DropbackInput): DropbackResult {
       return done({ kind: 'SCREEN', target: screen, t: hurryAt(), hurried: true });
     return done(onPressure(input, t, null, reads));
   }
-  for (const read of reads) {
-    const K = input.balance.chemistry;
-    // Chemistry centred on balance.chemistry.center (T2-15); a team without a record: none.
-    const dev = input.chemistry ? input.chemistry(read.run.receiverId) - K.center : 0;
+  const K = input.balance.chemistry;
+  // Chemistry centred on balance.chemistry.center (T2-15); a team without a record: none.
+  const devOf = (read: Read) =>
+    input.chemistry ? input.chemistry(read.run.receiverId) - K.center : 0;
+  const earlyOf = (read: Read) => {
+    const dev = devOf(read);
     const bonus = (rid: PlayerId) =>
       (input.anticipationBonus?.(rid) ?? 0) + clamp(K.readyK * dev, -K.readyMax, K.readyMax);
-    const early = anticipation(
+    return anticipation(
       qb,
       read.run.receiverId,
       input,
       input.chemistry ? bonus : input.anticipationBonus,
     );
-    t = Math.max(t, read.run.readyTime - early);
+  };
+  for (const [i, read] of reads.entries()) {
+    const dev = devOf(read);
+    const before = t;
+    t = Math.max(t, read.run.readyTime - earlyOf(read));
     if (t >= hurryAt() && !(pocketMove() && t < hurryAt())) {
       pressured = true;
+      // The pressure comes while he waits for a read (T20-05): he scans this read and the ones
+      // still ahead for one already past its break and open (qb.scanSlack), and dumps it off
+      // hurried; otherwise as before (§6.7).
+      const tScan = Math.max(before, hurryAt());
+      const scan = scanAhead(reads.slice(i), tScan, earlyOf, sigma * balance.qb.scanNoise, rng);
+      if (scan && scan.seen >= scan.read.thr - balance.qb.scanSlack) {
+        return done({
+          kind: 'THROW',
+          target: scan.read.run.slot,
+          t: tScan,
+          trueSep: separationAt(scan.read.run, tScan),
+          seenSep: scan.seen,
+          hurried: true,
+          onRun: false,
+        });
+      }
       return done(onPressure(input, t, best, reads));
     }
     // The ball arrives when the receiver breaks: separation at the ready time at the earliest.

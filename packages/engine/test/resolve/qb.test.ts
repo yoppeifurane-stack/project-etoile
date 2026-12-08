@@ -231,6 +231,21 @@ describe('under pressure (§6.7)', () => {
     assert.ok(hurried.every((r) => r.kind === 'THROW' && r.target === 'SL'));
   });
 
+  it('pressure before a slow read: he finds a receiver already open further down (T20-05)', () => {
+    // The corner (first read) breaks at 2.5 s; the pressure comes at 2.4 s (hurry at 2.0 s). The
+    // check-down (last read) has been ready since 1.8 s and is open: he dumps it off, hurried.
+    const press = { rush: { tPressure: 2.4, pressurer: 'AWAY-DE1', dropTime: 1.4 } };
+    const rs = many({ ...press, runs: runs({ RB: 3 }), balance: noPocket }, 600);
+    const dump = share(rs, (r) => r.kind === 'THROW' && r.target === 'RB' && r.hurried);
+    assert.ok(dump > 0.9, `dump-offs ${dump}`);
+    const thrown = rs.find((r) => r.kind === 'THROW');
+    assert.ok(thrown && thrown.kind === 'THROW');
+    close(thrown.t, 2.0, 1e-9, 'thrown when the pressure comes');
+    // Nobody ready and open: no dump-off (escape, throw-away, sack as before).
+    const closed = many({ ...press, balance: noPocket }, 600);
+    assert.ok(closed.every((r) => !(r.kind === 'THROW' && r.hurried)));
+  });
+
   it('a mobile quarterback escapes more against a slow pursuer', () => {
     const pressure = { rush: { tPressure: 1.6, pressurer: 'AWAY-DE1', dropTime: 1.4 } };
     const esc = (r: DropbackResult) => r.kind === 'SCRAMBLE' || (r.kind === 'THROW' && r.onRun);
@@ -253,10 +268,11 @@ describe('under pressure (§6.7)', () => {
 
   it('after escaping, an open receiver gets the ball on the run; otherwise he scrambles', () => {
     const pressure = { rush: { tPressure: 1.6, pressurer: 'AWAY-DE1', dropTime: 1.4 } };
-    const onRun = many({ ...pressure, runs: runs({ Z: 3 }) }).filter(
+    // The corner (Y) is not past its break when the pressure comes (no dump-off, T20-05).
+    const onRun = many({ ...pressure, runs: runs({ Y: 3 }) }).filter(
       (r) => r.kind === 'THROW' && r.onRun,
     );
-    assert.ok(onRun.length > 0 && onRun.every((r) => r.kind === 'THROW' && r.target === 'Z'));
+    assert.ok(onRun.length > 0 && onRun.every((r) => r.kind === 'THROW' && r.target === 'Y'));
     const nobody = many(pressure).filter((r) => r.kind === 'SCRAMBLE');
     assert.ok(nobody.length > 0);
     for (const r of nobody) {

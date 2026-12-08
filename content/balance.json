@@ -1,7 +1,7 @@
 {
   "version": "0.2.0",
   "rush": {
-    "base": 2.9,
+    "base": 2.65,
     "k": 0.045,
     "sigma": 0.55,
     "minWin": 0.9,
@@ -94,6 +94,8 @@
     "thirdDownPenalty": 0.6,
     "checkdownBonus": 0.3,
     "pressureThrowSlack": 0.8,
+    "scanNoise": 1.5,
+    "scanSlack": -0.9,
     "anticipationBase": 0.1,
     "anticipationK": 0.004,
     "anticipationMax": 0.35
@@ -149,7 +151,7 @@
     "closeCenter": 50
   },
   "throw": {
-    "qMeanBase": 0.31,
+    "qMeanBase": 0.29,
     "qMeanK": 0.012,
     "qSigma": 0.3,
     "hurryPen": 14,

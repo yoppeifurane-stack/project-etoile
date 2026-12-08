@@ -47,6 +47,11 @@ export const RouteSchema = z
     catchDepth: intRange(0, 70).optional(),
     /** Screens only: how many linemen release to block for the screen (docs/03 §6.10.2, T1-11). */
     screenOl: z.number().int().min(0).max(5).optional(),
+    /**
+     * The quick route this one turns into when it is the hot route against a read blitz (a sight
+     * adjust, T20-05): a route id of this file, quicker than this one. @see docs/03 §5.5 step 4
+     */
+    sightAdjust: IdSchema.optional(),
   })
   .superRefine((r, ctx) => {
     const screen = r.class === 'SCREEN';
@@ -72,6 +77,18 @@ export type Route = z.infer<typeof RouteSchema>;
 
 export const RoutesFileSchema = z
   .strictObject({ version: VersionSchema, routes: z.array(RouteSchema).min(1) })
-  .superRefine((f, ctx) => checkUniqueIds(f.routes, 'routes', ctx));
+  .superRefine((f, ctx) => {
+    checkUniqueIds(f.routes, 'routes', ctx);
+    f.routes.forEach((r, i) => {
+      if (r.sightAdjust === undefined) return;
+      const to = f.routes.find((x) => x.id === r.sightAdjust);
+      if (!to || to.class === 'SCREEN' || to.sightAdjust !== undefined || to.readyTime >= r.readyTime)
+        ctx.addIssue({
+          code: 'custom',
+          message: `sightAdjust ${r.sightAdjust}: must be a quicker route without its own sight adjust`,
+          path: ['routes', i, 'sightAdjust'],
+        });
+    });
+  });
 
 export type RoutesFile = z.infer<typeof RoutesFileSchema>;
