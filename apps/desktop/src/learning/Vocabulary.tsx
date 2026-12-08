@@ -9,7 +9,9 @@ import type { SceneLetterView } from '../ipc/protocol.ts';
 import { LettersBar } from './Letters.tsx';
 import { MessageCard, messageDue, shareOf, voiced, type MessagesApi } from './Messages.tsx';
 import type { MessageView } from '../ipc/protocol.ts';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { StudyTogether, type StudyApi } from './StudyTogether.tsx';
+import type { StudyData } from '../ipc/protocol.ts';
 import {
   BONUS_STRENGTHS,
   answerPoints,
@@ -90,6 +92,7 @@ export function Vocabulary({
   time,
   letters = null,
   messages = null,
+  study = null,
 }: {
   api: LearningApi;
   voice: Voice;
@@ -104,8 +107,12 @@ export function Vocabulary({
   letters?: { readonly items: readonly SceneLetterView[]; readonly onOpen: (id: number) => void } | null;
   /** Messages from the open save's mains during a session (T15-04). */
   messages?: MessagesApi | null;
+  /** Studying together with a main of the open save (T17-03). */
+  study?: StudyApi | null;
 }) {
   const [tab, setTab] = useState<Tab>('STUDY');
+  // The study session takes the whole screen (T17-03).
+  const [inStudy, setInStudy] = useState(false);
   const [prefs, setPrefsState] = useState<LearnPrefs>(() => loadLearnPrefs());
   // During a session the heading and the tabs step aside: the card and the partner take the screen.
   const [inSession, setInSession] = useState(false);
@@ -114,10 +121,10 @@ export function Vocabulary({
     saveLearnPrefs(p);
   };
   return (
-    <section className={`vocabulary${inSession ? ' in-session' : ''}`} aria-label={t('learn.heading')}>
-      <h2 className={inSession ? 'visually-hidden' : undefined}>{t('learn.heading')}</h2>
-      {!inSession && letters && <LettersBar letters={letters.items} onOpen={letters.onOpen} />}
-      {!inSession && (
+    <section className={`vocabulary${inSession ? ' in-session' : ''}${inStudy ? ' in-study' : ''}`} aria-label={t('learn.heading')}>
+      <h2 className={inSession || inStudy ? 'visually-hidden' : undefined}>{t('learn.heading')}</h2>
+      {!inSession && !inStudy && letters && <LettersBar letters={letters.items} onOpen={letters.onOpen} />}
+      {!inSession && !inStudy && (
         <div role="tablist" className="tabs">
           {TABS.filter((x) => x !== 'USE' || uses).map((x) => (
             <button key={x} type="button" role="tab" aria-selected={x === tab} onClick={() => setTab(x)}>
@@ -126,7 +133,7 @@ export function Vocabulary({
           ))}
         </div>
       )}
-      {tab === 'STUDY' && <Study api={api} voice={voice} prefs={prefs} cue={cue} time={time} onSession={setInSession} {...(uses ? { onUse: () => setTab('USE') } : {})} {...(partner ? { partner } : {})} {...(collab ? { collab } : {})} {...(messages ? { messages } : {})} />}
+      {tab === 'STUDY' && <Study api={api} voice={voice} prefs={prefs} cue={cue} time={time} onSession={setInSession} onStudy={setInStudy} study={study} {...(uses ? { onUse: () => setTab('USE') } : {})} {...(partner ? { partner } : {})} {...(collab ? { collab } : {})} {...(messages ? { messages } : {})} />}
       {tab === 'USE' && uses && <Uses api={uses} wallet={async () => (await api.today(false)).wallet} />}
       {tab === 'MAP' && <ParisMap load={api.parisMap} />}
       {tab === 'STATS' && <Stats api={api} />}
@@ -199,6 +206,8 @@ function Study({
   partner,
   collab,
   messages,
+  study,
+  onStudy,
 }: {
   api: LearningApi;
   voice: Voice;
@@ -206,6 +215,9 @@ function Study({
   cue: Cue;
   time: StudyTime | undefined;
   onSession: (on: boolean) => void;
+  /** Studying together (T17-03): null without an open save. */
+  study: StudyApi | null;
+  onStudy: (on: boolean) => void;
   onUse?: () => void;
   partner?: PartnerApi;
   collab?: CollabCardsApi;
@@ -281,6 +293,14 @@ function Study({
     setBond(await partner.session());
   };
   const [today, setToday] = useState<TodayView | null>(null);
+  // The two modes of the start screen (T17-03): today's study, or studying together.
+  const [together, setTogether] = useState(false);
+  const [studyCap, setStudyCap] = useState<number | null>(null);
+  useEffect(() => {
+    if (!study) return;
+    void study.load().then((d: StudyData) => setStudyCap(d.cap)).catch(() => setStudyCap(0));
+  }, [study]);
+  const studyRunning = useCallback((on: boolean) => onStudy(on), [onStudy]);
   const [audio, setAudio] = useState(false);
   const [items, setItems] = useState<ReadonlyMap<string, VocabItem>>(new Map());
   /** Who said each word in a scene (the pair word book, T15-07), read again at each session. */
@@ -475,9 +495,33 @@ function Study({
     if (rankUp) void api.markRank(rankUp.cefr);
     setRankUp(null);
   };
+  // The two big buttons (T17-03): 「ふつうの学習」 and 「ふたりきりの勉強会」 (closed with a line at fan
+  // service 0 or the 「最小」 display).
+  const modes = study && studyCap !== null && (
+    <div className="learn-twomodes">
+      <button type="button" className={`learn-mode-big${together ? '' : ' on'}`} aria-pressed={!together} onClick={() => setTogether(false)}>
+        {t('study.mode.normal')}
+      </button>
+      {studyCap > 0 ? (
+        <button type="button" className={`learn-mode-big study${together ? ' on' : ''}`} aria-pressed={together} onClick={() => setTogether(true)}>
+          {t('study.mode.together')}
+        </button>
+      ) : (
+        <p className="muted study-closed">{t('study.closed')}</p>
+      )}
+    </div>
+  );
+  if (together && study && studyCap)
+    return (
+      <div className="learn-start study-start">
+        {modes}
+        <StudyTogether api={api} voice={voice} study={study} audio={audio} onRunning={studyRunning} onDone={() => void refresh()} />
+      </div>
+    );
   return (
     <div className={`learn-start${todayUrl ? ' has-today' : ''}`}>
       {todayUrl && <div className="learn-today-bg" aria-hidden="true" style={{ backgroundImage: `url("${todayUrl}")` }} />}
+      {modes}
       {todayView}
       {rankUp && <RankUp rank={rankUp} onClose={closeRankUp} />}
       {rank && <RankBadge rank={rank} />}
@@ -566,6 +610,7 @@ export function QuestionView({
   autoNext,
   cefr,
   said,
+  bare = false,
   onPaused,
   onAnswer,
   onNext,
@@ -585,6 +630,8 @@ export function QuestionView({
   cefr?: string | undefined;
   /** A character said this word in a scene (shown after the answer instead of the example, T15-07). */
   said?: Said | undefined;
+  /** Without its top bar (the study session has its own, T17-03). */
+  bare?: boolean;
   /** A pause ended after this long (a timed session is lengthened by it). */
   onPaused: (ms: number) => void;
   onAnswer: (verdict: Verdict, ms: number, text?: string) => Promise<ReviewOutcome>;
@@ -697,6 +744,7 @@ export function QuestionView({
         if (dx < -SWIPE_PX && Math.abs(tch.clientY - from.y) < Math.abs(dx) / 2) goNext();
       }}
     >
+      {!bare && (
       <div className="learn-topbar ds-learn-top">
         <Button className="learn-quit" onClick={onQuit}>
           {t('learn.quitShort')}
@@ -715,6 +763,7 @@ export function QuestionView({
           </span>
         )}
       </div>
+      )}
       {!result && (
       <div className={`learn-card${item.gender && card.mode !== 'GENDER' ? ` gender-${item.gender}` : ''}`}>
         <div className="learn-card-head">

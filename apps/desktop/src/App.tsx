@@ -24,6 +24,7 @@ import { WeekGrowth } from './growth/WeekGrowth.tsx';
 import { PracticeResult } from './growth/PracticeResult.tsx';
 import { guideLines } from './help/glossary.ts';
 import { jobClient, type JobClient } from './ipc/jobs-client.ts';
+import type { StudyApi } from './learning/StudyTogether.tsx';
 import { relaySql } from './ipc/relay.ts';
 import { inTauri } from './ipc/tauri-sql.ts';
 import { t } from './i18n/index.ts';
@@ -259,6 +260,15 @@ export function App({
   const [album, setAlbum] = useState<AlbumData | null>(null);
   const [memorials, setMemorials] = useState<MemorialData | null>(null);
   const [partner, setPartner] = useState<PartnerData | null>(null);
+  // Studying together (T17-03): the open save's mains and settings; the club's colours for the portraits.
+  const studyClub = data?.user;
+  const study = useMemo<StudyApi | null>(
+    () =>
+      jobs && studyClub
+        ? { club: studyClub, load: async (character?: string) => (await jobs.run({ kind: 'studyData', ...(character ? { character } : {}) })).data }
+        : null,
+    [jobs, studyClub],
+  );
   /** A's line with a learned word (T6-14; every event with a unique character in A since T15-07). */
   const [partnerSay, setPartnerSay] = useState<string | undefined>(undefined);
   /** The words of the topics last used (an action's event says one of them first, T15-07). */
@@ -1272,6 +1282,7 @@ export function App({
                     }
                   : null
               }
+              study={study}
               letters={{ items: letters, onOpen: (id) => setSceneFlow({ id, ...(letters.find((l) => l.id === id)?.place ? { place: letters.find((l) => l.id === id)!.place! } : {}) }) }}
               messages={{
                 draw: async (n) => (await jobs.run({ kind: 'drawMessage', n })).data,

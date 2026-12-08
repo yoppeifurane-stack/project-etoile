@@ -1,0 +1,231 @@
+/**
+ * ふたりきりの勉強会 (ADR-023, docs/02 §10.13, T17-03): the entrance (closed at fan service 0 and
+ * the minimal display), choosing her, the three acts, a new photo every 3 right answers and never on
+ * a wrong one, the ending's order, 「やめる」 without the toast, and the points as today's study.
+ */
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import initSqlJs from 'sql.js';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { buildQuestion, type QueueCard, type VocabItem } from '@etoile/learning';
+import { ArtContext, memoryArtLibrary, type ArtLibrary } from '../art/library.ts';
+import type { StudyData } from '../ipc/protocol.ts';
+import { browserSaveStore } from '../save-slots/browser-store.ts';
+import { learningApi, type LearningApi } from './api.ts';
+import { StudySession, type StudyApi } from './StudyTogether.tsx';
+import { Vocabulary, type Voice } from './Vocabulary.tsx';
+
+const require = createRequire(import.meta.url);
+const dist = dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
+const clock = () => new Date('2027-01-05T09:00:00.000Z');
+const voice: Voice = { available: async () => false, speak: async () => undefined };
+const club = { colors: { primary: '#000', secondary: '#fff' } } as never;
+beforeEach(() => localStorage.clear());
+afterEach(cleanup);
+
+/** A dummy PNG header (no user picture). */
+function png(w: number, h: number): Uint8Array {
+  const u32 = (n: number) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+  const chunk = (type: string, data: number[]) => [...u32(data.length), ...[...type].map((c) => c.charCodeAt(0)), ...data, 0, 0, 0, 0];
+  return new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...chunk('IHDR', [...u32(w), ...u32(h), 8, 6, 0, 0, 0]), ...chunk('IDAT', [0])]);
+}
+
+const who = (name: string) => ({ playerId: '', name, portrait: { seed: 1, appearance: {} as never } });
+const data = (cap: number, her = true): StudyData => ({
+  cap,
+  fanService: cap >= 4 ? 3 : cap,
+  romance: 1,
+  seed: '42',
+  date: '2027-01-05',
+  characters: [
+    { key: 'eva', name: 'エヴァ', who: who('エヴァ') },
+    { key: 'mio', name: 'ミオ', who: who('ミオ') },
+  ],
+  ...(her ? { her: { key: 'eva', name: 'エヴァ', who: who('エヴァ'), personality: 'HARDWORKER', level: 3, dating: false } } : {}),
+});
+
+/** Eva's study photos: 4 of tiers 1–3 and 1 of tier 4 (the URL tells the tier). */
+async function photos(): Promise<{ lib: ArtLibrary; tierOf: (url: string) => number }> {
+  const lib = memoryArtLibrary();
+  const tiers = new Map<string, number>();
+  let w = 600;
+  for (const tier of [1, 2, 3, 4]) {
+    for (let i = 0; i < (tier === 4 ? 1 : 4); i++) {
+      const p = await lib.studyImport(png(w++, 800), 'eva', tier, undefined, '2027-01-01');
+      tiers.set(lib.studyUrl(p.hash), tier);
+    }
+  }
+  return { lib, tierOf: (url) => tiers.get(url) ?? 0 };
+}
+
+async function learning(): Promise<LearningApi> {
+  const store = browserSaveStore(await initSqlJs({ locateFile: (f: string) => join(dist, f) }));
+  const api = learningApi(store.learning!, clock);
+  await api.saveSettings({ ...(await api.settings()), modes: ['RECOG'] });
+  return api;
+}
+
+const photoUrl = () => (document.querySelector('img.study-photo') as HTMLImageElement | null)?.src ?? '';
+const tierNow = () => Number(document.querySelector('.study-session')!.getAttribute('data-tier'));
+
+/** Answers the card on screen: right (the correct choice) or wrong (another one), then 「次へ」. */
+async function answer(items: ReadonlyMap<string, VocabItem>, card: QueueCard, right: boolean) {
+  const item = items.get(card.itemId)!;
+  const q = buildQuestion(item, card.mode, [...items.values()], card.memory.reps);
+  if (q.answer.kind !== 'CHOICE') throw new Error('choice expected');
+  const correct = q.answer.correct;
+  await waitFor(() => expect(document.querySelectorAll('button.learn-choice').length).toBeGreaterThan(1));
+  const choices = [...document.querySelectorAll<HTMLButtonElement>('button.learn-choice')];
+  await act(async () => {
+    fireEvent.click(choices[right ? correct : (correct + 1) % choices.length]!);
+  });
+  await screen.findByText(right ? '✔ 正解' : /✘/);
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: '次へ' }));
+  });
+}
+
+async function session(api: LearningApi, lib: ArtLibrary, n: number, onEnd = vi.fn()) {
+  const today = await api.today(false);
+  const items = new Map((await api.items()).map((x) => [x.id, x]));
+  const queue = [...today.due, ...today.fresh].slice(0, n);
+  render(
+    <ArtContext.Provider value={lib}>
+      <StudySession api={api} voice={null} data={data(4)} club={club} queue={queue} items={items} capped={today.capped} cap={today.cap} said={new Map()} onEnd={onEnd} />
+    </ArtContext.Provider>,
+  );
+  await waitFor(() => expect(photoUrl()).not.toBe(''));
+  return { queue, items, onEnd };
+}
+
+describe('the entrance (docs/02 §10.13)', () => {
+  const studyApi = (cap: number, load = vi.fn(async (k?: string) => data(cap, k !== undefined))): StudyApi & { load: typeof load } => ({ club, load });
+
+  it('is closed with a line at fan service 0 or the minimal display (cap 0)', async () => {
+    const api = await learning();
+    render(
+      <ArtContext.Provider value={memoryArtLibrary()}>
+        <Vocabulary api={api} voice={voice} study={studyApi(0)} />
+      </ArtContext.Provider>,
+    );
+    await screen.findByText('設定のファンサービスを1以上にすると使えます');
+    expect(screen.getByRole('button', { name: 'ふつうの学習' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'ふたりきりの勉強会' })).toBeNull();
+  });
+
+  it('two big buttons; any of the mains starts a session with her', async () => {
+    const api = await learning();
+    const s = studyApi(4);
+    const { lib } = await photos();
+    render(
+      <ArtContext.Provider value={lib}>
+        <Vocabulary api={api} voice={voice} study={s} />
+      </ArtContext.Provider>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'ふたりきりの勉強会' }));
+    // No affinity gate: every main has her card, with her photo count.
+    await screen.findByRole('button', { name: 'ミオと勉強する' });
+    await waitFor(() => expect(screen.getByText('写真 13')).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: 'エヴァと勉強する' }));
+    await waitFor(() => expect(document.querySelector('.study-session')).not.toBeNull());
+    expect(s.load).toHaveBeenCalledWith('eva');
+    // The heading and the tabs step aside; only 「やめる」 and the cards left on top.
+    await waitFor(() => expect(screen.queryAllByRole('tab')).toEqual([]));
+    expect(screen.getByRole('button', { name: 'やめる' })).toBeTruthy();
+    expect(screen.getByText(/^残り \d+$/)).toBeTruthy();
+  });
+});
+
+describe('the session (docs/02 §10.13)', () => {
+  it('three acts by thirds; a new photo every 3 right answers, never on a wrong one', async () => {
+    const api = await learning();
+    const { lib, tierOf } = await photos();
+    const { queue, items } = await session(api, lib, 9);
+    expect(tierOf(photoUrl())).toBe(1);
+    expect(tierNow()).toBe(1);
+    const first = photoUrl();
+    await answer(items, queue[0]!, true);
+    await answer(items, queue[1]!, false);
+    expect(photoUrl()).toBe(first);
+    await answer(items, queue[2]!, true);
+    // 3 answers given (the first third), 2 right: the next right one brings act 2's tier.
+    expect(photoUrl()).toBe(first);
+    await answer(items, queue[3]!, true);
+    await waitFor(() => expect(tierOf(photoUrl())).toBe(2));
+    expect(tierNow()).toBe(2);
+    const second = photoUrl();
+    await answer(items, queue[4]!, true);
+    await answer(items, queue[5]!, false);
+    expect(photoUrl()).toBe(second);
+    await answer(items, queue[6]!, true);
+    await waitFor(() => expect(tierOf(photoUrl())).toBe(3));
+    expect(tierNow()).toBe(3);
+  });
+
+  it('3 right answers in an act bring another photo of the same tier', async () => {
+    const api = await learning();
+    const { lib, tierOf } = await photos();
+    const { queue, items } = await session(api, lib, 12);
+    const first = photoUrl();
+    await answer(items, queue[0]!, true);
+    await answer(items, queue[1]!, true);
+    expect(photoUrl()).toBe(first);
+    await answer(items, queue[2]!, true);
+    await waitFor(() => expect(photoUrl()).not.toBe(first));
+    expect(tierOf(photoUrl())).toBe(1);
+    // Not the one just shown again; marked seen in its own ledger.
+    const seen = (await lib.studyPhotos()).filter((p) => p.tier === 1 && p.seen).length;
+    expect(seen).toBe(2);
+  });
+
+  it('ends with the toast, the last photo (tier 4, NEW), her line, then the fade', async () => {
+    const api = await learning();
+    const { lib, tierOf } = await photos();
+    const { queue, items, onEnd } = await session(api, lib, 1);
+    await answer(items, queue[0]!, true);
+    const toast = await screen.findByRole('button', { name: '乾杯！' });
+    expect(document.querySelector('.study-final')).toBeNull();
+    fireEvent.click(toast);
+    const final = await screen.findByRole('button', { name: '次へ' });
+    await waitFor(() => expect(tierOf(photoUrl())).toBe(4));
+    expect(screen.getByText('NEW')).toBeTruthy();
+    expect(screen.queryByText(/明日の復習は/)).toBeNull();
+    fireEvent.click(final);
+    await screen.findByText(/明日の復習は \d+ 枚/);
+    fireEvent.click(screen.getByRole('button', { name: '終える' }));
+    expect(document.querySelector('.study-fade')).not.toBeNull();
+    expect(onEnd).not.toHaveBeenCalled();
+    await waitFor(() => expect(onEnd).toHaveBeenCalledWith(1), { timeout: 2000 });
+  });
+
+  it('「やめる」 goes back at once: no toast, no last photo; the answers count', async () => {
+    const api = await learning();
+    const { lib } = await photos();
+    const { queue, items, onEnd } = await session(api, lib, 3);
+    await answer(items, queue[0]!, true);
+    fireEvent.click(screen.getByRole('button', { name: 'やめる' }));
+    expect(onEnd).toHaveBeenCalledWith(1);
+    expect(screen.queryByRole('button', { name: '乾杯！' })).toBeNull();
+    expect((await api.today(false)).answered).toBe(1);
+  });
+
+  it('the points are the same as in today’s study (the same answer, the same scoring)', async () => {
+    const api = await learning();
+    const spy = vi.spyOn(api, 'answer');
+    const { lib } = await photos();
+    const before = (await api.today(false)).capped;
+    const { queue, items } = await session(api, lib, 2);
+    await answer(items, queue[0]!, true);
+    await answer(items, queue[1]!, true);
+    const outcomes = await Promise.all(spy.mock.results.map((r) => r.value as Promise<{ earned: number }>));
+    const earned = outcomes.reduce((a, o) => a + o.earned, 0);
+    expect(earned).toBeGreaterThan(0);
+    expect((await api.today(false)).capped).toBe(before + earned);
+    // The same verdicts as a normal session would send.
+    expect(spy.mock.calls.map((c) => [c[0], c[1]])).toEqual([
+      [queue[0]!.cardId, 'CORRECT'],
+      [queue[1]!.cardId, 'CORRECT'],
+    ]);
+  });
+});

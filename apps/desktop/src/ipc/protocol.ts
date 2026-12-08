@@ -62,6 +62,7 @@ export type WorkerJob =
   | { readonly kind: 'memorials' }
   /** The learning partner (T12-07): `character` is learning.db's choice (undefined: not read yet). */
   | { readonly kind: 'partner'; readonly character?: string | null }
+  | { readonly kind: 'studyData'; readonly character?: string }
   | { readonly kind: 'wardrobe'; readonly player: string }
   | { readonly kind: 'setDress'; readonly player: string; readonly outfit: string | null }
   | { readonly kind: 'buyCostume'; readonly ref: string; readonly player: string; readonly outfit: string; readonly amount: number }
@@ -682,6 +683,7 @@ export type JobResult =
   | { readonly kind: 'album'; readonly data: AlbumData }
   | { readonly kind: 'memorials'; readonly data: MemorialData }
   | { readonly kind: 'partner'; readonly data: PartnerData }
+  | { readonly kind: 'studyData'; readonly data: StudyData }
   | { readonly kind: 'wardrobe'; readonly data: WardrobeData }
   | { readonly kind: 'setDress'; readonly data: WardrobeData }
   | { readonly kind: 'buyCostume'; readonly data: { readonly ok: boolean; readonly reason?: string } }
@@ -1775,6 +1777,31 @@ export interface PartnerData {
   readonly talk: PartnerLineSet;
   /** Her picture by expression (T9-01): the MAIN variant for a study evening in casual clothes. */
   readonly faces: Readonly<Partial<Record<PartnerFace, PlayerArt>>>;
+}
+
+/**
+ * Studying together (ADR-023, docs/02 §10.13, T17-03): the settings' tier cap, the display stream's
+ * seed and date, the 16 mains, and the one chosen.
+ */
+export interface StudyData {
+  /** The highest study-photo tier shown (0: closed — fan service 0 or the 「最小」 display). */
+  readonly cap: number;
+  readonly fanService: number;
+  readonly romance: number;
+  /** The save's master seed (text) and today's date: the photos' display stream. */
+  readonly seed: string;
+  readonly date: string;
+  readonly characters: readonly { readonly key: string; readonly name: string; readonly who: EventView['cast'][string] }[];
+  readonly her?: {
+    readonly key: string;
+    readonly name: string;
+    readonly who: EventView['cast'][string];
+    /** Her casual (or chosen) outfit's picture, apart from the base picture. */
+    readonly costume?: PlayerArt;
+    readonly personality: string;
+    readonly level: number;
+    readonly dating: boolean;
+  };
 }
 
 /** The expressions the learning screen shows (docs/11 §3, T9-01). */
