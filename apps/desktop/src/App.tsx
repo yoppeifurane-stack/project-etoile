@@ -95,6 +95,7 @@ import type {
   VisualData,
   VisualStatusData,
   MatchStartData,
+  MatchKeysData,
   ScheduleData,
   PlaybookData,
   RosterData,
@@ -103,6 +104,7 @@ import type {
 } from './ipc/protocol.ts';
 import { Gameplan } from './tactics/Gameplan.tsx';
 import { MatchViewer } from './match/MatchViewer.tsx';
+import { MatchKeys } from './match/MatchKeys.tsx';
 import { PagedFlow } from './ui/PagedFlow.tsx';
 import { MatchReport } from './match/MatchReport.tsx';
 import { Schedule } from './match/Schedule.tsx';
@@ -668,9 +670,17 @@ export function App({
       setLetters((await jobs!.run({ kind: 'letters' })).data.letters);
     });
 
+  // 「今日の鍵」 (T20-01): the three cards first; a card (or none) and then the game.
+  const [keys, setKeys] = useState<MatchKeysData | null>(null);
   const watch = () =>
     run(async () => {
       setNotice(null);
+      setKeys((await jobs!.run({ kind: 'matchKeys' })).data);
+    });
+  const startWith = (key: string | null) =>
+    run(async () => {
+      await jobs!.run({ kind: 'chooseMatchKey', key });
+      setKeys(null);
       await store!.save('auto');
       setMatch((await jobs!.run({ kind: 'matchStart' })).data);
     });
@@ -1457,6 +1467,7 @@ export function App({
           <Layout data={data} section={match ? 'MATCHES' : screen.section} compact={Boolean(match) || (screen.section === 'DASHBOARD' && screen.sub !== 'detail')} available={AVAILABLE} onNavigate={go} onHelp={() => setHelp('screen')}>
             {guide && guideKey && data && <AssistantGuide lines={guide} club={data.user} onDone={() => seen(guideKey)} />}
             {main}
+            {keys && !match && <MatchKeys data={keys} busy={busy} onChoose={startWith} onClose={() => setKeys(null)} />}
             {topicPick && (
               <TopicPicker
                 held={topicPick.held}

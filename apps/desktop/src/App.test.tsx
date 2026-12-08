@@ -368,6 +368,8 @@ describe('App (T3-03, T3-04)', () => {
       );
     }
     fireEvent.click(await screen.findByRole('button', { name: '観戦する' }));
+    // 「今日の鍵」 first (T20-01): the coach's card.
+    fireEvent.click(await screen.findByRole('listitem', { name: /コーチの推奨/ }, { timeout: 30_000 }));
     await screen.findByRole('region', { name: '試合観戦' }, { timeout: 30_000 });
     // Autosaved at each new turn and before the game (docs/02 §13): the three slots rotate.
     expect((await store.list()).filter((s) => s.slot.startsWith('auto'))).toHaveLength(3);

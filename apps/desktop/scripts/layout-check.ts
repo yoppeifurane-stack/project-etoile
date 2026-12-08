@@ -721,6 +721,10 @@ async function main() {
             const b = page.getByRole('button', { name: '観戦する' });
             if ((await page.locator('.week-growth, .practice-result').count()) === 0 && (await b.count()) > 0 && (await b.first().isEnabled())) {
               await b.first().click();
+              // 「今日の鍵」 (T20-01): checked as a screen, then the coach's card.
+              await page.locator('.match-keys').waitFor({ timeout: 60_000 });
+              await check('match-keys', false);
+              await page.locator('.match-key-card').first().click();
               return;
             }
             await page.waitForTimeout(500);

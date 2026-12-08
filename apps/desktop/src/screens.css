@@ -3769,3 +3769,29 @@
   background: var(--ds-violet-2);
   color: #fff;
 }
+
+/* 「今日の鍵」 (T20-01, docs/02 §17.4): three cards, the opponent's tendency and our strength above. */
+.match-keys-scout,
+.match-keys-strength { margin: 0 0 8px; }
+.match-keys-strength { font-weight: 700; color: var(--violet-700, #5b3fa8); }
+.match-keys-cards { display: grid; gap: 10px; margin-top: 8px; }
+.match-key-card {
+  display: grid;
+  gap: 4px;
+  min-height: 64px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 2px solid var(--line, #dcd0ee);
+  background: var(--card, #fff);
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.match-key-card.lean-RUN { border-left: 6px solid #2e9e6a; }
+.match-key-card.lean-PASS { border-left: 6px solid #3a7bd5; }
+.match-key-card.lean-DEFENSE { border-left: 6px solid #c0392b; }
+.match-key-card.chosen { box-shadow: 0 0 0 3px var(--gold, #d4a72c); }
+.match-key-name { font-size: 1.1rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.match-key-tag { font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: var(--gold, #d4a72c); color: #fff; }
+.match-key-preview { font-size: 0.9rem; opacity: 0.85; }

@@ -241,6 +241,7 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 18 | T18-03 ホームを見本に（主ボタンは「今日のおすすめ」1つ＝core の `todayRecommendation`、行動のタイルに予告＝同じ `actionPreview`、「次の予定へ」は副ボタン、彼女の一言を `home_lines.json`＝性格×時間帯×段階・恋愛0の版・6人の専用） | ✅ |
 | Phase 18 | T18-04 画面のきまりの確認（layout-check に5つの確認＝主ボタン1つ・小数・括弧書き・タップの手触り・約200字、`reports/screen-rules.md`、作り直した画面は失敗・ほかは直し残し、例外は `screen-rules.allow.json`） | ✅ |
 | Phase 18 | T18-05 仕上げ（ui-shots に正解の瞬間・連続の帯・終わりの残高へ飛ぶ・ほかの学び方、mac-checks に iPhone の手触り・コース・おすすめ・一言、終わりの残高が前の値のままだった不具合と帯の背景の直し） | ✅ |
+| Phase 20 | T20-01 前夜の一言（`content/stage/matchday_lines.json`＝性格8×段階4×4本・恋愛0の版・相手の名前）と「今日の鍵」（`content/gameplan_keys.json`、コーチの推奨と向きの違う鍵2つの3枚、予告はゲームプランの画面と同じ関数、選んだ鍵はその試合だけ） | ✅ |
 | Phase 19 | T19-07 仕上げ（event-sim 4年の標準・少なめ・なし・設定を下げた回し方と league-sim を `05` §14 に、ui-shots に章の儀式と目標の画面、mac-checks に Phase 19 の iPhone の流れ、狭い画面で会話のタイルを「短い会話」、おすすめの長い文を省略） | ✅ |
 | Phase 19 | T19-03 球団の歩み（歴史の最初のタブ「歩み」：このセーブの年を古い順に1年1枚、成績・目標と結果・着いた章・記念絵・球団の MVP） | ✅ |
 | Phase 19 | T19-04 短い会話（話題がなくても1日1回、親密度は半分・章は起きない。会話のタイルに「今日の短い会話 1/1」） | ✅ |

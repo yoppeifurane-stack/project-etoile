@@ -122,6 +122,8 @@ export type WorkerJob =
   | { readonly kind: 'saveDepth'; readonly depth: DepthChart }
   | { readonly kind: 'playbook' }
   | { readonly kind: 'gameplan' }
+  | { readonly kind: 'matchKeys' }
+  | { readonly kind: 'chooseMatchKey'; readonly key: string | null }
   | { readonly kind: 'practice' }
   | { readonly kind: 'learningUses' }
   | LearningSpendJob
@@ -343,6 +345,29 @@ export interface GameplanData {
   readonly advice: readonly Advice[];
   /** Coverage id → name. */
   readonly coverages: Readonly<Record<string, string>>;
+}
+
+/** A card of 「今日の鍵」 (T20-01): the coach's plan or a named key, and what its plan is expected to call. */
+export interface MatchKeyCard {
+  /** `COACH` or a key's id (`content/gameplan_keys.json`). */
+  readonly id: string;
+  readonly lean: 'RUN' | 'PASS' | 'DEFENSE';
+  /** Expected with this plan (the game plan screen's own preview): runs among the calls, blitzes, deep shots. */
+  readonly runPct: number;
+  readonly blitzPct: number;
+  readonly deepShots: 'LOW' | 'STANDARD' | 'HIGH';
+}
+
+/** 「今日の鍵」 before watching a game (T20-01, docs/02 §17.4). */
+export interface MatchKeysData {
+  readonly opponent: ClubRef;
+  /** The opponent's tendency (its scouting): runs among its calls, its blitzes, its most called coverage. */
+  readonly tendency: { readonly runPct: number; readonly blitzPct: number; readonly coverage?: string };
+  /** 「こちらの強み」: the unit with the best mean OVR. */
+  readonly strength: 'RUN' | 'PASS' | 'DEFENSE';
+  readonly cards: readonly MatchKeyCard[];
+  /** The card chosen for this game, if one was. */
+  readonly chosen?: string;
 }
 
 /** A face for the match screen (T12-06): the generated portrait, an imported picture, the number. */
@@ -735,6 +760,8 @@ export type JobResult =
   | { readonly kind: 'saveDepth'; readonly data: DepthData }
   | { readonly kind: 'playbook'; readonly data: PlaybookData }
   | { readonly kind: 'gameplan'; readonly data: GameplanData }
+  | { readonly kind: 'matchKeys'; readonly data: MatchKeysData }
+  | { readonly kind: 'chooseMatchKey' }
   | { readonly kind: 'practice'; readonly data: PracticeData }
   | { readonly kind: 'learningUses'; readonly data: LearningUsesData }
   | { readonly kind: 'learningSpend'; readonly ok: boolean; readonly reason?: string; readonly growth?: GrowthUp }

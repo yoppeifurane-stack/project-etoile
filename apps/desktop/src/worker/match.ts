@@ -28,6 +28,8 @@ import {
   type PlayRecord,
   type TeamSide,
   type TeamSnapshot,
+  type OffensePlan,
+  type DefensePlan,
 } from '@etoile/engine';
 import {
   leagueClubs,
@@ -224,10 +226,27 @@ async function prepare(db: SqlExecutor) {
     (g) => g.status === 'SCHEDULED' && (g.home === club.abbr || g.away === club.abbr),
   );
   if (!match) throw new Error('no game to play');
-  const home = await withClub(db, playable(await loadTeam(db, match.home, c, { opponent: match.away, available: true }), c));
-  const away = await withClub(db, playable(await loadTeam(db, match.away, c, { opponent: match.home, available: true }), c));
   const userSide: TeamSide = match.home === club.abbr ? 'HOME' : 'AWAY';
+  const key = await matchKeyOf(db, match.id);
+  const withKey = (t: TeamSnapshot, side: TeamSide) => (key && side === userSide ? { ...t, plan: key.plan, defensePlan: key.defensePlan } : t);
+  const home = withKey(await withClub(db, playable(await loadTeam(db, match.home, c, { opponent: match.away, available: true }), c)), 'HOME');
+  const away = withKey(await withClub(db, playable(await loadTeam(db, match.away, c, { opponent: match.home, available: true }), c)), 'AWAY');
   return { clubs, match, home, away, userSide };
+}
+
+/** The setting that holds 「今日の鍵」 for one game: `{ match, key, plan, defensePlan }` (T20-01). */
+export const MATCH_KEY = 'matchKey';
+
+/**
+ * The plan of 「今日の鍵」 chosen for this game (T20-01): it replaces the user's plan for this game
+ * only; another game's choice is ignored.
+ * @see docs/02_gdd.md §17.4
+ */
+async function matchKeyOf(db: SqlExecutor, matchId: number): Promise<{ plan: OffensePlan; defensePlan: DefensePlan } | undefined> {
+  const [r] = await db.query('SELECT value FROM game_settings WHERE key = ?', [MATCH_KEY]);
+  if (!r) return undefined;
+  const k = JSON.parse(String(r['value'])) as { match: number; plan: OffensePlan; defensePlan: DefensePlan };
+  return k.match === matchId ? { plan: k.plan, defensePlan: k.defensePlan } : undefined;
 }
 
 /** Player id → display name, both teams. */
@@ -427,6 +446,8 @@ export async function matchFinish(
   const r = sim.result();
   live = null;
   await db.execBatch(await gameStatements(db, match, home, away, r, { plays: true }));
+  // 「今日の鍵」 was for this game only: the saved plan is the GM's again (T20-01).
+  await db.execBatch([{ sql: 'DELETE FROM game_settings WHERE key = ?', params: [MATCH_KEY] }]);
   const week = await turnGames(db, match.turnCode);
   await db.execBatch(week.statements);
   const others = week.results;
