@@ -1,0 +1,110 @@
+{
+  "id": "chapters",
+  "events": [
+    {
+      "id": "chapter_rival",
+      "kind": "MATCH",
+      "trigger": "AUTO",
+      "titleJa": "宿敵に勝った夜",
+      "when": { "dayKinds": ["GAME"], "slots": ["NIGHT"], "result": ["W"] },
+      "cast": [{ "role": "A", "where": { "closest": true } }],
+      "requires": { "flags": ["chapter_rival"], "notFlags": ["chapter_rival_seen"] },
+      "weight": 50,
+      "scenes": [
+        { "speaker": "NARRATION", "textJa": "同じ地区の、いちばん古くて強いクラブ。ずっと見上げてきた相手に、はじめて勝った。", "location": "locker" },
+        { "speaker": "A", "textJa": "GM、見ました？ あのチームの選手たち、最後まで信じられない顔をしてました。", "expression": "SURPRISED" },
+        { "speaker": "A", "textJa": "去年まで、うちのことなんて名前も覚えてなかったはずなのに。", "expression": "SMILE" },
+        { "speaker": "NARRATION", "textJa": "ロッカールームの外から、相手のロッカーの扉が閉まる音が聞こえた。" }
+      ],
+      "choices": [
+        {
+          "id": "next",
+          "textJa": "次も勝とう。今度は向こうが追いかける番だ",
+          "effects": [{ "type": "MORALE", "size": "L" }],
+          "reply": [
+            { "speaker": "A", "textJa": "はい。もう「新しいチーム」じゃありませんね。", "expression": "SERIOUS" },
+            { "speaker": "NARRATION", "textJa": "その夜、ホワイトボードの隅に、次の対戦の日付が書き込まれた。" }
+          ]
+        },
+        {
+          "id": "thanks",
+          "textJa": "今夜は、みんなでゆっくり喜ぼう",
+          "effects": [{ "type": "MORALE", "size": "M" }, { "type": "AFFINITY", "role": "A", "size": "S" }],
+          "reply": [
+            { "speaker": "A", "textJa": "じゃあ、帰りにみんなでクレープです。GMのおごりで。", "expression": "SMILE" },
+            { "speaker": "NARRATION", "textJa": "セーヌ沿いの屋台に、ジャージ姿の行列ができた。", "location": "city_seine" }
+          ]
+        }
+      ],
+      "effects": [{ "type": "FLAG", "flag": "chapter_rival_seen" }]
+    },
+    {
+      "id": "chapter_playoff",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "プレーオフの切符",
+      "cast": [{ "role": "A", "where": { "closest": true } }],
+      "requires": { "flags": ["chapter_playoff"], "notFlags": ["chapter_playoff_seen"] },
+      "weight": 50,
+      "scenes": [
+        { "speaker": "NARRATION", "textJa": "順位表のいちばん下に名前があったクラブが、プレーオフの組み合わせに載った。", "location": "office" },
+        { "speaker": "A", "textJa": "GM、組み合わせ表、印刷しました。ほら、ここ。うちの名前です。", "expression": "SMILE" },
+        { "speaker": "A", "textJa": "最初の日、がらんどうのクラブハウスで「ここまで来られるかな」って思ったの、覚えてます。", "expression": "SHY" }
+      ],
+      "choices": [
+        {
+          "id": "wall",
+          "textJa": "その紙、ロッカールームに貼っておこう",
+          "effects": [{ "type": "MORALE", "size": "L" }],
+          "reply": [
+            { "speaker": "NARRATION", "textJa": "組み合わせ表は、ロッカールームの真ん中の柱に貼られた。", "location": "locker" },
+            { "speaker": "A", "textJa": "毎朝これを見てから練習です。", "expression": "SERIOUS" }
+          ]
+        },
+        {
+          "id": "keep",
+          "textJa": "一枚は、きみが持っていてくれ",
+          "effects": [{ "type": "MORALE", "size": "M" }, { "type": "AFFINITY", "role": "A", "size": "S" }],
+          "reply": [
+            { "speaker": "A", "textJa": "……はい。大事にします。折らないように、手帳に挟んでおきますね。", "expression": "SHY" }
+          ]
+        }
+      ],
+      "effects": [{ "type": "FLAG", "flag": "chapter_playoff_seen" }]
+    },
+    {
+      "id": "chapter_bowl",
+      "kind": "SEASON",
+      "trigger": "AUTO",
+      "titleJa": "エトワールボウルの朝",
+      "cast": [{ "role": "A", "where": { "closest": true } }],
+      "requires": { "flags": ["chapter_bowl"], "notFlags": ["chapter_bowl_seen"] },
+      "weight": 50,
+      "scenes": [
+        { "speaker": "NARRATION", "textJa": "優勝の翌朝。クラブハウスの廊下には、まだ紙吹雪が落ちていた。", "location": "office" },
+        { "speaker": "A", "textJa": "GM、おはようございます。……夢じゃなかったですね。", "expression": "SMILE" },
+        { "speaker": "A", "textJa": "最弱の新球団って書かれた新聞、まだ持ってるんです。今日の新聞と並べて飾りたいな。", "expression": "SMILE" }
+      ],
+      "choices": [
+        {
+          "id": "frame",
+          "textJa": "二枚並べて、入口に飾ろう",
+          "effects": [{ "type": "MORALE", "size": "L" }],
+          "reply": [
+            { "speaker": "NARRATION", "textJa": "クラブハウスの入口に、二つの見出しが並んだ。始まりの日と、今日。" },
+            { "speaker": "A", "textJa": "来年のわたしたちも、これを見て思い出せますね。", "expression": "SMILE" }
+          ]
+        },
+        {
+          "id": "together",
+          "textJa": "きみたちがいたから、ここまで来られた",
+          "effects": [{ "type": "MORALE", "size": "M" }, { "type": "AFFINITY", "role": "A", "size": "M" }],
+          "reply": [
+            { "speaker": "A", "textJa": "それ、わたしのセリフです。GMが最初に来てくれたから。", "expression": "SHY" }
+          ]
+        }
+      ],
+      "effects": [{ "type": "FLAG", "flag": "chapter_bowl_seen" }]
+    }
+  ]
+}

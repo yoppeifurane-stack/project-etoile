@@ -20,9 +20,12 @@
     "CONFESSION": { "scene": "the moment she confesses her feelings to the club's general manager, who is seen from behind or out of frame; her face shy and earnest", "place": "a quiet place that means something to the two of them", "time": "evening, soft light" },
     "DATING_1Y": { "scene": "celebrating one year together with the club's general manager, who is seen from behind or out of frame; a small gift, a relaxed and happy smile", "place": "a cozy restaurant by the window", "time": "night, warm candlelight" },
     "EVENT": { "scene": "a special moment with the club's general manager, who is seen from behind or out of frame", "place": "a place that means something to her", "time": "evening" },
-    "GOAL": { "scene": "the club celebrating the owner's season goal reached: {detail}", "place": "the club's locker room after the game", "time": "evening" }
+    "GOAL": { "scene": "the club celebrating the owner's season goal reached: {detail}", "place": "the club's locker room after the game", "time": "evening" },
+    "CHAPTER": { "scene": "{detail}", "place": "Paris, the club's home", "time": "evening" }
   },
   "details": {
+    "CHAPTER_OPENING": "the first day of a brand-new club: an empty clubhouse with bare lockers, a few players looking around with hope",
+    "CHAPTER_RIVAL": "the club's first win over its old division rival, the players cheering on the field as the rival walks off",
     "GOAL_WINS3": "the third win of the club's first season",
     "GOAL_WINNING": "a winning season",
     "GOAL_PLAYOFF": "a place in the playoffs",

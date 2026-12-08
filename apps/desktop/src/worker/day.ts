@@ -5,6 +5,7 @@
  * Monday-night game); every other day only moves the calendar (docs/02 §16.3: ≤ 100 ms).
  * @see docs/02_gdd.md §16
  */
+import { settleChapters } from './chapters.ts';
 import {
   actionSlot,
   addDays,
@@ -206,6 +207,8 @@ export async function advanceDay(db: SqlExecutor, action?: DayAction): Promise<D
   statements.push({ sql: 'UPDATE calendar_state SET date = ?, slot = ? WHERE id = 1', params: [next.date, next.slot] });
   await db.execBatch(statements);
   const calendar = await calendarData(db);
+  // The club's chapters reached (T19-02): kept once, their entry event's flag raised before the next scene is drawn.
+  await settleChapters(db, date);
   // Milestones reached (a game, an event settled, the week's processing) keep their memorial prompt (T6-13).
   const memorials = await detectMemorials(db, date, calendar.weather, Boolean(turn));
   // Outfits reached (an affinity level, a won Étoile Bowl; T6-15).

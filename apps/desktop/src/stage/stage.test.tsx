@@ -458,3 +458,26 @@ describe('the goals (T19-01)', () => {
     expect(document.querySelector('.ceremony-big')).toBeNull();
   });
 });
+
+describe('the chapters (T19-02)', () => {
+  it("a chapter's BIG ceremony 「第3章 宿敵」 once, before the goal's; seen told to the save", () => {
+    const seen = vi.fn();
+    const goalSeen = vi.fn();
+    const h = { onAdvance: vi.fn(), onNextStop: vi.fn(), onWatch: vi.fn(), onOpen: vi.fn(), onAction: vi.fn(), onOuting: vi.fn(), onChoose: vi.fn(), onDismiss: vi.fn() };
+    const goals: NonNullable<StageData['goals']> = {
+      season: { year: 2027, tier: 'WINS3', current: 3, target: 3, met: true, out: false, reward: { cashM: 3, popularity: 2 }, celebrate: true },
+      week: {},
+    };
+    render(<Stage data={{ ...base, goals, chapter: { id: 'RIVAL', n: 3 } }} dashboard={dashboard} busy={false} outcome={null} onChapterSeen={seen} onGoalSeen={goalSeen} {...h} />);
+    const big = () => document.querySelector('.ceremony-big');
+    expect(big()!.getAttribute('data-tier')).toBe('BIG');
+    expect(big()!.textContent).toContain('第3章 宿敵');
+    fireEvent.click(big()!);
+    expect(seen).toHaveBeenCalledWith('RIVAL');
+    // Then the goal's.
+    expect(big()!.textContent).toContain('今季の目標 達成');
+    fireEvent.click(big()!);
+    expect(goalSeen).toHaveBeenCalledWith(2027);
+    expect(big()).toBeNull();
+  });
+});
