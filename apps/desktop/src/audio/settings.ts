@@ -1,5 +1,5 @@
 /**
- * The volumes (docs/12 §7): overall, music, jingles and effects, and mute. A setting of this device
+ * The volumes (docs/12 §7): overall, music, jingles, effects, voices (T17-06) and mute. A setting of this device
  * (not of the save: `game_settings` travels with a save), kept in the app's web storage.
  * @see docs/12_assets.md §7
  */
@@ -8,10 +8,12 @@ export interface Volumes {
   readonly bgm: number;
   readonly jingle: number;
   readonly se: number;
+  /** The study's voices (docs/12 §10.4, T17-06). */
+  readonly voice: number;
   readonly muted: boolean;
 }
 
-export const DEFAULT_VOLUMES: Volumes = { master: 0.8, bgm: 0.6, jingle: 0.8, se: 0.6, muted: false };
+export const DEFAULT_VOLUMES: Volumes = { master: 0.8, bgm: 0.6, jingle: 0.8, se: 0.6, voice: 0.9, muted: false };
 const KEY = 'etoile.audio.v1';
 
 const clamp = (x: unknown, d: number): number => (typeof x === 'number' && Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : d);
@@ -27,6 +29,7 @@ export function loadVolumes(storage: Pick<Storage, 'getItem'> | undefined = glob
       bgm: clamp(v.bgm, DEFAULT_VOLUMES.bgm),
       jingle: clamp(v.jingle, DEFAULT_VOLUMES.jingle),
       se: clamp(v.se, DEFAULT_VOLUMES.se),
+      voice: clamp(v.voice, DEFAULT_VOLUMES.voice),
       muted: v.muted === true,
     };
   } catch {
