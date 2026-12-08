@@ -521,6 +521,13 @@ async function main() {
         await page.waitForTimeout(600);
         await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.main [role=tab]')].find((e) => e.textContent?.trim() === 'アルバム・回想')?.click());
         await page.waitForTimeout(400);
+        // The character book first (T21-01): the cards, then one main's sheet.
+        await page.locator('.book-card').first().waitFor({ timeout: 60_000 });
+        await check('album-book', false, v.name, v.layout, true);
+        await page.locator('.book-card').first().click();
+        await page.locator('.book-sheet').waitFor({ timeout: 60_000 });
+        await check('album-book-sheet', false, v.name, v.layout, true);
+        await page.getByRole('button', { name: '閉じる' }).last().click();
         await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.album [role=tab]')].find((e) => e.textContent?.trim() === 'コラボ')?.click());
         await page.locator('.album-count').waitFor({ timeout: 60_000 });
         await check('album-collab', false, v.name, v.layout, true);

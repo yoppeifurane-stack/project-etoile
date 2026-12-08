@@ -510,3 +510,21 @@ export async function setStageMemorial(db: SqlExecutor, id: number | null): Prom
   }
   return memorialData(db);
 }
+
+/**
+ * The memorials of each player in them (T21-01, the character book): how many have a picture,
+ * and the kinds of the ones still without.
+ * @see docs/02 §17.5
+ */
+export async function memorialsByPlayer(db: SqlExecutor): Promise<Map<number, { filled: number; empty: MemorialKind[] }>> {
+  const out = new Map<number, { filled: number; empty: MemorialKind[] }>();
+  for (const r of await db.query('SELECT memorial_key, kind, cast_json, asset_hash FROM memorial_art ORDER BY date, memorial_id')) {
+    for (const id of castOf(r['cast_json'])) {
+      const e = out.get(id) ?? { filled: 0, empty: [] };
+      if (r['asset_hash'] !== null) e.filled++;
+      else e.empty.push(rowKind(r));
+      out.set(id, e);
+    }
+  }
+  return out;
+}

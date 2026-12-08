@@ -5,6 +5,8 @@
     "chars": 200
   },
   "reworked": [
+    "album-book",
+    "album-book-sheet",
     "stage",
     "stage-again",
     "stage-locked",

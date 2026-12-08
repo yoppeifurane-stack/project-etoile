@@ -2628,5 +2628,18 @@
   "home.pv.short": "今日の短い会話 {left}/{perDay}",
   "home.pv.shortTile": "今日 {left}/{perDay}",
   "learn.dayWallet": "今日 +{n}/{cap}・財布 {pt}ポイント",
-  "learn.etoile": "エトワール {n}"
+  "learn.etoile": "エトワール {n}",
+  "album.tab.book": "図鑑",
+  "book.kind.base": "基本の絵",
+  "book.kind.outfit": "衣装の絵",
+  "book.kind.memorial": "記念絵",
+  "book.kind.scene": "場面の写真",
+  "book.kind.study": "勉強会の写真",
+  "book.kind.collab": "コラボの絵",
+  "book.count": "{filled}/{places}",
+  "book.pictures": "{n}枚",
+  "book.wish": "こんな絵：{name}の{what}",
+  "book.more": "ほか {n}か所",
+  "book.title": "{name}の図鑑",
+  "book.open": "{name}の図鑑 {filled}/{places}"
 }
