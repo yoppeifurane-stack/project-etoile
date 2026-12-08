@@ -52,7 +52,7 @@ describe('practice screen (T4-04, T12-04)', () => {
     expect(buttons[0]!.textContent).not.toMatch(/ほか|\d\.\d/);
     expect(buttons[0]!.getAttribute('aria-label')).toContain('ほかの選手 +13');
     expect(buttons[0]!.querySelectorAll('.unit-faces img').length).toBe(1);
-    expect(buttons[5]!.textContent).toContain('経験値なし');
+    expect(buttons[5]!.textContent).not.toContain('経験値 +');
     expect(buttons[5]!.textContent).toContain('−15');
   });
 

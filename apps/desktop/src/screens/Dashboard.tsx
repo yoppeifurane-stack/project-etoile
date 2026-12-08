@@ -61,7 +61,7 @@ export function Dashboard({
               {t(n.venue === 'HOME' ? 'dash.venueHome' : 'dash.venueAway')}
             </p>
             <p>
-              {t('dash.tsi', { mine: data.user.tsi.toFixed(1), theirs: n.opponent.tsi.toFixed(1) })}
+              {t('dash.tsi', { mine: Math.round(data.user.tsi), theirs: Math.round(n.opponent.tsi) })}
               {'　'}
               {t('dash.winPct', { pct: n.winPct })}
             </p>
@@ -133,7 +133,7 @@ export function Dashboard({
       </section>
       <section className="card" aria-label={t('dash.team')}>
         <h3>{t('dash.team')}</h3>
-        <p>{t('dash.teamTsi', { tsi: data.user.tsi.toFixed(1) })}</p>
+        <p>{t('dash.teamTsi', { tsi: Math.round(data.user.tsi) })}</p>
         <p>{t('dash.teamPlayers', { n: data.user.players })}</p>
         {ranks && ranks.length > 0 && (
           <ul className="ds-rowcards dash-ranks" aria-label={t('dash.ranks')}>
