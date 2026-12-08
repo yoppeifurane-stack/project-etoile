@@ -6,7 +6,7 @@
 import { shortTalksLeft } from './shortTalk.ts';
 import { tailwindView } from './tailwind.ts';
 import { pressView } from './press.ts';
-import { addDays, dayNumber, homeLine, homeTeamRatings, moraleFace, ovr, sceneKey, stageCharacter, storyBehindWeight, storyChaptersSeen, storyReady, stageDress, stageLocation, stageVariant, variantOutfit, weekGoal, type DaySlot, type PlayerArt } from '@etoile/core';
+import { addDays, dayNumber, eveLine, homeLine, isGameEve, homeTeamRatings, moraleFace, ovr, sceneKey, stageCharacter, storyBehindWeight, storyChaptersSeen, storyReady, stageDress, stageLocation, stageVariant, variantOutfit, weekGoal, type DaySlot, type PlayerArt } from '@etoile/core';
 import { chosenOutfit, unlockedOutfits } from './costumes.ts';
 import { parseSeed } from '@etoile/engine';
 import { clubArt, loadPlans, loadTeam, playerBios, turnState, type SqlExecutor } from '@etoile/persistence';
@@ -201,13 +201,12 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
       [Number(row['player_id'])],
     );
     const level = Number(rel?.['level'] ?? 1);
-    const line = homeLine(
-      content().homeLines,
-      { key: who, personality: def?.personality ?? String(rel?.['personality'] ?? 'LEADER'), level, dating: rel?.['dating'] !== null && rel?.['dating'] !== undefined, romance: settings.romance, fanService: settings.fanService },
-      calendar.time,
-      calendar.date,
-      calendar.slot,
-    );
+    const speaker = { key: who, personality: def?.personality ?? String(rel?.['personality'] ?? 'LEADER'), level, dating: rel?.['dating'] !== null && rel?.['dating'] !== undefined, romance: settings.romance, fanService: settings.fanService };
+    // The night before a game she speaks of it (T20-01, matchday_lines.json), else her home line.
+    const [opp] = calendar.game && !calendar.game.played && isGameEve(calendar.kind, calendar.slot) ? await db.query('SELECT nickname FROM teams WHERE abbr = ?', [calendar.game.opponent]) : [];
+    const line = opp
+      ? eveLine(content().matchdayLines, speaker, String(opp['nickname']), calendar.date)
+      : homeLine(content().homeLines, speaker, calendar.time, calendar.date, calendar.slot);
     if (bio)
       character = {
         id: who,

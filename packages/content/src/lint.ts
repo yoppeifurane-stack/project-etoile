@@ -60,6 +60,16 @@ import { SCENE_STAGES, SceneLinesSchema, VenuesSchema, type SceneLines, type Ven
 import { FeelSchema, checkFeel, type Feel } from './schemas/feel.ts';
 import { STUDY_SCENES, STUDY_STAGES, StudyLinesSchema, type StudyLines, type StudyScene } from './schemas/studyLines.ts';
 import { HOME_LINE_MAX, HOME_LINES_MIN, HOME_TIMES, HomeLinesSchema, type HomeLines, type HomeTime } from './schemas/homeLines.ts';
+import {
+  MATCHDAY_LINE_MAX,
+  MATCHDAY_LINES_MIN,
+  MATCHDAY_OPPONENT_LENGTH,
+  MATCHDAY_OPPONENT_MIN,
+  MATCHDAY_PLACEHOLDERS,
+  MatchdayLinesSchema,
+  type MatchdayLines,
+} from './schemas/matchdayLines.ts';
+import { GameplanKeysSchema, KEY_LEANS, type GameplanKeys } from './schemas/gameplanKeys.ts';
 import { PERSONALITIES } from './schemas/generation.ts';
 import { CalendarSchema, type Calendar } from './schemas/calendar.ts';
 import { CharacterSchema, type CharacterDef } from './schemas/character.ts';
@@ -128,6 +138,8 @@ const SINGLE_FILES = {
   'scenes/lines.json': SceneLinesSchema,
   'learning/study_lines.json': StudyLinesSchema,
   'stage/home_lines.json': HomeLinesSchema,
+  'stage/matchday_lines.json': MatchdayLinesSchema,
+  'gameplan_keys.json': GameplanKeysSchema,
   'ui/feel.json': FeelSchema,
   'glossary.ja.json': GlossarySchema,
   'tutorial.json': TutorialSchema,
@@ -319,6 +331,67 @@ export function checkHomeLines(h: HomeLines, mains: readonly string[]): { file: 
       if (c.lines) times(`byCharacter.${key}.${st}.lines`, c.lines, false);
       if (c.romance0) times(`byCharacter.${key}.${st}.romance0`, c.romance0, false);
     }
+  }
+  return out;
+}
+
+/**
+ * The match day's lines (T20-01): every personality × stage has 3 lines or more, 2 of them naming
+ * the opponent; FRIEND, CLOSE and BOND have a romance-0 version (`SAME` or the same rules); LOVER has
+ * none; `{opponent}` is the only placeholder; no full-width parentheses; 40 characters at most
+ * (`{opponent}` counted as 8); no line twice.
+ * @see docs/02_gdd.md §17.4
+ */
+export function checkMatchdayLines(m: MatchdayLines): { file: string; where: string; message: string }[] {
+  const out: { file: string; where: string; message: string }[] = [];
+  const err = (where: string, message: string) => out.push({ file: 'stage/matchday_lines.json', where, message });
+  const seen = new Map<string, string>();
+  const lines = (where: string, ls: readonly string[]) => {
+    if (ls.length < MATCHDAY_LINES_MIN) err(where, `needs ${MATCHDAY_LINES_MIN} lines or more`);
+    if (ls.filter((x) => x.includes('{opponent}')).length < MATCHDAY_OPPONENT_MIN) err(where, `needs ${MATCHDAY_OPPONENT_MIN} lines or more naming {opponent}`);
+    ls.forEach((text, i) => {
+      const at = `${where}[${i}]`;
+      for (const [, name] of text.matchAll(/\{([^}]*)\}/g)) if (!(MATCHDAY_PLACEHOLDERS as readonly string[]).includes(name!)) err(at, `unknown placeholder {${name}}`);
+      if (/[{}]/.test(text.replace(/\{opponent\}/g, ''))) err(at, 'a stray brace');
+      if (/[（）]/.test(text)) err(at, 'no full-width parentheses (docs/06 §3.3)');
+      const len = [...text.replace(/\{opponent\}/g, '')].length + (text.match(/\{opponent\}/g)?.length ?? 0) * MATCHDAY_OPPONENT_LENGTH;
+      if (len > MATCHDAY_LINE_MAX) err(at, `longer than ${MATCHDAY_LINE_MAX} characters (${len})`);
+      const first = seen.get(text);
+      if (first) err(at, `the same line as ${first}`);
+      else seen.set(text, at);
+    });
+  };
+  for (const p of PERSONALITIES)
+    for (const st of STUDY_STAGES) {
+      const cell = m.eve[p][st];
+      lines(`eve.${p}.${st}.lines`, cell.lines);
+      if (st === 'LOVER') {
+        if (cell.romance0 !== undefined) err(`eve.${p}.${st}`, 'LOVER is reached only at romance 2: no romance-0 version');
+        continue;
+      }
+      if (cell.romance0 === undefined) err(`eve.${p}.${st}`, 'no romance-0 version');
+      else if (cell.romance0 !== 'SAME') lines(`eve.${p}.${st}.romance0`, cell.romance0);
+    }
+  return out;
+}
+
+/**
+ * 「今日の鍵」 (T20-01): ids once each; every lean has one key exactly (so the two beside the coach's
+ * plan are always found); each key sets something.
+ * @see docs/02_gdd.md §17.4
+ */
+export function checkGameplanKeys(g: GameplanKeys): { file: string; where: string; message: string }[] {
+  const out: { file: string; where: string; message: string }[] = [];
+  const err = (where: string, message: string) => out.push({ file: 'gameplan_keys.json', where, message });
+  const ids = new Set<string>();
+  g.keys.forEach((k, i) => {
+    if (ids.has(k.id)) err(`keys[${i}]`, `${k.id} twice`);
+    ids.add(k.id);
+    if (Object.keys(k.offense).length + Object.keys(k.defense).length === 0) err(`keys[${i}]`, 'sets nothing');
+  });
+  for (const lean of KEY_LEANS) {
+    const n = g.keys.filter((k) => k.lean === lean).length;
+    if (n !== 1) err('keys', `${n} keys lean ${lean} (one exactly)`);
   }
   return out;
 }
@@ -641,6 +714,10 @@ export interface LoadedContent {
   readonly studyLines: StudyLines;
   /** Her line on the home (T18-03). */
   readonly homeLines: HomeLines;
+  /** The match day's lines (T20-01). */
+  readonly matchdayLines: MatchdayLines;
+  /** 「今日の鍵」 (T20-01). */
+  readonly gameplanKeys: GameplanKeys;
 }
 
 /** The collab materials (content/collab/, T12-08). */
@@ -799,6 +876,8 @@ function analyze(files: readonly ContentFile[]): {
     sceneLines: parsed.single['scenes/lines.json'] as SceneLines,
     studyLines: parsed.single['learning/study_lines.json'] as StudyLines,
     homeLines: parsed.single['stage/home_lines.json'] as HomeLines,
+    matchdayLines: parsed.single['stage/matchday_lines.json'] as MatchdayLines,
+    gameplanKeys: parsed.single['gameplan_keys.json'] as GameplanKeys,
   };
   // finance.json (T4-10): a market for every club, and only for clubs.
   const clubs = new Set(loaded.league.teams.map((t) => t.id));
@@ -958,6 +1037,8 @@ function analyze(files: readonly ContentFile[]): {
     ...checkSceneLines(loaded.venues, loaded.sceneLines),
     ...checkStudyLines(loaded.studyLines, loaded.characters.filter((c) => c.role === 'MAIN').map((c) => c.id)),
     ...checkHomeLines(loaded.homeLines, loaded.characters.filter((c) => c.role === 'MAIN').map((c) => c.id)),
+    ...checkMatchdayLines(loaded.matchdayLines),
+    ...checkGameplanKeys(loaded.gameplanKeys),
     ...loaded.venues.venues.map((v) => v.id).filter((id, i, a) => a.indexOf(id) !== i).map((id) => ({ file: 'scenes/venues.json', where: `venues.${id}`, message: 'the spot is listed twice' })),
   ].map((x) => ({ severity: 'error' as const, ...x }));
   // The asset vocabulary (docs/12 §2): its places are the game's, its near places and moods its own.

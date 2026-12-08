@@ -1,0 +1,23 @@
+{
+  "version": "1",
+  "description": "「今日の鍵」 (T20-01, docs/02 §17.4): named sets of game-plan settings. Beside the coach's plan, the two keys whose lean differs from it are shown: a run-leaning coach's plan (pass ratio below passLeanFrom) shows PASS and DEFENSE, a pass-leaning one RUN and DEFENSE. Only plan settings; no engine bonus.",
+  "passLeanFrom": 50,
+  "keys": [
+    {
+      "id": "RUN_PUSH",
+      "lean": "RUN",
+      "offense": { "passRatio": 38, "deepShots": "LOW", "tempo": "SLOW" }
+    },
+    {
+      "id": "PASS_ATTACK",
+      "lean": "PASS",
+      "offense": { "passRatio": 62, "deepShots": "HIGH", "aggression": "AGGRESSIVE" }
+    },
+    {
+      "id": "DEFENSE_STOP",
+      "lean": "DEFENSE",
+      "offense": { "aggression": "CAUTIOUS" },
+      "defense": { "blitzRate": 0.35, "coverageLean": "MAN" }
+    }
+  ]
+}

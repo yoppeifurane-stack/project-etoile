@@ -19,6 +19,8 @@ import {
   expectedDefense,
   expectedOffense,
   planAdvice,
+  matchKeyOptions,
+  clubStrength,
   expectedWinPct,
   leagueRoster,
   newGameLeague,
@@ -48,7 +50,7 @@ import {
   type Position,
   type TeamSnapshot,
 } from '@etoile/engine';
-import { advanceDay, calendarData, nextStop, syncCalendar } from './day.ts';
+import { advanceDay, calendarData, nextStop, setting, syncCalendar } from './day.ts';
 import { stageAction, chooseEvent } from './eventFlow.ts';
 import { setTailwind, tailwindView } from './tailwind.ts';
 import { answerPress, skipPress } from './press.ts';
@@ -98,12 +100,13 @@ import type {
   PlaybookData,
   GameplanData,
   GameplanPlan,
+  MatchKeysData,
   GameplanPlayer,
   WorkerJob,
   AwardView,
 } from '../ipc/protocol.ts';
 import { content, setEconomyScale } from './content.ts';
-import { matchFinish, matchReport, matchStart, schedule } from './match.ts';
+import { MATCH_KEY, matchFinish, matchReport, matchStart, schedule } from './match.ts';
 import { practiceData, savePractice } from './practice.ts';
 import { applyLearningSpend, learningUsesData } from './learningUses.ts';
 import { faOffer, faWithdraw, freeAgentsData } from './fa.ts';
@@ -779,6 +782,68 @@ async function gameplan(db: SqlExecutor): Promise<GameplanData> {
   };
 }
 
+/**
+ * 「今日の鍵」 (T20-01, docs/02 §17.4): the three cards for the user's next game — the coach's plan
+ * and two named keys (core `matchKeyOptions`), each previewed with the game plan screen's own
+ * functions — the opponent's tendency and the club's strength. Also the plans, for choosing.
+ * @see docs/02_gdd.md §17.4
+ */
+async function matchKeys(db: SqlExecutor) {
+  const c = content();
+  const clubs = await leagueClubs(db);
+  const club = clubs.find((x) => x.user);
+  if (!club) throw new Error('no game open');
+  const match = (await seasonMatches(db, { team: club.abbr })).find((g) => g.status === 'SCHEDULED' && (g.home === club.abbr || g.away === club.abbr));
+  if (!match) throw new Error('no game to play');
+  const oppAbbr = match.home === club.abbr ? match.away : match.home;
+  const opp = clubs.find((x) => x.abbr === oppAbbr)!;
+  const team = await loadTeam(db, club.abbr, c, { opponent: oppAbbr });
+  const theirs = await loadTeam(db, oppAbbr, c);
+  const pc = { pack: c.pack, balance: c.balance, rules: c.rules };
+  const o = (p: TeamSnapshot['players'][number]) => ovr(p, c.ratings);
+  const offense = expectedOffense(theirs, pc);
+  const defense = expectedDefense(theirs, pc);
+  const advice = planAdvice({ own: team, opponent: theirs, oppOffense: offense, oppDefense: defense, ovr: o });
+  const base = fullPlan(team);
+  const options = matchKeyOptions(base, advice, c.gameplanKeys);
+  const raw = await setting(db, MATCH_KEY);
+  const saved = raw ? (JSON.parse(raw) as { match: number; key: string }) : undefined;
+  const top = defense.coverages[0];
+  const data: MatchKeysData = {
+    opponent: ref(opp),
+    tendency: {
+      runPct: Math.round(offense.runPct),
+      blitzPct: Math.round(defense.blitzPct),
+      ...(top ? { coverage: c.pack.coverages.find((x) => x.id === top.coverage)?.nameJa ?? top.coverage } : {}),
+    },
+    strength: clubStrength(team, o).best,
+    cards: options.map((x) => {
+      const t = withPlan(team, { ...base, plan: x.plan, defensePlan: x.defensePlan });
+      return { id: x.id, lean: x.lean, runPct: Math.round(expectedOffense(t, pc).runPct), blitzPct: Math.round(expectedDefense(t, pc).blitzPct), deepShots: x.plan.deepShots };
+    }),
+    ...(saved && saved.match === match.id ? { chosen: saved.key } : {}),
+  };
+  return { data, options, match: match.id };
+}
+
+/**
+ * Chooses a card of 「今日の鍵」 for the next game (null: none, the plan as it is). Only this game's
+ * plan: the saved plan is not touched, and the choice is dropped after the game (`matchFinish`).
+ * @see docs/02_gdd.md §17.4
+ */
+async function chooseMatchKey(db: SqlExecutor, key: string | null): Promise<void> {
+  if (key === null) {
+    await db.execBatch([{ sql: 'DELETE FROM game_settings WHERE key = ?', params: [MATCH_KEY] }]);
+    return;
+  }
+  const { options, match } = await matchKeys(db);
+  const o = options.find((x) => x.id === key);
+  if (!o) throw new Error(`no key ${key}`);
+  await db.execBatch([
+    { sql: 'INSERT OR REPLACE INTO game_settings (key, value) VALUES (?, ?)', params: [MATCH_KEY, JSON.stringify({ match, key, plan: o.plan, defensePlan: o.defensePlan })] },
+  ]);
+}
+
 /** The expected calls of a plan being edited (docs/06 §4.6: updated at once). */
 async function gameplanPreview(db: SqlExecutor, p: GameplanPlan) {
   const { c, team } = await userTeam(db);
@@ -945,6 +1010,11 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'playbook', data: await playbook(db) };
     case 'gameplan':
       return { kind: 'gameplan', data: await gameplan(db) };
+    case 'matchKeys':
+      return { kind: 'matchKeys', data: (await matchKeys(db)).data };
+    case 'chooseMatchKey':
+      await chooseMatchKey(db, job.key);
+      return { kind: 'chooseMatchKey' };
     case 'freeAgents':
       return { kind: 'freeAgents', data: await freeAgentsData(db) };
     case 'faOffer': {

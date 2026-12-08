@@ -648,6 +648,11 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await shot('match-before');
     // Clicked in the page: on a paged screen the button can be on another page.
     await clickText('button', /^観戦する/);
+    // 「今日の鍵」 (T20-01): the three cards, the coach's taken.
+    await page.locator('.match-keys').waitFor({ timeout: 60_000 });
+    await page.waitForTimeout(400);
+    await shot('match-keys');
+    await page.locator('.match-key-card').first().click();
     await page.getByRole('region', { name: '試合観戦' }).waitFor({ timeout: 120_000 });
     await clickText('button', '×4');
     await page.waitForTimeout(3000);
@@ -751,6 +756,8 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
       }
       if ((await page.getByRole('button', { name: '観戦する' }).count()) > 0) {
         await page.getByRole('button', { name: '観戦する' }).click();
+        await page.locator('.match-keys').waitFor({ timeout: 60_000 });
+        await page.getByRole('button', { name: 'このまま観戦' }).click();
         await page.getByRole('region', { name: '試合観戦' }).waitFor({ timeout: 120_000 });
         continue;
       }
