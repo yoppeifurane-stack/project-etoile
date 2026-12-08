@@ -2,6 +2,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
+import { UnlockHost } from './ui/unlock.tsx';
 import { ArtContext, memoryArtLibrary, tauriArtLibrary } from './art/library.ts';
 import { inTauri } from './ipc/tauri-sql.ts';
 import './fonts.css';
@@ -33,7 +34,9 @@ if (import.meta.env.DEV && new URLSearchParams(location.search).has('styleguide'
   root.render(
     <StrictMode>
       <ArtContext.Provider value={inTauri() ? tauriArtLibrary() : memoryArtLibrary()}>
-        <App />
+        <UnlockHost>
+          <App />
+        </UnlockHost>
       </ArtContext.Provider>
     </StrictMode>,
   );

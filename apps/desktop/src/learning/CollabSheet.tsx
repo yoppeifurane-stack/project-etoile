@@ -12,6 +12,7 @@ import type { CollabCard, CollabPromptJob, CollabSheetData } from '../worker/col
 import type { LearningApi } from './api.ts';
 import { copyText } from '../ui/clipboard.ts';
 import { useArt, wholeUrl } from '../art/library.ts';
+import { unlockOf, useUnlock } from '../ui/unlock.tsx';
 import { readBytes } from '../players/VisualTab.tsx';
 import { t } from '../i18n/index.ts';
 
@@ -54,6 +55,7 @@ export function CollabSheet({
   onChanged?: () => void;
 }) {
   const lib = useArt();
+  const unlock = useUnlock();
   const [data, setData] = useState<CollabSheetData | null>(null);
   const [refs, setRefs] = useState<{ a: string | null; b: string | null } | null>(null);
   const [art, setArt] = useState<string | null>(request.artHash);
@@ -70,6 +72,7 @@ export function CollabSheet({
       await api.setRequestArt(request.requestId, stored.hash);
       setArt(stored.hash);
       setNote(t('collab.sheet.imported'));
+      unlock(unlockOf([lib.collabUrl(stored.hash)]));
       onChanged?.();
     } catch (e) {
       setNote(t('collab.sheet.failed', { error: String(e) }));

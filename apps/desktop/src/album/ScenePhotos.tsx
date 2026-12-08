@@ -12,6 +12,7 @@ import { createContext, useCallback, useEffect, useRef, useState } from 'react';
 import { pickScenePhoto } from '@etoile/core';
 import type { SceneCatalog, SceneCharacterView, VenueSceneView } from '../ipc/protocol.ts';
 import { useArt, type ScenePhoto } from '../art/library.ts';
+import { unlockOf, useUnlock } from '../ui/unlock.tsx';
 import { ImageViewer, type ViewerItem } from '../art/ImageViewer.tsx';
 import { readBytes } from '../players/VisualTab.tsx';
 import { copyText } from '../ui/clipboard.ts';
@@ -99,18 +100,20 @@ export function useVenuePhoto(scene: VenueSceneView | undefined, onRecord?: (has
 }
 
 /** Takes in photos for one character and place (numbered on from the last); how many came in. */
-async function addPhotos(lib: ReturnType<typeof useArt>, files: readonly File[], key: string, venue: string): Promise<{ added: number; failed: string[] }> {
+async function addPhotos(lib: ReturnType<typeof useArt>, files: readonly File[], key: string, venue: string): Promise<{ added: number; failed: string[]; urls: string[] }> {
   let added = 0;
   const failed: string[] = [];
+  const urls: string[] = [];
   for (const f of files) {
     try {
-      await lib.sceneImport(await readBytes(f), key, venue, undefined, new Date().toISOString());
+      const photo = await lib.sceneImport(await readBytes(f), key, venue, undefined, new Date().toISOString());
+      urls.push(lib.sceneUrl(photo.hash));
       added++;
     } catch (e) {
       failed.push(`${f.name}: ${String(e)}`);
     }
   }
-  return { added, failed };
+  return { added, failed, urls };
 }
 
 /** The file chooser for one pair (several at once; on iPhone, Photos); the study photos use it too (T17-02). */
@@ -144,12 +147,14 @@ export function AddButton({ label, onFiles, primary }: { label: string; onFiles:
  */
 export function ScenePhotoSheet({ scene, onClose, onAdded }: { scene: VenueSceneView; onClose: () => void; onAdded: () => void }) {
   const lib = useArt();
+  const unlock = useUnlock();
   const [note, setNote] = useState<string | null>(null);
   const c = scene.character;
   if (!c) return null;
   const take = async (files: File[]) => {
     const r = await addPhotos(lib, files, c.key, scene.venue);
     setNote([t('scenePhoto.added', { n: r.added }), ...r.failed].join(' '));
+    unlock(unlockOf(r.urls));
     if (r.added > 0) onAdded();
   };
   return (
@@ -271,12 +276,14 @@ export function AlbumScenes({ catalog }: { catalog: SceneCatalog }) {
 /** Adding photos without file names (docs/11 §12): the character and the place first, then the photos. */
 function SceneAddSheet({ catalog, initial, onClose, onAdded }: { catalog: SceneCatalog; initial: { key: string; venue: string }; onClose: () => void; onAdded: (n: number) => void }) {
   const lib = useArt();
+  const unlock = useUnlock();
   const [key, setKey] = useState(initial.key);
   const [venue, setVenue] = useState(initial.venue);
   const [note, setNote] = useState<string | null>(null);
   const take = async (files: File[]) => {
     const r = await addPhotos(lib, files, key, venue);
     setNote([t('scenePhoto.added', { n: r.added }), ...r.failed].join(' '));
+    unlock(unlockOf(r.urls));
     if (r.added > 0) onAdded(r.added);
   };
   return (
