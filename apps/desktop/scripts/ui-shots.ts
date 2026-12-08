@@ -300,13 +300,30 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await page.locator('.learn-course').first().click();
     await page.locator('.learn-question').waitFor({ timeout: 60_000 });
     await shot('learn-card');
-    await page.locator('.learn-choices button').first().click();
-    await page.locator('.learn-feedback').waitFor({ timeout: 60_000 });
+    // The right answer's moment (T18-02): the dev server marks the right choice (`data-dev-right`).
+    const right = async () => {
+      const b = page.locator('.learn-choices [data-dev-right]:not([disabled])');
+      await b.waitFor({ timeout: 60_000 });
+      await b.click();
+      await page.locator('.learn-feedback').waitFor({ timeout: 60_000 });
+    };
+    await right();
+    await shot('learn-correct');
+    await page.waitForTimeout(700);
     await shot('learn-answer');
-    await page.locator('.learn-next').click();
+    // Five right in a row: the streak's band (the medium tier, T18-02).
+    for (let i = 1; i < 5; i++) {
+      if ((await page.locator('.learn-next').count()) > 0) await page.locator('.learn-next').click().catch(() => {});
+      await right();
+    }
+    await page.locator('.ceremony-medium').first().waitFor({ timeout: 10_000 }).catch(() => {});
+    await shot('learn-streak');
+    if ((await page.locator('.learn-next').count()) > 0) await page.locator('.learn-next').click().catch(() => {});
     await page.getByRole('button', { name: 'やめる' }).click();
     await page.locator('.learn-end').waitFor({ timeout: 60_000 });
-    await page.waitForTimeout(1000); // the points count up (T11-05)
+    await page.waitForTimeout(300); // the points fly to the balance (T18-02)
+    await shot('learn-end-fly');
+    await page.waitForTimeout(1500); // the balance counts up
     await shot('learn-end');
     await page.getByRole('button', { name: '学習の最初へ' }).click();
   });

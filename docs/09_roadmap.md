@@ -525,6 +525,8 @@
 | 4 | T18-04 | きまりの確認：`layout-check` に5つの確認と `reports/screen-rules.md`（作り直した画面は失敗、ほかは直し残しの一覧） | `06` §3.3、`05` §14 |
 | 5 | T18-05 | 仕上げ：ui-shots、mac-checks に iPhone の手触りの確かめ方、README | `06` §3 |
 
+**状態：✅ T18-00〜T18-05 をマージ済み（2026-12-08）。** iPhone で確かめる流れは `docs/mac-checks.md` の T18-05。画面のきまりの直し残しは `reports/screen-rules.md`。
+
 ### Phase 19：目標の背骨と、学習を追い風に（ADR-025 A・B、物語3年）
 
 | # | ID | 内容 | 参照 |

@@ -195,6 +195,7 @@ describe('the quiz as the model screen (T18-02)', () => {
     await screen.findByRole('region', { name: '今日の学習の終わり' });
     await waitFor(() => expect(feltLog().map((f) => f.event)).toContain('session_complete'));
     expect(document.querySelector('.learn-fly')?.textContent).toBe('+3');
-    await waitFor(() => expect(screen.getByLabelText(/^残高 /)).toBeTruthy());
+    // The balance is the wallet after the session (it used to show the wallet from before, T18-05).
+    await waitFor(() => expect(screen.getByLabelText('残高 3')).toBeTruthy());
   });
 });
