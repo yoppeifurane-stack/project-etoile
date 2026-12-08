@@ -56,6 +56,8 @@ export const FeelSchema = z.strictObject({
   countUpMs: z.strictObject({ SMALL: z.number().int().positive(), MEDIUM: z.number().int().positive(), BIG: z.number().int().positive(), UNLOCK: z.number().int().positive() }),
   /** A main character's big play: her picture across the field this long (ms, T20-04; none with reduced motion). */
   cutInMs: z.number().int().positive(),
+  /** The home's recent pictures (T21-03, docs/02 §17.5): taken in within `days`, shown on `shows` game days at most. */
+  homeRecent: z.strictObject({ days: z.number().int().positive(), shows: z.number().int().positive() }),
   events: z.strictObject(Object.fromEntries(FEEL_EVENTS.map((e) => [e, FeelEntrySchema])) as Record<FeelEvent, typeof FeelEntrySchema>),
 });
 export type Feel = z.infer<typeof FeelSchema>;
