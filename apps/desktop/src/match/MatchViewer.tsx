@@ -632,7 +632,7 @@ export function MatchViewer({
             {t(full ? 'match.keyLog' : 'match.fullLog')}
           </button>
         </h3>
-        <ol>
+        <ol role="log">
           {log.map((r) =>
             r.kind === 'fold' ? (
               <li key={`fold-${r.at}`} className="fold">
@@ -759,7 +759,7 @@ export function MatchViewer({
       )}
       {headline && phase !== 'final' && (
         // The latest key play as a white card (T12-15): its tag, the line, the yards.
-        <div className={`match-headline play-card key${headline.scoreType ? ' scored' : ''}`} aria-live="polite">
+        <div className={`match-headline play-card key${headline.scoreType ? ' scored' : ''}`} role="log" aria-label={t('match.log')}>
           <PlayCard
             p={headline}
             onOpen={() => {

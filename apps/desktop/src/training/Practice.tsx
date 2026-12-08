@@ -86,9 +86,8 @@ function UnitCard({
       </span>
       {/* The week's experience as an integer (T19-05, docs/06 §3.3 きまり5); the others' in the label. */}
       <span className="unit-exp">
-        {rest ? (
-          t('practice.noExp')
-        ) : (
+        {/* Rest: no line (its chip already says what it does; T20-03 kept the screen under §3.3's 200 characters). */}
+        {rest ? null : (
           <>
             <Icon name="up" size={16} />
             <b className="ds-num">{t('practice.expMain', { n: x.unit })}</b>

@@ -15,6 +15,7 @@ import { useArt, wholeUrl } from '../art/library.ts';
 import { TUTORIAL } from './glossary.ts';
 import { assistantArt, useAssistantPresets } from './assistantArt.ts';
 import { Showcase } from '../stage/Showcase.tsx';
+import { tapProps } from '../ui/feel.ts';
 
 const a = TUTORIAL.assistant;
 const appearance = a.portrait.appearance as unknown as Appearance; // checked against the portrait's lists in the test
@@ -91,12 +92,13 @@ export function AssistantGuide({
         <span className="guide-role">{a.roleJa}</span>
       </p>
       {shown.map((x) => (
-        <p key={x} className="guide-line">
+        // Her lines, read like a conversation (§3.3 rule 5 counts the screen's own words).
+        <p key={x} className="guide-line" data-dialogue="">
           {x}
         </p>
       ))}
       <div className="choices">
-        <button type="button" className="primary" onClick={go}>
+        <button type="button" className="primary" {...tapProps({ onClick: go }, 'decide')}>
           {last ? t('guide.ok') : t('guide.next')}
         </button>
       </div>
