@@ -9,7 +9,7 @@ import { audio, changeVolumes } from './index.ts';
 import type { Volumes } from './settings.ts';
 import { Toggle } from '../ui/controls.tsx';
 
-const SLIDERS = ['master', 'bgm', 'jingle', 'se'] as const;
+const SLIDERS = ['master', 'bgm', 'jingle', 'se', 'voice'] as const;
 
 /** The volumes block of the settings. @see docs/12_assets.md §7 */
 export function AudioSettings() {

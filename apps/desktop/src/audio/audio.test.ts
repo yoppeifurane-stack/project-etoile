@@ -52,7 +52,7 @@ describe('the audio manager (AS-07)', () => {
     expect(m.current()).toBe('home_calm');
     expect(events).toContain('start 60 @10');
     // the track fades in over the change fade
-    expect(events).toContain(`g5 ramp 1 @${10 + CHANGE_FADE}`);
+    expect(events).toContain(`g6 ramp 1 @${10 + CHANGE_FADE}`);
   });
   it('every gesture starts a context that is not running; the track is asked for once (T8-03)', async () => {
     const { ctx, events } = fakeContext();
@@ -89,6 +89,18 @@ describe('the audio manager (AS-07)', () => {
     // g2 is the duck under the music bus
     expect(events).toContain(`g2 ramp ${DUCK} @10.15`);
     expect(events).toContain('g2 ramp 1 @13.6');
+  });
+  it('a voice (T17-06): on its own bus at the 「声」 volume, the music ducked; a newer one wins', async () => {
+    const { ctx, events } = fakeContext();
+    const m = new AudioManager({ context: () => ctx as never, load: async (url) => new ArrayBuffer(url.length), volumes: { ...DEFAULT_VOLUMES, voice: 0.7 } });
+    m.unlock();
+    // g5 is the voices' bus
+    expect(events).toContain('g5 target 0.7');
+    m.voice({ key: 'eva_right', url: '/v/1.ogg', file: 'v1' });
+    m.voice({ key: 'eva_right', url: '/v/22.ogg', file: 'v2' });
+    await flush();
+    expect(events.filter((e) => e.startsWith('start'))).toEqual(['start 9 @10']);
+    expect(events).toContain(`g2 ramp ${DUCK} @10.15`);
   });
   it('a file that cannot be decoded is reported', async () => {
     const { ctx } = fakeContext();
@@ -127,8 +139,8 @@ describe('the volume settings', () => {
     const store = new Map<string, string>();
     const s = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
     expect(loadVolumes(s)).toEqual(DEFAULT_VOLUMES);
-    saveVolumes({ master: 0.5, bgm: 2, jingle: 0.1, se: 0, muted: true }, s);
-    expect(loadVolumes(s)).toEqual({ master: 0.5, bgm: 1, jingle: 0.1, se: 0, muted: true });
+    saveVolumes({ master: 0.5, bgm: 2, jingle: 0.1, se: 0, voice: 0.4, muted: true }, s);
+    expect(loadVolumes(s)).toEqual({ master: 0.5, bgm: 1, jingle: 0.1, se: 0, voice: 0.4, muted: true });
     store.set('etoile.audio.v1', '{bad');
     expect(loadVolumes(s)).toEqual(DEFAULT_VOLUMES);
     expect(loadVolumes({ getItem: () => { throw new Error('blocked'); } })).toEqual(DEFAULT_VOLUMES);

@@ -16,6 +16,9 @@ import { learningApi, type LearningApi } from './api.ts';
 import { StudySession, type StudyApi } from './StudyTogether.tsx';
 import { hapticsAsked, setHapticBackend } from '../haptics.ts';
 import { currentSe } from '../stage/audio.ts';
+import { audio } from '../audio/index.ts';
+import { refreshUserAssets } from '../scene/userAssets.ts';
+import { director } from '../scene/director.ts';
 import { Vocabulary, type Voice } from './Vocabulary.tsx';
 
 const require = createRequire(import.meta.url);
@@ -326,5 +329,35 @@ describe('the effects (T17-05, docs/06 §4.15)', () => {
     await screen.findByRole('button', { name: '乾杯！' });
     expect(hapticsAsked()).toEqual([]);
     expect(durations()).toEqual([150]);
+  });
+});
+
+describe('the voices (T17-06, docs/12 §10.4)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    director.setUserAssets([], () => '');
+  });
+  const ogg = (n: number) => new Uint8Array([0x4f, 0x67, 0x67, 0x53, 0, 2, 0, 0, 0, 0, 0, 0, n, n]);
+
+  it('a slot with voices plays one with her line, in turn and never the last again; none, words only', async () => {
+    const voiceSpy = vi.spyOn(audio, 'voice').mockImplementation(() => undefined);
+    const api = await learning();
+    const { lib } = await photos();
+    const r1 = await lib.assetImport('voice', 'eva_right', ogg(1), { now: '2027-01-01' });
+    const r2 = await lib.assetImport('voice', 'eva_right', ogg(2), { now: '2027-01-01' });
+    await lib.assetImport('voice', 'eva_start', ogg(3), { now: '2027-01-01' });
+    await refreshUserAssets(lib);
+    const { queue, items } = await session(api, lib, 9);
+    expect(voiceSpy.mock.calls.map((c) => c[0].key)).toEqual(['eva_start']);
+    await answer(items, queue[0]!, true);
+    await answer(items, queue[1]!, true);
+    // A wrong answer: no voice in its slot, so words only.
+    await answer(items, queue[2]!, false);
+    // The next right one changes the act (its line has no voice slot), then praise again.
+    await answer(items, queue[3]!, true);
+    await answer(items, queue[4]!, true);
+    const rights = voiceSpy.mock.calls.filter((c) => c[0].key === 'eva_right').map((c) => c[0].file);
+    expect(rights.slice(0, 3)).toEqual([r1.hash, r2.hash, r1.hash]);
+    expect(voiceSpy.mock.calls.some((c) => c[0].key === 'eva_wrong')).toBe(false);
   });
 });

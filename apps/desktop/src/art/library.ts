@@ -15,7 +15,7 @@ import {
   type ArtFormat,
   type PromptTemplate,
 } from '@etoile/core';
-import { sniffMedia, USER_FORMATS, USER_MAX_MB, type AssetKind, type UserAssetRow } from '@etoile/assets';
+import { sniffMedia, USER_FORMATS, USER_MAX_MB, type UserAssetRow, type UserKind } from '@etoile/assets';
 import { isMobile } from '../platform.ts';
 
 /** A picture in the library (art.db `art_assets`). */
@@ -107,15 +107,15 @@ export interface ArtLibrary {
    * a 480 px thumbnail, a sound or video kept as it is; numbered after the key's last one unless
    * `number` is free.
    */
-  assetImport(kind: AssetKind, key: string, bytes: Uint8Array, opts: { readonly now: string; readonly number?: number; readonly seconds?: number }): Promise<UserAssetRow>;
+  assetImport(kind: UserKind, key: string, bytes: Uint8Array, opts: { readonly now: string; readonly number?: number; readonly seconds?: number }): Promise<UserAssetRow>;
   /** Stores an effect video's first frame (a picture) as its still. */
   assetPoster(hash: string, bytes: Uint8Array): Promise<void>;
   /** Every imported asset, by kind, key and number. */
   assets(): Promise<UserAssetRow[]>;
   /** Takes one imported asset off. */
-  assetRemove(kind: AssetKind, key: string, number: number): Promise<void>;
+  assetRemove(kind: UserKind, key: string, number: number): Promise<void>;
   /** Back to the app's standard for a key (every import under it taken off). */
-  assetClear(kind: AssetKind, key: string): Promise<void>;
+  assetClear(kind: UserKind, key: string): Promise<void>;
   /** An imported file's address: the file, its thumbnail, or a video's still. */
   assetUrl(hash: string, variant: 'asset' | 'asset-thumb' | 'asset-poster'): string;
 }
@@ -385,7 +385,7 @@ export function memoryArtLibrary(): ArtLibrary {
         const m = sniffMedia(bytes);
         if (!m || !USER_FORMATS[kind].includes(m)) throw new Error('asset refused: FORMAT');
         ext = m;
-        type = { mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', mp4: 'video/mp4', mov: 'video/quicktime' }[m];
+        type = { mp3: 'audio/mpeg', m4a: 'audio/mp4', ogg: 'audio/ogg', wav: 'audio/wav', mp4: 'video/mp4', mov: 'video/quicktime' }[m];
       }
       const hash = await sha256(bytes);
       const same = userAssets.filter((a) => a.kind === kind && a.key === key);

@@ -15,7 +15,7 @@
 | 正規化の程度 | 能力値は48列の横持ち（頻繁に全件読むため）。統計は列で持ち集計を速く |
 | 整合性 | `PRAGMA foreign_keys = ON`。週進行は1トランザクション |
 | コンテンツと進行の分離 | 能力定義・プレー定義はDBに入れない（JSONを版数付きで同梱）。DBはIDで参照するだけ |
-| ユーザー画像 | 画像の台帳は全セーブ共通の `art.db`、選手とスロットの対応は各セーブのDB（`player_appearance`, `player_visual`, `player_visual_slots`）。定義は `11` §7.3。art.db にはほかに場面の写真（`scene_photos`、T13-03、`user_version` 2）と、アプリの中で取り込んだ素材（`user_assets`、AS-13、`user_version` 3。`12` §10）。勉強会の写真（`study_photos`、T17-01、`user_version` 4。`11` §13）。art.db の移行は Rust が開くときの `CREATE TABLE IF NOT EXISTS`（足すだけ。今の表と行は変えない） |
+| ユーザー画像 | 画像の台帳は全セーブ共通の `art.db`、選手とスロットの対応は各セーブのDB（`player_appearance`, `player_visual`, `player_visual_slots`）。定義は `11` §7.3。art.db にはほかに場面の写真（`scene_photos`、T13-03、`user_version` 2）と、アプリの中で取り込んだ素材（`user_assets`、AS-13、`user_version` 3。`12` §10）。勉強会の写真（`study_photos`、T17-01、`user_version` 4。`11` §13）。勉強会のボイスは `user_assets` の `kind = 'voice'`・`key = '<キャラ>_<場面>'`（T17-06。表は変えない）。art.db の移行は Rust が開くときの `CREATE TABLE IF NOT EXISTS`（足すだけ。今の表と行は変えない） |
 
 ---
 

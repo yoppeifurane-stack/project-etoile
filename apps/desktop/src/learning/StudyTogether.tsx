@@ -28,6 +28,9 @@ import { FLOW_START, afterStudyAnswer, type StudyFlow } from './studyFlow.ts';
 import { playSe } from '../stage/audio.ts';
 import { reducedMotion } from '../match/RaceFx.tsx';
 import { haptic } from '../haptics.ts';
+import { isStudyVoiceScene, nextStudyVoice, studyVoiceKey } from '@etoile/assets';
+import { audio } from '../audio/index.ts';
+import { director } from '../scene/director.ts';
 
 /** What the learning screen asks of the open save for studying together. */
 export interface StudyApi {
@@ -153,6 +156,34 @@ export const STUDY_SHAKES: Readonly<Record<StudyShake, { readonly frames: readon
   WRONG: { frames: ['0,0', '-8px,0', '6px,0', '-3px,0', '0,0'], ms: 400 },
 };
 
+/** Where the last voice played of each slot is kept (this device), for the turn (docs/12 §10.4). */
+const VOICE_LAST = 'etoile.studyVoice';
+
+/**
+ * Her voice for a scene's line (T17-06, docs/12 §10.4): the slot's next imported voice in turn (not
+ * the last one played), at the 「声」 volume; none, and the line is words only.
+ * @see docs/12 §10.4
+ */
+export function playStudyVoice(lib: ArtLibrary, character: string, scene: string): boolean {
+  if (!isStudyVoiceScene(scene)) return false;
+  const key = studyVoiceKey(character, scene);
+  let last: Record<string, number> = {};
+  try {
+    last = JSON.parse(localStorage.getItem(VOICE_LAST) ?? '{}') as Record<string, number>;
+  } catch {
+    // no storage: the turn starts again
+  }
+  const v = nextStudyVoice(director.provider.user, key, last[key]);
+  if (!v) return false;
+  audio.voice({ key, url: lib.assetUrl(v.hash, 'asset'), file: v.hash });
+  try {
+    localStorage.setItem(VOICE_LAST, JSON.stringify({ ...last, [key]: v.number }));
+  } catch {
+    // no storage
+  }
+  return true;
+}
+
 /** The toast's confetti: gold pieces falling and bubbles rising (fixed places; the screen's own look). */
 const CONFETTI = Array.from({ length: 36 }, (_, i) => ({
   bubble: i % 3 === 0,
@@ -263,7 +294,10 @@ export function StudySession({
   const [bubble, setBubble] = useState<{ text: string; n: number } | null>(null);
   const say = (scene: StudyScene, n: number, vars: { answer?: string; reviews?: number } = {}): string | undefined => {
     const text = studyLine(her.lines, scene, `${data.seed}|${data.date}|${round}|${n}`, { A: her.name, ...vars });
-    if (text) setBubble({ text, n });
+    if (text) {
+      setBubble({ text, n });
+      playStudyVoice(lib, her.key, scene);
+    }
     return text;
   };
   const cands = useRef<StudyCandidate[] | null>(null);
@@ -307,6 +341,7 @@ export function StudySession({
     void show(1, 0).then((s) => live && setShown(s));
     return () => {
       live = false;
+      audio.stopVoice();
     };
     // The first photo once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -338,6 +373,11 @@ export function StudySession({
     }
     return undefined;
   }, [phase, onEnd]);
+  // Her closing line's voice, once it shows (T17-06).
+  useEffect(() => {
+    if (phase === 'CLOSING') playStudyVoice(lib, her.key, 'end');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
 
   const card = queue[index];
   const item = card ? items.get(card.itemId) : undefined;

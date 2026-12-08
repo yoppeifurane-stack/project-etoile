@@ -58,6 +58,10 @@ export class AudioManager implements AudioSink {
   private duck: GainNode | undefined;
   private jingleBus: GainNode | undefined;
   private seBus: GainNode | undefined;
+  private voiceBus: GainNode | undefined;
+  /** The voice speaking (one at a time: a new one stops it). */
+  private speaking: AudioBufferSourceNode | undefined;
+  private voiceAsked = 0;
   private volumes: Volumes;
   private unlocked = false;
   private hidden = false;
@@ -160,16 +164,53 @@ export class AudioManager implements AudioSink {
       src.buffer = buffer;
       src.connect(this.jingleBus!);
       const now = ctx.currentTime;
-      const end = now + buffer.duration;
-      const d = this.duck!.gain;
-      d.cancelScheduledValues(now);
-      d.setValueAtTime(d.value, now);
-      d.linearRampToValueAtTime(DUCK, now + 0.15);
-      this.duckUntil = Math.max(this.duckUntil, end);
-      d.setValueAtTime(DUCK, this.duckUntil);
-      d.linearRampToValueAtTime(1, this.duckUntil + 0.6);
+      this.duckFor(now, now + buffer.duration);
       src.start(now);
     });
+  }
+
+  /**
+   * A study voice (docs/12 §10.4, T17-06): an imported file on the voices' bus (the 「声」 volume
+   * and the mute), the music ducked under it. One at a time: a new voice stops the one speaking,
+   * and one asked for while an older one still loads wins.
+   */
+  voice(clip: { key: string; url: string; file: string }): void {
+    if (!this.unlocked || this.hidden) return;
+    const ctx = this.context();
+    if (!ctx) return;
+    const asked = ++this.voiceAsked;
+    void this.buffer(clip.url, clip.file).then((buffer) => {
+      if (!buffer || asked !== this.voiceAsked) return;
+      this.stopVoice();
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      src.connect(this.voiceBus!);
+      const now = ctx.currentTime;
+      this.duckFor(now, now + buffer.duration);
+      src.start(now);
+      this.speaking = src;
+    });
+  }
+
+  /** Stops the voice speaking (the session left). */
+  stopVoice(): void {
+    try {
+      this.speaking?.stop();
+    } catch {
+      // already over
+    }
+    this.speaking = undefined;
+  }
+
+  /** The music under a jingle or a voice: down at once, back after `end`. */
+  private duckFor(now: number, end: number): void {
+    const d = this.duck!.gain;
+    d.cancelScheduledValues(now);
+    d.setValueAtTime(d.value, now);
+    d.linearRampToValueAtTime(DUCK, now + 0.15);
+    this.duckUntil = Math.max(this.duckUntil, end);
+    d.setValueAtTime(DUCK, this.duckUntil);
+    d.linearRampToValueAtTime(1, this.duckUntil + 0.6);
   }
 
   /**
@@ -252,6 +293,8 @@ export class AudioManager implements AudioSink {
     this.jingleBus.connect(this.master);
     this.seBus = ctx.createGain();
     this.seBus.connect(this.master);
+    this.voiceBus = ctx.createGain();
+    this.voiceBus.connect(this.master);
     this.applyVolumes();
     return ctx;
   }
@@ -264,6 +307,7 @@ export class AudioManager implements AudioSink {
     this.bgmBus!.gain.setTargetAtTime(v.bgm, now, 0.02);
     this.jingleBus!.gain.setTargetAtTime(v.jingle, now, 0.02);
     this.seBus!.gain.setTargetAtTime(v.se, now, 0.02);
+    this.voiceBus!.gain.setTargetAtTime(v.voice, now, 0.02);
   }
 
   private buffer(url: string, file: string): Promise<AudioBuffer | undefined> {

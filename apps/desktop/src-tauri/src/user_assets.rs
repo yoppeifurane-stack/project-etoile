@@ -8,6 +8,8 @@
 //! - Music and jingles are kept as they are (MP3, M4A, WAV; 25 MB at most), no loudness change.
 //! - An effect video is kept as it is (MP4, MOV; 30 MB at most); its first frame, taken by the
 //!   WebView, is stored as a WebP still.
+//! - A study voice (ADR-023, docs/12 §10.4, T17-06) is kept as it is (MP3, M4A, OGG, WAV; 25 MB at
+//!   most), under the key `<character>_<scene>`; the scenes are TypeScript's.
 //!
 //! Served as `etoile-art://<hash>/asset`, `/asset-thumb` and `/asset-poster`. No game logic: which
 //! key a file goes to is decided in TypeScript (`packages/assets`).
@@ -32,7 +34,7 @@ pub const MAX_IMAGE_BYTES: usize = 30 * 1024 * 1024;
 pub const MAX_AUDIO_BYTES: usize = 25 * 1024 * 1024;
 pub const MAX_VIDEO_BYTES: usize = 30 * 1024 * 1024;
 
-pub const KINDS: [&str; 4] = ["bg", "bgm", "jingle", "fx"];
+pub const KINDS: [&str; 5] = ["bg", "bgm", "jingle", "fx", "voice"];
 const SUB: &str = "assets";
 
 /// An imported asset, as the TypeScript `UserAsset`.
@@ -82,6 +84,9 @@ pub fn sniff_media(bytes: &[u8]) -> Option<&'static str> {
     if bytes.len() < 12 {
         return None;
     }
+    if &bytes[0..4] == b"OggS" {
+        return Some("ogg");
+    }
     if &bytes[0..4] == b"RIFF" && &bytes[8..12] == b"WAVE" {
         return Some("wav");
     }
@@ -103,6 +108,7 @@ fn mime_of(ext: &str) -> &'static str {
         "mp3" => "audio/mpeg",
         "m4a" => "audio/mp4",
         "wav" => "audio/wav",
+        "ogg" => "audio/ogg",
         "mp4" => "video/mp4",
         "mov" => "video/quicktime",
         _ => "image/webp",
@@ -187,14 +193,19 @@ pub fn store(art_dir: &Path, kind: &str, bytes: &[u8]) -> Result<Stored, String>
             bytes: out.len() as u64,
         });
     }
-    let ext = sniff_media(bytes).ok_or("not an MP3, M4A, WAV, MP4 or MOV file")?;
-    let (ok, max) = if kind == "fx" {
-        (["mp4", "mov"].contains(&ext), MAX_VIDEO_BYTES)
-    } else {
-        (["mp3", "m4a", "wav"].contains(&ext), MAX_AUDIO_BYTES)
+    let ext = sniff_media(bytes).ok_or("not an MP3, M4A, OGG, WAV, MP4 or MOV file")?;
+    let (ok, max) = match kind {
+        "fx" => (["mp4", "mov"].contains(&ext), MAX_VIDEO_BYTES),
+        "voice" => (["mp3", "m4a", "ogg", "wav"].contains(&ext), MAX_AUDIO_BYTES),
+        _ => (["mp3", "m4a", "wav"].contains(&ext), MAX_AUDIO_BYTES),
     };
     if !ok {
-        return Err(if kind == "fx" { "not an MP4 or MOV file" } else { "not an MP3, M4A or WAV file" }.into());
+        return Err(match kind {
+            "fx" => "not an MP4 or MOV file",
+            "voice" => "not an MP3, M4A, OGG or WAV file",
+            _ => "not an MP3, M4A or WAV file",
+        }
+        .into());
     }
     if bytes.len() > max {
         return Err(format!("the file is larger than {} MB", max / 1024 / 1024));
@@ -424,7 +435,7 @@ pub fn check_file_name(name: &str) -> Result<(), String> {
     let (hash, tail) = stem.split_at(stem.len().min(64));
     check_hash(hash).map_err(|_| bad())?;
     let ok = match tail {
-        "" => ["webp", "mp3", "m4a", "wav", "mp4", "mov"].contains(&ext),
+        "" => ["webp", "mp3", "m4a", "ogg", "wav", "mp4", "mov"].contains(&ext),
         "_thumb" | "_poster" => ext == "webp",
         _ => false,
     };
@@ -535,7 +546,7 @@ mod tests {
         assert!(import(&lib, &mp4(b"isom"), "bgm", "home_calm", None, None, NOW).is_err());
         assert!(import(&lib, &mp3(3), "fx", "win", None, None, NOW).is_err());
         assert!(import(&lib, &mp3(3), "bgm", "Home", None, None, NOW).is_err());
-        assert!(import(&lib, &mp3(3), "voice", "home", None, None, NOW).is_err());
+        assert!(import(&lib, &mp3(3), "story", "home", None, None, NOW).is_err());
         assert_eq!(serve(&dir, &a.hash, "asset").unwrap().1, "audio/mpeg");
     }
 
@@ -550,6 +561,33 @@ mod tests {
         assert_eq!(sniff_media(&mp4(b"qt  ")), Some("mov"));
         assert_eq!(sniff_media(&mp4(b"isom")), Some("mp4"));
         assert_eq!(sniff_media(b"hello world!"), None);
+        assert_eq!(sniff_media(&ogg(0)), Some("ogg"));
+    }
+
+    fn ogg(tag: u8) -> Vec<u8> {
+        let mut v = b"OggS\x00\x02\x00\x00\x00\x00\x00\x00".to_vec();
+        v.extend(std::iter::repeat(tag).take(200));
+        v
+    }
+
+    #[test]
+    fn a_study_voice_takes_mp3_m4a_ogg_and_wav_numbered_by_her_scene() {
+        let dir = temp_dir("voice");
+        let lib = Library::open(&dir).unwrap();
+        let a = import(&lib, &ogg(1), "voice", "eva_right", None, Some(1.5), NOW).unwrap();
+        assert_eq!((a.kind.as_str(), a.number, a.ext.as_str()), ("voice", 1, "ogg"));
+        assert_eq!(serve(&dir, &a.hash, "asset").unwrap().1, "audio/ogg");
+        assert_eq!(import(&lib, &mp3(1), "voice", "eva_right", None, None, NOW).unwrap().number, 2);
+        assert_eq!(import(&lib, &mp4(b"M4A "), "voice", "eva_right", None, None, NOW).unwrap().number, 3);
+        assert_eq!(import(&lib, &mp3(2), "voice", "mio_start", None, None, NOW).unwrap().number, 1);
+        // Not a video; an OGG is a voice's only (music and jingles keep their formats).
+        assert!(import(&lib, &mp4(b"isom"), "voice", "eva_right", None, None, NOW).is_err());
+        assert!(import(&lib, &ogg(2), "jingle", "toast", None, None, NOW).is_err());
+        // The zip's files: an OGG's name is taken back.
+        assert!(check_file_name(&format!("{}.ogg", a.hash)).is_ok());
+        remove(&lib, "voice", "eva_right", 1).unwrap();
+        assert!(files_of(&dir, &a.hash).is_empty());
+        assert_eq!(list(&lib).unwrap().iter().filter(|r| r.key == "eva_right").count(), 2);
     }
 
     #[test]

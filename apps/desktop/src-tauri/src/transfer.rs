@@ -1173,6 +1173,10 @@ mod tests {
         let mut sound = b"ID3\x03\0\0\0\0\0\0".to_vec();
         sound.extend([5u8; 64]);
         let bgm = crate::user_assets::import(&mine, &sound, "bgm", "home_calm", None, Some(90.0), "2026-12-07").unwrap();
+        // A study voice (T17-06): an OGG under her scene.
+        let mut said = b"OggS\0\x02\0\0\0\0\0\0".to_vec();
+        said.extend([9u8; 64]);
+        let voice = crate::user_assets::import(&mine, &said, "voice", "eva_right", None, Some(1.2), "2026-12-07").unwrap();
         let out = root.join("transfer");
         let (f, missing) =
             export_art(&mine, &out, "20261205-120000", "2026-12-05T12:00:00Z").unwrap();
@@ -1199,8 +1203,9 @@ mod tests {
         assert_eq!(r.study, 1);
         assert_eq!(crate::study::list(&theirs).unwrap(), vec![crate::study::StudyPhoto { seen: true, ..studied.clone() }]);
         assert!(crate::collab::serve_in(&theirs.dir, "study", &studied.hash).is_ok());
-        assert_eq!(r.assets, 2);
-        assert_eq!(crate::user_assets::list(&theirs).unwrap(), vec![bg.clone(), bgm.clone()]);
+        assert_eq!(r.assets, 3);
+        assert_eq!(crate::user_assets::list(&theirs).unwrap(), vec![bg.clone(), bgm.clone(), voice.clone()]);
+        assert_eq!(crate::user_assets::serve(&theirs.dir, &voice.hash, "asset").unwrap(), (said.clone(), "audio/ogg"));
         assert!(crate::user_assets::serve(&theirs.dir, &bg.hash, "asset-thumb").is_ok());
         assert_eq!(crate::user_assets::serve(&theirs.dir, &bgm.hash, "asset").unwrap().0, sound);
         let got = theirs.get(&sheet.hash).unwrap().unwrap();

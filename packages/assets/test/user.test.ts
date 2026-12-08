@@ -93,4 +93,21 @@ test('sounds and videos are told by their first bytes', async () => {
   assert.equal(sniffMedia(bytes('\0\0\0\x18ftypqt  ')), 'mov');
   assert.equal(sniffMedia(bytes('\0\0\0\x18ftypisom')), 'mp4');
   assert.equal(sniffMedia(bytes('hello world!')), undefined);
+  assert.equal(sniffMedia(bytes('OggS\0\x02')), 'ogg');
+});
+
+test('study voices (T17-06): in turn by number, never the last one again, and never in the manifest', async () => {
+  const { nextStudyVoice, studyVoiceKey, withUserAssets, STUDY_VOICE_SCENES } = await import('../src/index.ts');
+  const v = (key: string, number: number) => ({ kind: 'voice' as const, key, number, hash: `h${key}${number}`, ext: 'ogg', bytes: 1, poster: false, addedAt: '' });
+  const rows = [v('eva_right', 3), v('eva_right', 1), v('eva_right', 2), v('mio_right', 1)];
+  assert.equal(studyVoiceKey('eva', 'right'), 'eva_right');
+  assert.equal(STUDY_VOICE_SCENES.length, 7);
+  assert.equal(nextStudyVoice(rows, 'eva_right')?.number, 1);
+  assert.equal(nextStudyVoice(rows, 'eva_right', 1)?.number, 2);
+  assert.equal(nextStudyVoice(rows, 'eva_right', 3)?.number, 1);
+  // One voice: it plays again; none: nothing.
+  assert.equal(nextStudyVoice(rows, 'mio_right', 1)?.number, 1);
+  assert.equal(nextStudyVoice(rows, 'eva_wrong'), undefined);
+  const m = { version: 1, generatedAt: '', bg: {}, bgm: {}, jingle: {}, fx: {} } as never;
+  assert.deepEqual(withUserAssets(m, rows, (h) => h), m);
 });

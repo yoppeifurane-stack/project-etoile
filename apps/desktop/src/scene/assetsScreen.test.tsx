@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { ArtContext, memoryArtLibrary, type ArtLibrary } from '../art/library.ts';
 import { AssetsScreen } from './AssetsScreen.tsx';
+import { SceneCharactersContext } from '../album/ScenePhotos.tsx';
 import { bgKey, keyState, PLACE_GROUPS, readBulk, requiredCount, rowKeys } from './assetLibrary.ts';
 import { director } from './director.ts';
 import { EMPTY_MANIFEST, type Manifest } from '@etoile/assets';
@@ -106,6 +107,48 @@ describe('the assets screen (AS-13b)', () => {
     expect((await lib.assets())[0]).toMatchObject({ kind: 'jingle', key: 'touchdown', ext: 'mp3' });
     fireEvent.click(within(sheet).getByRole('button', { name: '試しに鳴らす' }));
     expect(play).toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  }, 30_000);
+
+  it('the study voices (T17-06): only in a game; her → a scene → several files (OGG too), not a video', async () => {
+    const play = vi.fn(async () => {});
+    vi.stubGlobal('Audio', class { onended: (() => void) | null = null; play = play; pause() {} });
+    // Outside a game there are no mains: no tab.
+    show();
+    expect(screen.queryByRole('tab', { name: '勉強会のボイス' })).toBeNull();
+    cleanup();
+    const lib = memoryArtLibrary();
+    const mains = [
+      { key: 'eva', name: 'エヴァ', firstName: 'Eva', lastName: 'Carlisle' },
+      { key: 'mio', name: 'ミオ', firstName: 'Mio', lastName: 'Tachibana' },
+    ] as never;
+    render(
+      <ArtContext.Provider value={lib}>
+        <SceneCharactersContext.Provider value={mains}>
+          <AssetsScreen onBack={vi.fn()} onStatus={vi.fn()} />
+        </SceneCharactersContext.Provider>
+      </ArtContext.Provider>,
+    );
+    fireEvent.click(screen.getByRole('tab', { name: '勉強会のボイス' }));
+    expect(screen.getAllByRole('button', { name: /なし（文字だけ）/ })).toHaveLength(7);
+    fireEvent.click(screen.getByRole('button', { name: /^5問連続の正解/ }));
+    const sheet = await screen.findByRole('dialog', { name: 'エヴァ・5問連続の正解' });
+    const input = within(sheet).getByLabelText('ファイルから追加') as HTMLInputElement;
+    const ogg = (n: number) => new Uint8Array([0x4f, 0x67, 0x67, 0x53, 0, 2, 0, 0, 0, 0, 0, 0, n, n]);
+    const mp4 = new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d, 1, 1]);
+    fireEvent.change(input, { target: { files: [file('a.ogg', ogg(1), 'audio/ogg'), file('b.ogg', ogg(2), 'audio/ogg'), file('c.mp4', mp4, 'video/mp4')] } });
+    await waitFor(() => expect(within(sheet).getByRole('status').textContent).toContain('2 件を入れました'));
+    expect((await lib.assets()).map((r) => [r.kind, r.key, r.number, r.ext])).toEqual([
+      ['voice', 'eva_streak5', 1, 'ogg'],
+      ['voice', 'eva_streak5', 2, 'ogg'],
+    ]);
+    fireEvent.click(within(sheet).getAllByRole('button', { name: '試しに鳴らす' })[0]!);
+    expect(play).toHaveBeenCalled();
+    fireEvent.click(within(sheet).getAllByRole('button', { name: '外す' })[1]!);
+    await waitFor(async () => expect((await lib.assets()).length).toBe(1));
+    fireEvent.click(within(sheet).getAllByRole('button', { name: '閉じる' }).at(-1)!);
+    await waitFor(() => expect([...document.querySelectorAll('.study-voices .asset-row-button')].map((b) => b.textContent)).toContain('5問連続の正解1本'));
+    expect(document.querySelector('.study-voices')!.textContent).toContain('エヴァ（1本）');
     vi.unstubAllGlobals();
   }, 30_000);
 });

@@ -6,8 +6,8 @@
  * row. (The copy-a-prompt button went in T16-02.)
  * @see docs/12_assets.md §10.3
  */
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import type { AssetKind, UserAssetRow } from '@etoile/assets';
+import { useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import type { AssetKind, UserAssetRow, UserKind } from '@etoile/assets';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { useArt, type ArtLibrary } from '../art/library.ts';
 import { ImageViewer, type ViewerItem } from '../art/ImageViewer.tsx';
@@ -19,6 +19,8 @@ import { director } from './director.ts';
 import { refreshUserAssets } from './userAssets.ts';
 import { usePlayableUrl } from './FxPlayer.tsx';
 import { firstFrame, mediaSeconds } from './mediaProbe.ts';
+import { StudyVoiceTab } from './StudyVoices.tsx';
+import { SceneCharactersContext } from '../album/ScenePhotos.tsx';
 import { bgKey, keyState, PLACE_GROUPS, readBulk, requiredCount, rowKeys, WEATHERS, type KeyState, type PlaceGroup, type Weather } from './assetLibrary.ts';
 
 const ACCEPT: Readonly<Record<AssetKind, { photos: string; files: string }>> = {
@@ -32,7 +34,7 @@ const TIMES = ['day', 'evening', 'night'] as const;
 const now = () => new Date().toISOString();
 
 /** Imports files under one key (numbered on), with a sound's length and a video's first frame. */
-export async function importFiles(lib: ArtLibrary, kind: AssetKind, key: string, files: readonly File[], number?: number): Promise<{ added: number; failed: string[] }> {
+export async function importFiles(lib: ArtLibrary, kind: UserKind, key: string, files: readonly File[], number?: number): Promise<{ added: number; failed: string[] }> {
   let added = 0;
   const failed: string[] = [];
   for (const f of files) {
@@ -51,7 +53,7 @@ export async function importFiles(lib: ArtLibrary, kind: AssetKind, key: string,
 }
 
 /** A file chooser button (several at once; on iPhone, Photos or Files). */
-function AddButton({ label, accept, onFiles, primary, className = '' }: { label: string; accept: string; onFiles: (files: File[]) => void; primary?: boolean; className?: string }) {
+export function AddButton({ label, accept, onFiles, primary, className = '' }: { label: string; accept: string; onFiles: (files: File[]) => void; primary?: boolean; className?: string }) {
   const input = useRef<HTMLInputElement>(null);
   return (
     <>
@@ -348,9 +350,11 @@ function RowsTab({ kind, open }: { kind: Exclude<AssetKind, 'bg'>; open: (key: s
 
 /** The 「素材」 screen of the settings. @see docs/12_assets.md §10.3 */
 export function AssetsScreen({ onBack, onStatus }: { onBack: () => void; onStatus: () => void }) {
+  // The mains, for the study voices (T17-06); none outside a game (the tab is not shown).
+  const characters = useContext(SceneCharactersContext);
   const lib = useArt();
   const p = director.provider;
-  const [kind, setKind] = useState<AssetKind>('bg');
+  const [kind, setKind] = useState<AssetKind | 'voice'>('bg');
   const [rows, setRows] = useState<readonly UserAssetRow[]>(p.user);
   const [open, setOpen] = useState<string | null>(null);
   const [bulk, setBulk] = useState<File[] | null>(null);
@@ -390,22 +394,28 @@ export function AssetsScreen({ onBack, onStatus }: { onBack: () => void; onStatu
         label={t('assetLib.kinds')}
         value={kind}
         onChange={setKind}
-        tabs={(['bg', 'bgm', 'jingle', 'fx'] as const).map((k) => ({ id: k, label: t(`assetLib.kind.${k}` as MessageKey) }))}
+        tabs={([...(['bg', 'bgm', 'jingle', 'fx'] as const), ...(characters?.length ? (['voice'] as const) : [])] as const).map((k) => ({ id: k, label: t(`assetLib.kind.${k}` as MessageKey) }))}
       />
       {note && (
         <p className="note" role="status">
           {note}
         </p>
       )}
-      {kind === 'bg' ? <BackgroundTab rows={rows} open={setOpen} onBulk={(f) => void onBulk(f)} /> : <RowsTab kind={kind} open={setOpen} />}
-      <p className="hint">{t('assetLib.help')}</p>
+      {kind === 'voice' ? (
+        <StudyVoiceTab characters={characters ?? []} rows={rows} onChanged={reload} />
+      ) : kind === 'bg' ? (
+        <BackgroundTab rows={rows} open={setOpen} onBulk={(f) => void onBulk(f)} />
+      ) : (
+        <RowsTab kind={kind} open={setOpen} />
+      )}
+      <p className="hint">{t(kind === 'voice' ? 'studyVoice.help' : 'assetLib.help')}</p>
       <div className="actions asset-lib-actions">
         <Button onClick={onBack}>{t('assets.back')}</Button>
         <Button variant="secondary" onClick={onStatus}>
           {t('assets.heading')}
         </Button>
       </div>
-      {open && <KeySheet kind={kind} assetKey={open} rows={rows} onClose={() => setOpen(null)} onChanged={reload} />}
+      {open && kind !== 'voice' && <KeySheet kind={kind} assetKey={open} rows={rows} onClose={() => setOpen(null)} onChanged={reload} />}
       {bulk && (
         <BulkTable
           files={bulk}

@@ -6,9 +6,16 @@
  */
 import { ASSET_KINDS, type AssetKind, type Manifest, type ManifestEntry, type Orientation } from './types.ts';
 
+/**
+ * What the user can import: the scenes' kinds and the study voices (ADR-023, docs/12 §10.4,
+ * T17-06). A voice is not a scene asset: it never joins the manifest.
+ */
+export const USER_KINDS = [...ASSET_KINDS, 'voice'] as const;
+export type UserKind = (typeof USER_KINDS)[number];
+
 /** One imported asset, as the library lists it (the Rust `UserAsset`). */
 export interface UserAssetRow {
-  readonly kind: AssetKind;
+  readonly kind: UserKind;
   /** The name's key (docs/12 §2, without the number and `_wide`). */
   readonly key: string;
   readonly number: number;
@@ -79,20 +86,22 @@ export function hasApp(m: Manifest, kind: AssetKind, key: string): boolean {
 }
 
 /** The formats an imported file may have, by kind (AS-13). */
-export const USER_FORMATS: Readonly<Record<AssetKind, readonly string[]>> = {
+export const USER_FORMATS: Readonly<Record<UserKind, readonly string[]>> = {
   bg: ['png', 'jpeg', 'webp'],
   bgm: ['mp3', 'm4a', 'wav'],
   jingle: ['mp3', 'm4a', 'wav'],
   fx: ['mp4', 'mov'],
+  voice: ['mp3', 'm4a', 'ogg', 'wav'],
 };
 
 /** The largest file taken per kind, in MB (AS-13). */
-export const USER_MAX_MB: Readonly<Record<AssetKind, number>> = { bg: 30, bgm: 25, jingle: 25, fx: 30 };
+export const USER_MAX_MB: Readonly<Record<UserKind, number>> = { bg: 30, bgm: 25, jingle: 25, fx: 30, voice: 25 };
 
 /** A sound's or video's format by its first bytes (as the Rust layer reads it), or undefined. */
-export function sniffMedia(b: Uint8Array): 'mp3' | 'm4a' | 'wav' | 'mp4' | 'mov' | undefined {
+export function sniffMedia(b: Uint8Array): 'mp3' | 'm4a' | 'ogg' | 'wav' | 'mp4' | 'mov' | undefined {
   if (b.length < 12) return undefined;
   const s = (from: number, to: number) => String.fromCharCode(...b.subarray(from, to));
+  if (s(0, 4) === 'OggS') return 'ogg';
   if (s(0, 4) === 'RIFF' && s(8, 12) === 'WAVE') return 'wav';
   if (s(0, 3) === 'ID3' || (b[0] === 0xff && (b[1]! & 0xe0) === 0xe0)) return 'mp3';
   if (s(4, 8) === 'ftyp') {
@@ -100,4 +109,27 @@ export function sniffMedia(b: Uint8Array): 'mp3' | 'm4a' | 'wav' | 'mp4' | 'mov'
     return brand === 'M4A ' || brand === 'M4B ' ? 'm4a' : brand === 'qt  ' ? 'mov' : 'mp4';
   }
   return undefined;
+}
+
+/** The study's voice scenes (docs/12 §10.4): no voice for the act lines. */
+export const STUDY_VOICE_SCENES = ['start', 'right', 'streak5', 'streak10', 'wrong', 'toast', 'end'] as const;
+export type StudyVoiceScene = (typeof STUDY_VOICE_SCENES)[number];
+
+/** A study voice's key: `<character>_<scene>` (`eva_streak5`). */
+export function studyVoiceKey(character: string, scene: StudyVoiceScene): string {
+  return `${character}_${scene}`;
+}
+
+/** Whether a scene of the study has a voice slot. */
+export const isStudyVoiceScene = (scene: string): scene is StudyVoiceScene => (STUDY_VOICE_SCENES as readonly string[]).includes(scene);
+
+/**
+ * The voice to play for a key (docs/12 §10.4): in turn by number, the one after the last played —
+ * so never the last one again unless it is the only one. Undefined when the key has none.
+ * @see docs/12 §10.4
+ */
+export function nextStudyVoice(rows: readonly UserAssetRow[], key: string, last?: number): UserAssetRow | undefined {
+  const mine = rows.filter((r) => r.kind === 'voice' && r.key === key).sort((a, b) => a.number - b.number);
+  if (mine.length === 0) return undefined;
+  return mine.find((r) => last !== undefined && r.number > last) ?? mine[0];
 }
