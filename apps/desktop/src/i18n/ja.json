@@ -2341,6 +2341,7 @@
   "scenePhoto.alt": "{name}・{spot}の写真",
   "bulkAdd.scenes": "場面の写真 {n} 枚を入れました（アルバムの「場面の写真」）。",
   "transfer.scenesImported": "場面の写真 {n} 枚。",
+  "transfer.studyImported": "勉強会の写真 {n} 枚。",
   "transfer.assetsImported": "取り込んだ素材 {n} 件。",
   "scenePhoto.copyWish": "説明をコピー",
   "scenePhoto.wish": "こんな写真：{name}と{spot}で過ごしている、スマホで撮ったような自然な1枚",

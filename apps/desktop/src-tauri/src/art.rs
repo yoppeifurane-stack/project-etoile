@@ -96,6 +96,17 @@ CREATE TABLE IF NOT EXISTS scene_photos (
   PRIMARY KEY (content_key, venue, number),
   UNIQUE (content_key, venue, asset_hash)
 );
+CREATE TABLE IF NOT EXISTS study_photos (
+  content_key TEXT NOT NULL,
+  tier        INTEGER NOT NULL,
+  number      INTEGER NOT NULL,
+  asset_hash  TEXT NOT NULL,
+  ext         TEXT NOT NULL,
+  seen        INTEGER NOT NULL DEFAULT 0,
+  added_at    TEXT NOT NULL,
+  PRIMARY KEY (content_key, tier, number),
+  UNIQUE (content_key, tier, asset_hash)
+);
 CREATE TABLE IF NOT EXISTS user_assets (
   kind        TEXT NOT NULL,
   key         TEXT NOT NULL,
@@ -112,7 +123,7 @@ CREATE TABLE IF NOT EXISTS user_assets (
   PRIMARY KEY (kind, key, number),
   UNIQUE (kind, key, asset_hash)
 );
-PRAGMA user_version = 3;
+PRAGMA user_version = 4;
 ";
 
 /// A picture in the library, as the TypeScript `ArtAsset`.
@@ -821,10 +832,12 @@ mod tests {
         }
         let lib = Library::open(&dir).unwrap();
         let v: i64 = lib.conn.query_row("PRAGMA user_version", [], |r| r.get(0)).unwrap();
-        assert_eq!(v, 3);
+        assert_eq!(v, 4);
         let n: i64 = lib.conn.query_row("SELECT COUNT(*) FROM art_assets", [], |r| r.get(0)).unwrap();
         assert_eq!(n, 1);
         assert!(crate::user_assets::list(&lib).unwrap().is_empty());
+        // T17-01: the study photos' ledger is added too.
+        assert!(crate::study::list(&lib).unwrap().is_empty());
     }
 
     #[test]

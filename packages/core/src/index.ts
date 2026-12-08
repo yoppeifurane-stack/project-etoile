@@ -28,5 +28,6 @@ export * from './art/prompt.ts';
 export * from './art/memorial.ts';
 export * from './art/collab.ts';
 export * from './art/scenePhoto.ts';
+export * from './art/studyPhoto.ts';
 export * from './stage/index.ts';
 export * from './events/index.ts';

@@ -90,6 +90,19 @@ export interface ArtLibrary {
    */
   exportSceneRefs(key: string, files: readonly { readonly name: string; readonly hash: string }[]): Promise<string | null>;
   /**
+   * Stores a study photo under `art/study/` and numbers it per character and tier in art.db
+   * `study_photos` (ADR-023, docs/11 §13, T17-01): the number given when free, else the next one.
+   */
+  studyImport(bytes: Uint8Array, key: string, tier: number, number: number | undefined, now: string): Promise<StudyPhoto>;
+  /** Every study photo, by character, tier and number. */
+  studyPhotos(): Promise<StudyPhoto[]>;
+  /** Marks a study photo seen; with `reset` the tier's others are unseen first (all had been seen). */
+  studySeen(key: string, tier: number, hash: string, reset: boolean): Promise<void>;
+  /** Takes a study photo off the ledger. */
+  studyRemove(key: string, tier: number, number: number): Promise<void>;
+  /** A study photo's address. */
+  studyUrl(hash: string): string;
+  /**
    * Imports an asset under a key (AS-13, docs/12 §10): a background converted to WebP 2560 px with
    * a 480 px thumbnail, a sound or video kept as it is; numbered after the key's last one unless
    * `number` is free.
@@ -111,6 +124,17 @@ export interface ArtLibrary {
 export interface ScenePhoto {
   readonly contentKey: string;
   readonly venue: string;
+  readonly number: number;
+  readonly hash: string;
+  readonly ext: string;
+  readonly seen: boolean;
+  readonly addedAt: string;
+}
+
+/** A study photo (art.db `study_photos`, T17-01), shared by every save. */
+export interface StudyPhoto {
+  readonly contentKey: string;
+  readonly tier: number;
   readonly number: number;
   readonly hash: string;
   readonly ext: string;
@@ -165,6 +189,14 @@ export function tauriArtLibrary(): ArtLibrary {
     sceneRemove: (key, venue, number) => invoke('scene_remove', { key, venue, number }),
     sceneUrl: (hash) => protocolUrl(hash, 'scenes'),
     exportSceneRefs: (key, files) => invoke<string>('scene_export_refs', { key, files: files.map((f) => ({ name: f.name, hash: f.hash })) }),
+    studyImport: (bytes, key, tier, number, now) =>
+      invoke<StudyPhoto>('study_import', bytes, {
+        headers: { 'x-study-key': key, 'x-study-tier': String(tier), 'x-study-now': now, ...(number !== undefined ? { 'x-study-number': String(number) } : {}) },
+      }),
+    studyPhotos: () => invoke<StudyPhoto[]>('study_list'),
+    studySeen: (key, tier, hash, reset) => invoke('study_seen', { key, tier, hash, reset }),
+    studyRemove: (key, tier, number) => invoke('study_remove', { key, tier, number }),
+    studyUrl: (hash) => protocolUrl(hash, 'study'),
     assetImport: (kind, key, bytes, opts) =>
       invoke<UserAssetRow>('asset_import', bytes, {
         headers: {
@@ -210,6 +242,8 @@ export function memoryArtLibrary(): ArtLibrary {
   const collab = new Map<string, string>();
   const scenes: ScenePhoto[] = [];
   const sceneUrls = new Map<string, string>();
+  const study: StudyPhoto[] = [];
+  const studyUrls = new Map<string, string>();
   const userAssets: UserAssetRow[] = [];
   const assetUrls = new Map<string, string>();
   const presetKey = (key: string, slot: string, variant: string) => `${key}\u0000${slot}\u0000${variant}`;
@@ -305,6 +339,36 @@ export function memoryArtLibrary(): ArtLibrary {
     },
     sceneUrl: (hash) => sceneUrls.get(hash) ?? '',
     exportSceneRefs: async () => null,
+    studyImport: async (bytes, key, tier, number, now) => {
+      if (!Number.isInteger(tier) || tier < 1 || tier > 4) throw new Error(`not a tier: ${tier}`);
+      const { info, issues } = checkImage(bytes.length, inspectImage(bytes));
+      const error = issues.find((i) => i.level === 'error');
+      if (!info || error) throw new Error(`picture refused: ${error?.code ?? 'FORMAT'}`);
+      const hash = await sha256(bytes);
+      const pair = study.filter((p) => p.contentKey === key && p.tier === tier);
+      const known = pair.find((p) => p.hash === hash);
+      if (known) return known;
+      if (!studyUrls.has(hash)) studyUrls.set(hash, dataUrl(bytes, MIME[info.format]));
+      const free = number !== undefined && number > 0 && !pair.some((p) => p.number === number);
+      const n = free ? number : Math.max(0, ...pair.map((p) => p.number)) + 1;
+      const photo: StudyPhoto = { contentKey: key, tier, number: n, hash, ext: info.format, seen: false, addedAt: now };
+      study.push(photo);
+      return photo;
+    },
+    studyPhotos: async () =>
+      [...study].sort((a, b) => (a.contentKey !== b.contentKey ? (a.contentKey < b.contentKey ? -1 : 1) : a.tier !== b.tier ? a.tier - b.tier : a.number - b.number)),
+    studySeen: async (key, tier, hash, reset) => {
+      study.forEach((p, i) => {
+        if (p.contentKey !== key || p.tier !== tier) return;
+        const seen = p.hash === hash ? true : reset ? false : p.seen;
+        study[i] = { ...p, seen };
+      });
+    },
+    studyRemove: async (key, tier, number) => {
+      const i = study.findIndex((p) => p.contentKey === key && p.tier === tier && p.number === number);
+      if (i >= 0) study.splice(i, 1);
+    },
+    studyUrl: (hash) => studyUrls.get(hash) ?? '',
     // The preview keeps the file as given (no conversion); a background's shape from its header.
     assetImport: async (kind, key, bytes, opts) => {
       if (bytes.length > USER_MAX_MB[kind] * 1024 * 1024) throw new Error(`asset refused: larger than ${USER_MAX_MB[kind]} MB`);

@@ -6,6 +6,7 @@
 mod art;
 mod collab;
 mod scenes;
+mod study;
 mod user_assets;
 mod db;
 mod paths;
@@ -228,6 +229,39 @@ fn scene_import(app: tauri::AppHandle, state: State<'_, Art>, request: tauri::ip
     with_art(&app, &state, |lib| scenes::import(lib, bytes, &key, &venue, number, &now))
 }
 
+/// Stores a study photo (ADR-023, docs/11 §13, T17-01): the file's bytes as the raw body; the
+/// headers `x-study-key`, `x-study-tier`, `x-study-number` (optional) and `x-study-now`.
+#[tauri::command]
+fn study_import(app: tauri::AppHandle, state: State<'_, Art>, request: tauri::ipc::Request<'_>) -> Result<study::StudyPhoto, String> {
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("the picture must be sent as raw bytes".into());
+    };
+    let header = |k: &str| request.headers().get(k).and_then(|v| v.to_str().ok()).map(str::to_string);
+    let key = header("x-study-key").unwrap_or_default();
+    let tier = header("x-study-tier").and_then(|n| n.parse::<u32>().ok()).unwrap_or(0);
+    let number = header("x-study-number").and_then(|n| n.parse::<u32>().ok());
+    let now = header("x-study-now").unwrap_or_default();
+    with_art(&app, &state, |lib| study::import(lib, bytes, &key, tier, number, &now))
+}
+
+/// Every study photo (T17-01).
+#[tauri::command]
+fn study_list(app: tauri::AppHandle, state: State<'_, Art>) -> Result<Vec<study::StudyPhoto>, String> {
+    with_art(&app, &state, study::list)
+}
+
+/// Marks a study photo seen (with `reset`, the tier's others are unseen first).
+#[tauri::command]
+fn study_seen(app: tauri::AppHandle, state: State<'_, Art>, key: String, tier: u32, hash: String, reset: bool) -> Result<(), String> {
+    with_art(&app, &state, |lib| study::mark_seen(lib, &key, tier, &hash, reset))
+}
+
+/// Takes a study photo off the ledger.
+#[tauri::command]
+fn study_remove(app: tauri::AppHandle, state: State<'_, Art>, key: String, tier: u32, number: u32) -> Result<(), String> {
+    with_art(&app, &state, |lib| study::remove(lib, &key, tier, number))
+}
+
 /// Every scene photo (T13-03).
 #[tauri::command]
 fn scene_list(app: tauri::AppHandle, state: State<'_, Art>) -> Result<Vec<scenes::ScenePhoto>, String> {
@@ -332,6 +366,10 @@ fn art_response(
         // Scene photos (T13-03) live under art/scenes/, served whole.
         if variant == "scenes" {
             return collab::serve_in(&dir, "scenes", hash);
+        }
+        // Study photos (T17-01) live under art/study/, served whole.
+        if variant == "study" {
+            return collab::serve_in(&dir, "study", hash);
         }
         // Imported assets (AS-13) live under art/assets/.
         if variant.starts_with("asset") {
@@ -608,6 +646,10 @@ pub fn run() {
             scene_seen,
             scene_remove,
             scene_export_refs,
+            study_import,
+            study_list,
+            study_seen,
+            study_remove,
             asset_import,
             asset_poster,
             asset_list,

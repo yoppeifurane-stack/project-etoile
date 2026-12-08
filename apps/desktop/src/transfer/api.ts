@@ -25,6 +25,8 @@ export interface ArtImportReport {
   readonly collab?: number;
   /** Scene photos new to this library (T13-03; absent from an older app). */
   readonly scenes?: number;
+  /** Study photos added (T17-01). */
+  readonly study?: number;
   /** Imported assets new to this library (AS-13). */
   readonly assets?: number;
   readonly skipped: readonly string[];
