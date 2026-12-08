@@ -82,6 +82,7 @@ pnpm ui-shots --round N # UI の自己点検のスクリーンショット（3�
 pnpm test:rust          # Rust（src-tauri）の単体テスト（Rust が要る）
 pnpm league-sim --seasons 30
 pnpm event-sim [--seasons 3]  # イベントの発生数・未読の割合・キャラの偏り（T6-09、docs/05 §13）
+pnpm highlights [--seeds 2]   # 1試合の見どころの数（T20-02、docs/05 §14 KPI7）
 pnpm tauri dev          # デスクトップアプリ（Phase 3〜）
 ```
 

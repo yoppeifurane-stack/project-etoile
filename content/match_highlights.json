@@ -1,0 +1,17 @@
+{
+  "version": "1",
+  "description": "見どころ観戦 (T20-02, docs/02 §17.4): which plays are highlights. A score (not the try after a touchdown), a turnover, a main character's big play (her catch or run of bigYards or more, her sack, her interception), an ability of these rarities by a principal (a player's ability once a game), or a late, close 3rd or 4th down. The viewer shows the highlights and folds the others into a line. Tuned with `pnpm highlights` to 8–15 a game (docs/05 §14 KPI7).",
+  "bigYards": 30,
+  "abilityRarities": [
+    "LEGENDARY"
+  ],
+  "late": {
+    "period": 4,
+    "clock": 180,
+    "margin": 8,
+    "downs": [
+      3,
+      4
+    ]
+  }
+}

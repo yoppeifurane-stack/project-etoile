@@ -928,6 +928,8 @@ export interface PlayView {
   readonly score: { readonly home: number; readonly away: number };
   readonly text: string;
   readonly key: boolean;
+  /** Why the play is a highlight (T20-02, core `highlightOf`); none when it is not one. */
+  readonly highlight?: 'SCORE' | 'TURNOVER' | 'MAIN' | 'ABILITY' | 'LATE';
   /** The offensive play (name) and the defensive call (coverage name, blitz). */
   readonly offCall?: string;
   readonly defCall?: string;

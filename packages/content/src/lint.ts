@@ -70,6 +70,7 @@ import {
   type MatchdayLines,
 } from './schemas/matchdayLines.ts';
 import { GameplanKeysSchema, KEY_LEANS, type GameplanKeys } from './schemas/gameplanKeys.ts';
+import { MatchHighlightsSchema, type MatchHighlights } from './schemas/matchHighlights.ts';
 import { PERSONALITIES } from './schemas/generation.ts';
 import { CalendarSchema, type Calendar } from './schemas/calendar.ts';
 import { CharacterSchema, type CharacterDef } from './schemas/character.ts';
@@ -140,6 +141,7 @@ const SINGLE_FILES = {
   'stage/home_lines.json': HomeLinesSchema,
   'stage/matchday_lines.json': MatchdayLinesSchema,
   'gameplan_keys.json': GameplanKeysSchema,
+  'match_highlights.json': MatchHighlightsSchema,
   'ui/feel.json': FeelSchema,
   'glossary.ja.json': GlossarySchema,
   'tutorial.json': TutorialSchema,
@@ -718,6 +720,8 @@ export interface LoadedContent {
   readonly matchdayLines: MatchdayLines;
   /** 「今日の鍵」 (T20-01). */
   readonly gameplanKeys: GameplanKeys;
+  /** 見どころ観戦 (T20-02). */
+  readonly matchHighlights: MatchHighlights;
 }
 
 /** The collab materials (content/collab/, T12-08). */
@@ -878,6 +882,7 @@ function analyze(files: readonly ContentFile[]): {
     homeLines: parsed.single['stage/home_lines.json'] as HomeLines,
     matchdayLines: parsed.single['stage/matchday_lines.json'] as MatchdayLines,
     gameplanKeys: parsed.single['gameplan_keys.json'] as GameplanKeys,
+    matchHighlights: parsed.single['match_highlights.json'] as MatchHighlights,
   };
   // finance.json (T4-10): a market for every club, and only for clubs.
   const clubs = new Set(loaded.league.teams.map((t) => t.id));

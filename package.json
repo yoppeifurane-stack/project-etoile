@@ -27,6 +27,7 @@
     "league-sim": "pnpm --filter @etoile/desktop exec vite-node src/tools/league-sim.ts --",
     "year-bench": "pnpm --filter @etoile/desktop exec vite-node src/tools/year-bench.ts --",
     "event-sim": "pnpm --filter @etoile/desktop exec vite-node src/tools/event-sim.ts --",
+    "highlights": "pnpm --filter @etoile/desktop exec vite-node src/tools/highlights.ts --",
     "league-gen": "node tools/league-gen.ts",
     "bench": "node tools/bench.ts",
     "check:golden-jsc": "node tools/golden-cross-engine.ts",

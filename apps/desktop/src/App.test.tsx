@@ -380,7 +380,7 @@ describe('App (T3-03, T3-04)', () => {
     // T12-06: the key plays only; all of them behind 「全文」.
     const log = screen.getByRole('region', { name: '実況' });
     const keyOnly = log.querySelectorAll('li').length;
-    fireEvent.click(within(log).getByRole('button', { name: '全文' }));
+    fireEvent.click(within(log).getByRole('button', { name: '全プレー' }));
     expect(log.querySelectorAll('li').length).toBeGreaterThan(40);
     expect(log.querySelectorAll('li').length).toBeGreaterThan(keyOnly);
     expect(screen.getByRole('region', { name: 'このプレー' }).textContent).toContain('なぜ？');
