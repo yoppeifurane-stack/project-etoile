@@ -3531,3 +3531,60 @@
     display: none;
   }
 }
+
+/* ===== T18-03: the home's one primary button (today's recommendation) and 「次の予定へ」 beside it ===== */
+.ds-home .home-steps {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  margin-top: 2px;
+}
+.ds-home .home-steps .stage-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-top: 0;
+}
+.ds-home .home-steps .home-next {
+  flex: 0 0 auto;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.ds-home.talking .home-steps,
+.ds-home.in-event > .home-steps {
+  display: none;
+}
+.home-rec-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  gap: 1px;
+  text-align: left;
+}
+.home-rec-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+.home-rec-main b {
+  white-space: nowrap;
+}
+.home-rec-chip {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.home-rec-why {
+  font-size: 0.7rem;
+  font-weight: 500;
+  opacity: 0.9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}

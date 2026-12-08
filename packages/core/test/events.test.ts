@@ -8,6 +8,7 @@ const rel = RelationshipSchema.parse({
   levels: [20, 50, 100, 170],
   affinity: { S: 2, M: 4, L: 8 },
   talkBase: 2,
+  recommend: { nearLevelUp: 8, restFatigue: 60 },
   coachingBase: 1,
   morale: { S: 2, M: 4, L: 8 },
   autoChance: { season: 1, offseason: 1, gameNight: 1 },

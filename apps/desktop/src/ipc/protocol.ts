@@ -1894,6 +1894,11 @@ export interface StageData {
     readonly portrait: { readonly seed: number; readonly appearance: Appearance };
     readonly art?: PlayerArt;
     readonly jersey?: number;
+    /** Her affinity level and points (the home's recommendation, T18-03). */
+    readonly level?: number;
+    readonly points?: number;
+    /** Her line on the home (T18-03, content/stage/home_lines.json): personality × time × stage. */
+    readonly line?: string;
   };
   /** The club's cash ($M). */
   readonly cash: number;
@@ -1981,6 +1986,8 @@ export interface OutingPartner extends MatchFace {
   readonly name: string;
   readonly position: string;
   readonly level: number;
+  /** Her affinity points (the home's recommendation, T18-03). */
+  readonly points?: number;
   readonly unique: boolean;
   /** Going out with the GM (T7-17): the lovers' mark on her card. */
   readonly dating?: boolean;

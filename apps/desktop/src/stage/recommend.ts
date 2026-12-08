@@ -1,0 +1,71 @@
+/**
+ * The home's recommendation on screen (T18-03, docs/06 §3.3・§4.0): the numbers from content, the
+ * state read from the stage's data, and the preview's words. The choice itself is core's pure
+ * `todayRecommendation`; the tiles' previews come from the same `actionPreview`.
+ * @see docs/02_gdd.md §17.1
+ */
+import { actionPreview, todayRecommendation, type ActionPreview, type PreviewAction, type RecommendConfig, type Recommendation, type RecommendState } from '@etoile/core';
+import relationshipJson from '../../../../content/relationship.json';
+import datesJson from '../../../../content/dates.json';
+import type { StageData } from '../ipc/protocol.ts';
+import { t, type MessageKey } from '../i18n/index.ts';
+
+/** The numbers (content/relationship.json, the outing's good spot in content/dates.json). */
+export const RECOMMEND_CONFIG: RecommendConfig = {
+  levels: relationshipJson.levels,
+  affinity: relationshipJson.affinity,
+  topicCosts: relationshipJson.topicCosts,
+  talkBase: relationshipJson.talkBase,
+  coachingBase: relationshipJson.coachingBase,
+  outing: datesJson.affinity.GOOD as 'S' | 'M' | 'L',
+  nearLevelUp: relationshipJson.recommend.nearLevelUp,
+  restFatigue: relationshipJson.recommend.restFatigue,
+};
+
+/**
+ * The recommendation's state from the stage's data, the topics held and today's cards left
+ * (`topics` absent without learning.db).
+ * @see docs/02 §17.1
+ */
+export function recommendState(data: StageData, topics: { readonly held: number; readonly cardsLeft: number } | undefined, watchable: boolean): RecommendState {
+  const c = data.calendar;
+  const promise = c.actionSlot ? data.promises?.find((p) => !(p.kind === 'OUTING' && p.hurt)) : undefined;
+  const invite = [...(data.venues?.facility ?? []), ...(data.venues?.outside ?? [])]
+    .filter((v) => !v.locked)
+    .flatMap((v) => v.present.filter((p) => p.invites).map((p) => ({ venue: v.id, playerId: p.playerId, name: p.name })))
+    .sort((a, b) => (a.venue < b.venue ? -1 : a.venue > b.venue ? 1 : a.playerId < b.playerId ? -1 : a.playerId > b.playerId ? 1 : 0))[0];
+  const days = data.team?.daysToGame;
+  const ch = data.character;
+  return {
+    actionSlot: c.actionSlot,
+    ...(data.event ? { event: true } : {}),
+    ...(promise ? { promise: { id: promise.id, playerId: promise.with.playerId, name: promise.with.name } } : {}),
+    ...(invite ? { invite } : {}),
+    ...(data.press ? { press: true } : {}),
+    ...(days !== undefined ? { game: { days, watchable } } : {}),
+    ...(ch && ch.level !== undefined ? { stage: { playerId: ch.playerId, name: ch.name, points: ch.points ?? 0, level: ch.level, main: true } } : {}),
+    partners: (data.outing?.partners ?? []).map((p) => ({ playerId: p.playerId, name: p.name, points: p.points ?? 0, level: p.level, main: p.unique, ...(p.away ? { away: true } : {}) })),
+    ...(topics ? { topics } : {}),
+    ...(data.team ? { fatigue: data.team.fatigue } : {}),
+    ...(data.settings.display === 'MINIMAL' ? { minimal: true } : {}),
+  };
+}
+
+/** @see docs/02 §17.1 */
+export function homeRecommendation(data: StageData, topics: { readonly held: number; readonly cardsLeft: number } | undefined, watchable: boolean): Recommendation {
+  return todayRecommendation(recommendState(data, topics, watchable), RECOMMEND_CONFIG);
+}
+
+/** A tile's preview (the same function as the recommendation's). @see docs/06 §3.3 */
+export function tilePreview(a: PreviewAction, gated: boolean): ActionPreview {
+  return actionPreview(a, RECOMMEND_CONFIG, gated);
+}
+
+/** The preview's words, short: 「話題 1」「親密 小」「コツ」. */
+export function previewWords(p: ActionPreview): string[] {
+  return [
+    ...(p.topics > 0 ? [t('topics.cost', { n: p.topics })] : []),
+    ...(p.affinity ? [t(`home.pv.affinity.${p.affinity}` as MessageKey)] : []),
+    ...(p.knack ? [t('home.pv.knack')] : []),
+  ];
+}

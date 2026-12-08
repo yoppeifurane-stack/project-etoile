@@ -262,6 +262,11 @@ export const RelationshipSchema = z.strictObject({
   messages: z.strictObject({ right: Size, wrong: Size, promiseDays: z.number().int().min(1), partnerWeight: z.number().min(1) }),
   /** A talk or a session without an event still gives this much. */
   talkBase: z.number().int().min(0),
+  /**
+   * The home's recommendation (T18-03, docs/02 §17.1): a level-up is near within `nearLevelUp`
+   * affinity points; the squad's mean fatigue from `restFatigue` asks for rest.
+   */
+  recommend: z.strictObject({ nearLevelUp: z.number().int().min(1), restFatigue: z.number().int().min(0).max(100) }),
   coachingBase: z.number().int().min(0),
   /** Morale points by effect size (morale is 0–100). */
   morale: z.strictObject({ S: z.number(), M: z.number(), L: z.number() }),

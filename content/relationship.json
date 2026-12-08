@@ -22,6 +22,7 @@
   "letters": { "answers": 3, "max": 3, "moraleFactor": 0.5 },
   "messages": { "right": "M", "wrong": "S", "promiseDays": 14, "partnerWeight": 2 },
   "talkBase": 2,
+  "recommend": { "nearLevelUp": 8, "restFatigue": 60 },
   "coachingBase": 1,
   "morale": {
     "S": 2,
