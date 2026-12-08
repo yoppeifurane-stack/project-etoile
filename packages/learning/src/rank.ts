@@ -95,7 +95,68 @@ export function modeOffers(
 ): ModeOffer[] {
   return modes.map((mode) => {
     const mine = cards.filter((c) => c.mode === mode);
-    const raw = mine.reduce((s, c) => s + answerPoints({ mode, rating: 'GOOD', wasDue: !c.isNew, wasNew: c.isNew }, cfg), 0);
-    return { mode, cards: mine.length, points: Math.round(Math.min(raw, Math.max(0, capLeft)) * cfg.strength[strength]) };
+    return { mode, cards: mine.length, points: offerPoints(mine, capLeft, strength, cfg) };
+  });
+}
+
+/**
+ * The points cards would bring if all were answered right (Good): the reward's own calculation
+ * (`answerPoints`), cut at what the day's cap leaves and × the bonus strength. Shared by the forms'
+ * buttons and the courses (T18-02), so a preview is never an estimate of its own.
+ * @see docs/02 §10.4
+ */
+export function offerPoints(cards: readonly { readonly mode: Mode; readonly isNew: boolean }[], capLeft: number, strength: BonusStrength, cfg: RewardConfig): number {
+  const raw = cards.reduce((s, c) => s + answerPoints({ mode: c.mode, rating: 'GOOD', wasDue: !c.isNew, wasNew: c.isNew }, cfg), 0);
+  return Math.round(Math.min(raw, Math.max(0, capLeft)) * cfg.strength[strength]);
+}
+
+/** A course of the start (T18-02): its minutes, the cards it takes and what it would bring. */
+export interface CourseOffer {
+  readonly id: string;
+  readonly minutes: number;
+  /** The cards of the course: the first of today's queue, at most the course's count. */
+  readonly cards: number;
+  readonly points: number;
+  /** Topics it would make (all right, from the count now; within the cap). */
+  readonly topics: number;
+  /** The one recommended (the main button). */
+  readonly recommended: boolean;
+}
+
+/** The courses of `content/learning.json` (T18-02). */
+export interface CourseConfig {
+  readonly courses: readonly { readonly id: string; readonly minutes: number; readonly cards: number }[];
+  /** Today's cards left from which the longer course is recommended. */
+  readonly recommendLongAt: number;
+}
+
+/**
+ * The courses offered (T18-02, docs/06 §4.15): each takes the first cards of today's queue; its
+ * points are `offerPoints` of those cards, its topics the topics those right answers would make
+ * (`perTopic` each, from the count toward the next, within the cap). The longer course is
+ * recommended when today's cards left reach `recommendLongAt`, else the shorter.
+ * @see docs/06_ui_ux.md §4.15, docs/02 §10.4, §10.12
+ */
+export function courseOffers(
+  queue: readonly { readonly mode: Mode; readonly isNew: boolean }[],
+  capLeft: number,
+  strength: BonusStrength,
+  cfg: RewardConfig,
+  courses: CourseConfig,
+  topics: { readonly progress: number; readonly held: number; readonly perTopic: number; readonly cap: number },
+): CourseOffer[] {
+  const sorted = [...courses.courses].sort((a, b) => a.cards - b.cards);
+  const long = queue.length >= courses.recommendLongAt;
+  return sorted.map((c, i) => {
+    const mine = queue.slice(0, c.cards);
+    const made = Math.floor((topics.progress + mine.length) / topics.perTopic);
+    return {
+      id: c.id,
+      minutes: c.minutes,
+      cards: mine.length,
+      points: offerPoints(mine, capLeft, strength, cfg),
+      topics: Math.max(0, Math.min(made, topics.cap - topics.held)),
+      recommended: long ? i === sorted.length - 1 : i === 0,
+    };
   });
 }

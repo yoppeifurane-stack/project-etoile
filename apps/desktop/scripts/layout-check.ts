@@ -391,7 +391,7 @@ async function main() {
         await page.waitForTimeout(300);
       }
       await open('学習', /^VOCABULARY/, /学習|語彙/);
-      await page.locator('.learn-today').waitFor({ timeout: 60_000 });
+      await page.locator('.learn-other').waitFor({ timeout: 60_000 });
       // The assistant GM's note on the first visit, then a partner chosen (the first French speaker) so she stands beside the card.
       if ((await page.getByRole('button', { name: 'わかった' }).count()) > 0) await page.getByRole('button', { name: 'わかった' }).first().click();
       // The partner from the picker's sheet (T12-16): its second choice (the first after 「なし」).
@@ -404,8 +404,15 @@ async function main() {
         await page.waitForTimeout(500);
       }
       await check('learning', false, v.name, v.layout, true);
-      // A session (T9-06): a card, answered, then quit to the end screen.
-      await page.getByRole('button', { name: '5分' }).click();
+      // The courses (T18-02): the start's one main step; 「ほかの学び方」 opens the other ways in a sheet.
+      if ((await page.locator('.learn-courses .learn-course').count()) < 2) failures.push(`${v.name} learning: no 3/10 minute courses`);
+      await page.locator('.learn-other').click();
+      await page.locator('.learn-other-sheet').waitFor({ timeout: 60_000 });
+      await check('learning-other', false, v.name, v.layout, true);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+      // A session (T9-06): the recommended course, a card answered, then quit to the end screen.
+      await page.locator('.learn-course').first().click();
       await page.locator('.learn-question').waitFor({ timeout: 60_000 });
       await check('learning-session', false, v.name, v.layout, true);
       await page.locator('.learn-choices button').first().click();
@@ -450,7 +457,7 @@ async function main() {
         await page.locator('.study-quit').click();
         await page.waitForTimeout(600);
         await page.locator('.learn-twomodes .learn-mode-big:not(.study)').click();
-        await page.locator('.learn-today').waitFor({ timeout: 60_000 });
+        await page.locator('.learn-other').waitFor({ timeout: 60_000 });
       } else failures.push(`${v.name} study: no 「ふたりきりの勉強会」 button`);
       // The Paris map (T15-06): the tab, then a district's words in its sheet.
       await page.getByRole('tab', { name: 'パリの地図' }).click();

@@ -3,6 +3,7 @@
  * the minimal display), choosing her, the three acts, a new photo every 3 right answers and never on
  * a wrong one, the ending's order, 「やめる」 without the toast, and the points as today's study.
  */
+import { feltLog } from '../ui/feel.ts';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import initSqlJs from 'sql.js';
@@ -280,6 +281,8 @@ describe('the effects (T17-05, docs/06 §4.15)', () => {
     expect(durations()).toEqual([150]);
     expect(animate.mock.instances[0]).toBe(shot());
     expect(moments()).toEqual(['RIGHT']);
+    // The quiz's own feel (T18-02) is not added in the study session: its effects are its own (no double).
+    expect(feltLog().some((f) => f.event === 'answer_correct' || f.event === 'answer_wrong')).toBe(false);
     expect(glass()).toBe(1);
     await answer(items, queue[1]!, false);
     expect(durations()).toEqual([150, 400]);
