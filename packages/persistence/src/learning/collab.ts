@@ -6,6 +6,7 @@
  */
 import { collabTodayPick, ticketsFrom, type CollabProposal, type CollabRarity, type CollabTodayPick } from '@etoile/learning';
 import type { SqlExecutor, SqlStatement } from '../index.ts';
+import { NO_PARTNER } from './profile.ts';
 
 /**
  * The statements that credit learning points earned toward tickets (run in `recordReview`'s batch,
@@ -26,7 +27,7 @@ export async function collabCredit(
   for (let i = 0; i < next.tickets; i++)
     st.push({
       sql: 'INSERT INTO collab_tickets (partner_character_key, earned_at, local_date) VALUES (?, ?, ?)',
-      params: [partner === undefined || partner === '' ? null : partner, a.now, a.localDate],
+      params: [partner === undefined || partner === null || partner === '' || partner === NO_PARTNER ? null : partner, a.now, a.localDate],
     });
   return st;
 }

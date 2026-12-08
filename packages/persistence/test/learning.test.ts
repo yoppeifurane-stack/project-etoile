@@ -25,6 +25,7 @@ import {
   walletBalances,
   learnedWords,
   partnerKey,
+  partnerChosen,
   rankSeen,
   setPartnerKey,
   setRankSeen,
@@ -275,10 +276,13 @@ describe('the learning profile (T12-07)', () => {
   it('the partner is one content id for every save; the rank last shown', async () => {
     const db = await learningDb();
     assert.equal(await partnerKey(db), null);
+    assert.equal(await partnerChosen(db), false);
     await setPartnerKey(db, 'sunny');
     assert.equal(await partnerKey(db), 'sunny');
+    // 「なし」 is a choice too (T17-07): no partner, but chosen (Eva is not named again).
     await setPartnerKey(db, null);
     assert.equal(await partnerKey(db), null);
+    assert.equal(await partnerChosen(db), true);
     assert.equal(await rankSeen(db), null);
     await setRankSeen(db, 'A2');
     assert.equal(await rankSeen(db), 'A2');
