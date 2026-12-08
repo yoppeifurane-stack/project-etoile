@@ -193,6 +193,14 @@ describe('visual tab (T3-12)', () => {
     const chips = screen.getByRole('group', { name: '表示する選手' });
     expect([...chips.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['全員', '主要キャラ', '攻撃', '守備']);
     expect(screen.queryByRole('button', { name: /^並べ替え/ })).toBeNull();
+    // A main's affinity is one heart and the level (T16-01), not five hearts.
+    const main = roster.players.find((p) => p.character?.main);
+    if (main) {
+      const badge = container.querySelector('.team-card.main .ds-bond-badge')!;
+      expect(badge.getAttribute('aria-label')).toMatch(/^親密度 \d\/5$/);
+      expect(badge.querySelectorAll('.icon')).toHaveLength(1);
+      expect(container.querySelector('.team-card .ds-hearts')).toBeNull();
+    }
     fireEvent.click(screen.getByRole('button', { name: '守備' }));
     fireEvent.click(container.querySelector('.team-card')!);
     // The order shown goes along for the detail's arrows: the defense only.

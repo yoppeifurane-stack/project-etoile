@@ -92,6 +92,21 @@ export function Hearts({ level }: { level: number }) {
   );
 }
 
+/**
+ * The team card's affinity (T16-01): one filled heart and the level, small enough to leave the
+ * picture alone. @see docs/06_ui_ux.md §4.2
+ */
+export function BondBadge({ level }: { level: number }) {
+  return (
+    <span className="ds-bond-badge" role="img" aria-label={t('team.hearts', { n: level })}>
+      <Icon name="heart" size={11} />
+      <b className="ds-num" aria-hidden="true">
+        {level}
+      </b>
+    </span>
+  );
+}
+
 /** One picture card. */
 function TeamCard({ p, club, onOpen }: { p: RosterPlayer; club: RosterData['club']; onOpen: () => void }) {
   const main = p.character?.main === true;
@@ -110,7 +125,7 @@ function TeamCard({ p, club, onOpen }: { p: RosterPlayer; club: RosterData['club
       </span>
       {main && p.character && (
         <span className="team-card-hearts">
-          <Hearts level={p.character.level} />
+          <BondBadge level={p.character.level} />
         </span>
       )}
       <span className="team-card-band">
