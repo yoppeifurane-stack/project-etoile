@@ -190,9 +190,18 @@ describe('migrations (docs/08 §15)', () => {
   it('0035 (T15-09): a press conference once a game', async () => {
     const db = nodeSqliteExecutor();
     await migrate(db, MIGRATIONS.slice(0, 34));
-    assert.deepEqual(await migrate(db), [35]);
+    assert.deepEqual(await migrate(db, MIGRATIONS.slice(0, 35)), [35]);
     const cols = (await db.query('PRAGMA table_info(press_conferences)')).map((r) => String(r['name']));
     assert.deepEqual(cols, ['match_id', 'date', 'correct', 'popularity', 'skipped']);
+    db.close();
+  });
+
+  it('0036 (T19-01): the season goals', async () => {
+    const db = nodeSqliteExecutor();
+    await migrate(db, MIGRATIONS.slice(0, 35));
+    assert.deepEqual(await migrate(db), [36]);
+    const cols = (await db.query('PRAGMA table_info(season_goals)')).map((r) => String(r['name']));
+    assert.deepEqual(cols, ['year', 'tier', 'result', 'met_turn', 'playoffs', 'rewarded', 'shown']);
     db.close();
   });
 

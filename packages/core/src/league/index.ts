@@ -7,3 +7,4 @@ export * from './nfl-standings.ts';
 export * from './new-game.ts';
 export * from './expansion.ts';
 export * from './preview.ts';
+export * from './goals.ts';

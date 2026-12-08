@@ -19,9 +19,15 @@
     "HOF": { "scene": "her induction into the league's hall of fame, in formal attire beside her bronze bust", "place": "the hall of fame", "time": "evening" },
     "CONFESSION": { "scene": "the moment she confesses her feelings to the club's general manager, who is seen from behind or out of frame; her face shy and earnest", "place": "a quiet place that means something to the two of them", "time": "evening, soft light" },
     "DATING_1Y": { "scene": "celebrating one year together with the club's general manager, who is seen from behind or out of frame; a small gift, a relaxed and happy smile", "place": "a cozy restaurant by the window", "time": "night, warm candlelight" },
-    "EVENT": { "scene": "a special moment with the club's general manager, who is seen from behind or out of frame", "place": "a place that means something to her", "time": "evening" }
+    "EVENT": { "scene": "a special moment with the club's general manager, who is seen from behind or out of frame", "place": "a place that means something to her", "time": "evening" },
+    "GOAL": { "scene": "the club celebrating the owner's season goal reached: {detail}", "place": "the club's locker room after the game", "time": "evening" }
   },
   "details": {
+    "GOAL_WINS3": "the third win of the club's first season",
+    "GOAL_WINNING": "a winning season",
+    "GOAL_PLAYOFF": "a place in the playoffs",
+    "GOAL_DIVISION": "the division title",
+    "GOAL_BOWL": "the Étoile Bowl",
     "MVP": "Most Valuable Player",
     "OPOY": "Offensive Player of the Year",
     "DPOY": "Defensive Player of the Year",

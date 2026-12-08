@@ -104,6 +104,24 @@ describe('the year (T4-01)', () => {
       const next = await turnState(db);
       expect(next).toMatchObject({ seasonId: st.seasonId + 1, turnCode: 'O1', year: st.year + 1 });
       expect(next.turnIndex).toBe(31); // O1 of the second year (O1 of the first is 0)
+      // The season's goal (T19-01): 3 wins in the first year; met → the reward and the next tier,
+      // missed → the same tier again.
+      const goals = await db.query('SELECT year, tier, result, met_turn, playoffs, rewarded FROM season_goals ORDER BY year');
+      expect(goals.map((g) => [g['year'], g['tier']])).toEqual([
+        [st.year, 'WINS3'],
+        [st.year + 1, goals[0]!['result'] === 'MET' ? 'WINNING' : 'WINS3'],
+      ]);
+      const [rec] = await db.query(
+        `SELECT SUM((m.home_team_id = t.team_id AND m.home_score > m.away_score) OR (m.away_team_id = t.team_id AND m.away_score > m.home_score)) AS w
+           FROM matches m JOIN teams t ON t.is_user = 1 WHERE m.season_id = ? AND m.kind = 'REGULAR' AND (m.home_team_id = t.team_id OR m.away_team_id = t.team_id)`,
+        [st.seasonId],
+      );
+      expect(goals[0]!['result']).toBe(Number(rec!['w']) >= 3 ? 'MET' : 'MISSED');
+      expect(Number(goals[0]!['rewarded'])).toBe(goals[0]!['result'] === 'MET' ? 1 : 0);
+      if (goals[0]!['result'] === 'MET') expect(String(goals[0]!['met_turn'])).toMatch(/^W\d+$/);
+      expect(goals[0]!['playoffs']).not.toBeNull();
+      const now = (await run({ kind: 'stage' })).data.goals!;
+      expect(now.season).toMatchObject({ year: st.year + 1, tier: goals[1]!['tier'], current: 0 });
       const [season] = await db.query(
         'SELECT champion_team_id, runner_up_team_id FROM seasons WHERE season_id = ?',
         [st.seasonId],

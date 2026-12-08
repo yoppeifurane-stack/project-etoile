@@ -6,6 +6,7 @@
  * plugs into step ② with T4-03 and later tasks.
  * @see docs/02_gdd.md §5.1, §5.5, docs/08_data_model.md §13.1
  */
+import { settleGoals } from './goals.ts';
 import {
   expectedWinPct,
   nextTurn,
@@ -260,6 +261,8 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
   statements.push(setTurnStatement({ seasonId, turnIndex: st.turnIndex + 1, turnCode: next.code }));
   await db.execBatch(statements);
   await refreshAiDepth(db, st);
+  // The season's goal (T19-01): met as soon as it is; at the year's change its result and reward.
+  const goalMet = await settleGoals(db, st, next.newYear);
   const userGame = played.find((g) => g.home === user || g.away === user);
   return {
     from: st.turnCode,
@@ -269,6 +272,7 @@ export async function advanceTurn(db: SqlExecutor, auto = false): Promise<Advanc
     played: played.length,
     ...(userGame ? { userGame } : {}),
     ...(champion ? { champion } : {}),
+    ...(goalMet ? { goalMet } : {}),
     ...(fa.signed.some((x) => x.team === user)
       ? { signed: fa.signed.filter((x) => x.team === user).map((x) => x.name) }
       : {}),

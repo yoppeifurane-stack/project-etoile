@@ -1355,6 +1355,7 @@ export function App({
                   onOuting={(partner, spot) => spend('OUTING', async (genre) => (await jobs.run({ kind: 'stageAction', action: 'OUTING', partner, spot, ...(genre ? { genre } : {}) })).data, partner)}
                   onVenue={(venue, partner) => spend('VENUE', async () => (await jobs.run({ kind: 'visitVenue', venue, partner })).data)}
                   topics={topicGate}
+                  onGoalSeen={(year) => void jobs.run({ kind: 'goalSeen', year })}
                   paris={learning ? { load: learning.parisMap } : undefined}
                   onUnlock={(id) => {
                     // The answers first (the short study); without learning.db it opens at once.

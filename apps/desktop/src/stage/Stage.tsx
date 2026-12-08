@@ -35,6 +35,8 @@ import { sceneBackground } from './background.ts';
 import { EventPlayer, eventFigure, outcomeLines } from './EventPlayer.tsx';
 import { PressCard } from './Press.tsx';
 import { homeRecommendation, previewWords, tilePreview } from './recommend.ts';
+import { GoalBand, GoalsSheet } from './Goals.tsx';
+import { Ceremony } from '../ui/Ceremony.tsx';
 
 /** 'YYYY-MM-DD' → 「M月D日（曜）」. */
 export function dayLabel(date: string, weekday: number): string {
@@ -214,6 +216,7 @@ export function Stage({
   onUnlock,
   onPromise,
   onPress,
+  onGoalSeen,
   paris,
 }: {
   data: StageData;
@@ -248,12 +251,17 @@ export function Stage({
   onPromise?: (promise: PromiseView) => void;
   /** Opens the press conference after the last game (T15-09). */
   onPress?: () => void;
+  /** The season goal's ceremony seen (T19-01). */
+  onGoalSeen?: (year: number) => void;
   /** The Paris map (T15-06): which outing spots are open; without it (no learning.db) all are. */
   paris?: { readonly load: () => Promise<DistrictView[]> } | undefined;
 }) {
   // The stage is one screen by itself (ADR-015): the section's flow does not page it.
   useOneScreen();
   const [pictureOnly, setPictureOnly] = useState(false);
+  // The goals' screen (T19-01) and the season goal's ceremony closed on this visit.
+  const [goalsOpen, setGoalsOpen] = useState(false);
+  const [goalShown, setGoalShown] = useState(false);
   const [guideFace, setGuideFace] = useState<string | undefined>(undefined);
   const lib = useArt();
   const [line, setLine] = useState<string | undefined>(undefined);
@@ -456,6 +464,8 @@ export function Stage({
             <span className="home-countdown">{t('stage.nextMatch', { turn: formatTurn(nm.turnCode), team: nm.opponent.abbr })}</span>
           ) : null}
         </p>
+        {/* The goals' band (T19-01): this season's and this week's; pressed, the goals' screen. */}
+        {data.goals && <GoalBand goals={data.goals} onOpen={() => setGoalsOpen(true)} />}
       </header>
       {/* The squad's stamina and morale; pressed, the team's state with its five ranks (T12-17). */}
       {data.team && (
@@ -603,6 +613,26 @@ export function Stage({
           </Button>
         )}
       </div>
+      {goalsOpen && data.goals && (
+        <GoalsSheet
+          goals={data.goals}
+          rec={rec}
+          recLabel={t(`home.rec.${rec.kind}` as MessageKey, { name: recName })}
+          onRec={locked || rec.kind === 'EVENT' ? undefined : () => { setGoalsOpen(false); press(runRec)(); }}
+          onClose={() => setGoalsOpen(false)}
+        />
+      )}
+      {/* The season's goal met (T19-01): the BIG ceremony once, when nothing else plays. */}
+      {data.goals?.season.celebrate && !goalShown && !locked && (
+        <Ceremony
+          event="goal_complete"
+          title={`${t('goal.ceremony')}「${t(`goal.tier.${data.goals.season.tier}` as MessageKey)}」`}
+          onClose={() => {
+            setGoalShown(true);
+            onGoalSeen?.(data.goals!.season.year);
+          }}
+        />
+      )}
     </section>
   );
 }
