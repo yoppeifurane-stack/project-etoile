@@ -9,7 +9,7 @@ import { AssistantGuide, AssistantStagePicture } from '../help/AssistantGuide.ts
 import { useEffect, useRef, useState } from 'react';
 import { KEY_LAYER, choiceButtons, stepKeys, useKeyLayer } from '../a11y/keys.ts';
 import { loadPrefs } from '../a11y/prefs.ts';
-import { addDays, artFor, dayKind, dayNumber, type DayAction, type SceneLocation } from '@etoile/core';
+import { addDays, artFor, dayKind, dayNumber, type DayAction, type Recommendation, type SceneLocation } from '@etoile/core';
 import type { ClubRef, DashboardData, EventOutcome, EventView, StageData, StageNotice, VenueView, PromiseView } from '../ipc/protocol.ts';
 import { PromiseCards } from '../learning/Messages.tsx';
 import { Button, CommandTile } from '../ui/controls.tsx';
@@ -26,7 +26,7 @@ import { ParisMap } from '../learning/ParisMap.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
 import type { DistrictView } from '../learning/paris.ts';
 import { formatTurn } from '../i18n/format.ts';
-import { LETTER_ANSWERS, TOPIC_COSTS, TopicCount, type TopicGate } from '../learning/Topics.tsx';
+import { LETTER_ANSWERS, TopicCount, type TopicGate } from '../learning/Topics.tsx';
 import { playSe } from './audio.ts';
 import { useScene, useSceneSnapshot } from '../scene/useScene.ts';
 import { LAYER, director } from '../scene/director.ts';
@@ -34,6 +34,7 @@ import { SceneBackdrop } from '../scene/SceneBackdrop.tsx';
 import { sceneBackground } from './background.ts';
 import { EventPlayer, eventFigure, outcomeLines } from './EventPlayer.tsx';
 import { PressCard } from './Press.tsx';
+import { homeRecommendation, previewWords, tilePreview } from './recommend.ts';
 
 /** 'YYYY-MM-DD' → 「M月D日（曜）」. */
 export function dayLabel(date: string, weekday: number): string {
@@ -41,7 +42,7 @@ export function dayLabel(date: string, weekday: number): string {
   return t('day.date', { m: Number(m), d: Number(d), w: t(`day.weekday.${weekday}` as MessageKey) });
 }
 
-export type StageTarget = 'VOCABULARY' | 'ROSTER' | 'CONTRACTS' | 'DASHBOARD_DETAIL';
+export type StageTarget = 'VOCABULARY' | 'ROSTER' | 'CONTRACTS' | 'DASHBOARD_DETAIL' | 'TACTICS';
 
 const NOTICE_MARK: Record<StageNotice['kind'], string> = { INJURY: '▲', CONTRACT: '◆', TRADE: '◆' };
 
@@ -168,6 +169,20 @@ export function VenuePicker({ venues, busy, onGo, onBack }: { venues: readonly V
 }
 /** The day's actions' icons (T10-09). */
 const ACTION_ICON: Readonly<Record<'TALK' | 'OUTING' | 'VENUE' | 'COACHING', IconName>> = { TALK: 'bubble', OUTING: 'walk', VENUE: 'sparkle', COACHING: 'whistle' };
+/** The recommendation's icon (T18-03). */
+const REC_ICON: Readonly<Record<Recommendation['kind'], IconName>> = {
+  EVENT: 'bubble',
+  PROMISE: 'heart',
+  INVITE: 'sparkle',
+  PRESS: 'bubble',
+  WATCH: 'play',
+  GAME_PREP: 'whistle',
+  TALK: 'bubble',
+  OUTING: 'walk',
+  STUDY: 'book',
+  REST: 'moon',
+  NEXT: 'next',
+};
 
 /** The moments of an event's outcome: `level_up` for a bond level, `knack` for a knack. */
 export function milestones(o: EventOutcome): string[] {
@@ -309,11 +324,45 @@ export function Stage({
     (e) => (locked || pictureOnly ? 'pass' : stepKeys(e, commands.current, { next: press(() => (c.actionSlot ? onAdvance('REST') : onAdvance())) })),
     stageEnter,
   );
-  const greeting = who ? t(`stage.line.${data.scene.time}` as MessageKey) : t(`stage.narration.${data.scene.location}` as MessageKey);
+  // Her line by personality × time × stage (T18-03, home_lines.json); the place's narration without her.
+  const greeting = data.character?.line ?? t(`stage.narration.${data.scene.location}` as MessageKey);
   const press = (f: () => void) => () => {
     playSe('click');
     f();
   };
+  // Today's recommendation (T18-03, docs/02 §17.1): the home's one primary button.
+  const rec = homeRecommendation(data, topics ? { held: topics.state.held.length, cardsLeft: topics.cardsLeft ?? 0 } : undefined, watchable);
+  const recName = rec.partner?.name ?? '';
+  const runRec = () => {
+    switch (rec.kind) {
+      case 'PROMISE': {
+        const p = data.promises?.find((x) => x.id === rec.promise);
+        if (p && onPromise) onPromise(p);
+        return;
+      }
+      case 'INVITE':
+        return need('VENUE', () => onVenue?.(rec.venue!, rec.partner!.playerId));
+      case 'PRESS':
+        return onPress?.();
+      case 'WATCH':
+        return onWatch();
+      case 'GAME_PREP':
+        return onOpen('TACTICS');
+      case 'TALK':
+        return need('TALK', () => onAction('TALK'));
+      case 'OUTING':
+        return need('OUTING', () => setInviting('outing'));
+      case 'STUDY':
+        return onOpen('VOCABULARY');
+      case 'REST':
+        return onAdvance('REST');
+      case 'EVENT':
+        return;
+      case 'NEXT':
+        return onNextStop();
+    }
+  };
+  const recChips = previewWords(rec.preview);
   // What the home shows big (T12-00, ADR-016): one place decides, so the home and the collaboration
   // art (T12-10, which adds `collab` here while no event plays) stay out of each other's way.
   const homeCollab = useHomeCollab();
@@ -499,9 +548,9 @@ export function Stage({
           )}
           {data.promises && onPromise && <PromiseCards promises={data.promises} canGo={data.calendar.actionSlot && !busy} onGo={(p) => press(() => onPromise(p))()} />}
           {data.press && onPress && <PressCard press={data.press} disabled={busy} onOpen={press(onPress)} />}
-          {watchable && (
+          {watchable && rec.kind !== 'WATCH' && (
             <div className="choices">
-              <Button variant="primary" big className="stage-watch" disabled={busy} onClick={press(onWatch)}>
+              <Button variant="secondary" className="stage-watch" disabled={busy} onClick={press(onWatch)}>
                 <Icon name="play" size={22} /> {t('stage.watch')}
               </Button>
             </div>
@@ -517,7 +566,7 @@ export function Stage({
               tone={a === 'OUTING' && data.settings.romance !== 0 ? 'heart' : a === 'VENUE' ? 'heart' : 'violet'}
               label={a === 'OUTING' ? outingLabel : t(`day.action.${a}`)}
               disabled={locked || (a === 'OUTING' && !data.outing?.partners.length) || (a === 'VENUE' && !data.venues)}
-              {...(topics ? { note: t('topics.cost', { n: TOPIC_COSTS[a] }) } : {})}
+              {...(previewWords(tilePreview(a, Boolean(topics))).length ? { note: previewWords(tilePreview(a, Boolean(topics))).join(' ') } : {})}
               onClick={press(() => need(a, () => (a === 'OUTING' ? setInviting('outing') : a === 'VENUE' ? setInviting('venue') : onAction(a))))}
             />
           ))}
@@ -529,10 +578,31 @@ export function Stage({
           <CommandTile icon="next" label={t('day.next')} disabled={locked} onClick={press(() => onAdvance())} />
         )}
       </nav>
-      {/* The one main step (T10-09): big, across the row. */}
-      <Button variant="primary" big chevron className="stage-main" disabled={locked} onClick={press(onNextStop)}>
-        {t('day.nextStop')}
-      </Button>
+      {/* The one primary button (T18-03, docs/06 §3.3): the assistant GM's recommendation with its
+          preview; 「次の予定へ」 beside it as a secondary button. */}
+      <div className="home-steps">
+        <Button variant="primary" big chevron className={`stage-main home-rec rec-${rec.kind.toLowerCase()}`} disabled={locked || rec.kind === 'EVENT'} onClick={press(runRec)} aria-label={t(`home.rec.${rec.kind}` as MessageKey, { name: recName })} title={t('home.rec.label')} data-rec={rec.kind}>
+          <span className="home-rec-body">
+            <span className="home-rec-main">
+              <Icon name={REC_ICON[rec.kind]} size={20} />
+              <b>{t(`home.rec.${rec.kind}` as MessageKey, { name: recName })}</b>
+              {recChips.map((w) => (
+                <span key={w} className="home-rec-chip">
+                  {w}
+                </span>
+              ))}
+            </span>
+            <span className="home-rec-why">
+              {t('home.rec.from')}：{t(`home.rec.why.${rec.reason}` as MessageKey, { name: recName })}
+            </span>
+          </span>
+        </Button>
+        {rec.kind !== 'NEXT' && (
+          <Button variant="secondary" className="home-next" disabled={locked} onClick={press(onNextStop)}>
+            {t('day.nextStop')}
+          </Button>
+        )}
+      </div>
     </section>
   );
 }

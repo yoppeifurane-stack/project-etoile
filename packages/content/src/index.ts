@@ -10,6 +10,7 @@ export * from './schemas/partnerLines.ts';
 export * from './schemas/collab.ts';
 export * from './schemas/venues.ts';
 export * from './schemas/studyLines.ts';
+export * from './schemas/homeLines.ts';
 export * from './schemas/feel.ts';
 export * from './schemas/press.ts';
 export * from './schemas/rules.ts';

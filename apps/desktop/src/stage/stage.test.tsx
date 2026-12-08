@@ -114,7 +114,7 @@ describe('the stage (T6-05)', () => {
     expect(screen.getByRole('log').querySelector('.ds-bubble')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /負傷：Mio Sato（2週）/ }));
     expect(h.onOpen).toHaveBeenLastCalledWith('ROSTER');
-    fireEvent.click(screen.getByRole('button', { name: '会話' }));
+    fireEvent.click(screen.getByRole('button', { name: /^会話( |$)/ }));
     expect(h.onAction).toHaveBeenLastCalledWith('TALK');
     fireEvent.click(screen.getByRole('button', { name: '休む' }));
     expect(h.onAdvance).toHaveBeenLastCalledWith('REST');
@@ -142,7 +142,7 @@ describe('the stage (T6-05)', () => {
     show();
     fireEvent.click(screen.getByRole('button', { name: '絵だけ見る' }));
     expect(screen.queryByRole('log')).toBeNull();
-    expect(screen.queryByRole('button', { name: '会話' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^会話( |$)/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '表示を戻す' }));
     expect(screen.getByRole('log')).toBeTruthy();
   });
@@ -156,7 +156,7 @@ describe('the stage (T6-05)', () => {
     });
     expect(screen.getByRole('log').textContent).toBe('スタジアムの照明がフィールドを照らしている。');
     expect(screen.getByText('通知はありません')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: '会話' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^会話( |$)/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '次へ' }));
     expect(h.onAdvance).toHaveBeenLastCalledWith();
     // 「観戦する」 needs the dashboard's game of this turn.
@@ -171,7 +171,7 @@ describe('the stage (T6-05)', () => {
 describe('an outing (T6-10)', () => {
   it('its own screen of picture cards (T12-17): whom (hearts, the lovers, dark when she cannot go), then where; 「戻る」; romance 0 calls it 「お出かけ」', () => {
     const h = show();
-    fireEvent.click(screen.getByRole('button', { name: '外出・デート' }));
+    fireEvent.click(screen.getByRole('button', { name: /^外出・デート( |$)/ }));
     const pick = screen.getByRole('region', { name: '誰を誘う？' });
     // the home steps aside: its commands are gone
     expect(screen.queryByRole('button', { name: '休む' })).toBeNull();
@@ -192,12 +192,12 @@ describe('an outing (T6-10)', () => {
     expect(h.onOuting).toHaveBeenLastCalledWith('P40', 'aquarium');
     // back on the home
     expect(screen.getByRole('button', { name: '休む' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: '外出・デート' }));
+    fireEvent.click(screen.getByRole('button', { name: /^外出・デート( |$)/ }));
     fireEvent.click(screen.getByRole('button', { name: /戻る/ }));
     expect(screen.getByRole('button', { name: '休む' })).toBeTruthy();
     cleanup();
     show({ ...base, settings: { fanService: 0, romance: 0, display: 'FULL', difficulty: 'NORMAL', partners: 'MANY' } });
-    expect(screen.getByRole('button', { name: 'お出かけ' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^お出かけ( |$)/ })).toBeTruthy();
   });
   it("an outing's outcome is shown at the spot", () => {
     show(base, { cast: {}, place: 'aquarium', outcome: { reply: [{ speaker: 'A', name: 'Dana Kim', text: '水族館、楽しかった！' }], refused: false, lines: [] } });
@@ -208,9 +208,9 @@ describe('an outing (T6-10)', () => {
 describe('the least character layer (T6-12)', () => {
   it('only the session among the actions', () => {
     show({ ...base, character: undefined as never, settings: { fanService: 0, romance: 0, display: 'MINIMAL', difficulty: 'NORMAL', partners: 'MANY' } });
-    expect(screen.queryByRole('button', { name: '会話' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^会話( |$)/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /外出|お出かけ/ })).toBeNull();
-    expect(screen.getByRole('button', { name: '自主トレ指導' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^自主トレ指導( |$)/ })).toBeTruthy();
   });
 });
 
@@ -233,7 +233,7 @@ describe('an event on the stage (T6-09)', () => {
   it('the lines one by one, then the choices; the day waits', () => {
     const h = show({ ...base, event });
     expect(screen.getByRole('log').textContent).toContain('手帳に何か書いている。');
-    expect(screen.getByRole('button', { name: '会話' })).toHaveProperty('disabled', true);
+    expect(screen.getByRole('button', { name: /^会話( |$)/ })).toHaveProperty('disabled', true);
     expect(screen.getByRole('button', { name: /次の予定へ/ })).toHaveProperty('disabled', true);
     fireEvent.click(screen.getByRole('button', { name: /次へ/ }));
     expect(screen.getByRole('log').textContent).toContain('ソフィー');
@@ -331,7 +331,7 @@ describe('the keys on the stage (T9-07)', () => {
   });
   it('the outing: a number picks whom, Esc goes back', () => {
     const h = show();
-    fireEvent.click(screen.getByRole('button', { name: '外出・デート' }));
+    fireEvent.click(screen.getByRole('button', { name: /^外出・デート( |$)/ }));
     key('2');
     expect(screen.getByText('どこへ行く？')).toBeTruthy();
     key('Escape');
@@ -381,5 +381,45 @@ describe('the locked scene (T15-03, ADR-021)', () => {
     expect(h.onChoose).not.toHaveBeenCalled();
     // The commands stay open: the GM can do something else (the scene becomes a letter).
     expect((screen.getByRole('button', { name: /会話/ }) as HTMLButtonElement).disabled).toBe(false);
+  });
+});
+
+describe('the home as a model screen (T18-03)', () => {
+  const primaries = () => [...document.querySelectorAll('[data-primary]')];
+  it("one primary button, the recommendation; 「次の予定へ」 a secondary beside it; her own line", () => {
+    const near = { ...base, character: { ...base.character!, level: 2, points: 45, line: '今日も一緒に頑張りましょう。' } };
+    const h = show(near);
+    expect(primaries()).toHaveLength(1);
+    const main = screen.getByRole('button', { name: 'ソフィーと話す' });
+    expect(main.hasAttribute('data-primary')).toBe(true);
+    // The preview: the same as the talk tile's.
+    expect([...main.querySelectorAll('.home-rec-chip')].map((c) => c.textContent)).toEqual(['♡小']);
+    expect(main.textContent).toContain('エレーヌ：ソフィーと、もう少しで仲が深まりそうです。');
+    expect(screen.getByRole('button', { name: /^会話( |$)/ }).querySelector('.ds-tile-note')!.textContent).toBe('♡小');
+    fireEvent.click(main);
+    expect(h.onAction).toHaveBeenLastCalledWith('TALK');
+    const next = screen.getByRole('button', { name: '次の予定へ' });
+    expect(next.hasAttribute('data-primary')).toBe(false);
+    fireEvent.click(next);
+    expect(h.onNextStop).toHaveBeenCalled();
+    expect(screen.getByRole('log').textContent).toContain('今日も一緒に頑張りましょう。');
+  });
+  it('the day before the game: the game plan; the game day: watching is the one primary', () => {
+    const h = show({ ...base, team: { ...base.team!, daysToGame: 1 } });
+    fireEvent.click(screen.getByRole('button', { name: '作戦を確認する' }));
+    expect(h.onOpen).toHaveBeenLastCalledWith('TACTICS');
+    cleanup();
+    const today = { ...base, calendar: { ...calendar, actionSlot: false, game: { ...calendar.game!, date: calendar.date, today: true } }, team: { ...base.team!, daysToGame: 0 } };
+    const dash = { ...dashboard, nextMatch: { thisTurn: true, turnCode: 'W1', opponent: { abbr: 'DEN' } } } as unknown as DashboardData;
+    const w = { onAdvance: vi.fn(), onNextStop: vi.fn(), onWatch: vi.fn(), onOpen: vi.fn(), onAction: vi.fn(), onOuting: vi.fn(), onChoose: vi.fn(), onDismiss: vi.fn() };
+    render(<Stage data={today} dashboard={dash} busy={false} outcome={null} {...w} />);
+    expect(primaries()).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: '観戦する' }));
+    expect(w.onWatch).toHaveBeenCalled();
+  });
+  it('without a recommendation the next stop is the primary, with no second 「次の予定へ」', () => {
+    show();
+    expect(primaries()).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /次の予定へ/ })).toHaveLength(1);
   });
 });

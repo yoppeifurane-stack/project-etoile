@@ -4,7 +4,7 @@
  * @see docs/06_ui_ux.md §4.0
  */
 import { pressView } from './press.ts';
-import { addDays, dayNumber, homeTeamRatings, moraleFace, ovr, sceneKey, stageCharacter, storyReady, stageDress, stageLocation, stageVariant, variantOutfit, type DaySlot, type PlayerArt } from '@etoile/core';
+import { addDays, dayNumber, homeLine, homeTeamRatings, moraleFace, ovr, sceneKey, stageCharacter, storyReady, stageDress, stageLocation, stageVariant, variantOutfit, type DaySlot, type PlayerArt } from '@etoile/core';
 import { chosenOutfit, unlockedOutfits } from './costumes.ts';
 import { parseSeed } from '@etoile/engine';
 import { clubArt, loadTeam, playerBios, turnState, type SqlExecutor } from '@etoile/persistence';
@@ -37,7 +37,7 @@ export async function mainVariants(db: SqlExecutor, playerId: number): Promise<M
 async function outingChoices(db: SqlExecutor, userId: number, abbr: string): Promise<NonNullable<StageData['outing']>> {
   const defs = new Map(content().characters.map((c) => [c.id, c]));
   const rows = await db.query(
-    `SELECT p.player_id, p.first_name, p.last_name, p.position, c.content_key, COALESCE(r.level, 1) AS level, f.value AS dating,
+    `SELECT p.player_id, p.first_name, p.last_name, p.position, c.content_key, COALESCE(r.level, 1) AS level, COALESCE(r.points, 0) AS points, f.value AS dating,
             (SELECT COUNT(*) FROM injuries i WHERE i.player_id = p.player_id AND i.resolved = 0) AS hurt
        FROM players p LEFT JOIN characters c ON c.player_id = p.player_id LEFT JOIN relationships r ON r.player_id = p.player_id
        LEFT JOIN story_flags f ON f.scope = 'P' || p.player_id AND f.flag = 'dating'
@@ -57,6 +57,7 @@ async function outingChoices(db: SqlExecutor, userId: number, abbr: string): Pro
       name: def?.nicknameJa ?? `${String(r['first_name'])} ${String(r['last_name'])}`,
       position: String(r['position']),
       level: Number(r['level']),
+      points: Number(r['points']),
       unique: def !== undefined,
       portrait: { seed: bio?.portraitSeed ?? Number(r['player_id']), appearance: bio?.appearance ?? ({} as OutingPartner['portrait']['appearance']) },
       ...(art ? { art } : {}),
@@ -171,9 +172,28 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
           params: [art.MAIN.hash, Number(row['player_id']), who, shown ? variant : '', calendar.date],
         },
       ]);
+    // Her affinity (the recommendation, T18-03) and her line on the home (home_lines.json).
+    const [rel] = await db.query(
+      `SELECT p.personality, COALESCE(r.level, 1) AS level, COALESCE(r.points, 0) AS points, f.value AS dating
+         FROM players p LEFT JOIN relationships r ON r.player_id = p.player_id
+         LEFT JOIN story_flags f ON f.scope = 'P' || p.player_id AND f.flag = 'dating'
+        WHERE p.player_id = ?`,
+      [Number(row['player_id'])],
+    );
+    const level = Number(rel?.['level'] ?? 1);
+    const line = homeLine(
+      content().homeLines,
+      { key: who, personality: def?.personality ?? String(rel?.['personality'] ?? 'LEADER'), level, dating: rel?.['dating'] !== null && rel?.['dating'] !== undefined, romance: settings.romance, fanService: settings.fanService },
+      calendar.time,
+      calendar.date,
+      calendar.slot,
+    );
     if (bio)
       character = {
         id: who,
+        level,
+        points: Number(rel?.['points'] ?? 0),
+        ...(line ? { line } : {}),
         playerId,
         name: def?.nicknameJa ?? `${bio.firstName} ${bio.lastName}`,
         portrait: { seed: bio.portraitSeed, appearance: bio.appearance },

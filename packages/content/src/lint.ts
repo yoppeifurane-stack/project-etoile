@@ -58,6 +58,7 @@ import { ExpansionSchema, type Expansion } from './schemas/expansion.ts';
 import { SCENE_STAGES, SceneLinesSchema, VenuesSchema, type SceneLines, type Venues } from './schemas/venues.ts';
 import { FeelSchema, checkFeel, type Feel } from './schemas/feel.ts';
 import { STUDY_SCENES, STUDY_STAGES, StudyLinesSchema, type StudyLines, type StudyScene } from './schemas/studyLines.ts';
+import { HOME_LINE_MAX, HOME_LINES_MIN, HOME_TIMES, HomeLinesSchema, type HomeLines, type HomeTime } from './schemas/homeLines.ts';
 import { PERSONALITIES } from './schemas/generation.ts';
 import { CalendarSchema, type Calendar } from './schemas/calendar.ts';
 import { CharacterSchema, type CharacterDef } from './schemas/character.ts';
@@ -124,6 +125,7 @@ const SINGLE_FILES = {
   'scenes/venues.json': VenuesSchema,
   'scenes/lines.json': SceneLinesSchema,
   'learning/study_lines.json': StudyLinesSchema,
+  'stage/home_lines.json': HomeLinesSchema,
   'ui/feel.json': FeelSchema,
   'glossary.ja.json': GlossarySchema,
   'tutorial.json': TutorialSchema,
@@ -261,6 +263,59 @@ export function checkStudyLines(s: StudyLines, mains: readonly string[]): { file
       if (!c) continue;
       if (c.lines) scenes(`byCharacter.${key}.${st}.lines`, c.lines, false);
       if (c.romance0) scenes(`byCharacter.${key}.${st}.romance0`, c.romance0, false);
+    }
+  }
+  return out;
+}
+
+/**
+ * The home lines (T18-03, docs/06 §4.0): every personality × stage × time has 3 lines or more;
+ * FRIEND, CLOSE and BOND have a romance-0 version (`SAME` or every time); no placeholders, no
+ * full-width parentheses, 40 characters at most; no line twice; a character's own lines are a
+ * main character's and keep the same rules.
+ * @see docs/06_ui_ux.md §4.0
+ */
+export function checkHomeLines(h: HomeLines, mains: readonly string[]): { file: string; where: string; message: string }[] {
+  const out: { file: string; where: string; message: string }[] = [];
+  const err = (where: string, message: string) => out.push({ file: 'stage/home_lines.json', where, message });
+  const seen = new Map<string, string>();
+  const times = (where: string, x: Partial<Record<HomeTime, readonly string[]>>, full: boolean) => {
+    for (const tm of HOME_TIMES) {
+      const ls = x[tm];
+      if (!ls) {
+        if (full) err(`${where}.${tm}`, 'no lines');
+        continue;
+      }
+      if (full && ls.length < HOME_LINES_MIN) err(`${where}.${tm}`, `needs ${HOME_LINES_MIN} lines or more`);
+      ls.forEach((text, i) => {
+        const at = `${where}.${tm}[${i}]`;
+        if (/[{}]/.test(text)) err(at, 'no placeholders in a home line');
+        if (/[（）]/.test(text)) err(at, 'no full-width parentheses (docs/06 §3.3)');
+        if ([...text].length > HOME_LINE_MAX) err(at, `longer than ${HOME_LINE_MAX} characters (${[...text].length})`);
+        const first = seen.get(text);
+        if (first) err(at, `the same line as ${first}`);
+        else seen.set(text, at);
+      });
+    }
+  };
+  for (const p of PERSONALITIES)
+    for (const st of STUDY_STAGES) {
+      const cell = h.personality[p][st];
+      times(`personality.${p}.${st}.lines`, cell.lines, true);
+      if (st === 'LOVER') {
+        if (cell.romance0 !== undefined) err(`personality.${p}.${st}`, 'LOVER is reached only at romance 2: no romance-0 version');
+        continue;
+      }
+      if (cell.romance0 === undefined) err(`personality.${p}.${st}`, 'no romance-0 version');
+      else if (cell.romance0 !== 'SAME') times(`personality.${p}.${st}.romance0`, cell.romance0, true);
+    }
+  for (const [key, stages] of Object.entries(h.byCharacter).sort(([a], [b]) => (a < b ? -1 : 1))) {
+    if (!mains.includes(key)) err(`byCharacter.${key}`, 'not a main character');
+    for (const st of STUDY_STAGES) {
+      const c = stages[st];
+      if (!c) continue;
+      if (c.lines) times(`byCharacter.${key}.${st}.lines`, c.lines, false);
+      if (c.romance0) times(`byCharacter.${key}.${st}.romance0`, c.romance0, false);
     }
   }
   return out;
@@ -581,6 +636,8 @@ export interface LoadedContent {
   readonly sceneLines: SceneLines;
   /** The study session's lines (T17-04). */
   readonly studyLines: StudyLines;
+  /** Her line on the home (T18-03). */
+  readonly homeLines: HomeLines;
 }
 
 /** The collab materials (content/collab/, T12-08). */
@@ -737,6 +794,7 @@ function analyze(files: readonly ContentFile[]): {
     venues: parsed.single['scenes/venues.json'] as Venues,
     sceneLines: parsed.single['scenes/lines.json'] as SceneLines,
     studyLines: parsed.single['learning/study_lines.json'] as StudyLines,
+    homeLines: parsed.single['stage/home_lines.json'] as HomeLines,
   };
   // finance.json (T4-10): a market for every club, and only for clubs.
   const clubs = new Set(loaded.league.teams.map((t) => t.id));
@@ -895,6 +953,7 @@ function analyze(files: readonly ContentFile[]): {
       .map((l) => ({ file: 'scenes/venues.json', where: 'venues', message: `the recovery facility needs exactly one room at level ${l}` })),
     ...checkSceneLines(loaded.venues, loaded.sceneLines),
     ...checkStudyLines(loaded.studyLines, loaded.characters.filter((c) => c.role === 'MAIN').map((c) => c.id)),
+    ...checkHomeLines(loaded.homeLines, loaded.characters.filter((c) => c.role === 'MAIN').map((c) => c.id)),
     ...loaded.venues.venues.map((v) => v.id).filter((id, i, a) => a.indexOf(id) !== i).map((id) => ({ file: 'scenes/venues.json', where: `venues.${id}`, message: 'the spot is listed twice' })),
   ].map((x) => ({ severity: 'error' as const, ...x }));
   // The asset vocabulary (docs/12 §2): its places are the game's, its near places and moods its own.

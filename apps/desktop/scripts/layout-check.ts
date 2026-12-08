@@ -98,6 +98,9 @@ interface Measure {
   tabbar: boolean;
   small: string[];
   commandsBottom: number;
+  /** The home's steps (T18-03): the recommendation's bottom, and the primary buttons shown. */
+  stepsBottom: number;
+  primaries: number;
   talking: boolean;
   /** The learning screen (T9-06): tap targets under 44 px, and how far down the answers reach. */
   learnSmall: string[];
@@ -209,6 +212,8 @@ const measure = () => {
     tabbar: Boolean(tabbar && visible(tabbar)),
     small,
     commandsBottom: commands ? commands.getBoundingClientRect().bottom : 0,
+    stepsBottom: document.querySelector('.home-steps')?.getBoundingClientRect().bottom ?? 0,
+    primaries: [...document.querySelectorAll('.stage [data-primary]')].filter(visible).length,
     // someone talks on the stage: the commands step aside (T11-01)
     talking: Boolean(document.querySelector('.stage.talking')),
     learnSmall,
@@ -336,6 +341,9 @@ async function main() {
         if (stage && !m.talking) {
           if (m.commandsBottom > m.innerHeight + 1 || m.commandsBottom === 0) fail(`commands off screen (${m.commandsBottom} > ${m.innerHeight})`);
           if (layout === 'portrait' && m.small.length) fail(`tap targets under 44px: ${m.small.join(', ')}`);
+          // The home as a model screen (T18-03): the recommendation on screen, the one primary button.
+          if (m.stepsBottom > m.innerHeight + 1 || m.stepsBottom === 0) fail(`the recommendation off screen (${m.stepsBottom} > ${m.innerHeight})`);
+          if (m.primaries !== 1) fail(`${m.primaries} primary buttons on the home (one: the recommendation)`);
         }
         if (m.dialogOff.length) fail(`a dialog off the screen: ${m.dialogOff.join(', ')}`);
         if (learn) {

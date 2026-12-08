@@ -615,7 +615,7 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await closeGrowth();
     await shot('match-before');
     // Clicked in the page: on a paged screen the button can be on another page.
-    await clickText('button', '観戦する');
+    await clickText('button', /^観戦する/);
     await page.getByRole('region', { name: '試合観戦' }).waitFor({ timeout: 120_000 });
     await clickText('button', '×4');
     await page.waitForTimeout(3000);
@@ -722,7 +722,7 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
         await page.getByRole('region', { name: '試合観戦' }).waitFor({ timeout: 120_000 });
         continue;
       }
-      const next = page.locator('.stage-main');
+      const next = page.locator('.home-next, .stage-main[data-rec=NEXT]').first();
       if ((await next.count()) && (await next.isVisible()) && (await next.isEnabled())) await next.click();
       for (let k = 0; k < 60 && (await page.locator('.practice-result, .week-growth, .stage-dialogue .choices button, .match').count()) === 0; k++)
         await page.waitForTimeout(500);

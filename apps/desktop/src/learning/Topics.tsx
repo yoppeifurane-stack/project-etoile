@@ -30,6 +30,8 @@ export const LETTER_ANSWERS: number = relationshipJson.letters.answers;
 export interface TopicGate {
   readonly state: TopicState;
   readonly need: (action: TopicAction, go: () => void) => void;
+  /** Today's cards left (the home's recommendation asks for study with them, T18-03). */
+  readonly cardsLeft?: number;
 }
 
 /** The topics held and the way to the next (the home and the player's page). */

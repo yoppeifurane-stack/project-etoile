@@ -551,8 +551,11 @@ export function App({
   /** Topics (ADR-021, T15-02): what learning.db holds (read again on each screen), and the 「あと n 問」 flow. */
   const [topics, setTopics] = useState<TopicState | null>(null);
   const [topicFlow, setTopicFlow] = useState<{ readonly step: 'SHEET' | 'STUDY'; readonly action: TopicAction; readonly toGo: number; readonly way: ShortWay; readonly go: () => void } | null>(null);
+  // Today's cards left (the home's recommendation, T18-03): read with the topics.
+  const [cardsLeft, setCardsLeft] = useState(0);
   useEffect(() => {
     if (learning) void learning.topics().then(setTopics, () => {});
+    if (learning) void learning.today(false).then((d) => setCardsLeft(d.due.length + d.fresh.length), () => {});
   }, [learning, screen]);
   /**
    * Runs `go` when the action's topics are held; else the sheet 「あと n 問」 (the short study of
@@ -571,7 +574,7 @@ export function App({
       setTopicFlow({ step: 'SHEET', action, toGo: answersToGo({ progress: s.progress, held: s.held.length }, cost, learningNumbers.topics), way, go });
     })().catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
   };
-  const topicGate: TopicGate | undefined = learning && topics ? { state: topics, need: needTopics } : undefined;
+  const topicGate: TopicGate | undefined = learning && topics ? { state: topics, need: needTopics, cardsLeft } : undefined;
   /**
    * An action that uses topics: they are used first in learning.db, and given back when the game
    * refuses the action (ADR-021: no two-phase spend). Without learning.db, none are used.
