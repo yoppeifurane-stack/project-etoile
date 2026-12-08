@@ -26,6 +26,10 @@ const players: ClubPlayersData = {
   players: [{ id: 7, name: 'Kim Roe', position: 'WR', age: 25, ovrLow: 72, ovrHigh: 80, abilities: ['RARE'] }],
 };
 const history: HistoryData = {
+  timeline: [
+    { year: 2027, current: false, record: { wins: 4, losses: 13, ties: 0 }, place: 4, goal: { tier: 'WINS3', result: 'MET' }, chapters: [{ id: 'OPENING', n: 1 }, { id: 'FIRST_WIN', n: 2 }], memorials: [{ kind: 'CHAPTER', hash: 'a'.repeat(64) }, { kind: 'FIRST_WIN' }], mvp: { name: 'Eva Martin', position: 'QB' } },
+    { year: 2028, current: true, record: { wins: 2, losses: 1, ties: 0 }, goal: { tier: 'WINNING' }, chapters: [], memorials: [] },
+  ],
   clubs: [club('LVE', 'Lyon Vents'), club('ABC', 'Alpha Bees')],
   club: club('LVE', 'Lyon Vents'),
   seasons: [
@@ -66,10 +70,32 @@ describe('league screen (T4-13)', () => {
   });
 });
 
+describe('the club walk (T19-03)', () => {
+  it('a row a year, the oldest first: the record, the goal and its result, the chapters, the pictures, the MVP', () => {
+    render(<History data={history} onClub={vi.fn()} />);
+    const rows = [...screen.getByRole('list', { name: '歩み' }).querySelectorAll('.tl-year')];
+    expect(rows.map((r) => r.getAttribute('aria-label'))).toEqual(['2027年', '2028年']);
+    const first = rows[0]!.textContent!;
+    expect(first).toContain('4勝13敗');
+    expect(first).toContain('地区順位 4位');
+    expect(first).toContain('目標 3勝達成');
+    expect(first).toContain('第1章 最弱の新球団');
+    expect(first).toContain('第2章 初勝利');
+    expect(first).toContain('記念絵 物語の章🖼・初勝利');
+    expect(first).toContain('MVP Eva Martin・QB');
+    expect(rows[1]!.classList.contains('current')).toBe(true);
+    expect(rows[1]!.textContent).toContain('今季');
+    expect(rows[1]!.textContent).toContain('目標 勝ち越し挑戦中');
+  });
+});
+
 describe('history screen (T4-13)', () => {
   it('shows the club seasons with generated years, the almanac, records and the hall', () => {
     const onClub = vi.fn();
     render(<History data={history} onClub={onClub} />);
+    // T19-03: the club's walk is the first tab.
+    expect(screen.getByRole('tab', { name: '歩み' }).getAttribute('aria-selected')).toBe('true');
+    fireEvent.click(screen.getByRole('tab', { name: '球団史' }));
     expect(screen.getAllByText('生成').length).toBeGreaterThan(0);
     expect(screen.getByText('優勝')).toBeTruthy();
     // T12-16: a picker instead of the pull-down; row cards instead of the tables.

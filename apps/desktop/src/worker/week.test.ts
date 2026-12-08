@@ -122,6 +122,16 @@ describe('the year (T4-01)', () => {
       expect(goals[0]!['playoffs']).not.toBeNull();
       const now = (await run({ kind: 'stage' })).data.goals!;
       expect(now.season).toMatchObject({ year: st.year + 1, tier: goals[1]!['tier'], current: 0 });
+      // The club's walk (T19-03): a row a year of the save, the finished one's record from the history.
+      const tl = (await run({ kind: 'history' })).data.timeline;
+      expect(tl.map((y) => [y.year, y.current])).toEqual([
+        [st.year, false],
+        [st.year + 1, true],
+      ]);
+      expect(tl[0]!.record.wins).toBe(Number(rec!['w']));
+      expect(tl[0]!.place).toBeGreaterThan(0);
+      expect(tl[0]!.goal).toEqual({ tier: 'WINS3', result: goals[0]!['result'] });
+      expect(tl[1]!.goal).toEqual({ tier: goals[1]!['tier'] });
       const [season] = await db.query(
         'SELECT champion_team_id, runner_up_team_id FROM seasons WHERE season_id = ?',
         [st.seasonId],

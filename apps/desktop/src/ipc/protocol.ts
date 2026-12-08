@@ -1239,7 +1239,25 @@ export interface ClubPlayersData {
 }
 
 /** The history screen (T4-13, docs/06 §4.16). */
+/** A year of the club's walk (T19-03, docs/02 §17.1): its record, its goal, its chapters, its pictures, its MVP. */
+export interface TimelineYear {
+  readonly year: number;
+  /** The season being played. */
+  readonly current: boolean;
+  readonly record: { readonly wins: number; readonly losses: number; readonly ties: number };
+  /** The division place and the playoffs' end (a finished season). */
+  readonly place?: number;
+  readonly playoff?: string;
+  readonly goal?: { readonly tier: 'WINS3' | 'WINNING' | 'PLAYOFF' | 'DIVISION' | 'BOWL'; readonly result?: 'MET' | 'MISSED' };
+  readonly chapters: readonly { readonly id: 'OPENING' | 'FIRST_WIN' | 'RIVAL' | 'PLAYOFF' | 'BOWL'; readonly n: number }[];
+  /** The memorial pictures of the year (their kind; `hash` once imported). */
+  readonly memorials: readonly { readonly kind: MemorialKind; readonly hash?: string }[];
+  readonly mvp?: { readonly name: string; readonly position: string };
+}
+
 export interface HistoryData {
+  /** The user's club's walk, the oldest year first (T19-03). */
+  readonly timeline: readonly TimelineYear[];
   readonly clubs: readonly ClubRef[];
   /** The club shown in 球団史 (the user's by default). */
   readonly club: ClubRef;

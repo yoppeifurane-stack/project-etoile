@@ -3660,3 +3660,34 @@
   height: 100%;
   background: linear-gradient(90deg, var(--ds-violet-2), #b07be8);
 }
+
+/* ===== The club's walk (T19-03, docs/06 §4.16) ===== */
+.timeline .tl-year .ds-rowcard-main {
+  display: grid;
+  gap: 4px;
+}
+.timeline .tl-year.current {
+  border-color: var(--ds-violet-2);
+}
+.timeline .tl-goal,
+.timeline .tl-memorials,
+.timeline .tl-mvp {
+  font-size: 0.85rem;
+  color: var(--ds-ink-2);
+}
+.timeline .tl-goal b {
+  margin-left: 6px;
+  color: var(--ds-ink);
+}
+.timeline .tl-goal.met b {
+  color: var(--ds-violet-2);
+}
+.timeline .tl-chapters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.timeline .tl-chapter {
+  background: var(--ds-violet-2);
+  color: #fff;
+}
