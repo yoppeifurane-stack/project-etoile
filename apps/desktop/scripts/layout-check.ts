@@ -750,6 +750,7 @@ async function main() {
           await clickText('.match-panes button', '実況');
           await record('match-viewer/log');
           await clickText('.match-panes button', 'このプレー');
+          await record('match-viewer/play');
           let half = false;
           for (let i = 0; i < 240 && (await page.getByRole('button', { name: '試合結果を見る' }).count()) === 0; i++) {
             if (!half && (await page.getByRole('region', { name: 'ハーフタイム' }).count()) > 0) {

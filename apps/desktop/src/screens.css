@@ -3795,3 +3795,109 @@
 .match-key-name { font-size: 1.1rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
 .match-key-tag { font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: var(--gold, #d4a72c); color: #fff; }
 .match-key-preview { font-size: 0.9rem; opacity: 0.85; }
+
+/* ===== The match viewer's rework (T20-03, docs/06 §5): the result in big words and its colour, the
+   drive's plays and the momentum under the field; the reasons folded in 「なぜ？」. */
+.match .match-big {
+  margin: 0;
+  text-align: center;
+  font-size: 1.6rem;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  color: var(--ds-ink);
+}
+.match .match-big.tone-gold {
+  color: var(--ds-gold-edge);
+  text-shadow: 0 1px 0 var(--ds-gold-1);
+}
+.match .match-big.tone-red {
+  color: var(--ds-danger);
+}
+.match .match-big.tone-green {
+  color: var(--ds-ok-ink);
+}
+.match .match-drive h3 {
+  margin: 0 0 6px;
+}
+.match .drive-head {
+  margin: 6px 0 4px;
+  font-weight: 700;
+  color: var(--ds-ink-2);
+}
+.match .drive-plays {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.match .drive-plays li button {
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+.match .momentum {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+}
+.match .momentum-track {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--ds-rim);
+  overflow: hidden;
+}
+.match .momentum-track::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--ds-ink-2);
+}
+.match .momentum-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--m, 0%);
+  transition: width 0.4s ease;
+}
+.match .momentum-fill.up {
+  left: 50%;
+  background: var(--ds-up-ink);
+}
+.match .momentum-fill.down {
+  right: 50%;
+  background: var(--ds-danger);
+}
+:root[data-motion='reduce'] .match .momentum-fill {
+  transition: none;
+}
+.match .why summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .match-one .match-panes {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .match-one .match-columns > section {
+    display: none;
+  }
+  .match-one .pane-drive .match-drive,
+  .match-one .pane-play .match-detail,
+  .match-one .pane-log .match-log {
+    display: block;
+  }
+  .match-one .match-big {
+    font-size: 1.35rem;
+  }
+}

@@ -14,7 +14,14 @@
     "learning-answer",
     "learning-end",
     "TRAINING",
-    "practice-result"
+    "practice-result",
+    "match",
+    "match-keys",
+    "match-viewer",
+    "match-viewer/play",
+    "match-viewer/log",
+    "match-halftime",
+    "match-final"
   ],
   "allow": [
     {

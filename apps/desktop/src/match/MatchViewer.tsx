@@ -21,6 +21,8 @@ import { usePortrait } from '../ui/media.ts';
 import { PagedFlow, useOneScreen } from '../ui/PagedFlow.tsx';
 import { MvpCard, RaceFx, raceMoment, type RaceMoment } from './RaceFx.tsx';
 import { loadWatchMode, nextHighlight, saveWatchMode } from './watchMode.ts';
+import { driveOf, momentumOf, resultOf, signedYards } from './matchView.ts';
+import { tapProps } from '../ui/feel.ts';
 import {
   PlanFields,
   adviceText,
@@ -28,6 +30,12 @@ import {
   coverageLine,
   familyLine,
 } from '../tactics/Gameplan.tsx';
+
+/** The portrait screen's tabs under the field (T20-03). */
+type Pane = 'drive' | 'play' | 'log';
+const PANES: readonly Pane[] = ['drive', 'play', 'log'];
+const PANE_ICON = { drive: 'ball', play: 'eye', log: 'list' } as const;
+const PANE_LABEL = { drive: 'match.drive', play: 'match.thisPlay', log: 'match.log' } as const;
 
 export type Speed = 'normal' | 'double' | 'fast' | 'end' | 'pause';
 /** The pace switch (T12-15): ×1, ×2, ×4; 「結果だけ見る」 and the pause beside it. */
@@ -205,7 +213,7 @@ function PlayCard({ p, onOpen }: { p: PlayView; onOpen: () => void }) {
       <span className="play-text">{p.text}</span>
       {gain && (
         <span className={`play-yd ds-num${p.yards < 0 ? ' loss' : ''}`}>
-          {t('match.yards', { yards: `${p.yards > 0 ? '+' : p.yards < 0 ? '−' : ''}${Math.abs(p.yards)}` })}
+          {t('match.yards', { yards: signedYards(p.yards) })}
         </span>
       )}
     </button>
@@ -218,7 +226,7 @@ export function ThisPlay({ p }: { p: PlayView | undefined }) {
   if (!p) return <p className="help">{t('match.noPlay')}</p>;
   const resultLine = [
     tk(`result.${p.result}`),
-    p.kind === 'RUN' || p.kind === 'PASS' ? t('match.yards', { yards: p.yards }) : '',
+    p.kind === 'RUN' || p.kind === 'PASS' ? t('match.yards', { yards: signedYards(p.yards) }) : '',
     p.firstDown && !p.scoreType ? t('match.firstDown') : '',
   ]
     .filter(Boolean)
@@ -234,47 +242,45 @@ export function ThisPlay({ p }: { p: PlayView | undefined }) {
         </p>
       )}
       <p>{t('match.resultLine', { result: resultLine })}</p>
-      <div className="why" aria-label={t('match.why')}>
-        <strong>{t('match.why')}</strong>{' '}
-        {p.decisive ? (
-          <span>
-            {t('match.decisive', {
-              check: tk(`check.${p.decisive.check}`),
-              pct: Math.round(p.decisive.p * 100),
-            })}
-          </span>
-        ) : (
-          <span className="help">{t('match.noWhy')}</span>
-        )}
-        {p.factors.length > 0 && (
-          <ul className="factors">
-            {p.factors.map((f) => (
-              <li
-                key={f.label}
-                className={`${f.logit >= 0 ? 'plus' : 'minus'}${f.rarity ? ` ability-${f.rarity}` : ''}`}
-              >
-                {f.logit >= 0 ? '＋' : '－'}
-                {f.label}
-              </li>
-            ))}
-          </ul>
-        )}
-        {p.checks.length > 0 && (
-          <details open={details} onToggle={(e) => setDetails(e.currentTarget.open)}>
-            <summary>{t('match.details')}</summary>
+      {(p.decisive || p.factors.length > 0) && (
+        // The reasons folded (T20-03): the result first; 「なぜ？」 opens the checks and what moved them.
+        <details className="why" data-analysis="" open={details} onToggle={(e) => setDetails(e.currentTarget.open)}>
+          <summary>{t('match.why')}</summary>
+          {p.decisive && (
+            <p>
+              {t('match.decisive', {
+                check: tk(`check.${p.decisive.check}`),
+                pct: Math.round(p.decisive.p * 100),
+              })}
+            </p>
+          )}
+          {p.factors.length > 0 && (
+            <ul className="factors">
+              {p.factors.map((f) => (
+                <li
+                  key={f.label}
+                  className={`${f.logit >= 0 ? 'plus' : 'minus'}${f.rarity ? ` ability-${f.rarity}` : ''}`}
+                >
+                  {f.logit >= 0 ? '＋' : '－'}
+                  {f.label}
+                </li>
+              ))}
+            </ul>
+          )}
+          {p.checks.length > 1 && (
             <ul className="checks">
               {p.checks.map((c) => (
                 <li key={c.check}>
                   {t('match.decisive', {
                     check: tk(`check.${c.check}`),
-                    pct: Math.round(c.p * 1000) / 10,
+                    pct: Math.round(c.p * 100),
                   })}
                 </li>
               ))}
             </ul>
-          </details>
-        )}
-      </div>
+          )}
+        </details>
+      )}
       {p.abilities.length > 0 && (
         <div className="play-abilities" aria-label={t('match.abilities')}>
           {p.abilities.map((a) => (
@@ -357,7 +363,7 @@ function Halftime({
         <button
           type="button"
           disabled={h.advice.length === 0}
-          onClick={() => setPlan(h.advice.slice(0, 3).reduce(applyAdvice, plan))}
+          {...tapProps({ disabled: h.advice.length === 0, onClick: () => setPlan(h.advice.slice(0, 3).reduce(applyAdvice, plan)) })}
         >
           {t('match.ht.apply')}
         </button>
@@ -365,12 +371,29 @@ function Halftime({
       <PlanFields plan={plan} onChange={setPlan} players={h.players} oppPlayers={h.oppPlayers} />
       {onGo && (
         <div className="toolbar">
-          <button type="button" className="primary" disabled={busy} onClick={onGo}>
+          <button type="button" className="primary" data-primary="" disabled={busy} {...tapProps({ disabled: busy, onClick: onGo }, 'decide')}>
             {t('match.ht.secondHalf')}
           </button>
         </div>
       )}
     </section>
+  );
+}
+
+/** How many of the drive's plays the drive pane shows (the newest first). */
+const DRIVE_ROWS = 4;
+
+/** The momentum as a bar from the middle (T20-03): to the user's side when it leans her way. */
+function Momentum({ value, user, opp }: { value: number; user: string; opp: string }) {
+  const side = value > 0 ? 'up' : value < 0 ? 'down' : 'even';
+  return (
+    <div className="momentum" role="meter" aria-label={t('match.momentum')} aria-valuemin={-100} aria-valuemax={100} aria-valuenow={value} aria-valuetext={t(`match.momentum.${side}`)}>
+      <span className="momentum-team">{opp}</span>
+      <span className="momentum-track">
+        <span className={`momentum-fill ${side}`} style={{ ['--m' as string]: `${Math.abs(value) / 2}%` }} />
+      </span>
+      <span className="momentum-team">{user}</span>
+    </div>
   );
 }
 
@@ -410,7 +433,8 @@ export function MatchViewer({
   // commentary (a tab), and the speeds (or the one next step) at the foot; nothing scrolls.
   const portrait = usePortrait();
   useOneScreen(portrait);
-  const [pane, setPane] = useState<'play' | 'log'>('play');
+  // T20-03: the drive first (its plays and the momentum), this play, the commentary.
+  const [pane, setPane] = useState<Pane>('drive');
   // T12-06: the commentary's key plays only, or all of it; the moment over the field.
   const full = mode === 'ALL';
   const [moment, setMoment] = useState<RaceMoment | null>(null);
@@ -461,6 +485,8 @@ export function MatchViewer({
   /** The latest key play (the line under the field). */
   const headline = useMemo(() => [...visible].reverse().find((p) => p.highlight) ?? last, [visible, last]);
   const club = (side: 'HOME' | 'AWAY') => (side === 'HOME' ? start.home : start.away);
+  const drive = useMemo(() => driveOf(visible), [visible]);
+  const big = last ? resultOf(last) : undefined;
   const log = useMemo(() => {
     // Newest first; in key-play mode the other plays fold into one line.
     type Row = { kind: 'play'; p: PlayView } | { kind: 'fold'; n: number; at: number };
@@ -507,12 +533,15 @@ export function MatchViewer({
             className="ds-seg-btn"
             aria-pressed={speed === sp}
             disabled={off}
-            onClick={() => {
-              setSpeed(sp);
-              setPace(sp);
-              setSelected(null);
-              saveWatchMode(mode);
-            }}
+            {...tapProps({
+              disabled: off,
+              onClick: () => {
+                setSpeed(sp);
+                setPace(sp);
+                setSelected(null);
+                saveWatchMode(mode);
+              },
+            })}
           >
             {t(`match.speed.${sp}`)}
           </button>
@@ -524,14 +553,23 @@ export function MatchViewer({
         aria-label={t('match.speed.pause')}
         aria-pressed={speed === 'pause'}
         disabled={off}
-        onClick={() => setSpeed(speed === 'pause' ? pace : 'pause')}
+        {...tapProps({ disabled: off, onClick: () => setSpeed(speed === 'pause' ? pace : 'pause') })}
       >
         <Icon name={speed === 'pause' ? 'play' : 'pause'} size={20} />
       </button>
-      <button type="button" className="ds-btn secondary match-end" aria-pressed={speed === 'end'} disabled={off} onClick={() => {
-          setSpeed('end');
-          saveWatchMode('RESULT');
-        }}>
+      <button
+        type="button"
+        className="ds-btn secondary match-end"
+        aria-pressed={speed === 'end'}
+        disabled={off}
+        {...tapProps({
+          disabled: off,
+          onClick: () => {
+            setSpeed('end');
+            saveWatchMode('RESULT');
+          },
+        })}
+      >
         <span className="ds-btn-label">
           <Icon name="finish" size={18} /> {t('match.speed.end')}
         </span>
@@ -541,17 +579,41 @@ export function MatchViewer({
   const finalButtons = (
     <div className="toolbar match-final-actions">
       {onReport && (
-        <button type="button" className="primary" onClick={onReport}>
+        <button type="button" className="primary" data-primary="" {...tapProps({ onClick: onReport }, 'decide')}>
           <Icon name="list" size={20} /> {t('match.toReport')}
         </button>
       )}
-      <button type="button" onClick={onClose}>
+      <button type="button" className={onReport ? undefined : 'primary'} data-primary={onReport ? undefined : ''} {...tapProps({ onClick: onClose }, onReport ? 'tap' : 'decide')}>
         <Icon name="home" size={20} /> {t('match.back')}
       </button>
     </div>
   );
   const columns = (
     <div className={`match-columns pane-${pane}`}>
+      <section className="match-drive" aria-label={t('match.drive')}>
+        <h3>{t('match.drive')}</h3>
+        <Momentum value={momentumOf(visible, start.userSide)} user={club(start.userSide).abbr} opp={club(start.userSide === 'HOME' ? 'AWAY' : 'HOME').abbr} />
+        {drive.length > 0 && (
+          <>
+            <p className="drive-head">
+              {t('match.driveOf', { team: club(drive[0]!.offense).abbr, n: drive.length, yards: signedYards(drive.at(-1)!.ballOn + (drive.at(-1)!.kind === 'RUN' || drive.at(-1)!.kind === 'PASS' ? drive.at(-1)!.yards : 0) - drive[0]!.ballOn) })}
+            </p>
+            <ol className="drive-plays">
+              {drive.slice(-DRIVE_ROWS).reverse().map((p) => (
+                <li key={p.no} className={`play-card${current?.no === p.no ? ' selected' : ''}`}>
+                  <PlayCard
+                    p={p}
+                    onOpen={() => {
+                      setSelected(p.no);
+                      setPane('play');
+                    }}
+                  />
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+      </section>
       <section className="match-log" aria-label={t('match.log')}>
         <h3>
           {t('match.log')}
@@ -559,11 +621,13 @@ export function MatchViewer({
             type="button"
             className="match-log-toggle"
             aria-pressed={full}
-            onClick={() => {
-              const m = full ? 'HIGHLIGHTS' : 'ALL';
-              setMode(m);
-              saveWatchMode(m);
-            }}
+            {...tapProps({
+              onClick: () => {
+                const m = full ? 'HIGHLIGHTS' : 'ALL';
+                setMode(m);
+                saveWatchMode(m);
+              },
+            })}
           >
             {t(full ? 'match.keyLog' : 'match.fullLog')}
           </button>
@@ -687,6 +751,12 @@ export function MatchViewer({
           <RaceFx key={moment.key} moment={moment} faces={start.faces} clubs={{ HOME: start.home, AWAY: start.away }} userSide={start.userSide} onDone={() => setMoment(null)} />
         )}
       </div>
+      {big && phase !== 'final' && (
+        // The last play's result in big words and its colour (T20-03): a score gold, a turnover red, a gain green.
+        <p className={`match-big tone-${big.tone}`} aria-live="polite">
+          {t(`match.big.${big.key}` as MessageKey, { yards: big.yards === undefined ? '' : signedYards(big.yards) })}
+        </p>
+      )}
       {headline && phase !== 'final' && (
         // The latest key play as a white card (T12-15): its tag, the line, the yards.
         <div className={`match-headline play-card key${headline.scoreType ? ' scored' : ''}`} aria-live="polite">
@@ -703,9 +773,9 @@ export function MatchViewer({
         <>
           {(phase === 'first' || phase === 'second') && (
             <div className="match-panes" role="tablist" aria-label={t('match.panes')}>
-              {(['play', 'log'] as const).map((k) => (
-                <button key={k} type="button" role="tab" aria-selected={pane === k} onClick={() => setPane(k)}>
-                  <Icon name={k === 'play' ? 'eye' : 'list'} size={18} /> {t(k === 'play' ? 'match.thisPlay' : 'match.log')}
+              {PANES.map((k) => (
+                <button key={k} type="button" role="tab" aria-selected={pane === k} {...tapProps({ onClick: () => setPane(k) })}>
+                  <Icon name={PANE_ICON[k]} size={18} /> {t(PANE_LABEL[k])}
                 </button>
               ))}
             </div>
@@ -715,7 +785,7 @@ export function MatchViewer({
           </PagedFlow>
           {phase === 'halftime' ? (
             <div className="toolbar match-final-actions">
-              <button type="button" className="primary" disabled={busy} onClick={secondHalf}>
+              <button type="button" className="primary" data-primary="" disabled={busy} {...tapProps({ disabled: busy, onClick: secondHalf }, 'decide')}>
                 <Icon name="next" size={20} /> {t('match.ht.secondHalf')}
               </button>
             </div>
