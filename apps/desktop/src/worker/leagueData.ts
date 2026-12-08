@@ -4,10 +4,10 @@
  * decade's and the save's games together), the Hall of Fame and the club's drafts.
  * @see docs/06_ui_ux.md §4.10, §4.16, docs/02_gdd.md §12
  */
-import { frontGrade, LEADER_STATS } from '@etoile/core';
+import { chapterNumber, dayNumber, frontGrade, LEADER_STATS, turnStarts } from '@etoile/core';
 import { hash64, parseSeed } from '@etoile/engine';
 import { leagueClubs, seasonPlayerLines, turnState, type LeagueClub, type SqlExecutor } from '@etoile/persistence';
-import type { ClubPlayersData, ClubRef, HistoryData, LeagueData, NewsItem } from '../ipc/protocol.ts';
+import type { ClubPlayersData, ClubRef, HistoryData, LeagueData, MemorialKind, NewsItem, TimelineYear } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { gmModes, gmProfiles } from './gm.ts';
 import { ensureHistory } from './history.ts';
@@ -228,7 +228,83 @@ export async function historyData(db: SqlExecutor, team?: string): Promise<Histo
       [club.abbr],
     )
   ).map((r) => ({ year: Number(r['year']), round: Number(r['round']), pick: Number(r['pick_no'] ?? 0), name: String(r['name']), position: String(r['position']) }));
-  return { clubs: clubs.map(ref), club: ref(club), seasons, almanac, records, hallOfFame, draft };
+  return { timeline: await timelineOf(db), clubs: clubs.map(ref), club: ref(club), seasons, almanac, records, hallOfFame, draft };
+}
+
+/** The league year a day belongs to: from its O1 on (the playoffs of February are the year before's). */
+function seasonOfDate(date: string): number {
+  const y = Number(date.slice(0, 4));
+  return dayNumber(date) >= dayNumber(turnStarts(y).get('O1')!) ? y : y - 1;
+}
+
+/** The season awards that make a club's MVP before the weekly ones. */
+const SEASON_AWARDS = "('MVP', 'OPOY', 'DPOY', 'ROY', 'COMEBACK', 'BOWL_MVP')";
+
+/**
+ * The user's club's walk (T19-03, docs/02 §17.1): each year of the save, the oldest first — the
+ * record (the finished season's from the history, the current one's from its games), the season's
+ * goal and its result, the chapters reached, the memorial pictures of the year and the club's MVP
+ * (a season award first, else the most players-of-the-week, then the lower player id).
+ * @see docs/06_ui_ux.md §4.16
+ */
+export async function timelineOf(db: SqlExecutor): Promise<TimelineYear[]> {
+  const st = await turnState(db);
+  const [u] = await db.query('SELECT team_id FROM teams WHERE is_user = 1');
+  const user = Number(u?.['team_id'] ?? 0);
+  const done = new Map((await db.query('SELECT * FROM history_standings WHERE team_id = ? AND year >= ?', [user, st.firstYear])).map((r) => [Number(r['year']), r]));
+  const goals = new Map((await db.query('SELECT year, tier, result FROM season_goals')).map((r) => [Number(r['year']), r]));
+  const chapters = await db.query('SELECT chapter, year FROM club_chapters');
+  const memorials = await db.query('SELECT memorial_key, kind, date, asset_hash FROM memorial_art ORDER BY date, memorial_id');
+  const out: TimelineYear[] = [];
+  for (let year = st.firstYear; year <= st.year; year++) {
+    const [s] = await db.query('SELECT season_id FROM seasons WHERE year = ?', [year]);
+    const seasonId = s ? Number(s['season_id']) : undefined;
+    const h = done.get(year);
+    let record = { wins: 0, losses: 0, ties: 0 };
+    if (h) record = { wins: Number(h['wins']), losses: Number(h['losses']), ties: Number(h['ties']) };
+    else if (seasonId !== undefined) {
+      const [r] = await db.query(
+        `SELECT SUM((home_team_id = ? AND home_score > away_score) OR (away_team_id = ? AND away_score > home_score)) AS w,
+                SUM((home_team_id = ? AND home_score < away_score) OR (away_team_id = ? AND away_score < home_score)) AS l,
+                SUM(home_score = away_score) AS t
+           FROM matches WHERE season_id = ? AND kind = 'REGULAR' AND status = 'FINAL' AND (home_team_id = ? OR away_team_id = ?)`,
+        [user, user, user, user, seasonId, user, user],
+      );
+      record = { wins: Number(r?.['w'] ?? 0), losses: Number(r?.['l'] ?? 0), ties: Number(r?.['t'] ?? 0) };
+    }
+    const g = goals.get(year);
+    const [mvp] =
+      seasonId === undefined
+        ? []
+        : await db.query(
+            `SELECT p.first_name || ' ' || p.last_name AS name, p.position, SUM(a.type IN ${SEASON_AWARDS}) AS big, COUNT(*) AS n
+               FROM awards a JOIN players p ON p.player_id = a.player_id
+              WHERE a.season_id = ? AND a.team_id = ? AND a.rank = 1 GROUP BY a.player_id ORDER BY big DESC, n DESC, a.player_id LIMIT 1`,
+            [seasonId, user],
+          );
+    out.push({
+      year,
+      current: year === st.year,
+      record,
+      ...(h ? { place: Number(h['division_place']) } : {}),
+      ...(h?.['playoff_result'] ? { playoff: String(h['playoff_result']) } : {}),
+      ...(g ? { goal: { tier: String(g['tier']) as NonNullable<TimelineYear['goal']>['tier'], ...(g['result'] ? { result: String(g['result']) as 'MET' | 'MISSED' } : {}) } } : {}),
+      chapters: chapters
+        .filter((c) => Number(c['year']) === year)
+        .map((c) => String(c['chapter']) as TimelineYear['chapters'][number]['id'])
+        .sort((a, b) => chapterNumber(a) - chapterNumber(b))
+        .map((id) => ({ id, n: chapterNumber(id) })),
+      memorials: memorials
+        .filter((m) => seasonOfDate(String(m['date'])) === year)
+        .map((m) => {
+          const key = String(m['memorial_key']).split(':')[0]!;
+          const kind = (['CONFESSION', 'DATING_1Y', 'EVENT', 'GOAL', 'CHAPTER'].includes(key) ? key : String(m['kind'])) as MemorialKind;
+          return { kind, ...(m['asset_hash'] ? { hash: String(m['asset_hash']) } : {}) };
+        }),
+      ...(mvp ? { mvp: { name: String(mvp['name']), position: String(mvp['position']) } } : {}),
+    });
+  }
+  return out;
 }
 
 /** League records: the generated decade's and the save's games, the higher of the two. */

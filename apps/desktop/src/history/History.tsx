@@ -9,10 +9,10 @@ import { useState, type ReactNode } from 'react';
 import { Tabs } from '../ui/Tabs.tsx';
 import { Picker } from '../ui/controls.tsx';
 import type { HistoryData } from '../ipc/protocol.ts';
-import { t } from '../i18n/index.ts';
+import { t, type MessageKey } from '../i18n/index.ts';
 import { tk } from '../players/parts.tsx';
 
-const TABS = ['club', 'almanac', 'records', 'hall', 'draft'] as const;
+const TABS = ['timeline', 'club', 'almanac', 'records', 'hall', 'draft'] as const;
 type Tab = (typeof TABS)[number];
 const SCOPES = ['SEASON', 'GAME', 'CAREER'] as const;
 
@@ -54,14 +54,65 @@ function WinsChart({ seasons }: { seasons: HistoryData['seasons'] }) {
   );
 }
 
+/**
+ * The club's walk (T19-03, docs/02 §17.1): a row card a year, the oldest first — the record, the
+ * season's goal and its result, the chapters reached, the memorial pictures and the club's MVP.
+ * @see docs/06_ui_ux.md §4.16
+ */
+export function Timeline({ years }: { years: HistoryData['timeline'] }) {
+  return (
+    <section className="card lg-panel timeline" aria-label={t('history.tab.timeline')}>
+      <ol className="ds-rowcards" aria-label={t('history.tab.timeline')}>
+        {years.map((y) => (
+          <li key={y.year} className={`ds-rowcard tl-year${y.current ? ' current' : ''}`} aria-label={t('history.tl.year', { year: y.year })}>
+            <span className="ds-rowcard-main">
+              <span className="lg-name">
+                <span className="ds-num">{y.year}</span>
+                {y.current && <span className="ds-chip-static">{t('history.tl.now')}</span>}
+                {y.playoff && <span className={`ds-chip-static hs-playoff${y.playoff === 'CHAMPION' ? ' champion' : ''}`}>{tk(`history.playoff.${y.playoff}`)}</span>}
+              </span>
+              <span className="lg-meta">
+                <Item label={t('history.col.record')}>{t('league.record', { w: y.record.wins, l: y.record.losses, t: y.record.ties })}</Item>
+                {y.place !== undefined && <Item label={t('history.col.place')}>{t('history.place', { n: y.place })}</Item>}
+              </span>
+              {y.goal && (
+                <span className={`tl-goal${y.goal.result === 'MET' ? ' met' : ''}`}>
+                  {t('history.tl.goal', { tier: tk(`goal.tier.${y.goal.tier}`) })}
+                  <b>{t(`history.tl.result.${y.goal.result ?? 'OPEN'}` as MessageKey)}</b>
+                </span>
+              )}
+              {y.chapters.length > 0 && (
+                <span className="tl-chapters">
+                  {y.chapters.map((c) => (
+                    <span key={c.id} className="ds-chip-static tl-chapter">
+                      {t('chapter.ceremony', { n: c.n, title: tk(`chapter.title.${c.id}`) })}
+                    </span>
+                  ))}
+                </span>
+              )}
+              {y.memorials.length > 0 && (
+                <span className="tl-memorials">
+                  {t('history.tl.memorials', { list: y.memorials.map((m) => tk(`memorial.kind.${m.kind}`) + (m.hash ? '🖼' : '')).join('・') })}
+                </span>
+              )}
+              {y.mvp && <span className="tl-mvp">{t('history.tl.mvp', { name: y.mvp.name, pos: y.mvp.position })}</span>}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 /** @see docs/06_ui_ux.md §4.16 */
 export function History({ data, onClub }: { data: HistoryData; onClub: (team: string) => void }) {
-  const [tab, setTab] = useState<Tab>('club');
+  const [tab, setTab] = useState<Tab>('timeline');
   const gen = (g: boolean) => (g ? <span className="ds-chip-static generated">{t('history.generated')}</span> : null);
   return (
     <section className="history lg-screen" aria-label={t('history.heading')}>
       <h2>{t('history.heading')}</h2>
       <Tabs tabs={TABS.map((x) => ({ id: x, label: t(`history.tab.${x}`) }))} value={tab} onChange={setTab} label={t('history.heading')} />
+      {tab === 'timeline' && <Timeline years={data.timeline} />}
       {tab === 'club' && (
         <>
           <Picker
