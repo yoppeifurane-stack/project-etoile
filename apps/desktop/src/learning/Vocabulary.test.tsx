@@ -26,6 +26,7 @@ describe('learning screen (T5-07)', () => {
     render(<Vocabulary api={api} voice={silent} />);
     await screen.findByText('今日：復習 0枚・新しいカード 15枚');
     expect(screen.getByText(/聞き取りの問題は出しません/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'ほかの学び方' }));
     fireEvent.click(screen.getByRole('button', { name: '5分' }));
     // Recognition of a1-0001 « être »: the right meaning is one of four.
     await screen.findByText('être');
@@ -47,6 +48,7 @@ describe('learning screen (T5-07)', () => {
     expect(t2.fresh.some((c) => c.mode === 'RECALL')).toBe(true);
     render(<Vocabulary api={api} voice={silent} />);
     await screen.findByText(/今日：復習/);
+    fireEvent.click(screen.getByRole('button', { name: 'ほかの学び方' }));
     fireEvent.click(screen.getByRole('button', { name: '5分' }));
     // The word's other forms come first: recall of être (typed).
     const box = (await screen.findByLabelText('答え')) as HTMLInputElement;
@@ -118,6 +120,11 @@ describe('the entrance (T12-07)', () => {
     await screen.findByText('次の A2 まであと 500 語');
     expect(screen.getByText('A1')).toBeTruthy();
     expect(screen.getByText('今日の目標 0/15')).toBeTruthy();
+    // The forms' buttons are in 「ほかの学び方」 since T18-02 (the courses are the start's main step).
+    // The first rank is recorded silently: no rank-up on the first visit.
+    await waitFor(async () => expect((await api.rank()).seen).toBe('A1'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'ほかの学び方' }));
     const recog = screen.getByRole('button', { name: /^意味を選ぶ/ });
     // Without a voice the listening form is not offered.
     expect(screen.queryByRole('button', { name: /^聞いて意味を選ぶ/ })).toBeNull();
@@ -125,9 +132,6 @@ describe('the entrance (T12-07)', () => {
     expect(recog.textContent).toMatch(/\+\d+ポイント/);
     // One kind of points (T12-19): no kind on the button, only the points.
     expect(screen.getByRole('button', { name: /空所に入る語を選ぶ/ }).textContent).not.toMatch(/IT|TD|MP/);
-    // The first rank is recorded silently: no rank-up on the first visit.
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect((await api.rank()).seen).toBe('A1');
     fireEvent.click(recog);
     await screen.findByText('être');
   });

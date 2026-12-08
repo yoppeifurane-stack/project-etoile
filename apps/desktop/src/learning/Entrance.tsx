@@ -6,7 +6,8 @@
  * @see docs/02_gdd.md §10.10, docs/06_ui_ux.md §4.15
  */
 import { useEffect } from 'react';
-import type { DayGoal, FrenchRank, Mode, ModeOffer } from '@etoile/learning';
+import type { CourseOffer, DayGoal, FrenchRank, Mode, ModeOffer } from '@etoile/learning';
+import { Button } from '../ui/controls.tsx';
 import { Icon } from '../ui/icons/index.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { playSe } from '../stage/audio.ts';
@@ -80,5 +81,43 @@ export function RankUp({ rank, onClose }: { rank: FrenchRank; onClose: () => voi
         </button>
       </div>
     </div>
+  );
+}
+
+/**
+ * The two courses of the start (T18-02, docs/06 §4.15): 3 and 10 minutes as big cards, each telling
+ * what it would bring if every card were right (the points and topics of `courseOffers`, the
+ * reward's own calculation). The recommended one is the main button (one per screen, rule 1).
+ * @see docs/06_ui_ux.md §4.15
+ */
+export function Courses({ courses, onStart }: { courses: readonly CourseOffer[]; onStart: (c: CourseOffer) => void }) {
+  return (
+    <section className="learn-courses" aria-label={t('learn.courses')}>
+      {courses.map((c) => (
+        <Button
+          key={c.id}
+          variant={c.recommended ? 'primary' : 'secondary'}
+          className={`learn-course${c.recommended ? ' recommended' : ''}`}
+          disabled={c.cards === 0}
+          aria-label={t('learn.course.label', { min: c.minutes, n: c.cards })}
+          onClick={() => onStart(c)}
+        >
+          <span className="learn-course-head">
+            <b className="learn-course-min">{t('learn.course.title', { min: c.minutes })}</b>
+            <span className="learn-course-cards">{t('learn.course.cards', { n: c.cards })}</span>
+          </span>
+          <span className="learn-course-gain">
+            <span className="ds-chip-static">
+              <Icon name={POINT_ICON} size={16} /> {t('learn.course.points', { n: c.points })}
+            </span>
+            {c.topics > 0 && (
+              <span className="ds-chip-static">
+                <Icon name="bubble" size={16} /> {t('learn.course.topics', { n: c.topics })}
+              </span>
+            )}
+          </span>
+        </Button>
+      ))}
+    </section>
   );
 }

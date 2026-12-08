@@ -290,9 +290,14 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
       if ((await second.count()) > 0) await second.first().click();
       else await page.keyboard.press('Escape');
     }
-    await page.locator('.learn-today').waitFor({ timeout: 60_000 });
+    await page.locator('.learn-other').waitFor({ timeout: 60_000 });
     await shot('learn-start');
-    await page.getByRole('button', { name: '5分' }).click();
+    await page.locator('.learn-other').click();
+    await page.locator('.learn-other-sheet').waitFor({ timeout: 60_000 });
+    await shot('learn-other');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    await page.locator('.learn-course').first().click();
     await page.locator('.learn-question').waitFor({ timeout: 60_000 });
     await shot('learn-card');
     await page.locator('.learn-choices button').first().click();

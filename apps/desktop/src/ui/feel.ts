@@ -37,14 +37,15 @@ export const resetFelt = (): void => {
 /**
  * The sound and the haptic of a moment. The tap's sound only while 「タップの音」 is on; no sound at
  * all while muted (the haptic stays: it has its own setting). `sound` overrides the file's sound
- * (a button that names its own effect, `data-se`).
+ * (a button that names its own effect, `data-se`); `null` leaves the sound to the caller (a scene's
+ * cue that plays the same jingle), so it never sounds twice.
  * @see docs/06 §3.3
  */
-export function feel(event: FeelEvent, sound?: string): FeelOut {
+export function feel(event: FeelEvent, sound?: string | null): FeelOut {
   const e = FEEL.events[event];
   const v = loadVolumes();
   const tapOff = (event === 'tap' || event === 'decide') && !v.tap;
-  const name = v.muted || tapOff ? null : (sound ?? e.sound);
+  const name = v.muted || tapOff || sound === null ? null : (sound ?? e.sound);
   if (name) {
     if (isSeName(name)) playSe(name);
     else playJingleEvent(name);

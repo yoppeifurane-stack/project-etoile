@@ -8,6 +8,8 @@ import {
   dayGoal,
   frenchRank,
   modeOffers,
+  courseOffers,
+  type CourseOffer,
   rankedUp,
   vocabFromCsv,
   type Cefr,
@@ -95,6 +97,8 @@ export interface TodayView {
   readonly offers: readonly ModeOffer[];
   /** Today's goal: every card of today (docs/02 §10.10). */
   readonly goal: DayGoal;
+  /** The courses of the start (T18-02): 3 and 10 minutes, what each would bring, the one recommended. */
+  readonly courses: readonly CourseOffer[];
 }
 
 /** Collab tickets and requests (T12-08). */
@@ -204,6 +208,10 @@ export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date(
         answered: p.reviews,
         offers: modeOffers(settings.modes.filter((m) => audio || !AUDIO_MODES.has(m)), cards, cfg.rewards.dailyCap - p.capped, settings.bonusStrength, cfg.rewards),
         goal: dayGoal(p.reviews, due.length + fresh.length, cfg.goal),
+        courses: await (async () => {
+          const ts = await topicState(db, cfg.topics);
+          return courseOffers(cards, cfg.rewards.dailyCap - p.capped, settings.bonusStrength, cfg.rewards, cfg.courses, { progress: ts.progress, held: ts.held.length, perTopic: ts.perTopic, cap: ts.cap });
+        })(),
       };
     },
     items: async () => (await ready(), enabledItems(db)),

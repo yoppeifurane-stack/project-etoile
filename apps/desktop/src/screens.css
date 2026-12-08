@@ -3435,3 +3435,99 @@
     animation: none;
   }
 }
+
+/* ===== The learning start's courses and the quiz's feel (T18-02, docs/06 §4.15). ===== */
+.learn-courses {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0 6px;
+}
+.learn-courses .learn-course {
+  min-height: 96px;
+  padding: 12px;
+  border-radius: 18px;
+}
+.learn-courses .learn-course .ds-btn-label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+  width: 100%;
+}
+.learn-course-head {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.learn-course-min {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.learn-course-cards {
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+.learn-course-gain {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.learn-course.recommended .ds-chip-static {
+  color: var(--ds-violet);
+  background: #fff;
+}
+.learn-other {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.learn-other-sheet .learn-today {
+  width: 100%;
+}
+.learn-streak {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: 999px;
+  color: #fff;
+  background: #3b82c4;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.learn-gain {
+  position: relative;
+  flex: none;
+  width: 0;
+}
+.learn-end-points .point-tile {
+  position: relative;
+}
+.learn-end-points .point-tile.balance {
+  background: rgba(255, 255, 255, 0.85);
+}
+.learn-fly {
+  position: absolute;
+  top: 30%;
+  left: 40%;
+  color: #e0a92e;
+  font-weight: 800;
+  pointer-events: none;
+  animation: learn-fly 1s ease-in 0.4s both;
+}
+@keyframes learn-fly {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(120%, 0) scale(0.6);
+  }
+}
+:root[data-motion='reduce'] .learn-fly {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .learn-fly {
+    display: none;
+  }
+}

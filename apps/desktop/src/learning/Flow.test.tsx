@@ -8,6 +8,10 @@ import { browserSaveStore } from '../save-slots/browser-store.ts';
 import { learningApi } from './api.ts';
 import { Vocabulary, estimateMinutes, type Voice } from './Vocabulary.tsx';
 import { saveLearnPrefs, DEFAULT_LEARN_PREFS } from './partnerTalk.ts';
+import { answerPoints } from '@etoile/learning';
+import { feltLog, resetFelt } from '../ui/feel.ts';
+import { hapticsAsked, setHapticBackend } from '../haptics.ts';
+import learningJson from '../../../../content/learning.json';
 
 const require = createRequire(import.meta.url);
 const dist = dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
@@ -35,7 +39,8 @@ describe('the flow of a session (T9-04)', () => {
 
   it("today's study: one big button with its time; the top bar shows today's progress (T12-15), the card what it brings", async () => {
     await open();
-    const today = screen.getByRole('button', { name: /今日の学習/ });
+    fireEvent.click(screen.getByRole('button', { name: 'ほかの学び方' }));
+    const today = screen.getByRole('button', { name: /今日のカードを全部/ });
     expect(today.textContent).toContain('約4分（15枚）');
     fireEvent.click(today);
     await screen.findByText('être');
@@ -48,6 +53,7 @@ describe('the flow of a session (T9-04)', () => {
   it('the keys: a number answers, Enter goes on, Space hears the word again', async () => {
     const said: string[] = [];
     await open({ available: async () => true, speak: async (s) => void said.push(s) });
+    fireEvent.click(screen.getByRole('button', { name: 'ほかの学び方' }));
     fireEvent.click(screen.getByRole('button', { name: '5分' }));
     await screen.findByText('être');
     key(String(rightIndex() + 1));
@@ -63,6 +69,7 @@ describe('the flow of a session (T9-04)', () => {
 
   it('Esc pauses (the keys wait) and goes on again', async () => {
     await open();
+    fireEvent.click(screen.getByRole('button', { name: 'ほかの学び方' }));
     fireEvent.click(screen.getByRole('button', { name: '5分' }));
     await screen.findByText('être');
     key('Escape');
@@ -75,6 +82,7 @@ describe('the flow of a session (T9-04)', () => {
 
   it('a swipe to the left after the answer is next; before the answer it does nothing', async () => {
     await open();
+    fireEvent.click(screen.getByRole('button', { name: 'ほかの学び方' }));
     fireEvent.click(screen.getByRole('button', { name: '5分' }));
     await screen.findByText('être');
     const card = document.querySelector('.learn-question')!;
@@ -96,7 +104,8 @@ describe('the flow of a session (T9-04)', () => {
     fireEvent.click(screen.getByRole('tab', { name: '設定' }));
     expect((await screen.findByRole('switch', { name: '正解のあと自動で次へ（0.8秒）' })).getAttribute('aria-checked')).toBe('true');
     fireEvent.click(screen.getByRole('tab', { name: '学習' }));
-    fireEvent.click(await screen.findByRole('button', { name: '5分' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'ほかの学び方' }));
+    fireEvent.click(screen.getByRole('button', { name: '5分' }));
     await screen.findByText('être');
     fireEvent.click(choices()[rightIndex()]!);
     await screen.findByText('+3ポイント');
@@ -107,6 +116,7 @@ describe('the flow of a session (T9-04)', () => {
   it('never by itself after a wrong answer', async () => {
     saveLearnPrefs({ ...DEFAULT_LEARN_PREFS, autoNext: true });
     await open();
+    fireEvent.click(screen.getByRole('button', { name: 'ほかの学び方' }));
     fireEvent.click(screen.getByRole('button', { name: '5分' }));
     await screen.findByText('être');
     fireEvent.click(choices().find((b) => !b.textContent?.endsWith('～である'))!);
@@ -120,6 +130,7 @@ describe('the flow of a session (T9-04)', () => {
 
   it('the end screen: Enter goes back to the start (T9-07)', async () => {
     await open();
+    fireEvent.click(screen.getByRole('button', { name: 'ほかの学び方' }));
     fireEvent.click(screen.getByRole('button', { name: '5分' }));
     await screen.findByText('être');
     fireEvent.click(choices()[rightIndex()]!);
@@ -128,10 +139,62 @@ describe('the flow of a session (T9-04)', () => {
     fireEvent.click(screen.getByRole('button', { name: '終える' }));
     await screen.findByRole('region', { name: '今日の学習の終わり' });
     key('Enter');
-    await screen.findByRole('button', { name: /今日の学習/ });
+    await screen.findByRole('button', { name: 'ほかの学び方' });
   });
 
   it('auto next is off by default', () => {
     expect(DEFAULT_LEARN_PREFS.autoNext).toBe(false);
+  });
+});
+
+describe('the quiz as the model screen (T18-02)', () => {
+  beforeEach(() => {
+    resetFelt();
+    setHapticBackend(async () => undefined);
+  });
+  afterEach(() => setHapticBackend(null));
+  it('two courses, each telling the points and topics of all right; the recommended one is the main button', async () => {
+    const api = await open();
+    const today = await api.today(false);
+    const cards = [...today.due, ...today.fresh];
+    const courses = screen.getAllByRole('button', { name: /分のコース/ });
+    expect(courses.map((b) => b.getAttribute('aria-label'))).toEqual(['3分のコース（10枚）', '10分のコース（15枚）']);
+    // The preview is the answers' own points (Good) of the cards the course takes.
+    const pts = (n: number) => Math.round(cards.slice(0, n).reduce((a, c) => a + answerPoints({ mode: c.mode, rating: 'GOOD', wasDue: c.memory.state !== 0, wasNew: c.memory.state === 0 }, learningJson.rewards as never), 0));
+    expect(courses[0]!.textContent).toContain(`+${pts(10)}`);
+    expect(courses[1]!.textContent).toContain(`+${pts(15)}`);
+    // 15 cards left (< 20): the short one is recommended, and it is the only main button.
+    expect(courses[0]!.hasAttribute('data-primary')).toBe(true);
+    expect(document.querySelectorAll('.learn-start [data-primary]')).toHaveLength(1);
+    fireEvent.click(courses[0]!);
+    await screen.findByText('être');
+    expect(screen.getByText('1 / 10')).toBeTruthy();
+  });
+  it('a right answer: its sound, a light buzz and 「＋n」 by the bar; a miss: the soft sound only; the run counted', async () => {
+    await open();
+    fireEvent.click(screen.getAllByRole('button', { name: /分のコース/ })[0]!);
+    await screen.findByText('être');
+    resetFelt();
+    setHapticBackend(async () => undefined);
+    fireEvent.click(choices()[rightIndex()]!);
+    await screen.findByText('+3ポイント');
+    expect(feltLog().map((f) => f.event)).toEqual(['answer_correct']);
+    expect(hapticsAsked()).toEqual(['LIGHT']);
+    expect(document.querySelector('.learn-gain [data-tier="SMALL"]')?.textContent).toBe('＋3');
+  });
+  it('the end: the medium feel, the points flying to the balance that counts up', async () => {
+    await open();
+    fireEvent.click(screen.getAllByRole('button', { name: /分のコース/ })[0]!);
+    await screen.findByText('être');
+    fireEvent.click(choices()[rightIndex()]!);
+    await screen.findByText('+3ポイント');
+    key('Enter');
+    await waitFor(() => expect(screen.queryByText('✔ 正解')).toBeNull());
+    key('Escape');
+    fireEvent.click(screen.getByRole('button', { name: '終える' }));
+    await screen.findByRole('region', { name: '今日の学習の終わり' });
+    await waitFor(() => expect(feltLog().map((f) => f.event)).toContain('session_complete'));
+    expect(document.querySelector('.learn-fly')?.textContent).toBe('+3');
+    await waitFor(() => expect(screen.getByLabelText(/^残高 /)).toBeTruthy());
   });
 });

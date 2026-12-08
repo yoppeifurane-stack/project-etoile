@@ -4,7 +4,8 @@
  * uses to suggest, the affinity, tomorrow's reviews, and five more minutes.
  * @see docs/06_ui_ux.md §4.15
  */
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+import { Ceremony } from '../ui/Ceremony.tsx';
 import type { PartnerLine } from '@etoile/content';
 import { KeyNext } from '../a11y/KeyNext.tsx';
 import { withArticle, type VocabItem } from '@etoile/learning';
@@ -38,6 +39,8 @@ export function EndScreen({
   onUse,
   onBack,
   size = 'large',
+  balance,
+  topics,
 }: {
   summary: SessionSummary;
   /** The points the session earned (one kind since T12-19). */
@@ -59,7 +62,12 @@ export function EndScreen({
   onBack: () => void;
   /** 「パートナーの大きさ」 (T10-06). */
   size?: PartnerSize;
+  /** The points held now (the session's flew into it, T18-02); unknown: no balance tile. */
+  balance?: number | undefined;
+  /** Topics made by the session, before → after (the medium band, T18-02). */
+  topics?: { readonly from: number; readonly to: number } | null | undefined;
 }) {
+  const [band, setBand] = useState(true);
   const box = useRef<HTMLElement>(null);
   const words = summary.words.map((id) => items.get(id)).filter((w): w is VocabItem => w !== undefined);
   return (
@@ -81,8 +89,25 @@ export function EndScreen({
               <b className="big-num" aria-hidden="true">
                 +<CountUp to={earned} format={fmt} />
               </b>
+              {/* The session's points fly to the balance (the medium tier, T18-02). */}
+              {earned > 0 && balance !== undefined && (
+                <span className="learn-fly" aria-hidden="true">
+                  +{fmt(earned)}
+                </span>
+              )}
             </li>
+            {balance !== undefined && (
+              <li className="point-tile balance" aria-label={`${t('learn.end.balance')} ${fmt(balance)}`}>
+                <span className="point-kind" aria-hidden="true">
+                  <Icon name={POINT_ICON} size={18} /> {t('learn.end.balance')}
+                </span>
+                <b className="big-num" aria-hidden="true">
+                  <CountUp from={Math.max(0, balance - earned)} to={balance} tier="MEDIUM" format={fmt} />
+                </b>
+              </li>
+            )}
           </ul>
+          {topics && band && <Ceremony event="topic_gain" title={t('learn.topicBand')} from={topics.from} to={topics.to} onClose={() => setBand(false)} />}
           {example && (
             <p className="learn-end-example">
               {example.text}

@@ -51,6 +51,7 @@ describe('the learning jingles (T9-02)', () => {
   it('an answer cues its verdict; quitting after an answer cues the end', async () => {
     const cues: string[] = [];
     await open(undefined, cues);
+    fireEvent.click(screen.getByRole('button', { name: 'ほかの学び方' }));
     fireEvent.click(screen.getByRole('button', { name: '5分' }));
     await screen.findByText('être');
     fireEvent.click(screen.getAllByRole('button').find((b) => /^\d～である$/.test(b.textContent ?? ''))!);
@@ -66,6 +67,7 @@ describe('the learning jingles (T9-02)', () => {
 describe('the partner in a session (T9-01)', () => {
   it('starts with a line; a right answer smiles and praises, the next card is back to normal', async () => {
     await open();
+    fireEvent.click(screen.getByRole('button', { name: 'ほかの学び方' }));
     fireEvent.click(screen.getByRole('button', { name: '5分' }));
     await screen.findByText('être');
     expect(shown()).toBe('art://normal');
@@ -83,6 +85,7 @@ describe('the partner in a session (T9-01)', () => {
   it('a wrong answer: surprised, and an encouraging line read aloud', async () => {
     const said: string[] = [];
     await open({ available: async () => true, speak: async (s) => void said.push(s) });
+    fireEvent.click(screen.getByRole('button', { name: 'ほかの学び方' }));
     fireEvent.click(screen.getByRole('button', { name: '5分' }));
     await screen.findByText('être');
     const wrong = screen.getAllByRole('button').find((b) => b.querySelector('.learn-key') && !/～である/.test(b.textContent ?? ''))!;
@@ -104,7 +107,8 @@ describe('the partner in a session (T9-01)', () => {
     fireEvent.click(screen.getByRole('switch', { name: 'パートナーの一言を出す' }));
     expect(JSON.parse(localStorage.getItem('etoile.learnPrefs') ?? '{}')).toMatchObject({ lines: false, speak: false });
     fireEvent.click(screen.getByRole('tab', { name: '学習' }));
-    fireEvent.click(await screen.findByRole('button', { name: '5分' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'ほかの学び方' }));
+    fireEvent.click(screen.getByRole('button', { name: '5分' }));
     await screen.findByText('être');
     fireEvent.click(screen.getAllByRole('button').find((b) => /^\d～である$/.test(b.textContent ?? ''))!);
     await screen.findByText('✔ 正解');
@@ -126,6 +130,7 @@ describe('the end of a session (T9-05)', () => {
       </ArtContext.Provider>,
     );
     await screen.findByText(/今日：復習/);
+    fireEvent.click(screen.getByRole('button', { name: 'ほかの学び方' }));
     fireEvent.click(screen.getByRole('button', { name: '5分' }));
     await screen.findByText('être');
     fireEvent.click(screen.getAllByRole('button').find((b) => /^\d～である$/.test(b.textContent ?? ''))!);
@@ -151,10 +156,11 @@ describe('the end of a session (T9-05)', () => {
 
   it('quitting before any answer goes back to the start, no end screen', async () => {
     await open();
+    fireEvent.click(screen.getByRole('button', { name: 'ほかの学び方' }));
     fireEvent.click(screen.getByRole('button', { name: '5分' }));
     await screen.findByText('être');
     fireEvent.click(screen.getByRole('button', { name: 'やめる' }));
-    await screen.findByRole('button', { name: /今日の学習/ });
+    await screen.findByRole('button', { name: 'ほかの学び方' });
     expect(screen.queryByRole('region', { name: '今日の学習の終わり' })).toBeNull();
   });
 });
@@ -162,6 +168,7 @@ describe('the end of a session (T9-05)', () => {
 describe('the partner\'s size (T10-06)', () => {
   it('large on a wide screen by default; 「なし」 keeps her line but not her picture; the choice is kept', async () => {
     await open();
+    fireEvent.click(screen.getByRole('button', { name: 'ほかの学び方' }));
     fireEvent.click(screen.getByRole('button', { name: '5分' }));
     await screen.findByText('être');
     expect(document.querySelector('.learn-session')!.className).toContain('size-large');
@@ -173,7 +180,8 @@ describe('the partner\'s size (T10-06)', () => {
     fireEvent.click(within(size).getByRole('radio', { name: 'なし' }));
     expect(JSON.parse(localStorage.getItem('etoile.learnPrefs') ?? '{}')).toMatchObject({ partnerSize: 'none' });
     fireEvent.click(screen.getByRole('tab', { name: '学習' }));
-    fireEvent.click(await screen.findByRole('button', { name: '5分' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'ほかの学び方' }));
+    fireEvent.click(screen.getByRole('button', { name: '5分' }));
     await screen.findByText('être');
     expect(document.querySelector('.learn-session')!.className).toContain('size-none');
     expect(screen.queryByRole('img', { name: 'Sophie' })).toBeNull();

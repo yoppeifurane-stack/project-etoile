@@ -33,6 +33,7 @@ import {
   type Wallet,
   type RankConfig,
   type TopicConfig,
+  type CourseConfig,
 } from '@etoile/learning';
 import { collabCredit } from './collab.ts';
 import { topicStatements } from './topics.ts';
@@ -51,6 +52,8 @@ export interface LearningNumbers {
   readonly collab: { readonly pointsPerTicket: number };
   /** Topics (T15-01, ADR-021). */
   readonly topics: TopicConfig;
+  /** The courses of the start (T18-02). */
+  readonly courses: CourseConfig;
 }
 
 /** Brings learning.db up to date. */

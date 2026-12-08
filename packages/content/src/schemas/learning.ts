@@ -85,6 +85,14 @@ export const LearningSchema = z.strictObject({
    */
   topics: z.strictObject({ perTopic: z.number().int().positive(), cap: z.number().int().positive(), words: z.number().int().positive() }),
   /**
+   * The courses of the start (T18-02, docs/06 §4.15): minutes and cards each; the longer one is
+   * recommended from `recommendLongAt` cards of today left.
+   */
+  courses: z.strictObject({
+    courses: z.array(z.strictObject({ id: z.string().min(1), minutes: z.number().int().positive(), cards: z.number().int().positive() })).min(2),
+    recommendLongAt: z.number().int().positive(),
+  }),
+  /**
    * Messages in a session (T15-04, docs/02 §10.12 の3): every `every` scored answers a chance of one,
    * at most `perSession` a session; a share of them read aloud by the device's voice. 【仮決定】
    */
