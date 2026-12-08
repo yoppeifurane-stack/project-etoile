@@ -457,7 +457,8 @@ function Study({
                 .catch(() => undefined);
             }
           }
-          if (outcome) setToday({ ...today, capped: today.capped + outcome.earned });
+          // The day's points and the wallet move with each answer (the end's balance tile counts up to it, T18-02).
+          if (outcome) setToday((d) => (d ? { ...d, capped: d.capped + outcome.earned, wallet: { ...d.wallet, PT: d.wallet.PT + outcome.earned } } : d));
         }}
         onQuit={() => {
           setSession(null);
@@ -880,6 +881,8 @@ export function QuestionView({
                 disabled={result !== null}
                 aria-pressed={picked === i}
                 className={`learn-choice${result ? (right ? ' right' : picked === i ? ' wrong' : '') : ''}`}
+                // The development server marks the right choice for the UI's screenshots (T18-05); never in a built app.
+                {...(import.meta.env.DEV && i === (q.answer as { correct: number }).correct ? { 'data-dev-right': '' } : {})}
                 onClick={() => pick(i)}
               >
                 <kbd className="learn-key" aria-hidden="true">

@@ -3201,7 +3201,7 @@
 /* Her name before the line, apart from it (T17-08: it ran into the line). */
 .study-bubble-name {
   margin-right: 0.6em;
-  color: var(--ds-violet);
+  color: var(--ds-violet-2);
 }
 @media (max-height: 700px) {
   .study-bubble {
@@ -3339,7 +3339,7 @@
   border: 0;
   border-radius: 999px;
   color: #fff;
-  background: linear-gradient(90deg, var(--ds-violet), #b0447a);
+  background: linear-gradient(90deg, var(--ds-violet-2), #b0447a);
   box-shadow: 0 8px 22px rgba(40, 10, 70, 0.35);
   font-weight: 800;
   transform: translateX(-50%);
