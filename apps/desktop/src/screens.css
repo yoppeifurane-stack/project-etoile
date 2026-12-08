@@ -2728,3 +2728,370 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+/* ===== ふたりきりの勉強会 (ADR-023, docs/06 §4.15, T17-03). The start screen's two big buttons and
+   the 16 cards; the session over the whole screen: the photo filling it (covering, kept to the top)
+   and slowly drawing closer, the glass card at the foot, the champagne gauge at the right, 「やめる」
+   and the cards left on top. Landscape: the photo on the left, the card on the right. ===== */
+.learn-twomodes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+.learn-mode-big {
+  min-height: 64px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  border: 2px solid var(--ds-rim);
+  color: var(--ds-violet-2);
+  background: var(--ds-surface);
+  box-shadow: 0 3px 0 var(--ds-white-edge);
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+.learn-mode-big.on {
+  color: #fff;
+  background: var(--ds-violet-2);
+}
+.learn-mode-big.study.on {
+  background: linear-gradient(135deg, #6a2470, #c2477f);
+}
+.learn-twomodes .study-closed {
+  align-self: center;
+  margin: 0;
+  font-size: 0.9rem;
+}
+.study-lead {
+  margin: 0 0 8px;
+  font-weight: 800;
+}
+.study-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.study-card-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px;
+  border-radius: 14px;
+  border: 2px solid var(--ds-rim);
+  color: var(--ds-ink);
+  background: var(--ds-surface);
+  text-align: center;
+}
+.study-card-face {
+  display: flex;
+  justify-content: center;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 30%, #fbe7f0, #e6d6f5);
+}
+.study-card-face > *,
+.study-card-face .stage-art {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: 50% 15%;
+  animation: none;
+}
+.study-card-name {
+  font-size: 0.95rem;
+}
+.study-card-count {
+  color: var(--ds-ink-2, #6b5a7d);
+  font-size: 0.8rem;
+}
+.study-nocards-actions {
+  display: grid;
+  gap: 8px;
+}
+@media (max-width: 700px) {
+  .study-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+.study-session {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  color: #fff;
+  background: #120a1c;
+}
+.study-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.study-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  transform-origin: 50% 25%;
+  animation: study-zoom 30s linear both;
+}
+.study-photo-art {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 35%, #5a2a62, #1a0d26 75%);
+}
+.study-photo-art > *,
+.study-photo-art .stage-art {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  animation: none;
+}
+@keyframes study-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+.study-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #fff;
+  pointer-events: none;
+  animation: study-flash 0.4s ease-out both;
+}
+@keyframes study-flash {
+  from {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.study-gauge {
+  position: absolute;
+  top: 22%;
+  right: 10px;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  width: 16px;
+  height: 34%;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 8px 8px 12px 12px;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.35);
+}
+.study-gauge > span {
+  display: block;
+  width: 100%;
+  background: linear-gradient(#fff3c4, #f0bf45);
+  transition: height 0.4s ease;
+}
+.study-side {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  pointer-events: none;
+}
+.study-side > * {
+  pointer-events: auto;
+}
+.study-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.study-top .study-quit {
+  min-height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  color: #fff;
+  background: rgba(20, 8, 30, 0.5);
+}
+.study-left {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(20, 8, 30, 0.5);
+  font-weight: 800;
+}
+.study-glass {
+  margin-right: 22px;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+.study-glass .learn-question,
+.study-glass .learn-question .learn-card {
+  padding: 0;
+  border: 0;
+  color: #fff;
+  background: transparent;
+  box-shadow: none;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+}
+.study-glass .learn-card .learn-word {
+  color: #fff;
+}
+.study-glass .learn-question .learn-feedback {
+  color: var(--ds-ink);
+  background: rgba(255, 255, 255, 0.92);
+  text-shadow: none;
+}
+.study-glass .learn-question .learn-choice {
+  min-height: 46px;
+  background: rgba(255, 255, 255, 0.9);
+  text-shadow: none;
+}
+.study-glass .learn-keys {
+  display: none;
+}
+.study-glass .learn-footer {
+  margin-top: 6px;
+}
+.study-glass .learn-question.answered .learn-choice:not(.right):not(.wrong) {
+  display: none;
+}
+@media (max-width: 700px) {
+  .study-glass .learn-question .learn-choices.grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .study-glass .learn-card .learn-word {
+    font-size: 1.9rem;
+  }
+}
+@media (min-width: 701px) {
+  .study-stage {
+    right: 40%;
+  }
+  .study-side {
+    left: 60%;
+    justify-content: flex-start;
+    background: linear-gradient(#1d1030, #2c1748);
+  }
+  .study-glass {
+    margin-right: 0;
+  }
+  .study-session.ending .study-stage {
+    right: 0;
+  }
+}
+.study-toast,
+.study-final {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  border: 0;
+  color: #fff;
+  background: transparent;
+}
+.study-toast {
+  background: radial-gradient(circle, rgba(255, 214, 120, 0.4), rgba(18, 10, 28, 0.55) 70%);
+}
+.study-toast-word {
+  font-size: 3rem;
+  font-weight: 900;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6), 0 0 24px rgba(255, 210, 110, 0.9);
+  animation: study-pop 0.6s ease-out both;
+}
+@keyframes study-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.study-final .study-new {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  left: 14px;
+}
+.study-bubble {
+  position: absolute;
+  top: 16%;
+  left: 16px;
+  right: 34px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  color: var(--ds-ink);
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+  font-weight: 700;
+  text-align: left;
+  text-shadow: none;
+}
+.study-fade {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  background: #000;
+  animation: study-fade 1s ease-in both;
+}
+@keyframes study-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* 「動きを減らす」: no zoom; a switch is a fade (no flash). */
+:root[data-motion='reduce'] .study-photo {
+  animation: study-fade-in 0.4s ease both;
+}
+:root[data-motion='reduce'] .study-flash {
+  display: none;
+}
+:root[data-motion='reduce'] .study-toast-word {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .study-photo {
+    animation: study-fade-in 0.4s ease both;
+  }
+  .study-flash {
+    display: none;
+  }
+}
+@keyframes study-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

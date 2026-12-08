@@ -49,6 +49,7 @@ import {
 import { advanceDay, calendarData, nextStop, syncCalendar } from './day.ts';
 import { stageAction, chooseEvent } from './eventFlow.ts';
 import { answerPress, skipPress } from './press.ts';
+import { studyData } from './study.ts';
 import { chooseVenue, sceneCatalog, scenePromptOf, setVenuePhoto, visitVenue } from './venues.ts';
 import { replayEvent } from './events.ts';
 import { setKnackFocus } from './knacks.ts';
@@ -823,6 +824,8 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'buyCostume', data: await buyCostume(db, job) };
     case 'partner':
       return { kind: 'partner', data: await partnerData(db, job.character) };
+    case 'studyData':
+      return { kind: 'studyData', data: await studyData(db, job.character) };
     case 'setLearningPartner':
       return { kind: 'setLearningPartner', data: await setLearningPartner(db, job.character) };
     case 'collabPrompt':
