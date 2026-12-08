@@ -23,7 +23,7 @@ const calendar: StageData['calendar'] = {
   kind: 'OFF',
   actionSlot: true,
   nextTurn: '2027-09-20',
-  passGameDays: false,
+  passGameDays: false, pressQuestions: 1,
   game: { date: '2027-09-19', opponent: 'DEN', home: false, played: false, today: false },
 };
 const scene = { location: 'city', time: 'night', weather: 'rain', key: 'city.night.rain' } as const;

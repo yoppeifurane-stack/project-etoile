@@ -2,6 +2,7 @@
   "version": "1",
   "description": "The feel of the moments (ADR-024, docs/06 §3.3, T18-01): the ceremony tier, the sound (a synthesized effect or a jingle event a user's file can take over) and the haptic of each moment. The screens ask by key.",
   "countUpMs": { "SMALL": 600, "MEDIUM": 1200, "BIG": 1800, "UNLOCK": 1800 },
+  "cutInMs": 800,
   "events": {
     "tap": { "tier": "SMALL", "sound": "tap", "haptic": "LIGHT" },
     "decide": { "tier": "SMALL", "sound": "decide", "haptic": "LIGHT" },
@@ -23,6 +24,7 @@
     "win": { "tier": "BIG", "sound": "win", "haptic": "SUCCESS" },
     "playoff_berth": { "tier": "BIG", "sound": "playoff_berth", "haptic": "SUCCESS" },
     "champion": { "tier": "BIG", "sound": "champion", "haptic": "SUCCESS" },
-    "art_unlock": { "tier": "UNLOCK", "sound": "memorial", "haptic": "STRONG" }
+    "art_unlock": { "tier": "UNLOCK", "sound": "memorial", "haptic": "STRONG" },
+    "star_cutin": { "tier": "MEDIUM", "sound": "cutin", "haptic": "MEDIUM" }
   }
 }

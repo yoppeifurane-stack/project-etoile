@@ -1,6 +1,6 @@
 /**
  * The press conference after the club's game (T15-09, ADR-021, docs/02 §10.12 の7): the last
- * game of the season or the playoffs (not the preseason) not held yet; three French questions from
+ * game of the season or the playoffs (not the preseason) not held yet; French questions (1 by default, 3 in the settings, T20-04) from
  * `content/press.json` by the result and the game's standout player; each has one answer that fits
  * (scored here, objectively). The right answers raise the club's popularity (once a game); a
  * skipped one gives nothing and costs nothing.
@@ -11,7 +11,7 @@ import { turnState, type SqlExecutor } from '@etoile/persistence';
 import type { PressQuestion } from '@etoile/content';
 import type { PressResult, PressView } from '../ipc/protocol.ts';
 import { content } from './content.ts';
-import { calendarData } from './day.ts';
+import { calendarData, setting } from './day.ts';
 
 const unit = (seed: bigint, ...parts: readonly (string | number)[]) => Number(hash64(seed, 'press', ...parts) % 1000000n) / 1000000;
 
@@ -35,7 +35,7 @@ async function lastGame(db: SqlExecutor) {
 }
 
 /** The questions of a game, drawn by the save's seed and the game (the same each time it is opened). */
-function draw(seed: bigint, matchId: number, result: 'WIN' | 'LOSS' | 'TIE', withPlayer: boolean): PressQuestion[] {
+function draw(seed: bigint, matchId: number, result: 'WIN' | 'LOSS' | 'TIE', withPlayer: boolean, count: number): PressQuestion[] {
   const qs = content().press.questions;
   const fits = (q: PressQuestion) => q.when === result || q.when === 'ANY';
   const order = (list: readonly PressQuestion[], tag: string) => [...list].map((q) => ({ q, k: unit(seed, matchId, tag, q.id) })).sort((a, b) => a.k - b.k).map((x) => x.q);
@@ -46,8 +46,8 @@ function draw(seed: bigint, matchId: number, result: 'WIN' | 'LOSS' | 'TIE', wit
   const take = (q: PressQuestion | undefined) => q && !out.includes(q) && out.push(q);
   take(own[0]);
   take(player[0]);
-  for (const q of general) if (out.length < 3) take(q);
-  return out.slice(0, 3);
+  for (const q of general) if (out.length < count) take(q);
+  return out.slice(0, count);
 }
 
 /** The conference waiting on the home, if any. @see docs/02 §10.12 の7 */
@@ -69,7 +69,9 @@ export async function pressView(db: SqlExecutor): Promise<PressView | undefined>
   const score = `${g.mine}-${g.theirs}`;
   const fill = (s: string) => s.replaceAll('{opp}', opponent).replaceAll('{player}', player).replaceAll('{score}', score);
   const seed = parseSeed((await turnState(db)).masterSeed);
-  const questions = draw(seed, g.id, result, Boolean(star)).map((q) => ({
+  // One question by default (T20-04); three in the settings. The scoring is the same.
+  const count = (await setting(db, 'pressQuestions')) === '3' ? 3 : 1;
+  const questions = draw(seed, g.id, result, Boolean(star), count).map((q) => ({
     id: q.id,
     textFr: fill(q.textFr),
     textJa: fill(q.textJa),

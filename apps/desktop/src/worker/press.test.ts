@@ -5,6 +5,7 @@ import initSqlJs from 'sql.js';
 import { describe, expect, it } from 'vitest';
 import { browserSaveStore } from '../save-slots/browser-store.ts';
 import { runJob } from './jobs.ts';
+import { afterGameOf } from './stage.ts';
 import { content } from './content.ts';
 import type { PressResult, StageData } from '../ipc/protocol.ts';
 
@@ -36,6 +37,8 @@ describe('the press conference (T15-09)', () => {
     await runJob({ kind: 'newGame', masterSeed: '20270909', difficulty: 'NORMAL', now: '2027-03-01T10:00:00Z', start: 'O1' }, db);
     const stage = async () => ((await runJob({ kind: 'stage' }, db)) as { data: StageData }).data;
     expect((await stage()).press).toBeUndefined();
+    // Three questions in the settings (T20-04: one by default, tested below).
+    await runJob({ kind: 'setSetting', key: 'pressQuestions', value: '3' }, db);
     // A preseason game is not asked about.
     await played(db, 20, 10, true);
     expect((await stage()).press).toBeUndefined();
@@ -63,9 +66,12 @@ describe('the press conference (T15-09)', () => {
     await expect(runJob({ kind: 'answerPress', matchId: id, answers: [0, 0, 0] }, db)).rejects.toThrow();
 
     // A loss, all wrong: nothing; a skip: nothing either, and it is not offered again.
+    // T20-04: the default is one question; the scoring and the popularity are the same table.
+    await runJob({ kind: 'setSetting', key: 'pressQuestions', value: '1' }, db);
     const loss = await played(db, 3, 30);
     const p2 = (await stage()).press!;
     expect(p2.result).toBe('LOSS');
+    expect(p2.questions).toHaveLength(1);
     const wrong = ((await runJob({ kind: 'answerPress', matchId: loss, answers: p2.questions.map((q) => q.answers.find((a) => !a.right)!.index) }, db)) as { data: PressResult }).data;
     expect(wrong).toEqual({ correct: 0, popularity: 0 });
     const tie = await played(db, 17, 17);
@@ -75,5 +81,21 @@ describe('the press conference (T15-09)', () => {
     expect((await stage()).press).toBeUndefined();
     const [a2] = await db.query('SELECT popularity FROM teams WHERE is_user = 1');
     expect(a2!['popularity']).toBe(b2!['popularity']);
+  });
+});
+
+describe('the night after the game (T20-04)', () => {
+  it("that night only: the result and the opponent's nickname; the stage's place by the result", { timeout: 120_000 }, async () => {
+    const db = browserSaveStore(await sqlJs).executor;
+    await runJob({ kind: 'newGame', masterSeed: '20270909', difficulty: 'NORMAL', now: '2027-03-01T10:00:00Z', start: 'O1' }, db);
+    const id = await played(db, 10, 24);
+    const [m] = await db.query('SELECT turn_code FROM matches WHERE match_id = ?', [id]);
+    const cal = (await runJob({ kind: 'stage' }, db) as { data: StageData }).data.calendar;
+    const night = { ...cal, turnCode: String(m!['turn_code']), slot: 'NIGHT' as const, game: { date: cal.date, opponent: 'X', home: true, played: true, today: true } };
+    const after = await afterGameOf(db, night);
+    expect(after?.result).toBe('LOSS');
+    expect(after?.opponent).toMatch(/\S/);
+    expect(await afterGameOf(db, { ...night, slot: 'DAY' })).toBeUndefined();
+    expect(await afterGameOf(db, { ...night, game: { ...night.game, today: false } })).toBeUndefined();
   });
 });

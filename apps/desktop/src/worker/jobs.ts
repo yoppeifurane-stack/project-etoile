@@ -168,6 +168,7 @@ function demoMatch(job: Extract<WorkerJob, { kind: 'demoMatch' }>): DemoMatchSum
 function settingStatement(key: Extract<WorkerJob, { kind: 'setSetting' }>['key'], value: string) {
   const ok: Record<typeof key, (v: string) => boolean> = {
     passGameDays: (v) => v === '0' || v === '1',
+    pressQuestions: (v) => v === '1' || v === '3',
     fanService: (v) => /^[0-3]$/.test(v),
     romance: (v) => /^[0-2]$/.test(v),
     display: (v) => v === 'FULL' || v === 'MINIMAL',

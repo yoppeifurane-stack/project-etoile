@@ -19,6 +19,8 @@ export const feelTier = (event: FeelEvent): FeelTier => FEEL.events[event].tier;
 
 /** How long a tier's count-up runs (ms). @see docs/06 §3.3 */
 export const countUpMs = (tier: FeelTier): number => FEEL.countUpMs[tier];
+/** How long a main character's cut-in stays (T20-04, `feel.json` cutInMs). @see docs/02 §17.4 */
+export const cutInMs = (): number => FEEL.cutInMs;
 
 /** What a moment did (tests and the screen rules). */
 export interface FeelOut {

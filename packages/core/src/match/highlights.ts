@@ -35,6 +35,15 @@ const TRIES = new Set(['PAT', 'TWO_POINT', 'DEFENSIVE_TWO_POINT']);
 const DOWN_PLAYS = new Set(['RUN', 'PASS']);
 
 /**
+ * A big play (a touchdown, a sack, an interception, `bigYards` or more on a run or a pass): made by
+ * a main character, a highlight (MAIN) and her cut-in (T20-04).
+ * @see docs/02 §17.4
+ */
+export function isBigPlay(p: Pick<HighlightPlay, 'kind' | 'result' | 'yards' | 'scoreType'>, h: Pick<MatchHighlights, 'bigYards'>): boolean {
+  return p.scoreType === 'TOUCHDOWN' || p.result === 'SACK' || p.result === 'INTERCEPTION' || (DOWN_PLAYS.has(p.kind) && p.yards >= h.bigYards);
+}
+
+/**
  * The reason a play is a highlight, the first that holds in `HIGHLIGHT_REASONS` order; none if it
  * is not one. `shown`: the abilities already a highlight in this game (a player's ability is one
  * once a game).
@@ -43,7 +52,7 @@ const DOWN_PLAYS = new Set(['RUN', 'PASS']);
 export function highlightOf(p: HighlightPlay, h: MatchHighlights, shown: ReadonlySet<string> = new Set()): HighlightReason | undefined {
   if (p.scoreType && !TRIES.has(p.scoreType)) return 'SCORE';
   if (p.turnover && p.turnover !== 'DOWNS') return 'TURNOVER';
-  if (p.main && (p.scoreType === 'TOUCHDOWN' || p.result === 'SACK' || p.result === 'INTERCEPTION' || (DOWN_PLAYS.has(p.kind) && p.yards >= h.bigYards))) return 'MAIN';
+  if (p.main && isBigPlay(p, h)) return 'MAIN';
   if (p.abilities.some((a) => (h.abilityRarities as readonly string[]).includes(a.rarity) && !shown.has(a.key))) return 'ABILITY';
   const late = h.late;
   if (DOWN_PLAYS.has(p.kind) && p.period >= late.period && p.clock <= late.clock && Math.abs(p.before.home - p.before.away) <= late.margin && late.downs.includes(p.down)) return 'LATE';

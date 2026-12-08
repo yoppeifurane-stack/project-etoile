@@ -155,3 +155,27 @@ describe('見どころ観戦 (T20-02)', () => {
     expect(await screen.findByRole('button', { name: '後半へ' })).toBeTruthy();
   });
 });
+
+describe("a main character's cut-in (T20-04)", () => {
+  const star = { playerId: 'P7', name: 'Amélie' };
+  it('her big play is a moment; her picture for the feel file’s time, then gone', () => {
+    vi.useFakeTimers();
+    const m = raceMoment([play(1, { kind: 'PASS', result: 'COMPLETE', yards: 40, star })], 0, 1)!;
+    expect(m.star).toEqual(star);
+    render(<RaceFx moment={m} faces={{ P7: face }} clubs={clubs} userSide="HOME" onDone={() => {}} />);
+    expect(screen.getByRole('img', { name: 'Amélieのビッグプレー' })).toBeTruthy();
+    act(() => vi.advanceTimersByTime(800));
+    expect(screen.queryByRole('img', { name: 'Amélieのビッグプレー' })).toBeNull();
+  });
+  it('none with reduced motion', () => {
+    document.documentElement.dataset['motion'] = 'reduce';
+    const m = raceMoment([play(1, { scoreType: 'TOUCHDOWN', star })], 0, 1)!;
+    render(<RaceFx moment={m} faces={{ P7: face }} clubs={clubs} userSide="HOME" onDone={() => {}} />);
+    expect(screen.queryByRole('img', { name: 'Amélieのビッグプレー' })).toBeNull();
+  });
+  it("a main MVP says her own line", () => {
+    const mvp = { playerId: 7, name: 'Amélie B', position: 'QB', side: 'HOME', kind: 'PASS', line: {}, main: true, say: 'みんなで取ったMVPです。', ...face } as MatchMvp;
+    render(<MvpCard mvp={mvp} club={club('HOM')} />);
+    expect(screen.getByText('「みんなで取ったMVPです。」')).toBeTruthy();
+  });
+});

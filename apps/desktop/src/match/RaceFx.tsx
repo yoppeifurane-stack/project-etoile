@@ -7,7 +7,8 @@
  * @see docs/06_ui_ux.md §5, docs/adr/ADR-016-phase12-training-and-rewards.md
  */
 import { reducedMotion } from '../ui/motion/index.tsx';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { cutInMs, feel } from '../ui/feel.ts';
 import type { ClubRef, MatchFace, MatchMvp, PlayView } from '../ipc/protocol.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { FaceRing } from '../ui/game.tsx';
@@ -37,6 +38,8 @@ export interface RaceMoment {
   /** For the band: the side that made the moment (the scorer, the defense). */
   readonly side: 'HOME' | 'AWAY';
   readonly ability?: PlayView['abilities'][number];
+  /** A main character's big play (T20-04): her picture across the field. */
+  readonly star?: NonNullable<PlayView['star']>;
 }
 
 /**
@@ -49,9 +52,9 @@ export function raceMoment(plays: readonly PlayView[], from: number, to: number)
     const p = plays[i]!;
     const flash = flashOf(p);
     const ability = p.abilities[0];
-    if (!flash && !ability) continue;
+    if (!flash && !ability && !p.star) continue;
     const defense = p.offense === 'HOME' ? 'AWAY' : 'HOME';
-    return { key: p.no, flash, side: flash === 'TOUCHDOWN' || !flash ? p.offense : defense, ...(ability ? { ability } : {}) };
+    return { key: p.no, flash, side: flash === 'TOUCHDOWN' || !flash ? p.offense : defense, ...(ability ? { ability } : {}), ...(p.star ? { star: p.star } : {}) };
   }
   return null;
 }
@@ -79,13 +82,22 @@ export function RaceFx({
   onDone: () => void;
 }) {
   const still = reducedMotion();
+  // A main character's cut-in (T20-04): `feel.json` cutInMs long; not with reduced motion.
+  const [starOn, setStarOn] = useState(Boolean(moment.star) && !still);
   useEffect(() => {
     const se = momentSound(moment, userSide);
-    if (se) playSe(se);
+    if (moment.star && !still) feel('star_cutin', se ?? undefined);
+    else if (se) playSe(se);
     const id = setTimeout(onDone, FX_MS);
-    return () => clearTimeout(id);
+    const off = setTimeout(() => setStarOn(false), cutInMs());
+    return () => {
+      clearTimeout(id);
+      clearTimeout(off);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [moment.key]);
+  const star = moment.star;
+  const starFace = star ? faces[star.playerId] : undefined;
   const club = clubs[moment.side];
   const a = moment.ability;
   const face = a ? faces[a.playerId] : undefined;
@@ -94,6 +106,12 @@ export function RaceFx({
       {moment.flash && !still && (
         <div className={`race-flash flash-${moment.flash.toLowerCase()}`} style={{ ['--club' as string]: club.colors.primary }} aria-hidden="true">
           <span>{tk(`match.flash.${moment.flash}`)}</span>
+        </div>
+      )}
+      {star && starOn && (
+        <div className="star-cutin" style={{ ['--club' as string]: clubs[userSide].colors.primary, ['--cutin-ms' as string]: `${cutInMs()}ms` }} role="img" aria-label={t('match.starCutin', { player: star.name })}>
+          {starFace && <PlayerPicture p={starFace} slot="CARD" club={clubs[userSide]} size={120} label={star.name} />}
+          <span className="star-cutin-name">{star.name}</span>
         </div>
       )}
       {a && (
@@ -135,19 +153,26 @@ export function mvpSay(m: MatchMvp): string {
   return tk(`match.mvp.say.${m.kind}.${m.playerId % 3}`);
 }
 
+/** Her pictures without the card's crop: the card shows the MAIN picture (her dress) instead. */
+function withoutCard(art: NonNullable<MatchMvp['art']>): NonNullable<MatchMvp['art']> {
+  const { CARD: _card, ...rest } = art;
+  return rest;
+}
+
 /** The MVP after the game: her picture large, name, position, numbers and a line. */
 export function MvpCard({ mvp, club }: { mvp: MatchMvp; club: Pick<ClubRef, 'colors' | 'abbr'> }) {
   return (
     <div className={`mvp-card${reducedMotion() ? ' still' : ''}`} style={{ ['--club' as string]: club.colors.primary }}>
       <span className="mvp-badge">{t('match.mvp.title')}</span>
-      <PlayerPicture p={mvp} slot="CARD" club={club} size={96} label={mvp.name} />
+      {/* A main character (T20-04): her picture dressed for the game (the MAIN variant over the card's crop). */}
+      <PlayerPicture p={mvp.main && mvp.art?.MAIN ? { ...mvp, art: withoutCard(mvp.art) } : mvp} slot="CARD" club={club} size={96} label={mvp.name} />
       <span className="mvp-body">
         <strong className="mvp-name">{mvp.name}</strong>
         <span className="mvp-pos">
           {club.abbr} {mvp.position}
         </span>
         <span className="mvp-line">{mvpLine(mvp)}</span>
-        <span className="mvp-say">{t('match.mvp.quote', { say: mvpSay(mvp) })}</span>
+        <span className="mvp-say">{t('match.mvp.quote', { say: mvp.say ?? mvpSay(mvp) })}</span>
       </span>
     </div>
   );
