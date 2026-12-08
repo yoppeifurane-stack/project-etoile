@@ -15,9 +15,11 @@ export interface A11yPrefs {
   readonly reduceMotion: boolean;
   /** Enter (and Space) on the stage moves the day on too (T9-07; off: a key never moves the day by mistake). */
   readonly stageEnter: boolean;
+  /** The phone's haptics (T17-05; on by default). Not a motion: 「動きを減らす」 leaves it alone. */
+  readonly vibrate: boolean;
 }
 
-export const DEFAULT_PREFS: A11yPrefs = { text: 'M', zoom: 100, reduceMotion: false, stageEnter: false };
+export const DEFAULT_PREFS: A11yPrefs = { text: 'M', zoom: 100, reduceMotion: false, stageEnter: false, vibrate: true };
 const KEY = 'etoile.a11y';
 
 /** The saved settings, or the defaults (storage can be missing or refuse: a private window). */
@@ -33,6 +35,7 @@ export function loadPrefs(): A11yPrefs {
         : DEFAULT_PREFS.zoom,
       reduceMotion: x.reduceMotion === true,
       stageEnter: x.stageEnter === true,
+      vibrate: x.vibrate !== false,
     };
   } catch {
     return DEFAULT_PREFS;

@@ -30,7 +30,7 @@ describe('the accessibility settings (docs/06 §7)', () => {
     expect(root.dataset['text']).toBe('L');
     expect(root.style.getPropertyValue('--ui-zoom')).toBe('1.3');
     expect(root.dataset['motion']).toBe('reduce');
-    expect(loadPrefs()).toEqual({ text: 'L', zoom: 130, reduceMotion: true, stageEnter: false });
+    expect(loadPrefs()).toEqual({ text: 'L', zoom: 130, reduceMotion: true, stageEnter: false, vibrate: true });
   });
   it('bad or missing storage gives the defaults', () => {
     localStorage.setItem('etoile.a11y', '{"text":"XL","zoom":300}');

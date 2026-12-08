@@ -180,7 +180,8 @@
       "answer_wrong",
       "session_complete",
       "points_spend",
-      "growth_up"
+      "growth_up",
+      "toast"
     ]
   },
   "fx": {

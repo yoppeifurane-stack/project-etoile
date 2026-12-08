@@ -14,6 +14,8 @@ import type { StudyData } from '../ipc/protocol.ts';
 import { browserSaveStore } from '../save-slots/browser-store.ts';
 import { learningApi, type LearningApi } from './api.ts';
 import { StudySession, type StudyApi } from './StudyTogether.tsx';
+import { hapticsAsked, setHapticBackend } from '../haptics.ts';
+import { currentSe } from '../stage/audio.ts';
 import { Vocabulary, type Voice } from './Vocabulary.tsx';
 
 const require = createRequire(import.meta.url);
@@ -245,5 +247,84 @@ describe('the session (docs/02 §10.13)', () => {
       [queue[0]!.cardId, 'CORRECT'],
       [queue[1]!.cardId, 'CORRECT'],
     ]);
+  });
+});
+
+describe('the effects (T17-05, docs/06 §4.15)', () => {
+  let animate: ReturnType<typeof vi.fn>;
+  beforeEach(() => {
+    animate = vi.fn();
+    (HTMLElement.prototype as unknown as { animate: unknown }).animate = animate;
+    setHapticBackend(async () => undefined);
+  });
+  afterEach(() => {
+    delete (HTMLElement.prototype as unknown as { animate?: unknown }).animate;
+    delete document.documentElement.dataset['motion'];
+    setHapticBackend(null);
+  });
+  const durations = () => animate.mock.calls.map((c) => (c[1] as { duration: number }).duration);
+  const shot = () => document.querySelector('.study-shot')!;
+  const glass = () => Number(document.querySelector('.study-gauge')!.getAttribute('aria-valuenow'));
+
+  it('only the photo shakes: small on a right answer, a sway on a wrong one, big with a run of 5; the phone buzzes', async () => {
+    const api = await learning();
+    const { lib } = await photos();
+    const { queue, items } = await session(api, lib, 9);
+    await answer(items, queue[0]!, true);
+    expect(durations()).toEqual([150]);
+    expect(animate.mock.instances[0]).toBe(shot());
+    expect(hapticsAsked()).toEqual(['RIGHT']);
+    expect(glass()).toBe(1);
+    await answer(items, queue[1]!, false);
+    expect(durations()).toEqual([150, 400]);
+    expect(hapticsAsked()).toEqual(['RIGHT']);
+    expect(glass()).toBe(1);
+    // Five in a row: big, a strong buzz, the flash.
+    for (let i = 2; i < 7; i++) await answer(items, queue[i]!, true);
+    expect(durations().slice(2)).toContain(300);
+    expect(durations()[durations().length - 1]).toBe(300);
+    expect(hapticsAsked()[hapticsAsked().length - 1]).toBe('STRONG');
+    expect(document.querySelector('.study-flash')).not.toBeNull();
+    expect(glass()).toBe(6);
+    // The words never move.
+    expect(document.querySelector('.study-glass')!.closest('.study-shot')).toBeNull();
+  });
+
+  it('the toast: the glass sound, a success buzz, the confetti; a tap still goes on', async () => {
+    const api = await learning();
+    const { lib } = await photos();
+    const { queue, items } = await session(api, lib, 1);
+    await answer(items, queue[0]!, true);
+    const toast = await screen.findByRole('button', { name: '乾杯！' });
+    expect(currentSe()).toBe('toast');
+    expect(hapticsAsked()).toContain('TOAST');
+    expect(document.querySelectorAll('.study-confetti > i').length).toBeGreaterThan(20);
+    expect(glass()).toBe(1);
+    fireEvent.click(toast);
+    await screen.findByRole('button', { name: '次へ' });
+    expect(document.querySelector('.study-confetti')).toBeNull();
+  });
+
+  it('「動きを減らす」: no shake, no confetti; the buzz follows 「振動」 alone', async () => {
+    document.documentElement.dataset['motion'] = 'reduce';
+    const api = await learning();
+    const { lib } = await photos();
+    const { queue, items } = await session(api, lib, 1);
+    await answer(items, queue[0]!, true);
+    await screen.findByRole('button', { name: '乾杯！' });
+    expect(animate).not.toHaveBeenCalled();
+    expect(document.querySelector('.study-confetti')).toBeNull();
+    expect(hapticsAsked()).toEqual(['RIGHT', 'TOAST']);
+  });
+
+  it('「振動」 off: no buzz', async () => {
+    localStorage.setItem('etoile.a11y', JSON.stringify({ vibrate: false }));
+    const api = await learning();
+    const { lib } = await photos();
+    const { queue, items } = await session(api, lib, 1);
+    await answer(items, queue[0]!, true);
+    await screen.findByRole('button', { name: '乾杯！' });
+    expect(hapticsAsked()).toEqual([]);
+    expect(durations()).toEqual([150]);
   });
 });

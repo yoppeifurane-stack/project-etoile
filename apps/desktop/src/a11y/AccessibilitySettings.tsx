@@ -42,6 +42,7 @@ export function AccessibilitySettings() {
         onChange={(z) => set({ zoom: Number(z) })}
       />
       <Toggle label={t('a11y.motion')} checked={p.reduceMotion} onChange={(reduceMotion) => set({ reduceMotion })} />
+      <Toggle label={t('a11y.vibrate')} checked={p.vibrate} onChange={(vibrate) => set({ vibrate })} />
       <Toggle label={t('a11y.stageEnter')} checked={p.stageEnter} onChange={(stageEnter) => set({ stageEnter })} />
       <p className="help">{t('a11y.note')}</p>
     </fieldset>

@@ -2886,26 +2886,95 @@
     opacity: 0;
   }
 }
+.study-shot {
+  position: absolute;
+  inset: 0;
+}
 .study-gauge {
   position: absolute;
-  top: 22%;
-  right: 10px;
+  top: 20%;
+  right: 4px;
   z-index: 3;
-  display: flex;
-  align-items: flex-end;
-  width: 16px;
-  height: 34%;
-  overflow: hidden;
-  border: 2px solid rgba(255, 255, 255, 0.85);
-  border-radius: 8px 8px 12px 12px;
-  background: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 0 8px rgba(0, 0, 0, 0.35);
+  width: 26px;
+  height: 38%;
+  filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.45));
 }
-.study-gauge > span {
+.study-gauge > svg {
   display: block;
   width: 100%;
-  background: linear-gradient(#fff3c4, #f0bf45);
-  transition: height 0.4s ease;
+  height: 100%;
+}
+.study-glass-bowl {
+  fill: rgba(255, 255, 255, 0.14);
+}
+.study-glass-edge {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 1.2;
+}
+.study-glass-wine {
+  fill: #f2c95a;
+  transition: y 0.5s ease;
+}
+.study-bubbles circle {
+  fill: rgba(255, 255, 255, 0.85);
+  animation: study-rise 1.8s ease-in infinite;
+}
+@keyframes study-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-50px);
+  }
+}
+/* The toast's confetti (T17-05): gold pieces fall, bubbles rise, over the whole screen for 1.5s. */
+.study-confetti {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  overflow: hidden;
+  pointer-events: none;
+}
+.study-confetti > i {
+  position: absolute;
+  display: block;
+}
+.study-confetti > i.gold {
+  top: -4%;
+  background: linear-gradient(135deg, #fff1b8, #e0a92e);
+  animation: study-fall 1.5s ease-in both;
+}
+.study-confetti > i.bubble {
+  bottom: -4%;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  animation: study-up 1.5s ease-out both;
+}
+@keyframes study-fall {
+  from {
+    transform: translateY(0) rotate(0);
+  }
+  to {
+    opacity: 0.2;
+    transform: translateY(110vh) rotate(var(--turn, 180deg));
+  }
+}
+@keyframes study-up {
+  from {
+    opacity: 0.9;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-105vh);
+  }
 }
 .study-side {
   position: absolute;
@@ -3079,11 +3148,17 @@
 :root[data-motion='reduce'] .study-toast-word {
   animation: none;
 }
+:root[data-motion='reduce'] .study-bubbles,
+:root[data-motion='reduce'] .study-confetti {
+  display: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .study-photo {
     animation: study-fade-in 0.4s ease both;
   }
-  .study-flash {
+  .study-flash,
+  .study-bubbles,
+  .study-confetti {
     display: none;
   }
 }

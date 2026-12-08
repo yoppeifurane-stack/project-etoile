@@ -23,6 +23,7 @@ export const SE_NAMES = [
   'cutin',
   'touchdown',
   'win',
+  'toast',
 ] as const;
 export type SeName = (typeof SE_NAMES)[number];
 
@@ -116,6 +117,14 @@ export const SE_RECIPES: Readonly<Record<SeName, readonly Tone[]>> = {
     note('triangle', C6, 0.72, 0.7, 0.12),
     note('triangle', D5, 0.72, 0.7, 0.06),
   ],
+  // The study's toast (T17-05): two glasses clink — two high bright pings and a shimmer that rings on.
+  toast: [
+    { wave: 'noise', freq: 7000, to: 4000, at: 0, dur: 0.03, gain: 0.12 },
+    note('sine', 2637, 0, 0.6, 0.18),
+    note('sine', 3951, 0.005, 0.5, 0.1),
+    note('sine', 2793, 0.09, 0.7, 0.14),
+    note('sine', 5274, 0.1, 0.35, 0.05),
+  ],
 };
 
 /** The effect a scene's jingle stands for (`content/assets/vocabulary.json`), when it has no file. */
@@ -129,6 +138,7 @@ export const JINGLE_SE: Readonly<Partial<Record<string, SeName>>> = {
   growth_up: 'up',
   level_up: 'rankup',
   session_complete: 'point',
+  toast: 'toast',
 };
 
 /** The jingle an effect gives way to when that jingle has a file. */
@@ -140,6 +150,7 @@ export const SE_JINGLE: Readonly<Partial<Record<SeName, string>>> = {
   point: 'points_spend',
   up: 'growth_up',
   rankup: 'level_up',
+  toast: 'toast',
 };
 
 /** Whether a name is one of the effects. */
