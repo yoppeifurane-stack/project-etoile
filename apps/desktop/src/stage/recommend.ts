@@ -4,7 +4,7 @@
  * `todayRecommendation`; the tiles' previews come from the same `actionPreview`.
  * @see docs/02_gdd.md §17.1
  */
-import { actionPreview, todayRecommendation, type ActionPreview, type PreviewAction, type RecommendConfig, type Recommendation, type RecommendState } from '@etoile/core';
+import { actionPreview, talkPreview, todayRecommendation, type ActionPreview, type PreviewAction, type RecommendConfig, type Recommendation, type RecommendState } from '@etoile/core';
 import relationshipJson from '../../../../content/relationship.json';
 import datesJson from '../../../../content/dates.json';
 import type { StageData } from '../ipc/protocol.ts';
@@ -16,6 +16,7 @@ export const RECOMMEND_CONFIG: RecommendConfig = {
   affinity: relationshipJson.affinity,
   topicCosts: relationshipJson.topicCosts,
   talkBase: relationshipJson.talkBase,
+  shortTalkFactor: relationshipJson.shortTalk.affinityFactor,
   coachingBase: relationshipJson.coachingBase,
   outing: datesJson.affinity.GOOD as 'S' | 'M' | 'L',
   nearLevelUp: relationshipJson.recommend.nearLevelUp,
@@ -46,6 +47,7 @@ export function recommendState(data: StageData, topics: { readonly held: number;
     ...(ch && ch.level !== undefined ? { stage: { playerId: ch.playerId, name: ch.name, points: ch.points ?? 0, level: ch.level, main: true } } : {}),
     partners: (data.outing?.partners ?? []).map((p) => ({ playerId: p.playerId, name: p.name, points: p.points ?? 0, level: p.level, main: p.unique, ...(p.away ? { away: true } : {}) })),
     ...(topics ? { topics } : {}),
+    ...(data.shortTalk ? { shortTalk: data.shortTalk } : {}),
     ...(data.team ? { fatigue: data.team.fatigue } : {}),
     ...(data.settings.display === 'MINIMAL' ? { minimal: true } : {}),
   };
@@ -56,14 +58,19 @@ export function homeRecommendation(data: StageData, topics: { readonly held: num
   return todayRecommendation(recommendState(data, topics, watchable), RECOMMEND_CONFIG);
 }
 
-/** A tile's preview (the same function as the recommendation's). @see docs/06 §3.3 */
-export function tilePreview(a: PreviewAction, gated: boolean): ActionPreview {
-  return actionPreview(a, RECOMMEND_CONFIG, gated);
+/**
+ * A tile's preview (the same function as the recommendation's). A talk's is the short talk's when
+ * the topics are short and today's is left (T19-04). `held`: the topics held (absent without learning.db).
+ * @see docs/06 §3.3
+ */
+export function tilePreview(a: PreviewAction, held: number | undefined, shortTalk?: StageData['shortTalk']): ActionPreview {
+  return a === 'TALK' ? talkPreview(RECOMMEND_CONFIG, held, shortTalk) : actionPreview(a, RECOMMEND_CONFIG, held !== undefined);
 }
 
-/** The preview's words, short: 「話題 1」「親密 小」「コツ」. */
+/** The preview's words, short: 「話題 1」「親密 小」「コツ」「今日の短い会話 1/1」. */
 export function previewWords(p: ActionPreview): string[] {
   return [
+    ...(p.short ? [t('home.pv.short', { left: p.short.left, perDay: p.short.perDay })] : []),
     ...(p.topics > 0 ? [t('topics.cost', { n: p.topics })] : []),
     ...(p.affinity ? [t(`home.pv.affinity.${p.affinity}` as MessageKey)] : []),
     ...(p.knack ? [t('home.pv.knack')] : []),

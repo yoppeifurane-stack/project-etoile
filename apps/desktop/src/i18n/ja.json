@@ -2581,6 +2581,7 @@
   "home.pv.affinity.M": "♡中",
   "home.pv.affinity.L": "♡大",
   "home.pv.knack": "コツ",
+  "home.pv.short": "今日の短い会話 {left}/{perDay}",
   "learn.dayWallet": "今日 +{n}/{cap}・財布 {pt}ポイント",
   "learn.etoile": "エトワール {n}"
 }

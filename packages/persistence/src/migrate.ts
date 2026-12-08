@@ -42,6 +42,7 @@ import { MIGRATION_0034 } from './migrations/0034_liked_topic.ts';
 import { MIGRATION_0035 } from './migrations/0035_press.ts';
 import { MIGRATION_0036 } from './migrations/0036_season_goals.ts';
 import { MIGRATION_0037 } from './migrations/0037_club_chapters.ts';
+import { MIGRATION_0038 } from './migrations/0038_short_talk.ts';
 
 /** Migrations in order; index + 1 is the version each one brings. */
 export const MIGRATIONS: readonly (readonly string[])[] = [
@@ -82,6 +83,7 @@ export const MIGRATIONS: readonly (readonly string[])[] = [
   MIGRATION_0035,
   MIGRATION_0036,
   MIGRATION_0037,
+  MIGRATION_0038,
 ];
 
 /**

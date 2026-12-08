@@ -60,7 +60,7 @@ const rightRate = Number(arg('right', '0.8'));
 /**
  * The learning models (ADR-021, T15-10, docs/05 §13): graded right answers an in-game week, spread
  * over its days (one session a day); every `perTopic` a topic (at most `cap`), and an action costs
- * its topics (`relationship.json` topicCosts) — without them the GM rests. A locked scene is opened
+ * its topics (`relationship.json` topicCosts) — without them today's short talk (T19-04), else a rest. A locked scene is opened
  * on a day with study, else it becomes a letter (not read). Messages come every `every` answers.
  * Absent: the earlier runs (topics not counted; `--open`, `--answers` as given).
  */
@@ -135,6 +135,8 @@ interface Year {
   /** The learning model (T15-10): topics got and used, and the actions given up for want of them. */
   topicsGot: number;
   topicsUsed: number;
+  /** Short talks without topics in place of a rest (T19-04). */
+  shortTalks: number;
   short: number;
   datingStarted: number;
   lovers: number;
@@ -234,10 +236,7 @@ const learn = { answers: 0, progress: 0, topics: 0 };
 /** Pays an action's topics in the model (always yes without it); no: the GM rests. */
 const pay = (action: keyof typeof costs): boolean => {
   if (rightPerWeek < 0) return true;
-  if (learn.topics < costs[action]) {
-    if (y) y.short++;
-    return false;
-  }
+  if (learn.topics < costs[action]) return false;
   learn.topics -= costs[action];
   if (y) y.topicsUsed += costs[action];
   return true;
@@ -254,7 +253,7 @@ for (;;) {
       y.levels = await levels();
       y.club = await club(y.year);
     }
-    y = { year: cal.year, events: 0, byKind: new Map(), byTrigger: new Map(), seasonDays: 0, seasonEvents: 0, offDays: 0, offEvents: 0, newSeen: 0, slotMs: [], knacks: 0, confessions: 0, venues: 0, opened: 0, left: 0, messages: 0, messagesRight: 0, promisesMade: 0, promisesKept: 0, topicsGot: 0, topicsUsed: 0, short: 0, club: { wins: 0, losses: 0, ovr: 0, league: 0 }, datingStarted: 0, lovers: 0, anniversaries: 0, friendship: 0, levels: new Map() };
+    y = { year: cal.year, events: 0, byKind: new Map(), byTrigger: new Map(), seasonDays: 0, seasonEvents: 0, offDays: 0, offEvents: 0, newSeen: 0, slotMs: [], knacks: 0, confessions: 0, venues: 0, opened: 0, left: 0, messages: 0, messagesRight: 0, promisesMade: 0, promisesKept: 0, topicsGot: 0, topicsUsed: 0, short: 0, shortTalks: 0, club: { wins: 0, losses: 0, ovr: 0, league: 0 }, datingStarted: 0, lovers: 0, anniversaries: 0, friendship: 0, levels: new Map() };
     years.push(y);
     console.log(`year ${cal.year} (${((performance.now() - t0) / 1000).toFixed(0)}s)`);
   }
@@ -386,8 +385,20 @@ for (;;) {
     const invites = [...(s.venues?.facility ?? []), ...(s.venues?.outside ?? [])].flatMap((v) => (v.locked ? [] : v.present.filter((p) => p.invites).map((p) => ({ venue: v.id, partner: p.playerId }))));
     // What the GM would do; without its topics (the model), a rest.
     const want = venuesOn && u >= 0.7 && invites.length ? 'VENUE' : u < 0.7 && s.outing?.partners.some((p) => !p.away) && u >= 0.55 ? 'OUTING' : u < 0.85 ? (u < 0.55 ? 'TALK' : 'COACHING') : 'REST';
-    if (want !== 'REST' && !pay(want)) await job<DayData>({ kind: 'advanceDay', action: 'REST' });
-    else if (want === 'VENUE') {
+    if (want !== 'REST' && !pay(want)) {
+      // Without its topics: today's short talk (T19-04, docs/02 §17.2) when it is left, else a rest.
+      if ((s.shortTalk?.left ?? 0) > 0 && s.character) {
+        const r = await job<ActionData>({ kind: 'stageAction', action: 'TALK', short: true });
+        y.shortTalks++;
+        if (r.event) {
+          count(r.event, cal.phase, cal.date);
+          await play(r.event, cal.date);
+        }
+      } else {
+        y.short++;
+        await job<DayData>({ kind: 'advanceDay', action: 'REST' });
+      }
+    } else if (want === 'VENUE') {
       const pick = invites[Math.floor(unit('venue', cal.date, cal.slot) * invites.length)]!;
       const r = await job<ActionData>({ kind: 'visitVenue', ...pick });
       y.venues++;
@@ -485,7 +496,7 @@ const storyRows = mains.map((id) => {
 });
 const never = c.events.filter((e) => !seen.has(e.id)).map((e) => e.id);
 const romanceRows = years.map((x) => [String(x.year), String(x.confessions), String(x.datingStarted), String(x.lovers), String(x.anniversaries), String(x.friendship), String(x.venues)]);
-const topicRows = years.map((x) => [String(x.year), String(x.topicsGot), String(x.topicsUsed), String(x.short)]);
+const topicRows = years.map((x) => [String(x.year), String(x.topicsGot), String(x.topicsUsed), String(x.shortTalks), String(x.short)]);
 const clubRows = years.map((x) => [String(x.year), `${x.club.wins}-${x.club.losses}`, x.club.ovr.toFixed(1), x.club.league.toFixed(1), (x.club.ovr - x.club.league).toFixed(1), String(x.knacks)]);
 const lockedRows = years.map((x) => [String(x.year), String(x.opened), String(x.left)]);
 const messageRows = years.map((x) => [String(x.year), String(x.messages), String(x.messagesRight), String(x.promisesMade), String(x.promisesKept)]);
@@ -504,9 +515,9 @@ const text = [
   '',
   rightPerWeek < 0
     ? 'No model (`--learn`): actions need no topics.'
-    : `\`--learn ${learnArg}\`: ${rightPerWeek} graded right answers an in-game week (one session a day, ${Math.round(CARD_RIGHT * 100)}% of the cards right); a topic every ${topicRule.perTopic}, at most ${topicRule.cap}; costs talk ${costs.TALK} / session ${costs.COACHING} / outing ${costs.OUTING} / intimate spot ${costs.VENUE}. Short: actions the GM wanted and gave up (a rest).`,
+    : `\`--learn ${learnArg}\`: ${rightPerWeek} graded right answers an in-game week (one session a day, ${Math.round(CARD_RIGHT * 100)}% of the cards right); a topic every ${topicRule.perTopic}, at most ${topicRule.cap}; costs talk ${costs.TALK} / session ${costs.COACHING} / outing ${costs.OUTING} / intimate spot ${costs.VENUE}. Short talks: actions the GM wanted without their topics, taken as today's short talk (T19-04); rests: the rest given up for want of topics.`,
   '',
-  rightPerWeek < 0 ? '' : mdTable(['year', 'topics got', 'topics used', 'short (rests)'], topicRows),
+  rightPerWeek < 0 ? '' : mdTable(['year', 'topics got', 'topics used', 'short talks', 'short (rests)'], topicRows),
   '',
   '## The club (T15-10)',
   '',

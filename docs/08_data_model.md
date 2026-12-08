@@ -819,6 +819,7 @@ CREATE TABLE album_seen (
   - `press_conferences`（game_id を主キーに・date・correct（0〜3）・popularity・skipped）：1試合1回。T15-09。
 - **目標の背骨（Phase 19、ADR-025 A、`02` §17.1）**：
   - `club_chapters`（マイグレーション 0037。chapter（主キー、`OPENING`／`FIRST_WIN`／`RIVAL`／`PLAYOFF`／`BOWL`、CHECK）・year・date（着いた日）・shown（ホームで儀式を見たら1））：拡張球団の物語の章。1つの章は1回だけ。宿敵は `game_settings` の `chapter.rival`。章の絵は `memorial_art` の `CHAPTER:OPENING`・`CHAPTER:RIVAL`（ほかの章は既存の記念絵）。T19-02。
+  - `pending_event.short`（マイグレーション 0038、0／1）：話題なしの短い会話で引いたイベント（親密度などを1段小さく）。その日の短い会話の数は `game_settings` の `shortTalk.day`（`日付|回数`）。T19-04。
   - `season_goals`（マイグレーション 0036。year（主キー）・tier（`WINS3`／`WINNING`／`PLAYOFF`／`DIVISION`／`BOWL`）・result（`MET`／`MISSED`、CHECK、NULL＝進行中）・met_turn（果たしたターン）・playoffs（その季にプレーオフに出たか、年の変わり目に入れる）・rewarded（ご褒美を入れたら1）・shown（ホームで儀式を見たら1））：今季の目標。T19-01。前の版のセーブは、最初に読んだときに今季の行を作る（何季目かで段を決める）。記念絵は `memorial_art` の `GOAL:<year>`（列 `kind` の CHECK は変えず、キーの頭で種類を持つ。T7-17 と同じ）。
 
 ## 10. 表彰・記録・ニュース

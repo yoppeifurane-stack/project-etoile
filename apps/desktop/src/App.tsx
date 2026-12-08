@@ -48,7 +48,8 @@ import { CollabArtContext, collabKeys } from './learning/CollabSheet.tsx';
 const VOICE: Voice = { available: audioAvailable, speak: (text) => speak(text) };
 import { ClubName } from './screens/ClubName.tsx';
 import { CharacterSettings } from './screens/CharacterSettings.tsx';
-import { DIFFICULTIES } from '@etoile/core';
+import { DIFFICULTIES, talkIsShort } from '@etoile/core';
+import { RECOMMEND_CONFIG } from './stage/recommend.ts';
 import { Stage, StagePicture } from './stage/Stage.tsx';
 import { EventPlayer, eventFigure } from './stage/EventPlayer.tsx';
 import { Characters } from './characters/Characters.tsx';
@@ -569,6 +570,8 @@ export function App({
       setTopics(s);
       const cost = TOPIC_COSTS[action];
       if (s.held.length >= cost) return go();
+      // The short talk without topics (T19-04, docs/02 §17.2): once a day instead of 「あと n 問」.
+      if (action === 'TALK' && talkIsShort(s.held.length, RECOMMEND_CONFIG, stage?.shortTalk)) return go();
       const today = await learning.today(false);
       const way: ShortWay = today.due.length + today.fresh.length > 0 ? 'STUDY' : 'ADD_NEW';
       setTopicFlow({ step: 'SHEET', action, toGo: answersToGo({ progress: s.progress, held: s.held.length }, cost, learningNumbers.topics), way, go });
@@ -579,7 +582,7 @@ export function App({
    * An action that uses topics: they are used first in learning.db, and given back when the game
    * refuses the action (ADR-021: no two-phase spend). Without learning.db, none are used.
    */
-  const spend = (action: TopicAction, job: (genre?: string) => Promise<ActionData>, partner?: string) => {
+  const spend = (action: TopicAction, job: (genre?: string, short?: boolean) => Promise<ActionData>, partner?: string) => {
     const go = (first?: number) =>
       act(async () => {
         const used = learning ? await learning.useTopics(TOPIC_COSTS[action], action, await gameKey(store!.executor), first) : null;
@@ -602,6 +605,14 @@ export function App({
     }
     void (async () => {
       const s = await learning.topics();
+      // The short talk (T19-04): no topic used; the same check as the tile's preview.
+      if (action === 'TALK' && talkIsShort(s.held.length, RECOMMEND_CONFIG, stage?.shortTalk)) {
+        act(async () => {
+          topicWords.current = [];
+          return job(undefined, true);
+        });
+        return;
+      }
       if (s.held.length < 2 || new Set(s.held.map((x) => x.genre ?? '')).size < 2) {
         go();
         return;
@@ -953,7 +964,7 @@ export function App({
                   ? {
                       onTalk: () => {
                         setScreen({ name: 'game', section: 'DASHBOARD' });
-                        spend('TALK', async (genre) => (await jobs.run({ kind: 'stageAction', action: 'TALK', partner: p.id, ...(genre ? { genre } : {}) })).data, p.id);
+                        spend('TALK', async (genre, short) => (await jobs.run({ kind: 'stageAction', action: 'TALK', partner: p.id, ...(genre ? { genre } : {}), ...(short ? { short } : {}) })).data, p.id);
                       },
                     }
                   : {})}
@@ -1351,7 +1362,7 @@ export function App({
                     target === 'DASHBOARD_DETAIL' ? setScreen({ name: 'game', section: 'DASHBOARD', sub: 'detail' }) : go(target)
                   }
                   outcome={outcome}
-                  onAction={(action) => spend(action, async (genre) => (await jobs.run({ kind: 'stageAction', action, ...(genre && action === 'TALK' ? { genre } : {}) })).data)}
+                  onAction={(action) => spend(action, async (genre, short) => (await jobs.run({ kind: 'stageAction', action, ...(genre && action === 'TALK' ? { genre } : {}), ...(short && action === 'TALK' ? { short } : {}) })).data)}
                   onOuting={(partner, spot) => spend('OUTING', async (genre) => (await jobs.run({ kind: 'stageAction', action: 'OUTING', partner, spot, ...(genre ? { genre } : {}) })).data, partner)}
                   onVenue={(venue, partner) => spend('VENUE', async () => (await jobs.run({ kind: 'visitVenue', venue, partner })).data)}
                   topics={topicGate}

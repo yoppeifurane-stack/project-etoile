@@ -8,6 +8,7 @@ const rel = RelationshipSchema.parse({
   levels: [20, 50, 100, 170],
   affinity: { S: 2, M: 4, L: 8 },
   talkBase: 2,
+  shortTalk: { perDay: 1, affinityFactor: 0.5 },
   recommend: { nearLevelUp: 8, restFatigue: 60 },
   coachingBase: 1,
   morale: { S: 2, M: 4, L: 8 },
@@ -215,6 +216,17 @@ describe('the least character layer (T6-12, docs/02 §14.1)', () => {
     assert.equal(pickEvent([daily], ctx({ trigger: 'AUTO', minimal: true }), rel), undefined);
     assert.equal(pickEvent([daily, practice], ctx({ trigger: 'AUTO', minimal: true }), rel)?.event.id, 'p');
     assert.ok(pickEvent([daily], ctx({ trigger: 'AUTO' }), rel));
+  });
+});
+
+describe('the short talk (T19-04, docs/02 §17.2)', () => {
+  it('no story chapter and no route event; the dailies as they are', () => {
+    const daily = ev({ id: 'd', cast: [{ role: 'A', where: {} }] });
+    const story = ev({ id: 's', kind: 'STORY', cast: [{ role: 'A', where: {} }] });
+    const route = ev({ id: 'r', romance: 1, cast: [{ role: 'A', where: {} }] });
+    assert.equal(pickEvent([story, route], ctx({ short: true }), rel), undefined);
+    assert.equal(pickEvent([daily, story, route], ctx({ short: true }), rel)?.event.id, 'd');
+    assert.ok(pickEvent([story], ctx(), rel), 'a talk on a topic starts it');
   });
 });
 

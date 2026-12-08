@@ -1,13 +1,14 @@
 /** T18-03: today's recommendation — the order of docs/02 §17.1, determinism, the previews. */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { actionPreview, affinityToNext, todayRecommendation, type RecommendConfig, type RecommendPartner, type RecommendState } from '../src/stage/recommend.ts';
+import { actionPreview, affinityToNext, talkIsShort, talkPreview, todayRecommendation, type RecommendConfig, type RecommendPartner, type RecommendState } from '../src/stage/recommend.ts';
 
 const cfg: RecommendConfig = {
   levels: [20, 50, 100, 170],
   affinity: { S: 2, M: 4, L: 8 },
   topicCosts: { TALK: 1, COACHING: 1, OUTING: 2, VENUE: 3 },
   talkBase: 2,
+  shortTalkFactor: 0.5,
   coachingBase: 1,
   outing: 'M',
   nearLevelUp: 8,
@@ -105,5 +106,20 @@ describe('todayRecommendation (T18-03, docs/02 §17.1)', () => {
 
   it('out of an action slot the next stop is recommended with its own reason', () => {
     assert.deepEqual(todayRecommendation({ ...base, actionSlot: false, fatigue: 99 }, cfg), { kind: 'NEXT', preview: { topics: 0 }, reason: 'NEXT' });
+  });
+
+  it('the short talk (T19-04): only when the topics are short and today’s is left; a talk on a topic first', () => {
+    const one = { left: 1, perDay: 1 };
+    assert.equal(talkIsShort(0, cfg, one), true);
+    assert.equal(talkIsShort(1, cfg, one), false, 'a topic held: the talk on it');
+    assert.equal(talkIsShort(0, cfg, { left: 0 }), false, 'used today');
+    assert.equal(talkIsShort(undefined, cfg, one), false, 'no learning.db: no topics needed');
+    assert.deepEqual(talkPreview(cfg, 0, one), { topics: 0, affinity: 'S', short: one });
+    assert.deepEqual(talkPreview(cfg, 2, one), actionPreview('TALK', cfg, true));
+    // Near her level with no topic: the short talk is recommended, with its own preview.
+    const rec = todayRecommendation({ ...base, topics: { held: 0, cardsLeft: 0 }, shortTalk: one, stage: eva }, cfg);
+    assert.equal(rec.kind, 'TALK');
+    assert.deepEqual(rec.preview, talkPreview(cfg, 0, one));
+    assert.notEqual(todayRecommendation({ ...base, topics: { held: 0, cardsLeft: 0 }, shortTalk: { left: 0, perDay: 1 }, stage: eva }, cfg).kind, 'TALK');
   });
 });

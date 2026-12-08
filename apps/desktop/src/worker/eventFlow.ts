@@ -13,6 +13,7 @@ import { keepPromise } from './messages.ts';
 import { advanceDay, calendarData } from './day.ts';
 import { addAffinity, castView, drawEvent, eventView, fill, likedLine, plainAction, resolveEvent } from './events.ts';
 import { stageData } from './stage.ts';
+import { shortTalkPoints, useShortTalk } from './shortTalk.ts';
 
 /** @see docs/02 §11.4, §11.9 */
 export async function stageAction(
@@ -22,9 +23,13 @@ export async function stageAction(
   spot?: string,
   promise?: number,
   genre?: string,
+  /** A short talk without topics (T19-04, docs/02 §17.2): once a day, half the affinity, no chapter. */
+  short = false,
 ): Promise<ActionData> {
   const calendar = await calendarData(db);
   if (!calendar.actionSlot) throw new Error('not a slot for an action');
+  if (short && action !== 'TALK') throw new Error('only a talk can be short');
+  if (short) await useShortTalk(db, calendar.date);
   if (action === 'OUTING') {
     if (!partner || !spot) throw new Error('an outing needs a partner and a spot');
     return outing(db, partner, spot, promise, genre);
@@ -33,11 +38,11 @@ export async function stageAction(
   // The GM's first talk (ADR-011): from now on the stage is drawn, the lead no longer kept on it.
   if (action === 'TALK') await db.execBatch([{ sql: "INSERT OR IGNORE INTO story_flags (scope, flag, value) VALUES ('GLOBAL', 'first_talk', 1)", params: [] }]);
   // A talk on a topic of a genre she likes (T15-08): 「話が合う」, her affinity a size larger.
-  const liked = action === 'TALK' && who ? await likesGenre(db, who, genre) : false;
-  const pick = await drawEvent(db, calendar, action, who, undefined, liked);
+  const liked = action === 'TALK' && who && !short ? await likesGenre(db, who, genre) : false;
+  const pick = await drawEvent(db, calendar, action, who, undefined, liked, short);
   if (pick) return { event: await eventView(db, pick.event, pick.cast, undefined, liked) };
   const rel = content().relationship;
-  const base = action === 'TALK' ? rel.talkBase : rel.coachingBase;
+  const base = short ? shortTalkPoints() : action === 'TALK' ? rel.talkBase : rel.coachingBase;
   const plain = who ? await plainAction(db, who, liked ? largerPoints(base, rel) : base) : { reply: [], refused: false, lines: [] };
   const outcome = liked && who ? { ...plain, reply: [likedLine(await castView(db, { A: who }), calendar.date), ...plain.reply] } : plain;
   return { outcome, day: await advanceDay(db, action) };

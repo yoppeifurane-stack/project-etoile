@@ -263,6 +263,12 @@ export const RelationshipSchema = z.strictObject({
   /** A talk or a session without an event still gives this much. */
   talkBase: z.number().int().min(0),
   /**
+   * The short talk without topics (T19-04, ADR-025 B, docs/02 §17.2, 【仮決定】): how many an
+   * in-game day, and its affinity as a part of a talk on a topic (a talk's `talkBase`, an event's
+   * affinity a size smaller). No story or route chapter starts in it.
+   */
+  shortTalk: z.strictObject({ perDay: z.number().int().min(0), affinityFactor: z.number().min(0).max(1) }),
+  /**
    * The home's recommendation (T18-03, docs/02 §17.1): a level-up is near within `nearLevelUp`
    * affinity points; the squad's mean fatigue from `restFatigue` asks for rest.
    */
