@@ -131,6 +131,17 @@ export class SceneDirector {
     else this.audio?.se?.(name);
   }
 
+  /**
+   * A moment's jingle event (T18-01, `content/ui/feel.json`): the user's or the game's file when there
+   * is one, else the synthesized effect it stands for (`JINGLE_SE`), else a tap.
+   * @see docs/06_ui_ux.md §3.3
+   */
+  soundEvent(key: string): void {
+    const e = this.provider.has('jingle', key) ? this.provider.one('jingle', key) : undefined;
+    if (e) this.audio?.jingle({ key, url: this.provider.url(e.file), file: e.file });
+    else this.audio?.se?.(JINGLE_SE[key] ?? 'tap');
+  }
+
   /** The screen turned (or the window changed shape): the background is chosen again for it (AS-12). */
   setScreen(screen: Orientation): void {
     if (screen === this.screen) return;

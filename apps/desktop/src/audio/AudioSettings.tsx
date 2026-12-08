@@ -38,6 +38,7 @@ export function AudioSettings() {
       ))}
       {/* T12-16: a toggle instead of a checkbox. */}
       <Toggle label={t('audio.mute')} checked={v.muted} onChange={(muted) => change({ ...v, muted })} />
+      <Toggle label={t('audio.tap')} note={t('audio.tapNote')} checked={v.tap} onChange={(tap) => change({ ...v, tap })} />
       <p className="hint">{t('audio.note')}</p>
     </fieldset>
   );

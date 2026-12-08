@@ -181,7 +181,11 @@
       "session_complete",
       "points_spend",
       "growth_up",
-      "toast"
+      "toast",
+      "topic_gain",
+      "streak",
+      "goal_complete",
+      "chapter"
     ]
   },
   "fx": {

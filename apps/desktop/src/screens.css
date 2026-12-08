@@ -2936,7 +2936,8 @@
     transform: scale(1.08);
   }
 }
-.study-flash {
+.study-flash,
+.fx-flash {
   position: absolute;
   inset: 0;
   z-index: 2;
@@ -3000,23 +3001,27 @@
   }
 }
 /* The toast's confetti (T17-05): gold pieces fall, bubbles rise, over the whole screen for 1.5s. */
-.study-confetti {
+.study-confetti,
+.fx-confetti {
   position: absolute;
   inset: 0;
   z-index: 7;
   overflow: hidden;
   pointer-events: none;
 }
-.study-confetti > i {
+.study-confetti > i,
+.fx-confetti > i {
   position: absolute;
   display: block;
 }
-.study-confetti > i.gold {
+.study-confetti > i.gold,
+.fx-confetti > i.gold {
   top: -4%;
   background: linear-gradient(135deg, #fff1b8, #e0a92e);
   animation: study-fall 1.5s ease-in both;
 }
-.study-confetti > i.bubble {
+.study-confetti > i.bubble,
+.fx-confetti > i.bubble {
   bottom: -4%;
   border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 50%;
@@ -3261,5 +3266,172 @@
   }
   to {
     opacity: 1;
+  }
+}
+
+/* ===== The feel (ADR-024, docs/06 §3.3, T18-01): the still pictures' motion and the four tiers of
+   ceremony. The tier of a moment is in content/ui/feel.json. ===== */
+.fx-zoom {
+  animation: fx-zoom 8s ease-out both;
+}
+@keyframes fx-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+.fx-breathe {
+  animation: fx-breathe 4s ease-in-out infinite;
+}
+@keyframes fx-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.015);
+  }
+}
+.fx-shine {
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%) no-repeat;
+  background-size: 250% 100%;
+  animation: fx-shine 1.6s ease-out 0.2s both;
+  pointer-events: none;
+}
+@keyframes fx-shine {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+.ceremony-small {
+  position: absolute;
+  margin-left: 6px;
+  color: #3b82c4;
+  font-weight: 800;
+  pointer-events: none;
+  animation: ceremony-float 0.6s ease-out both;
+}
+@keyframes ceremony-float {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}
+.ceremony-medium {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 60;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(90deg, var(--ds-violet), #b0447a);
+  box-shadow: 0 8px 22px rgba(40, 10, 70, 0.35);
+  font-weight: 800;
+  transform: translateX(-50%);
+  animation: ceremony-band 0.3s ease-out both;
+}
+.ceremony-medium .ceremony-count {
+  color: #ffe08a;
+  font-variant-numeric: tabular-nums;
+}
+@keyframes ceremony-band {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -16px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+.ceremony-big,
+.ceremony-unlock {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #fff;
+  background: rgba(14, 6, 28, 0.82);
+  text-align: center;
+  cursor: pointer;
+}
+.ceremony-big .ceremony-title,
+.ceremony-unlock .ceremony-title {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 800;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+.ceremony-big .ceremony-count {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  color: #ffe08a;
+  font-size: 3rem;
+}
+.ceremony-light {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.ceremony-unlock .ceremony-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ceremony-unlock .ceremony-title {
+  position: absolute;
+  bottom: 18%;
+}
+.ceremony-tap {
+  position: absolute;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 2;
+  margin: 0;
+  opacity: 0.8;
+  font-size: 0.85rem;
+}
+:root[data-motion='reduce'] .fx-zoom,
+:root[data-motion='reduce'] .fx-breathe,
+:root[data-motion='reduce'] .fx-shine,
+:root[data-motion='reduce'] .ceremony-small,
+:root[data-motion='reduce'] .ceremony-medium {
+  animation: none;
+}
+:root[data-motion='reduce'] .fx-confetti,
+:root[data-motion='reduce'] .fx-flash {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-zoom,
+  .fx-breathe,
+  .fx-shine,
+  .ceremony-small,
+  .ceremony-medium {
+    animation: none;
   }
 }

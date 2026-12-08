@@ -9,15 +9,16 @@ import { inTauri } from './ipc/tauri-sql.ts';
 import { isMobile } from './platform.ts';
 import { loadPrefs } from './a11y/prefs.ts';
 
-export type Haptic = 'RIGHT' | 'STRONG' | 'TOAST';
+/** The strengths of `content/ui/feel.json` (T18-01); the study's names (T17-05) stay: RIGHT = LIGHT, TOAST = SUCCESS. */
+export type Haptic = 'LIGHT' | 'MEDIUM' | 'STRONG' | 'SUCCESS' | 'RIGHT' | 'TOAST';
 
 type Backend = (h: Haptic) => Promise<unknown>;
 
 /** The plugin, loaded only on the phone (its JS asks the native side; desktop never calls it). */
 const plugin: Backend = async (h) => {
   const m = await import('@tauri-apps/plugin-haptics');
-  if (h === 'TOAST') return m.notificationFeedback('success');
-  return m.impactFeedback(h === 'RIGHT' ? 'light' : 'heavy');
+  if (h === 'TOAST' || h === 'SUCCESS') return m.notificationFeedback('success');
+  return m.impactFeedback(h === 'RIGHT' || h === 'LIGHT' ? 'light' : h === 'MEDIUM' ? 'medium' : 'heavy');
 };
 
 let backend: Backend | null = null;

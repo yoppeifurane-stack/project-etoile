@@ -9,6 +9,7 @@ import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { t } from '../i18n/index.ts';
 import { Icon, type IconName } from './icons/Icon.tsx';
 import { Sheet } from './Sheet.tsx';
+import { tapProps } from './feel.ts';
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   /** main: violet; secondary: white with a violet rim; gold: only for the special decisions; plain: white. */
@@ -20,10 +21,19 @@ type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 /** A button of the rules. @see docs/06 「デザインの決まり」 共通部品 */
-export function Button({ variant = 'plain', chevron = false, big = false, className = '', children, type = 'button', ...rest }: BtnProps) {
+export function Button({ variant = 'plain', chevron = false, big = false, className = '', children, type = 'button', onClick, onPointerDown, ...rest }: BtnProps) {
   const v = variant === 'plain' ? '' : variant;
+  // The tap's feel (T18-01): the main and gold ones 「decide」; a named effect (`data-se`) stays theirs.
+  const se = (rest as Record<string, unknown>)['data-se'];
+  const tap = tapProps({ onClick, onPointerDown, disabled: rest.disabled }, variant === 'primary' || variant === 'gold' ? 'decide' : 'tap', typeof se === 'string' ? se : undefined);
   return (
-    <button type={type} className={`ds-btn ${v} ${big ? 'ds-big' : ''} ${className}`.replace(/\s+/g, ' ').trim()} {...rest}>
+    <button
+      type={type}
+      className={`ds-btn ${v} ${big ? 'ds-big' : ''} ${className}`.replace(/\s+/g, ' ').trim()}
+      {...(variant === 'primary' ? { 'data-primary': '' } : {})}
+      {...rest}
+      {...tap}
+    >
       <span className="ds-btn-label">{children}</span>
       {chevron && (
         <span className="ds-chev" aria-hidden="true">
@@ -53,7 +63,7 @@ export function CommandTile({
   note?: string;
 }) {
   return (
-    <button type="button" className={`ds-tile tone-${tone}`} onClick={onClick} disabled={disabled}>
+    <button type="button" className={`ds-tile tone-${tone}`} disabled={disabled} {...tapProps({ onClick, disabled })}>
       <Icon name={icon} size={24} />
       <span className="ds-tile-label">{label}</span>
       {note && <span className="ds-tile-note">{note}</span>}
@@ -90,7 +100,7 @@ export function Segmented<K extends string>({
   return (
     <div className={`ds-seg ${violet ? 'violet' : ''} ${className}`.trim()} role="radiogroup" aria-label={label}>
       {options.map((o) => (
-        <button key={o.id} type="button" role="radio" aria-checked={o.id === value} disabled={o.disabled} onClick={() => onChange(o.id)}>
+        <button key={o.id} type="button" role="radio" aria-checked={o.id === value} disabled={o.disabled} {...tapProps({ onClick: () => onChange(o.id), disabled: o.disabled })}>
           {o.icon && <Icon name={o.icon} size={18} />}
           <span>{o.label}</span>
         </button>
