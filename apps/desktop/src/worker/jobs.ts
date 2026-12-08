@@ -856,7 +856,7 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
     case 'nextStop':
       return { kind: 'nextStop', data: await nextStop(db) };
     case 'stageAction':
-      return { kind: 'stageAction', data: await stageAction(db, job.action, job.partner, job.spot, job.promise, job.genre) };
+      return { kind: 'stageAction', data: await stageAction(db, job.action, job.partner, job.spot, job.promise, job.genre, job.short === true) };
     case 'chooseEvent':
       return { kind: 'chooseEvent', data: await chooseEvent(db, job.choice) };
     case 'visitVenue':

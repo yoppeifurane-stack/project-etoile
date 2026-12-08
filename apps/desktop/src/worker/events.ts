@@ -222,12 +222,11 @@ export async function drawEvent(
   place?: string,
   /** On a topic of a genre A likes (T15-08): kept with the waiting event. */
   liked = false,
+  /** A short talk without topics (T19-04): no chapter, its affinity a size smaller. */
+  short = false,
 ): Promise<EventPick | undefined> {
-  const pick = pickEvent(
-    content().events,
-    await eventContext(db, calendar, trigger, partner, place),
-    content().relationship,
-  );
+  const ctx = await eventContext(db, calendar, trigger, partner, place);
+  const pick = pickEvent(content().events, short ? { ...ctx, short: true } : ctx, content().relationship);
   // A scene that begins on its own waits locked on the stage (T15-03, ADR-021): it opens with answers.
   if (pick && trigger === 'AUTO')
     await db.execBatch([
@@ -239,7 +238,7 @@ export async function drawEvent(
   else if (pick)
     await db.execBatch([
       {
-        sql: 'INSERT OR REPLACE INTO pending_event (id, event_id, trigger, cast_json, date, slot, place, liked) VALUES (1, ?, ?, ?, ?, ?, ?, ?)',
+        sql: 'INSERT OR REPLACE INTO pending_event (id, event_id, trigger, cast_json, date, slot, place, liked, short) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)',
         params: [
           pick.event.id,
           trigger,
@@ -248,6 +247,7 @@ export async function drawEvent(
           calendar.slot,
           place ?? null,
           liked && pick.cast['A'] === partner ? 1 : 0,
+          short ? 1 : 0,
         ],
       },
     ]);
@@ -258,11 +258,11 @@ export async function drawEvent(
 export async function pendingEvent(
   db: SqlExecutor,
 ): Promise<
-  | { event: EventDef; trigger: EventTrigger; cast: Record<string, string>; place?: string; letter: boolean; liked: boolean }
+  | { event: EventDef; trigger: EventTrigger; cast: Record<string, string>; place?: string; letter: boolean; liked: boolean; short: boolean }
   | undefined
 > {
   const [r] = await db.query(
-    'SELECT event_id, trigger, cast_json, place, letter, liked FROM pending_event WHERE id = 1',
+    'SELECT event_id, trigger, cast_json, place, letter, liked, short FROM pending_event WHERE id = 1',
   );
   if (!r) return undefined;
   const event = content().events.find((e) => e.id === String(r['event_id']));
@@ -278,6 +278,7 @@ export async function pendingEvent(
     ...(r['place'] !== null && r['place'] !== undefined ? { place: String(r['place']) } : {}),
     letter: Number(r['letter'] ?? 0) === 1,
     liked: Number(r['liked'] ?? 0) === 1,
+    short: Number(r['short'] ?? 0) === 1,
   };
 }
 
@@ -449,7 +450,8 @@ export async function resolveEvent(
   const effects = [...e.effects, ...(choice && !refused ? choice.effects : [])];
   // Read from a letter (T15-03): a step smaller.
   // On a topic of a genre she likes (T15-08): A's affinity a size larger.
-  const d = (p.letter ? letterDeltas : eventDeltas)(p.liked ? likedEffects(effects, 'A') : effects, ids, content().relationship);
+  // In a short talk without topics (T19-04): a step smaller too.
+  const d = (p.letter || p.short ? letterDeltas : eventDeltas)(p.liked ? likedEffects(effects, 'A') : effects, ids, content().relationship);
   const lines: EventOutcome['lines'][number][] = [];
   const nameOf = (id: string) => Object.values(cast).find((x) => x.playerId === id)?.name ?? id;
   for (const [id, pts] of [...d.affinity].sort()) {

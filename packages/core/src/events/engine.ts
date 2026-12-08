@@ -50,6 +50,8 @@ export interface EventContext {
     /** Whom the GM may date at once (T7-17); several when absent. */
     readonly partners?: 'ONE' | 'MANY';
   };
+  /** A short talk without topics (T19-04, docs/02 §17.2): no story or route chapter starts in it. */
+  readonly short?: boolean;
   /** The character layer shown at its least (docs/02 §14.1): only `relationship.minimalKinds` happen. */
   readonly minimal?: boolean;
   readonly people: readonly EventPerson[];
@@ -169,6 +171,8 @@ export function pickEvent(events: readonly EventDef[], ctx: EventContext, rel: R
   const open: EventPick[] = [];
   for (const e of [...events].sort((a, b) => (a.id < b.id ? -1 : 1))) {
     if (ctx.minimal && !rel.minimalKinds.includes(e.kind)) continue;
+    // The short talk (T19-04): the chapters come from talks on a topic and outings.
+    if (ctx.short && (e.kind === 'STORY' || e.romance >= 1)) continue;
     if (!eventOpen(e, ctx)) continue;
     const cast = eventCast(e, ctx);
     if (cast) open.push({ event: e, cast });

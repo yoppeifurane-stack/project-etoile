@@ -582,7 +582,7 @@ export function Stage({
               tone={a === 'OUTING' && data.settings.romance !== 0 ? 'heart' : a === 'VENUE' ? 'heart' : 'violet'}
               label={a === 'OUTING' ? outingLabel : t(`day.action.${a}`)}
               disabled={locked || (a === 'OUTING' && !data.outing?.partners.length) || (a === 'VENUE' && !data.venues)}
-              {...(previewWords(tilePreview(a, Boolean(topics))).length ? { note: previewWords(tilePreview(a, Boolean(topics))).join(' ') } : {})}
+              {...(previewWords(tilePreview(a, topics?.state.held.length, data.shortTalk)).length ? { note: previewWords(tilePreview(a, topics?.state.held.length, data.shortTalk)).join(' ') } : {})}
               onClick={press(() => need(a, () => (a === 'OUTING' ? setInviting('outing') : a === 'VENUE' ? setInviting('venue') : onAction(a))))}
             />
           ))}

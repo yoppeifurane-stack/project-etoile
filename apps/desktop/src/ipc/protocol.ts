@@ -82,7 +82,7 @@ export type WorkerJob =
   | { readonly kind: 'advanceDay'; readonly action?: DayAction }
   | { readonly kind: 'nextStop' }
   /** A talk or a session with a player (T6-09): an event, or the plain one and the slot on. */
-  | { readonly kind: 'stageAction'; readonly action: 'TALK' | 'COACHING' | 'OUTING'; readonly partner?: string; readonly spot?: string; readonly promise?: number; /** The genre of the topic used (T15-08). */ readonly genre?: string }
+  | { readonly kind: 'stageAction'; readonly action: 'TALK' | 'COACHING' | 'OUTING'; readonly partner?: string; readonly spot?: string; readonly promise?: number; /** The genre of the topic used (T15-08). */ readonly genre?: string; /** A short talk without topics (T19-04). */ readonly short?: boolean }
   /** The choice of the event on the stage (none: the event has no choice). */
   | { readonly kind: 'chooseEvent'; readonly choice?: string }
   /** Going to an intimate spot with the main who invited the GM (ADR-018, docs/02 §11.13). */
@@ -1928,6 +1928,8 @@ export interface StageData {
   readonly calendar: CalendarData;
   /** The goals (T19-01): the band on the home and the goals' screen. */
   readonly goals?: GoalsView;
+  /** Today's short talks without topics (T19-04, docs/02 §17.2): left and the day's number. */
+  readonly shortTalk?: { readonly left: number; readonly perDay: number };
   /** A chapter of the club's story reached and its ceremony not yet seen (T19-02). */
   readonly chapter?: { readonly id: 'OPENING' | 'FIRST_WIN' | 'RIVAL' | 'PLAYOFF' | 'BOWL'; readonly n: number };
   /** The home's team (ADR-016, T12-03): five ranks, the squad's fatigue and morale, the days to the game. */

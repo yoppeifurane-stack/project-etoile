@@ -25,6 +25,8 @@ export interface ActionPreview {
   readonly affinity?: AffinitySize;
   /** It works on a knack (the coaching). */
   readonly knack?: true;
+  /** A short talk without topics (T19-04): today's left and the day's number. */
+  readonly short?: { readonly left: number; readonly perDay: number };
 }
 
 /** The numbers the previews and the recommendation read (content/relationship.json, content/dates.json). */
@@ -34,6 +36,8 @@ export interface RecommendConfig {
   readonly affinity: Readonly<Record<AffinitySize, number>>;
   readonly topicCosts: Readonly<Record<PreviewAction, number>>;
   readonly talkBase: number;
+  /** A short talk's affinity as a part of a talk's (T19-04, `shortTalk.affinityFactor`). */
+  readonly shortTalkFactor: number;
   readonly coachingBase: number;
   /** An outing's affinity on a good spot (dates.json `affinity.GOOD`). */
   readonly outing: AffinitySize;
@@ -74,6 +78,8 @@ export interface RecommendState {
   readonly partners: readonly RecommendPartner[];
   /** The topics held and today's cards left; absent without learning.db (actions need no topics). */
   readonly topics?: { readonly held: number; readonly cardsLeft: number };
+  /** Today's short talks without topics (T19-04): left and the day's number. */
+  readonly shortTalk?: { readonly left: number; readonly perDay: number };
   /** The squad's mean fatigue (0–100). */
   readonly fatigue?: number;
   /** The character layer at its least: no talk or outing is recommended. */
@@ -102,12 +108,31 @@ export function affinitySize(points: number, sizes: Readonly<Record<AffinitySize
  * affinity's size (a talk's `talkBase`, an outing's good spot) or the knack (the coaching).
  * @see docs/06 §3.3 (きまり3: 予告)
  */
-export function actionPreview(action: PreviewAction, cfg: RecommendConfig, gated: boolean): ActionPreview {
+export function actionPreview(action: PreviewAction, cfg: RecommendConfig, gated: boolean, short?: { readonly left: number; readonly perDay: number }): ActionPreview {
   const topics = gated ? cfg.topicCosts[action] : 0;
+  if (action === 'TALK' && short) return { topics: 0, affinity: affinitySize(Math.max(1, Math.floor(cfg.talkBase * cfg.shortTalkFactor)), cfg.affinity), short };
   if (action === 'TALK') return { topics, affinity: affinitySize(cfg.talkBase, cfg.affinity) };
   if (action === 'OUTING') return { topics, affinity: cfg.outing };
   if (action === 'COACHING') return { topics, knack: true };
   return { topics, affinity: 'L' };
+}
+
+/**
+ * Whether a talk now is the short one (T19-04, docs/02 §17.2): the topics are short for a talk on
+ * a topic and today's short talk is left. A talk on a topic comes first while the topics are held.
+ * The home's preview and the action ask the same.
+ * @see docs/02_gdd.md §17.2
+ */
+export function talkIsShort(held: number | undefined, cfg: Pick<RecommendConfig, 'topicCosts'>, short: { readonly left: number } | undefined): boolean {
+  return held !== undefined && held < cfg.topicCosts.TALK && (short?.left ?? 0) > 0;
+}
+
+/**
+ * A talk's preview now: the short one's when it would be short, else a talk on a topic.
+ * @see docs/06 §3.3 (きまり3: 予告), docs/02 §17.2
+ */
+export function talkPreview(cfg: RecommendConfig, held: number | undefined, short: { readonly left: number; readonly perDay: number } | undefined): ActionPreview {
+  return actionPreview('TALK', cfg, held !== undefined, talkIsShort(held, cfg, short) ? short : undefined);
 }
 
 /** Points to her next level (Infinity at the last). */
@@ -136,8 +161,8 @@ export function todayRecommendation(s: RecommendState, cfg: RecommendConfig): Re
   // ③ A main close to her next level: a talk with her on the stage, else an outing.
   if (s.actionSlot && !s.minimal) {
     const near = (p: RecommendPartner) => p.main && !p.away && affinityToNext(p, cfg.levels) <= cfg.nearLevelUp;
-    if (s.stage && near(s.stage) && can('TALK'))
-      return { kind: 'TALK', partner: { playerId: s.stage.playerId, name: s.stage.name }, preview: actionPreview('TALK', cfg, gated), reason: 'TALK' };
+    if (s.stage && near(s.stage) && (can('TALK') || talkIsShort(s.topics?.held, cfg, s.shortTalk)))
+      return { kind: 'TALK', partner: { playerId: s.stage.playerId, name: s.stage.name }, preview: talkPreview(cfg, s.topics?.held, s.shortTalk), reason: 'TALK' };
     const out = [...s.partners]
       .filter(near)
       .sort((a, b) => affinityToNext(a, cfg.levels) - affinityToNext(b, cfg.levels) || (a.playerId < b.playerId ? -1 : a.playerId > b.playerId ? 1 : 0))[0];

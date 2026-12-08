@@ -370,6 +370,30 @@ describe('the actions need topics (T15-02, ADR-021)', () => {
   });
 });
 
+describe('the short talk (T19-04, docs/02 §17.2)', () => {
+  const topic = { topicId: 1, earnedAt: '2027-01-05T09:00:00.000Z', genre: null, words: [] } as never;
+  const show = (held: number, left: number) => {
+    const h = { onAdvance: vi.fn(), onNextStop: vi.fn(), onWatch: vi.fn(), onOpen: vi.fn(), onAction: vi.fn(), onOuting: vi.fn(), onChoose: vi.fn(), onDismiss: vi.fn() };
+    const need = vi.fn((_: string, go: () => void) => go());
+    render(<Stage data={{ ...base, shortTalk: { left, perDay: 1 } }} dashboard={dashboard} busy={false} outcome={null} {...h} topics={{ state: { held: Array(held).fill(topic), progress: 4, perTopic: 10, cap: 6 }, need }} />);
+    return h;
+  };
+  it('no topic: the talk tile tells of today’s short talk, its affinity smaller; it goes on', () => {
+    const h = show(0, 1);
+    const tile = screen.getByRole('button', { name: /会話.*今日の短い会話 1\/1/ });
+    expect(tile.textContent).not.toMatch(/話題 1/);
+    fireEvent.click(tile);
+    expect(h.onAction).toHaveBeenCalledWith('TALK');
+  });
+  it('a topic held: the talk on it first (no short talk told); used today: the topic again', () => {
+    show(1, 1);
+    expect(screen.getByRole('button', { name: /会話.*話題 1/ }).textContent).not.toMatch(/短い会話/);
+    cleanup();
+    show(0, 0);
+    expect(screen.getByRole('button', { name: /会話.*話題 1/ }).textContent).not.toMatch(/短い会話/);
+  });
+});
+
 describe('the locked scene (T15-03, ADR-021)', () => {
   it('a bubble with its title and the answers it takes; pressed, the stage asks to open it; nothing plays yet', () => {
     const onUnlock = vi.fn();

@@ -208,9 +208,18 @@ describe('migrations (docs/08 §15)', () => {
   it('0037 (T19-02): the club chapters', async () => {
     const db = nodeSqliteExecutor();
     await migrate(db, MIGRATIONS.slice(0, 36));
-    assert.deepEqual(await migrate(db), [37]);
+    assert.deepEqual(await migrate(db, MIGRATIONS.slice(0, 37)), [37]);
     const cols = (await db.query('PRAGMA table_info(club_chapters)')).map((r) => String(r['name']));
     assert.deepEqual(cols, ['chapter', 'year', 'date', 'shown']);
+    db.close();
+  });
+
+  it('0038 (T19-04): the short talk on the waiting event', async () => {
+    const db = nodeSqliteExecutor();
+    await migrate(db, MIGRATIONS.slice(0, 37));
+    assert.deepEqual(await migrate(db), [38]);
+    const cols = (await db.query('PRAGMA table_info(pending_event)')).map((r) => String(r['name']));
+    assert.ok(cols.includes('short'));
     db.close();
   });
 

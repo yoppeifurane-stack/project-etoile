@@ -3,6 +3,7 @@
  * the background and the sound are asked by), who stands on it, and the notices beside it.
  * @see docs/06_ui_ux.md §4.0
  */
+import { shortTalksLeft } from './shortTalk.ts';
 import { pressView } from './press.ts';
 import { addDays, dayNumber, homeLine, homeTeamRatings, moraleFace, ovr, sceneKey, stageCharacter, storyReady, stageDress, stageLocation, stageVariant, variantOutfit, weekGoal, type DaySlot, type PlayerArt } from '@etoile/core';
 import { chosenOutfit, unlockedOutfits } from './costumes.ts';
@@ -245,6 +246,7 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
   const chapter = await chapterToShow(db);
   return {
     goals: await goalsView(db, userId, calendar),
+    shortTalk: await shortTalksLeft(db, calendar.date),
     ...(chapter ? { chapter } : {}),
     team: await homeTeam(db, userId, abbr, calendar),
     ...(hung ? { memorial: String(hung['asset_hash']) } : {}),
