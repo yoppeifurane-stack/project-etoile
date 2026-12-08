@@ -18,6 +18,7 @@ export * from './team/match-keys.ts';
 export * from './team/home-ratings.ts';
 export * from './match/halftime.ts';
 export * from './match/summary.ts';
+export * from './match/highlights.ts';
 export * from './portrait/appearance.ts';
 export * from './portrait/portrait.ts';
 export * from './art/crop.ts';

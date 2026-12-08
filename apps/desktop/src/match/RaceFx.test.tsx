@@ -98,7 +98,7 @@ describe('the MVP (T12-06)', () => {
 
 describe('the race screen (T12-06)', () => {
   it('the latest key play under the field; the commentary key plays only, all behind the toggle; the MVP at the end', async () => {
-    const plays = [play(1, { text: 'ショート', key: false }), play(2, { text: 'ロングパス成功', key: true }), play(3, { text: 'ラン2ヤード' })];
+    const plays = [play(1, { text: 'ショート', key: false }), play(2, { text: 'ロングパス成功', key: true, highlight: 'MAIN' }), play(3, { text: 'ラン2ヤード' })];
     const start = { plays, halftime: { plan: {}, players: [], oppPlayers: [], oppOffense: { runPct: 40 }, oppDefense: { blitzPct: 20 }, ownFamilies: [], tired: [], advice: [] }, home: club('HOM'), away: club('AWY'), userSide: 'HOME', faces: {}, coverages: {} } as unknown as MatchStartData;
     const finish: MatchFinishData = { plays: [], final: { home: 7, away: 3 }, overtime: false, others: [], mvp };
     render(<MatchViewer start={start} initialSpeed="end" onFinish={async () => finish} onClose={() => {}} />);
@@ -107,10 +107,51 @@ describe('the race screen (T12-06)', () => {
     const log = within(view).getByRole('region', { name: '実況' });
     expect(within(log).getByText('ロングパス成功')).toBeTruthy();
     expect(within(log).queryByText('ラン2ヤード')).toBeNull();
-    fireEvent.click(within(log).getByRole('button', { name: '全文' }));
+    fireEvent.click(within(log).getByRole('button', { name: '全プレー' }));
     expect(within(log).getByText('ラン2ヤード')).toBeTruthy();
     fireEvent.click(await within(view).findByRole('button', { name: '後半へ' }));
     expect(await within(view).findByText('MVP')).toBeTruthy();
     expect(within(view).getByText('パス 22/31 284yd 2TD 0INT')).toBeTruthy();
+  });
+});
+
+describe('見どころ観戦 (T20-02)', () => {
+  const plays = [play(1, { text: 'ショート' }), play(2, { text: 'ラン5' }), play(3, { text: 'タッチダウン', highlight: 'SCORE' }), play(4, { text: 'パンと' })];
+  const start = { plays, halftime: { plan: {}, players: [], oppPlayers: [], oppOffense: { runPct: 40 }, oppDefense: { blitzPct: 20 }, ownFamilies: [], tired: [], advice: [] }, home: club('HOM'), away: club('AWY'), userSide: 'HOME', faces: {}, coverages: {} } as unknown as MatchStartData;
+  const finish: MatchFinishData = { plays: [], final: { home: 7, away: 0 }, overtime: false, others: [] };
+  afterEach(() => localStorage.clear());
+
+  it('the default: from one highlight to the next, the plays between folded into a line', async () => {
+    localStorage.clear();
+    vi.useFakeTimers();
+    render(<MatchViewer start={start} onFinish={async () => finish} onClose={() => {}} />);
+    const log = within(screen.getByRole('region', { name: '試合観戦' })).getByRole('region', { name: '実況' });
+    await act(async () => {
+      vi.advanceTimersByTime(2600);
+    });
+    // One step: past the two plays before the touchdown, to it.
+    expect(within(log).getByText('タッチダウン')).toBeTruthy();
+    expect(within(log).queryByText('ラン5')).toBeNull();
+    expect(within(log).getByText('（2プレー）')).toBeTruthy();
+  });
+  it('every play, kept for the next game; the result only opens at the end', async () => {
+    localStorage.clear();
+    const a = render(<MatchViewer start={start} initialSpeed="end" onFinish={async () => finish} onClose={() => {}} />);
+    fireEvent.click(within(a.container).getByRole('button', { name: '全プレー' }));
+    expect(localStorage.getItem('etoile.watch')).toBe('ALL');
+    a.unmount();
+    vi.useFakeTimers();
+    render(<MatchViewer start={start} onFinish={async () => finish} onClose={() => {}} />);
+    const log = within(screen.getByRole('region', { name: '試合観戦' })).getByRole('region', { name: '実況' });
+    await act(async () => {
+      vi.advanceTimersByTime(2600);
+    });
+    expect(within(log).getByText('ショート')).toBeTruthy();
+    expect(within(log).queryByText('タッチダウン')).toBeNull();
+    cleanup();
+    vi.useRealTimers();
+    localStorage.setItem('etoile.watch', 'RESULT');
+    render(<MatchViewer start={start} onFinish={async () => finish} onClose={() => {}} />);
+    expect(await screen.findByRole('button', { name: '後半へ' })).toBeTruthy();
   });
 });

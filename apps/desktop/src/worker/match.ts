@@ -14,6 +14,8 @@ import {
   reasons,
   successful,
   completeDepth,
+  highlightsOf,
+  type HighlightReason,
 } from '@etoile/core';
 import {
   DEFAULT_DEFENSE_PLAN,
@@ -111,8 +113,48 @@ const ref = (x: { abbr: string; name: string; colors: ClubRef['colors'] }): Club
   colors: x.colors,
 });
 
+/**
+ * Who made the play (T20-02): the sacker on a sack, the interceptor on an interception, else the
+ * ball carrier and the receiver — not the quarterback who was sacked.
+ */
+function makers(p: PlayRecord): string[] {
+  const w = p.players;
+  const ids = p.result.type === 'SACK' ? [w.tacklers[0], w.pressurer] : p.result.type === 'INTERCEPTION' ? [w.interceptor] : [w.carrier, w.target];
+  return ids.filter((x): x is string => x !== undefined);
+}
+
+/**
+ * A game's highlights in order (T20-02, core `highlightsOf`): the score before each play, the told
+ * abilities, whether a main character of the user club made it.
+ * @see docs/02_gdd.md §17.4
+ */
+export function gameHighlights(records: readonly PlayRecord[], mains: ReadonlySet<string>): (HighlightReason | undefined)[] {
+  const c = content();
+  const rarity = new Map(c.abilities.map((a) => [a.id, a.rarity]));
+  return highlightsOf(
+    records.map((p) => {
+      const before = { home: p.score.HOME, away: p.score.AWAY };
+      if (p.result.points && p.result.scoringTeam) before[p.result.scoringTeam === 'HOME' ? 'home' : 'away'] -= p.result.points;
+      return {
+        kind: p.kind,
+        result: p.result.type,
+        yards: p.result.yards,
+        ...(p.result.score ? { scoreType: p.result.score } : {}),
+        ...(p.result.turnover ? { turnover: p.result.turnover } : {}),
+        period: p.period,
+        clock: p.clock,
+        down: p.down,
+        before,
+        abilities: notableAbilities(p.abilities, p.players, (id) => rarity.get(id)).map((a) => ({ key: `${a.playerId}:${a.abilityId}`, rarity: rarity.get(a.abilityId) ?? '' })),
+        main: makers(p).some((id) => mains.has(id)),
+      };
+    }),
+    c.matchHighlights,
+  );
+}
+
 /** Turns an engine play into what the viewer shows. */
-export function playView(p: PlayRecord, names: ReadonlyMap<string, string>): PlayView {
+export function playView(p: PlayRecord, names: ReadonlyMap<string, string>, highlight?: HighlightReason): PlayView {
   const c = content();
   const abilityDefs = new Map(c.abilities.map((a) => [a.id, a]));
   const playName = new Map(c.pack.offPlays.map((x) => [x.id, x.nameJa]));
@@ -139,6 +181,7 @@ export function playView(p: PlayRecord, names: ReadonlyMap<string, string>): Pla
     });
   const rarityOf = (id: string) => abilityDefs.get(id)?.rarity;
   const ran = p.offCall ? (p.offCall.audibled ?? p.offCall.play) : undefined;
+  const told = notableAbilities(p.abilities, p.players, rarityOf);
   return {
     no: p.no,
     period: p.period,
@@ -164,7 +207,8 @@ export function playView(p: PlayRecord, names: ReadonlyMap<string, string>): Pla
           blitz: p.defCall.blitz !== undefined,
         }
       : {}),
-    abilities: notableAbilities(p.abilities, p.players, rarityOf).flatMap((a) => {
+    ...(highlight ? { highlight } : {}),
+    abilities: told.flatMap((a) => {
       const d = abilityDefs.get(a.abilityId);
       return d
         ? [
@@ -190,6 +234,8 @@ interface Live {
   readonly sim: MatchSim;
   readonly userSide: TeamSide;
   readonly user: TeamSnapshot;
+  /** The first half's plays (the second half's highlights count the abilities shown in it). */
+  readonly first: readonly PlayRecord[];
 }
 let live: Live | null = null;
 
@@ -249,6 +295,16 @@ async function matchKeyOf(db: SqlExecutor, matchId: number): Promise<{ plan: Off
   return k.match === matchId ? { plan: k.plan, defensePlan: k.defensePlan } : undefined;
 }
 
+/**
+ * The user club's main characters' engine ids (`P<player_id>`): their big plays are highlights (T20-02).
+ * @see docs/02_gdd.md §17.4
+ */
+export async function mainIdsOf(db: SqlExecutor): Promise<Set<string>> {
+  const roles = new Map(content().characters.map((x) => [x.id, x.role]));
+  const rows = await db.query('SELECT c.content_key, c.player_id FROM characters c JOIN players p ON p.player_id = c.player_id JOIN teams t ON t.team_id = p.team_id WHERE t.is_user = 1');
+  return new Set(rows.filter((r) => roles.get(String(r['content_key'])) === 'MAIN').map((r) => `P${Number(r['player_id'])}`));
+}
+
 /** Player id → display name, both teams. */
 function namesOf(home: TeamSnapshot, away: TeamSnapshot) {
   const names = new Map<string, string>();
@@ -291,8 +347,9 @@ export async function matchStart(db: SqlExecutor): Promise<MatchStartData> {
   const half = sim.playFirstHalf();
   const user = userSide === 'HOME' ? home : away;
   const opp = userSide === 'HOME' ? away : home;
-  live = { matchId: match.id, sim, userSide, user };
+  live = { matchId: match.id, sim, userSide, user, first: half };
   const names = namesOf(home, away);
+  const mains = await mainIdsOf(db);
   const report = halftimeReport({
     plays: half,
     side: userSide,
@@ -311,7 +368,7 @@ export async function matchStart(db: SqlExecutor): Promise<MatchStartData> {
     home: club(match.home),
     away: club(match.away),
     userSide,
-    plays: half.map((p) => playView(p, names)),
+    plays: ((hl) => half.map((p, i) => playView(p, names, hl[i])))(gameHighlights(half, mains)),
     faces: await facesOf(db, [match.home, match.away]),
     halftime: {
       oppOffense: report.oppOffense,
@@ -427,10 +484,10 @@ export async function matchFinish(
   if (!live || live.matchId !== match.id) {
     // The worker was restarted at halftime: the seed replays the same first half.
     const sim = createMatch(setupOf(match.seed, home, away, match));
-    sim.playFirstHalf();
-    live = { matchId: match.id, sim, userSide, user: userSide === 'HOME' ? home : away };
+    const first = sim.playFirstHalf();
+    live = { matchId: match.id, sim, userSide, user: userSide === 'HOME' ? home : away, first };
   }
-  const { sim } = live;
+  const { sim, first } = live;
   if (plan) {
     const before = planOf(live.user);
     const change = {
@@ -452,9 +509,10 @@ export async function matchFinish(
   await db.execBatch(week.statements);
   const others = week.results;
   const names = namesOf(home, away);
+  const mains = await mainIdsOf(db);
   const mvp = await matchMvp(db, match.id, match.home, match.away, r.finalScore, userSide);
   return {
-    plays: second.map((p) => playView(p, names)),
+    plays: ((hl) => second.map((p, i) => playView(p, names, hl[first.length + i])))(gameHighlights([...first, ...second], mains)),
     final: r.finalScore,
     overtime: r.overtime,
     others,
@@ -632,7 +690,8 @@ export async function matchReport(db: SqlExecutor, matchId: number): Promise<Mat
   const names = new Map(rep.players.map((p) => [p.id, p.name]));
   const sideOf = new Map(rep.players.map((p) => [p.id, p.side]));
   const records = rep.plays.map(asRecord);
-  const views = records.map((p) => playView(p, names));
+  const hl = gameHighlights(records, await mainIdsOf(db));
+  const views = records.map((p, i) => playView(p, names, hl[i]));
   const abilityDefs = new Map(c.abilities.map((a) => [a.id, a]));
   const counted = new Map<string, MatchReportData['abilities'][number]>();
   records.forEach((rec, i) => {

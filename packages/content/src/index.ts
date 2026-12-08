@@ -13,6 +13,7 @@ export * from './schemas/studyLines.ts';
 export * from './schemas/homeLines.ts';
 export * from './schemas/matchdayLines.ts';
 export * from './schemas/gameplanKeys.ts';
+export * from './schemas/matchHighlights.ts';
 export * from './schemas/feel.ts';
 export * from './schemas/press.ts';
 export * from './schemas/goals.ts';

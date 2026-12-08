@@ -119,3 +119,21 @@ describe('match viewer jobs (T3-09c)', () => {
     expect(fb.plays.map((x) => x.text)).not.toEqual(fa.plays.map((x) => x.text));
   }, 60_000);
 });
+
+describe('見どころ (T20-02)', () => {
+  it('every score but the try and every turnover is a highlight; a game has a handful, the same for the same save', { timeout: 120_000 }, async () => {
+    const { run } = await newGame();
+    const a = (await run({ kind: 'matchStart' })).data;
+    const b = (await run({ kind: 'matchFinish' })).data;
+    const plays = [...a.plays, ...b.plays];
+    for (const p of plays) {
+      if (p.scoreType && !['PAT', 'TWO_POINT', 'DEFENSIVE_TWO_POINT'].includes(p.scoreType)) expect(p.highlight).toBe('SCORE');
+      if (p.turnover === 'INTERCEPTION' || p.turnover === 'FUMBLE') expect(p.highlight).toBeDefined();
+    }
+    const n = plays.filter((p) => p.highlight).length;
+    expect(n).toBeGreaterThan(0);
+    expect(n).toBeLessThan(plays.length / 3);
+    const again = await newGame();
+    expect((await again.run({ kind: 'matchStart' })).data.plays.map((p) => p.highlight)).toEqual(a.plays.map((p) => p.highlight));
+  });
+});

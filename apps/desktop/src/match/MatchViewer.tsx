@@ -20,6 +20,7 @@ import { GoldMark } from '../ui/game.tsx';
 import { usePortrait } from '../ui/media.ts';
 import { PagedFlow, useOneScreen } from '../ui/PagedFlow.tsx';
 import { MvpCard, RaceFx, raceMoment, type RaceMoment } from './RaceFx.tsx';
+import { loadWatchMode, nextHighlight, saveWatchMode } from './watchMode.ts';
 import {
   PlanFields,
   adviceText,
@@ -378,7 +379,7 @@ export function MatchViewer({
   onFinish,
   onClose,
   onReport,
-  initialSpeed = 'normal',
+  initialSpeed,
 }: {
   start: MatchStartData;
   /** Plays the second half with the (changed) plan and saves the game. */
@@ -386,9 +387,14 @@ export function MatchViewer({
   onClose: () => void;
   /** Opens the saved game's result (T3-10). */
   onReport?: () => void;
+  /** The speed to open at; absent: the kept mode's (the result only opens at the end). */
   initialSpeed?: Speed;
 }) {
   const finalBox = useRef<HTMLElement>(null);
+  // How the GM watches (T20-02): the highlights by default, every play, or the result; kept on the device.
+  const kept = useMemo(() => loadWatchMode(), []);
+  const [mode, setMode] = useState<'HIGHLIGHTS' | 'ALL'>(kept === 'ALL' ? 'ALL' : 'HIGHLIGHTS');
+  initialSpeed ??= kept === 'RESULT' ? 'end' : 'normal';
   const [plays, setPlays] = useState<readonly PlayView[]>(start.plays);
   const [shown, setShown] = useState(0);
   const [speed, setSpeed] = useState<Speed>(initialSpeed);
@@ -406,11 +412,11 @@ export function MatchViewer({
   useOneScreen(portrait);
   const [pane, setPane] = useState<'play' | 'log'>('play');
   // T12-06: the commentary's key plays only, or all of it; the moment over the field.
-  const [full, setFull] = useState(false);
+  const full = mode === 'ALL';
   const [moment, setMoment] = useState<RaceMoment | null>(null);
   const momentFrom = useRef(0);
   useEffect(() => {
-    const m = speed === 'end' ? null : raceMoment(plays, momentFrom.current, shown);
+    const m = speed === 'end' ? null : raceMoment(plays, full ? momentFrom.current : Math.max(momentFrom.current, shown - 1), shown);
     momentFrom.current = shown;
     if (m) setMoment(m);
   }, [plays, shown, speed]);
@@ -427,9 +433,10 @@ export function MatchViewer({
       setShown(plays.length);
       return;
     }
-    const id = setTimeout(() => setShown(shown + 1), DELAY[speed]);
+    // The highlights mode goes from one highlight to the next; the plays between fold into a line.
+    const id = setTimeout(() => setShown(full ? shown + 1 : nextHighlight(plays, shown)), DELAY[speed]);
     return () => clearTimeout(id);
-  }, [phase, shown, plays, speed]);
+  }, [phase, shown, plays, speed, full]);
 
   const secondHalf = async () => {
     setBusy(true);
@@ -452,7 +459,7 @@ export function MatchViewer({
   const current = selected !== null ? visible.find((p) => p.no === selected) : last;
   const score = last?.score ?? { home: 0, away: 0 };
   /** The latest key play (the line under the field). */
-  const headline = useMemo(() => [...visible].reverse().find((p) => p.key) ?? last, [visible, last]);
+  const headline = useMemo(() => [...visible].reverse().find((p) => p.highlight) ?? last, [visible, last]);
   const club = (side: 'HOME' | 'AWAY') => (side === 'HOME' ? start.home : start.away);
   const log = useMemo(() => {
     // Newest first; in key-play mode the other plays fold into one line.
@@ -460,7 +467,7 @@ export function MatchViewer({
     const rows: Row[] = [];
     let fold = 0;
     visible.forEach((p, i) => {
-      if (!full && !p.key) {
+      if (!full && !p.highlight) {
         fold++;
         return;
       }
@@ -482,9 +489,9 @@ export function MatchViewer({
   useScene(ended ? 'match.end' : 'match', { time: 'night', weather: 'clear', state: matchState(last, start.userSide), result }, LAYER.match);
   const cued = useRef(shown);
   useEffect(() => {
-    for (const event of matchMoments(plays, cued.current, shown, start.userSide)) director.cue('match.score', { event });
+    for (const event of matchMoments(plays, full || speed === 'end' ? cued.current : Math.max(cued.current, shown - 1), shown, start.userSide)) director.cue('match.score', { event });
     cued.current = shown;
-  }, [plays, shown, start.userSide]);
+  }, [plays, shown, start.userSide, full, speed]);
   useEffect(() => {
     if (ended && result) director.cue('match.end', { outcome: result === 'W' ? 'win' : result === 'L' ? 'loss' : 'tie' });
   }, [ended, result]);
@@ -504,6 +511,7 @@ export function MatchViewer({
               setSpeed(sp);
               setPace(sp);
               setSelected(null);
+              saveWatchMode(mode);
             }}
           >
             {t(`match.speed.${sp}`)}
@@ -520,7 +528,10 @@ export function MatchViewer({
       >
         <Icon name={speed === 'pause' ? 'play' : 'pause'} size={20} />
       </button>
-      <button type="button" className="ds-btn secondary match-end" aria-pressed={speed === 'end'} disabled={off} onClick={() => setSpeed('end')}>
+      <button type="button" className="ds-btn secondary match-end" aria-pressed={speed === 'end'} disabled={off} onClick={() => {
+          setSpeed('end');
+          saveWatchMode('RESULT');
+        }}>
         <span className="ds-btn-label">
           <Icon name="finish" size={18} /> {t('match.speed.end')}
         </span>
@@ -544,7 +555,16 @@ export function MatchViewer({
       <section className="match-log" aria-label={t('match.log')}>
         <h3>
           {t('match.log')}
-          <button type="button" className="match-log-toggle" aria-pressed={full} onClick={() => setFull((f) => !f)}>
+          <button
+            type="button"
+            className="match-log-toggle"
+            aria-pressed={full}
+            onClick={() => {
+              const m = full ? 'HIGHLIGHTS' : 'ALL';
+              setMode(m);
+              saveWatchMode(m);
+            }}
+          >
             {t(full ? 'match.keyLog' : 'match.fullLog')}
           </button>
         </h3>
