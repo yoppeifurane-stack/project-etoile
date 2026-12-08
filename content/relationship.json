@@ -38,13 +38,12 @@
   "actionEventChance": 0.75,
   "lead": {
     "character": "eva",
-    "stageWeight": 1.5,
+    "stageWeight": 1,
     "openingEvent": "eva_opening"
   },
   "storyStageWeight": 5,
-  "stageWeights": {
-    "sunny": 1.3
-  },
+  "storyBehindWeight": 0.5,
+  "stageWeights": {},
   "minimalKinds": [
     "PRACTICE",
     "MATCH",

@@ -1,7 +1,9 @@
 /** T12-15: the event's look — the episode in gold, the log and auto buttons, the choices' marks. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { AUTO_MS, EventPlayer, effectMarks } from './EventPlayer.tsx';
+import { AUTO_MS, EventPlayer, effectMarks, outcomeLines } from './EventPlayer.tsx';
+import { feltLog, resetFelt } from '../ui/feel.ts';
+import type { EventOutcome } from '../ipc/protocol.ts';
 
 afterEach(() => {
   cleanup();
@@ -102,5 +104,41 @@ describe('the event player (T12-15)', () => {
     now += 300;
     fireEvent.click(screen.getByTestId('plain'));
     expect(screen.getByRole('button', { name: '閉じる' })).toBeTruthy();
+  });
+});
+
+describe('what came of a choice (T19-06): integers and the tiers', () => {
+  const outcome: EventOutcome = {
+    reply: [],
+    refused: false,
+    lines: [
+      { kind: 'AFFINITY', name: 'ソフィー', points: 2.5, level: 3, levelUp: true },
+      { kind: 'MORALE', name: '', points: 1.4, level: 0, levelUp: false },
+      { kind: 'KNACK', name: 'ソフィー', ability: 'ルートラン', points: 1, level: 1, levelUp: false, toNext: 1.6 },
+      { kind: 'KNACK', name: 'ミオ', ability: 'タックル', points: 1, level: 2, levelUp: true },
+    ],
+  };
+  it('the numbers are integers; a gain is small, a level is medium; no bracketed explanation', () => {
+    const ls = outcomeLines(outcome);
+    expect(ls.map((l) => l.feel)).toEqual(['bond_gain', 'bond_level', 'morale_gain', 'knack_gain', 'knack_level']);
+    for (const l of ls) {
+      expect(l.text).not.toMatch(/\d\.\d/);
+      expect(l.text).not.toMatch(/[（(]/);
+    }
+    expect(ls[0]!.text).toContain('+3');
+    expect(ls[3]!.text).toContain('あと2で Lv2');
+  });
+  it('a loss has no reward and no moment', () => {
+    const [l] = outcomeLines({ reply: [], refused: false, lines: [{ kind: 'AFFINITY', name: 'ソフィー', points: -1, level: 2, levelUp: false }] });
+    expect(l!.feel).toBeUndefined();
+    expect(l!.reward).toBeUndefined();
+  });
+  it('each rise is felt once as its line comes, the level line in the medium tier', () => {
+    resetFelt();
+    render(<EventPlayer lines={outcomeLines(outcome)} busy={false} onClose={() => {}} />);
+    expect(feltLog().map((f) => f.event)).toEqual(['bond_gain']);
+    fireEvent.click(screen.getByRole('button', { name: '次へ' }));
+    expect(feltLog().map((f) => f.event)).toEqual(['bond_gain', 'bond_level']);
+    expect(document.querySelector('.event-reward.tier-medium')).toBeTruthy();
   });
 });

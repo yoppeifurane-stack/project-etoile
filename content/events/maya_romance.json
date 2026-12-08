@@ -21,7 +21,7 @@
         ]
       },
       "romance": 1,
-      "weight": 4,
+      "weight": 10,
       "fanService": 0,
       "repeatable": false,
       "scenes": [
@@ -124,7 +124,7 @@
         ]
       },
       "romance": 1,
-      "weight": 4,
+      "weight": 10,
       "fanService": 0,
       "repeatable": false,
       "scenes": [
@@ -238,7 +238,7 @@
         "dating": "OPEN"
       },
       "romance": 2,
-      "weight": 6,
+      "weight": 15,
       "fanService": 0,
       "repeatable": false,
       "scenes": [
@@ -352,7 +352,7 @@
         "dating": "TAKEN"
       },
       "romance": 2,
-      "weight": 6,
+      "weight": 15,
       "fanService": 0,
       "repeatable": false,
       "scenes": [
@@ -453,7 +453,7 @@
         }
       },
       "romance": 2,
-      "weight": 6,
+      "weight": 15,
       "fanService": 0,
       "repeatable": false,
       "scenes": [

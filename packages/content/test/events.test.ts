@@ -11,6 +11,11 @@ const issues = (...events: EventDef[]) => checkEvents(events.map((event) => ({ p
 
 describe('the events lint (T6-09, docs/02 §11.8)', () => {
   it('passes a plain event', () => assert.deepEqual(issues(ev({})), []));
+  it('a story chapter is not open in the preseason alone (T19-06)', () => {
+    const st = (phases: string[]) => issues(ev({ kind: 'STORY', cast: [{ role: 'A', char: 'sophie' }], when: { phases } }));
+    assert.ok(st(['PRESEASON']).includes('error:e.when.phases'));
+    assert.deepEqual(st(['PRESEASON', 'REGULAR']), []);
+  });
   it('finds duplicated ids, unknown characters and roles, and a talk without A', () => {
     assert.ok(issues(ev({}), ev({})).includes('error:e.id'));
     assert.ok(issues(ev({ cast: [{ role: 'A', char: 'nobody' }] })).some((x) => x.startsWith('error:e.cast')));

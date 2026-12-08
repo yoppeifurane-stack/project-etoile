@@ -23,7 +23,7 @@
       "romance": 1,
       "fanService": 0,
       "repeatable": false,
-      "weight": 4,
+      "weight": 10,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -126,7 +126,7 @@
       "romance": 1,
       "fanService": 0,
       "repeatable": false,
-      "weight": 4,
+      "weight": 10,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -234,7 +234,7 @@
       "romance": 2,
       "fanService": 0,
       "repeatable": false,
-      "weight": 6,
+      "weight": 15,
       "art": {
         "scene": "standing alone in the middle of a dim practice field, raising one trembling hand to her chest in a small secret hand signal toward the club's general manager, seen from behind",
         "place": "empty practice field under a single floodlight",
@@ -351,7 +351,7 @@
       "romance": 2,
       "fanService": 0,
       "repeatable": false,
-      "weight": 6,
+      "weight": 15,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -441,7 +441,7 @@
       "romance": 2,
       "fanService": 0,
       "repeatable": false,
-      "weight": 6,
+      "weight": 15,
       "art": {
         "scene": "holding the sleeve of the club's general manager, seen from behind, and looking up with a shy but determined face, eyes about to close",
         "place": "quiet backstreet away from the bright city lights, a single streetlight",

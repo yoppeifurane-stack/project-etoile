@@ -23,7 +23,7 @@
       "romance": 1,
       "fanService": 0,
       "repeatable": false,
-      "weight": 4,
+      "weight": 10,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -123,7 +123,7 @@
       "romance": 1,
       "fanService": 0,
       "repeatable": false,
-      "weight": 4,
+      "weight": 10,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -227,7 +227,7 @@
       "romance": 2,
       "fanService": 0,
       "repeatable": false,
-      "weight": 6,
+      "weight": 15,
       "art": {
         "scene": "sweaty and makeup-free in practice gear, phone lowered in one hand, a nervous but determined smile toward the club's general manager seen from behind",
         "place": "empty practice field",
@@ -341,7 +341,7 @@
       "romance": 2,
       "fanService": 0,
       "repeatable": false,
-      "weight": 6,
+      "weight": 15,
       "scenes": [
         {
           "speaker": "NARRATION",
@@ -432,7 +432,7 @@
       "romance": 2,
       "fanService": 0,
       "repeatable": false,
-      "weight": 6,
+      "weight": 15,
       "art": {
         "scene": "in a chic black outfit and flat shoes under warm Paris streetlights, leaning in close with her eyes half-closed and a bold yet trembling smile, the club's general manager seen from behind",
         "place": "a Saint-Germain-des-Pres street at night in Paris",

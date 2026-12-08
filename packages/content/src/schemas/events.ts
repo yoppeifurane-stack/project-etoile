@@ -300,6 +300,11 @@ export const RelationshipSchema = z.strictObject({
    */
   storyStageWeight: z.number().min(1),
   /**
+   * T19-06 (T15-11, docs/02 §17.3): a main behind in her story stands on the stage more — her weight
+   * × (1 + this × the chapters she has seen fewer than the cast's mean). 0 turns it off.
+   */
+  storyBehindWeight: z.number().min(0).max(2).default(0),
+  /**
    * Other main characters' weights in the stage draw (T7-25: Sunny, the defense's face, after the
    * lead); the rest weigh 1.
    */

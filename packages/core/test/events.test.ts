@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { EventSchema, RelationshipSchema, type EventDef } from '@etoile/content';
-import { affinityLevel, eventCast, eventDeltas, eventOpen, largerPoints, letterDeltas, likedEffects, pickEvent, refuses, storyReady, type EventContext } from '../src/index.ts';
+import { affinityLevel, eventCast, eventDeltas, eventOpen, largerPoints, letterDeltas, likedEffects, pickEvent, refuses, storyBehindWeight, storyChaptersSeen, storyReady, type EventContext } from '../src/index.ts';
 
 const rel = RelationshipSchema.parse({
   version: 't',
@@ -86,6 +86,18 @@ describe('the event engine (T6-09, docs/02 §11.8)', () => {
     const read = ctx({ seen: new Map([['s1', { count: 1, last: '2027-10-01' }]]) });
     assert.equal(storyReady([one, two], read, 'P1'), false, 'the next one needs Lv3');
     assert.equal(storyReady([one, ev({ id: 'd', cast: [{ role: 'A', char: 'sophie' }] })], read, 'P1'), false, 'a daily is no story');
+  });
+  it('the chapters seen by character, and a main behind the mean weighs more on the stage (T19-06)', () => {
+    const ch = (id: string, who: string) => ev({ id, kind: 'STORY', weight: 8, cast: [{ role: 'A', char: who }] });
+    const all = [ch('a1', 'ann'), ch('a2', 'ann'), ch('a3', 'ann'), ch('b1', 'bea'), ev({ id: 'd', cast: [{ role: 'A', char: 'bea' }] })];
+    const seen = storyChaptersSeen(all, new Set(['a1', 'a2', 'a3', 'b1', 'd']));
+    assert.deepEqual([...seen], [['ann', 3], ['bea', 1]], 'a daily is not a chapter');
+    const cast = ['ann', 'bea', 'cat'];
+    // Mean 4/3: cat (0) is 4/3 behind, bea (1) 1/3, ann over the mean.
+    assert.equal(storyBehindWeight(seen, cast, 'ann', 0.6), 1);
+    assert.ok(Math.abs(storyBehindWeight(seen, cast, 'bea', 0.6) - 1.2) < 1e-9);
+    assert.ok(Math.abs(storyBehindWeight(seen, cast, 'cat', 0.6) - 1.8) < 1e-9);
+    assert.equal(storyBehindWeight(seen, cast, 'cat', 0), 1, '0 turns it off');
   });
   it('the draw is weighted and repeatable for the same day; nothing when the chance says no', () => {
     const events = [ev({ id: 'x', weight: 1, cast: [{ role: 'A', char: 'sophie' }] }), ev({ id: 'y', weight: 3, cast: [{ role: 'A', char: 'sophie' }] })];
