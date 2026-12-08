@@ -28,8 +28,13 @@ type Loc = {
   isVisible(): Promise<boolean>;
   first(): Loc;
   selectOption(v: string): Promise<unknown>;
-  setInputFiles(f: { name: string; mimeType: string; buffer: Buffer }): Promise<void>;
+  setInputFiles(f: { name: string; mimeType: string; buffer: Buffer } | { name: string; mimeType: string; buffer: Buffer }[]): Promise<void>;
   last(): Loc;
+  nth(i: number): Loc;
+  fill(v: string): Promise<void>;
+  innerText(): Promise<string>;
+  getAttribute(name: string): Promise<string | null>;
+  filter(o: { hasText: string | RegExp }): Loc;
 };
 type Page = {
   goto(url: string): Promise<unknown>;
@@ -491,6 +496,86 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await clickText('.album [role=tab]', '場面の写真');
     await page.waitForTimeout(500);
     await shot('album-scenes');
+  });
+
+  // The study session (Phase 17, T17-08): photos for Eva's four tiers taken in through the album's sheet
+  // (made-up pictures, sizes apart so no two are the same file; fan service 3 from the step above), then
+  // the entrance, choosing her, a question, the moment of a switch, the toast and the last photo.
+  await step('study', async () => {
+    await go('CHARACTERS');
+    await clickText('.main [role=tab]', 'アルバム・回想');
+    await clickText('.album [role=tab]', '勉強会の写真');
+    await page.waitForTimeout(400);
+    await clickText('.scene-album-actions button', '写真を追加');
+    await page.locator('.scene-photo-sheet').waitFor({ timeout: 30_000 });
+    const pick = async (nth: number, text: RegExp) => {
+      await page.locator('.scene-photo-sheet .ds-picker').nth(nth).click();
+      await page.locator('.ds-pick-list [role=radio]').first().waitFor({ timeout: 10_000 });
+      if (!(await clickText('.ds-pick-list [role=radio]', text))) await page.keyboard.press('Escape');
+      await page.waitForTimeout(200);
+    };
+    await pick(0, /エヴァ/);
+    for (let tier = 1; tier <= 4; tier++) {
+      await pick(1, new RegExp(`^段階${tier}`));
+      const files = [0, 1, 2].map((i) => ({ name: `study_${tier}_${i}.png`, mimeType: 'image/png', buffer: testPng(600 + tier * 10 + i, 800) }));
+      await page.locator('.scene-photo-sheet input[type=file]').setInputFiles(files);
+      await page.locator('.scene-photo-sheet .note').waitFor({ timeout: 30_000 });
+      await page.waitForTimeout(300);
+    }
+    await shot('study-photos-add');
+    await clickText('.scene-photo-sheet button', '閉じる');
+    await page.waitForTimeout(400);
+    await shot('album-study');
+    await go('VOCABULARY');
+    await page.locator('.learn-twomodes .learn-mode-big.study').click({ timeout: 60_000 });
+    await page.locator('.study-entrance').waitFor({ timeout: 30_000 });
+    await page.waitForTimeout(500);
+    await shot('study-pick');
+    const eva = page.locator('.study-card-pick[aria-label^="エヴァ"]');
+    await ((await eva.count()) > 0 ? eva.first() : page.locator('.study-card-pick').first()).click();
+    await page.locator('.study-session .learn-question').waitFor({ timeout: 60_000 });
+    await page.waitForTimeout(600);
+    await shot('study-quiz');
+    // The answers seen after a miss, given right when the card comes back at the end (a switch needs right answers).
+    const known = new Map<string, string>();
+    const promptOf = () => page.locator('.study-session .learn-prompt').first().innerText();
+    let switched = false;
+    for (let i = 0; i < 80 && (await page.locator('.study-toast').count()) === 0; i++) {
+      const tier = await page.locator('.study-session').getAttribute('data-tier');
+      const prompt = await promptOf();
+      const answer = known.get(prompt);
+      const choices = page.locator('.study-session .learn-choices button');
+      if ((await choices.count()) > 0) {
+        const right = answer ? choices.filter({ hasText: answer }) : choices;
+        await ((await right.count()) > 0 ? right : choices).first().click();
+      } else {
+        await page.locator('.study-session .learn-typed input').fill(answer ?? 'x');
+        await page.keyboard.press('Enter');
+      }
+      await page.locator('.study-session .learn-feedback').waitFor({ timeout: 30_000 });
+      const shownRight = page.locator('.study-session .learn-choice.right .learn-choice-label');
+      known.set(prompt, (await shownRight.count()) > 0 ? await shownRight.first().innerText() : await page.locator('.study-session .learn-entry-word').first().innerText());
+      if (!switched && (await page.locator('.study-session').getAttribute('data-tier')) !== tier) {
+        await page.waitForTimeout(150); // mid-shake, with the flash
+        await shot('study-switch');
+        switched = true;
+      }
+      await page.locator('.study-session .learn-next').click();
+      await page.waitForTimeout(250);
+    }
+    await page.locator('.study-toast').waitFor({ timeout: 30_000 });
+    await page.waitForTimeout(700);
+    await shot('study-toast');
+    await page.locator('.study-toast').click();
+    await page.locator('.study-final').waitFor({ timeout: 30_000 });
+    await page.waitForTimeout(800);
+    await shot('study-final');
+    await page.locator('.study-final').click();
+    await page.waitForTimeout(800);
+    await shot('study-closing');
+    await page.locator('.study-final').click();
+    await page.waitForTimeout(1500);
+    await clickText('.learn-twomodes button', 'ふつうの学習');
   });
 
   // The match: on to week 1, the team's state before it, watched, the result, then the week's growth.
