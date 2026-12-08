@@ -18,8 +18,8 @@ export interface EventIssue {
 const ADULT = 20;
 
 /** @see docs/02 §11.8 */
-/** The flags the game sets itself, not an event (ADR-011). */
-export const GAME_FLAGS = ['opening', 'first_talk'] as const;
+/** The flags the game sets itself, not an event (ADR-011; the chapters' entries, T19-02). */
+export const GAME_FLAGS = ['opening', 'first_talk', 'chapter_rival', 'chapter_playoff', 'chapter_bowl'] as const;
 
 export function checkEvents(events: readonly { readonly pack: string; readonly event: EventDef }[], characters: readonly CharacterDef[]): EventIssue[] {
   const out: EventIssue[] = [];

@@ -4,6 +4,7 @@
  * loop so tests can run the jobs in-process.
  * @see docs/07_tech_architecture.md §3.3
  */
+import { chapterSeen } from './chapters.ts';
 import { goalSeen } from './goals.ts';
 import { openScene, sceneLetters } from './letters.ts';
 import { answerMessage, drawMessage } from './messages.ts';
@@ -870,6 +871,9 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'openScene' };
     case 'answerPress':
       return { kind: 'answerPress', data: await answerPress(db, job.matchId, job.answers) };
+    case 'chapterSeen':
+      await chapterSeen(db, job.chapter);
+      return { kind: 'chapterSeen' };
     case 'goalSeen':
       await goalSeen(db, job.year);
       return { kind: 'goalSeen' };

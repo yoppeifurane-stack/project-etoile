@@ -9,6 +9,7 @@ import { chosenOutfit, unlockedOutfits } from './costumes.ts';
 import { parseSeed } from '@etoile/engine';
 import { clubArt, loadPlans, loadTeam, playerBios, turnState, type SqlExecutor } from '@etoile/persistence';
 import { goalNow } from './goals.ts';
+import { chapterToShow } from './chapters.ts';
 import type { GoalsView, OutingPartner, StageData, StageNotice } from '../ipc/protocol.ts';
 import { calendarData } from './day.ts';
 import { venueSceneView, venueViews } from './venues.ts';
@@ -241,8 +242,10 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
   const [hung] = await db.query(
     "SELECT m.asset_hash FROM game_settings g JOIN memorial_art m ON m.memorial_id = CAST(g.value AS INTEGER) WHERE g.key = 'stageMemorial' AND m.asset_hash IS NOT NULL",
   );
+  const chapter = await chapterToShow(db);
   return {
     goals: await goalsView(db, userId, calendar),
+    ...(chapter ? { chapter } : {}),
     team: await homeTeam(db, userId, abbr, calendar),
     ...(hung ? { memorial: String(hung['asset_hash']) } : {}),
     settings,

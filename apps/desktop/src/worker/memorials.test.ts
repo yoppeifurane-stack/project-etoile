@@ -27,19 +27,22 @@ describe('memorials (T6-13)', () => {
       { sql: "INSERT INTO story_flags (scope, flag, value) VALUES (?, 'story_complete', 1)", params: [`P${id}`] },
     ]);
     const d = ((await runJob({ kind: 'advanceDay' }, db)) as { data: DayData }).data;
-    expect(d.memorials?.map((m) => m.kind).sort()).toEqual(['BOND5', 'FINALE']);
+    // The first chapter's picture (T19-02) comes with the save's first slot too.
+    expect(d.memorials?.map((m) => m.kind).filter((k) => k !== 'CHAPTER').sort()).toEqual(['BOND5', 'FINALE']);
     const again = ((await runJob({ kind: 'advanceDay' }, db)) as { data: DayData }).data;
     expect(again.memorials).toBeUndefined();
     let m = ((await runJob({ kind: 'memorials' }, db)) as { data: MemorialData }).data;
-    expect(m.items).toHaveLength(2);
-    for (const x of m.items) {
+    // Her own two (the first chapter's is the club's, T19-02).
+    const own = (xs: MemorialData['items']) => xs.filter((x) => x.kind !== 'CHAPTER');
+    expect(own(m.items)).toHaveLength(2);
+    for (const x of own(m.items)) {
       expect(x.prompt).toMatch(/all characters are adults/);
       expect(x.prompt).toMatch(/adult woman, \d+ years old/);
       expect(x.hash).toBeUndefined();
     }
     // A unique character is drawn by her own looks (T7-11).
     const looks = content().characters.find((c) => c.id === String(ch!['content_key']))!.looks.en!;
-    expect(m.items.every((x) => x.prompt.includes(looks))).toBe(true);
+    expect(own(m.items).every((x) => x.prompt.includes(looks))).toBe(true);
     const bond = m.items.find((x) => x.kind === 'BOND5')!;
     m = ((await runJob({ kind: 'setMemorialImage', id: bond.id, hash: 'f'.repeat(64) }, db)) as { data: MemorialData }).data;
     expect(m.items.find((x) => x.id === bond.id)?.hash).toBe('f'.repeat(64));
@@ -105,7 +108,7 @@ describe('romance memorials, the FACE SHEET and event pictures (T7-17)', () => {
     const key = String(ch!['content_key']);
     await db.execBatch([{ sql: "INSERT INTO story_flags (scope, flag, value) VALUES (?, 'dating', 20250301)", params: [`P${id}`] }]);
     const d = ((await runJob({ kind: 'advanceDay' }, db)) as { data: DayData }).data;
-    expect(d.memorials?.map((m) => m.kind).sort()).toEqual(['CONFESSION', 'DATING_1Y']);
+    expect(d.memorials?.map((m) => m.kind).filter((k) => k !== 'CHAPTER').sort()).toEqual(['CONFESSION', 'DATING_1Y']);
     // The FACE SHEET: written into the prompts not used yet, and shown on her profile.
     const chars = ((await runJob({ kind: 'setFaceSheet', id: key, text: '  soft oval face,\n high cheekbones ' }, db)) as { data: CharactersData }).data;
     expect(chars.unique.find((c) => c.id === key)?.profile.faceSheet).toBe('soft oval face, high cheekbones');

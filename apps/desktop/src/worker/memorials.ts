@@ -31,7 +31,7 @@ interface Found {
  * table's `kind` column has a CHECK of the first nine, and the save format stays as it is (ADR-013),
  * so the column keeps a stand-in of the old kinds.
  */
-const KEYED_KINDS: readonly MemorialKind[] = ['CONFESSION', 'DATING_1Y', 'EVENT', 'GOAL'];
+const KEYED_KINDS: readonly MemorialKind[] = ['CONFESSION', 'DATING_1Y', 'EVENT', 'GOAL', 'CHAPTER'];
 const columnKind = (k: MemorialKind) => (KEYED_KINDS.includes(k) ? 'BOND5' : k);
 const rowKind = (r: Record<string, unknown>): MemorialKind => {
   const k = String(r['memorial_key']).split(':')[0] as MemorialKind;
@@ -146,6 +146,10 @@ async function milestones(db: SqlExecutor, records: boolean, date: string): Prom
     `SELECT m.season_id FROM matches m WHERE m.turn_code = 'PO4' AND ${won} ORDER BY m.season_id`,
   ))
     out.push({ key: `BOWL:${String(r['season_id'])}`, kind: 'BOWL', cast: await teamCast(db) });
+  // The chapters with a picture of their own (T19-02): the first (the new club) and the third (the
+  // rival); the others' pictures are the first win's, the first playoff's and the Bowl's.
+  for (const r of await db.query("SELECT chapter FROM club_chapters WHERE chapter IN ('OPENING', 'RIVAL') ORDER BY chapter"))
+    out.push({ key: `CHAPTER:${String(r['chapter'])}`, kind: 'CHAPTER', cast: await teamCast(db), detail: `CHAPTER_${String(r['chapter'])}` });
   // The season's goal met (T19-01): its memorial slot, the tier as the scene's detail.
   for (const r of await db.query("SELECT year, tier FROM season_goals WHERE result = 'MET' ORDER BY year"))
     out.push({ key: `GOAL:${String(r['year'])}`, kind: 'GOAL', cast: await teamCast(db), detail: `GOAL_${String(r['tier'])}` });

@@ -101,6 +101,8 @@ export type WorkerJob =
   | { readonly kind: 'skipPress'; readonly matchId: number }
   /** The season goal's ceremony seen (T19-01). */
   | { readonly kind: 'goalSeen'; readonly year: number }
+  /** A chapter's ceremony seen (T19-02). */
+  | { readonly kind: 'chapterSeen'; readonly chapter: string }
   | { readonly kind: 'drawMessage'; readonly n: number }
   | { readonly kind: 'answerMessage'; readonly id: number; readonly reply: number }
   | { readonly kind: 'sceneCatalog' }
@@ -713,6 +715,7 @@ export type JobResult =
   | { readonly kind: 'answerPress'; readonly data: PressResult }
   | { readonly kind: 'skipPress' }
   | { readonly kind: 'goalSeen' }
+  | { readonly kind: 'chapterSeen' }
   | { readonly kind: 'topicLikes'; readonly data: { readonly likes: Readonly<Record<string, readonly string[]>> } }
   | { readonly kind: 'drawMessage'; readonly data: MessageView | null }
   | { readonly kind: 'answerMessage'; readonly data: MessageAnswer }
@@ -1576,7 +1579,7 @@ export interface PracticeDay {
 }
 
 /** The milestones of a memorial picture (docs/02 §11.11). */
-export type MemorialKind = 'FIRST_WIN' | 'FIRST_PLAYOFF' | 'BOWL' | 'AWARD' | 'RECORD' | 'BOND5' | 'FINALE' | 'RETIRE' | 'HOF' | 'CONFESSION' | 'DATING_1Y' | 'EVENT' | 'GOAL';
+export type MemorialKind = 'FIRST_WIN' | 'FIRST_PLAYOFF' | 'BOWL' | 'AWARD' | 'RECORD' | 'BOND5' | 'FINALE' | 'RETIRE' | 'HOF' | 'CONFESSION' | 'DATING_1Y' | 'EVENT' | 'GOAL' | 'CHAPTER';
 
 /** A milestone just reached (T6-13). */
 export interface MemorialNotice {
@@ -1907,6 +1910,8 @@ export interface StageData {
   readonly calendar: CalendarData;
   /** The goals (T19-01): the band on the home and the goals' screen. */
   readonly goals?: GoalsView;
+  /** A chapter of the club's story reached and its ceremony not yet seen (T19-02). */
+  readonly chapter?: { readonly id: 'OPENING' | 'FIRST_WIN' | 'RIVAL' | 'PLAYOFF' | 'BOWL'; readonly n: number };
   /** The home's team (ADR-016, T12-03): five ranks, the squad's fatigue and morale, the days to the game. */
   readonly team?: HomeTeam;
   /** The memorial picture hung on the stage (T6-13; art library hash). */

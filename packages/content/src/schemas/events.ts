@@ -401,6 +401,7 @@ export const MEMORIAL_KINDS = [
   'DATING_1Y',
   'EVENT',
   'GOAL',
+  'CHAPTER',
 ] as const;
 export type MemorialKind = (typeof MEMORIAL_KINDS)[number];
 

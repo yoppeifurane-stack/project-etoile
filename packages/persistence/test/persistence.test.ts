@@ -199,9 +199,18 @@ describe('migrations (docs/08 §15)', () => {
   it('0036 (T19-01): the season goals', async () => {
     const db = nodeSqliteExecutor();
     await migrate(db, MIGRATIONS.slice(0, 35));
-    assert.deepEqual(await migrate(db), [36]);
+    assert.deepEqual(await migrate(db, MIGRATIONS.slice(0, 36)), [36]);
     const cols = (await db.query('PRAGMA table_info(season_goals)')).map((r) => String(r['name']));
     assert.deepEqual(cols, ['year', 'tier', 'result', 'met_turn', 'playoffs', 'rewarded', 'shown']);
+    db.close();
+  });
+
+  it('0037 (T19-02): the club chapters', async () => {
+    const db = nodeSqliteExecutor();
+    await migrate(db, MIGRATIONS.slice(0, 36));
+    assert.deepEqual(await migrate(db), [37]);
+    const cols = (await db.query('PRAGMA table_info(club_chapters)')).map((r) => String(r['name']));
+    assert.deepEqual(cols, ['chapter', 'year', 'date', 'shown']);
     db.close();
   });
 

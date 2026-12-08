@@ -217,6 +217,7 @@ export function Stage({
   onPromise,
   onPress,
   onGoalSeen,
+  onChapterSeen,
   paris,
 }: {
   data: StageData;
@@ -253,6 +254,8 @@ export function Stage({
   onPress?: () => void;
   /** The season goal's ceremony seen (T19-01). */
   onGoalSeen?: (year: number) => void;
+  /** A chapter's ceremony seen (T19-02). */
+  onChapterSeen?: (chapter: string) => void;
   /** The Paris map (T15-06): which outing spots are open; without it (no learning.db) all are. */
   paris?: { readonly load: () => Promise<DistrictView[]> } | undefined;
 }) {
@@ -262,6 +265,8 @@ export function Stage({
   // The goals' screen (T19-01) and the season goal's ceremony closed on this visit.
   const [goalsOpen, setGoalsOpen] = useState(false);
   const [goalShown, setGoalShown] = useState(false);
+  // The chapters whose ceremony closed on this visit (T19-02).
+  const [chapterShown, setChapterShown] = useState<string | null>(null);
   const [guideFace, setGuideFace] = useState<string | undefined>(undefined);
   const lib = useArt();
   const [line, setLine] = useState<string | undefined>(undefined);
@@ -339,6 +344,7 @@ export function Stage({
     f();
   };
   // Today's recommendation (T18-03, docs/02 §17.1): the home's one primary button.
+  const chapterPending = Boolean(data.chapter) && chapterShown !== data.chapter?.id && !locked;
   const rec = homeRecommendation(data, topics ? { held: topics.state.held.length, cardsLeft: topics.cardsLeft ?? 0 } : undefined, watchable);
   const recName = rec.partner?.name ?? '';
   const runRec = () => {
@@ -622,8 +628,20 @@ export function Stage({
           onClose={() => setGoalsOpen(false)}
         />
       )}
+      {/* A chapter of the club's story reached (T19-02): its BIG ceremony once, before the goal's. */}
+      {chapterPending && (
+        <Ceremony
+          key={data.chapter!.id}
+          event="chapter"
+          title={t('chapter.ceremony', { n: data.chapter!.n, title: t(`chapter.title.${data.chapter!.id}` as MessageKey) })}
+          onClose={() => {
+            setChapterShown(data.chapter!.id);
+            onChapterSeen?.(data.chapter!.id);
+          }}
+        />
+      )}
       {/* The season's goal met (T19-01): the BIG ceremony once, when nothing else plays. */}
-      {data.goals?.season.celebrate && !goalShown && !locked && (
+      {data.goals?.season.celebrate && !goalShown && !locked && !chapterPending && (
         <Ceremony
           event="goal_complete"
           title={`${t('goal.ceremony')}「${t(`goal.tier.${data.goals.season.tier}` as MessageKey)}」`}
