@@ -237,6 +237,13 @@ export const LEARNING_MIGRATION_0008: readonly string[] = [
  */
 export const LEARNING_MIGRATION_0009: readonly string[] = [`ALTER TABLE vocab_items ADD COLUMN genre TEXT`];
 
+/**
+ * 0010 (T19-05, ADR-025 B): the learning's tailwind — graded right answers kept for the weeks'
+ * practice (up to `learning.json` `tailwind.cap`).
+ * @see docs/02_gdd.md §17.2, docs/08_data_model.md §11
+ */
+export const LEARNING_MIGRATION_0010: readonly string[] = [`ALTER TABLE learning_profile ADD COLUMN tailwind INTEGER NOT NULL DEFAULT 0`];
+
 export const LEARNING_MIGRATIONS: readonly (readonly string[])[] = [
   LEARNING_MIGRATION_0001,
   LEARNING_MIGRATION_0002,
@@ -247,4 +254,5 @@ export const LEARNING_MIGRATIONS: readonly (readonly string[])[] = [
   LEARNING_MIGRATION_0007,
   LEARNING_MIGRATION_0008,
   LEARNING_MIGRATION_0009,
+  LEARNING_MIGRATION_0010,
 ];

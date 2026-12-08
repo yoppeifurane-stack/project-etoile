@@ -2,7 +2,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { AttrUp, GrowthUp } from '../ipc/protocol.ts';
-import { PracticeResult, resultCounts } from './PracticeResult.tsx';
+import { PracticeResult, rankProgress, resultCounts } from './PracticeResult.tsx';
+import { feelTier, feltLog, resetFelt } from '../ui/feel.ts';
 
 afterEach(() => {
   cleanup();
@@ -39,10 +40,17 @@ describe('the practice result (T12-13)', () => {
     const rows = panel.querySelectorAll('.result-row');
     expect(rows).toHaveLength(ups.length);
     expect(rows[0]!.classList.contains('rank-up')).toBe(true);
-    expect(rows[0]!.textContent).toContain('58 → 61');
-    expect(rows[0]!.textContent).toContain('▲3');
+    // Each ability that rose (T19-05): its rise as an integer, its rank and the rank's progress bar.
+    const stats = rows[0]!.querySelectorAll('.result-stat');
+    expect(stats).toHaveLength(2);
+    expect(stats[0]!.textContent).toContain('短距離精度');
+    expect(stats[0]!.textContent).toContain('▲3');
+    expect(stats[0]!.getAttribute('aria-label')).toContain('58 → 61');
+    expect(stats[1]!.textContent).toContain('▲1');
+    expect(rows[0]!.querySelectorAll('.result-rank-bar')).toHaveLength(2);
+    expect(rows[0]!.textContent).not.toMatch(/\d\.\d/);
     expect(rows[0]!.querySelector('.ds-upstamp')).toBeTruthy();
-    expect([...rows[0]!.querySelectorAll('.rank')].map((r) => r.textContent)).toEqual(['D', 'C']);
+    expect([...rows[0]!.querySelectorAll('.rank')].map((r) => r.textContent)).toEqual(['C', 'D']);
     expect(rows[1]!.classList.contains('rank-up')).toBe(false);
     expect(panel.querySelector('.result-pager')).toBeNull();
     fireEvent.click(within(panel).getByRole('button', { name: /次へ/ }));
@@ -55,6 +63,24 @@ describe('the practice result (T12-13)', () => {
     expect(document.querySelector('.result-pager')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '全員を見る' }));
     expect(document.querySelectorAll('.growth-row')).toHaveLength(2);
+  });
+  it('a rank up is felt at the medium tier; the tailwind’s rise on the band (T19-05)', () => {
+    document.documentElement.dataset['motion'] = 'reduce';
+    resetFelt();
+    render(<PracticeResult ups={ups} day={{ ...day, tailwind: { pct: 10, ups: 4 } }} club={club} onClose={() => {}} />);
+    expect(feltLog().map((f) => f.event)).toContain('rank_up');
+    expect(feelTier('rank_up')).toBe('MEDIUM');
+    expect(document.querySelector('.result-tailwind')!.textContent).toContain('追い風 ▲4');
+    cleanup();
+    resetFelt();
+    render(<PracticeResult ups={ups.slice(1)} day={day} club={club} onClose={() => {}} />);
+    expect(feltLog().map((f) => f.event)).not.toContain('rank_up');
+    expect(document.querySelector('.result-tailwind')).toBeNull();
+  });
+  it('the rank’s progress: 0 at the band’s floor, toward the next rank', () => {
+    expect(rankProgress(70)).toBe(0);
+    expect(rankProgress(75)).toBe(0.5);
+    expect(rankProgress(95)).toBe(1);
   });
   it('the counts', () => {
     expect(resultCounts(ups)).toEqual({ abilities: 8, ranks: 1 });

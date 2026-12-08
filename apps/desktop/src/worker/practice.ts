@@ -3,6 +3,7 @@
  * (the coach's when set to auto), and the screen's data and saving.
  * @see docs/02_gdd.md §9.6, docs/06_ui_ux.md §4.8
  */
+import { tailwindView } from './tailwind.ts';
 import { FOCUS_UNITS, INTENSITIES, type FocusUnit, type Menu } from '@etoile/content';
 import {
   autoMenu,
@@ -211,6 +212,9 @@ export async function practiceData(db: SqlExecutor): Promise<PracticeData> {
     menu: practice.get(p.playerId)!.menu.menu,
   }));
   const meanFatigue = rows.reduce((t, p) => t + p.fatigue, 0) / Math.max(1, rows.length);
+  // The week's learning tailwind (T19-05): the same rise the week's practice takes (`applyPractice`).
+  const tw = await tailwindView(db);
+  const lift = tw && tw.pct > 0 ? 1 + tw.pct / 100 : 1;
   const units = FOCUS_UNITS.map((unit) => {
     const pts = unit === 'REST' ? 0 : (points.get(unit) ?? 0);
     const level = practiceLevel(pts, dev);
@@ -230,7 +234,7 @@ export async function practiceData(db: SqlExecutor): Promise<PracticeData> {
             (t, m) => t + expectedPractice(practiceEffect({ position: m.p.position, fastLearner: m.fastLearner }, pl, m.menu, dev, other, level), dev),
             0,
           );
-          return xs.length ? Math.round((sum / xs.length) * 10) / 10 : 0;
+          return xs.length ? Math.round((sum / xs.length) * lift) : 0;
         };
         const e = practiceEffect({ position: 'QB', fastLearner: false }, pl, 'AUTO', dev);
         const injury = rows.reduce((t, p) => t + injuryFactor(Math.max(0, p.fatigue + (unit === 'REST' ? e.fatigue : 0)), intensity, dev), 0) / Math.max(1, rows.length);
@@ -282,6 +286,7 @@ export async function practiceData(db: SqlExecutor): Promise<PracticeData> {
     club: { colors: (await leagueClubs(db)).find((x) => x.abbr === user)!.colors },
     teamFatigue: Math.round(meanFatigue),
     units,
+    ...(tw ? { tailwind: tw } : {}),
     players: rows.map((p) => {
       const x = practice.get(p.playerId)!;
       return {
@@ -294,7 +299,7 @@ export async function practiceData(db: SqlExecutor): Promise<PracticeData> {
         menu: x.menu.menu,
         ...(x.menu.target ? { target: x.menu.target } : {}),
         auto: x.menu.auto,
-        expected: Math.round(expectedPractice(x.effect, dev) * 10) / 10,
+        expected: Math.round(expectedPractice(x.effect, dev) * lift),
         injury: Math.round(injuryFactor(p.fatigue, plan.intensity, dev) * 100) / 100,
         reds: held.get(p.playerId) ?? [],
       };

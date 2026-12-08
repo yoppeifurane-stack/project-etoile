@@ -50,6 +50,7 @@ import {
 } from '@etoile/engine';
 import { advanceDay, calendarData, nextStop, syncCalendar } from './day.ts';
 import { stageAction, chooseEvent } from './eventFlow.ts';
+import { setTailwind, tailwindView } from './tailwind.ts';
 import { answerPress, skipPress } from './press.ts';
 import { studyData } from './study.ts';
 import { chooseVenue, sceneCatalog, scenePromptOf, setVenuePhoto, visitVenue } from './venues.ts';
@@ -855,6 +856,11 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'advanceDay', data: await advanceDay(db, job.action) };
     case 'nextStop':
       return { kind: 'nextStop', data: await nextStop(db) };
+    case 'setTailwind': {
+      const accepted = await setTailwind(db, job.answers, job.pct);
+      const tw = await tailwindView(db);
+      return { kind: 'setTailwind', data: { accepted, ...(tw ? { tailwind: tw } : {}) } };
+    }
     case 'stageAction':
       return { kind: 'stageAction', data: await stageAction(db, job.action, job.partner, job.spot, job.promise, job.genre, job.short === true) };
     case 'chooseEvent':

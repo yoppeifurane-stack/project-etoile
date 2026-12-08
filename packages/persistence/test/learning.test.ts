@@ -351,6 +351,29 @@ describe('collab tickets (T12-08)', () => {
   });
 });
 
+describe('the tailwind (T19-05, docs/02 §17.2)', () => {
+  it('graded right answers fill the stock up to the cap; a week draws up to 50; given back; D-09', async () => {
+    const { tailwindStock, drawTailwind, returnTailwind } = await import('../src/index.ts');
+    const db = await learningDb();
+    await installDeck(db, deck, NOW);
+    const cards = (await todaysCards(db, NOW, '2027-01-05', cfg)).fresh;
+    await recordReview(db, { cardId: cards[0]!.cardId, verdict: 'WRONG', responseMs: 2000, now: later(0), localDate: '2027-01-05' }, cfg);
+    for (let i = 1; i <= 3; i++) await recordReview(db, { cardId: cards[i]!.cardId, verdict: 'CORRECT', responseMs: 2000, now: later(i), localDate: '2027-01-05' }, cfg);
+    assert.equal(await tailwindStock(db), 3, 'the wrong answer does not count');
+    await db.execBatch([{ sql: 'UPDATE learning_profile SET tailwind = ? WHERE id = 1', params: [cfg.tailwind.cap] }]);
+    await recordReview(db, { cardId: cards[4]!.cardId, verdict: 'CORRECT', responseMs: 2000, now: later(5), localDate: '2027-01-05' }, cfg);
+    assert.equal(await tailwindStock(db), cfg.tailwind.cap, 'at the cap');
+    assert.deepEqual(await drawTailwind(db, 'DISPLAY_ONLY', cfg.tailwind), { use: 0, pct: 0 });
+    assert.equal(await tailwindStock(db), cfg.tailwind.cap, 'display only draws nothing');
+    const d = await drawTailwind(db, 'STANDARD', cfg.tailwind);
+    assert.deepEqual(d, { use: cfg.tailwind.perWeek, pct: cfg.tailwind.maxPct });
+    assert.equal(await tailwindStock(db), cfg.tailwind.cap - cfg.tailwind.perWeek);
+    await returnTailwind(db, d.use, cfg.tailwind);
+    assert.equal(await tailwindStock(db), cfg.tailwind.cap);
+    assert.equal((await drawTailwind(db, 'MODEST', cfg.tailwind)).pct, cfg.tailwind.maxPct / 2);
+  });
+});
+
 describe('topics (T15-01, ADR-021, docs/02 §10.12)', () => {
   // The mechanism with ten answers a topic (the tuned number lives in learning.json, T15-10).
   const cfg = { ...cfg0, topics: { ...cfg0.topics, perTopic: 10 } };

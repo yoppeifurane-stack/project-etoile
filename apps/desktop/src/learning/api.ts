@@ -21,6 +21,7 @@ import {
   type Verdict,
   type VocabItem,
   type Wallet,
+  tailwindDraw,
 } from '@etoile/learning';
 import {
   dayPoints,
@@ -61,6 +62,9 @@ import {
   practiceCards,
   returnTopics,
   topicState,
+  tailwindStock,
+  drawTailwind,
+  returnTailwind,
   useTopics,
   itemsByIds,
   itemsByLemmas,
@@ -157,6 +161,12 @@ export interface LearningApi {
   useTopics(count: number, action: TopicAction, save: string, first?: number): Promise<Topic[] | null>;
   /** Gives topics back (the game refused the action). */
   returnTopics(ids: readonly number[]): Promise<void>;
+  /** The tailwind's stock (T19-05): graded right answers kept, the cap, the week's draw and the bonus strength. */
+  tailwind(): Promise<{ readonly stock: number; readonly cap: number; readonly perWeek: number; readonly pct: number }>;
+  /** Draws the week's share for a save's practice (T19-05); nothing at 「表示のみ」. */
+  drawTailwind(): Promise<{ readonly use: number; readonly pct: number }>;
+  /** Gives a draw back (the save already had the week's). */
+  returnTailwind(answers: number): Promise<void>;
   /** Adds new cards for today (no card of today left, T15-02); false at the setting's bound. */
   addNewToday(count: number): Promise<boolean>;
   /** Practice cards of the words last answered right (a locked scene with no card left, T15-03; no points, no topic). */
@@ -257,6 +267,14 @@ export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date(
     topics: async () => (await ready(), topicState(db, cfg.topics)),
     useTopics: async (count, action, save, first) => (await ready(), useTopics(db, { count, action, save, now: now(), ...(first !== undefined ? { first } : {}) }, cfg.topics)),
     returnTopics: (ids) => returnTopics(db, ids),
+    tailwind: async () => {
+      await ready();
+      const stock = await tailwindStock(db);
+      const strength = (await learningSettings(db, cfg)).bonusStrength;
+      return { stock, cap: cfg.tailwind.cap, perWeek: cfg.tailwind.perWeek, pct: tailwindDraw(stock, strength, cfg.tailwind).pct };
+    },
+    drawTailwind: async () => (await ready(), drawTailwind(db, (await learningSettings(db, cfg)).bonusStrength, cfg.tailwind)),
+    returnTailwind: async (answers) => (await ready(), returnTailwind(db, answers, cfg.tailwind)),
     addNewToday: async (count) => (await ready(), addNewCardsToday(db, day(), count, cfg)),
     practice: async (count, spot) => (await ready(), practiceCards(db, count, spot ? wordsOfSpot(spot) : [])),
     parisMap: async () => (await ready(), parisMapOf(await learnedOfDeck(db, PARIS_DECK, cfg.rank))),

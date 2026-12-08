@@ -433,19 +433,45 @@
   height: 100%;
   background: var(--ds-gold-1);
 }
-.unit-pos {
-  color: var(--ds-ink-2);
-  font-size: 0.72rem;
-}
 .unit-attrs {
   display: flex;
   flex-wrap: wrap;
   gap: 3px;
 }
 .unit-exp {
-  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.86rem;
   font-weight: 800;
   color: var(--ds-up-ink);
+}
+.unit-fatigue,
+.unit-risk {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+/* The learning's tailwind on the practice screen (T19-05). */
+.practice-tailwind {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--ds-gold-soft, rgba(240, 196, 90, 0.18));
+  color: var(--ds-ink-1);
+  font-size: 0.86rem;
+}
+.practice-tailwind[data-pct='0'] {
+  background: var(--ds-surface-2, rgba(0, 0, 0, 0.04));
+  color: var(--ds-ink-2);
+}
+.practice-tailwind-stock {
+  margin-left: auto;
+  color: var(--ds-ink-2);
+  font-size: 0.78rem;
 }
 .unit-meta {
   display: flex;
@@ -663,10 +689,44 @@
   white-space: nowrap;
 }
 .result-stat {
-  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
   font-size: 0.8rem;
-  text-overflow: ellipsis;
   white-space: nowrap;
+}
+.result-attr {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+/* The rank's progress (T19-05): how far the value is toward the next rank. */
+.result-rank-bar {
+  flex: 1 1 36px;
+  max-width: 72px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.08);
+}
+.result-rank-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--ds-up-ink);
+}
+.result-stat.rank-changed .result-rank-bar > span {
+  background: var(--ds-gold-1);
+}
+.result-tailwind {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 0.78rem;
+  font-weight: 800;
 }
 .result-more {
   margin-left: 6px;

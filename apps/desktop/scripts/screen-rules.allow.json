@@ -12,7 +12,9 @@
     "learning-other",
     "learning-session",
     "learning-answer",
-    "learning-end"
+    "learning-end",
+    "TRAINING",
+    "practice-result"
   ],
   "allow": [
     {
