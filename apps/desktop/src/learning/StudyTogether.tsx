@@ -9,8 +9,9 @@
  * @see docs/02_gdd.md §10.13, docs/06_ui_ux.md §4.15, docs/11_art_pipeline.md §13
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { pickStudyPhoto, studyCandidates, type StudyCandidate } from '@etoile/core';
-import type { QueueCard, VocabItem } from '@etoile/learning';
+import { pickStudyPhoto, studyCandidates, studyLine, type StudyCandidate } from '@etoile/core';
+import type { StudyScene } from '@etoile/content';
+import { withArticle, type QueueCard, type VocabItem } from '@etoile/learning';
 import type { ClubRef, StudyData } from '../ipc/protocol.ts';
 import { useArt, type ArtLibrary } from '../art/library.ts';
 import { StagePicture } from '../stage/Stage.tsx';
@@ -186,6 +187,13 @@ export function StudySession({
   const [last, setLast] = useState<Shown | null>(null);
   const [flash, setFlash] = useState(0);
   const [endLine, setEndLine] = useState<string | null>(null);
+  // Her line near her face (T17-04): the scene's line by the session's own key.
+  const [bubble, setBubble] = useState<{ text: string; n: number } | null>(null);
+  const say = (scene: StudyScene, n: number, vars: { answer?: string; reviews?: number } = {}): string | undefined => {
+    const text = studyLine(her.lines, scene, `${data.seed}|${data.date}|${round}|${n}`, { A: her.name, ...vars });
+    if (text) setBubble({ text, n });
+    return text;
+  };
   const cands = useRef<StudyCandidate[] | null>(null);
   const seenThisTime = useRef(new Set<string>());
   const answered = useRef(0);
@@ -223,6 +231,7 @@ export function StudySession({
 
   useEffect(() => {
     let live = true;
+    say('start', 0);
     void show(1, 0).then((s) => live && setShown(s));
     return () => {
       live = false;
@@ -235,9 +244,11 @@ export function StudySession({
   const toEnd = () => {
     setPhase('TOAST');
     void (async () => {
+      say('toast', answered.current + 1);
       setLast(await show(4, 'end', seenThisTime.current));
       const stats = await api.stats().catch(() => null);
-      setEndLine(t('study.endLine', { name: her.name, reviews: stats?.dueForecast[1] ?? 0 }));
+      const reviews = stats?.dueForecast[1] ?? 0;
+      setEndLine(studyLine(her.lines, 'end', `${data.seed}|${data.date}|${round}|end`, { A: her.name, reviews }) ?? t('study.endLine', { name: her.name, reviews }));
     })();
   };
   useEffect(() => {
@@ -273,6 +284,14 @@ export function StudySession({
       <div className="study-stage" aria-hidden={phase === 'QUIZ' ? undefined : 'true'}>
         {photo}
         {flash > 0 && <div key={flash} className="study-flash" aria-hidden="true" />}
+        {phase === 'QUIZ' || phase === 'TOAST' ? (
+          bubble && (
+            <p key={bubble.n} className="study-bubble study-says" role="status" aria-live="polite">
+              <span className="study-bubble-name">{her.name}</span>
+              {bubble.text}
+            </p>
+          )
+        ) : null}
         <div className="study-gauge" role="progressbar" aria-label={t('study.gauge')} aria-valuemin={0} aria-valuemax={total} aria-valuenow={flow.answered}>
           <span style={{ height: `${fill * 100}%` }} />
         </div>
@@ -305,6 +324,12 @@ export function StudySession({
                   answered.current++;
                   const step = afterStudyAnswer(flowRef.current, verdict !== 'WRONG', total);
                   setFlow(step.flow);
+                  // Her line: the act's, then a run's, else praise; a wrong answer is teased and told.
+                  const n = answered.current;
+                  if (verdict === 'WRONG') say('wrong', n, { answer: card.mode === 'RECOG' || card.mode === 'LISTEN' ? (item.meanings[0] ?? withArticle(item)) : withArticle(item) });
+                  else if (step.actLine) say(step.actLine === 2 ? 'act2' : 'act3', n);
+                  else if (step.streak) say(step.streak === 5 ? 'streak5' : 'streak10', n);
+                  else say('right', n);
                   if (step.change !== 'NONE') {
                     setFlash((n) => n + 1);
                     void show(step.flow.act, step.flow.switchNo).then(setShown);

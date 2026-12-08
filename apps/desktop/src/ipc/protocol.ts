@@ -1801,6 +1801,8 @@ export interface StudyData {
     readonly personality: string;
     readonly level: number;
     readonly dating: boolean;
+    /** Her lines by scene (T17-04): start, right, streak5, streak10, wrong, act2, act3, toast, end. */
+    readonly lines: Readonly<Record<string, readonly string[]>>;
   };
 }
 
