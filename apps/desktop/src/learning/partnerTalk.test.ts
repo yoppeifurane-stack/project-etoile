@@ -1,6 +1,6 @@
 /** T9-01: her face and when she speaks during a session. */
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_LEARN_PREFS, TALK_START, afterAnswer, crossedMilestone, isStreak, lineFor, loadLearnPrefs, partnerSizeFor, type TalkState } from './partnerTalk.ts';
+import { DEFAULT_LEARN_PREFS, TALK_START, afterAnswer, crossedMilestone, isStreak, lineFor, loadLearnPrefs, partnerSizeFor, partnerToName, type TalkState } from './partnerTalk.ts';
 
 const run = (verdicts: ('CORRECT' | 'ACCENT' | 'WRONG')[]) => {
   let s: TalkState = TALK_START;
@@ -46,12 +46,21 @@ describe('partner talk (T9-01)', () => {
 });
 
 describe('the partner\'s size (T10-06)', () => {
-  it('none chosen: small on a portrait screen, large on a wide one; a choice wins; a bad value is ignored', () => {
-    expect(partnerSizeFor(DEFAULT_LEARN_PREFS, true)).toBe('small');
+  it('none chosen: large on both (T17-07: she is the main figure); a choice wins; a bad value is ignored', () => {
+    expect(partnerSizeFor(DEFAULT_LEARN_PREFS, true)).toBe('large');
     expect(partnerSizeFor(DEFAULT_LEARN_PREFS, false)).toBe('large');
     expect(partnerSizeFor({ ...DEFAULT_LEARN_PREFS, partnerSize: 'none' }, false)).toBe('none');
     const store = (v: object) => ({ getItem: () => JSON.stringify(v) });
     expect(loadLearnPrefs(store({ partnerSize: 'small' })).partnerSize).toBe('small');
     expect(loadLearnPrefs(store({ partnerSize: 'huge' })).partnerSize).toBeUndefined();
+  });
+});
+
+describe('the default partner (T17-07)', () => {
+  it('never chosen: the old save\'s partner, else Eva; a partner or 「なし」 chosen is kept', () => {
+    expect(partnerToName(null, false)).toBe('eva');
+    expect(partnerToName(null, false, 'sophie')).toBe('sophie');
+    expect(partnerToName(null, true)).toBeUndefined();
+    expect(partnerToName('mio', true)).toBeUndefined();
   });
 });

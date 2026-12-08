@@ -7,16 +7,26 @@
 import { CARD_STATES, type Cefr, type RankConfig } from '@etoile/learning';
 import type { SqlExecutor } from '../index.ts';
 
-/** The learning partner's content id (`learning_profile.partner_character_key`), if any. */
+/** What 「なし」 is stored as (T17-07): a NULL is "never chosen" (Eva is named then, docs/06 §4.15). */
+export const NO_PARTNER = '-';
+
+/** The learning partner's content id (`learning_profile.partner_character_key`), if any (「なし」: null). */
 export async function partnerKey(db: SqlExecutor): Promise<string | null> {
   const [r] = await db.query('SELECT partner_character_key FROM learning_profile WHERE id = 1');
   const v = r?.['partner_character_key'];
-  return v === null || v === undefined || v === '' ? null : String(v);
+  return v === null || v === undefined || v === '' || v === NO_PARTNER ? null : String(v);
 }
 
-/** Names the learning partner (a main character's content id; null: none). */
+/** Whether a partner (or 「なし」) was ever chosen (T17-07: never, and the app names Eva). */
+export async function partnerChosen(db: SqlExecutor): Promise<boolean> {
+  const [r] = await db.query('SELECT partner_character_key FROM learning_profile WHERE id = 1');
+  const v = r?.['partner_character_key'];
+  return v !== null && v !== undefined && v !== '';
+}
+
+/** Names the learning partner (a main character's content id; null: 「なし」, kept as chosen). */
 export async function setPartnerKey(db: SqlExecutor, key: string | null): Promise<void> {
-  await db.execBatch([{ sql: 'UPDATE learning_profile SET partner_character_key = ? WHERE id = 1', params: [key] }]);
+  await db.execBatch([{ sql: 'UPDATE learning_profile SET partner_character_key = ? WHERE id = 1', params: [key ?? NO_PARTNER] }]);
 }
 
 /**

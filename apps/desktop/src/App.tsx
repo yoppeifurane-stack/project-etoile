@@ -34,6 +34,7 @@ import { tauriSaveStore, type SaveStore, type SlotName } from './save-slots/stor
 import { loadBrowserStore } from './save-slots/browser-store.ts';
 import { prepareLearning, settleSpends } from './learning/setup.ts';
 import { learningApi } from './learning/api.ts';
+import { partnerToName } from './learning/partnerTalk.ts';
 import { learningNumbers } from './learning/setup.ts';
 import { LETTER_ANSWERS, QuickStudy, TOPIC_COSTS, TopicPicker, TopicShortSheet, type ShortWay, type TopicGate } from './learning/Topics.tsx';
 import { partnerLine, pickBy } from './learning/partnerLines.ts';
@@ -219,9 +220,11 @@ export function App({
     if (!jobs) throw new Error('no game');
     const key = learning ? await learning.partner() : undefined;
     const d = (await jobs.run({ kind: 'partner', ...(key !== undefined ? { character: key } : {}) })).data;
-    if (learning && key === null && d.legacy) {
-      await learning.setPartner(d.legacy);
-      return (await jobs.run({ kind: 'partner', character: d.legacy })).data;
+    // Never chosen (T17-07): the old save's partner, else the lead (Eva). 「なし」 is a choice kept.
+    const pick = learning && key === null ? partnerToName(key, await learning.partnerChosen(), d.legacy) : undefined;
+    if (learning && pick) {
+      await learning.setPartner(pick);
+      return (await jobs.run({ kind: 'partner', character: pick })).data;
     }
     return d;
   };

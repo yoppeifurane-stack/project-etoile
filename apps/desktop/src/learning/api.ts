@@ -27,6 +27,7 @@ import {
   learnedWords,
   learnedOfDeck,
   partnerKey,
+  partnerChosen,
   rankSeen,
   setPartnerKey,
   setRankSeen,
@@ -127,6 +128,8 @@ export interface LearningApi {
   markRank(cefr: Cefr): Promise<void>;
   /** The learning partner, a main character's content id shared by every save (T12-07). */
   partner(): Promise<string | null>;
+  /** Whether a partner (or 「なし」) was ever chosen (T17-07). */
+  partnerChosen(): Promise<boolean>;
   setPartner(key: string | null): Promise<void>;
   /** Collab tickets (T12-08): the points toward the next one, the unused tickets, the requests. */
   collab(): Promise<CollabView>;
@@ -228,6 +231,7 @@ export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date(
     },
     markRank: async (cefr) => (await ready(), setRankSeen(db, cefr)),
     partner: async () => (await ready(), partnerKey(db)),
+    partnerChosen: async () => (await ready(), partnerChosen(db)),
     setPartner: async (key) => (await ready(), setPartnerKey(db, key)),
     collab: async () => {
       await ready();

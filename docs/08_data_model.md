@@ -991,7 +991,7 @@ CREATE TABLE wallet_ledger (
 CREATE TABLE learning_profile (
   id                    INTEGER PRIMARY KEY CHECK (id = 1),
   placement_level       TEXT,
-  partner_character_key TEXT,               -- 固有キャラの content_key（セーブを跨ぐため）
+  partner_character_key TEXT,               -- 固有キャラの content_key（セーブを跨ぐため）。T17-07：NULL＝まだ選んでいない（アプリがエヴァを入れる）、'-'＝「なし」を選んだ
   max_seen_date         TEXT,               -- 日付巻き戻し対策（05 §8.2）
   settings_json         TEXT NOT NULL,
   french_rank_seen      TEXT                -- 最後に見せたフランス語ランク（A1〜C1、02 §10.10。T12-07 の 0002 で追加）

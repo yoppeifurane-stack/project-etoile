@@ -60,7 +60,7 @@ export interface LearnPrefs {
   readonly speak: boolean;
   /** After a right answer, on to the next card by itself (T9-04). */
   readonly autoNext: boolean;
-  /** How big she stands beside the card (T10-06); none chosen: small on a portrait screen, large on a wide one. */
+  /** How big she stands beside the card (T10-06); none chosen: large (T17-07; before, small on a portrait screen). */
   readonly partnerSize?: PartnerSize;
 }
 
@@ -68,9 +68,21 @@ export interface LearnPrefs {
 export const PARTNER_SIZES = ['large', 'small', 'none'] as const;
 export type PartnerSize = (typeof PARTNER_SIZES)[number];
 
-/** The size she stands at: the one chosen, or small on a portrait screen and large on a wide one. @see docs/06 §4.15 */
-export function partnerSizeFor(p: LearnPrefs, portrait: boolean): PartnerSize {
-  return p.partnerSize ?? (portrait ? 'small' : 'large');
+/** The size she stands at: the one chosen, else large (T17-07: on a portrait screen too). @see docs/06 §4.15 */
+export function partnerSizeFor(p: LearnPrefs, _portrait: boolean): PartnerSize {
+  return p.partnerSize ?? 'large';
+}
+
+/** The partner named when none was ever chosen (T17-07): the lead, Eva. 「なし」 stays a choice. */
+export const DEFAULT_PARTNER = 'eva';
+
+/**
+ * The partner to name now (T17-07), or undefined to leave the choice: never chosen → the old save's
+ * partner (T12-07's move), else Eva. A partner or 「なし」 once chosen is kept.
+ * @see docs/06 §4.15
+ */
+export function partnerToName(key: string | null, chosen: boolean, legacy?: string): string | undefined {
+  return key === null && !chosen ? (legacy ?? DEFAULT_PARTNER) : undefined;
 }
 
 export const DEFAULT_LEARN_PREFS: LearnPrefs = { lines: true, speak: true, autoNext: false };
