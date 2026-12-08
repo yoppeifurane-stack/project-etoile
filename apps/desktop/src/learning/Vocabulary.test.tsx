@@ -24,9 +24,11 @@ describe('learning screen (T5-07)', () => {
   it('a session: the first word, a right answer earns 3 points and shows the word', async () => {
     const api = await setup();
     render(<Vocabulary api={api} voice={silent} />);
-    await screen.findByText('今日：復習 0枚・新しいカード 15枚');
+    await screen.findByRole('button', { name: 'ほかの学び方' });
     expect(screen.getByText(/聞き取りの問題は出しません/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'ほかの学び方' }));
+    // Today's counts are in the sheet with the other ways (T18-04: the start under 200 characters).
+    expect(screen.getByText('今日：復習 0枚・新しいカード 15枚')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '5分' }));
     // Recognition of a1-0001 « être »: the right meaning is one of four.
     await screen.findByText('être');
@@ -47,7 +49,7 @@ describe('learning screen (T5-07)', () => {
     const t2 = await api.today(false);
     expect(t2.fresh.some((c) => c.mode === 'RECALL')).toBe(true);
     render(<Vocabulary api={api} voice={silent} />);
-    await screen.findByText(/今日：復習/);
+    await screen.findByRole('button', { name: 'ほかの学び方' });
     fireEvent.click(screen.getByRole('button', { name: 'ほかの学び方' }));
     fireEvent.click(screen.getByRole('button', { name: '5分' }));
     // The word's other forms come first: recall of être (typed).

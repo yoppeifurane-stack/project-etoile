@@ -24,7 +24,7 @@ async function open(voice: Voice = { available: async () => false, speak: async 
   const api = learningApi(store.learning!, clock);
   render(<Vocabulary api={api} voice={voice} time="day" />);
   // A loaded run (the whole suite) can take longer than the default second to open the save.
-  await screen.findByText(/今日：復習/, undefined, { timeout: 5000 });
+  await screen.findByRole('button', { name: 'ほかの学び方' }, { timeout: 5000 });
   return api;
 }
 const choices = () => screen.getAllByRole('button').filter((b) => b.querySelector('.learn-key'));

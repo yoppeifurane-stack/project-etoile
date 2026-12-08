@@ -254,6 +254,30 @@
 - **手触りの共通部品**（`apps/desktop/src/ui/`、T18-01）：タップの音と振動は共通部品（主・副・金のボタン、`CommandTile`、`ChoiceButton`、タブ、`Segmented`）の中で一度だけつなぐ。数え上げ（`CountUp`）、儀式（`Ceremony`）、静止画の動き（ゆっくり寄る・呼吸の揺れ・光・紙吹雪。勉強会の T17-05 の演出を移す）。音は `src/audio/synth.ts` の合成音が既定で、ジングルの素材（`12` §2）を取り込めばそれを使う。設定に「タップの音」（既定オン）を足す。振動は T17-05 の「振動」の設定に従う。
 - **きまりの確認**（`pnpm layout-check`、T18-04）：①主ボタンが2つ以上ない（主ボタンに `data-primary` を付けて数える）②見える数字に小数がない（上の例外を除く）③説明の括弧書き（全角の「（…）」が12字を超えるもの）がない ④主な押せる部品がタップの反応（音・振動）につながっている ⑤1画面の文字数（縦の画面で目安200字以内。会話の台詞は除く）。Phase 18 では作り直した画面（学習の出題・ホーム）だけを失敗にし、ほかは直し残しの一覧（`reports/screen-rules.md`）に出す。Phase 22 の終わりに全画面を失敗の対象にする。
 
+- **実装（T18-04）**：
+  - 確かめる関数は `apps/desktop/scripts/screen-rules.ts` の `screenRules` で、画面の中で動きます。`layout-check` が縦の画面ごと（`check` と iPhone の画面めぐり）に呼び、結果を `judgeRules` で判定して `reports/screen-rules.md` に出します。設定は `screen-rules.allow.json` です（`limits`＝括弧12字・200字、`reworked`＝失敗にする画面、`allow`＝例外と理由）。
+  - ①：`data-primary` を層ごと（画面、開いたシート・ダイアログ）に数えます。
+  - ②：小数を数えます。除くのは `$12.4M` の形と `[data-analysis]` の中です。
+  - ③：全角の括弧の中が12字を超えるものを探します。
+  - ④：`.ds-btn`・`.ds-tile`・`.ds-choice`・タブ・`button.primary` に `data-feel` があるかを見ます。
+  - ⑤：縦の画面の、画面内に見える文字を数えます。数えないもの：
+    - 会話の台詞（吹き出し・`[role=log]`・`data-dialogue`）
+    - 学ぶ中身（`data-content`。単語の例文と注）
+    - アプリの枠（上のバー・下のタブ）
+    
+    シートが開いているときは、シートの中だけを数えます。
+  - テスト：`apps/desktop/test/screen-rules.test.ts`（Playwright の小さな見本の画面）。
+  - **判断と直したこと**：
+    - 学習のポイントは §10.4 の計算で端数（0.5 など）が出ます。表示を丸めると予告と残高が食い違うので、例外にしました（お金と同じ扱い）。
+    - 作り直した画面で見つかった違反は、次のように直しました。
+      - 学習のタブをタップの手触りにつないだ。
+      - 声がないときの注意から括弧書きを外した。
+      - 「今日：復習・新しいカード」を「ほかの学び方」のシートへ移した。
+      - 「今日 +n/150」と財布を1行にまとめた。
+      - ランクの見出しは覚えた語の数だけにした（A1 はバッジにある）。
+      - パートナーの説明を短くした。
+    - おすすめのコースのチップの文字色が無い変数（`--ds-violet` はグラデーション）だったので、見えなかった。これを直した。
+
 - **実装（T18-01）**：
   - `content/ui/feel.json`：出来事ごとの格・音・振動。スキーマ `packages/content/src/schemas/feel.ts`、lint は音が合成音（`FEEL_SYNTH`＝`synth.ts` の `SE_NAMES`。UI テストで一致を確かめる）かジングルの出来事かを見る。出来事：tap・decide（主・金のボタン）・answer_correct・answer_wrong・points_gain・topic_gain・bond_gain・bond_level・rank_up・ability_gain・session_complete・streak・goal_complete・chapter・win・playoff_berth・champion・art_unlock。ジングルの出来事に topic_gain・streak・goal_complete・chapter を足した（素材が無いときの合成音は `JINGLE_SE`）。
   - `ui/feel.ts` の `feel(event)`：音（合成音は `playSe`、ジングルの出来事は `director.soundEvent`＝取り込んだ素材か合成音）と振動（`haptics.ts`。強さ LIGHT・MEDIUM・STRONG・SUCCESS を足し、勉強会の RIGHT・TOAST はそのまま）。消音なら音なし（振動は「振動」の設定だけに従う）、「タップの音」オフならタップ（tap・decide）だけ音なし。設定「タップの音」は音量の設定に（既定オン）。

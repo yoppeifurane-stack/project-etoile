@@ -1,0 +1,25 @@
+{
+  "description": "Screen rules (T18-04, docs/06 §3.3): the limits, the screens reworked so far (a violation fails), and the exceptions with their reason.",
+  "limits": {
+    "paren": 12,
+    "chars": 200
+  },
+  "reworked": [
+    "stage",
+    "stage-again",
+    "stage-locked",
+    "learning",
+    "learning-other",
+    "learning-session",
+    "learning-answer",
+    "learning-end"
+  ],
+  "allow": [
+    {
+      "screen": "*",
+      "rule": 2,
+      "match": "ポイント",
+      "reason": "学習のポイントは §10.4（【確定】）の計算で 0.5 などの端数が出る。丸めると予告と残高が食い違うので小数1桁のまま（お金と同じ扱い）"
+    }
+  ]
+}

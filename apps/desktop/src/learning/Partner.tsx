@@ -51,7 +51,7 @@ export function PartnerBox({
             <StagePicture who={p} club={api.club} />
           </div>
           <div className="partner-lines">
-            <p>
+            <p data-dialogue>
               <strong>{p.name}</strong>「{said}」
             </p>
             {example && (

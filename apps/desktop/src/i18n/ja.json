@@ -1379,8 +1379,7 @@
   "collab.done": "完成",
   "collab.waiting": "未完成",
   "learn.dayPoints": "今日 +{n} / {cap}",
-  "learn.wallet": "財布：{n}ポイント・エトワール {etoile}",
-  "learn.noVoice": "フランス語の声が見つからないため、聞き取りの問題は出しません（OS の設定でフランス語の声を追加できます）。",
+  "learn.noVoice": "声がないので、聞き取りの問題は出しません。",
   "learn.play": "もう一度聞く",
   "learn.playExample": "例文を聞く",
   "learn.playWord": "語を聞く",
@@ -1857,7 +1856,7 @@
   "partner.affinity": "{name}の親密度 +{n}",
   "partner.levelUp": "（Lv{n}に上がった）",
   "partner.given": "今日のパートナーとの学習の親密度は、もう上がりました。",
-  "partner.bonus": "パートナーと学習すると、1日1回、親密度が上がります。",
+  "partner.bonus": "1日1回、親密度が上がります。",
   "partner.none": "主要キャラの誰かを学習パートナーにすると、この画面に出てきて例文を読んでくれます。パートナーはすべてのセーブで共通です。",
   "partner.notHere": "このセーブではプレーしていないので、親密度は上がりません。",
   "partner.option": "{name}（{pos}・Lv{n}）",
@@ -2540,5 +2539,7 @@
   "home.pv.affinity.S": "♡小",
   "home.pv.affinity.M": "♡中",
   "home.pv.affinity.L": "♡大",
-  "home.pv.knack": "コツ"
+  "home.pv.knack": "コツ",
+  "learn.dayWallet": "今日 +{n}/{cap}・財布 {pt}ポイント",
+  "learn.etoile": "エトワール {n}"
 }

@@ -42,7 +42,7 @@ async function open(voice: Voice = { available: async () => false, speak: async 
       <Vocabulary api={api} voice={voice} partner={partner} cue={(k, c) => cues.push(`${k}:${c.verdict ?? ''}`)} />
     </ArtContext.Provider>,
   );
-  await screen.findByText(/今日：復習/);
+  await screen.findByRole('button', { name: 'ほかの学び方' });
   return api;
 }
 const shown = () => (screen.getByRole('img', { name: 'Sophie' }) as HTMLImageElement).src;
@@ -129,7 +129,7 @@ describe('the end of a session (T9-05)', () => {
         <Vocabulary api={api} voice={{ available: async () => true, speak: async (s) => void said.push(s) }} partner={withBond} cue={() => {}} />
       </ArtContext.Provider>,
     );
-    await screen.findByText(/今日：復習/);
+    await screen.findByRole('button', { name: 'ほかの学び方' });
     fireEvent.click(screen.getByRole('button', { name: 'ほかの学び方' }));
     fireEvent.click(screen.getByRole('button', { name: '5分' }));
     await screen.findByText('être');
