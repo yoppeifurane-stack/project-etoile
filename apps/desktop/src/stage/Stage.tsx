@@ -5,6 +5,7 @@
  * @see docs/06_ui_ux.md §4.0
  */
 import { homeBackground, useHomeCollab } from '../home/background.ts';
+import { useRecentPicture } from '../home/recent.ts';
 import { AssistantGuide, AssistantStagePicture } from '../help/AssistantGuide.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { KEY_LAYER, choiceButtons, stepKeys, useKeyLayer } from '../a11y/keys.ts';
@@ -380,7 +381,9 @@ export function Stage({
   // What the home shows big (T12-00, ADR-016): one place decides, so the home and the collaboration
   // art (T12-10, which adds `collab` here while no event plays) stay out of each other's way.
   const homeCollab = useHomeCollab();
-  const home = homeBackground({ ...(who ? { character: who } : {}), ...(data.memorial ? { memorial: data.memorial } : {}), ...(idle ? { collab: homeCollab } : {}) });
+  // T21-03: a picture taken in lately, before the character (only while nothing plays).
+  const recent = useRecentPicture(lib, c.date, idle);
+  const home = homeBackground({ ...(who ? { character: who } : {}), ...(data.memorial ? { memorial: data.memorial } : {}), ...(idle ? { collab: homeCollab } : {}), ...(idle && recent ? { recent } : {}) });
   const picture = (
     <div className="stage-picture">
       {shownPhoto && (venueScene || shownOutcome) ? (
@@ -389,6 +392,8 @@ export function Stage({
         <AssistantStagePicture key="assistant" club={dashboard.user} {...(guideFace ? { expression: guideFace } : {})} />
       ) : home.kind === 'collab' ? (
         <img className="stage-art stage-collab" src={home.art.url} alt={t('home.collabAlt')} draggable={false} />
+      ) : home.kind === 'recent' ? (
+        <img className="stage-art stage-recent" src={home.art.url} alt={t('home.recentAlt')} draggable={false} />
       ) : home.kind === 'character' ? (
         <StagePicture key={home.character.name} who={home.character} club={user} />
       ) : home.kind === 'memorial' ? (

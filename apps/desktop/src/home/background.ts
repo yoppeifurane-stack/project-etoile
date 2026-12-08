@@ -4,8 +4,8 @@
  * pictures here — today's picture on the day the goal is met, the favourite as the background.
  * Until then it returns the stage's own picture: whoever stands on the stage, else the memorial.
  *
- * Order: today's picture → the favourite collaboration art (when chosen) → the character → the
- * memorial → nothing. The assistant's guide comes before all of these (decided on the stage).
+ * Order: today's picture → the favourite collaboration art (when chosen) → a picture taken in
+ * lately (T21-03, `home/recent.ts`) → the character → the memorial → nothing. The assistant's guide comes before all of these (decided on the stage).
  * @see docs/06_ui_ux.md §4.0
  * @see docs/adr/ADR-016-phase12-training-and-rewards.md
  */
@@ -41,10 +41,13 @@ export interface HomeBackgroundInput {
     /** The favourite, shown when the player chose it as the home's background. */
     readonly favorite?: CollabArt;
   };
+  /** A picture the user took in lately (T21-03, docs/02 §17.5), turned round by `home/recent.ts`. */
+  readonly recent?: { readonly hash: string; readonly url: string };
 }
 
 export type HomeBackground =
   | { readonly kind: 'collab'; readonly art: CollabArt; readonly today: boolean }
+  | { readonly kind: 'recent'; readonly art: { readonly hash: string; readonly url: string } }
   | { readonly kind: 'character'; readonly character: HomeFigure }
   | { readonly kind: 'memorial'; readonly hash: string }
   | { readonly kind: 'none' };
@@ -56,6 +59,7 @@ export type HomeBackground =
 export function homeBackground(input: HomeBackgroundInput): HomeBackground {
   if (input.collab?.today) return { kind: 'collab', art: input.collab.today, today: true };
   if (input.collab?.favorite) return { kind: 'collab', art: input.collab.favorite, today: false };
+  if (input.recent) return { kind: 'recent', art: input.recent };
   if (input.character) return { kind: 'character', character: input.character };
   if (input.memorial) return { kind: 'memorial', hash: input.memorial };
   return { kind: 'none' };
