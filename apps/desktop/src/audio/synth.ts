@@ -139,6 +139,13 @@ export const JINGLE_SE: Readonly<Partial<Record<string, SeName>>> = {
   level_up: 'rankup',
   session_complete: 'point',
   toast: 'toast',
+  topic_gain: 'ticket',
+  streak: 'up',
+  goal_complete: 'win',
+  chapter: 'win',
+  playoff_berth: 'win',
+  ability: 'rankup',
+  memorial: 'rankup',
 };
 
 /** The jingle an effect gives way to when that jingle has a file. */

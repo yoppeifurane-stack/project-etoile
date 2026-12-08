@@ -1,0 +1,25 @@
+{
+  "version": "1",
+  "description": "The feel of the moments (ADR-024, docs/06 §3.3, T18-01): the ceremony tier, the sound (a synthesized effect or a jingle event a user's file can take over) and the haptic of each moment. The screens ask by key.",
+  "countUpMs": { "SMALL": 600, "MEDIUM": 1200, "BIG": 1800, "UNLOCK": 1800 },
+  "events": {
+    "tap": { "tier": "SMALL", "sound": "tap", "haptic": "LIGHT" },
+    "decide": { "tier": "SMALL", "sound": "decide", "haptic": "LIGHT" },
+    "answer_correct": { "tier": "SMALL", "sound": "answer_correct", "haptic": "LIGHT" },
+    "answer_wrong": { "tier": "SMALL", "sound": "answer_wrong", "haptic": null },
+    "points_gain": { "tier": "SMALL", "sound": "point", "haptic": "LIGHT" },
+    "topic_gain": { "tier": "MEDIUM", "sound": "topic_gain", "haptic": "MEDIUM" },
+    "bond_gain": { "tier": "SMALL", "sound": "up", "haptic": "LIGHT" },
+    "bond_level": { "tier": "MEDIUM", "sound": "level_up", "haptic": "MEDIUM" },
+    "rank_up": { "tier": "MEDIUM", "sound": "level_up", "haptic": "MEDIUM" },
+    "ability_gain": { "tier": "BIG", "sound": "ability", "haptic": "STRONG" },
+    "session_complete": { "tier": "MEDIUM", "sound": "session_complete", "haptic": "MEDIUM" },
+    "streak": { "tier": "MEDIUM", "sound": "streak", "haptic": "MEDIUM" },
+    "goal_complete": { "tier": "BIG", "sound": "goal_complete", "haptic": "SUCCESS" },
+    "chapter": { "tier": "BIG", "sound": "chapter", "haptic": "SUCCESS" },
+    "win": { "tier": "BIG", "sound": "win", "haptic": "SUCCESS" },
+    "playoff_berth": { "tier": "BIG", "sound": "playoff_berth", "haptic": "SUCCESS" },
+    "champion": { "tier": "BIG", "sound": "champion", "haptic": "SUCCESS" },
+    "art_unlock": { "tier": "UNLOCK", "sound": "memorial", "haptic": "STRONG" }
+  }
+}

@@ -11,9 +11,11 @@ export interface Volumes {
   /** The study's voices (docs/12 §10.4, T17-06). */
   readonly voice: number;
   readonly muted: boolean;
+  /** The buttons' tap sound (T18-01, on by default); the other sounds stay. */
+  readonly tap: boolean;
 }
 
-export const DEFAULT_VOLUMES: Volumes = { master: 0.8, bgm: 0.6, jingle: 0.8, se: 0.6, voice: 0.9, muted: false };
+export const DEFAULT_VOLUMES: Volumes = { master: 0.8, bgm: 0.6, jingle: 0.8, se: 0.6, voice: 0.9, muted: false, tap: true };
 const KEY = 'etoile.audio.v1';
 
 const clamp = (x: unknown, d: number): number => (typeof x === 'number' && Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : d);
@@ -31,6 +33,7 @@ export function loadVolumes(storage: Pick<Storage, 'getItem'> | undefined = glob
       se: clamp(v.se, DEFAULT_VOLUMES.se),
       voice: clamp(v.voice, DEFAULT_VOLUMES.voice),
       muted: v.muted === true,
+      tap: v.tap !== false,
     };
   } catch {
     return DEFAULT_VOLUMES;

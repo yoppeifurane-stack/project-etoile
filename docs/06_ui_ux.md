@@ -254,6 +254,13 @@
 - **手触りの共通部品**（`apps/desktop/src/ui/`、T18-01）：タップの音と振動は共通部品（主・副・金のボタン、`CommandTile`、`ChoiceButton`、タブ、`Segmented`）の中で一度だけつなぐ。数え上げ（`CountUp`）、儀式（`Ceremony`）、静止画の動き（ゆっくり寄る・呼吸の揺れ・光・紙吹雪。勉強会の T17-05 の演出を移す）。音は `src/audio/synth.ts` の合成音が既定で、ジングルの素材（`12` §2）を取り込めばそれを使う。設定に「タップの音」（既定オン）を足す。振動は T17-05 の「振動」の設定に従う。
 - **きまりの確認**（`pnpm layout-check`、T18-04）：①主ボタンが2つ以上ない（主ボタンに `data-primary` を付けて数える）②見える数字に小数がない（上の例外を除く）③説明の括弧書き（全角の「（…）」が12字を超えるもの）がない ④主な押せる部品がタップの反応（音・振動）につながっている ⑤1画面の文字数（縦の画面で目安200字以内。会話の台詞は除く）。Phase 18 では作り直した画面（学習の出題・ホーム）だけを失敗にし、ほかは直し残しの一覧（`reports/screen-rules.md`）に出す。Phase 22 の終わりに全画面を失敗の対象にする。
 
+- **実装（T18-01）**：
+  - `content/ui/feel.json`：出来事ごとの格・音・振動。スキーマ `packages/content/src/schemas/feel.ts`、lint は音が合成音（`FEEL_SYNTH`＝`synth.ts` の `SE_NAMES`。UI テストで一致を確かめる）かジングルの出来事かを見る。出来事：tap・decide（主・金のボタン）・answer_correct・answer_wrong・points_gain・topic_gain・bond_gain・bond_level・rank_up・ability_gain・session_complete・streak・goal_complete・chapter・win・playoff_berth・champion・art_unlock。ジングルの出来事に topic_gain・streak・goal_complete・chapter を足した（素材が無いときの合成音は `JINGLE_SE`）。
+  - `ui/feel.ts` の `feel(event)`：音（合成音は `playSe`、ジングルの出来事は `director.soundEvent`＝取り込んだ素材か合成音）と振動（`haptics.ts`。強さ LIGHT・MEDIUM・STRONG・SUCCESS を足し、勉強会の RIGHT・TOAST はそのまま）。消音なら音なし（振動は「振動」の設定だけに従う）、「タップの音」オフならタップ（tap・decide）だけ音なし。設定「タップの音」は音量の設定に（既定オン）。
+  - 共通部品（`Button`・`CommandTile`・`ChoiceButton`・`Tabs`・`Segmented`）は `tapProps` で pointerdown に1回、キーボードの click（detail 0）に1回。使えない部品は鳴らない。`data-feel` を付け、画面全体のタップの音（T12-02、`audio/index.ts`）はそれを避ける（共通部品でないボタンは今までどおり）。主ボタンには `data-primary`（T18-04 の数え方）。
+  - `ui/CountUp.tsx`（T11-05 の数え上げに from と格を足した）、`ui/Ceremony.tsx`（小・中・大・開放。小と中は自分で閉じ、大と開放はタップで閉じる）、`ui/motion/`（`reducedMotion`・揺れ `shake`・紙吹雪 `Confetti`・光 `Flash`・ゆっくり寄る `fx-zoom`・呼吸 `fx-breathe`・光が走る `fx-shine`）。勉強会の揺れ・光・紙吹雪はここから使う（見た目は同じ）。
+  - **判断**：タップの振動は共通部品の全部に入るので、勉強会でも「次へ」を押すと軽く振動する（T17 の UI テストは勉強会の演出の振動だけを比べるようにした）。主・金のボタンの音は今までどおり「決定」（decide）。
+
 **見本の2画面（Phase 18）**
 - **学習の出題**（§4.15）：正解の瞬間に音・緑・軽い振動と「＋n」（小の格）。その回の連続正解を小さく出す（連続学習日数ではない。§10.5）。セッションの終わりに、貯まったポイントが残高へ飛ぶ動き（中の格）。始める前に「3分（約10枚）」と「10分（約30枚）」の2つのコースを大きく出し、どちらにも見込みのポイントと話題を予告する。
 - **ホーム**（§4.0）：主ボタンはエレーヌの「今日のおすすめ」1つ（下の真ん中）。ほかの行動は小さなタイルに下げ、どれにも予告（話題のコスト・親密度の見込み・コツ）を付ける。「次の予定へ」は副ボタン。彼女の一言は性格×時間帯×親密度の段階で変わる（主要16人が同じ文にならない）。

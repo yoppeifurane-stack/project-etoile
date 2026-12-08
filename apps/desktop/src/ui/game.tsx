@@ -4,6 +4,7 @@
  * bubble and its choices, the face ring, the gold mark, the UP! stamp and the rarity frame.
  * @see docs/06_ui_ux.md 「デザインの決まり」
  */
+import { tapProps } from './feel.ts';
 import { useEffect, type CSSProperties, type ReactNode } from 'react';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { playSe } from '../stage/audio.ts';
@@ -148,7 +149,7 @@ const EFFECT_ICON: Readonly<Record<Effect['kind'], IconName>> = { bond: 'heart',
 /** A choice under the bubble: a big white button, its effect marks on the right. */
 export function ChoiceButton({ children, effects = [], onClick, disabled }: { children: ReactNode; effects?: readonly Effect[]; onClick?: () => void; disabled?: boolean }) {
   return (
-    <button type="button" className="ds-choice" onClick={onClick} disabled={disabled}>
+    <button type="button" className="ds-choice" disabled={disabled} {...tapProps({ onClick, disabled })}>
       <span className="ds-choice-text">{children}</span>
       {effects.length > 0 && (
         <span className="ds-choice-effects">

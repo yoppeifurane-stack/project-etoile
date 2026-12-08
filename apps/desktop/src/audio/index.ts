@@ -44,6 +44,8 @@ export function installAudio(win: Window = window): void {
   win.addEventListener('click', (e) => {
     const b = (e.target as Element | null)?.closest?.('button');
     if (!b || (b as HTMLButtonElement).disabled) return;
+    // The shared controls feel their own tap at the press (T18-01, ui/feel.ts).
+    if (b.hasAttribute('data-feel')) return;
     if (performance.now() - lastSeAt() < 60) return;
     const named = b.getAttribute('data-se');
     playSe(named && isSeName(named) ? named : b.matches('.primary, .main-action') ? 'decide' : 'tap');

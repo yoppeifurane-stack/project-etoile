@@ -139,8 +139,8 @@ describe('the volume settings', () => {
     const store = new Map<string, string>();
     const s = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
     expect(loadVolumes(s)).toEqual(DEFAULT_VOLUMES);
-    saveVolumes({ master: 0.5, bgm: 2, jingle: 0.1, se: 0, voice: 0.4, muted: true }, s);
-    expect(loadVolumes(s)).toEqual({ master: 0.5, bgm: 1, jingle: 0.1, se: 0, voice: 0.4, muted: true });
+    saveVolumes({ master: 0.5, bgm: 2, jingle: 0.1, se: 0, voice: 0.4, muted: true, tap: false }, s);
+    expect(loadVolumes(s)).toEqual({ master: 0.5, bgm: 1, jingle: 0.1, se: 0, voice: 0.4, muted: true, tap: false });
     store.set('etoile.audio.v1', '{bad');
     expect(loadVolumes(s)).toEqual(DEFAULT_VOLUMES);
     expect(loadVolumes({ getItem: () => { throw new Error('blocked'); } })).toEqual(DEFAULT_VOLUMES);

@@ -109,6 +109,9 @@ async function session(api: LearningApi, lib: ArtLibrary, n: number, onEnd = vi.
   return { queue, items, onEnd };
 }
 
+/** The study's own haptics (T17-05); a shared button's tap is a LIGHT of its own since T18-01 (docs/06 §3.3 rule 3). */
+const moments = () => hapticsAsked().filter((h) => h !== 'LIGHT');
+
 describe('the entrance (docs/02 §10.13)', () => {
   const studyApi = (cap: number, load = vi.fn(async (k?: string) => data(cap, k !== undefined))): StudyApi & { load: typeof load } => ({ club, load });
 
@@ -276,17 +279,17 @@ describe('the effects (T17-05, docs/06 §4.15)', () => {
     await answer(items, queue[0]!, true);
     expect(durations()).toEqual([150]);
     expect(animate.mock.instances[0]).toBe(shot());
-    expect(hapticsAsked()).toEqual(['RIGHT']);
+    expect(moments()).toEqual(['RIGHT']);
     expect(glass()).toBe(1);
     await answer(items, queue[1]!, false);
     expect(durations()).toEqual([150, 400]);
-    expect(hapticsAsked()).toEqual(['RIGHT']);
+    expect(moments()).toEqual(['RIGHT']);
     expect(glass()).toBe(1);
     // Five in a row: big, a strong buzz, the flash.
     for (let i = 2; i < 7; i++) await answer(items, queue[i]!, true);
     expect(durations().slice(2)).toContain(300);
     expect(durations()[durations().length - 1]).toBe(300);
-    expect(hapticsAsked()[hapticsAsked().length - 1]).toBe('STRONG');
+    expect(moments()[moments().length - 1]).toBe('STRONG');
     expect(document.querySelector('.study-flash')).not.toBeNull();
     expect(glass()).toBe(6);
     // The words never move.
@@ -317,7 +320,7 @@ describe('the effects (T17-05, docs/06 §4.15)', () => {
     await screen.findByRole('button', { name: '乾杯！' });
     expect(animate).not.toHaveBeenCalled();
     expect(document.querySelector('.study-confetti')).toBeNull();
-    expect(hapticsAsked()).toEqual(['RIGHT', 'TOAST']);
+    expect(moments()).toEqual(['RIGHT', 'TOAST']);
   });
 
   it('「振動」 off: no buzz', async () => {

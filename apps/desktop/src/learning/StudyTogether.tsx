@@ -26,7 +26,7 @@ import type { LearningApi } from './api.ts';
 import type { Said } from './Card.tsx';
 import { FLOW_START, afterStudyAnswer, type StudyFlow } from './studyFlow.ts';
 import { playSe } from '../stage/audio.ts';
-import { reducedMotion } from '../match/RaceFx.tsx';
+import { Confetti, Flash, SHAKES, shake as shakeEl, type ShakeKind } from '../ui/motion/index.tsx';
 import { haptic } from '../haptics.ts';
 import { isStudyVoiceScene, nextStudyVoice, studyVoiceKey } from '@etoile/assets';
 import { audio } from '../audio/index.ts';
@@ -149,12 +149,8 @@ type Phase = 'QUIZ' | 'TOAST' | 'FINAL' | 'CLOSING' | 'FADE';
  * 10 and a photo switch big (6px, 0.3s, with the flash); a wrong answer a soft sway sideways (0.4s).
  * Only the photo moves (never the words); 「動きを減らす」 has none. Web Animations: never blocks a tap.
  */
-export type StudyShake = 'RIGHT' | 'BIG' | 'WRONG';
-export const STUDY_SHAKES: Readonly<Record<StudyShake, { readonly frames: readonly string[]; readonly ms: number }>> = {
-  RIGHT: { frames: ['0,0', '0,-2px', '0,2px', '0,0'], ms: 150 },
-  BIG: { frames: ['0,0', '-6px,3px', '6px,-3px', '-4px,2px', '3px,-1px', '0,0'], ms: 300 },
-  WRONG: { frames: ['0,0', '-8px,0', '6px,0', '-3px,0', '0,0'], ms: 400 },
-};
+export type StudyShake = ShakeKind;
+export const STUDY_SHAKES = SHAKES;
 
 /** Where the last voice played of each slot is kept (this device), for the turn (docs/12 §10.4). */
 const VOICE_LAST = 'etoile.studyVoice';
@@ -183,15 +179,6 @@ export function playStudyVoice(lib: ArtLibrary, character: string, scene: string
   }
   return true;
 }
-
-/** The toast's confetti: gold pieces falling and bubbles rising (fixed places; the screen's own look). */
-const CONFETTI = Array.from({ length: 36 }, (_, i) => ({
-  bubble: i % 3 === 0,
-  x: (i * 37 + 11) % 100,
-  delay: (i % 6) * 0.08,
-  turn: (i * 53) % 360,
-  size: 6 + ((i * 7) % 7),
-}));
 
 /**
  * The thin champagne glass (T17-05): it fills with the right answers (full at the toast), bubbles
@@ -284,10 +271,7 @@ export function StudySession({
   /** Shakes the photo layer (not under 「動きを減らす」). */
   const shakeIt = (kind: StudyShake) => {
     setShake((x) => ({ kind, n: (x?.n ?? 0) + 1 }));
-    if (reducedMotion()) return;
-    const el = shot.current;
-    const k = STUDY_SHAKES[kind];
-    if (el && typeof el.animate === 'function') el.animate(k.frames.map((f) => ({ transform: `translate(${f})` })), { duration: k.ms, easing: 'ease-in-out' });
+    shakeEl(shot.current, kind);
   };
   const [endLine, setEndLine] = useState<string | null>(null);
   // Her line near her face (T17-04): the scene's line by the session's own key.
@@ -384,7 +368,6 @@ export function StudySession({
   const left = Math.max(0, queue.length - index);
   // The glass fills with the right answers; full at the toast (docs/06 §4.15).
   const fill = phase === 'QUIZ' ? Math.min(1, rights / Math.max(1, total)) : 1;
-  const confetti = phase === 'TOAST' && !reducedMotion();
   // The last photo once the toast has gone; until then the session's.
   const shown = phase === 'QUIZ' || phase === 'TOAST' ? current : (last ?? current);
   const photo =
@@ -403,7 +386,7 @@ export function StudySession({
         <div ref={shot} className="study-shot" data-shake={shake ? `${shake.kind}:${shake.n}` : undefined}>
           {photo}
         </div>
-        {flash > 0 && <div key={flash} className="study-flash" aria-hidden="true" />}
+        {flash > 0 && <Flash key={flash} className="study-flash" />}
         {phase === 'QUIZ' || phase === 'TOAST' ? (
           bubble && (
             <p key={bubble.n} className="study-bubble study-says" role="status" aria-live="polite">
@@ -484,17 +467,7 @@ export function StudySession({
           <span className="study-toast-word">{t('study.toast')}</span>
         </button>
       )}
-      {confetti && (
-        <div className="study-confetti" aria-hidden="true">
-          {CONFETTI.map((c, i) => (
-            <i
-              key={i}
-              className={c.bubble ? 'bubble' : 'gold'}
-              style={{ left: `${c.x}%`, width: c.size, height: c.bubble ? c.size : c.size * 0.45, animationDelay: `${c.delay}s`, ['--turn' as string]: `${c.turn}deg` }}
-            />
-          ))}
-        </div>
-      )}
+      {phase === 'TOAST' && <Confetti className="study-confetti" />}
       {(phase === 'FINAL' || phase === 'CLOSING') && (
         <button type="button" className="study-final" onClick={() => setPhase(phase === 'FINAL' ? 'CLOSING' : 'FADE')} aria-label={t(phase === 'FINAL' ? 'study.next' : 'study.finish')}>
           {shown?.kind === 'PHOTO' && shown.fresh && <b className="scene-new study-new">NEW</b>}

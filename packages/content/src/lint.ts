@@ -56,6 +56,7 @@ import {
 } from './schemas/collab.ts';
 import { ExpansionSchema, type Expansion } from './schemas/expansion.ts';
 import { SCENE_STAGES, SceneLinesSchema, VenuesSchema, type SceneLines, type Venues } from './schemas/venues.ts';
+import { FeelSchema, checkFeel, type Feel } from './schemas/feel.ts';
 import { STUDY_SCENES, STUDY_STAGES, StudyLinesSchema, type StudyLines, type StudyScene } from './schemas/studyLines.ts';
 import { PERSONALITIES } from './schemas/generation.ts';
 import { CalendarSchema, type Calendar } from './schemas/calendar.ts';
@@ -123,6 +124,7 @@ const SINGLE_FILES = {
   'scenes/venues.json': VenuesSchema,
   'scenes/lines.json': SceneLinesSchema,
   'learning/study_lines.json': StudyLinesSchema,
+  'ui/feel.json': FeelSchema,
   'glossary.ja.json': GlossarySchema,
   'tutorial.json': TutorialSchema,
   'assets/vocabulary.json': AssetVocabularySchema,
@@ -907,6 +909,8 @@ function analyze(files: readonly ContentFile[]): {
       .filter(([a, b]) => !av.bgm.moods.includes(a) || b.some((m) => !av.bgm.moods.includes(m)))
       .map(([a]) => ({ where: `bgm.nearMoods.${a}`, message: 'unknown mood' })),
   ].map((x) => ({ severity: 'error' as const, file: 'assets/vocabulary.json', ...x }));
+  // The feel of the moments (T18-01): every sound a synthesized effect or a jingle event.
+  const feelIssues = checkFeel(parsed.single['ui/feel.json'] as Feel, av.jingle.events).map((x) => ({ severity: 'error' as const, ...x }));
   // costumes.json (T6-15): ids once each; an event outfit given by an event is one unlocked by events.
   const outfitIds = loaded.costumes.outfits.map((o) => o.id);
   const eventOutfits = new Set(loaded.costumes.outfits.filter((o) => o.unlock.type === 'EVENT').map((o) => o.id));
@@ -939,7 +943,7 @@ function analyze(files: readonly ContentFile[]): {
       (parsed.single['learning.json'] as { paris?: { initialOpen: string[] } } | undefined)?.paris?.initialOpen ?? [],
     ),
   ];
-  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues, ...talkIssues, ...inviteIssues, ...assetIssues, ...dateIssues, ...costumeIssues, ...checkCollab(loaded.collab, loaded.characters.filter((ch) => ch.role === 'MAIN')), ...glossaryIssues, ...vocabIssues, ...messageWordIssues, ...(loaded.press ? checkPress(loaded.press).map((x) => ({ severity: 'error' as const, ...x })) : []), ...findOldSetting(files)], loaded };
+  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues, ...talkIssues, ...inviteIssues, ...assetIssues, ...feelIssues, ...dateIssues, ...costumeIssues, ...checkCollab(loaded.collab, loaded.characters.filter((ch) => ch.role === 'MAIN')), ...glossaryIssues, ...vocabIssues, ...messageWordIssues, ...(loaded.press ? checkPress(loaded.press).map((x) => ({ severity: 'error' as const, ...x })) : []), ...findOldSetting(files)], loaded };
 }
 
 /**

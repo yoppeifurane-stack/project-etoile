@@ -1,19 +1,29 @@
 /**
- * A number that counts up to its value (T11-05, docs/06 §4.15): the points earned rise from 0 in
- * about 0.7 s, so a good result is felt. With less motion (the OS or the game's setting, T7-05) it is
- * the value at once. The value itself is what assistive technology reads (the label is the caller's).
- * @see docs/06_ui_ux.md §4.15
+ * A number that counts from before to after (T11-05; ADR-024 rule 4, docs/06 §3.3, T18-01): the
+ * length by the moment's tier (`content/ui/feel.json`), or `ms`; under 「動きを減らす」 (the OS or the
+ * game's setting, T7-05) the value at once. Steps of 0.5 (the points' own step), the last frame
+ * exact. The value itself is what assistive technology reads (the label is the caller's).
+ * @see docs/06_ui_ux.md §3.3, §4.15
  */
 import { useEffect, useState } from 'react';
+import type { FeelTier } from '@etoile/content';
+import { countUpMs } from './feel.ts';
+import { reducedMotion } from './motion/index.tsx';
 
-const reduced = () =>
-  document.documentElement.dataset['motion'] === 'reduce' ||
-  (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+/** The value `k` (0–1) of the way from `from` to `to` (eased out; steps of 0.5; exact at the end). */
+export function countAt(from: number, to: number, k: number): number {
+  if (k >= 1) return to;
+  const v = from + (to - from) * (1 - (1 - k) ** 3);
+  return Math.floor(v * 2) / 2;
+}
 
-export function CountUp({ to, ms = 700, format = String }: { to: number; ms?: number; format?: (n: number) => string }) {
-  const [shown, setShown] = useState(() => (to <= 0 || reduced() || typeof requestAnimationFrame !== 'function' ? to : 0));
+/** A number counting up. @see docs/06 §3.3 */
+export function CountUp({ to, from = 0, tier, ms, format = String }: { to: number; from?: number; tier?: FeelTier; ms?: number; format?: (n: number) => string }) {
+  const total = ms ?? (tier ? countUpMs(tier) : 700);
+  const still = () => to === from || reducedMotion() || typeof requestAnimationFrame !== 'function';
+  const [shown, setShown] = useState(() => (still() ? to : from));
   useEffect(() => {
-    if (to <= 0 || reduced() || typeof requestAnimationFrame !== 'function') {
+    if (still()) {
       setShown(to);
       return;
     }
@@ -21,13 +31,13 @@ export function CountUp({ to, ms = 700, format = String }: { to: number; ms?: nu
     let start: number | null = null;
     const tick = (now: number) => {
       start ??= now;
-      const k = Math.min(1, (now - start) / ms);
-      // Ease out; steps of 0.5 (the points' own step), the last frame exact.
-      setShown(k >= 1 ? to : Math.floor(to * (1 - (1 - k) ** 3) * 2) / 2);
+      const k = Math.min(1, (now - start) / total);
+      setShown(countAt(from, to, k));
       if (k < 1) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [to, ms]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [to, from, total]);
   return <>{format(shown)}</>;
 }

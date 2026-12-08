@@ -4,6 +4,7 @@
  * @see docs/06_ui_ux.md §9
  */
 import type { ReactNode } from 'react';
+import { tapProps } from './feel.ts';
 
 export interface TabItem<K extends string> {
   readonly id: K;
@@ -16,7 +17,7 @@ export function Tabs<K extends string>({ tabs, value, onChange, label }: { tabs:
   return (
     <div className="tabs ui-tabs" role="tablist" aria-label={label}>
       {tabs.map((x) => (
-        <button key={x.id} type="button" role="tab" aria-selected={x.id === value} disabled={x.disabled} onClick={() => onChange(x.id)}>
+        <button key={x.id} type="button" role="tab" aria-selected={x.id === value} disabled={x.disabled} {...tapProps({ onClick: () => onChange(x.id), disabled: x.disabled })}>
           {x.icon}
           <span>{x.label}</span>
         </button>

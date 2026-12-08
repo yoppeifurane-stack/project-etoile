@@ -6,6 +6,7 @@
  * The game is the engine's: these only show what the plays already hold.
  * @see docs/06_ui_ux.md §5, docs/adr/ADR-016-phase12-training-and-rewards.md
  */
+import { reducedMotion } from '../ui/motion/index.tsx';
 import { useEffect } from 'react';
 import type { ClubRef, MatchFace, MatchMvp, PlayView } from '../ipc/protocol.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
@@ -18,9 +19,7 @@ const tk = (k: string, v?: Readonly<Record<string, string | number>>) => t(k as 
 /** How long a band or a cut-in stays (ms). */
 export const FX_MS = 1600;
 
-export const reducedMotion = () =>
-  (typeof document !== 'undefined' && document.documentElement.dataset['motion'] === 'reduce') ||
-  (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+export { reducedMotion } from '../ui/motion/index.tsx';
 
 export type FlashKind = 'TOUCHDOWN' | 'SACK' | 'INTERCEPTION';
 
