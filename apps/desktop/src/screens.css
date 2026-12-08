@@ -795,9 +795,25 @@
   position: absolute;
   top: 4px;
   right: 4px;
-  padding: 1px 4px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.9);
+}
+/* The team card's affinity (T16-01): a small heart and the level, not five hearts over the picture. */
+.ds-bond-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 5px 1px 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--ds-bond);
+  font-size: 11px;
+  line-height: 1.2;
+}
+.ds-bond-badge .icon {
+  fill: currentColor;
+}
+.ds-bond-badge b {
+  color: #3a2a55;
+  font-weight: 700;
 }
 .ds-hearts {
   display: inline-flex;
