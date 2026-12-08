@@ -21,6 +21,7 @@
 | 12 | [assets](12_assets.md) | アセット基盤：背景・BGM・ジングル・演出動画の取り込み（GitHub Actions）、場面と素材の対応、代わりの選び方 | ADR-009 |
 | ― | [release](release.md) | 配布ビルド：Mac・Windows の前提と手順、データの置き場所と移行、v1.0 の完了条件（T7-07） | `07` §8 |
 | ― | [ios](ios.md) | iPhone 版：Mac（Xcode）での準備・署名（無料の Apple ID）・実機への入れ方・7日ごとの入れ直し・Mac との画像とセーブのやり取り（T8、ADR-012） | `07` §8 |
+| ― | [plans/improvement-plan-A](plans/improvement-plan-A.md) | 改善プランA（2026-12-08、保存のみ・未着手）：画面の6つのきまりと、目標・学習・試合の日・絵・任せる・整理・計測・品質・彼女たち同士。Phase 17〜21 の案 | — |
 | — | [../CLAUDE.md](../CLAUDE.md) | Claude Code向けの開発ルール（リポジトリ直下に置く） | — |
 
 ## ラベル
