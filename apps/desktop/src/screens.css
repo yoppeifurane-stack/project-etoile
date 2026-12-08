@@ -2480,6 +2480,20 @@
   font-size: 0.8rem;
   font-weight: 900;
 }
+/* The study photos' tab (T17-02): a small 「外す」 under each photo, asked twice. */
+.study-album li {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.study-remove {
+  min-height: 44px;
+  font-size: 0.85rem;
+}
+.study-remove.sure {
+  color: var(--ds-danger, #b3261e);
+  font-weight: 800;
+}
 .scene-new-count {
   margin-left: 8px;
   padding: 0 8px;

@@ -124,7 +124,8 @@ const measureViewer = () => {
 
 /**
  * The phone rule (ADR-015, revised by T12-18): nothing goes sideways — the document and no element
- * scroll sideways, nothing in the screen is wider than the screen. Up and down the screens scroll,
+ * scroll sideways, nothing in the screen is wider than the screen (a tab row may scroll sideways inside
+ * itself, T16-03). Up and down the screens scroll,
  * except the four that stay one screen (the stage with its events, the match viewer, the word
  * session): they hold the fixed frame (`.main` without `.scrolls`), and there nothing scrolls up and
  * down either (a sheet or dialog over them scrolls inside, as everywhere).
@@ -148,7 +149,9 @@ const scrollViolations = () => {
     const scrolls = (o: string) => o === 'auto' || o === 'scroll';
     const over = e.closest('.sheet, [role=dialog]') !== null;
     if (one && !over && scrolls(cs.overflowY) && e.scrollHeight > e.clientHeight + 1) out.push(`one screen, but ${name(e)} scrolls ↕ (${e.scrollHeight} > ${e.clientHeight})`);
-    if (scrolls(cs.overflowX) && e.scrollWidth > e.clientWidth + 1) out.push(`${name(e)} scrolls ↔ (${e.scrollWidth} > ${e.clientWidth})`);
+    // A tab row on a phone is one row that scrolls sideways inside itself when it is too long (T16-03, by design).
+    const tabRow = e.matches('.tabs, .ui-tabs');
+    if (!tabRow && scrolls(cs.overflowX) && e.scrollWidth > e.clientWidth + 1) out.push(`${name(e)} scrolls ↔ (${e.scrollWidth} > ${e.clientWidth})`);
     // An element split over pages has one box a page: each must fit the screen's width.
     const wide = Math.max(...[...e.getClientRects()].map((x) => x.width));
     if (wide > window.innerWidth + 1 && e.closest('.main, .sheet') && !e.closest('[aria-hidden=true]')) out.push(`${name(e)} wider than the screen (${Math.round(wide)} > ${window.innerWidth})`);

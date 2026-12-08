@@ -5,7 +5,7 @@
  * plain scene (ADR-018: the old date spot moved here).
  * @see docs/02_gdd.md §11.13, docs/08_data_model.md §9
  */
-import { mondayOf, scenePrompt, venueChoice, venueScene, venueStates, type VenueCandidate, type VenueSceneInput } from '@etoile/core';
+import { mondayOf, scenePrompt, studyTierCap, venueChoice, venueScene, venueStates, type VenueCandidate, type VenueSceneInput } from '@etoile/core';
 import type { VenueId, VenuePlace } from '@etoile/content';
 import { parseSeed } from '@etoile/engine';
 import { turnState, type SqlExecutor } from '@etoile/persistence';
@@ -144,7 +144,8 @@ function sceneCharacter(key: string): SceneCharacterView | undefined {
 }
 
 /**
- * The scene photos' mains and the spots the save's fan-service setting shows (ADR-018, docs/11 §12).
+ * The scene photos' mains and the spots the save's fan-service setting shows (ADR-018, docs/11 §12),
+ * and the highest study-photo tier (ADR-023, docs/11 §13).
  * @see docs/11 §12
  */
 export async function sceneCatalog(db: SqlExecutor): Promise<SceneCatalog> {
@@ -155,6 +156,8 @@ export async function sceneCatalog(db: SqlExecutor): Promise<SceneCatalog> {
     venues: settings.display === 'MINIMAL'
       ? []
       : content().venues.venues.filter((v) => v.tier <= settings.fanService).map((v) => ({ id: v.id, name: v.nameJa, tier: v.tier, location: v.location })),
+    // The study photos' tiers (ADR-023): none at the 「最小」 display.
+    studyCap: settings.display === 'MINIMAL' ? 0 : studyTierCap(settings.fanService),
   };
 }
 

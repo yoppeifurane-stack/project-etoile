@@ -1924,6 +1924,11 @@ export interface SceneCharacterView {
 export interface SceneCatalog {
   readonly characters: readonly SceneCharacterView[];
   readonly venues: readonly { readonly id: string; readonly name: string; readonly tier: number; readonly location: string }[];
+  /**
+   * The highest study-photo tier the save shows (ADR-023, docs/11 §13, T17-02): 0 at fan service 0
+   * or the 「最小」 display, else 1, 2 or 4. Absent in older callers (read as 0).
+   */
+  readonly studyCap?: number;
 }
 
 /** An intimate spot in this slot (docs/02 §11.13). */

@@ -1,6 +1,7 @@
 /**
  * The album and the recollection (docs/02 §11.12, T6-07): the pictures seen and the memorial
- * pictures, by character, any time again; the events read, to read back (no effects).
+ * pictures, by character, any time again; the events read, to read back (no effects). The scene
+ * photos (T13-03) and the study photos (T17-02) have their own tabs.
  * @see docs/02_gdd.md §11.12
  */
 import { useState } from 'react';
@@ -14,10 +15,11 @@ import { dayLabel } from '../stage/Stage.tsx';
 import { weekday } from '@etoile/core';
 import { AlbumCollab, useAlbumCollab } from './AlbumCollab.tsx';
 import { AlbumScenes } from './ScenePhotos.tsx';
+import { AlbumStudy } from './StudyPhotos.tsx';
 import { Button, Picker } from '../ui/controls.tsx';
 import { Tabs } from '../ui/Tabs.tsx';
 
-type Tab = 'pictures' | 'memorials' | 'collab' | 'scenes' | 'events';
+type Tab = 'pictures' | 'memorials' | 'collab' | 'scenes' | 'study' | 'events';
 
 const dateText = (d: string) => `${d.slice(0, 4)}・${dayLabel(d, weekday(d))}`;
 
@@ -36,7 +38,7 @@ export function Album({
   const [tab, setTab] = useState<Tab>('pictures');
   // The collab pictures (T12-10), from learning.db when the app gives it.
   const collab = useAlbumCollab();
-  const tabs: readonly Tab[] = ['pictures', ...(memorials && memorialActions ? (['memorials'] as const) : []), ...(collab ? (['collab'] as const) : []), ...(data.scenes ? (['scenes'] as const) : []), 'events'];
+  const tabs: readonly Tab[] = ['pictures', ...(memorials && memorialActions ? (['memorials'] as const) : []), ...(collab ? (['collab'] as const) : []), ...(data.scenes ? (['scenes'] as const) : []), ...(data.scenes && (data.scenes.studyCap ?? 0) > 0 ? (['study'] as const) : []), 'events'];
   const [who, setWho] = useState<string | null>(null);
   const [open, setOpen] = useState<{ items: readonly ViewerItem[]; start: number } | null>(null);
   const shown = data.characters.filter((c) => who === null || c.id === who);
@@ -59,6 +61,8 @@ export function Album({
         <AlbumCollab api={collab} />
       ) : tab === 'scenes' && data.scenes ? (
         <AlbumScenes catalog={data.scenes} />
+      ) : tab === 'study' && data.scenes ? (
+        <AlbumStudy catalog={data.scenes} />
       ) : tab === 'memorials' && memorials && memorialActions ? (
         <Memorials data={memorials} actions={memorialActions} onOpen={(hash) => setOpen({ items: [{ hash, label: t('album.memorial') }], start: 0 })} />
       ) : (

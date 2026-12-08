@@ -113,8 +113,8 @@ async function addPhotos(lib: ReturnType<typeof useArt>, files: readonly File[],
   return { added, failed };
 }
 
-/** The file chooser for one pair (several at once; on iPhone, Photos). */
-function AddButton({ label, onFiles, primary }: { label: string; onFiles: (files: File[]) => void; primary?: boolean }) {
+/** The file chooser for one pair (several at once; on iPhone, Photos); the study photos use it too (T17-02). */
+export function AddButton({ label, onFiles, primary }: { label: string; onFiles: (files: File[]) => void; primary?: boolean }) {
   const input = useRef<HTMLInputElement>(null);
   return (
     <>
