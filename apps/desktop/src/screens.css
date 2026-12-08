@@ -3423,7 +3423,8 @@
 .ceremony-unlock {
   position: fixed;
   inset: 0;
-  z-index: 70;
+  /* Over the sheets (901): a picture taken in from a sheet opens on top of it (T21-02). */
+  z-index: 950;
   display: flex;
   flex-direction: column;
   gap: 12px;

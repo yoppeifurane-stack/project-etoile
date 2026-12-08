@@ -378,6 +378,11 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await page.getByRole('dialog', { name: 'コラボ依頼書' }).waitFor({ timeout: 60_000 });
     await shot('collab-sheet');
     await page.locator('.collab-sheet input[type=file]').setInputFiles({ name: 'collab_1.png', mimeType: 'image/png', buffer: testPng() });
+    // T21-02: the new picture opens on the whole screen first; a tap closes it.
+    await page.locator('.ceremony-unlock').waitFor({ timeout: 60_000 });
+    await page.waitForTimeout(700);
+    await shot('art-unlock');
+    await page.locator('.ceremony-unlock').click();
     await page.locator('.collab-sheet-art').waitFor({ timeout: 60_000 });
     await shot('collab-sheet-art');
     await page.getByRole('button', { name: '閉じる' }).last().click();
@@ -520,6 +525,7 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await page.waitForTimeout(500);
     await shot('venue-make-photo');
     await page.locator('.scene-photo-sheet input[type=file]').setInputFiles({ name: 'IMG_0001.png', mimeType: 'image/png', buffer: testPng() });
+    await page.locator('.ceremony-unlock').click({ timeout: 30_000 });
     await page.locator('.stage-scene-photo').waitFor({ timeout: 30_000 });
     await shot('venue-scene-photo');
     for (let i = 0; i < 10; i++) {
@@ -561,6 +567,13 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
       await pick(1, new RegExp(`^段階${tier}`));
       const files = [0, 1, 2].map((i) => ({ name: `study_${tier}_${i}.png`, mimeType: 'image/png', buffer: testPng(600 + tier * 10 + i, 800) }));
       await page.locator('.scene-photo-sheet input[type=file]').setInputFiles(files);
+      // Three at once: the first big, 「2枚の絵も、いっしょに」 (T21-02).
+      await page.locator('.ceremony-unlock').waitFor({ timeout: 30_000 });
+      if (tier === 1) {
+        await page.waitForTimeout(1500);
+        await shot('art-unlock-many');
+      }
+      await page.locator('.ceremony-unlock').click();
       await page.locator('.scene-photo-sheet .note').waitFor({ timeout: 30_000 });
       await page.waitForTimeout(300);
     }

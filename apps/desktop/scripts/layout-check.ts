@@ -379,6 +379,19 @@ async function main() {
         await page.locator('.visual-tab input[type=file]').first().setInputFiles({ name: 'layout.png', mimeType: 'image/png', buffer: testPng() });
         await page.locator('.crop-layout').waitFor({ timeout: 60_000 });
         await page.locator('section:has(.crop-layout) > .toolbar button').first().click();
+        // T21-02: a new picture opens at the UNLOCK tier, on the whole screen; a tap closes it.
+        {
+          const unlock = page.locator('.ceremony-unlock');
+          await unlock.waitFor({ timeout: 60_000 });
+          const whole = await page.evaluate(() => {
+            const r = document.querySelector('.ceremony-unlock')?.getBoundingClientRect();
+            return !!r && r.width >= innerWidth - 1 && r.height >= innerHeight - 1;
+          });
+          if (!whole) failures.push(`${v.name} unlock: not on the whole screen`);
+          if (out) await page.screenshot({ path: join(out, `${v.name}-unlock.png`) });
+          await unlock.click();
+          await unlock.waitFor({ state: 'detached', timeout: 10_000 });
+        }
         await page.locator('.visual-images button').first().click({ timeout: 60_000 });
         await page.locator('.image-viewer-img').waitFor({ timeout: 60_000 });
         await page.waitForTimeout(500);
@@ -500,6 +513,7 @@ async function main() {
         await page.getByRole('dialog', { name: 'コラボ依頼書' }).waitFor({ timeout: 60_000 });
         await check('collab-sheet', false, v.name, v.layout, true);
         await page.locator('.collab-sheet input[type=file]').setInputFiles({ name: 'collab_1.png', mimeType: 'image/png', buffer: testPng() });
+        await page.locator('.ceremony-unlock').click({ timeout: 60_000 });
         await page.locator('.collab-sheet-art').waitFor({ timeout: 60_000 });
         await check('collab-sheet-art', false, v.name, v.layout, true);
         await page.getByRole('button', { name: '閉じる' }).last().click();
