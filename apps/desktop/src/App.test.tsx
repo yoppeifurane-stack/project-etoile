@@ -150,10 +150,10 @@ describe('App (T3-03, T3-04)', () => {
     expect(team.querySelector('.page-count')).toBeNull();
     expect(cards()[0]!.querySelector('.rank')).toBeTruthy();
     expect(cards()[0]!.querySelector('.team-card-ovr')!.textContent).toMatch(/^\d+$/);
-    // The main characters: fifteen, gold cards with their hearts.
+    // The main characters: fifteen, gold cards with their affinity (one heart and the level, T16-01).
     fireEvent.click(button('主要キャラ'));
     expect(cards().every((c) => c.classList.contains('main'))).toBe(true);
-    expect(cards()[0]!.querySelector('.ds-hearts')).toBeTruthy();
+    expect(cards()[0]!.querySelector('.ds-bond-badge')).toBeTruthy();
     expect(cards().length).toBeGreaterThan(9);
     fireEvent.click(button('全員'));
     // The list: row cards, sorted by OVR from the round button.

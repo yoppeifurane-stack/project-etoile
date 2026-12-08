@@ -64,7 +64,7 @@ function Profile({ c, club, album, onBack }: { c: Unique; club: ClubRef; album: 
         {t('chars.back')}
       </Button>
       <div className="character-profile-top">
-        {c.portrait ? <PlayerPicture p={{ portrait: c.portrait, art: c.art, jersey: c.jersey }} slot="CARD" club={c.club ?? club} size={220} label={c.nameJa} showcase={c.nickname} /> : null}
+        {c.portrait ? <PlayerPicture p={{ portrait: c.portrait, art: c.art, jersey: c.jersey }} slot="CARD" club={c.club ?? club} size={360} label={c.nameJa} showcase={c.nickname} /> : null}
         <div>
           <h2>
             {c.nameJa}（{c.nickname}）
