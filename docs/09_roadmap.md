@@ -488,7 +488,7 @@
 **提案（T16-02 で見つけたもの、未着手）**
 - T16-02b（提案）画面から外したプロンプトの組み立て（core の `memorialPrompt`・`scenePrompt`・`collabPrompt`・`buildPrompt`・`teamSheet`、assets の `promptFor`、ワーカーの `scenePrompt`・`setFaceSheet`・`setMemorialStyle`）と `memorial_prompts.json` の片付け。DB の列は残す（ADR-022）。
 
-## Phase 17：ふたりきりの勉強会（ADR-023、ユーザーとの相談 2026-12-08）
+## Phase 17：ふたりきりの勉強会（ADR-023、ユーザーとの相談 2026-12-08）✅
 
 改善プランA（`docs/plans/improvement-plan-A.md`）より先に進める。プランAの Phase 17〜21 は、着手するときに 18〜22 に読み替える。
 
@@ -505,6 +505,8 @@
 | 6 | T17-06 | 勉強会のボイスの枠（キャラ×場面、取り込み、順に回す、なければ文字） | `12` §10.4 |
 | 7 | T17-07 | ふつうの学習：彼女を画面の主役に（縦でも大きく、初期値をパートナーへ）＋耳元のひと言 | `06` §4.15 |
 | 8 | T17-08 | 仕上げ：ui-shots・layout-check に勉強会の画面、通しの確認 | `06` §3 |
+
+**状態：✅ T17-00〜T17-08 をマージ済み（2026-12-08）。** iPhone で確かめる流れは `docs/mac-checks.md` の T17-08。
 
 ## 予約済みのタスク（ユーザーの指示、2026-12-07）
 

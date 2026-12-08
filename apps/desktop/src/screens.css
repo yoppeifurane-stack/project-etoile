@@ -3119,6 +3119,10 @@
   .study-glass .learn-question .learn-choices.grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  /* After the answer the one or two left take the whole row (not a narrow column, T17-08). */
+  .study-glass .learn-question.answered .learn-choices.grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .study-glass .learn-card .learn-word {
     font-size: 1.9rem;
   }
@@ -3188,6 +3192,29 @@
   font-weight: 700;
   text-align: left;
   text-shadow: none;
+}
+/* Her name before the line, apart from it (T17-08: it ran into the line). */
+.study-bubble-name {
+  margin-right: 0.6em;
+  color: var(--ds-violet);
+}
+@media (max-height: 700px) {
+  .study-bubble {
+    top: 64px;
+  }
+  /* A short screen after a miss (the one picked and the right one): the card is told tighter (T17-08). */
+  .study-glass .learn-question.answered .learn-choice {
+    min-height: 40px;
+    padding-block: 4px;
+  }
+  .study-glass .learn-question.answered .learn-example {
+    margin-top: 4px;
+    padding-top: 4px;
+    font-size: 0.85rem;
+  }
+  .study-glass .learn-question.answered .learn-meaning {
+    font-size: 1rem;
+  }
 }
 .study-fade {
   position: absolute;

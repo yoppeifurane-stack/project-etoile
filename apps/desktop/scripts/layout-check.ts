@@ -25,6 +25,7 @@ type Loc = {
   isEnabled(): Promise<boolean>;
   selectOption(v: string): Promise<unknown>;
   setInputFiles(f: { name: string; mimeType: string; buffer: Buffer }): Promise<void>;
+  fill(v: string): Promise<void>;
 };
 type Page = {
   goto(url: string): Promise<unknown>;
@@ -154,7 +155,8 @@ const scrollViolations = () => {
     if (!tabRow && scrolls(cs.overflowX) && e.scrollWidth > e.clientWidth + 1) out.push(`${name(e)} scrolls ↔ (${e.scrollWidth} > ${e.clientWidth})`);
     // An element split over pages has one box a page: each must fit the screen's width.
     const wide = Math.max(...[...e.getClientRects()].map((x) => x.width));
-    if (wide > window.innerWidth + 1 && e.closest('.main, .sheet') && !e.closest('[aria-hidden=true]')) out.push(`${name(e)} wider than the screen (${Math.round(wide)} > ${window.innerWidth})`);
+    // The study session's photo zooms in slowly by design (T17-03) inside a stage as wide as the screen that clips it (T17-08).
+    if (wide > window.innerWidth + 1 && e.closest('.main, .sheet') && !e.closest('[aria-hidden=true], .study-stage .study-shot')) out.push(`${name(e)} wider than the screen (${Math.round(wide)} > ${window.innerWidth})`);
     // The match viewer's pages (it still pages): content taller than a page cannot be seen.
     if ((e.classList.contains('paged-flow-cols') || e.classList.contains('pager-view')) && e.closest('.paged-flow.on, .pager.on') && e.scrollHeight > e.clientHeight + 1)
       out.push(`${name(e)} cut at the foot (${e.scrollHeight} > ${e.clientHeight})`);
@@ -425,6 +427,31 @@ async function main() {
       await page.locator('.learn-end').waitFor({ timeout: 60_000 });
       await check('learning-end', false, v.name, v.layout, true);
       await page.getByRole('button', { name: '学習の最初へ' }).click();
+      // The study session (T17-08): the entrance, then a question and its answer, judged as the word
+      // session (one screen on a phone, 44px, the answers above the tabbar); no photo is needed for its frame.
+      const together = page.locator('.learn-twomodes .learn-mode-big.study');
+      if (await together.waitFor({ timeout: 30_000 }).then(() => true, () => false)) {
+        await together.click();
+        await page.locator('.study-entrance').waitFor({ timeout: 60_000 });
+        await check('study-entrance', false, v.name, v.layout);
+        await page.locator('.study-card-pick').first().click();
+        await page.locator('.study-session .learn-question').waitFor({ timeout: 60_000 });
+        await page.waitForTimeout(400);
+        await check('study-session', false, v.name, v.layout, true);
+        const choices = page.locator('.study-session .learn-choices button');
+        if ((await choices.count()) > 0) await choices.first().click();
+        else {
+          await page.locator('.study-session .learn-typed input').fill('x');
+          await page.keyboard.press('Enter');
+        }
+        await page.locator('.study-session .learn-feedback').waitFor({ timeout: 60_000 });
+        await page.waitForTimeout(600); // the photo's shake (at most 400 ms) is over
+        await check('study-answer', false, v.name, v.layout, true);
+        await page.locator('.study-quit').click();
+        await page.waitForTimeout(600);
+        await page.locator('.learn-twomodes .learn-mode-big:not(.study)').click();
+        await page.locator('.learn-today').waitFor({ timeout: 60_000 });
+      } else failures.push(`${v.name} study: no 「ふたりきりの勉強会」 button`);
       // The Paris map (T15-06): the tab, then a district's words in its sheet.
       await page.getByRole('tab', { name: 'パリの地図' }).click();
       await page.locator('.paris-row').first().waitFor({ timeout: 60_000 });
