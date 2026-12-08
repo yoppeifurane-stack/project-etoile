@@ -56,6 +56,7 @@ import {
 } from './schemas/collab.ts';
 import { ExpansionSchema, type Expansion } from './schemas/expansion.ts';
 import { SCENE_STAGES, SceneLinesSchema, VenuesSchema, type SceneLines, type Venues } from './schemas/venues.ts';
+import { STUDY_SCENES, STUDY_STAGES, StudyLinesSchema, type StudyLines, type StudyScene } from './schemas/studyLines.ts';
 import { PERSONALITIES } from './schemas/generation.ts';
 import { CalendarSchema, type Calendar } from './schemas/calendar.ts';
 import { CharacterSchema, type CharacterDef } from './schemas/character.ts';
@@ -121,6 +122,7 @@ const SINGLE_FILES = {
   'collab/pairing.json': CollabPairingSchema,
   'scenes/venues.json': VenuesSchema,
   'scenes/lines.json': SceneLinesSchema,
+  'learning/study_lines.json': StudyLinesSchema,
   'glossary.ja.json': GlossarySchema,
   'tutorial.json': TutorialSchema,
   'assets/vocabulary.json': AssetVocabularySchema,
@@ -194,6 +196,71 @@ function checkSceneLines(venues: Venues, s: SceneLines): { file: string; where: 
   }
   const strings = (x: unknown): string[] => (typeof x === 'string' ? [x] : Array.isArray(x) ? x.flatMap(strings) : x && typeof x === 'object' ? Object.values(x).flatMap(strings) : []);
   for (const m of strings([s.intro, s.place, s.personality, s.gm, s.choices]).join('\n').matchAll(/\{([^}]*)\}/g)) if (m[1] !== 'A' && m[1] !== 'spot') err('text', `unknown placeholder {${m[1]}}`);
+  return out;
+}
+
+/** Words of clothes and places a study line must not have (the photos change under it, T17-04). */
+export const STUDY_FORBIDDEN_WORDS = [
+  '水着', 'タオル', '下着', '私服', '制服', '服', '浴衣', 'ドレス', 'スカート', 'パジャマ', 'ビキニ', '脱', '肌', '裸', '体',
+  'お風呂', '風呂', '入浴', 'サウナ', 'プール', 'ジャグジー', 'マッサージ', 'スパ', 'タラソ', '部屋', 'ベッド', 'ソファ', '図書館', 'カフェ', 'ホテル',
+] as const; // prettier-ignore
+
+/** Placeholders a study line may have, and the scene each belongs to (undefined: any). */
+const STUDY_SLOTS: Readonly<Record<string, StudyScene | undefined>> = { A: undefined, answer: 'wrong', reviews: 'end' };
+
+/** The fewest lines a scene has (right and wrong 4, the others 2). */
+const studyMin = (s: StudyScene) => (s === 'right' || s === 'wrong' ? 4 : 2);
+
+/**
+ * The study session's lines (T17-04, docs/02 §10.13): every personality × stage × scene has enough
+ * lines (right and wrong 4, the others 2); FRIEND, CLOSE and BOND have a romance-0 version
+ * (`SAME` or the same scenes); only {A}, {answer} (every wrong line) and {reviews} (every end line);
+ * 40 characters at most without the placeholders; no clothes and no places; a character's own
+ * lines are a main character's and keep the same rules.
+ */
+export function checkStudyLines(s: StudyLines, mains: readonly string[]): { file: string; where: string; message: string }[] {
+  const out: { file: string; where: string; message: string }[] = [];
+  const err = (where: string, message: string) => out.push({ file: 'learning/study_lines.json', where, message });
+  const line = (where: string, scene: StudyScene, text: string) => {
+    for (const m of text.matchAll(/\{([^}]*)\}/g)) {
+      const k = m[1]!;
+      if (!(k in STUDY_SLOTS)) err(where, `unknown placeholder {${k}}`);
+      else if (STUDY_SLOTS[k] && STUDY_SLOTS[k] !== scene) err(where, `{${k}} belongs to ${STUDY_SLOTS[k]}`);
+    }
+    if (scene === 'wrong' && !text.includes('{answer}')) err(where, 'a wrong line tells the answer ({answer})');
+    if (scene === 'end' && !text.includes('{reviews}')) err(where, "an end line tells tomorrow's reviews ({reviews})");
+    const bare = text.replace(/\{[^}]*\}/g, '');
+    if ([...bare].length > 40) err(where, `longer than 40 characters (${[...bare].length})`);
+    // 「スパート」 is a spurt, not a spa.
+    const plain = bare.replaceAll('スパート', '');
+    const bad = STUDY_FORBIDDEN_WORDS.find((w) => plain.includes(w));
+    if (bad) err(where, `mentions clothes or a place (${bad})`);
+  };
+  const scenes = (where: string, x: Partial<Record<StudyScene, readonly string[]>>, full: boolean) => {
+    for (const sc of STUDY_SCENES) {
+      const ls = x[sc];
+      if (!ls) continue;
+      if (full && ls.length < studyMin(sc)) err(`${where}.${sc}`, `needs ${studyMin(sc)} lines or more`);
+      ls.forEach((t, i) => line(`${where}.${sc}[${i}]`, sc, t));
+    }
+  };
+  for (const p of PERSONALITIES)
+    for (const st of STUDY_STAGES) {
+      const cell = s.personality[p][st];
+      scenes(`personality.${p}.${st}.lines`, cell.lines, true);
+      if (st === 'LOVER') continue;
+      if (cell.romance0 === undefined) err(`personality.${p}.${st}`, 'no romance-0 version');
+      else if (cell.romance0 !== 'SAME') scenes(`personality.${p}.${st}.romance0`, cell.romance0, true);
+    }
+  for (const [key, stages] of Object.entries(s.byCharacter).sort(([a], [b]) => (a < b ? -1 : 1))) {
+    if (!mains.includes(key)) err(`byCharacter.${key}`, 'not a main character');
+    for (const st of STUDY_STAGES) {
+      const c = stages[st];
+      if (!c) continue;
+      if (c.lines) scenes(`byCharacter.${key}.${st}.lines`, c.lines, false);
+      if (c.romance0) scenes(`byCharacter.${key}.${st}.romance0`, c.romance0, false);
+    }
+  }
   return out;
 }
 
@@ -510,6 +577,8 @@ export interface LoadedContent {
   readonly venues: Venues;
   /** The intimate spots' scene templates (T13-02). */
   readonly sceneLines: SceneLines;
+  /** The study session's lines (T17-04). */
+  readonly studyLines: StudyLines;
 }
 
 /** The collab materials (content/collab/, T12-08). */
@@ -665,6 +734,7 @@ function analyze(files: readonly ContentFile[]): {
     },
     venues: parsed.single['scenes/venues.json'] as Venues,
     sceneLines: parsed.single['scenes/lines.json'] as SceneLines,
+    studyLines: parsed.single['learning/study_lines.json'] as StudyLines,
   };
   // finance.json (T4-10): a market for every club, and only for clubs.
   const clubs = new Set(loaded.league.teams.map((t) => t.id));
@@ -822,6 +892,7 @@ function analyze(files: readonly ContentFile[]): {
       .filter((l) => loaded.venues.venues.filter((v) => v.facilityLevel === l).length !== 1)
       .map((l) => ({ file: 'scenes/venues.json', where: 'venues', message: `the recovery facility needs exactly one room at level ${l}` })),
     ...checkSceneLines(loaded.venues, loaded.sceneLines),
+    ...checkStudyLines(loaded.studyLines, loaded.characters.filter((c) => c.role === 'MAIN').map((c) => c.id)),
     ...loaded.venues.venues.map((v) => v.id).filter((id, i, a) => a.indexOf(id) !== i).map((id) => ({ file: 'scenes/venues.json', where: `venues.${id}`, message: 'the spot is listed twice' })),
   ].map((x) => ({ severity: 'error' as const, ...x }));
   // The asset vocabulary (docs/12 §2): its places are the game's, its near places and moods its own.

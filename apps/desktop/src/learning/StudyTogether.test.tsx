@@ -31,6 +31,11 @@ function png(w: number, h: number): Uint8Array {
   return new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...chunk('IHDR', [...u32(w), ...u32(h), 8, 6, 0, 0, 0]), ...chunk('IDAT', [0])]);
 }
 
+/** Her lines (one each; the wrong one tells the answer, the end one tomorrow's reviews). */
+const lines = {
+  start: ['はじめよっか'], right: ['正解、えらい'], streak5: ['5問連続！'], streak10: ['10問連続！'], wrong: ['惜しい。答えは{answer}'],
+  act2: ['隣、いい？'], act3: ['耳を貸して'], toast: ['乾杯しよ'], end: ['明日は{reviews}枚ね'],
+}; // prettier-ignore
 const who = (name: string) => ({ playerId: '', name, portrait: { seed: 1, appearance: {} as never } });
 const data = (cap: number, her = true): StudyData => ({
   cap,
@@ -42,7 +47,7 @@ const data = (cap: number, her = true): StudyData => ({
     { key: 'eva', name: 'エヴァ', who: who('エヴァ') },
     { key: 'mio', name: 'ミオ', who: who('ミオ') },
   ],
-  ...(her ? { her: { key: 'eva', name: 'エヴァ', who: who('エヴァ'), personality: 'HARDWORKER', level: 3, dating: false } } : {}),
+  ...(her ? { her: { key: 'eva', name: 'エヴァ', who: who('エヴァ'), personality: 'HARDWORKER', level: 3, dating: false, lines } } : {}),
 });
 
 /** Eva's study photos: 4 of tiers 1–3 and 1 of tier 4 (the URL tells the tier). */
@@ -163,6 +168,19 @@ describe('the session (docs/02 §10.13)', () => {
     expect(tierNow()).toBe(3);
   });
 
+  it('her bubble: the start line, then a wrong answer tells the answer (docs/02 §10.13)', async () => {
+    const api = await learning();
+    const { lib } = await photos();
+    const { queue, items } = await session(api, lib, 9);
+    expect(screen.getByText('はじめよっか')).toBeTruthy();
+    expect(document.querySelector('.study-says')?.textContent).toContain('エヴァ');
+    await answer(items, queue[0]!, false);
+    const meaning = items.get(queue[0]!.itemId)!.meanings[0]!;
+    await waitFor(() => expect(document.querySelector('.study-says')?.textContent).toContain(`惜しい。答えは${meaning}`));
+    await answer(items, queue[1]!, true);
+    await waitFor(() => expect(document.querySelector('.study-says')?.textContent).toContain('正解、えらい'));
+  });
+
   it('3 right answers in an act bring another photo of the same tier', async () => {
     const api = await learning();
     const { lib, tierOf } = await photos();
@@ -190,9 +208,9 @@ describe('the session (docs/02 §10.13)', () => {
     const final = await screen.findByRole('button', { name: '次へ' });
     await waitFor(() => expect(tierOf(photoUrl())).toBe(4));
     expect(screen.getByText('NEW')).toBeTruthy();
-    expect(screen.queryByText(/明日の復習は/)).toBeNull();
+    expect(screen.queryByText(/明日は\d+枚ね/)).toBeNull();
     fireEvent.click(final);
-    await screen.findByText(/明日の復習は \d+ 枚/);
+    await screen.findByText(/明日は\d+枚ね/);
     fireEvent.click(screen.getByRole('button', { name: '終える' }));
     expect(document.querySelector('.study-fade')).not.toBeNull();
     expect(onEnd).not.toHaveBeenCalled();

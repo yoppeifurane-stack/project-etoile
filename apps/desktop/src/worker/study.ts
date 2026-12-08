@@ -7,7 +7,7 @@
  * @see docs/02_gdd.md §10.13, docs/11_art_pipeline.md §13
  */
 import { turnState, type SqlExecutor } from '@etoile/persistence';
-import { stageVariant, studyTierCap, type Appearance, type PlayerArt } from '@etoile/core';
+import { stageVariant, studyLinesFor, studyTierCap, type Appearance, type PlayerArt } from '@etoile/core';
 import type { StudyData } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { chosenOutfit, unlockedOutfits } from './costumes.ts';
@@ -61,14 +61,19 @@ export async function studyData(db: SqlExecutor, key?: string): Promise<StudyDat
     characters.push({ key: c.id, name: c.nicknameJa, who });
     if (c.id === key) {
       const costume = id !== undefined && cast ? await costumeOf(db, id, cast.art) : undefined;
+      const personality = String(r?.['personality'] ?? c.personality);
+      const level = r ? Number(r['level']) : 1;
+      const dating = r ? Number(r['dating']) === 1 : false;
       her = {
         key: c.id,
         name: c.nicknameJa,
         who,
         ...(costume ? { costume } : {}),
-        personality: String(r?.['personality'] ?? c.personality),
-        level: r ? Number(r['level']) : 1,
-        dating: r ? Number(r['dating']) === 1 : false,
+        personality,
+        level,
+        dating,
+        // Her lines (T17-04): her stage by affinity, dating and the settings; her own lines first.
+        lines: studyLinesFor(content().studyLines, { key: c.id, personality, level, dating, romance: settings.romance, fanService: settings.fanService }),
       };
     }
   }
