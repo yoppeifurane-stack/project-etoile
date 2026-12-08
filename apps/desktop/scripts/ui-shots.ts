@@ -163,6 +163,11 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
   const home = async () => {
     await go('DASHBOARD');
     await page.getByRole('region', { name: '舞台' }).waitFor({ timeout: 60_000 });
+    // A chapter's BIG ceremony (T19-02) can come up on the way home; closed by a tap.
+    for (let k = 0; k < 3 && (await page.locator('.ceremony-big').count()) > 0; k++) {
+      await page.locator('.ceremony-big').first().click().catch(() => {});
+      await page.waitForTimeout(400);
+    }
   };
   /** The practice day's result (T12-13): shot once, then 「次へ」. */
   let resultShot = false;
@@ -718,7 +723,17 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await page.evaluate(() => { const b = document.querySelector<HTMLElement>('.stage-team'); b?.click(); return Boolean(b); });
     await page.getByRole('button', { name: /^(次へ進む|次の予定へ)/ }).waitFor({ timeout: 120_000 });
     await clickText('button', /^(次へ進む|次の予定へ)/);
-    await page.locator('.week-growth').waitFor({ timeout: 120_000 });
+    // On the way to the week's growth a talk can come first (read through) or the day stays
+    // home (on again): up to two minutes.
+    for (let k = 0; k < 240 && (await page.locator('.week-growth').count()) === 0; k++) {
+      if ((await page.locator('.stage-dialogue .choices button').count()) > 0)
+        await page.locator('.stage-dialogue .choices button').first().click().catch(() => {});
+      else if ((await page.locator('.ceremony-big').count()) > 0)
+        await page.locator('.ceremony-big').first().click().catch(() => {});
+      else if (k % 10 === 9) await clickText('button', /^(次へ進む|次の予定へ)/);
+      await page.waitForTimeout(500);
+    }
+    await page.locator('.week-growth').waitFor({ timeout: 10_000 });
     await page.waitForTimeout(800);
     await shot('growth-coming');
     await clickText('.week-growth .sheet-foot button', 'まとめて見る');
