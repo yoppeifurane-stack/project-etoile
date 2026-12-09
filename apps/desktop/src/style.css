@@ -5632,3 +5632,27 @@ button.topic-count { cursor: pointer; min-height: 0; }
   padding: 2px 4px;
   margin-right: 2px;
 }
+
+/* T22-04: the home's topic count opens the resource screen — a full tap target. */
+button.topic-count.home-tag { min-height: 44px; min-width: 44px; }
+.resources-list .resource-row { display: block; padding: 0; }
+.resource-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: 'name count' 'use count';
+  align-items: center;
+  gap: 2px 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 12px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.resource-name { grid-area: name; font-weight: 700; }
+.resource-use { grid-area: use; font-size: 0.85em; opacity: 0.8; }
+.resource-count { grid-area: count; font-size: 1.4rem; }
+.resource-grow { margin: 0; padding: 0 12px 10px; font-size: 0.85em; }

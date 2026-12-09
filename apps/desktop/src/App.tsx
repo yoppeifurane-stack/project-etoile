@@ -37,6 +37,7 @@ import { learningApi } from './learning/api.ts';
 import { partnerToName } from './learning/partnerTalk.ts';
 import { learningNumbers } from './learning/setup.ts';
 import { LETTER_ANSWERS, QuickStudy, TOPIC_COSTS, TopicPicker, TopicShortSheet, type ShortWay, type TopicGate } from './learning/Topics.tsx';
+import type { ResourceCounts } from './learning/Resources.tsx';
 import { partnerLine, pickBy } from './learning/partnerLines.ts';
 import relationshipJson from '../../../content/relationship.json';
 import { buyWithEtoiles, usesApi } from './learning/uses.ts';
@@ -590,7 +591,18 @@ export function App({
       setTopicFlow({ step: 'SHEET', action, toGo: answersToGo({ progress: s.progress, held: s.held.length }, cost, learningNumbers.topics), way, go });
     })().catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
   };
-  const topicGate: TopicGate | undefined = learning && topics ? { state: topics, need: needTopics, cardsLeft } : undefined;
+  // The resource screen (T22-04): learning.db's wallet, tickets and topics, the save's knacks.
+  const resources = async (): Promise<ResourceCounts> => {
+    const [today, collab, top, kn] = await Promise.all([learning!.today(false), learning!.collab(), learning!.topics(), jobs!.run({ kind: 'knackSummary' })]);
+    return {
+      topics: { held: top.held.length, cap: top.cap, perTopic: top.perTopic, progress: top.progress },
+      points: today.wallet.PT,
+      etoiles: today.wallet.ETOILE,
+      tickets: { held: collab.tickets.length, points: collab.points, perTicket: collab.perTicket },
+      knacks: { levels: kn.levels, players: kn.players },
+    };
+  };
+  const topicGate: TopicGate | undefined = learning && topics ? { state: topics, need: needTopics, cardsLeft, resources } : undefined;
   /**
    * An action that uses topics: they are used first in learning.db, and given back when the game
    * refuses the action (ADR-021: no two-phase spend). Without learning.db, none are used.

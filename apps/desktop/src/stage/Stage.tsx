@@ -30,6 +30,7 @@ import { Sheet } from '../ui/Sheet.tsx';
 import type { DistrictView } from '../learning/paris.ts';
 import { formatTurn } from '../i18n/format.ts';
 import { LETTER_ANSWERS, TopicCount, type TopicGate } from '../learning/Topics.tsx';
+import { Resources } from '../learning/Resources.tsx';
 import { playSe } from './audio.ts';
 import { useScene, useSceneSnapshot } from '../scene/useScene.ts';
 import { LAYER, director } from '../scene/director.ts';
@@ -277,6 +278,8 @@ export function Stage({
   const [pictureOnly, setPictureOnly] = useState(false);
   // The goals' screen (T19-01) and the season goal's ceremony closed on this visit.
   const [goalsOpen, setGoalsOpen] = useState(false);
+  // The resource screen (T22-04), from the topic count.
+  const [resOpen, setResOpen] = useState(false);
   const [goalShown, setGoalShown] = useState(false);
   // The decision card's sheet (T21-06), and whether a choice was made on it.
   const [decisionOpen, setDecisionOpen] = useState(false);
@@ -526,7 +529,8 @@ export function Stage({
         <div className="home-tags">
           {/* A decision card first (T21-06): above her line's bubble on a phone. */}
           {data.decision && onDecide && <DecisionTag card={data.decision} onOpen={() => setDecisionOpen(true)} />}
-          {topics && <TopicCount topics={topics.state} />}
+          {topics && <TopicCount topics={topics.state} {...(topics.resources ? { onOpen: () => setResOpen(true) } : {})} />}
+          {resOpen && topics?.resources && <Resources load={topics.resources} onClose={() => setResOpen(false)} />}
           {/* The record and the cash (T10-09); read out as one line. */}
           <span className="stage-record home-tag" aria-label={t('stage.record', { turn: formatTurn(c.turnCode), w: user.wins, l: user.losses, place: user.place })}>
             <span aria-hidden="true">
