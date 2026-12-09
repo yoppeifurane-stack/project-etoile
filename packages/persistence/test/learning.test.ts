@@ -24,6 +24,7 @@ import {
   todaysCards,
   walletBalances,
   learnedWords,
+  wordPace,
   partnerKey,
   partnerChosen,
   rankSeen,
@@ -40,7 +41,7 @@ import {
   type LearningNumbers,
 } from '../src/index.ts';
 import { nodeSqliteExecutor } from '../src/node.ts';
-import { dailyQueue, MODES, type CardMemory, type Mode } from '@etoile/learning';
+import { todaysQueue, MODES, type CardMemory, type Mode } from '@etoile/learning';
 
 const root = new URL('../../../content/', import.meta.url);
 const cfg = JSON.parse(readFileSync(new URL('learning.json', root), 'utf8')) as LearningNumbers;
@@ -55,6 +56,10 @@ async function learningDb() {
   await migrateLearning(db);
   return db;
 }
+
+/** `n` new words waiting on `day` (T23-02), as if the days had brought them. */
+const wordsWaitingNow = (db: Awaited<ReturnType<typeof learningDb>>, n: number, day = '2027-01-05') =>
+  db.execBatch([{ sql: 'UPDATE learning_profile SET word_bank = ?, word_bank_date = ? WHERE id = 1', params: [n, day] }]);
 
 /** A save with only its meta row (the spends need the game's key and turn). */
 async function tinySave() {
@@ -84,16 +89,35 @@ describe('learning.db', () => {
     assert.equal((await enabledItems(db)).length, deck.items.length + 1);
   });
 
-  it('today: 15 new recognition cards by rank; the cap follows the setting', async () => {
+  it('today: the new words waiting by rank (T23-02); the pace follows the setting', async () => {
     const db = await learningDb();
     await installDeck(db, deck, NOW);
+    // 600 built-in words in 4 years: 14 days' worth waits the first time (5.75 words).
     const q = await todaysCards(db, NOW, '2027-01-05', cfg);
     assert.equal(q.due.length, 0);
-    assert.equal(q.fresh.length, 15);
+    assert.equal(q.fresh.length, 5);
     assert.ok(q.fresh.every((c) => c.mode === 'RECOG'));
     assert.equal(q.fresh[0]!.itemId, 'a1-0001');
-    await saveLearningSettings(db, { ...(await learningSettings(db, cfg)), newPerDay: 5 });
-    assert.equal((await todaysCards(db, NOW, '2027-01-05', cfg)).fresh.length, 5);
+    await saveLearningSettings(db, { ...(await learningSettings(db, cfg)), paceYears: 3 });
+    assert.equal((await todaysCards(db, NOW, '2027-01-05', cfg)).fresh.length, 7);
+    const pace = await wordPace(db, '2027-01-05', cfg);
+    assert.deepEqual([pace.years, pace.total, pace.met], [3, 600, 0]);
+  });
+
+  it('a word met takes one of the words waiting; the days bring more, up to 14 days\' worth (T23-02)', async () => {
+    const db = await learningDb();
+    await installDeck(db, deck, NOW);
+    const first = (await todaysCards(db, NOW, '2027-01-05', cfg)).fresh[0]!;
+    await recordReview(db, { cardId: first.cardId, verdict: 'CORRECT', responseMs: 2000, now: NOW, localDate: '2027-01-05' }, cfg);
+    const p = await wordPace(db, '2027-01-05', cfg);
+    assert.ok(Math.abs(p.waiting - (14 * 600) / 1460 + 1) < 1e-9);
+    assert.equal(p.met, 1);
+    // An answer of the word's other form is not a word.
+    const form = (await todaysCards(db, later(2), '2027-01-05', cfg)).fresh.find((c) => c.mode !== 'RECOG')!;
+    await recordReview(db, { cardId: form.cardId, verdict: 'CORRECT', responseMs: 2000, now: later(2), localDate: '2027-01-05' }, cfg);
+    assert.equal((await wordPace(db, '2027-01-05', cfg)).waiting, p.waiting);
+    // Ten days later the bank is full again (5.75), no more.
+    assert.equal((await wordPace(db, '2027-01-15', cfg)).waiting, (14 * 600) / 1460);
   });
 
   it('a review moves the card, earns points into the wallet and counts against the new cards', async () => {
@@ -109,7 +133,7 @@ describe('learning.db', () => {
     const again = await recordReview(db, { cardId: first.cardId, verdict: 'CORRECT', responseMs: 2000, now: later(1), localDate: '2027-01-05' }, cfg);
     assert.equal(again.earned, 0);
     const q = await todaysCards(db, later(2), '2027-01-05', cfg);
-    assert.equal(q.fresh.length, 14, 'one new card started today');
+    assert.equal(q.fresh.filter((c) => c.mode === 'RECOG').length, 4, 'one new word met today');
     // Its other forms opened.
     assert.ok(q.fresh.some((c) => c.itemId === first.itemId && c.mode !== 'RECOG'));
   });
@@ -117,7 +141,8 @@ describe('learning.db', () => {
   it('the queue read from the cards it can take is the queue of every card (T7-10)', async () => {
     const db = await learningDb();
     await installDeck(db, deck, NOW);
-    await saveLearningSettings(db, { bonusStrength: 'STANDARD', newPerDay: 40, modes: MODES });
+    await saveLearningSettings(db, { bonusStrength: 'STANDARD', paceYears: 4, modes: MODES });
+    await wordsWaitingNow(db, 40);
     // Some words met (right and wrong), some of their other forms too, over two days.
     for (const [i, c] of (await todaysCards(db, NOW, '2027-01-05', cfg)).fresh.entries())
       await recordReview(db, { cardId: c.cardId, verdict: i % 3 ? 'CORRECT' : 'WRONG', responseMs: 2000, now: NOW, localDate: '2027-01-05' }, cfg);
@@ -133,7 +158,7 @@ describe('learning.db', () => {
       memory: { state: Number(r['state']), due: String(r['due']) } as CardMemory,
       rank: Number(r['freq_rank']),
     }));
-    const full = dailyQueue(all, t, 40, 0);
+    const full = todaysQueue(all, t, (await wordPace(db, '2027-01-11', cfg)).now);
     const ids = (xs: readonly { cardId: number }[]) => xs.map((x) => x.cardId);
     assert.ok(q.due.length > 10 && q.fresh.some((c) => c.mode !== 'RECOG'), 'a queue with due cards and opened forms');
     assert.deepEqual(ids(q.due), ids(full.due));
@@ -144,19 +169,20 @@ describe('learning.db', () => {
     const db = await learningDb();
     await installDeck(db, deck, NOW);
     assert.deepEqual((await learningSettings(db, cfg)).modes, ['RECOG', 'RECALL', 'LISTEN', 'CONTEXT']);
-    await saveLearningSettings(db, { bonusStrength: 'STANDARD', newPerDay: 40, modes: MODES });
+    await saveLearningSettings(db, { bonusStrength: 'STANDARD', paceYears: 4, modes: MODES });
+    await wordsWaitingNow(db, 40);
     for (const c of (await todaysCards(db, NOW, '2027-01-05', cfg)).fresh)
       await recordReview(db, { cardId: c.cardId, verdict: 'CORRECT', responseMs: 2000, now: NOW, localDate: '2027-01-05' }, cfg);
     const t = later(60 * 24 * 10);
     const all = await todaysCards(db, t, '2027-01-15', cfg);
     const modesOf = (q: typeof all) => new Set([...q.due, ...q.fresh].map((c) => c.mode));
     assert.ok(modesOf(all).has('SOUND') || modesOf(all).has('GENDER') || modesOf(all).has('DICTATION'), 'every form while all are on');
-    await saveLearningSettings(db, { bonusStrength: 'STANDARD', newPerDay: 40, modes: DEFAULT_MODES });
+    await saveLearningSettings(db, { bonusStrength: 'STANDARD', paceYears: 4, modes: DEFAULT_MODES });
     const four = await todaysCards(db, t, '2027-01-15', cfg);
     for (const m of modesOf(four)) assert.ok(DEFAULT_MODES.includes(m), m);
     const [kept] = await db.query(`SELECT COUNT(*) AS n FROM vocab_cards WHERE mode = 'SOUND'`);
     assert.ok(Number(kept!['n']) > 0, 'the cards are kept');
-    await saveLearningSettings(db, { bonusStrength: 'STANDARD', newPerDay: 40, modes: MODES });
+    await saveLearningSettings(db, { bonusStrength: 'STANDARD', paceYears: 4, modes: MODES });
     assert.deepEqual([...(await todaysCards(db, t, '2027-01-15', cfg)).due].map((c) => c.cardId), all.due.map((c) => c.cardId), 'back on: where they were');
     assert.deepEqual(askedModes(['SOUND', 'junk']), ['SOUND']);
     assert.deepEqual(askedModes([]), [...DEFAULT_MODES]);
@@ -165,7 +191,7 @@ describe('learning.db', () => {
   it('the day stops at 150; a day back counts on the latest day; the strength setting', async () => {
     const db = await learningDb();
     await installDeck(db, deck, NOW);
-    await saveLearningSettings(db, { bonusStrength: 'STANDARD', newPerDay: 40, modes: DEFAULT_MODES });
+    await saveLearningSettings(db, { bonusStrength: 'STANDARD', paceYears: 4, modes: DEFAULT_MODES });
     const cards = await db.query(`SELECT card_id FROM vocab_cards WHERE mode = 'RECOG' ORDER BY card_id LIMIT 80`);
     let total = 0;
     for (const c of cards) total += (await recordReview(db, { cardId: Number(c['card_id']), verdict: 'CORRECT', responseMs: 2000, now: NOW, localDate: '2027-01-05' }, cfg)).earned;
@@ -381,6 +407,7 @@ describe('topics (T15-01, ADR-021, docs/02 §10.12)', () => {
     const { topicState } = await import('../src/index.ts');
     const db = await learningDb();
     await installDeck(db, deck, NOW);
+    await wordsWaitingNow(db, 40);
     const cards = (await todaysCards(db, NOW, '2027-01-05', cfg)).fresh;
     const answer = (i: number, verdict: 'CORRECT' | 'WRONG' | 'ACCENT', at: number) =>
       recordReview(db, { cardId: cards[i]!.cardId, verdict, responseMs: 2000, now: later(at), localDate: '2027-01-05' }, cfg);
@@ -435,18 +462,15 @@ describe('topics (T15-01, ADR-021, docs/02 §10.12)', () => {
 });
 
 describe('new cards added for today (T15-02)', () => {
-  it('five more new cards today only, within the setting\'s upper bound', async () => {
+  it('five more new words borrowed ahead, once above a full bank (T23-02)', async () => {
     const { addNewCardsToday } = await import('../src/index.ts');
     const db = await learningDb();
     await installDeck(db, deck, NOW);
-    assert.equal((await todaysCards(db, NOW, '2027-01-05', cfg)).fresh.length, 15);
+    assert.equal((await todaysCards(db, NOW, '2027-01-05', cfg)).fresh.length, 5);
     assert.equal(await addNewCardsToday(db, '2027-01-05', 5, cfg), true);
-    assert.equal((await todaysCards(db, NOW, '2027-01-05', cfg)).fresh.length, 20);
-    assert.equal((await todaysCards(db, NOW, '2027-01-06', cfg)).fresh.length, 15, 'the next day as set');
-    await saveLearningSettings(db, { ...(await learningSettings(db, cfg)), newPerDay: cfg.srs.newPerDay.max - 2 });
-    assert.equal(await addNewCardsToday(db, '2027-01-06', 5, cfg), true);
-    assert.equal((await todaysCards(db, NOW, '2027-01-06', cfg)).fresh.length, cfg.srs.newPerDay.max);
-    assert.equal(await addNewCardsToday(db, '2027-01-06', 5, cfg), false, 'the bound reached');
+    assert.equal((await todaysCards(db, NOW, '2027-01-05', cfg)).fresh.length, 10);
+    assert.equal((await todaysCards(db, NOW, '2027-01-06', cfg)).fresh.length, 10, 'kept, not lost');
+    assert.equal(await addNewCardsToday(db, '2027-01-06', 5, cfg), false, 'a full bank and more is waiting');
   });
 });
 
@@ -510,6 +534,7 @@ describe("topics' genres (T15-08, docs/02 §10.12 の6)", () => {
     assert.deepEqual(await db.query("SELECT genre FROM vocab_items WHERE item_id = ?", [deck.items[0]!.id]), [{ genre: 'art' }], 'written again');
     // Ten graded right answers: all food words → a food topic.
     await db.execBatch([{ sql: "UPDATE vocab_items SET genre = 'food'" }]);
+    await wordsWaitingNow(db, 40);
     const cards = (await todaysCards(db, NOW, '2027-01-05', cfg)).fresh.slice(0, cfg.topics.perTopic);
     let k = 0;
     for (const c of cards) await recordReview(db, { cardId: c.cardId, verdict: 'CORRECT', responseMs: 2000, now: later(++k), localDate: '2027-01-05' }, cfg);

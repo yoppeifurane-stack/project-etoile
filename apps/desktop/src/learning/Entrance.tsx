@@ -100,12 +100,12 @@ export function Courses({ courses, onStart }: { courses: readonly CourseOffer[];
           variant={c.recommended ? 'primary' : 'secondary'}
           className={`learn-course${c.recommended ? ' recommended' : ''}`}
           disabled={c.cards === 0}
-          aria-label={t('learn.course.label', { min: c.minutes, n: c.cards })}
+          aria-label={t(c.all ? 'learn.course.allLabel' : 'learn.course.label', { min: c.minutes, n: c.cards })}
           onClick={() => onStart(c)}
         >
           <span className="learn-course-head">
-            <b className="learn-course-min">{t('learn.course.title', { min: c.minutes })}</b>
-            <span className="learn-course-cards">{t('learn.course.cards', { n: c.cards })}</span>
+            <b className="learn-course-min">{c.all ? t('learn.course.all') : t('learn.course.title', { min: c.minutes })}</b>
+            <span className="learn-course-cards">{t(c.all ? 'learn.course.allCards' : 'learn.course.cards', { n: c.cards, min: c.minutes })}</span>
           </span>
           <span className="learn-course-gain">
             <span className="ds-chip-static">

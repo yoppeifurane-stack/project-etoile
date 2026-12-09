@@ -17,3 +17,4 @@ export * from './topics.ts';
 export * from './paris.ts';
 export * from './tailwind.ts';
 export * from './calendar.ts';
+export * from './pace.ts';

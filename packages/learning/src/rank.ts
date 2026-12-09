@@ -113,7 +113,10 @@ export function offerPoints(cards: readonly { readonly mode: Mode; readonly isNe
 /** A course of the start (T18-02): its minutes, the cards it takes and what it would bring. */
 export interface CourseOffer {
   readonly id: string;
+  /** The course's minutes; for 「今日の分を全部」 an estimate from its cards. */
   readonly minutes: number;
+  /** 「今日の分を全部」 (T23-02): every card of today. */
+  readonly all?: boolean;
   /** The cards of the course: the first of today's queue, at most the course's count. */
   readonly cards: number;
   readonly points: number;
@@ -128,13 +131,16 @@ export interface CourseConfig {
   readonly courses: readonly { readonly id: string; readonly minutes: number; readonly cards: number }[];
   /** Today's cards left from which the longer course is recommended. */
   readonly recommendLongAt: number;
+  /** 「今日の分を全部」 (T23-02): the seconds a card, for its minutes. */
+  readonly allCardSeconds: number;
 }
 
 /**
  * The courses offered (T18-02, docs/06 §4.15): each takes the first cards of today's queue; its
  * points are `offerPoints` of those cards, its topics the topics those right answers would make
  * (`perTopic` each, from the count toward the next, within the cap). The longer course is
- * recommended when today's cards left reach `recommendLongAt`, else the shorter.
+ * recommended when today's cards left reach `recommendLongAt`, else the shorter. Last, 「今日の分を全部」
+ * (T23-02): every card of today, its minutes an estimate (`allCardSeconds` a card).
  * @see docs/06_ui_ux.md §4.15, docs/02 §10.4, §10.12
  */
 export function courseOffers(
@@ -147,16 +153,13 @@ export function courseOffers(
 ): CourseOffer[] {
   const sorted = [...courses.courses].sort((a, b) => a.cards - b.cards);
   const long = queue.length >= courses.recommendLongAt;
-  return sorted.map((c, i) => {
-    const mine = queue.slice(0, c.cards);
+  const offer = (mine: typeof queue) => {
     const made = Math.floor((topics.progress + mine.length) / topics.perTopic);
-    return {
-      id: c.id,
-      minutes: c.minutes,
-      cards: mine.length,
-      points: offerPoints(mine, capLeft, strength, cfg),
-      topics: Math.max(0, Math.min(made, topics.cap - topics.held)),
-      recommended: long ? i === sorted.length - 1 : i === 0,
-    };
-  });
+    return { cards: mine.length, points: offerPoints(mine, capLeft, strength, cfg), topics: Math.max(0, Math.min(made, topics.cap - topics.held)) };
+  };
+  return [
+    ...sorted.map((c, i) => ({ id: c.id, minutes: c.minutes, ...offer(queue.slice(0, c.cards)), recommended: long ? i === sorted.length - 1 : i === 0 })),
+    // Every card of today (T23-02, docs/02 §10.14), after the timed ones; not the recommended one.
+    { id: 'all', all: true, minutes: Math.max(1, Math.round((queue.length * courses.allCardSeconds) / 60)), ...offer(queue), recommended: false },
+  ];
 }

@@ -89,8 +89,19 @@ describe('the courses of the start (T18-02)', () => {
     assert.equal(long!.topics, 4);
   });
   it('the longer course is recommended from 20 cards left, else the shorter', () => {
-    assert.deepEqual(courseOffers(queue(20), 1000, 'STANDARD', json.rewards, json.courses, topics).map((c) => c.recommended), [false, true]);
-    assert.deepEqual(courseOffers(queue(19), 1000, 'STANDARD', json.rewards, json.courses, topics).map((c) => c.recommended), [true, false]);
+    assert.deepEqual(courseOffers(queue(20), 1000, 'STANDARD', json.rewards, json.courses, topics).map((c) => c.recommended), [false, true, false]);
+    assert.deepEqual(courseOffers(queue(19), 1000, 'STANDARD', json.rewards, json.courses, topics).map((c) => c.recommended), [true, false, false]);
+  });
+  it('「今日の分を全部」 (T23-02): every card of today, its points and topics the same way, minutes estimated', () => {
+    const q = queue(120);
+    const offers = courseOffers(q, 100_000, 'STANDARD', json.rewards, json.courses, topics);
+    const all = offers.at(-1)!;
+    assert.equal(all.all, true);
+    assert.equal(all.cards, 120);
+    assert.equal(all.minutes, 12);
+    const sum = q.reduce((s, c) => s + answerPoints({ mode: c.mode, rating: 'GOOD', wasDue: !c.isNew, wasNew: c.isNew }, json.rewards), 0);
+    assert.equal(all.points, Math.round(sum));
+    assert.equal(all.topics, 6, 'within the cap');
   });
   it("cut at the day's cap left, the strength, and the topics' cap; fewer cards than the course", () => {
     const [short] = courseOffers(queue(4), 3, 'STANDARD', json.rewards, json.courses, { ...topics, held: 6 });

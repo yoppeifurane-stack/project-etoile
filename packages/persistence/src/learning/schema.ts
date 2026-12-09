@@ -254,6 +254,16 @@ export const LEARNING_MIGRATION_0011: readonly string[] = [
   `ALTER TABLE learning_profile ADD COLUMN calendar_days INTEGER NOT NULL DEFAULT 0`,
 ];
 
+/**
+ * 0012 (T23-02, ADR-026): the new words waiting (a fraction kept) and the learning-calendar day
+ * they were counted to. Empty: the first time starts full.
+ * @see docs/02_gdd.md §10.14, docs/08_data_model.md §11
+ */
+export const LEARNING_MIGRATION_0012: readonly string[] = [
+  `ALTER TABLE learning_profile ADD COLUMN word_bank REAL`,
+  `ALTER TABLE learning_profile ADD COLUMN word_bank_date TEXT`,
+];
+
 export const LEARNING_MIGRATIONS: readonly (readonly string[])[] = [
   LEARNING_MIGRATION_0001,
   LEARNING_MIGRATION_0002,
@@ -266,4 +276,5 @@ export const LEARNING_MIGRATIONS: readonly (readonly string[])[] = [
   LEARNING_MIGRATION_0009,
   LEARNING_MIGRATION_0010,
   LEARNING_MIGRATION_0011,
+  LEARNING_MIGRATION_0012,
 ];
