@@ -34,7 +34,7 @@ import { useScene, useSceneSnapshot } from '../scene/useScene.ts';
 import { LAYER, director } from '../scene/director.ts';
 import { SceneBackdrop } from '../scene/SceneBackdrop.tsx';
 import { sceneBackground } from './background.ts';
-import { EventPlayer, eventFigure, outcomeLines } from './EventPlayer.tsx';
+import { EventPlayer, eventFigure, eventSideCast, outcomeLines } from './EventPlayer.tsx';
 import { PressCard } from './Press.tsx';
 import { homeRecommendation, previewWords, tilePreview } from './recommend.ts';
 import { GoalBand, GoalsSheet } from './Goals.tsx';
@@ -305,6 +305,8 @@ export function Stage({
   const shownOutcome = outcome && outcomeLines(outcome.outcome).length > 0 ? outcome : null;
   const playing = event ?? venueScene ?? (shownOutcome ? { cast: shownOutcome.cast } : undefined);
   const who = playing ? (eventFigure(playing, line) ?? data.character) : data.character;
+  // The banter's others stand beside her (T22-01): the cast but the speaker, smaller.
+  const side = playing && !venueScene ? eventSideCast(playing, line) : [];
   const guiding = guide && !event && !shownOutcome && !inviting ? guide : undefined;
   const locked = busy || Boolean(event) || Boolean(venueScene) || Boolean(shownOutcome) || Boolean(inviting) || Boolean(guiding);
   // An outing's event or outcome is shown at its spot.
@@ -416,7 +418,18 @@ export function Stage({
       ) : home.kind === 'recent' ? (
         <img className="stage-art stage-recent" src={home.art.url} alt={t('home.recentAlt')} draggable={false} />
       ) : home.kind === 'character' ? (
-        <StagePicture key={home.character.name} who={home.character} club={user} />
+        <>
+          <StagePicture key={home.character.name} who={home.character} club={user} />
+          {side.length > 0 && (
+            <div className="stage-side" aria-hidden="true">
+              {side.map((c) => (
+                <div key={c.playerId} className="stage-side-figure">
+                  <StagePicture who={c} club={user} />
+                </div>
+              ))}
+            </div>
+          )}
+        </>
       ) : home.kind === 'memorial' ? (
         <img className="stage-art stage-memorial" src={wholeUrl(lib, home.hash)} alt={t('memorial.heading')} draggable={false} />
       ) : null}

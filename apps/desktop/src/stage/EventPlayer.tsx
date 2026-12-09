@@ -21,6 +21,24 @@ export function eventFigure(event: Pick<EventView, 'cast'>, speaker: string | un
 }
 
 /**
+ * The others on the stage for a line (T22-01, docs/02 §17.8): the cast but the one shown, each once,
+ * at most two, in the cast's order (A, B, C).
+ * @see docs/02_gdd.md §17.8
+ */
+export function eventSideCast(event: Pick<EventView, 'cast'>, speaker: string | undefined): EventView['cast'][string][] {
+  const shown = eventFigure(event, speaker);
+  const seen = new Set(shown ? [shown.playerId] : []);
+  const out: EventView['cast'][string][] = [];
+  for (const role of Object.keys(event.cast).sort()) {
+    const c = event.cast[role]!;
+    if (seen.has(c.playerId)) continue;
+    seen.add(c.playerId);
+    out.push(c);
+  }
+  return out.slice(0, 2);
+}
+
+/**
  * What came of a choice, as lines of narration (T19-06, docs/06 §3.3): the numbers as integers, and
  * each rise its moment in `content/ui/feel.json` — a gain is small (affinity, morale, a knack's
  * progress), a level is medium (her affinity level, a knack's level).
