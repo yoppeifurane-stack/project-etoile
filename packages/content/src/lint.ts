@@ -42,6 +42,7 @@ import { PartnerLinesSchema, type PartnerLines } from './schemas/partnerLines.ts
 import { PRESS_SLOTS, PressSchema, type Press } from './schemas/press.ts';
 import { GoalsSchema, type Goals } from './schemas/goals.ts';
 import { DecisionsSchema, type Decisions } from './schemas/decisions.ts';
+import { CharacterRelationsSchema, checkRelations, type CharacterRelations } from './schemas/relations.ts';
 import {
   CollabCostumesSchema,
   CollabFramingsSchema,
@@ -130,6 +131,7 @@ const SINGLE_FILES = {
   'press.json': PressSchema,
   'goals.json': GoalsSchema,
   'decisions.json': DecisionsSchema,
+  'character_relations.json': CharacterRelationsSchema,
   'dates.json': DatesSchema,
   'memorial_prompts.json': MemorialPromptsSchema,
   'costumes.json': CostumesSchema,
@@ -712,6 +714,7 @@ export interface LoadedContent {
   readonly goals: Goals;
   /** Decision cards (T21-06). */
   readonly decisions: Decisions;
+  readonly relations: CharacterRelations;
   readonly dates: Dates;
   /** Memorial prompts (docs/11 §5.3, T6-13). */
   readonly memorials: MemorialPrompts;
@@ -877,6 +880,7 @@ function analyze(files: readonly ContentFile[]): {
     press: parsed.single['press.json'] as Press,
     goals: parsed.single['goals.json'] as Goals,
     decisions: parsed.single['decisions.json'] as Decisions,
+    relations: parsed.single['character_relations.json'] as CharacterRelations,
     dates: parsed.single['dates.json'] as Dates,
     memorials: parsed.single['memorial_prompts.json'] as MemorialPrompts,
     costumes: parsed.single['costumes.json'] as Costumes,
@@ -1104,7 +1108,9 @@ function analyze(files: readonly ContentFile[]): {
       (parsed.single['learning.json'] as { paris?: { initialOpen: string[] } } | undefined)?.paris?.initialOpen ?? [],
     ),
   ];
-  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues, ...talkIssues, ...inviteIssues, ...assetIssues, ...feelIssues, ...dateIssues, ...costumeIssues, ...checkCollab(loaded.collab, loaded.characters.filter((ch) => ch.role === 'MAIN')), ...glossaryIssues, ...vocabIssues, ...messageWordIssues, ...(loaded.press ? checkPress(loaded.press).map((x) => ({ severity: 'error' as const, ...x })) : []), ...findOldSetting(files)], loaded };
+  // The relation map (T22-02): main characters only, each pair once, everyone with two ties or more.
+  const relationIssues = checkRelations(loaded.relations, [...mains].sort()).map((x) => ({ severity: 'error' as const, file: 'character_relations.json', ...x }));
+  return { issues: [...checkContentRefs(pack), ...findUnusedContent(pack), ...marketIssues, ...lineIssues, ...charIssues, ...climateIssues, ...eventIssues, ...talkIssues, ...relationIssues, ...inviteIssues, ...assetIssues, ...feelIssues, ...dateIssues, ...costumeIssues, ...checkCollab(loaded.collab, loaded.characters.filter((ch) => ch.role === 'MAIN')), ...glossaryIssues, ...vocabIssues, ...messageWordIssues, ...(loaded.press ? checkPress(loaded.press).map((x) => ({ severity: 'error' as const, ...x })) : []), ...findOldSetting(files)], loaded };
 }
 
 /**
