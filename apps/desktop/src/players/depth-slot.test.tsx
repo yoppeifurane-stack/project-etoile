@@ -17,6 +17,6 @@ describe('depth slot (T11-02)', () => {
     const { container } = render(<DepthChart data={data} onAuto={async () => data.depth} onSave={async () => data} />);
     const slot = [...container.querySelectorAll('.slot-player')].find((s) => s.querySelector('.slot-num'));
     expect(slot?.querySelector('.slot-num')?.textContent).toBe('#12');
-    expect(slot?.querySelector('.slot-name')?.textContent).toBe('Alice Martin');
+    expect(slot?.querySelector('.slot-name')?.textContent).toBe('A. Martin'); // the short name (T21-08)
   });
 });

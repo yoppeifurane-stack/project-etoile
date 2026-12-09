@@ -48,6 +48,19 @@ export function AbilityChip({ a }: { a: Pick<AbilityView, 'nameJa' | 'rarity' | 
   );
 }
 
+/**
+ * An ability as its rarity's shape only, for a dense row (rule ⑤): the name is its label and shows
+ * on the player's page.
+ * @see docs/06 §3.3
+ */
+export function AbilityMark({ a }: { a: Pick<AbilityView, 'nameJa' | 'rarity'> }) {
+  return (
+    <span className={`ability ability-${a.rarity} ability-mark`} role="img" aria-label={`${a.nameJa}（${tk(`rarity.${a.rarity}`)}）`} title={a.nameJa}>
+      <Shape rarity={a.rarity} />
+    </span>
+  );
+}
+
 export function Stars({ n }: { n: number }) {
   return (
     <span className="stars" aria-label={`★${n}`}>

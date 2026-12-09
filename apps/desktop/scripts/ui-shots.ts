@@ -251,6 +251,16 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     }
   });
 
+  // T21-05, T21-08: what is left to Hélène, in the settings.
+  await step('delegate', async () => {
+    await go('SETTINGS');
+    const d = page.locator('.delegate-settings');
+    if ((await d.count()) === 0) return;
+    await page.evaluate(() => document.querySelector('.delegate-settings')?.scrollIntoView({ block: 'center' }));
+    await shot('settings-delegate');
+    await home();
+  });
+
   // Every section, its tabs, and the panels in them.
   for (const sec of SECTIONS) {
     await step(sec, async () => {
@@ -418,6 +428,13 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await shot('learn-start-today');
     await go('CHARACTERS');
     await clickText('.main [role=tab]', 'アルバム・回想');
+    // The character book first (T21-01, T21-08): the cards, then one main's sheet.
+    await page.locator('.book-card').first().waitFor({ timeout: 60_000 });
+    await shot('album-book');
+    await page.locator('.book-card').first().click();
+    await page.locator('.book-sheet').waitFor({ timeout: 60_000 });
+    await shot('album-book-sheet');
+    await page.getByRole('button', { name: '閉じる' }).last().click();
     await clickText('.album [role=tab]', 'コラボ');
     await shot('album-collab');
   });

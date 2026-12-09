@@ -14,6 +14,7 @@ import type { PlaybookCall, PlaybookData, PlaybookPlay } from '../ipc/protocol.t
 import { t } from '../i18n/index.ts';
 import { tk } from '../players/parts.tsx';
 import { DefenseDiagram, OffenseDiagram } from './PlayDiagram.tsx';
+import { tapProps } from '../ui/feel.ts';
 
 type Side = 'offense' | 'defense';
 type Entries = Readonly<Record<string, PlaybookEntry>>;
@@ -179,7 +180,7 @@ export function Playbook({
               type="button"
               role="tab"
               aria-selected={side === s}
-              onClick={() => switchSide(s)}
+              {...tapProps({ onClick: () => switchSide(s) })}
             >
               {tk(`depth.tab.${s}`)}
             </button>

@@ -10,7 +10,8 @@
 import { useMemo, useState, type DragEvent } from 'react';
 import type { RosterData, RosterPlayer } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
-import { AbilityChip, RankBadge, tk } from './parts.tsx';
+import { shortName } from '../i18n/format.ts';
+import { AbilityMark, RankBadge, tk } from './parts.tsx';
 import { ConditionIcon, Gauge } from '../ui/status.tsx';
 import { PlayerPicture } from './Portrait.tsx';
 import { Button, FilterChip, Picker } from '../ui/controls.tsx';
@@ -129,7 +130,7 @@ function TeamCard({ p, club, onOpen }: { p: RosterPlayer; club: RosterData['club
         </span>
       )}
       <span className="team-card-band">
-        <span className="team-card-name">{p.name}</span>
+        <span className="team-card-name">{shortName(p.name)}</span>
         <span className="team-card-meta">
           <span className="team-card-pos ds-num">{p.position}</span>
           <span className="team-card-ovr ds-num">{p.ovr}</span>
@@ -161,20 +162,16 @@ function TeamRow({
           <PlayerPicture p={{ portrait: p.portrait, art: p.art }} slot="ICON" club={club} size={40} />
         </FaceRing>
         <span className="team-row-body">
-          <span className="team-row-name">{p.name}</span>
+          <span className="team-row-name">{shortName(p.name)}</span>
           <span className="team-row-meta">
-            <span className="ds-num">
-              {p.position}
-              {p.jersey !== undefined && ` #${p.jersey}`}
-            </span>
-            <span>{t('team.age', { n: p.age })}</span>
+            <span className="ds-num">{p.position}</span>
             <ConditionIcon condition={p.condition} />
             <Gauge kind="fatigue" value={p.fatigue} />
           </span>
           {p.abilities.length > 0 && (
             <span className="team-row-abilities">
-              {p.abilities.slice(0, 2).map((a) => (
-                <AbilityChip key={a.id} a={a} />
+              {p.abilities.slice(0, 4).map((a) => (
+                <AbilityMark key={a.id} a={a} />
               ))}
             </span>
           )}

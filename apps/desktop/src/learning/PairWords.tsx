@@ -25,7 +25,7 @@ export function PairWordBook({ load }: { load: () => Promise<PairWord[]> }) {
               <b lang="fr">{w.lemma}</b> <span className="muted">{w.meanings.join('、')}</span>
             </p>
             <p className="pair-scene">{t('pairWords.scene', { title: w.sceneTitle })}</p>
-            <p className="pair-line">{w.line}</p>
+            <p className="pair-line" data-dialogue>{w.line}</p>
           </li>
         ))}
       </ul>

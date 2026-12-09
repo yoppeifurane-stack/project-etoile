@@ -59,6 +59,7 @@ import { NewGame, type NewGameChoice } from './screens/NewGame.tsx';
 import { SlotList } from './screens/SlotList.tsx';
 import { DataTransfer } from './transfer/DataTransfer.tsx';
 import { Tabs } from './ui/Tabs.tsx';
+import { tapProps } from './ui/feel.ts';
 import { tauriTransfer } from './transfer/api.ts';
 import { Layout, type Section } from './screens/Layout.tsx';
 import { Dashboard } from './screens/Dashboard.tsx';
@@ -953,7 +954,7 @@ export function App({
                     type="button"
                     role="tab"
                     aria-selected={sub === x && !p}
-                    onClick={() => openSub(x)}
+                    {...tapProps({ onClick: () => openSub(x) })}
                   >
                     {t(`roster.sub.${x}`)}
                   </button>
@@ -1101,7 +1102,7 @@ export function App({
                     type="button"
                     role="tab"
                     aria-selected={sub === x}
-                    onClick={() => openSub(x)}
+                    {...tapProps({ onClick: () => openSub(x) })}
                   >
                     {t(`tactics.sub.${x}`)}
                   </button>

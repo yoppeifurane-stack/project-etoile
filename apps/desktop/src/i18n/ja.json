@@ -285,6 +285,7 @@
   "depth.row.extra": "パッケージで使う枠",
   "depth.issues": "確認",
   "depth.noIssues": "問題はありません。",
+  "depth.issueCount": "{n}件",
   "issue.EMPTY": "{slot} が空いています。",
   "issue.UNKNOWN_PLAYER": "{slot} にいない選手がいます。",
   "issue.DOUBLE_START": "{player} が {slots} で同時に先発です。",
