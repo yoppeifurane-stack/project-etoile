@@ -88,3 +88,21 @@ describe("the messages' words (T15-05, docs/02 §10.12 の3)", async () => {
     assert.ok(run(msg(['café', 'flâner:flânons'])).some((m) => m.includes('% of the messages')));
   });
 });
+
+describe('the banter events (T22-01, docs/02 §17.8)', () => {
+  const pack = JSON.parse(readFileSync(`${contentDir}events/group_banter.json`, 'utf8')) as { events: unknown[] };
+  const events = pack.events.map((e) => EventSchema.parse(e));
+  const mains = ['bea', 'bree', 'camille', 'chloe', 'eva', 'iris', 'isabela', 'klara', 'maya', 'mila', 'mio', 'naomi', 'nico', 'seraphina', 'sophie', 'sunny'];
+  it('24 or more, each with two or three mains on the stage', () => {
+    assert.ok(events.length >= 24);
+    for (const e of events) {
+      const cast = e.cast.map((c) => ('char' in c ? c.char : undefined));
+      assert.ok(cast.length >= 2 && cast.length <= 3, e.id);
+      assert.ok(cast.every((c) => c !== undefined && mains.includes(c)), e.id);
+      assert.ok(new Set(e.scenes.filter((s) => /^[A-C]$/.test(s.speaker)).map((s) => s.speaker)).size >= 2, `${e.id}: two speak`);
+    }
+  });
+  it('each of the sixteen mains is in three or more', () => {
+    for (const m of mains) assert.ok(events.filter((e) => e.cast.some((c) => 'char' in c && c.char === m)).length >= 3, m);
+  });
+});

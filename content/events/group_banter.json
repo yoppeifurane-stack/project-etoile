@@ -1,0 +1,3005 @@
+{
+  "id": "group_banter",
+  "events": [
+    {
+      "id": "group_banter_01",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "テキサス訛りのフランス語",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        },
+        {
+          "role": "B",
+          "char": "sophie"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "weight": 1,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日のカフェ。窓際の席で、{A}がノートにフランス語の単語を書き写している。向かいには{B}。",
+          "location": "cafe"
+        },
+        {
+          "speaker": "B",
+          "textJa": "じゃあ、もう一回。« croissant »。ほら、言ってみて？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……クロワッサン。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "B",
+          "textJa": "ふふ。それ、ダラスのドライブスルーで頼むときの発音よね。喉の奥で、こう……猫がうなるみたいに。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "猫はうなりません。……いえ、うなりますけど。もう一回。次の一回で決めます。",
+          "expression": "FRUSTRATED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "cheer",
+          "textJa": "「次の1プレー、だろ？」と声をかける",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……はい。次の1プレーです。« croissant »。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "B",
+              "textJa": "あら。……今の、ちょっとだけパリジェンヌ。悔しいけど、合格。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "{A}は小さく拳を握り、ご褒美にクロワッサンを二つ注文した。一つは{B}の分だった。"
+            }
+          ]
+        },
+        {
+          "id": "join",
+          "textJa": "自分も一緒に練習する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "いいわね。二人まとめて面倒見てあげる。GMのほうが、少しだけ上手よ？",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……今の発言は聞き捨てなりません。もう十回やります。",
+              "expression": "FRUSTRATED"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "店員が三回目のおかわりを持ってくるころには、二人の「r」は少しずつ喉の奥で転がるようになっていた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_banter_02",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "三秒前の癖",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        },
+        {
+          "role": "B",
+          "char": "camille"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "weight": 1,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のミーティングルーム。消し忘れたモニターの前で、{A}が相手チームのレシーバーの映像を止めては戻している。",
+          "location": "office"
+        },
+        {
+          "speaker": "B",
+          "textJa": "ミオ、まだやってるの？ わたし、明日その子とマンツーマンなんだけど！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……知ってます。だから見てます。この人、内に切る三秒前に、必ず左の手袋を直します。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "B",
+          "textJa": "えっ、ほんとだ！ ……でも、映像で分かっても、フィールドだと三秒って一瞬だよ？",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "一瞬で足りるように、目を慣らすんです。……カミーユは、見る前に跳ぶので。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "both",
+          "textJa": "「二人で見ればいい」と提案する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "やってみなきゃ分かんない！ ミオが止めて、わたしが当てる。ゲームみたいでしょ？",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……当てたら、次のクリップ。外したら、腕立て十回。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "二十分後、腕立ての回数を数える{A}の声に、ほんの少し笑いが混じっていた。"
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "textJa": "「明日に備えて寝よう」と促す",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "うっ、正論……。でも手袋の癖だけは覚えた！ 左の手袋、左の手袋……。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……寝言で言わないでください。同じ部屋なので。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "翌日、{B}は三秒前に一歩だけ早く動き、パスを弾いた。サイドラインの{A}は、表情を変えずに小さくうなずいた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_banter_03",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "毛糸とワッフル",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        },
+        {
+          "role": "B",
+          "char": "chloe"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "weight": 1,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "回復日のラウンジ。{A}が編みかけのマフラーを膝に置いたまま、手を止めている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "B",
+          "textJa": "あら、ビー。編み目、戻してるの？ 三回目よね、その段。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……うん。昨日のブロック、わたしが抜かれたせいでサックされたから。手を動かしても、思い出しちゃって。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "B",
+          "textJa": "焦らない、焦らない。はい、焼きたて。リエージュ風。砂糖のつぶつぶ、噛むと気分が変わるのよ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ありがとう。クロエのワッフル、いつも温かいね。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "talk",
+          "textJa": "昨日のプレーを一緒に振り返る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "映像だと、ビーが抜かれたんじゃなくて、隣とのあいだを狙われてたわ。二人の呼吸の問題。一人で背負わないの。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……そっか。じゃあ、明日、隣の子と合図を決める。……うん、守るよ。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "その日の夕方、マフラーは一段も戻らずに、するすると長くなっていった。"
+            }
+          ]
+        },
+        {
+          "id": "quiet",
+          "textJa": "何も言わずにワッフルをもらう",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "ふふ。GMも、黙って甘いものを食べる日があるのね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……三人で黙って食べるの、ちょっといいね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "ラウンジには、毛糸の擦れる音と、ワッフルをかじる音だけが続いた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_banter_04",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "ルーティンの陣取り",
+      "when": {
+        "dayKinds": [
+          "GAME",
+          "PRESEASON_GAME"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        },
+        {
+          "role": "B",
+          "char": "mila"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "weight": 1,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合前のロッカールーム。ベンチの端を、二人が同時に見つめている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……そこは、わたしが三分三十秒お茶を蒸らす場所です。四年前から。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……ここは、わたしがぬいぐるみを一体ずつなでる場所。……五年前から。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "星の並びでは、今日は東の端がわたしの席です。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……ナマケモノも、東がいいって言ってる。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "share",
+          "textJa": "ベンチを半分ずつにする",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……では、蒸らしている三分三十秒のあいだ、ぬいぐるみを一体、隣に置いても構いません。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……じゃあ、なでる順番に、お茶のカップも入れる。……七体目。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "その日、ナマケモノの隣で湯気を立てるカップは、妙にチームの一員らしく見えた。"
+            }
+          ]
+        },
+        {
+          "id": "move",
+          "textJa": "自分の席を譲る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "……GM、いい人。ぬいぐるみたちが、そう言ってる。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "わたしの星の並びでは、GMの席はもともと吉です。……ありがとうございます。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "二人のルーティンは今日も無事に終わり、キックオフの笛は、いつもどおりの時間に鳴った。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_banter_05",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "サックの数とポーズの数",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        },
+        {
+          "role": "B",
+          "char": "sunny"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "weight": 1,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習場の端。パスラッシュの一対一が終わったところで、{A}と{B}が同時に振り返った。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今の、あたしのほうが先にQBに触ってたよね？ 見とれてた？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "はあ？ 触ったのは私が先。それに私は、触ったあとのポーズまで完璧だったし！",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ポーズは点にならないよ。数字で勝負しよ。今季のサック数、多いほうが勝ち。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "B",
+          "textJa": "受けて立つ！ ……負けたほうは、勝ったほうの決めポーズを試合でやること！",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "referee",
+          "textJa": "「審判は自分がやる」と名乗り出る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "いいね。GMの前なら、ごまかしなしだもん。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "ちゃんと数えてよ？ ……あと、私のポーズの採点もお願い。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "その日から、二人のロッカーの扉に、正の字が並ぶ小さな紙が貼られた。"
+            }
+          ]
+        },
+        {
+          "id": "team",
+          "textJa": "「どちらのサックもチームの点だ」と諭す",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "……分かってるよ。でも、隣にいる人に負けたくないって気持ちは、本物だから。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "A",
+              "textJa": "同感。サニーが隣だと、一歩目が速くなるんだよね。……悔しいけど。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "次のドリルで、二人は左右から同時にQB役に迫った。コーチの笛より先に、拍手が起きた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_banter_06",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "栞の挟まった本",
+      "when": {
+        "dayKinds": [
+          "TRAVEL"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        },
+        {
+          "role": "B",
+          "char": "isabela"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "weight": 1,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "遠征先のホテルのロビー。ソファに置き忘れられた文庫本を、{B}が拾い上げた。",
+          "location": "hotel"
+        },
+        {
+          "speaker": "B",
+          "textJa": "あら。『公爵と雨のバルコニー』……表紙、ずいぶん情熱的ね。これ、誰の？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "っ……それは、その、規則で……ロビーの忘れ物は、フロントに届けることになっていて。",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "ふうん？ 栞の位置が、ちょうど告白の章なのも規則？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……か、返してください。お願いします。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "protect",
+          "textJa": "「人の本の中身は詮索しない」と止める",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "はいはい、GMに免じて。……でも、ナオミ。好きなものを隠すのって、疲れない？",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……疲れます。でも、隠しているほうが、大事にできる気がするんです。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "{B}は本をそっと返し、小さく笑った。「続き、読み終わったら貸して」という言葉に、{A}は耳まで赤くなってうなずいた。"
+            }
+          ]
+        },
+        {
+          "id": "ask",
+          "textJa": "「どんな話なんだ？」と聞いてみる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……公爵が、雨の夜に、手紙を……いえ、やっぱり言えません！",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "B",
+              "textJa": "ふふ、続きは私が当ててあげる。最後は二人でバルコニーから朝日を見る。違う？",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……違います。……ほとんど合ってますけど。",
+              "expression": "FRUSTRATED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_banter_07",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "花壇と柵の見回り",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "klara"
+        },
+        {
+          "role": "B",
+          "char": "bea"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "weight": 1,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "クラブハウスの裏の小さな花壇。じょうろを持った{A}の横で、{B}が支柱を一本ずつ立て直している。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ビーちゃん、力持ちですねぇ。わたし一人だと、この支柱、半日かかるんですよぉ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……実家で、柵を直すのが仕事だったから。こういうの、好き。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ふふ。ビーちゃんが立てた支柱、まっすぐで、なんだか安心します。フィールドのビーちゃんと同じですねぇ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……そう、かな。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "help",
+          "textJa": "水やりを手伝う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あらあら、GMまで。今日はいい日になりますねぇ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……三人だと、すぐ終わるね。……終わっちゃうの、ちょっともったいない。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "水やりのあと、三人はベンチでクララの焼いたブレッツェルを分け合った。"
+            }
+          ]
+        },
+        {
+          "id": "praise",
+          "textJa": "「二人とも頼りになる」と伝える",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "……GMに言われると、照れる。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ふふ、照れてるビーちゃん、かわいいですよぉ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "その週、花壇の端には小さな札が立った。「ビーとクララの花壇・踏まないでね」。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_banter_08",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "紅茶と抹茶の守備会議",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        },
+        {
+          "role": "B",
+          "char": "mio"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "weight": 1,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "守備のミーティングのあと。ホワイトボードの前で、{A}と{B}が向かい合ったまま動かない。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "三本目のパスは、わたくしが深く守るべきでしたわ。あなたの合図が、半拍遅かったのよ。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……合図は予定どおりです。セラフィナが、合図の前に下がり始めていました。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……っ。わたくしが、早すぎたと？",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "はい。でも、早すぎたおかげで深いパスは消えました。……半分は、正解です。",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "film",
+          "textJa": "「映像で確かめよう」と提案する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……確かに、わたくしが早いですわね。でも、あなたの合図も、もう少し大きくてよろしいのでは？",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……分かりました。次から、手を上げます。……紅茶のカップくらいの高さまで。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "翌日から、守備のハドルには紅茶のカップを掲げるような、妙に優雅な合図が加わった。"
+            }
+          ]
+        },
+        {
+          "id": "praise",
+          "textJa": "「二人が言い合えるのは強みだ」と伝える",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……あら、当然でしょう？ 言わずに我慢するほうが、ずっと失礼ですもの。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……想定内です。セラフィナは、言わない人ではないので。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "二人はそのまま食堂へ向かった。{A}は紅茶を、{B}は抹茶を頼み、黙って同じテーブルに座った。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_banter_09",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "受け渡しの約束",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "maya"
+        },
+        {
+          "role": "B",
+          "char": "eva"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "weight": 1,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "居残りの練習。ボールを受け損ねた{A}が、芝の上に転がったまま空を見ている。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "A",
+          "textJa": "うー、ごめんエヴァ！ 今日三回目。わたしの手、今日はバターでも塗ってあるのかな。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……手じゃありません。わたしの差し出す位置が、こぶし半分高いんです。気づいてました。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "え、エヴァのせいにしていいの？ ……ううん、だめ。二人のせい！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……二人のせい、ですね。じゃあ、二人で直しましょう。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "count",
+          "textJa": "「百回やろう」と付き合う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "まかせて！ 百回終わったら、GMのおごりでシチューの店ね！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……百一回目でちょうど決まったら、パイもつけてください。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "日が落ちるころ、受け渡しは音もなく決まるようになった。三人はその足でビストロに向かった。"
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "textJa": "「今日はここまで」と止める",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えー、まだいけるのに。……でも、エヴァの肩、ちょっと休ませたほうがいいもんね。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……マヤに言われると、休むしかありませんね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "翌朝、二人は誰よりも早く練習場にいた。最初の一回で、ボールは{A}の腹にぴたりと収まった。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_banter_10",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "ラメとマント",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        },
+        {
+          "role": "B",
+          "char": "camille"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "weight": 1,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のラウンジ。床いっぱいに布を広げた{B}の横で、{A}がネイルの道具を並べている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "B",
+          "textJa": "ブリー、助けて！ 女騎士のマントの裾が、どうやっても波打っちゃうの！",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "任せて任せて。……って、あたしネイル専門なんだけど。布もラメ足せばだいたいアガるよ？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "ラメ……！ 騎士にラメ……！ やってみなきゃ分かんない！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "でしょ？ ついでに爪も騎士っぽくしよ。銀と青で、盾のマーク入れたげる。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "hold",
+          "textJa": "布の端を押さえて手伝う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "GM、そこ動かないで！ いま、ラメの神様が降りてきてるから！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "はい、完成。マントも爪も、マジでアガる仕上がり。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "週末のイベントの写真には、きらきら光るマントの騎士と、その隣でピースする{A}が写っていた。"
+            }
+          ]
+        },
+        {
+          "id": "watch",
+          "textJa": "少し離れて見守る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "見ててください、GM！ ……あっ、ラメこぼれた。床がもう銀河です。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "A",
+              "textJa": "掃除は明日の自分に任せよ。今夜は作るのがいちばん楽しいとこだから。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "翌朝、ラウンジの床はまだ少しきらめいていた。掃除当番の{A}は、なぜか鼻歌まじりだった。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_banter_11",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "星の数え方",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        },
+        {
+          "role": "B",
+          "char": "iris"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "weight": 1,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "セーヌ沿いの石段。夜風の中で、{B}が空を見上げ、{A}がその横で手帳を開いている。",
+          "location": "city_seine"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……ソフィー。« étoile filante » は、どういう意味ですか。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "流れ星よ。« filer » は、さっと走り去ること。あなたのキックみたいにね。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "わたしのキックは、走り去りません。ゴールポストのあいだに、きちんと収まります。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ふふ、そういうところ。からかいがいがあるわ。ほら、言ってみて？ « étoile filante »。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "wish",
+          "textJa": "「流れ星が見えたら願いごとを」と言う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "……星の並びは悪くないので、今夜は見えると思います。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "じゃあ、三人で数えましょう。最初に見つけた人が、明日のカフェ・クレームをおごられる権利つき。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "しばらくして、{B}が小さく「あ」と言った。願いごとは、誰も口にしなかった。"
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "textJa": "自分も発音してみる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "あら、悪くないわ。アイリスより、ほんの少しだけ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……ソフィーの採点は、星の並びより気まぐれです。",
+              "expression": "FRUSTRATED"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "川面に映る街の灯りの上で、三人の « étoile filante » が、少しずつ揃っていった。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_banter_12",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "まとめ役の休憩",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "chloe"
+        },
+        {
+          "role": "B",
+          "char": "naomi"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "weight": 1,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "練習後の事務室。{B}が三色のペンで来週の予定表を埋め、{A}がそれを横から覗き込んでいる。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ナオミ、それ今日だけで何枚目？ 黒と青と赤が、模様みたいになってるわ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "B",
+          "textJa": "四枚目です。新人の子たちの補講と、遠征のバスと、洗濯当番の入れ替えと……。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "A",
+          "textJa": "焦らない、焦らない。半分ちょうだい。わたし、洗濯当番の交渉なら得意よ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……でも、まとめ役はわたしの役目ですから。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "split",
+          "textJa": "「二人で分ければいい」と言う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "……分かりました。では、緑のペンを足します。クロエの担当は緑です。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ふふ、四色目ね。わたし、緑は好きよ。ワッフルの次に。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "その夜、予定表は一時間早く埋まった。空いた時間で、二人は食堂の紅茶を飲みに行った。"
+            }
+          ]
+        },
+        {
+          "id": "thanks",
+          "textJa": "二人の働きに礼を言う",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "……規則は守るためにありますけど、褒められるのは、規則にないので困ります。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "A",
+              "textJa": "困った顔のナオミ、貴重ね。写真撮っておこうかしら。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "翌朝の予定表の隅に、小さく緑の字で「ナオミ、休むこと」と書き足されていた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_banter_13",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "眠そうな審査員",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sunny"
+        },
+        {
+          "role": "B",
+          "char": "mila"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "weight": 1,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "回復日のジム。ストレッチマットの上で丸くなっている{B}の前に、{A}が仁王立ちしている。",
+          "location": "gym"
+        },
+        {
+          "speaker": "A",
+          "textJa": "ミラ、起きて！ 新しい決めポーズ、審査してほしいの。一番、星を指さすやつ！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……あと五分……。……三点。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "三点！？ 何点満点で！？",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……三点満点。……おやすみ。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "laugh",
+          "textJa": "思わず笑う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "え、満点ってこと！？ ミラ、分かりにくい！ でもうれしい！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……サニーのサック、いつも見てる。……ポーズより、その前の一歩が好き。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "{A}はしばらく黙り込み、それから小さく「……ありがと」と言って、ストレッチを始めた。"
+            }
+          ]
+        },
+        {
+          "id": "judge",
+          "textJa": "自分も審査に加わる",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GMは何点？ ……え、九十点？ ミラ、聞いた！？ 私、九十点だって！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……GMの採点、甘い。……わたしは、三点満点のままでいい。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "その日の夕方、ジムからは何度も「一番！」「二番！」という声と、眠そうな拍手が聞こえていた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_banter_14",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "新品と骨董",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "nico"
+        },
+        {
+          "role": "B",
+          "char": "isabela"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "weight": 1,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "マレ地区の古着屋の前。新作のスニーカーの箱を抱えた{A}と、骨董のブローチを手にした{B}が鉢合わせた。",
+          "location": "city_marais"
+        },
+        {
+          "speaker": "A",
+          "textJa": "イサ、また古いもの？ 新品の輝きのほうが絶対いいって。ほら、このソール。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "新品は誰が履いても同じ顔よ。傷のあるものは、持ち主の物語を連れてくるの。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "じゃあ勝負。どっちが今日いちばん写真映えするか。GMに判定してもらお。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "B",
+          "textJa": "いいわ。……でも、負けたほうが勝ったほうの趣味に一日付き合うこと。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "both",
+          "textJa": "「どちらも似合っている」と答える",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ずるい答え！ ……でも、まあ、悪い気はしない。見とれてた？",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "ふふ。じゃあ引き分けね。午前は骨董市、午後はスニーカーの店。二人とも付き合いなさい。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "夕方、{A}の手には古い真鍮のキーホルダーが、{B}の足元には真新しい白いスニーカーがあった。"
+            }
+          ]
+        },
+        {
+          "id": "pick",
+          "textJa": "「今日はブローチの勝ち」と判定する",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "MORALE",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "えー！ ……くっ、でもそのブローチ、確かに夕日に映えてる。認めたくないけど。",
+              "expression": "FRUSTRATED"
+            },
+            {
+              "speaker": "B",
+              "textJa": "ふふ、潔いのね。かわいいところあるじゃない。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "約束どおり、{A}は一日骨董市に付き合った。帰り道、一番熱心に古いスニーカーの写真を撮っていたのは{A}だった。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_banter_15",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "お嬢さまのシチュー修行",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "seraphina"
+        },
+        {
+          "role": "B",
+          "char": "maya"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "weight": 1,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "寮の共用キッチン。エプロンを逆さに着けた{A}が、玉ねぎを前に固まっている。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "B",
+          "textJa": "セラフィナ、それ、エプロンの紐が首じゃなくて腰に来てるよ！ ……あと、玉ねぎは皮をむいてから！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……わ、分かっていましたわ。確認しただけですの。",
+          "expression": "SHY"
+        },
+        {
+          "speaker": "B",
+          "textJa": "ふふ、大丈夫。おばあちゃん直伝のシチュー、一から教えるから。まかせて！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……お願いいたします。できないことを、できないままにしておくのは嫌ですもの。",
+          "expression": "SERIOUS"
+        }
+      ],
+      "choices": [
+        {
+          "id": "taste",
+          "textJa": "味見役を引き受ける",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "GM、正直におっしゃって。……塩、足りませんかしら。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "B",
+              "textJa": "うん、足りない！ でもね、最初でここまで来たら上出来。次はもっとおいしくなるよ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "二回目の味見のとき、{A}は小さく「……おいしい」とつぶやいて、自分で驚いた顔をした。"
+            }
+          ]
+        },
+        {
+          "id": "cheer",
+          "textJa": "二人の後ろで応援する",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "GM、応援だけってずるい！ ほら、パン切って！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "ふふ……GMを台所で働かせるなんて、はじめて見ましたわ。マヤ、あなた大物ね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "その夜のシチューは少し焦げていた。それでも鍋は、三人でぴかぴかになるまで空けられた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_banter_16",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "残り二分の会議",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "phases": [
+          "REGULAR",
+          "PLAYOFF"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "eva"
+        },
+        {
+          "role": "B",
+          "char": "mio"
+        },
+        {
+          "role": "C",
+          "char": "naomi"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "weight": 1,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜のミーティングルーム。ホワイトボードには「残り2:00・タイムアウト1」の文字。{A}、{B}、{C}が向かい合っている。",
+          "location": "office"
+        },
+        {
+          "speaker": "A",
+          "textJa": "次の試合、最後の二分になったら、わたしは一回もハドルを組みません。全部、線の上で決めます。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "C",
+          "textJa": "それなら、ラインには合図を三つだけにしてください。それ以上は、歓声の中で聞き取れません。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……相手の守備は、二分を切ると必ず深く下がります。真ん中の短いパスが、空きます。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……三人とも、同じ絵を見てますね。",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "trust",
+          "textJa": "「最後は三人に任せる」と伝える",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "C",
+              "textJa": "……責任重大ですね。でも、規則より大事なものがあるときもあります。チームとか。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "……想定内です。GMなら、そう言うと思ってました。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "三人はその夜、照明が落とされるまで、合図の手の形を一つずつ揃えた。"
+            }
+          ]
+        },
+        {
+          "id": "drill",
+          "textJa": "「明日の練習で試そう」と決める",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "次の1プレー、じゃなくて、次の二分ですね。明日、全部試します。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "C",
+              "textJa": "練習の予定表、明日の最後の十分を空けておきます。赤で。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "翌日の練習の最後、二分の模擬ドライブは、タイムアウトを一つ残してタッチダウンで終わった。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_banter_17",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "十八番の取り合い",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bree"
+        },
+        {
+          "role": "B",
+          "char": "maya"
+        },
+        {
+          "role": "C",
+          "char": "sunny"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "weight": 1,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ピガールのカラオケボックス。三人が一本のマイクを同時につかんだまま、にらみ合っている。",
+          "location": "city_montmartre"
+        },
+        {
+          "speaker": "A",
+          "textJa": "この曲はあたしの十八番！ サビの高音で、今日の運勢が決まるんだから！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "C",
+          "textJa": "ステージの真ん中は主役の場所でしょ？ つまり私！ 見てて！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "ちょっと待って、二人とも。この曲、ボストンのパブでわたしが毎週歌ってたやつ！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……三人とも同じ曲が十八番って、どういうこと？",
+          "expression": "NORMAL"
+        }
+      ],
+      "choices": [
+        {
+          "id": "trio",
+          "textJa": "「三人で歌えばいい」と言う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "C",
+              "textJa": "……三人なら、私が真ん中ね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "はいはい、サビの高音はあたし。そこは譲らないから。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "採点は九十八点。三人は肩を組んで、なぜかもう一回同じ曲を入れた。"
+            }
+          ]
+        },
+        {
+          "id": "score",
+          "textJa": "「点数で決めよう」と提案する",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "いいね、公平！ 負けた人がドリンク運び！ まかせて、わたし負けないから！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "C",
+              "textJa": "……九十一点、九十二点、九十三点。一点差ずつって、機械に遊ばれてない？",
+              "expression": "FRUSTRATED"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "結局、ドリンクは三人で一緒に取りに行った。帰り道、三人の鼻歌は同じメロディだった。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_banter_18",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "三か国の朝ごはん",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "camille"
+        },
+        {
+          "role": "B",
+          "char": "chloe"
+        },
+        {
+          "role": "C",
+          "char": "klara"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "weight": 1,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の朝、寮のキッチン。メープルシロップの缶、ワッフル焼き器、ブレッツェルの生地が一つの台に並んでいる。",
+          "location": "cafeteria"
+        },
+        {
+          "speaker": "A",
+          "textJa": "今日はモントリオールの朝ごはんの日！ ……のはずが、二人とも何か焼いてる！",
+          "expression": "SURPRISED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "ふふ、ワッフルにメープルをかけたら、ベルギーとケベックの友好条約になるでしょう？",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "C",
+          "textJa": "ブレッツェルもどうぞぉ。粗塩と甘いシロップ、意外と合うんですよぉ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "全部のせ……！ やってみなきゃ分かんない！",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "eat",
+          "textJa": "全部のせを試す",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……おいしい！ 塩と甘いのが交互に来て、止まらない！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "三か国合作ね。名前をつけましょう。「エトワールの朝」とか。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "その朝の写真はチームの掲示板に貼られ、翌週から「エトワールの朝」は寮の名物になった。"
+            }
+          ]
+        },
+        {
+          "id": "invite",
+          "textJa": "他の選手も呼んでくる",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "C",
+              "textJa": "まあ、いいですねぇ。たくさんで食べると、もっとおいしくなりますから。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "焦らない、焦らない。生地はまだあるわ。……たぶん、足りないけど。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "二十分後、キッチンの前には行列ができた。最後のワッフルは、四等分して分け合われた。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_banter_19",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "美術館の三人",
+      "when": {
+        "dayKinds": [
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "sophie"
+        },
+        {
+          "role": "B",
+          "char": "seraphina"
+        },
+        {
+          "role": "C",
+          "char": "isabela"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "weight": 1,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "休日の美術館。一枚の肖像画の前で、三人がそれぞれ違う方向から首をかしげている。",
+          "location": "museum"
+        },
+        {
+          "speaker": "B",
+          "textJa": "この婦人の首飾り、わたくしの曾祖母が持っていたものと同じ意匠ですわ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "あら、そう？ わたしは婦人より、後ろの窓の外の景色のほうが気になるけど。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "C",
+          "textJa": "二人とも分かってないわね。この人、本当は画家のことが好きだったのよ。目を見れば分かる。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……そんなことまで、絵から分かりますの？",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "guess",
+          "textJa": "三人それぞれの見方を聞いてみる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "ふふ、じゃあ、三人の解釈を並べて、GMに一番を決めてもらいましょう。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "C",
+              "textJa": "いいわね。負けたほうがカフェでおごり。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "結局、決着はつかなかった。三人はカフェで、それぞれ自分の解釈がいかに正しいかを一時間語り合った。"
+            }
+          ]
+        },
+        {
+          "id": "guide",
+          "textJa": "音声ガイドを借りてくる",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "ガイドによると……この婦人、画家の妹ですって。",
+              "expression": "SURPRISED"
+            },
+            {
+              "speaker": "C",
+              "textJa": "……妹でも、好きは好きよ。家族の好き。ね？",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "{A}は小さく笑い、「今日はイサの勝ちね」と言った。{C}は珍しく、照れたように目をそらした。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_banter_20",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "ブロックの壁",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "bea"
+        },
+        {
+          "role": "B",
+          "char": "mila"
+        },
+        {
+          "role": "C",
+          "char": "nico"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "weight": 1,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "ラインの一対一。{A}の前に、{B}と{C}が交互に構える。",
+          "location": "practice_field"
+        },
+        {
+          "speaker": "C",
+          "textJa": "ビー、今日こそ抜くからね。外から回って、見とれてるうちに終わらせる。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……うん。抜かせないよ。守るのが仕事だから。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "B",
+          "textJa": "……次、わたし。……本気、出していい？",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "C",
+          "textJa": "え、ミラが本気出すの？ じゃあ今日はビーとミラの勝負だけ見てようかな。",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "watch",
+          "textJa": "三人の勝負を最後まで見る",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "NARRATION",
+              "textJa": "{B}の一歩目は、誰の目にも止まらなかった。それでも{A}は半歩も下がらず、二人は芝の上で組み合ったまま止まった。"
+            },
+            {
+              "speaker": "C",
+              "textJa": "……なにこれ、怪物どうし。あたしも混ぜて！ 次は三人で回そ！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……うん。二人とも、すごく重い。……でも、楽しい。",
+              "expression": "SMILE"
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "textJa": "ミラの体力を気づかって止める",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "……GM、優しい。でも、本気は……あと五分くらい、もつよ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ミラ、五分って、いつも寝るときの時間だよね。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "笑いが起き、ドリルは少し休みになった。{C}は二人の横に座り、水のボトルを順番に回した。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_banter_21",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "キックオフ前の三人",
+      "when": {
+        "dayKinds": [
+          "GAME"
+        ],
+        "slots": [
+          "DAY"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "iris"
+        },
+        {
+          "role": "B",
+          "char": "sunny"
+        },
+        {
+          "role": "C",
+          "char": "eva"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "weight": 1,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "試合の前、スタジアムの通路。それぞれのルーティンをしている三人が、同じ場所に集まってしまった。",
+          "location": "stadium"
+        },
+        {
+          "speaker": "B",
+          "textJa": "よし、最後のポーズ確認！ 今日のサックのあとは、二番のポニーテールばさっでいく！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……サニー。今日は、星の並びがいいので、きっと三回使えます。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "C",
+          "textJa": "……二人とも、静かにしてもらえますか。いま、最初のプレーを頭の中で十回目です。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "B",
+          "textJa": "エヴァ、顔こわい！ ほら、笑って。主役は笑顔でしょ？",
+          "expression": "SMILE"
+        }
+      ],
+      "choices": [
+        {
+          "id": "huddle",
+          "textJa": "三人で円陣を組ませる",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "C",
+              "textJa": "……円陣、ですか。……仕方ありません。次の1プレーに。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "次の1プレーに！ ……と、私の主役に！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……星の並びに。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "三人の手が重なった。それぞれ違う言葉だったけれど、出ていく足取りは同じだった。"
+            }
+          ]
+        },
+        {
+          "id": "each",
+          "textJa": "それぞれのルーティンを尊重する",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……GMは、分かっていますね。ルーティンは、人の数だけあるんです。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "C",
+              "textJa": "……ありがとうございます。……でも、サニーのポーズ、少しだけ楽しみです。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "{B}は聞こえないふりをして、こっそり二番のポーズを三回練習した。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_banter_22",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "雨の日のゲーム大会",
+      "when": {
+        "dayKinds": [
+          "RECOVERY",
+          "OFF"
+        ],
+        "slots": [
+          "DAY"
+        ],
+        "weather": [
+          "rain"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "mio"
+        },
+        {
+          "role": "B",
+          "char": "maya"
+        },
+        {
+          "role": "C",
+          "char": "bree"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "weight": 1,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "雨で練習場が使えない午後。ラウンジのテーブルに、ボードゲームの箱が積み上がっている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "B",
+          "textJa": "よし、カード配ったよ！ 負けた人は今日の夕ごはん当番ね！",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "C",
+          "textJa": "ミオ、表情が全然変わらないんだけど。いい手なの？ 悪い手なの？ 読めない！",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……想定内です。皆さんの癖は、もう三巡目で読みました。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "B",
+          "textJa": "ずるい！ 守備の頭脳をゲームに使わないで！",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "team",
+          "textJa": "二人と組んでミオに挑む",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "C",
+              "textJa": "三対一ね！ GM、作戦会議しよ！ ……ってミオ、聞いてる？",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……聞いてます。作戦会議の声、全部聞こえてます。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "結局{A}が勝った。夕ごはん当番になった三人のシチューを、{A}は二回おかわりした。"
+            }
+          ]
+        },
+        {
+          "id": "bet",
+          "textJa": "「ミオが負けたら何をするか」を決めさせる",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……負けたら、実家の猫の写真を、十枚見せます。",
+              "expression": "SHY"
+            },
+            {
+              "speaker": "B",
+              "textJa": "それ、むしろご褒美じゃん！ よーし、全力で負かす！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "その日、{A}は初めてわざと負けた。たぶん。こはだの写真は、十二枚あった。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_banter_23",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "どっちのフランス語",
+      "when": {
+        "dayKinds": [
+          "PRACTICE"
+        ],
+        "slots": [
+          "NIGHT"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "naomi"
+        },
+        {
+          "role": "B",
+          "char": "sophie"
+        },
+        {
+          "role": "C",
+          "char": "camille"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "weight": 1,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "夜の図書室。フランス語の小テストの答案を前に、{C}と{B}が言い合っている。",
+          "location": "library"
+        },
+        {
+          "speaker": "C",
+          "textJa": "« char » は車！ モントリオールではそう言うの！",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "B",
+          "textJa": "パリでは « voiture » よ。« char » なんて言ったら、戦車が来たかと思われるわ。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……二人とも、図書室では声を落としてください。規則です。",
+          "expression": "SERIOUS"
+        },
+        {
+          "speaker": "C",
+          "textJa": "じゃあナオミが決めて！ どっちが正しいの？",
+          "expression": "SURPRISED"
+        }
+      ],
+      "choices": [
+        {
+          "id": "both",
+          "textJa": "「どちらも正しいフランス語だ」と言う",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……辞書によると、ケベックでは « char » が車の意味で使われます。両方、正解です。",
+              "expression": "NORMAL"
+            },
+            {
+              "speaker": "B",
+              "textJa": "あら、そうなの。じゃあ、カミーユに一つ教わったわ。……今日だけよ？",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "C",
+              "textJa": "やった！ 今度、ケベックの言葉、もっと教えてあげる！",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "その夜から、図書室のノートの隅には「パリ語・ケベック語」の小さな対照表が増えていった。"
+            }
+          ]
+        },
+        {
+          "id": "quiet",
+          "textJa": "「続きは明日にしよう」と止める",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "A",
+              "textJa": "……ありがとうございます、GM。規則を守ってくれる人がいて、助かります。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "B",
+              "textJa": "ふふ、ナオミがうれしそう。明日、続きはカフェでね。カミーユ、« voiture » で迎えに行くわ。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "C",
+              "textJa": "じゃあわたしは « char » で待ってる！",
+              "expression": "SMILE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_banter_24",
+      "kind": "GROUP",
+      "trigger": "AUTO",
+      "titleJa": "負けた夜のお茶会",
+      "when": {
+        "dayKinds": [
+          "RECOVERY"
+        ],
+        "slots": [
+          "NIGHT"
+        ],
+        "result": [
+          "L"
+        ]
+      },
+      "cast": [
+        {
+          "role": "A",
+          "char": "isabela"
+        },
+        {
+          "role": "B",
+          "char": "klara"
+        },
+        {
+          "role": "C",
+          "char": "chloe"
+        }
+      ],
+      "fanService": 0,
+      "romance": 0,
+      "weight": 1,
+      "repeatable": true,
+      "cooldownDays": 70,
+      "scenes": [
+        {
+          "speaker": "NARRATION",
+          "textJa": "負けた試合の次の夜。クラブハウスの談話室に明かりが一つだけ点いている。{A}が窓辺に座り、外を見ている。",
+          "location": "locker"
+        },
+        {
+          "speaker": "B",
+          "textJa": "イサベラちゃん、お茶、入りましたよぉ。カモミール、よく眠れますから。",
+          "expression": "SMILE"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……ありがと。からかう元気も、今夜は出ないの。あのサック、あと半歩だったのに。",
+          "expression": "FRUSTRATED"
+        },
+        {
+          "speaker": "C",
+          "textJa": "焦らない、焦らない。半歩届かなかったのは、半歩まで迫ったってことよ。",
+          "expression": "NORMAL"
+        },
+        {
+          "speaker": "A",
+          "textJa": "……クロエ、そういうの、ずるい。泣きそうになるじゃない。",
+          "expression": "SHY"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "textJa": "黙って一緒にお茶を飲む",
+          "effects": [
+            {
+              "type": "AFFINITY",
+              "role": "A",
+              "size": "M"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "B",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "B",
+              "textJa": "ふふ、泣いてもいいんですよぉ。お茶は、涙でしょっぱくなっても、ちゃんとおいしいですから。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……一途なの、私。試合にも、仲間にも。だから悔しいのよ。",
+              "expression": "SERIOUS"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "夜が更けるころ、カモミールのポットは空になり、{A}はようやく小さく笑った。"
+            }
+          ]
+        },
+        {
+          "id": "next",
+          "textJa": "「次の試合で取り返そう」と言う",
+          "effects": [
+            {
+              "type": "MORALE",
+              "size": "S"
+            },
+            {
+              "type": "AFFINITY",
+              "role": "C",
+              "size": "S"
+            }
+          ],
+          "reply": [
+            {
+              "speaker": "C",
+              "textJa": "ほら、GMもそう言ってる。半歩の続きは、次の日曜日ね。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "A",
+              "textJa": "……ええ。次は、私から目を離せないようにしてあげる。",
+              "expression": "SMILE"
+            },
+            {
+              "speaker": "NARRATION",
+              "textJa": "{B}は三人分のカップを片づけながら、「今日もいい日になりましたねぇ」とつぶやいた。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
