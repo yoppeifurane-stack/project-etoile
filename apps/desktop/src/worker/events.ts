@@ -30,6 +30,7 @@ import type {
 } from '../ipc/protocol.ts';
 import { eventMemorial } from './memorials.ts';
 import { content } from './content.ts';
+import { delegation } from './delegate.ts';
 import { addKnack } from './knacks.ts';
 import { eventCostumes } from './costumes.ts';
 
@@ -56,6 +57,7 @@ export async function eventSettings(db: SqlExecutor): Promise<GameSettings> {
     display: get('display') === 'MINIMAL' ? 'MINIMAL' : 'FULL',
     partners: (get('partners') ?? d.partners) === 'ONE' ? 'ONE' : 'MANY',
     difficulty: String(meta?.['difficulty'] ?? 'NORMAL') as GameSettings['difficulty'],
+    delegate: await delegation(db),
   };
 }
 

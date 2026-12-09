@@ -50,7 +50,7 @@ const base: StageData = {
     { kind: 'INJURY', name: 'Mio Sato', weeks: 2 },
     { kind: 'CONTRACT', count: 3 },
   ],
-  settings: { fanService: 1, romance: 1, display: 'FULL', difficulty: 'NORMAL', partners: 'MANY' },
+  settings: { fanService: 1, romance: 1, display: 'FULL', difficulty: 'NORMAL', partners: 'MANY', delegate: { CONTRACTS: false, FA: false, DRAFT: false, PRACTICE: false, DEPTH: false } },
   outing: {
     partners: [
       { playerId: 'P12', name: 'ソフィー', position: 'WR', level: 2, unique: true, dating: true, portrait: { seed: 12, appearance: {} as never } },
@@ -148,7 +148,7 @@ describe('the stage (T6-05)', () => {
   });
   it('a game day without anyone on the stage: the narration, a plain day on, 「観戦する」', () => {
     const h = show({
-      settings: { fanService: 1, romance: 1, display: 'FULL', difficulty: 'NORMAL', partners: 'MANY' },
+      settings: { fanService: 1, romance: 1, display: 'FULL', difficulty: 'NORMAL', partners: 'MANY', delegate: { CONTRACTS: false, FA: false, DRAFT: false, PRACTICE: false, DEPTH: false } },
       cash: 1,
       calendar: { ...calendar, slot: 'DAY', kind: 'GAME', actionSlot: false, weekday: 6, date: '2027-09-19', time: 'day', game: { ...calendar.game!, date: '2027-09-19', today: true } },
       scene: { location: 'stadium', time: 'day', weather: 'clear', key: 'stadium.day.clear' },
@@ -196,7 +196,7 @@ describe('an outing (T6-10)', () => {
     fireEvent.click(screen.getByRole('button', { name: /戻る/ }));
     expect(screen.getByRole('button', { name: '休む' })).toBeTruthy();
     cleanup();
-    show({ ...base, settings: { fanService: 0, romance: 0, display: 'FULL', difficulty: 'NORMAL', partners: 'MANY' } });
+    show({ ...base, settings: { fanService: 0, romance: 0, display: 'FULL', difficulty: 'NORMAL', partners: 'MANY', delegate: { CONTRACTS: false, FA: false, DRAFT: false, PRACTICE: false, DEPTH: false } } });
     expect(screen.getByRole('button', { name: /^お出かけ( |$)/ })).toBeTruthy();
   });
   it("an outing's outcome is shown at the spot", () => {
@@ -207,7 +207,7 @@ describe('an outing (T6-10)', () => {
 
 describe('the least character layer (T6-12)', () => {
   it('only the session among the actions', () => {
-    show({ ...base, character: undefined as never, settings: { fanService: 0, romance: 0, display: 'MINIMAL', difficulty: 'NORMAL', partners: 'MANY' } });
+    show({ ...base, character: undefined as never, settings: { fanService: 0, romance: 0, display: 'MINIMAL', difficulty: 'NORMAL', partners: 'MANY', delegate: { CONTRACTS: false, FA: false, DRAFT: false, PRACTICE: false, DEPTH: false } } });
     expect(screen.queryByRole('button', { name: /^会話( |$)/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /外出|お出かけ/ })).toBeNull();
     expect(screen.getByRole('button', { name: /^自主トレ指導( |$)/ })).toBeTruthy();

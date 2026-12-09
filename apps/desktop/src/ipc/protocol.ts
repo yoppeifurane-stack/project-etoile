@@ -112,6 +112,8 @@ export type WorkerJob =
   /** Points a player's knacks at an ability (none: her nearest epiphany; T6-11). */
   | { readonly kind: 'setKnackFocus'; readonly playerId: string; readonly ability?: string }
   | { readonly kind: 'setSetting'; readonly key: 'passGameDays' | 'pressQuestions' | 'fanService' | 'romance' | 'display' | 'partners' | 'difficulty'; readonly value: string }
+  /** An item left to Hélène or taken back (T21-05); answers the stage (its settings). */
+  | { readonly kind: 'setDelegate'; readonly item: DelegateItem; readonly on: boolean }
   /** The tutorial (T7-04, docs/02 §15): the state, a guide read, the guides again. */
   | { readonly kind: 'tutorial' }
   | { readonly kind: 'tutorialSeen'; readonly screen: string }
@@ -569,7 +571,20 @@ export interface DashboardData {
 }
 
 /** A news item: trades (T4-16), the user's or between AI clubs, and owners' injections (T4-17). */
-export type NewsItem = TradeNews | BailoutNews | ExpansionNews;
+export type NewsItem = TradeNews | BailoutNews | ExpansionNews | DelegateNews;
+
+/** What Hélène did for an item left to her (T21-05, docs/02 §17.6). */
+export interface DelegateNews {
+  readonly id: number;
+  readonly kind: 'DELEGATE';
+  readonly turnCode: string;
+  readonly item: DelegateItem;
+  /** The players (signed, kept, picked; empty for practice and the depth chart). */
+  readonly names: readonly string[];
+  /** Players let go at their contract's end (renewals). */
+  readonly released?: number;
+  readonly user: true;
+}
 
 /** The user's club joined the league in the departed club's slot (T6-01, ADR-008). */
 export interface ExpansionNews {
@@ -757,6 +772,7 @@ export type JobResult =
   | { readonly kind: 'replayEvent'; readonly data: ReplayData }
   | { readonly kind: 'setKnackFocus'; readonly data: { readonly ok: true } }
   | { readonly kind: 'setSetting'; readonly data: CalendarData }
+  | { readonly kind: 'setDelegate'; readonly data: StageData }
   | { readonly kind: 'tutorial'; readonly data: TutorialData }
   | { readonly kind: 'tutorialSeen'; readonly data: TutorialData }
   | { readonly kind: 'tutorialReset'; readonly data: TutorialData }
@@ -1939,6 +1955,10 @@ export type StageNotice =
   | { readonly kind: 'TRADE'; readonly count: number }
   | { readonly kind: 'CONTRACT'; readonly count: number };
 
+/** What the GM may leave to Hélène (docs/02 §17.6, T21-05). */
+export const DELEGATE_ITEMS = ['CONTRACTS', 'FA', 'DRAFT', 'PRACTICE', 'DEPTH'] as const;
+export type DelegateItem = (typeof DELEGATE_ITEMS)[number];
+
 /** The settings of the game (docs/02 §14.1, T6-12). */
 export interface GameSettings {
   /** 0 none … 3 the most (never beyond). */
@@ -1950,6 +1970,8 @@ export interface GameSettings {
   /** Whom the GM may date at once (T7-17). */
   readonly partners: 'ONE' | 'MANY';
   readonly difficulty: Difficulty;
+  /** The items left to Hélène (T21-05, docs/02 §17.6). */
+  readonly delegate: Readonly<Record<DelegateItem, boolean>>;
 }
 
 /** The home's team (ADR-016, T12-03, docs/06 §4.0). */

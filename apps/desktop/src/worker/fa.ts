@@ -40,6 +40,7 @@ import {
 } from '@etoile/persistence';
 import type { FreeAgentsData } from '../ipc/protocol.ts';
 import { content, economy } from './content.ts';
+import { delegated } from './delegate.ts';
 import { askOf, draftReserve, ensureContracts, rarities, teamIds, userAbbr } from './contracts.ts';
 import { gmModes, gmProfiles } from './gm.ts';
 import { crisisClubs, facilityLevels, inCrisis } from './finance.ts';
@@ -344,8 +345,10 @@ export async function faResolution(
   const profiles = await gmProfiles(db, st);
   const crisis = await crisisClubs(db);
   const reserve = await draftReserve(db, st);
+  // Free agency left to Hélène (T21-05): the user's club bids as an AI club does.
+  const herFa = (await delegated(db)).has('FA');
   for (const team of [...ids.keys()].sort()) {
-    if (team === user) continue;
+    if (team === user && !herFa) continue;
     const mode = modes.get(team) ?? 'MIDDLE';
     const profile = profiles.get(team) ?? { style: 'BALANCED' as const, acumen: 0 };
     // The GM's eye (T4-15): its misjudgement of each free agent's OVR this year.

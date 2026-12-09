@@ -8,7 +8,7 @@
  */
 import { useState, type ReactNode } from 'react';
 import { Button, Toggle } from '../ui/controls.tsx';
-import type { DashboardData, HomeTeam } from '../ipc/protocol.ts';
+import type { DashboardData, HomeTeam, NewsItem } from '../ipc/protocol.ts';
 import { RankBadge } from '../ui/status.tsx';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { formatRecord, formatTurn } from '../i18n/format.ts';
@@ -163,6 +163,8 @@ export function Dashboard({
                   ? t(`dash.newsExpansion${n.picks > 0 ? '' : 'Young'}${n.firstInEurope ? 'Europe' : ''}`, { departed: n.departed, club: n.club.name, n: n.picks })
                   : n.kind === 'BAILOUT'
                   ? t('dash.newsBailout', { turn: formatTurn(n.turnCode), club: n.club.name, amount: n.amount.toFixed(1) })
+                  : n.kind === 'DELEGATE'
+                  ? delegateNewsText(n)
                   : t('dash.newsTrade', {
                       turn: formatTurn(n.turnCode),
                       a: n.a.name,
@@ -204,4 +206,14 @@ export function Dashboard({
       </section>
     </div>
   );
+}
+
+/** What Hélène did for an item left to her (T21-05), in a line. @see docs/02 §17.6 */
+export function delegateNewsText(n: Extract<NewsItem, { kind: 'DELEGATE' }>): string {
+  const turn = formatTurn(n.turnCode);
+  const names = n.names.join('、');
+  if (n.item === 'CONTRACTS')
+    return t('delegate.news.CONTRACTS', { turn, names: names || t('delegate.news.nobody'), released: n.released ?? 0 });
+  if (n.item === 'DEPTH' || n.item === 'PRACTICE') return t(`delegate.news.${n.item}`, { turn });
+  return t(`delegate.news.${n.item}`, { turn, names });
 }

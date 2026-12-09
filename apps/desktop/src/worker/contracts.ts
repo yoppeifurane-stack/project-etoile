@@ -40,6 +40,7 @@ import {
 } from '@etoile/persistence';
 import type { ContractsData } from '../ipc/protocol.ts';
 import { content, economy } from './content.ts';
+import { delegated, delegateNews, userMains } from './delegate.ts';
 import { gmModes, gmProfiles } from './gm.ts';
 import { crisisClubs, inCrisis } from './finance.ts';
 
@@ -374,6 +375,11 @@ export async function expiryStatements(db: SqlExecutor, st: TurnState): Promise<
   const payroll = new Map<string, number>();
   for (const c of contracts)
     if (yearsLeft(c, st.year) > 0) payroll.set(c.team, (payroll.get(c.team) ?? 0) + c.salary);
+  // Renewals left to Hélène (T21-05): the user's club decided as an AI club is, but never a main character.
+  const herCall = (await delegated(db)).has('CONTRACTS');
+  const mains = herCall ? await userMains(db) : new Set<number>();
+  const kept: string[] = [];
+  let letGo = 0;
   const expiring = contracts
     .filter((c) => yearsLeft(c, st.year) === 0)
     .map((c) => ({ c, p: players.get(c.playerId) }))
@@ -401,8 +407,9 @@ export async function expiryStatements(db: SqlExecutor, st: TurnState): Promise<
     // The front office (D-21, T6-02): a good one keeps its players for less, a poor one pays more.
     const profile = profiles.get(c.team) ?? { style: 'BALANCED' as const, acumen: 0 };
     const price = c.team === user ? ask : money(Math.max(eco.minSalary, ask * frontResign(profile, eco)));
+    const hers = c.team === user && herCall && !mains.has(c.playerId);
     const keep =
-      c.team !== user &&
+      (c.team !== user || hers) &&
       !(crisis.has(c.team) && ask > eco.minSalary) &&
       gmResign({ ...gmOf(p), ask, value }, roster, modes.get(c.team) ?? 'MIDDLE', eco) &&
       used + price + (reserve.get(c.team) ?? 0) <=
@@ -423,7 +430,12 @@ export async function expiryStatements(db: SqlExecutor, st: TurnState): Promise<
         }),
       );
       payroll.set(c.team, (payroll.get(c.team) ?? 0) + price);
-    } else out.push(...toFreeAgentStatements(c.playerId));
+      if (hers) kept.push(p.name);
+    } else {
+      out.push(...toFreeAgentStatements(c.playerId));
+      if (hers) letGo++;
+    }
   }
+  if (herCall) out.push(...delegateNews(st, 'CONTRACTS', kept, letGo ? { released: letGo } : {}));
   return out;
 }

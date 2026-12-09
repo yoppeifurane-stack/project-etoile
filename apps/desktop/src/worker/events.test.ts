@@ -115,7 +115,7 @@ describe('the settings (T6-12)', () => {
     );
     const stage = async () => ((await runJob({ kind: 'stage' }, db)) as { data: StageData }).data;
     let s = await stage();
-    expect(s.settings).toEqual({ fanService: 0, romance: 0, display: 'MINIMAL', partners: 'MANY', difficulty: 'NORMAL' });
+    expect(s.settings).toEqual({ fanService: 0, romance: 0, display: 'MINIMAL', partners: 'MANY', difficulty: 'NORMAL', delegate: { CONTRACTS: false, FA: false, DRAFT: false, PRACTICE: false, DEPTH: false } });
     expect(s.character).toBeUndefined();
     const { content } = await import('./content.ts');
     const allowed = new Set(content().relationship.minimalKinds);
@@ -133,7 +133,7 @@ describe('the settings (T6-12)', () => {
     await runJob({ kind: 'setSetting', key: 'difficulty', value: 'LEGEND' }, db);
     await runJob({ kind: 'setSetting', key: 'partners', value: 'ONE' }, db);
     s = await stage();
-    expect(s.settings).toEqual({ fanService: 0, romance: 2, display: 'FULL', partners: 'ONE', difficulty: 'LEGEND' });
+    expect(s.settings).toEqual({ fanService: 0, romance: 2, display: 'FULL', partners: 'ONE', difficulty: 'LEGEND', delegate: { CONTRACTS: false, FA: false, DRAFT: false, PRACTICE: false, DEPTH: false } });
     expect(s.character).toBeDefined();
     await expect(runJob({ kind: 'setSetting', key: 'fanService', value: '4' }, db)).rejects.toThrow();
   });

@@ -117,6 +117,7 @@ import type { VisualActions } from './players/VisualTab.tsx';
 import { VisualStatus } from './players/VisualStatus.tsx';
 import { saveMainFromFile } from './players/BulkAdd.tsx';
 import { freshHashes, unlockOf, useUnlock } from './ui/unlock.tsx';
+import { DelegateSettings } from './screens/DelegateSettings.tsx';
 import { useArt, wholeUrl } from './art/library.ts';
 import { refreshHomeCollab } from './home/background.ts';
 import { AlbumCollabContext, type AlbumCollabApi } from './album/AlbumCollab.tsx';
@@ -879,6 +880,13 @@ export function App({
                         setStage((await jobs.run({ kind: 'stage' })).data);
                       })
                     }
+                  />
+                  {/* T21-05: what is left to Hélène, per item. */}
+                  <h3>{t('delegate.title')}</h3>
+                  <DelegateSettings
+                    value={stage.settings.delegate}
+                    busy={busy}
+                    onChange={(item, on) => run(async () => setStage((await jobs.run({ kind: 'setDelegate', item, on })).data))}
                   />
                   {/* The difficulty (T12-16): a switch of the four instead of a pull-down; the chosen one's line below. */}
                   <fieldset className="settings-difficulty">

@@ -328,3 +328,19 @@ export async function savePractice(
     ),
   ]);
 }
+
+/**
+ * Practice left to Hélène (T21-05, docs/02 §17.6): the coach's plan and every player's coach menu,
+ * as an AI club's (the same `autoPlan` / `autoMenu`, chosen each week while `auto`).
+ * @see docs/02 §17.6
+ */
+export async function autoPractice(db: SqlExecutor): Promise<void> {
+  const st = await turnState(db);
+  const [u] = await db.query('SELECT user_team_id FROM save_meta WHERE id = 1');
+  const tid = Number(u!['user_team_id']);
+  const ids = (await db.query("SELECT player_id FROM players WHERE team_id = ? AND status IN ('ACTIVE', 'PRACTICE')", [tid])).map((r) => Number(r['player_id']));
+  await db.execBatch([
+    planStatement(tid, st.seasonId, st.turnIndex, { intensity: 'NORMAL', unit: 'PASS_GAME', auto: true }),
+    ...ids.map((id) => menuStatement(id, { menu: 'AUTO', auto: true })),
+  ]);
+}
