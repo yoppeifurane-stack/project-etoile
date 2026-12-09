@@ -618,6 +618,20 @@ async function main() {
         await open('試合', /^MATCHES/, '日程と結果');
         await open('ホーム', /^DASHBOARD/, '舞台');
       }
+      // A decision card (T21-06): the tag on the home and its three choices (the save is put back after).
+      if (await devCall('decisionNow')) {
+        await open('試合', /^MATCHES/, '日程と結果');
+        await open('ホーム', /^DASHBOARD/, '舞台');
+        await page.locator('.home-decision').waitFor({ timeout: 60_000 });
+        await page.locator('.home-decision').click();
+        await page.locator('.decision-sheet .ds-choice').first().waitFor({ timeout: 60_000 });
+        await check('decision', false);
+        await page.locator('.decision-sheet .sheet-close').click();
+        await page.locator('.decision-sheet').waitFor({ state: 'detached', timeout: 30_000 });
+        await devCall('decisionOff');
+        await open('試合', /^MATCHES/, '日程と結果');
+        await open('ホーム', /^DASHBOARD/, '舞台');
+      }
       if (v.phone) {
         // The phone tour (T10-02, ADR-015, T12-18): every section of the menu, the tabs in it, and a player's detail.
         const sections = ['DASHBOARD', 'ROSTER', 'PLAYERS', 'TACTICS', 'TRAINING', 'MATCHES', 'LEAGUE', 'SCOUTING', 'CONTRACTS', 'FINANCE', 'CHARACTERS', 'VOCABULARY', 'HISTORY', 'SETTINGS'];

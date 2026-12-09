@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from 'react';
 import { KEY_LAYER, choiceButtons, stepKeys, useKeyLayer } from '../a11y/keys.ts';
 import { loadPrefs } from '../a11y/prefs.ts';
 import { addDays, artFor, dayKind, dayNumber, type DayAction, type Recommendation, type SceneLocation } from '@etoile/core';
-import type { ClubRef, DashboardData, EventOutcome, EventView, StageData, StageNotice, VenueView, PromiseView } from '../ipc/protocol.ts';
+import type { ClubRef, DashboardData, DecisionChoiceId, DecisionResult, EventOutcome, EventView, StageData, StageNotice, VenueView, PromiseView } from '../ipc/protocol.ts';
 import { PromiseCards } from '../learning/Messages.tsx';
 import { Button, CommandTile } from '../ui/controls.tsx';
 import { MoraleBadge, NameTag, SpeechBubble, StaminaGauge, WeekBadge, WeekStrip, type PlanDay } from '../ui/game.tsx';
@@ -38,6 +38,7 @@ import { EventPlayer, eventFigure, outcomeLines } from './EventPlayer.tsx';
 import { PressCard } from './Press.tsx';
 import { homeRecommendation, previewWords, tilePreview } from './recommend.ts';
 import { GoalBand, GoalsSheet } from './Goals.tsx';
+import { DecisionSheet, DecisionTag } from './Decision.tsx';
 import { Ceremony } from '../ui/Ceremony.tsx';
 
 /** The game day the home's voice last played (once a day, this run of the app). */
@@ -223,6 +224,8 @@ export function Stage({
   onPress,
   onGoalSeen,
   onChapterSeen,
+  onDecide,
+  onDecided,
   paris,
 }: {
   data: StageData;
@@ -261,6 +264,10 @@ export function Stage({
   onGoalSeen?: (year: number) => void;
   /** A chapter's ceremony seen (T19-02). */
   onChapterSeen?: (chapter: string) => void;
+  /** A decision card's choice (T21-06): carried out, what came of it. */
+  onDecide?: (playerId: number, choice: DecisionChoiceId) => Promise<DecisionResult>;
+  /** The decision card closed after a choice: the home reloads. */
+  onDecided?: () => void;
   /** The Paris map (T15-06): which outing spots are open; without it (no learning.db) all are. */
   paris?: { readonly load: () => Promise<DistrictView[]> } | undefined;
 }) {
@@ -270,6 +277,9 @@ export function Stage({
   // The goals' screen (T19-01) and the season goal's ceremony closed on this visit.
   const [goalsOpen, setGoalsOpen] = useState(false);
   const [goalShown, setGoalShown] = useState(false);
+  // The decision card's sheet (T21-06), and whether a choice was made on it.
+  const [decisionOpen, setDecisionOpen] = useState(false);
+  const [decided, setDecided] = useState(false);
   // The chapters whose ceremony closed on this visit (T19-02).
   const [chapterShown, setChapterShown] = useState<string | null>(null);
   const [guideFace, setGuideFace] = useState<string | undefined>(undefined);
@@ -500,6 +510,8 @@ export function Stage({
       <div className="stage-middle">
         {picture}
         <div className="home-tags">
+          {/* A decision card first (T21-06): above her line's bubble on a phone. */}
+          {data.decision && onDecide && <DecisionTag card={data.decision} onOpen={() => setDecisionOpen(true)} />}
           {topics && <TopicCount topics={topics.state} />}
           {/* The record and the cash (T10-09); read out as one line. */}
           <span className="stage-record home-tag" aria-label={t('stage.record', { turn: formatTurn(c.turnCode), w: user.wins, l: user.losses, place: user.place })}>
@@ -635,6 +647,23 @@ export function Stage({
           </Button>
         )}
       </div>
+      {decisionOpen && data.decision && onDecide && user && (
+        <DecisionSheet
+          key={data.decision.playerId}
+          card={data.decision}
+          club={user}
+          busy={busy}
+          onDecide={(id, choice) => {
+            setDecided(true);
+            return onDecide(id, choice);
+          }}
+          onClose={() => {
+            setDecisionOpen(false);
+            if (decided) onDecided?.();
+            setDecided(false);
+          }}
+        />
+      )}
       {goalsOpen && data.goals && (
         <GoalsSheet
           goals={data.goals}

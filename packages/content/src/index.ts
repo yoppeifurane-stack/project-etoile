@@ -17,6 +17,7 @@ export * from './schemas/matchHighlights.ts';
 export * from './schemas/feel.ts';
 export * from './schemas/press.ts';
 export * from './schemas/goals.ts';
+export * from './schemas/decisions.ts';
 export * from './schemas/rules.ts';
 export * from './schemas/balance.ts';
 export * from './schemas/formation.ts';

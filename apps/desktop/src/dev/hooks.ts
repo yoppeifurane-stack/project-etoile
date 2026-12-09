@@ -35,7 +35,13 @@ export interface DevHooks {
   clearPromises(): Promise<boolean>;
   /** Tops the held topics up to the cap (T15-02), so the talks and the intimate spots can be shot. */
   grantTopics(): Promise<boolean>;
+  /** A decision card on the home (T21-06): the next season's O1 with the mains' contracts ending; `decisionOff` puts the save back. */
+  decisionNow(): Promise<boolean>;
+  decisionOff(): Promise<boolean>;
 }
+
+/** What `decisionNow` changed, for `decisionOff`. */
+let decisionUndo: { readonly season: number; readonly code: string; readonly index: number; readonly added: number; readonly years: readonly [number, number][] } | null = null;
 
 /** Puts the hooks on `globalThis.__etoileDev` (the development server only). */
 export function installDevHooks(learning: SqlExecutor | null | undefined, game?: SqlExecutor): void {
@@ -112,6 +118,39 @@ export function installDevHooks(learning: SqlExecutor | null | undefined, game?:
     async clearPromises() {
       if (!game) return false;
       await game.execBatch([{ sql: 'DELETE FROM promises' }]);
+      return true;
+    },
+    async decisionNow() {
+      if (!game || decisionUndo) return false;
+      const [m] = await game.query('SELECT current_season_id, turn_code, turn_index FROM save_meta');
+      const season = Number(m?.['current_season_id']);
+      const [mx] = await game.query('SELECT MAX(season_id) AS s FROM seasons');
+      const added = Number(mx?.['s']) + 1;
+      const mains = await game.query(
+        `SELECT k.contract_id, k.years FROM contracts k JOIN characters c ON c.player_id = k.player_id JOIN teams t ON t.team_id = k.team_id
+          WHERE c.role = 'MAIN' AND t.is_user = 1 AND k.status = 'ACTIVE' ORDER BY k.contract_id`,
+      );
+      if (mains.length === 0) return false;
+      decisionUndo = { season, code: String(m?.['turn_code']), index: Number(m?.['turn_index']), added, years: mains.map((r) => [Number(r['contract_id']), Number(r['years'])]) };
+      await game.execBatch([
+        { sql: 'INSERT INTO seasons (season_id, league_id, year, salary_cap_m, cap_floor_m) SELECT ?, league_id, year + 1, salary_cap_m, cap_floor_m FROM seasons WHERE season_id = ?', params: [added, season] },
+        { sql: "UPDATE save_meta SET current_season_id = ?, turn_code = 'O1'", params: [added] },
+        ...mains.map((r) => ({
+          sql: 'UPDATE contracts SET years = (SELECT year FROM seasons WHERE season_id = ?) - (SELECT year FROM seasons WHERE season_id = contracts.start_season_id) WHERE contract_id = ?',
+          params: [added, Number(r['contract_id'])],
+        })),
+      ]);
+      return true;
+    },
+    async decisionOff() {
+      if (!game || !decisionUndo) return false;
+      const u = decisionUndo;
+      decisionUndo = null;
+      await game.execBatch([
+        { sql: 'UPDATE save_meta SET current_season_id = ?, turn_code = ?, turn_index = ?', params: [u.season, u.code, u.index] },
+        { sql: 'DELETE FROM seasons WHERE season_id = ?', params: [u.added] },
+        ...u.years.map(([id, years]) => ({ sql: 'UPDATE contracts SET years = ? WHERE contract_id = ?', params: [years, id] })),
+      ]);
       return true;
     },
     async openIntimateSpots() {

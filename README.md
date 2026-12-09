@@ -247,6 +247,7 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 21 | T21-03 ホームの絵を最近取り込んだ絵から回す（7日以内・ホームに出した日が3日未満、少ないもの→新しいもの。`home/recent.ts`、`feel.json` の `homeRecent`） | ✅ |
 | Phase 21 | T21-04 ボイスの枠を広げる（ホームの一言・カットイン・MVP・勝利。「素材」の「キャラのボイス」、`audio/voice.ts`） | ✅ |
 | Phase 21 | T21-05 エレーヌに任せる（契約更改・FA・ドラフト・練習・デプスチャートを項目ごとに。AI 球団と同じ関数で決め、お知らせに。主要キャラの契約は任せない。`worker/delegate.ts`） | ✅ |
+| Phase 21 | T21-06 決断カード（主要キャラの契約切れを3択で。年俸・キャップの空き・チーム力・親密度・士気の予告は実際の交渉とホームのランクと同じ計算。`worker/decisions.ts`・`stage/Decision.tsx`・`content/decisions.json`） | ✅ |
 | Phase 20 | T20-06 仕上げ：ui-shots の round-3（試合の夜の儀式・会話を読み進めて週の成長へ）、mac-checks に iPhone の流れ6つ、Phase 20 を ✅ | ✅ |
 | Phase 20 | T20-05 EPA の偏り（T1-25b）を仕組みで直す：プレッシャーの中で準備のできた受け手を見回してダンプオフ（`qb.scanSlack`・`scanNoise`）、ブリッツを読んだらホットの受け手がサイトアジャスト（`routes.json` の `sightAdjust`）。1st&10 の深いパスの EPA −0.36 → −0.19、Cover 0 で ±0.35 を超えるセル 1st&10 で 6 → 1。ENGINE_VERSION 0.19.0、`docs/calibration/T20-05.md` | ✅ |
 | Phase 20 | T20-04 主要キャラのビッグプレーのカットイン（`feel.json` の `cutInMs` 0.8秒・`star_cutin`、動きを減らすでは出さない）、MVP の衣装の絵と一言（`matchday_lines.json` の `mvp`）、勝敗で変わる試合の夜の舞台と一言（`after`）、記者会見は既定で質問1つ（設定で3つ） | ✅ |
