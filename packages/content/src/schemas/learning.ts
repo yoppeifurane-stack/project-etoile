@@ -14,12 +14,6 @@ export const LearningSchema = z.strictObject({
     /** FSRS: the wanted chance of recall at the due date, and the longest interval. */
     retention: z.number().min(0.7).max(0.99),
     maxIntervalDays: z.number().int().positive(),
-    /** New cards a day (the setting's range). */
-    newPerDay: z.strictObject({
-      default: z.number().int().positive(),
-      min: z.number().int().positive(),
-      max: z.number().int().positive(),
-    }),
     /**
      * The answer's speed, against the player's own times in the form (the last `window`): at or
      * under the `fast` percentile → Easy, over the `slow` percentile → Hard; with fewer than
@@ -95,12 +89,24 @@ export const LearningSchema = z.strictObject({
     strength: z.strictObject({ STANDARD: z.number().min(0).max(1), MODEST: z.number().min(0).max(1), DISPLAY_ONLY: z.number().min(0).max(1) }),
   }),
   /**
+   * The new words' pace (T23-02, ADR-026, docs/02 §10.14): one round of the built-in words in the
+   * chosen years (the setting's choices; the default), and the days' worth of new words that wait. 【仮決定】
+   */
+  pace: z
+    .strictObject({
+      years: z.strictObject({ choices: z.array(z.number().int().positive()).min(1), default: z.number().int().positive() }),
+      bankDays: z.number().int().positive(),
+    })
+    .refine((p) => p.years.choices.includes(p.years.default), { message: 'the default years must be one of the choices' }),
+  /**
    * The courses of the start (T18-02, docs/06 §4.15): minutes and cards each; the longer one is
    * recommended from `recommendLongAt` cards of today left.
    */
   courses: z.strictObject({
     courses: z.array(z.strictObject({ id: z.string().min(1), minutes: z.number().int().positive(), cards: z.number().int().positive() })).min(2),
     recommendLongAt: z.number().int().positive(),
+    /** 「今日の分を全部」 (T23-02): the seconds a card, for its minutes. */
+    allCardSeconds: z.number().positive(),
   }),
   /**
    * Messages in a session (T15-04, docs/02 §10.12 の3): every `every` scored answers a chance of one,

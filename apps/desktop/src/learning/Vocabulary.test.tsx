@@ -17,8 +17,17 @@ const silent: Voice = { available: async () => false, speak: async () => undefin
 
 async function setup() {
   const store = browserSaveStore(await initSqlJs({ locateFile: (f: string) => join(dist, f) }));
-  return learningApi(store.learning!, clock);
+  const api = learningApi(store.learning!, clock);
+  await fifteenWords(api, store.learning! as never);
+  return api;
 }
+
+/** 15 new words waiting (T23-02), the day these tests were written for. */
+async function fifteenWords(api: { moment(): Promise<{ day: string }> }, db: { execBatch(s: { sql: string; params?: unknown[] }[]): Promise<void> }) {
+  const { day } = await api.moment();
+  await db.execBatch([{ sql: 'UPDATE learning_profile SET word_bank = 15, word_bank_date = ? WHERE id = 1', params: [day] }]);
+}
+
 
 describe('learning screen (T5-07)', () => {
   it('a session: the first word, a right answer earns 3 points and shows the word', async () => {
@@ -151,5 +160,34 @@ describe('the entrance (T12-07)', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: '閉じる' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(seen).toBe('A2');
+  });
+});
+
+describe("the new words' pace (T23-02)", () => {
+  async function fresh() {
+    const store = browserSaveStore(await initSqlJs({ locateFile: (f: string) => join(dist, f) }));
+    return learningApi(store.learning!, clock);
+  }
+
+  it('the words met out of the built-in ones and the time to one round; 「今日の分を全部」 takes every card', async () => {
+    const api = await fresh();
+    render(<Vocabulary api={api} voice={silent} />);
+    await screen.findByText('0／6160語 · あと約4年');
+    const all = screen.getByRole('button', { name: '今日の分を全部、59枚' });
+    expect(all.textContent).toContain('約6分 · 59枚');
+    fireEvent.click(all);
+    await screen.findByText('1 / 59');
+  });
+
+  it('「1周の目安」 at 6 years brings fewer new words', async () => {
+    const api = await fresh();
+    render(<Vocabulary api={api} voice={silent} />);
+    fireEvent.click(screen.getByRole('tab', { name: '設定' }));
+    const pace = await screen.findByRole('combobox', { name: '1周の目安' });
+    expect((pace as HTMLSelectElement).value).toBe('4');
+    fireEvent.change(pace, { target: { value: '6' } });
+    await waitFor(async () => expect((await api.settings()).paceYears).toBe(6));
+    // 14 days of 6,160 words over 6 years: 39 words.
+    expect((await api.today(false)).fresh.length).toBe(39);
   });
 });

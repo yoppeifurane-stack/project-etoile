@@ -10,9 +10,7 @@ import {
   cardModes,
   countingDay,
   creditDay,
-  dailyQueue,
   MODES,
-  newCardCap,
   newCardMemory,
   rateAnswer,
   RATINGS,
@@ -35,6 +33,12 @@ import {
   type TopicConfig,
   type TailwindConfig,
   type CourseConfig,
+  type PaceConfig,
+  paceYears,
+  todaysQueue,
+  wordsNow,
+  wordsPerDay,
+  wordsWaiting,
 } from '@etoile/learning';
 import { collabCredit } from './collab.ts';
 import { topicStatements } from './topics.ts';
@@ -58,6 +62,8 @@ export interface LearningNumbers {
   readonly tailwind: TailwindConfig;
   /** The courses of the start (T18-02). */
   readonly courses: CourseConfig;
+  /** The new words' pace (T23-02, ADR-026). */
+  readonly pace: PaceConfig;
 }
 
 /** Brings learning.db up to date. */
@@ -202,7 +208,8 @@ const memoryOf = (r: SqlRow): CardMemory => ({
 /** The learner's settings (`learning_profile.settings_json`). */
 export interface LearningSettings {
   readonly bonusStrength: BonusStrength;
-  readonly newPerDay: number;
+  /** The years for one round of the built-in words (T23-02: 3 / 4 / 6; the old daily cap is dropped). */
+  readonly paceYears: number;
   /** The question forms asked (T9-09); the cards of the others wait, kept as they are. */
   readonly modes: readonly Mode[];
 }
@@ -219,7 +226,7 @@ export function askedModes(raw: unknown): Mode[] {
 export async function learningSettings(db: SqlExecutor, cfg: LearningNumbers): Promise<LearningSettings> {
   const [row] = await db.query('SELECT settings_json FROM learning_profile WHERE id = 1');
   const raw = JSON.parse(String(row?.['settings_json'] ?? '{}')) as Partial<LearningSettings>;
-  return { bonusStrength: raw.bonusStrength ?? 'STANDARD', newPerDay: newCardCap(raw.newPerDay, cfg.srs), modes: askedModes(raw.modes) };
+  return { bonusStrength: raw.bonusStrength ?? 'STANDARD', paceYears: paceYears(raw.paceYears, cfg.pace), modes: askedModes(raw.modes) };
 }
 
 export async function saveLearningSettings(db: SqlExecutor, v: LearningSettings): Promise<void> {
@@ -283,10 +290,11 @@ export async function practiceCards(db: SqlExecutor, limit: number, prefer: read
 
 export async function todaysCards(db: SqlExecutor, now: string, localDate: string, cfg: LearningNumbers): Promise<{ due: QueueCard[]; fresh: QueueCard[] }> {
   const day = countingDay(localDate, await maxSeenDate(db), cfg.rewards) ?? localDate;
-  const settings = { ...(await learningSettings(db, cfg)), newPerDay: await newCardsToday(db, day, cfg) };
+  const settings = await learningSettings(db, cfg);
+  const newWords = (await wordPace(db, day, cfg)).now;
   // Only the cards the queue can take (T7-10: 6,000 words are ~39,000 cards): those already seen, the
-  // new forms of words already met, and the first new words by rank — as many as a day can start.
-  // The same queue as from every card (dailyQueue sorts and cuts the same way).
+  // new forms of words already met, and the first new words by rank — as many as are waiting (T23-02).
+  // The same queue as from every card (todaysQueue sorts and cuts the same way).
   // Only the forms asked (T9-09): the others' cards keep their place and come back when switched on.
   const asked = settings.modes.map((m) => `'${m}'`).join(', ');
   const live = `FROM vocab_cards c JOIN vocab_items i ON i.item_id = c.item_id
@@ -300,7 +308,7 @@ export async function todaysCards(db: SqlExecutor, now: string, localDate: strin
     ...(await db.query(
       `SELECT c.*, i.freq_rank ${live} AND c.state = 0 AND c.mode = 'RECOG'
         ORDER BY i.freq_rank IS NULL, i.freq_rank, c.card_id LIMIT ?`,
-      [settings.newPerDay],
+      [newWords],
     )),
   ];
   const cards: QueueCard[] = rows.map((r) => ({
@@ -310,30 +318,54 @@ export async function todaysCards(db: SqlExecutor, now: string, localDate: strin
     memory: memoryOf(r),
     rank: r['freq_rank'] === null ? 1e9 : n(r['freq_rank']),
   }));
-  const { newCards } = await dayState(db, day, cfg);
-  return dailyQueue(cards, now, settings.newPerDay, newCards);
+  return todaysQueue(cards, now, newWords);
 }
 
-/** Today's cap of new cards: the setting, plus the cards added for today (T15-02), within the setting's upper bound. */
-async function newCardsToday(db: SqlExecutor, day: string, cfg: LearningNumbers): Promise<number> {
-  const base = (await learningSettings(db, cfg)).newPerDay;
-  const [x] = await db.query('SELECT cards FROM extra_new_cards WHERE local_date = ?', [day]);
-  return Math.min(cfg.srs.newPerDay.max, base + n(x?.['cards']));
+/** The new words' pace on a learning-calendar day (T23-02). */
+export interface WordPace {
+  /** The years chosen and the words a day brings. */
+  readonly years: number;
+  readonly perDay: number;
+  /** The words waiting (a fraction kept) and the whole ones that can be met now. */
+  readonly waiting: number;
+  readonly now: number;
+  /** The built-in words met (their recognition card answered) and their number. */
+  readonly met: number;
+  readonly total: number;
 }
 
 /**
- * Adds `count` new cards for today (ADR-021, docs/02 §10.12 の1: a topic short and no card of
- * today left), within the setting's upper bound. False when the bound is reached already.
- * @see docs/02 §10.12
+ * The new words' pace (docs/02 §10.14): the built-in words over the chosen years, the words waiting
+ * on `day` (up to `pace.bankDays` days' worth), and the built-in words met so far.
+ * @see docs/02 §10.14
+ */
+export async function wordPace(db: SqlExecutor, day: string, cfg: LearningNumbers): Promise<WordPace> {
+  const years = (await learningSettings(db, cfg)).paceYears;
+  const [c] = await db.query(
+    `SELECT COUNT(*) AS total, SUM(CASE WHEN c.state <> 0 THEN 1 ELSE 0 END) AS met
+       FROM vocab_items i JOIN vocab_decks d ON d.deck_id = i.deck_id
+       LEFT JOIN vocab_cards c ON c.item_id = i.item_id AND c.mode = 'RECOG'
+      WHERE d.source = 'BUILTIN'`,
+  );
+  const total = n(c?.['total']);
+  const perDay = wordsPerDay(total, years);
+  const [p] = await db.query('SELECT word_bank, word_bank_date FROM learning_profile WHERE id = 1');
+  const bank = p?.['word_bank'] === null || p?.['word_bank'] === undefined || !p['word_bank_date'] ? null : { words: n(p['word_bank']), date: String(p['word_bank_date']) };
+  const waiting = wordsWaiting(bank, day, perDay, cfg.pace);
+  return { years, perDay, waiting, now: wordsNow(waiting), met: n(c?.['met']), total };
+}
+
+/**
+ * Adds `count` new words for today (ADR-021, docs/02 §10.12 の1: a topic short and no card of
+ * today left): words borrowed ahead into the waiting ones (T23-02). False when a full bank
+ * (`pace.bankDays` days' worth) is waiting already.
+ * @see docs/02 §10.12, §10.14
  */
 export async function addNewCardsToday(db: SqlExecutor, localDate: string, count: number, cfg: LearningNumbers): Promise<boolean> {
   const day = countingDay(localDate, await maxSeenDate(db), cfg.rewards) ?? localDate;
-  const cap = await newCardsToday(db, day, cfg);
-  if (cap >= cfg.srs.newPerDay.max) return false;
-  const add = Math.min(count, cfg.srs.newPerDay.max - cap);
-  await db.execBatch([
-    { sql: 'INSERT INTO extra_new_cards (local_date, cards) VALUES (?, ?) ON CONFLICT(local_date) DO UPDATE SET cards = cards + excluded.cards', params: [day, add] },
-  ]);
+  const p = await wordPace(db, day, cfg);
+  if (p.waiting >= cfg.pace.bankDays * p.perDay + count) return false;
+  await db.execBatch([{ sql: 'UPDATE learning_profile SET word_bank = ?, word_bank_date = ? WHERE id = 1', params: [p.waiting + count, day] }]);
   return true;
 }
 
@@ -410,6 +442,11 @@ export async function recordReview(
       params: [earned, credit.day.capped, credit.day.restedLeft, wasNew ? 1 : 0, date],
     });
     if (maxSeen === null || date > maxSeen) st.push({ sql: 'UPDATE learning_profile SET max_seen_date = ? WHERE id = 1', params: [date] });
+    // A new word met (its first recognition card, T23-02) takes one of the words waiting.
+    if (wasNew && mode === 'RECOG') {
+      const pace = await wordPace(db, date, cfg);
+      st.push({ sql: 'UPDATE learning_profile SET word_bank = ?, word_bank_date = ? WHERE id = 1', params: [Math.max(0, pace.waiting - 1), date] });
+    }
     if (earned > 0) {
       const w = await walletBalances(db);
       const added = addToWallet(w, earned, cfg.rewards);

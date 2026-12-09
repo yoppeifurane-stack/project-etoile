@@ -60,6 +60,7 @@ import { KEY_LAYER, typing, useKeyLayer, type KeyResult } from '../a11y/keys.ts'
 import { useTapAnywhere } from '../ui/tapAnywhere.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
 import type { LearningApi, TodayView } from './api.ts';
+import { learningNumbers } from './setup.ts';
 import { Feedback, GenderBadge, fmt, type Said } from './Card.tsx';
 import { POINT_ICON, Uses } from './Uses.tsx';
 import type { UsesApi } from './uses.ts';
@@ -566,6 +567,10 @@ function Study({
       {rankUp && <RankUp rank={rankUp} onClose={closeRankUp} />}
       {rank && <RankBadge rank={rank} />}
       <GoalBar goal={today.goal} />
+      <p className="learn-pace">
+        {t('learn.pace.met', { n: today.pace.met, total: today.pace.total })}
+        {today.pace.met < today.pace.total && <> · {t(today.pace.left.years === 0 ? 'learn.pace.leftMonths' : today.pace.left.months === 0 ? 'learn.pace.leftYears' : 'learn.pace.left', { y: today.pace.left.years, m: today.pace.left.months })}</>}
+      </p>
       {todayUrl && (
         <button type="button" className="learn-today-open" onClick={() => setShowToday(true)}>
           <Icon name="star" size={16} /> {t('collab.today.open')}
@@ -1121,8 +1126,14 @@ function Settings({ api, prefs, onPrefs }: { api: LearningApi; prefs: LearnPrefs
   return (
     <div className="learn-settings">
       <label>
-        {t('learn.settings.newPerDay')}{' '}
-        <input type="number" min={5} max={40} value={s.newPerDay} onChange={(e) => save({ ...s, newPerDay: Math.min(40, Math.max(5, Number(e.target.value) || 5)) })} />
+        {t('learn.settings.pace')}{' '}
+        <select value={s.paceYears} onChange={(e) => save({ ...s, paceYears: Number(e.target.value) })}>
+          {learningNumbers.pace.years.choices.map((y) => (
+            <option key={y} value={y}>
+              {t(y === learningNumbers.pace.years.default ? 'learn.settings.paceDefault' : 'learn.settings.paceYears', { n: y })}
+            </option>
+          ))}
+        </select>
       </label>
       <fieldset className="learn-modes">
         <legend>{t('learn.settings.modes')}</legend>
@@ -1175,7 +1186,7 @@ function Settings({ api, prefs, onPrefs }: { api: LearningApi; prefs: LearnPrefs
  * today's cards left; the courses' numbers are the same.
  * @see docs/02_gdd.md §17.7
  */
-export function firstCourses<C extends { readonly minutes: number; readonly recommended: boolean }>(courses: readonly C[]): C[] {
-  const short = Math.min(...courses.map((c) => c.minutes));
-  return courses.map((c) => ({ ...c, recommended: c.minutes === short }));
+export function firstCourses<C extends { readonly minutes: number; readonly recommended: boolean; readonly all?: boolean }>(courses: readonly C[]): C[] {
+  const short = Math.min(...courses.filter((c) => !c.all).map((c) => c.minutes));
+  return courses.map((c) => ({ ...c, recommended: !c.all && c.minutes === short }));
 }

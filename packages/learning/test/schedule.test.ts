@@ -5,7 +5,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CARD_STATES, dailyQueue, newCardCap, newCardMemory, rateAnswer, reviewCard, speedLines, type QueueCard, type SrsConfig } from '../src/index.ts';
+import { CARD_STATES, todaysQueue, newCardMemory, rateAnswer, reviewCard, speedLines, type QueueCard, type SrsConfig } from '../src/index.ts';
 
 const cfg = (JSON.parse(readFileSync(new URL('../../../content/learning.json', import.meta.url), 'utf8')) as { srs: SrsConfig }).srs;
 const T0 = '2027-01-01T09:00:00.000Z';
@@ -75,12 +75,6 @@ describe('the rating from the answer (docs/02 §10.3)', () => {
 describe('the day\'s queue', () => {
   const card = (cardId: number, itemId: string, mode: QueueCard['mode'], rank: number, memory = newCardMemory(T0)): QueueCard => ({ cardId, itemId, mode, rank, memory });
 
-  it('the cap is within the setting\'s range (default 15, 5–40)', () => {
-    assert.equal(newCardCap(undefined, cfg), 15);
-    assert.equal(newCardCap(1, cfg), 5);
-    assert.equal(newCardCap(100, cfg), 40);
-  });
-
   it('due cards first, then new: recognition first, other forms once the word is met', () => {
     const met = reviewCard(newCardMemory(T0), 'GOOD', T0, cfg);
     const review = { ...reviewCard(met, 'GOOD', met.due, cfg) };
@@ -93,12 +87,13 @@ describe('the day\'s queue', () => {
       card(6, 'w0', 'RECOG', 0, review),
       { ...card(7, 'w4', 'RECOG', 4), suspended: true },
     ];
-    const q = dailyQueue(cards, day(0.5), 15, 0);
+    const q = todaysQueue(cards, day(0.5), 15);
     assert.deepEqual(q.due.map((c) => c.cardId), [1]);
     assert.deepEqual(q.fresh.map((c) => c.cardId), [2, 3, 5]);
-    // Started today count against the cap.
-    assert.deepEqual(dailyQueue(cards, day(0.5), 15, 14).fresh.map((c) => c.cardId), [2]);
+    // The words waiting limit the new words only: a met word's other forms are not counted (T23-02).
+    assert.deepEqual(todaysQueue(cards, day(0.5), 1).fresh.map((c) => c.cardId), [2, 3]);
+    assert.deepEqual(todaysQueue(cards, day(0.5), 0).fresh.map((c) => c.cardId), [2]);
     // Much later, the review card is due too, oldest first.
-    assert.deepEqual(dailyQueue(cards, day(400), 15, 0).due.map((c) => c.cardId), [1, 6]);
+    assert.deepEqual(todaysQueue(cards, day(400), 15).due.map((c) => c.cardId), [1, 6]);
   });
 });

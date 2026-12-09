@@ -12,7 +12,6 @@ import { MODES, type Mode } from './types.ts';
 export interface SrsConfig {
   readonly retention: number;
   readonly maxIntervalDays: number;
-  readonly newPerDay: { readonly default: number; readonly min: number; readonly max: number };
   readonly speed: { readonly fast: number; readonly slow: number; readonly minSamples: number; readonly window: number };
 }
 
@@ -138,31 +137,3 @@ export interface QueueCard {
   readonly suspended?: boolean;
 }
 
-/** The new-card cap within the setting's range. */
-export function newCardCap(setting: number | undefined, cfg: SrsConfig): number {
-  const v = setting ?? cfg.newPerDay.default;
-  return Math.min(cfg.newPerDay.max, Math.max(cfg.newPerDay.min, Math.round(v)));
-}
-
-/**
- * Today's cards: every due card (oldest due first), then new cards up to the cap less those
- * already started today. A word's other forms open once its recognition card has been answered
- * (state no longer New): the word is met first, then practised in the other forms (**判断**).
- * New cards go by the word's rank, then the form's order (docs/02 §10.2).
- * @see docs/02 §10.3
- */
-export function dailyQueue(cards: readonly QueueCard[], now: string, cap: number, newStartedToday: number): { due: QueueCard[]; fresh: QueueCard[] } {
-  const t = Date.parse(now);
-  const live = cards.filter((c) => !c.suspended);
-  const due = live
-    .filter((c) => c.memory.state !== CARD_STATES.NEW && Date.parse(c.memory.due) <= t)
-    .sort((a, b) => Date.parse(a.memory.due) - Date.parse(b.memory.due) || a.cardId - b.cardId);
-  const met = new Set(live.filter((c) => c.mode === 'RECOG' && c.memory.state !== CARD_STATES.NEW).map((c) => c.itemId));
-  const order = (m: Mode) => MODES.indexOf(m);
-  const fresh = live
-    .filter((c) => c.memory.state === CARD_STATES.NEW && (c.mode === 'RECOG' || met.has(c.itemId)))
-    // Forms of words already met before new words.
-    .sort((a, b) => Number(a.mode === 'RECOG') - Number(b.mode === 'RECOG') || a.rank - b.rank || order(a.mode) - order(b.mode) || a.cardId - b.cardId)
-    .slice(0, Math.max(0, cap - newStartedToday));
-  return { due, fresh };
-}

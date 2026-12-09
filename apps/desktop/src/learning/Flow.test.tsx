@@ -19,9 +19,16 @@ const clock = () => new Date('2027-01-05T09:00:00.000Z');
 beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
+/** 15 new words waiting (T23-02), the day these tests were written for. */
+async function fifteenWords(api: { moment(): Promise<{ day: string }> }, db: { execBatch(s: { sql: string; params?: unknown[] }[]): Promise<void> }) {
+  const { day } = await api.moment();
+  await db.execBatch([{ sql: 'UPDATE learning_profile SET word_bank = 15, word_bank_date = ? WHERE id = 1', params: [day] }]);
+}
+
 async function open(voice: Voice = { available: async () => false, speak: async () => undefined }) {
   const store = browserSaveStore(await initSqlJs({ locateFile: (f: string) => join(dist, f) }));
   const api = learningApi(store.learning!, clock);
+  await fifteenWords(api, store.learning! as never);
   render(<Vocabulary api={api} voice={voice} time="day" />);
   // A loaded run (the whole suite) can take longer than the default second to open the save.
   await screen.findByRole('button', { name: 'ほかの学び方' }, { timeout: 5000 });

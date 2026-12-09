@@ -23,6 +23,7 @@ import {
   type Wallet,
   tailwindDraw,
   inDayMs,
+  roundLeft,
 } from '@etoile/learning';
 import {
   dayPoints,
@@ -81,6 +82,7 @@ import {
   type CollabState,
   learningCalendar,
   syncLearningCalendar,
+  wordPace,
 } from '@etoile/persistence';
 import type { CollabProposal } from '@etoile/learning';
 import { learningNumbers, prepareLearning } from './setup.ts';
@@ -117,8 +119,10 @@ export interface TodayView {
   readonly offers: readonly ModeOffer[];
   /** Today's goal: every card of today (docs/02 §10.10). */
   readonly goal: DayGoal;
-  /** The courses of the start (T18-02): 3 and 10 minutes, what each would bring, the one recommended. */
+  /** The courses of the start (T18-02): 3 and 10 minutes, what each would bring, the one recommended; then 「今日の分を全部」 (T23-02). */
   readonly courses: readonly CourseOffer[];
+  /** The new words' pace (T23-02): the built-in words met, their number, and the time left to one round at the chosen pace. */
+  readonly pace: { readonly met: number; readonly total: number; readonly years: number; readonly left: { readonly years: number; readonly months: number } };
 }
 
 /** Collab tickets and requests (T12-08). */
@@ -260,6 +264,10 @@ export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date(
         answered: p.reviews,
         offers: modeOffers(settings.modes.filter((m) => audio || !AUDIO_MODES.has(m)), cards, cfg.rewards.dailyCap - p.capped, settings.bonusStrength, cfg.rewards),
         goal: dayGoal(p.reviews, due.length + fresh.length, cfg.goal),
+        pace: await (async () => {
+          const p = await wordPace(db, day, cfg);
+          return { met: p.met, total: p.total, years: p.years, left: roundLeft(p.met, p.total, p.perDay) };
+        })(),
         courses: await (async () => {
           const ts = await topicState(db, cfg.topics);
           return courseOffers(cards, cfg.rewards.dailyCap - p.capped, settings.bonusStrength, cfg.rewards, cfg.courses, { progress: ts.progress, held: ts.held.length, perTopic: ts.perTopic, cap: ts.cap });
