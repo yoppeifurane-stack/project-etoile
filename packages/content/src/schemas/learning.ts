@@ -38,13 +38,6 @@ export const LearningSchema = z.strictObject({
     }),
     /** × for the typed forms (recall, dictation). */
     typedFactor: z.number().positive(),
-    dailyCap: z.number().positive(),
-    /** Each day without study: + perDay (up to max) on the first `first` points of the next. */
-    rested: z.strictObject({
-      perDay: z.number().min(0),
-      max: z.number().min(0),
-      first: z.number().min(0),
-    }),
     /** The wallet's cap (one kind of points since T12-19); above it, points go into étoiles at overflowRate:1. */
     walletCap: z.number().positive(),
     overflowRate: z.number().positive(),
@@ -85,7 +78,7 @@ export const LearningSchema = z.strictObject({
   tailwind: z.strictObject({
     perWeek: z.number().int().positive(),
     cap: z.number().int().positive(),
-    maxPct: z.number().min(0).max(20),
+    maxPct: z.number().min(0).max(100),
     strength: z.strictObject({ STANDARD: z.number().min(0).max(1), MODEST: z.number().min(0).max(1), DISPLAY_ONLY: z.number().min(0).max(1) }),
   }),
   /**

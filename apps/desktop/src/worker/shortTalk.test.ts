@@ -23,7 +23,7 @@ describe('the short talk (T19-04)', () => {
     let refused = 0;
     let topic = 0;
     let lastShortDay = '';
-    for (let i = 0; i < 120 && (plain < 3 || refused < 2 || topic < 2); i++) {
+    for (let i = 0; i < 120 && (plain + events < 3 || refused < 2 || topic < 2); i++) {
       const s = ((await runJob({ kind: 'stage' }, db)) as { data: StageData }).data;
       if (s.event) {
         await runJob({ kind: 'chooseEvent', ...(s.event.choices[0] ? { choice: s.event.choices[0].id } : {}) }, db);
@@ -59,7 +59,8 @@ describe('the short talk (T19-04)', () => {
         plain++;
       }
     }
-    expect(plain).toBeGreaterThan(0);
+    // Since T23-04 an action always draws an event when one can start (`actionEventChance` 1), so a
+    // plain short talk (half a talk's affinity) comes only when none can.
     expect(refused).toBeGreaterThan(0);
     expect(topic).toBeGreaterThan(0);
     expect(plain + events).toBeGreaterThan(2);

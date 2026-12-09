@@ -119,7 +119,7 @@ async function session(api: LearningApi, lib: ArtLibrary, n: number, onEnd = vi.
   const queue = [...today.due, ...today.fresh].slice(0, n);
   render(
     <ArtContext.Provider value={lib}>
-      <StudySession api={api} voice={null} data={data(4)} club={club} queue={queue} items={items} capped={today.capped} cap={today.cap} said={new Map()} onEnd={onEnd} />
+      <StudySession api={api} voice={null} data={data(4)} club={club} queue={queue} items={items} capped={today.capped} said={new Map()} onEnd={onEnd} />
     </ArtContext.Provider>,
   );
   await waitFor(() => expect(photoUrl()).not.toBe(''));

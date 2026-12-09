@@ -232,7 +232,6 @@ export function StudySession({
   queue: first,
   items,
   capped,
-  cap,
   said,
   onEnd,
 }: {
@@ -242,9 +241,8 @@ export function StudySession({
   club: Pick<ClubRef, 'colors'>;
   queue: readonly QueueCard[];
   items: ReadonlyMap<string, VocabItem>;
-  /** Today's points against the cap. */
+  /** Today's points. */
   capped: number;
-  cap: number;
   said: ReadonlyMap<string, Said>;
   onEnd: (answered: number) => void;
 }) {
@@ -392,7 +390,6 @@ export function StudySession({
                 pool={pool}
                 progress={{ at: index + 1, of: queue.length }}
                 dayPoints={points}
-                cap={cap}
                 voice={voice}
                 time={undefined}
                 autoNext={false}
@@ -475,7 +472,7 @@ export function StudyTogether({
   onDone: () => void;
 }) {
   const [data, setData] = useState<StudyData | null>(null);
-  const [run, setRun] = useState<{ data: StudyData; queue: QueueCard[]; items: Map<string, VocabItem>; capped: number; cap: number; said: ReadonlyMap<string, Said> } | null>(null);
+  const [run, setRun] = useState<{ data: StudyData; queue: QueueCard[]; items: Map<string, VocabItem>; capped: number; said: ReadonlyMap<string, Said> } | null>(null);
   const [empty, setEmpty] = useState<{ key: string; canAdd: boolean } | null>(null);
   const [note, setNote] = useState<string | null>(null);
   useEffect(() => {
@@ -491,7 +488,7 @@ export function StudyTogether({
     const queue = practice ?? [...today.due, ...today.fresh];
     if (queue.length === 0) return setEmpty({ key, canAdd: true });
     setEmpty(null);
-    setRun({ data: her, queue, items: new Map(items.map((x) => [x.id, x])), capped: today.capped, cap: today.cap, said });
+    setRun({ data: her, queue, items: new Map(items.map((x) => [x.id, x])), capped: today.capped, said });
   };
   if (run)
     return (
@@ -503,7 +500,6 @@ export function StudyTogether({
         queue={run.queue}
         items={run.items}
         capped={run.capped}
-        cap={run.cap}
         said={run.said}
         onEnd={() => {
           setRun(null);

@@ -457,7 +457,6 @@ function Study({
         pool={[...items.values()]}
         progress={{ at: session.index + 1, of: session.queue.length }}
         dayPoints={today.capped}
-        cap={today.cap}
         voice={audio ? voice : null}
         time={time}
         autoNext={prefs.autoNext}
@@ -676,7 +675,7 @@ function Study({
           <ModeButtons offers={today.offers} onStart={(m) => start('TODAY', m)} />
         </Sheet>
       )}
-      <p>{t('learn.dayWallet', { n: fmt(today.capped), cap: today.cap, pt: fmt(w.PT) })}{w.ETOILE > 0 ? `・${t('learn.etoile', { n: fmt(w.ETOILE) })}` : ''}</p>
+      <p>{t('learn.dayWallet', { n: fmt(today.capped), pt: fmt(w.PT) })}{w.ETOILE > 0 ? `・${t('learn.etoile', { n: fmt(w.ETOILE) })}` : ''}</p>
       {!audio && <p className="note">{t('learn.noVoice')}</p>}
     </div>
   );
@@ -694,7 +693,6 @@ export function QuestionView({
   pool,
   progress,
   dayPoints,
-  cap,
   voice,
   time,
   autoNext,
@@ -713,7 +711,6 @@ export function QuestionView({
   pool: readonly VocabItem[];
   progress: { at: number; of: number };
   dayPoints: number;
-  cap: number;
   voice: Voice | null;
   time: StudyTime | undefined;
   /** Next by itself 0.8 s after a right answer (a setting, T9-04). */
@@ -834,7 +831,6 @@ export function QuestionView({
   const p = q.prompt;
   // What the card brings if answered right (the reward's own calculation, before the strength).
   const worth = answerPoints({ mode: card.mode, rating: 'GOOD', wasDue: card.memory.state !== 0, wasNew: card.memory.state === 0 }, REWARDS);
-  const capLeft = cap - dayPoints;
   return (
     <div
       className={`learn-question${result ? ' answered' : ''}${compact ? ' compact' : ''}${missed ? ' missed' : ''}`}
@@ -898,8 +894,8 @@ export function QuestionView({
               </Button>
             )
           ) : (
-          <span className="learn-card-points" title={t('learn.dayPoints', { n: fmt(dayPoints), cap })}>
-            <Icon name={POINT_ICON} size={16} /> {capLeft <= 0 ? t('learn.cardCapped') : worth > 0 ? t('learn.earned', { n: fmt(Math.min(worth, capLeft)) }) : t('learn.cardPractice')}
+          <span className="learn-card-points" title={t('learn.dayPoints', { n: fmt(dayPoints) })}>
+            <Icon name={POINT_ICON} size={16} /> {worth > 0 ? t('learn.earned', { n: fmt(worth) }) : t('learn.cardPractice')}
           </span>
           )}
           {item.gender && card.mode === 'RECOG' && p.kind === 'WORD' && <GenderBadge gender={item.gender} />}

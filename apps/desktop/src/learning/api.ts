@@ -109,9 +109,8 @@ export interface LearningMoment {
 export interface TodayView {
   readonly due: readonly QueueCard[];
   readonly fresh: readonly QueueCard[];
-  /** Points counted today against the cap, and the cap. */
+  /** Today's points (before the strength; no daily cap since T23-04). */
   readonly capped: number;
-  readonly cap: number;
   readonly wallet: Wallet;
   /** Answers given today (T12-07). */
   readonly answered: number;
@@ -259,10 +258,9 @@ export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date(
         due,
         fresh,
         capped: p.capped,
-        cap: cfg.rewards.dailyCap,
         wallet: await walletBalances(db),
         answered: p.reviews,
-        offers: modeOffers(settings.modes.filter((m) => audio || !AUDIO_MODES.has(m)), cards, cfg.rewards.dailyCap - p.capped, settings.bonusStrength, cfg.rewards),
+        offers: modeOffers(settings.modes.filter((m) => audio || !AUDIO_MODES.has(m)), cards, settings.bonusStrength, cfg.rewards),
         goal: dayGoal(p.reviews, due.length + fresh.length, cfg.goal),
         pace: await (async () => {
           const p = await wordPace(db, day, cfg);
@@ -270,7 +268,7 @@ export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date(
         })(),
         courses: await (async () => {
           const ts = await topicState(db, cfg.topics);
-          return courseOffers(cards, cfg.rewards.dailyCap - p.capped, settings.bonusStrength, cfg.rewards, cfg.courses, { progress: ts.progress, held: ts.held.length, perTopic: ts.perTopic, cap: ts.cap });
+          return courseOffers(cards, settings.bonusStrength, cfg.rewards, cfg.courses, { progress: ts.progress, held: ts.held.length, perTopic: ts.perTopic, cap: ts.cap });
         })(),
       };
     },

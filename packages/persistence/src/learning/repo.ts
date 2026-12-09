@@ -233,20 +233,17 @@ export async function saveLearningSettings(db: SqlExecutor, v: LearningSettings)
   await db.execBatch([{ sql: 'UPDATE learning_profile SET settings_json = ? WHERE id = 1', params: [JSON.stringify(v)] }]);
 }
 
-/** The day's row, or a new day's counters (with its rested bonus). */
-async function dayState(db: SqlExecutor, date: string, cfg: LearningNumbers): Promise<DayState & { exists: boolean; newCards: number }> {
+/** The day's row, or a new day's counters. */
+async function dayState(db: SqlExecutor, date: string): Promise<DayState & { exists: boolean; newCards: number }> {
   const [row] = await db.query('SELECT * FROM daily_learning WHERE local_date = ?', [date]);
   if (row)
     return {
       date,
       capped: n(row['capped']),
-      restedLeft: n(row['rested_bonus_left']),
-      restedRate: n(row['rested_rate']),
       exists: true,
       newCards: n(row['new_cards']),
     };
-  const [last] = await db.query('SELECT MAX(local_date) AS d FROM daily_learning WHERE local_date < ? AND reviews > 0', [date]);
-  return { ...startDay(date, s(last?.['d']), cfg.rewards), exists: false, newCards: 0 };
+  return { ...startDay(date), exists: false, newCards: 0 };
 }
 
 /**
@@ -394,7 +391,7 @@ export interface ReviewOutcome {
 
 /**
  * Records an answer: the rating (from the verdict and the speed), the card's next date, the
- * points (capped by the day, with the rested bonus and the bonus strength), the wallet.
+ * points (× the bonus strength), the wallet.
  * One transaction. `localDate` is the device's date; the date guard applies (docs/05 §8.2).
  * @see docs/02 §10.3–10.5
  */
@@ -430,18 +427,18 @@ export async function recordReview(
     },
   ];
   if (date !== null) {
-    const day = await dayState(db, date, cfg);
+    const day = await dayState(db, date);
     const credit = creditDay(day, points, settings.bonusStrength, cfg.rewards);
     earned = credit.earned;
     if (!day.exists)
       st.push({
-        sql: 'INSERT INTO daily_learning (local_date, rested_bonus_left, rested_rate) VALUES (?, ?, ?)',
-        params: [date, day.restedLeft, day.restedRate],
+        sql: 'INSERT INTO daily_learning (local_date) VALUES (?)',
+        params: [date],
       });
     st.push({
-      sql: `UPDATE daily_learning SET points = points + ?, capped = ?, rested_bonus_left = ?, reviews = reviews + 1,
+      sql: `UPDATE daily_learning SET points = points + ?, capped = ?, reviews = reviews + 1,
               new_cards = new_cards + ? WHERE local_date = ?`,
-      params: [earned, credit.day.capped, credit.day.restedLeft, wasNew ? 1 : 0, date],
+      params: [earned, credit.day.capped, wasNew ? 1 : 0, date],
     });
     if (maxSeen === null || date > maxSeen) st.push({ sql: 'UPDATE learning_profile SET max_seen_date = ? WHERE id = 1', params: [date] });
     // A new word met (its first recognition card, T23-02) takes one of the words waiting.

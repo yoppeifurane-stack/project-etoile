@@ -181,7 +181,7 @@ export function QuickStudy({
   /** A locked scene's place: its Paris words first in a practice (T15-06). */
   spot?: string;
 }) {
-  const [cards, setCards] = useState<{ queue: QueueCard[]; items: Map<string, VocabItem>; audio: boolean; capped: number; cap: number; said: ReadonlyMap<string, Said> } | null>(null);
+  const [cards, setCards] = useState<{ queue: QueueCard[]; items: Map<string, VocabItem>; audio: boolean; capped: number; said: ReadonlyMap<string, Said> } | null>(null);
   const [index, setIndex] = useState(0);
   const [got, setGot] = useState(0);
   useEffect(() => {
@@ -197,7 +197,7 @@ export function QuickStudy({
         if (!queue.length) return onDone(true);
       }
       const said = await api.pairLines().catch(() => new Map<string, Said>());
-      setCards({ queue, items, audio, capped: today.capped, cap: today.cap, said });
+      setCards({ queue, items, audio, capped: today.capped, said });
     })().catch(() => onDone(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -221,7 +221,6 @@ export function QuickStudy({
         pool={[...cards.items.values()]}
         progress={{ at: Math.min(goal.count, got + 1), of: goal.count }}
         dayPoints={cards.capped}
-        cap={cards.cap}
         voice={cards.audio ? voice : null}
         time={undefined}
         autoNext={false}

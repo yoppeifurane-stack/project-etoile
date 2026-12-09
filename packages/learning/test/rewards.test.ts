@@ -1,5 +1,5 @@
 /**
- * T5-03: points, the daily cap, the rested bonus, the wallet, the date guard. T12-19: one kind of
+ * T5-03: points, the day (no cap since T23-04), the wallet, the date guard. T12-19: one kind of
  * points, one cap of 4,500, the old three wallets merged.
  * @see docs/02 §10.4–10.5, docs/05 §8.2
  */
@@ -27,33 +27,22 @@ describe('points of an answer (docs/02 §10.4)', () => {
 });
 
 describe('the day (docs/02 §10.5)', () => {
-  it('stops at the daily cap of 150', () => {
-    let day = startDay('2027-01-05', '2027-01-04', cfg);
+  it('no daily cap and no rested bonus (T23-04): 100 answers of 2 bring 200', () => {
+    let day = startDay('2027-01-05');
     let total = 0;
     for (let i = 0; i < 100; i++) {
       const r = creditDay(day, 2, 'STANDARD', cfg);
       day = r.day;
       total += r.earned;
     }
-    assert.equal(total, 150);
-    assert.equal(creditDay(day, 2, 'STANDARD', cfg).earned, 0);
-  });
-  it('studying yesterday gives no bonus; each missed day +25% on the first 60, up to +75%', () => {
-    assert.equal(startDay('2027-01-05', '2027-01-04', cfg).restedRate, 0);
-    assert.equal(startDay('2027-01-05', '2027-01-03', cfg).restedRate, 0.25);
-    assert.equal(startDay('2027-01-05', '2026-12-01', cfg).restedRate, 0.75);
-    assert.equal(startDay('2027-01-05', null, cfg).restedRate, 0);
-    let day = startDay('2027-01-05', '2027-01-02', cfg); // 2 days missed: +50%
-    let total = 0;
-    for (let i = 0; i < 100; i++) {
-      const r = creditDay(day, 2, 'STANDARD', cfg);
-      day = r.day;
-      total += r.earned;
-    }
-    assert.equal(total, 150 + 60 * 0.5);
+    assert.equal(total, 200);
+    assert.equal(day.capped, 200);
+    assert.deepEqual(startDay('2027-01-05'), { date: '2027-01-05', capped: 0 });
+    assert.equal('dailyCap' in cfg, false);
+    assert.equal('rested' in cfg, false);
   });
   it('the setting: MODEST halves, DISPLAY_ONLY earns nothing', () => {
-    const day = startDay('2027-01-05', '2027-01-04', cfg);
+    const day = startDay('2027-01-05');
     assert.equal(creditDay(day, 10, 'MODEST', cfg).earned, 5);
     assert.equal(creditDay(day, 10, 'DISPLAY_ONLY', cfg).earned, 0);
   });
