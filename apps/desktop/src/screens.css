@@ -3141,7 +3141,7 @@
 }
 .study-glass {
   margin-right: 22px;
-  padding: 10px;
+  padding: 8px 10px;
   border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.16);
@@ -3149,8 +3149,12 @@
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
 }
+/* T17-09: the small card over her photo — the word (and the mode's chip) and the choices 2×2, at
+   most about 40% of a portrait screen; nothing else after the answer (docs/06 §4.15). */
 .study-glass .learn-question,
 .study-glass .learn-question .learn-card {
+  gap: 6px;
+  min-height: 0;
   padding: 0;
   border: 0;
   color: #fff;
@@ -3158,46 +3162,135 @@
   box-shadow: none;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
 }
-.study-glass .learn-card .learn-word {
-  color: #fff;
+.study-glass .learn-card-head {
+  min-height: 0;
+  gap: 6px;
 }
-.study-glass .learn-question .learn-feedback {
-  color: var(--ds-ink);
-  background: rgba(255, 255, 255, 0.92);
-  text-shadow: none;
+.study-glass .learn-mode-chip {
+  min-height: 0;
+  padding: 1px 8px;
+  font-size: 0.72rem;
+}
+.study-glass .learn-prompt {
+  margin: 0;
+}
+.study-glass .learn-card .learn-word {
+  margin: 0;
+  color: #fff;
+  font-size: 1.7rem;
+  line-height: 1.2;
+}
+.study-glass .learn-translation {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+}
+.study-glass .learn-say {
+  width: 36px;
+  height: 36px;
+  min-width: 44px;
+  min-height: 44px;
+}
+.study-glass .learn-question .learn-choices.grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
 }
 .study-glass .learn-question .learn-choice {
-  min-height: 46px;
+  min-height: 44px;
+  padding: 6px 8px;
   background: rgba(255, 255, 255, 0.9);
   text-shadow: none;
 }
+.study-glass .learn-key,
 .study-glass .learn-keys {
   display: none;
 }
-.study-glass .learn-footer {
-  margin-top: 6px;
+.study-glass .learn-giveup {
+  min-height: 44px;
+  padding: 4px 12px;
+  font-size: 0.8rem;
 }
-.study-glass .learn-question.answered .learn-choice:not(.right):not(.wrong) {
-  display: none;
+.study-glass .learn-card-head {
+  align-items: center;
 }
-@media (max-width: 700px) {
-  .study-glass .learn-question .learn-choices.grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  /* After the answer the one or two left take the whole row (not a narrow column, T17-08). */
-  .study-glass .learn-question.answered .learn-choices.grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.study-glass .learn-card-head .learn-giveup {
+  margin-left: auto;
+}
+/* Writing: the field and 「確かめる」 on one row, the accents 6 to a row under them (T17-09). */
+.study-glass .learn-typed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  margin: 0;
+}
+.study-glass .learn-typed input {
+  width: 100%;
+  min-height: 44px;
+  font-size: 1.2rem;
+}
+.study-glass .learn-typed .learn-accents {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+.study-glass .learn-accents button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+}
+/* A right answer: the one picked lit green, the card stays as it was (no explanation). */
+.study-glass .learn-question.answered .learn-choice.right {
+  border-color: #2fbf71;
+  color: #0b3d22;
+  background: #c9f5dc;
+  box-shadow: 0 0 0 2px #2fbf71, 0 0 18px rgba(47, 191, 113, 0.75);
+}
+.study-glass .learn-question.answered .learn-choice:disabled {
+  opacity: 1;
+}
+.study-glass .learn-gain {
+  margin-left: auto;
+}
+/* A wrong answer: the card folds to one line of the answer (56px at most); a tap anywhere goes on. */
+.study-glass:has(.learn-question.missed) {
+  padding: 0;
+}
+.study-wrong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  max-height: 56px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 18px;
+  color: #fff;
+  background: rgba(150, 30, 60, 0.55);
+  font-weight: 800;
+  text-align: left;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+}
+.study-wrong-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 700px) and (max-height: 700px) {
   .study-glass .learn-card .learn-word {
-    font-size: 1.9rem;
+    font-size: 1.45rem;
   }
 }
 @media (min-width: 701px) {
+  /* Wide: the photo takes most of the screen; the card's panel on the right has no explanation. */
   .study-stage {
-    right: 40%;
+    right: 34%;
   }
   .study-side {
-    left: 60%;
+    left: 66%;
     justify-content: flex-start;
     background: linear-gradient(#1d1030, #2c1748);
   }
@@ -3243,43 +3336,6 @@
   position: absolute;
   top: max(14px, env(safe-area-inset-top));
   left: 14px;
-}
-.study-bubble {
-  position: absolute;
-  top: 16%;
-  left: 16px;
-  right: 34px;
-  padding: 10px 14px;
-  border-radius: 18px;
-  color: var(--ds-ink);
-  background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
-  font-weight: 700;
-  text-align: left;
-  text-shadow: none;
-}
-/* Her name before the line, apart from it (T17-08: it ran into the line). */
-.study-bubble-name {
-  margin-right: 0.6em;
-  color: var(--ds-violet-2);
-}
-@media (max-height: 700px) {
-  .study-bubble {
-    top: 64px;
-  }
-  /* A short screen after a miss (the one picked and the right one): the card is told tighter (T17-08). */
-  .study-glass .learn-question.answered .learn-choice {
-    min-height: 40px;
-    padding-block: 4px;
-  }
-  .study-glass .learn-question.answered .learn-example {
-    margin-top: 4px;
-    padding-top: 4px;
-    font-size: 0.85rem;
-  }
-  .study-glass .learn-question.answered .learn-meaning {
-    font-size: 1rem;
-  }
 }
 .study-fade {
   position: absolute;

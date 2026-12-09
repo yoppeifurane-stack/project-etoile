@@ -57,6 +57,7 @@ import type { PartnerFace } from '../ipc/protocol.ts';
 import type { SceneContext } from '@etoile/assets';
 import { director } from '../scene/director.ts';
 import { KEY_LAYER, typing, useKeyLayer, type KeyResult } from '../a11y/keys.ts';
+import { useTapAnywhere } from '../ui/tapAnywhere.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
 import type { LearningApi, TodayView } from './api.ts';
 import { Feedback, GenderBadge, fmt, type Said } from './Card.tsx';
@@ -633,6 +634,8 @@ function Study({
 
 
 const AUTO_NEXT_MS = 800;
+/** The study session's next after a right answer (T17-09, docs/02 §10.13): always, a little sooner. */
+export const STUDY_AUTO_NEXT_MS = 700;
 const SWIPE_PX = 60;
 
 export function QuestionView({
@@ -649,6 +652,7 @@ export function QuestionView({
   said,
   streak = 0,
   bare = false,
+  compact = false,
   onPaused,
   onAnswer,
   onNext,
@@ -672,6 +676,13 @@ export function QuestionView({
   streak?: number;
   /** Without its top bar (the study session has its own, T17-03). */
   bare?: boolean;
+  /**
+   * The study session's small card over her photo (T17-09, docs/02 §10.13, docs/06 §4.15): the word
+   * (and the mode's chip) and the choices only; after the answer no explanation and no 「次へ」 —
+   * a right one stays lit green and goes on by itself, a wrong one folds the card to one line of the
+   * answer that a tap anywhere (or a swipe left) takes on. Today's study never sets it.
+   */
+  compact?: boolean;
   /** A pause ended after this long (a timed session is lengthened by it). */
   onPaused: (ms: number) => void;
   onAnswer: (verdict: Verdict, ms: number, text?: string) => Promise<ReviewOutcome>;
@@ -682,7 +693,7 @@ export function QuestionView({
   const shown = useRef(performance.now());
   const [typed, setTyped] = useState('');
   const [picked, setPicked] = useState<number | null>(null);
-  const [result, setResult] = useState<{ verdict: Verdict; outcome: ReviewOutcome | null } | null>(null);
+  const [result, setResult] = useState<{ verdict: Verdict; outcome: ReviewOutcome | null; settled?: boolean } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const say = (text: string) => void voice?.speak(text).catch(() => undefined);
   useEffect(() => {
@@ -693,9 +704,9 @@ export function QuestionView({
     const ms = performance.now() - shown.current;
     setResult({ verdict, outcome: null });
     try {
-      setResult({ verdict, outcome: await onAnswer(verdict, ms, text) });
+      setResult({ verdict, outcome: await onAnswer(verdict, ms, text), settled: true });
     } catch {
-      setResult({ verdict, outcome: null });
+      setResult({ verdict, outcome: null, settled: true });
     }
   };
   const insert = (ch: string) => {
@@ -712,6 +723,8 @@ export function QuestionView({
   const nexted = useRef(false);
   const goNext = () => {
     if (!result || nexted.current) return;
+    // The study's card goes on only once the answer is scored (a missed card must come back, T17-09).
+    if (compact && !result.settled) return;
     nexted.current = true;
     onNext(result.outcome);
   };
@@ -757,11 +770,15 @@ export function QuestionView({
     return 'pass';
   });
   // Next by itself after a right answer, once the points are in (never after a wrong one).
+  // The study session always goes on by itself after a right answer, a little sooner (T17-09).
   useEffect(() => {
-    if (!autoNext || paused !== null || result?.verdict !== 'CORRECT' || !result.outcome) return;
-    const id = setTimeout(() => keys.current.goNext(), AUTO_NEXT_MS);
+    if (!(autoNext || compact) || paused !== null || result?.verdict !== 'CORRECT' || !result.outcome) return;
+    const id = setTimeout(() => keys.current.goNext(), compact ? STUDY_AUTO_NEXT_MS : AUTO_NEXT_MS);
     return () => clearTimeout(id);
-  }, [autoNext, paused, result]);
+  }, [autoNext, compact, paused, result]);
+  // The study's wrong answer: a tap anywhere on the screen goes on (never by itself, T17-09).
+  const missed = compact && result !== null && result.verdict !== 'CORRECT';
+  useTapAnywhere(missed && result?.settled === true && paused === null, () => keys.current.goNext(), result);
   // A swipe to the left after the answer is next (the iPhone).
   const touch = useRef<{ x: number; y: number } | null>(null);
   const p = q.prompt;
@@ -770,7 +787,7 @@ export function QuestionView({
   const capLeft = cap - dayPoints;
   return (
     <div
-      className={`learn-question${result ? ' answered' : ''}`}
+      className={`learn-question${result ? ' answered' : ''}${compact ? ' compact' : ''}${missed ? ' missed' : ''}`}
       onTouchStart={(e) => {
         const tch = e.touches[0];
         touch.current = tch ? { x: tch.clientX, y: tch.clientY } : null;
@@ -811,18 +828,35 @@ export function QuestionView({
         )}
       </div>
       )}
-      {!result && (
+      {(!result || (compact && !missed)) && (
       <div className={`learn-card${item.gender && card.mode !== 'GENDER' ? ` gender-${item.gender}` : ''}`}>
         <div className="learn-card-head">
           <span className="ds-chip-static learn-mode-chip">{tk(`learn.mode.${card.mode}`)}</span>
+          {compact ? (
+            // The study's card: only the points of a right answer (the small tier, T18-02), no worth
+            // line; 「わからない」 small on the chip's row (no footer row of its own).
+            result ? (
+              result.outcome &&
+              result.outcome.earned > 0 && (
+                <span className="learn-gain">
+                  <Ceremony event="points_gain" from={0} to={result.outcome.earned} silent onClose={() => undefined} />
+                </span>
+              )
+            ) : (
+              <Button variant="secondary" className="learn-giveup" disabled={card.mode === 'SOUND' && voice === null} onClick={() => void submit('WRONG')}>
+                {t('learn.giveUp')}
+              </Button>
+            )
+          ) : (
           <span className="learn-card-points" title={t('learn.dayPoints', { n: fmt(dayPoints), cap })}>
             <Icon name={POINT_ICON} size={16} /> {capLeft <= 0 ? t('learn.cardCapped') : worth > 0 ? t('learn.earned', { n: fmt(Math.min(worth, capLeft)) }) : t('learn.cardPractice')}
           </span>
+          )}
           {item.gender && card.mode === 'RECOG' && p.kind === 'WORD' && <GenderBadge gender={item.gender} />}
         </div>
         <div className="learn-prompt">
           {p.kind === 'WORD' && <p className="learn-word" lang="fr">{p.text}</p>}
-          {p.kind === 'WORD' && card.mode === 'RECOG' && (
+          {p.kind === 'WORD' && card.mode === 'RECOG' && !compact && (
             // The word's sound and kind (not in the sound and le/la questions, where they would give it away).
             <p className="learn-entry-info">
               {item.ipa && <span className="learn-ipa">/{item.ipa}/</span>}
@@ -855,8 +889,16 @@ export function QuestionView({
         )}
       </div>
       )}
-      {result && <Feedback item={item} verdict={result.verdict} outcome={result.outcome} say={voice ? say : null} said={said} />}
-      {q.answer.kind === 'CHOICE' && card.mode === 'SOUND' ? (
+      {result && !compact && <Feedback item={item} verdict={result.verdict} outcome={result.outcome} say={voice ? say : null} said={said} />}
+      {missed ? (
+        // One line of the answer at the bottom; the photo stays seen (T17-09). A tap anywhere goes on.
+        <button type="button" className="study-wrong" onClick={goNext} aria-label={`${t('study.wrongLine', { answer: withArticle(item), meaning: item.meanings[0] ?? '' })}　${t('study.tapNext')}`}>
+          <span className="study-wrong-text">{t('study.wrongLine', { answer: withArticle(item), meaning: item.meanings[0] ?? '' })}</span>
+          <span className="study-wrong-next" aria-hidden="true">
+            <Icon name="chevronRight" size={18} />
+          </span>
+        </button>
+      ) : q.answer.kind === 'CHOICE' && card.mode === 'SOUND' ? (
         <div className="learn-choices learn-sounds">
           {q.answer.choices.map((c, i) => (
             <span key={i} className={`learn-sound${result ? (i === (q.answer as { correct: number }).correct ? ' right' : picked === i ? ' wrong' : '') : ''}`}>
@@ -918,6 +960,7 @@ export function QuestionView({
           </Button>
         </form>
       )}
+      {!compact && (
       <div className="learn-footer">
         <span className="learn-keys" aria-hidden="true">
           {t(result ? 'learn.keysAfter' : q.answer.kind === 'TYPED' ? 'learn.keysTyped' : 'learn.keys')}
@@ -933,6 +976,7 @@ export function QuestionView({
           </Button>
         )}
       </div>
+      )}
       {paused !== null && (
         <div className="learn-pause" role="dialog" aria-modal="true" aria-label={t('learn.paused')}>
           <p>{t('learn.paused')}</p>

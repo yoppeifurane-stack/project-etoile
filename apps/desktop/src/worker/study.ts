@@ -7,7 +7,7 @@
  * @see docs/02_gdd.md §10.13, docs/11_art_pipeline.md §13
  */
 import { turnState, type SqlExecutor } from '@etoile/persistence';
-import { stageVariant, studyLinesFor, studyTierCap, type Appearance, type PlayerArt } from '@etoile/core';
+import { stageVariant, studyTierCap, type Appearance, type PlayerArt } from '@etoile/core';
 import type { StudyData } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { chosenOutfit, unlockedOutfits } from './costumes.ts';
@@ -72,8 +72,6 @@ export async function studyData(db: SqlExecutor, key?: string): Promise<StudyDat
         personality,
         level,
         dating,
-        // Her lines (T17-04): her stage by affinity, dating and the settings; her own lines first.
-        lines: studyLinesFor(content().studyLines, { key: c.id, personality, level, dating, romance: settings.romance, fanService: settings.fanService }),
       };
     }
   }
