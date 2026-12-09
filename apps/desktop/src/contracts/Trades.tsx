@@ -3,18 +3,22 @@
  * its reasons before sending; answer the AI clubs' proposals (one turn to answer). Draft picks
  * (T4-08) are listed under the players; in the checked sets a pick is its id negated. Each player
  * and pick is a row card that is a switch, the club a picker, the meter a bar (T12-16, docs/06 §3.2).
- * @see docs/06_ui_ux.md §4.12, §3.2, docs/02_gdd.md §7.5
+ * Reworked to the screen rules (T21-07, きまり5): values as whole points ($0.1M a year each), a club's
+ * stance as a chip, the explanation behind 「？」.
+ * @see docs/06_ui_ux.md §4.12, §3.2, §3.3, docs/02_gdd.md §7.5
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import type { TradeVerdict } from '@etoile/core';
 import type { TradeData, TradeOffer, TradeSide } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
+import { moneyM as m, shortName } from '../i18n/format.ts';
 import { tk } from '../players/parts.tsx';
-import { Explain } from '../ui/Explain.tsx';
+import { About } from '../ui/About.tsx';
 import { Button, Picker } from '../ui/controls.tsx';
-import { Item } from './OfferForm.tsx';
+import { tapProps } from '../ui/feel.ts';
 
-const m = (x: number) => t('contracts.money', { m: x.toFixed(2) });
+/** A value as points (きまり5): one point is $0.1M a year. */
+export const points = (v: number) => Math.round(v * 10);
 
 type Deal = Omit<TradeOffer, 'partner'>;
 const dealOf = (give: ReadonlySet<number>, get: ReadonlySet<number>): Deal => ({
@@ -50,7 +54,7 @@ function PickRow({
         className="ds-toggle ds-rowcard mg-pickrow"
         disabled={disabled}
         title={title}
-        onClick={onToggle}
+        {...tapProps({ onClick: onToggle, ...(disabled ? { disabled } : {}) })}
       >
         <span className="ds-rowcard-main">{children}</span>
         <span className="ds-toggle-track" aria-hidden="true">
@@ -74,11 +78,10 @@ function Side({
 }) {
   return (
     <div className="trade-side">
-      <h3>{label}</h3>
-      <p className="help">
-        {tk(`trade.mode.${side.mode}`)}
-        {side.needs.length > 0 && ` ${t('trade.needs', { groups: side.needs.join(t('list.sep')) })}`}
-      </p>
+      <h3 className="mg-side-head">
+        {label} <span className="ds-chip-static">{tk(`trade.modeShort.${side.mode}`)}</span>
+        {side.needs.length > 0 && <span className="ds-chip-static">{t('trade.needsShort', { groups: side.needs.join(t('list.sep')) })}</span>}
+      </h3>
       <ul className="ds-rowcards mg-list" aria-label={label}>
         {side.players.map((p) => (
           <PickRow
@@ -90,16 +93,13 @@ function Side({
             onToggle={() => onToggle(p.id)}
           >
             <span className="mg-row-head">
-              <span className="mg-row-name">{p.name}</span>
+              <span className="mg-row-name">{shortName(p.name)}</span>
               {p.untouchable && <span className="ds-chip-static mg-chip-warn">{t('trade.untouchableShort')}</span>}
             </span>
-            <span className="mg-meta">
-              <span className="ds-num">{p.position}</span>
-              <Item label={t('contracts.col.age')}>{p.age}</Item>
-              <Item label="OVR">{p.ovr}</Item>
-              <Item label={t('staff.col.salary')}>{m(p.salary)}</Item>
-              <Item label={t('contracts.col.left')}>{t('contracts.years', { n: p.yearsLeft })}</Item>
-              {!p.untouchable && <Item label={t('trade.col.value')}>{p.value.toFixed(1)}</Item>}
+            <span className="mg-meta ds-num">
+              <span>{p.position}</span>
+              <span>{p.ovr}</span>
+              {!p.untouchable && <span className="mg-value">{t('trade.pickValue', { v: points(p.value) })}</span>}
             </span>
           </PickRow>
         ))}
@@ -119,7 +119,7 @@ function Side({
                 <PickRow key={k.id} label={name} on={picked.has(-k.id)} onToggle={() => onToggle(-k.id)}>
                   <span className="mg-row-name">{name}</span>
                   <span className="mg-meta">
-                    <span className="mg-item">{t('trade.pickValue', { v: k.value.toFixed(1) })}</span>
+                    <span className="mg-item">{t('trade.pickValue', { v: points(k.value) })}</span>
                   </span>
                 </PickRow>
               );
@@ -179,8 +179,19 @@ export function Trades({
   const tone = ratio >= 1 ? 'ok' : ratio >= 0.9 ? 'warn' : 'low';
   return (
     <section className="trades mg-screen" aria-label={t('trade.heading')}>
-      <h2>{t('trade.heading')}</h2>
-      <p className="help">{t(data.open ? 'trade.open' : 'trade.closed')}</p>
+      <div className="mg-head">
+        <h2>{t('trade.heading')}</h2>
+        <About title={t('trade.heading')}>
+          <p className="help">{t(data.open ? 'trade.open' : 'trade.closed')}</p>
+          <p className="help">{t('trade.valueHelp', { unit: m(0.1) })}</p>
+          {(['CONTEND', 'MIDDLE', 'REBUILD'] as const).map((k) => (
+            <p key={k} className="help">
+              {tk(`trade.mode.${k}`)}
+            </p>
+          ))}
+        </About>
+      </div>
+      {!data.open && <p className="mg-note">{t('trade.closedShort')}</p>}
       {data.proposals.length > 0 && (
         <section aria-label={t('trade.proposals')}>
           <h3>{t('trade.proposals')}</h3>
@@ -197,7 +208,7 @@ export function Trades({
                   </span>
                 </span>
                 <span className="mg-actions">
-                  <Button variant="primary" onClick={() => onRespond(p.id, true)}>
+                  <Button variant="secondary" onClick={() => onRespond(p.id, true)}>
                     {t('trade.accept')}
                   </Button>
                   <Button onClick={() => onRespond(p.id, false)}>{t('trade.reject')}</Button>
@@ -238,7 +249,7 @@ export function Trades({
             <span className="mg-meter-mark" aria-hidden="true" />
           </div>
           <span className="mg-meter-text">
-            {t('trade.meterValue', { receive: meter.receive.toFixed(1), give: meter.give.toFixed(1) })} {reasons(meter)}
+            {t('trade.meterValue', { receive: points(meter.receive), give: points(meter.give) })} {reasons(meter)}
           </span>
         </div>
       )}
@@ -251,9 +262,6 @@ export function Trades({
         <Side side={data.user} picked={give} onToggle={toggle(give, setGive)} label={t('trade.give')} />
         <Side side={data.partner} picked={get} onToggle={toggle(get, setGet)} label={t('trade.get', { team: partner })} />
       </div>
-      <Explain>
-        <p className="help">{t('trade.valueHelp', { unit: m(1) })}</p>
-      </Explain>
     </section>
   );
 }

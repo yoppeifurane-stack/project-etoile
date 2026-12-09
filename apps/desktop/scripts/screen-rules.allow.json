@@ -24,7 +24,15 @@
     "match-viewer/play",
     "match-viewer/log",
     "match-halftime",
-    "match-final"
+    "match-final",
+    "CONTRACTS",
+    "CONTRACTS/FA",
+    "CONTRACTS/トレード",
+    "FINANCE",
+    "FINANCE/スタッフ",
+    "SCOUTING",
+    "SCOUTING/ドラフト",
+    "SCOUTING/新人候補"
   ],
   "allow": [
     {

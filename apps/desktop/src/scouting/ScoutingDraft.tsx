@@ -2,15 +2,20 @@
  * Scouting and the draft (T4-08, docs/06 §4.11): the scouts' targets, the prospects at each
  * information level with the user's board, and the draft day (AI picks shown one by one up to the
  * user's turn). The prospects are row cards; a scout's target is a switch and a picker (T12-16,
- * docs/06 §3.2).
- * @see docs/06_ui_ux.md §4.11, §3.2, docs/02_gdd.md §7.2–7.3
+ * docs/06 §3.2). Reworked to the screen rules (T21-07, きまり5): a prospect's row is the name, the
+ * position and the OVR range; pressed, what else the scouts know and the board's buttons; the
+ * explanations behind 「？」; the draft's 「エレーヌに任せる」 switch on the draft (docs/02 §17.6).
+ * @see docs/06_ui_ux.md §4.11, §3.2, §3.3, docs/02_gdd.md §7.2–7.3, §17.6
  */
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { rosterGroup } from '@etoile/content';
 import type { DraftData, ProspectView, ScoutTarget, ScoutingData } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
+import { shortName } from '../i18n/format.ts';
 import { tk } from '../players/parts.tsx';
-import { Explain } from '../ui/Explain.tsx';
+import { About } from '../ui/About.tsx';
+import { tapProps } from '../ui/feel.ts';
+import { DelegateSwitch } from '../screens/DelegateSwitch.tsx';
 import { Tabs } from '../ui/Tabs.tsx';
 import { Button, Picker, Segmented } from '../ui/controls.tsx';
 import { Icon } from '../ui/icons/Icon.tsx';
@@ -62,23 +67,31 @@ function ProspectList({
   label: string;
   action: (p: ProspectView) => ReactNode;
 }) {
+  const [opened, setOpened] = useState<number | null>(null);
   return (
     <ul className="ds-rowcards mg-list prospects" aria-label={label}>
       {rows.map((p) => (
-        <li key={p.id} className="ds-rowcard mg-row">
+        <li key={p.id} className={`ds-rowcard mg-row${opened === p.id ? ' open' : ''}`}>
           {p.board !== undefined && (
             <span className="mg-board ds-num" title={t('scout.col.board')}>
               {p.board}
             </span>
           )}
-          <span className="ds-rowcard-main">
+          <button type="button" className="ds-rowcard-main mg-row-open" aria-expanded={opened === p.id} {...tapProps({ onClick: () => setOpened(opened === p.id ? null : p.id) })}>
             <span className="mg-row-head">
-              <span className="mg-row-name">{p.name}</span>
+              <span className="mg-row-name">{shortName(p.name)}</span>
               {p.udfa && <span className="ds-chip-static">{t('scout.udfa')}</span>}
-              <span className="ds-chip-static ds-num">{p.level === 3 ? 'L3' : t('scout.levelNext', { level: p.level, next: p.toNext })}</span>
+              {p.level > 0 && <span className="ds-chip-static ds-num">L{p.level}</span>}
             </span>
-            <span className="mg-meta">
-              <span className="ds-num">{p.position}</span>
+            <span className="mg-meta ds-num">
+              <span>{p.position}</span>
+              <span>{ovrText(p)}</span>
+            </span>
+          </button>
+          {opened === p.id && (
+            <span className="mg-meta mg-detail">
+              {shortName(p.name) !== p.name && <span className="mg-item">{p.name}</span>}
+              {p.level < 3 && <span className="mg-item">{t('scout.levelNext', { level: p.level, next: p.toNext })}</span>}
               <Item label={t('scout.col.region')} num={false}>
                 {tk(`region.${p.region}`)}
               </Item>
@@ -101,8 +114,8 @@ function ProspectList({
                 </Item>
               )}
             </span>
-          </span>
-          <span className="mg-actions">{action(p)}</span>
+          )}
+          {opened === p.id && <span className="mg-actions">{action(p)}</span>}
         </li>
       ))}
     </ul>
@@ -119,6 +132,7 @@ export function ScoutingDraft({
   onSaveBoard,
   onDraftAdvance,
   onDraftPick,
+  delegate,
 }: {
   tab: ScoutingTab;
   onTab: (tab: ScoutingTab) => void;
@@ -128,6 +142,8 @@ export function ScoutingDraft({
   onSaveBoard: (players: readonly number[]) => Promise<void>;
   onDraftAdvance: () => Promise<number>;
   onDraftPick: (player: number) => Promise<void>;
+  /** The draft left to Hélène (T21-07): the switch on the draft. */
+  delegate?: { readonly on: boolean; readonly busy?: boolean; readonly onChange: (on: boolean) => void };
 }) {
   const [targets, setTargets] = useState<{ slot: number; target: ScoutTarget }[]>([]);
   const [group, setGroup] = useState('ALL');
@@ -168,10 +184,12 @@ export function ScoutingDraft({
     return (
       <section className="mg-screen scouting-scouts" aria-label={t('scout.tab.scouts')}>
         {tabs}
-        <h2>{t('scout.heading', { year: scouting.year })}</h2>
-        <Explain>
-          <p className="help">{t('scout.help', { sp: scouting.perScout })}</p>
-        </Explain>
+        <div className="mg-head">
+          <h2>{t('scout.heading', { year: scouting.year })}</h2>
+          <About title={t('scout.tab.scouts')}>
+            <p className="help">{t('scout.help', { sp: scouting.perScout })}</p>
+          </About>
+        </div>
         <ul className="ds-rowcards mg-list" aria-label={t('scout.tab.scouts')}>
           {targets.map((s, i) => (
             <li key={s.slot} className="ds-rowcard mg-row mg-scout">
@@ -227,10 +245,12 @@ export function ScoutingDraft({
     return (
       <section className="mg-screen scouting-prospects" aria-label={t('scout.tab.prospects')}>
         {tabs}
-        <h2>{t('scout.prospects', { year: scouting.year, n: scouting.prospects.length })}</h2>
-        <Explain>
-          <p className="help">{t('scout.levels')}</p>
-        </Explain>
+        <div className="mg-head">
+          <h2>{t('scout.prospects', { year: scouting.year, n: scouting.prospects.length })}</h2>
+          <About title={t('scout.tab.prospects')}>
+            <p className="help">{t('scout.levels')}</p>
+          </About>
+        </div>
         <Picker
           label={t('scout.filter')}
           value={group}
@@ -271,10 +291,15 @@ export function ScoutingDraft({
   return (
     <section className="mg-screen scouting-draft" aria-label={t('scout.tab.draft')}>
       {tabs}
-      <h2>{t('draft.heading', { year: d.year })}</h2>
+      <div className="mg-head">
+        <h2>{t('draft.heading', { year: d.year })}</h2>
+        <About title={t('scout.tab.draft')}>
+          <p className="help">{t('draft.notYet')}</p>
+        </About>
+      </div>
+      {delegate && <DelegateSwitch item="DRAFT" on={delegate.on} {...(delegate.busy !== undefined ? { busy: delegate.busy } : {})} onChange={delegate.onChange} />}
       {!d.live ? (
         <>
-          <p className="help">{t('draft.notYet')}</p>
           <p>{t('draft.mine', { picks: d.mine.map((k) => t('draft.round', { n: k.round })).join(t('list.sep')) })}</p>
         </>
       ) : d.done ? (

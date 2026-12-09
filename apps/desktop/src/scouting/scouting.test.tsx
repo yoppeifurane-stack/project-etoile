@@ -32,7 +32,11 @@ describe('scouting and draft screen (T4-08)', () => {
   it('saves a scout set to one prospect', async () => {
     const h = handlers();
     render(<ScoutingDraft tab="scouts" scouting={scouting} draft={null} {...h} />);
+    // The explanation behind 「？」 (きまり5).
+    expect(screen.queryByText(/毎週 20 ポイント/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'スカウト配置の説明' }));
     expect(screen.getByText(/毎週 20 ポイント/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '閉じる' }));
     // The target is a switch, the one to watch a picker (T12-16).
     const type = screen.getByRole('radiogroup', { name: 'スカウト1の担当' });
     fireEvent.click(within(type).getByRole('radio', { name: '個人' }));
@@ -51,10 +55,14 @@ describe('scouting and draft screen (T4-08)', () => {
   it('shows what each level reveals and puts a prospect on the board', async () => {
     const h = handlers();
     render(<ScoutingDraft tab="prospects" scouting={scouting} draft={null} {...h} />);
+    // A row: the name, the level, the position and the OVR range; pressed, the rest.
     expect(screen.getByText('66〜70')).toBeTruthy();
+    expect(screen.queryByText('A〜B')).toBeNull();
+    fireEvent.click(screen.getByText('M. Dubois'));
     expect(screen.getByText('A〜B')).toBeTruthy();
     expect(screen.getByText(/鉄壁/)).toBeTruthy();
     expect(screen.getByText('リーダー・晩成？')).toBeTruthy();
+    fireEvent.click(screen.getByText('Z. Okon'));
     expect(screen.getByText('L0（あと10）')).toBeTruthy();
     // Row cards (T12-16), no table; the filter is a picker.
     expect(document.querySelector('table')).toBeNull();
@@ -62,6 +70,7 @@ describe('scouting and draft screen (T4-08)', () => {
     choose('ポジション群', 'QB');
     expect(screen.getByRole('list', { name: '新人候補' }).querySelectorAll('.ds-rowcard')).toHaveLength(2);
     choose('ポジション群', 'すべて');
+    // Zara Okon's row is still open: its board button.
     fireEvent.click(screen.getByRole('button', { name: 'Zara Okonをボードに入れる' }));
     await waitFor(() => expect(h.onSaveBoard).toHaveBeenCalledWith([1, 3]));
   });
@@ -88,6 +97,7 @@ describe('scouting and draft screen (T4-08)', () => {
     rerender(<ScoutingDraft tab="draft" scouting={scouting} draft={after} {...h} />);
     expect(await screen.findByText(/2位（1巡） SEA（CHIから）：Zara Okon（QB）/)).toBeTruthy();
     expect(screen.getByText(/あなたの指名です/)).toBeTruthy();
+    fireEvent.click(screen.getByText('M. Dubois', { selector: '.mg-row-name' }));
     fireEvent.click(screen.getByRole('button', { name: 'Maëlle Duboisを指名する' }));
     await waitFor(() => expect(h.onDraftPick).toHaveBeenCalledWith(1));
   });

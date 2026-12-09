@@ -24,19 +24,31 @@ describe('contracts screen (T4-05)', () => {
     const onOffer = vi.fn(async () => counter);
     const onRelease = vi.fn(async () => {});
     render(<Contracts data={data} onOffer={onOffer} onRelease={onRelease} />);
-    expect(screen.getByText('$42.30M')).toBeTruthy();
+    // Money to $0.1M (きまり5); the cap's other figures behind 「？」.
+    expect(screen.getByText('$42.3M')).toBeTruthy();
+    expect(screen.queryByText('$164.8M')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '契約の説明' }));
+    expect(screen.getByText('$164.8M')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '閉じる' }));
     // Row cards (T12-16), no table.
     expect(document.querySelector('table, select')).toBeNull();
-    expect(screen.getByRole('list', { name: 'ロースター' }).querySelectorAll('.ds-rowcard')).toHaveLength(4);
-    expect(screen.getByText('要求 $18.50M')).toBeTruthy();
+    // Grouped by the contract's end; only the first group starts open (T21-07).
+    expect(screen.getByRole('button', { name: /来季以降も契約/ }).getAttribute('aria-expanded')).toBe('false');
+    expect(document.querySelectorAll('.ds-rowcard')).toHaveLength(2);
+    expect(screen.getByText('要求 $18.5M')).toBeTruthy();
+    // A row's actions show when it is pressed.
+    expect(screen.queryByRole('button', { name: '交渉' })).toBeNull();
+    fireEvent.click(screen.getByText('A Bell'));
     fireEvent.click(screen.getByRole('button', { name: '交渉' }));
     fireEvent.change(screen.getByLabelText('年俸（$M）'), { target: { value: '16' } });
     fireEvent.click(screen.getByRole('button', { name: 'オファー' }));
     await waitFor(() => expect(onOffer).toHaveBeenCalledWith(1, { salary: 16, years: 2, guarantee: 50 }));
-    expect(await screen.findByText('A Bellの逆提案：$17.90M・3年・保証50%')).toBeTruthy();
-    fireEvent.click(screen.getAllByRole('button', { name: '放出' })[1]!);
-    expect(screen.getByText('デッドキャップ：今季 $3.00M・来季 $3.00M')).toBeTruthy();
-    fireEvent.click(screen.getAllByRole('button', { name: '放出' })[1]!);
+    expect(await screen.findByText('A Bellの逆提案：$17.9M・3年・保証50%')).toBeTruthy();
+    fireEvent.click(screen.getByText('来季以降も契約'));
+    fireEvent.click(screen.getByText('C Dore'));
+    fireEvent.click(screen.getByRole('button', { name: '放出' }));
+    expect(screen.getByText('デッドキャップ 今季 $3.0M・来季 $3.0M')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '放出' }));
     await waitFor(() => expect(onRelease).toHaveBeenCalledWith(2));
   });
 });
@@ -47,12 +59,25 @@ describe('practice squad and the fifth-year option (T4-09)', () => {
     const onOption = vi.fn(async () => {});
     render(<Contracts data={data} onOffer={vi.fn()} onRelease={vi.fn()} onPractice={onPractice} onOption={onOption} />);
     expect(screen.getByText('47/60人・育成1/6')).toBeTruthy(); // one line on a phone (T16-03)
+    fireEvent.click(screen.getByText('来季以降も契約'));
+    fireEvent.click(screen.getByText('G Hart'));
     fireEvent.click(screen.getByRole('button', { name: 'ロースターへ' }));
     await waitFor(() => expect(onPractice).toHaveBeenCalledWith(4, false));
-    fireEvent.click(screen.getAllByRole('button', { name: '育成枠へ' })[1]!);
+    fireEvent.click(screen.getByText('E Fay'));
+    fireEvent.click(screen.getByRole('button', { name: '育成枠へ' }));
     await waitFor(() => expect(onPractice).toHaveBeenCalledWith(3, true));
-    fireEvent.click(screen.getByRole('button', { name: '5年目オプション（$7.20M・1年）' }));
+    fireEvent.click(screen.getByRole('button', { name: '5年目オプション $7.2M・1年' }));
     await waitFor(() => expect(onOption).toHaveBeenCalledWith(3));
     expect(await screen.findByText('E Fayの5年目オプションを使いました。')).toBeTruthy();
+  });
+});
+
+describe('the renewals left to Hélène on the screen (T21-07)', () => {
+  it('the switch shows the setting and changes it', () => {
+    const onChange = vi.fn();
+    render(<Contracts data={data} onOffer={vi.fn()} onRelease={vi.fn()} delegate={{ on: false, onChange }} />);
+    const her = screen.getByRole('radio', { name: 'エレーヌに任せる' });
+    fireEvent.click(her);
+    expect(onChange).toHaveBeenCalledWith(true);
   });
 });

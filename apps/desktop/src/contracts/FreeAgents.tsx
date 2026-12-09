@@ -1,28 +1,35 @@
 /**
  * Free agents (T4-06, docs/02 §7.4): the pool with each player's ask and wanted length; in O3–O4
  * the user's sealed offers (decided at the end of the turn), otherwise an answer at once. The
- * players are row cards and the controls the shared parts (T12-16, docs/06 §3.2).
- * @see docs/02_gdd.md §7.4, docs/06_ui_ux.md §3.2
+ * players are row cards and the controls the shared parts (T12-16, docs/06 §3.2). Reworked to the
+ * screen rules (T21-07, きまり5): a row is the name and a few round numbers; pressed, the offer; the
+ * explanation behind 「？」; FA's 「エレーヌに任せる」 switch on the screen (docs/02 §17.6).
+ * @see docs/02_gdd.md §7.4, §17.6, docs/06_ui_ux.md §3.2, §3.3
  */
 import { useState } from 'react';
 import type { Answer, Offer } from '@etoile/core';
 import type { FreeAgentsData } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
+import { moneyM as m } from '../i18n/format.ts';
 import { tk } from '../players/parts.tsx';
+import { About } from '../ui/About.tsx';
 import { Button } from '../ui/controls.tsx';
+import { tapProps } from '../ui/feel.ts';
+import { DelegateSwitch } from '../screens/DelegateSwitch.tsx';
 import { Item, OfferForm } from './OfferForm.tsx';
-
-const m = (x: number) => t('contracts.money', { m: x.toFixed(2) });
 
 /** The free agents screen. @see docs/02 §7.4, docs/06 §3.2 */
 export function FreeAgents({
   data,
   onOffer,
   onWithdraw,
+  delegate,
 }: {
   data: FreeAgentsData;
   onOffer: (player: number, offer: Offer) => Promise<Answer | undefined>;
   onWithdraw: (player: number) => Promise<void>;
+  /** Free agency left to Hélène (T21-07): the switch on the screen. */
+  delegate?: { readonly on: boolean; readonly busy?: boolean; readonly onChange: (on: boolean) => void };
 }) {
   const [open, setOpen] = useState<number | null>(null);
   const [offer, setOffer] = useState<Offer>({ salary: 1, years: 1, guarantee: 50 });
@@ -30,8 +37,12 @@ export function FreeAgents({
   const [error, setError] = useState<string | null>(null);
   return (
     <section className="free-agents mg-screen" aria-label={t('fa.heading')}>
-      <h2>{t('fa.heading')}</h2>
-      <p className="help">{t(data.bidding ? 'fa.bidding' : 'fa.instant')}</p>
+      <div className="mg-head">
+        <h2>{t('fa.heading')}</h2>
+        <About title={t('fa.heading')}>
+          <p className="help">{t(data.bidding ? 'fa.bidding' : 'fa.instant')}</p>
+        </About>
+      </div>
       <dl className="mg-figs ds-panel">
         <div>
           <dt>{t('contracts.space')}</dt>
@@ -42,6 +53,7 @@ export function FreeAgents({
           <dd className="ds-num">{t('fa.rosterValue', { n: data.roster, max: data.rosterMax })}</dd>
         </div>
       </dl>
+      {delegate && <DelegateSwitch item="FA" on={delegate.on} {...(delegate.busy !== undefined ? { busy: delegate.busy } : {})} onChange={delegate.onChange} />}
       {reply && (
         <p role="status" className="mg-note">
           {reply}
@@ -57,33 +69,36 @@ export function FreeAgents({
       ) : (
         <ul className="ds-rowcards mg-list" aria-label={t('fa.heading')}>
           {data.players.map((p) => (
-            <li key={p.id} className="ds-rowcard mg-row">
-              <span className="ds-rowcard-main">
-                <span className="mg-row-head">
-                  <span className="mg-row-name">{p.name}</span>
-                  {p.offer && <span className="ds-chip-static">{t('fa.pending', { m: p.offer.salary.toFixed(2), years: p.offer.years })}</span>}
-                </span>
-                <span className="mg-meta">
-                  <span className="ds-num">{p.position}</span>
-                  <Item label={t('contracts.col.age')}>{p.age}</Item>
-                  <Item label="OVR">{p.ovr}</Item>
-                  <Item label={t('fa.col.ask')}>{t('fa.askValue', { m: p.ask.toFixed(2), years: p.years })}</Item>
-                </span>
-              </span>
-              <span className="mg-actions">
-                {p.offer && <Button onClick={() => onWithdraw(p.id)}>{t('fa.withdraw')}</Button>}
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    setOpen(p.id);
+            <li key={p.id} className={`ds-rowcard mg-row${open === p.id ? ' open' : ''}`}>
+              <button
+                type="button"
+                className="ds-rowcard-main mg-row-open"
+                aria-expanded={open === p.id}
+                {...tapProps({
+                  onClick: () => {
+                    setOpen(open === p.id ? null : p.id);
                     setReply(null);
                     setError(null);
                     setOffer(p.offer ?? { salary: p.ask, years: p.years, guarantee: 50 });
-                  }}
-                >
-                  {t('contracts.offer')}
-                </Button>
-              </span>
+                  },
+                })}
+              >
+                <span className="mg-row-head">
+                  <span className="mg-row-name">{p.name}</span>
+                  {p.offer && <span className="ds-chip-static">{t('fa.pending', { m: m(p.offer.salary), years: p.offer.years })}</span>}
+                </span>
+                <span className="mg-meta ds-num">
+                  <span>{p.position}</span>
+                  <span>{p.ovr}</span>
+                  <span>{t('fa.askValue', { m: m(p.ask), years: p.years })}</span>
+                </span>
+              </button>
+              {open === p.id && (
+                <span className="mg-actions">
+                  <Item label={t('contracts.col.age')}>{p.age}</Item>
+                  {p.offer && <Button onClick={() => onWithdraw(p.id)}>{t('fa.withdraw')}</Button>}
+                </span>
+              )}
               {open === p.id && (
                 <OfferForm
                   label={t('contracts.offerOf', { name: p.name })}
@@ -101,7 +116,7 @@ export function FreeAgents({
                           : a.kind === 'COUNTER'
                             ? t('contracts.reply.COUNTER', {
                                 name: p.name,
-                                m: a.counter.salary.toFixed(2),
+                                m: m(a.counter.salary),
                                 years: a.counter.years,
                                 g: a.counter.guarantee,
                               })
