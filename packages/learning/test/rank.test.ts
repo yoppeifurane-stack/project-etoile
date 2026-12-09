@@ -60,16 +60,16 @@ describe("the forms' buttons", () => {
     { mode: 'RECALL' as const, isNew: false },
   ];
   it("each form's cards and the points if all are right (one kind of points, T12-19)", () => {
-    const o = modeOffers(['RECOG', 'RECALL', 'LISTEN'], cards, 150, 'STANDARD', json.rewards);
+    const o = modeOffers(['RECOG', 'RECALL', 'LISTEN'], cards, 'STANDARD', json.rewards);
     assert.deepEqual(o, [
       { mode: 'RECOG', cards: 2, points: 5 },
       { mode: 'RECALL', cards: 1, points: 3 },
       { mode: 'LISTEN', cards: 0, points: 0 },
     ]);
   });
-  it("cut at the day's cap left and × the bonus strength", () => {
-    assert.equal(modeOffers(['RECOG'], cards, 4, 'STANDARD', json.rewards)[0]!.points, 4);
-    assert.equal(modeOffers(['RECOG'], cards, 150, 'DISPLAY_ONLY', json.rewards)[0]!.points, 0);
+  it('× the bonus strength; no daily cap (T23-04)', () => {
+    assert.equal(modeOffers(['RECOG'], cards, 'MODEST', json.rewards)[0]!.points, 3);
+    assert.equal(modeOffers(['RECOG'], cards, 'DISPLAY_ONLY', json.rewards)[0]!.points, 0);
   });
 });
 
@@ -78,7 +78,7 @@ describe('the courses of the start (T18-02)', () => {
   const topics = { progress: 5, held: 0, perTopic: 8, cap: 6 };
   it('each course takes the first cards; its points are the answers’ own points if all are right', () => {
     const q = queue(40);
-    const [short, long] = courseOffers(q, 1000, 'STANDARD', json.rewards, json.courses, topics);
+    const [short, long] = courseOffers(q, 'STANDARD', json.rewards, json.courses, topics);
     assert.equal(short!.cards, 10);
     assert.equal(long!.cards, 30);
     const sum = (n: number) => q.slice(0, n).reduce((s, c) => s + answerPoints({ mode: c.mode, rating: 'GOOD', wasDue: !c.isNew, wasNew: c.isNew }, json.rewards), 0);
@@ -89,25 +89,25 @@ describe('the courses of the start (T18-02)', () => {
     assert.equal(long!.topics, 4);
   });
   it('the longer course is recommended from 20 cards left, else the shorter', () => {
-    assert.deepEqual(courseOffers(queue(20), 1000, 'STANDARD', json.rewards, json.courses, topics).map((c) => c.recommended), [false, true, false]);
-    assert.deepEqual(courseOffers(queue(19), 1000, 'STANDARD', json.rewards, json.courses, topics).map((c) => c.recommended), [true, false, false]);
+    assert.deepEqual(courseOffers(queue(20), 'STANDARD', json.rewards, json.courses, topics).map((c) => c.recommended), [false, true, false]);
+    assert.deepEqual(courseOffers(queue(19), 'STANDARD', json.rewards, json.courses, topics).map((c) => c.recommended), [true, false, false]);
   });
   it('「今日の分を全部」 (T23-02): every card of today, its points and topics the same way, minutes estimated', () => {
     const q = queue(120);
-    const offers = courseOffers(q, 100_000, 'STANDARD', json.rewards, json.courses, topics);
+    const offers = courseOffers(q, 'STANDARD', json.rewards, json.courses, topics);
     const all = offers.at(-1)!;
     assert.equal(all.all, true);
     assert.equal(all.cards, 120);
     assert.equal(all.minutes, 12);
     const sum = q.reduce((s, c) => s + answerPoints({ mode: c.mode, rating: 'GOOD', wasDue: !c.isNew, wasNew: c.isNew }, json.rewards), 0);
     assert.equal(all.points, Math.round(sum));
-    assert.equal(all.topics, 6, 'within the cap');
+    assert.equal(all.topics, 6, 'within the cap of the test');
   });
-  it("cut at the day's cap left, the strength, and the topics' cap; fewer cards than the course", () => {
-    const [short] = courseOffers(queue(4), 3, 'STANDARD', json.rewards, json.courses, { ...topics, held: 6 });
+  it("the strength and the topics' cap; fewer cards than the course; no daily cap (T23-04)", () => {
+    const [short] = courseOffers(queue(4), 'STANDARD', json.rewards, json.courses, { ...topics, held: 6 });
     assert.equal(short!.cards, 4);
-    assert.equal(short!.points, 3);
+    assert.equal(short!.points, Math.round(queue(4).reduce((a, c) => a + answerPoints({ mode: c.mode, rating: 'GOOD', wasDue: !c.isNew, wasNew: c.isNew }, json.rewards), 0)));
     assert.equal(short!.topics, 0);
-    assert.equal(courseOffers(queue(40), 1000, 'DISPLAY_ONLY', json.rewards, json.courses, topics)[0]!.points, 0);
+    assert.equal(courseOffers(queue(40), 'DISPLAY_ONLY', json.rewards, json.courses, topics)[0]!.points, 0);
   });
 });

@@ -82,32 +82,30 @@ export interface ModeOffer {
 
 /**
  * The forms asked, each with today's cards and the points they would bring if all were answered
- * right — the reward's own calculation (`answerPoints`), cut at what the day's cap leaves and
- * × the bonus strength. An estimate for the button only; nothing is credited here.
+ * right — the reward's own calculation (`answerPoints`) × the bonus strength. An estimate for the button only; nothing is credited here.
  * @see docs/02 §10.4, §10.10
  */
 export function modeOffers(
   modes: readonly Mode[],
   cards: readonly { readonly mode: Mode; readonly isNew: boolean }[],
-  capLeft: number,
   strength: BonusStrength,
   cfg: RewardConfig,
 ): ModeOffer[] {
   return modes.map((mode) => {
     const mine = cards.filter((c) => c.mode === mode);
-    return { mode, cards: mine.length, points: offerPoints(mine, capLeft, strength, cfg) };
+    return { mode, cards: mine.length, points: offerPoints(mine, strength, cfg) };
   });
 }
 
 /**
  * The points cards would bring if all were answered right (Good): the reward's own calculation
- * (`answerPoints`), cut at what the day's cap leaves and × the bonus strength. Shared by the forms'
+ * (`answerPoints`) × the bonus strength. Shared by the forms'
  * buttons and the courses (T18-02), so a preview is never an estimate of its own.
  * @see docs/02 §10.4
  */
-export function offerPoints(cards: readonly { readonly mode: Mode; readonly isNew: boolean }[], capLeft: number, strength: BonusStrength, cfg: RewardConfig): number {
+export function offerPoints(cards: readonly { readonly mode: Mode; readonly isNew: boolean }[], strength: BonusStrength, cfg: RewardConfig): number {
   const raw = cards.reduce((s, c) => s + answerPoints({ mode: c.mode, rating: 'GOOD', wasDue: !c.isNew, wasNew: c.isNew }, cfg), 0);
-  return Math.round(Math.min(raw, Math.max(0, capLeft)) * cfg.strength[strength]);
+  return Math.round(raw * cfg.strength[strength]);
 }
 
 /** A course of the start (T18-02): its minutes, the cards it takes and what it would bring. */
@@ -145,7 +143,6 @@ export interface CourseConfig {
  */
 export function courseOffers(
   queue: readonly { readonly mode: Mode; readonly isNew: boolean }[],
-  capLeft: number,
   strength: BonusStrength,
   cfg: RewardConfig,
   courses: CourseConfig,
@@ -155,7 +152,7 @@ export function courseOffers(
   const long = queue.length >= courses.recommendLongAt;
   const offer = (mine: typeof queue) => {
     const made = Math.floor((topics.progress + mine.length) / topics.perTopic);
-    return { cards: mine.length, points: offerPoints(mine, capLeft, strength, cfg), topics: Math.max(0, Math.min(made, topics.cap - topics.held)) };
+    return { cards: mine.length, points: offerPoints(mine, strength, cfg), topics: Math.max(0, Math.min(made, topics.cap - topics.held)) };
   };
   return [
     ...sorted.map((c, i) => ({ id: c.id, minutes: c.minutes, ...offer(queue.slice(0, c.cards)), recommended: long ? i === sorted.length - 1 : i === 0 })),

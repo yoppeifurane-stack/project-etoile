@@ -1,7 +1,8 @@
 /**
- * Rewards (T5-03): points of an answer, the daily cap, the rested bonus, the wallet (cap and
- * overflow into étoiles), the bonus strength setting and the date guard. One kind of points since
- * T12-19 (ADR-019): no exchange.
+ * Rewards (T5-03): points of an answer, the day's counter, the wallet (cap and overflow into
+ * étoiles), the bonus strength setting and the date guard. One kind of points since
+ * T12-19 (ADR-019): no exchange. No daily cap and no rested bonus since T23-04 (ADR-026): what
+ * is studied is what is earned.
  * Days are the device's local dates 'YYYY-MM-DD', given by the caller.
  * @see docs/02_gdd.md §10.4–10.5, §10.7, docs/05_balance.md §8.2
  */
@@ -15,15 +16,13 @@ export type BonusStrength = (typeof BONUS_STRENGTHS)[number];
 export interface RewardConfig {
   readonly base: Readonly<Record<SrsRating | 'NEW', number>>;
   readonly typedFactor: number;
-  readonly dailyCap: number;
-  readonly rested: { readonly perDay: number; readonly max: number; readonly first: number };
   readonly walletCap: number;
   readonly overflowRate: number;
   readonly strength: Readonly<Record<BonusStrength, number>>;
 }
 
 /**
- * The points an answer is worth before the day's cap: base × form factor, for a due or new card
+ * The points an answer is worth before the bonus strength: base × form factor, for a due or new card
  * only (an early card is free practice, 0). A new card answered right the first time is worth
  * `base.NEW`.
  * @see docs/02 §10.4
@@ -34,16 +33,11 @@ export function answerPoints(a: { mode: Mode; rating: SrsRating; wasDue: boolean
   return base * (TYPED_MODES.has(a.mode) ? cfg.typedFactor : 1);
 }
 
-const dayNumber = (d: string) => Date.parse(`${d}T00:00:00Z`) / 86_400_000;
-
 /** The day's counters (docs/08 §11 `daily_learning`). */
 export interface DayState {
   readonly date: string;
-  /** Points counted against the cap (before the rested bonus and the strength). */
+  /** The day's points before the strength (the column keeps its old name `capped`). */
   readonly capped: number;
-  /** Points of the first `rested.first` still to get the bonus, and its rate. */
-  readonly restedLeft: number;
-  readonly restedRate: number;
 }
 
 /**
@@ -58,26 +52,21 @@ export function countingDay(today: string, maxSeen: string | null, _cfg: RewardC
 }
 
 /**
- * The counters of a new study day. Each whole day without study before it adds `rested.perDay`
- * (up to `rested.max`) to the first `rested.first` points of the day.
+ * The counters of a new study day.
  * @see docs/02 §10.5
  */
-export function startDay(date: string, lastStudyDate: string | null, cfg: RewardConfig): DayState {
-  const missed = lastStudyDate === null ? 0 : Math.max(0, dayNumber(date) - dayNumber(lastStudyDate) - 1);
-  const restedRate = Math.min(cfg.rested.max, missed * cfg.rested.perDay);
-  return { date, capped: 0, restedLeft: restedRate > 0 ? cfg.rested.first : 0, restedRate };
+export function startDay(date: string): DayState {
+  return { date, capped: 0 };
 }
 
 /**
- * Credits `points` on the day: up to the daily cap, the rested bonus on top for the first
- * points, all × the bonus strength (DISPLAY_ONLY earns nothing).
- * @see docs/02 §10.5, §10.7
+ * Credits `points` on the day × the bonus strength (DISPLAY_ONLY earns nothing). No daily cap and
+ * no rested bonus since T23-04: rewards follow what is studied.
+ * @see docs/02 §10.5, §10.7, §10.14
  */
 export function creditDay(day: DayState, points: number, strength: BonusStrength, cfg: RewardConfig): { day: DayState; earned: number } {
-  const counted = Math.max(0, Math.min(points, cfg.dailyCap - day.capped));
-  const rested = Math.min(counted, day.restedLeft);
-  const earned = (counted + rested * day.restedRate) * cfg.strength[strength];
-  return { day: { ...day, capped: day.capped + counted, restedLeft: day.restedLeft - rested }, earned };
+  const counted = Math.max(0, points);
+  return { day: { ...day, capped: day.capped + counted }, earned: counted * cfg.strength[strength] };
 }
 
 export const WALLET_TYPES = [POINT, 'ETOILE'] as const;

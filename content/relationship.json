@@ -35,14 +35,14 @@
     "offseason": 0.08,
     "gameNight": 0.8
   },
-  "actionEventChance": 0.75,
+  "actionEventChance": 1,
   "lead": {
     "character": "eva",
     "stageWeight": 1,
     "openingEvent": "eva_opening"
   },
   "storyStageWeight": 5,
-  "storyBehindWeight": 0.5,
+  "storyBehindWeight": 0.75,
   "stageWeights": {},
   "minimalKinds": [
     "PRACTICE",

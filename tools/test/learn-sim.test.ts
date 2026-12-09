@@ -1,0 +1,41 @@
+/** T23-04: the learner of `pnpm learn-sim` — deterministic, the pace, every card of the day, no cap. */
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { builtinItems, runLearner, STUDY_WEEKDAYS } from '../learn-sim.ts';
+import { createLearner, type LearnerConfig } from '../lib/learner.ts';
+
+const cfg = JSON.parse(readFileSync(new URL('../../content/learning.json', import.meta.url), 'utf8')) as LearnerConfig;
+const items = builtinItems().slice(0, 600);
+
+describe('learn-sim (T23-04)', () => {
+  it('the same seed, the same run; another seed, other answers', () => {
+    const o = { days: 2, years: 1, pace: 4, right: 0.875, seed: 1, start: '2027-03-01' };
+    const a = runLearner(items, cfg, o);
+    assert.deepEqual(runLearner(items, cfg, o), a);
+    assert.notDeepEqual(runLearner(items, cfg, { ...o, seed: 2 }).rows[0]!.points, a.rows[0]!.points);
+  });
+  it('the words come at the pace: 600 words in 4 years ≈ 150 a year, studied 1, 2 or 3 days a week alike', () => {
+    for (const days of [1, 2, 3]) {
+      const r = runLearner(items, cfg, { days, years: 1, pace: 4, right: 0.875, seed: 1, start: '2027-03-01' });
+      // 14 days' worth wait at the start, then a year's share (one round in 4 years).
+      assert.ok(Math.abs(r.rows[0]!.newWords - (600 / 4 + (600 / (4 * 365)) * 14)) < 6, `${days} days: ${r.rows[0]!.newWords}`);
+      assert.equal(r.rows[0]!.sessions >= 52 * days - 1 && r.rows[0]!.sessions <= 53 * days, true);
+    }
+    assert.deepEqual(STUDY_WEEKDAYS[2], [2, 5]);
+  });
+  it('a session takes every card of the day (or the course) and earns every point: no daily cap', () => {
+    const l = createLearner(items, cfg, { years: 4, right: 1, seed: 1, start: '2027-03-01' });
+    const first = l.study('2027-03-02');
+    // 14 days' worth of new words (600 / 1460 a day), each its recognition card, right: 3 points each.
+    assert.equal(first.newWords, 5);
+    assert.equal(first.points, 15);
+    const later = l.study('2027-03-09');
+    assert.ok(later.reviews > 0 && later.fresh > later.newWords, 'reviews come, and the forms of the met words');
+    const capped = createLearner(items, cfg, { years: 1, right: 1, seed: 1, start: '2027-03-01' });
+    const r = capped.study('2027-03-02', 30);
+    assert.ok(r.reviews + r.fresh <= 30);
+    const big = createLearner(builtinItems(), cfg, { years: 1, right: 1, seed: 1, start: '2027-03-01' }).study('2027-03-02');
+    assert.ok(big.points > 150, `no cap at 150: ${big.points}`);
+  });
+});

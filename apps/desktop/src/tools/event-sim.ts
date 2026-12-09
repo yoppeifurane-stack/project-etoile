@@ -6,7 +6,7 @@
  * of the events not seen yet, and how the characters are cast.
  * Run with vite-node (the worker's content is bundled by Vite):
  *   pnpm event-sim [--seasons 3] [--seed 20270301] [--fanService 1] [--romance 1] [--partners MANY] [--venues 1] [--open 1] [--answers 0] [--right 0.8] [--workers N] [--out reports]
- *   pnpm event-sim --learn standard|low|none   (the learning models of T15-10: 50 / 20 / 0 graded right answers an in-game week)
+ *   pnpm event-sim --learn standard|low|none   (the learning models of T23-04: 2 study days a week, all their cards / 1 day, the 10-minute course / none)
  * @see docs/05_balance.md §13
  */
 import { createRequire } from 'node:module';
@@ -19,6 +19,8 @@ import { mdTable, writeReports } from '../../../../tools/lib/report.ts';
 import type { ActionData, DayData, EventView, MessageAnswer, MessageView, StageData } from '../ipc/protocol.ts';
 import learningJson from '../../../../content/learning.json';
 import { tailwindDraw } from '@etoile/learning';
+import { createLearner, type LearnerConfig } from '../../../../tools/lib/learner.ts';
+import { STUDY_WEEKDAYS, builtinItems } from '../../../../tools/learn-sim.ts';
 import { sqlJsExecutor } from '../save-slots/browser-store.ts';
 import { content } from '../worker/content.ts';
 import { setAutopilot } from '../worker/contracts.ts';
@@ -59,18 +61,22 @@ if (!(openRate >= 0 && openRate <= 1)) throw new Error('--open must be 0–1');
 const answersPerDay = Number(arg('answers', '0'));
 const rightRate = Number(arg('right', '0.8'));
 /**
- * The learning models (ADR-021, T15-10, docs/05 §13): graded right answers an in-game week, spread
- * over its days (one session a day); every `perTopic` a topic (at most `cap`), and an action costs
- * its topics (`relationship.json` topicCosts) — without them today's short talk (T19-04), else a rest. A locked scene is opened
- * on a day with study, else it becomes a letter (not read). Messages come every `every` answers.
+ * The learning models (ADR-021, ADR-026, T23-04, docs/05 §13): study days a week and the cards a
+ * study takes (`limit`; none: every card of that day). A study day (T23-03) uses all of that day's
+ * action slots (`studyDay`). The cards come from the learner of `pnpm learn-sim` (the built-in
+ * words, FSRS, the pace): its graded right answers make topics (every `perTopic`, at most `cap`)
+ * and fill the tailwind's stock; an action costs its topics (`relationship.json` topicCosts) —
+ * without them today's short talk (T19-04), else a rest. A locked scene is opened on a study day,
+ * else it becomes a letter (not read). Messages come every `every` answers.
  * Absent: the earlier runs (topics not counted; `--open`, `--answers` as given).
  */
-const LEARN_MODELS: Record<string, number> = { standard: 50, low: 20, none: 0 };
+const LEARN_MODELS: Record<string, { readonly days: number; readonly limit?: number }> = { standard: { days: 2 }, low: { days: 1, limit: 30 }, none: { days: 0 } };
 const learnArg = arg('learn', '');
 if (learnArg !== '' && !(learnArg in LEARN_MODELS)) throw new Error('--learn must be standard, low or none');
-const rightPerWeek = learnArg ? LEARN_MODELS[learnArg]! : -1;
-/** The share of the day's cards answered right (graded: Hard, Good, Easy) in the model. */
-const CARD_RIGHT = 0.85;
+const model = learnArg ? LEARN_MODELS[learnArg]! : null;
+/** -1: no model; 0: the model without study; 1: a model that studies. */
+const rightPerWeek = model === null ? -1 : model.days > 0 ? 1 : 0;
+const studyWeekdays = model ? (STUDY_WEEKDAYS[model.days] ?? []) : [];
 const out0 = arg('out', '');
 const root = resolve(dirname(new URL(import.meta.url).pathname), '../../../..');
 const out = out0 ? resolve(process.env['INIT_CWD'] ?? process.cwd(), out0) : join(root, 'reports');
@@ -141,6 +147,9 @@ interface Year {
   /** Weeks with a tailwind and the sum of their percents (T19-05). */
   tailwindWeeks: number;
   tailwindPct: number;
+  /** Study days and their cards (the learning model, T23-04). */
+  studyDays: number;
+  studyCards: number;
   short: number;
   datingStarted: number;
   lovers: number;
@@ -237,6 +246,8 @@ const topicRule = { ...learningJson.topics, perTopic: intArg('perTopic', learnin
 const costs = c.relationship.topicCosts;
 /** The model's study so far: answers, the progress to the next topic, the topics held. */
 const learn = { answers: 0, progress: 0, topics: 0, tailwind: 0 };
+/** The learner of the model (T23-04): one round in the default years, 87.5% right, by the seed. */
+const learner = model && model.days > 0 ? createLearner(builtinItems(), learningJson as unknown as LearnerConfig, { years: learningJson.pace.years.default, right: 0.875, seed: Number(seed), start: '2027-01-01' }) : null;
 /**
  * The tailwind (T19-05, docs/02 §17.2): `--tailwind PCT` tries another largest percent (tuning).
  * With the learning model, each week's practice draws from the model's stock (the standard fills it).
@@ -251,6 +262,8 @@ const pay = (action: keyof typeof costs): boolean => {
   return true;
 };
 const watched = new Set<string>();
+/** A study date of the model: its weekdays (Tue・Fri for two days, Wed for one). */
+const studyDate = (date: string) => studyWeekdays.includes(new Date(`${date}T00:00:00Z`).getUTCDay());
 const studied = new Set<string>();
 const decided = new Set<string>();
 for (;;) {
@@ -273,7 +286,7 @@ for (;;) {
       y.levels = await levels();
       y.club = await club(y.year);
     }
-    y = { year: cal.year, events: 0, byKind: new Map(), byTrigger: new Map(), seasonDays: 0, seasonEvents: 0, offDays: 0, offEvents: 0, newSeen: 0, slotMs: [], knacks: 0, confessions: 0, venues: 0, opened: 0, left: 0, messages: 0, messagesRight: 0, promisesMade: 0, promisesKept: 0, topicsGot: 0, topicsUsed: 0, short: 0, shortTalks: 0, tailwindWeeks: 0, tailwindPct: 0, club: { wins: 0, losses: 0, ovr: 0, league: 0 }, datingStarted: 0, lovers: 0, anniversaries: 0, friendship: 0, levels: new Map() };
+    y = { year: cal.year, events: 0, byKind: new Map(), byTrigger: new Map(), seasonDays: 0, seasonEvents: 0, offDays: 0, offEvents: 0, newSeen: 0, slotMs: [], knacks: 0, confessions: 0, venues: 0, opened: 0, left: 0, messages: 0, messagesRight: 0, promisesMade: 0, promisesKept: 0, topicsGot: 0, topicsUsed: 0, short: 0, shortTalks: 0, tailwindWeeks: 0, tailwindPct: 0, studyDays: 0, studyCards: 0, club: { wins: 0, losses: 0, ovr: 0, league: 0 }, datingStarted: 0, lovers: 0, anniversaries: 0, friendship: 0, levels: new Map() };
     years.push(y);
     console.log(`year ${cal.year} (${((performance.now() - t0) / 1000).toFixed(0)}s)`);
   }
@@ -299,15 +312,19 @@ for (;;) {
     let shown = 0;
     // One session a day, in the day or at night by the seed (the loop comes back to the slot after an event).
     const studySlot = unit('studySlot', cal.date) < 0.5 ? 'DAY' : 'NIGHT';
-    const studies = cal.slot === studySlot && !studied.has(cal.date);
+    const studies = model ? studyDate(cal.date) && !studied.has(cal.date) : cal.slot === studySlot && !studied.has(cal.date);
     if (studies) studied.add(cal.date);
     // The message chances of the session: every `every` answers of the day (no model), or of the
     // answers so far (the model: a week's few cards a day still reach a message now and then).
     const chances: number[] = [];
     if (studies && rightPerWeek < 0) for (let a = m.every; a <= answersPerDay; a += m.every) chances.push(a);
-    if (studies && rightPerWeek > 0) {
-      const right = rightPerWeek / 7;
-      const answers = right / CARD_RIGHT;
+    if (studies && learner) {
+      // The study day's session (T23-04): every card of the day (or the course's), from the learner.
+      const r = learner.study(cal.date, model?.limit);
+      const answers = r.reviews + r.fresh;
+      const right = r.gradedRight;
+      y.studyDays++;
+      y.studyCards += answers;
       const before = learn.answers;
       learn.answers += answers;
       for (let a = Math.floor(before / m.every) + 1; a * m.every <= learn.answers; a++) chances.push(a * m.every);
@@ -375,7 +392,10 @@ for (;;) {
     continue;
   }
   const t = performance.now();
-  if (cal.actionSlot && display === 'MINIMAL') {
+  if (learner && cal.actionSlot && studyDate(cal.date)) {
+    // A study day (T23-03): the day's other slots go to French; the game is at the next day's first slot.
+    await job<DayData>({ kind: 'studyDay' });
+  } else if (cal.actionSlot && display === 'MINIMAL') {
     // Nobody on the stage: a session (15%, as in FULL) or a rest.
     if (unit('action', cal.date, cal.slot) < 0.15 && pay('COACHING')) {
       const r = await job<ActionData>({ kind: 'stageAction', action: 'COACHING' });
@@ -518,7 +538,7 @@ const storyRows = mains.map((id) => {
 });
 const never = c.events.filter((e) => !seen.has(e.id)).map((e) => e.id);
 const romanceRows = years.map((x) => [String(x.year), String(x.confessions), String(x.datingStarted), String(x.lovers), String(x.anniversaries), String(x.friendship), String(x.venues)]);
-const topicRows = years.map((x) => [String(x.year), String(x.topicsGot), String(x.topicsUsed), String(x.shortTalks), String(x.short), String(x.tailwindWeeks), x.tailwindWeeks ? (x.tailwindPct / x.tailwindWeeks).toFixed(1) : '0']);
+const topicRows = years.map((x) => [String(x.year), String(x.topicsGot), String(x.topicsUsed), String(x.shortTalks), String(x.short), String(x.tailwindWeeks), x.tailwindWeeks ? (x.tailwindPct / x.tailwindWeeks).toFixed(1) : '0', String(x.studyDays), x.studyDays ? (x.studyCards / x.studyDays).toFixed(0) : '0']);
 const clubRows = years.map((x) => [String(x.year), `${x.club.wins}-${x.club.losses}`, x.club.ovr.toFixed(1), x.club.league.toFixed(1), (x.club.ovr - x.club.league).toFixed(1), String(x.knacks)]);
 const lockedRows = years.map((x) => [String(x.year), String(x.opened), String(x.left)]);
 const messageRows = years.map((x) => [String(x.year), String(x.messages), String(x.messagesRight), String(x.promisesMade), String(x.promisesKept)]);
@@ -533,13 +553,13 @@ const text = [
   '',
   mdTable(['year', 'events', '/day in season', '/day off-season', 'seen (cumulative)', 'not seen', ...kinds, 'p95 ms a slot'], rows),
   '',
-  '## Learning model (T15-10)',
+  '## Learning model (T15-10, T23-04)',
   '',
   rightPerWeek < 0
     ? 'No model (`--learn`): actions need no topics.'
-    : `\`--learn ${learnArg}\`: ${rightPerWeek} graded right answers an in-game week (one session a day, ${Math.round(CARD_RIGHT * 100)}% of the cards right); a topic every ${topicRule.perTopic}, at most ${topicRule.cap}; costs talk ${costs.TALK} / session ${costs.COACHING} / outing ${costs.OUTING} / intimate spot ${costs.VENUE}. Short talks: actions the GM wanted without their topics, taken as today's short talk (T19-04); rests: the rest given up for want of topics.`,
+    : `\`--learn ${learnArg}\`: ${model?.days ?? 0} study day(s) a week, ${model?.limit ? `the ${model.limit}-card course` : 'every card of the day'} (the learner of \`pnpm learn-sim\`, 87.5% right; a study day uses the day's action slots); a topic every ${topicRule.perTopic}, at most ${topicRule.cap}; costs talk ${costs.TALK} / session ${costs.COACHING} / outing ${costs.OUTING} / intimate spot ${costs.VENUE}. Short talks: actions the GM wanted without their topics, taken as today's short talk (T19-04); rests: the rest given up for want of topics.`,
   '',
-  rightPerWeek < 0 ? '' : mdTable(['year', 'topics got', 'topics used', 'short talks', 'short (rests)', 'tailwind weeks', 'tailwind % (mean)'], topicRows),
+  rightPerWeek < 0 ? '' : mdTable(['year', 'topics got', 'topics used', 'short talks', 'short (rests)', 'tailwind weeks', 'tailwind % (mean)', 'study days', 'cards / study day'], topicRows),
   '',
   '## The club (T15-10)',
   '',

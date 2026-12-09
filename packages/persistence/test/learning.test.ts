@@ -190,17 +190,18 @@ describe('learning.db', () => {
     assert.deepEqual(askedModes([]), [...DEFAULT_MODES]);
   });
 
-  it('the day stops at 150; a day back counts on the latest day; the strength setting', async () => {
+  it('no daily cap (T23-04); a day back counts on the latest day', async () => {
     const db = await learningDb();
     await installDeck(db, deck, NOW);
     await saveLearningSettings(db, { bonusStrength: 'STANDARD', paceYears: 4, modes: DEFAULT_MODES });
     const cards = await db.query(`SELECT card_id FROM vocab_cards WHERE mode = 'RECOG' ORDER BY card_id LIMIT 80`);
     let total = 0;
     for (const c of cards) total += (await recordReview(db, { cardId: Number(c['card_id']), verdict: 'CORRECT', responseMs: 2000, now: NOW, localDate: '2027-01-05' }, cfg)).earned;
-    assert.equal(total, 150);
+    assert.equal(total, 240, '80 new words right, 3 each: no cap at 150');
     const [more] = await db.query(`SELECT card_id FROM vocab_cards WHERE state = 0 AND mode = 'RECOG' LIMIT 1`);
     const back = await recordReview(db, { cardId: Number(more!['card_id']), verdict: 'CORRECT', responseMs: 2000, now: NOW, localDate: '2027-01-02' }, cfg);
-    assert.equal(back.earned, 0, 'the date put back is on the 5th, already capped');
+    assert.equal(back.earned, 3);
+    assert.deepEqual(await db.query(`SELECT local_date, points FROM daily_learning`), [{ local_date: '2027-01-05', points: 243 }], 'the date put back is on the 5th');
   });
 
 });
@@ -442,23 +443,23 @@ describe('topics (T15-01, ADR-021, docs/02 §10.12)', () => {
     const { topicState, useTopics, returnTopics, topicAnswersToGo } = await import('../src/index.ts');
     const db = await learningDb();
     await installDeck(db, deck, NOW);
-    const st = Array.from({ length: 6 }, (_, k) => ({ sql: `INSERT INTO topics (earned_at, local_date, words) VALUES (?, '2027-01-04', ?)`, params: [`2027-01-04T0${k}:00:00Z`, JSON.stringify([`w${k}`])] }));
+    const st = Array.from({ length: 12 }, (_, k) => ({ sql: `INSERT INTO topics (earned_at, local_date, words) VALUES (?, '2027-01-04', ?)`, params: [`2027-01-04T${String(k).padStart(2, '0')}:00:00Z`, JSON.stringify([`w${k}`])] }));
     await db.execBatch([...st, { sql: 'UPDATE learning_profile SET topic_progress = 4 WHERE id = 1' }]);
     const [c] = (await todaysCards(db, NOW, '2027-01-05', cfg)).fresh;
     await recordReview(db, { cardId: c!.cardId, verdict: 'CORRECT', responseMs: 2000, now: NOW, localDate: '2027-01-05' }, cfg);
     let s = await topicState(db, cfg.topics);
-    assert.equal(s.held.length, 6);
+    assert.equal(s.held.length, 12, 'the cap is 12 (T23-04)');
     assert.equal(s.progress, 4, 'held at the cap: the count stops');
     const chosen = s.held[3]!.topicId;
     const used = await useTopics(db, { count: 2, action: 'OUTING', save: 'g1', now: later(1), first: chosen }, cfg.topics);
     assert.deepEqual(used!.map((t) => t.topicId), [chosen, s.held[0]!.topicId]);
     s = await topicState(db, cfg.topics);
-    assert.equal(s.held.length, 4);
-    assert.equal(await useTopics(db, { count: 5, action: 'VENUE', save: 'g1', now: later(2) }, cfg.topics), null);
-    assert.equal((await topicState(db, cfg.topics)).held.length, 4, 'nothing used when short');
-    assert.equal(await topicAnswersToGo(db, 5, cfg.topics), 6);
+    assert.equal(s.held.length, 10);
+    assert.equal(await useTopics(db, { count: 11, action: 'VENUE', save: 'g1', now: later(2) }, cfg.topics), null);
+    assert.equal((await topicState(db, cfg.topics)).held.length, 10, 'nothing used when short');
+    assert.equal(await topicAnswersToGo(db, 11, cfg.topics), 6);
     await returnTopics(db, used!.map((t) => t.topicId));
-    assert.equal((await topicState(db, cfg.topics)).held.length, 6);
+    assert.equal((await topicState(db, cfg.topics)).held.length, 12);
     assert.deepEqual(await db.query(`SELECT used_action FROM topics WHERE topic_id = ?`, [chosen]), [{ used_action: null }]);
   });
 });
