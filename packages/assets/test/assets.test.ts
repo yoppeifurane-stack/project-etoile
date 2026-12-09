@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   parseName, allKeys, bgCandidates, bgmCandidates, resolveBg, resolveBgm, resolveOne,
-  newResolveState, markFailed, expand, sceneAssets, EMPTY_MANIFEST, sceneNeeds, allNeeds, promptFor,
-  type Prompts,
+  newResolveState, markFailed, expand, sceneAssets, EMPTY_MANIFEST, sceneNeeds, allNeeds,
   type Manifest, type Vocabulary, type Scenes, type ManifestEntry,
 } from '../src/index.ts';
 
@@ -159,7 +158,6 @@ test('scenes: patterns expand from the context and the variables', () => {
 });
 
 test('needs: every scene name, the weather ones optional, first on top', () => {
-  const prompts = JSON.parse(readFileSync(new URL('prompts.json', root), 'utf8')) as Prompts;
   const n = sceneNeeds(v, scenes);
   assert.ok(n.stage!.some((x) => x.kind === 'bg' && x.key === 'museum_evening' && !x.optional));
   assert.ok(n.stage!.some((x) => x.key === 'museum_evening_fog' && x.optional));
@@ -167,9 +165,6 @@ test('needs: every scene name, the weather ones optional, first on top', () => {
   assert.deepEqual(n.title!.filter((x) => x.kind === 'bgm').map((x) => x.key).sort(), ['title_bright', 'title_calm', 'title_warm']);
   const all = allNeeds(v, scenes);
   assert.deepEqual(all.slice(0, scenes.first.length).map((x) => x.key), [...scenes.first]);
-  for (const x of all) assert.ok(promptFor(x.kind, x.key, v, prompts).length > 50, `${x.kind} ${x.key}`);
-  assert.match(promptFor('bg', 'stadium_night_rain', v, prompts), /stadium.*at night.*rainy/);
-  assert.equal(promptFor('bg', 'nowhere_day', v, prompts), '');
 });
 
 test('the six Paris streets (ADR-020, T14-04): their own art first, else the city', () => {

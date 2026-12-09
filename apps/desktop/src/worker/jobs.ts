@@ -56,7 +56,7 @@ import { stageAction, chooseEvent } from './eventFlow.ts';
 import { setTailwind, tailwindView } from './tailwind.ts';
 import { answerPress, skipPress } from './press.ts';
 import { studyData } from './study.ts';
-import { chooseVenue, sceneCatalog, scenePromptOf, setVenuePhoto, visitVenue } from './venues.ts';
+import { chooseVenue, sceneCatalog, setVenuePhoto, visitVenue } from './venues.ts';
 import { replayEvent } from './events.ts';
 import { setKnackFocus } from './knacks.ts';
 import { stageData } from './stage.ts';
@@ -64,7 +64,7 @@ import { albumData } from './album.ts';
 import { buyCostume, setDress, wardrobeData } from './costumes.ts';
 import { partnerData, partnerSession, setLearningPartner } from './partner.ts';
 import { collabCards, collabLabels, collabSheet } from './collab.ts';
-import { memorialData, setFaceSheet, setMemorialImage, setMemorialStyle, setStageMemorial } from './memorials.ts';
+import { memorialData, setMemorialImage, setStageMemorial } from './memorials.ts';
 import { charactersData } from './characters.ts';
 import { isRealNickname, POSITIONS } from '@etoile/content';
 import {
@@ -905,8 +905,8 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'studyData', data: await studyData(db, job.character) };
     case 'setLearningPartner':
       return { kind: 'setLearningPartner', data: await setLearningPartner(db, job.character) };
-    case 'collabPrompt':
-      return { kind: 'collabPrompt', data: await collabSheet(db, job) };
+    case 'collabSheet':
+      return { kind: 'collabSheet', data: collabSheet(job) };
     case 'collabLabels':
       return { kind: 'collabLabels', data: collabLabels(job.requests) };
     case 'collabCards':
@@ -917,11 +917,6 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'memorials', data: await memorialData(db) };
     case 'setMemorialImage':
       return { kind: 'setMemorialImage', data: await setMemorialImage(db, job.id, job.hash) };
-    case 'setMemorialStyle':
-      return { kind: 'setMemorialStyle', data: await setMemorialStyle(db, job.style) };
-    case 'setFaceSheet':
-      await setFaceSheet(db, job.id, job.text);
-      return { kind: 'setFaceSheet', data: await charactersData(db) };
     case 'setStageMemorial':
       return { kind: 'setStageMemorial', data: await setStageMemorial(db, job.id) };
     case 'characters':
@@ -990,8 +985,6 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'answerMessage', data: await answerMessage(db, job.id, job.reply) };
     case 'sceneCatalog':
       return { kind: 'sceneCatalog', data: await sceneCatalog(db) };
-    case 'scenePrompt':
-      return { kind: 'scenePrompt', data: await scenePromptOf(db, job.character, job.venue, job.seed) };
     case 'setKnackFocus':
       await setKnackFocus(db, job.playerId, job.ability);
       return { kind: 'setKnackFocus', data: { ok: true } };

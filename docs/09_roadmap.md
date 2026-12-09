@@ -475,7 +475,7 @@
 
 **提案（T15-10 で見つけたもの、未着手・ユーザーの判断待ち）**
 - T15-11（提案）ストーリーの章の時期の見直し：第2話などプレシーズンだけの章（`phases: PRESEASON`）を、レギュラーシーズンにも起きるようにするか、舞台の重みで遅れているキャラを先にする。標準の学習量でも話題の制限がなくても、4年で主要16人の136章のうち115〜126章しか見られない（`05` §13 の T15-10）。
-- T2-24（提案）Legendary の人数：AI のコツを 0.1 にした後、league-sim 10年で 16.6（目標 8〜15）。理由を調べて戻す。
+- T2-24（提案）Legendary の人数：AI のコツを 0.1 にした後、league-sim 10年で 16.6（目標 8〜15）。理由を調べて戻す。→ T22-07 で済み（14.1、`docs/calibration/T22-07.md`）。
 
 ## Phase 16：遊びながらの細かい直し（ユーザーの指示、2026-12-08）
 
@@ -486,7 +486,7 @@
 | 3 | T16-03 | iPhone の細かいはみ出し（2行に折れる文字）と、小さく見える画像の直し | `06` §3 |
 
 **提案（T16-02 で見つけたもの、未着手）**
-- T16-02b（提案）画面から外したプロンプトの組み立て（core の `memorialPrompt`・`scenePrompt`・`collabPrompt`・`buildPrompt`・`teamSheet`、assets の `promptFor`、ワーカーの `scenePrompt`・`setFaceSheet`・`setMemorialStyle`）と `memorial_prompts.json` の片付け。DB の列は残す（ADR-022）。
+- T16-02b（提案）画面から外したプロンプトの組み立て（core の `memorialPrompt`・`scenePrompt`・`collabPrompt`・`buildPrompt`・`teamSheet`、assets の `promptFor`、ワーカーの `scenePrompt`・`setFaceSheet`・`setMemorialStyle`）と `memorial_prompts.json` の片付け。DB の列は残す（ADR-022）。→ T22-07 で済み。
 
 ## Phase 17：ふたりきりの勉強会（ADR-023、ユーザーとの相談 2026-12-08）✅
 

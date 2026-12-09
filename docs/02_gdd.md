@@ -1420,7 +1420,7 @@ value(OVR) = 0.75 + 34 × ((OVR - 50)/49)^2.6   [$M]   // OVR70→約4.0、80→
 - **プロローグ**（T14-08）：GM がコンコルドでシャルル・ド・ゴール空港に降りる。8区の本部はまだ家具もなく、ロワシーのクラブハウスは空っぽ（「がらんどうのクラブハウス」のパリ版）。そこで練習していたエヴァと出会う。
   - 実装：`eva_opening` の最初の場面を空港（シャルル・ド・ゴールからロワシーへ）、次の場面を練習場（ひとりで投げるエヴァ、頭上の三角翼）にした。ニューゲームの画面に一行の説明（`newGame.story`）、タイトルの副題を「パリの…」に。加盟のニュースは、球団がコンテンツのパリの球団のときだけ「ヨーロッパ初の球団」の文（`firstInEurope`。ラスベガスの古いセーブは今の文のまま）。優勝の記念絵（`BOWL`）はシャンゼリゼを凱旋門へ向かうパレード。
 - **content:lint**（T14-09）：イベント・場所・プロンプトの文に「ラスベガス・ベガス・Las Vegas・Vegas・砂漠・desert・ストリップ（地名）・カジノ・casino」が残っていたら失敗。許可の一覧（ブリーの出身、固有能力の ID と名前、撤退球団・歴史のデータ）は lint に置く。
-  - 実装の注（T14-09）：`packages/content/src/setting.ts`（`findOldSetting`）。読むのは `events/`・`characters/`・`scenes/`・`collab/`・`assets/` と `dates`・`memorial_prompts`・`costumes`・`expansion`・`partner_lines`・`tutorial`。能力（`abilities/`：ブリーの固有能力 Vegas Lights と、技の名前の「ストリップ職人」）・単語帳・リーグと歴史のデータ・`calendar.json`（古いセーブの LVE の気候 `DESERT`）は読まない。ID と大文字のコードは文ではないので見ない。英語は語の単位で（deserted は当たらない）。許可は `characters/bree.json` と、ブリーの出身にふれる6つのイベント（`bree_daily_10`・`bree_date_03`・`bree_date_07`・`bree_date_08`・`bree_story_02`・`group_mains_08`）。
+  - 実装の注（T14-09）：`packages/content/src/setting.ts`（`findOldSetting`）。読むのは `events/`・`characters/`・`scenes/`・`collab/`・`assets/` と `dates`・`costumes`・`expansion`・`partner_lines`・`tutorial`。能力（`abilities/`：ブリーの固有能力 Vegas Lights と、技の名前の「ストリップ職人」）・単語帳・リーグと歴史のデータ・`calendar.json`（古いセーブの LVE の気候 `DESERT`）は読まない。ID と大文字のコードは文ではないので見ない。英語は語の単位で（deserted は当たらない）。許可は `characters/bree.json` と、ブリーの出身にふれる6つのイベント（`bree_daily_10`・`bree_date_03`・`bree_date_07`・`bree_date_08`・`bree_story_02`・`group_mains_08`）。
 
 ## 12. 長期プレイと歴代記録
 
@@ -1583,7 +1583,7 @@ ADR-024（画面の6つのきまり、`06` §3.3）と一組。数値はすべ�
 - **実装（T19-01）**：段の進み方は `core` の純粋関数（`nextGoalTier`・`goalProgress`・`goalReward`）。数は `content/goals.json`（最初の段・3勝の数・エトワールボウルに上がる連続出場 `bowlStreak`・段ごとのご褒美 `cashM`・`popularity`）。
   - 果たしたら次の段（地区優勝で止まる）。果たせなければ同じ段。地区優勝以上の段で、プレーオフに `bowlStreak`（2）年続けて出たらエトワールボウル。続かなければ地区優勝に戻る。
   - 果たしたかは、そのときに分かる（3勝は3勝目の週、勝ち越しは負けが追いつけなくなった週か季の終わり、プレーオフと地区優勝はレギュラーシーズンの終わり、エトワールボウルは決勝）。分かった週にセーブに残し、ホームで大の格の儀式。
-  - ご褒美は年の変わり目（PO4 → O1）に入る。オーナーの資金（`teams.cash_m` に加える）、球団の人気（上限100）、記念絵の枠（`GOAL:<年>`、記念絵の場面は `memorial_prompts.json` の `GOAL`）。
+  - ご褒美は年の変わり目（PO4 → O1）に入る。オーナーの資金（`teams.cash_m` に加える）、球団の人気（上限100）、記念絵の枠（`GOAL:<年>`。場面の英文は T22-07 で `memorial_prompts.json` ごと外した）。
   - 今週の目標は、今週の試合（相手・ホームかアウェイ・あと何日）と練習の焦点（練習の計画の単位、コーチ任せは「コーチに任せる」）。セーブには持たず、予定から作る（`weekGoal`）。
   - **判断**：ご褒美の数（3勝 $3M・人気＋2 〜 エトワールボウル $12M・人気＋8）は【仮決定】。前の版のセーブは、何季目かで段を決める（1季目3勝、2季目勝ち越し…）。今日のおすすめ（`todayRecommendation`）は今のまま（試合の前日・当日がすでに②にある）。
 - **拡張球団の物語の5章**：①最弱の新球団（開幕） ②初勝利 ③ライバル（同地区の宿敵に初めて勝つ） ④プレーオフ ⑤エトワールボウル。チームの節目のイベントと記念絵（T7-11、§11.11）を章の入口にする。章に着いたら大の格の儀式と、章の絵（記念絵の枠）。
@@ -1710,4 +1710,7 @@ ADR-024（画面の6つのきまり、`06` §3.3）と一組。数値はすべ�
       - いちばん多かったのは「グラウンドでは選手とGM。」（11本）。最初の1本（bea_route_02）だけ残し、ほかはそれぞれの口調で言い換えた。
     - 口調：一人称を全キャラで数え、ニコ（「あたし」）が rival_hanna_02 で「わたし」と言っていた1か所を直した。ほかの「うち」は「うちの家族」「〜のうちに」で、一人称ではない。
     - パリの描写：ベガスの言及は、ブリーの出身（ADR-020 の許可の一覧）だけが残っている。lint のとおりで、ほかの直しはない。
+  - **実装（T22-07）**：
+    - Legendary の人数（T2-24）：FA も数え、サーモスタットの帯を 9〜12人、E→L の昇格を 5% に（`05` §7.2）。league-sim 10年で 14.1人。
+    - プロンプトの片付け（T16-02b、ADR-022）：core の `memorialPrompt`・`scenePrompt`・`collabPrompt`・`buildPrompt`・`teamSheet`、assets の `promptFor`、ワーカーのジョブ `scenePrompt`・`setFaceSheet`・`setMemorialStyle`、`content/memorial_prompts.json` と `content/assets/prompts.json` を外した。コラボのシートのジョブは `collabSheet`（ラベルだけ）。記念絵の画面のデータから `prompt`・`style` を外し、FACE SHEET の読み出しも外した。DB の列は残し、新しい記念絵の `prompt_en` は空で書く。
     - **判断**：重複は警告（エラーにしない）。今の内容では警告0。12字は【仮決定】（短い相づち「……ありがとうございます。」などは重なってよい）。

@@ -135,11 +135,6 @@ export async function useCollabTicket(
   return r ? Number(r['request_id']) : null;
 }
 
-/** Keeps a request's prompt (made when its sheet is opened, T12-09). */
-export async function setCollabPrompt(db: SqlExecutor, requestId: number, prompt: string): Promise<void> {
-  await db.execBatch([{ sql: 'UPDATE collab_requests SET prompt = ? WHERE request_id = ?', params: [prompt, requestId] }]);
-}
-
 /** Records the picture imported for a request (`art/collab/<hash>`, T12-09); null takes it off. */
 export async function setCollabArt(db: SqlExecutor, requestId: number, hash: string | null, now: string): Promise<void> {
   await db.execBatch([{ sql: 'UPDATE collab_requests SET art_hash = ?, imported_at = ? WHERE request_id = ?', params: [hash, hash ? now : null, requestId] }]);

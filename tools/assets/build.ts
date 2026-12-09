@@ -11,7 +11,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { EMPTY_MANIFEST, type Manifest, type Prompts, type Scenes, type Vocabulary } from '../../packages/assets/src/index.ts';
+import { EMPTY_MANIFEST, type Manifest, type Scenes, type Vocabulary } from '../../packages/assets/src/index.ts';
 import { hasCommand, probe, toMp3, toMp4, toWebp } from './convert.ts';
 import { TEXT, buildManifest, mb, needsAttention, outName, scanRaw, summaryMarkdown, t, todoMarkdown, OUT_EXT, type BuildResult } from './lib.ts';
 
@@ -25,7 +25,6 @@ export function buildAssets(root: string, dryRun: boolean): BuildResult {
   const read = <T>(p: string): T => JSON.parse(readFileSync(join(root, p), 'utf8')) as T;
   const v = read<Vocabulary>('content/assets/vocabulary.json');
   const scenes = read<Scenes>('content/assets/scenes.json');
-  const prompts = read<Prompts>('content/assets/prompts.json');
   const manifestPath = join(root, 'content/assets/manifest.generated.json');
   const prev = existsSync(manifestPath) ? (JSON.parse(readFileSync(manifestPath, 'utf8')) as Manifest) : EMPTY_MANIFEST;
   const publicDir = join(root, 'apps/desktop/public/assets');
@@ -82,7 +81,7 @@ export function buildAssets(root: string, dryRun: boolean): BuildResult {
   if (!dryRun) {
     writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
     mkdirSync(join(root, 'docs'), { recursive: true });
-    writeFileSync(join(root, 'docs/assets-todo.md'), todoMarkdown(manifest, v, scenes, prompts));
+    writeFileSync(join(root, 'docs/assets-todo.md'), todoMarkdown(manifest, v, scenes));
   }
   return result;
 }

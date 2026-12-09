@@ -1410,7 +1410,7 @@ export function App({
               }}
               collab={{
                 cards: async (partner, seed, recent) => (await jobs.run({ kind: 'collabCards', partner, seed, recent })).data,
-                sheet: async (r) => (await jobs.run({ kind: 'collabPrompt', ...collabKeys(r) })).data,
+                sheet: async (r) => (await jobs.run({ kind: 'collabSheet', ...collabKeys(r) })).data,
                 labels: async (rows) => (await jobs.run({ kind: 'collabLabels', requests: rows.map(collabKeys) })).data,
               }}
             />

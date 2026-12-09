@@ -4,7 +4,7 @@
  * which runs them on the SqlExecutor (Tauri `invoke`) and sends the answer back.
  * @see docs/07_tech_architecture.md §3.3
  */
-import type { CollabCard, CollabCards, CollabPromptJob, CollabSheetData } from '../worker/collab.ts';
+import type { CollabCard, CollabCards, CollabRequestKeys, CollabSheetData } from '../worker/collab.ts';
 import type { FacilityKind, FeelEvent, FocusUnit, Intensity, Menu, PartnerLineSet, StaffRole } from '@etoile/content';
 import type { Answer, DayAction, DayKind, DaySlot, Difficulty, Location, Offer, PracticePlan, TimeOfDay, TradeVerdict, Weather } from '@etoile/core';
 import type {
@@ -69,14 +69,11 @@ export type WorkerJob =
   | { readonly kind: 'setLearningPartner'; readonly character: string | null }
   /** The three cards of a collab ticket (T12-08): the recent requests come from learning.db. */
   /** A collab request's prompt (T12-09), from its stored keys. */
-  | ({ readonly kind: 'collabPrompt' } & CollabPromptJob)
-  | { readonly kind: 'collabLabels'; readonly requests: readonly CollabPromptJob[] }
+  | ({ readonly kind: 'collabSheet' } & CollabRequestKeys)
+  | { readonly kind: 'collabLabels'; readonly requests: readonly CollabRequestKeys[] }
   | { readonly kind: 'collabCards'; readonly partner: string; readonly seed: string; readonly recent: readonly { readonly guest: string; readonly scene: string }[] }
   | { readonly kind: 'partnerSession' }
   | { readonly kind: 'setMemorialImage'; readonly id: number; readonly hash: string }
-  | { readonly kind: 'setMemorialStyle'; readonly style: string }
-  /** A character's FACE SHEET (T7-17): an English face description for the prompts; empty clears it. */
-  | { readonly kind: 'setFaceSheet'; readonly id: string; readonly text: string }
   | { readonly kind: 'setStageMemorial'; readonly id: number | null }
   | { readonly kind: 'characters' }
   /** The resource screen's knacks (T22-04): the user club's knack levels. */
@@ -109,7 +106,6 @@ export type WorkerJob =
   | { readonly kind: 'drawMessage'; readonly n: number }
   | { readonly kind: 'answerMessage'; readonly id: number; readonly reply: number }
   | { readonly kind: 'sceneCatalog' }
-  | { readonly kind: 'scenePrompt'; readonly character: string; readonly venue: string; readonly seed: string }
   | { readonly kind: 'replayEvent'; readonly id: string }
   /** Points a player's knacks at an ability (none: her nearest epiphany; T6-11). */
   | { readonly kind: 'setKnackFocus'; readonly playerId: string; readonly ability?: string }
@@ -758,12 +754,10 @@ export type JobResult =
   | { readonly kind: 'buyCostume'; readonly data: { readonly ok: boolean; readonly reason?: string } }
   | { readonly kind: 'setLearningPartner'; readonly data: PartnerData }
   | { readonly kind: 'collabCards'; readonly data: CollabCards }
-  | { readonly kind: 'collabPrompt'; readonly data: CollabSheetData }
+  | { readonly kind: 'collabSheet'; readonly data: CollabSheetData }
   | { readonly kind: 'collabLabels'; readonly data: readonly CollabCard[] }
   | { readonly kind: 'partnerSession'; readonly data: { readonly data: PartnerData; readonly outcome?: EventOutcome } }
   | { readonly kind: 'setMemorialImage'; readonly data: MemorialData }
-  | { readonly kind: 'setMemorialStyle'; readonly data: MemorialData }
-  | { readonly kind: 'setFaceSheet'; readonly data: CharactersData }
   | { readonly kind: 'setStageMemorial'; readonly data: MemorialData }
   | { readonly kind: 'characters'; readonly data: CharactersData }
   | { readonly kind: 'knackSummary'; readonly levels: number; readonly players: number }
@@ -785,7 +779,6 @@ export type JobResult =
   | { readonly kind: 'drawMessage'; readonly data: MessageView | null }
   | { readonly kind: 'answerMessage'; readonly data: MessageAnswer }
   | { readonly kind: 'sceneCatalog'; readonly data: SceneCatalog }
-  | { readonly kind: 'scenePrompt'; readonly data: string }
   | { readonly kind: 'replayEvent'; readonly data: ReplayData }
   | { readonly kind: 'setKnackFocus'; readonly data: { readonly ok: true } }
   | { readonly kind: 'setSetting'; readonly data: CalendarData }
@@ -1718,13 +1711,9 @@ export interface MemorialData {
     readonly detail?: string;
     /** An event picture's title (T7-17). */
     readonly title?: string;
-    readonly prompt: string;
     /** The imported picture (art library hash). */
     readonly hash?: string;
   }[];
-  /** The user's style block (empty: the default). */
-  readonly style: string;
-  readonly defaultStyle: string;
   /** The memorial hung on the stage. */
   readonly onStage?: number;
 }
@@ -2259,8 +2248,6 @@ export const ASSISTANT_KEY = 'assistant';
 
 export interface CharactersData {
   readonly userClub: ClubRef;
-  /** The assistant GM (T9-08): her FACE SHEET in this save (her pictures are in the art library). */
-  readonly staff: { readonly faceSheet: string };
   readonly unique: readonly (CharacterPicture & {
     readonly id: string;
     readonly role: 'MAIN' | 'RIVAL';
@@ -2288,8 +2275,6 @@ export interface CharactersData {
       readonly looks: { readonly hairJa: string; readonly eyesJa: string; readonly skinJa?: string; readonly bodyJa?: string; readonly vibeJa: string };
       /** A rival's main character (her nickname). */
       readonly rivalOf?: string;
-      /** The user's FACE SHEET for her (English; T7-17), empty when unset. */
-      readonly faceSheet: string;
     };
     /** Her affinity level with the GM (1–5, T22-02), a main on the user's club. */
     readonly affinity?: number;

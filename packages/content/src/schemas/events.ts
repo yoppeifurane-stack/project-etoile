@@ -218,8 +218,8 @@ export const EventSchema = z.strictObject({
   /** The effects when there is no choice (or before the choice's). */
   effects: z.array(EffectSchema).default([]),
   /**
-   * A key intimate scene (T7-17): its picture's prompt, made like a memorial's (docs/11 §5.3), is
-   * kept in the memorial list once played. English, within the fan-service tier of the event.
+   * A key intimate scene (T7-17): kept in the memorial list once played (its picture's place; the
+   * English words are no longer turned into a prompt since T22-07).
    */
   art: z
     .strictObject({ scene: z.string().min(1), place: z.string().min(1), time: z.string().min(1) })
@@ -416,30 +416,6 @@ export const MEMORIAL_KINDS = [
 ] as const;
 export type MemorialKind = (typeof MEMORIAL_KINDS)[number];
 
-/**
- * The memorial prompts (`memorial_prompts.json`, docs/11 §5.3, T6-13), in English: the style block
- * (the user may replace it), the line of each character (the variables of `promptVars`), the
- * team's colours, the adult statement, the freedom left to the artist, and each milestone's scene.
- */
-export const MemorialPromptsSchema = z.strictObject({
-  version: z.string(),
-  style: z.string().min(1),
-  character: z.string().min(1),
-  /** A unique character's line (T7-11): `{look}` is her looks in English (`looks.en`). */
-  characterLook: z.string().min(1),
-  /** When nobody is cast (a team milestone). */
-  team: z.string().min(1),
-  colors: z.string().min(1),
-  adults: z.string().min(1),
-  freedom: z.string().min(1),
-  kinds: z.record(
-    z.enum(MEMORIAL_KINDS),
-    z.strictObject({ scene: z.string().min(1), place: z.string().min(1), time: z.string().min(1) }),
-  ),
-  /** `{detail}` of an award or a record, by its code (others are written as they are). */
-  details: z.record(z.string(), z.string()),
-});
-export type MemorialPrompts = z.infer<typeof MemorialPromptsSchema>;
 export type DateReaction = (typeof DATE_REACTIONS)[number];
 
 /**

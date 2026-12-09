@@ -5,7 +5,7 @@
  * plain scene (ADR-018: the old date spot moved here).
  * @see docs/02_gdd.md §11.13, docs/08_data_model.md §9
  */
-import { mondayOf, scenePrompt, studyTierCap, venueChoice, venueScene, venueStates, type VenueCandidate, type VenueSceneInput } from '@etoile/core';
+import { mondayOf, studyTierCap, venueChoice, venueScene, venueStates, type VenueCandidate, type VenueSceneInput } from '@etoile/core';
 import type { VenueId, VenuePlace } from '@etoile/content';
 import { parseSeed } from '@etoile/engine';
 import { turnState, type SqlExecutor } from '@etoile/persistence';
@@ -187,28 +187,6 @@ export async function venueSceneView(db: SqlExecutor): Promise<VenueSceneView | 
     ...(last ? { lastPhoto: String(last['photo_hash']) } : {}),
     visit: `${(await turnState(db)).masterSeed}|${visit.date}|${visit.slot}|${visit.id}`,
   };
-}
-
-/**
- * A scene photo's English prompt for a main and a place (docs/11 §12, T13-04): her looks and the
- * save's FACE SHEET, the place's sheet, three gestures by `seed`, the outfit, style and rules.
- * @see docs/11 §12
- */
-export async function scenePromptOf(db: SqlExecutor, character: string, venue: string, seed: string): Promise<string> {
-  const c = content().characters.find((x) => x.id === character);
-  const v = content().venues.venues.find((x) => x.id === venue);
-  if (!c || !v) throw new Error(`unknown character or place: ${character} ${venue}`);
-  const [face] = await db.query('SELECT value FROM game_settings WHERE key = ?', [`faceSheet:${character}`]);
-  const faceSheet = face?.['value'] === undefined || face['value'] === null ? undefined : String(face['value']);
-  return scenePrompt({
-    name: `${c.firstName} ${c.lastName}`,
-    position: c.position,
-    looks: c.looks.en ?? '',
-    faceSheet,
-    place: { ...v.photo, tier: v.tier },
-    shared: content().venues.photo,
-    seed,
-  });
 }
 
 /** Records the photo the waiting scene shows (docs/08 §9 `photo_hash`; chosen on screen from art.db). */

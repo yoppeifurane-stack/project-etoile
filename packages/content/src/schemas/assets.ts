@@ -55,20 +55,6 @@ export const AssetScenesSchema = z.strictObject({
 });
 export type AssetScenes = z.infer<typeof AssetScenesSchema>;
 
-const PromptKind = z
-  .strictObject({ template: z.string().min(1) })
-  .catchall(z.record(z.string(), z.string()));
-
-/** `content/assets/prompts.json`: the prompt templates of the missing assets (English). §8 */
-export const AssetPromptsSchema = z.strictObject({
-  version: z.string(),
-  bg: PromptKind,
-  bgm: PromptKind,
-  jingle: PromptKind,
-  fx: PromptKind,
-});
-export type AssetPrompts = z.infer<typeof AssetPromptsSchema>;
-
 const Entry = z.strictObject({
   file: z.string(),
   bytes: z.number().int().nonnegative(),

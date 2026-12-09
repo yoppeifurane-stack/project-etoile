@@ -7,13 +7,12 @@ import { join } from 'node:path';
 import { buildAssets } from '../assets/build.ts';
 import { hasCommand } from '../assets/convert.ts';
 import { scanRaw, todoMarkdown, summaryMarkdown, needsAttention } from '../assets/lib.ts';
-import { EMPTY_MANIFEST, type Manifest, type Prompts, type Scenes, type Vocabulary } from '../../packages/assets/src/index.ts';
+import { EMPTY_MANIFEST, type Manifest, type Scenes, type Vocabulary } from '../../packages/assets/src/index.ts';
 
 const repo = new URL('../../', import.meta.url).pathname;
 const content = (f: string): unknown => JSON.parse(readFileSync(join(repo, 'content/assets', f), 'utf8'));
 const v = content('vocabulary.json') as Vocabulary;
 const scenes = content('scenes.json') as Scenes;
-const prompts = content('prompts.json') as Prompts;
 const tools = ['ffmpeg', 'ffprobe', 'cwebp'].every(hasCommand);
 
 function tempRoot(): string {
@@ -41,13 +40,13 @@ test('scan: good names, bad names with suggestions, duplicates, ignored files', 
 });
 
 test('todo: the first ten on top, then required, then the weather variants', () => {
-  const md = todoMarkdown(EMPTY_MANIFEST, v, scenes, prompts);
+  const md = todoMarkdown(EMPTY_MANIFEST, v, scenes);
   const firstSection = md.slice(md.indexOf('## '), md.indexOf('## ', md.indexOf('## ') + 3));
   for (const k of scenes.first) assert.ok(firstSection.includes(`\`${k}\``), k);
   assert.ok(md.includes('`stadium_night_rain`'));
-  assert.ok(md.includes('No people, no text, no logos'));
+  assert.ok(!md.includes('Prompt'));
   const m: Manifest = { ...EMPTY_MANIFEST, bg: { office_day: [{ file: 'bg/office_day.webp', bytes: 1 }] } };
-  assert.ok(!todoMarkdown(m, v, scenes, prompts).includes('| `office_day` |'));
+  assert.ok(!todoMarkdown(m, v, scenes).includes('| `office_day` |'));
 });
 
 test('dry run: portrait names and `_wide` names read, nothing converted (AS-12)', () => {
@@ -63,14 +62,13 @@ test('dry run: portrait names and `_wide` names read, nothing converted (AS-12)'
   }
 });
 
-test('todo: the backgrounds are portrait; the landscape ones are optional, last (AS-12)', () => {
-  const md = todoMarkdown(EMPTY_MANIFEST, v, scenes, prompts);
+test('todo: the landscape backgrounds are optional, last (AS-12)', () => {
+  const md = todoMarkdown(EMPTY_MANIFEST, v, scenes);
   const wide = md.slice(md.lastIndexOf('## '));
-  assert.ok(wide.includes('`office_day_wide`') && wide.includes('Widescreen 16:9'));
-  assert.ok(md.slice(0, md.lastIndexOf('## ')).includes('vertical 2:3 portrait'));
-  assert.ok(!md.slice(0, md.lastIndexOf('## ')).includes('Widescreen'));
+  assert.ok(wide.includes('`office_day_wide`'));
+  assert.ok(!md.slice(0, md.lastIndexOf('## ')).includes('_wide`'));
   const m: Manifest = { ...EMPTY_MANIFEST, bg: { office_day: [{ file: 'bg/office_day_wide.webp', bytes: 1, orientation: 'landscape' }] } };
-  const md2 = todoMarkdown(m, v, scenes, prompts);
+  const md2 = todoMarkdown(m, v, scenes);
   assert.ok(!md2.includes('`office_day_wide`'));
 });
 

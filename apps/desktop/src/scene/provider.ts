@@ -8,12 +8,11 @@
 import {
   bgCandidates, newResolveState, markFailed, parseName, resolveBg, resolveBgm, resolveOne,
   withUserAssets,
-  type BgResult, type BgmResult, type UserAssetRow, type UserAssetUrl, type Orientation, type Manifest, type ManifestEntry, type Prompts, type ResolveState, type Scenes, type Vocabulary,
+  type BgResult, type BgmResult, type UserAssetRow, type UserAssetUrl, type Orientation, type Manifest, type ManifestEntry, type ResolveState, type Scenes, type Vocabulary,
 } from '@etoile/assets';
 import manifestJson from '../../../../content/assets/manifest.generated.json';
 import vocabularyJson from '../../../../content/assets/vocabulary.json';
 import scenesJson from '../../../../content/assets/scenes.json';
-import promptsJson from '../../../../content/assets/prompts.json';
 
 export class AssetProvider {
   /** The bundled manifest joined with the imported assets (`setUserAssets`). */
@@ -24,7 +23,6 @@ export class AssetProvider {
   user: readonly UserAssetRow[] = [];
   readonly vocabulary: Vocabulary;
   readonly scenes: Scenes;
-  readonly prompts: Prompts;
   /** Where `public/assets/` is served (the app's own origin). */
   readonly base: string;
   readonly state: ResolveState = newResolveState();
@@ -36,7 +34,6 @@ export class AssetProvider {
     this.manifest = this.standard;
     this.vocabulary = vocabularyJson as unknown as Vocabulary;
     this.scenes = scenesJson as unknown as Scenes;
-    this.prompts = promptsJson as unknown as Prompts;
     this.base = opts.base ?? `${import.meta.env.BASE_URL ?? '/'}assets/`;
   }
 

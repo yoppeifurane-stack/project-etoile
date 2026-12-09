@@ -649,7 +649,10 @@ export async function startersMean(db: SqlExecutor): Promise<number> {
 
 /**
  * The league's ability holders (docs/04 §12.3, docs/05 §7.2): % of the rostered players holding a
- * Legendary / an Elite, and positive abilities a starter (first on a depth chart).
+ * Legendary / an Elite, and positive abilities a starter (first on a depth chart). The number of
+ * Legendary holders (D-20) counts the free agents too (T22-07, T2-24): in the off-season the
+ * veterans between contracts are still the league's, and leaving them out read the count low at
+ * the promotions (O1) and the draft, where the thermostat then doubled the rate.
  * @see docs/05 §7.2
  */
 export async function leagueAbilityShares(db: SqlExecutor): Promise<LeagueAbilityShares> {
@@ -659,7 +662,10 @@ export async function leagueAbilityShares(db: SqlExecutor): Promise<LeagueAbilit
           starters AS (SELECT DISTINCT d.player_id FROM depth_charts d JOIN roster USING (player_id) WHERE d.depth = 1)
      SELECT (SELECT COUNT(*) FROM roster) AS n, (SELECT COUNT(*) FROM starters) AS s,
             (SELECT json_group_array(json_array(player_id, ability_id)) FROM held) AS held,
-            (SELECT json_group_array(player_id) FROM starters) AS st`,
+            (SELECT json_group_array(player_id) FROM starters) AS st,
+            (SELECT json_group_array(pa.player_id) FROM player_abilities pa JOIN players p USING (player_id)
+              WHERE p.status IN ('ACTIVE', 'FA') AND pa.ability_id IN (SELECT value FROM json_each(?))) AS legend`,
+    [JSON.stringify(content().abilities.filter((a) => a.rarity === 'LEGENDARY').map((a) => a.id))],
   );
   const rarity = new Map(content().abilities.map((a) => [a.id, a.rarity] as const));
   const held = JSON.parse(String(r!['held'])) as [number, string][];
@@ -668,7 +674,7 @@ export async function leagueAbilityShares(db: SqlExecutor): Promise<LeagueAbilit
   const holders = (x: string) => new Set(held.filter(([, id]) => rarity.get(id) === x).map(([p]) => p)).size;
   const positives = held.filter(([p, id]) => starters.has(p) && rarity.get(id) !== 'NEGATIVE').length;
   return {
-    legendaryCount: holders('LEGENDARY'),
+    legendaryCount: new Set(JSON.parse(String(r!['legend'])) as number[]).size,
     legendaryPct: (100 * holders('LEGENDARY')) / n,
     elitePct: (100 * holders('ELITE')) / n,
     rarePct: (100 * holders('RARE')) / n,

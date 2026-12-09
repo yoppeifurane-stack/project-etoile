@@ -13,7 +13,7 @@ import type { RefIssue } from './refs.ts';
 export const OLD_SETTING_WORDS = ['ラスベガス', 'ベガス', '砂漠', 'ストリップ', 'カジノ', 'Las Vegas', 'Vegas', 'desert', 'casino'] as const;
 
 /** Folders and files the check reads (events, places, prompts, characters). */
-const SCANNED = /^(events|characters|scenes|collab|assets)\/|^(dates|memorial_prompts|costumes|expansion|partner_lines|tutorial)\.json$/;
+const SCANNED = /^(events|characters|scenes|collab|assets)\/|^(dates|costumes|expansion|partner_lines|tutorial)\.json$/;
 
 /** Allowed mentions: Bree's origin (T14-05 kept them on purpose), and the whole of her character file. */
 export const OLD_SETTING_ALLOWED = {

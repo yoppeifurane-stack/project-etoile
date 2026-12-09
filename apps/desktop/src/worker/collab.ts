@@ -5,9 +5,8 @@
  * @see docs/02_gdd.md §10.11
  */
 import { collabProposals, type CollabMain, type CollabProposal } from '@etoile/learning';
-import { clubArt, leagueClubs, playerBios, type SqlExecutor } from '@etoile/persistence';
+import { clubArt, playerBios, type SqlExecutor } from '@etoile/persistence';
 import type { MatchFace } from '../ipc/protocol.ts';
-import { collabPrompt } from '@etoile/core';
 import { content } from './content.ts';
 import { eventSettings } from './events.ts';
 
@@ -107,8 +106,8 @@ export async function collabCards(
   return { fanService, cards: labelCards(cards), ...(faces ? { faces } : {}) };
 }
 
-/** What a request's prompt is made from (the stored request's keys). */
-export interface CollabPromptJob {
+/** A stored request's keys (its picture's materials). */
+export interface CollabRequestKeys {
   readonly partner: string;
   readonly guest: string;
   readonly scene: string;
@@ -119,61 +118,20 @@ export interface CollabPromptJob {
   readonly fanService: number;
 }
 
-async function setting(db: SqlExecutor, key: string): Promise<string | undefined> {
-  const [r] = await db.query('SELECT value FROM game_settings WHERE key = ?', [key]);
-  const v = r?.['value'];
-  return v === undefined || v === null ? undefined : String(v);
-}
-
-/**
- * A request's English prompt (docs/11 §11): the save's style block (the memorial style, else the
- * template's), the two women's looks and FACE SHEETs, the materials' words, the club's colours.
- * Unknown keys (content changed) fall back to the key itself.
- */
-export async function collabPromptOf(db: SqlExecutor, j: CollabPromptJob): Promise<string> {
-  const c = content();
-  const m = c.collab;
-  const who = (id: string) => {
-    const ch = c.characters.find((x) => x.id === id);
-    return ch ? { name: `${ch.firstName} ${ch.lastName}`, position: ch.position, looks: ch.looks.en ?? '' } : { name: id, position: '', looks: '' };
-  };
-  const scene = m.scenes.scenes.find((s) => s.key === j.scene);
-  const place = m.places.places.find((p) => p.key === scene?.place);
-  const season = m.places.seasons.find((s) => s.key === scene?.season);
-  const costume = m.costumes.costumes.find((k) => k.key === j.costume);
-  const club = (await leagueClubs(db)).find((x) => x.user);
-  return collabPrompt({
-    style: (await setting(db, 'memorialStyle'))?.trim() || c.memorials.style,
-    a: { ...who(j.partner), faceSheet: await setting(db, `faceSheet:${j.partner}`) },
-    b: { ...who(j.guest), faceSheet: await setting(db, `faceSheet:${j.guest}`) },
-    scene: scene?.en ?? j.scene,
-    place: place?.en ?? '',
-    season: season?.en ?? '',
-    outfit: costume?.en ?? j.costume,
-    cover: costume?.cover ?? '',
-    pose: m.poses.poses.find((p) => p.key === j.pose)?.en ?? j.pose,
-    framing: m.framings.framings.find((f) => f.key === j.framing)?.en ?? j.framing,
-    rarity: j.rarity,
-    fanService: j.fanService,
-    colors: club?.colors ?? { primary: '#23407a', secondary: '#c99a2e' },
-  });
-}
-
-/** A request's sheet (T12-09): its labels and its prompt. */
+/** A request's sheet (T12-09): its labels (no English prompt since T16-02, T22-07). */
 export interface CollabSheetData {
   readonly card: CollabCard;
-  readonly prompt: string;
 }
 
-/** The sheet of a stored request: the labels (the scene's place and season from content) and the prompt. */
-export async function collabSheet(db: SqlExecutor, j: CollabPromptJob): Promise<CollabSheetData> {
+/** The sheet of a stored request: the labels (the scene's place and season from content). */
+export function collabSheet(j: CollabRequestKeys): CollabSheetData {
   const scene = content().collab.scenes.scenes.find((s) => s.key === j.scene);
   const [card] = labelCards([{ ...j, relations: [], place: scene?.place ?? '', season: scene?.season ?? 'ANY' }]);
-  return { card: card!, prompt: await collabPromptOf(db, j) };
+  return { card: card! };
 }
 
 /** The labels of stored requests (the list of requests, T12-09). */
-export function collabLabels(rows: readonly CollabPromptJob[]): CollabCard[] {
+export function collabLabels(rows: readonly CollabRequestKeys[]): CollabCard[] {
   const scenes = content().collab.scenes.scenes;
   return labelCards(
     rows.map((j) => {

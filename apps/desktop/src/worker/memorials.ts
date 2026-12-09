@@ -1,12 +1,11 @@
 /**
  * Memorial pictures (docs/02 §11.11, docs/11 §5.3, T6-13): the milestones found in the save, once
- * each (`memorial_art.memorial_key`), with the prompt the user copies to an image generator of
- * their own; the picture they make is imported later and joins the album. Nothing is sent anywhere.
+ * each (`memorial_art.memorial_key`); a picture the user makes is imported later and joins the
+ * album. `prompt_en` stays in the table (ADR-022) and is written empty since T22-07.
  * @see docs/02_gdd.md §11.11, docs/11_art_pipeline.md §5.3
  */
-import { leagueClubs, playerProfile, turnState, type SqlExecutor } from '@etoile/persistence';
-import { memorialPrompt } from '@etoile/core';
-import { ASSISTANT_KEY, type MemorialData, type MemorialKind, type MemorialNotice } from '../ipc/protocol.ts';
+import { turnState, type SqlExecutor } from '@etoile/persistence';
+import { type MemorialData, type MemorialKind, type MemorialNotice } from '../ipc/protocol.ts';
 import { content } from './content.ts';
 import { RECORD_STATS } from './leagueData.ts';
 
@@ -245,62 +244,7 @@ async function milestones(db: SqlExecutor, records: boolean, date: string): Prom
 }
 
 /**
- * A unique character's look in the prompts: her looks, with the user's FACE SHEET (T7-17) as the
- * face to keep when there is one (the looks still give the hair and the build).
- * @see docs/11 §5.3
- */
-export function lookOf(looks: string | undefined, sheet: string | undefined): string | undefined {
-  const face = sheet?.trim();
-  if (!face) return looks;
-  return looks ? `${looks}; FACE SHEET (keep this exact face): ${face}` : `FACE SHEET (keep this exact face): ${face}`;
-}
-
-/** The prompt of a memorial (the user's style, else the template's). @see docs/11 §5.3 */
-async function promptOf(
-  db: SqlExecutor,
-  kind: string,
-  cast: readonly number[],
-  detail: string,
-  weather: string,
-): Promise<string> {
-  const club = (await leagueClubs(db)).find((x) => x.user)!;
-  const year = (await turnState(db)).year;
-  const people = [];
-  for (const id of cast) {
-    const [p] = await db.query('SELECT position, birth_year FROM players WHERE player_id = ?', [
-      id,
-    ]);
-    if (!p) continue;
-    const profile = await playerProfile(db, `P${id}`);
-    const [ch] = await db.query('SELECT content_key FROM characters WHERE player_id = ?', [id]);
-    const key = ch ? String(ch['content_key']) : undefined;
-    const look = key ? lookOf(content().characters.find((x) => x.id === key)?.looks.en, await setting(db, `faceSheet:${key}`)) : undefined;
-    people.push({
-      ...(look ? { look } : {}),
-      teamStyle: '',
-      uniformNote: '',
-      teamName: club.name,
-      colors: club.colors,
-      age: year - Number(p['birth_year']),
-      position: String(p['position']),
-      appearance: profile.appearance,
-      memo: profile.memo,
-    });
-  }
-  const art = kind === 'EVENT' ? content().events.find((e) => e.id === detail)?.art : undefined;
-  return memorialPrompt(content().memorials, {
-    kind,
-    detail: kind === 'EVENT' ? '' : detail,
-    ...(art ? { scene: art } : {}),
-    style: (await setting(db, 'memorialStyle')) ?? '',
-    weather,
-    colors: club.colors,
-    cast: people,
-  });
-}
-
-/**
- * Keeps the milestones reached since the last look, each once, with its prompt (saved at once,
+ * Keeps the milestones reached since the last look, each once (saved at once,
  * ADR-008). Returns the new ones for the notice. The season records (heavier) are looked at only when
  * `records` (the week's processing).
  * @see docs/02 §11.11
@@ -317,7 +261,6 @@ export async function detectMemorials(
   const fresh = (await milestones(db, records, date)).filter((f) => !known.has(f.key));
   const out: MemorialNotice[] = [];
   for (const f of fresh) {
-    const prompt = await promptOf(db, f.kind, f.cast, f.detail ?? '', weather);
     await db.execBatch([
       {
         sql: `INSERT OR IGNORE INTO memorial_art (memorial_key, kind, date, cast_json, detail, weather, prompt_en, unlocked_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -328,7 +271,7 @@ export async function detectMemorials(
           JSON.stringify(f.cast.map((id) => `P${id}`)),
           f.detail ?? '',
           weather,
-          prompt,
+          '',
           date,
         ],
       },
@@ -340,15 +283,14 @@ export async function detectMemorials(
 
 /**
  * The picture of a key intimate event just played (T7-17, the event's `art`): kept in the memorial
- * list once, with its prompt (`EVENT:<event id>`).
+ * list once (`EVENT:<event id>`).
  * @see docs/11 §5.3, docs/02 §11.11
  */
 export async function eventMemorial(db: SqlExecutor, eventId: string, cast: readonly number[], date: string, weather: string): Promise<void> {
-  const prompt = await promptOf(db, 'EVENT', cast, eventId, weather);
   await db.execBatch([
     {
       sql: `INSERT OR IGNORE INTO memorial_art (memorial_key, kind, date, cast_json, detail, weather, prompt_en, unlocked_at) VALUES (?, 'BOND5', ?, ?, ?, ?, ?, ?)`,
-      params: [`EVENT:${eventId}`, date, JSON.stringify(cast.map((id) => `P${id}`)), eventId, weather, prompt, date],
+      params: [`EVENT:${eventId}`, date, JSON.stringify(cast.map((id) => `P${id}`)), eventId, weather, '', date],
     },
   ]);
 }
@@ -375,7 +317,6 @@ const castOf = (json: unknown): number[] =>
 
 /** The memorials for the album, newest first. @see docs/02 §11.11, §11.12 */
 export async function memorialData(db: SqlExecutor): Promise<MemorialData> {
-  if ((await setting(db, 'memorialTemplate')) !== content().memorials.version) await rewriteUnused(db);
   const rows = await db.query('SELECT * FROM memorial_art ORDER BY date DESC, memorial_id DESC');
   const titles = new Map(content().events.map((e) => [e.id, e.titleJa]));
   const items = [];
@@ -385,7 +326,6 @@ export async function memorialData(db: SqlExecutor): Promise<MemorialData> {
       kind: rowKind(r),
       date: String(r['date']),
       names: await namesOf(db, castOf(r['cast_json'])),
-      prompt: String(r['prompt_en']),
       ...(r['detail'] ? { detail: String(r['detail']) } : {}),
       ...(rowKind(r) === 'EVENT' && titles.has(String(r['detail'])) ? { title: titles.get(String(r['detail']))! } : {}),
       ...(r['asset_hash'] !== null ? { hash: String(r['asset_hash']) } : {}),
@@ -393,14 +333,12 @@ export async function memorialData(db: SqlExecutor): Promise<MemorialData> {
   const hung = await setting(db, 'stageMemorial');
   return {
     items,
-    style: (await setting(db, 'memorialStyle')) ?? '',
-    defaultStyle: content().memorials.style,
     ...(hung ? { onStage: Number(hung) } : {}),
   };
 }
 
 /**
- * The picture made from a memorial's prompt (imported into the art library by the UI): kept with
+ * The picture made for a memorial (imported into the art library by the UI): kept with
  * the memorial and put in the album under each character in it (saved at once).
  * @see docs/11 §5.3
  */
@@ -432,66 +370,6 @@ export async function setMemorialImage(
     });
   await db.execBatch(st);
   return memorialData(db);
-}
-
-/**
- * Writes the prompts not yet used again (the user's style, else the template's), and notes the
- * template's version: a new default style reaches the old saves' unused prompts, a user's style stays.
- * @see docs/11 §5.3
- */
-async function rewriteUnused(db: SqlExecutor): Promise<void> {
-  for (const r of await db.query(
-    'SELECT * FROM memorial_art WHERE asset_hash IS NULL ORDER BY memorial_id',
-  )) {
-    const prompt = await promptOf(
-      db,
-      rowKind(r),
-      castOf(r['cast_json']),
-      String(r['detail']),
-      String(r['weather']),
-    );
-    await db.execBatch([
-      {
-        sql: 'UPDATE memorial_art SET prompt_en = ? WHERE memorial_id = ?',
-        params: [prompt, Number(r['memorial_id'])],
-      },
-    ]);
-  }
-  await db.execBatch([
-    {
-      sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('memorialTemplate', ?)",
-      params: [content().memorials.version],
-    },
-  ]);
-}
-
-/** The user's style block (empty: the template's); the prompts not yet used are written again. */
-export async function setMemorialStyle(db: SqlExecutor, style: string): Promise<MemorialData> {
-  await db.execBatch([
-    {
-      sql: "INSERT OR REPLACE INTO game_settings (key, value) VALUES ('memorialStyle', ?)",
-      params: [style.trim()],
-    },
-  ]);
-  await rewriteUnused(db);
-  return memorialData(db);
-}
-
-/**
- * A character's FACE SHEET (T7-17; the assistant GM's too, T9-08): kept in `game_settings` (`faceSheet:<id>`; empty removes it), and
- * the prompts not yet used are written again with it.
- * @see docs/11 §5.3
- */
-export async function setFaceSheet(db: SqlExecutor, id: string, text: string): Promise<void> {
-  // The assistant GM is staff, not a character of the content (T9-08): her key is `assistant`.
-  if (id !== ASSISTANT_KEY && !content().characters.some((c) => c.id === id)) throw new Error(`no character ${id}`);
-  const face = text.trim().replace(/\s+/g, ' ').slice(0, 1000);
-  await db.execBatch([
-    face
-      ? { sql: 'INSERT OR REPLACE INTO game_settings (key, value) VALUES (?, ?)', params: [`faceSheet:${id}`, face] }
-      : { sql: 'DELETE FROM game_settings WHERE key = ?', params: [`faceSheet:${id}`] },
-  ]);
-  await rewriteUnused(db);
 }
 
 /** Hangs a memorial picture on the stage (null: takes it down). @see docs/11 §5.3 */

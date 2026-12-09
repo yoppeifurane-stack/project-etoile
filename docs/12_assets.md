@@ -126,6 +126,8 @@ ADR-009。ユーザーは素材を作って GitHub のブラウザ画面から `
 
 ## 8. プロンプト（`content/assets/prompts.json`）
 
+> **T22-07（T16-02b）で `prompts.json`・`promptFor` と `docs/assets-todo.md` の Prompt の列を外した。** 画面からは T16-02 で外している。以下は記録として残す。
+
 - 背景（AS-12、縦画面用）：縦2:3のスマートフォンのゲームの場面の背景（1024×1536）。人物なし、文字やロゴなし、実在のチーム・ブランドなし（架空のリーグ）。構図：見どころと奥行きは上半分に。キャラクターが中央に立つので、中央の縦の帯は落ち着かせる。下の4分の1は会話とボタンで一部隠れるので、床や地面だけにする。iPhone の縦長の画面では左右が切れるので、大事なものは幅の中央3分の2に収める。目線の高さのカメラ。写実に強く寄せた高品質な背景美術（アニメ調でも写真でもない）。場所・時間帯・天気の言い回しを差し込む。
 - 横長（`_wide`、任意）：`prompts.json` の `bg.wide.template`。今までの16:9の文（2560px 以上、画面の中央から右にキャラクターが立つ前提の構図）。`assets-todo.md` の最後の「任意：横長の背景」の節に、必須の背景ごとに出す（数には入れない）。
 - 画風の文（2026-12-05）：`Style: high-end semi-realistic environment art leaning strongly toward realism — realistic materials, light and atmosphere, cinematic soft lighting — to match key visuals of realistically rendered characters. Not anime-style, not a photograph.` 変えたら `pnpm assets:build` で `docs/assets-todo.md` を作り直す。

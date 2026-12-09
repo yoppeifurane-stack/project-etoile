@@ -197,13 +197,13 @@ describe('the old setting after the move to Paris (T14-09)', () => {
     const issues = findOldSetting([
       { path: 'events/x.json', text: ev('x_01', 'カジノの灯り') },
       { path: 'events/y.json', text: ev('bree_daily_10', 'ベガスの話') },
-      { path: 'memorial_prompts.json', text: JSON.stringify({ BOWL: 'a parade on the Las Vegas Strip' }) },
+      { path: 'dates.json', text: JSON.stringify({ BOWL: 'a parade on the Las Vegas Strip' }) },
       { path: 'collab/places.json', text: JSON.stringify({ places: [{ id: 'desert', prompt: 'the Seine at dusk' }] }) },
       { path: 'characters/bree.json', text: JSON.stringify({ hometownJa: '米ラスベガス' }) },
       { path: 'calendar.json', text: JSON.stringify({ climate: { clubs: { LVE: 'DESERT' } } }) },
       { path: 'vocab/core_a1.json', text: JSON.stringify({ notes: 'désert（砂漠）' }) },
     ]);
-    assert.deepEqual(issues.map((i) => `${i.file} ${i.where}`), ['events/x.json events[0].scenes[0].text', 'memorial_prompts.json BOWL']);
+    assert.deepEqual(issues.map((i) => `${i.file} ${i.where}`), ['dates.json BOWL', 'events/x.json events[0].scenes[0].text']);
   });
 
   it('the real content has only the allowed mentions (Bree\'s origin)', async () => {

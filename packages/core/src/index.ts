@@ -27,8 +27,6 @@ export * from './art/filename.ts';
 export * from './art/unnamed.ts';
 export * from './art/stage.ts';
 export * from './art/prompt.ts';
-export * from './art/memorial.ts';
-export * from './art/collab.ts';
 export * from './art/scenePhoto.ts';
 export * from './art/studyPhoto.ts';
 export * from './study/studyLines.ts';

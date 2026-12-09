@@ -56,7 +56,6 @@ import {
   pickCollabToday,
   collabToday,
   collabRequest,
-  setCollabPrompt,
   useCollabTicket,
   addNewCardsToday,
   practiceCards,
@@ -142,9 +141,8 @@ export interface LearningApi {
   /** Collab tickets (T12-08): the points toward the next one, the unused tickets, the requests. */
   collab(): Promise<CollabView>;
   /** Uses a ticket for one of its cards; the request's id (null: the ticket was already used). */
-  useTicket(ticketId: number, card: CollabProposal, fanService: number, prompt?: string): Promise<number | null>;
-  /** Keeps a request's prompt and its imported picture (T12-09). */
-  setRequestPrompt(requestId: number, prompt: string): Promise<void>;
+  useTicket(ticketId: number, card: CollabProposal, fanService: number): Promise<number | null>;
+  /** Keeps a request's imported picture (T12-09). */
   setRequestArt(requestId: number, hash: string | null): Promise<void>;
   /** Fixes a finished picture as the home's background; null: today's picture only (T12-10). */
   setFavorite(requestId: number | null): Promise<void>;
@@ -255,7 +253,6 @@ export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date(
       await ready();
       return { ...(await collabState(db, cfg.collab.pointsPerTicket)), requests: await collabRequests(db) };
     },
-    setRequestPrompt: async (id, prompt) => (await ready(), setCollabPrompt(db, id, prompt)),
     setRequestArt: async (id, hash) => (await ready(), setCollabArt(db, id, hash, now())),
     setFavorite: async (id) => (await ready(), setCollabFavorite(db, id)),
     pickToday: async (partner, lines) => {
@@ -289,6 +286,6 @@ export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date(
       const request = got ? await collabRequest(db, got.requestId) : undefined;
       return got && request ? { request, line: got.line, fresh: false } : null;
     },
-    useTicket: async (ticketId, card, fanService, prompt = '') => (await ready(), useCollabTicket(db, ticketId, card, fanService, prompt, now())),
+    useTicket: async (ticketId, card, fanService) => (await ready(), useCollabTicket(db, ticketId, card, fanService, '', now())),
   };
 }

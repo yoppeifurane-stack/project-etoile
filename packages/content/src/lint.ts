@@ -82,8 +82,8 @@ import { checkEvents } from './eventLint.ts';
 import { checkMessageWords } from './messageLint.ts';
 import { findOldSetting } from './setting.ts';
 import { GlossarySchema, TutorialSchema, type Glossary } from './schemas/help.ts';
-import { EVENT_LOCATIONS, CostumesSchema, DatesSchema, EventPackSchema, MemorialPromptsSchema, type Costumes, RelationshipSchema, type Dates, type EventDef, type EventPack, type MemorialPrompts, type Relationship } from './schemas/events.ts';
-import { AssetManifestSchema, AssetPromptsSchema, AssetScenesSchema, AssetVocabularySchema, type AssetVocabulary } from './schemas/assets.ts';
+import { EVENT_LOCATIONS, CostumesSchema, DatesSchema, EventPackSchema, type Costumes, RelationshipSchema, type Dates, type EventDef, type EventPack, type Relationship } from './schemas/events.ts';
+import { AssetManifestSchema, AssetScenesSchema, AssetVocabularySchema, type AssetVocabulary } from './schemas/assets.ts';
 
 /** A content file: path relative to content/ with `/` separators, and its text. */
 export interface ContentFile {
@@ -133,7 +133,6 @@ const SINGLE_FILES = {
   'decisions.json': DecisionsSchema,
   'character_relations.json': CharacterRelationsSchema,
   'dates.json': DatesSchema,
-  'memorial_prompts.json': MemorialPromptsSchema,
   'costumes.json': CostumesSchema,
   'collab/places.json': CollabPlacesSchema,
   'collab/scenes.json': CollabScenesSchema,
@@ -153,7 +152,6 @@ const SINGLE_FILES = {
   'tutorial.json': TutorialSchema,
   'assets/vocabulary.json': AssetVocabularySchema,
   'assets/scenes.json': AssetScenesSchema,
-  'assets/prompts.json': AssetPromptsSchema,
   'assets/manifest.generated.json': AssetManifestSchema,
 } as const;
 type SingleName = keyof typeof SINGLE_FILES;
@@ -716,8 +714,6 @@ export interface LoadedContent {
   readonly decisions: Decisions;
   readonly relations: CharacterRelations;
   readonly dates: Dates;
-  /** Memorial prompts (docs/11 §5.3, T6-13). */
-  readonly memorials: MemorialPrompts;
   /** Outfits (docs/02 §11.3, T6-15). */
   readonly costumes: Costumes;
   /** Collab art materials (docs/02 §10.11, T12-08). */
@@ -882,7 +878,6 @@ function analyze(files: readonly ContentFile[]): {
     decisions: parsed.single['decisions.json'] as Decisions,
     relations: parsed.single['character_relations.json'] as CharacterRelations,
     dates: parsed.single['dates.json'] as Dates,
-    memorials: parsed.single['memorial_prompts.json'] as MemorialPrompts,
     costumes: parsed.single['costumes.json'] as Costumes,
     collab: {
       places: parsed.single['collab/places.json'] as CollabPlaces,
