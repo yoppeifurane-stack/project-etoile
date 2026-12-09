@@ -19,6 +19,7 @@ import { StagePicture } from '../stage/Stage.tsx';
 import { t } from '../i18n/index.ts';
 import { Button } from '../ui/controls.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
+import { StudyPhotoSheet } from '../album/StudyPhotos.tsx';
 import { Loading } from '../ui/Loading.tsx';
 import { usePortrait } from '../ui/media.ts';
 import { useOneScreen } from '../ui/PagedFlow.tsx';
@@ -92,6 +93,9 @@ function OneScreen() {
 export function StudyEntrance({ data, club, onPick }: { data: StudyData; club: Pick<ClubRef, 'colors'>; onPick: (key: string) => void }) {
   const lib = useArt();
   const [counts, setCounts] = useState<ReadonlyMap<string, number>>(new Map());
+  /** Her photos' sheet (T17-10), opened by 「写真 n ＋」; its close reads the counts again. */
+  const [photosOf, setPhotosOf] = useState<{ key: string; name: string } | null>(null);
+  const [reread, setReread] = useState(0);
   useEffect(() => {
     let live = true;
     void (async () => {
@@ -102,7 +106,7 @@ export function StudyEntrance({ data, club, onPick }: { data: StudyData; club: P
     return () => {
       live = false;
     };
-  }, [lib, data]);
+  }, [lib, data, reread]);
   if (data.cap === 0) return <p className="muted study-closed">{t('study.closed')}</p>;
   return (
     <div className="study-entrance">
@@ -115,11 +119,23 @@ export function StudyEntrance({ data, club, onPick }: { data: StudyData; club: P
                 <StagePicture who={c.who} club={club} />
               </span>
               <b className="study-card-name">{c.name}</b>
-              <span className="study-card-count">{t('study.photos', { n: counts.get(c.key) ?? 0 })}</span>
+            </button>
+            <button type="button" className="study-card-photos" onClick={() => setPhotosOf({ key: c.key, name: c.name })} aria-label={t('study.photosAddOf', { name: c.name })}>
+              {t('study.photosAdd', { n: counts.get(c.key) ?? 0 })}
             </button>
           </li>
         ))}
       </ul>
+      {photosOf && (
+        <StudyPhotoSheet
+          who={photosOf}
+          cap={data.cap}
+          onClose={() => {
+            setPhotosOf(null);
+            setReread((n) => n + 1);
+          }}
+        />
+      )}
     </div>
   );
 }

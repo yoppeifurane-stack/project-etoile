@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import initSqlJs from 'sql.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { buildQuestion, withArticle, type QueueCard, type VocabItem } from '@etoile/learning';
 import { ArtContext, memoryArtLibrary, type ArtLibrary } from '../art/library.ts';
 import type { StudyData } from '../ipc/protocol.ts';
@@ -156,7 +156,7 @@ describe('the entrance (docs/02 §10.13)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'ふたりきりの勉強会' }));
     // No affinity gate: every main has her card, with her photo count.
     await screen.findByRole('button', { name: 'ミオと勉強する' });
-    await waitFor(() => expect(screen.getByText('写真 13')).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'エヴァの写真を追加' }).textContent).toBe('写真 13 ＋'));
     fireEvent.click(screen.getByRole('button', { name: 'エヴァと勉強する' }));
     await waitFor(() => expect(document.querySelector('.study-session')).not.toBeNull());
     expect(s.load).toHaveBeenCalledWith('eva');
@@ -164,6 +164,34 @@ describe('the entrance (docs/02 §10.13)', () => {
     await waitFor(() => expect(screen.queryAllByRole('tab')).toEqual([]));
     expect(screen.getByRole('button', { name: 'やめる' })).toBeTruthy();
     expect(screen.getByText(/^残り \d+$/)).toBeTruthy();
+  });
+
+  it('「写真 n ＋」 beside her card opens her photos\' sheet (not the session); its close counts again (T17-10)', async () => {
+    const api = await learning();
+    const s = studyApi(4);
+    const { lib } = await photos();
+    render(
+      <ArtContext.Provider value={lib}>
+        <Vocabulary api={api} voice={voice} study={s} />
+      </ArtContext.Provider>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'ふたりきりの勉強会' }));
+    const add = await screen.findByRole('button', { name: 'エヴァの写真を追加' });
+    await waitFor(() => expect(add.textContent).toBe('写真 13 ＋'));
+    // Beside the card's button, never inside it.
+    expect(add.closest('.study-card-pick')).toBeNull();
+    expect(add.closest('li')!.querySelector('.study-card-pick')).not.toBeNull();
+    fireEvent.click(add);
+    const sheet = await screen.findByRole('dialog', { name: 'エヴァの写真' });
+    expect(document.querySelector('.study-session')).toBeNull();
+    const plus = within(sheet).getByRole('button', { name: '段階2 水着に写真を追加' });
+    await act(async () => {
+      fireEvent.change(plus.nextElementSibling!, { target: { files: [new File([png(990, 900) as Uint8Array<ArrayBuffer>], 'a.png'), new File([png(991, 900) as Uint8Array<ArrayBuffer>], 'b.png')] } });
+    });
+    await waitFor(() => expect(within(sheet).getByText('6枚')).toBeTruthy());
+    fireEvent.click(within(sheet).getAllByRole('button', { name: '閉じる' }).at(-1)!);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'エヴァの写真を追加' }).textContent).toBe('写真 15 ＋'));
+    expect(s.load).not.toHaveBeenCalledWith('eva');
   });
 });
 

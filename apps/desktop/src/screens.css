@@ -2939,6 +2939,134 @@
   color: var(--ds-ink-2, #6b5a7d);
   font-size: 0.8rem;
 }
+.study-cards > li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+/* T17-10: 「写真 n ＋」, her photos' sheet — beside the card, never inside its button. */
+.study-card-photos {
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 12px;
+  border: 1.5px solid var(--ds-rim);
+  color: var(--ds-ink-2, #6b5a7d);
+  background: var(--ds-surface);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.study-tier-rows {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.study-tier-row {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 2px solid var(--ds-rim);
+  background: var(--ds-surface);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.study-tier-row.over {
+  border-color: var(--ds-fem);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-fem) 35%, transparent);
+}
+.study-tier-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 44px;
+  align-items: center;
+  gap: 8px;
+}
+.study-tier-name {
+  display: grid;
+  min-width: 0;
+}
+.study-tier-name b {
+  font-size: 0.95rem;
+}
+.study-tier-name .muted,
+.study-tier-count .muted {
+  font-size: 0.78rem;
+}
+.study-tier-count {
+  display: grid;
+  justify-items: end;
+  white-space: nowrap;
+}
+.study-plus {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  color: #fff;
+  background: var(--ds-fem);
+}
+.study-tier-thumbs {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.study-tier-thumbs button {
+  position: relative;
+  display: block;
+  width: 48px;
+  height: 64px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid var(--ds-rim);
+  background: var(--ds-fem-bg);
+}
+.study-tier-thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.study-tier-thumbs .scene-new {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  font-size: 0.55rem;
+}
+.study-tier-more {
+  font-weight: 800;
+  color: var(--ds-ink-2, #6b5a7d);
+}
+.study-tier-note {
+  margin: 0;
+  font-size: 0.82rem;
+}
+.study-sheet-back {
+  justify-self: start;
+  min-height: 44px;
+  margin-bottom: 6px;
+}
+.study-who-cards {
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+}
+.study-who-card {
+  min-height: 64px;
+  justify-content: center;
+}
+.book-plus-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.book-plus-row > span {
+  flex: 1;
+  min-width: 0;
+}
 .study-nocards-actions {
   display: grid;
   gap: 8px;
