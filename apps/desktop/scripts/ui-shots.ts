@@ -231,6 +231,25 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
   });
+  // T21-06: a decision card (the next season's O1 with the mains' contracts ending; the save is put back).
+  await step('decision', async () => {
+    const dev = (f: string) => page.evaluate((name) => (globalThis as unknown as Record<string, Record<string, () => Promise<unknown>>>)['__etoileDev']?.[name]?.() ?? false, f);
+    if (!(await dev('decisionNow'))) return;
+    try {
+      await go('MATCHES');
+      await home();
+      await page.locator('.home-decision').waitFor({ timeout: 30_000 });
+      await shot('stage-decision');
+      await page.locator('.home-decision').click();
+      await page.locator('.decision-sheet .ds-choice').first().waitFor({ timeout: 30_000 });
+      await shot('decision');
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+    } finally {
+      await dev('decisionOff');
+      await home();
+    }
+  });
 
   // Every section, its tabs, and the panels in them.
   for (const sec of SECTIONS) {

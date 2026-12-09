@@ -114,6 +114,8 @@ export type WorkerJob =
   | { readonly kind: 'setSetting'; readonly key: 'passGameDays' | 'pressQuestions' | 'fanService' | 'romance' | 'display' | 'partners' | 'difficulty'; readonly value: string }
   /** An item left to Hélène or taken back (T21-05); answers the stage (its settings). */
   | { readonly kind: 'setDelegate'; readonly item: DelegateItem; readonly on: boolean }
+  /** A decision card's choice (T21-06). */
+  | { readonly kind: 'decide'; readonly playerId: number; readonly choice: DecisionChoiceId }
   /** The tutorial (T7-04, docs/02 §15): the state, a guide read, the guides again. */
   | { readonly kind: 'tutorial' }
   | { readonly kind: 'tutorialSeen'; readonly screen: string }
@@ -773,6 +775,7 @@ export type JobResult =
   | { readonly kind: 'setKnackFocus'; readonly data: { readonly ok: true } }
   | { readonly kind: 'setSetting'; readonly data: CalendarData }
   | { readonly kind: 'setDelegate'; readonly data: StageData }
+  | { readonly kind: 'decide'; readonly data: DecisionResult }
   | { readonly kind: 'tutorial'; readonly data: TutorialData }
   | { readonly kind: 'tutorialSeen'; readonly data: TutorialData }
   | { readonly kind: 'tutorialReset'; readonly data: TutorialData }
@@ -1953,6 +1956,54 @@ export type StageNotice =
   | { readonly kind: 'TRADE'; readonly count: number }
   | { readonly kind: 'CONTRACT'; readonly count: number };
 
+/** A decision card's choices (docs/02 §17.6, T21-06): her ask, a lower offer, letting her go. */
+export const DECISION_CHOICE_IDS = ['FULL', 'LOW', 'LET_GO'] as const;
+export type DecisionChoiceId = (typeof DECISION_CHOICE_IDS)[number];
+
+/** One choice and what comes of it (きまり2): the same functions as the action. */
+export interface DecisionChoice {
+  readonly id: DecisionChoiceId;
+  /** The offer ($M) and its years (none for letting her go). */
+  readonly salary?: number;
+  readonly years?: number;
+  /** The cap space after it ($M). */
+  readonly space: number;
+  /** The home's ranks that change (rounded; none when she stays). */
+  readonly team: readonly { readonly rank: 'OFF' | 'DEF' | 'KICK' | 'DEPTH' | 'TACTICS'; readonly delta: number }[];
+  readonly affinity: number;
+  readonly morale: number;
+  /** Her answer to the offer (the negotiation's own). */
+  readonly answer?: 'ACCEPT' | 'COUNTER' | 'REJECT';
+  /** Her counter-offer ($M). */
+  readonly counter?: number;
+  /** Why it cannot be chosen: over the cap, or only minimum contracts in a crisis. */
+  readonly blocked?: 'CAP' | 'CRISIS';
+}
+
+/** A decision card (docs/02 §17.6, T21-06): a main character's expiring contract. */
+export interface DecisionCard {
+  readonly kind: 'CONTRACT';
+  readonly playerId: number;
+  readonly key: string;
+  readonly name: string;
+  readonly position: string;
+  readonly ovr: number;
+  readonly age: number;
+  /** Her ask ($M). */
+  readonly ask: number;
+  readonly face?: MatchFace;
+  readonly choices: readonly DecisionChoice[];
+  /** Cards waiting after this one. */
+  readonly more: number;
+}
+
+/** What came of a choice, and the next card if one waits. */
+export interface DecisionResult {
+  readonly answer?: 'ACCEPT' | 'COUNTER' | 'REJECT';
+  readonly counter?: number;
+  readonly card?: DecisionCard;
+}
+
 /** What the GM may leave to Hélène (docs/02 §17.6, T21-05). */
 export const DELEGATE_ITEMS = ['CONTRACTS', 'FA', 'DRAFT', 'PRACTICE', 'DEPTH'] as const;
 export type DelegateItem = (typeof DELEGATE_ITEMS)[number];
@@ -2040,6 +2091,8 @@ export interface StageData {
   /** The club's cash ($M). */
   readonly cash: number;
   readonly notices: readonly StageNotice[];
+  /** The decision card waiting (T21-06, docs/02 §17.6). */
+  readonly decision?: DecisionCard;
   /** The event waiting on the stage (a reload, or one begun as the slot began). */
   readonly event?: EventView;
   /** The settings (docs/02 §14.1): romance 0 makes an outing a friends' one; MINIMAL hides the characters. */

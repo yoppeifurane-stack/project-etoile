@@ -1,0 +1,12 @@
+{
+  "version": "1",
+  "description": "Decision cards (T21-06, docs/02 §17.6): a main character's expiring contract. The salary, the cap space and the team's strength in each preview come from the real negotiation and the home's ranks; these are the affinity and morale each choice adds.",
+  "contract": {
+    "lowShare": 0.9,
+    "effects": {
+      "FULL": { "affinity": 8, "morale": 6 },
+      "LOW": { "affinity": 0, "morale": 0 },
+      "LET_GO": { "affinity": -6, "morale": 0 }
+    }
+  }
+}

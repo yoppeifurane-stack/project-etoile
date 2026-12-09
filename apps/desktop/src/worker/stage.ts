@@ -8,6 +8,7 @@ import { tailwindView } from './tailwind.ts';
 import { pressView } from './press.ts';
 import { addDays, afterGameLine, afterGameLocation, dayNumber, eveLine, type AfterGameResult, homeLine, isGameEve, homeTeamRatings, moraleFace, ovr, sceneKey, stageCharacter, storyBehindWeight, storyChaptersSeen, storyReady, stageDress, stageLocation, stageVariant, variantOutfit, weekGoal, type DaySlot, type PlayerArt } from '@etoile/core';
 import { chosenOutfit, unlockedOutfits } from './costumes.ts';
+import { decisionCard } from './decisions.ts';
 import { parseSeed } from '@etoile/engine';
 import { clubArt, loadPlans, loadTeam, playerBios, turnState, type SqlExecutor } from '@etoile/persistence';
 import { goalNow } from './goals.ts';
@@ -257,6 +258,8 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
         ...(bio.jersey !== undefined ? { jersey: bio.jersey } : {}),
       };
   }
+  // A decision card (T21-06): a main character's expiring contract.
+  const decision = await decisionCard(db);
   // The notices: the injured, the trade offers waiting, the contracts ending this year.
   const notices: StageNotice[] = [];
   for (const r of await db.query(
@@ -303,6 +306,7 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
     ...(character ? { character } : {}),
     cash: Number(u?.['cash_m'] ?? 0),
     notices,
+    ...(decision ? { decision } : {}),
     ...(pending ? { event: { ...(await eventView(db, pending.event, pending.cast, pending.place, pending.liked)), ...(pending.letter ? { letter: true } : {}) } } : {}),
     ...(locked ? { lockedScene: locked } : {}),
     ...(kept.length ? { promises: kept } : {}),

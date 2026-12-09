@@ -41,6 +41,7 @@ import { LearningSchema } from './schemas/learning.ts';
 import { PartnerLinesSchema, type PartnerLines } from './schemas/partnerLines.ts';
 import { PRESS_SLOTS, PressSchema, type Press } from './schemas/press.ts';
 import { GoalsSchema, type Goals } from './schemas/goals.ts';
+import { DecisionsSchema, type Decisions } from './schemas/decisions.ts';
 import {
   CollabCostumesSchema,
   CollabFramingsSchema,
@@ -128,6 +129,7 @@ const SINGLE_FILES = {
   'partner_lines.json': PartnerLinesSchema,
   'press.json': PressSchema,
   'goals.json': GoalsSchema,
+  'decisions.json': DecisionsSchema,
   'dates.json': DatesSchema,
   'memorial_prompts.json': MemorialPromptsSchema,
   'costumes.json': CostumesSchema,
@@ -708,6 +710,8 @@ export interface LoadedContent {
   readonly partnerLines: PartnerLines;
   readonly press: Press;
   readonly goals: Goals;
+  /** Decision cards (T21-06). */
+  readonly decisions: Decisions;
   readonly dates: Dates;
   /** Memorial prompts (docs/11 §5.3, T6-13). */
   readonly memorials: MemorialPrompts;
@@ -872,6 +876,7 @@ function analyze(files: readonly ContentFile[]): {
     partnerLines: parsed.single['partner_lines.json'] as PartnerLines,
     press: parsed.single['press.json'] as Press,
     goals: parsed.single['goals.json'] as Goals,
+    decisions: parsed.single['decisions.json'] as Decisions,
     dates: parsed.single['dates.json'] as Dates,
     memorials: parsed.single['memorial_prompts.json'] as MemorialPrompts,
     costumes: parsed.single['costumes.json'] as Costumes,

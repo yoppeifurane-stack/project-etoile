@@ -109,6 +109,7 @@ import { content, setEconomyScale } from './content.ts';
 import { MATCH_KEY, matchFinish, matchReport, matchStart, schedule } from './match.ts';
 import { autoPractice, practiceData, savePractice } from './practice.ts';
 import { delegateStatement, takeBack } from './delegate.ts';
+import { decide } from './decisions.ts';
 import { applyLearningSpend, learningUsesData } from './learningUses.ts';
 import { faOffer, faWithdraw, freeAgentsData } from './fa.ts';
 import { tradeData, tradeEvaluate, tradePropose, tradeRespond } from './trade.ts';
@@ -996,6 +997,9 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       }
       if (job.on && job.item === 'PRACTICE') await autoPractice(db);
       return { kind: 'setDelegate', data: await stageData(db) };
+    case 'decide':
+      // T21-06: a decision card's choice, carried out by the real negotiation.
+      return { kind: 'decide', data: await decide(db, job.playerId, job.choice) };
     case 'renameClub': {
       // The club's name can be changed in the settings (T6-01, docs/02 §4.3).
       const name = job.nickname.trim();

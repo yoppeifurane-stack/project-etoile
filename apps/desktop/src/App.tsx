@@ -1435,6 +1435,8 @@ export function App({
                   topics={topicGate}
                   onGoalSeen={(year) => void jobs.run({ kind: 'goalSeen', year })}
                   onChapterSeen={(chapter) => void jobs.run({ kind: 'chapterSeen', chapter })}
+                  onDecide={async (playerId, choice) => (await jobs.run({ kind: 'decide', playerId, choice })).data}
+                  onDecided={() => void jobs.run({ kind: 'stage' }).then((r) => setStage(r.data))}
                   paris={learning ? { load: learning.parisMap } : undefined}
                   onUnlock={(id) => {
                     // The answers first (the short study); without learning.db it opens at once.

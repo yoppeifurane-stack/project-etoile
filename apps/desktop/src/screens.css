@@ -4082,3 +4082,61 @@
   background: rgba(91, 45, 142, 0.08);
   font-size: 0.9em;
 }
+
+/* Decision cards (T21-06, docs/02 §17.6): the home's tag, and the card's sheet. */
+.ds-home .home-decision {
+  min-height: 44px;
+  border-color: var(--ds-gold, #c9a227);
+  font-weight: 800;
+  color: var(--ds-ink);
+  cursor: pointer;
+}
+.ds-home .home-decision-more {
+  margin-left: 6px;
+  font-weight: 600;
+  color: var(--ds-ink-2);
+}
+.decision-sheet .decision-who {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding-bottom: 8px;
+}
+.decision-sheet .decision-who p {
+  margin: 0;
+}
+.decision-sheet .decision-name {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+.decision-sheet .decision-meta,
+.decision-sheet .decision-ask {
+  font-size: 0.85rem;
+  color: var(--ds-ink-2);
+}
+.decision-sheet .decision-choices {
+  display: grid;
+  gap: 8px;
+}
+.decision-sheet .decision-choice-title {
+  display: block;
+  font-weight: 800;
+}
+.decision-sheet .decision-choice-answer {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--ds-ink-2);
+}
+.decision-sheet .ds-choice-effects {
+  flex-wrap: wrap;
+}
+.decision-sheet .decision-result {
+  margin: 12px 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.decision-sheet .decision-hint {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--ds-ink-2);
+}
