@@ -36,6 +36,7 @@ const data: CharactersData = {
   ],
   generated: [{ playerId: 'P3', name: 'Jordan Young', position: 'QB', age: 21, region: 'US', portrait: { seed: 3, appearance } }],
   staff: { faceSheet: '' },
+  relations: [],
 };
 
 describe('Characters (T6-08)', () => {
@@ -61,6 +62,39 @@ describe('Characters (T6-08)', () => {
     fireEvent.click(screen.getByRole('button', { name: '一覧に戻る' }));
     fireEvent.click(screen.getByRole('tab', { name: 'アルバム・回想' }));
     expect(screen.getByRole('region', { name: 'アルバム' })).toBeTruthy();
+  });
+});
+
+describe('the relation map (T22-02)', () => {
+  const withTies: CharactersData = {
+    ...data,
+    unique: [
+      { ...data.unique[0]!, affinity: 3 },
+      { ...data.unique[0]!, id: 'mio', nameJa: 'ミオ', nickname: 'ミオ', playerId: 'P4', affinity: 1 },
+      { ...data.unique[0]!, id: 'eva', nameJa: 'エヴァ', nickname: 'エヴァ', playerId: 'P5', affinity: 2 },
+      data.unique[1]!,
+    ],
+    relations: [
+      { a: 'eva', b: 'sophie', kind: 'CARE', note: '新人の頃から気にかける' },
+      { a: 'sophie', b: 'mio', kind: 'FRIEND', note: 'カフェ仲間' },
+    ],
+  };
+  it('a main has the button; the sheet lists her ties with kind and the GM affinity', () => {
+    render(<Characters data={withTies} album={{ characters: [] }} />);
+    fireEvent.click(screen.getByRole('button', { name: /^ソフィー/ }));
+    fireEvent.click(screen.getByRole('button', { name: '関係図' }));
+    const sheet = screen.getByRole('dialog', { name: 'ソフィーの関係図' });
+    expect(sheet.textContent).toContain('親密度 Lv3');
+    const rows = within(sheet).getAllByRole('listitem');
+    expect(rows.map((r) => r.querySelector('b')!.textContent)).toEqual(['ミオ', 'エヴァ']);
+    expect(rows[0]!.textContent).toContain('仲良し');
+    expect(rows[1]!.textContent).toContain('見守られている');
+    expect(rows[1]!.textContent).toContain('親密度 Lv2');
+  });
+  it('a rival has no button', () => {
+    render(<Characters data={withTies} album={{ characters: [] }} />);
+    fireEvent.click(screen.getByRole('button', { name: /ルアナ/ }));
+    expect(screen.queryByRole('button', { name: '関係図' })).toBeNull();
   });
 });
 

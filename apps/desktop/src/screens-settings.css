@@ -684,3 +684,47 @@
   font-size: 12px;
   overflow-wrap: anywhere;
 }
+
+/* T22-02: the relation map — a column of ties for a phone. */
+.relation-me {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.relation-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+}
+.relation-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.relation-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.relation-note {
+  font-size: 0.85em;
+  color: var(--muted, inherit);
+}
+.relation-affinity {
+  font-size: 0.8em;
+  white-space: nowrap;
+}
+.relation-face-none {
+  display: inline-block;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface-2, rgba(127, 127, 127, 0.2));
+  flex: none;
+}
+.character-relations {
+  margin: 8px 0;
+}

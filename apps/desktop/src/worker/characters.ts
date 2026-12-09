@@ -34,6 +34,8 @@ export async function charactersData(db: SqlExecutor): Promise<CharactersData> {
   const sheets = new Map(
     (await db.query("SELECT key, value FROM game_settings WHERE key LIKE 'faceSheet:%'")).map((r) => [String(r['key']).slice('faceSheet:'.length), String(r['value'])]),
   );
+  // Her affinity with the GM (T22-02): the relationships table, by her player.
+  const levels = new Map((await db.query('SELECT player_id, level FROM relationships')).map((r) => [`P${Number(r['player_id'])}`, Number(r['level'])]));
   const unique: CharactersData['unique'][number][] = [];
   for (const d of defs) {
     const where = at.get(d.id);
@@ -71,6 +73,7 @@ export async function charactersData(db: SqlExecutor): Promise<CharactersData> {
         ...(d.rivalOf ? { rivalOf: nick.get(d.rivalOf) ?? d.rivalOf } : {}),
         faceSheet: sheets.get(d.id) ?? '',
       },
+      ...(d.role === 'MAIN' && abbr === user.abbr && where?.player ? { affinity: levels.get(where.player) ?? 1 } : {}),
     });
   }
   const mine = await club(user.abbr);
@@ -88,5 +91,6 @@ export async function charactersData(db: SqlExecutor): Promise<CharactersData> {
       ...(b.jersey !== undefined ? { jersey: b.jersey } : {}),
     }))
     .sort((a, b) => (a.position === b.position ? (a.name < b.name ? -1 : 1) : a.position < b.position ? -1 : 1));
-  return { userClub: ref.get(user.abbr)!, unique, generated, staff: { faceSheet: sheets.get(ASSISTANT_KEY) ?? '' } };
+  const relations = content().relations.relations.map((r) => ({ a: r.a, b: r.b, kind: r.kind, note: r.noteJa }));
+  return { userClub: ref.get(user.abbr)!, unique, generated, relations, staff: { faceSheet: sheets.get(ASSISTANT_KEY) ?? '' } };
 }

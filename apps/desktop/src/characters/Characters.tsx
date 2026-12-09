@@ -16,6 +16,7 @@ import type { MemorialActions } from '../album/Memorials.tsx';
 import { StaffCard, StaffProfile } from './Staff.tsx';
 import { Button } from '../ui/controls.tsx';
 import { Tabs } from '../ui/Tabs.tsx';
+import { RelationMap } from './RelationMap.tsx';
 
 type Unique = CharactersData['unique'][number];
 type Tab = 'list' | 'album';
@@ -35,7 +36,9 @@ function Card({ name, sub, club, who, onOpen, showcase = false }: { name: string
   return <li>{onOpen ? <button type="button" className={cls} onClick={onOpen}>{body}</button> : <div className={cls}>{body}</div>}</li>;
 }
 
-function Profile({ c, club, album, onBack }: { c: Unique; club: ClubRef; album: AlbumData | null; onBack: () => void }) {
+function Profile({ c, club, album, data, onBack }: { c: Unique; club: ClubRef; album: AlbumData | null; data: CharactersData; onBack: () => void }) {
+  // The relation map of a main (T22-02).
+  const [map, setMap] = useState(false);
   const p = c.profile;
   const [m, d] = p.birthday.split('-');
   const pictures = album?.characters.find((x) => x.id === c.id)?.pictures ?? [];
@@ -80,6 +83,12 @@ function Profile({ c, club, album, onBack }: { c: Unique; club: ClubRef; album: 
           </ul>
         </div>
       </div>
+      {c.role === 'MAIN' && (
+        <Button className="character-relations" onClick={() => setMap(true)}>
+          {t('relations.open')}
+        </Button>
+      )}
+      {map && <RelationMap c={c} data={data} onClose={() => setMap(false)} />}
       <h3>{t('chars.background')}</h3>
       <p>{p.backgroundJa}</p>
       <h3>{t('chars.goal')}</h3>
@@ -127,7 +136,7 @@ export function Characters({
   if (open === STAFF)
     return <StaffProfile club={data.userClub} onBack={() => setOpen(null)} />;
   const shown = open ? data.unique.find((c) => c.id === open) : undefined;
-  if (shown) return <Profile c={shown} club={data.userClub} album={album} onBack={() => setOpen(null)} />;
+  if (shown) return <Profile c={shown} club={data.userClub} album={album} data={data} onBack={() => setOpen(null)} />;
   const mains = data.unique.filter((c) => c.role === 'MAIN');
   const rivals = data.unique.filter((c) => c.role === 'RIVAL');
   return (

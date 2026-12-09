@@ -2260,7 +2260,11 @@ export interface CharactersData {
       /** The user's FACE SHEET for her (English; T7-17), empty when unset. */
       readonly faceSheet: string;
     };
+    /** Her affinity level with the GM (1–5, T22-02), a main on the user's club. */
+    readonly affinity?: number;
   })[];
+  /** The mains among themselves (T22-02, content/character_relations.json). */
+  readonly relations: readonly { readonly a: string; readonly b: string; readonly kind: 'FRIEND' | 'RIVAL' | 'CARE' | 'TEASE'; readonly note: string }[];
   readonly generated: readonly (CharacterPicture & {
     readonly playerId: string;
     readonly name: string;

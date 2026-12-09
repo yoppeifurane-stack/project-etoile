@@ -569,6 +569,13 @@ async function main() {
         await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.album [role=tab]')].find((e) => e.textContent?.trim() === 'コラボ')?.click());
         await page.locator('.album-count').waitFor({ timeout: 60_000 });
         await check('album-collab', false, v.name, v.layout, true);
+        // The relation map (T22-02): the first main's profile, then her sheet.
+        await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.main [role=tab]')].find((e) => e.textContent?.trim() === '一覧')?.click());
+        await page.locator('.character-grid button').first().click({ timeout: 60_000 });
+        await page.locator('.character-relations').click({ timeout: 60_000 });
+        await page.locator('.relation-sheet').waitFor({ timeout: 60_000 });
+        await check('relation-sheet', false, v.name, v.layout, true);
+        await page.getByRole('button', { name: '閉じる' }).last().click();
       }
       await open('試合', /^MATCHES/, '日程と結果');
       await check('matches', false);

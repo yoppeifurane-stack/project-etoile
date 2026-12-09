@@ -7,6 +7,7 @@
   "reworked": [
     "album-book",
     "album-book-sheet",
+    "relation-sheet",
     "stage",
     "stage-again",
     "stage-locked",
