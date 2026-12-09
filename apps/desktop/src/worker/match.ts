@@ -132,7 +132,7 @@ function makers(p: PlayRecord): string[] {
  * abilities, whether a main character of the user club made it.
  * @see docs/02_gdd.md §17.4
  */
-export function gameHighlights(records: readonly PlayRecord[], mains: ReadonlySet<string>): (HighlightReason | undefined)[] {
+export function gameHighlights(records: readonly PlayRecord[], mains: { has(id: string): boolean }): (HighlightReason | undefined)[] {
   const c = content();
   const rarity = new Map(c.abilities.map((a) => [a.id, a.rarity]));
   return highlightsOf(
@@ -162,7 +162,7 @@ export function gameHighlights(records: readonly PlayRecord[], mains: ReadonlySe
  * other plays.
  * @see docs/02_gdd.md §17.4
  */
-export function gameStars(records: readonly PlayRecord[], mains: ReadonlySet<string>): (string | undefined)[] {
+export function gameStars(records: readonly PlayRecord[], mains: { has(id: string): boolean }): (string | undefined)[] {
   const h = content().matchHighlights;
   return records.map((p) =>
     isBigPlay({ kind: p.kind, result: p.result.type, yards: p.result.yards, ...(p.result.score ? { scoreType: p.result.score } : {}) }, h)
@@ -172,7 +172,7 @@ export function gameStars(records: readonly PlayRecord[], mains: ReadonlySet<str
 }
 
 /** Turns an engine play into what the viewer shows. */
-export function playView(p: PlayRecord, names: ReadonlyMap<string, string>, highlight?: HighlightReason, star?: string): PlayView {
+export function playView(p: PlayRecord, names: ReadonlyMap<string, string>, highlight?: HighlightReason, star?: string, keys?: ReadonlyMap<string, string>): PlayView {
   const c = content();
   const abilityDefs = new Map(c.abilities.map((a) => [a.id, a]));
   const playName = new Map(c.pack.offPlays.map((x) => [x.id, x.nameJa]));
@@ -226,7 +226,7 @@ export function playView(p: PlayRecord, names: ReadonlyMap<string, string>, high
         }
       : {}),
     ...(highlight ? { highlight } : {}),
-    ...(star ? { star: { playerId: star, name: names.get(star) ?? star } } : {}),
+    ...(star ? { star: { playerId: star, name: names.get(star) ?? star, ...(keys?.get(star) ? { contentKey: keys.get(star)! } : {}) } } : {}),
     abilities: told.flatMap((a) => {
       const d = abilityDefs.get(a.abilityId);
       return d
@@ -318,10 +318,11 @@ async function matchKeyOf(db: SqlExecutor, matchId: number): Promise<{ plan: Off
  * The user club's main characters' engine ids (`P<player_id>`): their big plays are highlights (T20-02).
  * @see docs/02_gdd.md §17.4
  */
-export async function mainIdsOf(db: SqlExecutor): Promise<Set<string>> {
+export async function mainIdsOf(db: SqlExecutor): Promise<Map<string, string>> {
   const roles = new Map(content().characters.map((x) => [x.id, x.role]));
-  const rows = await db.query('SELECT c.content_key, c.player_id FROM characters c JOIN players p ON p.player_id = c.player_id JOIN teams t ON t.team_id = p.team_id WHERE t.is_user = 1');
-  return new Set(rows.filter((r) => roles.get(String(r['content_key'])) === 'MAIN').map((r) => `P${Number(r['player_id'])}`));
+  const rows = await db.query('SELECT c.content_key, c.player_id FROM characters c JOIN players p ON p.player_id = c.player_id JOIN teams t ON t.team_id = p.team_id WHERE t.is_user = 1 ORDER BY c.player_id');
+  // Engine id → content key (the key names her voices, T21-04).
+  return new Map(rows.filter((r) => roles.get(String(r['content_key'])) === 'MAIN').map((r) => [`P${Number(r['player_id'])}`, String(r['content_key'])]));
 }
 
 /** Player id → display name, both teams. */
@@ -387,7 +388,7 @@ export async function matchStart(db: SqlExecutor): Promise<MatchStartData> {
     home: club(match.home),
     away: club(match.away),
     userSide,
-    plays: ((hl, st) => half.map((p, i) => playView(p, names, hl[i], st[i])))(gameHighlights(half, mains), gameStars(half, mains)),
+    plays: ((hl, st) => half.map((p, i) => playView(p, names, hl[i], st[i], mains)))(gameHighlights(half, mains), gameStars(half, mains)),
     faces: await facesOf(db, [match.home, match.away]),
     halftime: {
       oppOffense: report.oppOffense,
@@ -531,11 +532,13 @@ export async function matchFinish(
   const mains = await mainIdsOf(db);
   const mvp = await matchMvp(db, match.id, match.home, match.away, r.finalScore, userSide);
   return {
-    plays: ((hl, st) => second.map((p, i) => playView(p, names, hl[first.length + i], st[i])))(gameHighlights([...first, ...second], mains), gameStars(second, mains)),
+    plays: ((hl, st) => second.map((p, i) => playView(p, names, hl[first.length + i], st[i], mains)))(gameHighlights([...first, ...second], mains), gameStars(second, mains)),
     final: r.finalScore,
     overtime: r.overtime,
     others,
     ...(mvp ? { mvp } : {}),
+    // Who says the win's voice (T21-04): the MVP when she is a main of the user club, else one of them.
+    ...(((k) => (k ? { voiceKey: k } : {}))(mvp?.contentKey ?? [...mains.values()][match.id % Math.max(1, mains.size)])),
   };
 }
 
@@ -614,6 +617,7 @@ export async function matchMvp(
   const star = main
     ? {
         main: true,
+        contentKey: String(main['content_key']),
         ...(await (async () => {
           const key = String(main['content_key']);
           const def = content().characters.find((x) => x.id === key);

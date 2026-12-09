@@ -28,9 +28,9 @@ import { FLOW_START, afterStudyAnswer, type StudyFlow } from './studyFlow.ts';
 import { playSe } from '../stage/audio.ts';
 import { Confetti, Flash, SHAKES, shake as shakeEl, type ShakeKind } from '../ui/motion/index.tsx';
 import { haptic } from '../haptics.ts';
-import { isStudyVoiceScene, nextStudyVoice, studyVoiceKey } from '@etoile/assets';
+import { isStudyVoiceScene } from '@etoile/assets';
+import { playVoice } from '../audio/voice.ts';
 import { audio } from '../audio/index.ts';
-import { director } from '../scene/director.ts';
 
 /** What the learning screen asks of the open save for studying together. */
 export interface StudyApi {
@@ -152,32 +152,12 @@ type Phase = 'QUIZ' | 'TOAST' | 'FINAL' | 'CLOSING' | 'FADE';
 export type StudyShake = ShakeKind;
 export const STUDY_SHAKES = SHAKES;
 
-/** Where the last voice played of each slot is kept (this device), for the turn (docs/12 §10.4). */
-const VOICE_LAST = 'etoile.studyVoice';
-
 /**
- * Her voice for a scene's line (T17-06, docs/12 §10.4): the slot's next imported voice in turn (not
- * the last one played), at the 「声」 volume; none, and the line is words only.
+ * Her voice for a scene's line (T17-06, docs/12 §10.4): only the study's slots here.
  * @see docs/12 §10.4
  */
 export function playStudyVoice(lib: ArtLibrary, character: string, scene: string): boolean {
-  if (!isStudyVoiceScene(scene)) return false;
-  const key = studyVoiceKey(character, scene);
-  let last: Record<string, number> = {};
-  try {
-    last = JSON.parse(localStorage.getItem(VOICE_LAST) ?? '{}') as Record<string, number>;
-  } catch {
-    // no storage: the turn starts again
-  }
-  const v = nextStudyVoice(director.provider.user, key, last[key]);
-  if (!v) return false;
-  audio.voice({ key, url: lib.assetUrl(v.hash, 'asset'), file: v.hash });
-  try {
-    localStorage.setItem(VOICE_LAST, JSON.stringify({ ...last, [key]: v.number }));
-  } catch {
-    // no storage
-  }
-  return true;
+  return isStudyVoiceScene(scene) && playVoice(lib, character, scene);
 }
 
 /**

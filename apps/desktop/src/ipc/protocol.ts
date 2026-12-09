@@ -393,6 +393,8 @@ export interface MatchMvp extends MatchFace {
   readonly say?: string;
   /** A main character of the user club (her picture dressed for the game, T20-04). */
   readonly main?: boolean;
+  /** The main character's content key (her voices, T21-04). */
+  readonly contentKey?: string;
 }
 
 /** Slot → player ids, starter first (docs/08 depth_charts). */
@@ -935,7 +937,7 @@ export interface PlayView {
   /** Why the play is a highlight (T20-02, core `highlightOf`); none when it is not one. */
   readonly highlight?: 'SCORE' | 'TURNOVER' | 'MAIN' | 'ABILITY' | 'LATE';
   /** A main character of the user club made this big play (T20-04): her cut-in (engine id, name). */
-  readonly star?: { readonly playerId: string; readonly name: string };
+  readonly star?: { readonly playerId: string; readonly name: string; /** Her content key (her voices, T21-04). */ readonly contentKey?: string };
   /** The offensive play (name) and the defensive call (coverage name, blitz). */
   readonly offCall?: string;
   readonly defCall?: string;
@@ -1007,6 +1009,8 @@ export interface MatchFinishData {
     readonly awayScore: number;
   }[];
   readonly mvp?: MatchMvp;
+  /** The main character of the user club who says the win's voice (T21-04, docs/12 §10.4). */
+  readonly voiceKey?: string;
 }
 
 /** A short summary of a demo match (for the skeleton screen). */

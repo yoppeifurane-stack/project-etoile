@@ -23,6 +23,8 @@ import { MvpCard, RaceFx, raceMoment, type RaceMoment } from './RaceFx.tsx';
 import { loadWatchMode, nextHighlight, saveWatchMode } from './watchMode.ts';
 import { driveOf, momentumOf, resultOf, signedYards } from './matchView.ts';
 import { tapProps } from '../ui/feel.ts';
+import { useArt } from '../art/library.ts';
+import { playVoice } from '../audio/voice.ts';
 import {
   PlanFields,
   adviceText,
@@ -424,6 +426,7 @@ export function MatchViewer({
   // The pace to go back to after the pause.
   const [pace, setPace] = useState<Pace>(PACES.includes(initialSpeed as Pace) ? (initialSpeed as Pace) : 'normal');
   const [phase, setPhase] = useState<Phase>('first');
+  const lib = useArt();
   const [selected, setSelected] = useState<number | null>(null);
   const [plan, setPlan] = useState(start.halftime.plan);
   const [finish, setFinish] = useState<MatchFinishData | null>(null);
@@ -659,6 +662,14 @@ export function MatchViewer({
     </div>
   );
   const outcome = userScore > oppScore ? 'win' : userScore < oppScore ? 'loss' : 'tie';
+  // Her imported voice at the result (T21-04, docs/12 §10.4): a win's, else the MVP's; one at a time.
+  const showFinal = phase === 'final' && Boolean(finish);
+  useEffect(() => {
+    if (!showFinal || !finish) return;
+    const won = outcome === 'win' && finish.voiceKey ? playVoice(lib, finish.voiceKey, 'win') : false;
+    if (!won && finish.mvp?.contentKey) playVoice(lib, finish.mvp.contentKey, 'mvp');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showFinal]);
   const final = phase === 'final' && finish && (
     // The result first, as a band across the card (T11-11): a win gold and shining, a loss quiet.
     <section ref={finalBox} className={`final card ${outcome}`} aria-label={t('match.final')}>

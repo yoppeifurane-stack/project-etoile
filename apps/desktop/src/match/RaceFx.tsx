@@ -14,6 +14,8 @@ import { t, type MessageKey } from '../i18n/index.ts';
 import { FaceRing } from '../ui/game.tsx';
 import { PlayerPicture } from '../players/Portrait.tsx';
 import { playSe } from '../stage/audio.ts';
+import { useArt } from '../art/library.ts';
+import { playVoice } from '../audio/voice.ts';
 
 const tk = (k: string, v?: Readonly<Record<string, string | number>>) => t(k as MessageKey, v);
 
@@ -84,8 +86,11 @@ export function RaceFx({
   const still = reducedMotion();
   // A main character's cut-in (T20-04): `feel.json` cutInMs long; not with reduced motion.
   const [starOn, setStarOn] = useState(Boolean(moment.star) && !still);
+  const lib = useArt();
   useEffect(() => {
     const se = momentSound(moment, userSide);
+    // Her imported cut-in voice (T21-04, docs/12 §10.4); none, and only the sound.
+    if (moment.star?.contentKey) playVoice(lib, moment.star.contentKey, 'cutin');
     if (moment.star && !still) feel('star_cutin', se ?? undefined);
     else if (se) playSe(se);
     const id = setTimeout(onDone, FX_MS);
