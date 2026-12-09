@@ -216,7 +216,7 @@ export function App({
   now?: () => string;
 }) {
   const [store, setStore] = useState<SaveStore | null>(null);
-  const learning = useMemo(() => (store?.learning ? learningApi(store.learning) : null), [store]);
+  const learning = useMemo(() => (store?.learning ? learningApi(store.learning, undefined, store.executor) : null), [store]);
   // The layout check's and the screenshots' hooks (T12-11), in the development server only.
   useEffect(() => {
     if (import.meta.env.DEV && store?.learning) void import('./dev/hooks.ts').then((m) => m.installDevHooks(store.learning, store.executor));
@@ -272,6 +272,11 @@ export function App({
   const [album, setAlbum] = useState<AlbumData | null>(null);
   const [memorials, setMemorials] = useState<MemorialData | null>(null);
   const [partner, setPartner] = useState<PartnerData | null>(null);
+  // The learning calendar follows the save's date (ADR-026): the days it moved on, counted once.
+  const gameDate = stage?.calendar.date ?? calendar?.date;
+  useEffect(() => {
+    if (gameDate && learning) void learning.sync();
+  }, [gameDate, learning]);
   // Studying together (T17-03): the open save's mains and settings; the club's colours for the portraits.
   const studyClub = data?.user;
   const study = useMemo<StudyApi | null>(

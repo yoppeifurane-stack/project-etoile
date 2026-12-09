@@ -9,7 +9,7 @@
  * (T15-02: the talks and the spots cost them, T15-10).
  * @see docs/06_ui_ux.md §9, docs/02_gdd.md §10.11
  */
-import { collabCredit, type SqlExecutor } from '@etoile/persistence';
+import { collabCredit, learningCalendar, type SqlExecutor } from '@etoile/persistence';
 import { localDateOf } from '../learning/api.ts';
 import { learningNumbers } from '../learning/setup.ts';
 import { devMessagesNow } from '../learning/Messages.tsx';
@@ -48,11 +48,13 @@ let decisionUndo: { readonly season: number; readonly code: string; readonly ind
 /** Puts the hooks on `globalThis.__etoileDev` (the development server only). */
 export function installDevHooks(learning: SqlExecutor | null | undefined, game?: SqlExecutor): void {
   if (!learning) return;
+  /** The learning's today: the learning calendar's date (ADR-026). */
+  const learningDay = async () => (await learningCalendar(learning, localDateOf(new Date()))).date;
   const hooks: DevHooks = {
     async grantCollabTickets(n) {
       const per = learningNumbers.collab.pointsPerTicket;
       const now = new Date();
-      await learning.execBatch(await collabCredit(learning, per * n, { now: now.toISOString(), localDate: localDateOf(now) }, per));
+      await learning.execBatch(await collabCredit(learning, per * n, { now: now.toISOString(), localDate: await learningDay() }, per));
       return true;
     },
     async grantPoints(n) {
@@ -64,7 +66,7 @@ export function installDevHooks(learning: SqlExecutor | null | undefined, game?:
     async pickCollabToday() {
       const [r] = await learning.query('SELECT request_id FROM collab_requests WHERE art_hash IS NOT NULL ORDER BY request_id LIMIT 1');
       if (!r) return false;
-      await learning.execBatch([{ sql: 'INSERT OR REPLACE INTO collab_today (local_date, request_id, line) VALUES (?, ?, 0)', params: [localDateOf(new Date()), Number(r['request_id'])] }]);
+      await learning.execBatch([{ sql: 'INSERT OR REPLACE INTO collab_today (local_date, request_id, line) VALUES (?, ?, 0)', params: [await learningDay(), Number(r['request_id'])] }]);
       return true;
     },
     async lockScene() {
@@ -112,8 +114,9 @@ export function installDevHooks(learning: SqlExecutor | null | undefined, game?:
       const [r] = await learning.query('SELECT COUNT(*) AS n FROM topics WHERE used_at IS NULL');
       const n = Math.max(0, learningNumbers.topics.cap - Number(r?.['n'] ?? 0));
       const now = new Date();
+      const day = await learningDay();
       await learning.execBatch(
-        Array.from({ length: n }, () => ({ sql: "INSERT INTO topics (earned_at, local_date, words) VALUES (?, ?, '[]')", params: [now.toISOString(), localDateOf(now)] })),
+        Array.from({ length: n }, () => ({ sql: "INSERT INTO topics (earned_at, local_date, words) VALUES (?, ?, '[]')", params: [now.toISOString(), day] })),
       );
       return true;
     },

@@ -44,4 +44,5 @@ export * from './learning/collab.ts';
 export * from './learning/topics.ts';
 export * from './learning/tailwind.ts';
 export * from './learning/pairWords.ts';
+export * from './learning/calendar.ts';
 export * from './readCache.ts';

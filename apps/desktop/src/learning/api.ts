@@ -22,6 +22,7 @@ import {
   type VocabItem,
   type Wallet,
   tailwindDraw,
+  inDayMs,
 } from '@etoile/learning';
 import {
   dayPoints,
@@ -78,6 +79,8 @@ import {
   type TopicState,
   type CollabRequestRow,
   type CollabState,
+  learningCalendar,
+  syncLearningCalendar,
 } from '@etoile/persistence';
 import type { CollabProposal } from '@etoile/learning';
 import { learningNumbers, prepareLearning } from './setup.ts';
@@ -86,6 +89,20 @@ import { PARIS_DECK, parisMapOf, wordsOfSpot, type DistrictView } from './paris.
 /** The device's local date 'YYYY-MM-DD'. */
 export const localDateOf = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/** The device's local midnight of a 'YYYY-MM-DD' (ms). */
+const localMidnight = (date: string) => {
+  const [y, m, d] = date.split('-').map(Number);
+  return new Date(y!, m! - 1, d!).getTime();
+};
+
+/** The learning's moment (ADR-026): the learning calendar's date and the time within it. */
+export interface LearningMoment {
+  /** The time as ISO (the calendar's day plus the time studied into it). */
+  readonly now: string;
+  /** The learning calendar's date 'YYYY-MM-DD'. */
+  readonly day: string;
+}
 
 export interface TodayView {
   readonly due: readonly QueueCard[];
@@ -119,6 +136,10 @@ export interface RankView {
 }
 
 export interface LearningApi {
+  /** Counts the open save's days into the learning calendar (docs/02 §10.14); the days added. */
+  sync(): Promise<number>;
+  /** The learning calendar's date and time (docs/02 §10.14). */
+  moment(): Promise<LearningMoment>;
   today(audio: boolean): Promise<TodayView>;
   items(): Promise<VocabItem[]>;
   /** The words answered right, the latest first (the learning partner's lines, T6-14). */
@@ -190,19 +211,42 @@ export interface CollabToday {
   readonly fresh: boolean;
 }
 
-/** The API over learning.db; `clock` is injectable for tests. */
-export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date()): LearningApi {
-  const now = () => clock().toISOString();
-  const day = () => localDateOf(clock());
-  const ready = () => prepareLearning(db, now());
+/**
+ * The API over learning.db; `clock` (the device's time) is injectable for tests. `game`, the open
+ * save's database, moves the learning calendar on by the days the save moved on (ADR-026).
+ * The learning's "today" is the learning calendar's date; its time is the real time passed since
+ * the day's study began (from the day's last answer after a restart), stopping at 23:59, so
+ * FSRS's minute steps come back the same day.
+ * @see docs/02_gdd.md §10.14
+ */
+export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date(), game?: SqlExecutor): LearningApi {
+  const ready = () => prepareLearning(db, clock().toISOString());
   const cfg = learningNumbers;
+  const sync = async () => (game ? syncLearningCalendar(game, db).catch(() => 0) : 0);
+  let today: { date: string; base: number; startedAt: number } | null = null;
+  const moment = async (): Promise<LearningMoment> => {
+    await ready();
+    await sync();
+    const real = clock();
+    const cal = await learningCalendar(db, localDateOf(real));
+    if (!today || today.date !== cal.date) {
+      // The time never goes back within a day: from the day's last answer (a restart, the switch's day).
+      const [r] = await db.query('SELECT MAX(reviewed_at) AS at FROM review_logs WHERE local_date = ?', [cal.date]);
+      const last = r?.['at'] ? Date.parse(String(r['at'])) - localMidnight(cal.date) : 0;
+      today = { date: cal.date, base: Number.isFinite(last) ? Math.max(0, last) : 0, startedAt: real.getTime() };
+    }
+    const at = new Date(localMidnight(cal.date) + inDayMs(today.base, today.startedAt, real.getTime()));
+    return { now: at.toISOString(), day: cal.date };
+  };
   return {
+    sync,
+    moment,
     today: async (audio) => {
-      await ready();
-      const q = await todaysCards(db, now(), day(), cfg);
+      const { now, day } = await moment();
+      const q = await todaysCards(db, now, day, cfg);
       // Without any voice, audio cards are not asked (they wait, docs/02 §10.9).
       const keep = (c: QueueCard) => audio || !AUDIO_MODES.has(c.mode);
-      const p = await dayPoints(db, day());
+      const p = await dayPoints(db, day);
       const due = q.due.filter(keep);
       const fresh = q.fresh.filter(keep);
       const settings = await learningSettings(db, cfg);
@@ -224,9 +268,14 @@ export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date(
     },
     items: async () => (await ready(), enabledItems(db)),
     learned: async (limit) => (await ready(), learnedItems(db, limit)),
-    answer: (cardId, verdict, responseMs, answerText) =>
-      recordReview(db, { cardId, verdict, responseMs, ...(answerText !== undefined ? { answerText } : {}), now: now(), localDate: day() }, cfg),
-    stats: async () => (await ready(), learningStats(db, now(), day())),
+    answer: async (cardId, verdict, responseMs, answerText) => {
+      const { now, day } = await moment();
+      return recordReview(db, { cardId, verdict, responseMs, ...(answerText !== undefined ? { answerText } : {}), now, localDate: day }, cfg);
+    },
+    stats: async () => {
+      const { now, day } = await moment();
+      return learningStats(db, now, day);
+    },
     decks: async () => (await ready(), listDecks(db)),
     setDeck: (id, on) => setDeckEnabled(db, id, on),
     importCsv: async (name, text) => {
@@ -234,7 +283,7 @@ export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date(
       const id = await nextUserDeckId(db);
       const { items, issues } = vocabFromCsv(text, id);
       if (items.length === 0) return { added: 0, issues };
-      await installDeck(db, { id, name, source: 'USER', items }, now());
+      await installDeck(db, { id, name, source: 'USER', items }, (await moment()).now);
       return { added: items.length, issues };
     },
     settings: async () => (await ready(), learningSettings(db, cfg)),
@@ -253,16 +302,16 @@ export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date(
       await ready();
       return { ...(await collabState(db, cfg.collab.pointsPerTicket)), requests: await collabRequests(db) };
     },
-    setRequestArt: async (id, hash) => (await ready(), setCollabArt(db, id, hash, now())),
+    setRequestArt: async (id, hash) => (await ready(), setCollabArt(db, id, hash, clock().toISOString())),
     setFavorite: async (id) => (await ready(), setCollabFavorite(db, id)),
     pickToday: async (partner, lines) => {
-      await ready();
-      const got = await pickCollabToday(db, day(), partner, lines);
+      const { day } = await moment();
+      const got = await pickCollabToday(db, day, partner, lines);
       const request = got ? await collabRequest(db, got.pick.requestId) : undefined;
       return got && request ? { request, line: got.pick.line, fresh: got.fresh } : null;
     },
     topics: async () => (await ready(), topicState(db, cfg.topics)),
-    useTopics: async (count, action, save, first) => (await ready(), useTopics(db, { count, action, save, now: now(), ...(first !== undefined ? { first } : {}) }, cfg.topics)),
+    useTopics: async (count, action, save, first) => (await ready(), useTopics(db, { count, action, save, now: (await moment()).now, ...(first !== undefined ? { first } : {}) }, cfg.topics)),
     returnTopics: (ids) => returnTopics(db, ids),
     tailwind: async () => {
       await ready();
@@ -272,20 +321,20 @@ export function learningApi(db: SqlExecutor, clock: () => Date = () => new Date(
     },
     drawTailwind: async () => (await ready(), drawTailwind(db, (await learningSettings(db, cfg)).bonusStrength, cfg.tailwind)),
     returnTailwind: async (answers) => (await ready(), returnTailwind(db, answers, cfg.tailwind)),
-    addNewToday: async (count) => (await ready(), addNewCardsToday(db, day(), count, cfg)),
+    addNewToday: async (count) => addNewCardsToday(db, (await moment()).day, count, cfg),
     practice: async (count, spot) => (await ready(), practiceCards(db, count, spot ? wordsOfSpot(spot) : [])),
     parisMap: async () => (await ready(), parisMapOf(await learnedOfDeck(db, PARIS_DECK, cfg.rank))),
     itemsOf: async (ids) => (await ready(), itemsByIds(db, ids)),
     itemsOfLemmas: async (lemmas) => (await ready(), itemsByLemmas(db, lemmas)),
-    recordPairWords: async (characterKey, speaker, words) => (await ready(), recordPairWords(db, { characterKey, speaker, now: now(), words })),
+    recordPairWords: async (characterKey, speaker, words) => (await ready(), recordPairWords(db, { characterKey, speaker, now: clock().toISOString(), words })),
     pairWords: async (key) => (await ready(), pairWordsOf(db, key)),
     pairLines: async () => (await ready(), pairLines(db)),
     todayArt: async () => {
-      await ready();
-      const got = await collabToday(db, day());
+      const { day } = await moment();
+      const got = await collabToday(db, day);
       const request = got ? await collabRequest(db, got.requestId) : undefined;
       return got && request ? { request, line: got.line, fresh: false } : null;
     },
-    useTicket: async (ticketId, card, fanService) => (await ready(), useCollabTicket(db, ticketId, card, fanService, '', now())),
+    useTicket: async (ticketId, card, fanService) => (await ready(), useCollabTicket(db, ticketId, card, fanService, '', clock().toISOString())),
   };
 }

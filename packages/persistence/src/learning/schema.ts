@@ -244,6 +244,16 @@ export const LEARNING_MIGRATION_0009: readonly string[] = [`ALTER TABLE vocab_it
  */
 export const LEARNING_MIGRATION_0010: readonly string[] = [`ALTER TABLE learning_profile ADD COLUMN tailwind INTEGER NOT NULL DEFAULT 0`];
 
+/**
+ * 0011 (T23-01, ADR-026): the learning calendar — its start (the device's date the first time this
+ * version opened learning.db) and the days it has moved on with the played saves.
+ * @see docs/02_gdd.md §10.14, docs/08_data_model.md §11
+ */
+export const LEARNING_MIGRATION_0011: readonly string[] = [
+  `ALTER TABLE learning_profile ADD COLUMN calendar_start TEXT`,
+  `ALTER TABLE learning_profile ADD COLUMN calendar_days INTEGER NOT NULL DEFAULT 0`,
+];
+
 export const LEARNING_MIGRATIONS: readonly (readonly string[])[] = [
   LEARNING_MIGRATION_0001,
   LEARNING_MIGRATION_0002,
@@ -255,4 +265,5 @@ export const LEARNING_MIGRATIONS: readonly (readonly string[])[] = [
   LEARNING_MIGRATION_0008,
   LEARNING_MIGRATION_0009,
   LEARNING_MIGRATION_0010,
+  LEARNING_MIGRATION_0011,
 ];

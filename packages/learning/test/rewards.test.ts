@@ -6,7 +6,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { addToWallet, answerPoints, countingDay, creditDay, emptyWallet, mergeWallets, startDay, type RewardConfig } from '../src/index.ts';
+import { addDays, calendarDate, calendarStep, DAY_END_MS, inDayMs, addToWallet, answerPoints, countingDay, creditDay, emptyWallet, mergeWallets, startDay, type RewardConfig } from '../src/index.ts';
 
 const cfg = (JSON.parse(readFileSync(new URL('../../../content/learning.json', import.meta.url), 'utf8')) as { rewards: RewardConfig }).rewards;
 
@@ -65,8 +65,8 @@ describe('the date guard (docs/05 §8.2)', () => {
     assert.equal(countingDay('2027-01-06', '2027-01-05', cfg), '2027-01-06');
     assert.equal(countingDay('2027-01-06', null, cfg), '2027-01-06');
   });
-  it('a date far in the future earns nothing', () => {
-    assert.equal(countingDay('2030-01-01', '2027-01-05', cfg), null);
+  it('a date far ahead counts (the learning calendar jumps with the game, T23-01)', () => {
+    assert.equal(countingDay('2030-01-01', '2027-01-05', cfg), '2030-01-01');
   });
 });
 
@@ -83,5 +83,19 @@ describe('the wallet (T12-19: one kind, one cap)', () => {
     assert.deepEqual(mergeWallets({ IT: 1500, TD: 1500, MP: 1500, ETOILE: 0 }, cfg), { wallet: { PT: 4500, ETOILE: 0 }, overflow: 0 });
     // Only a wallet above 4,500 (impossible before, the caps were 1,500 each) sends some to étoiles.
     assert.deepEqual(mergeWallets({ IT: 2000, TD: 1500, MP: 1500, ETOILE: 1 }, cfg), { wallet: { PT: 4500, ETOILE: 51 }, overflow: 50 });
+  });
+});
+
+describe('the learning calendar (T23-01, docs/02 §10.14)', () => {
+  it('dates move by whole days, never back', () => {
+    assert.equal(calendarDate('2026-12-30', 3), '2027-01-02');
+    assert.equal(addDays('2028-02-28', 1), '2028-02-29');
+    assert.equal(calendarStep('2027-02-19', '2027-03-21'), 30);
+    assert.equal(calendarStep('2027-02-19', '2027-02-10'), 0);
+  });
+  it('the time within a day runs with the real time and stops at 23:59', () => {
+    assert.equal(inDayMs(0, 1000, 1000 + 10 * 60_000), 10 * 60_000);
+    assert.equal(inDayMs(5 * 3_600_000, 0, 60_000), 5 * 3_600_000 + 60_000);
+    assert.equal(inDayMs(23 * 3_600_000, 0, 5 * 3_600_000), DAY_END_MS);
   });
 });
