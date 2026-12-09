@@ -503,6 +503,13 @@ async function main() {
             const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
             if (hit && !hit.closest('.study-session')) out.push(`${sel} shows`);
           }
+          // T23-07 (portrait): her photo's frame ends above the card, and the card reaches the screen's right side.
+          if (window.innerWidth <= 700) {
+            const stage = document.querySelector('.study-stage')!.getBoundingClientRect();
+            const glass = document.querySelector('.study-glass')!.getBoundingClientRect();
+            if (stage.bottom > glass.top + 0.5) out.push(`the photo under the card (${Math.round(stage.bottom)} > ${Math.round(glass.top)})`);
+            if (glass.right < window.innerWidth - 16) out.push(`the card short of the right side (${Math.round(glass.right)} of ${window.innerWidth})`);
+          }
           return out;
         });
         if (chrome.length) failures.push(`${v.name} study-session: ${chrome.join(', ')}`);

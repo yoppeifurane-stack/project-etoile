@@ -318,6 +318,44 @@ describe('the session (docs/02 §10.13)', () => {
     expect(document.querySelector('.study-wrong')).toBeNull();
   });
 
+  it('portrait: her photo frame ends above the card (T23-07); a miss keeps it; the ending is whole again', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('max-width'), media: q, addEventListener() {}, removeEventListener() {} }));
+    // The card's top on a 375×667 screen: 440 with four choices, 611 once a miss folds it to one line.
+    let glassTop = 440;
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const top = this.classList.contains('study-glass') ? glassTop : 0;
+      return { top, bottom: 667, left: 0, right: 375, width: 375, height: 667 - top, x: 0, y: top, toJSON: () => ({}) } as DOMRect;
+    });
+    try {
+      const api = await learning();
+      const spy = vi.spyOn(api, 'answer');
+      const { lib } = await photos();
+      const { queue, items } = await session(api, lib, 2);
+      const space = () => (document.querySelector('.study-session') as HTMLElement).style.getPropertyValue('--study-card-space');
+      await waitFor(() => expect(space()).toBe('233px'));
+      const { correct, choices } = await choicesOf(items, queue[0]!);
+      glassTop = 611;
+      await act(async () => {
+        fireEvent.click(choices[(correct + 1) % choices.length]!);
+      });
+      await act(async () => {
+        await spy.mock.results[0]!.value;
+      });
+      expect(document.querySelector('.learn-question.missed')).not.toBeNull();
+      expect(space()).toBe('233px');
+      fireEvent.click(screen.getByRole('button', { name: /^正解：/ }));
+      // The last cards (the second, then the missed one again) right: the toast, whole screen again.
+      glassTop = 440;
+      await answer(items, queue[1]!, true);
+      await answer(items, queue[0]!, true);
+      await waitFor(() => expect(document.querySelector('.study-session')!.getAttribute('data-phase')).not.toBe('QUIZ'));
+      expect(space()).toBe('');
+    } finally {
+      rect.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('a missed card comes back once at the end, scored as today (the same api.answer calls)', async () => {
     const api = await learning();
     const spy = vi.spyOn(api, 'answer');

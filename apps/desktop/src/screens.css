@@ -3100,6 +3100,17 @@
   inset: 0;
   overflow: hidden;
 }
+/* T23-07 (portrait): her photo's frame ends above the card (the card's height and a gap, measured by
+   `useCardSpace`), so the card and its choices cover nothing of her. The ending is whole again. */
+@media (max-width: 700px) {
+  .study-session:not(.ending) .study-stage {
+    bottom: var(--study-card-space, 0px);
+    transition: bottom 0.25s ease;
+  }
+  :root[data-motion='reduce'] .study-session .study-stage {
+    transition: none;
+  }
+}
 .study-photo {
   position: absolute;
   inset: 0;
@@ -3277,7 +3288,8 @@
   font-weight: 800;
 }
 .study-glass {
-  margin-right: 22px;
+  /* As wide as the screen (T23-07): the glass gauge stands over the photo, above the card. */
+  margin-right: 0;
   padding: 8px 10px;
   border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: 18px;
@@ -3430,9 +3442,6 @@
     left: 66%;
     justify-content: flex-start;
     background: linear-gradient(#1d1030, #2c1748);
-  }
-  .study-glass {
-    margin-right: 0;
   }
   .study-session.ending .study-stage {
     right: 0;
