@@ -1060,6 +1060,7 @@ CREATE TABLE collab_today (
 - **単語学習から起こすイベント（Phase 15、ADR-021、`02` §10.12、learning.db のマイグレーションは各タスクで番号を取る）**：
   - `topics`（マイグレーション 0006。topic_id・earned_at・local_date・genre（T15-08、なければ NULL）・words（JSON：直近10問の語から最大3つの item_id）・used_at・used_save（セーブの識別）・used_action（TALK／COACHING／OUTING／VENUE））。持っている話題＝`used_at` が NULL の行（最大6）。次までの進みは `learning_profile.topic_progress`（0〜9）。`recordReview` と同じバッチで、採点された正解（今日のカードの Good・Easy・Hard）を数える。上限のときは進みも止める。T15-01。
   - `learning_profile.tailwind`（マイグレーション 0010、整数）：学習の追い風のたくわえ（採点された正解の数、上限 `learning.json` の `tailwind.cap`）。`recordReview` と同じバッチで数える。週の練習が引き、セーブに断られたら戻す。セーブ側はその週の分を `game_settings` の `tailwind.week`（JSON：seasonId・turnIndex・answers・pct・ups）に持つ。T19-05。
+  - `learning_profile.calendar_start`・`calendar_days`（マイグレーション 0011、T23-01、ADR-026）：学習の暦。出発点は、この版で最初に learning.db を開いた日の端末の日付。`calendar_days` は遊んだセーブの日付が進んだ日数の合計（戻らない）。セーブ側は数えた日付を `game_settings` の `learning.counted` に持ち、日付が進むたびに差を足して置き直す（`syncLearningCalendar`）。印のないセーブ（新しいセーブ・切り替えの前のセーブ）は、今の日付に印を付けるだけ。
   - `extra_new_cards`（マイグレーション 0007。local_date が主キー・cards）。「あと n 問」で今日のカードが無いとき、その日だけ新規を足した数。今日の新規は設定の数＋この数（`srs.newPerDay.max` まで）。T15-02。
   - 話題の使用は `learning_spends` の2段階を使わない（強さに直接効かないため、ADR-021 の判断）。先に `used_at` を書き、セーブ側の行動が断られたら同じ画面の中で NULL に戻す。
   - `pair_words`（マイグレーション 0008。character_key・item_id・speaker（その時の呼び名）・line（台詞）・scene_title・seen_at、主キーは character_key と item_id。同じ語はより新しい場面で上書き。索引 item_id・seen_at）：ふたりの単語帳。カードの答えのあとに出す台詞は、その語の最も新しい行。T15-07。

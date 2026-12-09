@@ -61,7 +61,6 @@ export const LearningSchema = z.strictObject({
       DISPLAY_ONLY: z.number().min(0),
     }),
     /** A date more than this many days past the latest seen earns nothing (docs/05 §8.2). */
-    futureDays: z.number().int().positive(),
   }),
   /**
    * The French rank (ADR-016, T12-07, docs/02 §10.10): a word is learned when its recognition card

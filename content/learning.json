@@ -36,8 +36,7 @@
       "STANDARD": 1,
       "MODEST": 0.5,
       "DISPLAY_ONLY": 0
-    },
-    "futureDays": 366
+    }
   },
   "uses": {
     "actions": {
