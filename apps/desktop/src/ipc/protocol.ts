@@ -113,7 +113,7 @@ export type WorkerJob =
   | { readonly kind: 'replayEvent'; readonly id: string }
   /** Points a player's knacks at an ability (none: her nearest epiphany; T6-11). */
   | { readonly kind: 'setKnackFocus'; readonly playerId: string; readonly ability?: string }
-  | { readonly kind: 'setSetting'; readonly key: 'passGameDays' | 'pressQuestions' | 'fanService' | 'romance' | 'display' | 'partners' | 'difficulty'; readonly value: string }
+  | { readonly kind: 'setSetting'; readonly key: 'passGameDays' | 'pressQuestions' | 'skipGuide' | 'fanService' | 'romance' | 'display' | 'partners' | 'difficulty'; readonly value: string }
   /** An item left to Hélène or taken back (T21-05); answers the stage (its settings). */
   | { readonly kind: 'setDelegate'; readonly item: DelegateItem; readonly on: boolean }
   /** A decision card's choice (T21-06). */
@@ -1651,6 +1651,8 @@ export interface CalendarData {
   readonly passGameDays: boolean;
   /** The press conference's questions (T20-04): 1 by default, 3 in the settings. */
   readonly pressQuestions: 1 | 3;
+  /** The setting 「案内を飛ばす」 (T22-05): the first hour's guide off. */
+  readonly skipGuide: boolean;
 }
 
 /** A day on (and the turn processed on the way, if one was). */
@@ -2121,6 +2123,11 @@ export interface StageData {
   readonly event?: EventView;
   /** The settings (docs/02 §14.1): romance 0 makes an outing a friends' one; MINIMAL hides the characters. */
   readonly settings: GameSettings;
+  /**
+   * The first hour's facts (T22-05, docs/02 §17.7) while its guide runs: the prologue seen, the first
+   * talk, the first outing. Absent once the user's first game is played, or with 「案内を飛ばす」.
+   */
+  readonly firstHour?: { readonly opening: boolean; readonly talked: boolean; readonly outing: boolean };
   /** An action slot: whom the GM can take out, and where (docs/02 §11.9, T6-10). */
   readonly outing?: {
     readonly partners: readonly OutingPartner[];

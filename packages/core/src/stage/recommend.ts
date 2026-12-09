@@ -84,6 +84,36 @@ export interface RecommendState {
   readonly fatigue?: number;
   /** The character layer at its least: no talk or outing is recommended. */
   readonly minimal?: boolean;
+  /** The first hour's step (T22-05), while the guide runs; absent once done or skipped. */
+  readonly firstHour?: FirstHourStep;
+}
+
+/**
+ * The first hour from a new game (T22-05, ADR-025, docs/02 §17.7): the prologue (the empty
+ * clubhouse), the first talk, the first study (the 3-minute course), the first outing, the first
+ * game (the first preseason game).
+ */
+export const FIRST_HOUR_STEPS = ['PROLOGUE', 'TALK', 'STUDY', 'OUTING', 'GAME'] as const;
+export type FirstHourStep = (typeof FIRST_HOUR_STEPS)[number];
+
+/** What the save (and learning.db) tells of the first hour. `studied` absent: no learning.db (no study step). */
+export interface FirstHourFacts {
+  readonly opening: boolean;
+  readonly talked: boolean;
+  readonly studied?: boolean;
+  readonly outing: boolean;
+}
+
+/**
+ * The step the guide is at, from the facts alone (a save made midway goes on from where it was).
+ * @see docs/02_gdd.md §17.7
+ */
+export function firstHourStep(f: FirstHourFacts): FirstHourStep {
+  if (!f.opening) return 'PROLOGUE';
+  if (!f.talked) return 'TALK';
+  if (f.studied === false) return 'STUDY';
+  if (!f.outing) return 'OUTING';
+  return 'GAME';
 }
 
 /** The recommendation: what to do, with whom, its preview, and the reason's key (ja.json). */
@@ -158,6 +188,32 @@ export function todayRecommendation(s: RecommendState, cfg: RecommendConfig): Re
   // ② The game's day and the day before.
   if (s.game?.days === 0 && s.game.watchable) return { kind: 'WATCH', preview: none, reason: 'WATCH' };
   if (s.game?.days === 1) return { kind: 'GAME_PREP', preview: none, reason: 'GAME_PREP' };
+  // The first hour (T22-05): its step leads; nothing else is recommended until it is done.
+  if (s.firstHour) {
+    const study = gated && s.topics!.cardsLeft > 0;
+    const next: Recommendation = { kind: 'NEXT', preview: none, reason: 'FIRST_NEXT' };
+    switch (s.firstHour) {
+      case 'TALK':
+        if (s.actionSlot && s.stage && (can('TALK') || talkIsShort(s.topics?.held, cfg, s.shortTalk)))
+          return { kind: 'TALK', partner: { playerId: s.stage.playerId, name: s.stage.name }, preview: talkPreview(cfg, s.topics?.held, s.shortTalk), reason: 'FIRST_TALK' };
+        return study ? { kind: 'STUDY', preview: none, reason: 'FIRST_STUDY' } : next;
+      case 'STUDY':
+        if (study) return { kind: 'STUDY', preview: none, reason: 'FIRST_STUDY' };
+        break;
+      case 'OUTING': {
+        const with_ = [...s.partners]
+          .filter((p) => p.main && !p.away)
+          .sort((a, b) => b.points - a.points || (a.playerId < b.playerId ? -1 : a.playerId > b.playerId ? 1 : 0))[0];
+        if (s.actionSlot && with_ && can('OUTING')) return { kind: 'OUTING', partner: { playerId: with_.playerId, name: with_.name }, preview: actionPreview('OUTING', cfg, gated), reason: 'FIRST_OUTING' };
+        if (with_ && !can('OUTING') && study) return { kind: 'STUDY', preview: none, reason: 'FIRST_STUDY_OUTING' };
+        return next;
+      }
+      case 'GAME':
+        return { kind: 'NEXT', preview: none, reason: 'FIRST_GAME' };
+      case 'PROLOGUE':
+        return next;
+    }
+  }
   // ③ A main close to her next level: a talk with her on the stage, else an outing.
   if (s.actionSlot && !s.minimal) {
     const near = (p: RecommendPartner) => p.main && !p.away && affinityToNext(p, cfg.levels) <= cfg.nearLevelUp;

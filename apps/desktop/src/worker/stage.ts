@@ -293,6 +293,7 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
     "SELECT m.asset_hash FROM game_settings g JOIN memorial_art m ON m.memorial_id = CAST(g.value AS INTEGER) WHERE g.key = 'stageMemorial' AND m.asset_hash IS NOT NULL",
   );
   const chapter = await chapterToShow(db);
+  const firstHour = calendar.skipGuide ? undefined : await firstHourFacts(db, userId);
   return {
     goals: await goalsView(db, userId, calendar),
     shortTalk: await shortTalksLeft(db, calendar.date),
@@ -301,6 +302,7 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
     team: await homeTeam(db, userId, abbr, calendar),
     ...(hung ? { memorial: String(hung['asset_hash']) } : {}),
     settings,
+    ...(firstHour ? { firstHour } : {}),
     ...(outing ? { outing } : {}),
     ...(venues ? { venues } : {}),
     ...(venueScene ? { venueScene } : {}),
@@ -316,4 +318,24 @@ export async function stageData(db: SqlExecutor): Promise<StageData> {
     ...(kept.length ? { promises: kept } : {}),
     ...(press ? { press } : {}),
   };
+}
+
+/**
+ * The first hour's facts (T22-05, docs/02 §17.7), from the save alone so that a save made midway
+ * goes on from there: the prologue (`eva_opening`) seen, the GM's first talk, an outing. None once
+ * the user's first game (the first preseason game) is played.
+ * @see docs/02_gdd.md §17.7
+ */
+export async function firstHourFacts(db: SqlExecutor, userId: number): Promise<StageData['firstHour']> {
+  const [played] = await db.query(
+    "SELECT COUNT(*) AS n FROM matches WHERE status = 'FINAL' AND (home_team_id = ? OR away_team_id = ?)",
+    [userId, userId],
+  );
+  if (Number(played?.['n'] ?? 0) > 0) return undefined;
+  const [r] = await db.query(
+    `SELECT (SELECT COUNT(*) FROM event_log WHERE event_id = 'eva_opening') AS opening,
+            (SELECT COUNT(*) FROM story_flags WHERE scope = 'GLOBAL' AND flag = 'first_talk') AS talked,
+            (SELECT COUNT(*) FROM outings) AS outing`,
+  );
+  return { opening: Number(r?.['opening'] ?? 0) > 0, talked: Number(r?.['talked'] ?? 0) > 0, outing: Number(r?.['outing'] ?? 0) > 0 };
 }

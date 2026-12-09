@@ -221,6 +221,7 @@ export function Stage({
   partnerLine,
   guide,
   topics,
+  studied,
   onUnlock,
   onPromise,
   onPress,
@@ -256,6 +257,8 @@ export function Stage({
   guide?: { readonly lines: readonly string[]; readonly onDone: () => void };
   /** Topics (ADR-021, T15-02): shown on the home, and each action needs its cost. Without them (no learning.db), actions need none. */
   topics?: TopicGate | undefined;
+  /** Whether a card was ever answered in learning.db (the first hour's study step, T22-05). */
+  studied?: boolean | undefined;
   /** Opens the locked scene (T15-03): the answers first (the App's short study), then it plays. */
   onUnlock?: (id: number) => void;
   /** Keeps a promise (T15-04): the outing or the intimate spot with her, without topics. */
@@ -366,7 +369,11 @@ export function Stage({
   };
   // Today's recommendation (T18-03, docs/02 §17.1): the home's one primary button.
   const chapterPending = Boolean(data.chapter) && chapterShown !== data.chapter?.id && !locked;
-  const rec = homeRecommendation(data, topics ? { held: topics.state.held.length, cardsLeft: topics.cardsLeft ?? 0 } : undefined, watchable);
+  const rec = homeRecommendation(data, topics ? { held: topics.state.held.length, cardsLeft: topics.cardsLeft ?? 0 } : undefined, watchable, studied);
+  // The first hour's guide (T22-05): the tiles other than its step's are quieter, still tappable.
+  const guided = rec.reason.startsWith('FIRST_');
+  const quiet = (tile: 'TALK' | 'OUTING' | 'VENUE' | 'COACHING' | 'FRENCH' | 'OFFICE' | 'REST' | 'NEXT') =>
+    guided && !(tile === rec.kind || (tile === 'FRENCH' && rec.kind === 'STUDY') || (tile === 'NEXT' && rec.kind === 'NEXT'));
   const recName = rec.partner?.name ?? '';
   const runRec = () => {
     switch (rec.kind) {
@@ -631,14 +638,15 @@ export function Stage({
               disabled={locked || (a === 'OUTING' && !data.outing?.partners.length) || (a === 'VENUE' && !data.venues)}
               {...(previewWords(tilePreview(a, topics?.state.held.length, data.shortTalk), true).length ? { note: previewWords(tilePreview(a, topics?.state.held.length, data.shortTalk), true).join(' ') } : {})}
               onClick={press(() => need(a, () => (a === 'OUTING' ? setInviting('outing') : a === 'VENUE' ? setInviting('venue') : onAction(a))))}
+              quiet={quiet(a)}
             />
           ))}
-        <CommandTile icon="book" label={t('stage.french')} onClick={press(() => onOpen('VOCABULARY'))} />
-        <CommandTile icon="coin" label={t('stage.office')} onClick={press(() => onOpen('CONTRACTS'))} />
+        <CommandTile icon="book" label={t('stage.french')} onClick={press(() => onOpen('VOCABULARY'))} quiet={quiet('FRENCH')} />
+        <CommandTile icon="coin" label={t('stage.office')} onClick={press(() => onOpen('CONTRACTS'))} quiet={quiet('OFFICE')} />
         {c.actionSlot ? (
-          <CommandTile icon="moon" tone="moon" label={t('day.action.REST')} disabled={locked} onClick={press(() => onAdvance('REST'))} />
+          <CommandTile icon="moon" tone="moon" label={t('day.action.REST')} disabled={locked} onClick={press(() => onAdvance('REST'))} quiet={quiet('REST')} />
         ) : (
-          <CommandTile icon="next" label={t('day.next')} disabled={locked} onClick={press(() => onAdvance())} />
+          <CommandTile icon="next" label={t('day.next')} disabled={locked} onClick={press(() => onAdvance())} quiet={quiet('NEXT')} />
         )}
       </nav>
       {/* The one primary button (T18-03, docs/06 §3.3): the assistant GM's recommendation with its

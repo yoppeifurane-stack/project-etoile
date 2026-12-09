@@ -23,7 +23,7 @@ const calendar: StageData['calendar'] = {
   kind: 'OFF',
   actionSlot: true,
   nextTurn: '2027-09-20',
-  passGameDays: false, pressQuestions: 1,
+  passGameDays: false, pressQuestions: 1, skipGuide: false,
   game: { date: '2027-09-19', opponent: 'DEN', home: false, played: false, today: false },
 };
 const scene = { location: 'city', time: 'night', weather: 'rain', key: 'city.night.rain' } as const;
@@ -339,6 +339,35 @@ describe('the keys on the stage (T9-07)', () => {
     key('1');
     key('1');
     expect(h.onOuting).toHaveBeenLastCalledWith('P12', 'cafe');
+  });
+});
+
+describe('the first hour (T22-05)', () => {
+  const topic = { topicId: 1, earnedAt: '2027-01-05T09:00:00.000Z', genre: null, words: [] } as never;
+  const h = () => ({ onAdvance: vi.fn(), onNextStop: vi.fn(), onWatch: vi.fn(), onOpen: vi.fn(), onAction: vi.fn(), onOuting: vi.fn(), onChoose: vi.fn(), onDismiss: vi.fn() });
+  const tiles = () => [...document.querySelectorAll<HTMLButtonElement>('.stage-commands .ds-tile')];
+  it('the talk first: the recommendation leads, the other tiles quieter but tappable', () => {
+    const near = { ...base, character: { ...base.character!, level: 1, points: 0 }, firstHour: { opening: true, talked: false, outing: false } };
+    const hs = h();
+    render(<Stage data={near} dashboard={dashboard} busy={false} outcome={null} {...hs} studied={false} topics={{ state: { held: [topic], progress: 0, perTopic: 8, cap: 6 }, need: (_a, go) => go(), cardsLeft: 20 }} />);
+    const rec = screen.getByRole('button', { name: 'ソフィーと話す' });
+    expect(rec.textContent).toContain('まずはソフィーと話してみましょう。');
+    const quiet = tiles().filter((b) => b.classList.contains('quiet')).map((b) => b.querySelector('.ds-tile-label')!.textContent);
+    expect(quiet).not.toContain('会話');
+    expect(quiet.length).toBe(tiles().length - 1);
+    const french = tiles().find((b) => b.querySelector('.ds-tile-label')!.textContent === 'フランス語')!;
+    expect(french.classList.contains('quiet')).toBe(true);
+    fireEvent.click(french);
+    expect(hs.onOpen).toHaveBeenLastCalledWith('VOCABULARY');
+  });
+  it('then the study, the French tile lit; with no guide, no quiet tile', () => {
+    const talked = { ...base, firstHour: { opening: true, talked: true, outing: false } };
+    render(<Stage data={talked} dashboard={dashboard} busy={false} outcome={null} {...h()} studied={false} topics={{ state: { held: [], progress: 0, perTopic: 8, cap: 6 }, need: (_a, go) => go(), cardsLeft: 20 }} />);
+    expect(document.querySelector('.home-rec')!.textContent).toContain('3分のコースで、最初の単語を覚えましょう。');
+    expect(tiles().find((b) => b.querySelector('.ds-tile-label')!.textContent === 'フランス語')!.classList.contains('quiet')).toBe(false);
+    cleanup();
+    render(<Stage data={base} dashboard={dashboard} busy={false} outcome={null} {...h()} studied={false} topics={{ state: { held: [], progress: 0, perTopic: 8, cap: 6 }, need: (_a, go) => go(), cardsLeft: 20 }} />);
+    expect(tiles().some((b) => b.classList.contains('quiet'))).toBe(false);
   });
 });
 

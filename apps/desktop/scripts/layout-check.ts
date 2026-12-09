@@ -24,6 +24,7 @@ type Loc = {
   first(): Loc;
   last(): Loc;
   isEnabled(): Promise<boolean>;
+  isVisible(): Promise<boolean>;
   selectOption(v: string): Promise<unknown>;
   setInputFiles(f: { name: string; mimeType: string; buffer: Buffer }): Promise<void>;
   fill(v: string): Promise<void>;
