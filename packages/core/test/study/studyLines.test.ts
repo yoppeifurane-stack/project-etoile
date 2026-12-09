@@ -1,8 +1,8 @@
-/** Her lines in the study session (ADR-023, docs/02 §10.13, T17-04): the stage, the romance-0 version, her own lines first. */
+/** Her stage (ADR-023, docs/02 §10.13, T17-04): used by the home's and the match day's lines. */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { StudyLines } from '@etoile/content';
-import { studyLine, studyLinesFor, studyStage } from '../../src/study/studyLines.ts';
+import { studyStage } from '../../src/study/studyLines.ts';
 
 const scenes = (tag: string) => ({
   start: [`${tag} start`], right: [`${tag} right 1`, `${tag} right 2`], streak5: [`${tag} s5`], streak10: [`${tag} s10`],
@@ -29,26 +29,5 @@ describe('study lines', () => {
     assert.equal(st({ fanService: 1 }), 'CLOSE');
     assert.equal(st({ fanService: 1, dating: true, romance: 2 }), 'CLOSE');
     assert.equal(st({ fanService: 1, level: 2 }), 'FRIEND');
-  });
-
-  it("her personality's cell; the romance-0 version at romance 0 (SAME keeps the lines)", () => {
-    assert.deepEqual(studyLinesFor(lines, her).start, ['GENIUSB start']);
-    assert.deepEqual(studyLinesFor(lines, { ...her, romance: 0 }).start, ['GENIUSB-r0 start']);
-    assert.deepEqual(studyLinesFor(lines, { ...her, romance: 0, level: 1 }).start, ['GENIUSF start']);
-  });
-
-  it("her own lines come first, scene by scene", () => {
-    const eva = studyLinesFor(lines, { ...her, key: 'eva', personality: 'HARDWORKER' });
-    assert.deepEqual(eva.start, ['エヴァだけ']);
-    assert.deepEqual(eva.right, ['HARDWORKERB right 1', 'HARDWORKERB right 2']);
-  });
-
-  it('one line by its key, the slots filled; the same key, the same line', () => {
-    const ls = studyLinesFor(lines, her);
-    assert.equal(studyLine(ls, 'wrong', 'k', { answer: 'la maison' }), 'GENIUSB 答えはla maison');
-    assert.equal(studyLine(ls, 'end', 'k', { A: 'ミオ', reviews: 7 }), 'ミオ：明日は7枚');
-    assert.equal(studyLine(ls, 'right', 'x1', {}), studyLine(ls, 'right', 'x1', {}));
-    const seen = new Set(Array.from({ length: 20 }, (_, i) => studyLine(ls, 'right', `k${i}`, {})));
-    assert.equal(seen.size, 2);
   });
 });

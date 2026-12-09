@@ -3,15 +3,16 @@
  * with their faces and photo counts; no affinity gate), and the session — the same cards, spacing,
  * scoring and number as today's study, shown over her study photos. Three acts by thirds of the
  * cards (tiers 1, 2, 3, capped by the fan-service setting); a new photo every 3 right answers (a white
- * flash) and a slow zoom between; the toast, the last photo (tier 4) full screen, her closing line and
- * a fade to black. 「やめる」 skips the toast and the last photo; the answers given count. No points or
- * affinity of its own (rule 9); the session's messages are not drawn here.
+ * flash) and a slow zoom between; the toast, the last photo (tier 4) full screen with her closing
+ * voice, and a fade to black. 「やめる」 skips the toast and the last photo; the answers given count. No
+ * points or affinity of its own (rule 9); the session's messages are not drawn here. T17-09: no lines
+ * on screen (her imported voices only), a small card of the word and the choices at the bottom, and
+ * nothing over the photo after an answer (a right one goes on by itself; a wrong one is one line).
  * @see docs/02_gdd.md §10.13, docs/06_ui_ux.md §4.15, docs/11_art_pipeline.md §13
  */
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { pickStudyPhoto, studyCandidates, studyLine, type StudyCandidate } from '@etoile/core';
-import type { StudyScene } from '@etoile/content';
-import { withArticle, type QueueCard, type VocabItem } from '@etoile/learning';
+import { pickStudyPhoto, studyCandidates, type StudyCandidate } from '@etoile/core';
+import type { QueueCard, VocabItem } from '@etoile/learning';
 import type { ClubRef, StudyData } from '../ipc/protocol.ts';
 import { useArt, type ArtLibrary } from '../art/library.ts';
 import { StagePicture } from '../stage/Stage.tsx';
@@ -28,7 +29,7 @@ import { FLOW_START, afterStudyAnswer, type StudyFlow } from './studyFlow.ts';
 import { playSe } from '../stage/audio.ts';
 import { Confetti, Flash, SHAKES, shake as shakeEl, type ShakeKind } from '../ui/motion/index.tsx';
 import { haptic } from '../haptics.ts';
-import { isStudyVoiceScene } from '@etoile/assets';
+import { isStudyVoiceScene, type StudyVoiceScene } from '@etoile/assets';
 import { playVoice } from '../audio/voice.ts';
 import { audio } from '../audio/index.ts';
 
@@ -142,7 +143,8 @@ export function StudyNoCards({ canAdd, onAdd, onPractice, onClose }: { canAdd: b
   );
 }
 
-type Phase = 'QUIZ' | 'TOAST' | 'FINAL' | 'CLOSING' | 'FADE';
+/** T17-09: the closing line's own step (CLOSING) is gone; the last photo carries her closing voice. */
+type Phase = 'QUIZ' | 'TOAST' | 'FINAL' | 'FADE';
 
 /**
  * The photo layer's shakes (T17-05, docs/06 §4.15): a right answer small (2px, 0.15s); a run of 5 or
@@ -253,17 +255,8 @@ export function StudySession({
     setShake((x) => ({ kind, n: (x?.n ?? 0) + 1 }));
     shakeEl(shot.current, kind);
   };
-  const [endLine, setEndLine] = useState<string | null>(null);
-  // Her line near her face (T17-04): the scene's line by the session's own key.
-  const [bubble, setBubble] = useState<{ text: string; n: number } | null>(null);
-  const say = (scene: StudyScene, n: number, vars: { answer?: string; reviews?: number } = {}): string | undefined => {
-    const text = studyLine(her.lines, scene, `${data.seed}|${data.date}|${round}|${n}`, { A: her.name, ...vars });
-    if (text) {
-      setBubble({ text, n });
-      playStudyVoice(lib, her.key, scene);
-    }
-    return text;
-  };
+  // Her voice for the scene (T17-06), with no words on screen since T17-09: an empty slot is silence.
+  const say = (scene: StudyVoiceScene) => void playStudyVoice(lib, her.key, scene);
   const cands = useRef<StudyCandidate[] | null>(null);
   const seenThisTime = useRef(new Set<string>());
   const answered = useRef(0);
@@ -301,7 +294,7 @@ export function StudySession({
 
   useEffect(() => {
     let live = true;
-    say('start', 0);
+    say('start');
     void show(1, 0).then((s) => live && setShown(s));
     return () => {
       live = false;
@@ -311,20 +304,15 @@ export function StudySession({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /** The ending (docs/02 §10.13): the toast, then the last photo, her line, the fade. */
+  /** The ending (docs/02 §10.13): the toast, then the last photo with her closing voice, the fade. */
   const toEnd = () => {
     setPhase('TOAST');
     // The glass sound, the phone's buzz, the flash; the confetti come with the phase.
     playSe('toast');
     haptic('TOAST');
     setFlash((n) => n + 1);
-    void (async () => {
-      say('toast', answered.current + 1);
-      setLast(await show(4, 'end', seenThisTime.current));
-      const stats = await api.stats().catch(() => null);
-      const reviews = stats?.dueForecast[1] ?? 0;
-      setEndLine(studyLine(her.lines, 'end', `${data.seed}|${data.date}|${round}|end`, { A: her.name, reviews }) ?? t('study.endLine', { name: her.name, reviews }));
-    })();
+    say('toast');
+    void show(4, 'end', seenThisTime.current).then(setLast);
   };
   useEffect(() => {
     if (phase === 'TOAST') {
@@ -337,9 +325,9 @@ export function StudySession({
     }
     return undefined;
   }, [phase, onEnd]);
-  // Her closing line's voice, once it shows (T17-06).
+  // Her closing voice with the last photo (T17-06; on the last photo since T17-09).
   useEffect(() => {
-    if (phase === 'CLOSING') playStudyVoice(lib, her.key, 'end');
+    if (phase === 'FINAL') say('end');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
 
@@ -367,14 +355,6 @@ export function StudySession({
           {photo}
         </div>
         {flash > 0 && <Flash key={flash} className="study-flash" />}
-        {phase === 'QUIZ' || phase === 'TOAST' ? (
-          bubble && (
-            <p key={bubble.n} className="study-bubble study-says" role="status" aria-live="polite">
-              <span className="study-bubble-name">{her.name}</span>
-              {bubble.text}
-            </p>
-          )
-        ) : null}
         <StudyGlass fill={fill} label={t('study.gauge')} now={phase === 'QUIZ' ? rights : total} max={total} />
       </div>
       {!ending && (
@@ -390,6 +370,7 @@ export function StudySession({
               <QuestionView
                 key={`${card.cardId}:${index}`}
                 bare
+                compact
                 card={card}
                 item={item}
                 pool={pool}
@@ -405,12 +386,10 @@ export function StudySession({
                   answered.current++;
                   const step = afterStudyAnswer(flowRef.current, verdict !== 'WRONG', total);
                   setFlow(step.flow);
-                  // Her line: the act's, then a run's, else praise; a wrong answer is teased and told.
-                  const n = answered.current;
-                  if (verdict === 'WRONG') say('wrong', n, { answer: card.mode === 'RECOG' || card.mode === 'LISTEN' ? (item.meanings[0] ?? withArticle(item)) : withArticle(item) });
-                  else if (step.actLine) say(step.actLine === 2 ? 'act2' : 'act3', n);
-                  else if (step.streak) say(step.streak === 5 ? 'streak5' : 'streak10', n);
-                  else say('right', n);
+                  // Her voice: a run's, else praise (an act's change is praise: it has no slot); a miss its own.
+                  if (verdict === 'WRONG') say('wrong');
+                  else if (step.streak) say(step.streak === 5 ? 'streak5' : 'streak10');
+                  else say('right');
                   // The effects (T17-05): the photo shakes; a run or a switch shakes big with the flash.
                   if (verdict === 'WRONG') shakeIt('WRONG');
                   else {
@@ -448,14 +427,9 @@ export function StudySession({
         </button>
       )}
       {phase === 'TOAST' && <Confetti className="study-confetti" />}
-      {(phase === 'FINAL' || phase === 'CLOSING') && (
-        <button type="button" className="study-final" onClick={() => setPhase(phase === 'FINAL' ? 'CLOSING' : 'FADE')} aria-label={t(phase === 'FINAL' ? 'study.next' : 'study.finish')}>
+      {phase === 'FINAL' && (
+        <button type="button" className="study-final" onClick={() => setPhase('FADE')} aria-label={t('study.finish')}>
           {shown?.kind === 'PHOTO' && shown.fresh && <b className="scene-new study-new">NEW</b>}
-          {phase === 'CLOSING' && endLine && (
-            <span className="study-bubble study-end-line" role="status">
-              {endLine}
-            </span>
-          )}
         </button>
       )}
       {phase === 'FADE' && <div className="study-fade" aria-hidden="true" />}

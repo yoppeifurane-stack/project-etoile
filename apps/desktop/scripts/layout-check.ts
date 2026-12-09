@@ -473,15 +473,39 @@ async function main() {
         await page.locator('.study-session .learn-question').waitFor({ timeout: 60_000 });
         await page.waitForTimeout(400);
         await check('study-session', false, v.name, v.layout, true);
+        // T17-09 (docs/06 §4.15): the card at most about 40% of a portrait screen; after a right answer
+        // nothing over the photo (no explanation, no 「次へ」); a miss is one line of 56px at most.
+        const portrait = v.layout === 'portrait';
+        const cardTall = () => page.evaluate(() => (document.querySelector('.study-glass')?.getBoundingClientRect().height ?? 0) / window.innerHeight);
+        const tooTall = (at: string, r: number) => portrait && r > 0.42 && failures.push(`${v.name} ${at}: the card is ${Math.round(r * 100)}% of the screen's height (about 40% at most)`);
+        tooTall('study-session', await cardTall());
+        const right = page.locator('.study-session .learn-choices button[data-dev-right]');
         const choices = page.locator('.study-session .learn-choices button');
-        if ((await choices.count()) > 0) await choices.first().click();
+        if ((await right.count()) > 0) await right.first().click();
+        else if ((await choices.count()) > 0) await choices.first().click();
         else {
           await page.locator('.study-session .learn-typed input').fill('x');
           await page.keyboard.press('Enter');
         }
-        await page.locator('.study-session .learn-feedback').waitFor({ timeout: 60_000 });
-        await page.waitForTimeout(600); // the photo's shake (at most 400 ms) is over
+        await page.locator('.study-session .learn-question.answered').waitFor({ timeout: 60_000 });
+        const over = await page.evaluate(() => ['.learn-feedback', '.learn-next', '.study-bubble'].filter((sel) => document.querySelector(`.study-session ${sel}`) !== null));
+        if (over.length) failures.push(`${v.name} study-answer: over the photo after the answer: ${over.join(', ')}`);
+        tooTall('study-answer', await cardTall());
+        await page.waitForTimeout(300); // the photo's shake (at most 400 ms) is over
         await check('study-answer', false, v.name, v.layout, true);
+        // The one line of a miss: a wrong choice on the next question (or the line already there).
+        await page.waitForTimeout(800);
+        if ((await page.locator('.study-session .study-wrong').count()) === 0) {
+          const wrong = page.locator('.study-session .learn-choices button:not([data-dev-right])');
+          if ((await wrong.count()) > 0) await wrong.first().click();
+          else await page.locator('.study-session .learn-giveup').click();
+        }
+        const line = page.locator('.study-session .study-wrong');
+        if (await line.waitFor({ timeout: 30_000 }).then(() => true, () => false)) {
+          const h = await page.evaluate(() => document.querySelector('.study-session .study-wrong')?.getBoundingClientRect().height ?? 0);
+          if (h > 56.5) failures.push(`${v.name} study-wrong: the answer's line is ${Math.round(h)}px (56px at most)`);
+          await check('study-wrong', false, v.name, v.layout, true);
+        } else failures.push(`${v.name} study-wrong: no line of the answer after a miss`);
         await page.locator('.study-quit').click();
         await page.waitForTimeout(600);
         await page.locator('.learn-twomodes .learn-mode-big:not(.study)').click();
@@ -854,8 +878,10 @@ async function main() {
   if (strictScroll) for (const x of bad) failures.push(`${x.view} ${x.where}: ${x.found.join(' / ')}`);
   // The screen rules (T18-04): the reworked screens fail; the report lists every screen's.
   if (rulesFound.length) {
-    const { writeFileSync: write } = await import('node:fs');
+    const { mkdirSync, writeFileSync: write } = await import('node:fs');
     const verdict = judgeRules(rulesFound, rulesCfg);
+    // reports/ is not in the repository (.gitignore): made on a fresh clone.
+    mkdirSync(join(root, '..', '..', 'reports'), { recursive: true });
     write(join(root, '..', '..', 'reports', 'screen-rules.md'), verdict.report.join('\n'));
     const left = rulesFound.reduce((n, x) => n + x.found.length, 0) - verdict.failures.length;
     console.log(`${verdict.failures.length ? '✗' : '✓'} the screen rules: ${verdict.failures.length} on the reworked screens, ${left} on the others (reports/screen-rules.md)`);

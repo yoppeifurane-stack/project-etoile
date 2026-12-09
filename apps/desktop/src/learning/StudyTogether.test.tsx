@@ -2,6 +2,8 @@
  * ふたりきりの勉強会 (ADR-023, docs/02 §10.13, T17-03): the entrance (closed at fan service 0 and
  * the minimal display), choosing her, the three acts, a new photo every 3 right answers and never on
  * a wrong one, the ending's order, 「やめる」 without the toast, and the points as today's study.
+ * T17-09: no lines on screen (her voices only), nothing over the photo after an answer — a right one
+ * goes on by itself in 0.7 s, a wrong one is one line of the answer that a tap takes on.
  */
 import { feltLog } from '../ui/feel.ts';
 import { createRequire } from 'node:module';
@@ -9,7 +11,7 @@ import { dirname, join } from 'node:path';
 import initSqlJs from 'sql.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { buildQuestion, type QueueCard, type VocabItem } from '@etoile/learning';
+import { buildQuestion, withArticle, type QueueCard, type VocabItem } from '@etoile/learning';
 import { ArtContext, memoryArtLibrary, type ArtLibrary } from '../art/library.ts';
 import type { StudyData } from '../ipc/protocol.ts';
 import { browserSaveStore } from '../save-slots/browser-store.ts';
@@ -29,6 +31,9 @@ const voice: Voice = { available: async () => false, speak: async () => undefine
 const club = { colors: { primary: '#000', secondary: '#fff' } } as never;
 beforeEach(() => localStorage.clear());
 afterEach(cleanup);
+// A right answer goes on after 0.7 s and a missed one waits for a tap: the sessions take a few seconds.
+vi.setConfig({ testTimeout: 30_000 });
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** A dummy PNG header (no user picture). */
 function png(w: number, h: number): Uint8Array {
@@ -37,11 +42,6 @@ function png(w: number, h: number): Uint8Array {
   return new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...chunk('IHDR', [...u32(w), ...u32(h), 8, 6, 0, 0, 0]), ...chunk('IDAT', [0])]);
 }
 
-/** Her lines (one each; the wrong one tells the answer, the end one tomorrow's reviews). */
-const lines = {
-  start: ['はじめよっか'], right: ['正解、えらい'], streak5: ['5問連続！'], streak10: ['10問連続！'], wrong: ['惜しい。答えは{answer}'],
-  act2: ['隣、いい？'], act3: ['耳を貸して'], toast: ['乾杯しよ'], end: ['明日は{reviews}枚ね'],
-}; // prettier-ignore
 const who = (name: string) => ({ playerId: '', name, portrait: { seed: 1, appearance: {} as never } });
 const data = (cap: number, her = true): StudyData => ({
   cap,
@@ -53,7 +53,7 @@ const data = (cap: number, her = true): StudyData => ({
     { key: 'eva', name: 'エヴァ', who: who('エヴァ') },
     { key: 'mio', name: 'ミオ', who: who('ミオ') },
   ],
-  ...(her ? { her: { key: 'eva', name: 'エヴァ', who: who('エヴァ'), personality: 'HARDWORKER', level: 3, dating: false, lines } } : {}),
+  ...(her ? { her: { key: 'eva', name: 'エヴァ', who: who('エヴァ'), personality: 'HARDWORKER', level: 3, dating: false } } : {}),
 });
 
 /** Eva's study photos: 4 of tiers 1–3 and 1 of tier 4 (the URL tells the tier). */
@@ -80,21 +80,37 @@ async function learning(): Promise<LearningApi> {
 const photoUrl = () => (document.querySelector('img.study-photo') as HTMLImageElement | null)?.src ?? '';
 const tierNow = () => Number(document.querySelector('.study-session')!.getAttribute('data-tier'));
 
-/** Answers the card on screen: right (the correct choice) or wrong (another one), then 「次へ」. */
-async function answer(items: ReadonlyMap<string, VocabItem>, card: QueueCard, right: boolean) {
+/** The question on screen and its choices (once they are there). */
+async function choicesOf(items: ReadonlyMap<string, VocabItem>, card: QueueCard) {
   const item = items.get(card.itemId)!;
   const q = buildQuestion(item, card.mode, [...items.values()], card.memory.reps);
   if (q.answer.kind !== 'CHOICE') throw new Error('choice expected');
-  const correct = q.answer.correct;
   await waitFor(() => expect(document.querySelectorAll('button.learn-choice').length).toBeGreaterThan(1));
   const choices = [...document.querySelectorAll<HTMLButtonElement>('button.learn-choice')];
+  // A card that came back has its new memory (other choices): the development server marks the right one.
+  const marked = choices.findIndex((c) => c.hasAttribute('data-dev-right'));
+  return { item, correct: marked >= 0 ? marked : q.answer.correct, choices, view: document.querySelector('.learn-question')! };
+}
+
+/**
+ * Answers the card on screen (T17-09): right — it goes on by itself; wrong — the one line of the
+ * answer, tapped to go on.
+ */
+async function answer(items: ReadonlyMap<string, VocabItem>, card: QueueCard, right: boolean) {
+  const { correct, choices, view } = await choicesOf(items, card);
   await act(async () => {
     fireEvent.click(choices[right ? correct : (correct + 1) % choices.length]!);
   });
-  await screen.findByText(right ? '✔ 正解' : /✘/);
-  await act(async () => {
-    fireEvent.click(screen.getByRole('button', { name: '次へ' }));
-  });
+  if (!right) {
+    const line = await screen.findByRole('button', { name: /^正解：/ });
+    // Once scored, the line's tap goes on (a tap before the score is in waits).
+    await waitFor(() => {
+      fireEvent.click(line);
+      expect(view.isConnected).toBe(false);
+    });
+    return;
+  }
+  await waitFor(() => expect(view.isConnected).toBe(false), { timeout: 3000 });
 }
 
 async function session(api: LearningApi, lib: ArtLibrary, n: number, onEnd = vi.fn()) {
@@ -177,17 +193,97 @@ describe('the session (docs/02 §10.13)', () => {
     expect(tierNow()).toBe(3);
   });
 
-  it('her bubble: the start line, then a wrong answer tells the answer (docs/02 §10.13)', async () => {
+  it('no lines on screen: no bubble from the start, on an answer, at the toast or at the end (T17-09)', async () => {
     const api = await learning();
     const { lib } = await photos();
-    const { queue, items } = await session(api, lib, 9);
-    expect(screen.getByText('はじめよっか')).toBeTruthy();
-    expect(document.querySelector('.study-says')?.textContent).toContain('エヴァ');
-    await answer(items, queue[0]!, false);
-    const meaning = items.get(queue[0]!.itemId)!.meanings[0]!;
-    await waitFor(() => expect(document.querySelector('.study-says')?.textContent).toContain(`惜しい。答えは${meaning}`));
+    const { queue, items } = await session(api, lib, 2);
+    const noWords = () => {
+      expect(document.querySelector('.study-bubble, .study-says, .study-end-line')).toBeNull();
+      expect(document.querySelector('.learn-feedback')).toBeNull();
+    };
+    noWords();
+    await answer(items, queue[0]!, true);
+    noWords();
     await answer(items, queue[1]!, true);
-    await waitFor(() => expect(document.querySelector('.study-says')?.textContent).toContain('正解、えらい'));
+    fireEvent.click(await screen.findByRole('button', { name: '乾杯！' }));
+    noWords();
+    fireEvent.click(await screen.findByRole('button', { name: '終える' }));
+    noWords();
+  });
+
+  it('a right answer: lit green, no explanation and no 「次へ」; the next question after 0.7 s (fake timers)', async () => {
+    const api = await learning();
+    const spy = vi.spyOn(api, 'answer');
+    const { lib } = await photos();
+    const { queue, items } = await session(api, lib, 3);
+    const { correct, choices, view } = await choicesOf(items, queue[0]!);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      await act(async () => {
+        fireEvent.click(choices[correct]!);
+      });
+      await act(async () => {
+        await spy.mock.results[0]!.value;
+      });
+      expect(choices[correct]!.className).toContain('right');
+      expect(document.querySelector('.learn-feedback')).toBeNull();
+      expect(screen.queryByRole('button', { name: '次へ' })).toBeNull();
+      expect(document.querySelector('.study-wrong')).toBeNull();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(600);
+      });
+      expect(view.isConnected).toBe(true);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(150);
+      });
+      expect(view.isConnected).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(document.querySelector('.learn-question')).not.toBeNull();
+  });
+
+  it('a wrong answer: the card folds to one line of the answer; only a tap goes on, never by itself', async () => {
+    const api = await learning();
+    const spy = vi.spyOn(api, 'answer');
+    const { lib } = await photos();
+    const { queue, items } = await session(api, lib, 3);
+    const { item, correct, choices, view } = await choicesOf(items, queue[0]!);
+    await act(async () => {
+      fireEvent.click(choices[(correct + 1) % choices.length]!);
+    });
+    await act(async () => {
+      await spy.mock.results[0]!.value;
+    });
+    const line = screen.getByRole('button', { name: /^正解：/ });
+    expect(line.textContent).toBe(`正解：${withArticle(item)}（${item.meanings[0]}）`);
+    // The card and its choices are folded; no explanation, no 「次へ」.
+    expect(document.querySelector('.learn-card')).toBeNull();
+    expect(document.querySelectorAll('button.learn-choice').length).toBe(0);
+    expect(document.querySelector('.learn-feedback')).toBeNull();
+    expect(screen.queryByRole('button', { name: '次へ' })).toBeNull();
+    await sleep(1000);
+    expect(view.isConnected).toBe(true);
+    // A tap anywhere on the screen (here the photo) goes on.
+    fireEvent.click(document.querySelector('.study-shot')!);
+    await waitFor(() => expect(view.isConnected).toBe(false));
+    expect(document.querySelector('.study-wrong')).toBeNull();
+  });
+
+  it('a missed card comes back once at the end, scored as today (the same api.answer calls)', async () => {
+    const api = await learning();
+    const spy = vi.spyOn(api, 'answer');
+    const { lib } = await photos();
+    const { queue, items } = await session(api, lib, 2);
+    await answer(items, queue[0]!, false);
+    await answer(items, queue[1]!, true);
+    await answer(items, queue[0]!, true);
+    await screen.findByRole('button', { name: '乾杯！' });
+    expect(spy.mock.calls.map((c) => [c[0], c[1]])).toEqual([
+      [queue[0]!.cardId, 'WRONG'],
+      [queue[1]!.cardId, 'CORRECT'],
+      [queue[0]!.cardId, 'CORRECT'],
+    ]);
   });
 
   it('3 right answers in an act bring another photo of the same tier', async () => {
@@ -206,7 +302,7 @@ describe('the session (docs/02 §10.13)', () => {
     expect(seen).toBe(2);
   });
 
-  it('ends with the toast, the last photo (tier 4, NEW), her line, then the fade', async () => {
+  it('ends with the toast, the last photo (tier 4, NEW), then the fade (no closing line, T17-09)', async () => {
     const api = await learning();
     const { lib, tierOf } = await photos();
     const { queue, items, onEnd } = await session(api, lib, 1);
@@ -214,13 +310,10 @@ describe('the session (docs/02 §10.13)', () => {
     const toast = await screen.findByRole('button', { name: '乾杯！' });
     expect(document.querySelector('.study-final')).toBeNull();
     fireEvent.click(toast);
-    const final = await screen.findByRole('button', { name: '次へ' });
+    const final = await screen.findByRole('button', { name: '終える' });
     await waitFor(() => expect(tierOf(photoUrl())).toBe(4));
     expect(screen.getByText('NEW')).toBeTruthy();
-    expect(screen.queryByText(/明日は\d+枚ね/)).toBeNull();
     fireEvent.click(final);
-    await screen.findByText(/明日は\d+枚ね/);
-    fireEvent.click(screen.getByRole('button', { name: '終える' }));
     expect(document.querySelector('.study-fade')).not.toBeNull();
     expect(onEnd).not.toHaveBeenCalled();
     await waitFor(() => expect(onEnd).toHaveBeenCalledWith(1), { timeout: 2000 });
@@ -310,7 +403,7 @@ describe('the effects (T17-05, docs/06 §4.15)', () => {
     expect(document.querySelectorAll('.study-confetti > i').length).toBeGreaterThan(20);
     expect(glass()).toBe(1);
     fireEvent.click(toast);
-    await screen.findByRole('button', { name: '次へ' });
+    await screen.findByRole('button', { name: '終える' });
     expect(document.querySelector('.study-confetti')).toBeNull();
   });
 
@@ -345,7 +438,7 @@ describe('the voices (T17-06, docs/12 §10.4)', () => {
   });
   const ogg = (n: number) => new Uint8Array([0x4f, 0x67, 0x67, 0x53, 0, 2, 0, 0, 0, 0, 0, 0, n, n]);
 
-  it('a slot with voices plays one with her line, in turn and never the last again; none, words only', async () => {
+  it('a slot with voices plays one in turn and never the last again; an empty slot is silence', async () => {
     const voiceSpy = vi.spyOn(audio, 'voice').mockImplementation(() => undefined);
     const api = await learning();
     const { lib } = await photos();
@@ -357,13 +450,31 @@ describe('the voices (T17-06, docs/12 §10.4)', () => {
     expect(voiceSpy.mock.calls.map((c) => c[0].key)).toEqual(['eva_start']);
     await answer(items, queue[0]!, true);
     await answer(items, queue[1]!, true);
-    // A wrong answer: no voice in its slot, so words only.
+    // A wrong answer: no voice in its slot, so silence.
     await answer(items, queue[2]!, false);
-    // The next right one changes the act (its line has no voice slot), then praise again.
+    // The next right one changes the act: praise's voice (an act has no slot of its own).
     await answer(items, queue[3]!, true);
-    await answer(items, queue[4]!, true);
     const rights = voiceSpy.mock.calls.filter((c) => c[0].key === 'eva_right').map((c) => c[0].file);
-    expect(rights.slice(0, 3)).toEqual([r1.hash, r2.hash, r1.hash]);
+    expect(rights).toEqual([r1.hash, r2.hash, r1.hash]);
     expect(voiceSpy.mock.calls.some((c) => c[0].key === 'eva_wrong')).toBe(false);
+  });
+
+  it('every scene plays its voice with no line on screen: start, right, wrong, toast, the end on the last photo (T17-09)', async () => {
+    const voiceSpy = vi.spyOn(audio, 'voice').mockImplementation(() => undefined);
+    const api = await learning();
+    const { lib } = await photos();
+    let n = 10;
+    for (const scene of ['start', 'right', 'wrong', 'toast', 'end']) await lib.assetImport('voice', `eva_${scene}`, ogg(n++), { now: '2027-01-01' });
+    await refreshUserAssets(lib);
+    const { queue, items } = await session(api, lib, 2);
+    await answer(items, queue[0]!, true);
+    await answer(items, queue[1]!, false);
+    await answer(items, queue[1]!, true);
+    const toast = await screen.findByRole('button', { name: '乾杯！' });
+    expect(voiceSpy.mock.calls.map((c) => c[0].key)).toEqual(['eva_start', 'eva_right', 'eva_wrong', 'eva_right', 'eva_toast']);
+    fireEvent.click(toast);
+    await screen.findByRole('button', { name: '終える' });
+    await waitFor(() => expect(voiceSpy.mock.calls.map((c) => c[0].key).at(-1)).toBe('eva_end'));
+    expect(document.querySelector('.study-bubble')).toBeNull();
   });
 });

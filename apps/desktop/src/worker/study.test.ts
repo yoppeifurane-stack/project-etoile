@@ -1,4 +1,4 @@
-/** Studying together's save data (ADR-023, docs/02 §10.13, T17-03): the cap by the settings, the 16 mains, her lines' inputs. */
+/** Studying together's save data (ADR-023, docs/02 §10.13, T17-03): the cap by the settings, the 16 mains, her stage inputs. */
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import initSqlJs from 'sql.js';

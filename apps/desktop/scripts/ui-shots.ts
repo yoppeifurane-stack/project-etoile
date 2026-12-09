@@ -591,32 +591,43 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await page.locator('.study-session .learn-question').waitFor({ timeout: 60_000 });
     await page.waitForTimeout(600);
     await shot('study-quiz');
-    // The answers seen after a miss, given right when the card comes back at the end (a switch needs right answers).
-    const known = new Map<string, string>();
-    const promptOf = () => page.locator('.study-session .learn-prompt').first().innerText();
+    // T17-09: right answers go on by themselves (the development server marks the right choice); one
+    // miss on the way for its one line of the answer, tapped on.
     let switched = false;
+    let missed = false;
     for (let i = 0; i < 80 && (await page.locator('.study-toast').count()) === 0; i++) {
       const tier = await page.locator('.study-session').getAttribute('data-tier');
-      const prompt = await promptOf();
-      const answer = known.get(prompt);
-      const choices = page.locator('.study-session .learn-choices button');
-      if ((await choices.count()) > 0) {
-        const right = answer ? choices.filter({ hasText: answer }) : choices;
-        await ((await right.count()) > 0 ? right : choices).first().click();
-      } else {
-        await page.locator('.study-session .learn-typed input').fill(answer ?? 'x');
+      // The question on screen, marked to see it go (a right answer goes on by itself).
+      const marked = await page.evaluate(() => {
+        const q = document.querySelector('.study-session .learn-question');
+        q?.setAttribute('data-shot-old', '');
+        return q !== null;
+      });
+      if (!marked) break;
+      const right = page.locator('.study-session .learn-choices button[data-dev-right]');
+      const miss = !missed && i === 1;
+      if (!miss && (await right.count()) > 0) await right.first().click();
+      else if ((await page.locator('.study-session .learn-choices button').count()) > 0) await page.locator('.study-session .learn-choices button:not([data-dev-right])').first().click();
+      else {
+        await page.locator('.study-session .learn-typed input').fill('x');
         await page.keyboard.press('Enter');
       }
-      await page.locator('.study-session .learn-feedback').waitFor({ timeout: 30_000 });
-      const shownRight = page.locator('.study-session .learn-choice.right .learn-choice-label');
-      known.set(prompt, (await shownRight.count()) > 0 ? await shownRight.first().innerText() : await page.locator('.study-session .learn-entry-word').first().innerText());
-      if (!switched && (await page.locator('.study-session').getAttribute('data-tier')) !== tier) {
+      const line = page.locator('.study-session .study-wrong');
+      if (await line.waitFor({ timeout: 1500 }).then(() => true, () => false)) {
+        if (!missed) {
+          await page.waitForTimeout(500); // the sway is over
+          await shot('study-wrong');
+          missed = true;
+        }
+        await page.waitForTimeout(300);
+        await line.click();
+      } else if (!switched && (await page.locator('.study-session').getAttribute('data-tier')) !== tier) {
         await page.waitForTimeout(150); // mid-shake, with the flash
         await shot('study-switch');
         switched = true;
       }
-      await page.locator('.study-session .learn-next').click();
-      await page.waitForTimeout(250);
+      await page.locator('[data-shot-old]').waitFor({ state: 'detached', timeout: 30_000 }).catch(() => undefined);
+      await page.waitForTimeout(150);
     }
     await page.locator('.study-toast').waitFor({ timeout: 30_000 });
     await page.waitForTimeout(700);
@@ -625,9 +636,6 @@ async function tour(browser: Browser, url: string, d: (typeof DEVICES)[number]) 
     await page.locator('.study-final').waitFor({ timeout: 30_000 });
     await page.waitForTimeout(800);
     await shot('study-final');
-    await page.locator('.study-final').click();
-    await page.waitForTimeout(800);
-    await shot('study-closing');
     await page.locator('.study-final').click();
     await page.waitForTimeout(1500);
     await clickText('.learn-twomodes button', 'ふつうの学習');
