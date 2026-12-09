@@ -2711,6 +2711,7 @@
   "home.pv.affinity.L": "♡大",
   "home.pv.knack": "コツ",
   "home.pv.studyDay": "1日 · 新しい語 {n} · 復習 {m} · ＋約{p}",
+  "home.pv.studyDayShort": "新{n}・復習{m}",
   "home.pv.short": "今日の短い会話 {left}/{perDay}",
   "home.pv.shortTile": "今日 {left}/{perDay}",
   "learn.dayWallet": "今日 +{n}・財布 {pt}ポイント",

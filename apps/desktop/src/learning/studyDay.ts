@@ -34,3 +34,12 @@ export function studyDayPreview(view: Pick<TodayView, 'due' | 'fresh' | 'courses
 export function studyDayWords(p: StudyDayPreview): string {
   return t('home.pv.studyDay', { n: p.newWords, m: p.reviews, p: p.points });
 }
+
+/**
+ * The short words for the home's French tile (its small badge fits a phone's tile, T23-05):
+ * 「新n・復習m」. The whole line is on the recommendation's chips.
+ * @see docs/02 §10.14
+ */
+export function studyDayTileWords(p: StudyDayPreview): string {
+  return t('home.pv.studyDayShort', { n: p.newWords, m: p.reviews });
+}

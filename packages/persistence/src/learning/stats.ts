@@ -50,7 +50,10 @@ export interface LearningStats {
   readonly dueForecast: readonly number[];
   /** Right answers by form (all time). */
   readonly byMode: readonly { mode: Mode; reviews: number; correct: number }[];
-  /** Days with study in the month of `localDate` (no streak, docs/02 §10.5). */
+  /**
+   * Study days in the game month of `localDate` (the learning calendar, T23-05): days with a graded
+   * answer (a due review or a new card; early practice alone does not count). No streak, docs/02 §10.5.
+   */
   readonly daysThisMonth: number;
 }
 
@@ -80,7 +83,7 @@ export async function learningStats(db: SqlExecutor, now: string, localDate: str
   }
   const modes = await db.query('SELECT mode, COUNT(*) AS n, SUM(correct) AS ok FROM review_logs GROUP BY mode');
   const month = localDate.slice(0, 7);
-  const [days] = await db.query(`SELECT COUNT(*) AS n FROM daily_learning WHERE local_date LIKE ? AND reviews > 0`, [`${month}-%`]);
+  const [days] = await db.query(`SELECT COUNT(DISTINCT local_date) AS n FROM review_logs WHERE local_date LIKE ? AND (was_due = 1 OR was_new = 1)`, [`${month}-%`]);
   return {
     learnedByCefr: learned.map((r) => ({ cefr: r['cefr'] === null ? null : String(r['cefr']), learned: n(r['learned']), total: n(r['total']) })),
     retention: n(ret?.['n']) > 0 ? n(ret?.['ok']) / n(ret?.['n']) : null,
