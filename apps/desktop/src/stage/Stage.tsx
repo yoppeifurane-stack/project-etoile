@@ -6,6 +6,7 @@
  */
 import { homeBackground, useHomeCollab } from '../home/background.ts';
 import { useRecentPicture } from '../home/recent.ts';
+import { playVoice } from '../audio/voice.ts';
 import { AssistantGuide, AssistantStagePicture } from '../help/AssistantGuide.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { KEY_LAYER, choiceButtons, stepKeys, useKeyLayer } from '../a11y/keys.ts';
@@ -38,6 +39,9 @@ import { PressCard } from './Press.tsx';
 import { homeRecommendation, previewWords, tilePreview } from './recommend.ts';
 import { GoalBand, GoalsSheet } from './Goals.tsx';
 import { Ceremony } from '../ui/Ceremony.tsx';
+
+/** The game day the home's voice last played (once a day, this run of the app). */
+let homeVoiceDay = '';
 
 /** 'YYYY-MM-DD' → 「M月D日（曜）」. */
 export function dayLabel(date: string, weekday: number): string {
@@ -383,6 +387,13 @@ export function Stage({
   const homeCollab = useHomeCollab();
   // T21-03: a picture taken in lately, before the character (only while nothing plays).
   const recent = useRecentPicture(lib, c.date, idle);
+  // Her imported home voice (T21-04, docs/12 §10.4): once a game day, when the home is quiet.
+  const speaker = data.character?.id;
+  useEffect(() => {
+    if (!idle || !speaker || homeVoiceDay === c.date) return;
+    homeVoiceDay = c.date;
+    playVoice(lib, speaker, 'home');
+  }, [idle, speaker, c.date, lib]);
   const home = homeBackground({ ...(who ? { character: who } : {}), ...(data.memorial ? { memorial: data.memorial } : {}), ...(idle ? { collab: homeCollab } : {}), ...(idle && recent ? { recent } : {}) });
   const picture = (
     <div className="stage-picture">

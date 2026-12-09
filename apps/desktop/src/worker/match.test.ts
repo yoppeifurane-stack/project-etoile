@@ -149,6 +149,8 @@ describe('the cut-in and the MVP (T20-04)', () => {
     const plays = [...a.plays, ...b.plays];
     for (const p of plays.filter((x) => x.star)) {
       expect(mains.has(p.star!.playerId)).toBe(true);
+      // Her content key names her cut-in voice (T21-04).
+      expect(p.star!.contentKey).toBe(mains.get(p.star!.playerId));
       expect(p.highlight).toBeDefined();
       expect(p.scoreType === 'TOUCHDOWN' || p.result === 'SACK' || p.result === 'INTERCEPTION' || p.yards >= content().matchHighlights.bigYards).toBe(true);
     }
@@ -156,5 +158,8 @@ describe('the cut-in and the MVP (T20-04)', () => {
     for (const p of plays.filter((x) => x.highlight === 'MAIN')) expect(p.star).toBeDefined();
     if (b.mvp?.main) expect(Object.values(content().matchdayLines.mvp).flat()).toContain(b.mvp.say);
     else expect(b.mvp?.say).toBeUndefined();
+    // Who says the win's voice (T21-04): the main MVP, else one of the user club's mains.
+    if (b.mvp?.main) expect(b.voiceKey).toBe(b.mvp.contentKey);
+    else if (mains.size > 0) expect([...mains.values()]).toContain(b.voiceKey);
   });
 });

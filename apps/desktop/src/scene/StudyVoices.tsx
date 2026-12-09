@@ -6,7 +6,7 @@
  * @see docs/12_assets.md §10.4
  */
 import { useEffect, useRef, useState } from 'react';
-import { STUDY_VOICE_SCENES, studyVoiceKey, type StudyVoiceScene, type UserAssetRow } from '@etoile/assets';
+import { STAGE_VOICE_SCENES, STUDY_VOICE_SCENES, voiceKey, type UserAssetRow, type VoiceScene } from '@etoile/assets';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { useArt } from '../art/library.ts';
 import { Button, Picker } from '../ui/controls.tsx';
@@ -14,10 +14,10 @@ import { Sheet } from '../ui/Sheet.tsx';
 import { AddButton, importFiles } from './AssetsScreen.tsx';
 
 const ACCEPT = { library: 'audio/*', files: '.mp3,.m4a,.ogg,.wav,audio/mpeg,audio/mp4,audio/ogg,audio/wav' };
-const sceneName = (s: StudyVoiceScene) => t(`studyVoice.scene.${s}` as MessageKey);
+const sceneName = (s: VoiceScene) => t(`studyVoice.scene.${s}` as MessageKey);
 
 /** One slot: her voices for a scene, played, taken off, added. */
-function VoiceSheet({ name, slot, scene, rows, onClose, onChanged }: { name: string; slot: string; scene: StudyVoiceScene; rows: readonly UserAssetRow[]; onClose: () => void; onChanged: () => Promise<void> }) {
+function VoiceSheet({ name, slot, scene, rows, onClose, onChanged }: { name: string; slot: string; scene: VoiceScene; rows: readonly UserAssetRow[]; onClose: () => void; onChanged: () => Promise<void> }) {
   const lib = useArt();
   const [note, setNote] = useState<string | null>(null);
   const [playing, setPlaying] = useState<number | null>(null);
@@ -84,12 +84,13 @@ function VoiceSheet({ name, slot, scene, rows, onClose, onChanged }: { name: str
 }
 
 /**
- * The 「勉強会のボイス」 tab: her (the mains, with how many voices each has), then a row a scene.
+ * The 「キャラのボイス」 tab: her (the mains, with how many voices each has), then a row a scene —
+ * the study's seven, then the home, the cut-in, the MVP and the win (T21-04).
  * @see docs/12 §10.4
  */
 export function StudyVoiceTab({ characters, rows, onChanged }: { characters: readonly { readonly key: string; readonly name: string }[]; rows: readonly UserAssetRow[]; onChanged: () => Promise<void> }) {
   const [who, setWho] = useState(characters[0]?.key ?? '');
-  const [open, setOpen] = useState<StudyVoiceScene | null>(null);
+  const [open, setOpen] = useState<VoiceScene | null>(null);
   const voices = rows.filter((r) => r.kind === 'voice');
   const countOf = (key: string) => voices.filter((r) => r.key.startsWith(`${key}_`)).length;
   const her = characters.find((c) => c.key === who) ?? characters[0];
@@ -102,20 +103,30 @@ export function StudyVoiceTab({ characters, rows, onChanged }: { characters: rea
         options={characters.map((c) => ({ id: c.key, label: countOf(c.key) > 0 ? t('studyVoice.who', { name: c.name, n: countOf(c.key) }) : c.name }))}
         onChange={setWho}
       />
-      <ul className="ds-rowcards asset-rows">
-        {STUDY_VOICE_SCENES.map((scene) => {
-          const n = voices.filter((r) => r.key === studyVoiceKey(her.key, scene)).length;
-          return (
-            <li key={scene}>
-              <button type="button" className={`ds-rowcard asset-row-button asset-row-${n > 0 ? 'mine' : 'none'}`} onClick={() => setOpen(scene)}>
-                <span className="asset-row-name">{sceneName(scene)}</span>
-                <span className="asset-row-n">{n > 0 ? t('studyVoice.count', { n }) : t('studyVoice.none')}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      {open && <VoiceSheet name={her.name} slot={studyVoiceKey(her.key, open)} scene={open} rows={rows} onClose={() => setOpen(null)} onChanged={onChanged} />}
+      {(
+        [
+          ['study', STUDY_VOICE_SCENES],
+          ['stage', STAGE_VOICE_SCENES],
+        ] as const
+      ).map(([group, scenes]) => (
+        <section key={group} className="voice-group" aria-label={t(`studyVoice.group.${group}`)}>
+          <h3 className="voice-group-title">{t(`studyVoice.group.${group}`)}</h3>
+          <ul className="ds-rowcards asset-rows">
+            {scenes.map((scene: VoiceScene) => {
+              const n = voices.filter((r) => r.key === voiceKey(her.key, scene)).length;
+              return (
+                <li key={scene}>
+                  <button type="button" className={`ds-rowcard asset-row-button asset-row-${n > 0 ? 'mine' : 'none'}`} onClick={() => setOpen(scene)}>
+                    <span className="asset-row-name">{sceneName(scene)}</span>
+                    <span className="asset-row-n">{n > 0 ? t('studyVoice.count', { n }) : t('studyVoice.none')}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+      {open && <VoiceSheet name={her.name} slot={voiceKey(her.key, open)} scene={open} rows={rows} onClose={() => setOpen(null)} onChanged={onChanged} />}
     </div>
   );
 }

@@ -115,7 +115,7 @@ describe('the assets screen (AS-13b)', () => {
     vi.stubGlobal('Audio', class { onended: (() => void) | null = null; play = play; pause() {} });
     // Outside a game there are no mains: no tab.
     show();
-    expect(screen.queryByRole('tab', { name: '勉強会のボイス' })).toBeNull();
+    expect(screen.queryByRole('tab', { name: 'キャラのボイス' })).toBeNull();
     cleanup();
     const lib = memoryArtLibrary();
     const mains = [
@@ -129,8 +129,10 @@ describe('the assets screen (AS-13b)', () => {
         </SceneCharactersContext.Provider>
       </ArtContext.Provider>,
     );
-    fireEvent.click(screen.getByRole('tab', { name: '勉強会のボイス' }));
-    expect(screen.getAllByRole('button', { name: /なし（文字だけ）/ })).toHaveLength(7);
+    fireEvent.click(screen.getByRole('tab', { name: 'キャラのボイス' }));
+    // The study's seven and the home, the cut-in, the MVP and the win (T21-04).
+    expect(screen.getAllByRole('button', { name: /なし（文字だけ）/ })).toHaveLength(11);
+    expect(screen.getByRole('button', { name: /^勝利/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^5問連続の正解/ }));
     const sheet = await screen.findByRole('dialog', { name: 'エヴァ・5問連続の正解' });
     const input = within(sheet).getByLabelText('ファイルから追加') as HTMLInputElement;

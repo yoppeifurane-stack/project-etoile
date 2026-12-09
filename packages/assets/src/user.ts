@@ -124,6 +124,25 @@ export function studyVoiceKey(character: string, scene: StudyVoiceScene): string
 export const isStudyVoiceScene = (scene: string): scene is StudyVoiceScene => (STUDY_VOICE_SCENES as readonly string[]).includes(scene);
 
 /**
+ * The voice slots outside the study (docs/12 §10.4, T21-04): the home's line, a big play's cut-in,
+ * the MVP and the win. The same `<character>_<scene>` key and the same turn as the study's.
+ */
+export const STAGE_VOICE_SCENES = ['home', 'cutin', 'mvp', 'win'] as const;
+export type StageVoiceScene = (typeof STAGE_VOICE_SCENES)[number];
+
+/** Every voice slot of a character, the study's first. */
+export const VOICE_SCENES = [...STUDY_VOICE_SCENES, ...STAGE_VOICE_SCENES] as const;
+export type VoiceScene = (typeof VOICE_SCENES)[number];
+
+/** A voice's key: `<character>_<scene>` (`eva_win`). @see docs/12 §10.4 */
+export function voiceKey(character: string, scene: VoiceScene): string {
+  return `${character}_${scene}`;
+}
+
+/** Whether a scene has a voice slot. */
+export const isVoiceScene = (scene: string): scene is VoiceScene => (VOICE_SCENES as readonly string[]).includes(scene);
+
+/**
  * The voice to play for a key (docs/12 §10.4): in turn by number, the one after the last played —
  * so never the last one again unless it is the only one. Undefined when the key has none.
  * @see docs/12 §10.4
