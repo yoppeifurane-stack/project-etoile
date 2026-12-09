@@ -38,6 +38,8 @@ export interface DevHooks {
   /** A decision card on the home (T21-06): the next season's O1 with the mains' contracts ending; `decisionOff` puts the save back. */
   decisionNow(): Promise<boolean>;
   decisionOff(): Promise<boolean>;
+  /** The save's turn (a week; `save_meta.turn_index`), for the taps a week (T22-08); -1 without a game. */
+  turnIndex(): Promise<number>;
 }
 
 /** What `decisionNow` changed, for `decisionOff`. */
@@ -165,6 +167,11 @@ export function installDevHooks(learning: SqlExecutor | null | undefined, game?:
         { sql: "UPDATE facilities SET level = 4, upgrading_to = NULL, complete_turn_index = NULL WHERE kind = 'RECOVERY'" },
       ]);
       return true;
+    },
+    async turnIndex() {
+      if (!game) return -1;
+      const [r] = await game.query('SELECT turn_index FROM save_meta LIMIT 1');
+      return r ? Number(r['turn_index']) : -1;
     },
   };
   (globalThis as { __etoileDev?: DevHooks }).__etoileDev = hooks;

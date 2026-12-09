@@ -15,6 +15,7 @@ import { useArt, wholeUrl } from '../art/library.ts';
 import { unlockOf, useUnlock } from '../ui/unlock.tsx';
 import { readBytes } from '../players/VisualTab.tsx';
 import { t } from '../i18n/index.ts';
+import { tapProps } from '../ui/feel.ts';
 
 /** The worker side: a request's labels. */
 export interface CollabSheetApi {
@@ -115,7 +116,7 @@ export function CollabSheet({
               {t('collab.sheet.copyWish')}
             </button>
           )}
-          <button type="button" className={art ? '' : 'primary'} onClick={() => file.current?.click()}>
+          <button type="button" className={art ? '' : 'primary'} {...tapProps({ onClick: () => file.current?.click() }, art ? 'tap' : 'decide')}>
             {art ? t('collab.sheet.replace') : t('collab.sheet.import')}
           </button>
           <input

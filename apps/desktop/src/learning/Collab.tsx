@@ -16,6 +16,7 @@ import { playSe } from '../stage/audio.ts';
 import { PlayerPicture } from '../players/Portrait.tsx';
 import { Button } from '../ui/controls.tsx';
 import { FaceRing, GoldMark } from '../ui/game.tsx';
+import { tapProps } from '../ui/feel.ts';
 
 /** The worker side: the three cards of a ticket. */
 export interface CollabCardsApi extends CollabSheetApi {
@@ -83,7 +84,7 @@ export function TicketBar({ view, onUse, onRequests }: { view: CollabView; onUse
       {(view.tickets.length > 0 || (view.requests.length > 0 && onRequests)) && (
         <span className="collab-use">
           {view.tickets.length > 0 && (
-            <button type="button" className="primary" disabled={!onUse} onClick={onUse ?? undefined}>
+            <button type="button" className="primary" disabled={!onUse} {...tapProps({ disabled: !onUse, onClick: () => onUse?.() }, 'decide')}>
               {t('collab.use')}
             </button>
           )}
@@ -285,7 +286,7 @@ export function CollabTodayView({
             <b>{speaker}</b>「{t(`collab.today.line.${line % TODAY_LINES}` as MessageKey, { other, scene: card.sceneTitle })}」
           </p>
         )}
-        <button type="button" className="primary" onClick={onClose}>
+        <button type="button" className="primary" {...tapProps({ onClick: onClose }, 'decide')}>
           {t('collab.sheet.close')}
         </button>
       </div>

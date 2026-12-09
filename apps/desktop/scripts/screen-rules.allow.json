@@ -1,45 +1,11 @@
 {
-  "description": "Screen rules (T18-04, docs/06 §3.3): the limits, the screens reworked so far (a violation fails), and the exceptions with their reason.",
+  "description": "Screen rules (T18-04, docs/06 §3.3): the limits, the screens where a violation fails (every screen since T22-08), and the exceptions with their reason.",
   "limits": {
     "paren": 12,
     "chars": 200
   },
   "reworked": [
-    "album-book",
-    "album-book-sheet",
-    "relation-sheet",
-    "resources-sheet",
-    "stage",
-    "stage-again",
-    "stage-locked",
-    "decision",
-    "learning",
-    "learning-other",
-    "learning-session",
-    "learning-answer",
-    "learning-end",
-    "TRAINING",
-    "practice-result",
-    "match",
-    "match-keys",
-    "match-viewer",
-    "match-viewer/play",
-    "match-viewer/log",
-    "match-halftime",
-    "match-final",
-    "CONTRACTS",
-    "CONTRACTS/FA",
-    "CONTRACTS/トレード",
-    "FINANCE",
-    "FINANCE/スタッフ",
-    "SCOUTING",
-    "SCOUTING/ドラフト",
-    "SCOUTING/新人候補",
-    "roster",
-    "ROSTER",
-    "ROSTER/一覧",
-    "ROSTER/player",
-    "ROSTER/player/*"
+    "*"
   ],
   "allow": [
     {
@@ -47,6 +13,71 @@
       "rule": 2,
       "match": "ポイント",
       "reason": "学習のポイントは §10.4（【確定】）の計算で 0.5 などの端数が出る。丸めると予告と残高が食い違うので小数1桁のまま（お金と同じ扱い）"
+    },
+    {
+      "screen": "MATCHES",
+      "rule": 5,
+      "reason": "日程の一覧（17週の対戦相手・結果の行）。1行は短く、行の数で字数が増える。表を減らすと日程が見えなくなる"
+    },
+    {
+      "screen": "matches",
+      "rule": 5,
+      "reason": "日程の一覧（17週の対戦相手・結果の行）。1行は短く、行の数で字数が増える"
+    },
+    {
+      "screen": "week-growth",
+      "rule": 5,
+      "reason": "週の成長の一覧（伸びた選手と能力値の行）。1行は短く、伸びた選手の数で字数が増える。iPhone SE だけ 200 字を少し超える"
+    },
+    {
+      "screen": "ROSTER/デプス",
+      "rule": 5,
+      "reason": "デプスチャートの名前と番号の一覧。選手の数だけ行がある"
+    },
+    {
+      "screen": "TACTICS",
+      "rule": 5,
+      "reason": "作戦の説明の画面（攻守のプランの読み物）。選んだ作戦の説明は削ると意味が伝わらない"
+    },
+    {
+      "screen": "TACTICS/相手スカウティング",
+      "rule": 5,
+      "reason": "相手の傾向の数字の一覧（分析の層）。試合前に読む資料"
+    },
+    {
+      "screen": "VOCABULARY/ポイントを使う",
+      "rule": 5,
+      "reason": "ポイントの使い道の一覧。使い道の数だけ行がある"
+    },
+    {
+      "screen": "help/glossary",
+      "rule": 5,
+      "reason": "用語集（読み物）。用語の説明そのものが中身"
+    },
+    {
+      "screen": "match-report/キープレー",
+      "rule": 5,
+      "reason": "試合のキープレーの一覧（実況の文）。プレーの数だけ行がある"
+    },
+    {
+      "screen": "press-answered",
+      "rule": 5,
+      "reason": "記者会見の答えと判定（iPhone SE だけ 220字）。台詞に近い読み物"
+    },
+    {
+      "screen": "SETTINGS",
+      "rule": 5,
+      "reason": "設定の項目の一覧。各項目の短い説明が要る"
+    },
+    {
+      "screen": "SETTINGS/assets",
+      "rule": 5,
+      "reason": "素材の状況（場面ごとの素材の表）。開発・素材づくりの資料"
+    },
+    {
+      "screen": "SETTINGS/assets/outing",
+      "rule": 5,
+      "reason": "素材の状況（場面ごとの素材の表）。開発・素材づくりの資料"
     }
   ]
 }

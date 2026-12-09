@@ -12,6 +12,7 @@ import { Icon } from '../ui/icons/index.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
 import { playSe } from '../stage/audio.ts';
 import { POINT_ICON } from './Uses.tsx';
+import { tapProps } from '../ui/feel.ts';
 
 const tk = (k: string) => t(k as MessageKey);
 
@@ -76,7 +77,7 @@ export function RankUp({ rank, onClose }: { rank: FrenchRank; onClose: () => voi
         <p className="learn-rankup-title">{t('learn.rank.upTitle')}</p>
         <span className={`learn-rank-badge big cefr-${rank.cefr}`}>{rank.cefr}</span>
         <p>{t('learn.rank.up', { cefr: rank.cefr })}</p>
-        <button type="button" className="primary" onClick={onClose} autoFocus>
+        <button type="button" className="primary" autoFocus {...tapProps({ onClick: onClose }, 'decide')}>
           {t('learn.rank.close')}
         </button>
       </div>

@@ -84,7 +84,7 @@ export function MessageCard({
         <Icon name="mail" size={18} /> <strong>{t('messages.from', { name })}</strong>
         {message.invite && <span className="message-tag">{t('messages.invite')}</span>}
       </header>
-      <div className="message-bubble" lang="fr">
+      <div className="message-bubble" lang="fr" data-content="">
         {speak && (
           <button type="button" className="message-voice" onClick={() => void speak(message.text).catch(() => setShown(true))} aria-label={t('messages.play')}>
             <Icon name="speaker" size={18} /> {t('messages.voice')}
@@ -115,9 +115,9 @@ export function MessageCard({
         </div>
       ) : (
         <div className={`message-result ${answer.right ? 'right' : 'wrong'}`} role="status">
-          <p className="muted">{t('messages.translation', { text: answer.translation })}</p>
-          {!answer.right && <p className="muted" lang="fr">{t('messages.fits', { text: answer.rightText })}</p>}
-          <p className="message-reaction">
+          <p className="muted" data-content="">{t('messages.translation', { text: answer.translation })}</p>
+          {!answer.right && <p className="muted" lang="fr" data-content="">{t('messages.fits', { text: answer.rightText })}</p>}
+          <p className="message-reaction" data-dialogue="">
             <strong>{name}</strong>：{answer.reaction}
           </p>
           {answer.lines.map((l, i) => (
