@@ -639,6 +639,13 @@ async function main() {
         await open('試合', /^MATCHES/, '日程と結果');
         await open('ホーム', /^DASHBOARD/, '舞台');
       }
+      // The resource screen from the home's topic count (T22-04), on the home out of an event.
+      if (await page.locator('button.topic-count').first().isVisible()) {
+        await page.locator('button.topic-count').first().click();
+        await page.locator('.resources-list').waitFor({ timeout: 60_000 });
+        await check('resources-sheet', false, v.name, v.layout, true);
+        await page.getByRole('button', { name: '閉じる' }).last().click();
+      } else console.log(`(no topic count on the home: ${v.name})`);
       if (v.phone) {
         // The phone tour (T10-02, ADR-015, T12-18): every section of the menu, the tabs in it, and a player's detail.
         const sections = ['DASHBOARD', 'ROSTER', 'PLAYERS', 'TACTICS', 'TRAINING', 'MATCHES', 'LEAGUE', 'SCOUTING', 'CONTRACTS', 'FINANCE', 'CHARACTERS', 'VOCABULARY', 'HISTORY', 'SETTINGS'];

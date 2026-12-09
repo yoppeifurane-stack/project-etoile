@@ -4,6 +4,7 @@
  * back to where the GM was. The short study also opens a locked scene (T15-03: three answers).
  * @see docs/06_ui_ux.md §4.21, docs/02_gdd.md §10.12
  */
+import type { ResourceCounts } from './Resources.tsx';
 import { useEffect, useState } from 'react';
 import type { QueueCard, VocabItem } from '@etoile/learning';
 import type { Topic, TopicAction, TopicState } from '@etoile/persistence';
@@ -32,6 +33,8 @@ export interface TopicGate {
   readonly need: (action: TopicAction, go: () => void) => void;
   /** Today's cards left (the home's recommendation asks for study with them, T18-03). */
   readonly cardsLeft?: number;
+  /** The resource screen's counts (T22-04): the home's topic count opens it. */
+  readonly resources?: () => Promise<ResourceCounts>;
 }
 
 /** The topics held and the way to the next (the home and the player's page). */

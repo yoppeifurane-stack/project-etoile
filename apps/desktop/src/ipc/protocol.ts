@@ -79,6 +79,8 @@ export type WorkerJob =
   | { readonly kind: 'setFaceSheet'; readonly id: string; readonly text: string }
   | { readonly kind: 'setStageMemorial'; readonly id: number | null }
   | { readonly kind: 'characters' }
+  /** The resource screen's knacks (T22-04): the user club's knack levels. */
+  | { readonly kind: 'knackSummary' }
   | { readonly kind: 'advanceDay'; readonly action?: DayAction }
   | { readonly kind: 'nextStop' }
   /** A talk or a session with a player (T6-09): an event, or the plain one and the slot on. */
@@ -764,6 +766,7 @@ export type JobResult =
   | { readonly kind: 'setFaceSheet'; readonly data: CharactersData }
   | { readonly kind: 'setStageMemorial'; readonly data: MemorialData }
   | { readonly kind: 'characters'; readonly data: CharactersData }
+  | { readonly kind: 'knackSummary'; readonly levels: number; readonly players: number }
   | { readonly kind: 'advanceDay'; readonly data: DayData }
   | { readonly kind: 'nextStop'; readonly data: DayData }
   | { readonly kind: 'stageAction'; readonly data: ActionData }

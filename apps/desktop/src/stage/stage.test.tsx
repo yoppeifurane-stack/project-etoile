@@ -342,6 +342,18 @@ describe('the keys on the stage (T9-07)', () => {
   });
 });
 
+describe('the resource screen from the topic count (T22-04)', () => {
+  it('the count is a button; it opens the sheet with the five rows', async () => {
+    const h = { onAdvance: vi.fn(), onNextStop: vi.fn(), onWatch: vi.fn(), onOpen: vi.fn(), onAction: vi.fn(), onOuting: vi.fn(), onChoose: vi.fn(), onDismiss: vi.fn() };
+    const resources = vi.fn(async () => ({ topics: { held: 0, cap: 6, perTopic: 10, progress: 4 }, points: 10, etoiles: 0, tickets: { held: 0, points: 0, perTicket: 300 }, knacks: { levels: 0, players: 0 } }));
+    render(<Stage data={base} dashboard={dashboard} busy={false} outcome={null} {...h} topics={{ state: { held: [], progress: 4, perTopic: 10, cap: 6 }, need: vi.fn(), resources }} />);
+    fireEvent.click(screen.getByRole('button', { name: /^話題 0/ }));
+    const sheet = await screen.findByRole('dialog', { name: '手持ち' });
+    expect(await within(sheet).findAllByRole('listitem')).toHaveLength(5);
+    expect(resources).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('the actions need topics (T15-02, ADR-021)', () => {
   const topic = { topicId: 1, earnedAt: '2027-01-05T09:00:00.000Z', genre: null, words: [] } as never;
   const withTopics = (held: number) => {

@@ -925,6 +925,14 @@ export async function runJob(job: WorkerJob, db: SqlExecutor): Promise<JobResult
       return { kind: 'setStageMemorial', data: await setStageMemorial(db, job.id) };
     case 'characters':
       return { kind: 'characters', data: await charactersData(db) };
+    case 'knackSummary': {
+      // The resource screen (T22-04): knack levels on the user club, and the players holding them.
+      const [r] = await db.query(
+        `SELECT COALESCE(SUM(k.level), 0) AS levels, COUNT(DISTINCT CASE WHEN k.level > 0 THEN k.player_id END) AS players
+           FROM player_knacks k JOIN players p ON p.player_id = k.player_id JOIN teams t ON t.team_id = p.team_id WHERE t.is_user = 1`,
+      );
+      return { kind: 'knackSummary', levels: Number(r?.['levels'] ?? 0), players: Number(r?.['players'] ?? 0) };
+    }
     case 'advanceDay':
       return { kind: 'advanceDay', data: await advanceDay(db, job.action) };
     case 'nextStop':
