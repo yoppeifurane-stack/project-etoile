@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CharacterSchema, checkEvents, EventSchema, type CharacterDef, type EventDef } from '../src/index.ts';
+import { CharacterSchema, checkEvents, duplicateLines, EventSchema, type CharacterDef, type EventDef } from '../src/index.ts';
 
 const contentDir = new URL('../../../content/', import.meta.url).pathname;
 const chars: CharacterDef[] = ['sophie', 'eva', 'valeria'].map((id) => CharacterSchema.parse(JSON.parse(readFileSync(`${contentDir}characters/${id}.json`, 'utf8'))));
@@ -104,5 +104,20 @@ describe('the banter events (T22-01, docs/02 §17.8)', () => {
   });
   it('each of the sixteen mains is in three or more', () => {
     for (const m of mains) assert.ok(events.filter((e) => e.cast.some((c) => 'char' in c && c.char === m)).length >= 3, m);
+  });
+});
+
+describe('the duplicate lines (T22-06)', () => {
+  const line = (id: string, char: string, textJa: string) =>
+    ({ pack: 'p', event: ev({ id, cast: [{ role: 'A', char }], scenes: [{ speaker: 'A', textJa }, { speaker: 'NARRATION', textJa: '夏の夜、ホテルの屋上のナイトプール。' }] }) });
+  it('warns when another speaker says the same sentence; not her own phrase, a variant, the narration or a short one', () => {
+    const w = duplicateLines([
+      line('a_1', 'sophie', 'グラウンドでは選手とGM。それは分かってるの。'),
+      line('b_1', 'eva', 'グラウンドでは選手とGM。だから返事は正直に。'),
+      line('a_2', 'sophie', 'グラウンドでは選手とGM。また言っちゃった。'),
+      line('a_1f', 'eva', 'それは分かってるの。'),
+      line('c_1', 'valeria', 'ありがとう。'),
+    ]);
+    assert.deepEqual(w.map((x) => `${x.severity}:${x.where}`), ['warning:b_1']);
   });
 });

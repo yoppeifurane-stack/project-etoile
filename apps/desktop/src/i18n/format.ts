@@ -46,3 +46,13 @@ export function shortName(name: string): string {
   if (i <= 1) return name;
   return `${name[0]}. ${name.slice(i + 1)}`;
 }
+
+/**
+ * The family name alone, for a picture card whose face already tells who she is
+ * (the full name stays in the card's label; the screen's ~200 characters, T22-06).
+ * @see docs/06 §3.3
+ */
+export function familyName(name: string): string {
+  const i = name.indexOf(' ');
+  return i <= 0 ? name : name.slice(i + 1);
+}

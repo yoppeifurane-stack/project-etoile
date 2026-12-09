@@ -120,5 +120,47 @@ export function checkEvents(events: readonly { readonly pack: string; readonly e
   };
   for (const id of [...byId.keys()].sort()) visit(id, []);
   for (const { pack, event: e } of events) if (loops.has(e.id)) fail(pack, e, 'requires.after', 'the events it needs loop back to it');
+  out.push(...duplicateLines(events));
+  return out;
+}
+
+/** The shortest sentence the duplicate check looks at, in characters once the punctuation is gone. */
+export const DUPLICATE_MIN_CHARS = 12;
+
+const sentencesOf = (text: string) =>
+  text
+    .split(/(?<=[。！？!?])/)
+    .map((x) => x.replace(/[…・、。！？!?「」『』\s—―ー〜~]/g, ''))
+    .filter((x) => x.length >= DUPLICATE_MIN_CHARS);
+
+/**
+ * The same sentence in two events said by different speakers (T22-06, docs/02 §17.9): a warning,
+ * so that a line written for one of them is not copied into another's mouth. The narration is left
+ * out (a place's opening line may repeat), and so is a character's own phrase in her events and an
+ * event's variant (`…f`, the same scene for a lower affinity).
+ * @see docs/02_gdd.md §17.9
+ */
+export function duplicateLines(events: readonly { readonly pack: string; readonly event: EventDef }[]): EventIssue[] {
+  const seen = new Map<string, { pack: string; id: string; base: string; who: string }[]>();
+  for (const { pack, event: e } of [...events].sort((a, b) => (a.event.id < b.event.id ? -1 : a.event.id > b.event.id ? 1 : 0))) {
+    const cast = new Map(e.cast.map((c) => [c.role, 'char' in c ? c.char : `?${e.id}:${c.role}`]));
+    for (const line of e.scenes) {
+      if (line.speaker === 'NARRATION') continue;
+      const who = line.speaker === 'GM' ? 'GM' : (cast.get(line.speaker) ?? line.speaker);
+      for (const s of sentencesOf(line.textJa)) {
+        const list = seen.get(s) ?? [];
+        list.push({ pack, id: e.id, base: e.id.replace(/f$/, ''), who });
+        seen.set(s, list);
+      }
+    }
+  }
+  const out: EventIssue[] = [];
+  for (const [s, list] of seen) {
+    if (new Set(list.map((x) => x.base)).size < 2 || new Set(list.map((x) => x.who)).size < 2) continue;
+    const first = list[0]!;
+    for (const x of list.slice(1))
+      if (x.base !== first.base && x.who !== first.who)
+        out.push({ severity: 'warning', file: `events/${x.pack}.json`, where: x.id, message: `the sentence 「${s}」 is also in ${first.id} (said by another)` });
+  }
   return out;
 }
