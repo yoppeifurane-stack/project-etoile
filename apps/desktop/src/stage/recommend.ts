@@ -4,7 +4,7 @@
  * `todayRecommendation`; the tiles' previews come from the same `actionPreview`.
  * @see docs/02_gdd.md §17.1
  */
-import { actionPreview, talkPreview, todayRecommendation, type ActionPreview, type PreviewAction, type RecommendConfig, type Recommendation, type RecommendState } from '@etoile/core';
+import { actionPreview, firstHourStep, talkPreview, todayRecommendation, type ActionPreview, type PreviewAction, type RecommendConfig, type Recommendation, type RecommendState } from '@etoile/core';
 import relationshipJson from '../../../../content/relationship.json';
 import datesJson from '../../../../content/dates.json';
 import type { StageData } from '../ipc/protocol.ts';
@@ -28,7 +28,7 @@ export const RECOMMEND_CONFIG: RecommendConfig = {
  * (`topics` absent without learning.db).
  * @see docs/02 §17.1
  */
-export function recommendState(data: StageData, topics: { readonly held: number; readonly cardsLeft: number } | undefined, watchable: boolean): RecommendState {
+export function recommendState(data: StageData, topics: { readonly held: number; readonly cardsLeft: number } | undefined, watchable: boolean, studied?: boolean): RecommendState {
   const c = data.calendar;
   const promise = c.actionSlot ? data.promises?.find((p) => !(p.kind === 'OUTING' && p.hurt)) : undefined;
   const invite = [...(data.venues?.facility ?? []), ...(data.venues?.outside ?? [])]
@@ -50,12 +50,14 @@ export function recommendState(data: StageData, topics: { readonly held: number;
     ...(data.shortTalk ? { shortTalk: data.shortTalk } : {}),
     ...(data.team ? { fatigue: data.team.fatigue } : {}),
     ...(data.settings.display === 'MINIMAL' ? { minimal: true } : {}),
+    // The first hour (T22-05): its step from the save's facts and learning.db's (no study step without it).
+    ...(data.firstHour && data.settings.display !== 'MINIMAL' ? { firstHour: firstHourStep({ ...data.firstHour, ...(topics && studied !== undefined ? { studied } : {}) }) } : {}),
   };
 }
 
 /** @see docs/02 §17.1 */
-export function homeRecommendation(data: StageData, topics: { readonly held: number; readonly cardsLeft: number } | undefined, watchable: boolean): Recommendation {
-  return todayRecommendation(recommendState(data, topics, watchable), RECOMMEND_CONFIG);
+export function homeRecommendation(data: StageData, topics: { readonly held: number; readonly cardsLeft: number } | undefined, watchable: boolean, studied?: boolean): Recommendation {
+  return todayRecommendation(recommendState(data, topics, watchable, studied), RECOMMEND_CONFIG);
 }
 
 /**

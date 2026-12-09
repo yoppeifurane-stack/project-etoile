@@ -52,6 +52,7 @@ export function CommandTile({
   onClick,
   disabled,
   note,
+  quiet,
 }: {
   icon: IconName;
   label: string;
@@ -61,9 +62,11 @@ export function CommandTile({
   disabled?: boolean;
   /** A small word under the label (a count, why it is off). */
   note?: string;
+  /** Less prominent (the first hour's guide leads elsewhere, T22-05); still tappable. */
+  quiet?: boolean;
 }) {
   return (
-    <button type="button" className={`ds-tile tone-${tone}`} disabled={disabled} {...tapProps({ onClick, disabled })}>
+    <button type="button" className={`ds-tile tone-${tone}${quiet ? ' quiet' : ''}`} disabled={disabled} {...tapProps({ onClick, disabled })}>
       <Icon name={icon} size={24} />
       <span className="ds-tile-label">{label}</span>
       {note && <span className="ds-tile-note">{note}</span>}

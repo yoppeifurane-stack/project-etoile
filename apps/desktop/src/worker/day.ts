@@ -130,6 +130,7 @@ export async function calendarData(db: SqlExecutor): Promise<CalendarData> {
     nextTurn: boundary(st, game?.date),
     passGameDays: (await setting(db, 'passGameDays')) === '1',
     pressQuestions: (await setting(db, 'pressQuestions')) === '3' ? 3 : 1,
+    skipGuide: (await setting(db, 'skipGuide')) === '1',
   };
 }
 

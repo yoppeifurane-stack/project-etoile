@@ -1,7 +1,7 @@
 /** T18-03: today's recommendation — the order of docs/02 §17.1, determinism, the previews. */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { actionPreview, affinityToNext, talkIsShort, talkPreview, todayRecommendation, type RecommendConfig, type RecommendPartner, type RecommendState } from '../src/stage/recommend.ts';
+import { actionPreview, affinityToNext, firstHourStep, talkIsShort, talkPreview, todayRecommendation, type FirstHourStep, type RecommendConfig, type RecommendPartner, type RecommendState } from '../src/stage/recommend.ts';
 
 const cfg: RecommendConfig = {
   levels: [20, 50, 100, 170],
@@ -121,5 +121,32 @@ describe('todayRecommendation (T18-03, docs/02 §17.1)', () => {
     assert.equal(rec.kind, 'TALK');
     assert.deepEqual(rec.preview, talkPreview(cfg, 0, one));
     assert.notEqual(todayRecommendation({ ...base, topics: { held: 0, cardsLeft: 0 }, shortTalk: { left: 0, perDay: 1 }, stage: eva }, cfg).kind, 'TALK');
+  });
+});
+
+describe('the first hour (T22-05, docs/02 §17.7)', () => {
+  it('the step from the facts alone: prologue, talk, study, outing, game; no study without learning.db', () => {
+    assert.equal(firstHourStep({ opening: false, talked: false, studied: false, outing: false }), 'PROLOGUE');
+    assert.equal(firstHourStep({ opening: true, talked: false, studied: false, outing: false }), 'TALK');
+    assert.equal(firstHourStep({ opening: true, talked: true, studied: false, outing: false }), 'STUDY');
+    assert.equal(firstHourStep({ opening: true, talked: true, studied: true, outing: false }), 'OUTING');
+    assert.equal(firstHourStep({ opening: true, talked: true, outing: false }), 'OUTING');
+    assert.equal(firstHourStep({ opening: true, talked: true, studied: true, outing: true }), 'GAME');
+  });
+  it('each step leads the recommendation; near level-ups and rest wait', () => {
+    const s: RecommendState = { ...base, stage: eva, partners: [far, eva], fatigue: 90 };
+    const r = (firstHour: FirstHourStep, x: Partial<RecommendState> = {}) => todayRecommendation({ ...s, firstHour, ...x }, cfg);
+    assert.deepEqual([r('TALK').kind, r('TALK').reason, r('TALK').partner?.name], ['TALK', 'FIRST_TALK', 'エヴァ']);
+    // No topic and no short talk left: study first.
+    assert.equal(r('TALK', { topics: { held: 0, cardsLeft: 10 } }).reason, 'FIRST_STUDY');
+    assert.equal(r('STUDY').reason, 'FIRST_STUDY');
+    // The outing with the main closest to the GM (points), here Eva.
+    assert.deepEqual([r('OUTING').kind, r('OUTING').partner?.name], ['OUTING', 'エヴァ']);
+    assert.equal(r('OUTING', { topics: { held: 1, cardsLeft: 5 } }).reason, 'FIRST_STUDY_OUTING');
+    assert.deepEqual([r('GAME').kind, r('GAME').reason], ['NEXT', 'FIRST_GAME']);
+    // The game day still comes first.
+    assert.equal(r('GAME', { game: { days: 0, watchable: true } }).kind, 'WATCH');
+    // An event plays first (the prologue).
+    assert.equal(r('PROLOGUE', { event: true }).kind, 'EVENT');
   });
 });

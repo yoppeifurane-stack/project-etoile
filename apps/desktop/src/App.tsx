@@ -591,6 +591,12 @@ export function App({
       setTopicFlow({ step: 'SHEET', action, toGo: answersToGo({ progress: s.progress, held: s.held.length }, cost, learningNumbers.topics), way, go });
     })().catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
   };
+  // Whether a card was ever answered (the first hour's study step, T22-05); read again as the topics change.
+  const [studied, setStudied] = useState<boolean | undefined>(undefined);
+  useEffect(() => {
+    if (!learning) return;
+    void learning.stats().then((st) => setStudied(st.byMode.some((m) => m.reviews > 0)), () => {});
+  }, [learning, topics]);
   // The resource screen (T22-04): learning.db's wallet, tickets and topics, the save's knacks.
   const resources = async (): Promise<ResourceCounts> => {
     const [today, collab, top, kn] = await Promise.all([learning!.today(false), learning!.collab(), learning!.topics(), jobs!.run({ kind: 'knackSummary' })]);
@@ -879,6 +885,20 @@ export function App({
                   onChange={(on) => {
                     const value = on ? '3' : '1';
                     void run(async () => setCalendar((await jobs.run({ kind: 'setSetting', key: 'pressQuestions', value })).data));
+                  }}
+                />
+              )}
+              {calendar && (
+                // The first hour's guide (T22-05): off here; the home's recommendation is the usual one then.
+                <Toggle
+                  label={t('settings.skipGuide')}
+                  checked={calendar.skipGuide}
+                  disabled={busy}
+                  onChange={(on) => {
+                    void run(async () => {
+                      setCalendar((await jobs.run({ kind: 'setSetting', key: 'skipGuide', value: on ? '1' : '0' })).data);
+                      setStage((await jobs.run({ kind: 'stage' })).data);
+                    });
                   }}
                 />
               )}
@@ -1351,6 +1371,7 @@ export function App({
           main = learning ? (
             <Vocabulary
               api={learning}
+              firstStudy={Boolean(stage?.firstHour?.opening && stage.firstHour.talked && studied === false && stage.settings.display !== 'MINIMAL')}
               voice={VOICE}
               time={stage?.scene.time}
               uses={uses}
@@ -1438,6 +1459,7 @@ export function App({
                   onOuting={(partner, spot) => spend('OUTING', async (genre) => (await jobs.run({ kind: 'stageAction', action: 'OUTING', partner, spot, ...(genre ? { genre } : {}) })).data, partner)}
                   onVenue={(venue, partner) => spend('VENUE', async () => (await jobs.run({ kind: 'visitVenue', venue, partner })).data)}
                   topics={topicGate}
+                  studied={studied}
                   onGoalSeen={(year) => void jobs.run({ kind: 'goalSeen', year })}
                   onChapterSeen={(chapter) => void jobs.run({ kind: 'chapterSeen', chapter })}
                   onDecide={async (playerId, choice) => (await jobs.run({ kind: 'decide', playerId, choice })).data}

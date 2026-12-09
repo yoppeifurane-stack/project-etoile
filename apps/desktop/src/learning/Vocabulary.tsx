@@ -97,6 +97,7 @@ export function Vocabulary({
   letters = null,
   messages = null,
   study = null,
+  firstStudy = false,
 }: {
   api: LearningApi;
   voice: Voice;
@@ -107,6 +108,8 @@ export function Vocabulary({
   cue?: Cue;
   /** The game's time of day (the place of the study: the library by day, the cafe after). */
   time?: StudyTime | undefined;
+  /** The first hour's study (T22-05, docs/02 §17.7): the shortest course is the recommended one. */
+  firstStudy?: boolean;
   /** The letters of the open save (T15-03): read with the same answers as a locked scene. */
   letters?: { readonly items: readonly SceneLetterView[]; readonly onOpen: (id: number) => void } | null;
   /** Messages from the open save's mains during a session (T15-04). */
@@ -137,7 +140,7 @@ export function Vocabulary({
           ))}
         </div>
       )}
-      {tab === 'STUDY' && <Study api={api} voice={voice} prefs={prefs} cue={cue} time={time} onSession={setInSession} onStudy={setInStudy} study={study} {...(uses ? { onUse: () => setTab('USE') } : {})} {...(partner ? { partner } : {})} {...(collab ? { collab } : {})} {...(messages ? { messages } : {})} />}
+      {tab === 'STUDY' && <Study api={api} voice={voice} prefs={prefs} cue={cue} time={time} onSession={setInSession} onStudy={setInStudy} study={study} firstStudy={firstStudy} {...(uses ? { onUse: () => setTab('USE') } : {})} {...(partner ? { partner } : {})} {...(collab ? { collab } : {})} {...(messages ? { messages } : {})} />}
       {tab === 'USE' && uses && <Uses api={uses} wallet={async () => (await api.today(false)).wallet} />}
       {tab === 'MAP' && <ParisMap load={api.parisMap} />}
       {tab === 'STATS' && <Stats api={api} />}
@@ -213,6 +216,7 @@ function Study({
   collab,
   messages,
   study,
+  firstStudy,
   onStudy,
 }: {
   api: LearningApi;
@@ -223,6 +227,7 @@ function Study({
   onSession: (on: boolean) => void;
   /** Studying together (T17-03): null without an open save. */
   study: StudyApi | null;
+  firstStudy: boolean;
   onStudy: (on: boolean) => void;
   onUse?: () => void;
   partner?: PartnerApi;
@@ -567,7 +572,7 @@ function Study({
         </button>
       )}
       {/* The courses (T18-02): the recommended one is the main button; the rest of the ways in a sheet. */}
-      {today.due.length + today.fresh.length === 0 ? <p className="learn-courses-none">{t('learn.course.none')}</p> : <Courses courses={today.courses} onStart={(c) => start(c.minutes, undefined, c.cards)} />}
+      {today.due.length + today.fresh.length === 0 ? <p className="learn-courses-none">{t('learn.course.none')}</p> : <Courses courses={firstStudy ? firstCourses(today.courses) : today.courses} onStart={(c) => start(c.minutes, undefined, c.cards)} />}
       <Button variant="secondary" className="learn-other" onClick={() => setOther(true)}>
         {t('learn.other')}
       </Button>
@@ -1163,4 +1168,14 @@ function Settings({ api, prefs, onPrefs }: { api: LearningApi; prefs: LearnPrefs
       </fieldset>
     </div>
   );
+}
+
+/**
+ * The first study of the first hour (T22-05): the shortest course (3 minutes) recommended, whatever
+ * today's cards left; the courses' numbers are the same.
+ * @see docs/02_gdd.md §17.7
+ */
+export function firstCourses<C extends { readonly minutes: number; readonly recommended: boolean }>(courses: readonly C[]): C[] {
+  const short = Math.min(...courses.map((c) => c.minutes));
+  return courses.map((c) => ({ ...c, recommended: c.minutes === short }));
 }
