@@ -249,6 +249,7 @@ pnpm check:golden-jsc   # V8 と JavaScriptCore で乱数・数学の結果が�
 | Phase 21 | T21-05 エレーヌに任せる（契約更改・FA・ドラフト・練習・デプスチャートを項目ごとに。AI 球団と同じ関数で決め、お知らせに。主要キャラの契約は任せない。`worker/delegate.ts`） | ✅ |
 | Phase 21 | T21-06 決断カード（主要キャラの契約切れを3択で。年俸・キャップの空き・チーム力・親密度・士気の予告は実際の交渉とホームのランクと同じ計算。`worker/decisions.ts`・`stage/Decision.tsx`・`content/decisions.json`） | ✅ |
 | Phase 21 | T21-07 経営の画面の作り直し（契約・FA・トレード・財務・スタッフ・スカウト配置・新人候補・ドラフトをきまり5に。押すと開く行・「？」の説明・丸めた数字・契約の3つのまとまり・「エレーヌに任せる」の切り替え） | ✅ |
+| Phase 21 | T21-08 仕上げ：選手の画面（ロースターのカード・一覧・選手の詳細）をきまりの点検の対象に。タブの手触り・短い名前・一覧の能力は形の印・デプスの「確認」を畳む。ui-shots に図鑑と任せる設定、mac-checks に iPhone の流れ7つ、Phase 21 を ✅ | ✅ |
 | Phase 20 | T20-06 仕上げ：ui-shots の round-3（試合の夜の儀式・会話を読み進めて週の成長へ）、mac-checks に iPhone の流れ6つ、Phase 20 を ✅ | ✅ |
 | Phase 20 | T20-05 EPA の偏り（T1-25b）を仕組みで直す：プレッシャーの中で準備のできた受け手を見回してダンプオフ（`qb.scanSlack`・`scanNoise`）、ブリッツを読んだらホットの受け手がサイトアジャスト（`routes.json` の `sightAdjust`）。1st&10 の深いパスの EPA −0.36 → −0.19、Cover 0 で ±0.35 を超えるセル 1st&10 で 6 → 1。ENGINE_VERSION 0.19.0、`docs/calibration/T20-05.md` | ✅ |
 | Phase 20 | T20-04 主要キャラのビッグプレーのカットイン（`feel.json` の `cutInMs` 0.8秒・`star_cutin`、動きを減らすでは出さない）、MVP の衣装の絵と一言（`matchday_lines.json` の `mvp`）、勝敗で変わる試合の夜の舞台と一言（`after`）、記者会見は既定で質問1つ（設定で3つ） | ✅ |

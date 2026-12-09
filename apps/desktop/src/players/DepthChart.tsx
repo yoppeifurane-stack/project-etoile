@@ -10,9 +10,11 @@ import { depthIssues, type DepthIssue } from '@etoile/core';
 import { SLOT_POSITION, type Slot } from '@etoile/engine';
 import type { DepthChart as Chart, DepthData, DepthPlayer } from '../ipc/protocol.ts';
 import { t } from '../i18n/index.ts';
+import { shortName } from '../i18n/format.ts';
 import { tk } from './parts.tsx';
 import { Button, Picker } from '../ui/controls.tsx';
 import { Icon } from '../ui/icons/Icon.tsx';
+import { tapProps } from '../ui/feel.ts';
 
 type Unit = 'offense' | 'defense' | 'special';
 
@@ -64,12 +66,15 @@ export function DepthChart({
 }) {
   const [saved, setSaved] = useState<Chart>(data.depth);
   const [chart, setChart] = useState<Chart>(data.depth);
+  // The checks fold to their count; an empty slot (an error) opens them (rule ⑤, T21-08).
+  const [issuesChoice, setIssuesOpen] = useState<boolean | null>(null);
   const [unit, setUnit] = useState<Unit>('offense');
   const [slot, setSlot] = useState<Slot | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const byId = useMemo(() => new Map(data.players.map((p) => [p.id, p])), [data.players]);
   const issues = useMemo(() => depthIssues(data, chart), [data, chart]);
+  const issuesOpen = issuesChoice ?? issues.some((i) => i.kind === 'EMPTY' || i.kind === 'UNKNOWN_PLAYER');
   const dirty = JSON.stringify(chart) !== JSON.stringify(saved);
   const blocking = issues.some((i) => i.kind === 'EMPTY' || i.kind === 'UNKNOWN_PLAYER');
 
@@ -139,10 +144,12 @@ export function DepthChart({
               type="button"
               role="tab"
               aria-selected={unit === u}
-              onClick={() => {
-                setUnit(u);
-                setSlot(null);
-              }}
+              {...tapProps({
+                onClick: () => {
+                  setUnit(u);
+                  setSlot(null);
+                },
+              })}
             >
               {tk(`depth.tab.${u}`)}
             </button>
@@ -203,7 +210,7 @@ export function DepthChart({
                 <span className="slot-player">
                   {p ? (
                     <>
-                      {p.jersey !== undefined && <span className="slot-num">#{p.jersey}</span>} <span className="slot-name">{p.name}</span>
+                      {p.jersey !== undefined && <span className="slot-num">#{p.jersey}</span>} <span className="slot-name">{shortName(p.name)}</span>
                     </>
                   ) : (
                     t('depth.empty')
@@ -297,10 +304,20 @@ export function DepthChart({
           ) : (
             <p className="help">{t('depth.pickSlot')}</p>
           )}
-          <h3>{t('depth.issues')}</h3>
           {issues.length === 0 ? (
-            <p className="help">{t('depth.noIssues')}</p>
+            <>
+              <h3>{t('depth.issues')}</h3>
+              <p className="help">{t('depth.noIssues')}</p>
+            </>
           ) : (
+            <h3>
+              <button type="button" className="mg-group-head" aria-expanded={issuesOpen} {...tapProps({ onClick: () => setIssuesOpen(!issuesOpen) })}>
+                <span>{t('depth.issues')}</span>
+                <span className="ds-num">{t('depth.issueCount', { n: issues.length })}</span>
+              </button>
+            </h3>
+          )}
+          {issues.length > 0 && issuesOpen && (
             <ul className="issues">
               {issues.map((i, k) => (
                 <li

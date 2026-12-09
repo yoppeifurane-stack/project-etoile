@@ -32,7 +32,12 @@
     "FINANCE/スタッフ",
     "SCOUTING",
     "SCOUTING/ドラフト",
-    "SCOUTING/新人候補"
+    "SCOUTING/新人候補",
+    "roster",
+    "ROSTER",
+    "ROSTER/一覧",
+    "ROSTER/player",
+    "ROSTER/player/*"
   ],
   "allow": [
     {

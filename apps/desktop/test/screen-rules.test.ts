@@ -69,4 +69,22 @@ describe('the screen rules (T18-04)', () => {
     assert.ok(r.report.some((l) => l.includes('| matches |') && l.includes('直し残し')));
     assert.ok(r.report.some((l) => l.includes('| roster |') && l.includes('許可（test）')));
   });
+  it('a reworked `a/*` takes the screens under a/ (T21-08)', () => {
+    const found: RuleFinding[] = [{ rule: 2, where: 'p', text: '72.5' }];
+    const r = judgeRules(
+      [
+        { view: 'iphone-se', screen: 'ROSTER/player/能力', found },
+        { view: 'iphone-se', screen: 'ROSTER/一覧', found },
+      ],
+      { limits, reworked: ['ROSTER/player/*'], allow: [] },
+    );
+    assert.equal(r.failures.length, 1);
+    assert.match(r.failures[0]!, /ROSTER\/player\/能力/);
+  });
+  it('⑤ names where the characters are', async () => {
+    const f = await run(`<ul>${'<li class="row">あいうえおかきくけこ</li>'.repeat(25)}</ul><h2>見出し</h2>`);
+    const five = f.find((x) => x.rule === 5);
+    assert.ok(five);
+    assert.match(five.text, /^253字 li\.row 250・h2 3$/);
+  });
 });

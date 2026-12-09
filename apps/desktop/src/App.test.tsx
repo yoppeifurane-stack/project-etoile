@@ -166,7 +166,8 @@ describe('App (T3-03, T3-04)', () => {
     expect(ovrs.length).toBeGreaterThan(1);
     expect(ovrs).toEqual([...ovrs].sort((a, b) => b - a));
     // The best player's detail: 1 / 45, the OVR box, six status rows; everything else in sheets.
-    const first = list.querySelector('.team-row-name')!.textContent!;
+    // The row shows the short name (B. Lowe, T21-08); the full one is in its label.
+    const first = list.querySelector('.team-row-open')!.getAttribute('aria-label')!.split('（')[0]!;
     fireEvent.click(list.querySelector('.team-row-open')!);
     const detail = screen.getByRole('region', { name: first });
     expect(detail.querySelector('.cd-count')!.textContent).toBe('1 / 45');
@@ -229,6 +230,8 @@ describe('App (T3-03, T3-04)', () => {
       dataTransfer: { getData: () => lt },
     });
     expect(screen.getByRole('button', { name: /^CB1 / }).className).toContain('low-fit');
+    // The checks fold to their count (T21-08); opened, the warning.
+    fireEvent.click(screen.getByRole('button', { name: /^確認/ }));
     expect(screen.getByText(/CB1 の先発 .+ は本来のポジションではありません/)).toBeTruthy();
     // Emptying a slot blocks the save; 「自動」 fills it again.
     fireEvent.click(screen.getByRole('button', { name: /^FS / }));

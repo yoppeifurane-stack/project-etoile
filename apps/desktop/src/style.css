@@ -5627,3 +5627,8 @@ button.topic-count { cursor: pointer; min-height: 0; }
 .press-verdict { margin: 10px 0 0; }
 .press-score { font-size: 1.4rem; font-weight: 700; margin: 0; }
 .press-gain { margin: 6px 0 0; }
+/* T21-08: an ability as its shape only, in a dense row. */
+.ability-mark {
+  padding: 2px 4px;
+  margin-right: 2px;
+}

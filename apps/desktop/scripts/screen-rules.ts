@@ -36,7 +36,7 @@ export interface RuleAllow {
 
 export interface RulesConfig {
   readonly limits: RuleLimits;
-  /** The screens reworked so far: a violation there fails the run. */
+  /** The screens reworked so far: a violation there fails the run. `a/*` takes every screen under `a/`. */
   readonly reworked: readonly string[];
   readonly allow: readonly RuleAllow[];
 }
@@ -80,6 +80,7 @@ export const screenRules = (lim: RuleLimits): RuleFinding[] => {
   const top = overlays.at(-1);
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let chars = 0;
+  const blocks = new Map<string, number>();
   const seen = new Set<string>();
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const text = n.nodeValue ?? '';
@@ -103,9 +104,18 @@ export const screenRules = (lim: RuleLimits): RuleFinding[] => {
     for (const m of text.matchAll(/（([^（）]*)）/g)) if ([...m[1]!].length > lim.paren) out.push({ rule: 3, where, text: m[0].slice(0, 24) });
     // ⑤ The characters on a portrait screen; the conversation's lines not counted.
     // (`data-content`: the lesson itself, a word's example and notes, read like her lines.)
-    if ((!top || top.contains(el)) && !el.closest('.ds-bubble, [role=log], .event-player, .study-bubble, [data-dialogue], [data-content], .topbar, .tabbar, .skip-link')) chars += [...text.replace(/\s+/g, '')].length;
+    if ((!top || top.contains(el)) && !el.closest('.ds-bubble, [role=log], .event-player, .study-bubble, [data-dialogue], [data-content], .topbar, .tabbar, .skip-link')) {
+      const n = [...text.replace(/\s+/g, '')].length;
+      chars += n;
+      // Where the characters are (the report's hint for the fix): the nearest row, list or block.
+      const block = nameOf(el.closest('li, dl, p, h2, h3, header, [role=tablist]') ?? el);
+      blocks.set(block, (blocks.get(block) ?? 0) + n);
+    }
   }
-  if (window.innerWidth < window.innerHeight && chars > lim.chars) out.push({ rule: 5, where: 'screen', text: `${chars}字` });
+  if (window.innerWidth < window.innerHeight && chars > lim.chars) {
+    const most = [...blocks].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 3);
+    out.push({ rule: 5, where: 'screen', text: `${chars}字 ${most.map(([k, v]) => `${k} ${v}`).join('・')}` });
+  }
   // ④ The main pressable parts wired to the tap's feel.
   for (const e of document.querySelectorAll('button.primary, button.gold, .ds-btn, .ds-tile, .ds-choice, [role=tab]')) {
     if ((e as HTMLButtonElement).disabled || !shown(e) || !onScreen(e.getBoundingClientRect())) continue;
@@ -135,7 +145,7 @@ export function judgeRules(all: readonly ScreenFindings[], cfg: RulesConfig): { 
   const rows: string[] = [];
   const counts = new Map<string, number>();
   for (const s of [...all].sort((a, b) => (a.screen < b.screen ? -1 : a.screen > b.screen ? 1 : a.view < b.view ? -1 : a.view > b.view ? 1 : 0))) {
-    const reworked = cfg.reworked.includes(s.screen);
+    const reworked = cfg.reworked.some((r) => r === s.screen || (r.endsWith('/*') && s.screen.startsWith(r.slice(0, -1))));
     for (const f of s.found) {
       const ok = allowed(f, s.screen, cfg.allow);
       const mark = ok ? `許可（${ok.reason}）` : reworked ? '**失敗**' : '直し残し';
